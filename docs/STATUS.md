@@ -24,13 +24,23 @@ Wer diese Sitzung nach einer Unterbrechung fortsetzt, liest zuerst diese Datei u
 
 | Nr. | Aufgabe | Stand |
 | --- | --- | --- |
-| 1 | Pakete prüfen, „Ungeprüft“ klären | Agenten gestartet: Pakete, GitHub-Fakten, KI und Fusion |
-| 2 | Liste „Für die Architektur-Sitzung“ klären | In Arbeit (Sitzung selbst), Zuarbeit: Agent „Anbindungen und Hilfsdateien“ |
-| 3 | Datenschema, Befehle, Module, Code-Aufbau, Tests, Regeln | In Arbeit (Sitzung selbst) |
-| 4 | Drei technische Versuche | Drei Agenten gestartet: Graph-Editor, Synchronisation mit LFS, umbenannte Dateien |
-| 5 | Beispielprojekt | Agent sucht die Vorlage. Modelliert wird, sobald Vorlage und Schema stehen |
-| 6 | Testversionen für Mac und Windows | Agent gestartet |
+| 1 | Pakete prüfen, „Ungeprüft“ klären | Recherche fertig (Pakete, GitHub, KI und Fusion). Stichproben selbst nachgeprüft. Einarbeiten in `docs/architecture/07-pakete.md` und `08-klaerungen.md` offen |
+| 2 | Liste „Für die Architektur-Sitzung“ klären | Recherche fertig (Anbindungen, Hilfsdateien). `08-klaerungen.md` offen |
+| 3 | Datenschema, Befehle, Module, Code-Aufbau, Tests, Regeln | Entwurf steht: `01-datenschema.md`, `02-befehle.md`, `03-module.md`, `04-code-aufbau.md`, `05-teststrategie.md`. Offen: `06-speicher.md`, `README.md`, `CLAUDE.md`, Gegenprüfung durch einen zweiten Agenten |
+| 4 | Drei technische Versuche | Drei Agenten arbeiten: Graph-Editor, Synchronisation mit LFS, umbenannte Dateien. Ergebnisse noch offen |
+| 5 | Beispielprojekt | Vorlage vorläufig gewählt: Tangara (offener Musikplayer). Als Probedaten modelliert: 60 Objekte, 110 Verknüpfungen in `docs/handmodell/projekt/`, geprüft mit `tools/handmodell-check`. Offen: `docs/handmodell/README.md` mit Quelle, Lizenz und Befunden |
+| 6 | Testversionen für Mac und Windows | Recherche fertig. Ein Agent baut den Weg probeweise im Wegwerf-Repository nach (Zweig `spike-testbuild`). `docs/testversionen.md` offen |
 | 7 | Arbeitspakete für v0.1a | Offen, folgt nach Aufgabe 3 |
+
+### Berichte der Agenten (Rohmaterial, außerhalb des Repositorys)
+
+`/home/user/work/research/`: `pakete.md`, `github.md`, `ki-fusion.md`, `testversionen.md`, `anbindungen.md`, `beispielprojekt.md`.
+
+### Selbst nachgeprüft
+
+- Versionen und Lizenzen der Pakete gegen die npm-Registry: stimmen mit dem Bericht überein.
+- Tangara: Lizenzdatei, Stückliste, Schaltplan-Notizen, Pin-Nummern und Adressen in den geklonten Originaldateien: stimmen. Eine Angabe des Agenten war falsch: Der letzte Commit im Hardware-Repository ist vom 15.08.2025, nicht vom 17.12.2026.
+- Das Prüfwerkzeug erkennt neun absichtlich eingebaute Fehler (falscher Auswahlwert, Verknüpfung ins Leere, vertauschte Zeilen, Kreis, doppeltes Kürzel, CRLF, unerlaubte Beziehung, neuere Formatversion, unbekanntes Feld).
 
 ## Vorläufige Annahmen
 

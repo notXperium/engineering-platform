@@ -1,0 +1,148 @@
+# Aufbau des Codes
+
+Stand: Entwurf der Architektur-Sitzung (Stufe 0). Dieser Aufbau gilt ab dem ersten Arbeitspaket von v0.1a. Jede Abweichung wird hier nachgetragen und dem Nutzer gemeldet (Entscheidung 31).
+
+## 1. Schichten und Richtung
+
+```text
+Oberfläche (Fensterprozess)
+   │  Befehle, Aufrufe  ▲ Änderungssätze, Ereignisse        ── Protokoll ──
+   ▼                    │
+Dienst (Hintergrundprozess): setzt alles zusammen
+   │
+   ├── Fachkern: Schema, Graph, Befehle, Regeln, Zusammenführen – reines TypeScript
+   │       ▲ gibt Schnittstellen vor (Ports)
+   └── Adapter: Projektspeicher, Versionierung, Artefakte, Integrationen
+           │
+           ▼
+Außenwelt: Dateien, Git, GitHub, fremde Programme
+```
+
+Feste Richtung: Oberfläche und Adapter hängen vom Fachkern ab, nie umgekehrt. Der Fachkern kennt weder Oberfläche noch Dateisystem (verbindliche Regel 2).
+
+## 2. Pakete
+
+Ein Repository mit getrennten Paketen (pnpm-Workspaces). Paketnamen tragen den Platzhalter `@platform/`.
+
+```text
+apps/
+└── desktop/            Electron-Schale: Hauptprozess, Brücke zum Fenster, Start des Dienstes, Verteilung
+packages/
+├── core/               Fachkern
+│   └── src/
+│       ├── model/      Schema-Beschreibung, Graph, Lesefunktionen, deterministische Schreibweise
+│       ├── engine/     Befehle ausführen, Transaktion, Undo, Prüfung, Zusammenführen, Migrationslogik
+│       └── ports/      Schnittstellen nach außen: Projektspeicher, Uhr, Kennungen, später Versionierung und Artefakte
+├── protocol/           Nachrichten zwischen Oberfläche und Dienst: Typen und Prüfregeln
+├── extension-api/      Schnittstelle der Module: Einstiege core, ui, host
+├── store/              Datendateien lesen und schreiben, atomar; Schreibvormerkung; Sicherungskopien; Migration ausführen; Änderungen von außen erkennen
+├── host/               Der Dienst: verbindet Kern, Adapter und Module, spricht das Protokoll. Kennt Electron nicht
+├── modules/
+│   ├── kernel/         src/core und src/ui
+│   ├── architecture/
+│   └── requirements/   weitere Module mit ihren Stufen
+├── ui/                 Rahmen der Oberfläche: Fensteraufbau, Arbeitsfläche, Inspector-Rahmen, gemeinsame Tabelle, Graph-Fläche, Bausteine, Design-Tokens, Kopie des Modells
+├── texts/              Alle Texte der Oberfläche an einer Stelle (englisch)
+├── testing/            Hilfen für Tests: feste Uhr, feste Kennungen, Speicher im Arbeitsspeicher, Probeprojekte
+├── artifacts/          ab v0.1b: Datei-Registry, Hashes, Vorschau-Bausteine
+├── vcs/                ab v0.1c: Git-Schnittstelle und dugite-Adapter
+└── integrations/       ab v0.5: github, kicad, vscode, fusion, …
+tools/                  Entwicklungswerkzeuge, kein Produktcode (z. B. handmodell-check)
+docs/                   Architektur, Plan, Stand, Versuche, Beispielprojekt
+```
+
+### Änderungen gegenüber dem Vorschlag im Konzept
+
+| Änderung | Grund |
+| --- | --- |
+| Neu: `protocol` | Die Nachrichten zwischen Oberfläche und Dienst sind ein Vertrag zwischen zwei Prozessen. Als eigenes Paket können beide Seiten ihn nutzen, ohne einander zu importieren |
+| Neu: `host` | Der Dienst ist von Electron getrennt. So lässt sich die ganze Anwendung ohne Fenster testen, und derselbe Dienst kann später der KI als MCP-Server dienen |
+| Neu: `texts` | Festlegung des Konzepts: Alle Texte liegen gesammelt an einer Stelle |
+| Neu: `testing` | Gemeinsame Testhilfen, damit jedes Paket den Kern gleich prüft |
+| Neu: `modules/kernel` | Projekt, Notiz, Ansicht und Variante brauchen ein Zuhause, das wie jedes Modul gebaut ist |
+| `core` innen dreigeteilt | `model` darf auch in der Oberfläche laufen (nur lesen), `engine` nur im Dienst |
+| Migration: Logik in `core`, Ausführung in `store` | Die Umrechnung ist eine reine Funktion und damit ohne Dateien testbar |
+
+## 3. Wer wen importieren darf
+
+| Paket | Darf importieren | Darf nicht |
+| --- | --- | --- |
+| `core` | nur Zod | alles andere, insbesondere `node:*`, Electron, React |
+| `core/model` | – | `core/engine` |
+| `protocol` | `core` | `node:*`, Electron, React |
+| `extension-api` | `core` (Einstieg `ui` zusätzlich React-Typen) | `node:*`, Electron |
+| `store`, `vcs`, `artifacts` | `core`, `node:*`, ihre eigenen Bibliotheken | Electron, React, `ui`, `host`, Module |
+| `modules/*/core` | `core`, `extension-api` | `node:*`, Electron, React, andere Module |
+| `modules/*/ui` | `core/model`, `extension-api`, `ui`, `texts` | `core/engine`, `store`, `host`, `node:*`, Electron, andere Module |
+| `integrations/*/host` | `core`, `extension-api` | `node:*` direkt (nur über den erteilten Zugang), Electron, React |
+| `host` | `core`, `protocol`, `store`, `vcs`, `artifacts`, `extension-api`, Kern- und Dienst-Seiten der Module | Electron, React, `ui` |
+| `ui` | `core/model`, `protocol`, `extension-api`, `texts` | `core/engine`, `store`, `host`, `node:*`, Electron |
+| `texts` | – | alles |
+| `testing` | `core`, `protocol`, `store` | Electron |
+| `apps/desktop` | alles | – |
+
+Nur `apps/desktop` importiert `electron`. Ein späterer Wechsel der Schale betrifft damit nur dieses Paket.
+
+**Durchsetzung:** `dependency-cruiser` mit genau dieser Tabelle als Regeln. Der Lauf ist Teil von `pnpm check` und der automatischen Läufe bei GitHub. Ein verbotener Import bricht den Bau. Zusätzlich legt jedes Paket in seiner `package.json` fest, welche Einstiege es anbietet (`exports`); tiefe Importe in fremde Pakete sind damit nicht möglich.
+
+## 4. Prozesse
+
+| Prozess | Aufgabe | Enthält |
+| --- | --- | --- |
+| Hauptprozess (Electron) | Fenster, Menü, Lebenszyklus, startet den Dienst und stellt den Nachrichtenkanal her, Schlüsselbund | `apps/desktop`. Keine Fachlogik |
+| Brücke (preload) | Gibt dem Fenster genau eine Funktion: den Nachrichtenkanal holen | wenige Zeilen |
+| Fensterprozess | Die Oberfläche | `ui`, Oberflächen-Seiten der Module, `texts` |
+| Hintergrundprozess (Dienst) | Fachkern, Speicher, später Git und Integrationen | `host` und alles darunter |
+| Arbeiter im Fenster | Rechenlast ohne Ruckeln: automatische Anordnung des Graphen, später Vorschauen | ELK |
+
+- Je geöffnetem Projekt gibt es im Dienst eine Sitzung. Das Protokoll trägt die Kennung der Sitzung in jedem Aufruf. Damit sind mehrere Projekte und mehrere Fenster zugleich möglich, ohne das Protokoll zu ändern. v0.1a baut ein Fenster mit einem Projekt.
+- Ein Projekt kann auf einem Rechner nur von einer laufenden Anwendung geöffnet sein (Sperrdatei in `local/`).
+
+Sicherheitseinstellungen des Fensters, von Anfang an: Kontext-Isolation an, Sandbox an, kein Node im Fenster, strenge Inhaltsrichtlinie, keine fremden Inhalte, keine Navigation aus dem Fenster heraus. Externe Adressen öffnet nur der Hauptprozess im Browser des Nutzers.
+
+## 5. Weg einer Änderung durch die Schichten
+
+Beispiel: Der Nutzer zieht im Systemgraph ein Element in ein anderes.
+
+1. Die Graph-Fläche (`ui`) zeigt während des Ziehens einen Zwischenstand, der nur im Fenster lebt.
+2. Beim Loslassen schickt die Oberflächen-Seite von `architecture` den Befehl `element.move` mit `session.execute` an den Dienst.
+3. Der Dienst (`host`) reicht ihn an den Fachkern weiter. Der Kern prüft die Eingabe, führt `run` in einer Transaktion aus, prüft das Ergebnis und bildet den Änderungssatz.
+4. Der Speicher (`store`) schreibt `links.jsonl` atomar. Der Undo-Stapel merkt sich den Änderungssatz.
+5. Der Dienst meldet `session.changed`. Die Oberfläche führt ihre Kopie nach, alle Ansichten zeigen den neuen Stand: Graph, Strukturbaum, Tabellen, Inspector.
+
+## 6. Wo kommt was hin
+
+| Vorhaben | Ort |
+| --- | --- |
+| Neues Feld an einem Typ | `TypeDef` in der Kern-Seite des Moduls, Text für die Beschriftung in `texts`. Der Inspector zeigt das Feld von selbst, weil er aus dem Schema entsteht. Ändert sich dadurch, was eine ältere Anwendung lesen kann: Formatversion erhöhen und Migration schreiben |
+| Neuer Objekttyp oder Beziehungstyp | Kern-Seite des Moduls, dazu Formatversion und Migration |
+| Neue Absicht des Nutzers | Befehl in der Kern-Seite. Vorher prüfen, ob ein allgemeiner Befehl genügt |
+| Neue Fachregel oder berechneter Wert | Regel oder Abfrage in der Kern-Seite, als reine Funktion mit Tests |
+| Neue Seite, Tabelle, Ebene im Graph | Oberflächen-Seite des Moduls, aus den gemeinsamen Bausteinen von `ui` |
+| Neuer gemeinsamer Baustein der Oberfläche | `ui`, nach den Vorgaben in `docs/design.md` |
+| Zugriff auf Dateien, Git, Netz, fremde Programme | Adapter-Paket hinter einem Port, den `core/ports` vorgibt |
+| Neuer Text | `texts`, nie als Zeichenkette in einer Komponente |
+| Neuer Aufruf zwischen Oberfläche und Dienst | `protocol`, dann `host` und `ui` |
+
+## 7. Regeln für den Code
+
+- TypeScript im strikten Modus, dazu `noUncheckedIndexedAccess` und `exactOptionalPropertyTypes`. Kein `any`.
+- Nur ES-Module. Keine Default-Exporte.
+- Dateinamen klein mit Bindestrich. Tests liegen neben dem Code als `*.test.ts`.
+- Bezeichner, Kommentare und Commit-Nachrichten auf Englisch. Dokumente unter `docs/` auf Deutsch, in einfacher Sprache, wo der Nutzer sie liest.
+- `core`: nur reine Funktionen und unveränderliche Daten. Zeit und Zufall kommen über Ports. Fehler an den Grenzen sind Werte, keine Ausnahmen quer durch die Schichten.
+- Kein Paket bringt eigene Farben, Schriftgrößen oder Abstände mit. Aussehen kommt aus den Design-Tokens.
+- Abgeleitete Werte werden nie gespeichert (verbindliche Regel 3).
+- Zugangsdaten liegen nur im Schlüsselbund (verbindliche Regel 8). Sie tauchen in keinem Protokoll, keiner Datei und keiner Fehlermeldung auf.
+
+## 8. Werkzeuge
+
+| Zweck | Werkzeug | Hinweis |
+| --- | --- | --- |
+| Pakete verwalten | pnpm-Workspaces | Version über `packageManager` in der `package.json` festgelegt |
+| Bauen | electron-vite, Vite | electron-vite pflegt eine einzelne Person. Ausweg ohne Umbau: drei eigene Vite-Konfigurationen |
+| Verteilen | electron-builder | Siehe `docs/testversionen.md` |
+| Prüfen | TypeScript, ESLint, Prettier, dependency-cruiser | Ein Befehl `pnpm check` für alles |
+| Testen | Vitest, fast-check, Playwright | Siehe `05-teststrategie.md` |
+
+Die geprüften Pakete mit Version, Lizenz und Urteil stehen in `07-pakete.md`.
