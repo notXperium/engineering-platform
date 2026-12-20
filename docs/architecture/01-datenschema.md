@@ -279,7 +279,7 @@ Regeln für die Lage:
 - Das Element aus `scope` wird als äußerster Kasten gezeichnet. Ohne `scope` zeigt die Ansicht alle Elemente ohne übergeordnetes Element auf der Zeichenfläche: das Wurzelelement als äußersten Kasten und daneben die noch nicht eingeordneten Elemente.
 - Wird ein Objekt gelöscht, entfällt sein Eintrag in allen Ansichten.
 - Die Größe eines Kastens mit Unterelementen rechnet die Anwendung beim Anzeigen: mindestens so groß, dass alle sichtbaren Unterelemente hineinpassen, und mindestens `w` und `h`, falls gesetzt. Gespeichert wird nur die vom Nutzer gezogene Größe.
-- Linien zu Unterelementen eines zugeklappten Kastens enden am zugeklappten Kasten. Mehrere solche Linien zwischen denselben zwei sichtbaren Kästen zeigt die Anwendung als eine gebündelte Linie mit Anzahl. Das ist reine Darstellung und wird nicht gespeichert (Ergebnis des Versuchs 1, `docs/spikes/01-graph-editor.md`).
+- Liegt ein Ende einer Linie in einem zugeklappten Kasten, wird die Linie auf die Ebene gehoben, auf der beide Seiten nebeneinander liegen: Sie verbindet die zwei Kästen direkt unter dem gemeinsamen übergeordneten Kasten. Mehrere solche Linien zwischen denselben zwei Kästen zeigt die Anwendung als eine Linie mit Anzahl. Linien zwischen zwei sichtbaren Elementen bleiben unverändert. Das ist reine Darstellung und wird nicht gespeichert (Ergebnis des Versuchs 1, `docs/spikes/01-graph-editor.md`).
 
 Ausschnitt und Zoomstufe gehören nicht zur Ansicht. Sie sind Sache des Rechners (Abschnitt 10).
 

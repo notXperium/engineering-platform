@@ -6,21 +6,41 @@ Stand: 20.12.2026. Durchgeführt von einem Agenten, nachgeprüft von der Archite
 
 **Frage:** Ab wie vielen sichtbaren Kästen wird der Systemgraph träge, und lassen sich verschachtelte Kästen samt Umhängen und Zuklappen mit den vorgesehenen Bausteinen (React Flow, ELK) sauber bauen?
 
-**Antwort:** Die Bausteine eignen sich. Mit drei Pflicht-Einstellungen hält der Graph bei 500 sichtbaren Kästen 30 Bilder je Sekunde, auf Rechnern ohne echte Grafikkarte. Zuklappen, Umhängen und Verschachteln funktionieren. Ein Punkt muss beim Bau anders gelöst werden als gedacht: Linien zu zugeklappten Subsystemen müssen gebündelt werden.
+**Antwort:** Die Bausteine eignen sich. Mit drei Pflicht-Einstellungen hält der Graph bei 500 sichtbaren Kästen 30 Bilder je Sekunde, auf Rechnern ohne echte Grafikkarte. Zuklappen, Umhängen und Verschachteln funktionieren. Ein großes Projekt, zugeklappt auf 150 Kästen, war im ersten Durchgang zu träge, weil zu viele Linien entstanden. Mit einer strengeren Regel für diese Linien, die die Sitzung nachgemessen hat, wird auch dieser Zielwert gehalten.
 
 ![500 Kästen in verschachtelten Subsystemen, aus dem Versuch](bilder/graph-500-knoten.png)
 
+**Belastungsfall: 500 sichtbare Kästen**
+
 | Messgröße | Zielwert (Vorschlag) | Linux | Windows | Mac mit Apple-Chip | Mac mit Intel |
 | --- | --- | --- | --- | --- | --- |
-| 500 sichtbare Kästen: Zeit je Bild beim Verschieben, Zoomen und Ziehen, Median | höchstens 33 ms (30 Bilder je Sekunde) | 17 bis 33 ms | 16 bis 31 ms | 17 ms | 34 ms |
-| dasselbe, 95 % der Bilder | höchstens 50 ms | 33 ms | 47 ms | 31 ms | 68 ms |
-| Erste Darstellung bei 500 Kästen | höchstens 1,5 s | 0,19 s | 0,19 s | 0,14 s | 0,28 s |
-| Automatische Anordnung bei 500 Kästen | höchstens 2 s | 1,5 s | 1,3 s | 1,2 s | 1,8 s |
-| Zielwert bei 500 erreicht | | ja | ja | ja | nein |
-| 150 sichtbare Kästen im Alltag, Median | höchstens 20 ms (50 Bilder je Sekunde) | 17 ms | 16 ms | 17 ms | 34 ms |
+| Zeit je Bild beim Verschieben, Zoomen und Ziehen, Median | höchstens 33,4 ms (30 Bilder je Sekunde) | 17 bis 33 ms | 16 bis 31 ms | 17 ms | 34 ms |
+| dasselbe, 95 % der Bilder | höchstens 50,5 ms | 33 ms | 47 ms | 31 ms | 68 ms |
+| Erste Darstellung | höchstens 1,5 s | 0,19 s | 0,19 s | 0,14 s | 0,28 s |
+| Automatische Anordnung | höchstens 2 s | 1,5 s | 1,3 s | 1,2 s | 1,8 s |
+| Zielwert erreicht | | ja | ja | ja | nein |
 | Die Grenze: größte Stufe mit 30 Bildern je Sekunde | | 500 | 500 | 500 | nicht messbar |
 
-Die Zeile „150 im Alltag“ gilt für einen Graph mit üblich vielen Linien. Mit den ungebündelten Linien eines Projekts aus 5.000 Elementen (siehe unten) wird der Wert auf Linux und Windows verfehlt.
+**Alltag: 150 sichtbare Kästen in einem Projekt mit 5.000 Elementen, der Rest zugeklappt**
+
+| Messgröße | Zielwert (Vorschlag) | Linux | Windows | Mac mit Apple-Chip | Mac mit Intel |
+| --- | --- | --- | --- | --- | --- |
+| Erster Durchgang, 1.563 Linien: Zeit je Bild, Median | höchstens 20 ms (50 Bilder je Sekunde) | 17 bis 33 ms | 16 bis 31 ms | 17 bis 33 ms | 34 bis 65 ms |
+| Erster Durchgang: automatische Anordnung | | Abbruch nach 20 s | Abbruch nach 20 s | Abbruch nach 20 s | Abbruch nach 20 s |
+| Erster Durchgang: Zielwert erreicht | | nein | nein | in einem von zwei Läufen | nein |
+| **Mit der Regel „Linien auf die gemeinsame Ebene heben“, 391 Linien:** Zeit je Bild, Median | höchstens 20 ms | 17 ms | 16 ms | 17 ms | 33 bis 34 ms |
+| Mit der Regel: automatische Anordnung | | 1,8 s | 2,5 s | 2,6 s | 5,1 s |
+| Mit der Regel: Zielwert erreicht | | ja | ja | ja | nein |
+
+Die Messwerte gelten für die Darstellung mit vereinfachten Kästen bei kleiner Zoomstufe (im Bericht „lod“). Ohne diese Vereinfachung liegt die Grenze bei 250 statt 500 Kästen.
+
+**Die Regel für Linien an zugeklappten Subsystemen.** Der erste Durchgang hat Linien schon gebündelt: je Paar sichtbarer Kästen eine Linie mit Zahl. Das reicht nicht. Bei 150 sichtbaren Kästen bleiben 1.563 Linien, weil fast jedes Paar ein anderes ist. Die Sitzung hat deshalb eine strengere Regel in den Versuchscode eingebaut und auf allen vier Systemen nachgemessen (Lauf 50576275188):
+
+> Endet eine Linie an einem zugeklappten Subsystem, wird sie auf die Ebene gehoben, auf der beide Seiten nebeneinander liegen. Sie verbindet dann die zwei Kästen, die im selben übergeordneten Kasten sitzen, und trägt die Zahl der Verknüpfungen dahinter.
+
+Ein Beispiel: Ein Teil tief im Antrieb ist mit einem Teil tief in der Steuerung verknüpft, und eine der beiden Seiten ist zugeklappt. Dann zeichnet der Graph eine Linie zwischen „Antrieb“ und „Steuerung“, nicht zwischen den tiefen Kästen. Sind beide Enden sichtbare Elemente, bleibt die Linie, wie sie ist. Damit sinkt die Zahl der Linien im Messfall von 1.563 auf 391.
+
+Was die Regel kostet: Bei einer gehobenen Linie sieht man erst nach einem Klick oder nach dem Aufklappen, welche Teile genau verbunden sind. Wie das aussieht, gehört zum Design.
 
 **Begründung der Zielwerte:** 30 Bilder je Sekunde ist die Schwelle, ab der direktes Ziehen noch flüssig wirkt. 500 sichtbare Kästen sind ein Belastungsfall: ein mittleres Projekt, in dem alles aufgeklappt ist. 150 ist der Alltag, weil Subsysteme meist zugeklappt sind.
 
@@ -34,19 +54,20 @@ Die Zeile „150 im Alltag“ gilt für einen Graph mit üblich vielen Linien. M
 - Die Rohdaten in `code/graph/results/` stimmen mit der Tabelle überein (Stichprobe: 500 Kästen auf allen vier Systemen).
 - Ein eigener Nachlauf der Stufe 500 auf Linux: 16,7 ms im Median, 33,4 ms bei 95 % der Bilder, automatische Anordnung 1,6 s. Das deckt sich mit dem Bericht.
 - Das Bildschirmfoto oben stammt aus dem Lauf und zeigt die verschachtelten Subsysteme.
+- Beim Nachprüfen fiel auf, dass das im Bericht vorgeschlagene Bündeln je Kästen-Paar im Versuch schon eingebaut war und die 1.563 Linien bereits das gebündelte Ergebnis sind. Eine Nachrechnung mit dem Erzeuger des Versuchs ergab: je Paar ohne Richtung 1.363 Linien, mit der Regel oben 391. Die Sitzung hat die Regel als zweite Betriebsart eingebaut (`src/store.ts`, `liftToSiblings`), erst auf Linux und dann über GitHub auf allen vier Systemen gemessen. Rohdaten: `code/graph/results/lifted-*.json`.
 
 **Folgen für die Architektur** (eingearbeitet in `docs/plan/v0.1a.md`, Arbeitspaket AP10):
 
 1. **React Flow bleibt.** Verschachteln, Umhängen beim Loslassen, Zuklappen mit Umlenken der Linien und der Betrieb mit Knoten und Linien von außen funktionieren, mit wenig eigenem Code.
 2. **Drei Pflicht-Einstellungen:** Kästen werden nur neu gezeichnet, wenn sie sich ändern. Bei kleiner Zoomstufe zeigt ein Kasten nur Rahmen und Titel. Die automatische Anordnung läuft in einem eigenen Arbeiter, nie im Fenster selbst; sonst steht das Fenster bei 500 Kästen über eine Sekunde still.
-3. **Linien zu zugeklappten Subsystemen werden gebündelt.** Ein Projekt mit 5.000 Elementen, zugeklappt auf 150 sichtbare Kästen, hätte sonst über 1.500 Linien. Das ist unlesbar, bremst das Zoomen und lässt die automatische Anordnung nicht fertig werden. Regel: zwischen zwei sichtbaren Kästen höchstens eine Linie mit einer Zahl; Einzelheiten zeigt die Anwendung erst beim Aufklappen oder auf Wunsch.
+3. **Linien an zugeklappten Subsystemen werden auf die gemeinsame Ebene gehoben** (Regel oben). Ohne sie hat ein Projekt mit 5.000 Elementen, zugeklappt auf 150 sichtbare Kästen, über 1.500 Linien. Das ist unlesbar, bremst das Zoomen und lässt die automatische Anordnung nicht fertig werden.
 4. **Automatische Anordnung nur auf Knopfdruck und nur für den sichtbaren Teil**, mit Zeitgrenze. Bei 1.000 Kästen dauert sie 4 Sekunden, bei 2.000 schon 16.
 5. **Verschieben der Ansicht:** Auf der Fläche eines großen Subsystems lässt sich die Ansicht nicht mit der Maus ziehen, weil das Subsystem selbst ziehbar ist. Die Bedienung braucht einen zweiten Weg: mittlere Maustaste, Leertaste oder Scrollen. Subsysteme werden an ihrer Kopfzeile gezogen.
 6. **Über 500 gleichzeitig sichtbare Kästen** werden es träge: bei 1.000 rund 20 bis 30 Bilder je Sekunde, bei 2.000 nur 7 bis 15. Zuklappen ist deshalb der Normalfall.
 
-**Offen:** Die Messung auf einem echten Mac und einem echten PC mit Grafikkarte. Die Probe-Anwendung aus diesem Versuch kann das messen, sobald du Testversionen öffnen kannst.
+**Offen:** Die Messung auf einem echten Mac und einem echten PC mit Grafikkarte. Und der Messfall ist künstlich: Ein Fünftel aller Verknüpfungen läuft dort quer durch das ganze Projekt. Ein echtes Projekt hat eher weniger solche Verknüpfungen; das zeigt sich erst mit echten Daten. Die Probe-Anwendung aus diesem Versuch kann das messen, sobald du Testversionen öffnen kannst.
 
-Code und Rohdaten liegen in `docs/spikes/code/graph/`. Die Graph-Fläche des Versuchs kann dem Arbeitspaket AP10 als Ausgangspunkt dienen. Im Bericht unten meinen Pfade wie `src/…`, `bench/…` und `results/…` diesen Ordner; die Bildschirmfotos des Laufs sind bis auf das eine oben nicht übernommen.
+Code und Rohdaten liegen in `docs/spikes/code/graph/`. Die Graph-Fläche des Versuchs kann dem Arbeitspaket AP10 als Ausgangspunkt dienen. Der Bericht unten ist der unveränderte Bericht des Agenten aus dem ersten Durchgang; die Nachmessung der Sitzung steht nur hier oben. Im Bericht unten meinen Pfade wie `src/…`, `bench/…` und `results/…` diesen Ordner; die Bildschirmfotos des Laufs sind bis auf das eine oben nicht übernommen.
 
 ---
 

@@ -90,7 +90,15 @@ Dazu: Eine Datei geht nur mit, wenn sie „fertig“ ist (`06-speicher.md`, Absc
 
 ### 12. Messgröße und Zielwert der drei Versuche und wo gemessen wird
 
-**Antwort:** `docs/spikes/`. Gemessen wurde auf Linux in der Sitzung und auf macOS und Windows über automatische Läufe bei GitHub im öffentlichen Wegwerf-Repository.
+**Antwort:** Überblick in `docs/spikes/README.md`, Einzelheiten in den drei Berichten daneben. Gemessen wurde auf Linux in der Sitzung und auf macOS und Windows über automatische Läufe bei GitHub im öffentlichen Wegwerf-Repository.
+
+| Versuch | Messgröße | Zielwert (Vorschlag) | Ergebnis |
+| --- | --- | --- | --- |
+| 1 Graph-Editor | Zeit je Bild beim Verschieben, Zoomen und Ziehen | 500 sichtbare Kästen: Median höchstens 33,4 ms. 150 sichtbare Kästen: höchstens 20 ms | Beide erreicht auf Linux, Windows und Mac mit Apple-Chip; der Intel-Mac von GitHub ist nicht aussagekräftig. Der Wert für 150 gilt im großen Projekt nur mit der Regel, Linien an zugeklappten Subsystemen auf die gemeinsame Ebene zu heben (nachgemessen: 17 ms statt bis zu 33 ms) |
+| 2 Abgleich | Bestandene Abläufe, verlorene Inhalte, ungefragt geladene Dateien, Zeit für das Zusammenführen | 16 von 16, 0, 0, unter 200 ms | Erreicht auf allen drei Systemen |
+| 3 Umbenannte Dateien | Falsche automatische Zuordnungen, Zeit beim Start | 0; höchstens 1 s bei 2.000 Dateien | Erreicht auf vier Systemen. Ein seltener Sonderfall ist offen und wird Abnahmepunkt von v0.1b |
+
+Die Zielwerte stehen in `docs/freigabe.md`, Punkt 14, zur Zustimmung.
 
 ### 13. Was die Anbindung je Programm über die Vorschau hinaus leistet
 

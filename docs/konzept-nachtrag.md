@@ -92,7 +92,7 @@ Der Kasten wird ersetzt durch den Aufbau aus `docs/architecture/04-code-aufbau.m
 
 | Zeile | Änderung |
 | --- | --- |
-| Graph-Darstellung | Spalte „Einschränkung“ neu: „Ein Node-Editor mit HTML-Knoten wird bei sehr vielen sichtbaren Knoten träge. Gemessen in Stufe 0: bis 500 sichtbare Knoten flüssig (mindestens 30 Bilder je Sekunde, auf Rechnern ohne Grafikkarte), bei 1.000 spürbar träge, bei 2.000 nicht mehr brauchbar.“ Spalte „Umgang“ neu: „Subsysteme sind einklappbar, Ebenen filterbar. Linien zu zugeklappten Subsystemen werden gebündelt. Die automatische Anordnung rechnet im Hintergrund und nur für den sichtbaren Teil.“ |
+| Graph-Darstellung | Spalte „Einschränkung“ neu: „Ein Node-Editor mit HTML-Knoten wird bei sehr vielen sichtbaren Knoten träge. Gemessen in Stufe 0: bis 500 sichtbare Knoten flüssig (mindestens 30 Bilder je Sekunde, auf Rechnern ohne Grafikkarte), bei 1.000 spürbar träge, bei 2.000 nicht mehr brauchbar.“ Spalte „Umgang“ neu: „Subsysteme sind einklappbar, Ebenen filterbar. Linien in zugeklappte Subsysteme werden zusammengefasst: eine Linie mit Anzahl zwischen den zwei Kästen, die im selben übergeordneten Kasten nebeneinander sitzen. Die automatische Anordnung rechnet im Hintergrund und nur für den sichtbaren Teil.“ |
 | Verteilung | „klärt die Architektur-Sitzung“ → Verweis auf `docs/testversionen.md` |
 | Fusion, letzter Satz „Offen: …“ | entfällt, siehe Abschnitt 3 oben |
 

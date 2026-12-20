@@ -28,7 +28,7 @@ Dazu gehören außerhalb dieses Verzeichnisses:
 | Ort | Inhalt |
 | --- | --- |
 | `CLAUDE.md` | Regeln für alle Sitzungen und Agenten |
-| `docs/spikes/` | Die drei technischen Versuche mit Messwerten |
+| `docs/spikes/` | Die drei technischen Versuche mit Messwerten, Überblick in `docs/spikes/README.md` |
 | `docs/handmodell/` | Das Beispielprojekt als Probedaten, mit Quelle und Lizenz |
 | `docs/testversionen.md` | Wie der Nutzer Testversionen für Mac und Windows bekommt |
 | `docs/plan/v0.1a.md` | Arbeitspakete der ersten Baustufe |

@@ -1,79 +1,95 @@
 # Stand der Architektur-Sitzung (Stufe 0)
 
-Alles in diesem Zweig (`stufe-0`) ist Entwurf, bis der Nutzer es freigibt. Der Hauptzweig bleibt bis dahin unberührt.
+Stand: 20.12.2026. Alles in diesem Zweig (`stufe-0`) ist Entwurf, bis der Nutzer es freigibt. Der Hauptzweig ist unberührt.
 
 Wer diese Sitzung nach einer Unterbrechung fortsetzt, liest zuerst diese Datei und macht beim ersten offenen Punkt weiter.
+
+## Kurz
+
+- **Teil A** (mit dem Nutzer): erledigt.
+- **Teil B** (ohne den Nutzer): erledigt, so weit es ohne den Nutzer geht. Alle sieben Aufgaben haben ein Ergebnis im Entwurf.
+- **Teil C** (mit dem Nutzer): **steht aus.** Nächster Schritt: dem Nutzer die Kurzfassung geben, dann `docs/freigabe.md` Punkt für Punkt durchgehen.
+
+Nichts ist freigegeben. Am Konzept-Dokument ist nichts geändert. In den Hauptzweig ist nichts zusammengeführt.
 
 ## Wo was liegt
 
 | Ort | Inhalt |
 | --- | --- |
-| `/home/user/engineering-platform` | Code-Repository (privat), Zweig `stufe-0`. Hier entstehen alle Ergebnisdateien. |
-| `/home/user/work/konzept/konzept.md` | Export des Konzept-Dokuments (Stand 19.12.2026, Revision 375). Nur lesen. |
-| `/home/user/work/research/` | Berichte der Recherche-Agenten. Werden von der Sitzung geprüft und in `docs/` eingearbeitet. |
-| `/home/user/work/spikes/{graph,sync,rename}` | Je ein Klon des öffentlichen Wegwerf-Repositorys `engineering-platform-wegwerf`, Zweige `spike-graph`, `spike-sync`, `spike-rename`. Dort laufen die Versuche und die Messungen auf Mac und Windows. |
+| Code-Repository `engineering-platform` (privat), Zweig `stufe-0` | Alle Ergebnisdateien dieser Sitzung |
+| Wegwerf-Repository `engineering-platform-wegwerf` (öffentlich) | Zweige `spike-graph`, `spike-sync`, `spike-rename`, `spike-testbuild` mit dem Code der Versuche; ein Release-Entwurf `testbuild-5` mit der Probe-Testversion. Alles Wichtige ist nach `docs/spikes/` kopiert |
+| Konzept-Dokument | Unverändert. Die vorbereiteten Einträge stehen in `docs/konzept-nachtrag.md` |
 
-## Teil A (mit dem Nutzer) – erledigt
+Nur auf dem Rechner der Sitzung (geht mit der Sitzung verloren, wird nicht mehr gebraucht): `/home/user/work/` mit dem Export des Konzepts, den Klonen der Vorlagen-Kandidaten und den Arbeitsverzeichnissen der Versuche.
+
+## Teil A – erledigt
 
 - Konzept-Dokument ganz gelesen, samt den drei Schaubildern.
-- Code-Repository `engineering-platform` (privat) und Wegwerf-Repository `engineering-platform-wegwerf` (öffentlich) hängen an der Sitzung.
-- Geprüft: Hochladen, Git LFS und automatische Läufe bei GitHub funktionieren. Das GitHub-Kontingent lässt sich aus der Sitzung nicht einsehen. Weil das Wegwerf-Repository öffentlich ist, kosten die Läufe dort nichts.
-- Der Nutzer ist gegangen. Offene Fragen an ihn gibt es nicht.
+- Beide Repositorys hängen an der Sitzung. Hochladen, Git LFS und automatische Läufe bei GitHub funktionieren.
+- Das Kontingent bei GitHub lässt sich aus der Sitzung nicht einsehen. Weil das Wegwerf-Repository öffentlich ist, kosten die Läufe dort nichts. Im privaten Code-Repository ist kein einziger Lauf gestartet worden.
 
-## Teil B (ohne den Nutzer) – läuft
+## Teil B – Ergebnis je Aufgabe
 
-| Nr. | Aufgabe | Stand |
-| --- | --- | --- |
-| 1 | Pakete prüfen, „Ungeprüft“ klären | Fertig im Entwurf: `docs/architecture/07-pakete.md`, `08-klaerungen.md` Teil 2 |
-| 2 | Liste „Für die Architektur-Sitzung“ klären | Fertig im Entwurf: `08-klaerungen.md` Teil 1, alle 32 Punkte. Nach Versuch 1 und 2 noch Messwerte ergänzen |
-| 3 | Datenschema, Befehle, Module, Code-Aufbau, Tests, Regeln | Fertig im Entwurf und gegengeprüft: `01` bis `09`, `README.md`, `CLAUDE.md` |
-| 4 | Drei technische Versuche | Versuch 3 fertig und nachgeprüft: `docs/spikes/03-umbenannte-dateien.md`. Versuch 1 (Graph) und 2 (Abgleich) laufen noch |
-| 5 | Beispielprojekt | Fertig im Entwurf: `docs/handmodell/` |
-| 6 | Testversionen für Mac und Windows | Fertig im Entwurf: `docs/testversionen.md`, Probelauf nachgeprüft: `docs/spikes/04-testversion-probelauf.md` |
-| 7 | Arbeitspakete für v0.1a | Fertig im Entwurf: `docs/plan/v0.1a.md` |
-| – | `docs/freigabe.md` | Entwurf steht: 14 Punkte einzeln, 3 Fragen, 35 leicht umkehrbare Punkte. Punkt 14 braucht noch die Messwerte der Versuche 1 und 2 |
-| – | `docs/design.md` | Angelegt. Der Abschnitt „Designkonzept“ steht noch nicht im Konzept-Dokument |
+| Nr. | Aufgabe | Ergebnis | Offen geblieben |
+| --- | --- | --- | --- |
+| 1 | Pakete prüfen, „Ungeprüft“ klären | `docs/architecture/07-pakete.md`, `08-klaerungen.md` Teil 2 (A bis E) | Zwei Pakete mit Risiko, mit Ausweichweg beschrieben: das Paket für STEP-Dateien und die Tabellen-Bibliothek |
+| 2 | Liste „Für die Architektur-Sitzung“ | `08-klaerungen.md` Teil 1: alle 32 Punkte mit Antwort oder Vorschlag und Begründung | – |
+| 3 | Datenschema, Befehle, Module, Code-Aufbau, Tests, Regeln | `docs/architecture/01` bis `06`, `README.md`, `CLAUDE.md`. Gegengeprüft: `09-gegenpruefung.md` (27 Befunde, alle eingearbeitet) | – |
+| 4 | Drei technische Versuche | `docs/spikes/README.md` und die Berichte `01` bis `03`, Code und Rohdaten in `docs/spikes/code/` | Siehe „Offen geblieben“ unten |
+| 5 | Beispielprojekt | `docs/handmodell/`: Vorlage Tangara, 60 Objekte, 110 Verknüpfungen, maschinell geprüft | Die Wahl der Vorlage braucht die Zustimmung des Nutzers |
+| 6 | Testversionen | `docs/testversionen.md`, Probelauf in `docs/spikes/04-testversion-probelauf.md` | Das Öffnen an einem echten Mac und PC kann nur der Nutzer prüfen |
+| 7 | Arbeitspakete v0.1a | `docs/plan/v0.1a.md`: zwölf Arbeitspakete mit Abhängigkeiten und Abnahmepunkten | – |
+| – | Freigabeliste | `docs/freigabe.md`: 14 Punkte einzeln, 3 Fragen, 38 leicht umkehrbare Punkte gesammelt | Wartet auf den Nutzer |
+| – | Designvorgaben | `docs/design.md`: Platzhalter und neun offene Fragen an das Design | Der Abschnitt „Designkonzept“ steht noch nicht im Konzept-Dokument |
+| – | Einträge für das Konzept-Dokument | `docs/konzept-nachtrag.md` | Wird erst nach dem Ja des Nutzers eingetragen |
 
-### Noch zu tun, in dieser Reihenfolge
+### Die Versuche in einem Satz je Versuch
 
-1. Ergebnis von Versuch 1 nachprüfen, nach `docs/spikes/01-graph-editor.md` übernehmen, Folgen in `docs/plan/v0.1a.md` (AP10) und `docs/freigabe.md` (Punkt 14) eintragen.
-2. Ergebnis von Versuch 2 nachprüfen, nach `docs/spikes/02-synchronisation.md` übernehmen, Folgen in `docs/architecture/06-speicher.md` (Abschnitt 9), `08-klaerungen.md` (Punkte 15, 16, 26, E) und `docs/freigabe.md` eintragen.
-3. `docs/spikes/README.md` als Überblick über alle Versuche schreiben.
-4. Schlusskontrolle: Prüfwerkzeug läuft, alle Verweise zwischen den Dateien stimmen, alles hochgeladen.
-5. Teil C vorbereiten: kurze Zusammenfassung für den Nutzer. Vorlage für die Einträge im Konzept-Dokument: `docs/konzept-nachtrag.md`.
+1. **Graph-Editor:** 500 sichtbare Kästen flüssig auf Linux, Windows und Mac mit Apple-Chip. Der Alltagsfall (150 Kästen in einem Projekt mit 5.000 Elementen) wird nur gehalten, wenn Linien an zugeklappten Subsystemen auf die gemeinsame Ebene gehoben werden; das hat die Sitzung selbst eingebaut und nachgemessen.
+2. **Abgleich mit großen Dateien:** 16 von 16 Abläufen auf Linux, macOS und Windows, kein Inhalt verloren, nichts ungefragt geladen.
+3. **Umbenannte Dateien:** 60 von 60 Fällen auf vier Systemen, keine falsche automatische Zuordnung.
 
-Erledigt seit der letzten Fassung dieser Liste: Gegenprüfung durch einen zweiten Agenten (27 Befunde, alle eingearbeitet, Nachweis in `docs/architecture/09-gegenpruefung.md`).
-
-### Unterbrechung am 20.12.2026 gegen 01:00 UTC
-
-Das Nutzungslimit des Kontos war erreicht. Vier Agenten wurden mitten in der Arbeit beendet (drei Versuche, Probelauf der Testversion). Ihre Arbeitsverzeichnisse blieben erhalten. Nach dem Zurücksetzen des Limits um 01:40 UTC wurden alle vier fortgesetzt, mit der Bitte, sparsam zu arbeiten und Zwischenstände zu committen. Folge für den Rest der Sitzung: weniger Agenten zugleich, Gegenprüfungen einzeln.
-
-Agenten, die bei einer weiteren Unterbrechung fortzusetzen sind (Arbeitsverzeichnis, Zweig im Wegwerf-Repository):
-
-| Aufgabe | Verzeichnis | Zweig |
-| --- | --- | --- |
-| Versuch 1 Graph-Editor | `/home/user/work/spikes/graph` | `spike-graph` |
-| Versuch 2 Synchronisation | `/home/user/work/spikes/sync` | `spike-sync` |
-| Versuch 3 Umbenannte Dateien | `/home/user/work/spikes/rename` | `spike-rename` |
-| Probelauf Testversion | `/home/user/work/spikes/testbuild` | `spike-testbuild` |
-
-### Berichte der Agenten
-
-Die unveränderten Berichte mit allen Quellen liegen im Repository unter `docs/recherche/`, der Bericht zur Suche nach dem Beispielprojekt unter `docs/handmodell/vorlagen-bericht.md`, die Berichte der Versuche unter `docs/spikes/`.
-
-### Selbst nachgeprüft
+## Selbst nachgeprüft
 
 - Versionen und Lizenzen der Pakete gegen die npm-Registry: stimmen mit dem Bericht überein.
-- Tangara: Lizenzdatei, Stückliste, Schaltplan-Notizen, Pin-Nummern und Adressen in den geklonten Originaldateien: stimmen. Eine Angabe des Agenten war falsch: Der letzte Commit im Hardware-Repository ist vom 15.08.2025, nicht vom 17.12.2026.
-- Das Prüfwerkzeug erkennt neun absichtlich eingebaute Fehler (falscher Auswahlwert, Verknüpfung ins Leere, vertauschte Zeilen, Kreis, doppeltes Kürzel, CRLF, unerlaubte Beziehung, neuere Formatversion, unbekanntes Feld).
+- Tangara: Lizenzdatei, Stückliste, Schaltplan-Notizen, Pin-Nummern und Adressen in den geklonten Originaldateien: stimmen. Eine Angabe des Agenten war falsch und ist berichtigt: Der letzte Commit im Hardware-Repository ist vom 15.08.2025.
+- Das Prüfwerkzeug `tools/handmodell-check` meldet das Beispielprojekt als gültig und in deterministischer Schreibweise. Es erkennt neun absichtlich eingebaute Fehler.
+- Jeder Lauf der Versuche bei GitHub wurde über die Schnittstelle abgefragt, die Rohdaten stichprobenweise gegen die Berichte gehalten und jeder Versuch auf Linux noch einmal ausgeführt. Einzelheiten am Anfang jedes Berichts unter „Selbst nachgeprüft“.
+- Versuch 1: Der Bericht des Agenten schlug als Ausweg vor, Linien je Kästen-Paar zu bündeln. Das Nachlesen des Codes zeigte, dass genau das schon eingebaut war und nicht reicht. Die Sitzung hat die strengere Regel eingebaut und auf vier Systemen gemessen (Lauf 50576275188).
+- Probelauf der Testversion: Lauf, Laufzeiten, Dateigrößen und die Zeilen zur Signatur im Protokoll.
+- Verweise zwischen den Dateien unter `docs/`: Jeder genannte Dateipfad existiert.
 
-## Vorläufige Annahmen
+## Offen geblieben, und warum
 
-Stehen später einzeln in `docs/freigabe.md`.
+| Punkt | Warum | Wann es sich klärt |
+| --- | --- | --- |
+| Zustimmung zu allem | Der Nutzer war nicht da | Teil C |
+| Hat der Mac des Nutzers einen Apple-Chip? Welches Windows? Ist bei GitHub ein Zahlungsmittel hinterlegt? | Weiß nur der Nutzer (`docs/freigabe.md`, F1 und F2) | Teil C |
+| Öffnen einer unsignierten Testversion am echten Rechner | Geht nur an Mac und PC des Nutzers (F3) | Teil C oder mit der ersten Testversion |
+| Kontingent bei GitHub | Die Abfrage ist für die Sitzung gesperrt | Der Nutzer kann es in seinen GitHub-Einstellungen sehen |
+| Geschwindigkeit des Graphen auf echten Rechnern | Die Rechner von GitHub haben keine Grafikkarte; der Intel-Mac dort zeigt nur 30 Bilder je Sekunde | Erste Testversion |
+| Seltener Sonderfall beim Umbenennen | Vorschlag liegt vor, ist nicht gemessen | Abnahmepunkt in v0.1b |
+| Dateien im Gigabyte-Bereich beim Abgleich | Nicht gemessen, um den kostenlosen Speicher bei GitHub zu schonen | v0.1c |
+| Absturz mitten im Zusammenführen | Folgt aus dem Aufbau, nicht durch absichtliches Abbrechen geprüft | Abnahmepunkt in v0.1c |
+| Designvorgaben | Die Design-Sitzung hat noch nicht stattgefunden | Nach der Design-Sitzung |
 
-- Messungen auf Mac und Windows laufen über GitHub Actions im öffentlichen Wegwerf-Repository.
-- Die Testdateien für Git LFS bleiben zusammen unter rund 30 MB.
+## Teil C – so geht es weiter
 
-## Offen geblieben
+1. Kurzfassung für den Nutzer in einfacher Sprache: was fertig ist, was offen blieb und warum, wie viele Punkte seine Zustimmung brauchen (14 einzeln, 3 Fragen, 38 gesammelt).
+2. `docs/freigabe.md` durchgehen: Teil 1 Punkt für Punkt mit „Punkt x von 14“, das Wichtigste zuerst. Dann die 3 Fragen. Dann Teil 3 gesammelt.
+3. Lehnt der Nutzer etwas ab: betroffene Entwürfe ändern (bei jedem Punkt steht „Hängt davon ab“).
+4. Nach der Freigabe: `stufe-0` in den Hauptzweig zusammenführen und das Konzept-Dokument nach `docs/konzept-nachtrag.md` ergänzen (Tabelle „Entscheidungen“, Liste „Ungeprüft“, Technology Stack, Paketstruktur, Tabelle „Stand“).
+5. Dem Nutzer sagen, dass er das Wegwerf-Repository danach löschen kann.
 
-Noch nichts.
+## Verbrauch
+
+- Geld: keines.
+- GitHub Actions: nur im öffentlichen Wegwerf-Repository, dort kostenlos.
+- Git LFS: rund 16 MB feste Testdaten im Wegwerf-Repository.
+
+## Unterbrechungen
+
+- 20.12.2026 gegen 01:00 UTC: Das Nutzungslimit des Kontos war erreicht. Vier Agenten wurden mitten in der Arbeit beendet und nach dem Zurücksetzen fortgesetzt. Folge: danach weniger Agenten zugleich.
+- Der Gesprächsverlauf der Sitzung wurde mehrmals zusammengefasst. Maßgeblich ist diese Datei.
+
+Es läuft kein Agent mehr.
