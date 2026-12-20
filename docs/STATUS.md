@@ -25,14 +25,24 @@ Wer diese Sitzung nach einer Unterbrechung fortsetzt, liest zuerst diese Datei u
 | Nr. | Aufgabe | Stand |
 | --- | --- | --- |
 | 1 | Pakete prüfen, „Ungeprüft“ klären | Fertig im Entwurf: `docs/architecture/07-pakete.md`, `08-klaerungen.md` Teil 2 |
-| 2 | Liste „Für die Architektur-Sitzung“ klären | Fertig im Entwurf: `08-klaerungen.md` Teil 1, alle 32 Punkte. Punkte 12, 15, 16, 25, 26 werden nach den Versuchen um Messwerte ergänzt |
-| 3 | Datenschema, Befehle, Module, Code-Aufbau, Tests, Regeln | Fertig im Entwurf: `01` bis `08`, `README.md`, `CLAUDE.md`. Offen: Gegenprüfung durch einen zweiten Agenten, Einarbeiten der Versuche in `06-speicher.md` |
-| 4 | Drei technische Versuche | Agenten arbeiten weiter (siehe Unterbrechung unten). Graph: Messaufbau steht lokal. Sync: lokal in Arbeit. Umbenennen: ein Lauf auf allen Systemen liegt vor. Ergebnisse nach `docs/spikes/` offen |
-| 5 | Beispielprojekt | Fertig im Entwurf: `docs/handmodell/` mit Probedaten, Quelle, Lizenz, Befunden |
-| 6 | Testversionen für Mac und Windows | Probelauf im Wegwerf-Repository hat einmal Erfolg gemeldet (Lauf 50556693625). Agent wertet aus. `docs/testversionen.md` offen |
+| 2 | Liste „Für die Architektur-Sitzung“ klären | Fertig im Entwurf: `08-klaerungen.md` Teil 1, alle 32 Punkte. Nach Versuch 1 und 2 noch Messwerte ergänzen |
+| 3 | Datenschema, Befehle, Module, Code-Aufbau, Tests, Regeln | Fertig im Entwurf: `01` bis `08`, `README.md`, `CLAUDE.md`. Ein Prüf-Agent liest gerade alles gegen das Konzept; seine Befunde sind einzuarbeiten (Bericht: `/home/user/work/research/gegenpruefung-architektur.md`) |
+| 4 | Drei technische Versuche | Versuch 3 fertig und nachgeprüft: `docs/spikes/03-umbenannte-dateien.md`. Versuch 1 (Graph) und 2 (Abgleich) laufen noch |
+| 5 | Beispielprojekt | Fertig im Entwurf: `docs/handmodell/` |
+| 6 | Testversionen für Mac und Windows | Fertig im Entwurf: `docs/testversionen.md`, Probelauf nachgeprüft: `docs/spikes/04-testversion-probelauf.md` |
 | 7 | Arbeitspakete für v0.1a | Fertig im Entwurf: `docs/plan/v0.1a.md` |
-| – | `docs/freigabe.md` | Offen, entsteht aus allen Entwürfen |
+| – | `docs/freigabe.md` | Entwurf steht: 14 Punkte einzeln, 3 Fragen, 35 leicht umkehrbare Punkte. Punkt 14 braucht noch die Messwerte der Versuche 1 und 2 |
 | – | `docs/design.md` | Angelegt. Der Abschnitt „Designkonzept“ steht noch nicht im Konzept-Dokument |
+
+### Noch zu tun, in dieser Reihenfolge
+
+1. Ergebnis von Versuch 1 nachprüfen, nach `docs/spikes/01-graph-editor.md` übernehmen, Folgen in `docs/plan/v0.1a.md` (AP10) und `docs/freigabe.md` (Punkt 14) eintragen.
+2. Ergebnis von Versuch 2 nachprüfen, nach `docs/spikes/02-synchronisation.md` übernehmen, Folgen in `docs/architecture/06-speicher.md` (Abschnitt 9), `08-klaerungen.md` (Punkte 15, 16, 26, E) und `docs/freigabe.md` eintragen.
+3. Befunde der Gegenprüfung einarbeiten.
+4. `docs/spikes/README.md` als Überblick über alle Versuche schreiben.
+5. Entwurf der Nachträge für das Konzept-Dokument vorbereiten (für Teil C, erst nach dem Ja des Nutzers eintragen).
+6. Schlusskontrolle: Prüfwerkzeug läuft, alle Verweise zwischen den Dateien stimmen, alles hochgeladen.
+7. Teil C vorbereiten: kurze Zusammenfassung für den Nutzer.
 
 ### Unterbrechung am 20.12.2026 gegen 01:00 UTC
 
