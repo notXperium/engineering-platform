@@ -1,0 +1,97 @@
+# VORSCHLAG - nicht getestet (hier wurde kein Workflow gestartet).
+# Ablegen als .github/workflows/build-testversion.yml im PRIVATEN Repository.
+#
+# Ausloeser: Tag "v*" (z. B. v0.3.0) oder Handstart (Actions -> "Testversion bauen" -> Run workflow).
+# Ergebnis: ein Release als ENTWURF mit
+#   - Mac:     <App>-<Version>-mac-arm64.zip  (Apple-Chip)  und  -mac-x64.zip  (Intel)
+#   - Windows: <App>-<Version>-win-x64.exe    (Installer)
+# Kein Actions-Artefakt: Artefakte zaehlen gegen das 500-MB-Kontingent (GitHub Free),
+# Release-Dateien werden direkt per "gh release upload" angehaengt.
+#
+# Kosten pro Lauf (private Repos): jeder Job wird auf volle Minuten aufgerundet; macOS 0,062 USD/Min,
+# Windows 0,010 USD/Min. Darum nur EIN Mac-Job fuer beide Architekturen.
+
+name: Testversion bauen
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Name der Testversion (z. B. v0.3.0-test1)"
+        required: true
+        default: "v0.0.0-test"
+
+permissions:
+  contents: write   # noetig, um das Release anzulegen und Dateien anzuhaengen
+
+concurrency:
+  group: testversion-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TAG: ${{ github.event.inputs.tag || github.ref_name }}
+  GH_TOKEN: ${{ github.token }}
+
+jobs:
+  entwurf:
+    name: Release-Entwurf anlegen
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Entwurf anlegen (falls noch nicht vorhanden)
+        run: |
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
+          gh release create "$TAG" --repo "$GITHUB_REPOSITORY" \
+            --draft --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Testversion $TAG" \
+            --notes "Automatisch gebaute, UNSIGNIERTE Testversion ($GITHUB_SHA). Anleitung: siehe README."
+
+  mac:
+    name: macOS (Apple-Chip + Intel)
+    needs: entwurf
+    runs-on: macos-15            # arm64-Runner; baut auch die x64-Datei
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # TODO: falls die App vorher kompiliert werden muss (TypeScript): z. B. "npm run build"
+      - run: npm run build --if-present
+      - name: Bauen (ad-hoc signiert, siehe electron-builder.yml)
+        run: npx electron-builder --mac zip --arm64 --x64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"   # kein Schluesselbund-Suchen
+      - name: Pruefen, ob die Signatur intakt ist (bricht ab, wenn defekt)
+        run: |
+          for d in dist/mac-arm64/*.app dist/mac/*.app; do
+            echo "== $d"; codesign --verify --deep --strict --verbose=2 "$d"
+          done
+      - name: An Release anhaengen
+        run: gh release upload "$TAG" dist/*-mac-*.zip --clobber --repo "$GITHUB_REPOSITORY"
+
+  windows:
+    name: Windows (x64)
+    needs: entwurf
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build --if-present
+      - name: Bauen (unsigniert)
+        run: npx electron-builder --win nsis --x64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: An Release anhaengen
+        shell: bash
+        run: gh release upload "$TAG" dist/*-win-x64.exe --clobber --repo "$GITHUB_REPOSITORY"

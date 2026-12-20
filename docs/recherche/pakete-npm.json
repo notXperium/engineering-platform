@@ -1,0 +1,854 @@
+{
+ "electron": {
+  "version": "45.8.2",
+  "license": "MIT",
+  "time.modified": "2026-12-18T07:54:45.001Z",
+  "time.latestVersionPublished": "2026-12-18T04:13:53.593Z",
+  "repository.url": "git+https://github.com/electron/electron.git",
+  "dist-tags": {
+   "unsupported": "2.1.0-unsupported.20180809",
+   "1-8-x": "1.8.8",
+   "1-7-x": "1.7.16",
+   "beta-4-0-x": "4.0.0-beta.11",
+   "beta-3-1-x": "3.1.0-beta.5",
+   "2-0-x": "2.0.18",
+   "3-0-x": "3.0.16",
+   "4-0-x": "4.0.8",
+   "beta-5-0-x": "5.0.0-beta.9",
+   "4-1-x": "4.1.5",
+   "3-1-x": "3.1.12",
+   "beta-6-0-x": "6.0.0-beta.15",
+   "6-0-x": "6.0.12",
+   "beta-7-0-x": "7.0.0-beta.7",
+   "4-2-x": "4.2.12",
+   "7-0-x": "7.0.1",
+   "5-0-x": "5.0.13",
+   "beta-8-x-y": "8.0.0-beta.9",
+   "7-1-x": "7.1.14",
+   "7-2-x": "7.2.4",
+   "beta-9-x-y": "9.0.0-beta.24",
+   "6-1-x": "6.1.12",
+   "beta-10-x-y": "10.0.0-beta.25",
+   "7-3-x": "7.3.3",
+   "beta-11-x-y": "11.0.0-beta.23",
+   "8-x-y": "8.5.5",
+   "beta-12-x-y": "12.0.0-beta.31",
+   "9-x-y": "9.4.4",
+   "origin/11-x-y": "11.4.0",
+   "beta-13-x-y": "13.0.0-beta.28",
+   "10-x-y": "10.4.7",
+   "alpha-15-x-y": "15.0.0-alpha.10",
+   "beta-14-x-y": "14.0.0-beta.25",
+   "11-x-y": "11.5.0",
+   "beta-15-x-y": "15.0.0-beta.7",
+   "alpha-16-x-y": "16.0.0-alpha.9",
+   "beta-16-x-y": "16.0.0-beta.9",
+   "12-x-y": "12.2.3",
+   "alpha-17-x-y": "17.0.0-alpha.6",
+   "beta-17-x-y": "17.0.0-beta.9",
+   "13-x-y": "13.6.9",
+   "alpha-18-x-y": "18.0.0-alpha.5",
+   "beta-18-x-y": "18.0.0-beta.6",
+   "14-x-y": "14.2.9",
+   "alpha-19-x-y": "19.0.0-alpha.5",
+   "beta-19-x-y": "19.0.0-beta.8",
+   "15-x-y": "15.5.7",
+   "16-x-y": "16.2.8",
+   "alpha-20-x-y": "20.0.0-alpha.7",
+   "beta-20-x-y": "20.0.0-beta.13",
+   "17-x-y": "17.4.11",
+   "alpha-21-x-y": "21.0.0-alpha.6",
+   "beta-21-x-y": "21.0.0-beta.8",
+   "18-x-y": "18.3.15",
+   "alpha-22-x-y": "22.0.0-alpha.8",
+   "beta-22-x-y": "22.0.0-beta.8",
+   "19-x-y": "19.1.9",
+   "alpha-23-x-y": "23.0.0-alpha.3",
+   "beta-23-x-y": "23.0.0-beta.8",
+   "20-x-y": "20.3.12",
+   "alpha-24-x-y": "24.0.0-alpha.7",
+   "beta-24-x-y": "24.0.0-beta.7",
+   "21-x-y": "21.4.4",
+   "alpha-25-x-y": "25.0.0-alpha.6",
+   "beta-25-x-y": "25.0.0-beta.8",
+   "alpha-26-x-y": "26.0.0-alpha.8",
+   "beta-26-x-y": "26.0.0-beta.12",
+   "23-x-y": "23.3.13",
+   "alpha-27-x-y": "27.0.0-alpha.6",
+   "beta-27-x-y": "27.0.0-beta.9",
+   "22-x-y": "22.3.27",
+   "24-x-y": "24.8.8",
+   "alpha-28-x-y": "28.0.0-alpha.7",
+   "beta-28-x-y": "28.0.0-beta.11",
+   "25-x-y": "25.9.8",
+   "alpha-29-x-y": "29.0.0-alpha.11",
+   "beta-29-x-y": "29.0.0-beta.12",
+   "26-x-y": "26.6.10",
+   "alpha-30-x-y": "30.0.0-alpha.7",
+   "beta-30-x-y": "30.0.0-beta.8",
+   "27-x-y": "27.3.11",
+   "alpha-31-x-y": "31.0.0-alpha.5",
+   "28-x-y": "28.3.3",
+   "beta-31-x-y": "31.0.0-beta.10",
+   "alpha-32-x-y": "32.0.0-alpha.10",
+   "beta-32-x-y": "32.0.0-beta.7",
+   "29-x-y": "29.4.6",
+   "30-x-y": "30.5.1",
+   "alpha-33-x-y": "33.0.0-alpha.6",
+   "beta-33-x-y": "33.0.0-beta.11",
+   "alpha-34-x-y": "34.0.0-alpha.9",
+   "beta-34-x-y": "34.0.0-beta.16",
+   "31-x-y": "31.7.7",
+   "alpha-35-x-y": "35.0.0-alpha.5",
+   "beta-35-x-y": "35.0.0-beta.13",
+   "32-x-y": "32.3.3",
+   "alpha-36-x-y": "36.0.0-alpha.6",
+   "beta-36-x-y": "36.0.0-beta.9",
+   "33-x-y": "33.4.11",
+   "alpha-37-x-y": "37.0.0-alpha.7",
+   "34-x-y": "34.5.8",
+   "beta-37-x-y": "37.0.0-beta.9",
+   "alpha-38-x-y": "38.0.0-alpha.13",
+   "35-x-y": "35.7.5",
+   "beta-38-x-y": "38.0.0-beta.11",
+   "alpha-39-x-y": "39.0.0-alpha.9",
+   "36-x-y": "36.9.5",
+   "beta-39-x-y": "39.0.0-beta.5",
+   "alpha-40-x-y": "40.0.0-alpha.8",
+   "37-x-y": "37.10.3",
+   "beta-40-x-y": "40.0.0-beta.9",
+   "alpha-41-x-y": "41.0.0-alpha.6",
+   "beta-41-x-y": "41.0.0-beta.8",
+   "38-x-y": "38.8.6",
+   "alpha-42-x-y": "42.0.0-alpha.6",
+   "beta-42-x-y": "42.0.0-beta.8",
+   "39-x-y": "39.8.10",
+   "alpha-43-x-y": "43.0.0-alpha.7",
+   "beta-43-x-y": "43.0.0-beta.8",
+   "40-x-y": "40.10.6",
+   "alpha-44-x-y": "44.0.0-alpha.9",
+   "beta-44-x-y": "44.0.0-beta.6",
+   "41-x-y": "41.10.7",
+   "alpha-45-x-y": "45.0.0-alpha.16",
+   "beta-45-x-y": "45.0.0-beta.7",
+   "42-x-y": "42.11.18",
+   "alpha-46-x-y": "46.0.0-alpha.16",
+   "alpha": "46.0.0-alpha.16",
+   "44-x-y": "44.13.3",
+   "beta": "46.0.0-beta.6",
+   "beta-46-x-y": "46.0.0-beta.6",
+   "43-x-y": "43.10.1",
+   "latest": "45.8.2",
+   "45-x-y": "45.8.2"
+  }
+ },
+ "react": {
+  "version": "19.3.1",
+  "license": "MIT",
+  "time.modified": "2026-12-18T16:21:13.385Z",
+  "time.latestVersionPublished": "2026-10-14T16:47:15.290Z",
+  "repository.url": "git+https://github.com/react/react.git",
+  "dist-tags": {
+   "beta": "19.0.0-beta-26f2496093-20240514",
+   "rc": "19.0.0-rc.1",
+   "next": "19.3.0-canary-d5736f09-20260507",
+   "latest": "19.3.1",
+   "backport": "19.1.10",
+   "experimental": "0.0.0-experimental-ad68f00c-20261219",
+   "canary": "19.3.0-canary-ad68f00c-20261219"
+  }
+ },
+ "react-dom": {
+  "version": "19.3.1",
+  "license": "MIT",
+  "time.modified": "2026-12-18T16:21:25.563Z",
+  "time.latestVersionPublished": "2026-10-14T16:49:10.081Z",
+  "repository.url": "git+https://github.com/react/react.git",
+  "dist-tags": {
+   "beta": "19.0.0-beta-26f2496093-20240514",
+   "rc": "19.0.0-rc.1",
+   "next": "19.3.0-canary-d5736f09-20260507",
+   "latest": "19.3.1",
+   "backport": "19.1.10",
+   "experimental": "0.0.0-experimental-ad68f00c-20261219",
+   "canary": "19.3.0-canary-ad68f00c-20261219"
+  }
+ },
+ "vite": {
+  "version": "8.4.4",
+  "license": "MIT",
+  "time.modified": "2026-12-15T11:32:38.694Z",
+  "time.latestVersionPublished": "2026-12-15T11:32:38.322Z",
+  "repository.url": "git+https://github.com/vitejs/vite.git",
+  "dist-tags": {
+   "alpha": "6.0.0-alpha.24",
+   "previous": "6.4.6",
+   "beta": "8.4.0-beta.2",
+   "latest": "8.4.4"
+  }
+ },
+ "@vitejs/plugin-react": {
+  "version": "6.3.1",
+  "license": "MIT",
+  "time.modified": "2026-12-02T07:43:17.251Z",
+  "time.latestVersionPublished": "2026-12-02T07:43:16.887Z",
+  "repository.url": "git+https://github.com/vitejs/vite-plugin-react.git",
+  "dist-tags": {
+   "alpha": "3.0.0-alpha.2",
+   "beta": "6.0.0-beta.0",
+   "latest": "6.3.1"
+  }
+ },
+ "@xyflow/react": {
+  "version": "13.1.0",
+  "license": "MIT",
+  "time.modified": "2026-12-10T14:27:04.733Z",
+  "time.latestVersionPublished": "2026-12-10T14:27:04.263Z",
+  "repository.url": "git+https://github.com/xyflow/xyflow.git",
+  "dist-tags": {
+   "next": "13.0.0-next.4",
+   "latest": "13.1.0"
+  }
+ },
+ "reactflow": {
+  "version": "11.11.4",
+  "license": "MIT",
+  "time.modified": "2024-06-20T11:31:29.959Z",
+  "time.latestVersionPublished": "2024-06-20T11:31:29.797Z",
+  "repository.url": "git+https://github.com/xyflow/xyflow.git",
+  "dist-tags": {
+   "next": "11.4.0-next.1",
+   "latest": "11.11.4"
+  }
+ },
+ "elkjs": {
+  "version": "0.12.2",
+  "license": "EPL-2.0 OR GPL-3.0-or-later",
+  "time.modified": "2026-11-25T15:11:41.095Z",
+  "time.latestVersionPublished": "2026-11-25T15:11:40.690Z",
+  "repository.url": "git+https://github.com/kieler/elkjs.git",
+  "dist-tags": {
+   "latest": "0.12.2"
+  }
+ },
+ "@tanstack/react-table": {
+  "version": "9.3.1",
+  "license": "MIT",
+  "time.modified": "2026-10-12T16:50:45.239Z",
+  "time.latestVersionPublished": "2026-10-12T16:50:44.806Z",
+  "repository.url": "https://github.com/TanStack/table.git",
+  "dist-tags": {
+   "alpha": "9.0.0-alpha.54",
+   "beta": "9.0.0-beta.80",
+   "latest": "9.3.1"
+  }
+ },
+ "@tanstack/react-virtual": {
+  "version": "3.15.4",
+  "license": "MIT",
+  "time.modified": "2026-12-18T17:11:04.351Z",
+  "time.latestVersionPublished": "2026-12-18T17:11:03.955Z",
+  "repository.url": "git+https://github.com/TanStack/virtual.git",
+  "dist-tags": {
+   "alpha": "3.0.0-alpha.2",
+   "beta": "3.0.0-beta.68",
+   "latest": "3.15.4"
+  }
+ },
+ "radix-ui": {
+  "version": "1.9.1",
+  "license": "MIT",
+  "time.modified": "2026-12-17T23:31:02.140Z",
+  "time.latestVersionPublished": "2026-12-17T23:31:01.826Z",
+  "repository.url": "git+https://github.com/radix-ui/primitives.git",
+  "dist-tags": {
+   "latest": "1.9.1",
+   "next": "1.9.1-rc.1797523679318"
+  }
+ },
+ "@radix-ui/react-dialog": {
+  "version": "1.3.6",
+  "license": "MIT",
+  "time.modified": "2026-12-17T23:30:19.423Z",
+  "time.latestVersionPublished": "2026-12-17T23:30:19.096Z",
+  "repository.url": "git+https://github.com/radix-ui/primitives.git",
+  "dist-tags": {
+   "latest": "1.3.6",
+   "next": "1.3.6-rc.1797523679318"
+  }
+ },
+ "cmdk": {
+  "version": "1.1.1",
+  "license": "MIT",
+  "time.modified": "2025-08-27T19:56:17.142Z",
+  "time.latestVersionPublished": "2025-03-14T19:21:16.194Z",
+  "repository.url": "git+https://github.com/pacocoursey/cmdk.git",
+  "dist-tags": {
+   "beta": "1.0.3-beta.0",
+   "latest": "1.1.1"
+  }
+ },
+ "react-resizable-panels": {
+  "version": "4.27.5",
+  "license": "MIT",
+  "time.modified": "2026-12-17T01:46:19.349Z",
+  "time.latestVersionPublished": "2026-12-17T01:46:19.181Z",
+  "repository.url": "git+https://github.com/bvaughn/react-resizable-panels.git",
+  "dist-tags": {
+   "next": "1.0.0",
+   "issue-297": "2.0.8-rc.1",
+   "alpha": "4.7.1-alpha.1",
+   "latest": "4.27.5"
+  }
+ },
+ "dockview": {
+  "version": "8.11.1",
+  "license": "MIT",
+  "time.modified": "2026-12-03T22:58:49.083Z",
+  "time.latestVersionPublished": "2026-12-03T22:58:48.767Z",
+  "repository.url": "git+https://github.com/dockview/dockview.git",
+  "dist-tags": {
+   "experimental": "0.0.0-experimental-0193732ed-20260807",
+   "latest": "8.11.1"
+  }
+ },
+ "zustand": {
+  "version": "5.1.0",
+  "license": "MIT",
+  "time.modified": "2026-11-06T14:07:48.696Z",
+  "time.latestVersionPublished": "2026-11-06T14:07:48.019Z",
+  "repository.url": "git+https://github.com/pmndrs/zustand.git",
+  "dist-tags": {
+   "latest": "5.1.0"
+  }
+ },
+ "zod": {
+  "version": "4.6.7",
+  "license": "MIT",
+  "time.modified": "2026-12-12T03:21:12.710Z",
+  "time.latestVersionPublished": "2026-10-12T16:29:37.778Z",
+  "repository.url": "git+https://github.com/colinhacks/zod.git",
+  "dist-tags": {
+   "next": "3.25.0-beta.20250519T094321",
+   "alpha": "3.25.68-alpha.11",
+   "beta": "4.1.13-beta.0",
+   "canary": "4.5.0-canary.20260828T171753",
+   "latest": "4.6.7"
+  }
+ },
+ "codemirror": {
+  "version": "6.0.2",
+  "license": "MIT",
+  "time.modified": "2026-02-07T07:45:37.303Z",
+  "time.latestVersionPublished": "2025-06-19T11:48:48.519Z",
+  "repository.url": "git+https://github.com/codemirror/basic-setup.git",
+  "dist-tags": {
+   "latest": "6.0.2",
+   "version5": "5.65.21"
+  }
+ },
+ "@codemirror/state": {
+  "version": "6.7.6",
+  "license": "MIT",
+  "time.modified": "2026-09-22T07:21:29.942Z",
+  "time.latestVersionPublished": "2026-09-22T07:21:29.712Z",
+  "repository.url": "git+https://code.haverbeke.berlin/codemirror/state.git",
+  "dist-tags": {
+   "latest": "6.7.6"
+  }
+ },
+ "@codemirror/view": {
+  "version": "6.44.3",
+  "license": "MIT",
+  "time.modified": "2026-12-10T15:43:32.425Z",
+  "time.latestVersionPublished": "2026-12-10T15:43:31.895Z",
+  "repository.url": "git+https://code.haverbeke.berlin/codemirror/view.git",
+  "dist-tags": {
+   "edit-context": "6.26.4-edit-context.1",
+   "beta": "6.39.0-beta.5",
+   "latest": "6.44.3"
+  }
+ },
+ "dugite": {
+  "version": "3.3.4",
+  "license": "MIT",
+  "time.modified": "2026-12-14T17:07:50.789Z",
+  "time.latestVersionPublished": "2026-12-14T17:07:50.469Z",
+  "repository.url": "git+https://github.com/desktop/dugite.git",
+  "dist-tags": {
+   "beta": "1.88.2-beta.0",
+   "next": "3.0.0-rc13",
+   "latest": "3.3.4"
+  }
+ },
+ "@octokit/rest": {
+  "version": "22.0.1",
+  "license": "MIT",
+  "time.modified": "2026-07-24T15:24:17.702Z",
+  "time.latestVersionPublished": "2025-10-31T20:59:36.519Z",
+  "repository.url": "git+https://github.com/octokit/rest.js.git",
+  "dist-tags": {
+   "deprecations-for-v16": "15.18.1",
+   "release-15.x": "15.18.3",
+   "release-17.x": "17.11.0",
+   "release-16.x": "16.43.2",
+   "release-18.x": "18.12.0",
+   "release-19.x": "19.0.13",
+   "beta": "21.0.0-beta.4",
+   "release-21.x": "21.1.1",
+   "release-20.x": "20.1.2",
+   "latest": "22.0.1"
+  }
+ },
+ "@octokit/auth-oauth-device": {
+  "version": "8.0.5",
+  "license": "MIT",
+  "time.modified": "2026-08-30T21:25:32.850Z",
+  "time.latestVersionPublished": "2026-08-30T21:25:32.488Z",
+  "repository.url": "git+https://github.com/octokit/auth-oauth-device.js.git",
+  "dist-tags": {
+   "release-4.x": "4.0.5",
+   "beta": "7.0.0-beta.2",
+   "release-6.x": "6.1.0",
+   "latest": "8.0.5"
+  }
+ },
+ "@parcel/watcher": {
+  "version": "2.6.0",
+  "license": "MIT",
+  "time.modified": "2026-07-20T05:38:07.689Z",
+  "time.latestVersionPublished": "2026-07-20T05:38:07.544Z",
+  "repository.url": "git+https://github.com/parcel-bundler/watcher.git",
+  "dist-tags": {
+   "latest": "2.6.0"
+  }
+ },
+ "minisearch": {
+  "version": "7.2.0",
+  "license": "MIT",
+  "time.modified": "2025-09-16T12:42:12.633Z",
+  "time.latestVersionPublished": "2025-09-16T12:42:12.453Z",
+  "repository.url": "https://github.com/lucaong/minisearch.git",
+  "dist-tags": {
+   "next": "5.0.0-beta1",
+   "latest": "7.2.0"
+  }
+ },
+ "pdfjs-dist": {
+  "version": "6.5.438",
+  "license": "Apache-2.0",
+  "time.modified": "2026-11-01T18:22:21.998Z",
+  "time.latestVersionPublished": "2026-11-01T18:22:21.690Z",
+  "repository.url": "git+https://github.com/mozilla/pdf.js.git",
+  "dist-tags": {
+   "latest": "6.5.438"
+  }
+ },
+ "three": {
+  "version": "0.187.0",
+  "license": "MIT",
+  "time.modified": "2026-10-30T08:09:24.667Z",
+  "time.latestVersionPublished": "2026-10-30T08:09:24.504Z",
+  "repository.url": "git+https://github.com/mrdoob/three.js.git",
+  "dist-tags": {
+   "latest": "0.187.0"
+  }
+ },
+ "occt-import-js": {
+  "version": "0.0.23",
+  "license": "LGPL-2.1",
+  "time.modified": "2024-12-03T07:01:11.392Z",
+  "time.latestVersionPublished": "2024-12-03T07:01:11.204Z",
+  "repository.url": "git+https://github.com/kovacsv/occt-import-js.git",
+  "dist-tags": {
+   "latest": "0.0.23"
+  }
+ },
+ "opencascade.js": {
+  "version": "1.1.1",
+  "license": "LGPL-2.1-only",
+  "time.modified": "2023-03-23T11:48:51.099Z",
+  "time.latestVersionPublished": "2020-09-27T06:39:09.279Z",
+  "repository.url": "https://github.com/donalffons/opencascade.js.git",
+  "dist-tags": {
+   "latest": "1.1.1",
+   "beta": "2.0.0-beta.b5ff984"
+  }
+ },
+ "vitest": {
+  "version": "5.1.2",
+  "license": "MIT",
+  "time.modified": "2026-12-16T10:40:35.139Z",
+  "time.latestVersionPublished": "2026-11-25T11:52:10.118Z",
+  "repository.url": "git+https://github.com/vitest-dev/vitest.git",
+  "dist-tags": {
+   "V3": "3.2.7",
+   "rc": "5.0.0-rc.4",
+   "V4": "4.1.12",
+   "latest": "5.1.2",
+   "beta": "5.2.0-beta.3"
+  }
+ },
+ "fast-check": {
+  "version": "5.0.1",
+  "license": "MIT",
+  "time.modified": "2026-12-17T07:49:09.060Z",
+  "time.latestVersionPublished": "2026-12-17T07:49:08.778Z",
+  "repository.url": "git+https://github.com/dubzzz/fast-check.git",
+  "dist-tags": {
+   "next": "5.0.0-beta.2",
+   "latest": "5.0.1",
+   "legacy": "4.11.1"
+  }
+ },
+ "playwright": {
+  "version": "1.66.1",
+  "license": "Apache-2.0",
+  "time.modified": "2026-12-19T05:19:10.058Z",
+  "time.latestVersionPublished": "2026-12-17T23:43:04.519Z",
+  "repository.url": "git+https://github.com/microsoft/playwright.git",
+  "dist-tags": {
+   "rc": "1.18.0-rc1",
+   "beta": "1.66.0-beta-1797548724000",
+   "latest": "1.66.1",
+   "next": "1.67.0-alpha-2026-12-19"
+  }
+ },
+ "@playwright/test": {
+  "version": "1.66.1",
+  "license": "Apache-2.0",
+  "time.modified": "2026-12-19T05:19:17.472Z",
+  "time.latestVersionPublished": "2026-12-17T23:42:38.333Z",
+  "repository.url": "git+https://github.com/microsoft/playwright.git",
+  "dist-tags": {
+   "rc": "1.18.0-rc1",
+   "beta": "1.66.0-beta-1797548503000",
+   "latest": "1.66.1",
+   "next": "1.67.0-alpha-2026-12-19"
+  }
+ },
+ "electron-vite": {
+  "version": "6.0.0",
+  "license": "MIT",
+  "time.modified": "2026-10-14T16:05:05.896Z",
+  "time.latestVersionPublished": "2026-10-14T16:05:05.464Z",
+  "repository.url": "git+https://github.com/alex8088/electron-vite.git",
+  "dist-tags": {
+   "alpha": "1.0.0-alpha.3",
+   "latest": "6.0.0",
+   "beta": "6.0.0-beta.8"
+  }
+ },
+ "electron-builder": {
+  "version": "26.18.0",
+  "license": "MIT",
+  "time.modified": "2026-12-18T18:07:32.319Z",
+  "time.latestVersionPublished": "2026-10-20T21:24:08.041Z",
+  "repository.url": "git+https://github.com/electron-userland/electron-builder.git",
+  "dist-tags": {
+   "latest": "26.18.0",
+   "v26": "26.18.1",
+   "next": "27.0.0-alpha.18"
+  }
+ },
+ "electron-updater": {
+  "version": "6.8.11",
+  "license": "MIT",
+  "time.modified": "2026-12-18T18:09:18.620Z",
+  "time.latestVersionPublished": "2026-10-20T21:25:16.751Z",
+  "repository.url": "git+https://github.com/electron-userland/electron-builder.git",
+  "dist-tags": {
+   "latest": "6.8.11",
+   "v26": "6.8.12",
+   "next": "7.0.0-alpha.17"
+  }
+ },
+ "@electron-forge/cli": {
+  "version": "8.1.2",
+  "license": "MIT",
+  "time.modified": "2026-12-17T00:59:18.469Z",
+  "time.latestVersionPublished": "2026-12-17T00:59:18.109Z",
+  "repository.url": "git+https://github.com/electron/forge.git",
+  "dist-tags": {
+   "alpha": "8.0.0-alpha.10",
+   "latest": "8.1.2"
+  }
+ },
+ "pnpm": {
+  "version": "12.30.1",
+  "license": "MIT",
+  "time.modified": "2026-12-18T09:58:55.872Z",
+  "time.latestVersionPublished": "2026-12-17T08:34:04.570Z",
+  "repository.url": "https://github.com/pnpm/pnpm",
+  "dist-tags": {
+   "latest-1": "1.43.1",
+   "latest-2": "2.25.7",
+   "latest-3": "3.8.1",
+   "latest-4": "4.14.4",
+   "latest-5": "5.18.10",
+   "dev": "6.23.7-202112041634",
+   "pr4475": "0.0.0-pr4475.1",
+   "latest-6": "6.35.1",
+   "next-6": "6.35.1",
+   "latest-7": "7.33.5",
+   "next-7": "7.33.7",
+   "next-8": "8.15.9",
+   "latest-8": "8.15.9",
+   "next-9": "9.15.9",
+   "latest-9": "9.15.9",
+   "latest": "12.30.1",
+   "next-10": "10.34.10",
+   "latest-10": "10.34.10",
+   "next-11": "11.29.1",
+   "latest-11": "11.29.1",
+   "next-13": "13.0.0-alpha.0",
+   "next-12": "12.30.1",
+   "latest-12": "12.30.1"
+  }
+ },
+ "dependency-cruiser": {
+  "version": "18.9.1",
+  "license": "MIT",
+  "time.modified": "2026-12-08T19:19:22.679Z",
+  "time.latestVersionPublished": "2026-12-08T19:19:22.343Z",
+  "repository.url": "git+https://github.com/sverweij/dependency-cruiser.git",
+  "dist-tags": {
+   "version-10": "10.9.0",
+   "beta": "18.8.0-beta-2",
+   "latest": "18.9.1"
+  }
+ },
+ "typescript": {
+  "version": "7.1.2",
+  "license": "Apache-2.0",
+  "time.modified": "2026-12-17T21:07:08.096Z",
+  "time.latestVersionPublished": "2026-12-17T21:07:07.951Z",
+  "repository.url": "git+https://github.com/microsoft/TypeScript.git",
+  "dist-tags": {
+   "dev": "3.9.4",
+   "tag-for-publishing-older-releases": "4.1.6",
+   "insiders": "4.6.2-insiders.20220225",
+   "latest": "7.1.2",
+   "beta": "7.1.0-beta",
+   "rc": "7.1.1-rc",
+   "next": "7.2.0-dev.20261217.1"
+  }
+ },
+ "ulid": {
+  "version": "3.0.2",
+  "license": "MIT",
+  "time.modified": "2025-11-30T20:02:50.910Z",
+  "time.latestVersionPublished": "2025-11-30T20:02:50.707Z",
+  "repository.url": "git+https://github.com/ulid/javascript.git",
+  "dist-tags": {
+   "latest": "3.0.2"
+  }
+ },
+ "ulidx": {
+  "version": "2.4.1",
+  "license": "MIT",
+  "time.modified": "2024-08-25T18:44:04.176Z",
+  "time.latestVersionPublished": "2024-08-25T18:44:04.012Z",
+  "repository.url": "git+https://github.com/perry-mitchell/ulidx.git",
+  "dist-tags": {
+   "next": "2.0.0-1",
+   "latest": "2.4.1"
+  }
+ },
+ "@base-ui/react": {
+  "version": "1.10.0",
+  "license": "MIT",
+  "time.modified": "2026-12-18T12:50:31.731Z",
+  "time.latestVersionPublished": "2026-12-18T12:50:31.446Z",
+  "repository.url": "git+https://github.com/mui/base-ui.git",
+  "dist-tags": {
+   "latest": "1.10.0"
+  }
+ },
+ "react-aria-components": {
+  "version": "1.23.0",
+  "license": "Apache-2.0",
+  "time.modified": "2026-12-02T17:17:04.704Z",
+  "time.latestVersionPublished": "2026-12-02T17:17:04.513Z",
+  "repository.url": "git+https://github.com/adobe/react-spectrum.git",
+  "dist-tags": {
+   "nightly": "3.0.0-nightly-2691598d3-261008",
+   "latest": "1.23.0"
+  }
+ },
+ "isomorphic-git": {
+  "version": "1.45.14",
+  "license": "MIT",
+  "time.modified": "2026-12-17T11:48:50.681Z",
+  "time.latestVersionPublished": "2026-12-17T11:48:50.497Z",
+  "repository.url": "git+https://github.com/isomorphic-git/isomorphic-git.git",
+  "dist-tags": {
+   "beta": "1.0.0-beta.36",
+   "latest": "1.45.14"
+  }
+ },
+ "i18next": {
+  "version": "27.2.15",
+  "license": "MIT",
+  "time.modified": "2026-12-18T09:55:21.111Z",
+  "time.latestVersionPublished": "2026-12-18T09:55:20.913Z",
+  "repository.url": "git+https://github.com/i18next/i18next.git",
+  "dist-tags": {
+   "latest": "27.2.15"
+  }
+ },
+ "xxhash-wasm": {
+  "version": "1.1.0",
+  "license": "MIT",
+  "time.modified": "2024-11-19T13:42:23.448Z",
+  "time.latestVersionPublished": "2024-11-19T13:42:23.295Z",
+  "repository.url": "git+https://github.com/jungomi/xxhash-wasm.git",
+  "dist-tags": {
+   "latest": "1.1.0"
+  }
+ },
+ "hash-wasm": {
+  "version": "4.13.0",
+  "license": "MIT",
+  "time.modified": "2026-11-07T15:04:18.793Z",
+  "time.latestVersionPublished": "2026-11-07T15:04:18.613Z",
+  "repository.url": "git+https://github.com/Daninet/hash-wasm.git",
+  "dist-tags": {
+   "latest": "4.13.0"
+  }
+ },
+ "blake3": {
+  "version": "3.0.0",
+  "license": "MIT",
+  "time.modified": "2022-10-09T05:30:27.640Z",
+  "time.latestVersionPublished": "2022-10-09T05:30:27.380Z",
+  "repository.url": "git+https://github.com/connor4312/blake3.git",
+  "dist-tags": {
+   "latest": "3.0.0",
+   "beta": "1.2.0-0"
+  }
+ },
+ "@node-rs/xxhash": {
+  "version": "1.7.8",
+  "license": "MIT",
+  "time.modified": "2026-09-10T06:00:40.581Z",
+  "time.latestVersionPublished": "2026-09-10T06:00:39.685Z",
+  "repository.url": "git+https://github.com/napi-rs/node-rs.git",
+  "dist-tags": {
+   "depracated": "1.1.2",
+   "latest": "1.7.8"
+  }
+ },
+ "xlsx": {
+  "version": "0.18.5",
+  "license": "Apache-2.0",
+  "time.modified": "2026-07-17T17:10:14.042Z",
+  "time.latestVersionPublished": "2022-03-24T14:23:09.623Z",
+  "repository.url": "git://github.com/SheetJS/sheetjs.git",
+  "dist-tags": {
+   "latest": "0.18.5"
+  }
+ },
+ "exceljs": {
+  "version": "4.4.0",
+  "license": "MIT",
+  "time.modified": "2024-12-20T09:47:37.162Z",
+  "time.latestVersionPublished": "2023-10-19T19:49:55.669Z",
+  "repository.url": "git+https://github.com/exceljs/exceljs.git",
+  "dist-tags": {
+   "beta": "0.4.8",
+   "latest": "4.4.0",
+   "prerelease": "4.4.1-prerelease.0"
+  }
+ },
+ "@electron/rebuild": {
+  "version": "4.2.1",
+  "license": "MIT",
+  "time.modified": "2026-10-06T22:35:19.539Z",
+  "time.latestVersionPublished": "2026-10-06T22:35:19.105Z",
+  "repository.url": "git+https://github.com/electron/rebuild.git",
+  "dist-tags": {
+   "latest": "4.2.1"
+  }
+ },
+ "@electron/fuses": {
+  "version": "2.1.3",
+  "license": "MIT",
+  "time.modified": "2026-06-29T18:04:20.012Z",
+  "time.latestVersionPublished": "2026-06-29T18:04:19.741Z",
+  "repository.url": "git+https://github.com/electron/fuses.git",
+  "dist-tags": {
+   "latest": "2.1.3"
+  }
+ },
+ "occt-wasm": {
+  "version": "5.28.0",
+  "license": "(MIT OR Apache-2.0) AND LGPL-2.1-only WITH OCCT-exception-1.0",
+  "time.modified": "2026-12-15T20:54:19.926Z",
+  "time.latestVersionPublished": "2026-12-15T20:54:19.618Z",
+  "repository.url": "git+https://github.com/andymai/occt-wasm.git",
+  "dist-tags": {
+   "latest": "5.28.0"
+  }
+ },
+ "replicad-opencascadejs": {
+  "version": "1.2.1",
+  "license": "LGPL-2.1-only",
+  "time.modified": "2026-11-06T10:32:51.976Z",
+  "time.latestVersionPublished": "2026-11-06T10:32:51.826Z",
+  "dist-tags": {
+   "latest": "1.2.1"
+  }
+ },
+ "dockview-core": {
+  "version": "8.11.1",
+  "license": "MIT",
+  "time.modified": "2026-12-03T22:58:45.383Z",
+  "time.latestVersionPublished": "2026-12-03T22:58:44.993Z",
+  "repository.url": "git+https://github.com/dockview/dockview.git",
+  "dist-tags": {
+   "experimental": "0.0.0-experimental-0193732ed-20260807",
+   "latest": "8.11.1"
+  }
+ },
+ "electron-store": {
+  "version": "12.0.0",
+  "license": "MIT",
+  "time.modified": "2026-10-12T19:56:36.346Z",
+  "time.latestVersionPublished": "2026-10-12T19:56:36.161Z",
+  "repository.url": "git+https://github.com/sindresorhus/electron-store.git",
+  "dist-tags": {
+   "latest": "12.0.0"
+  }
+ },
+ "@electron/notarize": {
+  "version": "3.1.2",
+  "license": "MIT",
+  "time.modified": "2026-10-09T05:04:58.221Z",
+  "time.latestVersionPublished": "2026-10-09T05:04:57.818Z",
+  "repository.url": "git+https://github.com/electron/notarize.git",
+  "dist-tags": {
+   "latest": "3.1.2"
+  }
+ },
+ "@electron/osx-sign": {
+  "version": "2.7.2",
+  "license": "BSD-2-Clause",
+  "time.modified": "2026-10-25T22:10:40.801Z",
+  "time.latestVersionPublished": "2026-10-25T22:10:40.479Z",
+  "repository.url": "git+https://github.com/electron/osx-sign.git",
+  "dist-tags": {
+   "latest": "2.7.2"
+  }
+ },
+ "update-electron-app": {
+  "version": "3.3.0",
+  "license": "MIT",
+  "time.modified": "2026-06-28T22:48:57.453Z",
+  "time.latestVersionPublished": "2026-06-28T22:48:57.165Z",
+  "repository.url": "git+https://github.com/electron/update-electron-app.git",
+  "dist-tags": {
+   "latest": "3.3.0"
+  }
+ }
+}

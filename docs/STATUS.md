@@ -57,9 +57,9 @@ Agenten, die bei einer weiteren Unterbrechung fortzusetzen sind (Arbeitsverzeich
 | Versuch 3 Umbenannte Dateien | `/home/user/work/spikes/rename` | `spike-rename` |
 | Probelauf Testversion | `/home/user/work/spikes/testbuild` | `spike-testbuild` |
 
-### Berichte der Agenten (Rohmaterial, außerhalb des Repositorys)
+### Berichte der Agenten
 
-`/home/user/work/research/`: `pakete.md`, `github.md`, `ki-fusion.md`, `testversionen.md`, `anbindungen.md`, `beispielprojekt.md`.
+Die unveränderten Berichte mit allen Quellen liegen im Repository unter `docs/recherche/`, der Bericht zur Suche nach dem Beispielprojekt unter `docs/handmodell/vorlagen-bericht.md`, die Berichte der Versuche unter `docs/spikes/`.
 
 ### Selbst nachgeprüft
 
