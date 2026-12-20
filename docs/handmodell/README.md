@@ -64,6 +64,33 @@ Erwartet: `Ergebnis: gueltig, in deterministischer Schreibweise.`
 
 Die Dateien wurden aus der lesbaren Quelle `tools/handmodell-check/src/tangara.ts` erzeugt (`node src/build.ts`). Maßgeblich sind ab jetzt die Dateien in `projekt/`.
 
+### Welche Module das Beispielprojekt benutzt
+
+Frage des Nutzers bei der Freigabe. Die Namen der Module sind die aus dem Konzept-Dokument, Abschnitt „Module und ihre Beiträge“.
+
+**Schon jetzt, mit den 60 Objekten der Stufe v0.1a:**
+
+| Modul | Was vom Beispielprojekt darin liegt |
+| --- | --- |
+| Architecture | 22 Elemente (das Gerät, zwei Platinen, ihre Bauteile, Display, Akkus, Gehäuse, zwei Firmwares), 13 Schnittstellen, 7 Funktionen, der Systemgraph |
+| Requirements | 11 Anforderungen und ihre Verknüpfungen zu Elementen und Funktionen |
+| Grundausstattung, die zu keinem abschaltbaren Modul gehört | 3 Notizen, 2 gespeicherte Ansichten, 2 Varianten (die zwei Akkus) |
+
+In der Projektdatei ist kein Fachmodul eingeschaltet und kein Kernmodul ausgeblendet.
+
+**Mit den späteren Stufen kommt aus der Vorlage dazu** (Vorrat in Abschnitt 5):
+
+| Stufe | Modul | Was aus der Vorlage hineinkommt |
+| --- | --- | --- |
+| v0.1b | Resources | Die Dateien: zwei KiCad-Projekte, das Gehäuse in FreeCAD und als STEP, Fertigungszeichnungen, die Stückliste |
+| v0.1c | Configuration | Checkpoints und Verlauf. Ab v0.4 die Bedienung der zwei Akku-Varianten und die Stände der Platine als Baselines |
+| v0.2 | Verification | Testfälle und Testläufe zu den Anforderungen, etwa Laufzeit, Gewicht, Ladestrom. Dazu die Prüfmarkierungen |
+| v0.3 | Architecture (Kleinteile) | Die Bauteile der Stückliste mit Menge, und Summen wie das Gewicht |
+| v0.3 | Engineering Log | Entscheidungen, die in der Vorlage dokumentiert sind, etwa der Wechsel der Pin-Belegung ab Revision 8 |
+| ab v0.5 | Electronics, Mechanical, Software, Hardware | Die fachlichen Sichten: Schaltpläne und Platinen, Gehäuseteile, die zwei Firmware-Repositorys, Hersteller und Typen der Bauteile |
+
+**Wofür die Vorlage nichts hergibt:** Planning (Aufgaben, Meilensteine, Reviews), Issues & Risks, Procurement (Bestellungen, Preise) und Operating System (das Gerät hat nur Firmware, kein Betriebssystem). Die Vorlage ist ein fertiges Gerät, kein laufendes Projekt mit Terminen. Für diese Module braucht das Beispielprojekt in v0.3 und v0.5 ausgedachte Einträge. Das ist für die Tests kein Nachteil, sollte aber bekannt sein.
+
 ## 4. Befunde: Passt das Datenmodell ohne Verrenkung?
 
 Das ist die Frage, an der Stufe 0 gemessen wird. Antwort: Ja, mit einer Erweiterung gegenüber dem Konzept und vier Beobachtungen für spätere Stufen.

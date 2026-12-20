@@ -122,15 +122,26 @@ Die Werte für den Systemgraph stammen aus dem Versuch 1 (`docs/spikes/01-graph-
 
 ## 7. Wo die Tests laufen
 
+Entscheidung des Nutzers (Freigabe, Punkt 10, Möglichkeit C): Das Repository bleibt privat, bei GitHub ist ein Zahlungsmittel hinterlegt, und der Mac ist der wichtigste Rechner des Nutzers.
+
 | Ort | Was | Wann |
 | --- | --- | --- |
 | Arbeitsverzeichnis des Agenten (Linux) | `pnpm check` und `pnpm test`: T1 bis T7, T9 | vor jedem Hochladen |
 | GitHub, Linux | dasselbe, dazu T8 | bei jedem Hochladen in einen Arbeitszweig |
+| GitHub, macOS | T1 bis T9 | bei jedem Zusammenführen in den Zweig der Stufe. Zusätzlich schon im Arbeitszweig, wenn ein Arbeitspaket etwas berührt, das sich auf dem Mac anders verhält: Dateien und Pfade, Fenster, Menüs, Tastenkürzel, Bau der Anwendung |
 | GitHub, Windows | T1 bis T9 | bei jedem Zusammenführen in den Zweig der Stufe |
-| GitHub, macOS | T1 bis T9 | bei jedem Zusammenführen in den Zweig der Stufe |
-| GitHub, alle drei | T10 und Bau der Testversion | vor jeder Testversion |
+| GitHub, alle drei | T10 und Bau der Testversion | vor jeder Testversion, und immer wenn der Nutzer eine Testversion verlangt |
 
-Im privaten Repository sind die Läufe bei GitHub begrenzt, und Mac-Minuten sind etwa zehnmal so teuer wie Linux-Minuten. Die Aufteilung oben hält den Verbrauch klein. Zahlen und Wahlmöglichkeiten stehen in `docs/testversionen.md` und `docs/freigabe.md`.
+Regeln für den Verbrauch:
+
+1. **Der Mac geht vor.** Muss gespart werden, entfällt zuerst ein Lauf auf Windows oder Linux, nie der Mac-Lauf beim Zusammenführen.
+2. Jeder Auftrag hat eine Zeitgrenze (`timeout-minutes`). Ein neuer Lauf bricht den laufenden desselben Zweigs ab (`concurrency` mit `cancel-in-progress`).
+3. Preise, Stand Dezember 2026: Linux 0,006, Windows 0,010, macOS 0,062 US-Dollar je Minute; 12 US-Dollar im Monat sind frei. Ein Bau der Testversion kostet rund 0,35 US-Dollar.
+4. Die leitende Sitzung rechnet am Ende jeder Stufe aus den Laufzeiten der Aufträge, was die Läufe gekostet haben, und trägt es in `docs/STATUS.md` ein. Ist der Freibetrag zu drei Vierteln verbraucht, meldet sie es dem Nutzer. Die Abrechnung selbst kann eine Sitzung nicht einsehen.
+5. Die Ausgabengrenze bei GitHub setzt der Nutzer (`docs/testversionen.md`, Abschnitt 6). Keine Sitzung verlässt sich darauf, dass sie gesetzt ist: Regel 2 gilt immer.
+6. Messungen, die viele Minuten auf dem Mac brauchen und keinen privaten Code enthalten, dürfen weiter in einem öffentlichen Wegwerf-Repository laufen, wo sie nichts kosten.
+
+Was die Tests im Monat kosten, ist erst mit v0.1a messbar. Die Schätzung der Architektur-Sitzung: In einem Monat mit viel Bauarbeit zwischen nichts und rund 15 US-Dollar über dem Freibetrag. Zahlen zum Bau der Testversion stehen in `docs/testversionen.md`.
 
 ## 8. Regeln
 

@@ -492,6 +492,14 @@ Die Markierung wird nicht als Flagge gespeichert. Gespeichert wird, **welchen St
 
 **Bewusste Folge:** Macht der Nutzer eine Änderung wieder rückgängig, stimmt der Fingerabdruck wieder, und die Markierung verschwindet ohne Bestätigung. Das Konzept sagt, eine Markierung werde nur durch eine Bestätigung aufgehoben. Hier gibt es nichts mehr zu prüfen, weil sich nichts geändert hat. Der Punkt steht in `docs/freigabe.md`.
 
+**Grundsatz des Nutzers** (Freigabe am 20.12.2026, Punkte 5 und 12): Geprüft werden muss nur, wenn es etwas zu prüfen gibt, und der Nutzer muss dafür nichts von Hand pflegen. Daran wird jede Regel zur Prüfmarkierung gemessen:
+
+- Die Anwendung rechnet die Markierung selbst. Vom Nutzer kommt nur die Bestätigung per Klick.
+- Nur Änderungen an wirkungsrelevanten Feldern lösen eine Markierung aus. Umbenennen, Status, Phase und Fachgebiet lösen nichts aus.
+- Wird eine Änderung zurückgenommen, verschwindet die Markierung von selbst.
+- Markiert wird nur, was direkt verknüpft ist. Eine Markierung wandert nicht über mehrere Verknüpfungen weiter.
+- Zeigt sich in v0.2 am Beispielprojekt, dass eine Regel Markierungen erzeugt, bei denen es nichts zu prüfen gibt, wird die Regel enger gefasst, nicht dem Nutzer mehr Bestätigen zugemutet.
+
 Wirkungsrelevante Felder je Typ (Vorschlag, wird in v0.2 am Beispielprojekt geprüft):
 
 | Typ | Wirkungsrelevant |

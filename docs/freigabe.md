@@ -6,16 +6,29 @@ Nichts in diesem Zweig ist festgelegt, bevor du zugestimmt hast. Diese Liste nen
 
 - **Teil 1:** 14 Punkte, die sich später nur schwer ändern lassen oder die du selbst entscheiden sollst. Wir gehen sie einzeln durch, das Wichtigste zuerst.
 - **Teil 2:** 3 Fragen, die nur du beantworten kannst.
-- **Teil 3:** 38 Dinge, die sich leicht ändern lassen. Ich habe sie vorläufig entschieden und lege sie dir gesammelt vor.
+- **Teil 3:** 39 Dinge, die sich leicht ändern lassen. Ich habe sie vorläufig entschieden und lege sie dir gesammelt vor.
 - **Teil 4:** Was nach deinem Ja geschieht.
 
 Zu jedem Punkt in Teil 1 steht: worum es geht, welche Möglichkeiten es gibt, meine Empfehlung und was davon abhängt. Sagst du Nein, ändere ich die betroffenen Entwürfe.
+
+## Stand der Freigabe
+
+| Teil | Stand am 20.12.2026 |
+| --- | --- |
+| Teil 1, Punkte 1 bis 9 und 11 bis 14 | **Zugestimmt**, jeweils Möglichkeit A |
+| Teil 1, Punkt 10 | **Zugestimmt, Möglichkeit C:** Das Repository bleibt privat, und bei GitHub wird ein Zahlungsmittel hinterlegt |
+| Teil 2, Fragen F1 bis F3 | Offen. F2 hat sich durch Punkt 10 geändert |
+| Teil 3, L1 bis L39 | Offen. L39 ist neu und folgt aus Punkt 10 |
+
+Solange Teil 2 und Teil 3 offen sind, bleibt der Zweig `stufe-0` ein Entwurf: nichts wird in den Hauptzweig zusammengeführt, und am Konzept-Dokument ändert sich nichts.
 
 ---
 
 ## Teil 1: Schwer umkehrbar oder deine Entscheidung
 
 ### Punkt 1: Das Dateiformat, Version 1
+
+**Entschieden am 20.12.2026: A.**
 
 **Worum es geht:** Wie deine Projekte auf der Platte und bei GitHub gespeichert werden. Alles Weitere baut darauf auf. Eine spätere Änderung ist möglich, braucht dann aber jedes Mal eine Umrechnung aller bestehenden Projekte.
 
@@ -42,6 +55,8 @@ Zu jedem Punkt in Teil 1 steht: worum es geht, welche Möglichkeiten es gibt, me
 
 ### Punkt 2: Verknüpfungen in einer eigenen Datei
 
+**Entschieden am 20.12.2026: A.**
+
 **Worum es geht:** Im Konzept standen die Verknüpfungen eines Objekts in dessen eigener Zeile. Der Entwurf legt alle Verknüpfungen in eine eigene Datei, jede mit eigener Kennung.
 
 **Möglichkeiten:**
@@ -55,6 +70,8 @@ Zu jedem Punkt in Teil 1 steht: worum es geht, welche Möglichkeiten es gibt, me
 
 ### Punkt 3: Eine Schnittstelle darf mehr als zwei Enden haben
 
+**Entschieden am 20.12.2026: A.**
+
 **Worum es geht:** Das Konzept sprach von zwei Enden je Schnittstelle. Du wolltest das am Beispielprojekt prüfen lassen. Ergebnis: Fünf von 13 Schnittstellen haben mehr als zwei Enden, zum Beispiel ein Datenbus mit vier Teilnehmern und eine Stromschiene mit sechs.
 
 **Möglichkeiten:**
@@ -67,6 +84,8 @@ Zu jedem Punkt in Teil 1 steht: worum es geht, welche Möglichkeiten es gibt, me
 **Hängt davon ab:** Datenmodell, Systemgraph. Nachlesen: `docs/handmodell/README.md`, Befund 1.
 
 ### Punkt 4: Der Abgleich zweier Rechner führt von selbst zusammen, wenn sich nichts überschneidet
+
+**Entschieden am 20.12.2026: A.**
 
 **Worum es geht:** Du hast entschieden: Bei einem Konflikt wählst du in v0.1c für das ganze Projekt den Stand eines Rechners (Entscheidung 29). Offen war, ob schon jede beidseitige Änderung als Konflikt zählt.
 
@@ -82,6 +101,8 @@ Ein Versuch hat gezeigt, dass das Zusammenführen technisch geht und schnell gen
 **Hängt davon ab:** Umfang von v0.1c. Nachlesen: `docs/architecture/08-klaerungen.md`, Punkt 16.
 
 ### Punkt 5: „Zu prüfen“ wird berechnet, nicht gespeichert
+
+**Entschieden am 20.12.2026: A**, mit dem Zusatz des Nutzers: „wenn ich nicht selber irgendwas machen muss“. Das ist so: Die Anwendung rechnet die Markierung selbst. Vom Nutzer kommt nur die Bestätigung per Klick, wie im Konzept schon vorgesehen.
 
 **Worum es geht:** Ändert sich ein Element, sollen seine Verknüpfungen als „zu prüfen“ gelten, bis du sie bestätigst. Im Konzept stand, die Markierung werde beim Sichern gesetzt. Der Entwurf speichert stattdessen, welchen Stand du zuletzt bestätigt hast, und rechnet die Markierung daraus aus. Für dich sieht beides gleich aus.
 
@@ -101,6 +122,8 @@ Zwei Folgen von A, die du kennen solltest:
 
 ### Punkt 6: Der Aufbau des Codes
 
+**Entschieden am 20.12.2026: A.**
+
 **Worum es geht:** In welche Teile der Code zerfällt und welcher Teil welchen benutzen darf. Dir ist wichtig, dass die Architektur beim Bau eingehalten wird. Dafür sorgt dieser Aufbau zusammen mit einer automatischen Prüfung: Ein verbotener Zugriff lässt den Bau scheitern.
 
 **Was der Entwurf festlegt:**
@@ -115,6 +138,8 @@ Zwei Folgen von A, die du kennen solltest:
 **Hängt davon ab:** jedes Arbeitspaket. Nachlesen: `docs/architecture/04-code-aufbau.md`.
 
 ### Punkt 7: Welche Dateien als „große Dateien“ laufen
+
+**Entschieden am 20.12.2026: A.**
 
 **Worum es geht:** Du hast entschieden, dass große Binärdateien über Git LFS laufen (Entscheidung 3). Was einmal ohne LFS gesichert wurde, lässt sich später nicht mehr herausnehmen, ohne den Verlauf umzuschreiben. Es muss also von Anfang an stimmen.
 
@@ -131,6 +156,8 @@ Zwei Folgen von A, die du kennen solltest:
 
 ### Punkt 8: Bis v0.1c Sicherungskopien statt Verlauf
 
+**Entschieden am 20.12.2026: A.**
+
 **Worum es geht:** Der Verlauf mit GitHub kommt in v0.1c. Offen war, wie die Anwendung in v0.1a und v0.1b vor Datenverlust schützt.
 
 **Möglichkeiten:**
@@ -145,6 +172,8 @@ Du nutzt die Anwendung in dieser Zeit noch nicht ernsthaft. Dass der Verlauf auf
 **Hängt davon ab:** Umfang von v0.1a und v0.1b. Nachlesen: `08-klaerungen.md`, Punkt 6.
 
 ### Punkt 9: Die Vorlage für das Beispielprojekt
+
+**Entschieden am 20.12.2026: A (Tangara).** Frage des Nutzers dazu: welche Module das Beispielprojekt benutzt. Antwort in `docs/handmodell/README.md`, Abschnitt „Welche Module das Beispielprojekt benutzt“.
 
 **Worum es geht:** Du hast kein eigenes Hardware-Projekt. Ein Agent hat zwölf öffentlich dokumentierte Projekte gesichtet.
 
@@ -162,6 +191,16 @@ Tangara ist vorläufig modelliert: 60 Objekte und 110 Verknüpfungen. Das Konzep
 
 ### Punkt 10: Wie du Testversionen bekommst, und was die Läufe bei GitHub kosten dürfen
 
+**Entschieden am 20.12.2026: C.** Begründung des Nutzers: Die Anwendung wird vor allem auf dem Mac genutzt und muss deshalb dort getestet werden. Der Quellcode soll nicht öffentlich sein. Rund 0,35 US-Dollar für jede Testversion über dem Freibetrag sind in Ordnung.
+
+Was daraus folgt:
+
+1. Das Repository bleibt privat.
+2. Der Mac geht vor: Tests auf dem Mac werden nicht eingespart (`05-teststrategie.md`, Abschnitt 7).
+3. Du kannst jederzeit eine Testversion verlangen, nicht nur am Ende einer Stufe.
+4. Zu tun für dich, einmal und vor Beginn von v0.1a: bei GitHub ein Zahlungsmittel hinterlegen und eine Ausgabengrenze setzen. Die Schritte stehen in `docs/testversionen.md`, Abschnitt 6. Das kann nur der Inhaber des Kontos.
+5. Eine Sache zur Rechnung: Die 12 US-Dollar teilen sich Testversionen und automatische Tests. 34 Testversionen im Monat sind es nur, wenn sonst nichts läuft. In einem Monat, in dem viel gebaut wird, verbrauchen die Tests einen guten Teil davon. Was dann darüber hinaus anfällt, ist geschätzt und nicht gemessen: zwischen nichts und rund 15 US-Dollar im Monat. Die Ausgabengrenze aus Schritt 4 deckelt das sicher.
+
 **Worum es geht:** Am Ende jeder Stufe wird die Anwendung bei GitHub gebaut. Du lädst sie von der Seite „Releases“ deines Repositorys und bestätigst beim ersten Öffnen einmal eine Warnung. Das wurde mit einer Probe-Anwendung durchlaufen und funktioniert.
 
 Offen ist eine Frage: Im privaten Repository sind automatische Läufe bei GitHub begrenzt, auf 12 US-Dollar Guthaben im Monat. Ein Bau der Testversion kostet davon rund 0,35 US-Dollar. Tests auf dem Mac sind teuer.
@@ -178,6 +217,8 @@ Offen ist eine Frage: Im privaten Repository sind automatische Läufe bei GitHub
 
 ### Punkt 11: Die Anmeldung bei GitHub braucht einmal fünf Minuten von dir
 
+**Entschieden am 20.12.2026: A.**
+
 **Worum es geht:** Ab v0.1c meldet sich die Anwendung mit einem Code bei GitHub an. Das setzt voraus, dass bei GitHub einmal eine „App“ eingetragen ist. Das kann nur der Inhaber eines GitHub-Kontos tun.
 
 **Möglichkeiten:**
@@ -191,6 +232,8 @@ Offen ist eine Frage: Im privaten Repository sind automatische Läufe bei GitHub
 
 ### Punkt 12: Die Kette „geändert → zu prüfen“ bei Funktionen
 
+**Entschieden am 20.12.2026: A**, mit dem Zusatz des Nutzers: „soll nur geprüft werden müssen, wenn es was zu prüfen gibt“. Das ist der Grundsatz hinter A und hinter Punkt 5 und gilt als Regel für alle weiteren Entwürfe zur Prüfmarkierung.
+
 **Worum es geht:** Du hast entschieden: Ändert sich ein Element, springen die Anforderungen, die es erfüllt, auf „zu prüfen“, und ihre Tests gelten als veraltet (Entscheidung 27). Offen war, ob das auch gilt, wenn eine Funktion die Anforderung erfüllt.
 
 **Möglichkeiten:**
@@ -203,6 +246,8 @@ Offen ist eine Frage: Im privaten Repository sind automatische Läufe bei GitHub
 **Hängt davon ab:** v0.2. Nachlesen: `08-klaerungen.md`, Punkt 20.
 
 ### Punkt 13: Summen, wenn ein Subsystem einen eigenen Wert hat
+
+**Entschieden am 20.12.2026: A.**
 
 **Worum es geht:** Trägst du bei einem Subsystem ein Gewicht ein und bei seinen Teilen auch, muss klar sein, wie gezählt wird.
 
@@ -219,6 +264,8 @@ Mehrere gleiche Teile: ein Element mit Menge.
 **Hängt davon ab:** v0.3. Nachlesen: `08-klaerungen.md`, Punkt 21.
 
 ### Punkt 14: Zielwerte der drei Versuche
+
+**Entschieden am 20.12.2026: A.**
 
 **Worum es geht:** Du hast mich gebeten, Messgröße und Zielwert der drei Versuche selbst vorzuschlagen und zu messen. Die Zielwerte gelten später als Grenzen in den automatischen Tests.
 
@@ -238,8 +285,8 @@ Mehrere gleiche Teile: ein Element mit Menge.
 
 | Nr. | Frage | Wofür | Meine Annahme bis dahin |
 | --- | --- | --- | --- |
-| F1 | Hat dein Mac einen Apple-Chip oder einen Intel-Prozessor? Welches Windows hat dein PC? | Welche Testversion du lädst und worauf die Tests zielen | Beides wird gebaut: Mac mit Apple-Chip und mit Intel, Windows für übliche PCs |
-| F2 | Ist bei GitHub ein Zahlungsmittel hinterlegt? | Ohne Zahlungsmittel kann bei GitHub nichts kosten, die Läufe stoppen einfach. Mit Zahlungsmittel achte ich zusätzlich auf eine Ausgabengrenze | Unbekannt. Deshalb liefen alle Messungen im öffentlichen Wegwerf-Repository, wo sie kostenlos sind |
+| F1 | Hat dein Mac einen Apple-Chip oder einen Intel-Prozessor? Welches Windows hat dein PC? | Welche Testversion du lädst und worauf die Tests zielen. Du hast gesagt, dass du vor allem den Mac nutzt; der Chip ist noch offen | Beides wird gebaut: Mac mit Apple-Chip und mit Intel, Windows für übliche PCs |
+| F2 | Geändert durch deine Wahl bei Punkt 10: Auf welchen Betrag im Monat soll die Ausgabengrenze bei GitHub stehen? | Du hinterlegst das Zahlungsmittel und setzt die Grenze selbst, ich kann das nicht. Die Grenze schützt davor, dass ein Fehler in einem automatischen Lauf Geld kostet | Vorschlag: 15 US-Dollar im Monat, mit der Einstellung, dass die Läufe bei Erreichen der Grenze anhalten. Bis das Zahlungsmittel hinterlegt ist, halten die Läufe einfach an, sobald der Freibetrag verbraucht ist; es kostet dann nichts |
 | F3 | Magst du die Probe-Testversion jetzt an Mac und PC ausprobieren? | Das Öffnen am echten Rechner ist das Einzige, was ich am Weg zu den Testversionen nicht prüfen konnte | Wenn nicht jetzt, dann mit der ersten Testversion von v0.1a |
 
 ---
@@ -277,6 +324,7 @@ Diese Punkte lassen sich später ohne großen Aufwand ändern. Ich lege sie dir 
 | L36 | Systemgraph: Ist ein Subsystem zugeklappt, zeichnet der Graph die Linien zu seinem Inhalt nicht einzeln. Er zeichnet eine Linie zwischen den zwei Kästen, die nebeneinander im selben übergeordneten Kasten sitzen, mit einer Zahl. Beispiel: eine Linie zwischen „Antrieb“ und „Steuerung“ statt vieler Linien zwischen ihren Teilen. Welche Teile genau verbunden sind, zeigt ein Klick oder das Aufklappen. Ohne diese Regel ist ein großes Projekt unlesbar und träge; mit ihr ist es flüssig. Beides ist gemessen | `docs/spikes/01-graph-editor.md` |
 | L37 | Systemgraph: Die Ansicht verschiebst du mit mittlerer Maustaste, Leertaste plus Ziehen oder Scrollen. Ein Subsystem ziehst du an seiner Kopfzeile | `docs/spikes/01-graph-editor.md` |
 | L38 | Systemgraph: Die automatische Anordnung ordnet nur, was gerade sichtbar ist, und bricht nach einigen Sekunden mit einer Meldung ab, statt das Fenster anzuhalten | `docs/plan/v0.1a.md`, AP10 |
+| L39 | Umgang mit dem Geld bei GitHub nach deiner Wahl bei Punkt 10: Jeder automatische Lauf hat eine Zeitgrenze. Ein neuer Lauf bricht den alten desselben Zweigs ab. Am Ende jeder Stufe steht in `docs/STATUS.md`, wie viel die Läufe gekostet haben, gerechnet aus den Laufzeiten. Ist der Freibetrag zu drei Vierteln verbraucht, sagt dir die leitende Sitzung Bescheid | `05-teststrategie.md`, Abschnitt 7 |
 
 ### Sichern und Abgleich (ab v0.1c)
 

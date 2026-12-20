@@ -81,13 +81,37 @@ Das Code-Repository ist privat. Dort sind automatische Läufe bei GitHub begrenz
 
 Ist das Guthaben aufgebraucht und bei GitHub kein Zahlungsmittel hinterlegt, laufen bis zum Monatsende keine Läufe mehr. Es entstehen keine Kosten.
 
-Das Guthaben teilen sich der Bau der Testversionen und die automatischen Tests. Vor allem Tests auf dem Mac verbrauchen es. Die Teststrategie hält den Verbrauch klein: Linux bei jedem Hochladen, Mac und Windows nur beim Zusammenführen in den Zweig der Stufe. Drei Wege stehen zur Wahl, sie stehen in `docs/freigabe.md`:
+Das Guthaben teilen sich der Bau der Testversionen und die automatischen Tests. Vor allem Tests auf dem Mac verbrauchen es.
 
-| Weg | Folge |
-| --- | --- |
-| A: Repository bleibt privat, sparsam testen (Empfehlung) | Kostenlos. Tests auf dem Mac laufen seltener |
-| B: Repository öffentlich | Alle Läufe sind kostenlos und unbegrenzt. Der Quellcode ist für jeden lesbar |
-| C: Zahlungsmittel bei GitHub hinterlegen | Unbegrenzt, kostet je nach Verbrauch |
+**Deine Entscheidung vom 20.12.2026** (Freigabe, Punkt 10, Möglichkeit C): Das Repository bleibt privat, und du hinterlegst bei GitHub ein Zahlungsmittel. Der Mac wird nicht sparsamer getestet, weil du die Anwendung vor allem dort nutzt. Du kannst jederzeit eine Testversion verlangen.
+
+Was über den Freibetrag hinausgeht, wird dann abgerechnet. Wie viel das ist, lässt sich erst mit v0.1a messen. Geschätzt: in einem Monat mit viel Bauarbeit zwischen nichts und rund 15 US-Dollar.
+
+### Einmal zu tun: Zahlungsmittel und Ausgabengrenze
+
+Das kann nur der Inhaber des GitHub-Kontos. Es dauert etwa fünf Minuten und ist vor Beginn von v0.1a nötig. Die Namen der Schaltflächen stammen aus der Anleitung von GitHub, Stand 20.12.2026.
+
+**Zahlungsmittel:**
+
+1. Bei GitHub oben rechts auf dein Profilbild klicken, dann auf **Settings**.
+2. Links im Abschnitt **Access** auf **Billing & Licensing** klicken, dann auf **Payment information**.
+3. Bei **Payment method** auf **Edit** klicken und das Zahlungsmittel eintragen.
+
+**Ausgabengrenze:**
+
+1. Auf derselben Seite **Billing & Licensing** auf **Budgets and alerts** klicken.
+2. Auf **New budget** klicken.
+3. Bei „Budget Type“ **Product-level budget** wählen und in der Liste **Actions** auswählen.
+4. Bei „Budget“ den Betrag eintragen. Vorschlag: 15 US-Dollar.
+5. Das Häkchen bei **Stop usage when budget limit is reached** setzen. Ohne dieses Häkchen kommt nur eine E-Mail, und die Läufe kosten weiter.
+6. Bei „Alerts“ **Receive budget threshold alerts** einschalten. Dann schreibt GitHub dir bei 75, 90 und 100 Prozent.
+7. Auf **Create budget** klicken.
+
+Zwei Dinge, die die Anleitung von GitHub nicht eindeutig sagt und die sich erst an deinem Konto zeigen: ob auf einem persönlichen Konto schon eine Grenze voreingestellt ist, und ob der Betrag zusätzlich zum Freibetrag zählt. Das Beispiel dort spricht dafür, dass er zusätzlich zählt. Steht bei dir schon eine Grenze, änderst du sie über die drei Punkte daneben und **Edit**.
+
+Bis das Zahlungsmittel hinterlegt ist, gilt: Ist der Freibetrag verbraucht, halten die Läufe bis zum Monatsende an. Es entstehen keine Kosten.
+
+Die anderen beiden Wege standen zur Wahl und sind nicht gewählt: sparsam testen und kostenlos bleiben (A), oder das Repository öffentlich machen (B).
 
 ## 7. Später
 
