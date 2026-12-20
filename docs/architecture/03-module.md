@@ -1,0 +1,209 @@
+# Schnittstelle der Module
+
+Stand: Ergebnis der Architektur-Sitzung (Stufe 0), vom Nutzer freigegeben am 20.12.2026. Genau für die Module der Stufe v0.1a, Grundriss für Fachmodule, Integrationen und KI.
+
+Ein Modul ist ein Paket, das dem Kern über eine feste Schnittstelle Beiträge liefert. Kernmodule, Fachmodule und Integrationen nutzen dieselbe Schnittstelle. Bis ein Berechtigungsmodell steht, werden alle Module mit der Anwendung gebaut; fremder Code wird nicht nachgeladen.
+
+## 1. Zwei Seiten je Modul
+
+Jedes Modul hat eine **Kern-Seite** und eine **Oberflächen-Seite**. Integrationen haben zusätzlich eine **Dienst-Seite**.
+
+| Seite | Einstieg | Läuft in | Darf enthalten | Darf nicht |
+| --- | --- | --- | --- | --- |
+| Kern-Seite, lesend | `model` | Hintergrundprozess, Tests und Oberfläche | Typen, Beziehungen, Kenngrößen, Regeln, Abfragen. Reine Daten und reine Lesefunktionen | Alles außer `core/model`. Insbesondere keine Befehle |
+| Kern-Seite, ändernd | `engine` | Hintergrundprozess und Tests | Befehle, Migrationsschritte | Dateien, Netz, Uhr, Zufall, React, Electron |
+| Oberflächen-Seite | `ui` | Fensterprozess | Seiten, Abschnitte im Inspector, Tabellen, Ebenen im Graph, Dashboard-Bausteine, Aktionen | Das Modell selbst ändern. Eigene Fachregeln |
+| Dienst-Seite, nur Integrationen | `host` | Hintergrundprozess | Importer, Exporter, Vorschau-Erzeugung, Erkennen fremder Programme | Zugriff an den erteilten Rechten vorbei |
+
+Die sechs Beiträge aus dem Konzept verteilen sich so:
+
+| Beitrag laut Konzept | Seite |
+| --- | --- |
+| Objekt- und Beziehungstypen | Kern |
+| Befehle | Kern |
+| Regeln | Kern |
+| Ansichten | Oberfläche |
+| Dashboard-Bausteine | Oberfläche (die Zahlen dahinter sind Abfragen der Kern-Seite) |
+| Importer und Exporter | Dienst (Zugriff auf Dateien und Programme), mit Vorschau in der Oberfläche |
+
+Warum die Teilung: Der Fachkern bleibt ohne Oberfläche vollständig testbar (verbindliche Regel 2), und dieselbe Kern-Seite kann später der KI als Werkzeug dienen, ohne dass ein Fenster offen ist.
+
+Warum die Kern-Seite zwei Einstiege hat: Die Oberfläche rechnet abgeleitete Werte auf ihrer Kopie des Modells. Dafür braucht sie die Abfragen der Module, darf aber nichts laden, was das Modell ändern kann. Der Einstieg `model` enthält nur, was sie laden darf. Jede Fachregel steht so genau einmal im Code: „Noch nicht eingeordnet“ etwa ist die Abfrage `architecture.unplacedElements` im Einstieg `model` des Moduls architecture; die Regel für die Prüfliste und die Markierung im Graph nutzen beide diese Abfrage.
+
+## 2. Kern-Seite
+
+Skizze. Maßgeblich ist später `packages/extension-api`.
+
+```ts
+// Einstieg "model": reine Daten und reine Lesefunktionen
+interface ModuleModel {
+  id: string;                         // "architecture"
+  kind: 'kernel' | 'core' | 'optional' | 'integration';
+  hideable?: boolean;                 // Kernmodule, die sich ausblenden lassen
+  requires?: string[];                // Module, ohne die dieses Modul nicht arbeiten kann
+  types?: TypeDef[];
+  relations?: RelationDef[];
+  extendTypes?: Array<{ type: string; props: Record<string, PropDef> }>;       // Fachmodul ergänzt Eigenschaften am Element
+  extendRelations?: Array<{ relation: string; from?: string[]; to?: string[] }>; // z. B. Planning erlaubt "concerns" ab "task"
+  metrics?: MetricDef[];
+  rules?: RuleDef[];
+  queries?: QueryDef[];
+}
+
+// Einstieg "engine": alles, was das Modell ändert
+interface ModuleEngine {
+  id: string;
+  commands?: CommandDef[];
+  migrations?: MigrationStep[];       // Schritte für die eigenen Typen, eingehängt in die Formatversionen
+}
+
+interface RuleDef {
+  id: string;                         // "architecture.interface-ends"
+  evaluate(graph: GraphReader): Finding[];
+}
+
+interface Finding {
+  rule: string;
+  severity: 'info' | 'warning' | 'problem';
+  objects: Id[];
+  message: TextRef;
+}
+
+interface QueryDef<Params, Result> {
+  name: string;                       // "architecture.unplacedElements"
+  run(graph: GraphReader, params: Params): Result;   // rein, ohne Nebenwirkung
+}
+```
+
+`TypeDef`, `RelationDef`, `PropDef` und `MetricDef` sind reine Datenbeschreibungen. Ihre Form steht in `01-datenschema.md` und maschinenlesbar in `tools/handmodell-check/src/schema.ts`.
+
+### Das wirksame Schema
+
+Das Schema eines Projekts entsteht in fester Reihenfolge:
+
+1. Kern (`kernel`)
+2. Kernmodule
+3. Aktivierte Fachmodule und Integrationen
+4. `schema.json` des Projekts
+
+Doppelte Kennungen für Typen, Beziehungen oder Kenngrößen sind ein Fehler beim Bau der Anwendung. Ein Test prüft das für alle mitgelieferten Module.
+
+Das wirksame Schema ist ein JSON-Wert. Die Oberfläche erhält es mit dem `snapshot`, die KI später in der Kontextdatei.
+
+### Regeln und Befunde
+
+- Regeln sind reine Funktionen über den Graph. Sie liefern Befunde, sie ändern nichts und lehnen nichts ab.
+- Die Prüfliste der Oberfläche zeigt alle Befunde. In v0.1a gibt es diese Regeln: beschädigte Zeile, unbekanntes Feld, Element nicht eingeordnet, Interface mit weniger als zwei Enden.
+- Die Ausbreitung von Prüfmarkierungen (v0.2) ist keine Regel eines einzelnen Moduls. Sie ist am Beziehungstyp beschrieben (welche Enden überwacht werden) und wird vom Kern für alle Module gleich ausgewertet.
+
+## 3. Oberflächen-Seite
+
+```ts
+interface ModuleUi {
+  id: string;
+  navigation?: NavEntry[];            // Eintrag in einem Navigationsbereich
+  pages?: PageDef[];                  // Inhalt eines Reiters der Arbeitsfläche
+  inspector?: InspectorSection[];     // Abschnitt im Inspector für bestimmte Typen
+  tables?: TableDef[];                // Vorgabe-Spalten je Typ
+  graphLayers?: GraphLayerDef[];      // einblendbare Ebene im Systemgraph
+  dashboard?: WidgetDef[];            // Baustein für das Dashboard (ab v0.3)
+  actions?: ActionDef[];              // Befehlspalette und Kontextmenü
+}
+
+interface Contribution {
+  id: string;                         // "requirements.table"
+  title: TextRef;
+  when?: { modules?: string[] };      // nur zeigen, wenn diese Module eingeblendet sind
+  order?: number;
+}
+```
+
+Alle Beiträge der Oberfläche erweitern `Contribution`.
+
+Regeln:
+
+1. Eine Oberflächen-Seite ändert das Modell ausschließlich, indem sie Befehle an den Dienst schickt.
+2. Sie liest aus der Kopie des Modells und nutzt dafür die Lesefunktionen des Kerns (`core/model`) und den Einstieg `model` des eigenen Moduls. Den Einstieg `engine` lädt sie nie.
+3. Jede Liste ist die gemeinsame Tabelle mit eigenen Spalten, nie eine eigene Tabellen-Komponente. Jedes Objekt öffnet denselben Inspector. So sieht jedes Objekt überall gleich aus (Entscheidung 26).
+4. Alle Texte kommen aus der Textsammlung. Ein Modul liefert seine englischen Texte dorthin, nicht in den Code der Komponenten.
+5. Aussehen kommt ausschließlich aus den Design-Tokens (`docs/design.md`). Ein Modul bringt keine eigenen Farben oder Schriftgrößen mit.
+
+## 4. Module der Stufe v0.1a
+
+| Modul | Art | Kern-Seite | Oberflächen-Seite |
+| --- | --- | --- | --- |
+| `kernel` | Kern | Projekt, `note`, `view`, `variant`; Beziehungen `depends-on`, `relates-to`, `concerns`; allgemeine Befehle und `note.create`; Regeln für beschädigte Zeilen und unbekannte Felder | Inspector mit den Abschnitten „Eigenschaften“, „Verknüpfungen“, „Notizen“; Notizen-Tabelle; Suche; Befehlspalette. Der Rahmen des Fensters und die Projektliste gehören zum Paket `ui` |
+| `architecture` | Kernmodul, immer sichtbar | `element`, `function`, `interface`; `contains`, `realizes`, `connects`, `runs-on`; Kenngrößen `mass`, `power`, `cost`; Befehle `element.*`, `interface.connect`; Regeln „nicht eingeordnet“, „Interface-Enden“ | Systemgraph, Strukturbaum, Tabellen für Elemente, Funktionen, Schnittstellen |
+| `requirements` | Kernmodul, ausblendbar | `requirement`; `satisfies`, `derives-from`; Befehl `requirement.derive` | Anforderungs-Tabelle, Ebene „Anforderungen“ im Systemgraph, Abschnitt „Anforderungen“ im Inspector eines Elements |
+
+Die übrigen Kernmodule kommen mit ihren Stufen: `resources` (v0.1b), `configuration` (v0.1c), `verification` (v0.2), `planning`, `issues-risks`, `engineering-log`, `dashboard` (v0.3).
+
+## 5. Ausblenden und Abhängigkeiten
+
+Festlegungen des Konzepts: Kernmodule sind in jedem Projekt vorhanden. Requirements, Planning, Issues & Risks, Verification und Engineering Log lassen sich ausblenden. Ausblenden löscht nichts.
+
+| Zustand | Typen im Schema | Daten | Beiträge der Oberfläche | Objekte in Listen, Graph, Suche |
+| --- | --- | --- | --- | --- |
+| Eingeblendet | ja | bleiben | sichtbar | sichtbar |
+| Ausgeblendet (Kernmodul) | ja | bleiben, bleiben gültig | fehlen | fehlen. Verknüpfungen zu ihnen bleiben bestehen und werden als Zahl „ausgeblendet“ genannt |
+| Nicht aktiviert (Fachmodul) | zusätzliche Eigenschaften fehlen im Schema | bereits vorhandene Angaben bleiben als unbekannte Felder erhalten | fehlen | Elemente bleiben sichtbar, nur die Zusatzangaben nicht |
+
+**Abhängigkeiten zwischen Modulen** (Frage aus dem Konzept: Verification, wenn Requirements ausgeblendet ist):
+
+- `requires` ist hart und selten. In der geplanten Liste braucht jedes Modul nur `kernel` und `architecture`, und die sind immer da.
+- Alles andere ist weich und hängt am einzelnen Beitrag: Ein Beitrag nennt in `when.modules`, welche Module eingeblendet sein müssen. Die Traceability-Matrix von Verification nennt `requirements`. Ist Requirements ausgeblendet, fehlt nur die Matrix. Testfälle, die ein Element direkt prüfen, bleiben nutzbar.
+- Module importieren einander nie. Sie kennen andere Module nur über Typkennungen im Schema, über Befehlsnamen und über Abfragenamen. Eine automatische Prüfung erzwingt das (siehe `04-code-aufbau.md`).
+
+## 6. Integrationen (Grundriss, ab v0.1b und v0.5)
+
+Eine Integration ist ein Modul mit Dienst-Seite. Sie erklärt, was sie darf, und bekommt genau das.
+
+```ts
+interface IntegrationHost {
+  id: string;                                  // "kicad"
+  permissions: Permission[];                   // z. B. ['files:read', 'process:kicad-cli']
+  detect?(ctx: HostContext): Promise<ToolInfo | null>;          // ist das Programm installiert, welche Version
+  recognize?(files: FileEntry[]): BundleCandidate[];            // welche Dateien gehören zusammen
+  ignore?: string[];                                            // Hilfs- und Sperrdateien dieses Programms
+  preview?(artifact: ArtifactRef, ctx: HostContext): Promise<Preview | null>;
+  importers?: ImporterDef[];                                    // liefern eine Liste von Befehlen als Vorschlag
+  exporters?: ExporterDef[];
+  open?(artifact: ArtifactRef, ctx: HostContext): Promise<void>;
+}
+
+type Permission = 'files:read' | 'files:write' | `process:${string}` | `net:${string}`;
+```
+
+- `HostContext` enthält nur die Fähigkeiten, die den erklärten Rechten entsprechen: Dateien der Arbeitskopie lesen, ein benanntes Programm starten, eine benannte Adresse abrufen. Eine Integration importiert `node:fs`, `node:child_process` und Netz-Bibliotheken nicht selbst. Die automatische Prüfung der Importgrenzen erzwingt das. So ist die Erklärung der Rechte keine bloße Absicht.
+- Ein Importer ändert nichts. Er liefert Befehle als Vorschlag. Der Nutzer sieht die Vorschau und übernimmt sie über `batch`. Importierte Felder tragen `origin` (siehe Datenschema).
+- Programme werden immer mit einer Liste von Argumenten gestartet, nie über eine Befehlszeile der Shell.
+
+### Was die Anbindung je Programm leistet
+
+Jedes Programm funktioniert ohne Anbindung in der Grundstufe: im Programm öffnen, Änderungen erkennen, Fassungen sichern. Der Vorschlag darüber hinaus, belegt in `docs/architecture/08-klaerungen.md`:
+
+| Programm | Erste Stufe der Anbindung | Spätere Stufe | Aufwand |
+| --- | --- | --- | --- |
+| KiCad | Projekt als ein Eintrag (Bündel aus `.kicad_pro`, Schaltplanblättern, `.kicad_pcb`), Vorschau als SVG je Blatt und Platine über `kicad-cli`, Stückliste importieren | ERC und DRC als Befunde, 3D-Vorschau der Platine, Vergleich zweier Fassungen als Bild | gering bis mittel |
+| FreeCAD | Vorschaubild aus der Datei lesen, Sicherungsdateien ausnehmen | Export nach STEP für die drehbare Vorschau über `FreeCADCmd` | gering, später mittel |
+| Fusion | Verweis auf das Cloud-Dokument, Erinnerung an den Schnappschuss je Baseline, Vorschau des exportierten STEP oder STL | Add-in in Fusion, das beim Speichern in den Projektordner exportiert | gering, später hoch |
+| PlatformIO | Projekt erkennen, Umgebungen und Board aus `platformio.ini` zeigen, Build-Ordner ausnehmen | Testergebnisse aus `pio test` als Testläufe übernehmen | gering bis mittel |
+| PrusaSlicer, OrcaSlicer | Vorschaubild und Druckeinstellungen (Material, Schichthöhe, Düse, Drucker) aus der 3MF-Datei lesen | Druckzeit und Materialverbrauch aus dem G-Code | gering bis mittel |
+| VS Code | Ordner oder Datei öffnen, auch an einer Zeile | Auswahl zwischen mehreren Editoren | gering |
+| Excel | CSV lesen und schreiben, mit wählbarem Trennzeichen | XLSX | gering bis mittel |
+| GitHub | Abgleich und Releases (gehört zu `configuration`) | Issues nur lesend | – |
+
+## 7. KI-Anbindung (Grundriss, v0.6)
+
+Geklärt ist nur, was die Architektur formt. Die Wahl des Anbieters bleibt offen.
+
+1. **Eine Werkzeugquelle.** Die Werkzeuge der KI entstehen aus den Befehlen und Abfragen der Module. Jeder Befehl trägt dafür eine Beschreibung und sein Eingabe-Schema. Eigene KI-Befehle gibt es nicht.
+2. **Zwei Arten von Anbindung, ein Ereignismodell.**
+   - Modell-Anbindung: Die Anwendung führt das Gespräch selbst und ruft die Schnittstelle eines Anbieters auf (API-Schlüssel, bei OpenAI auch die Anmeldung mit dem Abo, oder ein lokales Modell).
+   - Agenten-Anbindung: Ein fremdes Agenten-Werkzeug führt das Gespräch, die Anwendung bietet ihm nur ihre Werkzeuge an.
+   - Beide liefern dem Chat-Fenster dieselben Ereignisse: Text, Werkzeugaufruf, Rückfrage, Ende.
+3. **Die Anwendung als MCP-Server.** Dieselben Werkzeuge stehen über das Model Context Protocol bereit. Damit können auch Werkzeuge, die der Nutzer selbst startet (etwa Claude Code oder die Desktop-Programme der Anbieter), mit dem eigenen Abo auf das Projekt zugreifen.
+4. **Vorschau ist Teil des Protokolls.** Ein schreibendes Werkzeug ändert nichts. Es legt einen Vorschlag an (probeweise ausgeführte Befehle mit Änderungssatz und Prüfergebnis). Übernommen wird nur durch den Nutzer in der Anwendung, als ein Undo-Schritt. Das gilt für jede Art der Anbindung.
+5. **Schemaprüfung liegt im Kern**, nicht im Chat. Sie ist Stufe 3 der Befehlsprüfung und gilt damit für jede Herkunft.
+6. **Direkte Änderungen an den Datendateien** durch ein fremdes Werkzeug lassen sich nicht verhindern. Der Speicher erkennt sie, prüft die geänderten Zeilen, meldet sie als Änderung von außen und lädt das Modell neu (siehe `06-speicher.md`).
+7. **Zugangsdaten** liegen im Schlüsselbund und werden nur im Hintergrundprozess benutzt. Anmeldungen fremder Agenten-Werkzeuge fasst die Anwendung nicht an.

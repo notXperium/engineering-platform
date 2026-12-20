@@ -1,0 +1,155 @@
+# Teststrategie
+
+Stand: Ergebnis der Architektur-Sitzung (Stufe 0), vom Nutzer freigegeben am 20.12.2026.
+
+## 1. Warum Tests hier mehr tragen als sonst
+
+Der Nutzer wird die Anwendung erst wirklich nutzen, wenn sie zu etwa 70 bis 80 % fertig ist. Bis dahin sieht er jede Stufe nur bei der Abnahme. Fehler fallen also nicht im Alltag auf. Zwei Dinge müssen sie finden: automatische Tests und die Abnahme mit dem Beispielprojekt.
+
+Daraus folgen drei Grundsätze:
+
+1. **Der Fachkern ist ohne Oberfläche vollständig testbar.** Er hat keine Uhr, keinen Zufall und keine Dateien. Jeder Test ist wiederholbar.
+2. **Das Beispielprojekt ist der Maßstab.** Die Dateien in `docs/handmodell/projekt/` sind Probedaten für Tests und für die Abnahme jeder Stufe.
+3. **Mac und Windows werden automatisch geprüft**, weil der Nutzer nichts von Hand ausführen kann und die Risiken auf diesen beiden Systemen liegen.
+
+## 2. Testarten
+
+| Nr. | Art | Werkzeug | Prüft | Läuft |
+| --- | --- | --- | --- | --- |
+| T1 | Einzeltests des Kerns | Vitest | Jeden Befehl: Erfolg, jede Ablehnung, Undo, Redo. Jede Regel und jede Abfrage | bei jedem Lauf |
+| T2 | Eigenschaftstests | fast-check | Gesetze, die für beliebige Eingaben gelten, siehe Abschnitt 3 | bei jedem Lauf |
+| T3 | Probedateien | Vitest | Das Beispielprojekt lädt ohne Fehler und wird bytegleich wieder geschrieben. Jede Migration hat Dateien „vorher“ und „nachher“ | bei jedem Lauf |
+| T4 | Speicher auf echter Platte | Vitest | Atomares Schreiben, Abbruch mitten im Schreiben, Schreibvormerkung, beschädigte Zeile, CRLF und BOM, Umlaute, lange Pfade, gesperrte Datei | bei jedem Lauf, auf allen drei Systemen |
+| T5 | Vertragstests der Ports | Vitest | Dieselbe Testreihe läuft gegen den Ersatz im Arbeitsspeicher und gegen den echten Adapter. So verhält sich der Ersatz in den Kern-Tests wie die Wirklichkeit | bei jedem Lauf |
+| T6 | Dienst über das Protokoll | Vitest | Ganze Abläufe ohne Fenster: Projekt anlegen, Befehle, Undo, schließen, öffnen. Reihenfolge der Ereignisse. Die Kopie der Oberfläche stimmt mit einem frischen Abzug überein | bei jedem Lauf |
+| T7 | Bausteine der Oberfläche | Vitest mit Testing Library | Inspector aus dem Schema, Tabelle (Sortieren, Filtern, Gruppieren), Logik des Graphen (Umhängen, Zuklappen), jeweils mit einem Ersatz-Dienst | bei jedem Lauf |
+| T8 | Ganze Anwendung | Playwright mit Electron | Der Abnahme-Ablauf der Stufe an der gebauten Anwendung, siehe Abschnitt 5 | vor jedem Zusammenführen in den Zweig der Stufe |
+| T9 | Architektur | dependency-cruiser, Vitest | Importgrenzen. Kein doppelter Typ. Jeder Typ, jedes Feld, jeder Auswahlwert, jeder Befehl hat einen Text | bei jedem Lauf |
+| T10 | Zeitgrenzen | Vitest, Playwright | Messwerte gegen feste Grenzen, siehe Abschnitt 6 | vor jeder Testversion, auf allen drei Systemen |
+| T11 | Abnahme durch den Nutzer | Prüfliste | „Fertig, wenn“ der Stufe und alle wichtigen Funktionen, Schritt für Schritt | am Ende jeder Stufe |
+
+Playwright nennt seine Electron-Unterstützung „experimentell“. T8 bleibt deshalb schmal: wenige, lange Abläufe statt vieler kleiner. Die Breite liegt in T1 bis T7.
+
+## 3. Gesetze für die Eigenschaftstests
+
+Diese Gesetze gelten für zufällig erzeugte Modelle und zufällige Folgen von Befehlen. Der Zufall hat einen festen Startwert; ein Fehlschlag lässt sich wiederholen.
+
+| Gesetz | Ab |
+| --- | --- |
+| Schreiben und wieder Lesen ergibt dasselbe Modell | v0.1a |
+| Lesen und wieder Schreiben einer streng geschriebenen Datei ergibt dieselben Bytes | v0.1a |
+| Die Reihenfolge der Zeilen und Felder in der Eingabe ändert die geschriebenen Bytes nicht | v0.1a |
+| Befehl, dann Undo ergibt bytegleich den Ausgangszustand, bis auf die Zähler der Kürzel. Undo, dann Redo ergibt den Zustand nach dem Befehl | v0.1a |
+| Nach jeder Folge gültiger Befehle ist das Modell gültig: Schema eingehalten, keine Verknüpfung ins Leere, kein Kreis in `contains`, höchstens ein übergeordnetes Element, Kürzel eindeutig | v0.1a |
+| Ein abgelehnter Befehl ändert nichts | v0.1a |
+| Die Kopie der Oberfläche, aus Änderungssätzen nachgeführt, gleicht einem frischen Abzug | v0.1a |
+| Zusammenführen: ändert nur eine Seite, gewinnt diese Seite. Ändern beide dasselbe gleich, bleibt es so. Nicht überlappende Änderungen gehen nie verloren. Das Ergebnis hängt nicht davon ab, welcher Rechner zusammenführt | v0.1c |
+| Wiedererkennung von Dateien: nie eine falsche automatische Zuordnung | v0.1b |
+
+## 4. Probedaten
+
+| Probe | Ort | Zweck |
+| --- | --- | --- |
+| Beispielprojekt Tangara | `docs/handmodell/projekt/` | Maßstab für T3, T6, T8 und die Abnahme. Wird mit jeder Stufe um deren Typen erweitert |
+| Großes Projekt | zur Laufzeit erzeugt, fester Startwert: 5.000 Objekte, 15.000 Verknüpfungen | T10 |
+| Kaputte Projekte | `packages/testing/fixtures/broken/` | Beschädigte Zeile, doppelte Kennung, Verknüpfung ins Leere, neuere Formatversion, halb geschriebene Datei |
+| Migrationen | `packages/testing/fixtures/migrations/<von>-<nach>/` | Dateien vorher und nachher |
+
+Die kaputten Projekte und was der Kern mit ihnen tun muss. Das Werkzeug `tools/handmodell-check` meldet alle diese Fälle; der Kern muss sie zusätzlich richtig behandeln:
+
+| Fall | Erwartetes Verhalten des Kerns |
+| --- | --- |
+| Zeile ist kein JSON | Zeile isolieren, Befund, Projekt öffnet. Beim Schreiben bleibt die Zeile im Wortlaut |
+| Unbekannter Wert einer Auswahl, falscher Datentyp | Objekt laden, Feld als fehlerhaft melden. Das Feld lässt sich ersetzen oder leeren, die übrigen Felder bleiben änderbar |
+| Unbekanntes Feld | Laden, erhalten, Befund |
+| Verknüpfung ins Leere | Verknüpfung isolieren, Befund |
+| Zwei übergeordnete Elemente, Kreis in `contains` | Die jüngste beteiligte Verknüpfung isolieren, Befund |
+| Doppelte Kennung, doppelte Verknüpfung | Die erste Zeile bzw. die mit der kleineren `id` gilt, die andere isolieren, Befund |
+| Doppeltes Kürzel | Laden, Befund. Umnummeriert wird nur beim Zusammenführen |
+| Unerlaubte Beziehung (falsche Typen an den Enden) | Verknüpfung isolieren, Befund |
+| Zeilen in falscher Reihenfolge, CRLF, BOM | Laden ohne Befund. Die strenge Form entsteht beim nächsten Schreiben |
+| Neuere Formatversion | Nicht öffnen, nichts schreiben, Meldung |
+| `project.json` fehlt oder ist kein JSON | Nicht öffnen, nichts schreiben. In der Projektliste als „nicht zu öffnen“ mit Grund |
+| Halb geschriebener Stand (Abbruch beim Schreiben) | Nach dem Öffnen gilt der alte oder der neue Stand aller Dateien |
+
+Das Werkzeug `tools/handmodell-check` prüft das Beispielprojekt schon in Stufe 0. In v0.1a übernehmen die Tests des Kerns diese Aufgabe; das Werkzeug bleibt als unabhängige Gegenprobe, bis der Kern dieselben Fälle abdeckt.
+
+## 5. Der Abnahme-Ablauf als Test (T8)
+
+Für v0.1a lautet „Fertig, wenn“: Die Struktur des Beispielprojekts lässt sich vollständig anlegen und verknüpfen und lädt nach einem Neustart unverändert.
+
+Der Test dazu:
+
+1. Die gebaute Anwendung startet mit leerem Datenverzeichnis.
+2. Ein Skript legt über die Oberfläche das Beispielprojekt an: Projekt, Elemente im Graph und in der Tabelle, Funktionen, Schnittstellen mit ihren Enden, Anforderungen, Notizen, Verknüpfungen. Es nutzt dabei jede Eingabeart mindestens einmal: Graph, Tabelle, Inspector, Befehlspalette, Tastatur.
+3. Die Anwendung wird beendet und neu gestartet.
+4. Das Modell wird mit dem Beispielprojekt verglichen. Kennungen und Zeitpunkte unterscheiden sich naturgemäß; verglichen wird nach Kürzel, Titel, Status, Eigenschaften, Beschreibung und Verknüpfungen samt deren Angaben.
+
+Was der Vergleich umfasst, weil v0.1a nicht alles über die Oberfläche anlegen kann:
+
+| Teil des Beispielprojekts | Über die Oberfläche (T8) | Über das Protokoll (T6) |
+| --- | --- | --- |
+| Elemente, Funktionen, Schnittstellen, Anforderungen, Notizen und alle Verknüpfungen | angelegt und verglichen | angelegt und verglichen |
+| Varianten und Varianten-Vermerke (Bedienung erst ab v0.4) | nicht angelegt, nicht verglichen | mit den allgemeinen Befehlen angelegt und verglichen |
+| Lage der Knoten in der Graph-Ansicht | Das Skript zieht einige Knoten an feste Stellen und prüft nach dem Neustart genau diese Werte. Die Werte der Probedaten werden nicht verglichen | mit `view.setNodes` gesetzt und verglichen |
+| Tabellen-Ansicht (Spalten, Sortierung, Filter, Gruppierung) | angelegt und verglichen | angelegt und verglichen |
+5. Die Dateien auf der Platte werden gelesen und sofort wieder geschrieben: bytegleich.
+
+Derselbe Ablauf läuft ein zweites Mal ohne Fenster über das Protokoll (T6). Schlägt nur T8 fehl, liegt der Fehler in der Oberfläche.
+
+## 6. Zeitgrenzen (T10)
+
+Vorschläge, gemessen am großen Projekt. Die Werte werden mit den ersten Messungen in v0.1a bestätigt oder begründet geändert.
+
+| Messung | Grenze |
+| --- | --- |
+| Projekt mit 5.000 Objekten und 15.000 Verknüpfungen laden, bis das Modell bereitsteht | 1 s |
+| Einen Befehl ausführen, einschließlich Prüfung des Ergebnisses | 10 ms |
+| Betroffene Dateien nach einem Befehl schreiben | 100 ms |
+| Abzug des ganzen Modells an die Oberfläche übertragen | 300 ms |
+| Suche über alle Objekte | 50 ms |
+| Blättern durch eine Tabelle mit 5.000 Zeilen | Median höchstens 20 ms je Bild, 95 % der Bilder unter 50 ms |
+| Systemgraph mit 500 sichtbaren Kästen: Verschieben, Zoomen, Ziehen eines Kastens und eines Subsystems | Median höchstens 33,4 ms je Bild, 95 % der Bilder höchstens 50,5 ms |
+| Systemgraph mit 150 sichtbaren Kästen, auch wenn das Projekt 5.000 Elemente hat und der Rest zugeklappt ist | Median höchstens 20 ms je Bild |
+| Systemgraph, erste Darstellung bei 500 sichtbaren Kästen | 1,5 s |
+| Automatische Anordnung von 500 sichtbaren Kästen, im Arbeiter | 2 s; das Fenster bleibt dabei bedienbar |
+
+Die Werte für den Systemgraph stammen aus dem Versuch 1 (`docs/spikes/01-graph-editor.md`). Zwei Hinweise dazu:
+
+- Die Rechner von GitHub haben keine Grafikkarte. Die Grenzen für die Bildzeit werden auf Linux, Windows und dem Mac mit Apple-Chip geprüft. Auf einem Intel-Mac wird nicht gemessen: Der Nutzer hat einen Mac mit Apple-Chip (M3), und der Intel-Mac von GitHub zeigt ohnehin nur rund 30 Bilder je Sekunde.
+- Bildzeiten fallen auf Vielfache von 16,7 ms. Eine Grenze von 20 ms heißt: Im Normalfall fällt kein Bild aus. 33,4 ms heißt: Höchstens jedes zweite fällt aus.
+- Die Grenze für 150 Kästen im großen Projekt gilt mit der Regel für Linien an zugeklappten Subsystemen (`01-datenschema.md`, Abschnitt 7.6). Ohne die Regel hat der Versuch sie verfehlt (bis 33 ms beim Zoomen, 1.563 Linien), mit ihr gehalten (17 ms, 391 Linien). Das Messprogramm des Versuchs (`docs/spikes/code/graph/bench/`) ist die Vorlage für diesen Test.
+
+## 7. Wo die Tests laufen
+
+Entscheidung des Nutzers (Freigabe, Punkt 10, Möglichkeit C, und Fragen F1 und F2): Das Repository bleibt privat. Der Mac ist der wichtigste Rechner des Nutzers; er hat einen Apple-Chip (M3), Läufe auf macOS nutzen deshalb Rechner mit Apple-Chip. Kosten über dem Freibetrag sind in Ordnung. Ein Zahlungsmittel ist bei GitHub noch nicht hinterlegt; der Nutzer hinterlegt es, sobald es nötig wird. Bis dahin halten die Läufe an, wenn der Freibetrag verbraucht ist.
+
+| Ort | Was | Wann |
+| --- | --- | --- |
+| Arbeitsverzeichnis des Agenten (Linux) | `pnpm check` und `pnpm test`: T1 bis T7, T9 | vor jedem Hochladen |
+| GitHub, Linux | dasselbe, dazu T8 | bei jedem Hochladen in einen Arbeitszweig |
+| GitHub, macOS | T1 bis T9 | bei jedem Zusammenführen in den Zweig der Stufe. Zusätzlich schon im Arbeitszweig, wenn ein Arbeitspaket etwas berührt, das sich auf dem Mac anders verhält: Dateien und Pfade, Fenster, Menüs, Tastenkürzel, Bau der Anwendung |
+| GitHub, Windows | T1 bis T9 | bei jedem Zusammenführen in den Zweig der Stufe |
+| GitHub, alle drei | T10 und Bau der Testversion | vor jeder Testversion, und immer wenn der Nutzer eine Testversion verlangt |
+
+Regeln für den Verbrauch:
+
+1. **Der Mac geht vor.** Muss gespart werden, entfällt zuerst ein Lauf auf Windows oder Linux, nie der Mac-Lauf beim Zusammenführen.
+2. Jeder Auftrag hat eine Zeitgrenze (`timeout-minutes`). Ein neuer Lauf bricht den laufenden desselben Zweigs ab (`concurrency` mit `cancel-in-progress`).
+3. Preise, Stand Dezember 2026: Linux 0,006, Windows 0,010, macOS 0,062 US-Dollar je Minute; 12 US-Dollar im Monat sind frei. Ein Bau der Testversion kostet rund 0,35 US-Dollar.
+4. Die leitende Sitzung rechnet am Ende jeder Stufe aus den Laufzeiten der Aufträge, was die Läufe gekostet haben, und trägt es in `docs/STATUS.md` ein. Ist der Freibetrag zu drei Vierteln verbraucht, meldet sie es dem Nutzer, damit er das Zahlungsmittel hinterlegen kann, bevor die Läufe anhalten. Die Abrechnung selbst kann eine Sitzung nicht einsehen.
+5. Die Ausgabengrenze bei GitHub setzt der Nutzer (`docs/testversionen.md`, Abschnitt 6). Keine Sitzung verlässt sich darauf, dass sie gesetzt ist: Regel 2 gilt immer.
+6. Messungen, die viele Minuten auf dem Mac brauchen und keinen privaten Code enthalten, dürfen weiter in einem öffentlichen Wegwerf-Repository laufen, wo sie nichts kosten.
+
+Was die Tests im Monat kosten, ist erst mit v0.1a messbar. Die Schätzung der Architektur-Sitzung: In einem Monat mit viel Bauarbeit zwischen nichts und rund 15 US-Dollar über dem Freibetrag. Zahlen zum Bau der Testversion stehen in `docs/testversionen.md`.
+
+## 8. Regeln
+
+1. Ein Arbeitspaket ist erst fertig, wenn seine Tests bestehen, `pnpm check` sauber ist und ein Prüf-Agent, nie der Autor, den Code gegen `docs/architecture/` gelesen hat.
+2. Jede Fehlerbehebung beginnt mit einem Test, der den Fehler zeigt.
+3. Kein Test hängt von der Uhr, vom Zufall ohne festen Startwert, vom Netz oder von der Reihenfolge anderer Tests ab.
+4. Jeder Befehl, jede Regel, jede Abfrage und jede Migration hat eigene Tests. Das wird bei der Gegenprüfung kontrolliert, nicht über eine Prozentzahl.
+5. Tests schreiben nie in das echte Datenverzeichnis der Anwendung. Sie nutzen ein eigenes temporäres Verzeichnis.
+6. Ein Test, der nur auf einem Betriebssystem fehlschlägt, wird nicht abgeschaltet, sondern behoben oder mit Begründung in `docs/STATUS.md` als offener Punkt geführt.
+7. Nach jedem Zusammenführen läuft die gesamte Testreihe.
+8. Jeder Eigenschaftstest wartet auf sein Ergebnis (`await fc.assert(…)`). In fast-check 5 liefert `fc.assert` ein Versprechen; ohne das Warten meldet der Testläufer „bestanden“, obwohl die Eigenschaft verletzt ist. Das ist im Versuch 2 wirklich passiert. Ein eigener Test mit einer absichtlich verletzten Eigenschaft belegt dauerhaft, dass ein Verstoß den Lauf scheitern lässt.

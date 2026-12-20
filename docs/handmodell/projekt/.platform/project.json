@@ -1,0 +1,51 @@
+{
+  "formatVersion": 1,
+  "id": "01MA81NE40G4WXZ92EXJWH1MN5",
+  "title": "Tangara",
+  "description": "Portable open-hardware music player by Cool Tech Zone, modelled as a sample project. Sources and licences: see docs/handmodell/README.md.",
+  "root": "01MA81TAGCKV3WTV9RAS2V6YM4",
+  "phases": [
+    {
+      "id": "ideation",
+      "title": "Ideation"
+    },
+    {
+      "id": "concept",
+      "title": "Concept"
+    },
+    {
+      "id": "preliminary-design",
+      "title": "Preliminary Design"
+    },
+    {
+      "id": "detailed-design",
+      "title": "Detailed Design"
+    },
+    {
+      "id": "implementation",
+      "title": "Implementation"
+    },
+    {
+      "id": "integration",
+      "title": "Integration"
+    },
+    {
+      "id": "verification-validation",
+      "title": "Verification & Validation"
+    },
+    {
+      "id": "release",
+      "title": "Release"
+    },
+    {
+      "id": "maintenance",
+      "title": "Maintenance"
+    }
+  ],
+  "counters": {
+    "EL": 22,
+    "FN": 7,
+    "IF": 13,
+    "REQ": 11
+  }
+}

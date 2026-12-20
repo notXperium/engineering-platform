@@ -1,0 +1,3789 @@
+{
+  "spike": "sync",
+  "os": "macos",
+  "runId": "50569925448-1",
+  "githubRun": {
+    "id": "50569925448",
+    "attempt": "1",
+    "sha": "667a4a4d187dcec5243fb1986f3babaeb91a5906",
+    "runner": "macOS",
+    "image": "macos26",
+    "imageVersion": "20261215.0569.1"
+  },
+  "startedAt": "2026-12-20T02:21:59.725Z",
+  "finishedAt": "2026-12-20T02:27:22.727Z",
+  "summary": {
+    "pass": 31,
+    "fail": 0,
+    "skip": 1
+  },
+  "merge3": {
+    "bench": {
+      "objects": 5000,
+      "links": 15000,
+      "inputBytes": 11753644,
+      "iterations": 30,
+      "totalMs": {
+        "min": 59.3,
+        "median": 77.9,
+        "p95": 117.9,
+        "max": 131.3
+      },
+      "parseMs": 36.3,
+      "mergeMs": 29.6,
+      "serializeMs": 9.9,
+      "conflicts": 6,
+      "notices": {
+        "dangling-link-removed": 19,
+        "key-renumbered": 50
+      },
+      "outputObjects": 20077,
+      "targetMs": 200,
+      "withinTarget": true
+    },
+    "propertyTests": {
+      "exitCode": 0,
+      "tests": 31,
+      "pass": 31,
+      "fail": 0,
+      "runsPerProperty": 300,
+      "durationMs": 1111
+    }
+  },
+  "modes": [
+    {
+      "mode": "file",
+      "remote": "file:// (bare-Repository im Temp-Ordner)",
+      "auth": "keine",
+      "startedAt": "2026-12-20T02:22:03.893Z",
+      "durationMs": 91885,
+      "gitCalls": 632,
+      "http429Retries": 0,
+      "forcedPushes": 0,
+      "distinctLfsBytesGenerated": 15250000,
+      "environment": {
+        "platform": "darwin",
+        "arch": "arm64",
+        "osRelease": "25.6.0",
+        "osVersion": "Darwin Kernel Version 25.6.0: Mon Oct 12 00:39:04 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_VMAPPLE",
+        "cpus": 3,
+        "cpuModel": "Apple M1 (Virtual)",
+        "node": "v22.24.0",
+        "dugite": "3.3.4",
+        "git": "2.56.1",
+        "gitLfs": "git-lfs/3.8.1 (GitHub; darwin arm64; go 1.27.3; git a662a6db)",
+        "gitBinary": "node_modules/dugite/git/bin/git",
+        "execPath": "node_modules/dugite/git/libexec/git-core",
+        "dugiteInstallBytes": 157223118,
+        "dugiteInstallFiles": 499,
+        "embeddedGitBytes": 157153856,
+        "embeddedGitParts": {
+          "bin": 5648408,
+          "etc": 954,
+          "libexec": 151381132,
+          "share": 123362
+        },
+        "largestFiles": [
+          {
+            "file": "libexec/git-core/System.Private.CoreLib.dll",
+            "bytes": 17092432
+          },
+          {
+            "file": "libexec/git-core/libSkiaSharp.dylib",
+            "bytes": 15115904
+          },
+          {
+            "file": "libexec/git-core/git-lfs",
+            "bytes": 13288752
+          },
+          {
+            "file": "libexec/git-core/System.Private.Xml.dll",
+            "bytes": 9001808
+          },
+          {
+            "file": "libexec/git-core/libcoreclr.dylib",
+            "bytes": 6216272
+          },
+          {
+            "file": "libexec/git-core/System.Linq.Expressions.dll",
+            "bytes": 4651856
+          },
+          {
+            "file": "bin/git",
+            "bytes": 3558144
+          },
+          {
+            "file": "libexec/git-core/git",
+            "bytes": 3558144
+          }
+        ],
+        "credentialManagerBytesApprox": 114209520,
+        "buildOptions": [
+          "git version 2.56.1",
+          "cpu: arm64",
+          "built from commit: 03b41523c576f26ad34085378717a0c1b287470f",
+          "sizeof-long: 8",
+          "sizeof-size_t: 8",
+          "shell-path: /bin/sh",
+          "rust: enabled",
+          "feature: fsmonitor--daemon",
+          "libcurl: 8.7.1",
+          "zlib: 1.2.12",
+          "SHA-1: SHA1_DC",
+          "SHA-256: SHA256_BLK",
+          "default-ref-format: files",
+          "default-hash: sha1"
+        ],
+        "systemConfigShippedByDugite": [
+          "file:<dugite>/git/etc/gitconfig\tmaintenance.strategy=gc",
+          "file:<dugite>/git/etc/gitconfig\tinclude.path=/etc/gitconfig",
+          "file:<dugite>/git/etc/gitconfig\tcredential.https://dev.azure.com.usehttppath=true"
+        ],
+        "effectiveConfigOfTheApp": [
+          "app:\tuser.name=Sync-Versuch",
+          "app:\tuser.email=sync-versuch@example.invalid",
+          "app:\tinit.defaultbranch=main",
+          "app:\tcore.autocrlf=false",
+          "app:\tcore.longpaths=true",
+          "app:\tcore.quotepath=false",
+          "app:\tcore.precomposeunicode=true",
+          "app:\tcore.fsmonitor=false",
+          "app:\tfilter.lfs.clean=git-lfs clean -- %f",
+          "app:\tfilter.lfs.smudge=git-lfs smudge -- %f",
+          "app:\tfilter.lfs.process=git-lfs filter-process",
+          "app:\tfilter.lfs.required=true",
+          "app:\tcredential.helper=",
+          "app:\tcommit.gpgsign=false",
+          "app:\ttag.gpgsign=false",
+          "app:\tgc.auto=0",
+          "app:\tmaintenance.auto=false",
+          "app:\tmerge.renames=false",
+          "app:\tdiff.renames=false",
+          "app:\tpull.ff=only",
+          "app:\tadvice.detachedhead=false",
+          "app:\tprotocol.file.allow=always"
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "01",
+          "title": "Anlegen mit LFS-Regeln, Push",
+          "status": "pass",
+          "durationMs": 2558,
+          "checks": [
+            {
+              "name": "erster Commit ist angelegt",
+              "ok": true
+            },
+            {
+              "name": "LFS-Regeln (.gitattributes) sind Teil des ersten Commits",
+              "ok": true
+            },
+            {
+              "name": "Attribute: große Datei → filter=lfs, -merge, -text",
+              "ok": true
+            },
+            {
+              "name": "Attribute: Modelldatei → -merge, Text",
+              "ok": true
+            },
+            {
+              "name": "Attribute: Datei unter files/ → -merge",
+              "ok": true
+            },
+            {
+              "name": "erster Push gelingt",
+              "ok": true
+            },
+            {
+              "name": "LFS-Hooks sind in der Arbeitskopie eingerichtet (pre-push)",
+              "ok": true
+            },
+            {
+              "name": "zweiter Push gelingt",
+              "ok": true
+            },
+            {
+              "name": "Remote-Zweig zeigt auf den zweiten Commit",
+              "ok": true
+            },
+            {
+              "name": "im Remote liegen alle 5 Binärdateien als LFS-Zeiger (Objekt-id = SHA-256 des Inhalts)",
+              "ok": true
+            },
+            {
+              "name": "Textdatei liegt als normaler Git-Inhalt im Remote, mit LF",
+              "ok": true
+            },
+            {
+              "name": "im Probe-Repository liegen keine LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "LFS-Speicher des Remotes enthält alle Objekte aller Fassungen",
+              "ok": true
+            },
+            {
+              "name": "A nach dem Push: git status ist sauber",
+              "ok": true
+            }
+          ],
+          "metrics": {
+            "ersterCommitMs": 580.41,
+            "ersterPushMs": 511.06,
+            "A_arbeitskopieMB": 8.71,
+            "A_gitMB": 0.04,
+            "A_lfsMB": 11.7
+          },
+          "observations": {},
+          "notes": [],
+          "recipes": {
+            "Projekt anlegen": [
+              "git init -q -b synctest/50569925448-1-macos/s01-projekt    [in A]",
+              "git remote add -t synctest/50569925448-1-macos/s01-projekt origin file:///Users/runner/work/_temp/spike-sync-y3xpzP/remotes/s01-projekt.git    [in A]",
+              "git config remote.origin.tagOpt --no-tags    [in A]"
+            ],
+            "Sichern und hochladen": [
+              "git push --porcelain -u origin synctest/50569925448-1-macos/s01-projekt    [in A]"
+            ],
+            "Prüfen, was im Remote liegt": [
+              "git fetch -q --no-tags file:///Users/runner/work/_temp/spike-sync-y3xpzP/remotes/s01-projekt.git refs/heads/synctest/50569925448-1-macos/s01-projekt    [in <probe>]"
+            ]
+          },
+          "gitCalls": 12
+        },
+        {
+          "id": "02",
+          "title": "Laden ohne große Dateien",
+          "status": "pass",
+          "durationMs": 1375,
+          "checks": [
+            {
+              "name": "B steht auf demselben Commit wie A",
+              "ok": true
+            },
+            {
+              "name": "B nach dem Laden: alle 12 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "alle großen Dateien sind Zeigerdateien",
+              "ok": true
+            },
+            {
+              "name": "B nach dem Laden: lokal liegen genau 0 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "B nach dem Laden: git status ist sauber",
+              "ok": true
+            }
+          ],
+          "metrics": {
+            "klonOhneLfsMs": 350.73,
+            "arbeitskopieMB": 0.01,
+            "gitMB": 0.04,
+            "lfsMB": 0,
+            "gesamtMB": 0.05
+          },
+          "observations": {
+            "fetchRefspec": "+refs/heads/synctest/50569925448-1-macos/s01-projekt:refs/remotes/origin/synctest/50569925448-1-macos/s01-projekt",
+            "variante_fetchexclude_zeigerNachKlon": "5/5",
+            "variante_fetchexclude_einzeldateiMitInclude": "bleibt Zeiger (exclude gewinnt)",
+            "variante_fetchexclude_einzeldateiMitIncludeUndLeeremExclude": "geladen",
+            "variante_fetchexclude_objekte": 1
+          },
+          "notes": [],
+          "recipes": {
+            "Laden ohne große Dateien": [
+              "git clone -q --single-branch --branch synctest/50569925448-1-macos/s01-projekt --no-tags file:///Users/runner/work/_temp/spike-sync-y3xpzP/remotes/s01-projekt.git B    [in <tmp>/s02]"
+            ]
+          },
+          "gitCalls": 4
+        },
+        {
+          "id": "03",
+          "title": "Eine Datei bei Bedarf laden",
+          "status": "pass",
+          "durationMs": 1233,
+          "checks": [
+            {
+              "name": "die angeforderte Datei hat den richtigen Inhalt (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "B nach Einzeldatei: alle 12 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "B nach Einzeldatei: lokal liegen genau 1 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "B nach Einzeldatei: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Fortschritt ist mitlesbar (GIT_LFS_PROGRESS)",
+              "ok": true
+            },
+            {
+              "name": "Variante „git lfs pull --include=/<pfad>“ lädt genau eine Datei, status sauber",
+              "ok": true
+            }
+          ],
+          "metrics": {
+            "einzeldateiMs": 409.7,
+            "einzeldateiMB": 2.1,
+            "arbeitskopieMB": 2.11,
+            "gitMB": 0.04,
+            "lfsMB": 2.1,
+            "gesamtMB": 4.25
+          },
+          "observations": {},
+          "notes": [],
+          "recipes": {
+            "Eine große Datei bei Bedarf laden": [
+              "GIT_LFS_SKIP_SMUDGE=0 GIT_LITERAL_PATHSPECS=1 GIT_LFS_PROGRESS=<tmp>/s03-progress.txt git checkout -- files/mechanical/gehaeuse.step    [in B]"
+            ],
+            "Variante: git lfs pull --include": [
+              "git lfs pull origin --include=/files/mechanical/deckel.stl    [in B3]"
+            ]
+          },
+          "gitCalls": 3
+        },
+        {
+          "id": "04",
+          "title": "Alles bereithalten",
+          "status": "pass",
+          "durationMs": 453,
+          "checks": [
+            {
+              "name": "B mit allen Dateien: alle 12 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "B mit allen Dateien: lokal liegen genau 5 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "alte Fassungen wurden nicht geladen",
+              "ok": true
+            },
+            {
+              "name": "Anzahl lokaler LFS-Objekte = Anzahl großer Dateien der aktuellen Fassung",
+              "ok": true
+            },
+            {
+              "name": "B mit allen Dateien: git status ist sauber",
+              "ok": true
+            }
+          ],
+          "metrics": {
+            "allesLadenMs": 327.72,
+            "geladenMB": 6.6,
+            "arbeitskopieMB": 8.71,
+            "gitMB": 0.04,
+            "lfsMB": 8.7,
+            "gesamtMB": 17.45
+          },
+          "observations": {},
+          "notes": [
+            "Geladene Dateien liegen doppelt auf der Platte: einmal in der Arbeitskopie, einmal in .git/lfs/objects (außer das Dateisystem teilt Blöcke)."
+          ],
+          "recipes": {
+            "Alles bereithalten": [
+              "git lfs pull origin    [in B]"
+            ]
+          },
+          "gitCalls": 1
+        },
+        {
+          "id": "05",
+          "title": "Freigeben",
+          "status": "pass",
+          "durationMs": 2591,
+          "checks": [
+            {
+              "name": "Freigeben wurde ausgeführt",
+              "ok": true
+            },
+            {
+              "name": "die Datei ist wieder ein Zeiger auf dieselbe Fassung",
+              "ok": true
+            },
+            {
+              "name": "der Inhalt ist aus .git/lfs/objects entfernt",
+              "ok": true
+            },
+            {
+              "name": "B nach dem Freigeben: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "B nach dem Freigeben: alle 12 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "der nächste Commit enthält nur die Modelländerung",
+              "ok": true
+            },
+            {
+              "name": "die freigegebene Datei steht unverändert als derselbe Zeiger im Commit",
+              "ok": true
+            },
+            {
+              "name": "Push nach dem Freigeben gelingt",
+              "ok": true
+            },
+            {
+              "name": "B nach Commit und Push: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "A holt den neuen Stand per Vorspulen",
+              "ok": true
+            },
+            {
+              "name": "A nach dem Holen: alle 12 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "A nach dem Holen: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "erneut geladen: Inhalt stimmt wieder (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "B nach erneutem Laden: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "B ohne zweite Kopie (Inhalt bleibt in der Arbeitskopie): git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "ohne zweite Kopie: „alles sichern“ findet keine Änderung",
+              "ok": true
+            },
+            {
+              "name": "ohne zweite Kopie: der Inhalt in der Arbeitskopie ist unverändert (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "eine lokal geänderte Datei wird nicht freigegeben",
+              "ok": true
+            },
+            {
+              "name": "B nach zurückgenommener Änderung: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Zeigertext schreiben + git add ergibt ebenfalls einen sauberen Stand (zweiter Weg)",
+              "ok": true
+            },
+            {
+              "name": "nach der Alternative wieder geladen: Inhalt stimmt",
+              "ok": true
+            }
+          ],
+          "metrics": {
+            "freigebenMs": 336.98,
+            "freigegebenMB": 2.1,
+            "nurZweiteKopieEntfernt_freiMB": 0.5
+          },
+          "observations": {
+            "falle_nurZeigertextSchreiben_status": " M files/documentation/datenblatt.pdf",
+            "falle_nurZeigertextSchreiben_nachGitAdd": "sauber"
+          },
+          "notes": [],
+          "recipes": {
+            "Eine geladene Datei freigeben": [
+              "GIT_LITERAL_PATHSPECS=1 git checkout -- files/mechanical/deckel.stl    [in B]"
+            ]
+          },
+          "gitCalls": 12
+        },
+        {
+          "id": "06",
+          "title": "Alte Fassung ansehen",
+          "status": "pass",
+          "durationMs": 554,
+          "checks": [
+            {
+              "name": "die alte Fassung liegt vorher nicht lokal",
+              "ok": true
+            },
+            {
+              "name": "Zeiger der alten Fassung stimmt",
+              "ok": true
+            },
+            {
+              "name": "Inhalt der alten Fassung stimmt (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "HEAD ist unverändert",
+              "ok": true
+            },
+            {
+              "name": "Arbeitskopie ist unverändert (welche Dateien geladen sind)",
+              "ok": true
+            },
+            {
+              "name": "B nach dem Ansehen: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "B nach dem Ansehen (genau ein Objekt mehr): lokal liegen genau 6 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "git lfs prune entfernt die alte Fassung wieder",
+              "ok": true
+            },
+            {
+              "name": "git lfs prune lässt die aktuell geladenen Objekte liegen",
+              "ok": true
+            },
+            {
+              "name": "B am Ende: alle 12 Dateien stimmen (SHA-256)",
+              "ok": true
+            }
+          ],
+          "metrics": {
+            "alteFassungMs": 230.13
+          },
+          "observations": {},
+          "notes": [],
+          "recipes": {
+            "Alte Fassung ansehen": [
+              "git cat-file blob 36c722e07a50695c3f04e54f7d736df40fc2c782:files/mechanical/gehaeuse.step    [in B]",
+              "GIT_LFS_SKIP_SMUDGE=0 git lfs smudge -- files/mechanical/gehaeuse.step    [in B]"
+            ],
+            "Alte Fassungen wieder entfernen": [
+              "git -c lfs.fetchrecentrefsdays=0 -c lfs.fetchrecentcommitsdays=0 -c lfs.pruneoffsetdays=0 lfs prune    [in B]"
+            ]
+          },
+          "gitCalls": 3
+        },
+        {
+          "id": "07",
+          "title": "Abwechselnd arbeiten",
+          "status": "pass",
+          "durationMs": 6557,
+          "checks": [
+            {
+              "name": "B vor Runde 1: lokal liegen genau 1 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "Runde 1: A sichert und pusht",
+              "ok": true
+            },
+            {
+              "name": "Runde 1: B holt per Vorspulen",
+              "ok": true
+            },
+            {
+              "name": "Runde 1: B sieht die Änderung (Modell stimmt, Gehäuse ist Zeiger auf die neue Fassung): alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Runde 1: Holen hat nichts Großes geladen: lokal liegen genau 1 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "Runde 1: B lädt die neue Fassung bei Bedarf (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Runde 1: B: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Runde 2: B sichert und pusht",
+              "ok": true
+            },
+            {
+              "name": "Runde 2: A holt per Vorspulen",
+              "ok": true
+            },
+            {
+              "name": "Runde 2: A (Deckel ist jetzt Zeiger auf die neue Fassung): alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Runde 2: A lädt den neuen Deckel (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Runde 3: A pusht",
+              "ok": true
+            },
+            {
+              "name": "Runde 3: B holt",
+              "ok": true
+            },
+            {
+              "name": "Runde 3: Holen hat nichts Großes geladen: lokal liegen genau 3 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "Runde 4: B pusht",
+              "ok": true
+            },
+            {
+              "name": "Runde 4: A holt",
+              "ok": true
+            },
+            {
+              "name": "Abschluss A: alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Abschluss B: alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Abschluss: B hat nur geladen, was angefordert oder selbst erzeugt war: lokal liegen genau 5 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "beide Arbeitskopien stehen auf demselben Commit",
+              "ok": true
+            },
+            {
+              "name": "Historie: 5 Commits, linear",
+              "ok": true
+            },
+            {
+              "name": "Abschluss A: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Abschluss B: git status ist sauber",
+              "ok": true
+            }
+          ],
+          "metrics": {},
+          "observations": {
+            "nachVorspulen_geladeneDateiWirdZeiger": true
+          },
+          "notes": [],
+          "recipes": {
+            "Sichern und abgleichen (nur eine Seite hat geändert)": [
+              "git fetch -q --no-tags origin    [in A]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s07-wechsel    [in A]"
+            ],
+            "Holen ohne große Dateien (Vorspulen)": [
+              "git fetch -q --no-tags origin    [in B]",
+              "git merge -q --ff-only origin/synctest/50569925448-1-macos/s07-wechsel    [in B]"
+            ]
+          },
+          "gitCalls": 41
+        },
+        {
+          "id": "08",
+          "title": "Beidseitig ohne Überschneidung",
+          "status": "pass",
+          "durationMs": 13748,
+          "checks": [
+            {
+              "name": "Plumbing: A pusht zuerst",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: wird von selbst zusammengeführt",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Ergebnis enthält beide Seiten (B): alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Merge-Commit hat zwei Eltern (B zuerst, dann A)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Zusammenführen hat keine LFS-Objekte geladen: lokal liegen genau 1 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: B nach dem Zusammenführen: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: kein angefangener Merge bleibt zurück",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Remote zeigt auf den Merge-Commit",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: A holt per Vorspulen",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Ergebnis enthält beide Seiten (A): alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: A: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: verschiedene Felder desselben Objekts sind beide übernommen",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Zähler ist das Maximum beider Seiten",
+              "ok": true
+            },
+            {
+              "name": "Index: A pusht zuerst",
+              "ok": true
+            },
+            {
+              "name": "Index: wird von selbst zusammengeführt",
+              "ok": true
+            },
+            {
+              "name": "Index: Ergebnis enthält beide Seiten (B): alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Index: Merge-Commit hat zwei Eltern (B zuerst, dann A)",
+              "ok": true
+            },
+            {
+              "name": "Index: Zusammenführen hat keine LFS-Objekte geladen: lokal liegen genau 1 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "Index: B nach dem Zusammenführen: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Index: kein angefangener Merge bleibt zurück",
+              "ok": true
+            },
+            {
+              "name": "Index: Remote zeigt auf den Merge-Commit",
+              "ok": true
+            },
+            {
+              "name": "Index: A holt per Vorspulen",
+              "ok": true
+            },
+            {
+              "name": "Index: Ergebnis enthält beide Seiten (A): alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Index: A: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Index: verschiedene Felder desselben Objekts sind beide übernommen",
+              "ok": true
+            },
+            {
+              "name": "Index: Zähler ist das Maximum beider Seiten",
+              "ok": true
+            },
+            {
+              "name": "beide Wege (Plumbing und Index) liefern denselben Baum",
+              "ok": true
+            }
+          ],
+          "metrics": {
+            "zusammenfuehren_plumbing_Ms": 1250.04,
+            "zusammenfuehren_index_Ms": 1377.95
+          },
+          "observations": {
+            "mergeTreiber": {
+              "rueckgabe": 0,
+              "ohneOffeneDateien": true,
+              "beideFelderImErgebnis": true,
+              "meldung": ""
+            }
+          },
+          "notes": [],
+          "recipes": {
+            "Zusammenführen mit eigener Logik (Plumbing: merge-tree + commit-tree)": [
+              "git fetch -q --no-tags origin    [in B]",
+              "git merge-tree --write-tree -z --no-messages -X no-renames 24cafb6642d86025e2dc66cf7ab97393256baa74 bc4d3ca3c77c01930713e20d51b84b282807b175    [in B, Rückgabe 1]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git read-tree 790d8b842bb48455573a9aa999e1c3095784c580    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git update-index --add --index-info    [in B]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git write-tree    [in B]",
+              "git commit-tree 5ebd079648d5ff910128f99a8b4fad75f52dbe36 -p 24cafb6642d86025e2dc66cf7ab97393256baa74 -p bc4d3ca3c77c01930713e20d51b84b282807b175 -m \"Zusammengeführt: B und Remote\"    [in B]",
+              "git merge -q --ff-only e7e9e8e7bf9be86d8c0d8c0a083a084c8a5153a8    [in B]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s08-auto-plumbing    [in B]"
+            ],
+            "Zusammenführen mit eigener Logik (Index: git merge --no-commit)": [
+              "git fetch -q --no-tags origin    [in B]",
+              "git merge --no-commit --no-ff -X no-renames 2079d59afb584a5dfc848b920aab965504a063f7    [in B, Rückgabe 1]",
+              "git ls-files -u -z    [in B]",
+              "GIT_LITERAL_PATHSPECS=1 git add -- .platform    [in B]",
+              "git commit -q -m \"Zusammengeführt: B und Remote\"    [in B]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s08-auto-index    [in B]"
+            ],
+            "Probe: eigener Merge-Treiber": [
+              "git -c \"merge.platform.driver=\\\"/Users/runner/hostedtoolcache/node/22.24.0/arm64/bin/node\\\" \\\"/Users/runner/work/engineering-platform-wegwerf/engineering-platform-wegwerf/sync/src/merge-driver.ts\\\" %O %A %B %P\" merge --no-commit --no-ff origin/synctest/50569925448-1-macos/s08-treiber    [in B]"
+            ]
+          },
+          "gitCalls": 80
+        },
+        {
+          "id": "09",
+          "title": "Echter Modellkonflikt",
+          "status": "pass",
+          "durationMs": 5698,
+          "checks": [
+            {
+              "name": "Plumbing: A pusht zuerst",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Konflikt wird erkannt",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: gemeldet werden genau drei Konflikte",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Feldkonflikt nennt Objekt, Feld, Basis- und beide Werte",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: „dort gelöscht, hier geändert“ wird gemeldet",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: zwei Eltern werden gemeldet (beide Eltern genannt)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: doppeltes Kürzel REQ-013 wird gemeldet (neu: REQ-015 für das Objekt mit der größeren id)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: B steht unverändert auf seinem Commit",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Arbeitskopie von B ist unverändert: alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: B bei offenem Konflikt: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: kein angefangener Merge bleibt zurück",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: der Stand der anderen Seite liegt lokal vor (nichts verloren)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: mit Entscheidungen wird zusammengeführt",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Titel wie entschieden (von dort)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: gelöscht-gegen-geändert wie entschieden (behalten, mit unserer Änderung)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Kürzel sind eindeutig, das neuere Objekt wurde umnummeriert",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Zähler steht auf dem höchsten vergebenen Kürzel",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Deckel hat genau einen Elternteil (unseren)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: kein Kürzel doppelt",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Merge-Commit hat zwei Eltern",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: der überstimmte Wert bleibt in der Historie abrufbar",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: B nach dem Auflösen: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: A holt per Vorspulen",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: A und B haben denselben Inhalt",
+              "ok": true
+            },
+            {
+              "name": "Index: A pusht zuerst",
+              "ok": true
+            },
+            {
+              "name": "Index: Konflikt wird erkannt",
+              "ok": true
+            },
+            {
+              "name": "Index: gemeldet werden genau drei Konflikte",
+              "ok": true
+            },
+            {
+              "name": "Index: Feldkonflikt nennt Objekt, Feld, Basis- und beide Werte",
+              "ok": true
+            },
+            {
+              "name": "Index: „dort gelöscht, hier geändert“ wird gemeldet",
+              "ok": true
+            },
+            {
+              "name": "Index: zwei Eltern werden gemeldet (beide Eltern genannt)",
+              "ok": true
+            },
+            {
+              "name": "Index: doppeltes Kürzel REQ-013 wird gemeldet (neu: REQ-015 für das Objekt mit der größeren id)",
+              "ok": true
+            },
+            {
+              "name": "Index: B steht unverändert auf seinem Commit",
+              "ok": true
+            },
+            {
+              "name": "Index: Arbeitskopie von B ist unverändert: alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Index: B bei offenem Konflikt: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Index: kein angefangener Merge bleibt zurück",
+              "ok": true
+            },
+            {
+              "name": "Index: der Stand der anderen Seite liegt lokal vor (nichts verloren)",
+              "ok": true
+            },
+            {
+              "name": "Index: mit Entscheidungen wird zusammengeführt",
+              "ok": true
+            },
+            {
+              "name": "Index: Titel wie entschieden (von dort)",
+              "ok": true
+            },
+            {
+              "name": "Index: gelöscht-gegen-geändert wie entschieden (behalten, mit unserer Änderung)",
+              "ok": true
+            },
+            {
+              "name": "Index: Kürzel sind eindeutig, das neuere Objekt wurde umnummeriert",
+              "ok": true
+            },
+            {
+              "name": "Index: Zähler steht auf dem höchsten vergebenen Kürzel",
+              "ok": true
+            },
+            {
+              "name": "Index: Deckel hat genau einen Elternteil (unseren)",
+              "ok": true
+            },
+            {
+              "name": "Index: kein Kürzel doppelt",
+              "ok": true
+            },
+            {
+              "name": "Index: Merge-Commit hat zwei Eltern",
+              "ok": true
+            },
+            {
+              "name": "Index: der überstimmte Wert bleibt in der Historie abrufbar",
+              "ok": true
+            },
+            {
+              "name": "Index: B nach dem Auflösen: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Index: A holt per Vorspulen",
+              "ok": true
+            },
+            {
+              "name": "Index: A und B haben denselben Inhalt",
+              "ok": true
+            },
+            {
+              "name": "beide Wege (Plumbing und Index) liefern denselben Baum",
+              "ok": true
+            }
+          ],
+          "metrics": {},
+          "observations": {},
+          "notes": [],
+          "recipes": {
+            "Modellkonflikt erkennen (Plumbing)": [
+              "git fetch -q --no-tags origin    [in B]",
+              "git merge-tree --write-tree -z --no-messages -X no-renames 7c1b1c4a9acdd24b7831cfc5329ac15f198d653b 9cc86488357ea7e897513dce61a2ef4542b5b1b0    [in B, Rückgabe 1]"
+            ],
+            "Modellkonflikt auflösen (Plumbing)": [
+              "git fetch -q --no-tags origin    [in B]",
+              "git merge-tree --write-tree -z --no-messages -X no-renames 7c1b1c4a9acdd24b7831cfc5329ac15f198d653b 9cc86488357ea7e897513dce61a2ef4542b5b1b0    [in B, Rückgabe 1]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git read-tree 7e1551508550619bb950f93f74f493bce73888bf    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git update-index --add --index-info    [in B]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git write-tree    [in B]",
+              "git commit-tree 4b67a69e45b1b930f2bdcf750abec24e92a41e62 -p 7c1b1c4a9acdd24b7831cfc5329ac15f198d653b -p 9cc86488357ea7e897513dce61a2ef4542b5b1b0 -m \"Zusammengeführt: B und Remote\"    [in B]",
+              "git merge -q --ff-only 4428003e06c7ace48e990fa727be9e19ff8c424f    [in B]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s09-konflikt-plumbing    [in B]"
+            ],
+            "Modellkonflikt erkennen (Index)": [
+              "git fetch -q --no-tags origin    [in B]",
+              "git merge --no-commit --no-ff -X no-renames 56081a3c7e17d06b38481c7f1ca0a5f4cc8970da    [in B, Rückgabe 1]",
+              "git ls-files -u -z    [in B]",
+              "git merge --abort    [in B]"
+            ],
+            "Modellkonflikt auflösen (Index)": [
+              "git fetch -q --no-tags origin    [in B]",
+              "git merge --no-commit --no-ff -X no-renames 56081a3c7e17d06b38481c7f1ca0a5f4cc8970da    [in B, Rückgabe 1]",
+              "git ls-files -u -z    [in B]",
+              "GIT_LITERAL_PATHSPECS=1 git add -- .platform    [in B]",
+              "git commit -q -m \"Zusammengeführt: B und Remote\"    [in B]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s09-konflikt-index    [in B]"
+            ]
+          },
+          "gitCalls": 60
+        },
+        {
+          "id": "10",
+          "title": "Konflikt an großer Datei",
+          "status": "pass",
+          "durationMs": 22230,
+          "checks": [
+            {
+              "name": "Plumbing: Konflikt an der großen Datei wird erkannt",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: betroffen sind genau die beidseitig geänderten Dateien",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: die drei Fassungen der großen Datei sind benannt (LFS-Objekt-ids)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: bei offenem Konflikt ist nichts verändert",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: B bei offenem Dateikonflikt: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Auflösung „eigene Fassung“ wird zusammengeführt",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: eigene Fassung liegt in der Arbeitskopie (weiter als Inhalt)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Textdatei wie entschieden (andere Fassung)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: B nach „eigene Fassung“: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: im Remote steht die eigene Fassung",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: die andere Fassung bleibt aus der Historie abrufbar (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Auflösung „andere Fassung“ wird zusammengeführt",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: in der Arbeitskopie steht der Zeiger auf die andere Fassung (nichts geladen)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: B nach „andere Fassung“: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: andere Fassung lässt sich laden (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: C holt",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: die eigene, überstimmte Fassung ist im Remote angekommen und abrufbar (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Auflösung „beide behalten“ wird zusammengeführt",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: die zweite Datei trägt einen Namenszusatz",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: eigene Fassung unter dem alten Namen",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: andere Fassung als zweite Datei (Zeiger, nichts geladen)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: B nach „beide behalten“: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: C holt den Stand mit beiden Dateien",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: beide Inhalte sind abrufbar (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: C am Ende: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: A holt per Vorspulen",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: A am Ende: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Index: Konflikt an der großen Datei wird erkannt",
+              "ok": true
+            },
+            {
+              "name": "Index: betroffen sind genau die beidseitig geänderten Dateien",
+              "ok": true
+            },
+            {
+              "name": "Index: die drei Fassungen der großen Datei sind benannt (LFS-Objekt-ids)",
+              "ok": true
+            },
+            {
+              "name": "Index: bei offenem Konflikt ist nichts verändert",
+              "ok": true
+            },
+            {
+              "name": "Index: B bei offenem Dateikonflikt: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Index: Auflösung „eigene Fassung“ wird zusammengeführt",
+              "ok": true
+            },
+            {
+              "name": "Index: eigene Fassung liegt in der Arbeitskopie (weiter als Inhalt)",
+              "ok": true
+            },
+            {
+              "name": "Index: Textdatei wie entschieden (andere Fassung)",
+              "ok": true
+            },
+            {
+              "name": "Index: B nach „eigene Fassung“: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Index: im Remote steht die eigene Fassung",
+              "ok": true
+            },
+            {
+              "name": "Index: die andere Fassung bleibt aus der Historie abrufbar (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Index: Auflösung „andere Fassung“ wird zusammengeführt",
+              "ok": true
+            },
+            {
+              "name": "Index: in der Arbeitskopie steht der Zeiger auf die andere Fassung (nichts geladen)",
+              "ok": true
+            },
+            {
+              "name": "Index: B nach „andere Fassung“: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Index: andere Fassung lässt sich laden (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Index: C holt",
+              "ok": true
+            },
+            {
+              "name": "Index: die eigene, überstimmte Fassung ist im Remote angekommen und abrufbar (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Index: Auflösung „beide behalten“ wird zusammengeführt",
+              "ok": true
+            },
+            {
+              "name": "Index: die zweite Datei trägt einen Namenszusatz",
+              "ok": true
+            },
+            {
+              "name": "Index: eigene Fassung unter dem alten Namen",
+              "ok": true
+            },
+            {
+              "name": "Index: andere Fassung als zweite Datei (Zeiger, nichts geladen)",
+              "ok": true
+            },
+            {
+              "name": "Index: B nach „beide behalten“: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Index: C holt den Stand mit beiden Dateien",
+              "ok": true
+            },
+            {
+              "name": "Index: beide Inhalte sind abrufbar (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Index: C am Ende: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Index: A holt per Vorspulen",
+              "ok": true
+            },
+            {
+              "name": "Index: A am Ende: git status ist sauber",
+              "ok": true
+            }
+          ],
+          "metrics": {},
+          "observations": {
+            "indexWeg_nachAbbruch_ausLokalemSpeicherWiederhergestellt": [
+              "files/mechanical/gehaeuse.step"
+            ]
+          },
+          "notes": [
+            "Index-Weg: `git merge --no-commit` und `git merge --abort` schreiben die beidseitig geänderte große Datei als Zeiger in die Arbeitskopie; der Versuch stellt sie danach aus dem lokalen LFS-Speicher wieder her (Nacharbeit, die der Plumbing-Weg nicht braucht)."
+          ],
+          "recipes": {
+            "Dateikonflikt erkennen (Plumbing)": [
+              "git fetch -q --no-tags origin    [in B]",
+              "git merge-tree --write-tree -z --no-messages -X no-renames f77f91a9197a09118f7a02ec023313fd6e604c4e 36c7ac33220de3d09cc8a73949ebb085e4852e72    [in B, Rückgabe 1]"
+            ],
+            "Dateikonflikt auflösen: eigene Fassung (Plumbing)": [
+              "git fetch -q --no-tags origin    [in B]",
+              "git merge-tree --write-tree -z --no-messages -X no-renames f77f91a9197a09118f7a02ec023313fd6e604c4e 36c7ac33220de3d09cc8a73949ebb085e4852e72    [in B, Rückgabe 1]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git read-tree 7e2019afcbcae9dcba26112705d5cc370faa00ef    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git update-index --add --index-info    [in B]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git write-tree    [in B]",
+              "git commit-tree cfdf24cd0e51e470b5b7b4487c722b48048a4895 -p f77f91a9197a09118f7a02ec023313fd6e604c4e -p 36c7ac33220de3d09cc8a73949ebb085e4852e72 -m \"Zusammengeführt: B und Remote\"    [in B]",
+              "git merge -q --ff-only bc3b1a85a7980e8e5758c929fa8b722f78d9e98d    [in B]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s10-datei-plumbing    [in B]"
+            ],
+            "Dateikonflikt auflösen: andere Fassung (Plumbing)": [
+              "git fetch -q --no-tags origin    [in B]",
+              "git merge-tree --write-tree -z --no-messages -X no-renames 58a039387c04a8beacb00b8f26a93c37a62e7364 b35e60d975b8907b7e1f783242000b51638c5bb5    [in B, Rückgabe 1]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git read-tree 323a9d89b56c15809c5ad1bc2c8f0158c00f8c6f    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git update-index --add --index-info    [in B]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git write-tree    [in B]",
+              "git commit-tree fbb1743ac3fb1b949a5c8c380e43154603cd6a02 -p 58a039387c04a8beacb00b8f26a93c37a62e7364 -p b35e60d975b8907b7e1f783242000b51638c5bb5 -m \"Zusammengeführt: B und Remote\"    [in B]",
+              "git merge -q --ff-only 40d06ef23e3abbce19842750ffea80f2eca3db66    [in B]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s10-datei-plumbing    [in B]"
+            ],
+            "Dateikonflikt auflösen: beide behalten (Plumbing)": [
+              "git fetch -q --no-tags origin    [in B]",
+              "git merge-tree --write-tree -z --no-messages -X no-renames 7597520f90c3cb90a399e3e479874d92e4b88009 0bb9f16eb92e4834e1ade975186be4409f8f2d76    [in B, Rückgabe 1]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git read-tree 60521b5c2123d880d02100a287b22e2b3e49833b    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git update-index --add --index-info    [in B]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git write-tree    [in B]",
+              "git commit-tree 6c8eae5327ce6162eac6519f61430898f6d213f7 -p 7597520f90c3cb90a399e3e479874d92e4b88009 -p 0bb9f16eb92e4834e1ade975186be4409f8f2d76 -m \"Zusammengeführt: B und Remote\"    [in B]",
+              "git merge -q --ff-only b63e5b77a9b822b0cacbe4b9df692e6c26928abd    [in B]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s10-datei-plumbing    [in B]"
+            ],
+            "Dateikonflikt erkennen (Index)": [
+              "git fetch -q --no-tags origin    [in B]",
+              "git merge --no-commit --no-ff -X no-renames b10017ae4f973dc973afdaa8ba8de4786ebf0615    [in B, Rückgabe 1]",
+              "git ls-files -u -z    [in B]",
+              "git merge --abort    [in B]",
+              "GIT_LFS_SKIP_SMUDGE=0 GIT_LITERAL_PATHSPECS=1 git checkout -- files/mechanical/gehaeuse.step    [in B]"
+            ],
+            "Dateikonflikt auflösen: eigene Fassung (Index)": [
+              "git fetch -q --no-tags origin    [in B]",
+              "git merge --no-commit --no-ff -X no-renames b10017ae4f973dc973afdaa8ba8de4786ebf0615    [in B, Rückgabe 1]",
+              "git ls-files -u -z    [in B]",
+              "GIT_LITERAL_PATHSPECS=1 git add -- .platform    [in B]",
+              "GIT_LITERAL_PATHSPECS=1 git checkout --theirs -- files/electronics/board.kicad_sch    [in B]",
+              "GIT_LITERAL_PATHSPECS=1 git add -- files/electronics/board.kicad_sch    [in B]",
+              "GIT_LITERAL_PATHSPECS=1 git add -- files/mechanical/gehaeuse.step    [in B]",
+              "git commit -q -m \"Zusammengeführt: B und Remote\"    [in B]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s10-datei-index    [in B]"
+            ],
+            "Dateikonflikt auflösen: andere Fassung (Index)": [
+              "git fetch -q --no-tags origin    [in B]",
+              "git merge --no-commit --no-ff -X no-renames 6636fafb69cb5dfb084844ed3f7402ee287703bf    [in B, Rückgabe 1]",
+              "git ls-files -u -z    [in B]",
+              "GIT_LITERAL_PATHSPECS=1 git add -- .platform    [in B]",
+              "GIT_LITERAL_PATHSPECS=1 git checkout --theirs -- files/mechanical/gehaeuse.step    [in B]",
+              "GIT_LITERAL_PATHSPECS=1 git add -- files/mechanical/gehaeuse.step    [in B]",
+              "git commit -q -m \"Zusammengeführt: B und Remote\"    [in B]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s10-datei-index    [in B]"
+            ],
+            "Dateikonflikt auflösen: beide behalten (Index)": [
+              "git fetch -q --no-tags origin    [in B]",
+              "git merge --no-commit --no-ff -X no-renames 4cf0469597e3cbc58adabfe6770e8b2902e272d7    [in B, Rückgabe 1]",
+              "git ls-files -u -z    [in B]",
+              "GIT_LITERAL_PATHSPECS=1 git add -- .platform    [in B]",
+              "GIT_LITERAL_PATHSPECS=1 git add -- files/mechanical/gehaeuse.step    [in B]",
+              "git update-index --add --cacheinfo \"100644,8ca93336af931b650dbedaa68ae9eb419b7659a7,files/mechanical/gehaeuse (Konflikt 4cf0469).step\"    [in B]",
+              "GIT_LITERAL_PATHSPECS=1 git checkout-index -- \"files/mechanical/gehaeuse (Konflikt 4cf0469).step\"    [in B]",
+              "git commit -q -m \"Zusammengeführt: B und Remote\"    [in B]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s10-datei-index    [in B]"
+            ]
+          },
+          "gitCalls": 169
+        },
+        {
+          "id": "11",
+          "title": "Notausgang (ganzes Projekt)",
+          "status": "pass",
+          "durationMs": 6074,
+          "checks": [
+            {
+              "name": "„dieser Rechner“: Push ohne Erzwingen gelingt",
+              "ok": true
+            },
+            {
+              "name": "„dieser Rechner“: Merge-Commit mit zwei Eltern",
+              "ok": true
+            },
+            {
+              "name": "„dieser Rechner“: Inhalt entspricht genau der eigenen Seite",
+              "ok": true
+            },
+            {
+              "name": "„dieser Rechner“: Remote zeigt auf den neuen Commit",
+              "ok": true
+            },
+            {
+              "name": "„dieser Rechner“: der alte Remote-Stand ist Vorfahre (nichts umgeschrieben)",
+              "ok": true
+            },
+            {
+              "name": "„dieser Rechner“: Arbeitskopie von B unverändert: alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "„dieser Rechner“: B: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "A holt per Vorspulen",
+              "ok": true
+            },
+            {
+              "name": "A hat jetzt den Stand von B: alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "die verworfene Seite (A) bleibt in der Historie abrufbar, auch ihre große Datei (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "„anderer Rechner“: Push ohne Erzwingen gelingt",
+              "ok": true
+            },
+            {
+              "name": "„anderer Rechner“: Merge-Commit mit zwei Eltern",
+              "ok": true
+            },
+            {
+              "name": "„anderer Rechner“: Inhalt entspricht genau der anderen Seite",
+              "ok": true
+            },
+            {
+              "name": "„anderer Rechner“: der alte Remote-Stand ist Vorfahre (nichts umgeschrieben)",
+              "ok": true
+            },
+            {
+              "name": "„anderer Rechner“: Arbeitskopie von B zeigt den Stand von A (große Datei als Zeiger): alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "„anderer Rechner“: B: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "C holt",
+              "ok": true
+            },
+            {
+              "name": "die verworfene eigene Seite (B) ist im Remote angekommen und abrufbar (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Historie: 7 Commits (Anlegen, 4 Arbeits-Commits beider Seiten, 2 Merge-Commits)",
+              "ok": true
+            }
+          ],
+          "metrics": {},
+          "observations": {},
+          "notes": [],
+          "recipes": {
+            "Notausgang: Stand dieses Rechners": [
+              "git commit-tree 6024c607112c6bd88f3de0dbb157cd3eec4ada0b -p 229dce610d60d19246d0718bed625217e43de7dd -p 723c0be8174e534513b2d0d73862ec0a71e5e82b -m \"Notausgang: Stand dieses Rechners übernommen\"    [in B]",
+              "git merge -q --ff-only 8b731830f29a81d801c78cce1eafeec9ff77dcdf    [in B]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s11-notausgang    [in B]"
+            ],
+            "Notausgang: Stand des anderen Rechners": [
+              "git commit-tree babb04d27045e412c37d30ed91153fab417f15ef -p 3b7b234527b34e6bf6c0d267045de2f245dc2ea2 -p 51c80af3aa6f4b0e3d881dcd0cab9dc7700abb1e -m \"Notausgang: Stand des anderen Rechners übernommen\"    [in B]",
+              "git merge -q --ff-only d6890c9a2b96c863b5871e016e84fbb97b99d509    [in B]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s11-notausgang    [in B]"
+            ]
+          },
+          "gitCalls": 41
+        },
+        {
+          "id": "12",
+          "title": "Zurücksetzen ohne Löschen",
+          "status": "pass",
+          "durationMs": 5775,
+          "checks": [
+            {
+              "name": "B holt Stand 3",
+              "ok": true
+            },
+            {
+              "name": "neuer Commit hat den Inhalt des alten Commits",
+              "ok": true
+            },
+            {
+              "name": "neuer Commit hängt an der Spitze (ein Elternteil: Stand 3)",
+              "ok": true
+            },
+            {
+              "name": "die in Stand 3 hinzugekommene Datei ist aus der Arbeitskopie verschwunden",
+              "ok": true
+            },
+            {
+              "name": "A nach dem Zurücksetzen (inkl. großer Dateien): alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "A nach dem Zurücksetzen: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "B holt den zurückgesetzten Stand",
+              "ok": true
+            },
+            {
+              "name": "B nach dem Zurücksetzen (alte Fassung der großen Datei geladen): alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "B nach dem Zurücksetzen: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "wieder vorwärts: Inhalt von Stand 3",
+              "ok": true
+            },
+            {
+              "name": "A wieder auf Stand 3: alle 11 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "B holt Stand 3 erneut",
+              "ok": true
+            },
+            {
+              "name": "B wieder auf Stand 3: alle 11 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Historie: 5 Commits, nichts gelöscht",
+              "ok": true
+            },
+            {
+              "name": "alle früheren Stände sind Vorfahren der Spitze",
+              "ok": true
+            },
+            {
+              "name": "B am Ende: git status ist sauber",
+              "ok": true
+            }
+          ],
+          "metrics": {},
+          "observations": {},
+          "notes": [],
+          "recipes": {
+            "Zurücksetzen auf einen früheren Stand": [
+              "git commit-tree 83e11da25019e4babba011f8ca07073f979f122e -p 92377d5c4a3f77beb4e975b1519792287a74d86e -m \"Zurückgesetzt auf den Stand 658d150\"    [in A]",
+              "git merge -q --ff-only 57c5492504e44208843f72abbc32581fc4c822fb    [in A]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s12-zurueck    [in A]"
+            ]
+          },
+          "gitCalls": 32
+        },
+        {
+          "id": "13",
+          "title": "Offline",
+          "status": "pass",
+          "durationMs": 5273,
+          "checks": [
+            {
+              "name": "Push ohne Netz schlägt fehl (als Netzfehler erkannt, nicht als Abweisung)",
+              "ok": true
+            },
+            {
+              "name": "der lokale Commit bleibt erhalten",
+              "ok": true
+            },
+            {
+              "name": "A ist einen Commit voraus",
+              "ok": true
+            },
+            {
+              "name": "Abgleich ohne Netz meldet „offline“ und ändert nichts",
+              "ok": true
+            },
+            {
+              "name": "A ohne Netz: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "im Remote ist nichts angekommen",
+              "ok": true
+            },
+            {
+              "name": "B pusht inzwischen",
+              "ok": true
+            },
+            {
+              "name": "späterer Push wird abgewiesen, weil die andere Seite schneller war",
+              "ok": true
+            },
+            {
+              "name": "Abgleich führt beide Seiten zusammen (wie Szenario 8)",
+              "ok": true
+            },
+            {
+              "name": "A nach dem Abgleich: alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "B holt",
+              "ok": true
+            },
+            {
+              "name": "die offline entstandene große Datei ist bei B abrufbar (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "B nach dem Abgleich: alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "zweiter Push ohne Netz schlägt fehl",
+              "ok": true
+            },
+            {
+              "name": "nach der Offline-Phase wird der Modellkonflikt erkannt",
+              "ok": true
+            },
+            {
+              "name": "A steht bei offenem Konflikt weiter auf seinem Commit",
+              "ok": true
+            },
+            {
+              "name": "gemeldet: dasselbe Feld",
+              "ok": true
+            },
+            {
+              "name": "mit Entscheidung zusammengeführt und gepusht",
+              "ok": true
+            },
+            {
+              "name": "B holt",
+              "ok": true
+            },
+            {
+              "name": "beide Seiten haben denselben Inhalt",
+              "ok": true
+            },
+            {
+              "name": "Ergebnis wie entschieden",
+              "ok": true
+            },
+            {
+              "name": "A am Ende: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "B am Ende: git status ist sauber",
+              "ok": true
+            }
+          ],
+          "metrics": {
+            "pushOhneNetzMs": 17.85
+          },
+          "observations": {},
+          "notes": [],
+          "recipes": {
+            "Push ohne Netz": [
+              "git push --porcelain origin synctest/50569925448-1-macos/s13-offline    [in A, Rückgabe 128]"
+            ],
+            "Abgleich nach Offline-Phase": [
+              "git fetch -q --no-tags origin    [in A]",
+              "git merge-tree --write-tree -z --no-messages -X no-renames 4d82434780c215c8d48b6fdab3da4d0ef50b880c be82c4bcd79ef10878f8f3f1a5e6d4346ac5f7c9    [in A, Rückgabe 1]",
+              "GIT_INDEX_FILE=A/.git/app-merge-index git read-tree dbb7b63aa51a02e290d9153f8a945ad8fac82475    [in A]",
+              "git hash-object -w --stdin    [in A]",
+              "git hash-object -w --stdin    [in A]",
+              "git hash-object -w --stdin    [in A]",
+              "git hash-object -w --stdin    [in A]",
+              "GIT_INDEX_FILE=A/.git/app-merge-index git update-index --add --index-info    [in A]",
+              "GIT_INDEX_FILE=A/.git/app-merge-index git write-tree    [in A]",
+              "git commit-tree b61c99051132c7acc61aaedcede2da71ca70fb31 -p 4d82434780c215c8d48b6fdab3da4d0ef50b880c -p be82c4bcd79ef10878f8f3f1a5e6d4346ac5f7c9 -m \"Zusammengeführt: A und Remote\"    [in A]",
+              "git merge -q --ff-only 97020809dee95192d11f6660a37e3785756ddeb5    [in A]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s13-offline    [in A]"
+            ]
+          },
+          "gitCalls": 59
+        },
+        {
+          "id": "14",
+          "title": "LFS-Umzug",
+          "status": "pass",
+          "durationMs": 8120,
+          "checks": [
+            {
+              "name": "Vorbereitung: A pusht drei Fassungen",
+              "ok": true
+            },
+            {
+              "name": "Vorbereitung: sechs verschiedene LFS-Objekte über alle Fassungen",
+              "ok": true
+            },
+            {
+              "name": "nach „git lfs fetch --all“: alle Fassungen: lokal liegen genau 6 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "der neue LFS-Speicher enthält alle Objekte aller Fassungen",
+              "ok": true
+            },
+            {
+              "name": "Commit-IDs sind nach dem Umzug identisch (ganze Historie)",
+              "ok": true
+            },
+            {
+              "name": "alle Fassungen aller großen Dateien sind vom neuen Remote abrufbar (9 Abrufe, SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "nach dem Abruf aller Fassungen: lokal liegen genau 6 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "frischer Klon vom neuen Remote: alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "frischer Klon vom neuen Remote: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "das reine Git-Remote enthält keine LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "mit lfs.url kommt der Inhalt aus dem neuen Speicher (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "mit lfs.url ist auch die älteste Fassung abrufbar",
+              "ok": true
+            },
+            {
+              "name": "Klon mit lfs.url: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Commit mit .lfsconfig lässt sich pushen",
+              "ok": true
+            },
+            {
+              "name": "mit .lfsconfig findet ein frischer Klon den neuen Speicher von selbst (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "die bisherigen Commits sind unverändert (IDs gleich), einer ist dazugekommen",
+              "ok": true
+            }
+          ],
+          "metrics": {
+            "alleFassungenHolenMs": 253.19,
+            "alleFassungenUebertragenMs": 249.73
+          },
+          "observations": {},
+          "notes": [],
+          "recipes": {
+            "LFS-Umzug zu einem zweiten Remote": [
+              "git lfs fetch --all origin    [in M]",
+              "git remote add ziel file:///Users/runner/work/_temp/spike-sync-y3xpzP/remotes/s14-ziel.git    [in M]",
+              "git lfs push --all ziel    [in M]",
+              "git push -q ziel synctest/50569925448-1-macos/s14-umzug    [in M]"
+            ],
+            "Variante: nur der LFS-Speicher zieht um (lfs.url)": [
+              "git remote add nurgit file:///Users/runner/work/_temp/spike-sync-y3xpzP/remotes/s14-nur-git.git    [in M]",
+              "GIT_LFS_SKIP_PUSH=1 git push -q nurgit synctest/50569925448-1-macos/s14-umzug    [in M]"
+            ]
+          },
+          "gitCalls": 55
+        },
+        {
+          "id": "15",
+          "title": "Plattformfallen",
+          "status": "pass",
+          "durationMs": 8610,
+          "checks": [
+            {
+              "name": "A pusht Dateien mit Leerzeichen, Sonderzeichen, Umlaut und sehr langem Pfad",
+              "ok": true
+            },
+            {
+              "name": "der lange Pfad ist wirklich länger als 260 Zeichen",
+              "ok": true
+            },
+            {
+              "name": "B holt",
+              "ok": true
+            },
+            {
+              "name": "B: Sonderzeichen, langer Pfad, Umlaut: alle 14 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "B: genau die zwei angeforderten Dateien: lokal liegen genau 2 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "B: Sonderzeichen, langer Pfad, Umlaut: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "alle vier Namen kommen bytegleich im Commit an",
+              "ok": true
+            },
+            {
+              "name": "Umlaut-Datei liegt bei B auf der Platte",
+              "ok": true
+            },
+            {
+              "name": "die Namensprüfung meldet die überlangen Pfade",
+              "ok": true
+            },
+            {
+              "name": "Datei mit zerlegtem Umlaut steht genau einmal im Index",
+              "ok": true
+            },
+            {
+              "name": "B holt die Datei mit zerlegtem Umlaut",
+              "ok": true
+            },
+            {
+              "name": "A mit zerlegtem Umlaut: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "B mit zerlegtem Umlaut: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "bei B liegt genau eine solche Datei, Inhalt stimmt",
+              "ok": true
+            },
+            {
+              "name": "B holt die Umbenennung",
+              "ok": true
+            },
+            {
+              "name": "im Commit steht nur noch der neue Name",
+              "ok": true
+            },
+            {
+              "name": "bei B heißt die Datei auf der Platte wie im Commit",
+              "ok": true
+            },
+            {
+              "name": "B nach der Umbenennung: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "B nach der Umbenennung: alle 14 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "A nach zurückgenommener Umbenennung: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Modelldateien: im Index LF, in der Arbeitskopie LF, Attribut eol=lf",
+              "ok": true
+            },
+            {
+              "name": "selbst mit core.autocrlf=true bleiben Modelldateien und Textdateien LF",
+              "ok": true
+            },
+            {
+              "name": "mit „files/** -text“ bleibt eine CRLF-Datei bytegleich (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "B am Ende: alle 15 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "A am Ende: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "B am Ende: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Prüfung vor dem Sichern erkennt zwei Namen, die sich nur in Groß-/Kleinschreibung unterscheiden",
+              "ok": true
+            },
+            {
+              "name": "Prüfung vor dem Sichern erkennt den zerlegten Umlaut",
+              "ok": true
+            },
+            {
+              "name": "der Stand mit Namensfallen lässt sich pushen",
+              "ok": true
+            },
+            {
+              "name": "Prüfung des empfangenen Stands erkennt die Kollision und nennt beide Namen",
+              "ok": true
+            },
+            {
+              "name": "Prüfung des empfangenen Stands erkennt den zerlegten Umlaut",
+              "ok": true
+            },
+            {
+              "name": "beide Inhalte bleiben aus Git lesbar, auch wenn nur eine Datei auf der Platte liegt",
+              "ok": true
+            },
+            {
+              "name": "die Namensprüfung meldet unter Windows verbotene Zeichen",
+              "ok": true
+            }
+          ],
+          "metrics": {
+            "laengsterPfadZeichen": 303
+          },
+          "observations": {
+            "dateisystem": {
+              "plattform": "darwin",
+              "ignorecase": "true",
+              "precomposeunicode": "true"
+            },
+            "sonderzeichen_lfsPullInclude": "lädt nichts (Komma trennt Muster, Klammern sind Muster) – ohne Fehlermeldung",
+            "umlautNFC_nameAufPlatte": "NFC",
+            "ohneLongpaths": {
+              "rueckgabe": 0,
+              "langeDateiDa": true,
+              "meldung": ""
+            },
+            "umlautNFD_aufPlatteAngelegt_imIndexAls": [
+              "NFC"
+            ],
+            "umlautNFD_beiB_nameAufPlatte": [
+              "NFC"
+            ],
+            "umlautNFD_namensprüfungMeldetNichtNFC": false,
+            "nurAufPlatteUmbenannt_gitBemerktEs": false,
+            "crlfTextdatei_unter_textAuto_eolLf": {
+              "bytegleichZwischenAundB": false,
+              "bei_A_CRLF": true,
+              "bei_B_LF": true
+            },
+            "namenskollision_nachKlon": {
+              "rueckgabe": 0,
+              "gitWarntVorKollision": true,
+              "dateienAufPlatte": [
+                "notiz.txt"
+              ],
+              "gitStatus": [
+                " M files/documentation/Notiz.txt",
+                "?? files/documentation/Zähler.txt"
+              ],
+              "zerlegterUmlaut_nameAufPlatte": "NFD"
+            },
+            "doppelpunktImNamen": {
+              "rueckgabe": 0,
+              "stehtDanachImIndex": true,
+              "meldung": ""
+            }
+          },
+          "notes": [
+            "Auf macOS/Windows liegt nach dem Laden nur eine der beiden Dateien auf der Platte und git status meldet eine Änderung, die niemand gemacht hat. Ein blindes „alles sichern“ würde den Inhalt der einen Datei über die andere schreiben. Deshalb: Namen prüfen, bevor ein Stand übernommen oder gesichert wird."
+          ],
+          "recipes": {
+            "Umbenennen nur in Groß-/Kleinschreibung": [
+              "GIT_LITERAL_PATHSPECS=1 git mv -f files/documentation/datenblatt.pdf files/documentation/Datenblatt.pdf    [in A]"
+            ]
+          },
+          "gitCalls": 60
+        },
+        {
+          "id": "16",
+          "title": "Anmeldung (Token an Git und LFS)",
+          "status": "skip",
+          "durationMs": 0,
+          "checks": [],
+          "metrics": {},
+          "observations": {},
+          "notes": [],
+          "recipes": {},
+          "gitCalls": 0,
+          "skipReason": "nur gegen GitHub prüfbar – ein file://-Remote kennt keine Anmeldung"
+        }
+      ]
+    },
+    {
+      "mode": "github",
+      "remote": "https://github.com/notXperium/engineering-platform-wegwerf.git",
+      "auth": "Token über http.extraheader (Umgebung)",
+      "startedAt": "2026-12-20T02:23:35.780Z",
+      "durationMs": 226946,
+      "gitCalls": 532,
+      "http429Retries": 0,
+      "forcedPushes": 0,
+      "distinctLfsBytesGenerated": 16050000,
+      "environment": {
+        "platform": "darwin",
+        "arch": "arm64",
+        "osRelease": "25.6.0",
+        "osVersion": "Darwin Kernel Version 25.6.0: Mon Oct 12 00:39:04 PDT 2026; root:xnu-12377.161.15.701.48~2/RELEASE_ARM64_VMAPPLE",
+        "cpus": 3,
+        "cpuModel": "Apple M1 (Virtual)",
+        "node": "v22.24.0",
+        "dugite": "3.3.4",
+        "git": "2.56.1",
+        "gitLfs": "git-lfs/3.8.1 (GitHub; darwin arm64; go 1.27.3; git a662a6db)",
+        "gitBinary": "node_modules/dugite/git/bin/git",
+        "execPath": "node_modules/dugite/git/libexec/git-core",
+        "dugiteInstallBytes": 157223118,
+        "dugiteInstallFiles": 499,
+        "embeddedGitBytes": 157153856,
+        "embeddedGitParts": {
+          "bin": 5648408,
+          "etc": 954,
+          "libexec": 151381132,
+          "share": 123362
+        },
+        "largestFiles": [
+          {
+            "file": "libexec/git-core/System.Private.CoreLib.dll",
+            "bytes": 17092432
+          },
+          {
+            "file": "libexec/git-core/libSkiaSharp.dylib",
+            "bytes": 15115904
+          },
+          {
+            "file": "libexec/git-core/git-lfs",
+            "bytes": 13288752
+          },
+          {
+            "file": "libexec/git-core/System.Private.Xml.dll",
+            "bytes": 9001808
+          },
+          {
+            "file": "libexec/git-core/libcoreclr.dylib",
+            "bytes": 6216272
+          },
+          {
+            "file": "libexec/git-core/System.Linq.Expressions.dll",
+            "bytes": 4651856
+          },
+          {
+            "file": "bin/git",
+            "bytes": 3558144
+          },
+          {
+            "file": "libexec/git-core/git",
+            "bytes": 3558144
+          }
+        ],
+        "credentialManagerBytesApprox": 114209520,
+        "buildOptions": [
+          "git version 2.56.1",
+          "cpu: arm64",
+          "built from commit: 03b41523c576f26ad34085378717a0c1b287470f",
+          "sizeof-long: 8",
+          "sizeof-size_t: 8",
+          "shell-path: /bin/sh",
+          "rust: enabled",
+          "feature: fsmonitor--daemon",
+          "libcurl: 8.7.1",
+          "zlib: 1.2.12",
+          "SHA-1: SHA1_DC",
+          "SHA-256: SHA256_BLK",
+          "default-ref-format: files",
+          "default-hash: sha1"
+        ],
+        "systemConfigShippedByDugite": [
+          "file:<dugite>/git/etc/gitconfig\tmaintenance.strategy=gc",
+          "file:<dugite>/git/etc/gitconfig\tinclude.path=/etc/gitconfig",
+          "file:<dugite>/git/etc/gitconfig\tcredential.https://dev.azure.com.usehttppath=true"
+        ],
+        "effectiveConfigOfTheApp": [
+          "app:\tuser.name=Sync-Versuch",
+          "app:\tuser.email=sync-versuch@example.invalid",
+          "app:\tinit.defaultbranch=main",
+          "app:\tcore.autocrlf=false",
+          "app:\tcore.longpaths=true",
+          "app:\tcore.quotepath=false",
+          "app:\tcore.precomposeunicode=true",
+          "app:\tcore.fsmonitor=false",
+          "app:\tfilter.lfs.clean=git-lfs clean -- %f",
+          "app:\tfilter.lfs.smudge=git-lfs smudge -- %f",
+          "app:\tfilter.lfs.process=git-lfs filter-process",
+          "app:\tfilter.lfs.required=true",
+          "app:\tcredential.helper=",
+          "app:\tcommit.gpgsign=false",
+          "app:\ttag.gpgsign=false",
+          "app:\tgc.auto=0",
+          "app:\tmaintenance.auto=false",
+          "app:\tmerge.renames=false",
+          "app:\tdiff.renames=false",
+          "app:\tpull.ff=only",
+          "app:\tadvice.detachedhead=false",
+          "app:\tprotocol.file.allow=always",
+          "command line:\thttp.https://github.com/.extraheader=AUTHORIZATION: basic ***"
+        ]
+      },
+      "scenarios": [
+        {
+          "id": "01",
+          "title": "Anlegen mit LFS-Regeln, Push",
+          "status": "pass",
+          "durationMs": 6916,
+          "checks": [
+            {
+              "name": "erster Commit ist angelegt",
+              "ok": true
+            },
+            {
+              "name": "LFS-Regeln (.gitattributes) sind Teil des ersten Commits",
+              "ok": true
+            },
+            {
+              "name": "Attribute: große Datei → filter=lfs, -merge, -text",
+              "ok": true
+            },
+            {
+              "name": "Attribute: Modelldatei → -merge, Text",
+              "ok": true
+            },
+            {
+              "name": "Attribute: Datei unter files/ → -merge",
+              "ok": true
+            },
+            {
+              "name": "erster Push gelingt",
+              "ok": true
+            },
+            {
+              "name": "LFS-Hooks sind in der Arbeitskopie eingerichtet (pre-push)",
+              "ok": true
+            },
+            {
+              "name": "zweiter Push gelingt",
+              "ok": true
+            },
+            {
+              "name": "Remote-Zweig zeigt auf den zweiten Commit",
+              "ok": true
+            },
+            {
+              "name": "im Remote liegen alle 5 Binärdateien als LFS-Zeiger (Objekt-id = SHA-256 des Inhalts)",
+              "ok": true
+            },
+            {
+              "name": "Textdatei liegt als normaler Git-Inhalt im Remote, mit LF",
+              "ok": true
+            },
+            {
+              "name": "im Probe-Repository liegen keine LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "A nach dem Push: git status ist sauber",
+              "ok": true
+            }
+          ],
+          "metrics": {
+            "ersterCommitMs": 439.34,
+            "ersterPushMs": 3501.78,
+            "A_arbeitskopieMB": 8.71,
+            "A_gitMB": 0.04,
+            "A_lfsMB": 11.7
+          },
+          "observations": {},
+          "notes": [],
+          "recipes": {
+            "Projekt anlegen": [
+              "git init -q -b synctest/50569925448-1-macos/s01-projekt    [in A]",
+              "git remote add -t synctest/50569925448-1-macos/s01-projekt origin https://github.com/notXperium/engineering-platform-wegwerf.git    [in A]",
+              "git config remote.origin.tagOpt --no-tags    [in A]"
+            ],
+            "Sichern und hochladen": [
+              "git push --porcelain -u origin synctest/50569925448-1-macos/s01-projekt    [in A]"
+            ],
+            "Prüfen, was im Remote liegt": [
+              "git fetch -q --no-tags https://github.com/notXperium/engineering-platform-wegwerf.git refs/heads/synctest/50569925448-1-macos/s01-projekt    [in <probe>]"
+            ]
+          },
+          "gitCalls": 12
+        },
+        {
+          "id": "02",
+          "title": "Laden ohne große Dateien",
+          "status": "pass",
+          "durationMs": 651,
+          "checks": [
+            {
+              "name": "B steht auf demselben Commit wie A",
+              "ok": true
+            },
+            {
+              "name": "B nach dem Laden: alle 12 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "alle großen Dateien sind Zeigerdateien",
+              "ok": true
+            },
+            {
+              "name": "B nach dem Laden: lokal liegen genau 0 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "B nach dem Laden: git status ist sauber",
+              "ok": true
+            }
+          ],
+          "metrics": {
+            "klonOhneLfsMs": 535.14,
+            "arbeitskopieMB": 0.01,
+            "gitMB": 0.04,
+            "lfsMB": 0,
+            "gesamtMB": 0.05
+          },
+          "observations": {
+            "fetchRefspec": "+refs/heads/synctest/50569925448-1-macos/s01-projekt:refs/remotes/origin/synctest/50569925448-1-macos/s01-projekt"
+          },
+          "notes": [],
+          "recipes": {
+            "Laden ohne große Dateien": [
+              "git clone -q --single-branch --branch synctest/50569925448-1-macos/s01-projekt --no-tags https://github.com/notXperium/engineering-platform-wegwerf.git B    [in <tmp>/s02]"
+            ]
+          },
+          "gitCalls": 1
+        },
+        {
+          "id": "03",
+          "title": "Eine Datei bei Bedarf laden",
+          "status": "pass",
+          "durationMs": 1110,
+          "checks": [
+            {
+              "name": "die angeforderte Datei hat den richtigen Inhalt (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "B nach Einzeldatei: alle 12 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "B nach Einzeldatei: lokal liegen genau 1 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "B nach Einzeldatei: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Fortschritt ist mitlesbar (GIT_LFS_PROGRESS)",
+              "ok": true
+            }
+          ],
+          "metrics": {
+            "einzeldateiMs": 958.97,
+            "einzeldateiMB": 2.1,
+            "arbeitskopieMB": 2.11,
+            "gitMB": 0.04,
+            "lfsMB": 2.1,
+            "gesamtMB": 4.25
+          },
+          "observations": {},
+          "notes": [],
+          "recipes": {
+            "Eine große Datei bei Bedarf laden": [
+              "GIT_LFS_SKIP_SMUDGE=0 GIT_LITERAL_PATHSPECS=1 GIT_LFS_PROGRESS=<tmp>/s03-progress.txt git checkout -- files/mechanical/gehaeuse.step    [in B]"
+            ]
+          },
+          "gitCalls": 1
+        },
+        {
+          "id": "04",
+          "title": "Alles bereithalten",
+          "status": "pass",
+          "durationMs": 1332,
+          "checks": [
+            {
+              "name": "B mit allen Dateien: alle 12 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "B mit allen Dateien: lokal liegen genau 5 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "alte Fassungen wurden nicht geladen",
+              "ok": true
+            },
+            {
+              "name": "Anzahl lokaler LFS-Objekte = Anzahl großer Dateien der aktuellen Fassung",
+              "ok": true
+            },
+            {
+              "name": "B mit allen Dateien: git status ist sauber",
+              "ok": true
+            }
+          ],
+          "metrics": {
+            "allesLadenMs": 1173.58,
+            "geladenMB": 6.6,
+            "arbeitskopieMB": 8.71,
+            "gitMB": 0.04,
+            "lfsMB": 8.7,
+            "gesamtMB": 17.45
+          },
+          "observations": {},
+          "notes": [
+            "Geladene Dateien liegen doppelt auf der Platte: einmal in der Arbeitskopie, einmal in .git/lfs/objects (außer das Dateisystem teilt Blöcke)."
+          ],
+          "recipes": {
+            "Alles bereithalten": [
+              "git lfs pull origin    [in B]"
+            ]
+          },
+          "gitCalls": 1
+        },
+        {
+          "id": "05",
+          "title": "Freigeben",
+          "status": "pass",
+          "durationMs": 5864,
+          "checks": [
+            {
+              "name": "Freigeben wurde ausgeführt",
+              "ok": true
+            },
+            {
+              "name": "die Datei ist wieder ein Zeiger auf dieselbe Fassung",
+              "ok": true
+            },
+            {
+              "name": "der Inhalt ist aus .git/lfs/objects entfernt",
+              "ok": true
+            },
+            {
+              "name": "B nach dem Freigeben: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "B nach dem Freigeben: alle 12 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "der nächste Commit enthält nur die Modelländerung",
+              "ok": true
+            },
+            {
+              "name": "die freigegebene Datei steht unverändert als derselbe Zeiger im Commit",
+              "ok": true
+            },
+            {
+              "name": "Push nach dem Freigeben gelingt",
+              "ok": true
+            },
+            {
+              "name": "B nach Commit und Push: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "A holt den neuen Stand per Vorspulen",
+              "ok": true
+            },
+            {
+              "name": "A nach dem Holen: alle 12 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "A nach dem Holen: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "erneut geladen: Inhalt stimmt wieder (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "B nach erneutem Laden: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "B ohne zweite Kopie (Inhalt bleibt in der Arbeitskopie): git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "ohne zweite Kopie: „alles sichern“ findet keine Änderung",
+              "ok": true
+            },
+            {
+              "name": "ohne zweite Kopie: der Inhalt in der Arbeitskopie ist unverändert (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "eine lokal geänderte Datei wird nicht freigegeben",
+              "ok": true
+            },
+            {
+              "name": "B nach zurückgenommener Änderung: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Zeigertext schreiben + git add ergibt ebenfalls einen sauberen Stand (zweiter Weg)",
+              "ok": true
+            },
+            {
+              "name": "nach der Alternative wieder geladen: Inhalt stimmt",
+              "ok": true
+            }
+          ],
+          "metrics": {
+            "freigebenMs": 366.74,
+            "freigegebenMB": 2.1,
+            "nurZweiteKopieEntfernt_freiMB": 0.5
+          },
+          "observations": {
+            "falle_nurZeigertextSchreiben_status": " M files/documentation/datenblatt.pdf",
+            "falle_nurZeigertextSchreiben_nachGitAdd": "sauber"
+          },
+          "notes": [],
+          "recipes": {
+            "Eine geladene Datei freigeben": [
+              "GIT_LITERAL_PATHSPECS=1 git checkout -- files/mechanical/deckel.stl    [in B]"
+            ]
+          },
+          "gitCalls": 12
+        },
+        {
+          "id": "06",
+          "title": "Alte Fassung ansehen",
+          "status": "pass",
+          "durationMs": 1087,
+          "checks": [
+            {
+              "name": "die alte Fassung liegt vorher nicht lokal",
+              "ok": true
+            },
+            {
+              "name": "Zeiger der alten Fassung stimmt",
+              "ok": true
+            },
+            {
+              "name": "Inhalt der alten Fassung stimmt (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "HEAD ist unverändert",
+              "ok": true
+            },
+            {
+              "name": "Arbeitskopie ist unverändert (welche Dateien geladen sind)",
+              "ok": true
+            },
+            {
+              "name": "B nach dem Ansehen: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "B nach dem Ansehen (genau ein Objekt mehr): lokal liegen genau 6 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "git lfs prune entfernt die alte Fassung wieder",
+              "ok": true
+            },
+            {
+              "name": "git lfs prune lässt die aktuell geladenen Objekte liegen",
+              "ok": true
+            },
+            {
+              "name": "B am Ende: alle 12 Dateien stimmen (SHA-256)",
+              "ok": true
+            }
+          ],
+          "metrics": {
+            "alteFassungMs": 764.91
+          },
+          "observations": {},
+          "notes": [],
+          "recipes": {
+            "Alte Fassung ansehen": [
+              "git cat-file blob dbca4b13dd8aa9a718d79f4ebefbc5ef65292a17:files/mechanical/gehaeuse.step    [in B]",
+              "GIT_LFS_SKIP_SMUDGE=0 git lfs smudge -- files/mechanical/gehaeuse.step    [in B]"
+            ],
+            "Alte Fassungen wieder entfernen": [
+              "git -c lfs.fetchrecentrefsdays=0 -c lfs.fetchrecentcommitsdays=0 -c lfs.pruneoffsetdays=0 lfs prune    [in B]"
+            ]
+          },
+          "gitCalls": 3
+        },
+        {
+          "id": "07",
+          "title": "Abwechselnd arbeiten",
+          "status": "pass",
+          "durationMs": 22034,
+          "checks": [
+            {
+              "name": "B vor Runde 1: lokal liegen genau 1 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "Runde 1: A sichert und pusht",
+              "ok": true
+            },
+            {
+              "name": "Runde 1: B holt per Vorspulen",
+              "ok": true
+            },
+            {
+              "name": "Runde 1: B sieht die Änderung (Modell stimmt, Gehäuse ist Zeiger auf die neue Fassung): alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Runde 1: Holen hat nichts Großes geladen: lokal liegen genau 1 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "Runde 1: B lädt die neue Fassung bei Bedarf (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Runde 1: B: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Runde 2: B sichert und pusht",
+              "ok": true
+            },
+            {
+              "name": "Runde 2: A holt per Vorspulen",
+              "ok": true
+            },
+            {
+              "name": "Runde 2: A (Deckel ist jetzt Zeiger auf die neue Fassung): alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Runde 2: A lädt den neuen Deckel (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Runde 3: A pusht",
+              "ok": true
+            },
+            {
+              "name": "Runde 3: B holt",
+              "ok": true
+            },
+            {
+              "name": "Runde 3: Holen hat nichts Großes geladen: lokal liegen genau 3 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "Runde 4: B pusht",
+              "ok": true
+            },
+            {
+              "name": "Runde 4: A holt",
+              "ok": true
+            },
+            {
+              "name": "Abschluss A: alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Abschluss B: alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Abschluss: B hat nur geladen, was angefordert oder selbst erzeugt war: lokal liegen genau 5 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "beide Arbeitskopien stehen auf demselben Commit",
+              "ok": true
+            },
+            {
+              "name": "Historie: 5 Commits, linear",
+              "ok": true
+            },
+            {
+              "name": "Abschluss A: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Abschluss B: git status ist sauber",
+              "ok": true
+            }
+          ],
+          "metrics": {},
+          "observations": {
+            "nachVorspulen_geladeneDateiWirdZeiger": true
+          },
+          "notes": [],
+          "recipes": {
+            "Sichern und abgleichen (nur eine Seite hat geändert)": [
+              "git fetch -q --no-tags origin    [in A]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s07-wechsel    [in A]"
+            ],
+            "Holen ohne große Dateien (Vorspulen)": [
+              "git fetch -q --no-tags origin    [in B]",
+              "git merge -q --ff-only origin/synctest/50569925448-1-macos/s07-wechsel    [in B]"
+            ]
+          },
+          "gitCalls": 41
+        },
+        {
+          "id": "08",
+          "title": "Beidseitig ohne Überschneidung",
+          "status": "pass",
+          "durationMs": 21934,
+          "checks": [
+            {
+              "name": "Plumbing: A pusht zuerst",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: wird von selbst zusammengeführt",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Ergebnis enthält beide Seiten (B): alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Merge-Commit hat zwei Eltern (B zuerst, dann A)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Zusammenführen hat keine LFS-Objekte geladen: lokal liegen genau 1 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: B nach dem Zusammenführen: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: kein angefangener Merge bleibt zurück",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Remote zeigt auf den Merge-Commit",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: A holt per Vorspulen",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Ergebnis enthält beide Seiten (A): alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: A: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: verschiedene Felder desselben Objekts sind beide übernommen",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Zähler ist das Maximum beider Seiten",
+              "ok": true
+            },
+            {
+              "name": "Index: A pusht zuerst",
+              "ok": true
+            },
+            {
+              "name": "Index: wird von selbst zusammengeführt",
+              "ok": true
+            },
+            {
+              "name": "Index: Ergebnis enthält beide Seiten (B): alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Index: Merge-Commit hat zwei Eltern (B zuerst, dann A)",
+              "ok": true
+            },
+            {
+              "name": "Index: Zusammenführen hat keine LFS-Objekte geladen: lokal liegen genau 1 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "Index: B nach dem Zusammenführen: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Index: kein angefangener Merge bleibt zurück",
+              "ok": true
+            },
+            {
+              "name": "Index: Remote zeigt auf den Merge-Commit",
+              "ok": true
+            },
+            {
+              "name": "Index: A holt per Vorspulen",
+              "ok": true
+            },
+            {
+              "name": "Index: Ergebnis enthält beide Seiten (A): alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Index: A: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Index: verschiedene Felder desselben Objekts sind beide übernommen",
+              "ok": true
+            },
+            {
+              "name": "Index: Zähler ist das Maximum beider Seiten",
+              "ok": true
+            },
+            {
+              "name": "beide Wege (Plumbing und Index) liefern denselben Baum",
+              "ok": true
+            }
+          ],
+          "metrics": {
+            "zusammenfuehren_plumbing_Ms": 3018.37,
+            "zusammenfuehren_index_Ms": 3609.61
+          },
+          "observations": {},
+          "notes": [],
+          "recipes": {
+            "Zusammenführen mit eigener Logik (Plumbing: merge-tree + commit-tree)": [
+              "git fetch -q --no-tags origin    [in B]",
+              "git merge-tree --write-tree -z --no-messages -X no-renames ccdc8e6bdcc6c8292c54bdba5ca517730defc8c2 c051d9d7b70571443fe09356a9c049a345f199c0    [in B, Rückgabe 1]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git read-tree 790d8b842bb48455573a9aa999e1c3095784c580    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git update-index --add --index-info    [in B]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git write-tree    [in B]",
+              "git commit-tree 5ebd079648d5ff910128f99a8b4fad75f52dbe36 -p ccdc8e6bdcc6c8292c54bdba5ca517730defc8c2 -p c051d9d7b70571443fe09356a9c049a345f199c0 -m \"Zusammengeführt: B und Remote\"    [in B]",
+              "git merge -q --ff-only 605a9386ec675066ad1feddf612dad46a1173116    [in B]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s08-auto-plumbing    [in B]"
+            ],
+            "Zusammenführen mit eigener Logik (Index: git merge --no-commit)": [
+              "git fetch -q --no-tags origin    [in B]",
+              "git merge --no-commit --no-ff -X no-renames d2315b053944a47722811d9213b00552f6bc9e7e    [in B, Rückgabe 1]",
+              "git ls-files -u -z    [in B]",
+              "GIT_LITERAL_PATHSPECS=1 git add -- .platform    [in B]",
+              "git commit -q -m \"Zusammengeführt: B und Remote\"    [in B]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s08-auto-index    [in B]"
+            ]
+          },
+          "gitCalls": 54
+        },
+        {
+          "id": "09",
+          "title": "Echter Modellkonflikt",
+          "status": "pass",
+          "durationMs": 10567,
+          "checks": [
+            {
+              "name": "Plumbing: A pusht zuerst",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Konflikt wird erkannt",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: gemeldet werden genau drei Konflikte",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Feldkonflikt nennt Objekt, Feld, Basis- und beide Werte",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: „dort gelöscht, hier geändert“ wird gemeldet",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: zwei Eltern werden gemeldet (beide Eltern genannt)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: doppeltes Kürzel REQ-013 wird gemeldet (neu: REQ-015 für das Objekt mit der größeren id)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: B steht unverändert auf seinem Commit",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Arbeitskopie von B ist unverändert: alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: B bei offenem Konflikt: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: kein angefangener Merge bleibt zurück",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: der Stand der anderen Seite liegt lokal vor (nichts verloren)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: mit Entscheidungen wird zusammengeführt",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Titel wie entschieden (von dort)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: gelöscht-gegen-geändert wie entschieden (behalten, mit unserer Änderung)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Kürzel sind eindeutig, das neuere Objekt wurde umnummeriert",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Zähler steht auf dem höchsten vergebenen Kürzel",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Deckel hat genau einen Elternteil (unseren)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: kein Kürzel doppelt",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Merge-Commit hat zwei Eltern",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: der überstimmte Wert bleibt in der Historie abrufbar",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: B nach dem Auflösen: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: A holt per Vorspulen",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: A und B haben denselben Inhalt",
+              "ok": true
+            }
+          ],
+          "metrics": {},
+          "observations": {},
+          "notes": [],
+          "recipes": {
+            "Modellkonflikt erkennen (Plumbing)": [
+              "git fetch -q --no-tags origin    [in B]",
+              "git merge-tree --write-tree -z --no-messages -X no-renames e9a2373f9a7194a8bdf3fe9072bb02540d55bebb 6d9143b64e53b7f81216640f834b99826bd1ee0d    [in B, Rückgabe 1]"
+            ],
+            "Modellkonflikt auflösen (Plumbing)": [
+              "git fetch -q --no-tags origin    [in B]",
+              "git merge-tree --write-tree -z --no-messages -X no-renames e9a2373f9a7194a8bdf3fe9072bb02540d55bebb 6d9143b64e53b7f81216640f834b99826bd1ee0d    [in B, Rückgabe 1]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git read-tree 7e1551508550619bb950f93f74f493bce73888bf    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git update-index --add --index-info    [in B]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git write-tree    [in B]",
+              "git commit-tree 4b67a69e45b1b930f2bdcf750abec24e92a41e62 -p e9a2373f9a7194a8bdf3fe9072bb02540d55bebb -p 6d9143b64e53b7f81216640f834b99826bd1ee0d -m \"Zusammengeführt: B und Remote\"    [in B]",
+              "git merge -q --ff-only 7a0224319881369db2091344a95792f808560baa    [in B]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s09-konflikt-plumbing    [in B]"
+            ]
+          },
+          "gitCalls": 32
+        },
+        {
+          "id": "10",
+          "title": "Konflikt an großer Datei",
+          "status": "pass",
+          "durationMs": 36019,
+          "checks": [
+            {
+              "name": "Plumbing: Konflikt an der großen Datei wird erkannt",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: betroffen sind genau die beidseitig geänderten Dateien",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: die drei Fassungen der großen Datei sind benannt (LFS-Objekt-ids)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: bei offenem Konflikt ist nichts verändert",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: B bei offenem Dateikonflikt: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Auflösung „eigene Fassung“ wird zusammengeführt",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: eigene Fassung liegt in der Arbeitskopie (weiter als Inhalt)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Textdatei wie entschieden (andere Fassung)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: B nach „eigene Fassung“: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: im Remote steht die eigene Fassung",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: die andere Fassung bleibt aus der Historie abrufbar (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Auflösung „andere Fassung“ wird zusammengeführt",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: in der Arbeitskopie steht der Zeiger auf die andere Fassung (nichts geladen)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: B nach „andere Fassung“: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: andere Fassung lässt sich laden (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: C holt",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: die eigene, überstimmte Fassung ist im Remote angekommen und abrufbar (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: Auflösung „beide behalten“ wird zusammengeführt",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: die zweite Datei trägt einen Namenszusatz",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: eigene Fassung unter dem alten Namen",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: andere Fassung als zweite Datei (Zeiger, nichts geladen)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: B nach „beide behalten“: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: C holt den Stand mit beiden Dateien",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: beide Inhalte sind abrufbar (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: C am Ende: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: A holt per Vorspulen",
+              "ok": true
+            },
+            {
+              "name": "Plumbing: A am Ende: git status ist sauber",
+              "ok": true
+            }
+          ],
+          "metrics": {},
+          "observations": {},
+          "notes": [],
+          "recipes": {
+            "Dateikonflikt erkennen (Plumbing)": [
+              "git fetch -q --no-tags origin    [in B]",
+              "git merge-tree --write-tree -z --no-messages -X no-renames 8d9854caf534d80e832a554d49bb1bd06e1acd83 b0db3ea1d19ad78b2ffeabdd6db61061b2ae9683    [in B, Rückgabe 1]"
+            ],
+            "Dateikonflikt auflösen: eigene Fassung (Plumbing)": [
+              "git fetch -q --no-tags origin    [in B]",
+              "git merge-tree --write-tree -z --no-messages -X no-renames 8d9854caf534d80e832a554d49bb1bd06e1acd83 b0db3ea1d19ad78b2ffeabdd6db61061b2ae9683    [in B, Rückgabe 1]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git read-tree 7e2019afcbcae9dcba26112705d5cc370faa00ef    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git update-index --add --index-info    [in B]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git write-tree    [in B]",
+              "git commit-tree cfdf24cd0e51e470b5b7b4487c722b48048a4895 -p 8d9854caf534d80e832a554d49bb1bd06e1acd83 -p b0db3ea1d19ad78b2ffeabdd6db61061b2ae9683 -m \"Zusammengeführt: B und Remote\"    [in B]",
+              "git merge -q --ff-only f30b3aab682120ebdae8b057115f032e710aff30    [in B]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s10-datei-plumbing    [in B]"
+            ],
+            "Dateikonflikt auflösen: andere Fassung (Plumbing)": [
+              "git fetch -q --no-tags origin    [in B]",
+              "git merge-tree --write-tree -z --no-messages -X no-renames 13e3adf5da995eac21a42da7ad7fd448dda5e665 9d9351f2b3a48dae071b4de221ae3e129ddcf8e8    [in B, Rückgabe 1]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git read-tree 323a9d89b56c15809c5ad1bc2c8f0158c00f8c6f    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git update-index --add --index-info    [in B]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git write-tree    [in B]",
+              "git commit-tree fbb1743ac3fb1b949a5c8c380e43154603cd6a02 -p 13e3adf5da995eac21a42da7ad7fd448dda5e665 -p 9d9351f2b3a48dae071b4de221ae3e129ddcf8e8 -m \"Zusammengeführt: B und Remote\"    [in B]",
+              "git merge -q --ff-only 48ccc23fed50c5179b64b252e8ebd0dc32dd9ff6    [in B]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s10-datei-plumbing    [in B]"
+            ],
+            "Dateikonflikt auflösen: beide behalten (Plumbing)": [
+              "git fetch -q --no-tags origin    [in B]",
+              "git merge-tree --write-tree -z --no-messages -X no-renames e95a8d08c6d0b7cc29e555095e7fcd2495da65a3 68c237a066567b03619841c929f2f32ed7de83be    [in B, Rückgabe 1]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git read-tree 60521b5c2123d880d02100a287b22e2b3e49833b    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "git hash-object -w --stdin    [in B]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git update-index --add --index-info    [in B]",
+              "GIT_INDEX_FILE=B/.git/app-merge-index git write-tree    [in B]",
+              "git commit-tree 3406eaa287c10ca3452abda8c10dfb8c70adab7c -p e95a8d08c6d0b7cc29e555095e7fcd2495da65a3 -p 68c237a066567b03619841c929f2f32ed7de83be -m \"Zusammengeführt: B und Remote\"    [in B]",
+              "git merge -q --ff-only 5c9b439dce1bd2c09337d7dc22ceac3a5273c363    [in B]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s10-datei-plumbing    [in B]"
+            ]
+          },
+          "gitCalls": 88
+        },
+        {
+          "id": "11",
+          "title": "Notausgang (ganzes Projekt)",
+          "status": "pass",
+          "durationMs": 21149,
+          "checks": [
+            {
+              "name": "„dieser Rechner“: Push ohne Erzwingen gelingt",
+              "ok": true
+            },
+            {
+              "name": "„dieser Rechner“: Merge-Commit mit zwei Eltern",
+              "ok": true
+            },
+            {
+              "name": "„dieser Rechner“: Inhalt entspricht genau der eigenen Seite",
+              "ok": true
+            },
+            {
+              "name": "„dieser Rechner“: Remote zeigt auf den neuen Commit",
+              "ok": true
+            },
+            {
+              "name": "„dieser Rechner“: der alte Remote-Stand ist Vorfahre (nichts umgeschrieben)",
+              "ok": true
+            },
+            {
+              "name": "„dieser Rechner“: Arbeitskopie von B unverändert: alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "„dieser Rechner“: B: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "A holt per Vorspulen",
+              "ok": true
+            },
+            {
+              "name": "A hat jetzt den Stand von B: alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "die verworfene Seite (A) bleibt in der Historie abrufbar, auch ihre große Datei (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "„anderer Rechner“: Push ohne Erzwingen gelingt",
+              "ok": true
+            },
+            {
+              "name": "„anderer Rechner“: Merge-Commit mit zwei Eltern",
+              "ok": true
+            },
+            {
+              "name": "„anderer Rechner“: Inhalt entspricht genau der anderen Seite",
+              "ok": true
+            },
+            {
+              "name": "„anderer Rechner“: der alte Remote-Stand ist Vorfahre (nichts umgeschrieben)",
+              "ok": true
+            },
+            {
+              "name": "„anderer Rechner“: Arbeitskopie von B zeigt den Stand von A (große Datei als Zeiger): alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "„anderer Rechner“: B: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "C holt",
+              "ok": true
+            },
+            {
+              "name": "die verworfene eigene Seite (B) ist im Remote angekommen und abrufbar (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Historie: 7 Commits (Anlegen, 4 Arbeits-Commits beider Seiten, 2 Merge-Commits)",
+              "ok": true
+            }
+          ],
+          "metrics": {},
+          "observations": {},
+          "notes": [],
+          "recipes": {
+            "Notausgang: Stand dieses Rechners": [
+              "git commit-tree 6024c607112c6bd88f3de0dbb157cd3eec4ada0b -p 2cc927078c429ac2afdd7c99dc5bb368f4bb4f0a -p ba64b9be15a00683a3aae85ac187336c73d5ab9d -m \"Notausgang: Stand dieses Rechners übernommen\"    [in B]",
+              "git merge -q --ff-only 6ca3917df7517d0070d0ba02dfcda69331d8c307    [in B]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s11-notausgang    [in B]"
+            ],
+            "Notausgang: Stand des anderen Rechners": [
+              "git commit-tree babb04d27045e412c37d30ed91153fab417f15ef -p 1d595eebed4b650a94909f92d4061f3d11444192 -p 365c8bbb1d3e66329987cf13aff16a86f4118573 -m \"Notausgang: Stand des anderen Rechners übernommen\"    [in B]",
+              "git merge -q --ff-only 9fa821ae0c6856d6bcd5c09be94e93485a7b8c83    [in B]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s11-notausgang    [in B]"
+            ]
+          },
+          "gitCalls": 41
+        },
+        {
+          "id": "12",
+          "title": "Zurücksetzen ohne Löschen",
+          "status": "pass",
+          "durationMs": 16540,
+          "checks": [
+            {
+              "name": "B holt Stand 3",
+              "ok": true
+            },
+            {
+              "name": "neuer Commit hat den Inhalt des alten Commits",
+              "ok": true
+            },
+            {
+              "name": "neuer Commit hängt an der Spitze (ein Elternteil: Stand 3)",
+              "ok": true
+            },
+            {
+              "name": "die in Stand 3 hinzugekommene Datei ist aus der Arbeitskopie verschwunden",
+              "ok": true
+            },
+            {
+              "name": "A nach dem Zurücksetzen (inkl. großer Dateien): alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "A nach dem Zurücksetzen: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "B holt den zurückgesetzten Stand",
+              "ok": true
+            },
+            {
+              "name": "B nach dem Zurücksetzen (alte Fassung der großen Datei geladen): alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "B nach dem Zurücksetzen: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "wieder vorwärts: Inhalt von Stand 3",
+              "ok": true
+            },
+            {
+              "name": "A wieder auf Stand 3: alle 11 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "B holt Stand 3 erneut",
+              "ok": true
+            },
+            {
+              "name": "B wieder auf Stand 3: alle 11 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "Historie: 5 Commits, nichts gelöscht",
+              "ok": true
+            },
+            {
+              "name": "alle früheren Stände sind Vorfahren der Spitze",
+              "ok": true
+            },
+            {
+              "name": "B am Ende: git status ist sauber",
+              "ok": true
+            }
+          ],
+          "metrics": {},
+          "observations": {},
+          "notes": [],
+          "recipes": {
+            "Zurücksetzen auf einen früheren Stand": [
+              "git commit-tree 83e11da25019e4babba011f8ca07073f979f122e -p 50b9108f38d4bfa044084635c5b4db1d9dcb41d4 -m \"Zurückgesetzt auf den Stand 5bb5b95\"    [in A]",
+              "git merge -q --ff-only 24cb7c3101e9c19f3aa6e6776e059a61a52721d0    [in A]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s12-zurueck    [in A]"
+            ]
+          },
+          "gitCalls": 32
+        },
+        {
+          "id": "13",
+          "title": "Offline",
+          "status": "pass",
+          "durationMs": 19451,
+          "checks": [
+            {
+              "name": "Push ohne Netz schlägt fehl (als Netzfehler erkannt, nicht als Abweisung)",
+              "ok": true
+            },
+            {
+              "name": "der lokale Commit bleibt erhalten",
+              "ok": true
+            },
+            {
+              "name": "A ist einen Commit voraus",
+              "ok": true
+            },
+            {
+              "name": "Abgleich ohne Netz meldet „offline“ und ändert nichts",
+              "ok": true
+            },
+            {
+              "name": "A ohne Netz: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "im Remote ist nichts angekommen",
+              "ok": true
+            },
+            {
+              "name": "B pusht inzwischen",
+              "ok": true
+            },
+            {
+              "name": "späterer Push wird abgewiesen, weil die andere Seite schneller war",
+              "ok": true
+            },
+            {
+              "name": "Abgleich führt beide Seiten zusammen (wie Szenario 8)",
+              "ok": true
+            },
+            {
+              "name": "A nach dem Abgleich: alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "B holt",
+              "ok": true
+            },
+            {
+              "name": "die offline entstandene große Datei ist bei B abrufbar (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "B nach dem Abgleich: alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "zweiter Push ohne Netz schlägt fehl",
+              "ok": true
+            },
+            {
+              "name": "nach der Offline-Phase wird der Modellkonflikt erkannt",
+              "ok": true
+            },
+            {
+              "name": "A steht bei offenem Konflikt weiter auf seinem Commit",
+              "ok": true
+            },
+            {
+              "name": "gemeldet: dasselbe Feld",
+              "ok": true
+            },
+            {
+              "name": "mit Entscheidung zusammengeführt und gepusht",
+              "ok": true
+            },
+            {
+              "name": "B holt",
+              "ok": true
+            },
+            {
+              "name": "beide Seiten haben denselben Inhalt",
+              "ok": true
+            },
+            {
+              "name": "Ergebnis wie entschieden",
+              "ok": true
+            },
+            {
+              "name": "A am Ende: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "B am Ende: git status ist sauber",
+              "ok": true
+            }
+          ],
+          "metrics": {
+            "pushOhneNetzMs": 28.09
+          },
+          "observations": {},
+          "notes": [],
+          "recipes": {
+            "Push ohne Netz": [
+              "git push --porcelain origin synctest/50569925448-1-macos/s13-offline    [in A, Rückgabe 128]"
+            ],
+            "Abgleich nach Offline-Phase": [
+              "git fetch -q --no-tags origin    [in A]",
+              "git merge-tree --write-tree -z --no-messages -X no-renames 45a00db34b7d7799ef3be43a6fe19993c79f0bb7 8a0e353b3f2231b29b7f2e0bcda2b4a74da7b9f3    [in A, Rückgabe 1]",
+              "GIT_INDEX_FILE=A/.git/app-merge-index git read-tree dbb7b63aa51a02e290d9153f8a945ad8fac82475    [in A]",
+              "git hash-object -w --stdin    [in A]",
+              "git hash-object -w --stdin    [in A]",
+              "git hash-object -w --stdin    [in A]",
+              "git hash-object -w --stdin    [in A]",
+              "GIT_INDEX_FILE=A/.git/app-merge-index git update-index --add --index-info    [in A]",
+              "GIT_INDEX_FILE=A/.git/app-merge-index git write-tree    [in A]",
+              "git commit-tree b61c99051132c7acc61aaedcede2da71ca70fb31 -p 45a00db34b7d7799ef3be43a6fe19993c79f0bb7 -p 8a0e353b3f2231b29b7f2e0bcda2b4a74da7b9f3 -m \"Zusammengeführt: A und Remote\"    [in A]",
+              "git merge -q --ff-only b104281a000b04d78b7e738eb2ec0a8ca9c5f6a2    [in A]",
+              "git push --porcelain origin synctest/50569925448-1-macos/s13-offline    [in A]"
+            ]
+          },
+          "gitCalls": 59
+        },
+        {
+          "id": "14",
+          "title": "LFS-Umzug",
+          "status": "pass",
+          "durationMs": 13581,
+          "checks": [
+            {
+              "name": "Vorbereitung: A pusht drei Fassungen",
+              "ok": true
+            },
+            {
+              "name": "Vorbereitung: sechs verschiedene LFS-Objekte über alle Fassungen",
+              "ok": true
+            },
+            {
+              "name": "nach „git lfs fetch --all“: alle Fassungen: lokal liegen genau 6 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "der neue LFS-Speicher enthält alle Objekte aller Fassungen",
+              "ok": true
+            },
+            {
+              "name": "Commit-IDs sind nach dem Umzug identisch (ganze Historie)",
+              "ok": true
+            },
+            {
+              "name": "alle Fassungen aller großen Dateien sind vom neuen Remote abrufbar (9 Abrufe, SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "nach dem Abruf aller Fassungen: lokal liegen genau 6 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "frischer Klon vom neuen Remote: alle 10 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "frischer Klon vom neuen Remote: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "das reine Git-Remote enthält keine LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "mit lfs.url kommt der Inhalt aus dem neuen Speicher (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "mit lfs.url ist auch die älteste Fassung abrufbar",
+              "ok": true
+            },
+            {
+              "name": "Klon mit lfs.url: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Commit mit .lfsconfig lässt sich pushen",
+              "ok": true
+            },
+            {
+              "name": "mit .lfsconfig findet ein frischer Klon den neuen Speicher von selbst (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "die bisherigen Commits sind unverändert (IDs gleich), einer ist dazugekommen",
+              "ok": true
+            }
+          ],
+          "metrics": {
+            "alleFassungenHolenMs": 793.77,
+            "alleFassungenUebertragenMs": 272.63
+          },
+          "observations": {},
+          "notes": [],
+          "recipes": {
+            "LFS-Umzug zu einem zweiten Remote": [
+              "git lfs fetch --all origin    [in M]",
+              "git remote add ziel file:///Users/runner/work/_temp/spike-sync-dOIh0B/remotes/s14-ziel.git    [in M]",
+              "git lfs push --all ziel    [in M]",
+              "git push -q ziel synctest/50569925448-1-macos/s14-umzug    [in M]"
+            ],
+            "Variante: nur der LFS-Speicher zieht um (lfs.url)": [
+              "git remote add nurgit file:///Users/runner/work/_temp/spike-sync-dOIh0B/remotes/s14-nur-git.git    [in M]",
+              "GIT_LFS_SKIP_PUSH=1 git push -q nurgit synctest/50569925448-1-macos/s14-umzug    [in M]"
+            ]
+          },
+          "gitCalls": 55
+        },
+        {
+          "id": "15",
+          "title": "Plattformfallen",
+          "status": "pass",
+          "durationMs": 23468,
+          "checks": [
+            {
+              "name": "A pusht Dateien mit Leerzeichen, Sonderzeichen, Umlaut und sehr langem Pfad",
+              "ok": true
+            },
+            {
+              "name": "der lange Pfad ist wirklich länger als 260 Zeichen",
+              "ok": true
+            },
+            {
+              "name": "B holt",
+              "ok": true
+            },
+            {
+              "name": "B: Sonderzeichen, langer Pfad, Umlaut: alle 14 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "B: genau die zwei angeforderten Dateien: lokal liegen genau 2 LFS-Objekte",
+              "ok": true
+            },
+            {
+              "name": "B: Sonderzeichen, langer Pfad, Umlaut: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "alle vier Namen kommen bytegleich im Commit an",
+              "ok": true
+            },
+            {
+              "name": "Umlaut-Datei liegt bei B auf der Platte",
+              "ok": true
+            },
+            {
+              "name": "die Namensprüfung meldet die überlangen Pfade",
+              "ok": true
+            },
+            {
+              "name": "Datei mit zerlegtem Umlaut steht genau einmal im Index",
+              "ok": true
+            },
+            {
+              "name": "B holt die Datei mit zerlegtem Umlaut",
+              "ok": true
+            },
+            {
+              "name": "A mit zerlegtem Umlaut: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "B mit zerlegtem Umlaut: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "bei B liegt genau eine solche Datei, Inhalt stimmt",
+              "ok": true
+            },
+            {
+              "name": "B holt die Umbenennung",
+              "ok": true
+            },
+            {
+              "name": "im Commit steht nur noch der neue Name",
+              "ok": true
+            },
+            {
+              "name": "bei B heißt die Datei auf der Platte wie im Commit",
+              "ok": true
+            },
+            {
+              "name": "B nach der Umbenennung: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "B nach der Umbenennung: alle 14 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "A nach zurückgenommener Umbenennung: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Modelldateien: im Index LF, in der Arbeitskopie LF, Attribut eol=lf",
+              "ok": true
+            },
+            {
+              "name": "selbst mit core.autocrlf=true bleiben Modelldateien und Textdateien LF",
+              "ok": true
+            },
+            {
+              "name": "mit „files/** -text“ bleibt eine CRLF-Datei bytegleich (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "B am Ende: alle 15 Dateien stimmen (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "A am Ende: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "B am Ende: git status ist sauber",
+              "ok": true
+            },
+            {
+              "name": "Prüfung vor dem Sichern erkennt zwei Namen, die sich nur in Groß-/Kleinschreibung unterscheiden",
+              "ok": true
+            },
+            {
+              "name": "Prüfung vor dem Sichern erkennt den zerlegten Umlaut",
+              "ok": true
+            },
+            {
+              "name": "der Stand mit Namensfallen lässt sich pushen",
+              "ok": true
+            },
+            {
+              "name": "Prüfung des empfangenen Stands erkennt die Kollision und nennt beide Namen",
+              "ok": true
+            },
+            {
+              "name": "Prüfung des empfangenen Stands erkennt den zerlegten Umlaut",
+              "ok": true
+            },
+            {
+              "name": "beide Inhalte bleiben aus Git lesbar, auch wenn nur eine Datei auf der Platte liegt",
+              "ok": true
+            },
+            {
+              "name": "die Namensprüfung meldet unter Windows verbotene Zeichen",
+              "ok": true
+            }
+          ],
+          "metrics": {
+            "laengsterPfadZeichen": 303
+          },
+          "observations": {
+            "dateisystem": {
+              "plattform": "darwin",
+              "ignorecase": "true",
+              "precomposeunicode": "true"
+            },
+            "sonderzeichen_lfsPullInclude": "lädt nichts (Komma trennt Muster, Klammern sind Muster) – ohne Fehlermeldung",
+            "umlautNFC_nameAufPlatte": "NFC",
+            "ohneLongpaths": {
+              "rueckgabe": 0,
+              "langeDateiDa": true,
+              "meldung": ""
+            },
+            "umlautNFD_aufPlatteAngelegt_imIndexAls": [
+              "NFC"
+            ],
+            "umlautNFD_beiB_nameAufPlatte": [
+              "NFC"
+            ],
+            "umlautNFD_namensprüfungMeldetNichtNFC": false,
+            "nurAufPlatteUmbenannt_gitBemerktEs": false,
+            "crlfTextdatei_unter_textAuto_eolLf": {
+              "bytegleichZwischenAundB": false,
+              "bei_A_CRLF": true,
+              "bei_B_LF": true
+            },
+            "namenskollision_nachKlon": {
+              "rueckgabe": 0,
+              "gitWarntVorKollision": true,
+              "dateienAufPlatte": [
+                "notiz.txt"
+              ],
+              "gitStatus": [
+                " M files/documentation/Notiz.txt",
+                "?? files/documentation/Zähler.txt"
+              ],
+              "zerlegterUmlaut_nameAufPlatte": "NFD"
+            },
+            "doppelpunktImNamen": {
+              "rueckgabe": 0,
+              "stehtDanachImIndex": true,
+              "meldung": ""
+            }
+          },
+          "notes": [
+            "Auf macOS/Windows liegt nach dem Laden nur eine der beiden Dateien auf der Platte und git status meldet eine Änderung, die niemand gemacht hat. Ein blindes „alles sichern“ würde den Inhalt der einen Datei über die andere schreiben. Deshalb: Namen prüfen, bevor ein Stand übernommen oder gesichert wird."
+          ],
+          "recipes": {
+            "Umbenennen nur in Groß-/Kleinschreibung": [
+              "GIT_LITERAL_PATHSPECS=1 git mv -f files/documentation/datenblatt.pdf files/documentation/Datenblatt.pdf    [in A]"
+            ]
+          },
+          "gitCalls": 60
+        },
+        {
+          "id": "16",
+          "title": "Anmeldung (Token an Git und LFS)",
+          "status": "pass",
+          "durationMs": 23070,
+          "checks": [
+            {
+              "name": "Weg „extraheader“: Push mit geänderter großer Datei gelingt (Git und LFS)",
+              "ok": true
+            },
+            {
+              "name": "Weg „extraheader“: kein Token in .git/config",
+              "ok": true
+            },
+            {
+              "name": "Weg „extraheader“: kein Token in irgendeiner Datei der Arbeitskopie (auch nicht unter .git)",
+              "ok": true
+            },
+            {
+              "name": "Weg „extraheader“: die hochgeladene Datei kommt bytegleich zurück (SHA-256)",
+              "ok": true
+            },
+            {
+              "name": "ohne Token schlägt der Push fehl",
+              "ok": true
+            },
+            {
+              "name": "ohne Token hängt nichts (keine Rückfrage, unter 30 s)",
+              "ok": true
+            },
+            {
+              "name": "ohne Token schlägt auch der LFS-Upload allein fehl",
+              "ok": true
+            },
+            {
+              "name": "der lokale Commit bleibt erhalten",
+              "ok": true
+            },
+            {
+              "name": "mit Token gelingt derselbe Push danach",
+              "ok": true
+            },
+            {
+              "name": "auch in der Arbeitskopie A steht nirgends ein Token",
+              "ok": true
+            },
+            {
+              "name": "auch die Konfiguration der App enthält kein Token",
+              "ok": true
+            }
+          ],
+          "metrics": {
+            "funktionierendeWege": 3,
+            "pushOhneTokenMs": 142.36
+          },
+          "observations": {
+            "gitConfigNachPush": [
+              "[core]",
+              "\trepositoryformatversion = 0",
+              "\tfilemode = true",
+              "\tbare = false",
+              "\tlogallrefupdates = true",
+              "\tignorecase = true",
+              "[remote \"origin\"]",
+              "\turl = https://github.com/notXperium/engineering-platform-wegwerf.git",
+              "\ttagOpt = --no-tags",
+              "\tfetch = +refs/heads/synctest/50569925448-1-macos/s16-anmeldung:refs/remotes/origin/synctest/50569925448-1-macos/s16-anmeldung",
+              "[branch \"synctest/50569925448-1-macos/s16-anmeldung\"]",
+              "\tremote = origin",
+              "\tmerge = refs/heads/synctest/50569925448-1-macos/s16-anmeldung",
+              "[lfs]",
+              "\trepositoryformatversion = 0"
+            ],
+            "wege": {
+              "extraheader": {
+                "push": "ok",
+                "lfsPush": "ok",
+                "ms": 2381,
+                "tokenInDateien": []
+              },
+              "helper": {
+                "push": "ok",
+                "lfsPush": "ok",
+                "ms": 2907,
+                "tokenInDateien": []
+              },
+              "askpass": {
+                "push": "ok",
+                "lfsPush": "ok",
+                "ms": 2875,
+                "tokenInDateien": []
+              }
+            },
+            "ohneToken_meldung": "fatal: could not read Username for 'https://github.com': terminal prompts disabled",
+            "ohneToken_lfsMeldung": "fatal: could not read Username for 'https://github.com': terminal prompts disabled"
+          },
+          "notes": [],
+          "recipes": {
+            "Anmeldung: extraheader": [
+              "git push --porcelain origin synctest/50569925448-1-macos/s16-anmeldung    [in W-extraheader]"
+            ],
+            "Anmeldung: helper": [
+              "git push --porcelain origin synctest/50569925448-1-macos/s16-anmeldung    [in W-helper]"
+            ],
+            "Anmeldung: askpass": [
+              "git push --porcelain origin synctest/50569925448-1-macos/s16-anmeldung    [in W-askpass]"
+            ]
+          },
+          "gitCalls": 40
+        }
+      ]
+    }
+  ]
+}

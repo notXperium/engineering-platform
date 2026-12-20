@@ -1,0 +1,314 @@
+# Speicher, Dateien und Abgleich
+
+Stand: Ergebnis der Architektur-Sitzung (Stufe 0), vom Nutzer freigegeben am 20.12.2026. Abschnitt 1 bis 7 sind genau für v0.1a. Abschnitt 8 ist der Grundriss für Dateien (v0.1b), Abschnitt 9 der Grundriss für den Abgleich mit GitHub (v0.1c). Die Grundrisse stützen sich auf die Versuche in `docs/spikes/`.
+
+## 1. Wo ein Projekt liegt
+
+Der Nutzer wählt keinen Speicherort. Die Anwendung legt alles in ihr Datenverzeichnis:
+
+| System | Datenverzeichnis |
+| --- | --- |
+| macOS | `~/Library/Application Support/Platform/` |
+| Windows | `%LOCALAPPDATA%\Platform\` |
+| Linux | `~/.local/share/Platform/` |
+
+Unter Windows ist es bewusst der lokale Teil, nicht der mitwandernde: Der Pfad ist kürzer, und kein Abgleichdienst des Systems fasst die Dateien an. Ein solcher Dienst verträgt sich nicht mit Git.
+
+```text
+<Datenverzeichnis>/
+├── projects/
+│   └── <kurzname>-<6 Zeichen>/     eine Arbeitskopie je Projekt, Aufbau wie in 01-datenschema.md
+├── backups/
+│   └── <Projekt-id>/               Sicherungskopien, bis v0.1c
+├── cache/                          ab v0.1c: leichte Abzüge für das Portfolio, Vorschauen
+└── settings.json                   Einstellungen der Anwendung, ohne Zugangsdaten
+```
+
+- `<kurzname>`: der Name des Projekts in Kleinbuchstaben, nur `a–z`, `0–9` und Bindestrich, höchstens 24 Zeichen. `<6 Zeichen>`: das Ende der Projekt-`id`. Der Ordnername ändert sich nie, auch wenn das Projekt umbenannt wird.
+- Die Liste der Projekte entsteht, indem die Anwendung `projects/` durchsieht und je Ordner `project.json` liest. Eine eigene Liste gibt es nicht.
+- Der Ort ist eine Einstellung. Als Ausweg lässt er sich auf einen sichtbaren Ordner legen, ohne dass sich am Code etwas ändert.
+
+**Pfadlänge unter Windows:** Der feste Teil bleibt bei rund 80 Zeichen. Die Anwendung warnt, wenn der Pfad einer Datei innerhalb des Projekts länger als 150 Zeichen wird. Die Anwendung selbst nutzt die langen Pfade des Systems; ob ein fremdes Programm das auch kann, liegt an diesem Programm.
+
+## 2. Öffnen
+
+1. Sperre setzen (`local/lock`). Ist das Projekt in einer anderen laufenden Anwendung offen, wird es nicht geöffnet. Eine Sperre eines beendeten Prozesses wird erkannt und übernommen.
+2. Schreibvormerkung prüfen (Abschnitt 4). Liegt eine vor, den unterbrochenen Schreibvorgang zu Ende führen oder verwerfen.
+3. `project.json` lesen. Fehlt die Datei oder ist sie kein gültiges JSON: abbrechen, nichts schreiben. Das Projekt steht in der Liste als „nicht zu öffnen“ mit dem Grund und dem Angebot, die letzte Sicherungskopie einzuspielen. Dasselbe gilt für `schema.json`. Ist `formatVersion` größer als bekannt: abbrechen, nichts schreiben, Meldung. Ist sie kleiner: Sicherungskopie, dann Migration (Abschnitt 6).
+4. `schema.json` und alle Datendateien lesen. Jede Zeile wird gegen das wirksame Schema geprüft. Beschädigtes wird isoliert (siehe `01-datenschema.md`, Abschnitt 3).
+5. Zusammenhang prüfen: Verknüpfungen ins Leere, doppelte Kennungen, mehr als ein übergeordnetes Element, Kreise. Verstöße werden isoliert und als Befund gemeldet; das Projekt öffnet trotzdem.
+6. Das Modell steht bereit, der Dienst liefert den Abzug an die Oberfläche.
+
+Öffnen ändert keine Datei, außer bei einer Migration.
+
+## 3. Speichern
+
+Die Anwendung speichert von selbst (Festlegung des Konzepts: jede Änderung sofort auf die Platte).
+
+- Nach jedem Änderungssatz merkt sich der Speicher, welche Dateien betroffen sind.
+- Spätestens 250 ms nach der letzten Änderung, und sofort beim Schließen, schreibt er sie.
+- Geschrieben wird immer die ganze Datei in strenger Schreibweise. Bei 5.000 Objekten sind das wenige Megabyte.
+- Der Dienst meldet `session.saved` mit der Revision, bis zu der alles auf der Platte liegt. Die Oberfläche zeigt den Zustand „gespeichert“ erst danach.
+- Schlägt das Schreiben fehl (Platte voll, Datei gesperrt), bleibt das Modell im Arbeitsspeicher erhalten. Der Dienst meldet `session.saveFailed`, versucht es erneut und lässt das Schließen des Projekts erst nach einer Rückfrage zu.
+
+## 4. Atomar über mehrere Dateien
+
+Die verbindliche Regel 5 verlangt atomares Schreiben. Ein Änderungssatz betrifft oft zwei Dateien, etwa `elements.jsonl` und `links.jsonl`. Ein Abbruch dazwischen soll keine Mischung hinterlassen.
+
+Ablauf:
+
+1. Jede betroffene Datei wird vollständig in eine Nachbardatei geschrieben (`<name>.jsonl.next`) und auf die Platte gezwungen.
+2. Die Schreibvormerkung `.platform/pending.json` wird atomar geschrieben und samt ihrem Ordner auf die Platte gezwungen. Sie nennt die Dateien, die getauscht werden sollen, und Dateien, die gelöscht werden sollen.
+3. Jede `.next`-Datei wird über ihr Original umbenannt. Leere Dateien werden gelöscht. Danach wird der Ordner `data/` auf die Platte gezwungen.
+4. Die Schreibvormerkung wird gelöscht.
+
+Die Vormerkung liegt bewusst nicht in `local/`. Dieser Ordner darf gelöscht werden; eine Vormerkung darf dabei nicht verloren gehen. Sie wird nie gesichert (Ausnahmeliste in Abschnitt 8).
+
+Beim Öffnen:
+
+| Zustand | Bedeutung | Handlung |
+| --- | --- | --- |
+| Keine Vormerkung, keine `.next`-Dateien | Normalfall | nichts |
+| `.next`-Dateien ohne Vormerkung | Abbruch vor Schritt 2 | `.next`-Dateien löschen. Es gilt der alte Stand |
+| Vormerkung vorhanden | Abbruch in Schritt 3 oder 4 | Die noch nicht getauschten Dateien tauschen, Vormerkung löschen. Es gilt der neue Stand |
+
+So gilt nach jedem Abbruch entweder der alte oder der neue Stand aller Dateien, auch nach einem Stromausfall: Die Vormerkung verschwindet erst von der Platte, wenn alle Umbenennungen dort angekommen sind.
+
+Unter Windows kann das Umbenennen kurz scheitern, wenn ein Virenscanner oder die Indizierung die Datei hält. Der Speicher wiederholt dann bis zu fünfmal mit wachsender Pause.
+
+## 5. Änderungen von außen
+
+Die Datendateien können sich ändern, ohne dass ein Befehl sie geschrieben hat: durch ein KI-Werkzeug im Projektordner, später durch den Abgleich.
+
+- Der Speicher merkt sich je Datei Größe, Änderungszeit und Hash dessen, was er zuletzt gelesen oder geschrieben hat.
+- Er prüft **alle** Dateien unter `.platform/` (ohne `local/`), nicht nur die, die er gerade schreiben will: wenn das Fenster wieder nach vorn kommt, und vor jedem Schreiben. Größe und Änderungszeit genügen als erste Stufe, gehasht wird nur bei Abweichung. Ab v0.1b meldet auch die Dateiüberwachung Änderungen.
+- Weicht eine Datei ab, schreibt er nicht. Er lädt das Projekt neu wie beim Öffnen. Was beschädigt ist, wird isoliert und gemeldet.
+- Befehle, deren Ergebnis noch nicht auf der Platte lag, gehen dabei nicht still verloren: Der Dienst führt sie auf dem neu geladenen Stand in ihrer Reihenfolge erneut aus. Lehnt der Kern einen davon jetzt ab, nennt die Oberfläche dem Nutzer, welche Änderung nicht übernommen werden konnte.
+- Danach meldet der Dienst `session.reloaded` und leert Undo und Redo.
+- Ab v0.1c führt die Anwendung in diesem Fall zusammen, mit derselben Funktion wie beim Abgleich zweier Rechner.
+
+## 6. Sicherungskopien und Migration
+
+**Sicherungspunkt bis v0.1c.** Der Kern gibt die Schnittstelle „Sicherungspunkt anlegen“ vor. Bis v0.1c erfüllt sie eine Kopie:
+
+- Kopiert wird `.platform/` ohne `local/` nach `backups/<Projekt-id>/<Zeitpunkt>-<Anlass>/`.
+- Anlässe: `migration` (immer vor einer Migration) und `daily` (beim ersten Öffnen an einem Tag).
+- Aufbewahrt werden alle Kopien vor Migrationen sowie die letzten 14 Tageskopien.
+- Ab v0.1c ist der Sicherungspunkt ein Sicherungspunkt in Git. Die Tageskopien entfallen dann.
+
+**Migration.**
+
+1. Sicherungspunkt anlegen.
+2. Alle Dateien lesen und die Migrationsschritte der Reihe nach im Arbeitsspeicher anwenden. Ein Schritt ist eine reine Funktion von den Dateiinhalten der Version `n` auf die der Version `n+1`.
+3. Das Ergebnis vollständig prüfen.
+4. Alle Dateien über den Ablauf aus Abschnitt 4 schreiben.
+
+Scheitert ein Schritt, wird nichts geschrieben. Die Anwendung nennt den Fehler und den Ort der Sicherungskopie.
+
+## 7. Was der Speicher dem Kern zusagt
+
+Der Kern kennt den Speicher nur über einen Port:
+
+```ts
+interface ProjectStore {
+  list(): Promise<ProjectEntry[]>;
+  create(init: ProjectInit): Promise<ProjectHandle>;
+  open(projectId: Id): Promise<{ handle: ProjectHandle; files: ProjectFiles; findings: Finding[] }>;
+  write(handle: ProjectHandle, changed: ChangedFiles): Promise<void>;   // atomar über alle Dateien
+  checkpoint(handle: ProjectHandle, reason: string): Promise<void>;     // Sicherungspunkt
+  onExternalChange(handle: ProjectHandle, listener: () => void): Unsubscribe;
+  close(handle: ProjectHandle): Promise<void>;
+}
+```
+
+`ProjectFiles` und `ChangedFiles` sind Dateiinhalte als Text. Das Lesen und Schreiben der Zeilen selbst (Schreibweise, Prüfung) liegt im Kern. Für Tests gibt es denselben Port im Arbeitsspeicher; beide bestehen dieselbe Vertragstestreihe.
+
+## 8. Dateien (Grundriss für v0.1b)
+
+Einzelheiten und Messwerte: Versuch 3 in `docs/spikes/`.
+
+### Artefakt und Datei
+
+- Jede Arbeitsdatei hat im Modell ein Artefakt mit fester Kennung. Verknüpfungen zeigen auf das Artefakt, nie auf den Pfad.
+- Das Artefakt hält `path`, `size` und `hash` (SHA-256 des Inhalts). Derselbe Hash ist die Kennung des Inhalts in Git LFS; die Anwendung kann daran erkennen, ob ein Inhalt schon auf dem Rechner liegt.
+- Änderungszeit und alles Weitere, was je Rechner verschieden ist, liegt in `local/files-index.json`.
+- Pfade sind relativ zum Projekt, mit Schrägstrich, in Unicode-Normalform NFC. Zwei Namen, die sich nur in Groß- und Kleinschreibung unterscheiden, sind im selben Ordner verboten.
+
+### Abgleich beim Start
+
+1. Alle Dateien unter `files/` auflisten, ohne die Ausnahmeliste.
+2. Je Datei Größe und Änderungszeit mit `local/files-index.json` vergleichen. Stimmen beide, gilt die Datei als unverändert.
+3. Nur neue und abweichende Dateien werden gehasht.
+4. Zuordnen:
+   - Bekannter Pfad, anderer Hash: geändert.
+   - Bekanntes Artefakt fehlt, und genau eine neue Datei hat denselben Hash: umbenannt oder verschoben. Automatisch zugeordnet.
+   - Mehrere Kandidaten, oder umbenannt und zugleich geändert: Rückfrage mit Kandidaten. Nie eine automatische Zuordnung im Zweifel.
+   - Neue Datei ohne passendes fehlendes Artefakt: neu, ohne Zuordnung.
+   - Artefakt ohne Datei: fehlt.
+
+Solange die Anwendung läuft, liefert die Dateiüberwachung Hinweise auf Änderungen; zugeordnet wird nach derselben Regel.
+
+### Ausnahmeliste
+
+Diese Muster werden nie als Artefakt aufgenommen und nie gesichert. Die Anwendung legt sie ab v0.1c als `.gitignore` ins Projekt. Integrationen ergänzen ihre eigenen Muster.
+
+```gitignore
+# Betriebssystem
+.DS_Store
+.AppleDouble
+._*
+.Spotlight-V100
+.fseventsd
+.Trashes
+Thumbs.db
+ehthumbs.db
+[Dd]esktop.ini
+$RECYCLE.BIN/
+
+# Office: Besitzer- und Sperrdateien
+~$*
+.~lock.*#
+
+# KiCad: Sperrdatei, lokale Einstellungen, Cache, Sicherungen
+~*.lck
+*.kicad_prl
+fp-info-cache
+*-backups/
+*-bak
+_autosave-*
+
+# FreeCAD: Sicherungen
+*.FCStd[0-9]
+*.FCStd[0-9][0-9]
+*.FCBak
+
+# PlatformIO
+.pio/
+
+# Editoren
+*.bak
+*.tmp
+*.swp
+*~
+
+# Anwendung
+.platform/local/
+.platform/pending.json
+*.jsonl.next
+```
+
+Belege je Eintrag: Bericht des Agenten, zusammengefasst in `08-klaerungen.md`, Punkt 24. Drei Einträge stammen nur aus Sammlungen der Gemeinschaft und nicht vom Hersteller: `.~lock.*#`, `*-backups/`, `_autosave-*`.
+
+### Wann eine Datei „fertig“ ist
+
+Diese eine Regel gilt überall. Sie hat zwei Stufen, weil Erkennen und Sichern verschieden vorsichtig sein müssen.
+
+| Stufe | Wann | Bedingung |
+| --- | --- | --- |
+| Erkennen: Abgleich und Hash | 150 ms nach dem letzten Ereignis der Dateiüberwachung, und bei jedem Start | Die Änderungszeit der Datei liegt mindestens 0,5 Sekunden zurück, und Größe und Änderungszeit sind vor und nach dem Hashen gleich. Sonst wird später erneut versucht |
+| Sichern: in einen Sicherungspunkt aufnehmen | beim Sichern | Die Datei ist seit mindestens 5 Sekunden unverändert. Neben ihr liegt keine Sperrdatei ihres Programms. Unter Windows lässt sie sich zum Lesen öffnen. Ist sie ein Archiv (FreeCAD, 3MF, XLSX), ist es vollständig lesbar |
+
+Erfüllt eine Datei die zweite Stufe nicht, wartet das automatische Sichern. Beim Sichern von Hand fragt die Anwendung nach. Verwaiste Sperrdateien löscht die Anwendung nie; sie zeigt sie an.
+
+### Mehrere Dateien als ein Eintrag
+
+Ein Artefakt der Art `bundle` führt seine Dateien als Liste. Welche Dateien zusammengehören, sagt die Integration des Programms. Ohne Integration ist jede Datei ein eigenes Artefakt.
+
+## 9. Abgleich mit GitHub (Grundriss für v0.1c)
+
+Einzelheiten und Messwerte: Versuch 2 in `docs/spikes/`. Zahlen und Quellen zu GitHub: `08-klaerungen.md`.
+
+### Git, eingeschränkt
+
+Festlegung des Konzepts: ein Zweig, Sicherungspunkte statt Commits, Versionen statt Tags, der Verlauf wird nie umgeschrieben. Die Anwendung bringt Git und Git LFS selbst mit (dugite) und ruft sie als Programme auf, hinter dem Port `VersionControl`.
+
+Aus dem Versuch 2:
+
+- **Eigene Einstellung für Git.** Jeder Aufruf läuft mit einer Einstellungsdatei der Anwendung und ohne die Einstellungen des Rechners und des Nutzers. Fremde `GIT_*`-Variablen werden entfernt. Die Einstellungsdatei enthält nie Zugangsdaten. Ihr Inhalt steht in `docs/spikes/02-synchronisation.md`, Abschnitt 5.
+- **Aufrufe bündeln.** Jeder Aufruf ist ein eigener Prozess; unter Windows ist das spürbar. Wo Git mehrere Anfragen in einem Aufruf annimmt, nutzt die Anwendung das.
+- **Kein erzwungenes Überschreiben.** Ein Test über das Protokoll aller Aufrufe stellt dauerhaft sicher, dass nie mit Zwang hochgeladen wird.
+
+### `.gitattributes`
+
+```gitattributes
+# Nichts wird beim Ein- oder Auschecken umgewandelt. Der Hash einer Datei ist auf jedem Rechner gleich.
+* -text
+
+# Weder Modelldateien noch Dateien des Nutzers führt Git selbst zusammen.
+.platform/** -merge
+files/** -merge
+
+# Binäre Dateitypen über Git LFS.
+*.step filter=lfs diff=lfs -merge -text
+*.stp  filter=lfs diff=lfs -merge -text
+*.stl  filter=lfs diff=lfs -merge -text
+*.3mf  filter=lfs diff=lfs -merge -text
+*.f3d  filter=lfs diff=lfs -merge -text
+*.FCStd filter=lfs diff=lfs -merge -text
+*.pdf  filter=lfs diff=lfs -merge -text
+*.png  filter=lfs diff=lfs -merge -text
+*.jpg  filter=lfs diff=lfs -merge -text
+# … die vollständige Liste legt v0.1c fest
+```
+
+Drei Regeln dahinter:
+
+1. **LFS von Anfang an.** Die Datei steht im allerersten Sicherungspunkt. Was einmal ohne LFS im Verlauf liegt, lässt sich nur durch Umschreiben des Verlaufs herausnehmen.
+2. **Unbekannte Dateitypen.** Nimmt der Nutzer eine Datei mit unbekannter Endung auf, die binär oder größer als 1 MB ist, trägt die Anwendung die Endung vor dem Sichern in `.gitattributes` nach. So landet nie versehentlich eine große Binärdatei im normalen Verlauf.
+3. **Kein Zusammenführen durch Git** für Modelldateien und Dateien des Nutzers. Die Vorgabe von Git LFS (`merge=lfs`) wird ersetzt, weil sie ohne weitere Einrichtung Zeigerdateien mit Konfliktmarken erzeugt. Auch das Erkennen von Umbenennungen durch Git ist abgeschaltet; die Anwendung erkennt Umbenennungen selbst über die Artefakte.
+4. **Keine Umwandlung von Zeilenenden.** Der Versuch 2 hat gezeigt, dass die übliche automatische Umwandlung Textdateien des Nutzers verändert und ihre Prüfsumme zwischen den Rechnern abweichen lässt.
+
+### Große Dateien erst bei Bedarf
+
+- Jeder Aufruf von Git läuft so, dass beim Auschecken nur Zeiger geschrieben werden.
+- „Öffnen“ lädt genau diese Datei nach: Zeigerdatei löschen und genau diesen Pfad auschecken, dabei das Laden für diesen einen Aufruf einschalten und den Pfad wörtlich nehmen. Der Befehl von Git LFS mit einem Pfadmuster ist dafür ungeeignet; er versagt stumm bei Namen mit Komma oder eckigen Klammern.
+- „Alles auf diesem Rechner bereithalten“ lädt die aktuelle Fassung aller Dateien. Alte Fassungen kommen nur, wenn der Nutzer sie ansieht, und dann in einen Zwischenspeicher der Anwendung, nie in die Arbeitskopie.
+- „Freigeben“ löscht die Datei, holt den Zeiger zurück und entfernt den Inhalt aus dem Speicher von Git LFS auf dem Rechner. Freigegeben wird nur, was unverändert ist und schon bei GitHub liegt. Den Zeigertext selbst in die Datei zu schreiben, geht nicht: Git meldet dann eine Änderung.
+- **Die Anwendung merkt sich je Datei, ob sie geladen sein soll** (`local/device.json`). Hat der andere Rechner eine geladene Datei geändert, liegt nach dem Holen wieder nur der Zeiger da. Die Anwendung lädt dann nach.
+- Die Anwendung prüft vor jedem Hochladen, dass keine Datei, die über LFS laufen soll, als gewöhnliche Datei festgehalten wurde.
+- Eine Zeigerdatei wird nie als Inhalt an ein Programm oder eine Vorschau gegeben.
+- **Namen werden geprüft**, bevor ein Stand gesichert oder übernommen wird: Namen, die sich nur in Groß- und Kleinschreibung unterscheiden, unter Windows verbotene Zeichen und Namen, zerlegte Umlaute, sehr lange Pfade. Im Zweifel wird nicht automatisch gesichert. Umbenannt wird über Git, nicht nur auf der Platte, weil Mac und Windows eine reine Änderung der Schreibweise sonst nicht bemerken.
+
+### Sichern und Abgleichen
+
+1. **Sichern** (Checkpoint): geänderte Dateien festhalten, Beschreibung dazu. Wann große Dateien mitgehen, regelt `08-klaerungen.md`, Punkt 7.
+2. **Abgleichen**, sobald eine Verbindung besteht: Stand der Gegenseite holen.
+   - Gegenseite unverändert: hochladen.
+   - Nur die Gegenseite hat Neues: übernehmen.
+   - Beide haben Neues: zusammenführen (nächster Abschnitt), dann hochladen.
+3. Ohne Verbindung bleiben Sicherungspunkte auf dem Rechner und gehen später hoch.
+
+### Zusammenführen
+
+Die Anwendung führt zusammen, ohne die Arbeitskopie anzufassen (Ergebnis des Versuchs 2):
+
+1. Sie liest das ganze Modell der drei Stände direkt aus dem Verlauf: den gemeinsamen Ausgangsstand, den eigenen und den der Gegenseite.
+2. Sie rechnet das Ergebnis im Arbeitsspeicher und lässt Git nur ermitteln, welche Dateien beide Seiten geändert haben.
+3. Gibt es einen Konflikt, hört sie hier auf. Bis dahin ist nichts verändert; der Nutzer arbeitet weiter, bis er entschieden hat.
+4. Ohne Konflikt legt sie einen neuen Sicherungspunkt mit zwei Vorgängern an und spult die Arbeitskopie vor.
+
+Der Weg über einen angefangenen Zusammenführungs-Zustand von Git (drei Stände im Index) liefert dasselbe Ergebnis, macht aber eine geladene große Datei wieder zum Zeiger, auch nach einem Abbruch. Er wird deshalb nicht genutzt. Die Befehlsfolgen stehen in `docs/spikes/02-synchronisation.md`, Abschnitt 5.8 und 6. Die Anwendung erwartet genau einen gemeinsamen Ausgangsstand; bei zwei Rechnern und einem Zweig ist das immer so.
+
+- **Vorher:** Haben die drei Stände verschiedene Formatversionen, werden alle drei im Arbeitsspeicher auf die aktuelle Version umgerechnet.
+- **Modelldateien:** Die Funktion `merge3` des Fachkerns vergleicht je Objekt und Feld. Ändert nur eine Seite ein Feld, gilt diese Änderung. Ändern beide dasselbe Feld verschieden, ist das ein Konflikt. Gelöscht gegen geändert ist ein Konflikt.
+- **Was ein Feld ist:** `title`, `status`, `description` und bei Verknüpfungen `source` und `target` sind je ein Feld. In `props` ist jeder Schlüssel ein eigenes Feld, bei Objekten und Zuordnungen darin wieder jeder Schlüssel (`props.metrics.mass` und `props.metrics.cost` sind verschieden, ebenso die Lage zweier Knoten in einer Ansicht). Eine Größe mit Einheit und eine geordnete Liste sind unteilbar. Mengen (`variants`, `disciplines`) werden Element für Element zusammengeführt: Was eine Seite hinzufügt, kommt hinzu; was eine Seite entfernt, entfällt. Die Zähler der Kürzel nehmen das Maximum. Bei `review` gilt je Eintrag die jüngere Bestätigung.
+- **Danach** läuft immer die Prüfung des Zusammenhangs über das ganze Modell, auch für Dateien, die nur eine Seite geändert hat:
+  - Eine Verknüpfung oder ein Verweis in einer Eigenschaft auf ein Objekt, das die andere Seite gelöscht hat, wird entfernt und gemeldet. Hier ist bekannt, dass das Ziel absichtlich gelöscht wurde (Entscheidung 36); anders als beim bloßen Laden, wo nichts entfernt wird.
+  - Haben beide Seiten dieselbe Verknüpfung angelegt (gleicher Typ, gleicher Ausgang, gleiches Ziel), bleibt die mit der kleineren `id`. Unterscheiden sich ihre Angaben, ist das ein Konflikt an dieser Verknüpfung.
+  - Doppelte Kürzel werden umnummeriert (`01-datenschema.md`, Abschnitt 4).
+  - Zwei übergeordnete Elemente oder ein Kreis sind ein Konflikt.
+- **Binärdateien:** Haben beide Seiten dieselbe Datei geändert, ist das ein Konflikt.
+- **In v0.1c:** Ohne Konflikt führt die Anwendung von selbst zusammen. Mit Konflikt hält sie an, und der Nutzer wählt für das ganze Projekt den Stand dieses oder des anderen Rechners (Entscheidung 29). Der andere Stand bleibt im Verlauf.
+- **Ab v0.4:** Auflösung je Feld, je Objekt und je Datei (eigene, andere, beide behalten).
+
+### Anmeldung
+
+OAuth-App mit Gerätecode, siehe `08-klaerungen.md`, Punkt 9. Die Zugangsdaten liegen im Schlüsselbund. Git und Git LFS bekommen sie je Aufruf von der Anwendung gereicht; sie stehen in keiner Datei der Arbeitskopie. Jeder Aufruf hat eine Zeitgrenze, und eine abgelehnte Anmeldung führt zur Erneuerung, nicht zur Wiederholung.
+
+### Verbrauch anzeigen
+
+Die Anwendung kennt die Größe jeder Fassung jeder großen Datei ihrer Projekte und rechnet daraus den Verbrauch. Das Kontingent bei GitHub gilt für das ganze Konto; Repositorys außerhalb der Anwendung kennt sie nicht und sagt das dazu. Warnschwellen: `08-klaerungen.md`, Punkt 32.
+
+### Portfolio
+
+Leichter Abzug je nicht geladenem Projekt, siehe `08-klaerungen.md`, Punkt 28.

@@ -1,0 +1,100 @@
+# Regeln für alle Sitzungen und Agenten
+
+Dieses Repository enthält den Code einer Desktop-Anwendung für das Engineering-Management von Hardware-Projekten (Platzhalter-Name „Platform“). Claude schreibt den gesamten Code. Der Nutzer gibt die Richtung vor und programmiert nicht.
+
+Stand: Ergebnis der Architektur-Sitzung (Stufe 0). Vom Nutzer freigegeben am 20.12.2026.
+
+## 1. Zuerst lesen
+
+1. `docs/STATUS.md`: wo die Arbeit steht. Nach jeder Unterbrechung zuerst hier weitermachen, auch wenn der Gesprächsverlauf zusammengefasst wurde.
+2. `docs/architecture/README.md` und die dort genannten Dateien.
+3. `docs/plan/<stufe>.md`: die Arbeitspakete der laufenden Stufe.
+4. `docs/design.md`: die Designvorgaben, bevor irgendetwas an der Oberfläche entsteht.
+
+## 2. Was gilt
+
+| Frage | Maßgeblich |
+| --- | --- |
+| Funktionen, Bedienung, alles vom Nutzer Entschiedene | Das Konzept-Dokument (Verweis in `docs/architecture/README.md`), dort vor allem die Tabelle „Entscheidungen“ |
+| Technik: Datenformat, Befehle, Module, Aufbau, Tests | `docs/architecture/` |
+| Aussehen | `docs/design.md` |
+| Reihenfolge und Zuschnitt der Arbeit | `docs/plan/` |
+
+Widerspricht sich etwas, gilt das Konzept-Dokument, und der Widerspruch wird dem Nutzer gemeldet.
+
+## 3. Die Architektur einhalten
+
+Das ist dem Nutzer am wichtigsten (Entscheidung 31).
+
+1. Jede Änderung am Modell ist ein Befehl. Niemand schreibt am Fachkern vorbei in das Modell oder in die Datendateien.
+2. Der Fachkern (`packages/core`) importiert nichts außer Zod: keine Dateien, kein Netz, keine Uhr, kein Zufall, kein React, kein Electron.
+3. Abgeleitete Werte werden berechnet, nie gespeichert.
+4. Das Dateiformat hat eine Version. Wer es so ändert, dass eine ältere Anwendung es falsch lesen würde, erhöht die Version, schreibt eine Migration mit Probedateien und passt `docs/architecture/01-datenschema.md` und das Beispielprojekt an.
+5. Schreiben ist atomar. Eine beschädigte Zeile blockiert nie das Projekt.
+6. Die Schreibweise der Datendateien ist deterministisch. Lesen und wieder Schreiben ergibt dieselben Bytes.
+7. Modell und Darstellung sind getrennt. Lage und Aussehen gehören in Ansichtsobjekte oder in die Einstellungen des Rechners.
+8. Zugangsdaten liegen nur im Schlüsselbund des Betriebssystems.
+9. Die Importgrenzen aus `docs/architecture/04-code-aufbau.md`, Abschnitt 3, gelten ohne Ausnahme. `pnpm check` erzwingt sie. Eine Regel abzuschalten oder zu umgehen ist nicht erlaubt.
+10. Module importieren einander nie. Nur `apps/desktop` importiert Electron.
+
+**Wenn die Architektur nicht passt:** nicht umgehen. Begründen, `docs/architecture/` ändern, in `docs/STATUS.md` festhalten und dem Nutzer melden. Betrifft es etwas Verbindliches oder schwer Umkehrbares, vorher fragen.
+
+## 4. So wird gearbeitet
+
+- Ein Agent bearbeitet genau ein Arbeitspaket, auf einem eigenen Zweig, in einem eigenen Arbeitsverzeichnis.
+- Zusammengeführt wird in den Zweig der Stufe. In den Hauptzweig erst nach dem Ja des Nutzers.
+- Ein Arbeitspaket ist fertig, wenn seine Abnahmepunkte erfüllt sind, `pnpm check` und `pnpm test` sauber sind und ein Prüf-Agent, nie der Autor, den Code gegen `docs/architecture/` gelesen hat.
+- Ergebnisse von Agenten werden nachgeprüft, nicht geglaubt.
+- Jede Fehlerbehebung beginnt mit einem Test, der den Fehler zeigt.
+- Nach jedem Schritt wird `docs/STATUS.md` aktualisiert und hochgeladen.
+- Vor dem Bau eines neuen Bildschirms sieht der Nutzer eine einfache Skizze und sagt Ja.
+
+## 5. Befehle
+
+```bash
+pnpm install
+```
+
+```bash
+pnpm check
+```
+
+```bash
+pnpm test
+```
+
+`pnpm check` prüft Typen, Stil und Importgrenzen. Bis das Gerüst aus dem ersten Arbeitspaket steht, gibt es nur das Prüfwerkzeug für das Beispielprojekt:
+
+```bash
+cd tools/handmodell-check && pnpm install && node src/check.ts ../../docs/handmodell/projekt
+```
+
+## 6. Code
+
+- TypeScript im strikten Modus, ohne `any`. Nur ES-Module, keine Default-Exporte.
+- Bezeichner, Kommentare und Commit-Nachrichten auf Englisch. Dokumente unter `docs/` auf Deutsch.
+- Dateinamen klein mit Bindestrich. Tests liegen neben dem Code als `*.test.ts`.
+- Jeder Text der Oberfläche steht in `packages/texts`, nie als Zeichenkette in einer Komponente. Die Oberfläche ist englisch.
+- Farben, Schrift und Abstände kommen nur aus den Design-Tokens.
+- Kein Test hängt von Uhr, Netz oder Zufall ohne festen Startwert ab.
+- Der Name der Anwendung steht nur an einer Stelle im Code. Er ist ein Platzhalter: Anwendung „Platform“, Ordner `.platform`, Paketnamen `@platform/…`.
+
+## 7. Neue Abhängigkeiten
+
+Ein neues Paket kommt nur dazu, wenn Lizenz und Pflege geprüft sind. Das Ergebnis steht danach in `docs/architecture/07-pakete.md`. Pakete außerhalb des Fachkerns sitzen hinter einer eigenen Schnittstelle, damit sie austauschbar bleiben.
+
+## 8. Umgang mit dem Nutzer
+
+- Deutsch, einfache Sprache, ohne Fachjargon. Ein Thema pro Nachricht.
+- Geht es um eine Liste, steht in jeder Nachricht „Punkt x von y“.
+- Gefragt wird nur, wenn etwas Verbindliches betroffen oder etwas schwer umkehrbar ist. Schwer Umkehrbares immer mit Alternativen und Empfehlung. Alles andere entscheidet die Sitzung, hält es in `docs/STATUS.md` fest und meldet es kurz.
+- Neue Entscheidungen, die den Nutzer betreffen, kommen auch in die Tabelle „Entscheidungen“ des Konzept-Dokuments.
+- Der Nutzer kann nichts von Hand bauen oder ausführen. Testversionen bekommt er auf dem Weg aus `docs/testversionen.md`.
+
+## 9. Was nie geschieht
+
+- Kein Geld ausgeben, das der Nutzer nicht freigegeben hat. Für automatische Läufe bei GitHub gilt seine Entscheidung Nr. 53: Kosten über dem Freibetrag sind in Ordnung, der Mac geht vor. Die Regeln für den Verbrauch stehen in `docs/architecture/05-teststrategie.md`, Abschnitt 7; jeder Lauf hat eine Zeitgrenze, und der Verbrauch wird je Stufe in `docs/STATUS.md` genannt. Für große Dateien (Git LFS) bleibt es beim kostenlosen Rahmen.
+- Keine Zugangsdaten, Schlüssel oder persönlichen Angaben ins Repository, in Protokolle oder in Fehlermeldungen.
+- Den Verlauf des Hauptzweigs nicht umschreiben.
+- Das Konzept-Dokument nur ändern, wo die Startanweisung der Sitzung es vorsieht.
+- Keine Dateien fremder Projekte ohne Lizenzdatei und Herkunftsangabe ins Repository legen. Für das Beispielprojekt steht das Nötige in `docs/handmodell/README.md`.

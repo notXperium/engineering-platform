@@ -1,0 +1,593 @@
+# Datenschema und Dateiformat
+
+Stand: Ergebnis der Architektur-Sitzung (Stufe 0), vom Nutzer freigegeben am 20.12.2026. Formatversion 1. Feldgenau für alles, was v0.1a und das Beispielprojekt brauchen. Spätere Stufen stehen als Grundriss in Abschnitt 11.
+
+Bezeichner in den Dateien sind englisch. Dieses Dokument erklärt sie deutsch. Die maschinenlesbare Fassung des Schemas liegt in `tools/handmodell-check/src/schema.ts`; sie prüft das Beispielprojekt in `docs/handmodell/`. Weichen Text und Code voneinander ab, ist das ein Fehler, der sofort behoben wird.
+
+## 1. Grundsätze
+
+1. Das Modell ist ein Eigenschaftsgraph aus **Objekten** und **Verknüpfungen**. Beide haben eine unveränderliche Kennung (`id`), einen Typ und Eigenschaften.
+2. Welche Typen es gibt, bestimmt das **Schema**. Das Schema ist selbst ein Datenobjekt. Es entsteht aus den Beiträgen der Module und aus `schema.json` des Projekts.
+3. Jedes Objekt existiert genau einmal. Alle Verweise zeigen auf die `id`, nie auf Kürzel, Titel oder Pfad.
+4. Gespeichert wird nur, was gesetzt wurde. Abgeleitete Werte werden berechnet und nie gespeichert (verbindliche Regel 3).
+5. Ein Feld „zuletzt geändert“ gibt es nicht. Diese Auskunft liefert der Verlauf.
+6. Die Serialisierung ist deterministisch (verbindliche Regel 6). Derselbe Modellzustand ergibt auf jedem Rechner dieselben Bytes.
+7. Lesen ist nachsichtig, Schreiben ist streng. Unbekannte Felder bleiben erhalten.
+
+## 2. Dateien im Projekt
+
+```text
+<projekt>/                          Arbeitskopie, ab v0.1c zugleich Projekt-Repository
+├── .platform/                      versteckter Ordner der Anwendung (Platzhalter-Name)
+│   ├── project.json                Projektobjekt mit Formatversion
+│   ├── schema.json                 projektspezifische Ergänzungen des Schemas
+│   ├── pending.json                nur während eines Schreibvorgangs vorhanden, wird nie gesichert
+│   ├── data/
+│   │   ├── elements.jsonl          eine Datei je Objekttyp, eine Zeile je Objekt
+│   │   ├── functions.jsonl
+│   │   ├── interfaces.jsonl
+│   │   ├── requirements.jsonl
+│   │   ├── notes.jsonl
+│   │   ├── views.jsonl
+│   │   ├── variants.jsonl
+│   │   ├── links.jsonl             alle Verknüpfungen, eine Zeile je Verknüpfung
+│   │   └── …                       weitere Typen mit späteren Stufen (Abschnitt 11)
+│   └── local/                      nur dieser Rechner, wird nie gesichert (Abschnitt 10)
+├── files/                          Arbeitsdateien (ab v0.1b)
+├── .gitattributes                  ab v0.1c
+└── .gitignore                      ab v0.1c
+```
+
+Regeln:
+
+- Der Dateiname einer Datendatei ist die Mehrzahl des Typs: `element` → `elements.jsonl`. Die Zuordnung steht im Schema (`file`).
+- Eine Datendatei existiert genau dann, wenn sie mindestens eine Zeile enthält. Eine leere Datei wird gelöscht, eine fehlende Datei bedeutet „keine Objekte“.
+- `project.json` und `schema.json` existieren immer.
+- Die Zahl der Dateien hängt nur von der Zahl der Typen ab, nie von der Größe des Projekts.
+
+### Abweichung vom Arbeitsstand des Konzepts: Verknüpfungen in eigener Datei
+
+Das Konzept zeigte Verknüpfungen als Feld `links` in der Zeile des Ausgangsobjekts. Dieser Entwurf legt sie in `links.jsonl`. Gründe:
+
+- Eine Verknüpfung braucht ohnehin eine eigene Kennung (Zusammenführen, Varianten-Vermerk, Prüfmarkierung). Mit eigener Zeile ist sie beim Zusammenführen ein Objekt wie jedes andere. Es braucht keine Sonderlogik für verschachtelte Listen.
+- Eine Objektzeile enthält nur die eigenen Angaben. „Was hat sich an diesem Objekt geändert“ ist damit der Unterschied genau einer Zeile.
+- Bestätigungen von Prüfmarkierungen ändern nur Verknüpfungszeilen, nicht die Objekte.
+- Der Verlauf eines Objekts kann eingehende und ausgehende Verknüpfungen gleich behandeln.
+
+Nachteil: Wer `elements.jsonl` allein liest, sieht den Aufbau nicht. Dafür gibt es `links.jsonl` mit dem Typ `contains`. Die Entscheidung steht in `docs/freigabe.md`.
+
+## 3. Kodierung und deterministische Schreibweise
+
+Gilt für alle `.jsonl`-Dateien:
+
+| Punkt | Regel |
+| --- | --- |
+| Zeichensatz | UTF-8 ohne BOM |
+| Zeilenende | LF. Die Datei endet mit genau einem LF. Keine Leerzeilen |
+| Zeile | Ein JSON-Objekt, ohne Leerraum zwischen den Zeichen, geschrieben wie `JSON.stringify` in ECMAScript ohne Einrückung |
+| Reihenfolge der Zeilen | Aufsteigend nach `id`, im selben Vergleich. Bei ULIDs ist das die Reihenfolge des Anlegens |
+| Reihenfolge der Felder | Oberste Ebene in der festen Reihenfolge aus Abschnitt 5 und 6. Unbekannte Felder danach, alphabetisch |
+| Schlüssel in `props` | Aufsteigend nach UTF-16-Codeeinheiten, auf jeder Ebene. Das ist der Vergleich `<` für Zeichenketten in JavaScript; für die üblichen Bezeichner ist es die alphabetische Reihenfolge |
+| Listen | Listen, die Mengen sind (im Schema `set`), aufsteigend sortiert und ohne Doppelte. Andere Listen behalten ihre Reihenfolge |
+| Leere Werte | Werden weggelassen: nicht gesetzt, leere Zeichenkette, leere Liste, leeres Objekt. `null` kommt nicht vor. Das gilt auch innerhalb unbekannter Felder |
+| Vorgabewerte | Ein Wert, der der Vorgabe des Schemas entspricht, wird weggelassen. „Nicht vorhanden“ bedeutet dann die Vorgabe. Vorgaben ändern sich nur mit einer Migration |
+| Zahlen | Ganzzahlen ohne Nachkommastellen, sonst die kürzeste eindeutige Darstellung. Kein `NaN`, kein `Infinity` |
+| Texte | Unicode-Normalform NFC. Zeilenenden in mehrzeiligen Texten als LF |
+
+`project.json` und `schema.json` sind JSON mit zwei Leerzeichen Einrückung, fester Feldreihenfolge, LF und abschließendem LF.
+
+**Lesen** ist nachsichtiger: BOM, CRLF, Leerzeilen, beliebige Feld- und Zeilenreihenfolge werden angenommen. Beim nächsten Schreiben der Datei entsteht die strenge Form. Eine Datei wird nur neu geschrieben, wenn sich ihr Inhalt fachlich ändert.
+
+**Probe:** Lesen und sofort wieder Schreiben einer streng geschriebenen Datei ergibt dieselben Bytes. Das ist ein Pflichttest (siehe Teststrategie).
+
+### Beschädigte Zeilen
+
+Verbindliche Regel 5 verlangt, dass eine beschädigte Zeile das Projekt nicht blockiert.
+
+| Fall | Verhalten |
+| --- | --- |
+| Zeile ist kein JSON-Objekt, hat keine gültige `id` oder einen fremden `type` | Die Zeile wird als „undurchsichtige Zeile“ im Wortlaut aufbewahrt. Sie erscheint nicht im Modell. Beim Schreiben steht sie unverändert am Ende der Datei, in der ursprünglichen Reihenfolge |
+| `id` kommt in der Datei doppelt vor | Die erste Zeile gilt. Jede weitere wird wie eine undurchsichtige Zeile behandelt |
+| Zeile ist ein Objekt mit gültiger `id`, verletzt aber das Schema (falscher Datentyp, unbekannter Wert einer Auswahlliste) | Das Objekt wird geladen. Das fehlerhafte Feld bleibt im Wortlaut erhalten und wird als Befund gemeldet. Der Inspector zeigt es als fehlerhaft mit seinem Wortlaut. Der Nutzer kann es durch einen gültigen Wert ersetzen oder leeren; alle anderen Felder des Objekts bleiben normal änderbar (siehe `02-befehle.md`, Abschnitt 4) |
+| Verknüpfung zeigt auf ein Objekt, das es nicht gibt | Die Verknüpfung wird wie eine undurchsichtige Zeile aufbewahrt und gemeldet. Beim Laden ist nicht bekannt, warum das Ziel fehlt, deshalb wird nichts entfernt |
+| Ein Element hat zwei übergeordnete Elemente, oder `contains` bildet einen Kreis | Von den beteiligten Verknüpfungen wird die mit der größten `id` (die jüngste) wie eine undurchsichtige Zeile aufbewahrt und gemeldet, bis die Regel wieder gilt |
+| Dieselbe Verknüpfung (Typ, Ausgang, Ziel) steht doppelt da | Die mit der kleineren `id` gilt. Die andere wird wie eine undurchsichtige Zeile aufbewahrt und gemeldet |
+
+Jeder Fall erzeugt einen Befund für die Prüfliste. Nichts wird stillschweigend gelöscht.
+
+## 4. Kennungen und Kürzel
+
+### Kennung `id`
+
+- ULID: 26 Zeichen, Crockford-Base32 in Großbuchstaben, zum Beispiel `01JFA7M3K2Q8ZV5T9XH4B6N0RD`.
+- Die ersten 10 Zeichen sind der Zeitpunkt des Anlegens in Millisekunden, die übrigen 16 sind Zufall. Innerhalb einer Millisekunde zählt der Erzeuger hoch („monoton“), damit auch ein Stapel neuer Objekte in Anlege-Reihenfolge sortiert bleibt.
+- Die `id` ändert sich nie und wird nie wiederverwendet.
+- Objekte, Verknüpfungen und das Projekt selbst haben Kennungen aus demselben Raum.
+- Der Zeitpunkt des Anlegens lässt sich aus der `id` lesen. Ein eigenes Feld dafür gibt es nicht.
+
+### Kürzel `key`
+
+- Form: `<PRÄFIX>-<Nummer>`, die Nummer mit mindestens drei Stellen: `REQ-012`, `EL-007`, `REQ-1024`.
+- Das Präfix gehört zum Typ (Abschnitt 7). Typen ohne Präfix haben kein Kürzel.
+- Das Kürzel dient nur der Anzeige. Kein Verweis nutzt es.
+- Die nächste Nummer ist `counters[PRÄFIX] + 1` aus `project.json`. Der Zähler wird in derselben Änderung erhöht und geht nie zurück, auch nicht bei Undo. Eine einmal vergebene Nummer wird nicht neu vergeben.
+- Innerhalb eines Projekts ist ein Kürzel eindeutig. Befehle erzwingen das.
+
+**Doppelte Kürzel nach getrennter Arbeit:** Legen zwei Rechner ohne Verbindung je eine Anforderung an, tragen beide zum Beispiel `REQ-013`. Beim Zusammenführen gilt:
+
+1. Der Zähler wird das Maximum beider Seiten.
+2. Tragen zwei Objekte dasselbe Kürzel, behält das Objekt mit der kleineren `id` (das ältere) sein Kürzel. Das andere bekommt die nächste freie Nummer.
+3. Die Umnummerierung steht in der Zusammenfassung des Abgleichs („REQ-013 vom anderen Rechner heißt jetzt REQ-014“).
+
+Weil alle Verweise auf die `id` zeigen, bricht dabei nichts.
+
+## 5. Objektzeile: gemeinsame Felder
+
+Feste Reihenfolge der Felder: `id`, `type`, `key`, `title`, `status`, `variants`, `origin`, `props`, `description`.
+
+| Feld | Datentyp | Pflicht | Bedeutung |
+| --- | --- | --- | --- |
+| `id` | ULID | ja | Unveränderliche Kennung |
+| `type` | Typkennung | ja | Typ aus dem Schema. Muss zur Datei passen |
+| `key` | Text | wenn der Typ ein Präfix hat | Kürzel für die Anzeige |
+| `title` | Text, eine Zeile, 1 bis 200 Zeichen | ja | Einziges Pflichtfeld für den Nutzer. Ohne Leerraum am Rand |
+| `status` | Statuskennung | wenn der Typ eine Statusliste hat | Bearbeitungsstatus. Beim Anlegen der erste Wert der Liste |
+| `variants` | Menge von Varianten-`id` | nein | Für welche Varianten das Objekt gilt. Fehlt das Feld, gilt es für alle. Eine leere Menge gibt es nicht |
+| `origin` | Objekt | nein | Herkunft, siehe unten. Fehlt das Feld, wurde das Objekt von Hand angelegt |
+| `props` | Objekt | nein | Typspezifische Eigenschaften laut Schema |
+| `description` | Markdown-Text | nein | Beschreibung |
+
+### `origin` (Grundriss, in v0.1a nie gesetzt)
+
+```json
+{"kind":"ai"}
+{"kind":"import","source":"kicad-bom","ref":"<id des Artefakts>","fields":["props.partNumber","props.manufacturer"]}
+```
+
+- `kind`: `ai` (von KI vorgeschlagen, bis der Nutzer bearbeitet oder bestätigt; dann entfällt das Feld) oder `import`.
+- Bei `import` nennt `fields` die Felder, die das fremde System führt. Sie sind in der Anwendung schreibgeschützt und werden beim nächsten Import aktualisiert.
+
+### Unbekannte Felder
+
+Felder auf oberster Ebene und Schlüssel in `props`, die das Schema nicht kennt, bleiben beim Lesen und Schreiben unverändert erhalten. So gehen Angaben eines ausgeblendeten Moduls oder Ergänzungen von außen nicht verloren. Unbekannte Felder werden als Befund gemeldet, aber nicht entfernt.
+
+## 6. Verknüpfungszeile
+
+Datei `links.jsonl`. Feste Reihenfolge: `id`, `type`, `source`, `target`, `variants`, `origin`, `props`, `review`.
+
+| Feld | Datentyp | Pflicht | Bedeutung |
+| --- | --- | --- | --- |
+| `id` | ULID | ja | Unveränderliche Kennung der Verknüpfung |
+| `type` | Beziehungskennung | ja | Beziehungstyp aus dem Schema |
+| `source` | Objekt-`id` | ja | Ausgangsobjekt in Leserichtung |
+| `target` | Objekt-`id` | ja | Zielobjekt |
+| `variants` | Menge von Varianten-`id` | nein | Wie beim Objekt |
+| `origin` | Objekt | nein | Wie beim Objekt |
+| `props` | Objekt | nein | Eigenschaften laut Beziehungstyp |
+| `review` | Objekt | nein | Stand der Prüfmarkierung, ab v0.2 (Abschnitt 11.2) |
+
+Regeln für alle Beziehungstypen:
+
+- `source` und `target` sind verschieden.
+- Je Beziehungstyp gibt es zwischen zwei Objekten höchstens eine Verknüpfung. Bei symmetrischen Typen zählt die Richtung dabei nicht.
+- Wird ein Objekt gelöscht, verschwinden alle Verknüpfungen, an denen es beteiligt ist (Entscheidung 36).
+- Eine Verknüpfung gilt für eine Variante nur, wenn sie selbst, ihr Ausgangsobjekt und ihr Zielobjekt für diese Variante gelten.
+
+## 7. Objekttypen der Stufe v0.1a
+
+Übersicht:
+
+| Typ | Datei | Präfix | Statusliste | Modul |
+| --- | --- | --- | --- | --- |
+| `element` | `elements.jsonl` | `EL` | keine | architecture |
+| `function` | `functions.jsonl` | `FN` | keine | architecture |
+| `interface` | `interfaces.jsonl` | `IF` | keine | architecture |
+| `requirement` | `requirements.jsonl` | `REQ` | `draft`, `approved` | requirements |
+| `note` | `notes.jsonl` | keines | keine | kernel |
+| `view` | `views.jsonl` | keines | keine | kernel |
+| `variant` | `variants.jsonl` | keines | keine | kernel |
+
+Der Typ `variant` liegt im Kern, weil das gemeinsame Feld `variants` darauf verweist. Die Bedienung der Varianten bringt das Modul Configuration in v0.4.
+
+Elemente, Funktionen und Schnittstellen haben bewusst keinen Bearbeitungsstatus. Beim Element übernimmt die Phase diese Rolle. Eine Statusliste lässt sich später ohne Datenverlust ergänzen.
+
+### 7.1 `element`
+
+Ein Kasten im Systemgraph, vom ganzen Gerät bis zur Komponente, Hardware und Software.
+
+| Eigenschaft in `props` | Datentyp | Bedeutung |
+| --- | --- | --- |
+| `label` | Text, bis 40 Zeichen | Frei wählbares Etikett der Ebene, etwa „System“, „Subsystem“, „Assembly“, „Component“, „Firmware“ |
+| `disciplines` | Menge aus `electronics`, `mechanical`, `software` | Fachgebiete. Grundlage für Filter und für die späteren Fachmodule. Die Liste ist über das Schema erweiterbar |
+| `phase` | Phasenkennung aus `project.json` | Phase dieses Elements, frei setzbar |
+| `quantity` | Ganzzahl ≥ 1, Vorgabe 1 | Wie oft dieses Element baugleich in seinem übergeordneten Element vorkommt |
+| `manufacturer` | Text, bis 120 Zeichen | Hersteller, wenn das Element als Ganzes gekauft wird |
+| `model` | Text, bis 120 Zeichen | Typbezeichnung des Herstellers |
+| `partNumber` | Text, bis 120 Zeichen | Bestell- oder Teilenummer |
+| `metrics` | Objekt: Kenngröße → Größe | Kenngrößen mit Einheit, siehe 7.8 |
+
+Der Aufbau (was enthält was) steht nicht im Element, sondern als Verknüpfung `contains`.
+
+```json
+{"id":"01JFA7M3K2Q8ZV5T9XH4B6N0RD","type":"element","key":"EL-004","title":"LCD-Display","props":{"disciplines":["electronics"],"label":"Component","manufacturer":"Waveshare","metrics":{"mass":{"unit":"g","value":185}},"model":"7inch HDMI LCD (C)","phase":"detailed-design"},"description":"7-Zoll-IPS-Panel mit HDMI-Eingang."}
+```
+
+### 7.2 `function`
+
+Was das System tut, unabhängig vom Wie. Keine eigenen Eigenschaften. Der Inhalt steht in `title` und `description`.
+
+### 7.3 `interface`
+
+Eine Verbindung zwischen Elementen. Jede Verbindung im Modell ist ein Interface-Objekt (Festlegung „Mehrdeutige Begriffe“).
+
+| Eigenschaft in `props` | Datentyp | Bedeutung |
+| --- | --- | --- |
+| `kind` | Auswahl: `mechanical`, `electrical`, `data`, `power` | Art der Schnittstelle |
+| `spec` | Text, eine Zeile, bis 120 Zeichen | Kurzangabe für die Linie im Graph, etwa „I2C, 400 kHz, 3,3 V“ |
+
+Die Enden sind Verknüpfungen vom Typ `connects`, je Ende eine. Ein Interface hat in der Regel zwei Enden. Mehr Enden sind erlaubt und bilden einen Bus oder eine Stromschiene ab (siehe 8.2).
+
+### 7.4 `requirement`
+
+| Eigenschaft in `props` | Datentyp | Bedeutung |
+| --- | --- | --- |
+| `kind` | Auswahl: `goal`, `functional`, `performance`, `constraint` | Art: Ziel, Funktion, Leistungswert, Randbedingung |
+| `priority` | Auswahl: `must`, `should`, `could` | Wichtigkeit: Muss, Soll, Kann |
+| `verification` | Auswahl: `test`, `analysis`, `inspection`, `demonstration` | Art des Nachweises |
+| `rationale` | Markdown-Text | Begründung |
+| `limit` | Objekt | Obergrenze mit Zahlenwert, ab v0.3 (Abschnitt 11.4) |
+
+Statusliste: `draft` (Entwurf), `approved` (freigegeben). Ob eine Anforderung erfüllt ist, wird berechnet und steht nicht in der Datei.
+
+```json
+{"id":"01JFA7N8Y3D5W0K6R2TQ9C4VHB","type":"requirement","key":"REQ-012","title":"Display-Diagonale 7 Zoll","status":"approved","props":{"kind":"functional","priority":"must","verification":"inspection"},"description":"Das Gerät besitzt ein Display mit 7 Zoll Diagonale."}
+```
+
+### 7.5 `note`
+
+Freie Notiz. `title` ist die Überschrift, `description` der übrige Text. Schreibt der Nutzer eine Notiz ohne Überschrift, macht der Befehl `note.create` die erste Zeile zum `title` (höchstens 200 Zeichen, der Rest der Zeile bleibt im Text) und alles Weitere zur `description`.
+
+| Eigenschaft in `props` | Datentyp | Bedeutung |
+| --- | --- | --- |
+| `date` | Zeitpunkt, Pflicht | Datum der Notiz. Fehlt die Angabe beim Anlegen, setzt `object.create` den aktuellen Zeitpunkt (im Schema: Vorgabe `now`). Änderbar |
+
+Der Bezug zu Objekten entsteht über Verknüpfungen `concerns`, beliebig viele oder keine.
+
+### 7.6 `view`
+
+Eine gespeicherte Ansicht. Sie hält Darstellung getrennt vom Modell (verbindliche Regel 7).
+
+Gemeinsam: `props.kind` ist `graph` oder `table`.
+
+**Graph-Ansicht**
+
+| Eigenschaft in `props` | Datentyp | Bedeutung |
+| --- | --- | --- |
+| `kind` | `graph` | |
+| `scope` | Element-`id` | Wurzel des Diagramms. Fehlt sie, gilt das Wurzelelement des Projekts |
+| `nodes` | Objekt: Objekt-`id` → Knotenlage | Lage der Knoten |
+| `layers` | Menge aus `requirements`, `functions` | Eingeblendete Zusatzebenen. Mit späteren Stufen kommen `files`, `tasks` dazu |
+| `relations` | Menge von Beziehungskennungen | Wenn gesetzt, werden nur diese Beziehungstypen als Linien gezeigt |
+| `disciplines` | Menge von Fachgebieten | Wenn gesetzt, werden nur Elemente dieser Fachgebiete gezeigt |
+
+Knotenlage: `{"x":120,"y":80,"w":220,"h":140,"collapsed":true}`. `x` und `y` sind Ganzzahlen in Bildpunkten, bezogen auf die linke obere Ecke des übergeordneten Knotens, bei Knoten ohne übergeordneten Knoten auf die Zeichenfläche. `w` und `h` stehen nur bei Knoten, deren Größe der Nutzer festgelegt hat. `collapsed` steht nur bei zugeklappten Knoten.
+
+Regeln für die Lage:
+
+- Hat ein Knoten keinen Eintrag in `nodes`, ordnet die Anwendung ihn beim Anzeigen automatisch an. Gespeichert wird seine Lage erst, wenn der Nutzer ihn zieht oder die automatische Anordnung ausdrücklich übernimmt.
+- Wird ein Element umgehängt (`element.move`), entfällt sein Eintrag in allen Graph-Ansichten, weil die alte Lage sich auf das alte übergeordnete Element bezog. Der Befehl kann für eine Ansicht eine neue Lage mitgeben; das ist der Fall beim Ziehen im Graph.
+- Das Element aus `scope` wird als äußerster Kasten gezeichnet. Ohne `scope` zeigt die Ansicht alle Elemente ohne übergeordnetes Element auf der Zeichenfläche: das Wurzelelement als äußersten Kasten und daneben die noch nicht eingeordneten Elemente.
+- Wird ein Objekt gelöscht, entfällt sein Eintrag in allen Ansichten.
+- Die Größe eines Kastens mit Unterelementen rechnet die Anwendung beim Anzeigen: mindestens so groß, dass alle sichtbaren Unterelemente hineinpassen, und mindestens `w` und `h`, falls gesetzt. Gespeichert wird nur die vom Nutzer gezogene Größe.
+- Liegt ein Ende einer Linie in einem zugeklappten Kasten, wird die Linie auf die Ebene gehoben, auf der beide Seiten nebeneinander liegen: Sie verbindet die zwei Kästen direkt unter dem gemeinsamen übergeordneten Kasten. Mehrere solche Linien zwischen denselben zwei Kästen zeigt die Anwendung als eine Linie mit Anzahl. Linien zwischen zwei sichtbaren Elementen bleiben unverändert. Das ist reine Darstellung und wird nicht gespeichert (Ergebnis des Versuchs 1, `docs/spikes/01-graph-editor.md`).
+
+Ausschnitt und Zoomstufe gehören nicht zur Ansicht. Sie sind Sache des Rechners (Abschnitt 10).
+
+**Tabellen-Ansicht**
+
+| Eigenschaft in `props` | Datentyp | Bedeutung |
+| --- | --- | --- |
+| `kind` | `table` | |
+| `target` | Typkennung | Welcher Objekttyp gezeigt wird |
+| `columns` | Liste von `{"field":"props.priority","width":120}` | Spalten in ihrer Reihenfolge. `width` in Bildpunkten, freiwillig |
+| `sort` | Liste von `{"field":"key","dir":"asc"}` | Sortierung, `dir` ist `asc` oder `desc` |
+| `filter` | Liste von `{"field":"status","op":"eq","value":"draft"}` | Filterbedingungen, alle müssen zutreffen. `op`: `eq`, `ne`, `contains`, `empty`, `not-empty`. `value` ist ein Text und entfällt bei `empty` und `not-empty` |
+| `group` | Feldpfad | Gruppierung |
+
+Feldpfade benennen ein Feld des Objekts: `key`, `title`, `status`, `props.<name>`, `props.metrics.<kenngröße>`.
+
+### 7.7 `variant`
+
+Eine gleichzeitig gültige Ausführung des Produkts. Name in `title`, Erläuterung in `description`. Keine eigenen Eigenschaften.
+
+### 7.8 Kenngrößen
+
+Eine Kenngröße ist im Schema definiert:
+
+| Kenngröße | Einheiten (Faktor zur Grundeinheit) | Wird addiert |
+| --- | --- | --- |
+| `mass` | `g` (1), `kg` (1000), `mg` (0,001) | ja |
+| `power` | `W` (1), `mW` (0,001) | ja |
+| `cost` | Währung des Projekts, Vorgabe `EUR` | ja |
+
+Ein Wert steht am Element als `{"unit":"g","value":185}`. Gespeichert wird in der Einheit, in der der Nutzer eingegeben hat. Freiwillig trägt er `"basis":"total"`: Dann steht er für das ganze Element samt Inhalt. Ohne die Angabe ist er ein Eigenanteil (`own`, wird weggelassen). Das Feld gehört schon zur Formatversion 1; gerechnet wird damit ab v0.3 (Abschnitt 11.4). Eigene Kenngrößen legt der Nutzer ab v0.3 in `schema.json` an.
+
+## 8. Beziehungstypen der Stufe v0.1a
+
+| Kennung | Von → Nach | Lesart vorwärts / rückwärts | Besondere Regeln | Eigenschaften | Modul |
+| --- | --- | --- | --- | --- | --- |
+| `contains` | `element` → `element` | contains / part of | Jedes Element hat höchstens ein übergeordnetes Element. Kein Kreis | keine | architecture |
+| `realizes` | `element` → `function` | realizes / realized by | | keine | architecture |
+| `connects` | `interface` → `element` | connects / has interface | Siehe 8.2 | `port`, `role` | architecture |
+| `runs-on` | `element` → `element` | runs on / hosts | Kein Kreis | keine | architecture |
+| `satisfies` | `element`, `function` → `requirement` | satisfies / satisfied by | | keine | requirements |
+| `derives-from` | `requirement` → `requirement` | derived from / refined by | Kein Kreis | keine | requirements |
+| `depends-on` | beliebig → beliebig | depends on / required by | | keine | kernel |
+| `relates-to` | beliebig → beliebig | relates to / relates to | Symmetrisch | keine | kernel |
+| `concerns` | `note` → beliebig | concerns / has note | | keine | kernel |
+
+„Beliebig“ meint jeden Objekttyp außer `view` und `variant`.
+
+Die Lesarten sind Texte der Oberfläche und liegen in der Textsammlung, nicht in den Daten. Das Konzept nennt für `depends-on` zwei Gegenrichtungen („wird benötigt von“, „blockiert“). Technisch ist es eine Gegenrichtung mit zwei Wörtern für die Anzeige.
+
+Beziehungstypen späterer Stufen stehen in Abschnitt 11.1.
+
+### 8.1 Aufbau über `contains`
+
+- `source` ist das übergeordnete Element, `target` das enthaltene.
+- Das Wurzelelement steht in `project.json` (`root`). Es ist das Gerät, das beim Anlegen des Projekts entsteht; sein Titel ist dann der Name des Projekts und lässt sich danach unabhängig ändern.
+- Das Wurzelelement hat nie ein übergeordnetes Element und lässt sich nicht löschen. Befehle, die das verletzen würden, werden abgelehnt.
+- Ein Element ohne übergeordnetes Element, das nicht das Wurzelelement ist, gilt als „noch nicht eingeordnet“. Das wird berechnet, nicht gespeichert.
+- Mehrere gleiche Elemente: ein Element mit `quantity`. Brauchen die Exemplare eigene Angaben, werden es getrennte Elemente.
+
+### 8.2 Enden eines Interface über `connects`
+
+| Eigenschaft der Verknüpfung | Datentyp | Bedeutung |
+| --- | --- | --- |
+| `port` | Text, bis 60 Zeichen | Anschluss am Element, etwa „J4“, „GPIO2/3“, „M3-Gewinde ×4“ |
+| `role` | Text, bis 30 Zeichen | Rolle dieses Endes, etwa `source`, `sink`, `controller`, `peripheral`, `host`, `device` |
+
+- Ein Interface ist vollständig, wenn es mindestens zwei Enden hat. Weniger Enden sind erlaubt, solange der Nutzer daran arbeitet, und erscheinen als Befund.
+- Zwei Enden zeichnet der Graph als Linie. Drei und mehr Enden zeichnet er als Knotenpunkt mit einer Linie je Ende. So lassen sich Bus und Stromschiene abbilden, ohne dass der Nutzer mehrere Einzelverbindungen pflegen muss.
+- Das Konzept sprach von „zwei Enden“. Ob mehr Enden nötig sind, zeigt das Beispielprojekt (Ergebnis in `docs/handmodell/README.md`).
+
+```json
+{"id":"01JFA7Q1ZB6M3X8N5E0R7TDK2C","type":"connects","source":"01JFA7P4H9S2V6C1Y8G3W5M0QA","target":"01JFA7M3K2Q8ZV5T9XH4B6N0RD","props":{"port":"HDMI IN","role":"sink"}}
+```
+
+## 9. `project.json` und `schema.json`
+
+### 9.1 `project.json`
+
+Feste Reihenfolge der Felder wie in der Tabelle.
+
+| Feld | Datentyp | Pflicht | Bedeutung |
+| --- | --- | --- | --- |
+| `formatVersion` | Ganzzahl | ja | Version des Dateiformats für alle Dateien in `.platform/`. Aktuell `1` |
+| `id` | ULID | ja | Kennung des Projekts. Bleibt beim Umbenennen gleich |
+| `title` | Text, eine Zeile | ja | Name des Projekts |
+| `description` | Markdown-Text | nein | Beschreibung |
+| `root` | Element-`id` | ja | Wurzelelement, das Gerät |
+| `phase` | Phasenkennung | nein | Gesamtphase. Bedienung ab v0.3 |
+| `phases` | Liste von `{"id":"concept","title":"Concept"}` | ja | Phasenmodell in seiner Reihenfolge. Beim Anlegen die neun Phasen der Vorgabe |
+| `modules` | Objekt | nein | `{"enabled":[…],"hidden":[…]}`. `enabled`: aktivierte Fachmodule. `hidden`: ausgeblendete Kernmodule. Beides Mengen von Modulkennungen |
+| `counters` | Objekt: Präfix → Ganzzahl | nein | Zuletzt vergebene Nummer je Kürzel-Präfix |
+
+Die neun Phasen der Vorgabe: `ideation`, `concept`, `preliminary-design`, `detailed-design`, `implementation`, `integration`, `verification-validation`, `release`, `maintenance`.
+
+```json
+{
+  "formatVersion": 1,
+  "id": "01JFA7K0P6T3N9B4X2M8RZC5WD",
+  "title": "Cyberdeck",
+  "root": "01JFA7K0QZ1H5V8E3G7Y4D2SNA",
+  "phases": [
+    {
+      "id": "ideation",
+      "title": "Ideation"
+    },
+    {
+      "id": "concept",
+      "title": "Concept"
+    }
+  ],
+  "counters": {
+    "EL": 14,
+    "FN": 5,
+    "IF": 8,
+    "REQ": 12
+  }
+}
+```
+
+Im Beispiel sind die Phasen gekürzt. Unterhalb der obersten Ebene stehen Schlüssel alphabetisch. Die Reihenfolge der Phasen in der Liste ist Inhalt und bleibt, wie der Nutzer sie festlegt. Ein vollständiges Beispiel ist `docs/handmodell/projekt/.platform/project.json`.
+
+### 9.2 Formatversion und Migration
+
+- Die Anwendung kennt genau eine aktuelle Formatversion `N`.
+- Projekt mit kleinerer Version: Vor dem Öffnen entsteht ein Sicherungspunkt, dann laufen die Migrationen der Reihe nach vorwärts (verbindliche Regel 4). Danach steht `formatVersion: N` in der Datei.
+- Projekt mit größerer Version: Die Anwendung öffnet es nicht und sagt, dass eine neuere Version der Anwendung nötig ist. Sie schreibt in diesem Fall nichts.
+- Jede Änderung am Format, die eine ältere Anwendung falsch lesen würde, erhöht die Version. Dazu zählen neue Pflichtfelder, umbenannte oder umgedeutete Felder, neue Typen und neue Vorgabewerte.
+- Eine Migration ist eine reine Funktion von den Dateiinhalten der Version `n` auf die der Version `n+1`. Zu jeder Migration gehören Probedateien vorher und nachher.
+
+Folge für zwei Rechner: Hat ein Rechner das Projekt mit einer neueren Anwendung geöffnet, braucht der andere dieselbe oder eine neuere Anwendung. Die ältere Anwendung erkennt das und verändert nichts.
+
+### 9.3 `schema.json`
+
+Ergänzungen des Projekts zum Schema der Module. In v0.1a ist die Datei leer: `{}`.
+
+Grundriss für später:
+
+```json
+{
+  "metrics": {
+    "battery-life": {"title": "Battery life", "unit": "h", "aggregate": "none"}
+  }
+}
+```
+
+Eigene Objekttypen, Statuslisten und Textfelder kommen erst mit dem Schema-Editor (Entscheidung 35).
+
+## 10. Was nur auf dem Rechner liegt
+
+`.platform/local/` wird nie gesichert und nie übertragen. Der Ordner darf gelöscht werden, ohne dass Projektinhalt verloren geht. Die Schreibvormerkung liegt deshalb bewusst nicht hier, sondern als `.platform/pending.json` daneben (siehe `06-speicher.md`, Abschnitt 4).
+
+| Datei | Inhalt | Ab |
+| --- | --- | --- |
+| `ui.json` | Geöffnete Reiter, Breiten der Leisten, Ausschnitt und Zoom je Ansicht, zuletzt gewähltes Objekt | v0.1a |
+| `lock` | Sperre, damit nicht zwei Fenster dasselbe Projekt gleichzeitig beschreiben | v0.1a |
+| `files-index.json` | Größe, Änderungszeit und Hash je Arbeitsdatei für den schnellen Abgleich beim Start | v0.1b |
+| `device.json` | Einstellungen dieses Rechners, etwa „Alles auf diesem Rechner bereithalten“ | v0.1c |
+
+Sicherungskopien vor einer Migration liegen bis v0.1c außerhalb des Projektordners im Datenverzeichnis der Anwendung (siehe `06-speicher.md`).
+
+## 11. Grundriss für spätere Stufen
+
+Dieser Abschnitt legt fest, wohin spätere Daten gehören, damit v0.1a nichts verbaut. Die Felder werden in der jeweiligen Stufe feldgenau ausgearbeitet.
+
+### 11.1 Weitere Typen und Beziehungen
+
+| Typ | Datei | Präfix | Statusliste | Ab |
+| --- | --- | --- | --- | --- |
+| `artifact` | `artifacts.jsonl` | `FILE` | keine | v0.1b |
+| `test-case` | `test-cases.jsonl` | `TC` | `draft`, `approved` | v0.2 |
+| `test-run` | `test-runs.jsonl` | `TR` | keine | v0.2 |
+| `task` | `tasks.jsonl` | `TASK` | `open`, `in-progress`, `done` | v0.3 |
+| `milestone` | `milestones.jsonl` | `MS` | `planned`, `reached` | v0.3 |
+| `review` | `reviews.jsonl` | `REV` | `planned`, `done` | v0.3 |
+| `issue` | `issues.jsonl` | `ISS` | `open`, `in-progress`, `resolved` | v0.3 |
+| `risk` | `risks.jsonl` | `RISK` | `open`, `mitigated`, `occurred`, `closed` | v0.3 |
+| `decision` | `decisions.jsonl` | `DEC` | `proposed`, `decided`, `superseded` | v0.3 |
+| `log-entry` | `log-entries.jsonl` | keines | keine | v0.3 |
+| `part` | `parts.jsonl` | `PART` | keine | v0.3 |
+| `baseline` | `baselines.jsonl` | `BL` | `draft`, `released` | v0.4 |
+
+| Beziehung | Von → Nach | Eigenschaften | Ab |
+| --- | --- | --- | --- |
+| `has-file` | beliebig → `artifact` | `role`: `original`, `export`, `document` | v0.1b |
+| `verifies` | `test-case` → `requirement`, `element` | keine | v0.2 |
+| `run-of` | `test-run` → `test-case` | keine. Genau eine je Testlauf | v0.2 |
+| `uses` | `element` → `part` | `quantity`, `designators` | v0.3 |
+| `supersedes` | `decision` → `decision` | keine | v0.3 |
+| `concerns` | zusätzlich von `task`, `milestone`, `issue`, `risk`, `decision`, `review`, `log-entry` | keine | v0.3 |
+
+### 11.2 Prüfmarkierung (v0.2)
+
+Die Markierung wird nicht als Flagge gespeichert. Gespeichert wird, **welchen Stand der beteiligten Objekte der Nutzer zuletzt bestätigt hat**. Die Markierung ergibt sich daraus durch Vergleich.
+
+```json
+"review":{"*":{"at":"2027-03-02T18:40:00Z","kind":"no-impact","note":"Nur Bezeichnung geändert","seen":{"01JFA7M3K2Q8ZV5T9XH4B6N0RD":"9f3a61c2"}}}
+```
+
+- `review` ist ein Objekt mit einem Eintrag je Geltung: `"*"` für alle Varianten, dazu freiwillig ein Eintrag je Varianten-`id`. Für eine Variante gilt ihr eigener Eintrag, sonst der Eintrag `"*"`. So lässt sich eine Änderung für eine Variante als „keine Auswirkung“ bestätigen und für eine andere offen lassen (Konzept, Tabelle „Varianten und Versionen“, vierter Fall). „Für alle bestätigen“ schreibt `"*"` und entfernt die Einträge der Varianten.
+- `seen`: je überwachtem Objekt ein Fingerabdruck. Der Fingerabdruck ist ein kurzer Hash über die wirkungsrelevanten Felder des Objekts in deterministischer Schreibweise.
+- Welche Enden eine Verknüpfung überwacht, steht am Beziehungstyp (Ausbreitungsregel aus der Tabelle der Beziehungstypen im Konzept).
+- Eine Verknüpfung ist für eine Variante „zu prüfen“, wenn der Fingerabdruck eines überwachten Objekts im letzten Sicherungspunkt vom gespeicherten abweicht.
+- Eine Bestätigung („geprüft, keine Auswirkung“ = `no-impact`, „angepasst“ = `adapted`) schreibt die aktuellen Fingerabdrücke samt Zeitpunkt und Bemerkung. Frühere Bestätigungen stehen im Verlauf der Verknüpfungszeile.
+- Eine Sammelbestätigung ist ein Befehl über mehrere Verknüpfungen.
+
+**Die Kette zum Test** (Entscheidung 27) läuft nicht über eine Verknüpfung, denn das geänderte Element ist kein Ende von `verifies`. Der Testlauf hält selbst fest, was er geprüft hat: die Fingerabdrücke der Anforderung und aller Objekte, die sie zu diesem Zeitpunkt über `satisfies` erfüllen (`props.tested`, Objekt-`id` → Fingerabdruck). Ein Testergebnis ist veraltet, wenn einer dieser Fingerabdrücke abweicht oder ein erfüllendes Objekt hinzugekommen oder weggefallen ist. Eine Anforderung gilt als „zu prüfen“, solange eine ihrer Verknüpfungen `satisfies` zu prüfen ist.
+
+**Warum so:** Die Regel trägt sich beim Abgleich zweier Rechner von selbst. Ändert ein Rechner das Element und bestätigt der andere zur selben Zeit die Verknüpfung gegen den alten Stand, ist sie nach dem Zusammenführen zu Recht wieder „zu prüfen“. Eine gespeicherte Flagge müsste nach jedem Zusammenführen neu berechnet werden. Bestätigen beide Rechner dieselbe Verknüpfung, gilt beim Zusammenführen je Eintrag die jüngere Bestätigung; das ist kein Konflikt.
+
+**Bewusste Folge:** Macht der Nutzer eine Änderung wieder rückgängig, stimmt der Fingerabdruck wieder, und die Markierung verschwindet ohne Bestätigung. Das Konzept sagt, eine Markierung werde nur durch eine Bestätigung aufgehoben. Hier gibt es nichts mehr zu prüfen, weil sich nichts geändert hat. Der Punkt steht in `docs/freigabe.md`.
+
+**Grundsatz des Nutzers** (Freigabe am 20.12.2026, Punkte 5 und 12): Geprüft werden muss nur, wenn es etwas zu prüfen gibt, und der Nutzer muss dafür nichts von Hand pflegen. Daran wird jede Regel zur Prüfmarkierung gemessen:
+
+- Die Anwendung rechnet die Markierung selbst. Vom Nutzer kommt nur die Bestätigung per Klick.
+- Nur Änderungen an wirkungsrelevanten Feldern lösen eine Markierung aus. Umbenennen, Status, Phase und Fachgebiet lösen nichts aus.
+- Wird eine Änderung zurückgenommen, verschwindet die Markierung von selbst.
+- Markiert wird nur, was direkt verknüpft ist. Eine Markierung wandert nicht über mehrere Verknüpfungen weiter.
+- Zeigt sich in v0.2 am Beispielprojekt, dass eine Regel Markierungen erzeugt, bei denen es nichts zu prüfen gibt, wird die Regel enger gefasst, nicht dem Nutzer mehr Bestätigen zugemutet.
+
+Wirkungsrelevante Felder je Typ (Vorschlag, wird in v0.2 am Beispielprojekt geprüft):
+
+| Typ | Wirkungsrelevant |
+| --- | --- |
+| `element` | `description`, `props.manufacturer`, `props.model`, `props.partNumber`, `props.metrics`, `props.quantity` |
+| `function` | `title`, `description` |
+| `interface` | `description`, `props.kind`, `props.spec`, die Menge seiner Enden |
+| `requirement` | `title`, `description`, `props.limit` |
+| `artifact` | `props.hash` |
+| `part` | `props.manufacturer`, `props.partNumber`, `props.metrics` |
+
+Nicht wirkungsrelevant sind `key`, `status`, `variants`, `origin`, beim Element `title`, `props.label`, `props.phase`, `props.disciplines`.
+
+Ändert eine spätere Version die Liste der wirkungsrelevanten Felder, ändern sich alle Fingerabdrücke. Das ist deshalb eine Migration: Sie rechnet für alle Verknüpfungen, die vorher sauber waren, die Fingerabdrücke neu.
+
+Bis v0.2 schreibt die Anwendung kein `review`. Die Migration zu v0.2 setzt für jede bestehende Verknüpfung den aktuellen Stand als gesehen.
+
+### 11.3 Artefakt (v0.1b)
+
+```json
+{"id":"…","type":"artifact","key":"FILE-007","title":"Gehäuse Unterteil","props":{"hash":"sha256:9c1f…","kind":"file","path":"files/mechanical/case-bottom.step","size":182734}}
+```
+
+- `kind`: `file`, `bundle` (mehrere Dateien, etwa ein KiCad-Projekt), `url`, `cloud`, `repo`.
+- `path`: relativ zur Arbeitskopie, mit Schrägstrich, NFC.
+- `hash`: SHA-256 über den Inhalt. Derselbe Wert, den Git LFS als Kennung nutzt.
+- `bundle` zusätzlich `members`: Liste aus `path`, `size`, `hash` je Datei.
+- Änderungszeiten stehen nicht im Artefakt. Sie unterscheiden sich je Rechner und liegen in `local/files-index.json`.
+
+Einzelheiten nach dem Versuch zu umbenannten Dateien in `docs/spikes/`.
+
+### 11.4 Kenngrößen, Summen und Obergrenzen (v0.3)
+
+- Kenngröße im Schema: `aggregate` ist `sum` (wird über den Aufbau addiert, etwa Gewicht) oder `none` (gilt nur am Element selbst, etwa Akkulaufzeit).
+- Wert am Element mit `basis` (Feld seit Formatversion 1, siehe 7.8): `{"basis":"total","unit":"g","value":420}`.
+  - `own` (Vorgabe, wird weggelassen): Eigenanteil. Summe eines Exemplars = eigener Wert + Summen der enthaltenen Elemente + Kleinteile.
+  - `total`: Der Wert steht für ein ganzes Exemplar samt Inhalt. Die enthaltenen Elemente und Kleinteile werden für diese Kenngröße nicht addiert. Die Anwendung zeigt daneben, was sie zusammen ergäben.
+  - In beiden Fällen gilt: Summe des Elements = Summe eines Exemplars × Menge (`quantity`).
+- Obergrenze an der Anforderung: `"limit":{"metric":"mass","op":"max","scope":"<Element-id>","unit":"g","value":900}`. `op` ist `max` oder `min`. Fehlt `scope`, gilt das Wurzelelement.
+- Geprüft wird bei `sum` gegen die Summe am Geltungsbereich, bei `none` gegen den Wert am Geltungsbereich selbst.
+- Alle Summen werden je Variante berechnet.
+
+### 11.5 Varianten (Bedienung v0.4)
+
+Das Datenmodell trägt Varianten ab der ersten Stufe: Typ `variant`, Feld `variants` an jedem Objekt und jeder Verknüpfung.
+
+- Sichtbarkeit für Variante V: Objekt gilt, wenn `variants` fehlt oder V enthält.
+- Dateien erben die Gültigkeit über ihre Verknüpfung `has-file`.
+- Abspalten eines Elements für eine Variante ist ein Befehl: Das Element wird kopiert, das Original bekommt den Vermerk der einen, die Kopie den der anderen Varianten.
+- Wird eine Variante gelöscht, verschwindet ihre `id` aus allen `variants`-Mengen. Würde eine Menge dadurch leer, fragt die Anwendung: Objekt löschen oder für alle Varianten gelten lassen.
+- Testlauf: `props.variants` nennt, für welche Varianten das Ergebnis gilt. Fehlt die Angabe, gilt es für alle.
+- Baseline: hält fest, welche Varianten sie einfriert, und je Variante die Stände der Software-Repositorys.
+
+## 12. Datentypen
+
+| Datentyp im Schema | In JSON | Regel |
+| --- | --- | --- |
+| `string` | Zeichenkette | Eine Zeile, NFC, ohne Leerraum am Rand |
+| `text` | Zeichenkette | Markdown, mehrzeilig, LF |
+| `integer` | Zahl | Ganzzahl |
+| `number` | Zahl | Endliche Zahl |
+| `boolean` | `true` | `false` ist die Vorgabe und wird weggelassen |
+| `date` | Zeichenkette | `JJJJ-MM-TT` |
+| `datetime` | Zeichenkette | `JJJJ-MM-TTThh:mm:ssZ`, immer UTC, auf Sekunden genau. Mit der Vorgabe `now` setzt `object.create` den aktuellen Zeitpunkt, wenn die Angabe fehlt |
+| `enum` | Zeichenkette | Ein Wert aus der Liste des Schemas |
+| `ref` | Zeichenkette | `id` eines Objekts der erlaubten Typen |
+| `quantity` | `{"unit":…,"value":…}` | Zahl mit Einheit aus der Kenngröße. Freiwillig `"basis":"total"` |
+| `list` | Liste | Mit `set`: sortiert, ohne Doppelte |
+| `map` | Objekt | Schlüssel sind Zeichenketten oder `id` |
+| `object` | Objekt | Feste Unterfelder laut Schema |
+
+Verweise in Eigenschaften (`ref`, Schlüssel einer `map` mit `id`) kennt das Schema. Wird ein Objekt gelöscht, entfernt der Befehl auch diese Verweise, etwa die Lage des Objekts in allen Ansichten.
+
+## 13. Englische Bezeichner auf einen Blick
+
+| Deutsch im Konzept | Bezeichner |
+| --- | --- |
+| Projekt, Element, Funktion, Interface | `project`, `element`, `function`, `interface` |
+| Anforderung, Testfall, Testlauf | `requirement`, `test-case`, `test-run` |
+| Artefakt, Teil (Kleinteil) | `artifact`, `part` |
+| Aufgabe, Meilenstein, Review | `task`, `milestone`, `review` |
+| Issue (Problem), Risiko | `issue`, `risk` |
+| Entscheidung, Logeintrag | `decision`, `log-entry` |
+| Baseline, Variante, Ansicht, Notiz | `baseline`, `variant`, `view`, `note` |
+| enthält, erfüllt, abgeleitet von | `contains`, `satisfies`, `derives-from` |
+| realisiert, verbindet, verifiziert | `realizes`, `connects`, `verifies` |
+| hat Datei, verwendet, hängt ab von | `has-file`, `uses`, `depends-on` |
+| betrifft, bezieht sich auf, ersetzt | `concerns`, `relates-to`, `supersedes` |
+| Durchführung von, läuft auf | `run-of`, `runs-on` |
+
+Schreibweise: Typen, Beziehungen, Status und Auswahlwerte klein mit Bindestrich (`in-progress`). Eigenschaften in `props` in Kamelschreibweise (`partNumber`). Präfixe der Kürzel in Großbuchstaben.
