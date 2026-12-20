@@ -109,7 +109,15 @@ Vorschläge, gemessen am großen Projekt. Die Werte werden mit den ersten Messun
 | Abzug des ganzen Modells an die Oberfläche übertragen | 300 ms |
 | Suche über alle Objekte | 50 ms |
 | Blättern durch eine Tabelle mit 5.000 Zeilen | Median höchstens 20 ms je Bild, 95 % der Bilder unter 50 ms |
-| Systemgraph | die Werte aus `docs/spikes/` |
+| Systemgraph mit 500 sichtbaren Kästen: Verschieben, Zoomen, Ziehen eines Kastens und eines Subsystems | Median höchstens 33 ms je Bild, 95 % der Bilder unter 50 ms |
+| Systemgraph mit 150 sichtbaren Kästen, auch wenn das Projekt 5.000 Elemente hat und der Rest zugeklappt ist | Median höchstens 20 ms je Bild, 95 % der Bilder unter 34 ms |
+| Systemgraph, erste Darstellung bei 500 sichtbaren Kästen | 1,5 s |
+| Automatische Anordnung von 500 sichtbaren Kästen, im Arbeiter | 2 s; das Fenster bleibt dabei bedienbar |
+
+Die Werte für den Systemgraph stammen aus dem Versuch 1 (`docs/spikes/01-graph-editor.md`). Zwei Hinweise dazu:
+
+- Die Rechner von GitHub haben keine Grafikkarte, und der Intel-Mac dort zeigt nur rund 30 Bilder je Sekunde. Die Grenzen für die Bildzeit werden deshalb auf Linux, Windows und dem Mac mit Apple-Chip geprüft. Auf dem Intel-Mac läuft die Messung mit, zählt aber nicht als Fehler.
+- Bildzeiten fallen auf Vielfache von 16,7 ms. Eine Grenze von 20 ms heißt: Im Normalfall fällt kein Bild aus. 33 ms heißt: Höchstens jedes zweite fällt aus.
 
 ## 7. Wo die Tests laufen
 

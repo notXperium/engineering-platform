@@ -92,7 +92,7 @@ Der Kasten wird ersetzt durch den Aufbau aus `docs/architecture/04-code-aufbau.m
 
 | Zeile | Änderung |
 | --- | --- |
-| Graph-Darstellung | „Die Grenze ist ungemessen“ / „wird in Stufe 0 gemessen“ → das gemessene Ergebnis aus `docs/spikes/01-graph-editor.md` |
+| Graph-Darstellung | Spalte „Einschränkung“ neu: „Ein Node-Editor mit HTML-Knoten wird bei sehr vielen sichtbaren Knoten träge. Gemessen in Stufe 0: bis 500 sichtbare Knoten flüssig (mindestens 30 Bilder je Sekunde, auf Rechnern ohne Grafikkarte), bei 1.000 spürbar träge, bei 2.000 nicht mehr brauchbar.“ Spalte „Umgang“ neu: „Subsysteme sind einklappbar, Ebenen filterbar. Linien zu zugeklappten Subsystemen werden gebündelt. Die automatische Anordnung rechnet im Hintergrund und nur für den sichtbaren Teil.“ |
 | Verteilung | „klärt die Architektur-Sitzung“ → Verweis auf `docs/testversionen.md` |
 | Fusion, letzter Satz „Offen: …“ | entfällt, siehe Abschnitt 3 oben |
 

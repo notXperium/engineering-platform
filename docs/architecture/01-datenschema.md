@@ -278,6 +278,8 @@ Regeln für die Lage:
 - Wird ein Element umgehängt (`element.move`), entfällt sein Eintrag in allen Graph-Ansichten, weil die alte Lage sich auf das alte übergeordnete Element bezog. Der Befehl kann für eine Ansicht eine neue Lage mitgeben; das ist der Fall beim Ziehen im Graph.
 - Das Element aus `scope` wird als äußerster Kasten gezeichnet. Ohne `scope` zeigt die Ansicht alle Elemente ohne übergeordnetes Element auf der Zeichenfläche: das Wurzelelement als äußersten Kasten und daneben die noch nicht eingeordneten Elemente.
 - Wird ein Objekt gelöscht, entfällt sein Eintrag in allen Ansichten.
+- Die Größe eines Kastens mit Unterelementen rechnet die Anwendung beim Anzeigen: mindestens so groß, dass alle sichtbaren Unterelemente hineinpassen, und mindestens `w` und `h`, falls gesetzt. Gespeichert wird nur die vom Nutzer gezogene Größe.
+- Linien zu Unterelementen eines zugeklappten Kastens enden am zugeklappten Kasten. Mehrere solche Linien zwischen denselben zwei sichtbaren Kästen zeigt die Anwendung als eine gebündelte Linie mit Anzahl. Das ist reine Darstellung und wird nicht gespeichert (Ergebnis des Versuchs 1, `docs/spikes/01-graph-editor.md`).
 
 Ausschnitt und Zoomstufe gehören nicht zur Ansicht. Sie sind Sache des Rechners (Abschnitt 10).
 

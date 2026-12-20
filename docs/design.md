@@ -33,3 +33,6 @@ Diese Punkte hat die Architektur-Sitzung offen gelassen, weil sie zum Design geh
 4. Wie „noch nicht eingeordnet“, „von KI vorgeschlagen“, „importiert und schreibgeschützt“ und „gilt nur für bestimmte Varianten“ ohne Farbe unterscheidbar sind.
 5. Die englischen Namen der Navigationsbereiche in v0.1a: Liste der Projekte, System, Engineering, History.
 6. Wie Befunde in der Prüfleiste aussehen.
+7. Wie eine gebündelte Linie an einem zugeklappten Subsystem aussieht. Vorgabe der Architektur aus dem Versuch 1: zwischen zwei sichtbaren Kästen höchstens eine Linie, mit der Anzahl der Verknüpfungen dahinter. Offen für das Design: Zahl an der Linie oder dickere Linie, und wie die Liste der Verknüpfungen dahinter erscheint.
+8. Wie ein Kasten bei kleiner Zoomstufe aussieht. Vorgabe aus dem Versuch 1: nur Rahmen, Titel und Zustand, keine Einzelheiten. Offen: ab welcher Zoomstufe, und was genau stehen bleibt.
+9. Die Kopfzeile eines Subsystems. Vorgabe aus dem Versuch 1: Ein Subsystem wird an seiner Kopfzeile gezogen, und die Ansicht wird mit mittlerer Maustaste, Leertaste plus Ziehen oder Scrollen verschoben. Offen: wie die Kopfzeile aussieht und wo der Knopf zum Zuklappen sitzt.

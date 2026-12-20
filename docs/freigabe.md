@@ -224,7 +224,7 @@ Mehrere gleiche Teile: ein Element mit Menge.
 
 | Versuch | Zielwert | Gemessen |
 | --- | --- | --- |
-| 1 Graph-Editor | 500 sichtbare Kästen bei mindestens 30 Bildern je Sekunde; 150 Kästen bei mindestens 50 | folgt |
+| 1 Graph-Editor | 500 sichtbare Kästen bei mindestens 30 Bildern je Sekunde; 150 Kästen bei mindestens 50 | Bei 500 Kästen erreicht auf Linux, Windows und dem Mac mit Apple-Chip. Auf dem Intel-Mac von GitHub nicht messbar, weil dessen Bildschirm nur 30 Bilder je Sekunde zeigt. Bei 150 Kästen erreicht, sobald Linien zu zugeklappten Subsystemen gebündelt werden (siehe L36). Die Rechner von GitHub haben keine Grafikkarte; auf deinen Rechnern ist eher mehr zu erwarten |
 | 2 Abgleich mit großen Dateien | Alle Abläufe bestehen auf Mac, Windows und Linux, kein Inhalt geht verloren, nie wird etwas Ungefragtes geladen. Zusammenführen unter 0,2 Sekunden | Erreicht: 16 von 16 Abläufen auf allen drei Systemen. Zusammenführen in rund 0,1 Sekunden |
 | 3 Umbenannte Dateien | Keine falsche automatische Zuordnung; Abgleich beim Start höchstens 1 Sekunde, wenn nichts geändert ist | Erreicht auf allen Systemen. Ein seltener Sonderfall ist offen |
 
@@ -274,6 +274,9 @@ Diese Punkte lassen sich später ohne großen Aufwand ändern. Ich lege sie dir 
 | L15 | Die Anwendung kann später mehrere Projekte und Fenster zugleich öffnen. v0.1a baut ein Fenster mit einem Projekt | `08-klaerungen.md`, Punkt 30 |
 | L16 | Einen ganzen Ordner aufnehmen: Vorschau mit Gesamtgröße, dann alles in einem Schritt | `08-klaerungen.md`, Punkt 31 |
 | L17 | Ein Menüpunkt „Diagnosedatei speichern“, damit du einer Sitzung einen Fehler übergeben kannst | `04-code-aufbau.md`, Abschnitt 8 |
+| L36 | Systemgraph: Führen mehrere Linien zu Unterelementen eines zugeklappten Subsystems, zeigt der Graph zwischen zwei Kästen nur eine Linie mit einer Zahl. Ohne das wäre ein großes Projekt unlesbar und träge | `docs/spikes/01-graph-editor.md` |
+| L37 | Systemgraph: Die Ansicht verschiebst du mit mittlerer Maustaste, Leertaste plus Ziehen oder Scrollen. Ein Subsystem ziehst du an seiner Kopfzeile | `docs/spikes/01-graph-editor.md` |
+| L38 | Systemgraph: Die automatische Anordnung ordnet nur, was gerade sichtbar ist, und bricht nach einigen Sekunden mit einer Meldung ab, statt das Fenster anzuhalten | `docs/plan/v0.1a.md`, AP10 |
 
 ### Sichern und Abgleich (ab v0.1c)
 
