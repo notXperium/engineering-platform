@@ -26,7 +26,7 @@ Wer diese Sitzung nach einer Unterbrechung fortsetzt, liest zuerst diese Datei u
 | --- | --- | --- |
 | 1 | Pakete prüfen, „Ungeprüft“ klären | Fertig im Entwurf: `docs/architecture/07-pakete.md`, `08-klaerungen.md` Teil 2 |
 | 2 | Liste „Für die Architektur-Sitzung“ klären | Fertig im Entwurf: `08-klaerungen.md` Teil 1, alle 32 Punkte. Nach Versuch 1 und 2 noch Messwerte ergänzen |
-| 3 | Datenschema, Befehle, Module, Code-Aufbau, Tests, Regeln | Fertig im Entwurf: `01` bis `08`, `README.md`, `CLAUDE.md`. Ein Prüf-Agent liest gerade alles gegen das Konzept; seine Befunde sind einzuarbeiten (Bericht: `/home/user/work/research/gegenpruefung-architektur.md`) |
+| 3 | Datenschema, Befehle, Module, Code-Aufbau, Tests, Regeln | Fertig im Entwurf und gegengeprüft: `01` bis `09`, `README.md`, `CLAUDE.md` |
 | 4 | Drei technische Versuche | Versuch 3 fertig und nachgeprüft: `docs/spikes/03-umbenannte-dateien.md`. Versuch 1 (Graph) und 2 (Abgleich) laufen noch |
 | 5 | Beispielprojekt | Fertig im Entwurf: `docs/handmodell/` |
 | 6 | Testversionen für Mac und Windows | Fertig im Entwurf: `docs/testversionen.md`, Probelauf nachgeprüft: `docs/spikes/04-testversion-probelauf.md` |
@@ -38,11 +38,11 @@ Wer diese Sitzung nach einer Unterbrechung fortsetzt, liest zuerst diese Datei u
 
 1. Ergebnis von Versuch 1 nachprüfen, nach `docs/spikes/01-graph-editor.md` übernehmen, Folgen in `docs/plan/v0.1a.md` (AP10) und `docs/freigabe.md` (Punkt 14) eintragen.
 2. Ergebnis von Versuch 2 nachprüfen, nach `docs/spikes/02-synchronisation.md` übernehmen, Folgen in `docs/architecture/06-speicher.md` (Abschnitt 9), `08-klaerungen.md` (Punkte 15, 16, 26, E) und `docs/freigabe.md` eintragen.
-3. Befunde der Gegenprüfung einarbeiten.
-4. `docs/spikes/README.md` als Überblick über alle Versuche schreiben.
-5. Entwurf der Nachträge für das Konzept-Dokument vorbereiten (für Teil C, erst nach dem Ja des Nutzers eintragen).
-6. Schlusskontrolle: Prüfwerkzeug läuft, alle Verweise zwischen den Dateien stimmen, alles hochgeladen.
-7. Teil C vorbereiten: kurze Zusammenfassung für den Nutzer.
+3. `docs/spikes/README.md` als Überblick über alle Versuche schreiben.
+4. Schlusskontrolle: Prüfwerkzeug läuft, alle Verweise zwischen den Dateien stimmen, alles hochgeladen.
+5. Teil C vorbereiten: kurze Zusammenfassung für den Nutzer. Vorlage für die Einträge im Konzept-Dokument: `docs/konzept-nachtrag.md`.
+
+Erledigt seit der letzten Fassung dieser Liste: Gegenprüfung durch einen zweiten Agenten (27 Befunde, alle eingearbeitet, Nachweis in `docs/architecture/09-gegenpruefung.md`).
 
 ### Unterbrechung am 20.12.2026 gegen 01:00 UTC
 
