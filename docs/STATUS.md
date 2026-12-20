@@ -8,13 +8,13 @@ Wer nach einer Unterbrechung fortsetzt, liest zuerst diese Datei und macht beim 
 
 - **Teil A** (mit dem Nutzer): erledigt.
 - **Teil B** (ohne den Nutzer): erledigt.
-- **Teil C** (mit dem Nutzer): Freigabe erteilt. Abschluss in drei Schritten:
+- **Teil C** (mit dem Nutzer): erledigt. **Stufe 0 ist abgeschlossen.**
 
 | Schritt | Stand |
 | --- | --- |
 | 1. Antworten des Nutzers in die Dateien einarbeiten | erledigt |
-| 2. Zweig `stufe-0` in den Hauptzweig zusammenführen | erledigt, sobald dieser Stand im Hauptzweig liegt |
-| 3. Konzept-Dokument nach `docs/konzept-nachtrag.md` ergänzen | **offen**, als Nächstes |
+| 2. Zweig `stufe-0` in den Hauptzweig zusammenführen | erledigt am 20.12.2026 |
+| 3. Konzept-Dokument nach `docs/konzept-nachtrag.md` ergänzen | erledigt am 20.12.2026, Dokument-Revision 388. Was eingetragen ist, steht in `docs/konzept-nachtrag.md` |
 
 ### Was der Nutzer entschieden hat
 
@@ -40,7 +40,7 @@ Das steht im Konzept-Dokument, Tabelle „Stand“: Als Nächstes kommt die Desi
 | --- | --- |
 | Code-Repository `engineering-platform` (privat), Hauptzweig | Alle Ergebnisdateien dieser Sitzung. Der Zweig `stufe-0` ist der Arbeitszweig der Sitzung und hat denselben Stand |
 | Wegwerf-Repository `engineering-platform-wegwerf` (öffentlich) | Zweige `spike-graph`, `spike-sync`, `spike-rename`, `spike-testbuild` mit dem Code der Versuche; ein Release-Entwurf `testbuild-5` mit der Probe-Testversion. Alles Wichtige ist nach `docs/spikes/` kopiert |
-| Konzept-Dokument | Die Einträge nach `docs/konzept-nachtrag.md` (Stand siehe oben, Schritt 3) |
+| Konzept-Dokument | Ergänzt nach `docs/konzept-nachtrag.md`: Tabelle „Stand“, Entscheidungen 44 bis 58, „Ungeprüft“, Technology Stack, Paketstruktur, Datenmodell |
 
 Nur auf dem Rechner der Sitzung (geht mit der Sitzung verloren, wird nicht mehr gebraucht): `/home/user/work/` mit dem Export des Konzepts, den Klonen der Vorlagen-Kandidaten und den Arbeitsverzeichnissen der Versuche.
 
@@ -63,7 +63,7 @@ Nur auf dem Rechner der Sitzung (geht mit der Sitzung verloren, wird nicht mehr 
 | 7 | Arbeitspakete v0.1a | `docs/plan/v0.1a.md`: zwölf Arbeitspakete mit Abhängigkeiten und Abnahmepunkten | – |
 | – | Freigabeliste | `docs/freigabe.md`: 14 Punkte einzeln, 3 Fragen, 39 leicht umkehrbare Punkte. Alles entschieden | – |
 | – | Designvorgaben | `docs/design.md`: Platzhalter und neun offene Fragen an das Design | Der Abschnitt „Designkonzept“ steht noch nicht im Konzept-Dokument |
-| – | Einträge für das Konzept-Dokument | `docs/konzept-nachtrag.md` | Siehe oben, Schritt 3 |
+| – | Einträge für das Konzept-Dokument | `docs/konzept-nachtrag.md` | Eingetragen. Nicht geändert: das Schaubild „Datenmodell“ (dort steht beim Interface noch „2 Enden“) |
 
 ### Die Versuche in einem Satz je Versuch
 

@@ -1,8 +1,21 @@
-# Vorbereitete Nachträge für das Konzept-Dokument
+# Nachträge im Konzept-Dokument
 
-Stand: 20.12.2026. **Noch nichts davon ist im Konzept-Dokument eingetragen.** Die Architektur-Sitzung trägt es erst ein, nachdem der Nutzer die Punkte aus `docs/freigabe.md` bestätigt hat. Lehnt er einen Punkt ab, ändert sich die entsprechende Zeile.
+Stand: 20.12.2026. **Eingetragen am 20.12.2026**, nach der Freigabe durch den Nutzer. Das Konzept-Dokument steht danach bei Revision 388.
 
-Diese Datei dient der Sitzung, die Teil C durchführt, als Vorlage. Sie kann nach dem Eintragen gelöscht werden.
+Diese Datei ist das Protokoll dessen, was die Architektur-Sitzung im Konzept-Dokument geändert hat. Die Abschnitte unten zeigen die Vorlage; die Abweichungen beim Eintragen stehen hier:
+
+| Abschnitt | Wie eingetragen |
+| --- | --- |
+| 1 Tabelle „Stand“ | Wie vorbereitet, mit Datum der Freigabe 20.12.2026 und „Entscheidungen Nr. 44 bis 58“ |
+| 2 Entscheidungen | Nr. 44 bis 57 wie vorbereitet, mit den Zusätzen des Nutzers in Nr. 48 und Nr. 55. Zusätzlich Nr. 58: die 39 leicht umkehrbaren Punkte aus `docs/freigabe.md`, Teil 3, gesammelt bestätigt |
+| 3 „Ungeprüft“ | Die Liste ist durch die fünf Antworten ersetzt |
+| 4 „Noch nicht vorhanden“ | Der Punkt zum Repository ist gestrichen. Der Punkt zum Hardware-Projekt nennt jetzt das Beispielprojekt Tangara |
+| 5 „Für die Architektur-Sitzung“ | Ein Absatz „Erledigt am 20.12.2026 …“ steht über der Liste. Die Liste selbst ist unverändert |
+| 6 Technology Stack | Wie vorbereitet |
+| 7 Paketstruktur | Der Kasten ist ersetzt, in gekürzter Form, mit Verweis auf `docs/architecture/04-code-aufbau.md` |
+| 8 Datenmodell | Wie vorbereitet. Im Beispiel steht die Verknüpfung jetzt als eigene Zeile für `links.jsonl`. Im Verzeichnisbaum steht bei `.gitattributes` „keine Umwandlung von Zeilenenden“. **Nicht geändert:** das Schaubild „Datenmodell“; dort steht beim Interface weiter „2 Enden“ |
+| 9 Technische Einschränkungen | Wie vorbereitet. Der Satz „Offen: …“ zur Fusion-Lizenz ist durch das Ergebnis ersetzt |
+| 10 KI-Anbindung | Wie vorbereitet |
 
 ## 1. Tabelle „Stand“
 
