@@ -232,6 +232,7 @@ type Event    = { v: 1; kind: 'event'; topic: string; payload: unknown };
 | Methode | Eingabe | Ergebnis |
 | --- | --- | --- |
 | `app.info` | – | Version der Anwendung, Formatversion, Protokollversion, Betriebssystem |
+| `app.saveDiagnostics` | `{ path, sessionId?, includeProject? }` | Schreibt die Diagnosedatei nach `04-code-aufbau.md`, Abschnitt 8, an den gewählten Ort: das Protokoll des Dienstes und die Versionen. Mit `includeProject` kommt der Ordner `.platform/` des offenen Projekts ohne `local/` dazu |
 | `projects.list` | – | Projekte auf diesem Rechner: Kennung, Name, Formatversion, ob es sich öffnen lässt |
 | `projects.create` | `{ title, description?, modules? }` | `{ projectId }`. Legt Ordner, `project.json`, das Wurzelelement und eine erste Graph-Ansicht an |
 | `projects.open` | `{ projectId }` | `{ sessionId, snapshot }` |

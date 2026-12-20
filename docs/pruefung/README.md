@@ -10,7 +10,7 @@ Nach der Freigabe von Stufe 0 hat der Nutzer eine unabhängige Prüfung verlangt
 | --- | --- | --- | --- |
 | A | Agent, Opus 5.5, hohe Denkstufe | Steht alles Besprochene im Repository? | fertig |
 | B | Agent, Opus 5.5, höchste Denkstufe | Sagen Konzept-Dokument und Repository dasselbe? | fertig |
-| C | Agent, Opus 5.5, hohe Denkstufe | Klappt die Übergabe an die nächsten Sitzungen? | steht aus |
+| C | Agent, Opus 5.5, hohe Denkstufe | Klappt die Übergabe an die nächsten Sitzungen? | fertig |
 | D | Agent, Fable 5.2, sehr hohe Denkstufe | Gibt es Logikfehler oder Lücken in Dokument und Repository? | steht aus. Seine Meldung bespricht der Nutzer mit der Sitzung, vorher wird nichts geändert |
 | E | Agent, Opus 5.5 | Sind die letzten Änderungen wirklich übernommen? | steht aus |
 
@@ -90,7 +90,33 @@ Offene Befunde aus den Berichten von A und B, entschieden nach den Entscheidunge
 | Der GitHub-Kontoname des Nutzers steht in einigen Dateien der Versuche | Das Repository ist privat. Klarname und E-Mail stehen in keiner Datei |
 | Die Prüfleiste zeigt schon in v0.1a Befunde, die volle Prüfliste kommt laut Konzept in v0.2 | Erlaubte Vorstufe: Das Fenster hat ohnehin vier feste Zonen |
 
-## 5. Offen für den Nutzer
+## 5. Übergabe-Prüfung durch Agent C
+
+C hat die Übergabe trocken durchgespielt: in einer frischen Kopie des Repositorys, mit dem Dokument über die Docs-Werkzeuge, Schritt für Schritt nach den Startanweisungen. Geändert hat C nichts.
+
+**Urteil:** Die leitende Sitzung kann sauber loslegen. Sie erkennt, dass das Designkonzept noch fehlt, und hält dann richtig an. Elf von zwölf Arbeitspaketen waren auftragsreif, das zwölfte nach einer kleinen Berichtigung. Die Design-Sitzung kann mit der heutigen Startanweisung arbeiten, erfährt aber nichts aus dem Repository.
+
+Von der Sitzung entschieden und eingetragen:
+
+| Nr. | Befund von C | Entscheidung |
+| --- | --- | --- |
+| S9 | Jeder Agent hätte `docs/STATUS.md` auf seinem eigenen Zweig geändert; beim Zusammenführen gäbe es Konflikte | `CLAUDE.md`, Abschnitt 4: Nur die leitende Sitzung pflegt die Datei; Agenten melden ihren Stand. So sagt es auch die Startanweisung der leitenden Sitzung |
+| S10 | Nirgends stand, dass der Zweig einer abgenommenen Stufe in den Hauptzweig kommt. Die nächste Stufe fände keinen Code | `CLAUDE.md`, Abschnitt 4: Nach der Abnahme durch den Nutzer führt die leitende Sitzung den Zweig der Stufe in den Hauptzweig zusammen. Der Zweig heißt `stufe-<Stufe>` |
+| S11 | AP2 verlangte zwei Fälle, die zum Speicher gehören | Plan, AP2, Abnahmepunkt 2: Diese zwei Fälle prüft AP5 |
+| S12 | Kein Arbeitspaket baute das Protokoll des Dienstes und die Diagnosedatei, AP7 braucht sie aber | Plan, AP6 Teil b, und neuer Aufruf `app.saveDiagnostics` in `02-befehle.md`, Abschnitt 8 |
+| S13 | Für die englischen Texte gab es zwei Quellen | Plan, AP4: Die Bezeichnungen kommen aus `docs/design.md`; die Lesarten im Datenschema sind bis dahin Arbeitsfassungen |
+| S14 | Name des Zweigs der Stufe, Node-Version und der Windows-Lauf vor dem Zusammenführen waren offen | Plan, AP1 |
+| S15 | Scheitert das Öffnen der Testversion am echten Mac, fiele das erst am Ende der Stufe auf | Plan, AP1, Abnahmepunkt 4: Die erste Testversion wird dem Nutzer gleich nach AP1 angeboten |
+| S16 | Zwei veraltete Angaben | `docs/STATUS.md`: Das Wegwerf-Repository wird nicht mehr genutzt. `docs/testversionen.md`: Der Mac-Runner baut nur noch die Fassung für den Apple-Chip |
+
+Nicht von der Sitzung zu entscheiden, weil es die Startanweisungen und die Vorbereitungen betrifft (siehe Abschnitt 6):
+
+- Vor dem Start der nächsten Sitzungen muss der Zweig `pruefung` im Hauptzweig liegen. Neue Sitzungen holen sich den Hauptzweig.
+- Beim Zusammenführen ist in `docs/STATUS.md` die Überschrift „Prüfung nach Stufe 0 (läuft)“ auf „abgeschlossen“ zu setzen und der Ablauf oben auf „fertig“.
+- Die heutige Startanweisung der Design-Sitzung nennt Muster, die nicht zu v0.1a passen (es fehlen etwa Strukturbaum, Prüfleiste, Befehlspalette, Dialoge; Karte und Zeitachse kommen erst in v0.3), und sie weiß nichts davon, dass aufwendige Kästen im Systemgraph Bildzeit kosten.
+- Dem Nutzer fehlt eine Anleitung, welchen Text er wann einfügt, dass er das Repository anhängen muss und in welchem Modus er die leitende Sitzung startet.
+
+## 6. Offen für den Nutzer
 
 | Punkt | Was offen ist |
 | --- | --- |

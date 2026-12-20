@@ -143,7 +143,7 @@ publish: null
 ```
 
 - Mac: ZIP statt DMG. Ein DMG lässt sich bauen, bringt für Testversionen aber nichts und kostet Mac-Minuten.
-- Ein Mac-Runner mit Apple-Chip (`macos-15`) baut beide Architekturen.
+- Ein Mac-Runner mit Apple-Chip (`macos-15`) baut die Fassung für den Apple-Chip. Im Probelauf hat er beide Architekturen gebaut.
 - Der Windows-Installer braucht einen Windows-Runner (`windows-2025`), das Signieren auf dem Mac einen Mac-Runner. Von Linux aus geht beides nicht.
 
 ## Ablauf bei GitHub

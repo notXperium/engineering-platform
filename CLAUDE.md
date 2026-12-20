@@ -42,11 +42,11 @@ Das ist dem Nutzer am wichtigsten (Entscheidung 31).
 ## 4. So wird gearbeitet
 
 - Ein Agent bearbeitet genau ein Arbeitspaket, auf einem eigenen Zweig, in einem eigenen Arbeitsverzeichnis.
-- Zusammengeführt wird in den Zweig der Stufe. In den Hauptzweig erst nach dem Ja des Nutzers.
+- Zusammengeführt wird in den Zweig der Stufe; er heißt `stufe-<Stufe>`, für v0.1a also `stufe-v0.1a`. In den Hauptzweig erst nach dem Ja des Nutzers: Hat der Nutzer eine Stufe abgenommen, führt die leitende Sitzung den Zweig der Stufe in den Hauptzweig zusammen. Die Sitzung der nächsten Stufe beginnt vom Hauptzweig.
 - Ein Arbeitspaket ist fertig, wenn seine Abnahmepunkte erfüllt sind, `pnpm check` und `pnpm test` sauber sind und ein Prüf-Agent, nie der Autor, den Code gegen `docs/architecture/` gelesen hat.
 - Ergebnisse von Agenten werden nachgeprüft, nicht geglaubt.
 - Jede Fehlerbehebung beginnt mit einem Test, der den Fehler zeigt.
-- Nach jedem Schritt wird `docs/STATUS.md` aktualisiert und hochgeladen.
+- `docs/STATUS.md` pflegt nur die leitende Sitzung, auf dem Zweig der Stufe: nach jedem Schritt aktualisieren und hochladen. Agenten ändern die Datei nicht; sie melden ihren Stand der leitenden Sitzung. So entstehen beim Zusammenführen keine Konflikte in dieser Datei.
 - Vor dem Bau eines neuen Bildschirms sieht der Nutzer eine einfache Skizze und sagt Ja.
 
 ## 5. Befehle

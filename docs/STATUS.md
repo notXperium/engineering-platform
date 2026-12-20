@@ -43,7 +43,7 @@ Das steht im Konzept-Dokument, Tabelle „Stand“: Als Nächstes kommt die Desi
 | Ort | Inhalt |
 | --- | --- |
 | Code-Repository `engineering-platform` (privat), Hauptzweig | Alle Ergebnisdateien dieser Sitzung. Der Zweig `stufe-0` ist der Arbeitszweig der Sitzung und hat denselben Stand |
-| Wegwerf-Repository `engineering-platform-wegwerf` (öffentlich) | Zweige `spike-graph`, `spike-sync`, `spike-rename`, `spike-testbuild` mit dem Code der Versuche; ein Release-Entwurf `testbuild-5` mit der Probe-Testversion. Alles Wichtige ist nach `docs/spikes/` kopiert |
+| Wegwerf-Repository `engineering-platform-wegwerf` (öffentlich). Wird nicht mehr genutzt und kann gelöscht werden (`05-teststrategie.md`, Abschnitt 7, Regel 6) | Zweige `spike-graph`, `spike-sync`, `spike-rename`, `spike-testbuild` mit dem Code der Versuche; ein Release-Entwurf `testbuild-5` mit der Probe-Testversion. Alles Wichtige ist nach `docs/spikes/` kopiert |
 | Konzept-Dokument | Ergänzt nach `docs/konzept-nachtrag.md`: Tabelle „Stand“, Entscheidungen 44 bis 58, „Ungeprüft“, Technology Stack, Paketstruktur, Datenmodell |
 
 Nur auf dem Rechner der Sitzung (geht mit der Sitzung verloren, wird nicht mehr gebraucht): `/home/user/work/` mit dem Export des Konzepts, den Klonen der Vorlagen-Kandidaten und den Arbeitsverzeichnissen der Versuche.
