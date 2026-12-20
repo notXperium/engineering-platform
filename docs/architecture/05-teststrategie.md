@@ -39,7 +39,7 @@ Diese Gesetze gelten für zufällig erzeugte Modelle und zufällige Folgen von B
 | Schreiben und wieder Lesen ergibt dasselbe Modell | v0.1a |
 | Lesen und wieder Schreiben einer streng geschriebenen Datei ergibt dieselben Bytes | v0.1a |
 | Die Reihenfolge der Zeilen und Felder in der Eingabe ändert die geschriebenen Bytes nicht | v0.1a |
-| Befehl, dann Undo ergibt bytegleich den Ausgangszustand. Undo, dann Redo ergibt den Zustand nach dem Befehl | v0.1a |
+| Befehl, dann Undo ergibt bytegleich den Ausgangszustand, bis auf die Zähler der Kürzel. Undo, dann Redo ergibt den Zustand nach dem Befehl | v0.1a |
 | Nach jeder Folge gültiger Befehle ist das Modell gültig: Schema eingehalten, keine Verknüpfung ins Leere, kein Kreis in `contains`, höchstens ein übergeordnetes Element, Kürzel eindeutig | v0.1a |
 | Ein abgelehnter Befehl ändert nichts | v0.1a |
 | Die Kopie der Oberfläche, aus Änderungssätzen nachgeführt, gleicht einem frischen Abzug | v0.1a |
@@ -55,6 +55,23 @@ Diese Gesetze gelten für zufällig erzeugte Modelle und zufällige Folgen von B
 | Kaputte Projekte | `packages/testing/fixtures/broken/` | Beschädigte Zeile, doppelte Kennung, Verknüpfung ins Leere, neuere Formatversion, halb geschriebene Datei |
 | Migrationen | `packages/testing/fixtures/migrations/<von>-<nach>/` | Dateien vorher und nachher |
 
+Die kaputten Projekte und was der Kern mit ihnen tun muss. Das Werkzeug `tools/handmodell-check` meldet alle diese Fälle; der Kern muss sie zusätzlich richtig behandeln:
+
+| Fall | Erwartetes Verhalten des Kerns |
+| --- | --- |
+| Zeile ist kein JSON | Zeile isolieren, Befund, Projekt öffnet. Beim Schreiben bleibt die Zeile im Wortlaut |
+| Unbekannter Wert einer Auswahl, falscher Datentyp | Objekt laden, Feld als fehlerhaft melden. Das Feld lässt sich ersetzen oder leeren, die übrigen Felder bleiben änderbar |
+| Unbekanntes Feld | Laden, erhalten, Befund |
+| Verknüpfung ins Leere | Verknüpfung isolieren, Befund |
+| Zwei übergeordnete Elemente, Kreis in `contains` | Die jüngste beteiligte Verknüpfung isolieren, Befund |
+| Doppelte Kennung, doppelte Verknüpfung | Die erste Zeile bzw. die mit der kleineren `id` gilt, die andere isolieren, Befund |
+| Doppeltes Kürzel | Laden, Befund. Umnummeriert wird nur beim Zusammenführen |
+| Unerlaubte Beziehung (falsche Typen an den Enden) | Verknüpfung isolieren, Befund |
+| Zeilen in falscher Reihenfolge, CRLF, BOM | Laden ohne Befund. Die strenge Form entsteht beim nächsten Schreiben |
+| Neuere Formatversion | Nicht öffnen, nichts schreiben, Meldung |
+| `project.json` fehlt oder ist kein JSON | Nicht öffnen, nichts schreiben. In der Projektliste als „nicht zu öffnen“ mit Grund |
+| Halb geschriebener Stand (Abbruch beim Schreiben) | Nach dem Öffnen gilt der alte oder der neue Stand aller Dateien |
+
 Das Werkzeug `tools/handmodell-check` prüft das Beispielprojekt schon in Stufe 0. In v0.1a übernehmen die Tests des Kerns diese Aufgabe; das Werkzeug bleibt als unabhängige Gegenprobe, bis der Kern dieselben Fälle abdeckt.
 
 ## 5. Der Abnahme-Ablauf als Test (T8)
@@ -66,7 +83,16 @@ Der Test dazu:
 1. Die gebaute Anwendung startet mit leerem Datenverzeichnis.
 2. Ein Skript legt über die Oberfläche das Beispielprojekt an: Projekt, Elemente im Graph und in der Tabelle, Funktionen, Schnittstellen mit ihren Enden, Anforderungen, Notizen, Verknüpfungen. Es nutzt dabei jede Eingabeart mindestens einmal: Graph, Tabelle, Inspector, Befehlspalette, Tastatur.
 3. Die Anwendung wird beendet und neu gestartet.
-4. Das Modell wird mit dem Beispielprojekt verglichen. Kennungen und Zeitpunkte unterscheiden sich naturgemäß; verglichen wird nach Kürzel, Titel, Eigenschaften und Verknüpfungen.
+4. Das Modell wird mit dem Beispielprojekt verglichen. Kennungen und Zeitpunkte unterscheiden sich naturgemäß; verglichen wird nach Kürzel, Titel, Status, Eigenschaften, Beschreibung und Verknüpfungen samt deren Angaben.
+
+Was der Vergleich umfasst, weil v0.1a nicht alles über die Oberfläche anlegen kann:
+
+| Teil des Beispielprojekts | Über die Oberfläche (T8) | Über das Protokoll (T6) |
+| --- | --- | --- |
+| Elemente, Funktionen, Schnittstellen, Anforderungen, Notizen und alle Verknüpfungen | angelegt und verglichen | angelegt und verglichen |
+| Varianten und Varianten-Vermerke (Bedienung erst ab v0.4) | nicht angelegt, nicht verglichen | mit den allgemeinen Befehlen angelegt und verglichen |
+| Lage der Knoten in der Graph-Ansicht | Das Skript zieht einige Knoten an feste Stellen und prüft nach dem Neustart genau diese Werte. Die Werte der Probedaten werden nicht verglichen | mit `view.setNodes` gesetzt und verglichen |
+| Tabellen-Ansicht (Spalten, Sortierung, Filter, Gruppierung) | angelegt und verglichen | angelegt und verglichen |
 5. Die Dateien auf der Platte werden gelesen und sofort wieder geschrieben: bytegleich.
 
 Derselbe Ablauf läuft ein zweites Mal ohne Fenster über das Protokoll (T6). Schlägt nur T8 fehl, liegt der Fehler in der Oberfläche.
@@ -82,6 +108,7 @@ Vorschläge, gemessen am großen Projekt. Die Werte werden mit den ersten Messun
 | Betroffene Dateien nach einem Befehl schreiben | 100 ms |
 | Abzug des ganzen Modells an die Oberfläche übertragen | 300 ms |
 | Suche über alle Objekte | 50 ms |
+| Blättern durch eine Tabelle mit 5.000 Zeilen | Median höchstens 20 ms je Bild, 95 % der Bilder unter 50 ms |
 | Systemgraph | die Werte aus `docs/spikes/` |
 
 ## 7. Wo die Tests laufen

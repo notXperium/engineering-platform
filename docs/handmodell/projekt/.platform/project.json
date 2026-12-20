@@ -4,7 +4,6 @@
   "title": "Tangara",
   "description": "Portable open-hardware music player by Cool Tech Zone, modelled as a sample project. Sources and licences: see docs/handmodell/README.md.",
   "root": "01MA81TAGCKV3WTV9RAS2V6YM4",
-  "phase": "release",
   "phases": [
     {
       "id": "ideation",

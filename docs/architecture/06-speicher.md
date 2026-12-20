@@ -34,7 +34,7 @@ Unter Windows ist es bewusst der lokale Teil, nicht der mitwandernde: Der Pfad i
 
 1. Sperre setzen (`local/lock`). Ist das Projekt in einer anderen laufenden Anwendung offen, wird es nicht geöffnet. Eine Sperre eines beendeten Prozesses wird erkannt und übernommen.
 2. Schreibvormerkung prüfen (Abschnitt 4). Liegt eine vor, den unterbrochenen Schreibvorgang zu Ende führen oder verwerfen.
-3. `project.json` lesen. Ist `formatVersion` größer als bekannt: abbrechen, nichts schreiben, Meldung. Ist sie kleiner: Sicherungskopie, dann Migration (Abschnitt 6).
+3. `project.json` lesen. Fehlt die Datei oder ist sie kein gültiges JSON: abbrechen, nichts schreiben. Das Projekt steht in der Liste als „nicht zu öffnen“ mit dem Grund und dem Angebot, die letzte Sicherungskopie einzuspielen. Dasselbe gilt für `schema.json`. Ist `formatVersion` größer als bekannt: abbrechen, nichts schreiben, Meldung. Ist sie kleiner: Sicherungskopie, dann Migration (Abschnitt 6).
 4. `schema.json` und alle Datendateien lesen. Jede Zeile wird gegen das wirksame Schema geprüft. Beschädigtes wird isoliert (siehe `01-datenschema.md`, Abschnitt 3).
 5. Zusammenhang prüfen: Verknüpfungen ins Leere, doppelte Kennungen, mehr als ein übergeordnetes Element, Kreise. Verstöße werden isoliert und als Befund gemeldet; das Projekt öffnet trotzdem.
 6. Das Modell steht bereit, der Dienst liefert den Abzug an die Oberfläche.
@@ -58,9 +58,11 @@ Die verbindliche Regel 5 verlangt atomares Schreiben. Ein Änderungssatz betriff
 Ablauf:
 
 1. Jede betroffene Datei wird vollständig in eine Nachbardatei geschrieben (`<name>.jsonl.next`) und auf die Platte gezwungen.
-2. Die Schreibvormerkung `local/pending.json` wird atomar geschrieben. Sie nennt die Dateien, die getauscht werden sollen, und Dateien, die gelöscht werden sollen.
-3. Jede `.next`-Datei wird über ihr Original umbenannt. Leere Dateien werden gelöscht.
+2. Die Schreibvormerkung `.platform/pending.json` wird atomar geschrieben und samt ihrem Ordner auf die Platte gezwungen. Sie nennt die Dateien, die getauscht werden sollen, und Dateien, die gelöscht werden sollen.
+3. Jede `.next`-Datei wird über ihr Original umbenannt. Leere Dateien werden gelöscht. Danach wird der Ordner `data/` auf die Platte gezwungen.
 4. Die Schreibvormerkung wird gelöscht.
+
+Die Vormerkung liegt bewusst nicht in `local/`. Dieser Ordner darf gelöscht werden; eine Vormerkung darf dabei nicht verloren gehen. Sie wird nie gesichert (Ausnahmeliste in Abschnitt 8).
 
 Beim Öffnen:
 
@@ -70,7 +72,7 @@ Beim Öffnen:
 | `.next`-Dateien ohne Vormerkung | Abbruch vor Schritt 2 | `.next`-Dateien löschen. Es gilt der alte Stand |
 | Vormerkung vorhanden | Abbruch in Schritt 3 oder 4 | Die noch nicht getauschten Dateien tauschen, Vormerkung löschen. Es gilt der neue Stand |
 
-So gilt nach jedem Abbruch entweder der alte oder der neue Stand aller Dateien.
+So gilt nach jedem Abbruch entweder der alte oder der neue Stand aller Dateien, auch nach einem Stromausfall: Die Vormerkung verschwindet erst von der Platte, wenn alle Umbenennungen dort angekommen sind.
 
 Unter Windows kann das Umbenennen kurz scheitern, wenn ein Virenscanner oder die Indizierung die Datei hält. Der Speicher wiederholt dann bis zu fünfmal mit wachsender Pause.
 
@@ -78,10 +80,12 @@ Unter Windows kann das Umbenennen kurz scheitern, wenn ein Virenscanner oder die
 
 Die Datendateien können sich ändern, ohne dass ein Befehl sie geschrieben hat: durch ein KI-Werkzeug im Projektordner, später durch den Abgleich.
 
-- Der Speicher merkt sich je Datei den Hash dessen, was er zuletzt gelesen oder geschrieben hat.
-- Er prüft, wenn das Fenster wieder nach vorn kommt, und vor jedem Schreiben. Ab v0.1b meldet auch die Dateiüberwachung Änderungen.
-- Weicht eine Datei ab, lädt er das Projekt neu wie beim Öffnen, meldet `session.reloaded` und leert Undo und Redo. Was beschädigt ist, wird isoliert und gemeldet.
-- In v0.1a gewinnt bei gleichzeitiger Änderung die Platte. Der Zeitraum, in dem eine Änderung nur im Arbeitsspeicher liegt, ist höchstens 250 ms. Ab v0.1c führt die Anwendung in diesem Fall zusammen, mit derselben Funktion wie beim Abgleich zweier Rechner.
+- Der Speicher merkt sich je Datei Größe, Änderungszeit und Hash dessen, was er zuletzt gelesen oder geschrieben hat.
+- Er prüft **alle** Dateien unter `.platform/` (ohne `local/`), nicht nur die, die er gerade schreiben will: wenn das Fenster wieder nach vorn kommt, und vor jedem Schreiben. Größe und Änderungszeit genügen als erste Stufe, gehasht wird nur bei Abweichung. Ab v0.1b meldet auch die Dateiüberwachung Änderungen.
+- Weicht eine Datei ab, schreibt er nicht. Er lädt das Projekt neu wie beim Öffnen. Was beschädigt ist, wird isoliert und gemeldet.
+- Befehle, deren Ergebnis noch nicht auf der Platte lag, gehen dabei nicht still verloren: Der Dienst führt sie auf dem neu geladenen Stand in ihrer Reihenfolge erneut aus. Lehnt der Kern einen davon jetzt ab, nennt die Oberfläche dem Nutzer, welche Änderung nicht übernommen werden konnte.
+- Danach meldet der Dienst `session.reloaded` und leert Undo und Redo.
+- Ab v0.1c führt die Anwendung in diesem Fall zusammen, mit derselben Funktion wie beim Abgleich zweier Rechner.
 
 ## 6. Sicherungskopien und Migration
 
@@ -189,6 +193,7 @@ _autosave-*
 
 # Anwendung
 .platform/local/
+.platform/pending.json
 *.jsonl.next
 ```
 
@@ -196,7 +201,14 @@ Belege je Eintrag: Bericht des Agenten, zusammengefasst in `08-klaerungen.md`, P
 
 ### Wann eine Datei „fertig“ ist
 
-Regel aus `08-klaerungen.md`, Punkt 24: zweimal gleiche Größe und Änderungszeit, keine Sperrdatei daneben, unter Windows zum Lesen zu öffnen, Archive vollständig lesbar.
+Diese eine Regel gilt überall. Sie hat zwei Stufen, weil Erkennen und Sichern verschieden vorsichtig sein müssen.
+
+| Stufe | Wann | Bedingung |
+| --- | --- | --- |
+| Erkennen: Abgleich und Hash | 150 ms nach dem letzten Ereignis der Dateiüberwachung, und bei jedem Start | Die Änderungszeit der Datei liegt mindestens 0,5 Sekunden zurück, und Größe und Änderungszeit sind vor und nach dem Hashen gleich. Sonst wird später erneut versucht |
+| Sichern: in einen Sicherungspunkt aufnehmen | beim Sichern | Die Datei ist seit mindestens 5 Sekunden unverändert. Neben ihr liegt keine Sperrdatei ihres Programms. Unter Windows lässt sie sich zum Lesen öffnen. Ist sie ein Archiv (FreeCAD, 3MF, XLSX), ist es vollständig lesbar |
+
+Erfüllt eine Datei die zweite Stufe nicht, wartet das automatische Sichern. Beim Sichern von Hand fragt die Anwendung nach. Verwaiste Sperrdateien löscht die Anwendung nie; sie zeigt sie an.
 
 ### Mehrere Dateien als ein Eintrag
 
@@ -259,8 +271,14 @@ Drei Regeln dahinter:
 
 Git wird angewiesen, bei beidseitig geänderten Dateien nichts selbst zu tun und alle drei Stände bereitzuhalten: den gemeinsamen Ausgangsstand, den eigenen und den der Gegenseite.
 
+- **Vorher:** Haben die drei Stände verschiedene Formatversionen, werden alle drei im Arbeitsspeicher auf die aktuelle Version umgerechnet.
 - **Modelldateien:** Die Funktion `merge3` des Fachkerns vergleicht je Objekt und Feld. Ändert nur eine Seite ein Feld, gilt diese Änderung. Ändern beide dasselbe Feld verschieden, ist das ein Konflikt. Gelöscht gegen geändert ist ein Konflikt.
-- **Danach** läuft immer die Prüfung des Zusammenhangs über das ganze Modell, auch für Dateien, die nur eine Seite geändert hat: Verknüpfungen ins Leere werden entfernt und gemeldet, doppelte Kürzel umnummeriert, zwei übergeordnete Elemente oder ein Kreis sind ein Konflikt.
+- **Was ein Feld ist:** `title`, `status`, `description` und bei Verknüpfungen `source` und `target` sind je ein Feld. In `props` ist jeder Schlüssel ein eigenes Feld, bei Objekten und Zuordnungen darin wieder jeder Schlüssel (`props.metrics.mass` und `props.metrics.cost` sind verschieden, ebenso die Lage zweier Knoten in einer Ansicht). Eine Größe mit Einheit und eine geordnete Liste sind unteilbar. Mengen (`variants`, `disciplines`) werden Element für Element zusammengeführt: Was eine Seite hinzufügt, kommt hinzu; was eine Seite entfernt, entfällt. Die Zähler der Kürzel nehmen das Maximum. Bei `review` gilt je Eintrag die jüngere Bestätigung.
+- **Danach** läuft immer die Prüfung des Zusammenhangs über das ganze Modell, auch für Dateien, die nur eine Seite geändert hat:
+  - Eine Verknüpfung oder ein Verweis in einer Eigenschaft auf ein Objekt, das die andere Seite gelöscht hat, wird entfernt und gemeldet. Hier ist bekannt, dass das Ziel absichtlich gelöscht wurde (Entscheidung 36); anders als beim bloßen Laden, wo nichts entfernt wird.
+  - Haben beide Seiten dieselbe Verknüpfung angelegt (gleicher Typ, gleicher Ausgang, gleiches Ziel), bleibt die mit der kleineren `id`. Unterscheiden sich ihre Angaben, ist das ein Konflikt an dieser Verknüpfung.
+  - Doppelte Kürzel werden umnummeriert (`01-datenschema.md`, Abschnitt 4).
+  - Zwei übergeordnete Elemente oder ein Kreis sind ein Konflikt.
 - **Binärdateien:** Haben beide Seiten dieselbe Datei geändert, ist das ein Konflikt.
 - **In v0.1c:** Ohne Konflikt führt die Anwendung von selbst zusammen. Mit Konflikt hält sie an, und der Nutzer wählt für das ganze Projekt den Stand dieses oder des anderen Rechners (Entscheidung 29). Der andere Stand bleibt im Verlauf.
 - **Ab v0.4:** Auflösung je Feld, je Objekt und je Datei (eigene, andere, beide behalten).

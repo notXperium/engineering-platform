@@ -32,7 +32,8 @@ const text = z
   .refine((s) => !s.includes('\r'), 'Zeilenenden muessen LF sein')
   .refine(isNfc, 'muss in Unicode-Normalform NFC stehen');
 
-const quantity = z.strictObject({ unit: z.string().min(1), value: z.number() });
+// basis: 'own' (Eigenanteil) ist die Vorgabe und wird weggelassen; gespeichert wird nur 'total' (Gesamtwert).
+const quantity = z.strictObject({ basis: z.literal('total').optional(), unit: z.string().min(1), value: z.number() });
 
 export interface Context {
   phases: ReadonlySet<string>;

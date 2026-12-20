@@ -38,7 +38,7 @@ packages/
 ├── store/              Datendateien lesen und schreiben, atomar; Schreibvormerkung; Sicherungskopien; Migration ausführen; Änderungen von außen erkennen
 ├── host/               Der Dienst: verbindet Kern, Adapter und Module, spricht das Protokoll. Kennt Electron nicht
 ├── modules/
-│   ├── kernel/         src/core und src/ui
+│   ├── kernel/         src/model, src/engine und src/ui
 │   ├── architecture/
 │   └── requirements/   weitere Module mit ihren Stufen
 ├── ui/                 Rahmen der Oberfläche: Fensteraufbau, Arbeitsfläche, Inspector-Rahmen, gemeinsame Tabelle, Graph-Fläche, Bausteine, Design-Tokens, Kopie des Modells
@@ -61,6 +61,7 @@ docs/                   Architektur, Plan, Stand, Versuche, Beispielprojekt
 | Neu: `testing` | Gemeinsame Testhilfen, damit jedes Paket den Kern gleich prüft |
 | Neu: `modules/kernel` | Projekt, Notiz, Ansicht und Variante brauchen ein Zuhause, das wie jedes Modul gebaut ist |
 | `core` innen dreigeteilt | `model` darf auch in der Oberfläche laufen (nur lesen), `engine` nur im Dienst |
+| Kern-Seite eines Moduls mit zwei Einstiegen | Aus demselben Grund: `model` (Typen, Regeln, Abfragen) darf die Oberfläche laden, `engine` (Befehle) nicht |
 | Migration: Logik in `core`, Ausführung in `store` | Die Umrechnung ist eine reine Funktion und damit ohne Dateien testbar |
 
 ## 3. Wer wen importieren darf
@@ -72,16 +73,19 @@ docs/                   Architektur, Plan, Stand, Versuche, Beispielprojekt
 | `protocol` | `core` | `node:*`, Electron, React |
 | `extension-api` | `core` (Einstieg `ui` zusätzlich React-Typen) | `node:*`, Electron |
 | `store`, `vcs`, `artifacts` | `core`, `node:*`, ihre eigenen Bibliotheken | Electron, React, `ui`, `host`, Module |
-| `modules/*/core` | `core`, `extension-api` | `node:*`, Electron, React, andere Module |
-| `modules/*/ui` | `core/model`, `extension-api`, `ui`, `texts` | `core/engine`, `store`, `host`, `node:*`, Electron, andere Module |
+| `modules/*/model` | `core/model`, `extension-api` | `core/engine`, `node:*`, Electron, React, andere Module |
+| `modules/*/engine` | `core`, `extension-api`, das eigene `model` | `node:*`, Electron, React, andere Module |
+| `modules/*/ui` | `core/model`, `extension-api`, `ui`, `texts`, das eigene `model` | `core/engine`, das eigene `engine`, `store`, `host`, `node:*`, Electron, andere Module |
 | `integrations/*/host` | `core`, `extension-api` | `node:*` direkt (nur über den erteilten Zugang), Electron, React |
-| `host` | `core`, `protocol`, `store`, `vcs`, `artifacts`, `extension-api`, Kern- und Dienst-Seiten der Module | Electron, React, `ui` |
-| `ui` | `core/model`, `protocol`, `extension-api`, `texts` | `core/engine`, `store`, `host`, `node:*`, Electron |
+| `host` | `core`, `protocol`, `store`, `vcs`, `artifacts`, `extension-api`, die Einstiege `model`, `engine` und `host` der Module | Electron, React, `ui` |
+| `ui` | `core/model`, `protocol`, `extension-api`, `texts` | Module, `core/engine`, `store`, `host`, `node:*`, Electron |
 | `texts` | – | alles |
 | `testing` | `core`, `protocol`, `store` | Electron |
 | `apps/desktop` | alles | – |
 
 Nur `apps/desktop` importiert `electron`. Ein späterer Wechsel der Schale betrifft damit nur dieses Paket.
+
+Das Paket `ui` kennt kein einzelnes Modul. `apps/desktop` meldet die Oberflächen-Seiten aller Module beim Start bei `ui` an; den Vertrag dafür gibt `extension-api` vor.
 
 **Durchsetzung:** `dependency-cruiser` mit genau dieser Tabelle als Regeln. Der Lauf ist Teil von `pnpm check` und der automatischen Läufe bei GitHub. Ein verbotener Import bricht den Bau. Zusätzlich legt jedes Paket in seiner `package.json` fest, welche Einstiege es anbietet (`exports`); tiefe Importe in fremde Pakete sind damit nicht möglich.
 
@@ -114,10 +118,10 @@ Beispiel: Der Nutzer zieht im Systemgraph ein Element in ein anderes.
 
 | Vorhaben | Ort |
 | --- | --- |
-| Neues Feld an einem Typ | `TypeDef` in der Kern-Seite des Moduls, Text für die Beschriftung in `texts`. Der Inspector zeigt das Feld von selbst, weil er aus dem Schema entsteht. Ändert sich dadurch, was eine ältere Anwendung lesen kann: Formatversion erhöhen und Migration schreiben |
-| Neuer Objekttyp oder Beziehungstyp | Kern-Seite des Moduls, dazu Formatversion und Migration |
-| Neue Absicht des Nutzers | Befehl in der Kern-Seite. Vorher prüfen, ob ein allgemeiner Befehl genügt |
-| Neue Fachregel oder berechneter Wert | Regel oder Abfrage in der Kern-Seite, als reine Funktion mit Tests |
+| Neues Feld an einem Typ | `TypeDef` im Einstieg `model` des Moduls, Text für die Beschriftung in `texts`. Der Inspector zeigt das Feld von selbst, weil er aus dem Schema entsteht. Ändert sich dadurch, was eine ältere Anwendung lesen kann: Formatversion erhöhen und Migration schreiben |
+| Neuer Objekttyp oder Beziehungstyp | Einstieg `model` des Moduls, dazu Formatversion und Migration im Einstieg `engine` |
+| Neue Absicht des Nutzers | Befehl im Einstieg `engine` des Moduls. Vorher prüfen, ob ein allgemeiner Befehl genügt |
+| Neue Fachregel oder berechneter Wert | Regel oder Abfrage im Einstieg `model` des Moduls, als reine Funktion mit Tests |
 | Neue Seite, Tabelle, Ebene im Graph | Oberflächen-Seite des Moduls, aus den gemeinsamen Bausteinen von `ui` |
 | Neuer gemeinsamer Baustein der Oberfläche | `ui`, nach den Vorgaben in `docs/design.md` |
 | Zugriff auf Dateien, Git, Netz, fremde Programme | Adapter-Paket hinter einem Port, den `core/ports` vorgibt |

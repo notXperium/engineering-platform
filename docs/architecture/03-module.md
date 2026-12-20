@@ -8,11 +8,12 @@ Ein Modul ist ein Paket, das dem Kern über eine feste Schnittstelle Beiträge l
 
 Jedes Modul hat eine **Kern-Seite** und eine **Oberflächen-Seite**. Integrationen haben zusätzlich eine **Dienst-Seite**.
 
-| Seite | Läuft in | Darf enthalten | Darf nicht |
-| --- | --- | --- | --- |
-| Kern-Seite (`core`) | Hintergrundprozess und Tests. Die reinen Lesefunktionen auch in der Oberfläche | Typen, Beziehungen, Kenngrößen, Befehle, Regeln, Abfragen, Migrationsschritte. Reines TypeScript | Dateien, Netz, Uhr, Zufall, React, Electron |
-| Oberflächen-Seite (`ui`) | Fensterprozess | Seiten, Abschnitte im Inspector, Tabellen, Ebenen im Graph, Dashboard-Bausteine, Aktionen | Das Modell selbst ändern. Fachregeln |
-| Dienst-Seite (`host`), nur Integrationen | Hintergrundprozess | Importer, Exporter, Vorschau-Erzeugung, Erkennen fremder Programme | Zugriff an den erteilten Rechten vorbei |
+| Seite | Einstieg | Läuft in | Darf enthalten | Darf nicht |
+| --- | --- | --- | --- | --- |
+| Kern-Seite, lesend | `model` | Hintergrundprozess, Tests und Oberfläche | Typen, Beziehungen, Kenngrößen, Regeln, Abfragen. Reine Daten und reine Lesefunktionen | Alles außer `core/model`. Insbesondere keine Befehle |
+| Kern-Seite, ändernd | `engine` | Hintergrundprozess und Tests | Befehle, Migrationsschritte | Dateien, Netz, Uhr, Zufall, React, Electron |
+| Oberflächen-Seite | `ui` | Fensterprozess | Seiten, Abschnitte im Inspector, Tabellen, Ebenen im Graph, Dashboard-Bausteine, Aktionen | Das Modell selbst ändern. Eigene Fachregeln |
+| Dienst-Seite, nur Integrationen | `host` | Hintergrundprozess | Importer, Exporter, Vorschau-Erzeugung, Erkennen fremder Programme | Zugriff an den erteilten Rechten vorbei |
 
 Die sechs Beiträge aus dem Konzept verteilen sich so:
 
@@ -27,12 +28,15 @@ Die sechs Beiträge aus dem Konzept verteilen sich so:
 
 Warum die Teilung: Der Fachkern bleibt ohne Oberfläche vollständig testbar (verbindliche Regel 2), und dieselbe Kern-Seite kann später der KI als Werkzeug dienen, ohne dass ein Fenster offen ist.
 
+Warum die Kern-Seite zwei Einstiege hat: Die Oberfläche rechnet abgeleitete Werte auf ihrer Kopie des Modells. Dafür braucht sie die Abfragen der Module, darf aber nichts laden, was das Modell ändern kann. Der Einstieg `model` enthält nur, was sie laden darf. Jede Fachregel steht so genau einmal im Code: „Noch nicht eingeordnet“ etwa ist die Abfrage `architecture.unplacedElements` im Einstieg `model` des Moduls architecture; die Regel für die Prüfliste und die Markierung im Graph nutzen beide diese Abfrage.
+
 ## 2. Kern-Seite
 
 Skizze. Maßgeblich ist später `packages/extension-api`.
 
 ```ts
-interface ModuleCore {
+// Einstieg "model": reine Daten und reine Lesefunktionen
+interface ModuleModel {
   id: string;                         // "architecture"
   kind: 'kernel' | 'core' | 'optional' | 'integration';
   hideable?: boolean;                 // Kernmodule, die sich ausblenden lassen
@@ -42,9 +46,14 @@ interface ModuleCore {
   extendTypes?: Array<{ type: string; props: Record<string, PropDef> }>;       // Fachmodul ergänzt Eigenschaften am Element
   extendRelations?: Array<{ relation: string; from?: string[]; to?: string[] }>; // z. B. Planning erlaubt "concerns" ab "task"
   metrics?: MetricDef[];
-  commands?: CommandDef[];
   rules?: RuleDef[];
   queries?: QueryDef[];
+}
+
+// Einstieg "engine": alles, was das Modell ändert
+interface ModuleEngine {
+  id: string;
+  commands?: CommandDef[];
   migrations?: MigrationStep[];       // Schritte für die eigenen Typen, eingehängt in die Formatversionen
 }
 
@@ -114,7 +123,7 @@ Alle Beiträge der Oberfläche erweitern `Contribution`.
 Regeln:
 
 1. Eine Oberflächen-Seite ändert das Modell ausschließlich, indem sie Befehle an den Dienst schickt.
-2. Sie liest aus der Kopie des Modells und nutzt dafür die reinen Lesefunktionen der Kern-Seite.
+2. Sie liest aus der Kopie des Modells und nutzt dafür die Lesefunktionen des Kerns (`core/model`) und den Einstieg `model` des eigenen Moduls. Den Einstieg `engine` lädt sie nie.
 3. Jede Liste ist die gemeinsame Tabelle mit eigenen Spalten, nie eine eigene Tabellen-Komponente. Jedes Objekt öffnet denselben Inspector. So sieht jedes Objekt überall gleich aus (Entscheidung 26).
 4. Alle Texte kommen aus der Textsammlung. Ein Modul liefert seine englischen Texte dorthin, nicht in den Code der Komponenten.
 5. Aussehen kommt ausschließlich aus den Design-Tokens (`docs/design.md`). Ein Modul bringt keine eigenen Farben oder Schriftgrößen mit.
@@ -123,7 +132,7 @@ Regeln:
 
 | Modul | Art | Kern-Seite | Oberflächen-Seite |
 | --- | --- | --- | --- |
-| `kernel` | Kern | Projekt, `note`, `view`, `variant`; Beziehungen `depends-on`, `relates-to`, `concerns`; allgemeine Befehle; Regeln für beschädigte Zeilen und unbekannte Felder | Rahmen des Fensters, Projektliste, Inspector-Rahmen mit Abschnitten „Eigenschaften“, „Verknüpfungen“, „Notizen“; Notizen-Tabelle; Suche; Befehlspalette |
+| `kernel` | Kern | Projekt, `note`, `view`, `variant`; Beziehungen `depends-on`, `relates-to`, `concerns`; allgemeine Befehle und `note.create`; Regeln für beschädigte Zeilen und unbekannte Felder | Inspector mit den Abschnitten „Eigenschaften“, „Verknüpfungen“, „Notizen“; Notizen-Tabelle; Suche; Befehlspalette. Der Rahmen des Fensters und die Projektliste gehören zum Paket `ui` |
 | `architecture` | Kernmodul, immer sichtbar | `element`, `function`, `interface`; `contains`, `realizes`, `connects`, `runs-on`; Kenngrößen `mass`, `power`, `cost`; Befehle `element.*`, `interface.connect`; Regeln „nicht eingeordnet“, „Interface-Enden“ | Systemgraph, Strukturbaum, Tabellen für Elemente, Funktionen, Schnittstellen |
 | `requirements` | Kernmodul, ausblendbar | `requirement`; `satisfies`, `derives-from`; Befehl `requirement.derive` | Anforderungs-Tabelle, Ebene „Anforderungen“ im Systemgraph, Abschnitt „Anforderungen“ im Inspector eines Elements |
 

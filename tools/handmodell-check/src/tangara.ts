@@ -80,7 +80,7 @@ export const objects: Obj[] = [
     'Tangara',
     'System',
     ['electronics', 'mechanical', 'software'],
-    { phase: 'release', metrics: { mass: { value: 150, unit: 'g' } } },
+    { phase: 'release', metrics: { mass: { value: 150, unit: 'g', basis: 'total' } } },
     'Portable music player with touchwheel, 1.8 inch display, headphone output, Bluetooth audio and microSD library. OSHWA certified (AU000017). Mass from a secondary source (CNX Software).',
   ),
   el('mainboard', 'Mainboard', 'Assembly', ['electronics'], { phase: 'release' }, 'Four-layer PCB designed in KiCad 8. Carries controller, power, audio and storage.'),

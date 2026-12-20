@@ -28,7 +28,7 @@ Behandlung des Konflikts: In v0.1c hält die Anwendung an (Notausgang für das g
 
 ### 4. Wo Bestätigungen von Prüfmarkierungen und das Änderungsprotokoll gespeichert werden
 
-**Vorschlag Bestätigungen:** An der Verknüpfung, im Feld `review`. Gespeichert wird, welchen Stand der beteiligten Objekte der Nutzer gesehen hat (ein kurzer Fingerabdruck), dazu Zeitpunkt, Art und Bemerkung. Die Markierung selbst wird nicht gespeichert, sondern aus dem Vergleich berechnet.
+**Vorschlag Bestätigungen:** An der Verknüpfung, im Feld `review`. Gespeichert wird, welchen Stand der beteiligten Objekte der Nutzer gesehen hat (ein kurzer Fingerabdruck), dazu Zeitpunkt, Art und Bemerkung, wahlweise getrennt je Variante. Die Markierung selbst wird nicht gespeichert, sondern aus dem Vergleich berechnet.
 
 **Begründung:** Das ist beim Abgleich zweier Rechner von selbst richtig und braucht keine Nachberechnung. Frühere Bestätigungen stehen im Verlauf der Zeile. Einzelheiten: `01-datenschema.md`, Abschnitt 11.2.
 
@@ -56,15 +56,17 @@ Nachteil: Bis v0.1c gibt es keinen Verlauf. Der Nutzer arbeitet in dieser Zeit n
 
 **Vorschlag (v0.1c):**
 
-| Anlass | Was mitgeht |
+| Anlass | Was geschieht |
 | --- | --- |
-| Sichern von Hand | alles |
-| Schließen des Projekts | alles |
-| Automatisch nach einer Pause | Datendateien, Textdateien und kleine Dateien immer. Eine große Datei (über Git LFS, größer als 5 MB) höchstens einmal je Stunde |
+| Sichern von Hand | Alles wird gesichert |
+| Schließen des Projekts | Alles wird gesichert |
+| Automatisch nach einer Pause | Alles wird gesichert. Ausnahme: Ist eine große Datei geändert (über Git LFS, größer als 5 MB), deren letzte gesicherte Fassung jünger als eine Stunde ist, wartet das automatische Sichern als Ganzes, bis die Stunde um ist |
 
-Dazu: Eine Datei geht nur mit, wenn sie seit mindestens 5 Sekunden unverändert ist und keine Sperrdatei ihres Programms daneben liegt (Punkt 24). Die Anwendung zeigt vor dem Hochladen, wie viel Speicher die neue Fassung kostet, und warnt bei 70 % und 90 % des Kontingents.
+Ein Sicherungspunkt ist immer vollständig. Würde nur die große Datei weggelassen, stünde im Modell schon ihr neuer Hash, im Sicherungspunkt aber noch ihr alter Inhalt; der Stand wäre in sich widersprüchlich.
 
-**Begründung:** Bei GitHub zählt jede Fassung in voller Größe, und nichts lässt sich einzeln löschen (belegt, siehe Teil 2, Punkt E). Eine CAD-Datei mit 50 MB, zweihundertmal gesichert, füllt das ganze kostenlose Kontingent. Die Stundenregel begrenzt das, ohne dass beim Wechsel des Rechners etwas fehlt, denn Schließen sichert alles. Die Zahlen sind leicht änderbar.
+Dazu: Eine Datei geht nur mit, wenn sie „fertig“ ist (`06-speicher.md`, Abschnitt 8). Die Anwendung zeigt vor dem Hochladen, wie viel Speicher die neue Fassung kostet, und warnt bei 70 % und 90 % des Kontingents.
+
+**Begründung:** Bei GitHub zählt jede Fassung in voller Größe, und nichts lässt sich einzeln löschen (belegt, siehe Teil 2, Punkt E). Eine CAD-Datei mit 50 MB, zweihundertmal gesichert, füllt das ganze kostenlose Kontingent. Die Stundenregel begrenzt das, ohne dass beim Wechsel des Rechners etwas fehlt, denn Schließen sichert alles. Solange das automatische Sichern wartet, liegt die jüngste Arbeit höchstens eine Stunde lang nur auf dem Rechner. Die Zahlen sind leicht änderbar.
 
 ### 8. Testversionen für Mac und Windows
 
@@ -76,7 +78,7 @@ Dazu: Eine Datei geht nur mit, wenn sie seit mindestens 5 Sekunden unverändert 
 
 **Vorschlag:** Eine OAuth-App mit dem Recht `repo`. Der Nutzer registriert sie einmal in seinem eigenen GitHub-Konto, vor Beginn von v0.1c. Das sind etwa fünf Minuten, die leitende Sitzung führt ihn Schritt für Schritt. Neue OAuth-Apps müssen ab dem 05.01.2027 ablaufende Zugangsdaten verwenden (8 Stunden, Erneuerung bis 6 Monate); die Erneuerung wird von Anfang an eingebaut.
 
-**Begründung:** Die Alternativen sind eine GitHub-App (feinere Rechte, aber zusätzlich zu installieren und fehleranfälliger einzurichten) oder ein Zugangsschlüssel, den der Nutzer von Hand erzeugt und einfügt (rund 13 Klicks, Rechte müssen genau stimmen). Vergleich mit Quellen: Bericht des Agenten, zusammengefasst in Teil 2, Punkt E. Steht in der Freigabe, weil der Nutzer selbst etwas tun muss.
+**Begründung:** Die Alternativen sind eine GitHub-App (feinere Rechte, aber zusätzlich zu installieren und fehleranfälliger einzurichten) oder ein Zugangsschlüssel, den der Nutzer von Hand erzeugt und einfügt (rund 13 Klicks, Rechte müssen genau stimmen). Grundlage ist ein Vergleich der vier Wege anhand der Dokumentation von GitHub (Stand 19.12.2026). Steht in der Freigabe, weil der Nutzer selbst etwas tun muss.
 
 ### 10. Form der Befehle, ihre Körnung und das Protokoll
 
@@ -149,9 +151,9 @@ Einzelheiten: `01-datenschema.md`, Abschnitt 11.4.
 
 **Vorschlag:**
 
-- Ein Wert am Element ist in der Vorgabe ein **Eigenanteil**: Summe des Elements = eigener Wert + Summen der enthaltenen Elemente + Kleinteile.
-- Der Nutzer kann einen Wert als **Gesamtwert** kennzeichnen. Dann steht er für das ganze Element samt Inhalt, die enthaltenen Elemente werden für diese Kenngröße nicht addiert. Die Anwendung zeigt daneben, was die Unterelemente zusammen ergäben.
-- Mehrere gleiche Elemente: ein Element mit Menge. Seine Summe zählt mal Menge.
+- Ein Wert am Element ist in der Vorgabe ein **Eigenanteil**: Summe eines Exemplars = eigener Wert + Summen der enthaltenen Elemente + Kleinteile.
+- Der Nutzer kann einen Wert als **Gesamtwert** kennzeichnen. Dann steht er für ein ganzes Exemplar samt Inhalt, die enthaltenen Elemente und Kleinteile werden für diese Kenngröße nicht addiert. Die Anwendung zeigt daneben, was sie zusammen ergäben.
+- Mehrere gleiche Elemente: ein Element mit Menge. Summe des Elements = Summe eines Exemplars × Menge, in beiden Fällen.
 
 **Begründung:** Beide Fälle kommen vor: früh eine Schätzung für das ganze Subsystem, später die Rechnung von unten. Eine ausdrückliche Kennzeichnung verhindert, dass doppelt gezählt wird. Einzelheiten: `01-datenschema.md`, Abschnitt 11.4. Steht in der Freigabe.
 
@@ -169,14 +171,7 @@ Einzelheiten: `01-datenschema.md`, Abschnitt 11.4.
 
 **Vorschlag:** Eine feste Ausnahmeliste, die die Anwendung in jedes Projekt legt und die Integrationen ergänzen. Sie nennt Dateien des Betriebssystems (`.DS_Store`, `Thumbs.db`, `desktop.ini`), Sperr- und Sicherungsdateien von Office, KiCad, FreeCAD und Editoren sowie Build-Ordner. Die vollständige Liste mit Beleg je Eintrag steht in `06-speicher.md`.
 
-Regel für „Programm schreibt gerade“:
-
-1. Ein Ereignis der Dateiüberwachung ist nur ein Hinweis.
-2. Eine Datei gilt erst als fertig, wenn Größe und Änderungszeit zweimal hintereinander gleich sind (Abstand rund 2 Sekunden, bei großen Dateien länger).
-3. Liegt eine Sperrdatei des Programms daneben, wird die Datei nicht automatisch gesichert. Beim Sichern von Hand fragt die Anwendung nach.
-4. Unter Windows versucht die Anwendung zusätzlich, die Datei zum Lesen zu öffnen. Gelingt das nicht, hält ein Programm sie fest.
-5. Bei Dateien, die eigentlich Archive sind (FreeCAD, 3MF, XLSX), muss das Archiv vollständig lesbar sein.
-6. Verwaiste Sperrdateien nach einem Absturz löscht die Anwendung nie. Sie zeigt sie an.
+Regel für „Programm schreibt gerade“: Ein Ereignis der Dateiüberwachung ist nur ein Hinweis. Wann eine Datei als „fertig“ gilt, steht an genau einer Stelle, in `06-speicher.md`, Abschnitt 8. Kurz: Zum Erkennen muss die Datei kurz zur Ruhe gekommen sein. In einen Sicherungspunkt kommt sie erst, wenn sie 5 Sekunden unverändert ist, keine Sperrdatei ihres Programms daneben liegt, sie sich unter Windows zum Lesen öffnen lässt und, falls sie ein Archiv ist, vollständig lesbar ist. Verwaiste Sperrdateien nach einem Absturz löscht die Anwendung nie.
 
 ### 25. Ein Artefakt aus mehreren Dateien
 
@@ -226,7 +221,7 @@ Regel für „Programm schreibt gerade“:
 | Länge der Pause vor dem automatischen Sichern | 5 Minuten ohne Änderung |
 | Schwelle der Speicherwarnung | Hinweis bei 70 %, deutliche Warnung bei 90 % des kostenlosen Kontingents von 10 GiB. Die Anwendung rechnet aus den Fassungen aller ihrer Projekte; fremde Repositorys des Kontos kennt sie nicht und sagt das dazu |
 | Inhalt eines Berichts (v0.4) | Deckblatt mit Name, Version und Datum; Aufbau als Baum; Anforderungen mit Stand; Traceability-Tabelle; offene Probleme und Risiken; Entscheidungen; Liste der Dateien mit Hash; Stände der Software-Repositorys. Als Markdown und PDF |
-| Bedeutung von „archivieren“ | Das Repository wird bei GitHub archiviert: schreibgeschützt, umkehrbar. Im Portfolio steht es danach unter „Archiv“. Die Arbeitskopie wird vom Rechner entfernt |
+| Bedeutung von „archivieren“ | Zuerst wird alles hochgeladen, was noch nicht bei GitHub liegt. Gelingt das nicht, wird nicht archiviert. Dann wird das Repository bei GitHub archiviert: schreibgeschützt, umkehrbar. Im Portfolio steht es danach unter „Archiv“. Die Arbeitskopie wird vom Rechner entfernt |
 | Wann ein Meilenstein als erreicht gilt | Wenn der Nutzer ihn auf „erreicht“ setzt. Sind alle Kriterien abgehakt, schlägt die Anwendung das vor, setzt es aber nie selbst |
 
 ## Teil 2: Liste „Ungeprüft“

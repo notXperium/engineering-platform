@@ -165,6 +165,7 @@ export function checkProject(dir: string): Report {
   };
 
   if (typeOf(project.root) !== 'element') errors.push('project.json: root zeigt nicht auf ein Element');
+  if (links.some((l) => l.type === 'contains' && l.target === project.root)) errors.push('Das Wurzelelement hat ein uebergeordnetes Element');
 
   // Kuerzel eindeutig und vom Zaehler gedeckt
   const keys = new Map<string, string>();

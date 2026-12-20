@@ -21,6 +21,7 @@ So liest man es: mit den Docs-Werkzeugen öffnen, als Markdown exportieren, die 
 | `06-speicher.md` | Speichern auf der Platte in v0.1a; Grundriss für Dateien (v0.1b) und Abgleich mit GitHub (v0.1c) | Genau für v0.1a, Grundriss für v0.1b und v0.1c |
 | `07-pakete.md` | Geprüfte Bausteine mit Version, Lizenz und Urteil | Stand 19.12.2026 |
 | `08-klaerungen.md` | Antwort oder Vorschlag zu jedem Punkt der Listen „Für die Architektur-Sitzung“ und „Ungeprüft“ | Vollständig |
+| `09-gegenpruefung.md` | Befunde des unabhängigen Prüf-Agenten und wie jeder erledigt wurde | Stand 20.12.2026 |
 
 Dazu gehören außerhalb dieses Verzeichnisses:
 
@@ -55,7 +56,7 @@ Das Konzept erlaubt der Architektur-Sitzung, das Datenmodell und die Vorschläge
 | --- | --- | --- | --- |
 | Ablage der Verknüpfungen | Liste im Ausgangsobjekt | Eigene Datei `links.jsonl`, eigene Kennung je Verknüpfung | `01-datenschema.md`, Abschnitt 2 |
 | Enden eines Interface | Zwei | Beliebig viele | `docs/handmodell/README.md`, Befund 1 |
-| Prüfmarkierung | „Wird beim Checkpoint gesetzt“ | Wird nicht gespeichert, sondern aus gespeicherten Fingerabdrücken berechnet. Verglichen wird weiterhin gegen den letzten Sicherungspunkt | `01-datenschema.md`, Abschnitt 11.2 |
+| Prüfmarkierung | „Wird beim Checkpoint gesetzt“, „aufgehoben nur durch eine Bestätigung“ | Wird nicht gespeichert, sondern aus gespeicherten Fingerabdrücken berechnet. Verglichen wird weiterhin gegen den letzten Sicherungspunkt. Nimmt der Nutzer eine Änderung zurück, verschwindet die Markierung von selbst | `01-datenschema.md`, Abschnitt 11.2 |
 | Typ `variant` | Modul Configuration | Kern, weil jedes Objekt darauf verweisen kann. Die Bedienung bleibt bei Configuration | `01-datenschema.md`, Abschnitt 7 |
 | Paketstruktur | Acht Pakete | Vier weitere: `protocol`, `host`, `texts`, `testing` | `04-code-aufbau.md`, Abschnitt 2 |
 | Schutz vor Datenverlust vor v0.1c | offen | Sicherungskopien, kein lokales Git | `08-klaerungen.md`, Punkt 6 |

@@ -79,9 +79,11 @@ Regeln für `run`:
 | --- | --- | --- |
 | 1. Eingabe | Form der Eingabe laut `input` | Fehler `invalid-input`, nichts geschieht |
 | 2. Fachregel im Befehl | Vorbedingungen, die nur der Befehl kennt, etwa „Ziel ist kein Unterelement des verschobenen Elements“ | Fehler `constraint` oder `not-found` |
-| 3. Ergebnis | Nach `run` prüft der Kern jede berührte Zeile gegen das Schema und die berührten Beziehungen gegen ihre Regeln (erlaubte Enden, höchstens ein übergeordnetes Element, kein Kreis, keine doppelte Verknüpfung, kein Verweis ins Leere, eindeutige Kürzel) | Fehler `constraint`, nichts geschieht |
+| 3. Ergebnis | Nach `run` prüft der Kern jede berührte Zeile gegen das Schema und die berührten Beziehungen gegen ihre Regeln (erlaubte Enden, höchstens ein übergeordnetes Element, kein Kreis, keine doppelte Verknüpfung, kein Verweis ins Leere, eindeutige Kürzel, das Wurzelelement bleibt bestehen und ohne übergeordnetes Element) | Fehler `constraint`, nichts geschieht |
 
 Die Stufe 3 gilt für jeden Befehl gleich, auch für Befehle künftiger Module und für Änderungen der KI. So kann kein Befehl das Modell in einen ungültigen Zustand bringen.
+
+**Ein Befehl darf keinen neuen Verstoß erzeugen. Einen vorhandenen muss er nicht beheben.** War ein Feld schon vor dem Befehl fehlerhaft (etwa nach einer Änderung von außen) und lässt der Befehl es unverändert, lehnt Stufe 3 deshalb nicht ab. Der Verstoß bleibt ein Befund. So lässt sich ein Objekt mit einem fehlerhaften Feld weiter bearbeiten, und das fehlerhafte Feld selbst lässt sich durch einen gültigen Wert ersetzen oder leeren. Technisch: Stufe 3 vergleicht die Verstöße der Zeile vor und nach dem Befehl und lehnt nur ab, wenn nachher einer dabei ist, den es vorher an derselben Stelle nicht gab.
 
 **Fehler sind selten, Befunde häufig.** Der Titel ist das einzige Pflichtfeld. Unvollständige Angaben (Interface mit einem Ende, Element ohne Einordnung) sind kein Fehler. Sie werden gespeichert und als Befund gezeigt.
 
@@ -135,9 +137,9 @@ Der Änderungssatz wird **nicht** dauerhaft gespeichert. Der Verlauf über Sitzu
 - Ein neuer Befehl leert den Redo-Stapel.
 - Beide Stapel gelten für die laufende Sitzung. Sie werden geleert, wenn das Projekt geschlossen wird, wenn die Datendateien von außen geändert wurden oder wenn ein Abgleich mit GitHub neue Stände gebracht hat.
 - Undo betrifft nur das Modell. Dateien und Sicherungspunkte lassen sich nur über den Verlauf wiederherstellen (Festlegung des Konzepts).
-- Zählerstände für Kürzel gehören zum Änderungssatz. Nach einem Undo ist die Nummer wieder frei.
+- Zähler für Kürzel gehen nie zurück. Undo nimmt ein angelegtes Objekt zurück, aber nicht den Zähler. So trägt nie ein neues Objekt ein Kürzel, das im Verlauf schon ein anderes hatte. Redo stellt das Objekt mit seinem ursprünglichen Kürzel wieder her.
 
-Pflichttest: Für jeden Befehl gilt „ausführen, dann Undo ergibt bytegleich den Ausgangszustand“ und „Undo, dann Redo ergibt bytegleich den Zustand nach dem Befehl“.
+Pflichttest: Für jeden Befehl gilt „ausführen, dann Undo ergibt bytegleich den Ausgangszustand“, mit der einzigen Ausnahme der Zähler in `project.json`, und „Undo, dann Redo ergibt bytegleich den Zustand nach dem Befehl“.
 
 ## 7. Befehle der Stufe v0.1a
 
@@ -149,25 +151,37 @@ Eingaben als JSON. `Id` ist eine ULID. Ein `?` heißt freiwillig.
 | --- | --- | --- | --- |
 | `project.update` | `{ title?, description? }` | – | Ändert Name oder Beschreibung des Projekts |
 | `project.setModules` | `{ hidden?: string[], enabled?: string[] }` | – | Blendet Kernmodule aus oder ein, aktiviert Fachmodule. Löscht nie Daten |
-| `object.create` | `{ type, title, status?, variants?, props?, description? }` | `{ id, key? }` | Legt ein Objekt an. Vergibt Kennung, Kürzel und Anfangsstatus |
+| `object.create` | `{ type, title, status?, variants?, props?, description?, id? }` | `{ id, key? }` | Legt ein Objekt an. Vergibt Kennung, Kürzel, Anfangsstatus und Vorgaben des Schemas, etwa den Zeitpunkt einer Notiz |
 | `object.update` | `{ id, patch }` | – | Ändert Felder eines Objekts. `patch` ist ein JSON Merge Patch (RFC 7386) über `title`, `status`, `variants`, `props`, `description`: `null` entfernt ein Feld, Objekte werden zusammengeführt, Listen ersetzt |
-| `object.delete` | `{ ids: Id[] }` | `{ links: number }` | Löscht Objekte samt ihren Verknüpfungen und ihrer Lage in allen Ansichten. Hat ein Element Unterelemente, lehnt der Befehl ab; dafür gibt es `element.delete` |
-| `link.create` | `{ type, source, target, props?, variants? }` | `{ id }` | Legt eine Verknüpfung an |
+| `object.delete` | `{ ids: Id[] }` | `{ links: number }` | Löscht Objekte samt ihren Verknüpfungen, ihrer Lage in allen Ansichten und allen Verweisen auf sie in Eigenschaften. Hat ein Element Unterelemente, lehnt der Befehl ab; dafür gibt es `element.delete`. Das Wurzelelement lässt sich nicht löschen |
+| `link.create` | `{ type, source, target, props?, variants?, id? }` | `{ id }` | Legt eine Verknüpfung an |
 | `link.update` | `{ id, patch }` | – | Ändert `props` oder `variants` einer Verknüpfung |
 | `link.delete` | `{ ids: Id[] }` | – | Löscht Verknüpfungen |
 | `view.setNodes` | `{ view: Id, nodes: { [id]: Lage \| null } }` | – | Setzt oder entfernt die Lage von Knoten in einer Graph-Ansicht. Ein Ziehen, auch mehrerer Knoten, ist ein Befehl |
-| `batch` | `{ commands: [{ name, input }], label? }` | `{ results: [] }` | Führt mehrere Befehle als einen Undo-Schritt aus. Schlägt einer fehl, geschieht nichts |
+| `note.create` | `{ text, about?: Id[], date? }` | `{ id }` | Legt eine Notiz an: Die erste Zeile wird zum Titel, der Rest zum Text. Verknüpft sie über `concerns` mit den Objekten aus `about` |
+| `batch` | `{ commands: [{ name, input }], label? }` | `{ results: [], ids: { [name]: Id } }` | Führt mehrere Befehle als einen Undo-Schritt aus. Schlägt einer fehl, geschieht nichts. Platzhalter für neue Kennungen: siehe unten |
 
 Ansichten werden mit `object.create` und `object.update` angelegt und geändert, `view.setNodes` gibt es nur wegen der häufigen Geste.
+
+**Kennungen vorgeben.** Befehle, die etwas anlegen, nehmen freiwillig eine `id` entgegen. Sie muss eine gültige, noch nicht vergebene ULID sein. Ohne die Angabe vergibt der Kern die Kennung.
+
+**Platzhalter in `batch`.** Ein späterer Befehl im Stapel muss auf etwas verweisen können, das ein früherer anlegt, etwa „Element anlegen und verknüpfen“. Dafür steht an jeder Stelle einer Eingabe, an der eine Kennung erwartet wird, statt der Kennung ein Platzhalter der Form `"$new:<name>"`. Der Kern ersetzt vor dem Ausführen jeden Namen durch eine neue Kennung, im ganzen Stapel denselben Namen durch dieselbe Kennung. Das Ergebnis nennt die Zuordnung in `ids`. Importer, Einfügen und die Vorschläge der KI nutzen das.
+
+```json
+{"commands":[
+  {"name":"object.create","input":{"id":"$new:a","type":"requirement","title":"Runs 20 hours"}},
+  {"name":"link.create","input":{"type":"satisfies","source":"01MA82GVV8E0EFM5SV2ZTCZ3FA","target":"$new:a"}}
+]}
+```
 
 ### Architecture
 
 | Befehl | Eingabe | Ergebnis | Wirkung |
 | --- | --- | --- | --- |
-| `element.create` | `{ title, parent?: Id, props?, description?, variants? }` | `{ id, key }` | Legt ein Element an und ordnet es ein. Ohne `parent` gilt es als „noch nicht eingeordnet“ |
-| `element.move` | `{ id, parent: Id \| null }` | – | Hängt ein Element um. Die Verknüpfung `contains` bleibt dieselbe, nur ihr `source` ändert sich. `null` löst die Einordnung. Lehnt ab, wenn ein Kreis entstünde |
-| `element.delete` | `{ id, children: 'delete' \| 'lift' }` | `{ objects: number, links: number }` | Löscht ein Element. `delete`: Unterelemente mitlöschen. `lift`: Unterelemente eine Ebene höher hängen (Entscheidung 36) |
-| `interface.connect` | `{ from: Id, to: Id, title?, kind?, spec? }` | `{ id, key }` | Legt ein Interface mit zwei Enden zwischen zwei Elementen an. Das ist die Geste „von Knoten zu Knoten ziehen“ |
+| `element.create` | `{ title, parent?: Id, props?, description?, variants?, id?, position? }` | `{ id, key }` | Legt ein Element an und ordnet es ein. Ohne `parent` gilt es als „noch nicht eingeordnet“. `position` ist `{ view: Id, x, y }` und setzt die Lage in einer Graph-Ansicht |
+| `element.move` | `{ id, parent: Id \| null, position? }` | – | Hängt ein Element um. Die Verknüpfung `contains` bleibt dieselbe, nur ihr `source` ändert sich. `null` löst die Einordnung. Die bisherige Lage des Elements entfällt in allen Graph-Ansichten; `position` setzt die neue Lage in einer Ansicht. Lehnt ab, wenn ein Kreis entstünde oder wenn das Wurzelelement umgehängt werden soll |
+| `element.delete` | `{ id, children: 'delete' \| 'lift' }` | `{ objects: number, links: number }` | Löscht ein Element. `delete`: Unterelemente mitlöschen. `lift`: Unterelemente eine Ebene höher hängen (Entscheidung 36). Das Wurzelelement lässt sich nicht löschen |
+| `interface.connect` | `{ from: Id, to: Id, title?, kind?, spec?, id? }` | `{ id, key }` | Legt ein Interface mit zwei Enden zwischen zwei Elementen an. Das ist die Geste „von Knoten zu Knoten ziehen“ |
 
 Ein weiteres Ende eines Interface ist `link.create` mit `type: "connects"`.
 
@@ -175,7 +189,7 @@ Ein weiteres Ende eines Interface ist `link.create` mit `type: "connects"`.
 
 | Befehl | Eingabe | Ergebnis | Wirkung |
 | --- | --- | --- | --- |
-| `requirement.derive` | `{ from: Id, title, props?, description? }` | `{ id, key }` | Legt eine Anforderung an, die von einer anderen abgeleitet ist |
+| `requirement.derive` | `{ from: Id, title, props?, description?, id? }` | `{ id, key }` | Legt eine Anforderung an, die von einer anderen abgeleitet ist |
 
 ### Vorschau vor dem Ausführen
 
@@ -222,6 +236,7 @@ type Event    = { v: 1; kind: 'event'; topic: string; payload: unknown };
 | `projects.create` | `{ title, description?, modules? }` | `{ projectId }`. Legt Ordner, `project.json`, das Wurzelelement und eine erste Graph-Ansicht an |
 | `projects.open` | `{ projectId }` | `{ sessionId, snapshot }` |
 | `projects.close` | `{ sessionId }` | – |
+| `session.snapshot` | `{ sessionId }` | `snapshot`. Der ganze Stand derselben Sitzung, ohne sie neu zu öffnen |
 | `session.execute` | `{ sessionId, command: { name, input }, baseRev? }` | `{ rev, result }` |
 | `session.preview` | `{ sessionId, commands }` | `{ changes, issues }` |
 | `session.undo`, `session.redo` | `{ sessionId }` | `{ rev }` |
@@ -244,7 +259,7 @@ type Event    = { v: 1; kind: 'event'; topic: string; payload: unknown };
 ### Regeln
 
 1. Der Hintergrundprozess arbeitet die Aufrufe einer Sitzung streng nacheinander ab.
-2. `rev` steigt mit jedem `session.changed` um genau 1. Fehlt der Oberfläche eine Revision, fordert sie mit `projects.open` einen neuen `snapshot` an.
+2. `rev` steigt mit jedem `session.changed` um genau 1. Fehlt der Oberfläche eine Revision, fordert sie mit `session.snapshot` den ganzen Stand neu an.
 3. Die Oberfläche ändert ihre Kopie nie selbst. Sie wartet auf `session.changed`. Für flüssige Bedienung zeigt sie während einer Geste einen Zwischenstand, der nur in der Oberfläche lebt.
 4. `baseRev` ist freiwillig. Ist es gesetzt und weicht es von der aktuellen Revision ab, lehnt der Dienst mit `conflict` ab. Das brauchen Befehle, deren Eingabe aus einem bestimmten Stand berechnet wurde, etwa wenn später ein zweites Fenster dasselbe Projekt zeigt.
 5. Der Dienst liefert nie fertige Sätze für den Bildschirm, nur `TextRef`. Die Texte liegen gesammelt in der Textsammlung der Oberfläche.

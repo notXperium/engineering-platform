@@ -92,6 +92,11 @@ Ein Versuch hat gezeigt, dass das Zusammenführen technisch geht und schnell gen
 | A: Gespeichert wird der bestätigte Stand, die Markierung wird berechnet (Empfehlung) | Beim Abgleich zweier Rechner stimmt es von selbst: Hat der eine geändert und der andere zur selben Zeit bestätigt, ist die Verknüpfung danach zu Recht wieder „zu prüfen“ | Etwas mehr Rechnen beim Öffnen |
 | B: Die Markierung selbst wird gespeichert | Einfacher zu verstehen | Nach jedem Abgleich müsste neu gerechnet werden, was markiert ist. Das ist eine Quelle für Fehler |
 
+Zwei Folgen von A, die du kennen solltest:
+
+- Machst du eine Änderung wieder rückgängig, verschwindet die Markierung von selbst, ohne Bestätigung. Im Konzept stand, sie verschwinde nur durch eine Bestätigung. Hier gibt es dann aber nichts mehr zu prüfen.
+- Eine Bestätigung kann für alle Varianten gelten oder nur für eine. So kannst du eine Änderung für eine Variante abhaken und für eine andere offen lassen.
+
 **Hängt davon ab:** v0.2. In v0.1a wird dazu noch nichts gespeichert. Nachlesen: `01-datenschema.md`, Abschnitt 11.2.
 
 ### Punkt 6: Der Aufbau des Codes
@@ -260,7 +265,7 @@ Diese Punkte lassen sich später ohne großen Aufwand ändern. Ich lege sie dir 
 
 | Nr. | Vorläufig entschieden | Nachlesen |
 | --- | --- | --- |
-| L9 | Umfang von v0.1a: vier Bereiche in der Navigation, fünf Tabellen, Systemgraph noch ohne Zustandsfarben | `docs/plan/v0.1a.md`, Abschnitt 2 |
+| L9 | Umfang von v0.1a: vier Bereiche in der Navigation, fünf Tabellen, Systemgraph noch ohne Zustandsfarben. Die zwei Varianten des Beispielprojekts lassen sich in v0.1a noch nicht über die Oberfläche anlegen, weil du die Bedienung der Varianten für v0.4 festgelegt hast; sie werden bis dahin nur automatisch geprüft | `docs/plan/v0.1a.md`, Abschnitt 2 |
 | L10 | Bis v0.1c zeigt die Startseite eine einfache Liste der Projekte auf dem Rechner | `docs/plan/v0.1a.md` |
 | L11 | Undo merkt sich höchstens 200 Schritte und gilt für die laufende Sitzung | `02-befehle.md`, Abschnitt 6 |
 | L12 | Die Anwendung benennt ein KiCad-Projekt nie selbst um. Das geschieht in KiCad, die Anwendung erkennt es danach wieder | `08-klaerungen.md`, Punkt 13 |
@@ -275,7 +280,7 @@ Diese Punkte lassen sich später ohne großen Aufwand ändern. Ich lege sie dir 
 | Nr. | Vorläufig entschieden | Nachlesen |
 | --- | --- | --- |
 | L18 | Automatisches Sichern nach 5 Minuten ohne Änderung | `08-klaerungen.md`, Punkt 32 |
-| L19 | Große Dateien gehen beim automatischen Sichern höchstens einmal je Stunde mit. Beim Schließen und beim Sichern von Hand immer | `08-klaerungen.md`, Punkt 7 |
+| L19 | Ist eine große Datei geändert, deren letzte gesicherte Fassung jünger als eine Stunde ist, wartet das automatische Sichern so lange. Beim Schließen und beim Sichern von Hand wird immer alles gesichert. So füllt eine oft gespeicherte CAD-Datei nicht den Speicher bei GitHub | `08-klaerungen.md`, Punkt 7 |
 | L20 | Warnung zum Speicher bei GitHub bei 70 % und 90 % | `08-klaerungen.md`, Punkt 32 |
 | L21 | Hilfs- und Sperrdateien anderer Programme werden nie gesichert. Eine Datei, die gerade geschrieben wird, wartet | `06-speicher.md`, Abschnitt 8 |
 | L22 | Sichern von Code in Software-Repositorys: Die Anwendung hält fest und lädt hoch, wechselt nie den Zweig und überlässt Konflikte im Code dir oder dem Editor | `08-klaerungen.md`, Punkt 17 |

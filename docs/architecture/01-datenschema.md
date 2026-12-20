@@ -2,7 +2,7 @@
 
 Stand: Entwurf der Architektur-Sitzung (Stufe 0), Formatversion 1. Feldgenau für alles, was v0.1a und das Beispielprojekt brauchen. Spätere Stufen stehen als Grundriss in Abschnitt 11.
 
-Bezeichner in den Dateien sind englisch. Dieses Dokument erklärt sie deutsch. Die maschinenlesbare Fassung des Schemas liegt in `tools/handmodell-check/schema.ts`; sie prüft das Beispielprojekt in `docs/handmodell/`. Weichen Text und Code voneinander ab, ist das ein Fehler, der sofort behoben wird.
+Bezeichner in den Dateien sind englisch. Dieses Dokument erklärt sie deutsch. Die maschinenlesbare Fassung des Schemas liegt in `tools/handmodell-check/src/schema.ts`; sie prüft das Beispielprojekt in `docs/handmodell/`. Weichen Text und Code voneinander ab, ist das ein Fehler, der sofort behoben wird.
 
 ## 1. Grundsätze
 
@@ -21,6 +21,7 @@ Bezeichner in den Dateien sind englisch. Dieses Dokument erklärt sie deutsch. D
 ├── .platform/                      versteckter Ordner der Anwendung (Platzhalter-Name)
 │   ├── project.json                Projektobjekt mit Formatversion
 │   ├── schema.json                 projektspezifische Ergänzungen des Schemas
+│   ├── pending.json                nur während eines Schreibvorgangs vorhanden, wird nie gesichert
 │   ├── data/
 │   │   ├── elements.jsonl          eine Datei je Objekttyp, eine Zeile je Objekt
 │   │   ├── functions.jsonl
@@ -64,11 +65,11 @@ Gilt für alle `.jsonl`-Dateien:
 | Zeichensatz | UTF-8 ohne BOM |
 | Zeilenende | LF. Die Datei endet mit genau einem LF. Keine Leerzeilen |
 | Zeile | Ein JSON-Objekt, ohne Leerraum zwischen den Zeichen, geschrieben wie `JSON.stringify` in ECMAScript ohne Einrückung |
-| Reihenfolge der Zeilen | Aufsteigend nach `id` (Zeichenvergleich). Bei ULIDs ist das die Reihenfolge des Anlegens |
+| Reihenfolge der Zeilen | Aufsteigend nach `id`, im selben Vergleich. Bei ULIDs ist das die Reihenfolge des Anlegens |
 | Reihenfolge der Felder | Oberste Ebene in der festen Reihenfolge aus Abschnitt 5 und 6. Unbekannte Felder danach, alphabetisch |
-| Schlüssel in `props` | Alphabetisch nach Unicode-Codepunkt, auf jeder Ebene |
+| Schlüssel in `props` | Aufsteigend nach UTF-16-Codeeinheiten, auf jeder Ebene. Das ist der Vergleich `<` für Zeichenketten in JavaScript; für die üblichen Bezeichner ist es die alphabetische Reihenfolge |
 | Listen | Listen, die Mengen sind (im Schema `set`), aufsteigend sortiert und ohne Doppelte. Andere Listen behalten ihre Reihenfolge |
-| Leere Werte | Werden weggelassen: nicht gesetzt, leere Zeichenkette, leere Liste, leeres Objekt. `null` kommt nicht vor |
+| Leere Werte | Werden weggelassen: nicht gesetzt, leere Zeichenkette, leere Liste, leeres Objekt. `null` kommt nicht vor. Das gilt auch innerhalb unbekannter Felder |
 | Vorgabewerte | Ein Wert, der der Vorgabe des Schemas entspricht, wird weggelassen. „Nicht vorhanden“ bedeutet dann die Vorgabe. Vorgaben ändern sich nur mit einer Migration |
 | Zahlen | Ganzzahlen ohne Nachkommastellen, sonst die kürzeste eindeutige Darstellung. Kein `NaN`, kein `Infinity` |
 | Texte | Unicode-Normalform NFC. Zeilenenden in mehrzeiligen Texten als LF |
@@ -87,8 +88,10 @@ Verbindliche Regel 5 verlangt, dass eine beschädigte Zeile das Projekt nicht bl
 | --- | --- |
 | Zeile ist kein JSON-Objekt, hat keine gültige `id` oder einen fremden `type` | Die Zeile wird als „undurchsichtige Zeile“ im Wortlaut aufbewahrt. Sie erscheint nicht im Modell. Beim Schreiben steht sie unverändert am Ende der Datei, in der ursprünglichen Reihenfolge |
 | `id` kommt in der Datei doppelt vor | Die erste Zeile gilt. Jede weitere wird wie eine undurchsichtige Zeile behandelt |
-| Zeile ist ein Objekt mit gültiger `id`, verletzt aber das Schema (falscher Datentyp, unbekannter Wert einer Auswahlliste) | Das Objekt wird geladen. Das fehlerhafte Feld bleibt im Wortlaut erhalten und wird als Befund gemeldet. Bis es korrigiert ist, lässt sich dieses Feld nicht über die Oberfläche ändern |
-| Verknüpfung zeigt auf ein Objekt, das es nicht gibt | Die Verknüpfung wird wie eine undurchsichtige Zeile aufbewahrt und gemeldet |
+| Zeile ist ein Objekt mit gültiger `id`, verletzt aber das Schema (falscher Datentyp, unbekannter Wert einer Auswahlliste) | Das Objekt wird geladen. Das fehlerhafte Feld bleibt im Wortlaut erhalten und wird als Befund gemeldet. Der Inspector zeigt es als fehlerhaft mit seinem Wortlaut. Der Nutzer kann es durch einen gültigen Wert ersetzen oder leeren; alle anderen Felder des Objekts bleiben normal änderbar (siehe `02-befehle.md`, Abschnitt 4) |
+| Verknüpfung zeigt auf ein Objekt, das es nicht gibt | Die Verknüpfung wird wie eine undurchsichtige Zeile aufbewahrt und gemeldet. Beim Laden ist nicht bekannt, warum das Ziel fehlt, deshalb wird nichts entfernt |
+| Ein Element hat zwei übergeordnete Elemente, oder `contains` bildet einen Kreis | Von den beteiligten Verknüpfungen wird die mit der größten `id` (die jüngste) wie eine undurchsichtige Zeile aufbewahrt und gemeldet, bis die Regel wieder gilt |
+| Dieselbe Verknüpfung (Typ, Ausgang, Ziel) steht doppelt da | Die mit der kleineren `id` gilt. Die andere wird wie eine undurchsichtige Zeile aufbewahrt und gemeldet |
 
 Jeder Fall erzeugt einen Befund für die Prüfliste. Nichts wird stillschweigend gelöscht.
 
@@ -107,7 +110,7 @@ Jeder Fall erzeugt einen Befund für die Prüfliste. Nichts wird stillschweigend
 - Form: `<PRÄFIX>-<Nummer>`, die Nummer mit mindestens drei Stellen: `REQ-012`, `EL-007`, `REQ-1024`.
 - Das Präfix gehört zum Typ (Abschnitt 7). Typen ohne Präfix haben kein Kürzel.
 - Das Kürzel dient nur der Anzeige. Kein Verweis nutzt es.
-- Die nächste Nummer ist `counters[PRÄFIX] + 1` aus `project.json`. Der Zähler wird in derselben Änderung erhöht. Eine Nummer wird nach dem Löschen nicht neu vergeben.
+- Die nächste Nummer ist `counters[PRÄFIX] + 1` aus `project.json`. Der Zähler wird in derselben Änderung erhöht und geht nie zurück, auch nicht bei Undo. Eine einmal vergebene Nummer wird nicht neu vergeben.
 - Innerhalb eines Projekts ist ein Kürzel eindeutig. Befehle erzwingen das.
 
 **Doppelte Kürzel nach getrennter Arbeit:** Legen zwei Rechner ohne Verbindung je eine Anforderung an, tragen beide zum Beispiel `REQ-013`. Beim Zusammenführen gilt:
@@ -198,9 +201,9 @@ Ein Kasten im Systemgraph, vom ganzen Gerät bis zur Komponente, Hardware und So
 | `disciplines` | Menge aus `electronics`, `mechanical`, `software` | Fachgebiete. Grundlage für Filter und für die späteren Fachmodule. Die Liste ist über das Schema erweiterbar |
 | `phase` | Phasenkennung aus `project.json` | Phase dieses Elements, frei setzbar |
 | `quantity` | Ganzzahl ≥ 1, Vorgabe 1 | Wie oft dieses Element baugleich in seinem übergeordneten Element vorkommt |
-| `manufacturer` | Text | Hersteller, wenn das Element als Ganzes gekauft wird |
-| `model` | Text | Typbezeichnung des Herstellers |
-| `partNumber` | Text | Bestell- oder Teilenummer |
+| `manufacturer` | Text, bis 120 Zeichen | Hersteller, wenn das Element als Ganzes gekauft wird |
+| `model` | Text, bis 120 Zeichen | Typbezeichnung des Herstellers |
+| `partNumber` | Text, bis 120 Zeichen | Bestell- oder Teilenummer |
 | `metrics` | Objekt: Kenngröße → Größe | Kenngrößen mit Einheit, siehe 7.8 |
 
 Der Aufbau (was enthält was) steht nicht im Element, sondern als Verknüpfung `contains`.
@@ -242,11 +245,11 @@ Statusliste: `draft` (Entwurf), `approved` (freigegeben). Ob eine Anforderung er
 
 ### 7.5 `note`
 
-Freie Notiz. `title` ist die Überschrift, `description` der übrige Text. Schreibt der Nutzer eine Notiz ohne Überschrift, wird die erste Zeile zum `title` und der Rest zur `description`.
+Freie Notiz. `title` ist die Überschrift, `description` der übrige Text. Schreibt der Nutzer eine Notiz ohne Überschrift, macht der Befehl `note.create` die erste Zeile zum `title` (höchstens 200 Zeichen, der Rest der Zeile bleibt im Text) und alles Weitere zur `description`.
 
 | Eigenschaft in `props` | Datentyp | Bedeutung |
 | --- | --- | --- |
-| `date` | Zeitpunkt | Datum der Notiz. Beim Anlegen der aktuelle Zeitpunkt, änderbar |
+| `date` | Zeitpunkt, Pflicht | Datum der Notiz. Fehlt die Angabe beim Anlegen, setzt `object.create` den aktuellen Zeitpunkt (im Schema: Vorgabe `now`). Änderbar |
 
 Der Bezug zu Objekten entsteht über Verknüpfungen `concerns`, beliebig viele oder keine.
 
@@ -268,6 +271,13 @@ Gemeinsam: `props.kind` ist `graph` oder `table`.
 | `disciplines` | Menge von Fachgebieten | Wenn gesetzt, werden nur Elemente dieser Fachgebiete gezeigt |
 
 Knotenlage: `{"x":120,"y":80,"w":220,"h":140,"collapsed":true}`. `x` und `y` sind Ganzzahlen in Bildpunkten, bezogen auf die linke obere Ecke des übergeordneten Knotens, bei Knoten ohne übergeordneten Knoten auf die Zeichenfläche. `w` und `h` stehen nur bei Knoten, deren Größe der Nutzer festgelegt hat. `collapsed` steht nur bei zugeklappten Knoten.
+
+Regeln für die Lage:
+
+- Hat ein Knoten keinen Eintrag in `nodes`, ordnet die Anwendung ihn beim Anzeigen automatisch an. Gespeichert wird seine Lage erst, wenn der Nutzer ihn zieht oder die automatische Anordnung ausdrücklich übernimmt.
+- Wird ein Element umgehängt (`element.move`), entfällt sein Eintrag in allen Graph-Ansichten, weil die alte Lage sich auf das alte übergeordnete Element bezog. Der Befehl kann für eine Ansicht eine neue Lage mitgeben; das ist der Fall beim Ziehen im Graph.
+- Das Element aus `scope` wird als äußerster Kasten gezeichnet. Ohne `scope` zeigt die Ansicht alle Elemente ohne übergeordnetes Element auf der Zeichenfläche: das Wurzelelement als äußersten Kasten und daneben die noch nicht eingeordneten Elemente.
+- Wird ein Objekt gelöscht, entfällt sein Eintrag in allen Ansichten.
 
 Ausschnitt und Zoomstufe gehören nicht zur Ansicht. Sie sind Sache des Rechners (Abschnitt 10).
 
@@ -298,7 +308,7 @@ Eine Kenngröße ist im Schema definiert:
 | `power` | `W` (1), `mW` (0,001) | ja |
 | `cost` | Währung des Projekts, Vorgabe `EUR` | ja |
 
-Ein Wert steht am Element als `{"unit":"g","value":185}`. Gespeichert wird in der Einheit, in der der Nutzer eingegeben hat. Summen kommen in v0.3 (Abschnitt 11.4). Eigene Kenngrößen legt der Nutzer ab v0.3 in `schema.json` an.
+Ein Wert steht am Element als `{"unit":"g","value":185}`. Gespeichert wird in der Einheit, in der der Nutzer eingegeben hat. Freiwillig trägt er `"basis":"total"`: Dann steht er für das ganze Element samt Inhalt. Ohne die Angabe ist er ein Eigenanteil (`own`, wird weggelassen). Das Feld gehört schon zur Formatversion 1; gerechnet wird damit ab v0.3 (Abschnitt 11.4). Eigene Kenngrößen legt der Nutzer ab v0.3 in `schema.json` an.
 
 ## 8. Beziehungstypen der Stufe v0.1a
 
@@ -323,7 +333,8 @@ Beziehungstypen späterer Stufen stehen in Abschnitt 11.1.
 ### 8.1 Aufbau über `contains`
 
 - `source` ist das übergeordnete Element, `target` das enthaltene.
-- Das Wurzelelement steht in `project.json` (`root`). Es ist das Gerät, das beim Anlegen des Projekts entsteht.
+- Das Wurzelelement steht in `project.json` (`root`). Es ist das Gerät, das beim Anlegen des Projekts entsteht; sein Titel ist dann der Name des Projekts und lässt sich danach unabhängig ändern.
+- Das Wurzelelement hat nie ein übergeordnetes Element und lässt sich nicht löschen. Befehle, die das verletzen würden, werden abgelehnt.
 - Ein Element ohne übergeordnetes Element, das nicht das Wurzelelement ist, gilt als „noch nicht eingeordnet“. Das wird berechnet, nicht gespeichert.
 - Mehrere gleiche Elemente: ein Element mit `quantity`. Brauchen die Exemplare eigene Angaben, werden es getrennte Elemente.
 
@@ -417,12 +428,11 @@ Eigene Objekttypen, Statuslisten und Textfelder kommen erst mit dem Schema-Edito
 
 ## 10. Was nur auf dem Rechner liegt
 
-`.platform/local/` wird nie gesichert und nie übertragen. Der Ordner darf jederzeit gelöscht werden, ohne dass Projektinhalt verloren geht.
+`.platform/local/` wird nie gesichert und nie übertragen. Der Ordner darf gelöscht werden, ohne dass Projektinhalt verloren geht. Die Schreibvormerkung liegt deshalb bewusst nicht hier, sondern als `.platform/pending.json` daneben (siehe `06-speicher.md`, Abschnitt 4).
 
 | Datei | Inhalt | Ab |
 | --- | --- | --- |
 | `ui.json` | Geöffnete Reiter, Breiten der Leisten, Ausschnitt und Zoom je Ansicht, zuletzt gewähltes Objekt | v0.1a |
-| `pending.json` | Schreibvormerkung für den Schutz vor halben Schreibvorgängen (siehe `06-speicher.md`) | v0.1a |
 | `lock` | Sperre, damit nicht zwei Fenster dasselbe Projekt gleichzeitig beschreiben | v0.1a |
 | `files-index.json` | Größe, Änderungszeit und Hash je Arbeitsdatei für den schnellen Abgleich beim Start | v0.1b |
 | `device.json` | Einstellungen dieses Rechners, etwa „Alles auf diesem Rechner bereithalten“ | v0.1c |
@@ -461,18 +471,24 @@ Dieser Abschnitt legt fest, wohin spätere Daten gehören, damit v0.1a nichts ve
 
 ### 11.2 Prüfmarkierung (v0.2)
 
-Die Markierung wird nicht als Flagge gespeichert. Gespeichert wird, **welchen Stand der beteiligten Objekte der Nutzer zuletzt gesehen hat**. Die Markierung ergibt sich daraus durch Vergleich.
+Die Markierung wird nicht als Flagge gespeichert. Gespeichert wird, **welchen Stand der beteiligten Objekte der Nutzer zuletzt bestätigt hat**. Die Markierung ergibt sich daraus durch Vergleich.
 
 ```json
-"review":{"at":"2027-03-02T18:40:00Z","kind":"no-impact","note":"Nur Bezeichnung geändert","seen":{"01JFA7M3K2Q8ZV5T9XH4B6N0RD":"9f3a61c2"}}
+"review":{"*":{"at":"2027-03-02T18:40:00Z","kind":"no-impact","note":"Nur Bezeichnung geändert","seen":{"01JFA7M3K2Q8ZV5T9XH4B6N0RD":"9f3a61c2"}}}
 ```
 
+- `review` ist ein Objekt mit einem Eintrag je Geltung: `"*"` für alle Varianten, dazu freiwillig ein Eintrag je Varianten-`id`. Für eine Variante gilt ihr eigener Eintrag, sonst der Eintrag `"*"`. So lässt sich eine Änderung für eine Variante als „keine Auswirkung“ bestätigen und für eine andere offen lassen (Konzept, Tabelle „Varianten und Versionen“, vierter Fall). „Für alle bestätigen“ schreibt `"*"` und entfernt die Einträge der Varianten.
 - `seen`: je überwachtem Objekt ein Fingerabdruck. Der Fingerabdruck ist ein kurzer Hash über die wirkungsrelevanten Felder des Objekts in deterministischer Schreibweise.
-- Welche Enden eine Verknüpfung überwacht, steht am Beziehungstyp (Ausbreitungsregel).
-- Eine Verknüpfung ist „zu prüfen“, wenn der Fingerabdruck eines überwachten Objekts im letzten Sicherungspunkt vom gespeicherten abweicht.
+- Welche Enden eine Verknüpfung überwacht, steht am Beziehungstyp (Ausbreitungsregel aus der Tabelle der Beziehungstypen im Konzept).
+- Eine Verknüpfung ist für eine Variante „zu prüfen“, wenn der Fingerabdruck eines überwachten Objekts im letzten Sicherungspunkt vom gespeicherten abweicht.
 - Eine Bestätigung („geprüft, keine Auswirkung“ = `no-impact`, „angepasst“ = `adapted`) schreibt die aktuellen Fingerabdrücke samt Zeitpunkt und Bemerkung. Frühere Bestätigungen stehen im Verlauf der Verknüpfungszeile.
+- Eine Sammelbestätigung ist ein Befehl über mehrere Verknüpfungen.
 
-Warum so: Die Regel trägt sich beim Abgleich zweier Rechner von selbst. Ändert ein Rechner das Element und bestätigt der andere zur selben Zeit die Verknüpfung gegen den alten Stand, ist sie nach dem Zusammenführen zu Recht wieder „zu prüfen“. Eine gespeicherte Flagge müsste nach jedem Zusammenführen neu berechnet werden.
+**Die Kette zum Test** (Entscheidung 27) läuft nicht über eine Verknüpfung, denn das geänderte Element ist kein Ende von `verifies`. Der Testlauf hält selbst fest, was er geprüft hat: die Fingerabdrücke der Anforderung und aller Objekte, die sie zu diesem Zeitpunkt über `satisfies` erfüllen (`props.tested`, Objekt-`id` → Fingerabdruck). Ein Testergebnis ist veraltet, wenn einer dieser Fingerabdrücke abweicht oder ein erfüllendes Objekt hinzugekommen oder weggefallen ist. Eine Anforderung gilt als „zu prüfen“, solange eine ihrer Verknüpfungen `satisfies` zu prüfen ist.
+
+**Warum so:** Die Regel trägt sich beim Abgleich zweier Rechner von selbst. Ändert ein Rechner das Element und bestätigt der andere zur selben Zeit die Verknüpfung gegen den alten Stand, ist sie nach dem Zusammenführen zu Recht wieder „zu prüfen“. Eine gespeicherte Flagge müsste nach jedem Zusammenführen neu berechnet werden. Bestätigen beide Rechner dieselbe Verknüpfung, gilt beim Zusammenführen je Eintrag die jüngere Bestätigung; das ist kein Konflikt.
+
+**Bewusste Folge:** Macht der Nutzer eine Änderung wieder rückgängig, stimmt der Fingerabdruck wieder, und die Markierung verschwindet ohne Bestätigung. Das Konzept sagt, eine Markierung werde nur durch eine Bestätigung aufgehoben. Hier gibt es nichts mehr zu prüfen, weil sich nichts geändert hat. Der Punkt steht in `docs/freigabe.md`.
 
 Wirkungsrelevante Felder je Typ (Vorschlag, wird in v0.2 am Beispielprojekt geprüft):
 
@@ -508,9 +524,10 @@ Einzelheiten nach dem Versuch zu umbenannten Dateien in `docs/spikes/`.
 ### 11.4 Kenngrößen, Summen und Obergrenzen (v0.3)
 
 - Kenngröße im Schema: `aggregate` ist `sum` (wird über den Aufbau addiert, etwa Gewicht) oder `none` (gilt nur am Element selbst, etwa Akkulaufzeit).
-- Wert am Element, erweitert um `basis`: `{"basis":"total","unit":"g","value":420}`.
-  - `own` (Vorgabe, wird weggelassen): Eigenanteil. Summe des Elements = eigener Wert × Menge + Summen der enthaltenen Elemente + Kleinteile.
-  - `total`: Der Wert steht für das ganze Element samt Inhalt. Die enthaltenen Elemente werden für diese Kenngröße nicht addiert. Die Anwendung zeigt daneben, was die Summe der Unterelemente ergäbe.
+- Wert am Element mit `basis` (Feld seit Formatversion 1, siehe 7.8): `{"basis":"total","unit":"g","value":420}`.
+  - `own` (Vorgabe, wird weggelassen): Eigenanteil. Summe eines Exemplars = eigener Wert + Summen der enthaltenen Elemente + Kleinteile.
+  - `total`: Der Wert steht für ein ganzes Exemplar samt Inhalt. Die enthaltenen Elemente und Kleinteile werden für diese Kenngröße nicht addiert. Die Anwendung zeigt daneben, was sie zusammen ergäben.
+  - In beiden Fällen gilt: Summe des Elements = Summe eines Exemplars × Menge (`quantity`).
 - Obergrenze an der Anforderung: `"limit":{"metric":"mass","op":"max","scope":"<Element-id>","unit":"g","value":900}`. `op` ist `max` oder `min`. Fehlt `scope`, gilt das Wurzelelement.
 - Geprüft wird bei `sum` gegen die Summe am Geltungsbereich, bei `none` gegen den Wert am Geltungsbereich selbst.
 - Alle Summen werden je Variante berechnet.
@@ -536,10 +553,10 @@ Das Datenmodell trägt Varianten ab der ersten Stufe: Typ `variant`, Feld `varia
 | `number` | Zahl | Endliche Zahl |
 | `boolean` | `true` | `false` ist die Vorgabe und wird weggelassen |
 | `date` | Zeichenkette | `JJJJ-MM-TT` |
-| `datetime` | Zeichenkette | `JJJJ-MM-TTThh:mm:ssZ`, immer UTC, auf Sekunden genau |
+| `datetime` | Zeichenkette | `JJJJ-MM-TTThh:mm:ssZ`, immer UTC, auf Sekunden genau. Mit der Vorgabe `now` setzt `object.create` den aktuellen Zeitpunkt, wenn die Angabe fehlt |
 | `enum` | Zeichenkette | Ein Wert aus der Liste des Schemas |
 | `ref` | Zeichenkette | `id` eines Objekts der erlaubten Typen |
-| `quantity` | `{"unit":…,"value":…}` | Zahl mit Einheit aus der Kenngröße |
+| `quantity` | `{"unit":…,"value":…}` | Zahl mit Einheit aus der Kenngröße. Freiwillig `"basis":"total"` |
 | `list` | Liste | Mit `set`: sortiert, ohne Doppelte |
 | `map` | Objekt | Schlüssel sind Zeichenketten oder `id` |
 | `object` | Objekt | Feste Unterfelder laut Schema |

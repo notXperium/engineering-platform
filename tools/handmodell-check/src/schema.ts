@@ -13,7 +13,7 @@ export type PropDef =
   | { type: 'number'; required?: boolean }
   | { type: 'boolean'; required?: boolean }
   | { type: 'date'; required?: boolean }
-  | { type: 'datetime'; required?: boolean }
+  | { type: 'datetime'; default?: 'now'; required?: boolean } // 'now': object.create setzt den aktuellen Zeitpunkt
   | { type: 'enum'; values: readonly string[]; required?: boolean }
   | { type: 'ref'; to: readonly string[]; required?: boolean }
   | { type: 'phase'; required?: boolean }
@@ -137,7 +137,7 @@ export const TYPES: readonly TypeDef[] = [
     file: 'notes',
     linkable: true,
     props: {
-      date: { type: 'datetime', required: true },
+      date: { type: 'datetime', required: true, default: 'now' },
     },
   },
   {

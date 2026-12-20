@@ -96,7 +96,6 @@ writeFileSync(
       title: project.title,
       description: project.description,
       root: resolve(project.root),
-      phase: 'release',
       phases: DEFAULT_PHASES.map((p) => ({ ...p })),
       counters,
     }),

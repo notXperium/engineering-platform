@@ -12,7 +12,8 @@ import {
 
 type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
 
-const byCodePoint = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+// Reihenfolge wie der Vergleich `<` in JavaScript: nach UTF-16-Codeeinheiten.
+const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
 function isEmpty(value: unknown): boolean {
   if (value === undefined || value === null || value === '') return true;
@@ -34,7 +35,7 @@ function canonUnknown(value: unknown): Json | undefined {
   }
   if (value !== null && typeof value === 'object') {
     const out: { [key: string]: Json } = {};
-    for (const key of Object.keys(value).sort(byCodePoint)) {
+    for (const key of Object.keys(value).sort(byCodeUnit)) {
       const v = canonUnknown((value as Record<string, unknown>)[key]);
       if (v !== undefined) out[key] = v;
     }
@@ -56,14 +57,14 @@ function canonByDef(value: unknown, def: PropDef | undefined): Json | undefined 
       if (!Array.isArray(value)) return canonUnknown(value);
       let items = value.map((v) => canonByDef(v, def.of)).filter((v) => v !== undefined) as Json[];
       if (def.set) {
-        items = [...new Set(items.map((v) => JSON.stringify(v)))].sort(byCodePoint).map((s) => JSON.parse(s) as Json);
+        items = [...new Set(items.map((v) => JSON.stringify(v)))].sort(byCodeUnit).map((s) => JSON.parse(s) as Json);
       }
       return items.length === 0 ? undefined : items;
     }
     case 'map': {
       if (value === null || typeof value !== 'object' || Array.isArray(value)) return canonUnknown(value);
       const out: { [key: string]: Json } = {};
-      for (const key of Object.keys(value).sort(byCodePoint)) {
+      for (const key of Object.keys(value).sort(byCodeUnit)) {
         const v = canonByDef((value as Record<string, unknown>)[key], def.of);
         if (v !== undefined) out[key] = v;
       }
@@ -71,6 +72,11 @@ function canonByDef(value: unknown, def: PropDef | undefined): Json | undefined 
     }
     case 'object':
       return canonFields(value, def.fields);
+    case 'quantity': {
+      const out = canonUnknown(value);
+      if (out !== null && typeof out === 'object' && !Array.isArray(out) && out.basis === 'own') delete out.basis;
+      return out;
+    }
     default:
       return canonUnknown(value);
   }
@@ -79,7 +85,7 @@ function canonByDef(value: unknown, def: PropDef | undefined): Json | undefined 
 function canonFields(value: unknown, defs: Record<string, PropDef>): Json | undefined {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return canonUnknown(value);
   const out: { [key: string]: Json } = {};
-  for (const key of Object.keys(value).sort(byCodePoint)) {
+  for (const key of Object.keys(value).sort(byCodeUnit)) {
     const v = canonByDef((value as Record<string, unknown>)[key], defs[key]);
     if (v !== undefined) out[key] = v;
   }
@@ -88,7 +94,7 @@ function canonFields(value: unknown, defs: Record<string, PropDef>): Json | unde
 
 function canonSetOfIds(value: unknown): Json | undefined {
   if (!Array.isArray(value)) return canonUnknown(value);
-  const items = [...new Set(value as string[])].sort(byCodePoint);
+  const items = [...new Set(value as string[])].sort(byCodeUnit);
   return items.length === 0 ? undefined : items;
 }
 
@@ -104,7 +110,7 @@ function ordered(
     const v = (special[key] ?? canonUnknown)(record[key]);
     if (v !== undefined) out[key] = v;
   }
-  for (const key of Object.keys(record).filter((k) => !known.has(k)).sort(byCodePoint)) {
+  for (const key of Object.keys(record).filter((k) => !known.has(k)).sort(byCodeUnit)) {
     const v = canonUnknown(record[key]);
     if (v !== undefined) out[key] = v;
   }
@@ -141,7 +147,7 @@ export function canonProject(record: Record<string, unknown>): { [key: string]: 
 
 // Eine .jsonl-Datei: Zeilen aufsteigend nach id, LF, abschliessendes LF.
 export function serializeLines(records: Array<{ [key: string]: Json }>): string {
-  const sorted = [...records].sort((a, b) => byCodePoint(String(a.id), String(b.id)));
+  const sorted = [...records].sort((a, b) => byCodeUnit(String(a.id), String(b.id)));
   return sorted.map((r) => JSON.stringify(r)).join('\n') + (sorted.length > 0 ? '\n' : '');
 }
 
