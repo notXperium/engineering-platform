@@ -57,10 +57,10 @@ Die Pakete passen zusammen: React 19 mit React Flow, TanStack, Radix, cmdk, zust
 2. **Electron** unterstützt nur die drei neuesten Hauptversionen und bringt etwa alle acht Wochen eine neue. Version 46 ist für den 05.01.2027 geplant. Jede Stufe beginnt deshalb mit der Frage, ob Electron nachgezogen wird.
 3. **elkjs** steht unter EPL-2.0. Unverändert mitliefern ist erlaubt, wenn Lizenztext und Bezugsquelle beiliegen. Der eigene Code bleibt davon unberührt.
 4. **cmdk** hatte 2026 keine Veröffentlichung. Es ist klein und stabil. Die Befehlspalette wird so gekapselt, dass eine eigene Lösung auf Basis von Radix sie ersetzen kann.
-5. **dugite** liefert Git 2.56.1 und Git LFS 3.8.1 für alle Zielsysteme mit. Das vergrößert die Anwendung um 44 bis 68 MB je System. Git ist ein eigenständiges Programm unter GPL-2.0: Lizenztext und Hinweis auf den Quellcode gehören in die Lizenzliste der Anwendung. Erst ab v0.1c nötig.
+5. **dugite** liefert Git 2.56.1 und Git LFS 3.8.1 für alle Zielsysteme mit; im Versuch 2 auf Linux, macOS und Windows bestätigt. Gepackt sind das 44 bis 68 MB je System, entpackt 110 bis 158 MB. Der größte Teil davon ist ein Zusatzprogramm für Anmeldungen, das die Anwendung nicht braucht; ob es sich beim Verpacken weglassen lässt, prüft v0.1c. Git ist ein eigenständiges Programm unter GPL-2.0: Lizenztext und Hinweis auf den Quellcode gehören in die Lizenzliste der Anwendung. Erst ab v0.1c nötig.
 6. **Octokit** gibt es nur als ES-Modul. Der Bau ist von Anfang an auf ES-Module ausgerichtet.
 7. **`@parcel/watcher`** bringt fertige Binärdateien je System mit. Sie müssen beim Verpacken außerhalb des Archivs der Anwendung liegen. Erst ab v0.1b nötig.
-8. **fast-check 5** ist erst am 16.12.2026 erschienen. Fällt beim Aufsetzen etwas auf, bleibt es bei 4.x.
+8. **fast-check 5** ist erst am 16.12.2026 erschienen. Der Versuch 2 hat damit gearbeitet; es läuft. Eine Falle: `fc.assert` liefert jetzt ein Versprechen und muss abgewartet werden (siehe Teststrategie, Regel 8).
 9. **Playwright** nennt die Electron-Unterstützung „experimentell“. Tests der ganzen Anwendung bleiben deshalb wenige (siehe Teststrategie).
 10. **electron-vite** pflegt eine einzelne Person. Ausweg ohne Umbau: drei eigene Vite-Konfigurationen für Hauptprozess, Brücke und Fenster.
 11. **Automatisches Update** auf dem Mac setzt eine signierte und notarisierte Anwendung voraus, also ein Entwicklerkonto bei Apple. Für Testversionen entfällt es (siehe `docs/testversionen.md`).

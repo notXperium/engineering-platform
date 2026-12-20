@@ -132,3 +132,4 @@ Im privaten Repository sind die Läufe bei GitHub begrenzt, und Mac-Minuten sind
 5. Tests schreiben nie in das echte Datenverzeichnis der Anwendung. Sie nutzen ein eigenes temporäres Verzeichnis.
 6. Ein Test, der nur auf einem Betriebssystem fehlschlägt, wird nicht abgeschaltet, sondern behoben oder mit Begründung in `docs/STATUS.md` als offener Punkt geführt.
 7. Nach jedem Zusammenführen läuft die gesamte Testreihe.
+8. Jeder Eigenschaftstest wartet auf sein Ergebnis (`await fc.assert(…)`). In fast-check 5 liefert `fc.assert` ein Versprechen; ohne das Warten meldet der Testläufer „bestanden“, obwohl die Eigenschaft verletzt ist. Das ist im Versuch 2 wirklich passiert. Ein eigener Test mit einer absichtlich verletzten Eigenschaft belegt dauerhaft, dass ein Verstoß den Lauf scheitern lässt.
