@@ -1,6 +1,6 @@
 # Aufbau des Codes
 
-Stand: Entwurf der Architektur-Sitzung (Stufe 0). Dieser Aufbau gilt ab dem ersten Arbeitspaket von v0.1a. Jede Abweichung wird hier nachgetragen und dem Nutzer gemeldet (Entscheidung 31).
+Stand: Ergebnis der Architektur-Sitzung (Stufe 0), vom Nutzer freigegeben am 20.12.2026. Dieser Aufbau gilt ab dem ersten Arbeitspaket von v0.1a. Jede Abweichung wird hier nachgetragen und dem Nutzer gemeldet (Entscheidung 31).
 
 ## 1. Schichten und Richtung
 

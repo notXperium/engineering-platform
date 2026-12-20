@@ -1,6 +1,6 @@
 # Teststrategie
 
-Stand: Entwurf der Architektur-Sitzung (Stufe 0).
+Stand: Ergebnis der Architektur-Sitzung (Stufe 0), vom Nutzer freigegeben am 20.12.2026.
 
 ## 1. Warum Tests hier mehr tragen als sonst
 
@@ -116,13 +116,13 @@ Vorschläge, gemessen am großen Projekt. Die Werte werden mit den ersten Messun
 
 Die Werte für den Systemgraph stammen aus dem Versuch 1 (`docs/spikes/01-graph-editor.md`). Zwei Hinweise dazu:
 
-- Die Rechner von GitHub haben keine Grafikkarte, und der Intel-Mac dort zeigt nur rund 30 Bilder je Sekunde. Die Grenzen für die Bildzeit werden deshalb auf Linux, Windows und dem Mac mit Apple-Chip geprüft. Auf dem Intel-Mac läuft die Messung mit, zählt aber nicht als Fehler.
+- Die Rechner von GitHub haben keine Grafikkarte. Die Grenzen für die Bildzeit werden auf Linux, Windows und dem Mac mit Apple-Chip geprüft. Auf einem Intel-Mac wird nicht gemessen: Der Nutzer hat einen Mac mit Apple-Chip (M3), und der Intel-Mac von GitHub zeigt ohnehin nur rund 30 Bilder je Sekunde.
 - Bildzeiten fallen auf Vielfache von 16,7 ms. Eine Grenze von 20 ms heißt: Im Normalfall fällt kein Bild aus. 33,4 ms heißt: Höchstens jedes zweite fällt aus.
 - Die Grenze für 150 Kästen im großen Projekt gilt mit der Regel für Linien an zugeklappten Subsystemen (`01-datenschema.md`, Abschnitt 7.6). Ohne die Regel hat der Versuch sie verfehlt (bis 33 ms beim Zoomen, 1.563 Linien), mit ihr gehalten (17 ms, 391 Linien). Das Messprogramm des Versuchs (`docs/spikes/code/graph/bench/`) ist die Vorlage für diesen Test.
 
 ## 7. Wo die Tests laufen
 
-Entscheidung des Nutzers (Freigabe, Punkt 10, Möglichkeit C): Das Repository bleibt privat, bei GitHub ist ein Zahlungsmittel hinterlegt, und der Mac ist der wichtigste Rechner des Nutzers.
+Entscheidung des Nutzers (Freigabe, Punkt 10, Möglichkeit C, und Fragen F1 und F2): Das Repository bleibt privat. Der Mac ist der wichtigste Rechner des Nutzers; er hat einen Apple-Chip (M3), Läufe auf macOS nutzen deshalb Rechner mit Apple-Chip. Kosten über dem Freibetrag sind in Ordnung. Ein Zahlungsmittel ist bei GitHub noch nicht hinterlegt; der Nutzer hinterlegt es, sobald es nötig wird. Bis dahin halten die Läufe an, wenn der Freibetrag verbraucht ist.
 
 | Ort | Was | Wann |
 | --- | --- | --- |
@@ -137,7 +137,7 @@ Regeln für den Verbrauch:
 1. **Der Mac geht vor.** Muss gespart werden, entfällt zuerst ein Lauf auf Windows oder Linux, nie der Mac-Lauf beim Zusammenführen.
 2. Jeder Auftrag hat eine Zeitgrenze (`timeout-minutes`). Ein neuer Lauf bricht den laufenden desselben Zweigs ab (`concurrency` mit `cancel-in-progress`).
 3. Preise, Stand Dezember 2026: Linux 0,006, Windows 0,010, macOS 0,062 US-Dollar je Minute; 12 US-Dollar im Monat sind frei. Ein Bau der Testversion kostet rund 0,35 US-Dollar.
-4. Die leitende Sitzung rechnet am Ende jeder Stufe aus den Laufzeiten der Aufträge, was die Läufe gekostet haben, und trägt es in `docs/STATUS.md` ein. Ist der Freibetrag zu drei Vierteln verbraucht, meldet sie es dem Nutzer. Die Abrechnung selbst kann eine Sitzung nicht einsehen.
+4. Die leitende Sitzung rechnet am Ende jeder Stufe aus den Laufzeiten der Aufträge, was die Läufe gekostet haben, und trägt es in `docs/STATUS.md` ein. Ist der Freibetrag zu drei Vierteln verbraucht, meldet sie es dem Nutzer, damit er das Zahlungsmittel hinterlegen kann, bevor die Läufe anhalten. Die Abrechnung selbst kann eine Sitzung nicht einsehen.
 5. Die Ausgabengrenze bei GitHub setzt der Nutzer (`docs/testversionen.md`, Abschnitt 6). Keine Sitzung verlässt sich darauf, dass sie gesetzt ist: Regel 2 gilt immer.
 6. Messungen, die viele Minuten auf dem Mac brauchen und keinen privaten Code enthalten, dürfen weiter in einem öffentlichen Wegwerf-Repository laufen, wo sie nichts kosten.
 

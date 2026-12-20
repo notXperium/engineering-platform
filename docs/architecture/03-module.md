@@ -1,6 +1,6 @@
 # Schnittstelle der Module
 
-Stand: Entwurf der Architektur-Sitzung (Stufe 0). Genau für die Module der Stufe v0.1a, Grundriss für Fachmodule, Integrationen und KI.
+Stand: Ergebnis der Architektur-Sitzung (Stufe 0), vom Nutzer freigegeben am 20.12.2026. Genau für die Module der Stufe v0.1a, Grundriss für Fachmodule, Integrationen und KI.
 
 Ein Modul ist ein Paket, das dem Kern über eine feste Schnittstelle Beiträge liefert. Kernmodule, Fachmodule und Integrationen nutzen dieselbe Schnittstelle. Bis ein Berechtigungsmodell steht, werden alle Module mit der Anwendung gebaut; fremder Code wird nicht nachgeladen.
 

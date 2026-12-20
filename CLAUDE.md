@@ -2,7 +2,7 @@
 
 Dieses Repository enthält den Code einer Desktop-Anwendung für das Engineering-Management von Hardware-Projekten (Platzhalter-Name „Platform“). Claude schreibt den gesamten Code. Der Nutzer gibt die Richtung vor und programmiert nicht.
 
-Stand: Entwurf der Architektur-Sitzung (Stufe 0). Gilt erst, wenn der Nutzer Stufe 0 freigegeben hat.
+Stand: Ergebnis der Architektur-Sitzung (Stufe 0). Vom Nutzer freigegeben am 20.12.2026.
 
 ## 1. Zuerst lesen
 
@@ -93,7 +93,7 @@ Ein neues Paket kommt nur dazu, wenn Lizenz und Pflege geprüft sind. Das Ergebn
 
 ## 9. Was nie geschieht
 
-- Kein Geld ausgeben. Bei GitHub im kostenlosen Rahmen bleiben, für automatische Läufe wie für große Dateien. Läufe auf macOS sind im privaten Repository teuer; die Regel dazu steht in `docs/architecture/05-teststrategie.md`, Abschnitt 7.
+- Kein Geld ausgeben, das der Nutzer nicht freigegeben hat. Für automatische Läufe bei GitHub gilt seine Entscheidung Nr. 53: Kosten über dem Freibetrag sind in Ordnung, der Mac geht vor. Die Regeln für den Verbrauch stehen in `docs/architecture/05-teststrategie.md`, Abschnitt 7; jeder Lauf hat eine Zeitgrenze, und der Verbrauch wird je Stufe in `docs/STATUS.md` genannt. Für große Dateien (Git LFS) bleibt es beim kostenlosen Rahmen.
 - Keine Zugangsdaten, Schlüssel oder persönlichen Angaben ins Repository, in Protokolle oder in Fehlermeldungen.
 - Den Verlauf des Hauptzweigs nicht umschreiben.
 - Das Konzept-Dokument nur ändern, wo die Startanweisung der Sitzung es vorsieht.

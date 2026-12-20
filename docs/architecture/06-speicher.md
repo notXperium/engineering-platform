@@ -1,6 +1,6 @@
 # Speicher, Dateien und Abgleich
 
-Stand: Entwurf der Architektur-Sitzung (Stufe 0). Abschnitt 1 bis 7 sind genau für v0.1a. Abschnitt 8 ist der Grundriss für Dateien (v0.1b), Abschnitt 9 der Grundriss für den Abgleich mit GitHub (v0.1c). Die Grundrisse stützen sich auf die Versuche in `docs/spikes/`.
+Stand: Ergebnis der Architektur-Sitzung (Stufe 0), vom Nutzer freigegeben am 20.12.2026. Abschnitt 1 bis 7 sind genau für v0.1a. Abschnitt 8 ist der Grundriss für Dateien (v0.1b), Abschnitt 9 der Grundriss für den Abgleich mit GitHub (v0.1c). Die Grundrisse stützen sich auf die Versuche in `docs/spikes/`.
 
 ## 1. Wo ein Projekt liegt
 

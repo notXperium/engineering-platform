@@ -1,6 +1,6 @@
 # Architektur
 
-Stand: Entwurf der Architektur-Sitzung (Stufe 0) vom 19. und 20.12.2026. Alles hier ist Entwurf, bis der Nutzer es freigibt. Die offenen Zustimmungen stehen in `docs/freigabe.md`.
+Stand: Ergebnis der Architektur-Sitzung (Stufe 0) vom 19. und 20.12.2026. Der Nutzer hat es am 20.12.2026 freigegeben. Was er dabei entschieden hat, steht in `docs/freigabe.md`.
 
 ## Wozu diese Dateien da sind
 

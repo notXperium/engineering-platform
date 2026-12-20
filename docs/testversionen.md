@@ -1,6 +1,6 @@
 # Testversionen für Mac und Windows
 
-Stand: Entwurf der Architektur-Sitzung (Stufe 0) vom 20.12.2026. Der Weg wurde mit einer kleinen Probe-Anwendung wirklich durchlaufen. Was nur an einem echten Mac oder PC prüfbar ist, steht in Abschnitt 5.
+Stand: Ergebnis der Architektur-Sitzung (Stufe 0) vom 20.12.2026, vom Nutzer am selben Tag freigegeben. Der Weg wurde mit einer kleinen Probe-Anwendung wirklich durchlaufen. Was nur an einem echten Mac oder PC prüfbar ist, steht in Abschnitt 5.
 
 Der erste Teil ist für den Nutzer geschrieben, der zweite für die Sitzungen, die bauen.
 
@@ -16,10 +16,7 @@ Das kostet kein Geld und braucht kein Entwicklerkonto.
 ## 2. So öffnest du eine Testversion auf dem Mac
 
 1. Öffne im Browser das Repository `engineering-platform` bei GitHub. Du musst angemeldet sein. Klicke rechts auf **Releases**.
-2. Lade die passende Datei:
-   - Mac mit Apple-Chip: die Datei mit **arm64** im Namen.
-   - Mac mit Intel-Prozessor: die Datei mit **x64** im Namen.
-   - Welchen du hast, steht unter Apfel-Menü → „Über diesen Mac“.
+2. Lade die Datei mit **arm64** im Namen. Sie ist für Macs mit Apple-Chip, also auch für deinen M3. Eine Fassung für Intel-Macs wird nicht mehr gebaut.
 3. Öffne die geladene Datei im Ordner „Downloads“ mit einem Doppelklick. Es entsteht das Programm. Ziehe es in den Ordner „Programme“.
 4. Starte das Programm mit einem Doppelklick. Es erscheint eine Meldung, dass es nicht geöffnet wurde, weil Apple es nicht prüfen konnte. Klicke auf **Fertig**. Wähle nicht „In den Papierkorb legen“.
 5. Öffne Apfel-Menü → **Systemeinstellungen** → **Datenschutz & Sicherheit** und scrolle nach unten zum Abschnitt „Sicherheit“.
@@ -83,13 +80,13 @@ Ist das Guthaben aufgebraucht und bei GitHub kein Zahlungsmittel hinterlegt, lau
 
 Das Guthaben teilen sich der Bau der Testversionen und die automatischen Tests. Vor allem Tests auf dem Mac verbrauchen es.
 
-**Deine Entscheidung vom 20.12.2026** (Freigabe, Punkt 10, Möglichkeit C): Das Repository bleibt privat, und du hinterlegst bei GitHub ein Zahlungsmittel. Der Mac wird nicht sparsamer getestet, weil du die Anwendung vor allem dort nutzt. Du kannst jederzeit eine Testversion verlangen.
+**Deine Entscheidung vom 20.12.2026** (Freigabe, Punkt 10, Möglichkeit C, und deine Antwort auf Frage F2): Das Repository bleibt privat. Der Mac wird nicht sparsamer getestet, weil du die Anwendung vor allem dort nutzt. Du kannst jederzeit eine Testversion verlangen. Ein Zahlungsmittel ist noch nicht hinterlegt; du hinterlegst es, sobald es nötig wird. Die leitende Sitzung sagt dir Bescheid, wenn drei Viertel des Freibetrags verbraucht sind.
 
-Was über den Freibetrag hinausgeht, wird dann abgerechnet. Wie viel das ist, lässt sich erst mit v0.1a messen. Geschätzt: in einem Monat mit viel Bauarbeit zwischen nichts und rund 15 US-Dollar.
+Ist ein Zahlungsmittel hinterlegt, wird abgerechnet, was über den Freibetrag hinausgeht. Wie viel das ist, lässt sich erst mit v0.1a messen. Geschätzt: in einem Monat mit viel Bauarbeit zwischen nichts und rund 15 US-Dollar.
 
-### Einmal zu tun: Zahlungsmittel und Ausgabengrenze
+### Wenn es nötig wird: Zahlungsmittel und Ausgabengrenze
 
-Das kann nur der Inhaber des GitHub-Kontos. Es dauert etwa fünf Minuten und ist vor Beginn von v0.1a nötig. Die Namen der Schaltflächen stammen aus der Anleitung von GitHub, Stand 20.12.2026.
+Das kann nur der Inhaber des GitHub-Kontos. Es dauert etwa fünf Minuten. Nötig wird es erst, wenn der Freibetrag in einem Monat nicht reicht. Die Namen der Schaltflächen stammen aus der Anleitung von GitHub, Stand 20.12.2026.
 
 **Zahlungsmittel:**
 
@@ -130,7 +127,7 @@ Gebaut wird mit `electron-builder`. Diese Einstellungen sind im Probelauf belegt
 mac:
   target:
     - target: zip
-      arch: [arm64, x64]
+      arch: [arm64]        # Der Nutzer hat einen Mac mit Apple-Chip (M3). Für Intel-Macs: x64 ergänzen
   identity: "-"            # ad-hoc-Signatur. Ohne diese Zeile signiert electron-builder gar nicht
   hardenedRuntime: false   # nötig bei ad-hoc-Signatur
   gatekeeperAssess: false
@@ -165,7 +162,7 @@ Der Selbsttest ist ein Startargument der Anwendung: Fenster öffnen, eine Zeile 
 
 - Der Kontext `runner` ist in `env` auf der obersten Ebene eines Workflows nicht erlaubt.
 - `spctl --assess` endet für eine nicht geprüfte Anwendung mit Fehlercode 3. Der Schritt braucht `set +e`, sonst bricht der Auftrag ab.
-- Ein Start der Intel-Fassung über Rosetta auf dem Apple-Chip-Runner scheiterte in einem von drei Läufen. Die Intel-Fassung wird deshalb auf einem Intel-Runner (`macos-15-intel`) gestartet, nicht über Rosetta.
+- Nur falls die Intel-Fassung wieder gebraucht wird: Ihr Start über Rosetta auf dem Apple-Chip-Runner scheiterte in einem von drei Läufen. Sie wird dann auf einem Intel-Runner (`macos-15-intel`) gestartet, nicht über Rosetta.
 - Der Windows-Installer ist zwischen zwei Läufen nicht bitgleich. Prüfsummen eignen sich nicht, um Läufe zu vergleichen.
 
 ## Tests für die Abnahme

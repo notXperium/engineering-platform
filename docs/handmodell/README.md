@@ -1,6 +1,6 @@
 # Beispielprojekt (Handmodell)
 
-Stand: Entwurf der Architektur-Sitzung (Stufe 0). Die Wahl der Vorlage ist vorläufig, der Nutzer bestätigt sie.
+Stand: Ergebnis der Architektur-Sitzung (Stufe 0). Der Nutzer hat die Vorlage am 20.12.2026 bestätigt.
 
 Das Beispielprojekt ist der Maßstab für die Tests und für die Abnahme jeder Stufe. Es bildet ein echtes, öffentlich dokumentiertes Gerät ab.
 

@@ -1,6 +1,6 @@
 # Klärungen: „Für die Architektur-Sitzung“ und „Ungeprüft“
 
-Stand: Entwurf der Architektur-Sitzung (Stufe 0). Zu jedem Punkt der beiden Listen aus dem Konzept steht hier eine Antwort oder ein Vorschlag mit Begründung. Alles ist vorläufig, bis der Nutzer es freigibt. Was seine Zustimmung braucht, steht zusätzlich in `docs/freigabe.md`.
+Stand: Ergebnis der Architektur-Sitzung (Stufe 0), vom Nutzer freigegeben am 20.12.2026. Zu jedem Punkt der beiden Listen aus dem Konzept steht hier eine Antwort oder ein Vorschlag mit Begründung. Was die Zustimmung des Nutzers brauchte und wie er entschieden hat, steht in `docs/freigabe.md`.
 
 Reihenfolge und Wortlaut der Punkte folgen dem Konzept.
 

@@ -1,6 +1,6 @@
 # Befehle, Ereignisse und Protokoll
 
-Stand: Entwurf der Architektur-Sitzung (Stufe 0). Feldgenau für v0.1a, Grundriss für später.
+Stand: Ergebnis der Architektur-Sitzung (Stufe 0), vom Nutzer freigegeben am 20.12.2026. Feldgenau für v0.1a, Grundriss für später.
 
 Verbindliche Regel 1 des Konzepts: Jede Änderung am Modell ist ein Befehl. Daraus entstehen Undo/Redo, Änderungsübersicht und Testbarkeit. Oberfläche, KI, Importer und Module nutzen denselben Weg.
 

@@ -1,8 +1,6 @@
-# Freigabe: Was deine Zustimmung braucht
+# Freigabe: Was deine Zustimmung brauchte
 
-Stand: 20.12.2026, Entwurf der Architektur-Sitzung (Stufe 0).
-
-Nichts in diesem Zweig ist festgelegt, bevor du zugestimmt hast. Diese Liste nennt alles, was deine Zustimmung braucht.
+Stand: 20.12.2026. **Der Nutzer hat Stufe 0 am 20.12.2026 vollständig freigegeben.** Diese Datei ist das Protokoll der Freigabe: was vorgelegt wurde und wie entschieden ist. Die Texte der Punkte stehen so da, wie sie vorgelegt wurden.
 
 - **Teil 1:** 14 Punkte, die sich später nur schwer ändern lassen oder die du selbst entscheiden sollst. Wir gehen sie einzeln durch, das Wichtigste zuerst.
 - **Teil 2:** 3 Fragen, die nur du beantworten kannst.
@@ -15,6 +13,21 @@ Zu jedem Punkt in Teil 1 steht: worum es geht, welche Möglichkeiten es gibt, me
 
 | Teil | Stand am 20.12.2026 |
 | --- | --- |
+| Teil 1, Punkte 1 bis 9 und 11 bis 14 | **Zugestimmt**, jeweils Möglichkeit A |
+| Teil 1, Punkt 10 | **Zugestimmt, Möglichkeit C:** Das Repository bleibt privat, Kosten über dem Freibetrag sind in Ordnung, der Mac geht vor |
+| Teil 2, F1 | **Beantwortet:** Der Mac hat einen M3-Chip, also einen Apple-Chip. Die Windows-Version ist nicht genannt |
+| Teil 2, F2 | **Beantwortet:** Bei GitHub ist kein Zahlungsmittel hinterlegt. Der Nutzer hinterlegt es schnell, wenn es nötig wird |
+| Teil 2, F3 | **Beantwortet:** Nein, die Probe-Testversion wird jetzt nicht ausprobiert |
+| Teil 3, L1 bis L39 | **Zugestimmt** als Ganzes |
+| Teil 4 | **Zugestimmt:** Zusammenführen in den Hauptzweig und Eintragen ins Konzept-Dokument |
+
+Was aus den Antworten zu Teil 2 folgt:
+
+- **F1:** Testversionen für den Mac werden nur noch für den Apple-Chip gebaut. Die Fassung für Intel-Macs entfällt; sie lässt sich mit einer Zeile wieder einschalten. Tests auf dem Mac laufen auf Rechnern mit Apple-Chip. Für Windows bleibt die Annahme: übliche PCs mit 64 Bit.
+- **F2:** Solange kein Zahlungsmittel hinterlegt ist, halten die automatischen Läufe an, sobald der Freibetrag von 12 US-Dollar im Monat verbraucht ist. Es kostet dann nichts. Die leitende Sitzung meldet sich, wenn drei Viertel verbraucht sind; dann entscheidet der Nutzer, ob er das Zahlungsmittel hinterlegt. Die Schritte stehen in `docs/testversionen.md`, Abschnitt 6.
+- **F3:** Das Öffnen einer Testversion am echten Mac wird mit der ersten Testversion von v0.1a geprüft. Bis dahin ist dieser eine Schritt unbestätigt.
+
+--- | --- |
 | Teil 1, Punkte 1 bis 9 und 11 bis 14 | **Zugestimmt**, jeweils Möglichkeit A |
 | Teil 1, Punkt 10 | **Zugestimmt, Möglichkeit C:** Das Repository bleibt privat, und bei GitHub wird ein Zahlungsmittel hinterlegt |
 | Teil 2, Fragen F1 bis F3 | Offen. F2 hat sich durch Punkt 10 geändert |
@@ -198,7 +211,7 @@ Was daraus folgt:
 1. Das Repository bleibt privat.
 2. Der Mac geht vor: Tests auf dem Mac werden nicht eingespart (`05-teststrategie.md`, Abschnitt 7).
 3. Du kannst jederzeit eine Testversion verlangen, nicht nur am Ende einer Stufe.
-4. Zu tun für dich, einmal und vor Beginn von v0.1a: bei GitHub ein Zahlungsmittel hinterlegen und eine Ausgabengrenze setzen. Die Schritte stehen in `docs/testversionen.md`, Abschnitt 6. Das kann nur der Inhaber des Kontos.
+4. Zu tun für dich, sobald es nötig wird (deine Antwort auf F2): bei GitHub ein Zahlungsmittel hinterlegen und eine Ausgabengrenze setzen. Die Schritte stehen in `docs/testversionen.md`, Abschnitt 6. Das kann nur der Inhaber des Kontos. Bis dahin halten die Läufe an, wenn der Freibetrag verbraucht ist.
 5. Eine Sache zur Rechnung: Die 12 US-Dollar teilen sich Testversionen und automatische Tests. 34 Testversionen im Monat sind es nur, wenn sonst nichts läuft. In einem Monat, in dem viel gebaut wird, verbrauchen die Tests einen guten Teil davon. Was dann darüber hinaus anfällt, ist geschätzt und nicht gemessen: zwischen nichts und rund 15 US-Dollar im Monat. Die Ausgabengrenze aus Schritt 4 deckelt das sicher.
 
 **Worum es geht:** Am Ende jeder Stufe wird die Anwendung bei GitHub gebaut. Du lädst sie von der Seite „Releases“ deines Repositorys und bestätigst beim ersten Öffnen einmal eine Warnung. Das wurde mit einer Probe-Anwendung durchlaufen und funktioniert.
@@ -357,6 +370,8 @@ Diese Punkte lassen sich später ohne großen Aufwand ändern. Ich lege sie dir 
 ---
 
 ## Teil 4: Was nach deinem Ja geschieht
+
+**Zugestimmt am 20.12.2026.** Ausgeführt am selben Tag; der Stand steht in `docs/STATUS.md`.
 
 1. Ich führe den Zweig `stufe-0` in den Hauptzweig zusammen.
 2. Ich trage im Konzept-Dokument ein:

@@ -1,6 +1,6 @@
 # Datenschema und Dateiformat
 
-Stand: Entwurf der Architektur-Sitzung (Stufe 0), Formatversion 1. Feldgenau für alles, was v0.1a und das Beispielprojekt brauchen. Spätere Stufen stehen als Grundriss in Abschnitt 11.
+Stand: Ergebnis der Architektur-Sitzung (Stufe 0), vom Nutzer freigegeben am 20.12.2026. Formatversion 1. Feldgenau für alles, was v0.1a und das Beispielprojekt brauchen. Spätere Stufen stehen als Grundriss in Abschnitt 11.
 
 Bezeichner in den Dateien sind englisch. Dieses Dokument erklärt sie deutsch. Die maschinenlesbare Fassung des Schemas liegt in `tools/handmodell-check/src/schema.ts`; sie prüft das Beispielprojekt in `docs/handmodell/`. Weichen Text und Code voneinander ab, ist das ein Fehler, der sofort behoben wird.
 

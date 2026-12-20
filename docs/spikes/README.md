@@ -1,10 +1,10 @@
 # Technische Versuche der Stufe 0
 
-Stand: 20.12.2026. Entwurf der Architektur-Sitzung.
+Stand: 20.12.2026. Ergebnis der Architektur-Sitzung, vom Nutzer am selben Tag freigegeben.
 
 Drei Versuche sollten vor dem Bau klären, ob die kritischen Stellen der Technik tragen. Zu jedem Versuch hat die Sitzung eine Messgröße und einen Zielwert vorgeschlagen, auf Linux, Mac und Windows über GitHub gemessen und die Berichte der Agenten selbst nachgeprüft. Dazu kommt ein Probelauf für den Bau der Testversionen.
 
-Die Zielwerte sind Vorschläge. Sie stehen in `docs/freigabe.md`, Punkt 14, zur Zustimmung.
+Die Zielwerte hat der Nutzer am 20.12.2026 bestätigt (`docs/freigabe.md`, Punkt 14).
 
 ## Ergebnis auf einen Blick
 
