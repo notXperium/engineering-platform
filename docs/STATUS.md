@@ -24,13 +24,28 @@ Wer diese Sitzung nach einer Unterbrechung fortsetzt, liest zuerst diese Datei u
 
 | Nr. | Aufgabe | Stand |
 | --- | --- | --- |
-| 1 | Pakete prüfen, „Ungeprüft“ klären | Recherche fertig (Pakete, GitHub, KI und Fusion). Stichproben selbst nachgeprüft. Einarbeiten in `docs/architecture/07-pakete.md` und `08-klaerungen.md` offen |
-| 2 | Liste „Für die Architektur-Sitzung“ klären | Recherche fertig (Anbindungen, Hilfsdateien). `08-klaerungen.md` offen |
-| 3 | Datenschema, Befehle, Module, Code-Aufbau, Tests, Regeln | Entwurf steht: `01-datenschema.md`, `02-befehle.md`, `03-module.md`, `04-code-aufbau.md`, `05-teststrategie.md`. Offen: `06-speicher.md`, `README.md`, `CLAUDE.md`, Gegenprüfung durch einen zweiten Agenten |
-| 4 | Drei technische Versuche | Drei Agenten arbeiten: Graph-Editor, Synchronisation mit LFS, umbenannte Dateien. Ergebnisse noch offen |
-| 5 | Beispielprojekt | Vorlage vorläufig gewählt: Tangara (offener Musikplayer). Als Probedaten modelliert: 60 Objekte, 110 Verknüpfungen in `docs/handmodell/projekt/`, geprüft mit `tools/handmodell-check`. Offen: `docs/handmodell/README.md` mit Quelle, Lizenz und Befunden |
-| 6 | Testversionen für Mac und Windows | Recherche fertig. Ein Agent baut den Weg probeweise im Wegwerf-Repository nach (Zweig `spike-testbuild`). `docs/testversionen.md` offen |
-| 7 | Arbeitspakete für v0.1a | Offen, folgt nach Aufgabe 3 |
+| 1 | Pakete prüfen, „Ungeprüft“ klären | Fertig im Entwurf: `docs/architecture/07-pakete.md`, `08-klaerungen.md` Teil 2 |
+| 2 | Liste „Für die Architektur-Sitzung“ klären | Fertig im Entwurf: `08-klaerungen.md` Teil 1, alle 32 Punkte. Punkte 12, 15, 16, 25, 26 werden nach den Versuchen um Messwerte ergänzt |
+| 3 | Datenschema, Befehle, Module, Code-Aufbau, Tests, Regeln | Fertig im Entwurf: `01` bis `08`, `README.md`, `CLAUDE.md`. Offen: Gegenprüfung durch einen zweiten Agenten, Einarbeiten der Versuche in `06-speicher.md` |
+| 4 | Drei technische Versuche | Agenten arbeiten weiter (siehe Unterbrechung unten). Graph: Messaufbau steht lokal. Sync: lokal in Arbeit. Umbenennen: ein Lauf auf allen Systemen liegt vor. Ergebnisse nach `docs/spikes/` offen |
+| 5 | Beispielprojekt | Fertig im Entwurf: `docs/handmodell/` mit Probedaten, Quelle, Lizenz, Befunden |
+| 6 | Testversionen für Mac und Windows | Probelauf im Wegwerf-Repository hat einmal Erfolg gemeldet (Lauf 50556693625). Agent wertet aus. `docs/testversionen.md` offen |
+| 7 | Arbeitspakete für v0.1a | Fertig im Entwurf: `docs/plan/v0.1a.md` |
+| – | `docs/freigabe.md` | Offen, entsteht aus allen Entwürfen |
+| – | `docs/design.md` | Angelegt. Der Abschnitt „Designkonzept“ steht noch nicht im Konzept-Dokument |
+
+### Unterbrechung am 20.12.2026 gegen 01:00 UTC
+
+Das Nutzungslimit des Kontos war erreicht. Vier Agenten wurden mitten in der Arbeit beendet (drei Versuche, Probelauf der Testversion). Ihre Arbeitsverzeichnisse blieben erhalten. Nach dem Zurücksetzen des Limits um 01:40 UTC wurden alle vier fortgesetzt, mit der Bitte, sparsam zu arbeiten und Zwischenstände zu committen. Folge für den Rest der Sitzung: weniger Agenten zugleich, Gegenprüfungen einzeln.
+
+Agenten, die bei einer weiteren Unterbrechung fortzusetzen sind (Arbeitsverzeichnis, Zweig im Wegwerf-Repository):
+
+| Aufgabe | Verzeichnis | Zweig |
+| --- | --- | --- |
+| Versuch 1 Graph-Editor | `/home/user/work/spikes/graph` | `spike-graph` |
+| Versuch 2 Synchronisation | `/home/user/work/spikes/sync` | `spike-sync` |
+| Versuch 3 Umbenannte Dateien | `/home/user/work/spikes/rename` | `spike-rename` |
+| Probelauf Testversion | `/home/user/work/spikes/testbuild` | `spike-testbuild` |
 
 ### Berichte der Agenten (Rohmaterial, außerhalb des Repositorys)
 
