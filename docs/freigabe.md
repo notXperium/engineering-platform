@@ -27,14 +27,6 @@ Was aus den Antworten zu Teil 2 folgt:
 - **F2:** Solange kein Zahlungsmittel hinterlegt ist, halten die automatischen Läufe an, sobald der Freibetrag von 12 US-Dollar im Monat verbraucht ist. Es kostet dann nichts. Die leitende Sitzung meldet sich, wenn drei Viertel verbraucht sind; dann entscheidet der Nutzer, ob er das Zahlungsmittel hinterlegt. Die Schritte stehen in `docs/testversionen.md`, Abschnitt 6.
 - **F3:** Das Öffnen einer Testversion am echten Mac wird mit der ersten Testversion von v0.1a geprüft. Bis dahin ist dieser eine Schritt unbestätigt.
 
---- | --- |
-| Teil 1, Punkte 1 bis 9 und 11 bis 14 | **Zugestimmt**, jeweils Möglichkeit A |
-| Teil 1, Punkt 10 | **Zugestimmt, Möglichkeit C:** Das Repository bleibt privat, und bei GitHub wird ein Zahlungsmittel hinterlegt |
-| Teil 2, Fragen F1 bis F3 | Offen. F2 hat sich durch Punkt 10 geändert |
-| Teil 3, L1 bis L39 | Offen. L39 ist neu und folgt aus Punkt 10 |
-
-Solange Teil 2 und Teil 3 offen sind, bleibt der Zweig `stufe-0` ein Entwurf: nichts wird in den Hauptzweig zusammengeführt, und am Konzept-Dokument ändert sich nichts.
-
 ---
 
 ## Teil 1: Schwer umkehrbar oder deine Entscheidung

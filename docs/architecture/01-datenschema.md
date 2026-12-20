@@ -349,7 +349,7 @@ Beziehungstypen späterer Stufen stehen in Abschnitt 11.1.
 
 - Ein Interface ist vollständig, wenn es mindestens zwei Enden hat. Weniger Enden sind erlaubt, solange der Nutzer daran arbeitet, und erscheinen als Befund.
 - Zwei Enden zeichnet der Graph als Linie. Drei und mehr Enden zeichnet er als Knotenpunkt mit einer Linie je Ende. So lassen sich Bus und Stromschiene abbilden, ohne dass der Nutzer mehrere Einzelverbindungen pflegen muss.
-- Das Konzept sprach von „zwei Enden“. Ob mehr Enden nötig sind, zeigt das Beispielprojekt (Ergebnis in `docs/handmodell/README.md`).
+- Das Konzept sprach von „zwei Enden“. Das Beispielprojekt hat gezeigt, dass mehr Enden nötig sind (Ergebnis in `docs/handmodell/README.md`). Der Nutzer hat das am 20.12.2026 freigegeben (`docs/freigabe.md`, Punkt 3).
 
 ```json
 {"id":"01JFA7Q1ZB6M3X8N5E0R7TDK2C","type":"connects","source":"01JFA7P4H9S2V6C1Y8G3W5M0QA","target":"01JFA7M3K2Q8ZV5T9XH4B6N0RD","props":{"port":"HDMI IN","role":"sink"}}

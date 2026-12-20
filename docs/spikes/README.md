@@ -36,11 +36,11 @@ Die Zielwerte hat der Nutzer am 20.12.2026 bestätigt (`docs/freigabe.md`, Punkt
 | --- | --- | --- |
 | Wie viele Verknüpfungen in einem echten Projekt quer durch das Projekt laufen | Der Messfall ist künstlich (ein Fünftel quer). Davon hängt ab, wie viele Linien im Alltag zu zeichnen sind | Mit echten Projektdaten, frühestens in v0.1a |
 | Geschwindigkeit des Graphen auf echten Rechnern | Die Rechner von GitHub haben keine Grafikkarte. Die Werte sind eine untere Schranke | Mit der ersten Testversion auf Mac und PC des Nutzers |
-| Graph auf einem Intel-Mac | Der Rechner von GitHub zeigt nur rund 30 Bilder je Sekunde, gleich bei welcher Last | Nur nötig, wenn der Nutzer einen Intel-Mac hat (Frage F1 in `docs/freigabe.md`) |
+| Graph auf einem Intel-Mac | Der Rechner von GitHub zeigt nur rund 30 Bilder je Sekunde, gleich bei welcher Last | Entfällt: Der Mac des Nutzers hat einen Apple-Chip (M3, Antwort auf Frage F1 in `docs/freigabe.md`) |
 | Seltener Sonderfall beim Umbenennen | Vorschlag liegt vor (nachfragen statt annehmen), ist aber nicht gemessen | Abnahmepunkt in v0.1b |
 | Dateien im Gigabyte-Bereich beim Abgleich | Bewusst nicht gemessen, um den kostenlosen Speicher bei GitHub zu schonen | v0.1c, mit dem echten Projekt-Repository |
 | Absturz mitten im Zusammenführen | Der Schutz folgt aus dem Aufbau, ist aber nicht durch absichtliches Abbrechen geprüft | Abnahmepunkt in v0.1c |
-| Öffnen einer unsignierten Testversion | Geht nur an einem echten Mac und PC | Frage F3 in `docs/freigabe.md` |
+| Öffnen einer unsignierten Testversion | Geht nur an einem echten Mac und PC | Mit der ersten Testversion von v0.1a (Antwort auf Frage F3 in `docs/freigabe.md`) |
 
 ## Wie nachgeprüft wurde
 

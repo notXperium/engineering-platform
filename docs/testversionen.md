@@ -61,7 +61,7 @@ Der Probelauf lief auf Rechnern von GitHub, auf denen niemand klicken kann. Offe
 3. Die Meldung von Windows bei einem echten Download und ob bei dir die „Intelligente App-Steuerung“ eingeschaltet ist.
 4. Ob eine neue Testversion die Bestätigung jedes Mal erneut verlangt.
 
-Die Probe-Anwendung liegt noch als Entwurf im Wegwerf-Repository. Damit lässt sich der Weg schon vor v0.1a an deinen beiden Rechnern ausprobieren. Das dauert etwa zehn Minuten und ist der letzte Baustein, um diesen Weg zu bestätigen.
+Die Probe-Anwendung jetzt auszuprobieren hast du am 20.12.2026 abgelehnt (Freigabe, Frage F3). Diese Punkte werden deshalb mit der ersten Testversion von v0.1a geprüft.
 
 ## 6. Kosten und Grenzen
 

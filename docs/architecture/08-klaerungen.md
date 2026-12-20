@@ -98,7 +98,7 @@ Dazu: Eine Datei geht nur mit, wenn sie „fertig“ ist (`06-speicher.md`, Absc
 | 2 Abgleich | Bestandene Abläufe, verlorene Inhalte, ungefragt geladene Dateien, Zeit für das Zusammenführen | 16 von 16, 0, 0, unter 200 ms | Erreicht auf allen drei Systemen |
 | 3 Umbenannte Dateien | Falsche automatische Zuordnungen, Zeit beim Start | 0; höchstens 1 s bei 2.000 Dateien | Erreicht auf vier Systemen. Ein seltener Sonderfall ist offen und wird Abnahmepunkt von v0.1b |
 
-Die Zielwerte stehen in `docs/freigabe.md`, Punkt 14, zur Zustimmung.
+Der Nutzer hat die Zielwerte am 20.12.2026 freigegeben (`docs/freigabe.md`, Punkt 14).
 
 ### 13. Was die Anbindung je Programm über die Vorschau hinaus leistet
 

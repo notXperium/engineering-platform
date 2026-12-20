@@ -114,7 +114,7 @@ Vorschläge, gemessen am großen Projekt. Die Werte werden mit den ersten Messun
 | Systemgraph, erste Darstellung bei 500 sichtbaren Kästen | 1,5 s |
 | Automatische Anordnung von 500 sichtbaren Kästen, im Arbeiter | 2 s; das Fenster bleibt dabei bedienbar |
 
-Die Werte für den Systemgraph stammen aus dem Versuch 1 (`docs/spikes/01-graph-editor.md`). Zwei Hinweise dazu:
+Die Werte für den Systemgraph stammen aus dem Versuch 1 (`docs/spikes/01-graph-editor.md`). Drei Hinweise dazu:
 
 - Die Rechner von GitHub haben keine Grafikkarte. Die Grenzen für die Bildzeit werden auf Linux, Windows und dem Mac mit Apple-Chip geprüft. Auf einem Intel-Mac wird nicht gemessen: Der Nutzer hat einen Mac mit Apple-Chip (M3), und der Intel-Mac von GitHub zeigt ohnehin nur rund 30 Bilder je Sekunde.
 - Bildzeiten fallen auf Vielfache von 16,7 ms. Eine Grenze von 20 ms heißt: Im Normalfall fällt kein Bild aus. 33,4 ms heißt: Höchstens jedes zweite fällt aus.
