@@ -1,0 +1,280 @@
+# Klärungen: „Für die Architektur-Sitzung“ und „Ungeprüft“
+
+Stand: Entwurf der Architektur-Sitzung (Stufe 0). Zu jedem Punkt der beiden Listen aus dem Konzept steht hier eine Antwort oder ein Vorschlag mit Begründung. Alles ist vorläufig, bis der Nutzer es freigibt. Was seine Zustimmung braucht, steht zusätzlich in `docs/freigabe.md`.
+
+Reihenfolge und Wortlaut der Punkte folgen dem Konzept.
+
+## Teil 1: Liste „Für die Architektur-Sitzung“
+
+### 1. Kürzel wie REQ-012 können doppelt entstehen
+
+**Vorschlag:** Kürzel dienen nur der Anzeige. Je Präfix steht in `project.json` ein Zähler. Beim Zusammenführen zweier Rechner gilt das Maximum beider Zähler. Tragen danach zwei Objekte dasselbe Kürzel, behält das ältere seines, das jüngere bekommt die nächste freie Nummer. Die Anwendung nennt die Umnummerierung in der Zusammenfassung des Abgleichs.
+
+**Begründung:** Alle Verweise zeigen auf die `id`, also bricht nichts. Die Alternativen wären ein Präfix je Rechner (hässlich) oder Kürzel erst beim Sichern (unpraktisch). Einzelheiten: `01-datenschema.md`, Abschnitt 4.
+
+### 2. Verknüpfungen brauchen eine eigene Kennung
+
+**Vorschlag:** Jede Verknüpfung bekommt eine eigene `id` und eine eigene Zeile in `links.jsonl`, statt als Liste im Ausgangsobjekt zu stehen.
+
+**Begründung:** Zusammenführen, Varianten-Vermerk und Prüfmarkierung arbeiten dann auf einer Verknüpfung wie auf einem Objekt, ohne Sonderlogik. Einzelheiten und Nachteil: `01-datenschema.md`, Abschnitt 2. Schwer umkehrbar, steht in der Freigabe.
+
+### 3. Löschen: Zeile verschwindet oder Lösch-Vermerk
+
+**Vorschlag:** Die Zeile verschwindet. Es gibt keine Lösch-Vermerke.
+
+**Begründung:** Der Fall „hier gelöscht, dort geändert“ ist auch ohne Vermerk erkennbar, weil die Anwendung beim Zusammenführen immer drei Stände vergleicht: den gemeinsamen Ausgangsstand aus dem Verlauf und beide Seiten. Fehlt die Zeile auf einer Seite und ist sie auf der anderen geändert, ist das ein Konflikt. Vermerke würden die Dateien dauerhaft mit Gelöschtem füllen und jede Abfrage belasten. Gelöschtes holt der Nutzer über den Verlauf zurück. Damit eine Nummer nach dem Löschen nicht neu vergeben wird, gibt es die Zähler aus Punkt 1.
+
+Behandlung des Konflikts: In v0.1c hält die Anwendung an (Notausgang für das ganze Projekt, Entscheidung 29). Ab v0.4 fragt sie je Objekt: behalten oder löschen.
+
+### 4. Wo Bestätigungen von Prüfmarkierungen und das Änderungsprotokoll gespeichert werden
+
+**Vorschlag Bestätigungen:** An der Verknüpfung, im Feld `review`. Gespeichert wird, welchen Stand der beteiligten Objekte der Nutzer gesehen hat (ein kurzer Fingerabdruck), dazu Zeitpunkt, Art und Bemerkung. Die Markierung selbst wird nicht gespeichert, sondern aus dem Vergleich berechnet.
+
+**Begründung:** Das ist beim Abgleich zweier Rechner von selbst richtig und braucht keine Nachberechnung. Frühere Bestätigungen stehen im Verlauf der Zeile. Einzelheiten: `01-datenschema.md`, Abschnitt 11.2.
+
+**Vorschlag Änderungsprotokoll:** Es gibt keine eigene Protokolldatei. In der laufenden Sitzung hält der Kern die Änderungssätze für Undo. Über Sitzungen hinweg entsteht das Protokoll aus den Sicherungspunkten, durch Vergleich der Datendateien Zeile für Zeile.
+
+**Begründung:** Eine Protokolldatei wäre eine zweite Wahrheit neben den Daten und würde bei Änderungen von außen (KI-Werkzeug, Abgleich) lückenhaft. Der Vergleich der Stände erfasst alles. Einzelheiten: `02-befehle.md`, Abschnitt 5.
+
+### 5. Englische Bezeichner, Statuslisten, Datentypen, wirkungsrelevante Felder
+
+**Antwort:** Festgelegt in `01-datenschema.md`: Typen und Beziehungen in Abschnitt 7, 8 und 11.1, Bezeichner auf einen Blick in Abschnitt 13, Datentypen in Abschnitt 12, wirkungsrelevante Felder in Abschnitt 11.2. Feldgenau für v0.1a, als Vorschlag für spätere Stufen.
+
+### 6. Schutz vor Datenverlust und Checkpoint vor einer Migration in v0.1a und v0.1b
+
+**Vorschlag:** Bis v0.1c Sicherungskopien, kein lokales Git. Der Kern gibt eine Schnittstelle „Sicherungspunkt anlegen“ vor. In v0.1a und v0.1b erfüllt sie eine Kopie des Ordners `.platform/` in das Datenverzeichnis der Anwendung. Ab v0.1c erfüllt sie Git.
+
+**Begründung:**
+- Die verbindliche Regel 4 (Sicherungspunkt vor Migration) ist damit ab der ersten Stufe erfüllt.
+- v0.1a bleibt beim Thema Datenmodell. Git samt Verpackung für drei Systeme käme sonst als zweites großes Thema dazu.
+- Es gibt keine Git-Historie, die später umgeschrieben werden müsste (siehe Punkt 27).
+- Das Risiko von Git auf Mac und Windows wird trotzdem jetzt geprüft, im Versuch 2.
+
+Nachteil: Bis v0.1c gibt es keinen Verlauf. Der Nutzer arbeitet in dieser Zeit noch nicht ernsthaft mit der Anwendung. Einzelheiten: `06-speicher.md`. Steht in der Freigabe.
+
+### 7. Automatisches Sichern und das LFS-Kontingent
+
+**Vorschlag (v0.1c):**
+
+| Anlass | Was mitgeht |
+| --- | --- |
+| Sichern von Hand | alles |
+| Schließen des Projekts | alles |
+| Automatisch nach einer Pause | Datendateien, Textdateien und kleine Dateien immer. Eine große Datei (über Git LFS, größer als 5 MB) höchstens einmal je Stunde |
+
+Dazu: Eine Datei geht nur mit, wenn sie seit mindestens 5 Sekunden unverändert ist und keine Sperrdatei ihres Programms daneben liegt (Punkt 24). Die Anwendung zeigt vor dem Hochladen, wie viel Speicher die neue Fassung kostet, und warnt bei 70 % und 90 % des Kontingents.
+
+**Begründung:** Bei GitHub zählt jede Fassung in voller Größe, und nichts lässt sich einzeln löschen (belegt, siehe Teil 2, Punkt E). Eine CAD-Datei mit 50 MB, zweihundertmal gesichert, füllt das ganze kostenlose Kontingent. Die Stundenregel begrenzt das, ohne dass beim Wechsel des Rechners etwas fehlt, denn Schließen sichert alles. Die Zahlen sind leicht änderbar.
+
+### 8. Testversionen für Mac und Windows
+
+**Antwort:** Eigenes Dokument `docs/testversionen.md`, mit einem wirklich ausgeführten Probelauf.
+
+### 9. Anmeldung bei GitHub per Gerätecode
+
+**Antwort:** Ja, sie setzt eine bei GitHub registrierte App voraus, bei der „Device Flow“ eingeschaltet ist. Nötig ist dann nur eine öffentliche Kennung, kein Geheimnis.
+
+**Vorschlag:** Eine OAuth-App mit dem Recht `repo`. Der Nutzer registriert sie einmal in seinem eigenen GitHub-Konto, vor Beginn von v0.1c. Das sind etwa fünf Minuten, die leitende Sitzung führt ihn Schritt für Schritt. Neue OAuth-Apps müssen ab dem 05.01.2027 ablaufende Zugangsdaten verwenden (8 Stunden, Erneuerung bis 6 Monate); die Erneuerung wird von Anfang an eingebaut.
+
+**Begründung:** Die Alternativen sind eine GitHub-App (feinere Rechte, aber zusätzlich zu installieren und fehleranfälliger einzurichten) oder ein Zugangsschlüssel, den der Nutzer von Hand erzeugt und einfügt (rund 13 Klicks, Rechte müssen genau stimmen). Vergleich mit Quellen: Bericht des Agenten, zusammengefasst in Teil 2, Punkt E. Steht in der Freigabe, weil der Nutzer selbst etwas tun muss.
+
+### 10. Form der Befehle, ihre Körnung und das Protokoll
+
+**Antwort:** `02-befehle.md`.
+
+### 11. Teilung eines Moduls in eine Kern-Seite und eine Oberflächen-Seite
+
+**Antwort:** `03-module.md`, Abschnitt 1 bis 3. Integrationen haben zusätzlich eine Dienst-Seite.
+
+### 12. Messgröße und Zielwert der drei Versuche und wo gemessen wird
+
+**Antwort:** `docs/spikes/`. Gemessen wurde auf Linux in der Sitzung und auf macOS und Windows über automatische Läufe bei GitHub im öffentlichen Wegwerf-Repository.
+
+### 13. Was die Anbindung je Programm über die Vorschau hinaus leistet
+
+**Vorschlag:** Tabelle in `03-module.md`, Abschnitt 6. Grundlage ist eine Recherche mit Quellen zu jedem Programm. Wichtige Einzelbefunde:
+
+- KiCad: Der Projektname steht auch im Inhalt der Dateien, nicht nur im Dateinamen. Die Anwendung benennt ein KiCad-Projekt deshalb nie selbst um. Das Umbenennen geschieht in KiCad, die Anwendung erkennt es danach wieder.
+- FreeCAD: Das Vorschaubild steckt in der Datei, aber nur, wenn die Einstellung dafür in FreeCAD an ist.
+- Slicer: Druckzeit und Materialverbrauch stehen nicht in der Projektdatei, sondern erst im erzeugten Druckcode.
+- PlatformIO: Für den Bau gibt es keine maschinenlesbare Ausgabe, für Tests schon.
+
+### 14. Umfang von v0.1a im Einzelnen
+
+**Antwort:** `docs/plan/v0.1a.md`, Abschnitt „Umfang“. Kurz: sieben Objekttypen, neun Beziehungstypen, fünf Tabellen, der Systemgraph ohne Zustandsfarben und ohne Varianten-Umschalter, vier Navigationsbereiche.
+
+### 15. Lassen sich die großen Dateien später an einen anderen Speicherort umziehen?
+
+**Antwort:** Ja, ohne den Verlauf zu verlieren und ohne ihn umzuschreiben. Im Verlauf stehen nur Zeiger mit dem Hash des Inhalts. Wo die Inhalte liegen, ist eine Einstellung. Man überträgt alle Inhalte an den neuen Ort und ändert die Einstellung. Ein Agent hat das lokal mit zwei Speicherorten ausprobiert: Alle alten Fassungen blieben abrufbar, die Kennungen aller Sicherungspunkte blieben gleich. Versuch 2 wiederholt das auf allen drei Systemen (`docs/spikes/`).
+
+Zwei Einschränkungen: Der Platz bei GitHub wird erst frei, wenn das Repository dort gelöscht wird. Und was einmal ohne LFS im normalen Verlauf liegt, lässt sich nur durch Umschreiben des Verlaufs herausnehmen. Deshalb muss von Anfang an stimmen, welche Dateien über LFS laufen (siehe `06-speicher.md`).
+
+### 16. Führt die Anwendung in v0.1c nicht überlappende Änderungen schon selbst zusammen?
+
+**Vorschlag:** Ja. Ändern beide Rechner verschiedene Objekte, verschiedene Felder desselben Objekts oder verschiedene Dateien, führt die Anwendung in v0.1c von selbst zusammen. Nur echte Überschneidungen halten an und führen zum Notausgang aus Entscheidung 29.
+
+**Begründung:** Die Funktion zum Zusammenführen ist eine reine Funktion des Fachkerns und wird für v0.4 ohnehin gebraucht. In v0.4 kommt nur die Bedienung für die Auflösung je Feld dazu. Ohne das würde schon ein Rechner, der einmal offline war, bei jeder Kleinigkeit zum Notausgang führen. Machbarkeit und Laufzeit: Versuch 2. Steht in der Freigabe.
+
+### 17. Sichern in Software-Repositorys
+
+**Vorschlag (v0.4):**
+
+- „Sichern“ in einem Software-Repository heißt: alle Änderungen auf dem Zweig festhalten, auf dem die Arbeitskopie gerade steht, und diesen Zweig hochladen. Die Anwendung wechselt nie den Zweig, schreibt den Verlauf nie um und löscht nichts.
+- Hat ein anderes Werkzeug (etwa Claude Code) schon selbst gesichert, gibt es nichts festzuhalten. Die Anwendung lädt dann nur hoch.
+- Ist die Gegenseite weiter, holt die Anwendung die Änderungen und lässt Git zusammenführen. Für Code ist das zeilenweise Zusammenführen von Git das richtige Mittel.
+- Bei einem Konflikt im Code bricht die Anwendung das Zusammenführen ab, lässt die Arbeitskopie unverändert und sagt: „Im Code gibt es einen Konflikt.“ Sie bietet an: im Editor öffnen, oder für dieses Repository den Stand dieses oder des anderen Rechners nehmen. Der jeweils andere Stand bleibt im Verlauf.
+- Die Baseline hält je Repository den genauen Stand fest, gleich auf welchem Zweig.
+
+**Begründung:** Die Anwendung ist in einem Software-Repository Gast. Sie muss sich mit jedem Werkzeug vertragen, das dort arbeitet. Das geht nur, wenn sie nichts Eigenmächtiges tut.
+
+### 18. Eigene Kenngrößen: addiert oder nicht
+
+**Vorschlag:** Jede Kenngröße hat die Angabe „wird addiert“ (`sum`) oder „wird nicht addiert“ (`none`). Der Nutzer wählt das beim Anlegen einer eigenen Kenngröße. Gewicht, Kosten und Leistung werden addiert. Eine Obergrenze wird bei `sum` gegen die Summe am Geltungsbereich geprüft, bei `none` gegen den Wert am Geltungsbereich selbst.
+
+Einzelheiten: `01-datenschema.md`, Abschnitt 11.4.
+
+### 19. Testlauf: welche Variante geprüft wurde
+
+**Vorschlag:** Der Testlauf nennt, für welche Varianten sein Ergebnis gilt. Vorgabe beim Erfassen ist die gerade gewählte Variante; der Nutzer kann „gilt für alle“ wählen. Ein Test an einer Variante zählt für eine andere nur, wenn der Nutzer das so angibt.
+
+**Begründung:** Ob ein Ergebnis übertragbar ist, weiß nur der Nutzer. Die Anwendung rät nicht.
+
+### 20. Gilt die Kette auch für Funktionen, die eine Anforderung erfüllen?
+
+**Vorschlag:** Ja, in gleicher Weise. Ändert sich eine Funktion, die eine Anforderung erfüllt, springt die Anforderung auf „zu prüfen“ und ihre Tests gelten als veraltet. Die Kette beginnt aber immer bei dem, was die Anforderung direkt erfüllt. Ein Element, das nur über eine Funktion mit der Anforderung verbunden ist, löst die Kette nicht aus.
+
+**Begründung:** „Erfüllt“ soll überall dasselbe bedeuten. Ein weiterer Schritt über „realisiert“ würde die Markierungen stark vermehren, und genau das soll die Ausbreitungsregel verhindern. Wer die Kette vom Element aus will, verknüpft das Element direkt mit der Anforderung. Steht in der Freigabe.
+
+### 21. Summen der Kenngrößen bei eigenem Wert am Subsystem und mehreren gleichen Elementen
+
+**Vorschlag:**
+
+- Ein Wert am Element ist in der Vorgabe ein **Eigenanteil**: Summe des Elements = eigener Wert + Summen der enthaltenen Elemente + Kleinteile.
+- Der Nutzer kann einen Wert als **Gesamtwert** kennzeichnen. Dann steht er für das ganze Element samt Inhalt, die enthaltenen Elemente werden für diese Kenngröße nicht addiert. Die Anwendung zeigt daneben, was die Unterelemente zusammen ergäben.
+- Mehrere gleiche Elemente: ein Element mit Menge. Seine Summe zählt mal Menge.
+
+**Begründung:** Beide Fälle kommen vor: früh eine Schätzung für das ganze Subsystem, später die Rechnung von unten. Eine ausdrückliche Kennzeichnung verhindert, dass doppelt gezählt wird. Einzelheiten: `01-datenschema.md`, Abschnitt 11.4. Steht in der Freigabe.
+
+### 22. Interface mit mehr als zwei Enden
+
+**Antwort:** Zwei Enden reichen nicht. Im Beispielprojekt haben fünf von 13 Schnittstellen mehr als zwei Enden. Ein Interface darf beliebig viele Enden haben. Zwei Enden zeichnet der Graph als Linie, mehr als zwei als Knotenpunkt. Einzelheiten: `docs/handmodell/README.md`, Befund 1. Steht in der Freigabe.
+
+### 23. Zwei Rechner mit verschiedenen App-Versionen
+
+**Vorschlag:** Hat das Projekt eine neuere Formatversion, als die Anwendung kennt, öffnet sie es nicht, schreibt nichts und sagt, dass eine neuere Version der Anwendung nötig ist.
+
+**Begründung:** Eine ältere Anwendung könnte neue Angaben falsch deuten oder beim Schreiben beschädigen. Lesen ohne Schreiben wäre denkbar, aber auch dabei könnte sie Falsches anzeigen. Einzelheiten: `01-datenschema.md`, Abschnitt 9.2.
+
+### 24. Hilfs- und Sperrdateien externer Programme, und ein Programm, das gerade schreibt
+
+**Vorschlag:** Eine feste Ausnahmeliste, die die Anwendung in jedes Projekt legt und die Integrationen ergänzen. Sie nennt Dateien des Betriebssystems (`.DS_Store`, `Thumbs.db`, `desktop.ini`), Sperr- und Sicherungsdateien von Office, KiCad, FreeCAD und Editoren sowie Build-Ordner. Die vollständige Liste mit Beleg je Eintrag steht in `06-speicher.md`.
+
+Regel für „Programm schreibt gerade“:
+
+1. Ein Ereignis der Dateiüberwachung ist nur ein Hinweis.
+2. Eine Datei gilt erst als fertig, wenn Größe und Änderungszeit zweimal hintereinander gleich sind (Abstand rund 2 Sekunden, bei großen Dateien länger).
+3. Liegt eine Sperrdatei des Programms daneben, wird die Datei nicht automatisch gesichert. Beim Sichern von Hand fragt die Anwendung nach.
+4. Unter Windows versucht die Anwendung zusätzlich, die Datei zum Lesen zu öffnen. Gelingt das nicht, hält ein Programm sie fest.
+5. Bei Dateien, die eigentlich Archive sind (FreeCAD, 3MF, XLSX), muss das Archiv vollständig lesbar sein.
+6. Verwaiste Sperrdateien nach einem Absturz löscht die Anwendung nie. Sie zeigt sie an.
+
+### 25. Ein Artefakt aus mehreren Dateien
+
+**Vorschlag:** Ein Artefakt der Art „Bündel“ mit einer Liste seiner Dateien (Pfad, Größe, Hash je Datei). Welche Dateien zusammengehören, sagt die Integration des Programms; für KiCad ist die Projektdatei der Anker. Wiedererkannt wird ein Bündel, wenn sein Ordner verschoben wurde (alle Hashes gleich) oder wenn die Mehrheit seiner Dateien mit gleichem Hash an einem neuen Ort auftaucht. Ergebnis und Grenzen: Versuch 3 in `docs/spikes/`.
+
+### 26. Versteckter Ort der Arbeitskopie: Pfadlänge unter Windows und Zugriff externer Programme
+
+**Vorschlag:**
+
+- Ort: das Datenverzeichnis der Anwendung, unter Windows der lokale Teil (`%LOCALAPPDATA%`), nicht der mitwandernde. Unter macOS `~/Library/Application Support`. Beide werden nicht von Cloud-Diensten des Systems abgeglichen; das ist wichtig, weil sich ein solcher Abgleich mit Git nicht verträgt.
+- Kurze Ordnernamen: `projects/<Kurzname>-<6 Zeichen>`. Der feste Teil des Pfads bleibt unter Windows bei rund 80 Zeichen.
+- Die Anwendung warnt, wenn der Pfad einer Datei innerhalb des Projekts länger als 150 Zeichen wird. Git wird für lange Pfade eingestellt.
+- Externe Programme erreichen den Ort über den vollen Pfad. Die Anwendung öffnet Dateien selbst im Programm und bietet „Im Dateimanager zeigen“ und „Pfad kopieren“.
+
+**Offen:** Ob jedes Programm des Nutzers aus einem versteckten Ordner klaglos öffnet und speichert, lässt sich nur an den echten Programmen zeigen. Das ist ein Prüfpunkt der Abnahme von v0.1b. Ausweg ohne Umbau: ein sichtbarer Ordner im Benutzerverzeichnis; der Ort ist eine Einstellung.
+
+### 27. LFS-Regeln ab dem ersten lokalen Checkpoint
+
+**Antwort:** Entfällt mit dem Vorschlag aus Punkt 6. Vor v0.1c gibt es kein Git. Wenn Git in v0.1c beginnt, stehen die LFS-Regeln im allerersten Sicherungspunkt.
+
+### 28. Portfolio: Angaben nicht geladener Projekte
+
+**Vorschlag:**
+
+1. Die Anwendung erkennt ihre Projekte an einem Thema (Topic) am Repository und am Ordner `.platform`. Eigene Eigenschaften für Repositorys gibt es bei GitHub nur für Organisationen, nicht für persönliche Konten.
+2. Für ein nicht geladenes Projekt holt sie einen „leichten Abzug“: nur den neuesten Stand, nur den Ordner `.platform`, keine großen Dateien. Im Versuch des Agenten waren das rund 90 KB für einen Ordner mit 38 Dateien.
+3. Sie rechnet die Angaben mit demselben Fachkern aus wie bei einem geladenen Projekt und merkt sich das Ergebnis je Stand. Neu gerechnet wird nur, wenn sich der Stand bei GitHub geändert hat.
+
+**Begründung:** Die Angaben sind berechnete Werte und dürfen nicht gespeichert werden (verbindliche Regel 3). Der leichte Abzug nutzt denselben Weg wie das Laden eines Projekts und denselben Code zum Rechnen; es gibt keinen zweiten Weg, der abweichen könnte. Die Schnittstelle von GitHub erlaubt 5.000 Anfragen je Stunde, das reicht für die Liste der Repositorys bei weitem.
+
+### 29. Abhängigkeiten zwischen Modulen
+
+**Antwort:** `03-module.md`, Abschnitt 5. Kurz: Harte Abhängigkeiten gibt es nur zu den Modulen, die immer da sind. Alles andere hängt am einzelnen Beitrag. Ist Requirements ausgeblendet, fehlt bei Verification nur die Traceability-Matrix.
+
+### 30. Mehrere Projekte oder Fenster zugleich
+
+**Vorschlag:** Die Architektur erlaubt es von Anfang an: Der Dienst führt je geöffnetem Projekt eine Sitzung, das Protokoll trägt deren Kennung. v0.1a baut ein Fenster mit einem Projekt. Mehrere Fenster folgen bei Bedarf, ohne Umbau.
+
+### 31. Einen ganzen Ordner mit vielen Dateien auf einmal aufnehmen
+
+**Vorschlag (v0.1b):** Der Nutzer zieht einen Ordner in die Anwendung. Die Anwendung liest ihn, lässt die Ausnahmeliste weg, lässt die Integrationen zusammengehörige Dateien als Bündel erkennen und schlägt je Datei einen Standardordner vor. Der Nutzer sieht das als Vorschau mit Gesamtgröße und dem Anteil, der über LFS liefe, und übernimmt alles in einem Schritt. Technisch ist es ein `batch` aus Befehlen und damit ein Undo-Schritt für das Modell.
+
+### 32. Kleine offene Festlegungen
+
+| Punkt | Vorschlag |
+| --- | --- |
+| Länge der Pause vor dem automatischen Sichern | 5 Minuten ohne Änderung |
+| Schwelle der Speicherwarnung | Hinweis bei 70 %, deutliche Warnung bei 90 % des kostenlosen Kontingents von 10 GiB. Die Anwendung rechnet aus den Fassungen aller ihrer Projekte; fremde Repositorys des Kontos kennt sie nicht und sagt das dazu |
+| Inhalt eines Berichts (v0.4) | Deckblatt mit Name, Version und Datum; Aufbau als Baum; Anforderungen mit Stand; Traceability-Tabelle; offene Probleme und Risiken; Entscheidungen; Liste der Dateien mit Hash; Stände der Software-Repositorys. Als Markdown und PDF |
+| Bedeutung von „archivieren“ | Das Repository wird bei GitHub archiviert: schreibgeschützt, umkehrbar. Im Portfolio steht es danach unter „Archiv“. Die Arbeitskopie wird vom Rechner entfernt |
+| Wann ein Meilenstein als erreicht gilt | Wenn der Nutzer ihn auf „erreicht“ setzt. Sind alle Kriterien abgehakt, schlägt die Anwendung das vor, setzt es aber nie selbst |
+
+## Teil 2: Liste „Ungeprüft“
+
+### A. Genügt ein Chat-Abo für die KI-Anbindung, oder ist ein API-Schlüssel nötig?
+
+**Antwort (Stand 19.12.2026):** Es kommt auf Anbieter und Weg an.
+
+| Weg | Claude (Anthropic) | ChatGPT (OpenAI) |
+| --- | --- | --- |
+| Die Anwendung ruft die Schnittstelle selbst auf | API-Schlüssel mit eigener Abrechnung nötig. Das Abo gilt hier nicht | API-Schlüssel, **oder** die Anmeldung „Sign in with ChatGPT“: Damit nutzt eine lokal laufende, private oder quelloffene Anwendung das Plus- oder Pro-Abo |
+| Die Anwendung bettet das Agenten-Werkzeug des Anbieters ein | Mit dem Abo ausdrücklich nicht erlaubt, nur mit API-Schlüssel | Für lokale, private Anwendungen nach dem Wortlaut zulässig; für verbreitete Produkte gilt eine Warteliste |
+| Der Nutzer startet das Werkzeug des Anbieters selbst, und es greift auf die Anwendung zu | Erlaubt, mit dem Abo | Erlaubt, mit dem Abo |
+
+**Folge für die Architektur:** Die Anwendung bietet ihre Befehle als Werkzeuge über einen offenen Standard an (MCP). Damit funktioniert der dritte Weg sofort und mit dem Abo, bei beiden Anbietern. Das eigene Chat-Fenster kommt als zweiter Schritt dazu. Welcher Weg gewählt wird, entscheidet der Nutzer vor v0.6; die Architektur lässt alle drei offen. Einzelheiten: `03-module.md`, Abschnitt 7.
+
+Nicht geklärt: Ob eine nur selbst genutzte, nicht weitergegebene Anwendung für Anthropic als „Anwendung eines Dritten“ zählt. Die Regeln nennen diesen Fall nicht.
+
+### B. Kann die angebundene KI im Netz suchen?
+
+**Antwort:** Ja, auf jedem Weg. Über die Schnittstelle bieten beide Anbieter eine Suche als zubuchbares Werkzeug an, für rund 10 US-Dollar je 1.000 Suchen zuzüglich der gelesenen Inhalte; sie lässt sich auf bestimmte Adressen beschränken, etwa Herstellerseiten für Datenblätter. Die Agenten-Werkzeuge der Anbieter bringen eine Suche mit.
+
+### C. Grenzen der Fusion-Lizenz für den Privatgebrauch
+
+**Antwort (Stand 19.12.2026, Hilfeseiten von Autodesk):**
+
+- Höchstens 10 Dokumente gleichzeitig bearbeitbar. Weitere bleiben gespeichert, sind aber schreibgeschützt.
+- Lokal exportierbar: STEP, STL, 3MF, OBJ, F3D und einige weitere. Nicht: IGES, SAT, DXF aus 3D.
+- Add-ins und Skripte bleiben nutzbar. Die Programmierschnittstelle in Fusion kann exportieren und meldet, wenn ein Dokument gespeichert wurde.
+- Nur nicht kommerzielle Nutzung, Laufzeit ein Jahr mit Verlängerung.
+- Ein Link, der ein bestimmtes Cloud-Dokument im Desktop-Programm öffnet, ist nicht belegt. Verlässlich ist nur der Link auf die Webseite des Dokuments.
+- Zugriff auf die Cloud von außen: Ob ein privates Konto das darf, ist ungeklärt. Wird nicht eingeplant.
+
+**Folge für die Architektur:** Der geplante Start (Verweis plus exportierter Schnappschuss als STEP und STL oder 3MF) ist mit dieser Lizenz sicher machbar. Ein späteres Add-in kann beim Speichern von selbst in den Projektordner exportieren; die Anwendung übernimmt die Dateien über ihre Dateiüberwachung. Die Exportformate bleiben einstellbar, weil Autodesk die Liste schon einmal geändert hat.
+
+Nicht geprüft, weil die Seiten automatische Abrufe abwiesen: eine Umsatzgrenze, und ob die Programmierschnittstelle unter dieser Lizenz Formate sperrt.
+
+### D. Wartungsstand und Lizenz der vorgeschlagenen Pakete
+
+**Antwort:** `07-pakete.md`. Alle brauchbar, zwei mit Ausweg, kein Tausch vor v0.1a nötig.
+
+### E. Lassen sich große Dateien über Git LFS zuverlässig erst bei Bedarf laden?
+
+**Antwort:** Ja. Der Weg ist belegt und lokal ausprobiert; Versuch 2 prüft ihn auf allen drei Systemen gegen GitHub (`docs/spikes/`).
+
+- Laden ohne große Dateien: Git wird so eingestellt, dass es beim Auschecken nur Zeiger schreibt.
+- Eine Datei bei Bedarf: gezieltes Nachladen eines Pfads.
+- Wieder freigeben: Datei löschen und den Zeiger zurückholen. **Falle:** Wer stattdessen nur den Inhalt der Datei durch den Zeigertext ersetzt, bekommt eine falsche Änderungsmeldung.
+- Alte Fassungen werden nie von selbst geladen.
+
+Zahlen von GitHub (Stand 19.12.2026): 10 GiB Speicher und 10 GiB Herunterladen je Monat sind kostenlos, für das ganze Konto. Jede Fassung zählt voll. Einzelne Fassungen lassen sich nicht löschen. Ohne Zahlungsmittel nimmt GitHub bei vollem Speicher keine neuen großen Dateien an. Eine Datei darf höchstens 2 GB groß sein.
