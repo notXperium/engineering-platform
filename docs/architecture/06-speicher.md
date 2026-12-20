@@ -222,25 +222,32 @@ Einzelheiten und Messwerte: Versuch 2 in `docs/spikes/`. Zahlen und Quellen zu G
 
 Festlegung des Konzepts: ein Zweig, Sicherungspunkte statt Commits, Versionen statt Tags, der Verlauf wird nie umgeschrieben. Die Anwendung bringt Git und Git LFS selbst mit (dugite) und ruft sie als Programme auf, hinter dem Port `VersionControl`.
 
+Aus dem Versuch 2:
+
+- **Eigene Einstellung für Git.** Jeder Aufruf läuft mit einer Einstellungsdatei der Anwendung und ohne die Einstellungen des Rechners und des Nutzers. Fremde `GIT_*`-Variablen werden entfernt. Die Einstellungsdatei enthält nie Zugangsdaten. Ihr Inhalt steht in `docs/spikes/02-synchronisation.md`, Abschnitt 5.
+- **Aufrufe bündeln.** Jeder Aufruf ist ein eigener Prozess; unter Windows ist das spürbar. Wo Git mehrere Anfragen in einem Aufruf annimmt, nutzt die Anwendung das.
+- **Kein erzwungenes Überschreiben.** Ein Test über das Protokoll aller Aufrufe stellt dauerhaft sicher, dass nie mit Zwang hochgeladen wird.
+
 ### `.gitattributes`
 
 ```gitattributes
 # Nichts wird beim Ein- oder Auschecken umgewandelt. Der Hash einer Datei ist auf jedem Rechner gleich.
 * -text
 
-# Modelldateien führt die Anwendung selbst zusammen, nicht Git.
-.platform/** merge=binary
+# Weder Modelldateien noch Dateien des Nutzers führt Git selbst zusammen.
+.platform/** -merge
+files/** -merge
 
-# Binäre Dateitypen über Git LFS. Auch hier führt Git nicht zusammen.
-*.step filter=lfs diff=lfs merge=binary -text
-*.stp  filter=lfs diff=lfs merge=binary -text
-*.stl  filter=lfs diff=lfs merge=binary -text
-*.3mf  filter=lfs diff=lfs merge=binary -text
-*.f3d  filter=lfs diff=lfs merge=binary -text
-*.FCStd filter=lfs diff=lfs merge=binary -text
-*.pdf  filter=lfs diff=lfs merge=binary -text
-*.png  filter=lfs diff=lfs merge=binary -text
-*.jpg  filter=lfs diff=lfs merge=binary -text
+# Binäre Dateitypen über Git LFS.
+*.step filter=lfs diff=lfs -merge -text
+*.stp  filter=lfs diff=lfs -merge -text
+*.stl  filter=lfs diff=lfs -merge -text
+*.3mf  filter=lfs diff=lfs -merge -text
+*.f3d  filter=lfs diff=lfs -merge -text
+*.FCStd filter=lfs diff=lfs -merge -text
+*.pdf  filter=lfs diff=lfs -merge -text
+*.png  filter=lfs diff=lfs -merge -text
+*.jpg  filter=lfs diff=lfs -merge -text
 # … die vollständige Liste legt v0.1c fest
 ```
 
@@ -248,15 +255,19 @@ Drei Regeln dahinter:
 
 1. **LFS von Anfang an.** Die Datei steht im allerersten Sicherungspunkt. Was einmal ohne LFS im Verlauf liegt, lässt sich nur durch Umschreiben des Verlaufs herausnehmen.
 2. **Unbekannte Dateitypen.** Nimmt der Nutzer eine Datei mit unbekannter Endung auf, die binär oder größer als 1 MB ist, trägt die Anwendung die Endung vor dem Sichern in `.gitattributes` nach. So landet nie versehentlich eine große Binärdatei im normalen Verlauf.
-3. **Kein Zusammenführen durch Git** für Modelldateien und Binärdateien. Die Vorgabe von Git LFS (`merge=lfs`) wird ersetzt, weil sie ohne weitere Einrichtung Zeigerdateien mit Konfliktmarken erzeugt.
+3. **Kein Zusammenführen durch Git** für Modelldateien und Dateien des Nutzers. Die Vorgabe von Git LFS (`merge=lfs`) wird ersetzt, weil sie ohne weitere Einrichtung Zeigerdateien mit Konfliktmarken erzeugt. Auch das Erkennen von Umbenennungen durch Git ist abgeschaltet; die Anwendung erkennt Umbenennungen selbst über die Artefakte.
+4. **Keine Umwandlung von Zeilenenden.** Der Versuch 2 hat gezeigt, dass die übliche automatische Umwandlung Textdateien des Nutzers verändert und ihre Prüfsumme zwischen den Rechnern abweichen lässt.
 
 ### Große Dateien erst bei Bedarf
 
-- Die Arbeitskopie ist so eingestellt, dass Git beim Auschecken nur Zeiger schreibt.
-- „Öffnen“ lädt genau diese Datei nach. „Alles auf diesem Rechner bereithalten“ lädt die aktuelle Fassung aller Dateien. Alte Fassungen kommen nur, wenn der Nutzer sie ansieht.
-- „Freigeben“ löscht die Datei und holt den Zeiger zurück.
+- Jeder Aufruf von Git läuft so, dass beim Auschecken nur Zeiger geschrieben werden.
+- „Öffnen“ lädt genau diese Datei nach: Zeigerdatei löschen und genau diesen Pfad auschecken, dabei das Laden für diesen einen Aufruf einschalten und den Pfad wörtlich nehmen. Der Befehl von Git LFS mit einem Pfadmuster ist dafür ungeeignet; er versagt stumm bei Namen mit Komma oder eckigen Klammern.
+- „Alles auf diesem Rechner bereithalten“ lädt die aktuelle Fassung aller Dateien. Alte Fassungen kommen nur, wenn der Nutzer sie ansieht, und dann in einen Zwischenspeicher der Anwendung, nie in die Arbeitskopie.
+- „Freigeben“ löscht die Datei, holt den Zeiger zurück und entfernt den Inhalt aus dem Speicher von Git LFS auf dem Rechner. Freigegeben wird nur, was unverändert ist und schon bei GitHub liegt. Den Zeigertext selbst in die Datei zu schreiben, geht nicht: Git meldet dann eine Änderung.
+- **Die Anwendung merkt sich je Datei, ob sie geladen sein soll** (`local/device.json`). Hat der andere Rechner eine geladene Datei geändert, liegt nach dem Holen wieder nur der Zeiger da. Die Anwendung lädt dann nach.
 - Die Anwendung prüft vor jedem Hochladen, dass keine Datei, die über LFS laufen soll, als gewöhnliche Datei festgehalten wurde.
 - Eine Zeigerdatei wird nie als Inhalt an ein Programm oder eine Vorschau gegeben.
+- **Namen werden geprüft**, bevor ein Stand gesichert oder übernommen wird: Namen, die sich nur in Groß- und Kleinschreibung unterscheiden, unter Windows verbotene Zeichen und Namen, zerlegte Umlaute, sehr lange Pfade. Im Zweifel wird nicht automatisch gesichert. Umbenannt wird über Git, nicht nur auf der Platte, weil Mac und Windows eine reine Änderung der Schreibweise sonst nicht bemerken.
 
 ### Sichern und Abgleichen
 
@@ -269,7 +280,14 @@ Drei Regeln dahinter:
 
 ### Zusammenführen
 
-Git wird angewiesen, bei beidseitig geänderten Dateien nichts selbst zu tun und alle drei Stände bereitzuhalten: den gemeinsamen Ausgangsstand, den eigenen und den der Gegenseite.
+Die Anwendung führt zusammen, ohne die Arbeitskopie anzufassen (Ergebnis des Versuchs 2):
+
+1. Sie liest das ganze Modell der drei Stände direkt aus dem Verlauf: den gemeinsamen Ausgangsstand, den eigenen und den der Gegenseite.
+2. Sie rechnet das Ergebnis im Arbeitsspeicher und lässt Git nur ermitteln, welche Dateien beide Seiten geändert haben.
+3. Gibt es einen Konflikt, hört sie hier auf. Bis dahin ist nichts verändert; der Nutzer arbeitet weiter, bis er entschieden hat.
+4. Ohne Konflikt legt sie einen neuen Sicherungspunkt mit zwei Vorgängern an und spult die Arbeitskopie vor.
+
+Der Weg über einen angefangenen Zusammenführungs-Zustand von Git (drei Stände im Index) liefert dasselbe Ergebnis, macht aber eine geladene große Datei wieder zum Zeiger, auch nach einem Abbruch. Er wird deshalb nicht genutzt. Die Befehlsfolgen stehen in `docs/spikes/02-synchronisation.md`, Abschnitt 5.8 und 6. Die Anwendung erwartet genau einen gemeinsamen Ausgangsstand; bei zwei Rechnern und einem Zweig ist das immer so.
 
 - **Vorher:** Haben die drei Stände verschiedene Formatversionen, werden alle drei im Arbeitsspeicher auf die aktuelle Version umgerechnet.
 - **Modelldateien:** Die Funktion `merge3` des Fachkerns vergleicht je Objekt und Feld. Ändert nur eine Seite ein Feld, gilt diese Änderung. Ändern beide dasselbe Feld verschieden, ist das ein Konflikt. Gelöscht gegen geändert ist ein Konflikt.

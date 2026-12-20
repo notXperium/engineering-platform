@@ -225,7 +225,7 @@ Mehrere gleiche Teile: ein Element mit Menge.
 | Versuch | Zielwert | Gemessen |
 | --- | --- | --- |
 | 1 Graph-Editor | 500 sichtbare Kästen bei mindestens 30 Bildern je Sekunde; 150 Kästen bei mindestens 50 | folgt |
-| 2 Abgleich mit großen Dateien | Alle Abläufe bestehen auf Mac, Windows und Linux, kein Inhalt geht verloren, nie wird etwas Ungefragtes geladen | folgt |
+| 2 Abgleich mit großen Dateien | Alle Abläufe bestehen auf Mac, Windows und Linux, kein Inhalt geht verloren, nie wird etwas Ungefragtes geladen. Zusammenführen unter 0,2 Sekunden | Erreicht: 16 von 16 Abläufen auf allen drei Systemen. Zusammenführen in rund 0,1 Sekunden |
 | 3 Umbenannte Dateien | Keine falsche automatische Zuordnung; Abgleich beim Start höchstens 1 Sekunde, wenn nichts geändert ist | Erreicht auf allen Systemen. Ein seltener Sonderfall ist offen |
 
 **Möglichkeiten:** A: Zielwerte so übernehmen (Empfehlung). B: Du nennst strengere oder lockerere Werte.

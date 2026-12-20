@@ -107,7 +107,9 @@ Dazu: Eine Datei geht nur mit, wenn sie „fertig“ ist (`06-speicher.md`, Absc
 
 ### 15. Lassen sich die großen Dateien später an einen anderen Speicherort umziehen?
 
-**Antwort:** Ja, ohne den Verlauf zu verlieren und ohne ihn umzuschreiben. Im Verlauf stehen nur Zeiger mit dem Hash des Inhalts. Wo die Inhalte liegen, ist eine Einstellung. Man überträgt alle Inhalte an den neuen Ort und ändert die Einstellung. Ein Agent hat das lokal mit zwei Speicherorten ausprobiert: Alle alten Fassungen blieben abrufbar, die Kennungen aller Sicherungspunkte blieben gleich. Versuch 2 wiederholt das auf allen drei Systemen (`docs/spikes/`).
+**Antwort:** Ja, ohne den Verlauf zu verlieren und ohne ihn umzuschreiben. Im Verlauf stehen nur Zeiger mit dem Hash des Inhalts. Wo die Inhalte liegen, ist eine Einstellung. Man überträgt alle Inhalte an den neuen Ort und ändert die Einstellung. Ein Agent hat das lokal mit zwei Speicherorten ausprobiert: Alle alten Fassungen blieben abrufbar, die Kennungen aller Sicherungspunkte blieben gleich.
+
+Der Versuch 2 hat das auf Linux, macOS und Windows wiederholt, auch mit GitHub als Quelle: neun Abrufe über drei Stände, alle Prüfsummen stimmen (`docs/spikes/02-synchronisation.md`).
 
 Zwei Einschränkungen: Der Platz bei GitHub wird erst frei, wenn das Repository dort gelöscht wird. Und was einmal ohne LFS im normalen Verlauf liegt, lässt sich nur durch Umschreiben des Verlaufs herausnehmen. Deshalb muss von Anfang an stimmen, welche Dateien über LFS laufen (siehe `06-speicher.md`).
 
@@ -115,7 +117,7 @@ Zwei Einschränkungen: Der Platz bei GitHub wird erst frei, wenn das Repository 
 
 **Vorschlag:** Ja. Ändern beide Rechner verschiedene Objekte, verschiedene Felder desselben Objekts oder verschiedene Dateien, führt die Anwendung in v0.1c von selbst zusammen. Nur echte Überschneidungen halten an und führen zum Notausgang aus Entscheidung 29.
 
-**Begründung:** Die Funktion zum Zusammenführen ist eine reine Funktion des Fachkerns und wird für v0.4 ohnehin gebraucht. In v0.4 kommt nur die Bedienung für die Auflösung je Feld dazu. Ohne das würde schon ein Rechner, der einmal offline war, bei jeder Kleinigkeit zum Notausgang führen. Machbarkeit und Laufzeit: Versuch 2. Steht in der Freigabe.
+**Begründung:** Die Funktion zum Zusammenführen ist eine reine Funktion des Fachkerns und wird für v0.4 ohnehin gebraucht. In v0.4 kommt nur die Bedienung für die Auflösung je Feld dazu. Ohne das würde schon ein Rechner, der einmal offline war, bei jeder Kleinigkeit zum Notausgang führen. Der Versuch 2 hat die Funktion gebaut und gemessen: Für 5.000 Objekte und 15.000 Verknüpfungen braucht sie 82 bis 118 ms, auf allen drei Systemen, und 31 Tests samt Eigenschaftstests bestehen. Steht in der Freigabe.
 
 ### 17. Sichern in Software-Repositorys
 
@@ -183,7 +185,7 @@ Regel für „Programm schreibt gerade“: Ein Ereignis der Dateiüberwachung is
 
 - Ort: das Datenverzeichnis der Anwendung, unter Windows der lokale Teil (`%LOCALAPPDATA%`), nicht der mitwandernde. Unter macOS `~/Library/Application Support`. Beide werden nicht von Cloud-Diensten des Systems abgeglichen; das ist wichtig, weil sich ein solcher Abgleich mit Git nicht verträgt.
 - Kurze Ordnernamen: `projects/<Kurzname>-<6 Zeichen>`. Der feste Teil des Pfads bleibt unter Windows bei rund 80 Zeichen.
-- Die Anwendung warnt, wenn der Pfad einer Datei innerhalb des Projekts länger als 150 Zeichen wird. Git wird für lange Pfade eingestellt.
+- Die Anwendung warnt, wenn der Pfad einer Datei innerhalb des Projekts länger als 150 Zeichen wird. Git wird für lange Pfade eingestellt. Der Versuch 2 hat gezeigt: Ohne diese Einstellung scheitert unter Windows schon das Laden eines Projekts mit einem Pfad über 260 Zeichen; mit ihr geht es.
 - Externe Programme erreichen den Ort über den vollen Pfad. Die Anwendung öffnet Dateien selbst im Programm und bietet „Im Dateimanager zeigen“ und „Pfad kopieren“.
 
 **Offen:** Ob jedes Programm des Nutzers aus einem versteckten Ordner klaglos öffnet und speichert, lässt sich nur an den echten Programmen zeigen. Das ist ein Prüfpunkt der Abnahme von v0.1b. Ausweg ohne Umbau: ein sichtbarer Ordner im Benutzerverzeichnis; der Ort ist eine Einstellung.
@@ -265,10 +267,10 @@ Nicht geprüft, weil die Seiten automatische Abrufe abwiesen: eine Umsatzgrenze,
 
 ### E. Lassen sich große Dateien über Git LFS zuverlässig erst bei Bedarf laden?
 
-**Antwort:** Ja. Der Weg ist belegt und lokal ausprobiert; Versuch 2 prüft ihn auf allen drei Systemen gegen GitHub (`docs/spikes/`).
+**Antwort:** Ja. Der Versuch 2 hat es auf Linux, macOS und Windows gegen GitHub gemessen: Nach dem Laden ohne große Dateien liegt keine einzige auf dem Rechner; nach dem Öffnen einer Datei liegt genau diese eine da; nie wurde etwas Ungefragtes geladen (`docs/spikes/02-synchronisation.md`).
 
 - Laden ohne große Dateien: Git wird so eingestellt, dass es beim Auschecken nur Zeiger schreibt.
-- Eine Datei bei Bedarf: gezieltes Nachladen eines Pfads.
+- Eine Datei bei Bedarf: Zeigerdatei löschen und genau diesen Pfad auschecken. Der naheliegende Befehl von Git LFS mit einem Pfadmuster versagt stumm bei Dateinamen mit Komma oder eckigen Klammern.
 - Wieder freigeben: Datei löschen und den Zeiger zurückholen. **Falle:** Wer stattdessen nur den Inhalt der Datei durch den Zeigertext ersetzt, bekommt eine falsche Änderungsmeldung.
 - Alte Fassungen werden nie von selbst geladen.
 
