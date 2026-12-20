@@ -125,7 +125,7 @@ Zwei Einschränkungen: Der Platz bei GitHub wird erst frei, wenn das Repository 
 
 **Vorschlag:** Ja. Ändern beide Rechner verschiedene Objekte, verschiedene Felder desselben Objekts oder verschiedene Dateien, führt die Anwendung in v0.1c von selbst zusammen. Nur echte Überschneidungen halten an und führen zum Notausgang aus Entscheidung 29.
 
-**Begründung:** Die Funktion zum Zusammenführen ist eine reine Funktion des Fachkerns und wird für v0.4 ohnehin gebraucht. In v0.4 kommt nur die Bedienung für die Auflösung je Feld dazu. Ohne das würde schon ein Rechner, der einmal offline war, bei jeder Kleinigkeit zum Notausgang führen. Der Versuch 2 hat die Funktion gebaut und gemessen: Für 5.000 Objekte und 15.000 Verknüpfungen braucht sie 82 bis 118 ms, auf allen drei Systemen, und 31 Tests samt Eigenschaftstests bestehen. Steht in der Freigabe.
+**Begründung:** Die Funktion zum Zusammenführen ist eine reine Funktion des Fachkerns und wird für v0.4 ohnehin gebraucht. In v0.4 kommt nur die Bedienung für die Auflösung je Feld dazu. Ohne das würde schon ein Rechner, der einmal offline war, bei jeder Kleinigkeit zum Notausgang führen. Der Versuch 2 hat die Funktion gebaut und gemessen: Für 5.000 Objekte und 15.000 Verknüpfungen braucht sie 82 bis 118 ms (so lange oder kürzer dauern 95 % der Läufe; der mittlere Lauf dauert 67 bis 78 ms), auf allen drei Systemen, und 31 Tests samt Eigenschaftstests bestehen. Steht in der Freigabe.
 
 ### 17. Sichern in Software-Repositorys
 

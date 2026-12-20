@@ -190,7 +190,7 @@ Jedes Programm funktioniert ohne Anbindung in der Grundstufe: im Programm öffne
 | PlatformIO | Projekt erkennen, Umgebungen und Board aus `platformio.ini` zeigen, Build-Ordner ausnehmen | Testergebnisse aus `pio test` als Testläufe übernehmen | gering bis mittel |
 | PrusaSlicer, OrcaSlicer | Vorschaubild und Druckeinstellungen (Material, Schichthöhe, Düse, Drucker) aus der 3MF-Datei lesen | Druckzeit und Materialverbrauch aus dem G-Code | gering bis mittel |
 | VS Code | Ordner oder Datei öffnen, auch an einer Zeile | Auswahl zwischen mehreren Editoren | gering |
-| Excel | CSV lesen und schreiben, mit wählbarem Trennzeichen | XLSX | gering bis mittel |
+| Excel | CSV und XLSX lesen und schreiben (v0.5, wie im Konzept festgelegt). CSV mit wählbarem Trennzeichen. Für XLSX wird in v0.5 nur noch die Bibliothek gewählt (`07-pakete.md`, Abschnitt 4) | – | gering bis mittel |
 | GitHub | Abgleich und Releases (gehört zu `configuration`) | Issues nur lesend | – |
 
 ## 7. KI-Anbindung (Grundriss, v0.6)

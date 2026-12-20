@@ -11,7 +11,7 @@ Der erste Teil ist für den Nutzer geschrieben, der zweite für die Sitzungen, d
 3. Du lädst dort eine Datei für den Mac oder für Windows und öffnest sie.
 4. Beim ersten Öffnen warnt das Betriebssystem, weil die Anwendung nicht von Apple oder Microsoft geprüft ist. Du bestätigst das einmal. Die Schritte stehen unten.
 
-Das kostet kein Geld und braucht kein Entwicklerkonto.
+Das kostet kein Geld, solange der Freibetrag von GitHub reicht (Abschnitt 6), und braucht kein Entwicklerkonto.
 
 ## 2. So öffnest du eine Testversion auf dem Mac
 

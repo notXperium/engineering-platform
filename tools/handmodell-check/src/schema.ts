@@ -35,8 +35,9 @@ export interface TypeDef {
 export interface RelationDef {
   id: string;
   module: string;
-  from: readonly string[] | 'any';
-  to: readonly string[] | 'any';
+  // 'any': jeder Typ mit linkable. 'all': jeder Objekttyp, auch view und variant.
+  from: readonly string[] | 'any' | 'all';
+  to: readonly string[] | 'any' | 'all';
   props: Record<string, PropDef>;
   maxIn?: number; // hoechstens so viele eingehende Verknuepfungen dieses Typs je Ziel
   acyclic?: boolean;
@@ -210,7 +211,7 @@ export const RELATIONS: readonly RelationDef[] = [
   { id: 'derives-from', module: 'requirements', from: ['requirement'], to: ['requirement'], props: {}, acyclic: true },
   { id: 'depends-on', module: 'kernel', from: 'any', to: 'any', props: {} },
   { id: 'relates-to', module: 'kernel', from: 'any', to: 'any', props: {}, symmetric: true },
-  { id: 'concerns', module: 'kernel', from: ['note'], to: 'any', props: {} },
+  { id: 'concerns', module: 'kernel', from: ['note'], to: 'all', props: {} },
 ];
 
 // Feste Reihenfolge der Felder auf oberster Ebene.

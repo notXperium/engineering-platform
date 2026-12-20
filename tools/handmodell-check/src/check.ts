@@ -216,8 +216,12 @@ export function checkProject(dir: string): Report {
     if (!targetType) errors.push(`${where}: target gibt es nicht`);
     if (!sourceType || !targetType) continue;
     if (link.source === link.target) errors.push(`${where}: source und target sind gleich`);
-    const allowed = (side: readonly string[] | 'any', type: string): boolean =>
-      side === 'any' ? typeById.get(type)?.linkable === true : side.includes(type);
+    const allowed = (side: readonly string[] | 'any' | 'all', type: string): boolean =>
+      side === 'all'
+        ? typeById.has(type)
+        : side === 'any'
+          ? typeById.get(type)?.linkable === true
+          : side.includes(type);
     if (!allowed(relation.from, sourceType)) errors.push(`${where}: ${sourceType} ist als Ausgang nicht erlaubt`);
     if (!allowed(relation.to, targetType)) errors.push(`${where}: ${targetType} ist als Ziel nicht erlaubt`);
     const pair = relation.symmetric ? [String(link.source), String(link.target)].sort().join('|') : `${String(link.source)}|${String(link.target)}`;

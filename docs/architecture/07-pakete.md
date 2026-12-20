@@ -69,7 +69,7 @@ Die Pakete passen zusammen: React 19 mit React Flow, TanStack, Radix, cmdk, zust
 
 **STEP-Vorschau (`occt-import-js`).** Letzte Veröffentlichung vor einem Jahr, Lizenz LGPL-2.1, 7,6 MB große WASM-Datei. Vorschlag: Die STEP-Vorschau kommt erst mit v0.5. Sie sitzt hinter einer eigenen Schnittstelle in einem Arbeiter, die Bibliothek bleibt als getrennte Datei im Paket (das verlangt die LGPL ohnehin). Dann lässt sie sich gegen eine gepflegte Alternative tauschen, etwa `occt-wasm` oder `replicad-opencascadejs`. Welche es wird, entscheidet v0.5 nach einer eigenen Prüfung.
 
-**Excel (XLSX).** `exceljs` hat seit 2023 keine Veröffentlichung. Das npm-Paket `xlsx` von SheetJS ist veraltet; die gepflegte Fassung gibt es nur von der Seite des Herstellers. Vorschlag: v0.5 beginnt mit CSV (Trennzeichen wählbar, weil deutsches Excel Semikolon nutzt). Über XLSX entscheidet v0.5 nach einer eigenen Prüfung.
+**Excel (XLSX).** `exceljs` hat seit 2023 keine Veröffentlichung. Das npm-Paket `xlsx` von SheetJS ist veraltet; die gepflegte Fassung gibt es nur von der Seite des Herstellers. Vorschlag: v0.5 beginnt mit CSV (Trennzeichen wählbar, weil deutsches Excel Semikolon nutzt). XLSX gehört laut Konzept ebenfalls zu v0.5; offen ist nur die Bibliothek, die v0.5 nach einer eigenen Prüfung wählt. Findet sich keine brauchbare, wird das dem Nutzer gemeldet, bevor XLSX verschoben wird.
 
 ## 5. Weitere Festlegungen aus der Prüfung
 

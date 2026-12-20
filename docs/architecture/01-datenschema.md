@@ -324,9 +324,9 @@ Ein Wert steht am Element als `{"unit":"g","value":185}`. Gespeichert wird in de
 | `derives-from` | `requirement` → `requirement` | derived from / refined by | Kein Kreis | keine | requirements |
 | `depends-on` | beliebig → beliebig | depends on / required by | | keine | kernel |
 | `relates-to` | beliebig → beliebig | relates to / relates to | Symmetrisch | keine | kernel |
-| `concerns` | `note` → beliebig | concerns / has note | | keine | kernel |
+| `concerns` | `note` → jedes Objekt | concerns / has note | | keine | kernel |
 
-„Beliebig“ meint jeden Objekttyp außer `view` und `variant`.
+„Beliebig“ meint jeden Objekttyp außer `view` und `variant`. „Jedes Objekt“ bei `concerns` schließt auch diese beiden ein: Das Konzept legt fest, dass Notizen an beliebigen Objekten hängen können, und Ansicht und Variante sind Objekte. Entschieden bei der Prüfung nach Stufe 0 am 20.12.2026 (`docs/pruefung/README.md`, S2).
 
 Die Lesarten sind Texte der Oberfläche und liegen in der Textsammlung, nicht in den Daten. Das Konzept nennt für `depends-on` zwei Gegenrichtungen („wird benötigt von“, „blockiert“). Technisch ist es eine Gegenrichtung mit zwei Wörtern für die Anzeige.
 
@@ -363,7 +363,7 @@ Feste Reihenfolge der Felder wie in der Tabelle.
 
 | Feld | Datentyp | Pflicht | Bedeutung |
 | --- | --- | --- | --- |
-| `formatVersion` | Ganzzahl | ja | Version des Dateiformats für alle Dateien in `.platform/`. Aktuell `1` |
+| `formatVersion` | Ganzzahl | ja | Version des Dateiformats für alle Dateien in `.platform/`. Aktuell `1`. Das Konzept-Dokument nennt sie „Schemaversion“; gemeint ist dasselbe |
 | `id` | ULID | ja | Kennung des Projekts. Bleibt beim Umbenennen gleich |
 | `title` | Text, eine Zeile | ja | Name des Projekts |
 | `description` | Markdown-Text | nein | Beschreibung |
@@ -490,12 +490,12 @@ Die Markierung wird nicht als Flagge gespeichert. Gespeichert wird, **welchen St
 
 **Warum so:** Die Regel trägt sich beim Abgleich zweier Rechner von selbst. Ändert ein Rechner das Element und bestätigt der andere zur selben Zeit die Verknüpfung gegen den alten Stand, ist sie nach dem Zusammenführen zu Recht wieder „zu prüfen“. Eine gespeicherte Flagge müsste nach jedem Zusammenführen neu berechnet werden. Bestätigen beide Rechner dieselbe Verknüpfung, gilt beim Zusammenführen je Eintrag die jüngere Bestätigung; das ist kein Konflikt.
 
-**Bewusste Folge:** Macht der Nutzer eine Änderung wieder rückgängig, stimmt der Fingerabdruck wieder, und die Markierung verschwindet ohne Bestätigung. Das Konzept sagt, eine Markierung werde nur durch eine Bestätigung aufgehoben. Hier gibt es nichts mehr zu prüfen, weil sich nichts geändert hat. Der Punkt steht in `docs/freigabe.md`.
+**Bewusste Folge:** Macht der Nutzer eine Änderung wieder rückgängig, stimmt der Fingerabdruck wieder, und die Markierung verschwindet ohne Bestätigung. Das Konzept sagte vor der Freigabe, eine Markierung werde nur durch eine Bestätigung aufgehoben. Hier gibt es nichts mehr zu prüfen, weil sich nichts geändert hat. Der Nutzer hat das am 20.12.2026 freigegeben (`docs/freigabe.md`, Punkt 5; Entscheidung 48).
 
 **Grundsatz des Nutzers** (Freigabe am 20.12.2026, Punkte 5 und 12): Geprüft werden muss nur, wenn es etwas zu prüfen gibt, und der Nutzer muss dafür nichts von Hand pflegen. Daran wird jede Regel zur Prüfmarkierung gemessen:
 
 - Die Anwendung rechnet die Markierung selbst. Vom Nutzer kommt nur die Bestätigung per Klick.
-- Nur Änderungen an wirkungsrelevanten Feldern lösen eine Markierung aus. Umbenennen, Status, Phase und Fachgebiet lösen nichts aus.
+- Nur Änderungen an wirkungsrelevanten Feldern lösen eine Markierung aus. Status, Phase und Fachgebiet lösen nichts aus, ebenso das Umbenennen eines Elements. Bei Anforderungen und Funktionen gehört der Titel zum Inhalt und zählt mit: Wer aus „Display 7 Zoll“ „Display 8 Zoll“ macht, hat die Anforderung geändert.
 - Wird eine Änderung zurückgenommen, verschwindet die Markierung von selbst.
 - Markiert wird nur, was direkt verknüpft ist. Eine Markierung wandert nicht über mehrere Verknüpfungen weiter.
 - Zeigt sich in v0.2 am Beispielprojekt, dass eine Regel Markierungen erzeugt, bei denen es nichts zu prüfen gibt, wird die Regel enger gefasst, nicht dem Nutzer mehr Bestätigen zugemutet.

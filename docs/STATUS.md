@@ -16,6 +16,10 @@ Wer nach einer Unterbrechung fortsetzt, liest zuerst diese Datei und macht beim 
 | 2. Zweig `stufe-0` in den Hauptzweig zusammenführen | erledigt am 20.12.2026 |
 | 3. Konzept-Dokument nach `docs/konzept-nachtrag.md` ergänzen | erledigt am 20.12.2026, Dokument-Revision 388. Was eingetragen ist, steht in `docs/konzept-nachtrag.md` |
 
+### Prüfung nach Stufe 0 (läuft)
+
+Auf Wunsch des Nutzers wird das Ergebnis unabhängig geprüft, auf dem Zweig `pruefung`. Stand, Befunde und Entscheidungen: `docs/pruefung/README.md`. Das Konzept-Dokument steht nach den Berichtigungen der Prüfung bei Revision 401. In den Hauptzweig kommt das Ergebnis erst, wenn der Nutzer es gesehen hat.
+
 ### Was der Nutzer entschieden hat
 
 | Teil | Entscheidung |

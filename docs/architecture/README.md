@@ -50,7 +50,7 @@ Dazu gehören außerhalb dieses Verzeichnisses:
 
 ## Was gegenüber dem Konzept verfeinert wurde
 
-Das Konzept erlaubt der Architektur-Sitzung, das Datenmodell und die Vorschläge mit Begründung zu verfeinern. Diese Punkte weichen vom Arbeitsstand des Konzepts ab; jeder steht mit Alternativen in `docs/freigabe.md`.
+Das Konzept erlaubt der Architektur-Sitzung, das Datenmodell und die Vorschläge mit Begründung zu verfeinern. Diese Punkte wichen vom Arbeitsstand des Konzepts ab; jeder steht mit Alternativen in `docs/freigabe.md`. Der Nutzer hat sie am 20.12.2026 freigegeben, und das Konzept-Dokument enthält sie inzwischen.
 
 | Punkt | Arbeitsstand im Konzept | Entwurf | Begründung in |
 | --- | --- | --- | --- |

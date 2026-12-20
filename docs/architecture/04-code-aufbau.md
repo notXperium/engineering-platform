@@ -34,7 +34,7 @@ packages/
 │       ├── engine/     Befehle ausführen, Transaktion, Undo, Prüfung, Zusammenführen, Migrationslogik
 │       └── ports/      Schnittstellen nach außen: Projektspeicher, Uhr, Kennungen, später Versionierung und Artefakte
 ├── protocol/           Nachrichten zwischen Oberfläche und Dienst: Typen und Prüfregeln
-├── extension-api/      Schnittstelle der Module: Einstiege core, ui, host
+├── extension-api/      Schnittstelle der Module: Einstiege model, engine, ui, host
 ├── store/              Datendateien lesen und schreiben, atomar; Schreibvormerkung; Sicherungskopien; Migration ausführen; Änderungen von außen erkennen
 ├── host/               Der Dienst: verbindet Kern, Adapter und Module, spricht das Protokoll. Kennt Electron nicht
 ├── modules/

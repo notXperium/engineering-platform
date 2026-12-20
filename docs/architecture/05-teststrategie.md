@@ -139,7 +139,7 @@ Regeln für den Verbrauch:
 3. Preise, Stand Dezember 2026: Linux 0,006, Windows 0,010, macOS 0,062 US-Dollar je Minute; 12 US-Dollar im Monat sind frei. Ein Bau der Testversion kostet rund 0,35 US-Dollar.
 4. Die leitende Sitzung rechnet am Ende jeder Stufe aus den Laufzeiten der Aufträge, was die Läufe gekostet haben, und trägt es in `docs/STATUS.md` ein. Ist der Freibetrag zu drei Vierteln verbraucht, meldet sie es dem Nutzer, damit er das Zahlungsmittel hinterlegen kann, bevor die Läufe anhalten. Die Abrechnung selbst kann eine Sitzung nicht einsehen.
 5. Die Ausgabengrenze bei GitHub setzt der Nutzer (`docs/testversionen.md`, Abschnitt 6). Keine Sitzung verlässt sich darauf, dass sie gesetzt ist: Regel 2 gilt immer.
-6. Messungen, die viele Minuten auf dem Mac brauchen und keinen privaten Code enthalten, dürfen weiter in einem öffentlichen Wegwerf-Repository laufen, wo sie nichts kosten.
+6. Öffentliche Repositorys werden für dieses Vorhaben nicht mehr genutzt, auch nicht für Messungen: Der Nutzer will den Code nicht öffentlich haben (Freigabe, Punkt 10). Das Wegwerf-Repository der Stufe 0 wird nicht mehr gebraucht.
 
 Was die Tests im Monat kosten, ist erst mit v0.1a messbar. Die Schätzung der Architektur-Sitzung: In einem Monat mit viel Bauarbeit zwischen nichts und rund 15 US-Dollar über dem Freibetrag. Zahlen zum Bau der Testversion stehen in `docs/testversionen.md`.
 

@@ -20,7 +20,7 @@ Stand: Ergebnis der Architektur-Sitzung (Stufe 0). Vom Nutzer freigegeben am 20.
 | Aussehen | `docs/design.md` |
 | Reihenfolge und Zuschnitt der Arbeit | `docs/plan/` |
 
-Widerspricht sich etwas, gilt das Konzept-Dokument, und der Widerspruch wird dem Nutzer gemeldet.
+Widerspricht sich etwas, gilt bei Funktionen und allem Verbindlichen das Konzept-Dokument, bei Technik `docs/architecture/`. Der Widerspruch wird dem Nutzer gemeldet.
 
 ## 3. Die Architektur einhalten
 
@@ -93,7 +93,7 @@ Ein neues Paket kommt nur dazu, wenn Lizenz und Pflege geprüft sind. Das Ergebn
 
 ## 9. Was nie geschieht
 
-- Kein Geld ausgeben, das der Nutzer nicht freigegeben hat. Für automatische Läufe bei GitHub gilt seine Entscheidung Nr. 53: Kosten über dem Freibetrag sind in Ordnung, der Mac geht vor. Die Regeln für den Verbrauch stehen in `docs/architecture/05-teststrategie.md`, Abschnitt 7; jeder Lauf hat eine Zeitgrenze, und der Verbrauch wird je Stufe in `docs/STATUS.md` genannt. Für große Dateien (Git LFS) bleibt es beim kostenlosen Rahmen.
+- Kein Geld ausgeben, das der Nutzer nicht freigegeben hat. Für automatische Läufe bei GitHub gilt seine Entscheidung Nr. 53: Kosten über dem Freibetrag sind in Ordnung, der Mac geht vor. Die Regeln für den Verbrauch stehen in `docs/architecture/05-teststrategie.md`, Abschnitt 7; jeder Lauf hat eine Zeitgrenze, und der Verbrauch wird je Stufe in `docs/STATUS.md` genannt. Für große Dateien (Git LFS) bleiben die Sitzungen bei ihrer eigenen Arbeit im kostenlosen Rahmen. Für die Projekte des Nutzers gilt seine Entscheidung Nr. 28: Reicht der kostenlose Platz nicht, zahlt er den Mehrverbrauch.
 - Keine Zugangsdaten, Schlüssel oder persönlichen Angaben ins Repository, in Protokolle oder in Fehlermeldungen.
 - Den Verlauf des Hauptzweigs nicht umschreiben.
 - Das Konzept-Dokument nur ändern, wo die Startanweisung der Sitzung es vorsieht.
