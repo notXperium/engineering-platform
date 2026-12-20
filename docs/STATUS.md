@@ -63,7 +63,7 @@ Nur auf dem Rechner der Sitzung (geht mit der Sitzung verloren, wird nicht mehr 
 | 7 | Arbeitspakete v0.1a | `docs/plan/v0.1a.md`: zwölf Arbeitspakete mit Abhängigkeiten und Abnahmepunkten | – |
 | – | Freigabeliste | `docs/freigabe.md`: 14 Punkte einzeln, 3 Fragen, 39 leicht umkehrbare Punkte. Alles entschieden | – |
 | – | Designvorgaben | `docs/design.md`: Platzhalter und neun offene Fragen an das Design | Der Abschnitt „Designkonzept“ steht noch nicht im Konzept-Dokument |
-| – | Einträge für das Konzept-Dokument | `docs/konzept-nachtrag.md` | Eingetragen. Nicht geändert: das Schaubild „Datenmodell“ (dort steht beim Interface noch „2 Enden“) |
+| – | Einträge für das Konzept-Dokument | `docs/konzept-nachtrag.md` | Eingetragen, auch im Schaubild „Datenmodell“ (beim Interface „Enden“ statt „2 Enden“, auf Wunsch des Nutzers) |
 
 ### Die Versuche in einem Satz je Versuch
 

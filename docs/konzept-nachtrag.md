@@ -13,7 +13,7 @@ Diese Datei ist das Protokoll dessen, was die Architektur-Sitzung im Konzept-Dok
 | 5 „Für die Architektur-Sitzung“ | Ein Absatz „Erledigt am 20.12.2026 …“ steht über der Liste. Die Liste selbst ist unverändert |
 | 6 Technology Stack | Wie vorbereitet |
 | 7 Paketstruktur | Der Kasten ist ersetzt, in gekürzter Form, mit Verweis auf `docs/architecture/04-code-aufbau.md` |
-| 8 Datenmodell | Wie vorbereitet. Im Beispiel steht die Verknüpfung jetzt als eigene Zeile für `links.jsonl`. Im Verzeichnisbaum steht bei `.gitattributes` „keine Umwandlung von Zeilenenden“. **Nicht geändert:** das Schaubild „Datenmodell“; dort steht beim Interface weiter „2 Enden“ |
+| 8 Datenmodell | Wie vorbereitet. Im Beispiel steht die Verknüpfung jetzt als eigene Zeile für `links.jsonl`. Im Verzeichnisbaum steht bei `.gitattributes` „keine Umwandlung von Zeilenenden“. Das Schaubild „Datenmodell“ ist auf Wunsch des Nutzers angepasst: beim Interface steht „Enden“ statt „2 Enden“ |
 | 9 Technische Einschränkungen | Wie vorbereitet. Der Satz „Offen: …“ zur Fusion-Lizenz ist durch das Ergebnis ersetzt |
 | 10 KI-Anbindung | Wie vorbereitet |
 
