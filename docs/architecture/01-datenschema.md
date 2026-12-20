@@ -279,7 +279,7 @@ Ausschnitt und Zoomstufe gehören nicht zur Ansicht. Sie sind Sache des Rechners
 | `target` | Typkennung | Welcher Objekttyp gezeigt wird |
 | `columns` | Liste von `{"field":"props.priority","width":120}` | Spalten in ihrer Reihenfolge. `width` in Bildpunkten, freiwillig |
 | `sort` | Liste von `{"field":"key","dir":"asc"}` | Sortierung, `dir` ist `asc` oder `desc` |
-| `filter` | Liste von `{"field":"status","op":"eq","value":"draft"}` | Filterbedingungen, alle müssen zutreffen. `op`: `eq`, `ne`, `contains`, `in`, `empty`, `not-empty` |
+| `filter` | Liste von `{"field":"status","op":"eq","value":"draft"}` | Filterbedingungen, alle müssen zutreffen. `op`: `eq`, `ne`, `contains`, `empty`, `not-empty`. `value` ist ein Text und entfällt bei `empty` und `not-empty` |
 | `group` | Feldpfad | Gruppierung |
 
 Feldpfade benennen ein Feld des Objekts: `key`, `title`, `status`, `props.<name>`, `props.metrics.<kenngröße>`.

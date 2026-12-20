@@ -135,7 +135,16 @@ Beispiel: Der Nutzer zieht im Systemgraph ein Element in ein anderes.
 - Abgeleitete Werte werden nie gespeichert (verbindliche Regel 3).
 - Zugangsdaten liegen nur im Schlüsselbund (verbindliche Regel 8). Sie tauchen in keinem Protokoll, keiner Datei und keiner Fehlermeldung auf.
 
-## 8. Werkzeuge
+## 8. Fehler und Diagnose
+
+Der Nutzer kann nicht selbst nach Fehlern suchen. Die Anwendung muss einer späteren Sitzung genug mitgeben, um einen Fehler zu finden.
+
+- Der Dienst schreibt ein Protokoll in das Datenverzeichnis (`logs/`), höchstens 5 Dateien zu je 1 MB. Es enthält Befehle mit Namen, Fehler und Zeiten, aber keine Inhalte von Projekten und keine Zugangsdaten.
+- Ein unerwarteter Fehler schließt nie stillschweigend das Projekt. Die Oberfläche zeigt eine verständliche Meldung und bietet „Diagnosedatei speichern“ an.
+- Die Diagnosedatei ist ein Archiv mit dem Protokoll, den Versionen (Anwendung, Format, Betriebssystem) und, nur wenn der Nutzer es ankreuzt, dem Ordner `.platform/` des offenen Projekts ohne `local/`. Der Nutzer gibt sie der Sitzung, die den Fehler beheben soll.
+- Derselbe Menüpunkt ist immer erreichbar, auch ohne Fehler.
+
+## 9. Werkzeuge
 
 | Zweck | Werkzeug | Hinweis |
 | --- | --- | --- |

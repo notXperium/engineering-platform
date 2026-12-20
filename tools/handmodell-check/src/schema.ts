@@ -178,7 +178,7 @@ export const TYPES: readonly TypeDef[] = [
           type: 'object',
           fields: {
             field: { type: 'string', required: true },
-            op: { type: 'enum', values: ['eq', 'ne', 'contains', 'in', 'empty', 'not-empty'], required: true },
+            op: { type: 'enum', values: ['eq', 'ne', 'contains', 'empty', 'not-empty'], required: true },
             value: { type: 'string' },
           },
         },
