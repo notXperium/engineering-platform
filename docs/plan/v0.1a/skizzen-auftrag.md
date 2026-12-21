@@ -56,4 +56,4 @@ Wie in deiner Agenten-Datei: die Pfade, je Skizze drei Sätze, „Offen“ (was 
 
 ## Spätere Runden
 
-Skizzen 4 bis 6 (Tabelle und Strukturbaum; Systemgraph; Suche, Befehlspalette, Kontextmenü) ergänzt die leitende Sitzung hier, bevor sie die zweite Runde startet.
+Seit dem 21.12.2026 gilt Entscheidung Nr. 87: Der Nutzer bekommt eine Skizze nur noch, wenn ein Bildschirm etwas enthält, das über die freigegebenen Muster hinausgeht. Die Skizzen 4 bis 6 (Tabelle und Strukturbaum; Systemgraph; Suche, Befehlspalette, Kontextmenü) entstehen deshalb nur, wenn die leitende Sitzung beim Schreiben der Aufträge für AP9, AP10 und AP11 etwas findet, das die Muster nicht abdecken. Die Skizzen 1 bis 3 liegen vor und dienen dem Bau als Vorlage.

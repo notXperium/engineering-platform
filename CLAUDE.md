@@ -53,7 +53,7 @@ Das ist dem Nutzer am wichtigsten (Entscheidung 31).
 - Ergebnisse von Agenten werden nachgeprüft, nicht geglaubt.
 - Jede Fehlerbehebung beginnt mit einem Test, der den Fehler zeigt.
 - `docs/STATUS.md` pflegt nur die leitende Sitzung, auf dem Zweig der Stufe: nach jedem Schritt aktualisieren und hochladen. Agenten ändern die Datei nicht; sie melden ihren Stand der leitenden Sitzung. So entstehen beim Zusammenführen keine Konflikte in dieser Datei. Zwischen zwei Stufen, wenn keine leitende Sitzung arbeitet, bringt die Sitzung, die gerade arbeitet, ihre Stellen auf den Stand, etwa die Design-Sitzung die Zeilen zum Design.
-- Vor dem Bau eines neuen Bildschirms sieht der Nutzer eine einfache Skizze und sagt Ja.
+- Vor dem Bau eines neuen Bildschirms prüft die leitende Sitzung, ob er etwas enthält, das über die freigegebenen Muster und Regeln in `docs/design.md` hinausgeht. Nur dann sieht der Nutzer eine einfache Skizze, erfährt, was daran neu ist, und sagt Ja. Alles andere wird direkt nach den freigegebenen Mustern gebaut (Entscheidung Nr. 87 vom 21.12.2026; zuvor: eine Skizze vor jedem neuen Bildschirm).
 
 ## 5. Befehle
 

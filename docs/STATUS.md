@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 21.12.2026, 21:17 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 21.12.2026, 21:20 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -24,9 +24,9 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | AP11 Suche | Suche, Befehlspalette, Kontextmenü | wartet |
 | AP12 Abnahme | Tests der ganzen Anwendung, Testversion, Prüfliste für dich | wartet |
 
-**Skizzen:** 1 von 6 gezeigt. Skizze 1 (das Fenster) wartet auf dein Ja. Die Skizzen 2 und 3 sind fertig und kommen danach.
+**Skizzen:** Du hast am 21.12.2026 entschieden: Du bekommst eine Skizze nur noch, wenn etwas Neues darin steht, das du noch nicht freigegeben hast (Entscheidung Nr. 87). Für Fenster, Projektliste und Inspector gibt es nichts Neues zu entscheiden; drei Kleinigkeiten hat die Sitzung festgelegt und dir genannt.
 
-**Wartet auf dich:** deine Antwort, wie es mit den Skizzen weitergeht: alle sechs wie geplant, oder nur noch die, in denen etwas Neues steht. Bis dahin wartet auch Skizze 1 (das Fenster).
+**Wartet auf dich:** nichts.
 
 **Geld bei GitHub im Dezember:** 0 US-Dollar. Das Repository ist öffentlich; dann kosten die automatischen Läufe nichts (deine Entscheidung Nr. 72).
 
@@ -39,7 +39,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 ## Nächster Schritt
 
 1. AP1 läuft (Bau-Agent). Der Pull Request Nr. 2 ist angelegt, das Etikett `regeln` gesetzt, die Benachrichtigung eingeschaltet. Nach dem ersten grünen Linux-Lauf das Etikett `voll` setzen. Kommt kein Ereignis, obwohl ein Lauf fertig ist: K4 auf „nein“ setzen und Läufe mit einem wartenden Befehl im Hintergrund abfragen.
-2. Skizzen: Skizze 1 ist dem Nutzer gezeigt; auf seine Antwort warten, dann Skizze 2 zeigen (liegt fertig in `docs/skizzen/v0.1a/02a` bis `02c`), dann Skizze 3. Skizze 3 ist geändert (Element „Enclosure“) und zusammengeführt; vor dem Zeigen das Bild `03-inspector-hell.png` selbst ansehen. Offener Punkt des Skizzen-Agenten dazu: Der Titel einer Anforderung wird im Abschnitt „Requirements“ gekürzt, weil rechts ihr Stand als Wort steht.
+2. Skizzen: Es gilt Entscheidung Nr. 87. Die Skizzen 1 bis 3 liegen in `docs/skizzen/v0.1a/` und sind die Vorlage für AP7 und AP8. Beim Schreiben der Aufträge für AP9, AP10 und AP11 den Bildschirm gegen `docs/design.md` und die Musterseiten prüfen; nur wenn etwas fehlt, eine Skizze anfertigen lassen und dem Nutzer das Neue zeigen.
 3. Währenddessen: den Auftrag für AP2 vorbereiten (`docs/plan/v0.1a/ap02-auftrag.md`); die Aufträge für die Skizzen 4 bis 6 in `skizzen-auftrag.md` ergänzen. Dem Nutzer die Änderungen an der Architektur (L-6, L-7) kurz melden.
 4. Wenn AP1 fertig meldet: Eingangskontrolle, Prüf-Agent, eigene Stichprobe, Probe-Pull-Requests für die Abnahmepunkte 6 und 8, Testversion über den Zweig `testversion`, dann zusammenführen und dem Nutzer die erste Testversion anbieten.
 
@@ -52,25 +52,25 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 ## Skizzen
 
-Skizzen-Agent der Runde 1 (Skizzen 1 bis 3): Kennung `af4eeac3ce2a7abbf`, Zweig `ap/v0.1a/00-skizzen`, gestartet am 21.12., 20:59 UTC, Basis `72231bb`.
+Seit dem 21.12.2026 gilt Entscheidung Nr. 87: Der Nutzer sieht eine Skizze nur noch, wenn ein Bildschirm etwas enthält, das über die freigegebenen Muster hinausgeht. Skizzen-Agent der Runde 1: Kennung `af4eeac3ce2a7abbf`, Zweig `ap/v0.1a/00-skizzen` (zusammengeführt bis `a840e51`).
 
 | Nr. | Bildschirm | Für | Zustand |
 | --- | --- | --- | --- |
-| 1 | Fenster mit seinen festen Zonen | AP7 | fertig (`docs/skizzen/v0.1a/01-fenster`), dem Nutzer gezeigt am 21.12., wartet auf sein Ja |
-| 2 | Projektliste, Dialog „Projekt anlegen“, Projekteinstellungen | AP7 | fertig (`02a`, `02b`, `02c`), von der Leitung angesehen, noch nicht gezeigt |
-| 3 | Inspector | AP8 | fertig (`03-inspector`, Element „Enclosure“, Commit `a840e51`); die Leitung sieht das Bild an, bevor sie es zeigt; noch nicht gezeigt |
-| 4 | Tabelle und Strukturbaum | AP9 | geplant |
-| 5 | Systemgraph mit gehobener Linie, Kopfzeile und Knotenpunkt | AP10 | geplant |
-| 6 | Suche, Befehlspalette, Kontextmenü | AP11 | geplant |
+| 1 | Fenster mit seinen festen Zonen | AP7 | liegt vor (`docs/skizzen/v0.1a/01-fenster`), von der Leitung geprüft, dem Nutzer am 21.12. gezeigt. Neu war nur L-9 |
+| 2 | Projektliste, Dialog „Projekt anlegen“, Projekteinstellungen | AP7 | liegt vor (`02a`, `02b`, `02c`), von der Leitung geprüft. Neu war nur L-10. Dem Nutzer nicht einzeln gezeigt |
+| 3 | Inspector | AP8 | liegt vor (`03-inspector`, Element „Enclosure“); die Leitung sieht das geänderte Bild noch an, bevor AP8 seinen Auftrag bekommt. Neu war nur L-8. Dem Nutzer nicht einzeln gezeigt |
+| 4 | Tabelle und Strukturbaum | AP9 | nur, wenn beim Auftrag für AP9 etwas auffällt, das die Muster nicht abdecken |
+| 5 | Systemgraph | AP10 | ebenso, beim Auftrag für AP10 |
+| 6 | Suche, Befehlspalette, Kontextmenü | AP11 | ebenso, beim Auftrag für AP11 |
 
 ## Offene Fragen an den Nutzer
 
-Der Nutzer hat dem Plan am 21.12.2026 um 20:56 UTC zugestimmt („Plan freigeben“).
+Keine.
 
-| Frage | Gestellt | Was davon abhängt |
-| --- | --- | --- |
-| Skizze 1 von 6 (Fenster): Passt die Anordnung? Soll die Prüfleiste beim ersten Öffnen eines Projekts zugeklappt (Empfehlung) oder aufgeklappt sein? | 21.12., 21:05 UTC | Auftrag für AP7. Kein laufendes Arbeitspaket wartet darauf |
-| Der Nutzer fragte am 21.12., 21:17 UTC: „hat die design sitzung die designs nicht schon bearbeitet?“ Rückfrage der Leitung: A alle sechs Skizzen wie geplant, mit Ja je Skizze; B (Empfehlung) nur noch zeigen, was über die freigegebenen Muster hinausgeht, den Rest direkt nach den Mustern bauen; C keine Skizzen. Betrifft Entscheidung Nr. 42 und die Startanweisung | 21.12., 21:17 UTC | Ob die Skizzen 2 bis 6 einzeln vorgelegt werden. Kein laufendes Arbeitspaket wartet darauf |
+Antworten des Nutzers in dieser Stufe, im Wortlaut:
+
+- 21.12., 20:56 UTC, zum Plan: „Plan freigeben“.
+- 21.12., 21:20 UTC, auf die Frage „Wie soll es mit den Skizzen weitergehen: A, B oder C?“ (A alle sechs wie geplant; B nur Neues zeigen, den Rest direkt nach den freigegebenen Mustern bauen; C keine Skizzen): „b“. Vorausgegangen war seine Frage „hat die design sitzung die designs nicht schon bearbeiete?“. Eingetragen im Konzept-Dokument als Entscheidung Nr. 87 (Revision 470).
 
 ## Abgleich zwischen Design und Architektur (aus `docs/design/STAND.md`, „Auffälligkeiten“)
 
@@ -87,14 +87,16 @@ Erledigt die Leitung in `docs/architecture/`, bevor das betroffene Arbeitspaket 
 
 | Nr. | Datum | Entscheidung | Grund | Dem Nutzer gemeldet |
 | --- | --- | --- | --- | --- |
-| L-1 | 21.12. | Zweige der Arbeitspakete heißen `ap/v0.1a/NN-name`, die Skizzen liegen auf `ap/v0.1a/00-skizzen` | `docs/arbeitsweise/README.md`, Abschnitt 7.4 | mit dem Plan |
-| L-2 | 21.12. | Electron bleibt für AP1 bei 45.8.2. Version 46 ist noch Beta (geplant für den 05.01.2027); nachgezogen wird, sobald sie stabil ist, spätestens vor AP12 | `07-pakete.md`, Hinweis 2; npm-Registry am 21.12. | mit dem Plan |
-| L-3 | 21.12. | Das Repository ist öffentlich (bei GitHub abgefragt am 21.12.). Die Läufe kosten deshalb nichts. Der Verbrauch wird trotzdem aus den Laufzeiten gerechnet, zu den Preisen eines privaten Repositorys, und hier genannt. Die Meldung bei 9 US-Dollar gilt, sobald das Repository privat ist | Entscheidung Nr. 72; `05-teststrategie.md`, Abschnitt 7, Regel 6 | mit dem Plan |
-| L-4 | 21.12. | AP10 läuft auf dem Ausweichweg aus `docs/arbeitsweise/README.md`, Abschnitt 6, weil ein Manager-Agent hier keine Agenten starten kann (Probe K7). Welcher der Wege dort es wird, legt die Leitung kurz vor AP10 fest und meldet es; die Auswertung vermerkt es | Probe K7 | mit dem Plan |
-| L-5 | 21.12. | Die Agenten laufen mit den Modellen, die ihre Dateien nennen (`opus`, `fable`, `sonnet`). Die Sitzung nimmt dafür die neueste Fassung der Familie; beim Mess-Agenten ist das Sonnet 5.6 statt 5.5. Welche Fassung „opus“ ist, steht im Bericht von AP1. Die Agenten-Dateien bleiben unverändert (`.claude/` nur nach Rückfrage) | Probe K1; eine bestimmte Fassung lässt sich beim Start nicht wählen | mit dem Plan |
-| L-6 | 21.12. | Architektur an drei Stellen an das freigegebene Design angeglichen (D-1 bis D-3 oben). Dazu neu festgelegt: Ein doppeltes Kürzel ist ein Befund der Stufe „Warning“; der Zeitpunkt des letzten Öffnens liegt in `local/state.json`; die Zahl der Objekte in der Projektliste wird beim Auflisten gezählt, nie gespeichert | `docs/design/STAND.md`, Auffälligkeiten 4, 5 und 9. Leicht umkehrbar, nichts Verbindliches betroffen | mit der nächsten Nachricht |
-| L-7 | 21.12. | Testhilfen für Bausteine der Oberfläche in `07-pakete.md` aufgenommen: `@testing-library/react`, `@testing-library/dom`, `@testing-library/user-event`, `jsdom` (alle MIT, 2026 veröffentlicht) | `04-code-aufbau.md`, Abschnitt 3, nennt Testing Library; in `07-pakete.md` fehlte der Eintrag | mit der nächsten Nachricht |
-| L-8 | 21.12. | Der Kopf des Inspectors (Symbol, Kennung, Titel) bleibt beim Rollen stehen. Wird dem Nutzer in Skizze 3 gezeigt | In `docs/design.md`, Abschnitt 11, nicht festgelegt; so bleibt immer sichtbar, welches Objekt gezeigt wird | mit Skizze 3 |
+| L-1 | 21.12. | Zweige der Arbeitspakete heißen `ap/v0.1a/NN-name`, die Skizzen liegen auf `ap/v0.1a/00-skizzen` | `docs/arbeitsweise/README.md`, Abschnitt 7.4 | ja, mit dem Plan |
+| L-2 | 21.12. | Electron bleibt für AP1 bei 45.8.2. Version 46 ist noch Beta (geplant für den 05.01.2027); nachgezogen wird, sobald sie stabil ist, spätestens vor AP12 | `07-pakete.md`, Hinweis 2; npm-Registry am 21.12. | ja, mit dem Plan |
+| L-3 | 21.12. | Das Repository ist öffentlich (bei GitHub abgefragt am 21.12.). Die Läufe kosten deshalb nichts. Der Verbrauch wird trotzdem aus den Laufzeiten gerechnet, zu den Preisen eines privaten Repositorys, und hier genannt. Die Meldung bei 9 US-Dollar gilt, sobald das Repository privat ist | Entscheidung Nr. 72; `05-teststrategie.md`, Abschnitt 7, Regel 6 | ja, mit dem Plan |
+| L-4 | 21.12. | AP10 läuft auf dem Ausweichweg aus `docs/arbeitsweise/README.md`, Abschnitt 6, weil ein Manager-Agent hier keine Agenten starten kann (Probe K7). Welcher der Wege dort es wird, legt die Leitung kurz vor AP10 fest und meldet es; die Auswertung vermerkt es | Probe K7 | ja, mit dem Plan |
+| L-5 | 21.12. | Die Agenten laufen mit den Modellen, die ihre Dateien nennen (`opus`, `fable`, `sonnet`). Die Sitzung nimmt dafür die neueste Fassung der Familie; beim Mess-Agenten ist das Sonnet 5.6 statt 5.5. Welche Fassung „opus“ ist, steht im Bericht von AP1. Die Agenten-Dateien bleiben unverändert (`.claude/` nur nach Rückfrage) | Probe K1; eine bestimmte Fassung lässt sich beim Start nicht wählen | ja, mit dem Plan |
+| L-6 | 21.12. | Architektur an drei Stellen an das freigegebene Design angeglichen (D-1 bis D-3 oben). Dazu neu festgelegt: Ein doppeltes Kürzel ist ein Befund der Stufe „Warning“; der Zeitpunkt des letzten Öffnens liegt in `local/state.json`; die Zahl der Objekte in der Projektliste wird beim Auflisten gezählt, nie gespeichert | `docs/design/STAND.md`, Auffälligkeiten 4, 5 und 9. Leicht umkehrbar, nichts Verbindliches betroffen | ja, am 21.12. |
+| L-7 | 21.12. | Testhilfen für Bausteine der Oberfläche in `07-pakete.md` aufgenommen: `@testing-library/react`, `@testing-library/dom`, `@testing-library/user-event`, `jsdom` (alle MIT, 2026 veröffentlicht) | `04-code-aufbau.md`, Abschnitt 3, nennt Testing Library; in `07-pakete.md` fehlte der Eintrag | ja, am 21.12. |
+| L-8 | 21.12. | Der Kopf des Inspectors (Symbol, Kennung, Titel) bleibt beim Rollen stehen | In `docs/design.md`, Abschnitt 11, nicht festgelegt; so bleibt immer sichtbar, welches Objekt gezeigt wird | ja, am 21.12. |
+| L-9 | 21.12. | Die Prüfleiste ist zugeklappt, wenn ein Projekt zum ersten Mal geöffnet wird; danach gilt, was der Rechner sich gemerkt hat | `docs/design.md`, Abschnitte 7.5 und 7.8, nennen den Anfangszustand nicht. Zugeklappt nimmt sie keinen Platz weg und zeigt trotzdem die Zähler | ja, mit Skizze 1 und am 21.12. noch einmal |
+| L-10 | 21.12. | Die Liste der Projekte ist nach „Last opened“ sortiert, das zuletzt geöffnete oben | `docs/design.md`, Abschnitt 7.7, nennt keine Sortierung | ja, am 21.12. |
 
 ## Fähigkeiten der Sitzung (Schritt 0)
 
@@ -138,4 +140,5 @@ Sitzung: Modell Fable 5.2 (`claude-fable-5-2`), Denkstufe `xhigh`, Modus „Auto
 | Welches Windows der PC des Nutzers hat | Nicht genannt. Annahme: üblicher PC mit 64 Bit | Spätestens mit der ersten Testversion |
 | Geschwindigkeit des Graphen auf dem Mac des Nutzers | Die Rechner von GitHub haben keine Grafikkarte | Bei der Abnahme |
 | Designvorgaben am Windows-PC | Der Nutzer wollte eine Musterseite dort noch öffnen | Mit der ersten Testversion |
+| Startnachricht der nächsten Stufe an Entscheidung Nr. 87 anpassen (Satz zur Skizze in `PROMPT-leitende-sitzung-v0.1b.txt`) | Die Datei ist die Vorlage für alle späteren Stufen | Bei der Übergabe am Ende der Stufe |
 | Punkte späterer Stufen | Stehen in `docs/plan/stufe-0/abschluss.md`, „Offen geblieben“ | v0.1b, v0.1c |

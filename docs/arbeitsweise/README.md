@@ -169,6 +169,8 @@ Bis zu vier Bau-Agenten zugleich, so viele, wie die Abhängigkeiten erlauben: We
 
 Die sechs Skizzen: (1) Fenster mit seinen festen Zonen, (2) Projektliste, Dialog „Projekt anlegen“, Projekteinstellungen, (3) Inspector, (4) Tabelle und Strukturbaum, (5) Systemgraph mit gehobener Linie, Kopfzeile und Knotenpunkt, (6) Suche, Befehlspalette, Kontextmenü. Der Plan verlangt Skizzen ausdrücklich für AP7, AP9 und AP10. Die Skizzen 3 und 6 sind klein und kommen dazu, weil auch Inspector und Befehlspalette neue Flächen sind, die der Nutzer sonst erst am Ende sähe.
 
+**Geändert am 21.12.2026 (Entscheidung Nr. 87 des Nutzers).** Die Design-Runde hat mehr geliefert als erwartet: freigegebene Muster für fast jeden Bildschirm der Stufe. Der Nutzer will Bekanntes nicht doppelt ansehen. Seitdem gilt: Die Leitung zeigt dem Nutzer eine Skizze nur noch, wenn ein Bildschirm etwas enthält, das über die freigegebenen Muster und Regeln in `docs/design.md` hinausgeht, und sagt dazu, was neu ist. Alles andere wird direkt nach den Mustern gebaut. Kleinigkeiten, die das Design offen lässt, entscheidet die Leitung, hält sie in `docs/STATUS.md` fest und meldet sie kurz. Eine Skizze als Vorlage für den Bau darf die Leitung weiter anfertigen lassen, wo sie dem Bau-Agenten hilft; der Nutzer muss sie dann nicht freigeben. Wo dieses Dokument oder ein Plan „Skizze bestätigt“ oder „freigegebene Skizze“ sagt, heißt das seitdem: von der Leitung gegen `docs/design.md` geprüft, und alles Neue darin vom Nutzer bestätigt.
+
 In Welle 5 startet AP10 früh, weil es das größte Paket ist. AP6b zuerst zusammenführen: Daran hängen die Abnahmepunkte von AP8 bis AP10, die einen Neustart verlangen, und die offenen Punkte von AP7, die den echten Dienst brauchen. Die Bau-Agenten des Managers von AP10 zählen auf die vier Plätze. Die Leitung nennt dem Manager, wie viele er zugleich haben darf: anfangs zwei, wenn AP6b läuft; so bleibt ein Platz für AP9 oder AP8.
 
 ### Ende der Stufe
@@ -395,7 +397,7 @@ Dazu kommen aus `05-teststrategie.md`: das Beispielprojekt als Maßstab, bytegle
 | --- | --- | --- |
 | Start | Erste Antwort mit vier Dingen: Dokument gelesen, Modell, Fähigkeiten, Voraussetzungen | lesen |
 | Plan | Eine Zeile je Arbeitspaket, dazu wann er was sieht | Ja sagen |
-| Skizze | Ein Bild, zwei bis drei Sätze, höchstens drei Fragen. „Skizze x von 6“. Das Bild schickt die Leitung in der Sitzung als Datei; geht das nicht, nennt sie die Adresse der Datei bei GitHub im Zweig der Stufe | Ja sagen oder sagen, was anders sein soll |
+| Skizze, nur wenn ein Bildschirm etwas Neues gegenüber den freigegebenen Mustern enthält (Entscheidung Nr. 87) | Ein Bild, zwei bis drei Sätze, was neu ist, höchstens drei Fragen. Das Bild schickt die Leitung in der Sitzung als Datei; geht das nicht, nennt sie die Adresse der Datei bei GitHub im Zweig der Stufe | Ja sagen oder sagen, was anders sein soll |
 | Arbeitspaket fertig | Drei bis sechs Zeilen: was fertig ist, was läuft, was als Nächstes kommt. Letzter Satz immer: „Du musst nichts tun.“ oder die eine Frage | nichts |
 | Unterbrechung | Höchstens fünf Zeilen, wenn es weitergeht: was unterbrochen war, ob etwas verloren ging, woran jetzt gearbeitet wird | nichts |
 | Geld bei GitHub | Meldung bei 9 US-Dollar im Monat, mit den Schritten aus `docs/testversionen.md` | Zahlungsmittel hinterlegen oder warten |
