@@ -1,8 +1,8 @@
 # Stand der Design-Runde
 
-Zuletzt geändert: 21.12.2026, 19:50 UTC
-Schritt: 5 – die Regeln stehen als Entwurf in `docs/design.md` (Schritt 4 erledigt); der Nutzer bekommt das Ergebnis in fünf Teilen gezeigt, danach wird es ins Konzept-Dokument eingetragen
-Als Nächstes: dem Nutzer die Teile 1 bis 5 zeigen (Tabelle „Schritt 5“ unten), seine Antworten einarbeiten, dann eintragen: Abschnitt „Designkonzept“ und Tabelle „Entscheidungen“ im Konzept-Dokument, `docs/architecture/07-pakete.md`, `muster/00-richtung.html`, `entwurf/` löschen. Danach Schritt 6.
+Zuletzt geändert: 21.12.2026, 21:00 UTC
+Schritt: 5 – der Nutzer will die Teile nicht einzeln durchgehen; die Sitzung trägt das Ergebnis ein. Im Repository erledigt: `07-pakete.md`, `muster/00-richtung.html`, `entwurf/` gelöscht, Befunde des Prüf-Agenten behoben. Offen: der Eintrag ins Konzept-Dokument
+Als Nächstes: (1) Abschnitt „Designkonzept“ und die Zeilen in „Entscheidungen“ ins Konzept-Dokument eintragen (Fortschritt in der Tabelle „Eintragen ins Konzept-Dokument“ unten); (2) Schritt 6: Tabelle „Stand“ und „Noch offen im Konzept“ im Dokument, Stand in `docs/design.md`, `docs/STATUS.md`; (3) den Nutzer um sein Ja zum Zusammenführen in den Hauptzweig bitten.
 
 Diese Datei führt die Design-Sitzung auf dem Zweig `design`. Wer nach einer Unterbrechung fortsetzt, liest sie zuerst und macht beim ersten offenen Punkt weiter.
 
@@ -10,11 +10,11 @@ Diese Datei führt die Design-Sitzung auf dem Zweig `design`. Wer nach einer Unt
 
 - Gelesen am 21.12.2026: das Konzept-Dokument (Revision 425, Export als Markdown, bis zur Zeile „Beziehungen laut Konzept“), die drei Schaubilder und die Dateien aus der Startanweisung.
 - Der Zweig `design` ist vom Hauptzweig abgezweigt (Commit `92bfe95`).
-- Entwürfe, die der Nutzer noch nicht freigegeben hat, liegen in `docs/design/entwurf/`. So überstehen sie eine Unterbrechung. Freigegebene Musterseiten ziehen nach `docs/design/muster/` um. Am Ende wird `entwurf/` gelöscht; die zwei verworfenen Richtungen werden nicht aufbewahrt (`form-des-ergebnisses.md`, Abschnitt 5).
+- Entwürfe lagen bis zum 21.12.2026 in `docs/design/entwurf/`. Der Ordner ist gelöscht: Die Musterseiten liegen in `docs/design/muster/`, das Beispielbild der gewählten Richtung als `muster/00-richtung.html`, die Prüfung von Schrift und Symbolen in `docs/architecture/07-pakete.md`, Abschnitt 7, die Prüfung der Bausteine in `docs/design.md`, „Hinweise für den Bau“. Die zwei verworfenen Richtungen sind nicht aufbewahrt.
 - Jede Seite, die der Nutzer sieht, wird als private Seite in der Claude-App veröffentlicht. Die Adresse steht unten in der Tabelle „Gezeigte Seiten“.
 - Jede Seite sieht sich die Sitzung vorher selbst als Bild an, hell und dunkel (Chromium über Playwright auf dem Rechner der Sitzung; Aufruf mit `require('playwright')` in einer `.cjs`-Datei, ein `import` findet das Paket dort nicht).
 - Geprüft am 21.12.2026: Lesen im Repository, Schreiben und Hochladen auf dem Zweig `design`, Anlegen einer privaten Seite in der Claude-App und das Bild der Seite auf dem Rechner der Sitzung funktionieren.
-- Der Rahmen jeder gezeigten Seite steht in `docs/design/entwurf/richtungen/seite.html` (Teil „the page around the window“): Das App-Fenster hat eine feste Größe und wird so verkleinert, dass es ohne Rollen ganz zu sehen ist; ein Knopf zeigt die Originalgröße, ein zweiter schaltet Hell und Dunkel um.
+- Der Rahmen jeder gezeigten Seite steht in `docs/design/muster/seite.css` und `seite.js`: Breite Proben werden so verkleinert, dass sie ohne Rollen ganz zu sehen sind; ein Knopf zeigt die Originalgröße, ein zweiter schaltet Hell und Dunkel um, ein dritter nimmt die Farbe weg.
 
 ## Antworten des Nutzers
 
@@ -29,6 +29,16 @@ Was daraus folgt (Auslegung der Sitzung, nicht Wortlaut des Nutzers):
 - Ein einheitliches, einfaches Design- und Farbkonzept: wenige Farben, jede mit fester Bedeutung.
 - Bildschirm am Mac: 27 Zoll, Full HD (1920 × 1080). Das sind rund 82 Bildpunkte je Zoll, also keine hochauflösende Anzeige: Ein Bildpunkt der Seite ist ein Bildpunkt des Bildschirms. Folgen: keine Linien unter 1 Bildpunkt, keine dünnen Schriftschnitte, Schrift wirkt körperlich groß, hohe Dichte ist gut lesbar. Das Fenster der Anwendung ist dort höchstens rund 1920 × 1050 groß.
 - Der Nutzer sieht sich die Bilder am Mac an. Zum Bildschirm des Windows-PCs hat er nichts gesagt; das wird gefragt, wenn es um die Seite geht, die er an beiden Rechnern ansehen soll (Regel für Mac und Windows).
+
+**Schritt 5, Antwort am 21.12.2026.** Auf „Teil 1 von 5“ fragte der Nutzer zuerst: „was ist denn teil 1?“ Nach der Erklärung, im Wortlaut:
+
+> Muster 1 sieht gut aus am Mac. Ich werde mich am PC auch öffnen. Das wird der gleiche Bildschirm sein. Ich meine, die Festlegungen, die haben wir ja schon alle besprochen. Also ich will jetzt nicht jede Feststellung, die wir gerade besprochen haben, nochmal durchgehen. Soll nicht scheiße.
+
+Was daraus folgt (Auslegung der Sitzung):
+
+- Teil 1 ist angenommen. Die Teile 2 bis 5 zeigt die Sitzung nicht einzeln; sie trägt das Ergebnis ein und nennt dem Nutzer am Ende kurz, was sie selbst festgelegt hat.
+- Der Windows-PC hängt am selben Bildschirm (27 Zoll, Full HD). Eine eigene Regel für einen zweiten Bildschirm ist nicht nötig.
+- Muster 1 sieht am Mac gut aus. Am Windows-PC will der Nutzer die Seite noch öffnen; eine Rückmeldung dazu steht aus und hält nichts auf.
 
 ## So entstehen die Musterseiten
 
@@ -46,7 +56,7 @@ Was daraus folgt (Auslegung der Sitzung, nicht Wortlaut des Nutzers):
 
 Pakete für das Werkzeug und die eigenen Bilder (nicht im Repository): `npm install @carbon/icons @ibm/plex-sans@2.0.0 @ibm/plex-mono@2.5.0` mit `IBM_TELEMETRY_DISABLED=true` und `--ignore-scripts`. Beim eigenen Bild liefert Playwright die Schriftdateien aus diesem Ordner statt aus dem Netz.
 
-Geprüft an der Quelle am 21.12.2026 (zwei Agenten ohne Vorwissen): Lizenz und Pflege von Schrift und Symbolen in `docs/design/entwurf/pruefung-schrift-symbole.md`, die Annahmen über die Bausteine in `docs/design/entwurf/pruefung-bausteine.md`. Beides wandert in Schritt 5 nach `docs/architecture/07-pakete.md` und `docs/design.md`.
+Geprüft an der Quelle am 21.12.2026 (zwei Agenten ohne Vorwissen): Lizenz und Pflege von Schrift und Symbolen, jetzt in `docs/architecture/07-pakete.md`, Abschnitt 7; die Annahmen über die Bausteine, jetzt in `docs/design.md`, „Hinweise für den Bau“.
 
 ## Was für die Gruppen 4 bis 7 vorgesehen ist
 
@@ -77,11 +87,22 @@ Absichten der Sitzung, noch nicht gebaut und dem Nutzer noch nicht gezeigt. Sie 
 
 | Teil | Inhalt (Abschnitte in `docs/design.md`) | Stand |
 | --- | --- | --- |
-| 1 von 5 | Leitlinie und Grundlagen: Fenster, eine Dichte, Vergrößerung, Hell und Dunkel, Mac und Windows, Menü (1, 2). Dazu die Frage nach dem Bildschirm des Windows-PCs und die Bitte, eine Seite an beiden Rechnern anzusehen | gezeigt am 21.12.2026, Antwort steht aus |
-| 2 von 5 | Farben mit Nachweis des Kontrasts, Schrift, Abstände und Maße, Symbole (3 bis 6) | offen |
-| 3 von 5 | Aufbau eines Bildschirms und die Bausteine: Fenster, Bausteine, Systemgraph, Tabelle, Inspector, Prüfleiste, Zustände (7 bis 13) | offen |
-| 4 von 5 | Tastatur und Kürzel, Meldungen und Fehler, Bewegung (14 bis 16) | offen |
-| 5 von 5 | Englische Bezeichnungen, Lizenzen, die neun Antworten, Verschoben (17 bis 20) | offen |
+| 1 von 5 | Leitlinie und Grundlagen: Fenster, eine Dichte, Vergrößerung, Hell und Dunkel, Mac und Windows, Menü (1, 2). Dazu die Frage nach dem Bildschirm des Windows-PCs und die Bitte, eine Seite an beiden Rechnern anzusehen | gezeigt und angenommen am 21.12.2026 |
+| 2 von 5 | Farben mit Nachweis des Kontrasts, Schrift, Abstände und Maße, Symbole (3 bis 6) | nicht einzeln gezeigt, auf Wunsch des Nutzers vom 21.12.2026 |
+| 3 von 5 | Aufbau eines Bildschirms und die Bausteine: Fenster, Bausteine, Systemgraph, Tabelle, Inspector, Prüfleiste, Zustände (7 bis 13) | nicht einzeln gezeigt, auf Wunsch des Nutzers vom 21.12.2026 |
+| 4 von 5 | Tastatur und Kürzel, Meldungen und Fehler, Bewegung (14 bis 16) | nicht einzeln gezeigt, auf Wunsch des Nutzers vom 21.12.2026 |
+| 5 von 5 | Englische Bezeichnungen, Lizenzen, die neun Antworten, Verschoben (17 bis 20) | nicht einzeln gezeigt, auf Wunsch des Nutzers vom 21.12.2026 |
+
+## Eintragen ins Konzept-Dokument
+
+Das Dokument: https://claude.ai/artifact/KXpGQxxjer7CjJpM3kncBo (Kennung `9611f001-f51c-452c-8c8c-9bc1577c6fd6`). Eingetragen wird direkt, nicht als Vorschlag. Quelle ist `docs/design.md`; die Abschnitte dort heißen im Dokument gleich.
+
+| Was | Stand |
+| --- | --- |
+| Abschnitt „Gestaltung“ durch „Designkonzept“ ersetzen, mit den Unterabschnitten 1 bis 21 | offen |
+| Neue Zeilen in der Tabelle „Entscheidungen“ (ab Nr. 73, aus „Entscheidungen des Nutzers“ unten) | offen |
+| Tabelle „Stand“: Zeile „Design-Sitzung“ | offen (Schritt 6) |
+| „Noch offen im Konzept“: das Design streichen | offen (Schritt 6) |
 
 ## Was die Sitzung in Schritt 4 selbst festgelegt hat
 
@@ -106,7 +127,36 @@ Kleine Berichtigungen an freigegebenen Musterseiten, damit sie zu den Regeln pas
 
 Die Sitzung hat `docs/design.md` danach Bild für Bild mit den Musterseiten 1, 3, 4, 5 und 6 verglichen und die Regeln dort berichtigt, wo sie vom freigegebenen Muster abwichen (Kreuz im Dialog, Reihenfolge im Menü beim Verbinden, Lage von „Group“, „Columns“ und der Filter-Marken in der Kopfzeile, `↵` in der Tabellenzelle, leere Gruppen der Verknüpfungen, Feld „Write a note“, Schalter „Total value“). Es gilt das freigegebene Muster.
 
-Ein Agent ohne Vorwissen prüft seit dem 21.12.2026, 19:15 UTC, ob sich AP4 und AP7 bis AP11 mit `docs/design.md` und `docs/design/` bauen lassen (Vorlauf zu Schritt 6). Sein Bericht kommt als Nachricht an die Sitzung; die Befunde werden nachgeprüft und hier eingetragen.
+**Prüfung durch einen Agenten ohne Vorwissen (Vorlauf zu Schritt 6), 21.12.2026.** Frage: Lassen sich AP4 und AP7 bis AP11 mit `docs/design.md` und `docs/design/` bauen, ohne dass zum Aussehen oder zu den englischen Bezeichnungen eine Frage offen bleibt? Urteil: ja, bis auf rund ein Dutzend Stellen, an denen der Bau raten müsste. 25 Befunde; die Sitzung hat jeden an der Quelle nachgeprüft. Alle trafen zu oder waren vertretbar; behoben in `docs/design.md`:
+
+| Befund | Was geändert wurde |
+| --- | --- |
+| 1 Angaben der Projektliste fehlen im Protokoll | 7.7: Hinweis und Regel „entfällt, bis der Aufruf sie liefert“; an die leitende Sitzung gemeldet (Auffälligkeit 9) |
+| 2 `F2` in der Tabelle doppelt | 14.4: in der Tabelle bearbeitet `F2` die Zelle; „Rename“ bearbeitet die Zelle des Titels |
+| 3 `⇥` und Pfeile im Graph | 14.2, 14.4: Ausnahme für den Graph; Leertaste wählt, `↵` öffnet |
+| 4 „Settings“ ohne offenes Projekt | 7.7: Zeile der Reiter bleibt, „Projects“ lässt sich nicht schließen |
+| 5 „2 hidden“ in Tabelle und Graph | 10.1, 13, 9.4 |
+| 6 Kalender ohne Muster | 8.3, 11.4: Eingabe als Text; Kalender verschoben (20) |
+| 7 Suche in der Ansicht | 8.19, 2.7, 14.4, 17.6 |
+| 8 Inspector für eine Verknüpfung | neu 11.7 |
+| 9 Felder ohne Text | 17.4: Variants, Origin, Metrics, Scope, Positions, Object type |
+| 10 Anlässe der Sicherungskopien | 15.3, 17.4 |
+| 11 Einstellungs-Seiten | 7.6: Tabelle mit Abschnitten, Bedienelementen und Sätzen |
+| 12 Diagnosedatei aus dem Menü | 15.3: kleiner Dialog |
+| 13 Abschnitt „Requirements“ am Element | 11.2; Muster 05: „Links 9“ statt 10 |
+| 14 Spalten der Vorgabe | 10.1; Spalte „Interfaces“ aus der Vorgabe genommen (Auffälligkeit 10) |
+| 15 Wo „Not placed“ und „Incomplete“ stehen | 11.1, 13 |
+| 16 Gruppe „Create“ | 8.18, 17.6; „Show all n“ gestrichen |
+| 17 Texte nur in den Mustern | 17.6 (Tooltips); Muster 02: Popover „New view“ mit „Create view“ statt „Save view“; Muster 03: Tooltip „Zoom to fit“ |
+| 18 Abstand Symbol zu Text | 5.1, 6.1: `space.4` in Menü, Navigation, Befehlspalette, Meldung, Hinweisband |
+| 19, 20 Schreibregeln gegen Muster | 17.1: Feldname in Anführungszeichen; Lesart auf einer Linie klein |
+| 21 Anlegen im Graph, Linien der Ebenen | 7.9 Regel 4, 9.9 |
+| 22 Fehlende Fehlertexte | 15.3, 15.4; Regel „Can’t ‹Aktion›: ‹Grund›.“ |
+| 23 Symbole späterer Typen (E4) | `symbole.json`, 6.2: Artefakt, Testlauf, Aufgabe, Phase review, Issue, Risiko, Entscheidung, Logeintrag, Teil, Baseline |
+| 24 Kürzel | 14.4: Tasten für Plus und Minus; Anmerkung zu `⌘G` |
+| 25 Zustände | Befund „fehlerhaftes Feld“ jetzt Stufe „Problem“ wie im Inspector (15.4) |
+
+Nicht geprüft hat der Agent: das Aussehen am Bildschirm (das hat die Sitzung selbst getan), das Konzept-Dokument, Lizenzen an der Quelle.
 
 ## Was die Sitzung in Gruppe 3 selbst festgelegt hat
 
@@ -188,7 +238,7 @@ Jede Gruppe ist eine Seite in `docs/design/muster/` (bis zur Freigabe als Entwur
 
 | Seite | Adresse zum Ansehen | Datei im Repository | Stand (gezeigt, freigegeben, verworfen) | Anmerkung des Nutzers |
 | --- | --- | --- | --- | --- |
-| Drei Richtungen A „Fein“, B „Ruhig“, C „Kräftig“ am selben Bildschirm (Systemgraph von Tangara), hell und dunkel, umschaltbar | https://claude.ai/artifact/Fiu6i2Y6KXCQLqY1gDTG5o (Kennung `77398ae7-4280-422f-b80e-1112de42ade2`, Fassung `1797855814-66d9`). Dieselbe Seite war zuerst die Testseite | `docs/design/entwurf/richtungen/index.html` (erzeugt aus `seite.html` mit `build.cjs`) | gezeigt am 21.12.2026; Richtung A gewählt, B und C verworfen | „Richtung A Fein“ |
+| Drei Richtungen A „Fein“, B „Ruhig“, C „Kräftig“ am selben Bildschirm (Systemgraph von Tangara), hell und dunkel, umschaltbar | https://claude.ai/artifact/Fiu6i2Y6KXCQLqY1gDTG5o (Kennung `77398ae7-4280-422f-b80e-1112de42ade2`, Fassung `1797855814-66d9`). Dieselbe Seite war zuerst die Testseite | bis 21.12.2026 `docs/design/entwurf/richtungen/index.html`; aufbewahrt ist nur Richtung A als `docs/design/muster/00-richtung.html` | gezeigt am 21.12.2026; Richtung A gewählt, B und C verworfen | „Richtung A Fein“ |
 | Gruppe 1 von 7: Fenster und Navigation | https://claude.ai/artifact/MzEfFVdg7q9mpR5CL4bayr (Kennung `a9f49606-fa11-4697-8b6c-27884361b6a5`, Fassung `1797861827-ad77`) | `docs/design/muster/01-fenster.html` | **freigegeben am 21.12.2026**; danach auf die gewählten Möglichkeiten bereinigt | „1A 2B 3B nehmen“ |
 | Gruppe 2 von 7: Bedienelemente | https://claude.ai/artifact/PAzkKXSLrVogSgjCPsNXXn (Kennung `b38e550d-34df-478e-b210-6a92be1a5a19`, Fassung `1797861828-f03b`) | `docs/design/muster/02-bedienelemente.html` | **freigegeben am 21.12.2026** | „Gruppe 2 passt“ |
 | Gruppe 3 von 7: Systemgraph | https://claude.ai/artifact/REuGB8iAQMdp4QxbsCZAsj (Kennung `c44c3448-1c90-40d7-a341-fbef363c66b2`, Fassung `1797863328-a436`) | `docs/design/muster/03-systemgraph.html` | **freigegeben am 21.12.2026** | „Gruppe 3 passt“ |
@@ -233,7 +283,7 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | B18 | später (v0.3) | verschoben | |
 | B19 | v0.1a (nur die Regel) | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 3.5 |
 | **C. Schrift** | | | |
-| C1 | v0.1a | selbst festgelegt (IBM Plex Sans) | `tokens/base.tokens.json`, `font.family.ui`; `entwurf/pruefung-schrift-symbole.md` |
+| C1 | v0.1a | selbst festgelegt (IBM Plex Sans) | `tokens/base.tokens.json`, `font.family.ui`; `docs/architecture/07-pakete.md`, Abschnitt 7 |
 | C2 | v0.1a | selbst festgelegt (IBM Plex Mono) | `tokens/base.tokens.json`, `font.family.mono` |
 | C3 | v0.1a | selbst festgelegt | `tokens/base.tokens.json`, `text` |
 | C4 | v0.1a | selbst festgelegt (11) | `tokens/base.tokens.json`, `font.size.min` |
@@ -253,7 +303,7 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | D9 | v0.1a | vom Nutzer bestätigt | `tokens/base.tokens.json`, `graph.grid.step` (8) |
 | D10 | v0.1a | vom Nutzer bestätigt | `tokens/base.tokens.json`, `graph.node.*`, `graph.subsystem.*` |
 | **E. Symbole** | | | |
-| E1 | v0.1a | selbst festgelegt (Carbon Icons) | `muster/symbole.json`; `entwurf/pruefung-schrift-symbole.md` |
+| E1 | v0.1a | selbst festgelegt (Carbon Icons) | `muster/symbole.json`; `docs/architecture/07-pakete.md`, Abschnitt 7 |
 | E2 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 6.1 |
 | E3 | v0.1a | vom Nutzer bestätigt | `muster/symbole.json`; an allen Mustern gezeigt |
 | E4 | Wert jetzt (v0.1b bis v0.4), ohne Muster | vom Nutzer bestätigt | `muster/symbole.json`; `muster/07-zustaende.html` #zustaende |
@@ -381,14 +431,14 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | Q8 | Wert jetzt (v0.1b bis v0.5) | vom Nutzer bestätigt | `muster/07-zustaende.html` #namen-begriffe |
 | Q9 | Wert jetzt (v0.1b bis v0.4) | vom Nutzer bestätigt | `muster/07-zustaende.html` #namen-typen, #zustaende |
 | **R. Lizenzen** | | | |
-| R1 | v0.1a | vorgeschlagen (geprüft; der Eintrag in `07-pakete.md` folgt in Schritt 5) | `docs/design.md`, 18; `entwurf/pruefung-schrift-symbole.md` |
-| R2 | v0.1a | vorgeschlagen (geprüft; der Eintrag in `07-pakete.md` folgt in Schritt 5) | `docs/design.md`, 18; `entwurf/pruefung-schrift-symbole.md` |
-| R3 | v0.1a | vorgeschlagen (geprüft; der Eintrag in `07-pakete.md` folgt in Schritt 5) | `docs/design.md`, 18; `entwurf/pruefung-schrift-symbole.md` |
+| R1 | v0.1a | selbst festgelegt, an der Quelle geprüft | `docs/architecture/07-pakete.md`, Abschnitte 2, 3, 6 und 7; `docs/design.md`, 18 |
+| R2 | v0.1a | selbst festgelegt, an der Quelle geprüft | `docs/architecture/07-pakete.md`, Abschnitte 2, 3, 6 und 7; `docs/design.md`, 18 |
+| R3 | v0.1a | selbst festgelegt, an der Quelle geprüft | `docs/architecture/07-pakete.md`, Abschnitte 2, 3, 6 und 7; `docs/design.md`, 18 |
 | **S. Übergabe** | | | |
 | S1 | v0.1a | offen | |
 | S2 | v0.1a | vorgeschlagen (Entwurf steht; Freigabe und Stand folgen) | `docs/design.md` |
 | S3 | v0.1a | selbst festgelegt | `docs/design/tokens/` |
-| S4 | v0.1a | vom Nutzer bestätigt (00-richtung.html folgt in Schritt 5) | `docs/design/muster/` |
+| S4 | v0.1a | vom Nutzer bestätigt | `docs/design/muster/`, samt `00-richtung.html` |
 | S5 | v0.1a | vom Nutzer bestätigt | `docs/design.md`, 19 |
 | S6 | v0.1a | selbst festgelegt | `docs/design.md`, 20 |
 | S7 | v0.1a | offen | |
@@ -433,11 +483,14 @@ Nur notiert, nichts geändert. Der Nutzer bekommt sie in der Schlussnachricht.
 1. **„Review“ ist doppelt belegt:** die Leiste unten (Prüfleiste) und die Freigabe einer Phase. In der Oberfläche heißt die Leiste „Review“ und die Freigabe „Phase review“.
 2. **„Öffnen“ im Kontextmenü ist nicht beschrieben:** Ein Objekt hat keine eigene Seite. Das Design legt fest: „Open“ zeigt es im Inspector (`docs/design.md`, 8.10).
 3. **Schnell-Anlegen:** Das Konzept sagt nicht, wo ein so angelegtes Element landet. Das Design legt fest: im ausgewählten Kasten des Graphen, als neue Zeile der Tabelle, sonst nicht eingeordnet (14.4).
-4. **Fehlerhaftes Feld als Befund:** Die Architektur nennt für v0.1a vier Befunde (beschädigte Zeile, unbekanntes Feld, nicht eingeordnet, Interface mit weniger als zwei Enden), sagt aber an anderer Stelle, dass auch ein fehlerhaftes Feld und das ersetzte Wurzelelement Befunde sind. Das Design zeigt alle sechs (15.4); welche Stufe das fehlerhafte Feld hat, sollte die leitende Sitzung mit der Architektur abgleichen.
+4. **Fehlerhaftes Feld als Befund:** Die Architektur nennt für v0.1a vier Befunde (beschädigte Zeile, unbekanntes Feld, nicht eingeordnet, Interface mit weniger als zwei Enden), sagt aber an anderer Stelle, dass auch ein fehlerhaftes Feld und das ersetzte Wurzelelement Befunde sind. Das Design zeigt alle sechs (15.4); das fehlerhafte Feld zeigt das Design als Stufe „Problem“, weil es im Inspector rot ist; die leitende Sitzung gleicht das mit der Architektur ab.
 5. **Lesarten der Beziehungen:** `docs/architecture/01-datenschema.md`, Abschnitt 8, nennt als Lesarten „has interface“, „concerns“, „has note“. Freigegeben hat der Nutzer „Interfaces“, „About“, „Notes“ (17.5). Die Architektur sagt selbst, dass die Lesarten Texte der Oberfläche sind; die leitende Sitzung sollte die Tabelle dort angleichen.
 6. **Dezimalzeichen:** Das Konzept sagt nichts dazu. Die Oberfläche ist englisch (Punkt), der Nutzer tippt deutsch (Komma auf dem Ziffernblock). Das Design lässt bei der Eingabe beides gelten.
 7. **Beispielprojekt:** Es hat kein nicht eingeordnetes Element und keine Schnittstelle mit nur einem Ende. Die Muster zeigen diese Fälle mit erfundenen Objekten („Vibration motor“, „Antenna feed“).
 8. **Eigene Vergrößerung und Hell/Dunkel-Wahl** sind kleine neue Einstellungen („Interface size“, „Theme“), die das Konzept nicht nennt; `festlegungen.md` (A4, A5) hat die Entscheidung der Design-Runde zugewiesen.
+9. **Liste der Projekte:** Das freigegebene Muster zeigt „Last opened“, „Objects“ und je Sicherungskopie die Zahl der Objekte. Der Aufruf `projects.list` liefert das bisher nicht (`docs/architecture/02-befehle.md`, Abschnitt 8). Die leitende Sitzung ergänzt den Aufruf oder lässt die Angaben weg (`docs/design.md`, 7.7).
+10. **Spalte für eine Beziehung:** Das Muster der Tabelle zeigt eine Spalte „Interfaces“. Die Architektur kennt als Spalte nur Felder (`01-datenschema.md`, Abschnitt 7.6, Feldpfade). Das Design nimmt die Spalte aus der Vorgabe heraus, bis es einen Feldpfad für Beziehungen gibt (10.1, 20).
+11. **Diagnosedatei aus dem Menü:** Das Kästchen „Include the project content“ gab es nur im Fehler-Dialog. Das Design ergänzt einen kleinen Dialog für den Weg über das Menü (15.3).
 
 ## Verschoben auf spätere Stufen
 
@@ -453,4 +506,5 @@ Aus `festlegungen.md`, Teil 3, mit „später“:
 
 ## Offene Fragen an den Nutzer
 
-1. Gestellt am 21.12.2026 mit Teil 1 von 5: Passt Teil 1 (Leitlinie und Grundlagen)? Welchen Bildschirm hat der Windows-PC (Größe, Auflösung, Vergrößerung in Windows)? Bitte die Seite „Muster 1“ einmal am Mac und einmal am Windows-PC öffnen und sagen, ob Schrift und Linien an beiden gleich gut aussehen.
+1. Wie sieht „Muster 1“ am Windows-PC aus? Der Nutzer will die Seite dort noch öffnen (21.12.2026). Hält nichts auf.
+2. Am Ende von Schritt 6: sein Ja zum Zusammenführen des Zweigs `design` in den Hauptzweig.

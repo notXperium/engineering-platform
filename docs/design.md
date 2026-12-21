@@ -120,7 +120,7 @@ Am Mac in dieser Reihenfolge in der Menüleiste; unter Windows dieselben Menüs 
 | --- | --- |
 | Platform (nur Mac) | About Platform – Settings `⌘,` – Services – Hide Platform `⌘H`, Hide Others `⌥⌘H`, Show All – Quit Platform `⌘Q`. Die Einträge „About“, „Services“, „Hide“, „Show All“ und „Quit“ stellt das Betriebssystem mit seinem Wortlaut |
 | File | New element `⌘N`, New requirement, New note – New project, Switch project `⌘O`, Project settings, Close project – Close tab `⌘W`. Unter Windows dazu: Settings `Ctrl+,` – Exit `Alt+F4` |
-| Edit | Undo: ‹Aktion› `⌘Z`, Redo: ‹Aktion› `⇧⌘Z` – Cut `⌘X`, Copy `⌘C`, Paste `⌘V`, Select all `⌘A` – Rename `F2`, Delete `⌫`, Link to `⌘L`, Copy key |
+| Edit | Undo: ‹Aktion› `⌘Z`, Redo: ‹Aktion› `⇧⌘Z` – Cut `⌘X`, Copy `⌘C`, Paste `⌘V`, Select all `⌘A` – Find in view `⌘F` – Rename `F2`, Delete `⌫`, Link to `⌘L`, Copy key |
 | View | Navigation `⌘B`, Inspector `⇧⌘B`, Review `⌘J` (je mit Haken, wenn sichtbar) – Show in graph `⌘G` – Zoom in `⌘+`, Zoom out `⌘−`, Actual size `⌘0`, Zoom to fit `⇧1`, Arrange graph `⇧⌘L` – Theme ▸ System, Light, Dark; Interface size ▸ 90 %, 100 %, 110 %, 125 %, 150 % – Enter full screen `⌃⌘F` |
 | Go | Search or run a command `⌘K` – Projects `⌘1`, System `⌘2`, Engineering `⌘3`, History `⌘4` – Next tab `⌃⇥`, Previous tab `⌃⇧⇥` – Next pane `F6`, Previous pane `⇧F6` |
 | Window (nur Mac) | Minimize `⌘M`, Zoom – Bring All to Front. Wortlaut des Betriebssystems |
@@ -385,7 +385,7 @@ Acht Stufen. Andere Abstände gibt es nicht.
 
 Regeln:
 
-1. Zwischen Symbol und Text: `space.3`. Zwischen zwei Bedienelementen in einer Zeile: `space.4`. Innenrand von Leisten, Kopfzeilen und Abschnitten links und rechts: `space.5`. Zwischen Gruppen von Bedienelementen: `space.6`.
+1. Zwischen Symbol und Text: `space.3` in Bedienelementen, Zellen und im Objekt-Verweis; `space.4` in den Zeilen von Menü, Navigation und Befehlspalette, in der Meldung und im Hinweisband. Zwischen zwei Bedienelementen in einer Zeile: `space.4`. Innenrand von Leisten, Kopfzeilen und Abschnitten links und rechts: `space.5`. Zwischen Gruppen von Bedienelementen: `space.6`.
 2. Zonen des Fensters haben keinen Abstand zueinander. Sie stoßen aneinander und sind durch eine Linie getrennt.
 3. Zeilen einer Liste haben keinen Abstand zueinander; die Höhe der Zeile ist der Abstand.
 
@@ -508,7 +508,7 @@ Symbolsatz: **Carbon Icons** (`@carbon/icons`, Lizenz in Abschnitt 18). Die Zuor
 1. **Größe.** Symbole werden nur in 16 (`size.icon.md`) und 32 (`size.icon.lg`) gezeichnet, nie dazwischen und nie skaliert. Grund: Carbon zeichnet auf einem Raster von 32 mit Strichstärke 2; bei 16 ist der Strich 1, bei 20 oder 24 entstünden Bruchteile von Bildpunkten. 32 steht nur in leeren Zuständen.
 2. **Zeichnung.** Für 16 wird die eigene Zeichnung des Satzes genommen, wo es eine gibt (Ordner `svg/16`), sonst die für 32, verkleinert. Die Strichstärke wird nie verändert.
 3. **Farbe.** Ein Symbol hat die Farbe seines Textes (`currentColor`). Neben Text ist es zurückgenommen (`color.text.muted`), unter dem Zeiger und im Aktiven wie der Text. Ein Zeichen eines Zustands hat den Ton des Zustands.
-4. **Abstand** zum Text: `space.3`.
+4. **Abstand** zum Text: `space.3`; in den Zeilen von Menü, Navigation und Befehlspalette, in der Meldung und im Hinweisband `space.4`.
 5. **Allein stehen** darf ein Symbol nur als Schaltfläche mit Symbol (Abschnitt 8.2): immer mit Tooltip, der sagt, was sie tut, und mit demselben Text für Vorleseprogramme.
 6. **Zustand.** Ein Zustand erscheint als Zeichen **und** Wort (Statusanzeige, Abschnitt 8.6). Nur wo der Platz fehlt, steht das Zeichen allein: im Kasten des Graphen und im Zähler der Prüfleiste. Dort nennt der Tooltip das Wort.
 7. **Kein Schmuck.** Ein Symbol steht nur, wo es eine Sache benennt: einen Objekttyp, einen Bereich, eine Aktion, einen Zustand. Nicht vor Überschriften, nicht in Fließtext.
@@ -536,7 +536,11 @@ Symbolsatz: **Carbon Icons** (`@carbon/icons`, Lizenz in Abschnitt 18). Die Zuor
 | Interface | `interface` | `connect` | wie Element |
 | Anforderung | `requirement` | `list--checked` | wie Element |
 | Notiz | `note` | `document` | wie Element |
-| Testfall (v0.2), Meilenstein (v0.3) | `test-case`, `milestone` | `task`, `flag` | wie Element |
+| Testfall, Testlauf (v0.2) | `test-case`, `test-run` | `task`, `play--outline` | wie Element |
+| Artefakt, in der Oberfläche „File“ (v0.1b) | `artifact` | `attachment` | wie Element |
+| Aufgabe, Meilenstein, Phase review (v0.3) | `task`, `milestone`, `phase-review` | `checkbox--checked`, `flag`, `stamp` | wie Element |
+| Issue, Risiko, Entscheidung, Logeintrag, Teil (v0.3) | `issue`, `risk`, `decision`, `log-entry`, `part` | `debug`, `warning--hex`, `decision-tree`, `notebook`, `inventory-management` | wie Element |
+| Baseline, Variante (v0.4) | `baseline`, `variant` | `tag`, `branch` | wie Element; die Variante auch als Zeichen im Kasten |
 | **Ansichten** | | | |
 | Graph-Ansicht | `view-graph` | `flow` | Navigation, Reiter |
 | Tabellen-Ansicht | `view-table` | `table` | Navigation, Reiter |
@@ -675,11 +679,24 @@ Es gibt zwei, und beide öffnen als Reiter der Arbeitsfläche, nie als eigenes F
 
 Aufbau einer Einstellungs-Seite: Innenrand `space.6`; Inhalt linksbündig und höchstens `size.form.max-width` breit; je Thema ein Abschnitt mit Überschrift in `text.section-title` und einer Linie darunter; darin je Einstellung eine Zeile mit der Beschriftung links und dem Bedienelement rechts, darunter wenn nötig ein Satz in `text.small`, zurückgenommen. Eine Änderung gilt sofort; einen Knopf „Speichern“ gibt es nicht. Muster: `muster/01-fenster.html#einstellungen`.
 
+Die zwei Seiten im Einzelnen:
+
+| Seite | Abschnitt | Zeile | Bedienelement | Satz darunter |
+| --- | --- | --- | --- | --- |
+| Project settings | General | Name | Eingabefeld | – |
+| Project settings | General | Description | Eingabefeld, mehrzeilig | – |
+| Project settings | Modules | je Modul eine Zeile mit seinem Namen: Architecture, Requirements | Schalter. „Architecture“ ist immer an und deaktiviert, mit dem Zusatz „always on“ | unter der Überschrift des Abschnitts: „A hidden module keeps its data. Its objects no longer appear in views and in search.“ |
+| Settings | Appearance | Theme | Auswahl: System, Light, Dark | „System follows the setting of your computer.“ |
+| Settings | Appearance | Interface size | Auswahl: 90 %, 100 %, 110 %, 125 %, 150 % | – |
+
+Unter „Settings“ steht in v0.1a nichts weiter. „Save diagnostics file“ steht im Menü „Help“.
+
 ### 7.7 Liste der Projekte
 
 - **Zweck:** die Startseite, bis in v0.1c das Portfolio kommt. Sie ist der Bereich „Projects“.
-- **Aufbau:** eine Seite mit Überschrift „Projects“ in `text.object-title`, rechts daneben die Hauptschaltfläche „Create project“; darunter die Tabelle (Abschnitt 10) mit den Spalten Name, Last opened, Objects. Unter dem Zeiger und in der ausgewählten Zeile stehen rechts die Aktionen „Open“ und ein Menü mit „Show in Finder“ (Windows: „Show in File Explorer“), „Restore backup“ und „Remove project“. Lässt sich ein Projekt nicht öffnen, steht in seiner Zeile statt der Zahl die Statusanzeige „Can’t open“, der Grund als Satz und „Restore backup“. Ist die Liste leer: leerer Zustand (Abschnitt 15.2).
-- **Ohne offenes Projekt** zeigt das Fenster nur die obere Leiste und diese Seite: keine Navigation, keine rechte Leiste, keine Prüfleiste; in der oberen Leiste fehlen dann Projektname, Undo und Redo. **Mit offenem Projekt** ist sie ein Reiter wie jede Ansicht.
+- **Aufbau:** eine Seite mit Überschrift „Projects“ in `text.object-title`, rechts daneben die Hauptschaltfläche „Create project“; darunter die Tabelle (Abschnitt 10) mit den Spalten Name, Last opened, Objects; die Zellen lassen sich nicht bearbeiten. Lässt sich `project.json` nicht lesen, steht als Name der Name des Ordners. Unter dem Zeiger und in der ausgewählten Zeile stehen rechts die Aktionen „Open“ und ein Menü mit „Show in Finder“ (Windows: „Show in File Explorer“), „Restore backup“ und „Remove project“. Lässt sich ein Projekt nicht öffnen, steht in seiner Zeile statt der Zahl die Statusanzeige „Can’t open“, der Grund als Satz und „Restore backup“. Ist die Liste leer: leerer Zustand (Abschnitt 15.2).
+- **Ohne offenes Projekt** zeigt das Fenster die obere Leiste und darunter die Arbeitsfläche über die ganze Breite, mit der Zeile der Reiter: Der Reiter „Projects“ ist offen und lässt sich nicht schließen; daneben kann „Settings“ offen sein (`⌘,`, Menü, Befehlspalette). Es gibt keine Navigation, keine rechte Leiste und keine Prüfleiste; in der oberen Leiste fehlen dann der Projektname, Undo, Redo und die zwei Knöpfe für die Leisten, das Feld „Search or run a command“ bleibt. **Mit offenem Projekt** ist „Projects“ ein Reiter wie jede Ansicht.
+- **Was die Architektur dafür noch liefern muss:** Die Spalten „Last opened“ und „Objects“ und die Zahl der Objekte je Sicherungskopie stehen im freigegebenen Muster, aber der Aufruf `projects.list` liefert sie bisher nicht (`docs/architecture/02-befehle.md`, Abschnitt 8). Die leitende Sitzung ergänzt den Aufruf. Bis dahin entfällt eine Spalte oder Angabe, für die es keinen Wert gibt; die übrige Darstellung bleibt.
 - **Maße:** Innenrand der Seite `space.6`.
 - **Tastatur:** `↵` öffnet das Projekt der gewählten Zeile. Die Zellen dieser Tabelle lassen sich nicht bearbeiten.
 - **Muster:** `muster/06-meldungen.html#projektliste`, `#dialog` („Create project“, „Remove project“, „Restore a backup“); Vorlage `.page`.
@@ -695,7 +712,7 @@ Nach diesen Regeln zeichnet die leitende Sitzung jede Skizze.
 1. **Ein Bildschirm ist eine Ansicht in einem Reiter.** Kein eigenes Fenster, keine Seite, die die Navigation verdeckt. Einzige Ausnahme ist die Liste der Projekte, solange kein Projekt offen ist.
 2. **Aufbau von oben nach unten:** die Kopfzeile der Ansicht (`size.viewbar.height`); wenn nötig ein Hinweisband; dann der Inhalt, der den Rest füllt. Nur der Inhalt rollt, nie die ganze Ansicht.
 3. **Kopfzeile, links:** was gezeigt wird. Zuerst der Knopf der gespeicherten Ansicht (Name und Pfeil, normale Schaltfläche), dann nach einer senkrechten Linie, was den Inhalt einschränkt: Ebenen („Layers“), die gesetzten Filter als Filter-Marken und „Add filter“ (im Graph: „Filter“).
-4. **Kopfzeile, rechts:** wie es gezeigt wird und die Werkzeuge der Ansicht („Group“, „Columns“; Suche in der Ansicht, „Arrange“, Zoom), als unauffällige Schaltflächen mit Symbol, und ganz rechts die eine Aktion zum Anlegen, als normale Schaltfläche mit Pluszeichen und Namen („New element“).
+4. **Kopfzeile, rechts:** wie es gezeigt wird und die Werkzeuge der Ansicht („Group“, „Columns“; Suche in der Ansicht, „Arrange“, Zoom), als unauffällige Schaltflächen mit Symbol, und ganz rechts, wo die Ansicht eine hat, die eine Aktion zum Anlegen, als normale Schaltfläche mit Pluszeichen und Namen („New element“). Tabellen haben sie; im Graph legt man mit Doppelklick und `⌘N` an, dort steht keine.
 5. **Abstände in der Kopfzeile:** Innenrand `space.5`, zwischen Bedienelementen `space.4`, zwischen der linken und der rechten Gruppe der freie Platz. Schaltflächen in der Kopfzeile sind von der Art „unauffällig“ oder „normal“, nie die Hauptaktion. Die Kopfzeile ist immer eine Zeile hoch: Passen die Filter-Marken nicht, steht nach den sichtbaren eine Marke „+2“, die die übrigen in einem Popover zeigt.
 6. **Bei wenig Platz** wandern Bedienelemente der Kopfzeile von rechts her in ein Menü „More“; die Aktion zum Anlegen und der Knopf der Ansicht bleiben.
 7. **Hauptschaltfläche (blau):** höchstens eine je Dialog, je Formular in einem Popover oder in einer Leiste („Add filter“, „Add note“), je leerem Zustand, auf der Seite der Projekte und in einem Hinweisband, das eine Entscheidung verlangt („Keep arrangement“). In der Kopfzeile einer Ansicht nie.
@@ -771,7 +788,7 @@ Jeder Steckbrief nennt Zweck, Aufbau, Maße, Zustände, Tastatur, was nie geschi
 
 - **Zweck:** einen Wert eingeben: Text einzeilig, Text mehrzeilig, Zahl, Zahl mit Einheit, Datum.
 - **Aufbau:** Rahmen, darin der Wert; davor wahlweise ein Symbol; bei „Zahl mit Einheit“ rechts, durch eine Linie abgeteilt, die Einheit als Auswahl. Im Formular steht die Beschriftung darüber in `text.label`, zurückgenommen; im Inspector steht sie links (Abschnitt 11.3). Der Platzhalter sagt, was man eintragen kann, und ist nie die einzige Beschriftung.
-- **Arten:** einzeilig; mehrzeilig (mindestens drei Zeilen, `size.field.min-height-multiline`, wächst mit dem Text); Zahl (rechtsbündig); Zahl mit Einheit (Breite der Einheit `size.field.unit-width`); Datum (Eingabe in der Form `2026-12-19`, rechts ein Symbol, das einen Kalender als Popover öffnet).
+- **Arten:** einzeilig; mehrzeilig (mindestens drei Zeilen, `size.field.min-height-multiline`, wächst mit dem Text); Zahl (rechtsbündig); Zahl mit Einheit (Breite der Einheit `size.field.unit-width`); Datum und Zeitpunkt (ein einziges Feld; Eingabe als Text in der Form `2026-12-19` oder `2026-12-19 14:05`; rechts das Symbol `calendar`, das den Datentyp zeigt. In v0.1a öffnet es nichts; ein Kalender zum Anklicken ist verschoben, Abschnitt 20. Passt die Eingabe nicht: „Enter a date like 2026-12-19 14:05.“).
 - **Maße:** Höhe `size.control.md`; Innenrand `space.4`; Rundung `radius.sm`; Schrift `text.body`.
 - **Speichern:** Der Wert wird übernommen, sobald das Feld den Fokus verliert oder `↵` gedrückt wird. Einen Knopf „Speichern“ gibt es nicht.
 
@@ -934,7 +951,7 @@ Ein Kürzel in `text.small`, zurückgenommen, in einem Rahmen (`color.border.def
 ### 8.18 Befehlspalette (palette)
 
 - **Zweck:** alles per Tastatur: hingehen, anlegen, Befehle ausführen, suchen. Ein Feld für alles.
-- **Aufbau:** mittig im oberen Drittel des Fensters, ohne Abdunklung. Oben die Eingabezeile mit Lupe und dem Platzhalter „Search or run a command“. Darunter die Liste in Gruppen mit Überschrift: ohne Eingabe „Go to“ (die Ansichten), „Create“ (New element, New requirement, New note) und „Commands“ (alle Einträge des Menüs; zuerst Undo und Redo mit dem Namen der Aktion). Ein Eintrag: Symbol, Name, rechts das Kürzel. Unten eine Zeile mit den Tasten („↑ ↓ move“, „↵ run“, „Esc close“). Sobald getippt wird, sucht sie zugleich in den Befehlen und in den Objekten (Abschnitt 8.19).
+- **Aufbau:** mittig im oberen Drittel des Fensters, ohne Abdunklung. Oben die Eingabezeile mit Lupe und dem Platzhalter „Search or run a command“. Darunter die Liste in Gruppen mit Überschrift: ohne Eingabe „Go to“ (die Ansichten), „Create“ (New element, New function, New requirement, New note) und „Commands“ (alle Einträge des Menüs; zuerst Undo und Redo mit dem Namen der Aktion). Ein Eintrag: Symbol, Name, rechts das Kürzel. Unten eine Zeile mit den Tasten („↑ ↓ move“, „↵ run“, „Esc close“). Sobald getippt wird, sucht sie zugleich in den Befehlen und in den Objekten (Abschnitt 8.19).
 - **Maße:** Breite `size.palette.width`; Eingabezeile `size.palette.input-height`; Zeile `size.row.md`; Liste höchstens `size.palette.max-list-height`, dann rollt sie; Fläche `color.surface.raised`; Rahmen `color.border.default`; Rundung `radius.md`; `shadow.dialog`; Ebene `z.dialog`.
 
 | Zustand des Eintrags | Fläche | Sonstiges |
@@ -946,13 +963,14 @@ Ein Kürzel in `text.small`, zurückgenommen, in einem Rahmen (`color.border.def
 | alle anderen | entfällt | |
 
 - **Tastatur:** `⌘K` öffnet und schließt; `↑` `↓` bewegen; `↵` führt aus; `Esc` schließt. Der Fokus bleibt in der Eingabezeile.
+- **Was „Create“ tut:** „New element“ wie `⌘N` (Abschnitt 14.4). „New function“, „New requirement“ und „New note“ öffnen die Tabelle ihres Typs und setzen die Schreibmarke in die Zeile „New …“. Eine Schnittstelle entsteht durch Verbinden im Graph oder in der letzten Zeile der Tabelle „Interfaces“.
 - **Bau:** cmdk; der markierte Eintrag trägt dort `data-selected="true"`.
 - **Nie:** ein Befehl, den es nur hier gibt und der nirgends sonst erreichbar wäre, außer Befehlen für Fehlersuche.
 - **Muster:** `muster/06-meldungen.html#befehlspalette`; Vorlage `.palette`.
 
 ### 8.19 Suche
 
-Die Suche ist die Befehlspalette, sobald getippt wird. Treffer stehen in Gruppen je Typ in der Reihenfolge Elements, Functions, Interfaces, Requirements, Notes, darüber passende Befehle unter „Commands“. Ein Treffer ist ein Objekt-Verweis; rechts steht zurückgenommen, wo es liegt (das übergeordnete Element) oder sein Zustand, bei Notizen das Datum. Der gefundene Teil ist hervorgehoben: Gewicht 600 auf `color.accent.soft` (`.match`). Gesucht wird in Kennung, Titel, Beschreibung und Notiztext; Objekte ausgeblendeter Module fehlen. Je Gruppe höchstens fünf Treffer, darunter „Show all n“. `↵` führt „Open“ aus, `⌘↵` „Show in graph“; die Fußzeile nennt beides. Kein Treffer: „No results for “…”. The search covers keys, titles, descriptions and notes.“ Die Suche **in einer Ansicht** (Lupe in der Kopfzeile, `⌘F`) filtert oder markiert nur in dieser Ansicht (Graph: Abschnitt 9.11). Muster: `muster/06-meldungen.html#suche`.
+Die Suche ist die Befehlspalette, sobald getippt wird. Treffer stehen in Gruppen je Typ in der Reihenfolge Elements, Functions, Interfaces, Requirements, Notes, darüber passende Befehle unter „Commands“. Ein Treffer ist ein Objekt-Verweis; rechts steht zurückgenommen, wo es liegt (das übergeordnete Element) oder sein Zustand, bei Notizen das Datum. Der gefundene Teil ist hervorgehoben: Gewicht 600 auf `color.accent.soft` (`.match`). Gesucht wird in Kennung, Titel, Beschreibung und Notiztext; Objekte ausgeblendeter Module fehlen. Je Gruppe höchstens fünf Treffer; weiteres Tippen grenzt ein. `↵` führt „Open“ aus, `⌘↵` „Show in graph“; die Fußzeile nennt beides. Kein Treffer: „No results for “…”. The search covers keys, titles, descriptions and notes.“ Die Suche **in einer Ansicht** (Lupe in der Kopfzeile, `⌘F`; Tooltip „Find in graph“ oder „Find in this table“): Ein Klick macht aus der Lupe ein Eingabefeld von 200 Breite in der Kopfzeile, mit Lupe links und einem Kreuz rechts, das die Suche beendet; `Esc` beendet sie ebenfalls. Im Graph markiert sie (Abschnitt 9.11): rechts im Feld steht zurückgenommen „2 of 5“, `↵` geht zum nächsten, `⇧↵` zum vorigen Treffer. In der Tabelle filtert sie beim Tippen: Es bleiben die Zeilen, deren Kennung oder Titel den Text enthält, der gefundene Teil ist hervorgehoben wie oben; sie ist keine Bedingung der Ansicht und wird nicht gespeichert. Muster: `muster/06-meldungen.html#suche`.
 
 ### 8.20 Warten (waiting, progress)
 
@@ -1069,7 +1087,7 @@ Ein Element mit Unterelementen. Kein eigener Typ.
 
 ### 9.4 Linien
 
-Alle Linien haben eine Farbe (`color.graph.edge`), laufen rechtwinklig mit scharfen Ecken (React Flow: Linienart `step`) und setzen in der Mitte einer der vier Seiten eines Kastens an. Sie werden auf ganze Bildpunkte gezeichnet (`shape-rendering: crispEdges`). Eine Linie liegt nie unter der Fläche eines Subsystems.
+Alle Linien haben eine Farbe (`color.graph.edge`), laufen rechtwinklig mit scharfen Ecken (React Flow: Linienart `step`) und setzen in der Mitte einer der vier Seiten eines Kastens an. Sie werden auf ganze Bildpunkte gezeichnet (`shape-rendering: crispEdges`). Eine Linie liegt nie unter der Fläche eines Subsystems. Linien zu Objekten ausgeblendeter Module werden nicht gezeichnet.
 
 | Linie | Strich | Stärke | Ende |
 | --- | --- | --- | --- |
@@ -1105,7 +1123,7 @@ Ein Klick wählt aus, `⇧` plus Klick nimmt dazu oder heraus. Mit gedrückter `
 
 ### 9.9 Ebenen
 
-Die Kopfzeile schaltet die Ebenen „Functions“ und „Requirements“ ein und aus. Ihre Objekte erscheinen außerhalb des Geräts: Funktionen links, Anforderungen rechts, untereinander. Ein solcher Knoten (`.g-layer-node`) ist einzeilig: Symbol des Typs, Kennung, Titel; `graph.node.layer-width` × `graph.node.layer-height`; Fläche `color.graph.layer-node`; Rahmen 1 in `color.border.strong`. So ist er nicht mit einem Element zu verwechseln. Seine Linien zu den Elementen sind gepunktet mit Pfeil (Abschnitt 9.4). Ausgewählt wie ein Kasten. Muster: `#ebenen`.
+Die Kopfzeile schaltet die Ebenen „Functions“ und „Requirements“ ein und aus. Ihre Objekte erscheinen außerhalb des Geräts: Funktionen links, Anforderungen rechts, untereinander. Ein solcher Knoten (`.g-layer-node`) ist einzeilig: Symbol des Typs, Kennung, Titel; `graph.node.layer-width` × `graph.node.layer-height`; Fläche `color.graph.layer-node`; Rahmen 1 in `color.border.strong`. So ist er nicht mit einem Element zu verwechseln. Seine Linien zu den Elementen sind gepunktet mit Pfeil (Abschnitt 9.4). Sie werden nie zusammengefasst: Liegt das Element in einem zugeklappten Subsystem, endet jede einzeln an dessen Kasten. Ausgewählt wie ein Kasten. Muster: `#ebenen`.
 
 ### 9.10 Kleine Zoomstufe
 
@@ -1134,6 +1152,8 @@ Jede Liste der Anwendung ist diese Tabelle: Elemente, Funktionen, Schnittstellen
 - **Zeile:** feste Höhe `size.table.row-height`; unten eine Linie in `color.border.subtle`. Es gibt nur waagrechte Linien, keine senkrechten.
 - **Zelle:** Innenrand links und rechts `space.4`; Inhalt einzeilig, gekürzt; Abstand zwischen Teilen `space.3`.
 - **Spalte:** ohne gespeicherte Breite `size.table.column-width`, mindestens `size.table.column-min-width`. Die erste Spalte ist bei Objekten die Kennung, die zweite der Titel.
+- **Spalten der Vorgabe** („All …“), in dieser Reihenfolge; sortiert ist nach der Kennung aufsteigend, bei Notizen nach dem Datum absteigend: Elements: Key, Title, Label, Disciplines, Qty, Mass, Manufacturer. Functions: Key, Title, Description. Interfaces: Key, Title, Kind, Spec. Requirements: Key, Title, Status, Kind, Priority, Verification. Notes: Date, Title. Eine Spalte kann nur ein Feld zeigen (`docs/architecture/01-datenschema.md`, Abschnitt 7.6, „Feldpfade“). Die Spalte „Interfaces“ im Muster zeigt eine Beziehung; dafür fehlt der Architektur noch ein Feldpfad. Sie gehört deshalb nicht zur Vorgabe und kommt, wenn die leitende Sitzung den Feldpfad ergänzt; ihre Zelle sieht dann aus wie „Verweis auf Objekte“ in Abschnitt 10.7.
+- **Ausgeblendete Objekte:** Verweist eine Zelle auf Objekte ausgeblendeter Module, stehen sie nicht einzeln da, sondern am Ende der Zelle als „2 hidden“ mit dem Symbol `view`, zurückgenommen.
 - **Kein Kontrollkästchen je Zeile.** Ausgewählt wird durch Klick, `⇧` plus Klick (Bereich) und `⌘` plus Klick (einzeln dazu).
 - **Fläche:** `color.surface.content`. Keine Streifen.
 - **Muster:** `#tabelle`; Vorlage `.table`.
@@ -1205,15 +1225,15 @@ Der Inspector zeigt das eine ausgewählte Objekt, in jedem Bereich gleich aufgeb
 
 ### 11.1 Kopf
 
-Zeile 1: Symbol des Typs, Kennung in `text.key`, rechts die Schaltfläche „Mehr“ mit dem Kontextmenü des Objekts. Zeile 2: der Titel in `text.object-title`, über die ganze Breite, umbrechend. Ein Klick auf den Titel macht ihn zum Eingabefeld (unter dem Zeiger `color.state.hover`). Darunter, ab v0.2, der Zustand als Statusanzeige. Innenrand `space.5`. Vorlage `.insp-head`.
+Zeile 1: Symbol des Typs, Kennung in `text.key`, rechts die Schaltfläche „Mehr“ mit dem Kontextmenü des Objekts. Zeile 2: der Titel in `text.object-title`, über die ganze Breite, umbrechend. Ein Klick auf den Titel macht ihn zum Eingabefeld (unter dem Zeiger `color.state.hover`). Darunter steht der Zustand als Statusanzeige: in v0.1a „Not placed“ am nicht eingeordneten Element und „Incomplete“ an der Schnittstelle mit weniger als zwei Enden, ab v0.2 der berechnete Zustand. Der Tooltip der Schaltfläche „Mehr“ ist „More actions“. Innenrand `space.5`. Vorlage `.insp-head`.
 
 ### 11.2 Abschnitte
 
 In dieser Reihenfolge, je als Abschnitt mit Kopf (Abschnitt 8.15):
 
 1. **Properties:** die Felder des Objekts. Zuerst die gemeinsamen (Status, wo es einen gibt), dann die des Typs in der Reihenfolge aus Abschnitt 17.4, zuletzt „Description“ über die ganze Breite.
-2. **Links:** die Verknüpfungen, gruppiert nach Beziehung und Richtung (Abschnitt 11.5). Die Zahl im Kopf zählt alle.
-3. **Abschnitte der Module:** was ein Modul zu diesem Typ beiträgt, etwa „Requirements“ an einem Element (die Anforderungen, die es erfüllt, mit ihrem Stand). Ein Abschnitt je Modul, in der Reihenfolge der Module.
+2. **Links:** die Verknüpfungen, gruppiert nach Beziehung und Richtung (Abschnitt 11.5). Die Zahl im Kopf zählt, was in diesem Abschnitt steht.
+3. **Abschnitte der Module:** was ein Modul zu diesem Typ beiträgt, etwa „Requirements“ an einem Element (die Anforderungen, die es erfüllt, mit ihrem Stand). Ein Abschnitt je Modul, in der Reihenfolge der Module. Was dort steht, steht nicht noch einmal unter „Links“. Am Element in v0.1a: der Abschnitt „Requirements“ mit den Anforderungen, die das Element erfüllt (Beziehung „Satisfies“): je Anforderung eine Zeile wie eine Verknüpfung (Objekt-Verweis, unter dem Zeiger das Kreuz „Delete link“), rechts zurückgenommen ihr Bearbeitungsstand als Wort, ab v0.2 stattdessen die Statusanzeige der Erfüllung; das Pluszeichen im Kopf des Abschnitts öffnet die Objektauswahl. An der Funktion ebenso.
 4. **Notes:** die Notizen zu diesem Objekt (Abschnitt 11.6).
 
 Abschnitte ohne Inhalt bleiben stehen, zugeklappt und mit 0, damit man dort etwas anlegen kann. Muster: `#inspector`.
@@ -1249,7 +1269,7 @@ Ein Wert wird übernommen, wenn das Feld den Fokus verliert oder mit `↵`; `Esc
 | Bearbeitungsstand | Auswahl, Einträge als Statusanzeige | |
 | Mehrfachauswahl | Mehrfachauswahl mit Etiketten | |
 | Phase | Auswahl mit den Phasen des Projekts in ihrer Reihenfolge | |
-| Datum, Zeitpunkt | Eingabefeld für Datum; beim Zeitpunkt dahinter die Uhrzeit | |
+| Datum, Zeitpunkt | ein Eingabefeld für Datum und Zeitpunkt (Abschnitt 8.3), mit dem Symbol `calendar` am rechten Rand | Eingabe als Text; ohne Uhrzeit gilt 00:00 |
 | Verweis auf Objekte | Objektauswahl | |
 | Ja oder Nein | Kontrollkästchen | |
 
@@ -1257,7 +1277,7 @@ Muster: `#feld-datentyp`.
 
 ### 11.5 Verknüpfungen
 
-Je Beziehung und Richtung eine Gruppe mit ihrer Lesart als Überschrift in `text.label`, zurückgenommen („Part of“, „Interfaces“, „Satisfied by“); rechts in der Überschrift die Schaltfläche „Add“ (Pluszeichen), die die Objektauswahl mit den erlaubten Zielen öffnet. Darunter je Verknüpfung eine Zeile (`size.row.md`): Objekt-Verweis auf das andere Ende; dahinter zurückgenommen eine Angabe der Verknüpfung, wo es eine gibt (am Ende einer Schnittstelle die Rolle). Unter dem Zeiger: Fläche `color.state.hover` und rechts ein Kreuz, das die Verknüpfung löscht (Tooltip „Delete link“). Ein Klick auf den Objekt-Verweis wählt das andere Objekt aus. Hat die Verknüpfung eigene Felder (am Ende einer Schnittstelle „Port“ und „Role“), klappt ein Klick auf die Zeile sie darunter auf, auf `color.state.selected-inactive`. Eine Gruppe ohne Verknüpfung erscheint nur dort, wo ihr Fehlen etwas bedeutet, mit dem Wort „No links“ darunter: an der Anforderung „Satisfied by“ und „Derived from“, am Interface „Connects“, an der Funktion „Realized by“. Jede andere Beziehung legt man über „Link to“ an (Menü „Mehr“ im Kopf des Inspectors, Kontextmenü, `⌘L`); es fragt zuerst nach der Beziehung. Mehr als fünf Zeilen einer Gruppe: die ersten fünf und „Show 2 more“. Objekte ausgeblendeter Module stehen als eine Zeile „2 hidden“ mit dem Symbol „Auge“, zurückgenommen. Hat ein Objekt gar keine Verknüpfung und keine solche Gruppe, steht im Abschnitt „No links“. Vorlage `.link-group`, `.link-row`. Muster: `#verknuepfungen`.
+Je Beziehung und Richtung eine Gruppe mit ihrer Lesart als Überschrift in `text.label`, zurückgenommen („Part of“, „Interfaces“, „Satisfied by“); rechts in der Überschrift eine Schaltfläche mit Pluszeichen (Tooltip „Add link“), die die Objektauswahl mit den erlaubten Zielen öffnet. Darunter je Verknüpfung eine Zeile (`size.row.md`): Objekt-Verweis auf das andere Ende; dahinter zurückgenommen eine Angabe der Verknüpfung, wo es eine gibt (am Ende einer Schnittstelle die Rolle). Unter dem Zeiger: Fläche `color.state.hover` und rechts ein Kreuz, das die Verknüpfung löscht (Tooltip „Delete link“). Ein Klick auf den Objekt-Verweis wählt das andere Objekt aus. Hat die Verknüpfung eigene Felder (am Ende einer Schnittstelle „Port“ und „Role“), klappt ein Klick auf die Zeile sie darunter auf, auf `color.state.selected-inactive`. Eine Gruppe ohne Verknüpfung erscheint nur dort, wo ihr Fehlen etwas bedeutet, mit dem Wort „No links“ darunter: an der Anforderung „Satisfied by“ und „Derived from“, am Interface „Connects“, an der Funktion „Realized by“. Jede andere Beziehung legt man über „Link to“ an (Menü „Mehr“ im Kopf des Inspectors, Kontextmenü, `⌘L`); es fragt zuerst nach der Beziehung. Mehr als fünf Zeilen einer Gruppe: die ersten fünf und „Show 2 more“. Objekte ausgeblendeter Module stehen als eine Zeile „2 hidden“ mit dem Symbol „Auge“, zurückgenommen. Hat ein Objekt gar keine Verknüpfung und keine solche Gruppe, steht im Abschnitt „No links“. Vorlage `.link-group`, `.link-row`. Muster: `#verknuepfungen`.
 
 ### 11.6 Notizen, nichts gewählt, mehreres gewählt
 
@@ -1265,6 +1285,10 @@ Je Beziehung und Richtung eine Gruppe mit ihrer Lesart als Überschrift in `text
 - **Nichts gewählt:** leerer Zustand in kurzer Form: „Nothing selected“ und „Select an object to see its properties.“
 - **Mehreres gewählt:** im Kopf das Symbol des Typs und „3 elements“, als Titel „3 elements selected“ (bei verschiedenen Typen „3 objects selected“). Darunter nur der Abschnitt „Properties“ mit den Feldern, die alle gemeinsam haben; wo die Werte verschieden sind, steht „Mixed values“. Eine Änderung gilt für alle und ist ein Undo-Schritt. Unter den Feldern stehen, über einer Linie, die zwei Schaltflächen „Link to“ und „Delete“, je mit Symbol.
 - **Muster:** `#notizen`, `#auswahl`.
+
+### 11.7 Eine Verknüpfung ist gewählt
+
+Wählt man im Graph eine Linie, die kein Objekt ist (etwa „Runs on“), oder eine Zeile im Popover der zusammengefassten Linie, zeigt der Inspector die Verknüpfung: im Kopf das Symbol `link` und als Titel ihre Lesart („Runs on“); darunter der Abschnitt „Properties“ mit den Zeilen „From“ und „To“ (je ein Objekt-Verweis, als Verweis anklickbar) und den eigenen Feldern der Verknüpfung, wo es welche gibt („Port“, „Role“). Das Menü „Mehr“ enthält „Delete“. Die Linie einer Schnittstelle ist ein Objekt: Dann zeigt der Inspector die Schnittstelle wie in Abschnitt 11.2.
 
 ## 12. Prüfleiste
 
@@ -1305,8 +1329,8 @@ Jeder Zustand, den das Konzept im Abschnitt „Zustände, die sichtbar sein müs
 | Art einer Schnittstelle | elektrisch | `electrical` | Electrical | wie Daten | – | gestrichelte Linie | wie Daten | v0.1a |
 | Art einer Schnittstelle | Energie | `power` | Power | wie Daten | – | dicke Linie | wie Daten | v0.1a |
 | Art einer Schnittstelle | mechanisch | `mechanical` | Mechanical | wie Daten | – | Strich-Punkt-Linie | wie Daten | v0.1a |
-| Element | noch nicht eingeordnet | berechnet | Not placed | neutral | `unplaced` | Raute mit Strich; im Graph gestrichelter Rahmen; im Baum eigene Gruppe | Graph, Baum, Tabelle; dazu ein Befund „Warning“ | v0.1a |
-| Schnittstelle | weniger als zwei Enden | berechnet | Incomplete | attention | `warning` | Dreieck; im Graph endet die Linie in einem hohlen Ring | Graph, Inspector; dazu ein Befund „Warning“ | v0.1a |
+| Element | noch nicht eingeordnet | berechnet | Not placed | neutral | `unplaced` | Raute mit Strich; im Graph gestrichelter Rahmen; im Baum eigene Gruppe | Graph (Kasten), Baum (eigene Gruppe), Tabelle (Statusanzeige hinter dem Titel, in der Zelle des Titels), Inspector (unter dem Titel); dazu ein Befund „Warning“ | v0.1a |
+| Schnittstelle | weniger als zwei Enden | berechnet | Incomplete | attention | `warning` | Dreieck; im Graph endet die Linie in einem hohlen Ring | Graph, Tabelle (Statusanzeige hinter dem Titel), Inspector (unter dem Titel); dazu ein Befund „Warning“ | v0.1a |
 | Feld | fehlerhaft in der Datei | – | Invalid value | negative | `problem` | roter Rahmen mit Zeichen; der Wortlaut steht in Festbreitenschrift | Inspector; dazu ein Befund | v0.1a |
 | Feld | Eingabe abgelehnt | – | (der Satz mit dem Grund) | negative | `problem` | Rahmen, Zeichen und ein Satz unter dem Feld | Feld, Zelle | v0.1a |
 | Feld | schreibgeschützt | – | (Tooltip) Read-only | neutral | `locked` | Schloss | Feld, Inspector | v0.1a |
@@ -1314,7 +1338,7 @@ Jeder Zustand, den das Konzept im Abschnitt „Zustände, die sichtbar sein müs
 | Projekt | nicht zu öffnen | – | Can’t open | negative | `problem` | gefüllter Kreis mit Kreuz und der Grund als Satz | Liste der Projekte | v0.1a |
 | Linie | einzelne Verknüpfung | – | – | `color.graph.edge` | – | einfache Linie | Graph | v0.1a |
 | Linie | zusammengefasst | – | (die Zahl) | `color.graph.edge` | – | Doppellinie mit Zahl im Kästchen | Graph | v0.1a |
-| Verknüpfungen | Objekte ausgeblendeter Module | – | 2 hidden | neutral | `view` | Auge mit Zahl | Inspector | v0.1a |
+| Verknüpfungen | Objekte ausgeblendeter Module | – | 2 hidden | neutral | `view` | Auge mit Zahl | Inspector (eine Zeile je Gruppe), Tabelle (am Ende der Zelle). Im Graph werden Linien zu ausgeblendeten Objekten nicht gezeichnet; die Zahl nennt der Inspector | v0.1a |
 | Bedienung | ausgewählt | – | – | `color.state.selected` und `color.accent.default` | – | Kante oder Rahmen in doppelter Stärke | überall | v0.1a |
 | Bedienung | eingeschaltet | – | – | `color.accent.soft` | – | Rahmen; bei Menüpunkten ein Haken | Schaltflächen, Menü | v0.1a |
 | Element | in Ordnung | berechnet | OK | positive | `ok` | Kreis mit Haken; keine Kante | Graph, Tabelle, Inspector | v0.2 |
@@ -1368,7 +1392,7 @@ Der Fokus sieht an jedem Baustein gleich aus: eine `outline` von `border.width.t
 ### 14.2 Wechsel zwischen den Zonen
 
 1. Das Fenster hat fünf Zonen in dieser Reihenfolge: obere Leiste, Navigation, Arbeitsfläche (Zeile der Reiter, dann die Ansicht), rechte Leiste, Prüfleiste. `F6` springt zur nächsten Zone, `⇧F6` zur vorigen. Eingeklappte Zonen werden übersprungen.
-2. In einer Zone geht `⇥` von Bedienelement zu Bedienelement. Eine Liste, eine Tabelle, ein Baum, der Graph, eine Reihe von Reitern und ein Menü sind **ein** Halt für `⇥`; darin bewegen die Pfeiltasten.
+2. In einer Zone geht `⇥` von Bedienelement zu Bedienelement. Eine Liste, eine Tabelle, ein Baum, eine Reihe von Reitern und ein Menü sind **ein** Halt für `⇥`; darin bewegen die Pfeiltasten. Ausnahme ist der Graph: Dort geht `⇥` von Kasten zu Kasten, weil die Pfeiltasten die ausgewählten Kästen verschieben; aus dem Graph heraus führt `F6`.
 3. Jede Zone merkt sich, wo ihr Fokus war, und nimmt ihn dort wieder auf.
 4. Auswahl und Fokus sind zwei Dinge: Was ausgewählt ist, bleibt ausgewählt, wenn der Fokus die Zone verlässt; es wechselt dann von `color.state.selected` zu `color.state.selected-inactive`.
 5. Was sich öffnet (Menü, Popover, Dialog, Befehlspalette), bekommt den Fokus und gibt ihn beim Schließen dorthin zurück, wo er war.
@@ -1402,22 +1426,22 @@ Der Fokus sieht an jedem Baustein gleich aus: eine `outline` von `border.width.t
 | Einstellungen | `⌘,` | `Ctrl+,` | überall |
 | Projekt wechseln (öffnet „Projects“) | `⌘O` | `Ctrl+O` | überall |
 | Öffnen (im Inspector zeigen) | `↵` | `Enter` | Objekt mit Fokus in Graph, Baum, Suche, Prüfleiste und Liste der Projekte (dort: das Projekt öffnen). Nicht in einer Tabellenzelle: Dort beginnt `↵` das Bearbeiten |
-| Umbenennen | `F2` | `F2` | Objekt mit Fokus |
+| Umbenennen | `F2` | `F2` | Objekt mit Fokus in Graph und Baum: Der Titel wird an Ort und Stelle zum Eingabefeld. In der Tabelle bearbeitet `F2` die Zelle mit Fokus; „Rename“ aus dem Kontextmenü bearbeitet dort die Zelle des Titels |
 | Löschen | `⌫`, `⌦` | `Delete` | ausgewählte Objekte und Verknüpfungen |
 | Verknüpfen | `⌘L` | `Ctrl+L` | ausgewähltes Objekt |
 | Im Graph zeigen | `⌘G` | `Ctrl+G` | ausgewähltes Objekt; in der Suche `⌘↵` |
 | Kontextmenü | `⇧F10` | `Shift+F10`, Menü-Taste | Objekt mit Fokus |
 | Alles auswählen | `⌘A` | `Ctrl+A` | Tabelle, Baum, Graph |
-| In der Ansicht suchen | `⌘F` | `Ctrl+F` | Graph, Tabelle |
+| In der Ansicht suchen („Find in view“) | `⌘F` | `Ctrl+F` | Graph, Tabelle. Im Graph: `↵` nächster, `⇧↵` voriger Treffer |
 | Abbrechen, Schließen | `Esc` | `Esc` | Abschnitt 14.2, Regel 6 |
 | **Graph** | | | |
-| Vergrößern, Verkleinern | `⌘+`, `⌘−` | `Ctrl++`, `Ctrl+−` | Graph mit Fokus |
+| Vergrößern, Verkleinern | `⌘+`, `⌘−` | `Ctrl++`, `Ctrl+−` | Graph mit Fokus. Gemeint sind die Tasten mit Plus und Minus der Buchstabenreihe und des Ziffernblocks; `⌘=` gilt wie `⌘+` |
 | Zoom 100 % | `⌘0` | `Ctrl+0` | Graph |
 | Alles zeigen | `⇧1` | `Shift+1` | Graph |
 | Auswahl zeigen | `⇧2` | `Shift+2` | Graph |
 | Automatisch anordnen | `⇧⌘L` | `Ctrl+Shift+L` | Graph |
 | Subsystem aufklappen, zuklappen | `⌥→`, `⌥←` | `Alt+Right`, `Alt+Left` | ausgewähltes Subsystem |
-| Nächster, voriger Kasten | `⇥`, `⇧⇥` | `Tab`, `Shift+Tab` | Graph; `↵` oder Leertaste wählt aus |
+| Nächster, voriger Kasten | `⇥`, `⇧⇥` | `Tab`, `Shift+Tab` | Graph. Die Leertaste wählt den Kasten mit Fokus aus oder ab; `↵` wählt ihn aus und öffnet ihn |
 | Ausgewählte Kästen verschieben | Pfeiltasten: ein Rasterschritt; mit `⇧` vier | ebenso | Graph. React Flow bringt das mit |
 | Ansicht verschieben | Leertaste plus Ziehen, mittlere Maustaste, Rollen | ebenso | Graph |
 | Mehrere auswählen | `⇧` plus Klick; `⇧` plus Ziehen auf freier Fläche | ebenso | Graph |
@@ -1446,7 +1470,7 @@ Der Fokus sieht an jedem Baustein gleich aus: eine `outline` von `border.width.t
 | Beenden; Fenster schließen; Vollbild | `⌘Q`; –; `⌃⌘F` | `Alt+F4`; `Alt+F4`; `F11` | überall |
 | Menü öffnen | – | `F10` | überall |
 
-In der Tabelle beginnt `↵` das Bearbeiten der Zelle; so hat es der Nutzer am Muster freigegeben. Das Objekt der Zeile zeigt der Inspector dort ohnehin; mit `F6` geht der Fokus hinüber. „Open“ steht in der Tabelle im Kontextmenü, ohne Kürzel.
+In der Tabelle beginnt `↵` das Bearbeiten der Zelle; so hat es der Nutzer am Muster freigegeben. Das Objekt der Zeile zeigt der Inspector dort ohnehin; mit `F6` geht der Fokus hinüber. „Open“ steht in der Tabelle im Kontextmenü, ohne Kürzel. `⌘G` heißt am Mac sonst „Weitersuchen“; hier heißt es „Show in graph“, wie am Muster freigegeben, und weitergesucht wird mit `↵` im Suchfeld.
 
 ### 14.5 Was nie umbelegt wird
 
@@ -1496,19 +1520,24 @@ Die Namen in Anführungszeichen sind Beispiele; an ihrer Stelle steht der echte 
 | Befehl abgelehnt, mit Feld | am Feld | der Grund in einem Satz, etwa „Use 40 characters or fewer.“, „Enter a whole number of 1 or more.“, „A title is required.“ | – |
 | Befehl abgelehnt, ohne Feld | Meldung, Art Ablehnung | „Can’t move “Mainboard” into one of its own child elements.“, „The root element can’t be deleted.“ | – |
 | Undo oder Redo abgelehnt | Meldung, Art Ablehnung | „Can’t undo: the title was changed in the meantime.“ Ebenso „Can’t redo: …“. Nach dem Doppelpunkt steht der Grund | – |
+| Projekt anlegen | Dialog, Formular | Titel „Create project“; Felder „Name“ (Pflicht) und „Description“ (mehrzeilig, Platzhalter „What is this project about? You can leave this empty.“); darunter „Modules“ mit je einem Kästchen: „Architecture“ mit dem Zusatz „(always on)“, angekreuzt und deaktiviert, und „Requirements“, angekreuzt | Cancel; Create project |
 | Löschen eines Elements | Dialog, Rückfrage | Titel „Delete “Mainboard”?“; „This also affects:“ und die Liste „10 child elements“, „64 links“, „11 interfaces that would have fewer than two ends“; die Wahl „Delete the child elements too“ (darunter „All 10 child elements are deleted.“) oder „Keep the child elements“ (darunter „They move up one level, into “Tangara”.“); „You can undo this with one step.“ | Cancel; Delete element (rot) |
 | Löschen ohne Folgen (ein Objekt ohne Unterelemente und ohne Verknüpfungen, eine Verknüpfung, eine Notiz) | kein Dialog; danach eine Meldung | „Deleted “Faceplate”.“ | Undo |
-| Projekt nicht zu öffnen | in der Zeile der Projektliste | Statusanzeige „Can’t open“ und der Grund, etwa „The project file is not valid JSON.“ | Restore backup (öffnet den Dialog „Restore a backup“) |
-| Sicherungskopie einspielen | Dialog | Titel „Restore a backup“; „The current state is saved as a new backup first.“; Liste der Sicherungskopien als Einfachauswahl: Datum, Anlass, Zahl der Objekte | Cancel; Restore backup |
+| Projekt nicht zu öffnen | in der Zeile der Projektliste | Statusanzeige „Can’t open“ und der Grund, etwa „The project file is not valid JSON.“, „This project is already open in another window of Platform.“ (dann ohne „Restore backup“), „The update to format version 2 failed. Nothing was changed.“ | Restore backup (öffnet den Dialog „Restore a backup“) |
+| Sicherungskopie einspielen | Dialog | Titel „Restore a backup“; „The current state is saved as a new backup first.“; Liste der Sicherungskopien als Einfachauswahl: Zeitpunkt, darunter der Anlass und die Zahl der Objekte. Anlässe: `daily` → „Daily backup“, `migration` → „Before the update to format version 2“, `restore` → „Before restoring a backup“ | Cancel; Restore backup |
 | Wurzelelement beschädigt und ersetzt | Befund, Stufe Problem | „The line of the root element was damaged. A replacement is in use.“ | Restore backup |
 | Projekt aus einer neueren Version | Dialog, Mitteilung | Titel „This project needs a newer version“; „“Tangara” was saved with a newer version of Platform. Update Platform to open it. Nothing was changed.“ | Close |
 | Änderung von außen erkannt | Hinweisband, Art Hinweis | „This project was changed outside Platform. The newer state is loaded.“ | Dismiss |
 | Ein Schritt wurde nach einer Änderung von außen nicht übernommen | Hinweisband, Art Warnung | „1 of your last 3 changes could not be applied to the newer state.“ | Show details; Dismiss |
 | Schreiben fehlgeschlagen | Hinweisband, Art Problem | „The project file could not be written. Your changes are kept in memory.“ | Try again; Save diagnostics file |
 | Unerwarteter Fehler | Dialog | Titel „Something went wrong“; „Platform ran into an unexpected error. Your project is saved up to your last change.“; „A diagnostics file helps to find the cause. It contains no project content unless you tick the box.“; Kästchen „Include the project content“ | Save diagnostics file; Close |
+| „Save diagnostics file“ aus dem Menü oder einem Hinweisband | Dialog, Formular klein | Titel „Save diagnostics file“; „A diagnostics file helps to find the cause of a problem. It contains no project content unless you tick the box.“; Kästchen „Include the project content“ (nur mit offenem Projekt). Danach fragt das Betriebssystem nach dem Ort | Cancel; Save diagnostics file |
+| Entfernen oder Einspielen scheitert | Meldung, Art Ablehnung | „Can’t remove “Tangara”: the project is open.“, „Can’t move the project files to the trash. Nothing was changed.“, „Can’t restore the backup: the project is open.“ | – |
 | Automatische Anordnung abgebrochen | Hinweisband, Art Hinweis, Zeichen `warning` | „Arranging took longer than 5 seconds and was stopped. Collapse some subsystems and try again.“ | Dismiss |
 | Projekt aus der Liste entfernen | Dialog, Rückfrage | Titel „Remove “Tangara” from the list?“; die Wahl „Remove from the list only“ („The project files stay on this computer.“) oder „Move the project files to the trash“ („You can get them back from the trash of your computer.“; Windows: „Recycle Bin“) | Cancel; Remove project (rot) |
 | Ansicht löschen | Dialog, Rückfrage | Titel „Delete this view?“; „The view “Electronics only” will be deleted. The objects it shows are not affected.“ | Cancel; Delete view (rot) |
+
+**Fälle ohne eigenen Text.** Für eine Ablehnung, die hier nicht steht, gilt die Form „Can’t ‹Aktion›: ‹Grund›.“ mit den Schreibregeln aus Abschnitt 17.1; der Grund nennt, was der Nutzer tun kann. Das ist Anwenden der Regel, kein Erfinden.
 
 Muster: `muster/06-meldungen.html#meldung`, `#dialog`, `#befund`, `#projektliste`; `muster/03-systemgraph.html#ansicht-kopf`.
 
@@ -1519,8 +1548,9 @@ Welche Regel welchen Befund in welcher Stufe meldet, legt der Code fest (`docs/a
 | Befund | Stufe | Verweis | Satz | Aktion |
 | --- | --- | --- | --- | --- |
 | Beschädigte Zeile | Problem | der Name der Datei statt eines Objekts, in `text.key` | „Line 14 of elements.jsonl could not be read. It is kept unchanged and left out of the project.“ | Show in Finder (Windows: Show in File Explorer) |
+| Beschädigte Zeile, Sonderfälle | Problem | der Name der Datei | derselbe Satzbau mit dem Grund: „Line 14 of elements.jsonl repeats an ID that is already in use. It is kept unchanged and left out of the project.“; „Line 9 of links.jsonl points to an object that does not exist. …“; „Line 9 of links.jsonl gives an element a second parent. …“; „Line 9 of links.jsonl repeats a link that already exists. …“ | Show in Finder |
 | Wurzelelement ersetzt | Problem | das Gerät | „The line of the root element was damaged. A replacement is in use.“ | Restore backup |
-| Fehlerhaftes Feld | Warning | das Objekt | „The field “Quantity” has a value that does not fit. Replace or clear it.“ | Show |
+| Fehlerhaftes Feld | Problem | das Objekt | „The field “Quantity” has a value that does not fit. Replace or clear it.“ | Show |
 | Interface mit weniger als zwei Enden | Warning | die Schnittstelle | „This interface has only one end. An interface needs at least two.“ (ohne Ende: „This interface has no ends yet. …“) | Show |
 | Element nicht eingeordnet | Warning | das Element | „Not placed in the structure yet.“ | Show |
 | Unbekanntes Feld | Note | das Objekt | „The field “legacyNote” is unknown to this version. It is kept unchanged.“ | Show |
@@ -1574,10 +1604,10 @@ Die Oberfläche ist englisch. Jeder Text steht in `packages/texts`; welchen Schl
 ### 17.1 Schreibregeln
 
 1. **Sprache:** amerikanisches Englisch.
-2. **Groß und klein:** Nur das erste Wort und Eigennamen beginnen groß („Save checkpoint“, „New element“, „Project settings“), überall: Schaltflächen, Menüs, Überschriften, Spalten, Reiter. Namen von Objekttypen stehen im Satz klein („Delete element“, „3 elements“). Ausnahmen: die Einträge, die das Betriebssystem stellt, und Namen, die der Nutzer oder das Projekt vergeben hat (Titel, Namen der Phasen).
+2. **Groß und klein:** Nur das erste Wort und Eigennamen beginnen groß („Save checkpoint“, „New element“, „Project settings“), überall: Schaltflächen, Menüs, Überschriften, Spalten, Reiter. Namen von Objekttypen stehen im Satz klein („Delete element“, „3 elements“). Ausnahmen: die Einträge, die das Betriebssystem stellt; Namen, die der Nutzer oder das Projekt vergeben hat (Titel, Namen der Phasen); und die Lesart einer Beziehung auf einer Linie im Graph, die klein steht („runs on“, „satisfies“).
 3. **Punkt:** Kein Punkt am Ende von Schaltflächen, Menüpunkten, Überschriften, Beschriftungen, Tooltips und Zellen. Ganze Sätze (Meldungen, Hinweise, Befunde, der Satz im leeren Zustand) enden mit Punkt. Kein Ausrufezeichen. Ein Fragezeichen nur im Titel eines Dialogs, der fragt.
 4. **Auslassungspunkte:** das eine Zeichen „…“. Es steht nur für etwas, das gerade läuft („Saving…“, „Arranging…“), und in gekürztem Text. Nicht an Schaltflächen oder Menüpunkten, die einen Dialog öffnen.
-5. **Anführungszeichen und Apostroph:** typografisch. Namen, die der Nutzer vergeben hat, stehen in „“ ”“ („Delete “Mainboard”?“). Der Apostroph ist „’“ („Can’t open“). Kennungen und Namen von Feldern stehen ohne Anführungszeichen.
+5. **Anführungszeichen und Apostroph:** typografisch. Namen, die der Nutzer vergeben hat, stehen in „“ ”“ („Delete “Mainboard”?“). Der Apostroph ist „’“ („Can’t open“). Auch der Name eines Felds steht in einem Satz in Anführungszeichen („The field “Quantity” …“). Kennungen stehen ohne.
 6. **Anrede und Ton:** knapp und sachlich. Die Anwendung nennt sich beim Namen („Platform“), nie „we“ oder „I“. „You“ nur, wo es ohne nicht geht. Kein „please“, kein „sorry“, kein „oops“, kein Scherz. Verkürzungen wie „can’t“ sind erlaubt.
 7. **Meldungen:** zuerst, was geschehen ist, dann, was der Nutzer tun kann. Ein oder zwei Sätze. Das betroffene Objekt wird genannt. Keine Schuld, keine Fehlernummer; Einzelheiten stehen in der Diagnosedatei.
 8. **Schaltflächen** nennen die Aktion mit Verb und Gegenstand („Delete element“, „Create project“, „Restore backup“). Nie „OK“, „Yes“, „No“. Abbrechen heißt immer „Cancel“; nur schließen heißt „Close“; ein Hinweisband schließen heißt „Dismiss“.
@@ -1647,6 +1677,8 @@ Die Reihenfolge der Zeilen je Typ ist die Reihenfolge der Felder im Inspector.
 | alle Objekte | `type` | Type | die Namen aus 17.3 |
 | alle mit Statusliste | `status` | Status | Anforderung: `draft` → Draft, `approved` → Approved |
 | alle Objekte | `description` | Description | |
+| alle Objekte | `variants` | Variants (Bedienung ab v0.4) | |
+| alle Objekte | `origin` | Origin (Bedienung ab v0.5) | |
 | Element | `props.label` | Label | frei; Vorschläge: System, Subsystem, Assembly, Component, Firmware |
 | Element | `props.disciplines` | Disciplines | `electronics` → Electronics, `mechanical` → Mechanical, `software` → Software |
 | Element | `props.phase` | Phase | die Namen der Phasen des Projekts. Vorgabe beim Anlegen: Ideation, Concept, Preliminary Design, Detailed Design, Implementation, Integration, Verification & Validation, Release, Maintenance |
@@ -1657,6 +1689,7 @@ Die Reihenfolge der Zeilen je Typ ist die Reihenfolge der Felder im Inspector.
 | Element | `props.metrics.mass` | Mass | Einheiten: g, kg, mg |
 | Element | `props.metrics.power` | Power | Einheiten: W, mW |
 | Element | `props.metrics.cost` | Cost | Einheit: die Währung des Projekts, etwa EUR |
+| Element | `props.metrics` | Metrics (Name der Gruppe, etwa in der Wahl der Spalten) | |
 | Element, Kenngröße | `basis: total` | Total value (Schalter unter dem Feld); gelesen steht hinter dem Wert das Etikett „Total“ | |
 | Interface | `props.kind` | Kind | `data` → Data, `electrical` → Electrical, `power` → Power, `mechanical` → Mechanical |
 | Interface | `props.spec` | Spec | |
@@ -1671,8 +1704,11 @@ Die Reihenfolge der Zeilen je Typ ist die Reihenfolge der Felder im Inspector.
 | Ansicht | `title` | Name | |
 | Ansicht | `props.kind` | Kind | `graph` → Graph, `table` → Table |
 | Graph-Ansicht | `props.layers` | Layers | `functions` → Functions, `requirements` → Requirements |
+| Graph-Ansicht | `props.scope` | Scope | |
+| Graph-Ansicht | `props.nodes` | Positions (erscheint nur im Text eines Befunds) | |
 | Graph-Ansicht | `props.relations`, `props.disciplines` | Filter: Relations, Disciplines | die Namen aus 17.5 und oben |
 | Tabellen-Ansicht | `props.columns` | Columns | |
+| Tabellen-Ansicht | `props.target` | Object type | die Namen aus 17.3 |
 | Tabellen-Ansicht | `props.sort` | Sort | `asc` → Ascending, `desc` → Descending |
 | Tabellen-Ansicht | `props.filter` | Filter; im Formular: Field, Condition, Value | `eq` → is, `ne` → is not, `contains` → contains, `empty` → is empty, `not-empty` → is not empty |
 | Tabellen-Ansicht | `props.group` | Group | |
@@ -1682,9 +1718,12 @@ Die Reihenfolge der Zeilen je Typ ist die Reihenfolge der Felder im Inspector.
 | Liste der Projekte | – | Name, Last opened, Objects | |
 | Einstellungen | – | Appearance; Theme; Interface size | System, Light, Dark |
 | Leerer Wert einer Auswahl | – | None | |
+| Verknüpfung im Inspector | – | From, To | |
+| Sicherungskopie, Anlass | `daily`, `migration`, `restore` | Daily backup; Before the update to format version 2; Before restoring a backup | |
+| Einstellungen des Projekts | – | General; Modules | |
 | Verschiedene Werte bei mehreren Objekten | – | Mixed values | |
 
-Der leere Wert im Inspector heißt „Add“ plus der Name des Felds in Kleinbuchstaben: „Add description“, „Add manufacturer“, „Add mass“.
+Der leere Wert im Inspector heißt „Add“ plus der Name des Felds in Kleinbuchstaben: „Add description“, „Add manufacturer“, „Add mass“. Eine leere Auswahl in einem Formular (Dialog, Popover) zeigt als Platzhalter „Choose“ plus den Namen des Felds: „Choose priority“.
 
 ### 17.5 Beziehungen
 
@@ -1715,17 +1754,17 @@ Die Lesart ist die Überschrift der Gruppe im Inspector und der Eintrag im Menü
 | --- | --- | --- |
 | Öffnen, Verknüpfen, Im Graph zeigen | Open; Link to; Show in graph | Kontextmenü, Menü |
 | Umbenennen, Kennung kopieren, Löschen | Rename; Copy key; Delete | Kontextmenü, Menü |
-| Anlegen | New element; New function; New interface; New requirement; New note; New view; New project | Befehlspalette (Gruppe „Create“), Kopfzeile, letzte Zeile der Tabelle, Menü |
+| Anlegen | New element; New function; New interface; New requirement; New note; New view; New project; im Popover für eine neue Ansicht: Create view | Befehlspalette (Gruppe „Create“: New element, New function, New requirement, New note), Kopfzeile, letzte Zeile der Tabelle, Menü |
 | Anforderung ableiten | Derive requirement | Kontextmenü einer Anforderung |
 | Rückgängig, Wiederholen | Undo; Redo (mit Zusatz: „Undo: Rename element“) | obere Leiste, Menü |
 | Projekt | Create project; Switch project; Close project; Project settings; Remove project; Restore backup; Show in Finder / Show in File Explorer | Projektliste, Menü am Projektnamen |
-| Graph | Layers; Filter; Arrange; Arrange graph (im Menü); Keep arrangement; Revert; Zoom in; Zoom out; Actual size; Zoom to fit; Zoom to selection; Collapse; Expand; Expand both | Kopfzeile, Menü, Popover |
+| Graph | Layers; Filter; Arrange; Arrange graph (im Menü); Keep arrangement; Revert; Zoom in; Zoom out; Actual size; Zoom to fit; Zoom to selection; Collapse; Expand; Expand both; Tooltip am Kreuz einer Filter-Marke: Remove filter | Kopfzeile, Menü, Popover |
 | Tabelle | Add filter; Clear filter; Group; Columns; Rename; Delete view | Kopfzeile |
-| Inspector | Add; Write a note (Platzhalter); Add note; Replace; Clear; Show 2 more; Delete link | Abschnitte |
-| Fenster | Navigation; Inspector; Review; Settings; Next tab; Previous tab; Close tab; Next pane; Previous pane; n more | Menü, Reiter |
+| Inspector | Add link (Tooltip am Pluszeichen); Write a note (Platzhalter); Add note; Replace; Clear; Show 2 more; Delete link | Abschnitte |
+| Fenster | Navigation; Inspector; Review (im Menü); als Tooltip der Knöpfe: Hide navigation / Show navigation, Hide inspector / Show inspector, Hide the list / Show the list (Prüfleiste), Show both / Show one at a time (rechte Leiste teilen), Menu (Windows), Close tab, More actions; Settings; Next tab; Previous tab; Close tab; Next pane; Previous pane; n more | Menü, Reiter |
 | Prüfleiste und Bänder | Show; Show details; Dismiss; Try again; Save diagnostics file | Befund, Hinweisband |
 | Dialog | Cancel; Close; und die ausführende Schaltfläche mit ihrer Aktion | Dialog |
-| Suche | Search or run a command; Go to; Create; Commands; Show all 12 | Befehlspalette |
+| Suche | Search or run a command; Go to; Create; Commands; Find in view (Menü); Find in graph; Find in this table | Befehlspalette |
 
 **Text je Befehl** für „Undo: …“, „Redo: …“, „Undid: …“ und „Redid: …“. Die Befehle stehen in `docs/architecture/02-befehle.md`, Abschnitt 7. Wo die Oberfläche eine genauere Fassung kennt, nimmt sie diese; sonst die erste.
 
@@ -1827,6 +1866,8 @@ Was erst eine spätere Stufe festlegt. Sie leitet es aus den Regeln hier ab und 
 | Prüfleiste: Prüfmarkierungen bestätigen, auch gesammelt; Probleme; Synchronisation (K3) | Aufbau der zusätzlichen Zeilen und der Sammelaktion | v0.1c, v0.2 |
 | Umschalter der Variante in der oberen Leiste | Aussehen; der Platz neben dem Projektnamen ist frei gehalten | v0.4 |
 | Bilder und Tabellen in Markdown | Darstellung im gelesenen Text | v0.1b |
+| Kalender zum Anklicken am Feld für Datum und Zeitpunkt | Aussehen des Popovers; bis dahin Eingabe als Text | wenn gebraucht |
+| Spalte für eine Beziehung in der Tabelle (im Muster „Interfaces“) | braucht zuerst einen Feldpfad der Architektur; die Zelle sieht aus wie „Verweis auf Objekte“ | wenn die Architektur ihn hat |
 | Kürzel vom Nutzer umbelegen | ob und wie | offen, keine Stufe |
 | Kontrastmodus am Bildschirm prüfen | in v0.1a gilt nur die Regel aus Abschnitt 3.5 | wenn gebraucht |
 | Kürzel der Objekttypen späterer Stufen | legt die Architektur fest | je Stufe |

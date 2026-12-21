@@ -89,5 +89,15 @@
  "offline": "cloud--offline",
  "conflict": "compare",
  "milestone": "flag",
- "test-case": "task"
+ "test-case": "task",
+ "artifact": "attachment",
+ "test-run": "play--outline",
+ "task": "checkbox--checked",
+ "phase-review": "stamp",
+ "issue": "debug",
+ "risk": "warning--hex",
+ "decision": "decision-tree",
+ "log-entry": "notebook",
+ "baseline": "tag",
+ "part": "inventory-management"
 }
