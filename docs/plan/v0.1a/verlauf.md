@@ -44,3 +44,6 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 21.12. 23:09 Pull Request Nr. 4 für AP2 angelegt, Benachrichtigung eingeschaltet
 - 21.12. 23:39 AP2 fertig gemeldet (`a7f463c`; Bau-Agent 370.896 Tokens, 35,7 Minuten)
 - 21.12. 23:41 AP2: Eingangskontrolle bestanden (531 Tests). Prüf-Agent gestartet
+- 21.12. 23:45 AP2: voller Lauf auf `a7f463c` grün auf Linux, Mac und Windows (Etikett `voll` gesetzt um 23:43)
+- 21.12. 23:56 AP2: Prüfbericht da, „bestanden mit Auflagen“ (3 „muss“, 6 „sollte“; Prüf-Agent 283.940 Tokens, 14,4 Minuten)
+- 21.12. 23:59 AP2: Stichprobe der Leitung, Architektur nachgetragen (L-14), Korrektur-Auftrag Runde 1, Bau-Agent fortgesetzt
