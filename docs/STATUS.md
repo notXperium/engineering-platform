@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 21.12.2026, 21:52 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 21.12.2026, 21:54 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -26,7 +26,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 **Skizzen:** Du hast am 21.12.2026 entschieden: Du bekommst eine Skizze nur noch, wenn etwas Neues darin steht, das du noch nicht freigegeben hast (Entscheidung Nr. 87). Für Fenster, Projektliste und Inspector gibt es nichts Neues zu entscheiden; drei Kleinigkeiten hat die Sitzung festgelegt und dir genannt.
 
-**Wartet auf dich:** nichts.
+**Wartet auf dich:** Die erste Testversion (noch leer) liegt bereit. Bitte einmal am Mac öffnen, wenn du magst auch am PC, und kurz Bescheid sagen. Das hält nichts auf.
 
 **Geld bei GitHub im Dezember:** 0 US-Dollar. Das Repository ist öffentlich; dann kosten die automatischen Läufe nichts (deine Entscheidung Nr. 72).
 
@@ -70,6 +70,8 @@ Aus dem Bericht nachzutragen (Leitung, vor dem Zusammenführen): Node 22.23.5 in
 
 ## Proben der Leitung zu AP1 (21.12., 21:42 bis 21:50 UTC)
 
+Das Programmsymbol der Testversion ist ein neutraler Platzhalter (graues Feld mit hellem Rahmen), von der Leitung angesehen.
+
 | Abnahmepunkt | Was getan | Was gesehen | Ergebnis |
 | --- | --- | --- | --- |
 | 4 Testversion | `ap/v0.1a/01-fundament` (`9a862ab`) in den Zweig `testversion` hochgeladen | Ablauf „Test build“, Lauf 50906096221: „Create the draft“, „Build (macos-15)“ 2:24, „Build (windows-2025)“ 2:02, „Remove drafts …“, alle grün. Release-Entwurf `testversion-1` mit `Platform-0.1.0-test.1-mac-arm64.zip` (117 MB) und `Platform-0.1.0-test.1-win-x64.exe` (122 MB). Auf dem Mac: Signatur gültig, Programm gestartet; auf Windows: installiert und gestartet; beide zeigen Version `0.1.0-test.1`. Mac-Archiv heruntergeladen und hineingesehen: Lizenzliste liegt bei, Version stimmt | erfüllt. Auffällig: Das Programm heißt im Archiv `platform.app`, nicht `Platform.app` (geht in die Korrektur) |
@@ -94,7 +96,9 @@ Seit dem 21.12.2026 gilt Entscheidung Nr. 87: Der Nutzer sieht eine Skizze nur n
 
 ## Offene Fragen an den Nutzer
 
-Keine gestellt. Vorgemerkt, zu stellen vor dem Auftrag für AP6a (Welle 4), als eigene Nachricht mit Möglichkeiten und Empfehlung, weil es die Importgrenzen erweitert (`docs/arbeitsweise/README.md`, Abschnitt 8.5):
+Offen seit 21.12., 21:54 UTC (hält kein Arbeitspaket auf): Der Nutzer öffnet die Testversion 1 (`testversion-1`, Dateien `Platform-0.1.0-test.1-mac-arm64.zip` und `Platform-0.1.0-test.1-win-x64.exe`) am Mac und, wenn er mag, am PC, und sagt, ob es geklappt hat (`docs/testversionen.md`, Abschnitte 2, 3 und 5). Gesagt wurde ihm: Das Programm heißt in dieser Fassung noch „platform“ mit kleinem p; das Fenster zeigt nur den Namen und vier Zeilen mit Versionen.
+
+Vorgemerkt, zu stellen vor dem Auftrag für AP6a (Welle 4), als eigene Nachricht mit Möglichkeiten und Empfehlung, weil es die Importgrenzen erweitert (`docs/arbeitsweise/README.md`, Abschnitt 8.5):
 
 - Darf `protocol` die Prüf-Bibliothek Zod einbinden, die der Fachkern schon nutzt? Möglichkeit A (Empfehlung): ja, eine Zeile der Tabelle wird erweitert; die Prüfregeln aller Nachrichten entstehen dann mit demselben Werkzeug wie im Kern. Möglichkeit B: nein, die Prüfungen werden von Hand geschrieben; mehr Code und mehr Stellen für Fehler.
 
