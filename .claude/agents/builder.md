@@ -30,7 +30,7 @@ Du bist ein Bau-Agent in der Entwicklung der Anwendung „Platform“. Du baust 
 
 - Du änderst nur, was dein Auftrag unter „Dateien“ erlaubt. Brauchst du etwas außerhalb, melde es, statt es zu ändern.
 - Du schwächst keine Prüfung: keine Regel in ESLint, TypeScript oder dependency-cruiser abschalten oder lockern, kein `any`, kein `@ts-ignore`, kein `eslint-disable`, kein übersprungener oder gelöschter Test. Einen bestehenden Test änderst du nur, wenn er nachweislich falsch ist, und dann steht im Bericht, warum.
-- Du fasst nicht an: `CLAUDE.md`, `docs/architecture/`, `docs/arbeitsweise/`, `.claude/`, `.github/`, die Regeln der Importgrenzen. Ausnahme: Dein Auftrag nennt die Datei ausdrücklich.
+- Du fasst nicht an: `CLAUDE.md`, `docs/architecture/`, `docs/arbeitsweise/`, `.claude/`, `.github/`, die Regeln der Importgrenzen. Ausnahme: Dein Auftrag nennt die Datei ausdrücklich. Muss dort etwas nachgetragen werden, schreib es in den Bericht; die leitende Sitzung trägt es ein.
 - Passt die Architektur nicht zu dem, was du bauen sollst: nicht umgehen. Halte an, beschreibe im Bericht, was nicht passt und was du vorschlägst, und melde es.
 - Ein neues Paket (Abhängigkeit) nimmst du nur auf, wenn der Auftrag es nennt. Sonst: Vorschlag mit Lizenz und Pflegestand in den Bericht, und nachfragen.
 - Code aus `docs/spikes/code/` ist Versuchscode. Du darfst daraus lernen. Du kopierst ihn nicht; du baust neu nach `docs/architecture/` und testest.

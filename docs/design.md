@@ -14,6 +14,8 @@ Die Design-Sitzung trägt ihr Ergebnis als Abschnitt „Designkonzept“ ins Kon
 
 Was die Design-Sitzung festlegen muss und was schon feststeht, steht in `docs/design/festlegungen.md`. In welcher Form das Ergebnis vorliegt, steht in `docs/design/form-des-ergebnisses.md`. Die benannten Werte liegen als Dateien in `docs/design/tokens/`, die freigegebenen Musterseiten in `docs/design/muster/`, der Stand der Runde in `docs/design/STAND.md`.
 
+Die Design-Sitzung arbeitet auf dem Zweig `design`. Hat der Nutzer das Design freigegeben, führt sie diesen Zweig in den Hauptzweig zusammen und lädt ihn hoch (`CLAUDE.md`, Abschnitte 4 und 5): `git checkout main`, `git merge --no-ff design`, dann `PLATFORM_ALLOW_MAIN_PUSH=1 tools/dev/git-remote.sh push origin main`. Ein gewöhnliches `git push` in den Hauptzweig ist gesperrt.
+
 Die benannten Werte werden in `packages/ui` zu Design-Tokens. Kein Paket bringt eigene Farben, Schriftgrößen oder Abstände mit (`docs/architecture/04-code-aufbau.md`, Abschnitt 7).
 
 ## Bis dahin

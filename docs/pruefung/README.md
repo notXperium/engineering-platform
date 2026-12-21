@@ -11,8 +11,8 @@ Nach der Freigabe von Stufe 0 hat der Nutzer eine unabhängige Prüfung verlangt
 | A | Agent, Opus 5.5, hohe Denkstufe | Steht alles Besprochene im Repository? | fertig |
 | B | Agent, Opus 5.5, höchste Denkstufe | Sagen Konzept-Dokument und Repository dasselbe? | fertig |
 | C | Agent, Opus 5.5, hohe Denkstufe | Klappt die Übergabe an die nächsten Sitzungen? | fertig |
-| D | Agent, Fable 5.2, sehr hohe Denkstufe | Gibt es Logikfehler oder Lücken in Dokument und Repository? | steht aus. Seine Meldung bespricht der Nutzer mit der Sitzung, vorher wird nichts geändert |
-| E | Agent, Opus 5.5 | Sind die letzten Änderungen wirklich übernommen? | steht aus |
+| D | Agent, Fable 5.2, sehr hohe Denkstufe | Gibt es Logikfehler oder Lücken in Dokument und Repository? | fertig. 16 Befunde und 8 Fragen; mit dem Nutzer besprochen, Lösungen in Abschnitt 9 |
+| E | Agent, Opus 5.5 | Sind die letzten Änderungen wirklich übernommen? | fertig. Ergebnis in Abschnitt 10 |
 
 A und B liefen gleichzeitig. Jede geplante Änderung haben sie vorher in einer gemeinsamen Datei angemeldet, mit altem und neuem Wortlaut und Beleg: `abstimmung-a-b.md`. Uneinigkeiten gab es keine. Die Sitzung hat jede Änderung der Agenten am Unterschied der Dateien und am Konzept-Dokument nachgelesen.
 
@@ -115,6 +115,8 @@ Nicht von der Sitzung zu entscheiden, weil es die Startanweisungen und die Vorbe
 - Beim Zusammenführen ist in `docs/STATUS.md` die Überschrift „Prüfung nach Stufe 0 (läuft)“ auf „abgeschlossen“ zu setzen und der Ablauf oben auf „fertig“.
 - Die heutige Startanweisung der Design-Sitzung nennt Muster, die nicht zu v0.1a passen (es fehlen etwa Strukturbaum, Prüfleiste, Befehlspalette, Dialoge; Karte und Zeitachse kommen erst in v0.3), und sie weiß nichts davon, dass aufwendige Kästen im Systemgraph Bildzeit kosten.
 - Dem Nutzer fehlt eine Anleitung, welchen Text er wann einfügt, dass er das Repository anhängen muss und in welchem Modus er die leitende Sitzung startet.
+
+Alle vier Punkte sind erledigt: Der Zweig liegt im Hauptzweig (Abschnitt 11), `docs/STATUS.md` und der Ablauf oben sind auf dem Stand, die Startanweisung der Design-Sitzung ist ersetzt (Abschnitt 7), und für beide nächsten Sitzungen gibt es eine Anleitung „So startest du“ (Abschnitte 7 und 8).
 
 ## 6. Was für den Nutzer offen war, und wie es geklärt ist
 
@@ -237,7 +239,76 @@ Die Einarbeitung haben zwei Agenten (Opus 5.5) ausgeführt, einer für Architekt
 | Währung | `currency` steht in `project.json` nach `phases`. Der Vorgabewert `EUR` wird nicht geschrieben. Die Einheit der Kenngröße `cost` ist die Währung des Projekts (`01-datenschema.md`, Abschnitte 7.8 und 9.1) |
 | Vorgabetexte | `projects.create` verlangt den Titel der ersten Ansicht (`viewTitle`), `interface.connect` den Titel der Schnittstelle; beide gibt die Oberfläche mit (`02-befehle.md`, Abschnitte 7 und 8) |
 | Neue Aufrufe | `projects.restoreBackup` und `projects.remove`; `projects.list` nennt je Projekt die Sicherungskopien. Aus der Liste entfernte Projekte merkt sich die Anwendung in den Einstellungen des Rechners (`02-befehle.md`, Abschnitt 8; `06-speicher.md`, Abschnitte 1 und 6). Die Zahl der Befehle bleibt 16; die neuen Einträge sind Aufrufe |
-| Plan | AP3, Punkt 8, entfällt (der Rahmen für Umrechnungen gehört jetzt zu AP2); die Nummer bleibt frei, neu ist Punkt 9. Neue Abnahmepunkte in AP1, AP2, AP4, AP5, AP6, AP7 und AP10. Das ausgefüllte Beispiel in `docs/arbeitsweise/vorlagen.md` ist nachgezogen |
+| Plan | AP3, Punkt 8, entfällt (der Rahmen für Umrechnungen gehört jetzt zu AP2); die Nummer bleibt frei, neu ist Punkt 9. Weitere neue Abnahmepunkte in AP2, AP4, AP5, AP6, AP7 und AP10. Das ausgefüllte Beispiel in `docs/arbeitsweise/vorlagen.md` ist nachgezogen |
 | Beispieldaten | Genau drei Zeilen geändert: Maße in REQ-010 mit „×“, ein Zeilenumbruch in einer Notiz, die Lage des Knotenpunkts des I2C-Busses (er lag auf der Fläche der Hauptplatine). Weiter 60 Objekte und 110 Verknüpfungen, alle Kennungen unverändert |
 | Prüfwerkzeug | Die Schreibfunktion setzt den Text selbst zusammen; der Probefall des Prüfers mit falscher Reihenfolge wird jetzt gemeldet. Neuer Selbsttest mit 24 Fällen (`pnpm test` in `tools/handmodell-check`). Neue Prüfung: Ein Knotenpunkt liegt nicht auf einem Unterkasten; für Kästen ohne gespeicherte Größe rechnet das Werkzeug mit den Maßen aus Versuch 1 |
+
+## 10. Schlussprüfung durch Agent E und Probelauf der Startnachricht
+
+### Agent E: Sind die letzten Änderungen wirklich übernommen?
+
+Agent E (Opus 5.5) hat ohne Vorwissen geprüft, ob die drei letzten Pakete (Abschnitte 7, 8 und 9) vollständig im Repository und im Konzept-Dokument stehen. Geprüfter Stand: Commit 87883fe, Konzept-Dokument Revision 419.
+
+**Urteil:** Alle drei Pakete stehen inhaltlich vollständig und richtig da. Jede Lösung zu den Befunden 1 bis 16, die acht Fragen und die Entscheidungen Nr. 59 bis 71 hat er an den genannten Stellen gefunden. Nirgends steht noch eine alte, widersprechende Regel. Die Kästen der Startanweisungen sind Zeichen für Zeichen gleich mit den Dateien. 172 Verweise der Form „Datei, Abschnitt n“ zeigen auf etwas, das es gibt. Prüfwerkzeug, Selbsttest und Schutz-Tests laufen; seine eigenen Proben bestätigen das Prüfwerkzeug. Nicht neu beurteilt hat er, ob die Lösungen fachlich richtig sind.
+
+Sechs kleine Befunde, alle behoben:
+
+| Ort | Was jetzt stimmt |
+| --- | --- |
+| Diese Datei, Tabelle „Ablauf“ | D und E stehen als fertig da |
+| Diese Datei, Abschnitt 8 | Der Verweis auf Abschnitt 10 hat jetzt ein Ziel |
+| Diese Datei, Abschnitt 9, Zeile „Plan“ | Die Aufzählung der Arbeitspakete mit neuen Abnahmepunkten stimmt |
+| `docs/STATUS.md` | Stand der Prüfung und Revision des Konzept-Dokuments |
+| `docs/design/festlegungen.md`, V14 und V15 | Beide stehen seit der Vorbereitung der Design-Runde auch im Konzept-Dokument; der Vermerk „nur im Repository“ ist weg |
+| `01-datenschema.md`, Abschnitt 3 | Beim Ersatz für das Wurzelelement ist klar, dass die Herkunft des Änderungssatzes gemeint ist, nicht das Feld `origin` am Objekt |
+
+Dazu ein Hinweis von E, der übernommen ist: Die Lösungen aus Abschnitt 9 bringen in v0.1a neue Fälle, die man am Bildschirm sieht (Rückfrage beim Entfernen eines Projekts, Einspielen einer Sicherungskopie, abgelehntes Undo mit Grund, „Schritt nicht übernommen“, ersetztes Wurzelelement, Schnittstellen in der Vorschau beim Löschen). Sie stehen jetzt in `docs/design/festlegungen.md` (V27, G12, N3), damit die Design-Runde sie mitgestaltet.
+
+### Probelauf der Startnachricht der leitenden Sitzung
+
+Ein frischer Agent (Opus 5.5) hat die neue Startnachricht für v0.1a trocken durchgespielt, mit einer frischen Kopie des Repositorys und dem Export des Konzept-Dokuments. Er hat nichts gebaut und keine Agenten gestartet.
+
+**Urteil:** Die echte Sitzung kann mit dieser Startnachricht starten. Heute bleibt sie richtig stehen, weil das Designkonzept fehlt; die Zeichen dafür sind eindeutig, und sie sagt dem Nutzer, was als Nächstes kommt. Nach der Design-Runde kommt sie durch den Anfang der Stufe und das erste Arbeitspaket. Der Agent hat dafür einen vollständigen Auftrag für AP1 nur aus dem Repository geschrieben. Dabei fand er 30 Stellen, an denen die Sitzung hätte raten müssen: eine, die aufhält, 16, die Zeit kosten oder in die Irre führen, 13 kleine.
+
+Die Sitzung hat zu jedem Befund eine Lösung festgelegt; ein Agent (Opus 5.5) hat sie eingearbeitet, die Sitzung hat nachgelesen. Die wichtigsten:
+
+| Befund | Lösung | Wo |
+| --- | --- | --- |
+| Die Design-Sitzung soll ihr Ergebnis in den Hauptzweig zusammenführen, die Regeln erlaubten das Hochladen dorthin aber nur der leitenden Sitzung | In den Hauptzweig laden zwei Sitzungen hoch, jede erst nach dem Ja des Nutzers: die leitende Sitzung nach der Abnahme einer Stufe, die Design-Sitzung nach der Freigabe des Designs. Der Befehl steht in `CLAUDE.md` | `CLAUDE.md`, Abschnitte 4 und 5; Schutzvorrichtung und Skript (nur die Meldungen); `docs/arbeitsweise/README.md`; `docs/design/form-des-ergebnisses.md`; Anleitung für den Nutzer |
+| Der Kopf der Regeln für den Manager-Agenten war kein gültiges YAML; der Agent wäre vielleicht nicht geladen worden, und die Manager-Probe wäre verfälscht | Berichtigt; alle fünf Köpfe laden | `.claude/agents/manager.md` |
+| AP7 hatte Abnahmepunkte, die den echten Dienst brauchen; den baut erst AP6 Teil b | AP7 wird gegen den Ersatz-Dienst gebaut und zusammengeführt; diese Punkte werden geschlossen, sobald AP6 Teil b da ist, wie bei AP8 bis AP10 | Plan AP7; `docs/arbeitsweise/README.md`, Abschnitt 6 |
+| AP12 vermischte Arbeit eines Bau-Agenten mit Schritten der leitenden Sitzung und war in sich ein Kreis | Getrennt: Abnahme-Test, Messung und Prüfliste baut ein Agent; Testversion, Auswertung, Abnahme durch den Nutzer und Übergabe sind Schritte der Leitung am Ende der Stufe | Plan AP12; `docs/arbeitsweise/README.md`, Abschnitt 5 |
+| Die Proben am Anfang der Stufe passten nicht zueinander (zwei Wege für dieselbe Datei; eine Probe, die der Manager nach seinen eigenen Regeln verweigert hätte) | Ein Weg je Datei; die Proben K3, K4 und K7 neu gefasst; Fähigkeiten nennt die erste Antwort nach Augenschein, belegt werden sie danach | `docs/arbeitsweise/README.md`, Abschnitt 5 |
+| Wer bei GitHub Pull Requests, Etiketten und den Bau einer Testversion auslöst, stand nirgends | Das tut nur die Leitung; der Bau-Agent meldet, wann es fällig ist. Einträge in `CLAUDE.md` und `docs/architecture/` macht ebenfalls die Leitung | `docs/arbeitsweise/README.md`; Plan AP1 |
+| Werkzeuge, die AP1 braucht, waren nicht geprüft | ESLint, typescript-eslint, Prettier und das React-Plugin für Vite sind mit Version und Lizenz eingetragen. Dabei gefunden: typescript-eslint nennt TypeScript 7 noch nicht als verträglich; AP1 probiert es aus und bleibt sonst bei der letzten verträglichen Version | `docs/architecture/07-pakete.md` |
+| AP6 besteht aus zwei Teilen, hatte aber nur einen Satz Abnahmepunkte | Zwei Aufträge mit eigenen Zweigen, Dateien und Abnahmepunkten | Plan AP6 |
+| Für Skizzen gab es keinen erlaubten Zweig, und offen war, wie der Nutzer das Bild sieht | Ein Zweig für die Skizzen der Stufe; das Bild schickt die Leitung in der Sitzung | `docs/arbeitsweise/README.md`; `.claude/agents/sketcher.md` |
+| Die Design-Werte sollten nach `packages/ui` umziehen; das hätte die Musterseiten zerbrochen | `docs/design/tokens/` bleibt die Quelle; AP7 erzeugt daraus die Dateien für die Anwendung, ein Test prüft den Gleichstand | Plan AP7 |
+| Neue Sitzung mitten in der Stufe: Ein Paket in Prüfung hätte einen Bau-Agenten bekommen | Je nach Stand ein neuer Bau-Agent, Manager oder Prüf-Agent; Benachrichtigungen wieder einschalten | Startnachricht „neue Sitzung mitten in v0.1a“ (Datei und Kasten im Konzept-Dokument) |
+| Vorlage für spätere Stufen: Das Konzept-Dokument verwies auf den Kasten für v0.1a, der die Manager-Probe nennt | Vorlage ist die Datei für v0.1b | Konzept-Dokument, Startanweisung Nr. 4 |
+
+Die übrigen Befunde waren klein (Zählungen in Beispielen, Listen angleichen, ein überholter Vorschlag als solcher gekennzeichnet, eine fehlende Abhängigkeit bei AP11). Die Liste aller Lösungen in der Reihenfolge der Befunde liegt bei den Belegen (unten).
+
+**Bewusst so gelassen:** Die Startnachricht nennt einen Ausweg für den Fall, dass `docs/design.md` leer ist, obwohl das Designkonzept im Dokument steht. Diesen Fall hält schon die Prüfung der Voraussetzungen an; der Ausweg greift nie und schadet nicht.
+
+**Nicht prüfbar im Probelauf:** alles, was erst in der echten Sitzung sichtbar wird: ob die Schutzvorrichtungen und die Agenten-Regeln geladen werden, ob ein Manager-Agent selbst Agenten starten kann, und alles bei GitHub (Pull Requests, Etiketten, Läufe). Dafür gibt es die Proben K1 bis K7 am Anfang der Stufe, jede mit einem Ausweichweg.
+
+### Belege
+
+Die Berichte der Prüfer und die Listen der Lösungen liegen unverändert in `docs/pruefung/belege/`. Sie sind Belege, keine Vorgaben: Maßgeblich ist, was in `docs/architecture/`, im Plan und in `docs/arbeitsweise/` steht. Pfade, die mit `/home/user/work/` beginnen, zeigen auf den Rechner der Prüf-Sitzung und existieren nicht mehr; Zeilenangaben beziehen sich auf den jeweils geprüften Stand.
+
+| Datei | Inhalt |
+| --- | --- |
+| `bericht-logik-pruefung.md` | Bericht von Agent D: 16 Befunde, 8 Fragen (Abschnitt 9) |
+| `loesungen-logik-pruefung.md` | Die Lösungen dazu, mit der Berichtigung zum Wurzelelement |
+| `bericht-schlusspruefung.md` | Bericht von Agent E (Abschnitt 10) |
+| `bericht-probelauf.md` | Bericht des Probelaufs der Startnachricht: 30 Befunde, die Antwort an den Nutzer aus dem ersten Durchgang, ein vollständiger Auftrag für AP1 |
+| `loesungen-probelauf.md` | Die Lösungen dazu |
+| `../abstimmung-a-b.md` | Die Abstimmung von A und B (Abschnitt „Ablauf“) |
+
+## 11. Abschluss
+
+Die Prüfung ist am 21.12.2026 abgeschlossen. Der Nutzer hat am 21.12.2026 die fünf Entscheidungen zur Logik-Prüfung getroffen und die Sitzung beauftragt, alles Übrige zu lösen, einzutragen und die Sitzung damit abzuschließen. Der Zweig `pruefung` ist in den Hauptzweig zusammengeführt. Das Konzept-Dokument trägt in der Tabelle „Stand“ die Zeile „Prüfung nach Stufe 0“.
+
+Als Nächstes kommt die Design-Runde (`docs/design/start/SO-STARTEST-DU.md`), danach die leitende Sitzung für v0.1a (`docs/arbeitsweise/startnachrichten/SO-STARTEST-DU.md`).
 

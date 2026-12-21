@@ -10,7 +10,7 @@ Alle Zahlen und Namen in den Beispielen dieser Datei sind erfunden und nur als B
 | --- | --- | --- |
 | Konzept-Dokument, Abschnitt „Designkonzept“ | Die Regeln und die benannten Werte, für den Nutzer lesbar. Aufbau nach Abschnitt 2 dieser Datei. Ersetzt den Abschnitt „Gestaltung“ | Der Nutzer, jede Sitzung |
 | `docs/design.md` | Derselbe Inhalt in derselben Gliederung, dazu Verweise auf die Dateien darunter. Oben steht der Stand mit Datum und Freigabe | Jede Sitzung und jeder Agent, bevor etwas an der Oberfläche entsteht (`CLAUDE.md`, Abschnitt 1) |
-| `docs/design/tokens/` | Die benannten Werte als Dateien, maschinenlesbar. Aufbau nach Abschnitt 3 | AP7, das sie nach `packages/ui` übernimmt |
+| `docs/design/tokens/` | Die benannten Werte als Dateien, maschinenlesbar. Aufbau nach Abschnitt 3. Sie bleiben die Quelle | AP7, das daraus die Dateien für `packages/ui` erzeugt; die Musterseiten und der Skizzen-Agent |
 | `docs/design/muster/` | Die Musterseiten, die der Nutzer freigegeben hat, als HTML. Regeln in Abschnitt 5 | Die bauenden Agenten als genaueste Vorlage |
 | `docs/design/STAND.md` | Der Stand der Runde und am Ende der Nachweis, dass jeder Punkt erledigt ist. Aufbau nach Abschnitt 6 | Die Design-Sitzung nach einer Unterbrechung; die leitende Sitzung als Startsignal |
 | `docs/architecture/07-pakete.md` | Schrift und Symbolsatz mit Version, Lizenz und Pflege | AP1, AP7 |
@@ -276,11 +276,11 @@ Nur notiert, nichts geändert.
 
 ## 7. Wie die Werte in den Code übergehen
 
-Das beschreibt, was AP7 mit dem Ergebnis tut. Es ist ein Vorschlag an die leitende Sitzung, keine Entscheidung.
+Das beschreibt, was AP7 mit dem Ergebnis tut. Schritt 1 ist im Plan festgelegt; die übrigen Schritte sind ein Vorschlag an die leitende Sitzung, keine Entscheidung.
 
 | Schritt | Was geschieht | Beleg oder Einordnung |
 | --- | --- | --- |
-| 1 | AP7 verschiebt die drei Werte-Dateien nach `packages/ui` und erzeugt daraus die CSS-Variablen. Danach gibt es die Werte nur noch dort; `docs/design.md` verweist darauf | Vorschlag. Vermeidet zwei Kopien im Repository |
+| 1 | `docs/design/tokens/` bleibt die Quelle. AP7 erzeugt daraus mit einem Skript die Dateien für `packages/ui` samt CSS-Variablen; ein Test prüft, dass beide gleich sind. Nichts zieht um: Die Musterseiten in `docs/design/muster/` und der Skizzen-Agent lesen weiter aus `docs/design/tokens/` | Festgelegt im Plan, `docs/plan/v0.1a.md`, AP7 |
 | 2 | Hell und Dunkel werden über ein Merkmal am obersten Element der Seite umgeschaltet. Die Wahl „wie das System“ kommt aus Electron | Electron bietet die Wahl „System, Hell, Dunkel“ und meldet Änderungen (Quelle 9) |
 | 3 | Der Hauptprozess braucht einige Werte außerhalb der Seite: die Farbe des Fensters beim Start und, bei eigener Titelleiste, Farbe und Höhe für die Fensterknöpfe unter Windows | Electron nimmt für die Fensterknöpfe unter Windows `color`, `symbolColor` und `height` entgegen (Quelle 8). Das spricht für Werte als JSON und nicht nur als CSS |
 | 4 | Im Graph setzt die Oberfläche die Stellgrößen von React Flow aus den benannten Werten und lädt nur dessen Grund-Stilvorlage | React Flow hat Stellgrößen für Linien, Anschlusspunkte, Auswahl, Hintergrund und eine Stilvorlage nur mit dem Nötigsten (Quelle 10) |

@@ -14,8 +14,10 @@
 #
 # Rules built in:
 #   - no forced push
-#   - no push to main, with one exception: the leading session merges an
-#     accepted stage into main (CLAUDE.md, section 4). It then sets
+#   - no push to main, with two exceptions, each only after the user said yes:
+#     the leading session merges an accepted stage into main, and the design
+#     session merges its branch "design" into main after the user has approved
+#     the design (CLAUDE.md, sections 4 and 5). That session then sets
 #     PLATFORM_ALLOW_MAIN_PUSH=1 for that one command. Nobody else does.
 #     A plain "git push" to main is blocked for everyone by
 #     .claude/hooks/block-main-push.sh.
@@ -43,7 +45,7 @@ if [ "$op" = "push" ]; then
     [ "$named" -lt 2 ] && to_main=1
   fi
   if [ "${to_main:-0}" = "1" ] && [ "${PLATFORM_ALLOW_MAIN_PUSH:-0}" != "1" ]; then
-    echo "refused: no push to main. Only the leading session pushes to main, once per stage, after the user has accepted the stage (docs/arbeitsweise/README.md, 'Ende der Stufe')." >&2
+    echo "refused: no push to main. Only the leading session (after the user has accepted the stage) and the design session (after the user has approved the design) push to main, with PLATFORM_ALLOW_MAIN_PUSH=1 (CLAUDE.md, sections 4 and 5)." >&2
     exit 65
   fi
 fi

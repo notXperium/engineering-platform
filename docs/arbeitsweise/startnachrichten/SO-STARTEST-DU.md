@@ -39,13 +39,14 @@ Antwortet die Sitzung normal, brauchst du keine Datei. Du schreibst einfach weit
 Die leitende Sitzung beginnt nicht, wenn etwas fehlt. Du sparst Zeit, wenn du vorher nachsiehst.
 
 - [ ] **Die Design-Runde ist fertig.** Woran du es siehst: Im Konzept-Dokument steht in der Tabelle „Stand“ ganz am Anfang bei „Design-Sitzung“ nicht mehr „Offen“, und es gibt einen Abschnitt „Designkonzept“.
+- [ ] **Das Design liegt im Hauptzweig des Repositorys.** Woran du es siehst: Öffne bei GitHub dein Repository `engineering-platform`. Die Seite zeigt von selbst den Hauptzweig. Klick auf den Ordner `docs`, dann auf den Ordner `design`. Dort gibt es die Datei `STAND.md`. Fehlt sie, ist das Design noch nicht im Hauptzweig. Dann frag zuerst die Design-Sitzung, ob sie ihren Zweig schon in den Hauptzweig übernommen hat.
 - [ ] **Das Ergebnis der Prüfung liegt im Hauptzweig des Repositorys.** Das erledigt die Sitzung, die die Prüfung leitet, nach deinem Ja. Woran du es siehst: Öffne bei GitHub dein Repository `engineering-platform`. Die Seite zeigt von selbst den Hauptzweig. Klick auf den Ordner `docs`. Gibt es dort einen Ordner `pruefung`, ist es erledigt.
 - [ ] **Die Dateien für die Arbeitsweise liegen im Hauptzweig.** Auch das erledigt die Sitzung, die die Prüfung leitet; du hast dem Vorschlag zugestimmt. Woran du es siehst, an derselben Stelle bei GitHub:
   - Im Ordner `docs` gibt es einen Ordner `arbeitsweise` mit den Dateien `README.md` und `vorlagen.md`.
   - Ganz oben in der Liste gibt es einen Ordner `.claude`, darin einen Ordner `agents` mit fünf Dateien.
 - [ ] **Der Probelauf der Startnachricht ist gemacht.** Das erledigt die Sitzung, die die Prüfung leitet, und sagt dir das Ergebnis.
 
-Fehlt einer der vier Punkte, starte noch nicht.
+Fehlt einer der Punkte, starte noch nicht.
 
 ## Schritt 2: Die Sitzung öffnen und einstellen
 
@@ -78,7 +79,7 @@ Die erste Antwort muss vier Dinge enthalten und sonst nichts:
 1. Einen Satz, dass sie das Dokument bis zum Ende gelesen hat.
 2. Mit welchem Modell sie läuft. Dort muss das Modell stehen, das du gewählt hast.
 3. Dass sie Agenten starten, ins Repository schreiben, Zweige hochladen und zusammenführen kann.
-4. Dass alle vier Voraussetzungen erfüllt sind.
+4. Dass alle Voraussetzungen erfüllt sind.
 
 - [ ] Alle vier sind da. Dann musst du nichts antworten. Die Sitzung macht weiter und zeigt dir als Nächstes ihren Plan.
 

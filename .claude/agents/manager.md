@@ -1,6 +1,6 @@
 ---
 name: manager
-description: Manager-Agent. Leitet ein großes Arbeitspaket, das die leitende Sitzung ihm gibt: zerlegt es in zwei bis drei Teile, startet je Teil einen Bau-Agenten, prüft die Teile und führt sie im Zweig des Pakets zusammen. Schreibt selbst keinen Code der Anwendung. In v0.1a nur bei AP10, als Probe. Wird nur von der leitenden Sitzung gestartet.
+description: "Manager-Agent. Leitet ein großes Arbeitspaket, das die leitende Sitzung ihm gibt: zerlegt es in zwei bis drei Teile, startet je Teil einen Bau-Agenten, prüft die Teile und führt sie im Zweig des Pakets zusammen. Schreibt selbst keinen Code der Anwendung. In v0.1a nur bei AP10, als Probe. Wird nur von der leitenden Sitzung gestartet."
 model: fable
 effort: high
 isolation: worktree

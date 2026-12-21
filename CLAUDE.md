@@ -45,10 +45,10 @@ Das ist dem Nutzer am wichtigsten (Entscheidung 31).
 ## 4. So wird gearbeitet
 
 - Ein Agent bearbeitet genau ein Arbeitspaket, auf einem eigenen Zweig `ap/<Stufe>/<Nummer>-<Name>`, in einem eigenen Arbeitsverzeichnis. Leitet ein Manager-Agent das Paket, bearbeitet jeder Bau-Agent genau einen Teil davon, auf dem Zweig `ap/<Stufe>/<Nummer>-<Name>-teil-<n>` (`docs/arbeitsweise/README.md`, Abschnitt 6). Seinen Auftrag bekommt er als Datei, seinen Bericht liefert er als Datei (`docs/plan/<Stufe>/`). Er lädt seinen Zweig spätestens alle 45 Minuten hoch.
-- Zusammengeführt wird in den Zweig der Stufe; er heißt `stufe-<Stufe>`, für v0.1a also `stufe-v0.1a`. In den Hauptzweig erst nach dem Ja des Nutzers: Hat der Nutzer eine Stufe abgenommen, führt die leitende Sitzung den Zweig der Stufe in den Hauptzweig zusammen. Die Sitzung der nächsten Stufe beginnt vom Hauptzweig.
+- Zusammengeführt wird in den Zweig der Stufe; er heißt `stufe-<Stufe>`, für v0.1a also `stufe-v0.1a`. In den Hauptzweig erst nach dem Ja des Nutzers: Hat der Nutzer eine Stufe abgenommen, führt die leitende Sitzung den Zweig der Stufe in den Hauptzweig zusammen. Ebenso führt die Design-Sitzung ihren Zweig `design` in den Hauptzweig zusammen, wenn der Nutzer das Design freigegeben hat. Die Sitzung der nächsten Stufe beginnt vom Hauptzweig.
 - Ein Arbeitspaket ist fertig, wenn seine Abnahmepunkte erfüllt sind, `pnpm check` und `pnpm test` sauber sind, ein Prüf-Agent, nie der Autor, den Code gegen `docs/architecture/` gelesen hat, die leitende Sitzung selbst nachgeprüft hat und die Tests auf Linux, Mac und Windows bestanden sind, auf dem Stand, der zusammengeführt wird.
 - Keine Prüfung wird gelockert, damit etwas besteht: keine Regel abschalten, kein Test überspringen oder löschen. Ein bestehender Test wird nur geändert, wenn er nachweislich falsch ist; der Bericht sagt, warum.
-- Kein erzwungenes Hochladen, kein `rebase` auf hochgeladenen Zweigen. In den Hauptzweig lädt nur die leitende Sitzung hoch, nach der Abnahme durch den Nutzer.
+- Kein erzwungenes Hochladen, kein `rebase` auf hochgeladenen Zweigen. In den Hauptzweig laden genau zwei Sitzungen hoch, jede erst nach dem Ja des Nutzers: die leitende Sitzung, wenn er eine Stufe abgenommen hat, und die Design-Sitzung, wenn er das Design freigegeben hat. Agenten laden nie in den Hauptzweig hoch.
 - Ergebnisse von Agenten werden nachgeprüft, nicht geglaubt.
 - Jede Fehlerbehebung beginnt mit einem Test, der den Fehler zeigt.
 - `docs/STATUS.md` pflegt nur die leitende Sitzung, auf dem Zweig der Stufe: nach jedem Schritt aktualisieren und hochladen. Agenten ändern die Datei nicht; sie melden ihren Stand der leitenden Sitzung. So entstehen beim Zusammenführen keine Konflikte in dieser Datei. Zwischen zwei Stufen, wenn keine leitende Sitzung arbeitet, bringt die Sitzung, die gerade arbeitet, ihre Stellen auf den Stand, etwa die Design-Sitzung die Zeilen zum Design.
@@ -76,6 +76,12 @@ tools/dev/git-remote.sh push -u origin <zweig>
 
 ```bash
 tools/dev/git-remote.sh fetch origin
+```
+
+In den Hauptzweig lädt nur eine der zwei Sitzungen aus Abschnitt 4 hoch, und nur nach dem Ja des Nutzers: die leitende Sitzung nach der Abnahme einer Stufe, die Design-Sitzung nach der Freigabe des Designs. Beide nehmen diesen Befehl. Ein gewöhnliches `git push` in den Hauptzweig ist immer gesperrt:
+
+```bash
+PLATFORM_ALLOW_MAIN_PUSH=1 tools/dev/git-remote.sh push origin main
 ```
 
 `pnpm check` prüft Typen, Stil und Importgrenzen. Bis das Gerüst aus dem ersten Arbeitspaket steht, gibt es nur das Prüfwerkzeug für das Beispielprojekt:

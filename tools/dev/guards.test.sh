@@ -2,6 +2,10 @@
 # Tests for the two guards that keep pushes in order:
 #   .claude/hooks/block-main-push.sh   (PreToolUse hook)
 #   tools/dev/git-remote.sh            (one git operation at a time, retry on 429)
+# A push to main goes through only with PLATFORM_ALLOW_MAIN_PUSH=1. Only two
+# sessions set it, each after the user said yes: the leading session after the
+# user has accepted a stage, and the design session after the user has
+# approved the design (CLAUDE.md, sections 4 and 5).
 # Run from the repository root:  bash tools/dev/guards.test.sh
 # Uses only a temporary directory and local repositories; talks to no server.
 set -u

@@ -10,7 +10,7 @@ Woher die Angaben stammen, steht in `docs/recherche/arbeitsweise.md`. Kürzel im
 
 ## Kurz für den Nutzer
 
-**Was geschieht.** Eine Sitzung leitet die Stufe. Sie schreibt selbst keinen Code. Für jedes der zwölf Arbeitspakete startet sie einen Bau-Agenten. Ist er fertig, prüft ein zweiter Agent, der den Code nicht geschrieben hat. Danach prüft die leitende Sitzung selbst nach: Sie lässt die Tests noch einmal laufen und liest Stichproben im Code. Erst dann kommt das Paket zum Rest. Vor jedem Zusammenführen laufen die Tests auch auf Mac und Windows.
+**Was geschieht.** Eine Sitzung leitet die Stufe. Sie schreibt selbst keinen Code. Für jedes der zwölf Arbeitspakete startet sie einen Bau-Agenten. Das Arbeitspaket AP6 hat zwei Teile, die getrennt gebaut und gemessen werden; deshalb haben Tabellen 13 Zeilen. Ist ein Bau-Agent fertig, prüft ein zweiter Agent, der den Code nicht geschrieben hat. Danach prüft die leitende Sitzung selbst nach: Sie lässt die Tests noch einmal laufen und liest Stichproben im Code. Erst dann kommt das Paket zum Rest. Vor jedem Zusammenführen laufen die Tests auch auf Mac und Windows.
 
 Bis zu vier Bau-Agenten arbeiten zugleich, so viele, wie die Reihenfolge der Arbeitspakete erlaubt. Stößt die Arbeit an deine Nutzungsgrenze oder wird der Rechner der Sitzung zu langsam, nimmt die Sitzung von selbst einen Bau-Agenten weg. Beim größten Arbeitspaket, dem Systemgraph, wird als Probe eine Ebene dazwischen eingezogen: Ein Manager-Agent teilt das Paket auf mehrere Bau-Agenten auf, prüft ihre Teile und fügt sie zusammen, so wie ein Abteilungsleiter. Die leitende Sitzung nimmt danach ab wie bei jedem Paket.
 
@@ -133,23 +133,25 @@ Regeln:
 
 ### Schritt 0: Anfang (mit dem Nutzer, rund 15 Minuten)
 
-1. Konzept-Dokument und Repository lesen, erste Antwort geben, wie die Startanweisung sie verlangt.
+1. Konzept-Dokument und Repository lesen, erste Antwort geben, wie die Startanweisung sie verlangt. Was die Sitzung kann (Agenten starten, ins Repository schreiben, Zweige hochladen und zusammenführen), nennt die erste Antwort nach Augenschein, also danach, welche Werkzeuge die Sitzung hat. Belegt wird es mit den Proben in Punkt 5. Weicht eine Probe ab, sagt die Leitung es dem Nutzer gleich.
 2. Zweig der Stufe anlegen: `stufe-<stufe>` vom Hauptzweig, hochladen. Die Sitzung arbeitet ab jetzt in diesem Zweig. Sie legt keine eigenen `claude/…`-Zweige an.
-3. `docs/STATUS.md` nach der Vorlage neu fassen, `docs/plan/<stufe>/messwerte.md` nach der Vorlage anlegen (Abschnitt 14), beides hochladen.
+3. `docs/STATUS.md` nach der Vorlage neu fassen, `docs/plan/<stufe>/messwerte.md` (Abschnitt 14) und `docs/plan/<stufe>/verlauf.md` nach der Vorlage anlegen. Alle drei direkt in `stufe-<stufe>` hochladen, ohne Pull Request.
 4. Designvorgaben prüfen. In `docs/design/STAND.md` muss „abgeschlossen, vom Nutzer freigegeben“ stehen; sonst nicht beginnen und es dem Nutzer sagen. Ist `docs/design.md` leer oder steht dort noch „Noch leer“, obwohl das Konzept-Dokument den Abschnitt „Designkonzept“ hat: das Designkonzept von einem Agenten (Sonnet 5.5, `medium`) dorthin übertragen lassen. In beiden Fällen zehn Werte selbst gegen das Dokument vergleichen. Die benannten Werte liegen, wenn die Design-Sitzung ins Repository geschrieben hat, in `docs/design/tokens/`, die Musterseiten in `docs/design/muster/`.
 5. **Fähigkeiten prüfen.** Ergebnis in `docs/STATUS.md`. Für jede Zeile gibt es einen Ausweichweg; keine hält die Arbeit auf.
 
 | Nr. | Frage | Probe | Wenn nein |
 | --- | --- | --- | --- |
-| K1 | Sind die fünf Agenten aus `.claude/agents/` da? | Einen `measurer` mit der Aufgabe starten, `git status` auszugeben | Modell und Denkstufe bei jedem Aufruf ausdrücklich mitgeben |
+| K1 | Sind die fünf Agenten aus `.claude/agents/` da? | Einen `measurer` mit der Aufgabe starten, `git status` auszugeben. Dazu an den Angaben der Sitzung zum Agenten ablesen, mit welchem Modell und welcher Denkstufe er lief, soweit die Sitzung es zeigt | Modell und Denkstufe bei jedem Aufruf ausdrücklich mitgeben |
 | K2 | Startet ein Agent mit eigenem Arbeitsverzeichnis auf dem Stand des Stufen-Zweigs? | Derselbe Agent gibt `git log -1 --oneline` und den Pfad aus. Der Commit muss der des Stufen-Zweigs sein | Das Arbeitsverzeichnis selbst anlegen (Abschnitt 7.4, Ausweichweg) |
-| K3 | Lässt sich ein Pull Request anlegen und durch Hochladen zusammenführen? | Der erste eigene Beitrag (Stand und Plan der Stufe) läuft als Pull Request `ap/<stufe>/00-start` in den Stufen-Zweig | Ohne Pull Requests arbeiten (Abschnitt 12, W3, Weg B) |
-| K4 | Kommen Ergebnisse der Läufe als Ereignis in die Sitzung? | Am Pull Request aus K3 die Benachrichtigung einschalten | Läufe mit einem wartenden Befehl im Hintergrund abfragen (Abschnitt 7.6) |
+| K3 | Lässt sich ein Pull Request anlegen und durch Hochladen zusammenführen? | Eine kleine eigene Änderung (die erste Zeile in `docs/plan/<stufe>/verlauf.md`) läuft als Pull Request `ap/<stufe>/00-start` in den Stufen-Zweig | Ohne Pull Requests arbeiten (Abschnitt 12, W3, Weg B) |
+| K4 | Kommen Ergebnisse der Läufe als Ereignis in die Sitzung? | Am Pull Request von AP1 die Benachrichtigung einschalten, sobald dessen Abläufe stehen. Vorher gibt es keine Läufe; bis dahin steht K4 in `docs/STATUS.md` als offen | Läufe mit einem wartenden Befehl im Hintergrund abfragen (Abschnitt 7.6) |
 | K5 | Greifen die zwei Schutzvorrichtungen in `.claude/settings.json`? | `git push --dry-run origin main` ausführen: muss blockiert werden. Nach der nächsten Zusammenfassung des Gesprächs muss der Stand eingeblendet erscheinen | Dem Nutzer melden; die Regel gilt dann nur als Anweisung |
 | K6 | Ist das Repository vollständig geholt? | `git rev-parse --is-shallow-repository` | `git fetch --unshallow origin` |
-| K7 | Kann ein Agent vom Typ `manager` selbst einen Agenten starten? Nötig erst für AP10; die Probe darf bis kurz vor AP10 warten | Einen `manager` mit der Aufgabe starten, einen `measurer` zu starten, der `git log -1 --oneline` ausgibt, und dessen Antwort samt Kennung zurückzumelden. Nichts bauen | AP10 ohne Manager: Ausweichweg in Abschnitt 6, Sonderfall |
+| K7 | Kann ein Agent vom Typ `manager` selbst einen Agenten starten? Nötig erst für AP10; die Probe darf bis kurz vor AP10 warten | Einen `manager` mit der Aufgabe starten, einen `builder` zu starten, der nur `git log -1 --oneline` ausgibt und nichts baut, und dessen Antwort samt Kennung zurückzumelden. (Der Manager startet nach seinen Regeln nur Agenten vom Typ `builder`.) | AP10 ohne Manager: Ausweichweg in Abschnitt 6, Sonderfall |
 
 6. Dem Nutzer den Plan zeigen: eine Zeile je Arbeitspaket in einfacher Sprache, dazu was er wann sehen wird. Auf sein Ja warten. Währenddessen den Auftrag für das erste Arbeitspaket schreiben.
+7. Die Etiketten `voll` und `regeln` bei GitHub anlegen (Abschnitt 6, „Was bei GitHub nur die Leitung tut“). Geht das mit dem Zugang der Sitzung nicht, bittet die Leitung den Nutzer darum und nennt ihm die Klicks.
+8. Bausteine nachlesen: ob Electron nachgezogen wird (`docs/architecture/07-pakete.md`, Hinweis 2), und ob sich an den Werkzeugen von Claude Code etwas geändert hat (Abschnitt 11). Ergebnis in `docs/STATUS.md`.
 
 ### Wellen
 
@@ -167,15 +169,15 @@ Bis zu vier Bau-Agenten zugleich, so viele, wie die Abhängigkeiten erlauben: We
 
 Die sechs Skizzen: (1) Fenster mit seinen festen Zonen, (2) Projektliste, Dialog „Projekt anlegen“, Projekteinstellungen, (3) Inspector, (4) Tabelle und Strukturbaum, (5) Systemgraph mit gehobener Linie, Kopfzeile und Knotenpunkt, (6) Suche, Befehlspalette, Kontextmenü. Der Plan verlangt Skizzen ausdrücklich für AP7, AP9 und AP10. Die Skizzen 3 und 6 sind klein und kommen dazu, weil auch Inspector und Befehlspalette neue Flächen sind, die der Nutzer sonst erst am Ende sähe.
 
-In Welle 5 startet AP10 früh, weil es das größte Paket ist. AP6b zuerst zusammenführen: Daran hängen die Abnahmepunkte von AP8 bis AP10, die einen Neustart verlangen. Die Bau-Agenten des Managers von AP10 zählen auf die vier Plätze. Die Leitung nennt dem Manager, wie viele er zugleich haben darf: anfangs zwei, wenn AP6b läuft; so bleibt ein Platz für AP9 oder AP8.
+In Welle 5 startet AP10 früh, weil es das größte Paket ist. AP6b zuerst zusammenführen: Daran hängen die Abnahmepunkte von AP8 bis AP10, die einen Neustart verlangen, und die offenen Punkte von AP7, die den echten Dienst brauchen. Die Bau-Agenten des Managers von AP10 zählen auf die vier Plätze. Die Leitung nennt dem Manager, wie viele er zugleich haben darf: anfangs zwei, wenn AP6b läuft; so bleibt ein Platz für AP9 oder AP8.
 
 ### Ende der Stufe
 
-1. AP12 ist zusammengeführt, alle Läufe auf drei Systemen sind grün.
+1. Der Bau-Teil von AP12 (Abnahmepunkte 1, 2 und 4) ist zusammengeführt, die Zeile von AP12 steht in `messwerte.md`, alle Läufe auf drei Systemen sind grün. Die Punkte 5, 6 und 3 von AP12 sind keine Abnahmepunkte eines Agenten, sondern die Schritte 2 bis 3 hier; die Leitung erfüllt sie in der Reihenfolge 5, 6, 3.
 2. Testversion bauen: den Stand des Stufen-Zweigs in den Zweig `testversion` hochladen (Abschnitt 7.7).
 3. Dem Nutzer zuerst die Auswertung vorlegen, in einer eigenen Nachricht, nachdem sie gegengeprüft ist (Abschnitt 14). Danach die Testversion und die Prüfliste geben, „Punkt x von y“. Geprüft wird am Beispielprojekt.
 4. Nach seiner Abnahme, noch im Stufen-Zweig: In `docs/STATUS.md` die Übergabe schreiben. `docs/plan/<nächste Stufe>.md` anlegen. In `docs/arbeitsweise/README.md` eintragen, was sich an dieser Arbeitsweise bewährt hat und was nicht, und die Entscheidung des Nutzers zur Auswertung (Abschnitt 14.7); dieselbe Entscheidung auch in die Tabelle „Entscheidungen“ des Konzept-Dokuments. Die Startnachricht der nächsten Stufe bereitlegen: Sie liegt in `docs/arbeitsweise/startnachrichten/`. Fehlt die Datei für die nächste Stufe, die der letzten Stufe kopieren und darin nur den Namen der Stufe an allen Stellen ersetzen. Hochladen. Das alles muss vor Schritt 5 geschehen, weil die nächste Sitzung diese Dateien im Hauptzweig erwartet.
-5. Die Leitung führt den Stufen-Zweig in den Hauptzweig zusammen (`CLAUDE.md`, Abschnitt 4): `git checkout main`, `git merge --no-ff stufe-<stufe>`, dann hochladen mit `PLATFORM_ALLOW_MAIN_PUSH=1 tools/dev/git-remote.sh push origin main`. Das ist die einzige Stelle, an der in den Hauptzweig hochgeladen wird. Ohne die Angabe davor verweigert das Skript; ein gewöhnliches `git push` in den Hauptzweig sperrt die Schutzvorrichtung immer. Vor der Abnahme geschieht das nie.
+5. Die Leitung führt den Stufen-Zweig in den Hauptzweig zusammen (`CLAUDE.md`, Abschnitt 4): `git checkout main`, `git merge --no-ff stufe-<stufe>`, dann hochladen mit `PLATFORM_ALLOW_MAIN_PUSH=1 tools/dev/git-remote.sh push origin main`. Für die Leitung ist das die einzige Stelle, an der sie in den Hauptzweig hochlädt. Außer ihr lädt nur die Design-Sitzung nach der Freigabe des Designs dorthin hoch (`CLAUDE.md`, Abschnitt 4). Ohne die Angabe davor verweigert das Skript; ein gewöhnliches `git push` in den Hauptzweig sperrt die Schutzvorrichtung immer. Vor der Abnahme geschieht das nie.
 6. Im Konzept-Dokument die Tabelle „Stand“ ergänzen. Dem Nutzer die Startnachricht der nächsten Stufe als Text zum Kopieren geben, zusammen mit dem Hinweis: neue Sitzung, dieselben Einstellungen wie beim Start dieser Stufe.
 
 ## 6. Ablauf eines Arbeitspakets
@@ -199,6 +201,17 @@ Zustände in `docs/STATUS.md`: **geplant → im Bau → Eingangskontrolle → in
 
 Zwischen Schritt 10 und 11 lädt die Leitung nur Dokumente in den Stufen-Zweig hoch, keinen Code. So ist das Geprüfte auch das Zusammengeführte. Pakete gehen einzeln durch die Schritte 10 und 11, nie zwei zugleich.
 
+Was ein Arbeitspaket in `CLAUDE.md`, `docs/architecture/` oder `docs/design.md` nachzutragen hat, nennt der Bau-Agent im Bericht. Die Leitung trägt es ein, außer der Auftrag gibt dem Bau-Agenten die Datei ausdrücklich.
+
+### Was bei GitHub nur die Leitung tut
+
+- Pull Requests anlegen.
+- Die Etiketten `voll` und `regeln` setzen.
+- Den Bau einer Testversion auslösen, auch für ein einzelnes Arbeitspaket: `tools/dev/git-remote.sh push origin ap/<stufe>/<NN-name>:testversion`.
+- Probe-Pull-Requests, die ein Abnahmepunkt verlangt (bei AP1 die Punkte 6 und 8).
+
+Der Bau-Agent löst nichts davon aus. Er meldet, wann es fällig ist, und beschreibt im Bericht, was die Leitung dafür tun muss.
+
 ### Wann ein Arbeitspaket fertig ist
 
 Alle sieben Punkte gelten:
@@ -210,6 +223,8 @@ Alle sieben Punkte gelten:
 5. Die Leitung hat ihre Stichprobe gemacht.
 6. Neue Texte stehen in `packages/texts`.
 7. Weicht etwas von `docs/architecture/` ab, ist es dort nachgetragen, begründet und dem Nutzer gemeldet.
+
+**Abnahmepunkte, die erst später prüfbar sind.** Manche Abnahmepunkte brauchen ein Paket, das erst später zusammengeführt wird (etwa bei AP7 bis AP10 den echten Dienst aus AP6 Teil b). Solche Punkte nennt der Plan ausdrücklich. Das Paket wird ohne sie zusammengeführt, wenn alle übrigen Punkte oben gelten; die offenen Punkte stehen in `docs/STATUS.md` als offen. Sobald der Vorgänger zusammengeführt ist, prüft ein Prüf-Agent sie auf dem Zweig der Stufe, und die Leitung schließt sie. Für die Messwerte gilt ein Paket als fertig, wenn es zusammengeführt ist; die später geschlossenen Punkte werden in seiner Zeile in `messwerte.md` nachgetragen.
 
 ### Wenn ein Agent mittendrin abbricht
 
@@ -248,7 +263,7 @@ In v0.1a läuft genau ein Arbeitspaket so: AP10 Systemgraph, das größte. Die P
 **Von selbst zurückfahren.** Einen Bau-Agenten weniger, sobald eines davon eintritt:
 
 1. Die Nutzungsgrenze wurde in dieser Besetzung erreicht.
-2. Testläufe dauern mit dieser Besetzung mehr als doppelt so lange wie allein, oder sie scheitern an Zeitgrenzen. „Allein“ heißt: derselbe Lauf auf demselben Commit, während kein Bau-Agent arbeitet. Die Leitung misst ihn bei der Eingangskontrolle, sobald ein Lauf auffällig lange dauert, und notiert beide Dauern in `messwerte.md`.
+2. Testläufe dauern mit dieser Besetzung mehr als doppelt so lange wie allein, oder sie scheitern an Zeitgrenzen. „Allein“ heißt: derselbe Lauf auf demselben Commit, während kein Bau-Agent arbeitet. Die Leitung misst ihn bei der Eingangskontrolle, sobald ein Lauf auffällig lange dauert, und notiert beide Dauern in `messwerte.md`. Gibt es keinen Zeitpunkt ohne Bau-Agenten, gilt als Vergleich der letzte gemessene Lauf aus einer Welle mit einem Bau-Agenten.
 3. Mehr als zwei Pakete warten zugleich auf Prüfung oder Nachprüfung.
 
 **Wieder hochfahren,** um einen Bau-Agenten, nach einem vollen Durchlauf eines Pakets (vom Start bis zum Zusammenführen) ohne diese Zeichen. Jede Änderung der Besetzung steht mit Grund und Uhrzeit in `docs/STATUS.md`.
@@ -269,7 +284,7 @@ Ob vier richtig ist, zeigt die Auswertung am Ende von v0.1a nach vorher festgele
 | AP3 und AP5 | `packages/testing` (legt AP2 an). Die Form einer Migration baut AP2; AP5 wartet dafür nicht auf AP3 (Befund B3, abgelöst) | In Welle 3 gehören `core/ports` und `packages/testing` AP5, `core/engine` gehört AP3; keiner fasst den Bereich des anderen an |
 | AP4 und AP6a | `core` nur lesend | Keine Überschneidung |
 | AP4 und AP7 | `packages/texts`, `extension-api` (verschiedene Einstiege) | Texte liegen in einer Datei je Bereich (legt AP1 so an). Jedes Paket fügt eigene Dateien hinzu |
-| AP6b, AP8, AP9, AP10 | `packages/ui` (Einstieg), Anmeldung der Oberflächen-Seiten in `modules/*/src/ui`, `packages/texts` | Besitz nach Ordnern: `ui/src/inspector/**` AP8, `ui/src/table/**` und `ui/src/tree/**` AP9, `ui/src/graph/**` AP10, `host/**` und `apps/desktop/**` AP6b. In gemeinsamen Dateien fügt jedes Paket nur Zeilen hinzu und formatiert nichts um |
+| AP6b, AP8, AP9, AP10 | `packages/ui` (Einstieg), Anmeldung der Oberflächen-Seiten in `modules/*/src/ui`, die Anmelde-Datei in `apps/desktop`, `packages/texts` | Besitz nach Ordnern: `ui/src/inspector/**` AP8, `ui/src/table/**` und `ui/src/tree/**` AP9, `ui/src/graph/**` AP10, `host/**` und der Rest von `apps/desktop/**` AP6b. Die Datei in `apps/desktop`, in der die Oberflächen-Seiten der Module bei `ui` angemeldet werden (legt AP1 an), ist für AP7 bis AP10 eine gemeinsame Datei. In gemeinsamen Dateien fügt jedes Paket nur Zeilen hinzu und formatiert nichts um |
 
 Die Ordnernamen in der letzten Zeile sind ein Vorschlag. Maßgeblich ist, was AP7 anlegt; die Leitung trägt die wirklichen Pfade in die Aufträge ein.
 
@@ -281,9 +296,10 @@ Teilen sich zwei gleichzeitige Pakete eine Schnittstelle, wird zuerst nur die Sc
 
 | Zweig | Zweck | Wer lädt hoch |
 | --- | --- | --- |
-| `main` | Abgenommene Stufen | nur die Leitung, einmal je Stufe, nach der Abnahme durch den Nutzer (Abschnitt 5, Ende der Stufe) |
+| `main` | Abgenommene Stufen und das freigegebene Design | die Leitung, einmal je Stufe, nach der Abnahme durch den Nutzer (Abschnitt 5, Ende der Stufe); dazu einmal die Design-Sitzung nach der Freigabe des Designs (`CLAUDE.md`, Abschnitt 4) |
 | `stufe-<stufe>`, etwa `stufe-v0.1a` | Sammelt die fertigen Arbeitspakete | nur die Leitung |
 | `ap/<stufe>/NN-name`, etwa `ap/v0.1a/03-kern-befehle` | Ein Arbeitspaket | sein Bau-Agent |
+| `ap/<stufe>/00-skizzen`, etwa `ap/v0.1a/00-skizzen` | Alle Skizzen einer Stufe. Die Leitung führt ihn in `stufe-<stufe>` zusammen, ohne Pull Request, weil er nur Dokumente enthält | der Skizzen-Agent |
 | `testversion` | Löst den Bau einer Testversion aus | nur die Leitung |
 
 - Jeder Bau-Agent arbeitet in einem eigenen Arbeitsverzeichnis (Git-Worktree). Die Agenten-Datei verlangt das (`isolation: worktree`). Die Sitzung blockiert dann Änderungen des Agenten am Hauptverzeichnis (R8).
@@ -329,7 +345,7 @@ Entscheidung 53 und `05-teststrategie.md`, Abschnitt 7, gelten. Dieser Vorschlag
 
 | Ebene | Was | Wann |
 | --- | --- | --- |
-| **Automatisch** | `pnpm check`: Typen, Stil, Importgrenzen. Dazu verboten und damit ein Fehler: `any`, `@ts-ignore`, `eslint-disable` ohne Begründung, `.skip` und `.only` in Tests, ein Versprechen ohne `await` (fängt das vergessene `await fc.assert`). `pnpm test`: T1 bis T7, T9. Wächter-Tests: Ein absichtlich verbotener Import und eine absichtlich verletzte Eigenschaft müssen scheitern. Schutzliste: Ein Pull Request, der Prüfregeln, Abläufe bei GitHub, `CLAUDE.md` oder `docs/architecture/` ändert, scheitert, außer er trägt das Etikett `regeln` der Leitung. Läufe auf drei Systemen | im Arbeitsverzeichnis, im Prüflauf, im vollen Lauf |
+| **Automatisch** | `pnpm check`: Typen, Stil, Importgrenzen. Dazu verboten und damit ein Fehler: `any`, `@ts-ignore`, `eslint-disable` ohne Begründung, `.skip` und `.only` in Tests, ein Versprechen ohne `await` (fängt das vergessene `await fc.assert`). `pnpm test`: T1 bis T7, T9. Wächter-Tests: Ein absichtlich verbotener Import und eine absichtlich verletzte Eigenschaft müssen scheitern. Schutzliste: Ein Pull Request, der Prüfregeln, Abläufe bei GitHub (`.github/`), `.claude/`, `CLAUDE.md` oder `docs/architecture/` ändert, scheitert, außer er trägt das Etikett `regeln` der Leitung. Läufe auf drei Systemen | im Arbeitsverzeichnis, im Prüflauf, im vollen Lauf |
 | **Prüf-Agent** | Architektur gegen `docs/architecture/`. Zu jedem Abnahmepunkt: Gibt es den Test, prüft er das Verlangte? Drei bis fünf Gegenproben. Fehler, die Tests nicht zeigen. Aussagen des Berichts am Code | einmal je Arbeitspaket, danach nur die Befunde |
 | **Leitung** | Eingangskontrolle und eigene Stichprobe | je Arbeitspaket |
 | **Nutzer** | Skizze vor dem Bau; Prüfliste am Ende | wie im Plan |
@@ -379,7 +395,7 @@ Dazu kommen aus `05-teststrategie.md`: das Beispielprojekt als Maßstab, bytegle
 | --- | --- | --- |
 | Start | Erste Antwort mit vier Dingen: Dokument gelesen, Modell, Fähigkeiten, Voraussetzungen | lesen |
 | Plan | Eine Zeile je Arbeitspaket, dazu wann er was sieht | Ja sagen |
-| Skizze | Ein Bild, zwei bis drei Sätze, höchstens drei Fragen. „Skizze x von 6“ | Ja sagen oder sagen, was anders sein soll |
+| Skizze | Ein Bild, zwei bis drei Sätze, höchstens drei Fragen. „Skizze x von 6“. Das Bild schickt die Leitung in der Sitzung als Datei; geht das nicht, nennt sie die Adresse der Datei bei GitHub im Zweig der Stufe | Ja sagen oder sagen, was anders sein soll |
 | Arbeitspaket fertig | Drei bis sechs Zeilen: was fertig ist, was läuft, was als Nächstes kommt. Letzter Satz immer: „Du musst nichts tun.“ oder die eine Frage | nichts |
 | Unterbrechung | Höchstens fünf Zeilen, wenn es weitergeht: was unterbrochen war, ob etwas verloren ging, woran jetzt gearbeitet wird | nichts |
 | Geld bei GitHub | Meldung bei 9 US-Dollar im Monat, mit den Schritten aus `docs/testversionen.md` | Zahlungsmittel hinterlegen oder warten |
@@ -490,7 +506,7 @@ Dagegen: Claude führt dann Befehle auf dem persönlichen Rechner aus und erreic
 
 ### W8 Hauptzweig am Ende der Stufe
 
-Seit der Übergabe-Prüfung steht in `CLAUDE.md`: Nach der Abnahme führt die leitende Sitzung den Stufen-Zweig in den Hauptzweig zusammen. So lief es auch am Ende von Stufe 0 (E9). **Empfehlung:** dabei bleiben, mit einer Sicherung gegen Versehen. Ein gewöhnliches `git push` in den Hauptzweig ist für alle gesperrt; nur das Skript `tools/dev/git-remote.sh` lädt dorthin hoch, und nur mit einer ausdrücklichen Angabe, die allein die Leitung nach der Abnahme setzt. Geschützte Zweige bei GitHub gibt es im kostenlosen Tarif für private Repositorys nicht (R23); deshalb sitzt die Sicherung in der Sitzung.
+Seit der Übergabe-Prüfung steht in `CLAUDE.md`: Nach der Abnahme führt die leitende Sitzung den Stufen-Zweig in den Hauptzweig zusammen. So lief es auch am Ende von Stufe 0 (E9). **Empfehlung:** dabei bleiben, mit einer Sicherung gegen Versehen. Ein gewöhnliches `git push` in den Hauptzweig ist für alle gesperrt; nur das Skript `tools/dev/git-remote.sh` lädt dorthin hoch, und nur mit einer ausdrücklichen Angabe. Sie setzen nur die Leitung nach der Abnahme und die Design-Sitzung nach der Freigabe des Designs (`CLAUDE.md`, Abschnitt 4). Geschützte Zweige bei GitHub gibt es im kostenlosen Tarif für private Repositorys nicht (R23); deshalb sitzt die Sicherung in der Sitzung.
 
 **Entschieden am 21.12.2026:** dabei bleiben, mit der Sicherung, mit der Arbeitsweise übernommen.
 
@@ -576,7 +592,7 @@ Die Leitung legt dem Nutzer die Auswertung in einer eigenen Nachricht vor (Absch
 
 Messen und Auswerten macht die leitende Sitzung der jeweiligen Stufe; nachrechnen lässt sie einen unabhängigen Agenten (14.4). Damit es nicht vergessen wird, steht es an vier voneinander unabhängigen Stellen:
 
-1. **Im Plan der Stufe:** In `docs/plan/v0.1a.md` hat AP12 zwei Abnahmepunkte dafür: vollständige Messwerte, und die gegengeprüfte Auswertung beim Nutzer vor der Abnahme. Die Leitung übernimmt sie in den Plan jeder weiteren Stufe.
+1. **Im Plan der Stufe:** In `docs/plan/v0.1a.md` hat AP12 zwei Punkte dafür (5 und 6): vollständige Messwerte, und die gegengeprüfte Auswertung beim Nutzer vor der Abnahme. Es sind Schritte der Leitung am Ende der Stufe (Abschnitt 5), keine Abnahmepunkte eines Agenten. Die Leitung übernimmt sie in den Plan jeder weiteren Stufe.
 2. **In den Startnachrichten:** Jede Startnachricht nennt Messwerte und Auswertung. Ab der zweiten Stufe ist die Auswertung der vorigen Stufe samt Entscheidung des Nutzers eine Voraussetzung: Fehlt sie, beginnt die neue Sitzung nicht und sagt es dem Nutzer.
 3. **In `docs/STATUS.md`:** Im Kurzteil steht von Beginn der Stufe an die Zeile „Auswertung der Arbeitsweise“ (`vorlagen.md`, Abschnitt 4.1). Die Leitung hat sie nach jeder Unterbrechung wieder vor sich.
 4. **Beim Nutzer:** `docs/arbeitsweise/startnachrichten/SO-STARTEST-DU.md` hat für das Ende der Stufe einen Punkt zum Abhaken und den Satz „Wo ist die Auswertung?“.

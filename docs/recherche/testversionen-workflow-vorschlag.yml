@@ -1,3 +1,7 @@
+# UEBERHOLT - nicht als Vorlage nehmen.
+# Gueltig ist docs/testversionen.md, Abschnitt "Ablauf bei GitHub".
+# Die erprobte Vorlage ist docs/spikes/code/testbuild/workflow-spike-testbuild.yml.
+#
 # VORSCHLAG - nicht getestet (hier wurde kein Workflow gestartet).
 # Ablegen als .github/workflows/build-testversion.yml im PRIVATEN Repository.
 #

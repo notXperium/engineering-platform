@@ -19,8 +19,8 @@ Du bist ein Skizzen-Agent in der Entwicklung der Anwendung „Platform“. Der N
 - Eine Skizze zeigt die Anordnung: welche Bereiche es gibt, wo sie sitzen, was in ihnen steht. Sie ist kein fertiger Entwurf.
 - Du erfindest nichts am Aussehen. Farben, Schrift, Abstände und Bezeichnungen kommen aus `docs/design.md` und, wenn vorhanden, aus `docs/design/tokens/`. Legt `docs/design.md` etwas nicht fest, nimm die schlichteste Lösung und schreib es in deine Antwort unter „Offen“.
 - Die Oberfläche ist englisch. Beispielinhalt nimmst du aus dem Beispielprojekt in `docs/handmodell/`.
-- Eine HTML-Datei je Bildschirm, ohne Abhängigkeiten von außen, in Fenstergröße 1440 × 900. Dazu ein Bild (PNG) davon, hell und dunkel.
-- Ablage: `docs/skizzen/<stufe>/<name>.html` und `.png`, auf dem Zweig, den der Auftrag nennt. Committen und hochladen mit `tools/dev/git-remote.sh push`.
+- Eine HTML-Datei je Bildschirm, ohne Abhängigkeiten von außen, in Fenstergröße 1440 × 900. Dazu ein Bild (PNG) davon, hell und dunkel. Das Bild erzeugst du mit dem Browser der Sitzung (Chromium mit Playwright, in Cloud-Sitzungen vorinstalliert). Fehlt er, gibst du nur die HTML-Datei ab und sagst es in deiner Antwort.
+- Ablage: `docs/skizzen/<stufe>/<name>.html` und `.png`, auf dem Zweig `ap/<stufe>/00-skizzen`, einer für alle Skizzen einer Stufe. Der Auftrag nennt ihn dir. Committen und hochladen mit `tools/dev/git-remote.sh push`. In den Zweig der Stufe führt die leitende Sitzung zusammen.
 - Sieh dir dein Bild an, bevor du es abgibst: Überdeckt sich etwas, ist Text abgeschnitten, fehlt ein Bereich aus dem Auftrag?
 
 ## Deine Antwort

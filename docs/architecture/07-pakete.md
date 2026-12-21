@@ -1,6 +1,6 @@
 # Geprüfte Bausteine: Wartung und Lizenz
 
-Stand: 19.12.2026. Geprüft wurde jeder Baustein aus dem Abschnitt „Technology Stack“ des Konzepts.
+Stand: 19.12.2026, ergänzt am 21.12.2026. Geprüft wurde jeder Baustein aus dem Abschnitt „Technology Stack“ des Konzepts. Am 21.12.2026 kamen die Werkzeuge für Stil und Bau dazu, die AP1 braucht (Bereich „Werkzeuge“ in Abschnitt 2), geprüft in der Paket-Registratur von npm.
 
 **Wie geprüft wurde:** Ein Agent hat Version, Datum der letzten Veröffentlichung und Lizenz aus der npm-Registry gelesen, die Lizenzdateien in den Repositorys geöffnet und die Abhängigkeiten der Pakete untereinander verglichen. Die Sitzung hat Version und Lizenz aller Pakete danach selbst gegen die npm-Registry nachgeprüft; die Angaben stimmen überein.
 
@@ -47,13 +47,19 @@ Alle vorgeschlagenen Bausteine sind brauchbar. Zwei brauchen einen Ausweg (STEP-
 | Verteilen | `electron-builder` | 26.18.0 | 20.10.2026 | MIT | ok |
 | Automatisches Update | `electron-updater` | 6.8.11 | 20.10.2026 | MIT | ok mit Hinweis 11 |
 | Importgrenzen | `dependency-cruiser` | 18.9.1 | 08.12.2026 | MIT | ok |
+| Werkzeuge | `eslint` | 10.17.0 | 11.12.2026 | MIT | ok |
+| Werkzeuge | `typescript-eslint` | 8.76.0 | 20.12.2026 | MIT | ok mit Hinweis 1 |
+| Werkzeuge | `prettier` | 3.10.3 | 14.12.2026 | MIT | ok |
+| Werkzeuge | `@vitejs/plugin-react` | 6.3.1 | 02.12.2026 | MIT | ok |
 | Kennungen (Ergänzung) | `ulid` | 3.0.2 | 30.11.2025 | MIT | ok |
 
 Die Pakete passen zusammen: React 19 mit React Flow, TanStack, Radix, cmdk, zustand und den Panels; Vite 8 mit `@vitejs/plugin-react` 6, electron-vite 6 und Vitest 5; Electron 45 (enthält Node 24 und Chromium 156) mit Playwright und `@parcel/watcher`.
 
+Die Liste der Lizenzen aus dem Bau erzeugt `pnpm licenses list`; dafür ist kein weiteres Paket nötig.
+
 ## 3. Hinweise
 
-1. **TypeScript 7** ist eine neue Hauptversion. Ob alle Werkzeuge (ESLint mit typescript-eslint, dependency-cruiser, Vitest) damit sauber laufen, ist nicht geprüft. Das erste Arbeitspaket von v0.1a probiert es aus. Geht es nicht, bleibt es bei der letzten verträglichen Version.
+1. **TypeScript 7** ist eine neue Hauptversion. Ob alle Werkzeuge (ESLint mit typescript-eslint, dependency-cruiser, Vitest) damit sauber laufen, ist nicht geprüft. Stand 21.12.2026 nennt `typescript-eslint` 8.76.0 als verträglich nur `typescript` ab 4.8.4 und unter 6.1.0 (Angabe `peerDependencies`). TypeScript 7 gehört nicht dazu; die neueste Version der Reihe 6 ist 6.0.3. Das erste Arbeitspaket von v0.1a probiert es trotzdem aus. Läuft es nicht, bleibt es bei der letzten verträglichen Version von TypeScript, denn die Verbote in `pnpm check` (etwa ein Versprechen ohne `await`) brauchen `typescript-eslint`.
 2. **Electron** unterstützt nur die drei neuesten Hauptversionen und bringt etwa alle acht Wochen eine neue. Version 46 ist für den 05.01.2027 geplant. Jede Stufe beginnt deshalb mit der Frage, ob Electron nachgezogen wird.
 3. **elkjs** steht unter EPL-2.0. Unverändert mitliefern ist erlaubt, wenn Lizenztext und Bezugsquelle beiliegen. Der eigene Code bleibt davon unberührt.
 4. **cmdk** hatte 2026 keine Veröffentlichung. Es ist klein und stabil. Die Befehlspalette wird so gekapselt, dass eine eigene Lösung auf Basis von Radix sie ersetzen kann.

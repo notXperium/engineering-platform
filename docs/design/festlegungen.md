@@ -65,8 +65,8 @@ Diese Punkte stellt die Design-Runde nicht neu zur Wahl. Fällt ihr daran ein Wi
 | V11 | Systemgraph: Jedes Element ist ein Kasten. Ein Subsystem enthält Kästen und lässt sich auf- und zuklappen. Doppelklick auf die freie Fläche legt ein Element an. Hineinziehen macht ein Element zum Unterelement. Ziehen von Knoten zu Knoten verbindet, zur Wahl stehen nur erlaubte Beziehungen. Knoten sind frei verschiebbar, eine automatische Anordnung gibt es auf Knopfdruck, mehrere Ansichten lassen sich speichern. Ebenen sind einzeln einblendbar. Beziehungen lassen sich nach Typ filtern, der Graph ist durchsuchbar | Konzept, „Systemgraph“ (vom Nutzer bestätigt) |
 | V12 | Systemgraph: Farben zeigen den Zustand eines Elements, genau drei: in Ordnung, zu prüfen, Problem. Ein zugeklapptes Subsystem zeigt den schlechtesten Zustand seiner Unterelemente | Konzept, „Systemgraph“; Entsch. 39 |
 | V13 | Systemgraph: Liegt ein Ende einer Linie in einem zugeklappten Subsystem, zeichnet der Graph eine Linie zwischen den zwei Kästen, die nebeneinander im selben übergeordneten Kasten sitzen. Die Linie trägt eine Zahl. Welche Verknüpfungen dahinter liegen, zeigt ein Klick oder das Aufklappen | L36; Entsch. 58; `docs/architecture/01-datenschema.md`, Abschnitt 7.6; AP10, Vorgabe 4 |
-| V14 | Systemgraph: Die Ansicht wird mit mittlerer Maustaste, Leertaste plus Ziehen oder Scrollen verschoben. Ein Subsystem wird an seiner Kopfzeile gezogen | L37; AP10, Vorgabe 6. Steht nur im Repository, nicht im Konzept-Dokument |
-| V15 | Systemgraph: Die automatische Anordnung ordnet nur, was sichtbar ist, und bricht nach einigen Sekunden mit einer Meldung ab | L38; AP10, Vorgabe 3. Der Abbruch mit Meldung steht nur im Repository; „nur für den sichtbaren Teil“ steht auch im Konzept („Technische Einschränkungen“, Zeile „Graph-Darstellung“) |
+| V14 | Systemgraph: Die Ansicht wird mit mittlerer Maustaste, Leertaste plus Ziehen oder Scrollen verschoben. Ein Subsystem wird an seiner Kopfzeile gezogen | L37; AP10, Vorgabe 6; Konzept, „Systemgraph“ |
+| V15 | Systemgraph: Die automatische Anordnung ordnet nur, was sichtbar ist, und bricht nach einigen Sekunden mit einer Meldung ab | L38; AP10, Vorgabe 3; Konzept, „Systemgraph“ und „Technische Einschränkungen“, Zeile „Graph-Darstellung“ |
 | V16 | Eine Schnittstelle mit zwei Enden ist eine Linie, mit mehr als zwei Enden ein Knotenpunkt | Entsch. 46 |
 | V17 | Kleinteile einer Stückliste erscheinen nie als Kästen | Entsch. 24 |
 | V18 | Ein Element, das außerhalb des Graphen entsteht, steht sofort im Graph, automatisch angeordnet und als „noch nicht eingeordnet“ markiert | Konzept, „Systemgraph“, letzter Absatz; AP9, Abnahmepunkt 3 |
@@ -78,7 +78,7 @@ Diese Punkte stellt die Design-Runde nicht neu zur Wahl. Fällt ihr daran ein Wi
 | V24 | macOS und Windows von Anfang an | Entsch. 6 |
 | V25 | Der Name der Anwendung ist ein Platzhalter („Platform“). Es wird kein Logo entworfen | Konzept, „Was verbindlich ist“; Startanweisung der Design-Sitzung |
 | V26 | Die Design-Runde liefert ein Designkonzept mit festen Vorgaben, kein fertiges UI: drei Richtungen an je einem Beispielbild, danach Muster der Bausteine und Regeln. Die Skizze eines einzelnen Bildschirms zeigt später die leitende Sitzung | Entsch. 42 |
-| V27 | Löschen: Die Anwendung zeigt vorher, was betroffen ist, und fragt bei Unterelementen, ob sie mitgelöscht oder eine Ebene höher geschoben werden | Entsch. 36 |
+| V27 | Löschen: Die Anwendung zeigt vorher, was betroffen ist, und fragt bei Unterelementen, ob sie mitgelöscht oder eine Ebene höher geschoben werden. Die Vorschau nennt auch die Schnittstellen, die mitgelöscht werden, weil sie danach weniger als zwei Enden hätten | Entsch. 36 und 68 |
 | V28 | Das Dashboard besteht aus Bausteinen. Leere Bausteine blenden sich aus. Die Kopfzeile trägt ab v0.4 den Umschalter für die Variante | Konzept, „Dashboard“ |
 | V29 | Planung hat drei Ansichten: Liste, Board mit Karten in Spalten, Zeitachse | Entsch. 19 |
 | V30 | Ein Menüpunkt „Diagnosedatei speichern“ ist immer erreichbar | L17; `docs/architecture/04-code-aufbau.md`, Abschnitt 8 |
@@ -253,7 +253,7 @@ Je Baustein ein Steckbrief: Aufbau, Maße, benutzte benannte Werte, und jeder Zu
 | G9 | Objektauswahl zum Verknüpfen, die nur erlaubte Ziele anbietet | AP8, Abnahmepunkt 3 | v0.1a | Nichts |
 | G10 | Menü und Kontextmenü | AP11 | v0.1a | V8 |
 | G11 | Tooltip und Popover | AP7 bis AP11 | v0.1a | Nichts |
-| G12 | Dialog: Bestätigung, „Projekt anlegen“, Löschen mit Vorschau | AP7, AP10 | v0.1a | V27 |
+| G12 | Dialog: Bestätigung, „Projekt anlegen“, Löschen mit Vorschau, Projekt aus der Liste entfernen (nur aus der Liste oder samt Dateien in den Papierkorb), Sicherungskopie einspielen (Auswahl der Kopie und Rückfrage) | AP7, AP10 | v0.1a | V27; `docs/architecture/02-befehle.md`, Abschnitt 8 |
 | G13 | Meldung, die von selbst verschwindet, und Hinweisband, das bleibt | AP7 („Anzeige von Fehlern“) | v0.1a | Nichts |
 | G14 | Kleine Reiter innerhalb einer Leiste | AP7 (rechte Leiste) | v0.1a | V4 |
 | G15 | Kopf eines Abschnitts, auf- und zuklappbar | AP8 | v0.1a | Muster in der Startanweisung genannt („Abschnitt im Inspector“) |
@@ -363,7 +363,7 @@ Probe für jede Zeile: Zeigt man das Muster ohne Farbe (in Graustufen), bleiben 
 | --- | --- | --- | --- | --- | --- |
 | N1 | Welche Nachricht auf welchem Weg erscheint: am Feld, als Meldung, als Dialog, in der Prüfleiste | AP7 („Anzeige von Fehlern“), AP8 | Regel als Tabelle | v0.1a | V10 |
 | N2 | Leere Zustände der Stufe: noch kein Projekt, Graph nur mit dem Wurzelelement, leere Tabelle, kein Treffer, nichts ausgewählt, keine Befunde | AP7 bis AP11 | Steckbrief, Texte | v0.1a | Nichts |
-| N3 | Fehlerbilder der Stufe: Befehl abgelehnt, Projekt nicht zu öffnen, Projekt aus einer neueren Version, Änderung von außen erkannt, unerwarteter Fehler mit „Diagnosedatei speichern“, automatische Anordnung abgebrochen | AP5, AP6, AP7, AP8, AP10 | Steckbrief, Texte | v0.1a | V30; `04-code-aufbau.md`, Abschnitt 8 |
+| N3 | Fehlerbilder der Stufe: Befehl abgelehnt, Undo oder Redo abgelehnt mit Grund, Projekt nicht zu öffnen (mit dem Angebot, die letzte Sicherungskopie einzuspielen), Wurzelelement beschädigt und ersetzt (Befund „Problem“ mit demselben Angebot), Projekt aus einer neueren Version, Änderung von außen erkannt, ein Schritt wurde nach einer Änderung von außen nicht übernommen, unerwarteter Fehler mit „Diagnosedatei speichern“, automatische Anordnung abgebrochen | AP5, AP6, AP7, AP8, AP10 | Steckbrief, Texte | v0.1a | V30; `04-code-aufbau.md`, Abschnitt 8 |
 | N4 | Rückmeldung nach Undo und Redo: Sie zeigen, was sie zurücknehmen | AP7, Abnahmepunkt 3 | Regel | v0.1a | AP7 |
 | N5 | Ton der Texte: knapp, sachlich, was ist passiert, was kann ich tun | Alle Texte | Regeln, siehe Q1 | v0.1a | V22 |
 
@@ -413,7 +413,7 @@ Die Runde legt die **Begriffe** fest und die Regeln für Texte. Einzelne Sätze,
 | --- | --- | --- | --- |
 | S1 | Der Abschnitt „Designkonzept“ im Konzept-Dokument, im Aufbau nach `form-des-ergebnisses.md` | Voraussetzung der leitenden Sitzung | v0.1a |
 | S2 | `docs/design.md` mit demselben Inhalt, ohne den Vermerk „Noch leer“ | `CLAUDE.md` nennt diese Datei als maßgeblich für das Aussehen | v0.1a |
-| S3 | Die benannten Werte als Dateien in `docs/design/tokens/` | AP7 übernimmt sie nach `packages/ui` | v0.1a |
+| S3 | Die benannten Werte als Dateien in `docs/design/tokens/` | Sie bleiben die Quelle; AP7 erzeugt daraus die Dateien für `packages/ui` | v0.1a |
 | S4 | Die freigegebenen Musterseiten in `docs/design/muster/` | Genaueste Vorlage für die bauenden Agenten | v0.1a |
 | S5 | Die Antworten auf die neun Fragen aus `docs/design.md` | Die Architektur hat sie offen gelassen | v0.1a |
 | S6 | Die Liste „Verschoben“: jeder Punkt mit „später“, dazu alles, was die Runde bewusst offen lässt | Damit die leitende Sitzung weiß, was sie in der Skizze klären muss | v0.1a |

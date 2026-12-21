@@ -206,7 +206,7 @@ Ein anderer Agent hat dieses Arbeitspaket begonnen und wurde unterbrochen. Du f�
 
 - Zweig: `ap/v0.1a/03-kern-befehle`, letzter hochgeladener Commit `9b7d3e1`. Lege keinen neuen Zweig an; checke diesen aus.
 - Lies zuerst `docs/plan/v0.1a/ap03-bericht.md` in diesem Zweig, Abschnitte „Abnahmepunkte“ und „Stand“.
-- Laut Bericht fertig: Punkte 1, 2, 4, 7. In Arbeit war: Punkt 3 (Eigenschaftstest). Offen: Punkte 5, 6, 8.
+- Laut Bericht fertig: Punkte 1, 2, 4, 7. In Arbeit war: Punkt 3 (Eigenschaftstest). Offen: Punkte 5, 6, 9 (Punkt 8 entfällt).
 - Prüfe als Erstes selbst mit `pnpm check` und `pnpm test`, ob der Stand so ist, wie der Bericht sagt. Stimmt etwas nicht, steht das in deinem Bericht ganz oben.
 ```
 
@@ -404,7 +404,7 @@ Die Abschlussmeldung dazu, wie sie in der leitenden Sitzung ankommt:
 ```text
 AP3 ist bis auf einen Teil von Punkt 6 fertig.
 Zweig ap/v0.1a/03-kern-befehle, Commit e41c07a, hochgeladen, git status leer.
-Abnahmepunkte: 1 erfüllt, 2 erfüllt, 3 erfüllt, 4 erfüllt, 5 erfüllt, 6 teilweise, 7 erfüllt, 8 erfüllt.
+Abnahmepunkte: 1 erfüllt, 2 erfüllt, 3 erfüllt, 4 erfüllt, 5 erfüllt, 6 teilweise, 7 erfüllt, 8 entfällt, 9 erfüllt.
 Offen: Test für link.update an einer Verknüpfung mit schon fehlerhaften props.
 pnpm check und pnpm test sauber auf e41c07a (388 Tests).
 Nicht geprüft: Mac und Windows; Zeitgrenze für object.delete.
@@ -543,7 +543,7 @@ Was die leitende Sitzung daraus macht: Befund 1 und 2 liest sie an der genannten
 
 ## 4. Stand der Stufe: `docs/STATUS.md`
 
-Die leitende Sitzung fasst die Datei zu Beginn jeder Stufe neu. Der Stand der vorigen Stufe wandert nach `docs/plan/<vorige Stufe>/abschluss.md`.
+Die leitende Sitzung fasst die Datei zu Beginn jeder Stufe neu. Der Stand der vorigen Stufe wandert nach `docs/plan/<vorige Stufe>/abschluss.md`; für den Stand der Architektur-Sitzung (Stufe 0) ist das `docs/plan/stufe-0/abschluss.md`.
 
 Der Teil bis zur Zeile `<!-- ENDE KURZTEIL -->` ist für den Nutzer geschrieben: einfache Sprache, keine Fachwörter. Er wird der leitenden Sitzung nach jeder Zusammenfassung ihres Gesprächs automatisch eingeblendet.
 
@@ -598,12 +598,12 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 | AP | Zustand | Zweig | Letzter Commit | Pull Request | Agent (Kennung) | Modell | Runde | Abnahmepunkte | Zusammengeführt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | zusammengeführt | `ap/v0.1a/01-fundament` | `a81f…` | #2 | – | Opus 5.5 high | 1 | 5 von 5 | 23.12., `3d0c…` |
-| 2 | zusammengeführt | `ap/v0.1a/02-kern-modell` | `0be4…` | #3 | – | Opus 5.5 high | 0 | 5 von 5 | 28.12., `4c1e…` |
+| 1 | zusammengeführt | `ap/v0.1a/01-fundament` | `a81f…` | #2 | – | Opus 5.5 high | 1 | 10 von 10 | 23.12., `3d0c…` |
+| 2 | zusammengeführt | `ap/v0.1a/02-kern-modell` | `0be4…` | #3 | – | Opus 5.5 high | 0 | 7 von 7 | 28.12., `4c1e…` |
 | 3 | zusammengeführt | `ap/v0.1a/03-kern-befehle` | `f27a…` | #4 | – | Opus 5.5 xhigh | 1 | 8 von 8 | 03.01., `9e55…` |
-| 5 | zusammengeführt | `ap/v0.1a/05-speicher` | `61cd…` | #5 | – | Opus 5.5 xhigh | 2 | 9 von 9 | 05.01., `b7a0…` |
-| 6a | zusammengeführt | `ap/v0.1a/06a-protokoll` | `c90e…` | #6 | – | Opus 5.5 high | 0 | – | 07.01., `d412…` |
-| 4 | in Prüfung | `ap/v0.1a/04-module` | `7aa3…` | #7 | Bau: `a3f…91`; Prüfung: `c07…2e` | Opus 5.5 high; Fable 5.2 high | 0 | 6 von 6 gemeldet | – |
+| 5 | zusammengeführt | `ap/v0.1a/05-speicher` | `61cd…` | #5 | – | Opus 5.5 xhigh | 2 | 12 von 12 | 05.01., `b7a0…` |
+| 6a | zusammengeführt | `ap/v0.1a/06a-protokoll` | `c90e…` | #6 | – | Opus 5.5 high | 0 | 3 von 3 | 07.01., `d412…` |
+| 4 | in Prüfung | `ap/v0.1a/04-module` | `7aa3…` | #7 | Bau: `a3f…91`; Prüfung: `c07…2e` | Opus 5.5 high; Fable 5.2 high | 0 | 7 von 7 gemeldet | – |
 | 7 | im Bau | `ap/v0.1a/07-fenster` | `15b9…` (13:55) | – | Bau: `e55…0a` | Opus 5.5 high | 0 | – | – |
 | 6b, 8, 9, 10, 11, 12 | geplant | – | – | – | – | – | – | – | – |
 
@@ -628,6 +628,7 @@ Keine.
 | K4 Ereignisse der Läufe | nein; Abfrage im Hintergrund |
 | K5 Schutzvorrichtungen | ja |
 | K6 Repository vollständig | ja |
+| K7 Manager startet Agenten | noch offen; Probe vor AP10 |
 
 ## Verbrauch
 
@@ -738,7 +739,7 @@ Du musst nichts tun.
 ```text
 Skizze 4 von 6: Tabelle und Strukturbaum.
 
-[Bild]
+[Bild, in der Sitzung als Datei geschickt; geht das nicht, die Adresse der Datei bei GitHub im Zweig der Stufe]
 
 So ist es gedacht: Links der Baum der Elemente, rechts die Tabelle. Spalten wählst du über den Knopf rechts oben. Eine neue Zeile entsteht ganz unten.
 

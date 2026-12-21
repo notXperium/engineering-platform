@@ -1,9 +1,11 @@
 #!/bin/bash
 # PreToolUse hook for the Bash tool.
 # Blocks two things for every session and every agent in this repository:
-#   1. a plain git push to the main branch (only the leading session pushes
-#      to main, once per stage, after the user has accepted the stage, and only
-#      through tools/dev/git-remote.sh; see docs/arbeitsweise/README.md)
+#   1. a plain git push to the main branch (only two sessions push to main,
+#      each only after the user said yes: the leading session after the user
+#      has accepted a stage, and the design session after the user has
+#      approved the design; both only through tools/dev/git-remote.sh;
+#      see CLAUDE.md, section 4)
 #   2. forced pushes
 # Exit code 2 blocks the tool call; the text on stderr is shown to the agent.
 # Any other problem lets the call through (exit 0): this hook must never stop
@@ -29,13 +31,13 @@ while IFS= read -r part; do
     block "Blockiert: erzwungenes Hochladen (force push) ist in diesem Repository nicht erlaubt. Hol den anderen Zweig mit 'git merge' in deinen Zweig."
   fi
   if printf '%s' "$args" | grep -Eq "$main_re"; then
-    block "Blockiert: In den Hauptzweig (main) lädt nur die leitende Sitzung hoch, einmal je Stufe, nach der Abnahme durch den Nutzer, und nur über tools/dev/git-remote.sh (docs/arbeitsweise/README.md, Abschnitt 'Ende der Stufe')."
+    block "Blockiert: In den Hauptzweig (main) laden nur die leitende Sitzung nach der Abnahme einer Stufe und die Design-Sitzung nach der Freigabe des Designs hoch, jeweils nach dem Ja des Nutzers, und nur über tools/dev/git-remote.sh (CLAUDE.md, Abschnitte 4 und 5)."
   fi
   # "git push" without naming a branch while main is checked out.
   if ! printf '%s' "$args" | grep -Eq '[^[:space:]-][^[:space:]]*[[:space:]]+[^[:space:]-]'; then
     if [ -n "$cwd" ] && [ -d "$cwd" ]; then
       current="$(git -C "$cwd" branch --show-current 2>/dev/null || true)"
-      [ "$current" = "main" ] && block "Blockiert: Du stehst auf dem Hauptzweig (main). Dorthin lädt nur die leitende Sitzung hoch, nach der Abnahme durch den Nutzer, und nur über tools/dev/git-remote.sh (docs/arbeitsweise/README.md, Abschnitt 'Ende der Stufe')."
+      [ "$current" = "main" ] && block "Blockiert: Du stehst auf dem Hauptzweig (main). Dorthin laden nur die leitende Sitzung nach der Abnahme einer Stufe und die Design-Sitzung nach der Freigabe des Designs hoch, jeweils nach dem Ja des Nutzers, und nur über tools/dev/git-remote.sh (CLAUDE.md, Abschnitte 4 und 5)."
     fi
   fi
 done < <(printf '%s\n' "$cmd" | sed -E 's/(&&|\|\||;|\|)/\n/g')

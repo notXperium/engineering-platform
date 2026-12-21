@@ -1,6 +1,6 @@
 # Stand der Architektur-Sitzung (Stufe 0)
 
-Stand: 20.12.2026. **Der Nutzer hat Stufe 0 am 20.12.2026 vollständig freigegeben.**
+Stand: 21.12.2026. **Der Nutzer hat Stufe 0 am 20.12.2026 vollständig freigegeben.** Die Prüfung danach ist am 21.12.2026 abgeschlossen.
 
 Wer nach einer Unterbrechung fortsetzt, liest zuerst diese Datei und macht beim ersten offenen Punkt weiter.
 
@@ -16,9 +16,19 @@ Wer nach einer Unterbrechung fortsetzt, liest zuerst diese Datei und macht beim 
 | 2. Zweig `stufe-0` in den Hauptzweig zusammenführen | erledigt am 20.12.2026 |
 | 3. Konzept-Dokument nach `docs/konzept-nachtrag.md` ergänzen | erledigt am 20.12.2026, Dokument-Revision 388. Was eingetragen ist, steht in `docs/konzept-nachtrag.md` |
 
-### Prüfung nach Stufe 0 (läuft)
+### Prüfung nach Stufe 0 (abgeschlossen am 21.12.2026)
 
-Auf Wunsch des Nutzers wird das Ergebnis unabhängig geprüft, auf dem Zweig `pruefung`. Stand, Befunde und Entscheidungen: `docs/pruefung/README.md`. Das Konzept-Dokument steht nach den Berichtigungen der Prüfung und der neuen Startanweisung der Design-Sitzung bei Revision 404. In den Hauptzweig kommt das Ergebnis erst, wenn der Nutzer es gesehen hat.
+Auf Wunsch des Nutzers wurde das Ergebnis unabhängig geprüft, auf dem Zweig `pruefung`. Er ist in den Hauptzweig zusammengeführt. Ablauf, Befunde und Entscheidungen stehen in `docs/pruefung/README.md`.
+
+| Schritt | Ergebnis |
+| --- | --- |
+| Steht alles Besprochene im Repository? Sagen Dokument und Repository dasselbe? Klappt die Übergabe? | Ja, nach kleinen Berichtigungen |
+| Vorbereitung der Design-Runde | Vom Nutzer übernommen: `docs/design/festlegungen.md`, `docs/design/form-des-ergebnisses.md`, Anleitung und Startnachrichten in `docs/design/start/` (Entscheidungen Nr. 59 und 60) |
+| Vorbereitung der Entwicklung | Vom Nutzer übernommen: `docs/arbeitsweise/`, `.claude/agents/`, `.claude/hooks/`, `tools/dev/`; bis zu vier Bau-Agenten, Manager-Probe bei AP10, Messen und Auswerten je Stufe (Entscheidungen Nr. 61 bis 65) |
+| Logik-Prüfung | Das Fundament trägt. 16 Befunde und 8 Fragen; fünf vom Nutzer entschieden (Nr. 66 bis 70), die übrigen von der Sitzung gelöst (Nr. 71). Eingearbeitet in `docs/architecture/`, den Plan, das Prüfwerkzeug und die Beispieldaten |
+| Schlussprüfung und Probelauf der Startnachricht | Alle Änderungen stehen in Repository und Dokument. Die Startnachricht der leitenden Sitzung trägt; 30 Stellen zum Raten sind behoben |
+
+Das Konzept-Dokument steht nach der Prüfung bei Revision 424.
 
 ### Was der Nutzer entschieden hat
 
@@ -36,7 +46,10 @@ Zusätze des Nutzers: zu Punkt 5 „wenn ich nicht selber irgendwas machen muss�
 
 ### Wie es nach Stufe 0 weitergeht
 
-Das steht im Konzept-Dokument, Tabelle „Stand“: Als Nächstes kommt die Design-Sitzung, danach beginnt die leitende Sitzung mit v0.1a nach `docs/plan/v0.1a.md`. Diese Sitzung baut nichts.
+1. **Design-Runde.** Der Nutzer startet sie nach `docs/design/start/SO-STARTEST-DU.md`. Sie schreibt ihr Ergebnis ins Konzept-Dokument und ins Repository (Zweig `design`) und führt es nach seiner Freigabe in den Hauptzweig zusammen.
+2. **Leitende Sitzung für v0.1a.** Der Nutzer startet sie nach `docs/arbeitsweise/startnachrichten/SO-STARTEST-DU.md`. Sie arbeitet nach `docs/arbeitsweise/README.md` und `docs/plan/v0.1a.md` und fasst diese Datei beim Start neu (der Stand hier wandert dann nach `docs/plan/stufe-0/abschluss.md`).
+
+Die Startnachrichten stehen auch im Konzept-Dokument (Startanweisungen Nr. 2 und Nr. 4). Diese Sitzung baut nichts.
 
 ## Wo was liegt
 
@@ -45,6 +58,7 @@ Das steht im Konzept-Dokument, Tabelle „Stand“: Als Nächstes kommt die Desi
 | Code-Repository `engineering-platform` (privat), Hauptzweig | Alle Ergebnisdateien dieser Sitzung. Der Zweig `stufe-0` ist der Arbeitszweig der Sitzung und hat denselben Stand |
 | Wegwerf-Repository `engineering-platform-wegwerf` (öffentlich). Wird nicht mehr genutzt und kann gelöscht werden (`05-teststrategie.md`, Abschnitt 7, Regel 6) | Zweige `spike-graph`, `spike-sync`, `spike-rename`, `spike-testbuild` mit dem Code der Versuche; ein Release-Entwurf `testbuild-5` mit der Probe-Testversion. Alles Wichtige ist nach `docs/spikes/` kopiert |
 | Konzept-Dokument | Ergänzt nach `docs/konzept-nachtrag.md`: Tabelle „Stand“, Entscheidungen 44 bis 58, „Ungeprüft“, Technology Stack, Paketstruktur, Datenmodell |
+| Konzept-Dokument, nach der Prüfung | Dazu: Entscheidungen 59 bis 71, neue Startanweisungen Nr. 2 und Nr. 4, die Textstellen zu den Entscheidungen 66 bis 70, Zeile „Prüfung nach Stufe 0“ in der Tabelle „Stand“ |
 
 Nur auf dem Rechner der Sitzung (geht mit der Sitzung verloren, wird nicht mehr gebraucht): `/home/user/work/` mit dem Export des Konzepts, den Klonen der Vorlagen-Kandidaten und den Arbeitsverzeichnissen der Versuche.
 
@@ -89,7 +103,7 @@ Nur auf dem Rechner der Sitzung (geht mit der Sitzung verloren, wird nicht mehr 
 
 | Punkt | Warum | Wann es sich klärt |
 | --- | --- | --- |
-| Zahlungsmittel und Ausgabengrenze bei GitHub | Kann nur der Nutzer einrichten (Anleitung in `docs/testversionen.md`, Abschnitt 6). Er tut es, sobald es nötig wird | Wenn der Freibetrag in einem Monat nicht reicht |
+| Zahlungsmittel und Ausgabengrenze bei GitHub | Kann nur der Nutzer einrichten (Anleitung in `docs/testversionen.md`, Abschnitt 6). Er tut es, sobald es nötig wird; die Grenze ist dann 25 US-Dollar im Monat (Entscheidung Nr. 65) | Wenn der Freibetrag in einem Monat nicht reicht |
 | Öffnen einer unsignierten Testversion am echten Rechner | Geht nur an Mac und PC des Nutzers. Er probiert es jetzt nicht aus (F3) | Mit der ersten Testversion von v0.1a |
 | Welches Windows der PC des Nutzers hat | Nicht genannt. Annahme: üblicher PC mit 64 Bit | Spätestens mit der ersten Testversion |
 | Kontingent bei GitHub | Die Abfrage ist für die Sitzung gesperrt | Der Nutzer kann es in seinen GitHub-Einstellungen sehen |
@@ -108,6 +122,7 @@ Nur auf dem Rechner der Sitzung (geht mit der Sitzung verloren, wird nicht mehr 
 ## Unterbrechungen
 
 - 20.12.2026 gegen 01:00 UTC: Das Nutzungslimit des Kontos war erreicht. Vier Agenten wurden mitten in der Arbeit beendet und nach dem Zurücksetzen fortgesetzt. Folge: danach weniger Agenten zugleich.
+- 20.12.2026 spät abends, während der Prüfung: Das Nutzungslimit war erneut erreicht. Drei Agenten brachen ab und wurden am 21.12.2026 fortgesetzt; einer wurde später versehentlich gestoppt, seine Dateien lagen vollständig vor und wurden von der Sitzung selbst geprüft.
 - Der Gesprächsverlauf der Sitzung wurde mehrmals zusammengefasst. Maßgeblich ist diese Datei.
 
 Es läuft kein Agent mehr.
