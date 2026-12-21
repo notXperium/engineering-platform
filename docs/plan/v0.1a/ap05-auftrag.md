@@ -64,7 +64,24 @@ Brauchst du eine Funktion in `core/model`, die fehlt: nicht selbst ergänzen, so
 
 ## 5. Was schon da ist
 
-Wird nach dem Zusammenführen von AP2 aus dessen Bericht ergänzt: die Exporte von `core/model` (Lesen und Schreiben der Dateiinhalte, Befunde), der Rahmen für Migrationen, die Ports für Uhr und Kennungen, die Testhilfen und Probedaten in `packages/testing`.
+Aus AP2 (Stand seines Berichts; ändert die Korrektur daran etwas, steht es in der Startnachricht):
+
+| Paket und Einstieg | Was es bietet |
+| --- | --- |
+| `@platform/core/model` | `readProject(files, schema)` und `writeProject(graph)`, `writeDataFile`, `writeProjectFile`, `writeSchemaFile`: Dateiinhalte als Text lesen und in der einen Schreibweise schreiben. `createGraph`, `Graph`, `GraphReader`, `GraphChange`: der unveränderliche Graph; `graph.with(change)` gibt einen neuen. Lesefunktionen `object`, `link`, `objects(type?)`, `links(type?)`, `objectsWithKey`, `linksOf`, `neighbors`, `reachable`, `path`. Verstöße einer Zeile: `objectViolations`, `linkViolations`, `projectViolations`, `newViolations(vorher, nachher)`, `fieldOf`; im Zusammenhang `linkProblem`, `variantsOverlap`. Befunde: `modelFindings(graph)` und die einzelnen Funktionen. Schema: `composeSchema`, `Schema`, `schemaIndex`, `TypeDef`, `RelationDef`, `PropDef`, `MetricDef`, `SchemaContribution`. Zeilen: `ModelObject`, `Link`, `Project` mit `titleOf`, `keyOf`, `statusOf`, `propsOf`, `variantsOf`, `counterOf`, `raiseCounter`. Kennungen und Kürzel: `isId`, `creationTime`, `formatKey`, `parseKey`, `nextKey`. Dazu `Finding`, `TextRef`, `FORMAT_VERSION`, `ROOT_TYPE`, `STRUCTURE_RELATION` |
+| `@platform/core/ports` | `Clock` (`now()`: Text wie in den Dateien) und `IdSource` (`next()`: ULID, aufsteigend) |
+| `@platform/core/engine` | `migrateFiles(files, { steps, target? })` und `MigrationStep`: der Rahmen für Migrationen, Fehler als Wert |
+| `@platform/testing` | `referenceSchema`, `referenceContributions` (das Vergleichsschema), `loadSampleProject`, `loadEdgeCases`, `loadBrokenProject`, `brokenProjectNames`, `loadProjectFiles(ordner)`, `createFixedClock`, `createFixedIds`, `fixedId(n)`, `arbitraryGraph()`, `arbitraryJson`, `createLargeProject({ objects, links, seed? })`, `hasOnlyValidLinks` |
+
+Die genauen Formen stehen im Code und in `docs/plan/v0.1a/ap02-bericht.md`, Abschnitt 4. Lies dort auch Abschnitt 9: Er sagt, was dein Paket von AP2 wissen muss.
+
+Für dich besonders (aus dem Bericht von AP2, Abschnitt 9):
+
+- Dateien als UTF-8 lesen und dabei auf ungültige Bytes achten. Node ersetzt sie sonst stillschweigend durch `U+FFFD`; dann bleibt eine beschädigte Zeile nicht mehr im Wortlaut. Ein Test dazu gehört zu Abnahmepunkt 3.
+- `project.json` in älterer Version: `readProject` antwortet `older-format`; dann `migrateFiles`, dann noch einmal `readProject`. Eine Datei, die im Ergebnis fehlt, wird gelöscht.
+- Dateien, die `graph.notes.unknownFiles` nennt, nicht löschen und nicht schreiben.
+- `readProject` gibt bei einem beschädigten Wurzelelement `rootReplacement` zurück; daraus macht AP6 den Änderungssatz. Der Speicher reicht es durch.
+- Die Namen in `ProjectFiles` sind relativ zu `.platform`, etwa `data/elements.jsonl`.
 
 Aus AP1 gilt (Einzelheiten in `docs/plan/v0.1a/ap01-bericht.md`, Abschnitt 9):
 

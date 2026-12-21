@@ -56,7 +56,24 @@ Brauchst du eine Lesefunktion in `core/model` oder eine Testhilfe in `packages/t
 
 ## 5. Was schon da ist
 
-Wird nach dem Zusammenführen von AP2 aus dessen Bericht ergänzt: die Exporte von `core/model` und `core/ports`, die Testhilfen in `packages/testing`, die Probedaten.
+Aus AP2 (Stand seines Berichts; ändert die Korrektur daran etwas, steht es in der Startnachricht):
+
+| Paket und Einstieg | Was es bietet |
+| --- | --- |
+| `@platform/core/model` | `readProject(files, schema)` und `writeProject(graph)`, `writeDataFile`, `writeProjectFile`, `writeSchemaFile`: Dateiinhalte als Text lesen und in der einen Schreibweise schreiben. `createGraph`, `Graph`, `GraphReader`, `GraphChange`: der unveränderliche Graph; `graph.with(change)` gibt einen neuen. Lesefunktionen `object`, `link`, `objects(type?)`, `links(type?)`, `objectsWithKey`, `linksOf`, `neighbors`, `reachable`, `path`. Verstöße einer Zeile: `objectViolations`, `linkViolations`, `projectViolations`, `newViolations(vorher, nachher)`, `fieldOf`; im Zusammenhang `linkProblem`, `variantsOverlap`. Befunde: `modelFindings(graph)` und die einzelnen Funktionen. Schema: `composeSchema`, `Schema`, `schemaIndex`, `TypeDef`, `RelationDef`, `PropDef`, `MetricDef`, `SchemaContribution`. Zeilen: `ModelObject`, `Link`, `Project` mit `titleOf`, `keyOf`, `statusOf`, `propsOf`, `variantsOf`, `counterOf`, `raiseCounter`. Kennungen und Kürzel: `isId`, `creationTime`, `formatKey`, `parseKey`, `nextKey`. Dazu `Finding`, `TextRef`, `FORMAT_VERSION`, `ROOT_TYPE`, `STRUCTURE_RELATION` |
+| `@platform/core/ports` | `Clock` (`now()`: Text wie in den Dateien) und `IdSource` (`next()`: ULID, aufsteigend) |
+| `@platform/core/engine` | `migrateFiles(files, { steps, target? })` und `MigrationStep`: der Rahmen für Migrationen, Fehler als Wert |
+| `@platform/testing` | `referenceSchema`, `referenceContributions` (das Vergleichsschema), `loadSampleProject`, `loadEdgeCases`, `loadBrokenProject`, `brokenProjectNames`, `loadProjectFiles(ordner)`, `createFixedClock`, `createFixedIds`, `fixedId(n)`, `arbitraryGraph()`, `arbitraryJson`, `createLargeProject({ objects, links, seed? })`, `hasOnlyValidLinks` |
+
+Die genauen Formen stehen im Code und in `docs/plan/v0.1a/ap02-bericht.md`, Abschnitt 4. Lies dort auch Abschnitt 9: Er sagt, was dein Paket von AP2 wissen muss.
+
+Für dich besonders (aus dem Bericht von AP2, Abschnitt 9):
+
+- `graph.with(…)` prüft nichts und normalisiert. Was im Änderungssatz stehen soll, deshalb aus dem neuen Graphen lesen, nicht aus der Eingabe.
+- Stufe 3 für eine berührte Zeile: `newViolations(objectViolations(alt, vorher), objectViolations(neu, nachher))`, für Verknüpfungen dazu `linkProblem(neu, link)`. Ein geänderter fehlerhafter Wert gilt als neuer Verstoß, ein unveränderter nicht.
+- Nicht darin enthalten und deine Sache: eindeutige Kürzel (`objectsWithKey`), Verweise auf ein gelöschtes Objekt in Zeilen, die der Befehl nicht berührt, und dass das Wurzelelement bestehen bleibt.
+- Zähler: `nextKey`, dann `raiseCounter` in derselben Änderung. `raiseCounter` senkt nie.
+- `arbitraryGraph()` liefert gültige Modelle für Eigenschaftstests. fast-check begrenzt Listen von sich aus auf etwa zehn Einträge; für mehr braucht es `size: 'max'`.
 
 Aus AP1 gilt (Einzelheiten in `docs/plan/v0.1a/ap01-bericht.md`, Abschnitt 9):
 
