@@ -2,7 +2,7 @@
 
 Zuletzt geändert: 21.12.2026, 19:00 UTC (die Uhrzeiten weiter unten in dieser Datei sind zum Teil geschätzt und gehen bis zu drei Stunden vor)
 Schritt: abgeschlossen, vom Nutzer freigegeben am 21.12.2026
-Als Nächstes: nichts mehr für die Design-Sitzung. Der Zweig `design` ist am 21.12.2026 nach dem Ja des Nutzers („Zusammenführen“) in den Hauptzweig zusammengeführt. Die leitende Sitzung für v0.1a beginnt vom Hauptzweig und liest `docs/design.md`; was sie von der Design-Runde wissen muss, steht unten unter „Auffälligkeiten am Funktionskonzept“ und in `docs/design.md`, Abschnitt 20 und „Hinweise für den Bau“.
+Als Nächstes: nichts mehr für die Design-Sitzung. Der Zweig `design` ist am 21.12.2026 nach dem Ja des Nutzers („Zusammenführen“) in den Hauptzweig zusammengeführt (Commit `462d23a` auf `main`). Das Konzept-Dokument steht bei Revision 469. Die leitende Sitzung für v0.1a beginnt vom Hauptzweig und liest `docs/design.md`; was sie von der Design-Runde wissen muss, steht unten unter „Auffälligkeiten am Funktionskonzept“ und in `docs/design.md`, Abschnitt 20 und „Hinweise für den Bau“.
 
 Diese Datei führt die Design-Sitzung auf dem Zweig `design`. Wer nach einer Unterbrechung fortsetzt, liest sie zuerst und macht beim ersten offenen Punkt weiter.
 
@@ -103,7 +103,7 @@ Das Dokument: https://claude.ai/artifact/KXpGQxxjer7CjJpM3kncBo (Kennung `9611f0
 | --- | --- |
 | Abschnitt „Gestaltung“ durch „Designkonzept“ ersetzen, mit den Unterabschnitten 1 bis 21 | erledigt am 21.12.2026 (Revisionen 427 bis 468). „Gestaltung“ ist ersetzt durch „## Designkonzept“ mit einer Einleitung und den Unterabschnitten 1 bis 21 (im Dokument eine Überschriftenstufe tiefer als in `docs/design.md`; „Hinweise für den Bau“ und „Änderungen seit der Design-Runde“ stehen nur im Repository). Eingetragen in 37 Teilen, Teil 1 von der Sitzung, die übrigen von drei Agenten. Nachgeprüft: Die Sitzung hat das Dokument als Markdown exportiert und den Abschnitt Zeile für Zeile mit `docs/design.md` verglichen (1.751 Zeilen); die einzige Abweichung (typografische statt gerader Anführungszeichen um „Plex“ in Abschnitt 18) ist berichtigt. Außerhalb des Abschnitts hat sich im Dokument nur geändert, was diese Tabelle nennt |
 | Neue Zeilen in der Tabelle „Entscheidungen“ | erledigt am 21.12.2026 (Revision 437): Nr. 75 bis 86. Die Nummern 73 und 74 hatte inzwischen eine andere Sitzung vergeben (Änderungs-Sitzungen, Updates von Hand) |
-| Tabelle „Stand“: Zeile „Design-Sitzung“ | erledigt am 21.12.2026 (Revision 444), mit dem Zusatz, dass das Zusammenführen in den Hauptzweig auf das Ja des Nutzers wartet; der Zusatz wird nach dem Zusammenführen berichtigt. In der Zeile „Konzept“ steht jetzt „Offen ist der Name“ |
+| Tabelle „Stand“: Zeile „Design-Sitzung“ | erledigt am 21.12.2026 (Revision 444), zuletzt berichtigt nach dem Zusammenführen (Revision 469): „Im Code-Repository ist der Zweig design am 21.12.2026 nach dem Ja des Nutzers in den Hauptzweig zusammengeführt“. In der Zeile „Konzept“ steht jetzt „Offen ist der Name“ |
 | „Noch offen im Konzept“: das Design streichen | erledigt am 21.12.2026 (Revision 444) |
 
 ## Was die Sitzung in Schritt 4 selbst festgelegt hat
