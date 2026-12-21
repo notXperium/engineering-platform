@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 21.12.2026, 21:05 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 21.12.2026, 21:17 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -26,7 +26,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 **Skizzen:** 1 von 6 gezeigt. Skizze 1 (das Fenster) wartet auf dein Ja. Die Skizzen 2 und 3 sind fertig und kommen danach.
 
-**Wartet auf dich:** dein Ja zu Skizze 1 (das Fenster), dazu die Frage, ob die Prüfleiste anfangs auf- oder zugeklappt sein soll.
+**Wartet auf dich:** deine Antwort, wie es mit den Skizzen weitergeht: alle sechs wie geplant, oder nur noch die, in denen etwas Neues steht. Bis dahin wartet auch Skizze 1 (das Fenster).
 
 **Geld bei GitHub im Dezember:** 0 US-Dollar. Das Repository ist öffentlich; dann kosten die automatischen Läufe nichts (deine Entscheidung Nr. 72).
 
@@ -70,6 +70,7 @@ Der Nutzer hat dem Plan am 21.12.2026 um 20:56 UTC zugestimmt („Plan freigeben
 | Frage | Gestellt | Was davon abhängt |
 | --- | --- | --- |
 | Skizze 1 von 6 (Fenster): Passt die Anordnung? Soll die Prüfleiste beim ersten Öffnen eines Projekts zugeklappt (Empfehlung) oder aufgeklappt sein? | 21.12., 21:05 UTC | Auftrag für AP7. Kein laufendes Arbeitspaket wartet darauf |
+| Der Nutzer fragte am 21.12., 21:17 UTC: „hat die design sitzung die designs nicht schon bearbeitet?“ Rückfrage der Leitung: A alle sechs Skizzen wie geplant, mit Ja je Skizze; B (Empfehlung) nur noch zeigen, was über die freigegebenen Muster hinausgeht, den Rest direkt nach den Mustern bauen; C keine Skizzen. Betrifft Entscheidung Nr. 42 und die Startanweisung | 21.12., 21:17 UTC | Ob die Skizzen 2 bis 6 einzeln vorgelegt werden. Kein laufendes Arbeitspaket wartet darauf |
 
 ## Abgleich zwischen Design und Architektur (aus `docs/design/STAND.md`, „Auffälligkeiten“)
 
