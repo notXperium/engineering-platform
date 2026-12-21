@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 21.12.2026, 21:05 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 21.12.2026, 20:54 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -64,7 +64,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 | Frage | Gestellt | Was davon abhängt |
 | --- | --- | --- |
-| Ja zum Plan | 21.12., 21:05 UTC | Start von AP1 und der Skizzen |
+| Ja zum Plan | 21.12., 20:54 UTC | Start von AP1 und der Skizzen |
 
 ## Abgleich zwischen Design und Architektur (aus `docs/design/STAND.md`, „Auffälligkeiten“)
 
