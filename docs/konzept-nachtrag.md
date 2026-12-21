@@ -1,6 +1,6 @@
 # Nachträge im Konzept-Dokument
 
-Stand: 20.12.2026. **Eingetragen am 20.12.2026**, nach der Freigabe durch den Nutzer. Das Konzept-Dokument steht danach bei Revision 388.
+Stand: 20.12.2026. **Eingetragen am 20.12.2026**, nach der Freigabe durch den Nutzer. Das Konzept-Dokument stand danach bei Revision 388. Die Prüfung nach Stufe 0 hat am selben Abend weitere 14 Stellen berichtigt (Revision 401); sie stehen in `docs/pruefung/README.md`, Abschnitt 2.
 
 Diese Datei ist das Protokoll dessen, was die Architektur-Sitzung im Konzept-Dokument geändert hat. Die Abschnitte unten zeigen die Vorlage; die Abweichungen beim Eintragen stehen hier:
 

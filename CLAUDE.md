@@ -9,7 +9,8 @@ Stand: Ergebnis der Architektur-Sitzung (Stufe 0). Vom Nutzer freigegeben am 20.
 1. `docs/STATUS.md`: wo die Arbeit steht. Nach jeder Unterbrechung zuerst hier weitermachen, auch wenn der Gesprächsverlauf zusammengefasst wurde.
 2. `docs/architecture/README.md` und die dort genannten Dateien.
 3. `docs/plan/<stufe>.md`: die Arbeitspakete der laufenden Stufe.
-4. `docs/design.md`: die Designvorgaben, bevor irgendetwas an der Oberfläche entsteht.
+4. `docs/design.md` und der Ordner `docs/design/`: die Designvorgaben, die benannten Werte und die Musterseiten, bevor irgendetwas an der Oberfläche entsteht.
+5. Nur die leitende Sitzung: `docs/arbeitsweise/README.md` und `docs/arbeitsweise/vorlagen.md`. Dort steht, wie eine Stufe mit Agenten abläuft. Bau- und Prüf-Agenten lesen stattdessen ihren Auftrag; ihre Regeln stehen in `.claude/agents/`.
 
 ## 2. Was gilt
 
@@ -20,14 +21,14 @@ Stand: Ergebnis der Architektur-Sitzung (Stufe 0). Vom Nutzer freigegeben am 20.
 | Aussehen | `docs/design.md` |
 | Reihenfolge und Zuschnitt der Arbeit | `docs/plan/` |
 
-Widerspricht sich etwas, gilt das Konzept-Dokument, und der Widerspruch wird dem Nutzer gemeldet.
+Widerspricht sich etwas, gilt bei Funktionen und allem Verbindlichen das Konzept-Dokument, bei Technik `docs/architecture/`. Der Widerspruch wird dem Nutzer gemeldet.
 
 ## 3. Die Architektur einhalten
 
 Das ist dem Nutzer am wichtigsten (Entscheidung 31).
 
 1. Jede Änderung am Modell ist ein Befehl. Niemand schreibt am Fachkern vorbei in das Modell oder in die Datendateien.
-2. Der Fachkern (`packages/core`) importiert nichts außer Zod: keine Dateien, kein Netz, keine Uhr, kein Zufall, kein React, kein Electron.
+2. Der Fachkern (`packages/core`) importiert nichts außer Zod: keine Dateien, kein Netz, keine Uhr, kein Zufall, kein React, kein Electron; das gilt für den Produktcode, Testdateien dürfen zusätzlich das Testwerkzeug und das Paket `testing` einbinden (`docs/architecture/04-code-aufbau.md`, Abschnitt 3).
 3. Abgeleitete Werte werden berechnet, nie gespeichert.
 4. Das Dateiformat hat eine Version. Wer es so ändert, dass eine ältere Anwendung es falsch lesen würde, erhöht die Version, schreibt eine Migration mit Probedateien und passt `docs/architecture/01-datenschema.md` und das Beispielprojekt an.
 5. Schreiben ist atomar. Eine beschädigte Zeile blockiert nie das Projekt.
@@ -39,14 +40,18 @@ Das ist dem Nutzer am wichtigsten (Entscheidung 31).
 
 **Wenn die Architektur nicht passt:** nicht umgehen. Begründen, `docs/architecture/` ändern, in `docs/STATUS.md` festhalten und dem Nutzer melden. Betrifft es etwas Verbindliches oder schwer Umkehrbares, vorher fragen.
 
+**Wenn das Design nicht passt oder etwas fehlt:** nicht eigene Werte erfinden. Fehlt ein Baustein für eine spätere Stufe, wird er aus den Regeln in `docs/design.md` abgeleitet und dem Nutzer in der Skizze gezeigt. Muss ein benannter Wert geändert oder ergänzt werden, wird das begründet, in `docs/design.md` unter „Änderungen seit der Design-Runde“ eingetragen, dem Nutzer gemeldet und im Abschnitt „Designkonzept“ des Konzept-Dokuments nachgezogen. Sieht der Nutzer den Unterschied am Bildschirm, wird er vorher gefragt.
+
 ## 4. So wird gearbeitet
 
-- Ein Agent bearbeitet genau ein Arbeitspaket, auf einem eigenen Zweig, in einem eigenen Arbeitsverzeichnis.
-- Zusammengeführt wird in den Zweig der Stufe. In den Hauptzweig erst nach dem Ja des Nutzers.
-- Ein Arbeitspaket ist fertig, wenn seine Abnahmepunkte erfüllt sind, `pnpm check` und `pnpm test` sauber sind und ein Prüf-Agent, nie der Autor, den Code gegen `docs/architecture/` gelesen hat.
+- Ein Agent bearbeitet genau ein Arbeitspaket, auf einem eigenen Zweig `ap/<Stufe>/<Nummer>-<Name>`, in einem eigenen Arbeitsverzeichnis. Leitet ein Manager-Agent das Paket, bearbeitet jeder Bau-Agent genau einen Teil davon, auf dem Zweig `ap/<Stufe>/<Nummer>-<Name>-teil-<n>` (`docs/arbeitsweise/README.md`, Abschnitt 6). Seinen Auftrag bekommt er als Datei, seinen Bericht liefert er als Datei (`docs/plan/<Stufe>/`). Er lädt seinen Zweig spätestens alle 45 Minuten hoch.
+- Zusammengeführt wird in den Zweig der Stufe; er heißt `stufe-<Stufe>`, für v0.1a also `stufe-v0.1a`. In den Hauptzweig erst nach dem Ja des Nutzers: Hat der Nutzer eine Stufe abgenommen, führt die leitende Sitzung den Zweig der Stufe in den Hauptzweig zusammen. Ebenso führt die Design-Sitzung ihren Zweig `design` in den Hauptzweig zusammen, wenn der Nutzer das Design freigegeben hat. Die Sitzung der nächsten Stufe beginnt vom Hauptzweig.
+- Ein Arbeitspaket ist fertig, wenn seine Abnahmepunkte erfüllt sind, `pnpm check` und `pnpm test` sauber sind, ein Prüf-Agent, nie der Autor, den Code gegen `docs/architecture/` gelesen hat, die leitende Sitzung selbst nachgeprüft hat und die Tests auf Linux, Mac und Windows bestanden sind, auf dem Stand, der zusammengeführt wird.
+- Keine Prüfung wird gelockert, damit etwas besteht: keine Regel abschalten, kein Test überspringen oder löschen. Ein bestehender Test wird nur geändert, wenn er nachweislich falsch ist; der Bericht sagt, warum.
+- Kein erzwungenes Hochladen, kein `rebase` auf hochgeladenen Zweigen. In den Hauptzweig laden genau zwei Sitzungen hoch, jede erst nach dem Ja des Nutzers: die leitende Sitzung, wenn er eine Stufe abgenommen hat, und die Design-Sitzung, wenn er das Design freigegeben hat. Agenten laden nie in den Hauptzweig hoch.
 - Ergebnisse von Agenten werden nachgeprüft, nicht geglaubt.
 - Jede Fehlerbehebung beginnt mit einem Test, der den Fehler zeigt.
-- Nach jedem Schritt wird `docs/STATUS.md` aktualisiert und hochgeladen.
+- `docs/STATUS.md` pflegt nur die leitende Sitzung, auf dem Zweig der Stufe: nach jedem Schritt aktualisieren und hochladen. Agenten ändern die Datei nicht; sie melden ihren Stand der leitenden Sitzung. So entstehen beim Zusammenführen keine Konflikte in dieser Datei. Zwischen zwei Stufen, wenn keine leitende Sitzung arbeitet, bringt die Sitzung, die gerade arbeitet, ihre Stellen auf den Stand, etwa die Design-Sitzung die Zeilen zum Design.
 - Vor dem Bau eines neuen Bildschirms sieht der Nutzer eine einfache Skizze und sagt Ja.
 
 ## 5. Befehle
@@ -63,10 +68,32 @@ pnpm check
 pnpm test
 ```
 
+Alles, was mit GitHub spricht (hochladen, holen), läuft über dieses Skript. Es lässt immer nur einen Vorgang zugleich zu, weil der Zugang der Sitzung sonst mit dem Fehler 429 antwortet:
+
+```bash
+tools/dev/git-remote.sh push -u origin <zweig>
+```
+
+```bash
+tools/dev/git-remote.sh fetch origin
+```
+
+In den Hauptzweig lädt nur eine der zwei Sitzungen aus Abschnitt 4 hoch, und nur nach dem Ja des Nutzers: die leitende Sitzung nach der Abnahme einer Stufe, die Design-Sitzung nach der Freigabe des Designs. Beide nehmen diesen Befehl. Ein gewöhnliches `git push` in den Hauptzweig ist immer gesperrt:
+
+```bash
+PLATFORM_ALLOW_MAIN_PUSH=1 tools/dev/git-remote.sh push origin main
+```
+
 `pnpm check` prüft Typen, Stil und Importgrenzen. Bis das Gerüst aus dem ersten Arbeitspaket steht, gibt es nur das Prüfwerkzeug für das Beispielprojekt:
 
 ```bash
 cd tools/handmodell-check && pnpm install && node src/check.ts ../../docs/handmodell/projekt
+```
+
+Das Prüfwerkzeug hat einen Selbsttest (Reihenfolge der Schlüssel, doppelte Verknüpfungen bei Varianten, Währung, Lage der Knotenpunkte):
+
+```bash
+cd tools/handmodell-check && pnpm test
 ```
 
 ## 6. Code
@@ -93,8 +120,12 @@ Ein neues Paket kommt nur dazu, wenn Lizenz und Pflege geprüft sind. Das Ergebn
 
 ## 9. Was nie geschieht
 
-- Kein Geld ausgeben, das der Nutzer nicht freigegeben hat. Für automatische Läufe bei GitHub gilt seine Entscheidung Nr. 53: Kosten über dem Freibetrag sind in Ordnung, der Mac geht vor. Die Regeln für den Verbrauch stehen in `docs/architecture/05-teststrategie.md`, Abschnitt 7; jeder Lauf hat eine Zeitgrenze, und der Verbrauch wird je Stufe in `docs/STATUS.md` genannt. Für große Dateien (Git LFS) bleibt es beim kostenlosen Rahmen.
+- Kein Geld ausgeben, das der Nutzer nicht freigegeben hat. Für automatische Läufe bei GitHub gilt seine Entscheidung Nr. 53: Kosten über dem Freibetrag sind in Ordnung, der Mac geht vor. Die Regeln für den Verbrauch stehen in `docs/architecture/05-teststrategie.md`, Abschnitt 7; jeder Lauf hat eine Zeitgrenze, und der Verbrauch wird je Stufe in `docs/STATUS.md` genannt. Für große Dateien (Git LFS) bleiben die Sitzungen bei ihrer eigenen Arbeit im kostenlosen Rahmen. Für die Projekte des Nutzers gilt seine Entscheidung Nr. 28: Reicht der kostenlose Platz nicht, zahlt er den Mehrverbrauch.
 - Keine Zugangsdaten, Schlüssel oder persönlichen Angaben ins Repository, in Protokolle oder in Fehlermeldungen.
 - Den Verlauf des Hauptzweigs nicht umschreiben.
 - Das Konzept-Dokument nur ändern, wo die Startanweisung der Sitzung es vorsieht.
 - Keine Dateien fremder Projekte ohne Lizenzdatei und Herkunftsangabe ins Repository legen. Für das Beispielprojekt steht das Nötige in `docs/handmodell/README.md`.
+
+## 10. Wenn der Gesprächsverlauf zusammengefasst wird
+
+Behalte beim Zusammenfassen: den Auftrag des Nutzers im Wortlaut, alle seine Antworten und Entscheidungen im Wortlaut, offene Fragen an ihn, die Kennungen laufender Agenten, und was als Nächstes zu tun ist. Der Stand der Arbeit steht in `docs/STATUS.md` und wird dir danach eingeblendet; er muss nicht in die Zusammenfassung.

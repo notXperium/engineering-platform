@@ -1,0 +1,9 @@
+Deine Arbeit wurde unterbrochen. Mach dort weiter, wo du aufgehört hast.
+
+1. Lies zuerst docs/STATUS.md im Zweig der laufenden Stufe ganz, auch wenn du glaubst, den Stand zu kennen.
+2. Prüfe, was davon wirklich so ist: welche Zweige und Commits bei GitHub liegen, welche Agenten noch laufen und welche abgebrochen sind.
+3. Abgebrochene Agenten setzt du fort, wie docs/arbeitsweise/README.md, Abschnitt 6, es beschreibt. Fang kein Arbeitspaket von vorn an, zu dem es schon Commits gibt.
+4. War meine Nutzungsgrenze der Grund, arbeitest du mit einem Bau-Agenten weniger, bis ein Arbeitspaket ohne die Zeichen aus docs/arbeitsweise/README.md, Abschnitt 7.1, durchgelaufen ist.
+5. Trag die Unterbrechung in docs/STATUS.md ein und lade die Datei hoch.
+
+Sag mir danach in höchstens fünf Zeilen: was unterbrochen war, ob etwas verloren ging, woran du jetzt arbeitest und ob ich etwas tun muss.

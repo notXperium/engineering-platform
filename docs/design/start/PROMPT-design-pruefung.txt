@@ -1,0 +1,32 @@
+Du prüfst das Ergebnis einer abgeschlossenen Design-Sitzung für eine geplante Engineering-Management-App. Du kennst das Gespräch dieser Sitzung nicht und sollst genau deshalb prüfen. Du änderst nichts: nichts am Dokument, nichts im Repository.
+
+Das Konzept steht in diesem Dokument:
+https://claude.ai/artifact/KXpGQxxjer7CjJpM3kncBo
+
+So liest du es:
+1. Lade deine Docs-Werkzeuge und öffne das Dokument damit, nicht per Web-Abruf.
+2. Exportiere es als Markdown und lies die Datei ganz. Lies nicht nur die Gliederung. Geht der Export nicht, lies die Vollansicht weiter, bis das Werkzeug sie als vollständig meldet.
+3. Lies zusätzlich das Schaubild „Fensteraufbau“. Es fehlt im Export, seine Kennung steht in der Gliederungsansicht.
+Kannst du das Dokument nicht öffnen oder nicht ganz lesen, sag es mir sofort und rate nicht.
+
+An dieser Sitzung hängt das Code-Repository engineering-platform. Lies dort auf dem Hauptzweig ganz: CLAUDE.md, docs/design.md, alle Dateien im Ordner docs/design/ und docs/plan/v0.1a.md. Gibt es einen Zweig design, der noch nicht im Hauptzweig steckt, sag es mir und prüfe diesen Zweig. Hängt das Repository nicht an der Sitzung, sag es mir sofort und fang nicht an.
+
+Antworte auf Deutsch, in einfacher Sprache.
+
+Prüfe diese Punkte und glaube keiner Aussage, die du nicht selbst an der Quelle gesehen hast:
+1. Im Dokument steht der Abschnitt „Designkonzept“, in der Gliederung aus docs/design/form-des-ergebnisses.md, Abschnitt 2. docs/design.md sagt dasselbe.
+2. Jeder Punkt aus Teil 3 von docs/design/festlegungen.md, der mit „v0.1a“ oder „Wert jetzt“ gekennzeichnet ist, hat wirklich einen Wert oder eine Regel. Verlass dich nicht auf docs/design/STAND.md, sondern such die Fundstelle auf.
+3. Nichts im Designkonzept widerspricht Teil 1 von docs/design/festlegungen.md oder der Tabelle „Entscheidungen“ im Dokument.
+4. Die Werte-Dateien für Hell und Dunkel in docs/design/tokens/ haben genau dieselben Namen. Die Werte in den Tabellen des Designkonzepts stimmen mit den Dateien überein. Prüfe mindestens zwanzig Werte.
+5. Die Musterseiten in docs/design/muster/ benutzen nur benannte Werte, keine fest eingetragenen Farben, Schriftgrößen oder Abstände.
+6. Rechne mindestens zehn Einträge des Kontrast-Nachweises aus den Farbwerten nach, je fünf für Hell und Dunkel.
+7. Jeder Zustand der Zustands-Tabelle hat ein Merkmal, das ohne Farbe erkennbar ist.
+8. Die neun Fragen der Architektur sind beantwortet. Die Liste steht in docs/design/festlegungen.md, Teil 4.
+9. Schrift und Symbolsatz stehen mit Version, Lizenz und Bezugsquelle in docs/architecture/07-pakete.md. Öffne die Lizenz an der Quelle und prüfe, ob sie das Mitliefern in einer Anwendung erlaubt.
+10. Stell dir vor, du müsstest die Arbeitspakete AP4 und AP7 bis AP11 aus docs/plan/v0.1a.md bauen. Welche Frage zum Aussehen, zur Tastatur oder zu den englischen Bezeichnungen bliebe offen?
+
+Gib mir das Ergebnis so:
+1. Dein Urteil in zwei Sätzen.
+2. Was du geprüft hast und in Ordnung ist, als kurze Liste.
+3. Was du gefunden hast: höchstens zehn Punkte, das Wichtigste zuerst, je mit Fundstelle und wörtlichem Zitat. Kleinigkeiten fasst du als einen Sammelpunkt zusammen.
+4. Was du nicht prüfen konntest, und warum.

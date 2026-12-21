@@ -4,8 +4,9 @@
 
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { canonLink, canonObject, canonProject, serializeLines, serializePretty } from './canonical.ts';
+import { canonLink, canonObject, canonProject, serializeLines, serializePretty, type CanonObject } from './canonical.ts';
 import {
+  DEFAULT_CURRENCY,
   LINK_FIELD_ORDER,
   OBJECT_FIELD_ORDER,
   RELATIONS,
@@ -42,6 +43,12 @@ function readLines(path: string, errors: string[], name: string): Rec[] {
     }
   });
   return records;
+}
+
+// No variants note (or an empty set, which is never written) means: valid for all variants.
+export function variantsOverlap(a: readonly string[] | undefined, b: readonly string[] | undefined): boolean {
+  if (a === undefined || a.length === 0 || b === undefined || b.length === 0) return true;
+  return a.some((v) => b.includes(v));
 }
 
 function findCycle(edges: Array<[string, string]>): string[] | undefined {
@@ -87,7 +94,8 @@ export function checkProject(dir: string): Report {
   if (!parsedProject.success) errors.push(`project.json: ${formatIssues(parsedProject.error)}`);
   if (serializePretty(canonProject(project)) !== projectRaw) errors.push('project.json: nicht in deterministischer Schreibweise');
   const phases = new Set(((project.phases as Array<{ id: string }>) ?? []).map((p) => p.id));
-  const ctx: Context = { phases };
+  const currency = typeof project.currency === 'string' ? project.currency : DEFAULT_CURRENCY;
+  const ctx: Context = { phases, currency };
 
   // 2. schema.json
   const schemaPath = join(platform, 'schema.json');
@@ -110,7 +118,7 @@ export function checkProject(dir: string): Report {
     const raw = readFileSync(path, 'utf8');
     if (raw.length === 0) errors.push(`data/${file}: leere Datei (eine leere Datei wird geloescht)`);
     const records = readLines(path, errors, `data/${file}`);
-    const canon: Rec[] = [];
+    const canon: CanonObject[] = [];
     for (const record of records) {
       const where = `data/${file} ${String(record.key ?? record.id)}`;
       const recordId = String(record.id);
@@ -148,7 +156,7 @@ export function checkProject(dir: string): Report {
     }
     counts[name] = records.length;
     // Deterministische Schreibweise: Lesen und Schreiben ergibt dieselben Bytes.
-    const expected = serializeLines(canon as never);
+    const expected = serializeLines(canon);
     if (expected !== raw) {
       const a = expected.split('\n');
       const b = raw.split('\n');
@@ -202,7 +210,9 @@ export function checkProject(dir: string): Report {
   }
 
   // Verknuepfungen
-  const seen = new Set<string>();
+  // Links of one relation type between the same two objects, with their variant sets
+  // (undefined = no variants note = valid for all variants).
+  const seen = new Map<string, Array<readonly string[] | undefined>>();
   const incoming = new Map<string, number>();
   const byRelation = new Map<string, Array<[string, string]>>();
   const ends = new Map<string, number>();
@@ -216,14 +226,22 @@ export function checkProject(dir: string): Report {
     if (!targetType) errors.push(`${where}: target gibt es nicht`);
     if (!sourceType || !targetType) continue;
     if (link.source === link.target) errors.push(`${where}: source und target sind gleich`);
-    const allowed = (side: readonly string[] | 'any', type: string): boolean =>
-      side === 'any' ? typeById.get(type)?.linkable === true : side.includes(type);
+    const allowed = (side: readonly string[] | 'any' | 'all', type: string): boolean =>
+      side === 'all'
+        ? typeById.has(type)
+        : side === 'any'
+          ? typeById.get(type)?.linkable === true
+          : side.includes(type);
     if (!allowed(relation.from, sourceType)) errors.push(`${where}: ${sourceType} ist als Ausgang nicht erlaubt`);
     if (!allowed(relation.to, targetType)) errors.push(`${where}: ${targetType} ist als Ziel nicht erlaubt`);
     const pair = relation.symmetric ? [String(link.source), String(link.target)].sort().join('|') : `${String(link.source)}|${String(link.target)}`;
     const unique = `${relation.id}|${pair}`;
-    if (seen.has(unique)) errors.push(`${where}: diese Verknuepfung gibt es doppelt`);
-    seen.add(unique);
+    // A second link is a duplicate only if the variant sets overlap (01-datenschema.md, section 6).
+    // Links are read in id order, so the one with the smaller id stays.
+    const variants = link.variants as readonly string[] | undefined;
+    const earlier = seen.get(unique) ?? [];
+    if (earlier.some((other) => variantsOverlap(other, variants))) errors.push(`${where}: diese Verknuepfung gibt es doppelt (Varianten ueberschneiden sich)`);
+    else seen.set(unique, [...earlier, variants]);
     const inKey = `${relation.id}|${String(link.target)}`;
     incoming.set(inKey, (incoming.get(inKey) ?? 0) + 1);
     if (relation.maxIn !== undefined && incoming.get(inKey)! > relation.maxIn) errors.push(`${where}: Ziel hat mehr als ${relation.maxIn} eingehende Verknuepfung(en) dieses Typs`);
@@ -237,6 +255,18 @@ export function checkProject(dir: string): Report {
     if (cycle) errors.push(`Kreis in ${relation.id}: ${cycle.map(label).join(' -> ')}`);
   }
 
+  // Knotenpunkte (interfaces with more than two ends) in graph views: the point belongs to the
+  // innermost box that contains all its ends, its position is relative to that box, and it must
+  // not lie on a sub-box of that box (loesungen L9). See checkJunctionLayout.
+  const parentOf = new Map((byRelation.get('contains') ?? []).map(([parent, child]) => [child, parent]));
+  const connectsEnds = new Map<string, string[]>();
+  for (const [iface, element] of byRelation.get('connects') ?? []) connectsEnds.set(iface, [...(connectsEnds.get(iface) ?? []), element]);
+  for (const o of objects.values()) {
+    if (o.type !== 'view' || (o.props as Rec | undefined)?.kind !== 'graph') continue;
+    const nodes = ((o.props as Rec).nodes as Record<string, NodeLayout> | undefined) ?? {};
+    for (const problem of checkJunctionLayout(nodes, connectsEnds, parentOf)) errors.push(`Ansicht "${String(o.title)}": ${problem(label)}`);
+  }
+
   // Hinweise (kein Fehler: der Titel ist das einzige Pflichtfeld)
   const hasParent = new Set((byRelation.get('contains') ?? []).map(([, child]) => child));
   for (const o of objects.values()) {
@@ -248,6 +278,72 @@ export function checkProject(dir: string): Report {
   for (const type of TYPES) counts[type.file] ??= 0;
   counts.links ??= 0;
   return { errors, hints, counts };
+}
+
+export interface NodeLayout {
+  x: number;
+  y: number;
+  w?: number;
+  h?: number;
+  collapsed?: boolean;
+}
+
+// Assumed sizes for boxes without a stored size: the values of spike 1
+// (docs/design/festlegungen.md, V51). Real values come with AP10 (D10).
+export const ASSUMED_BOX = { w: 180, h: 64 };
+export const ASSUMED_COLLAPSED_BOX = { w: 200, h: 72 };
+export const ASSUMED_PADDING = 16;
+
+// Returns one message per Knotenpunkt that lies on a sub-box of its box.
+export function checkJunctionLayout(
+  nodes: Readonly<Record<string, NodeLayout>>,
+  ends: ReadonlyMap<string, readonly string[]>,
+  parentOf: ReadonlyMap<string, string>,
+): Array<(label: (id: string) => string) => string> {
+  const problems: Array<(label: (id: string) => string) => string> = [];
+  const childrenOf = new Map<string, string[]>();
+  for (const [child, parent] of parentOf) childrenOf.set(parent, [...(childrenOf.get(parent) ?? []), child]);
+  const ancestors = (id: string): string[] => {
+    const chain: string[] = [];
+    for (let p = parentOf.get(id); p !== undefined && !chain.includes(p); p = parentOf.get(p)) chain.push(p);
+    return chain;
+  };
+  // Size of a box as drawn: the stored size, else large enough for its placed sub-boxes, else assumed.
+  const sizeOf = (id: string): { w: number; h: number } => {
+    const node = nodes[id];
+    if (node?.collapsed) return { w: node.w ?? ASSUMED_COLLAPSED_BOX.w, h: node.h ?? ASSUMED_COLLAPSED_BOX.h };
+    let w = ASSUMED_BOX.w;
+    let h = ASSUMED_BOX.h;
+    for (const child of childrenOf.get(id) ?? []) {
+      const c = nodes[child];
+      if (!c) continue;
+      const size = sizeOf(child);
+      w = Math.max(w, c.x + size.w + ASSUMED_PADDING);
+      h = Math.max(h, c.y + size.h + ASSUMED_PADDING);
+    }
+    return { w: Math.max(w, node?.w ?? 0), h: Math.max(h, node?.h ?? 0) };
+  };
+  for (const [iface, elements] of ends) {
+    const point = nodes[iface];
+    if (!point || new Set(elements).size <= 2) continue;
+    // Innermost box that contains all ends: the deepest common ancestor of the ends.
+    const chains = elements.map(ancestors);
+    const box = chains[0]!.find((candidate) => chains.every((chain) => chain.includes(candidate)));
+    if (box === undefined) continue; // no common box: the point lies on the canvas
+    for (const child of childrenOf.get(box) ?? []) {
+      const c = nodes[child];
+      if (!c) continue; // not placed yet: arranged automatically
+      const size = sizeOf(child);
+      if (point.x >= c.x && point.x <= c.x + size.w && point.y >= c.y && point.y <= c.y + size.h) {
+        problems.push(
+          (label) =>
+            `Knotenpunkt von ${label(iface)} bei (${point.x}, ${point.y}) liegt auf dem Unterkasten ${label(child)} ` +
+            `(${c.x} bis ${c.x + size.w}, ${c.y} bis ${c.y + size.h}) seines Kastens ${label(box)}`,
+        );
+      }
+    }
+  }
+  return problems;
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

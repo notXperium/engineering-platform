@@ -12,6 +12,7 @@ Maßgeblich sind die Dateien in `docs/architecture/`. Die Berichte hier sind Bel
 | `anbindungen.md` | Was die Anbindung je Programm leisten kann; Hilfs- und Sperrdateien | `docs/architecture/03-module.md` Abschnitt 6, `06-speicher.md` Abschnitt 8 |
 | `testversionen.md`, `testversionen-workflow-vorschlag.yml` | Recherche zu unsignierten Testversionen. Der Vorschlag wurde danach wirklich ausgeführt und berichtigt, siehe `docs/spikes/04-testversion-probelauf.md` | `docs/testversionen.md` |
 | `gegenpruefung-architektur.md` | Bericht des unabhängigen Prüf-Agenten über alle Architektur-Entwürfe | `docs/architecture/09-gegenpruefung.md` |
+| `arbeitsweise.md` | Recherche der Vorbereitung der Entwicklung vom 20. und 21.12.2026: Claude Code (Agenten, Arbeitsverzeichnisse, Workflows, Unterbrechungen, Modelle), GitHub (Pull Requests, Läufe, Kosten), Beobachtungen aus der Architektur-Sitzung. Die Datei nennt die Arbeitsweise unter ihrem Arbeitsnamen `arbeitsweise.md`; gemeint ist `docs/arbeitsweise/README.md` | `docs/arbeitsweise/README.md` |
 
 Der Bericht zur Suche nach dem Beispielprojekt liegt bei den Probedaten: `docs/handmodell/vorlagen-bericht.md`.
 

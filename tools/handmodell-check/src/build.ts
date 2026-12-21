@@ -5,7 +5,7 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { canonLink, canonObject, canonProject, serializeLines, serializePretty } from './canonical.ts';
+import { canonLink, canonObject, canonProject, serializeLines, serializePretty, type CanonObject } from './canonical.ts';
 import { DEFAULT_PHASES, FORMAT_VERSION, typeById } from './schema.ts';
 import { links, objects, project } from './tangara.ts';
 
@@ -39,7 +39,7 @@ function ulid(stepMs: number): string {
 const projectId = ulid(0);
 const ids = new Map<string, string>();
 const counters: Record<string, number> = {};
-const byFile = new Map<string, Array<Record<string, unknown>>>();
+const byFile = new Map<string, CanonObject[]>();
 const resolve = (name: string): string => {
   const id = ids.get(name);
   if (!id) throw new Error(`unbekannter Name: ${name}`);
@@ -103,7 +103,7 @@ writeFileSync(
 );
 writeFileSync(join(outDir, '.platform/schema.json'), '{}\n');
 for (const [file, records] of byFile) {
-  writeFileSync(join(outDir, `.platform/data/${file}.jsonl`), serializeLines(records as never));
+  writeFileSync(join(outDir, `.platform/data/${file}.jsonl`), serializeLines(records));
 }
 const total = [...byFile.entries()].filter(([f]) => f !== 'links').reduce((n, [, r]) => n + r.length, 0);
 console.log(`Geschrieben: ${total} Objekte, ${linkRecords.length} Verknuepfungen nach ${outDir}`);

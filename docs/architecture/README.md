@@ -32,7 +32,7 @@ Dazu gehören außerhalb dieses Verzeichnisses:
 | `docs/handmodell/` | Das Beispielprojekt als Probedaten, mit Quelle und Lizenz |
 | `docs/testversionen.md` | Wie der Nutzer Testversionen für Mac und Windows bekommt |
 | `docs/plan/v0.1a.md` | Arbeitspakete der ersten Baustufe |
-| `docs/design.md` | Designvorgaben, sobald die Design-Sitzung sie festgelegt hat |
+| `docs/design.md`, `docs/design/` | Designvorgaben, sobald die Design-Sitzung sie festgelegt hat. Im Ordner: was sie festlegen muss, die benannten Werte, die Musterseiten |
 | `tools/handmodell-check/` | Das Schema als Code und ein Prüfwerkzeug für das Beispielprojekt |
 
 ## Die Architektur in zehn Sätzen
@@ -50,7 +50,7 @@ Dazu gehören außerhalb dieses Verzeichnisses:
 
 ## Was gegenüber dem Konzept verfeinert wurde
 
-Das Konzept erlaubt der Architektur-Sitzung, das Datenmodell und die Vorschläge mit Begründung zu verfeinern. Diese Punkte weichen vom Arbeitsstand des Konzepts ab; jeder steht mit Alternativen in `docs/freigabe.md`.
+Das Konzept erlaubt der Architektur-Sitzung, das Datenmodell und die Vorschläge mit Begründung zu verfeinern. Diese Punkte wichen vom Arbeitsstand des Konzepts ab; jeder steht mit Alternativen in `docs/freigabe.md`. Der Nutzer hat sie am 20.12.2026 freigegeben, und das Konzept-Dokument enthält sie inzwischen.
 
 | Punkt | Arbeitsstand im Konzept | Entwurf | Begründung in |
 | --- | --- | --- | --- |

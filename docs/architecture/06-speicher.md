@@ -25,7 +25,7 @@ Unter Windows ist es bewusst der lokale Teil, nicht der mitwandernde: Der Pfad i
 ```
 
 - `<kurzname>`: der Name des Projekts in Kleinbuchstaben, nur `a–z`, `0–9` und Bindestrich, höchstens 24 Zeichen. `<6 Zeichen>`: das Ende der Projekt-`id`. Der Ordnername ändert sich nie, auch wenn das Projekt umbenannt wird.
-- Die Liste der Projekte entsteht, indem die Anwendung `projects/` durchsieht und je Ordner `project.json` liest. Eine eigene Liste gibt es nicht.
+- Die Liste der Projekte entsteht, indem die Anwendung `projects/` durchsieht und je Ordner `project.json` liest. Eine eigene Liste gibt es nicht. Ausgenommen sind Projekte, die der Nutzer mit `projects.remove` ohne `deleteFiles` aus der Liste genommen hat (`02-befehle.md`, Abschnitt 8): Ihre Kennungen stehen in `settings.json`, und die Liste lässt sie weg.
 - Der Ort ist eine Einstellung. Als Ausweg lässt er sich auf einen sichtbaren Ordner legen, ohne dass sich am Code etwas ändert.
 
 **Pfadlänge unter Windows:** Der feste Teil bleibt bei rund 80 Zeichen. Die Anwendung warnt, wenn der Pfad einer Datei innerhalb des Projekts länger als 150 Zeichen wird. Die Anwendung selbst nutzt die langen Pfade des Systems; ob ein fremdes Programm das auch kann, liegt an diesem Programm.
@@ -34,9 +34,9 @@ Unter Windows ist es bewusst der lokale Teil, nicht der mitwandernde: Der Pfad i
 
 1. Sperre setzen (`local/lock`). Ist das Projekt in einer anderen laufenden Anwendung offen, wird es nicht geöffnet. Eine Sperre eines beendeten Prozesses wird erkannt und übernommen.
 2. Schreibvormerkung prüfen (Abschnitt 4). Liegt eine vor, den unterbrochenen Schreibvorgang zu Ende führen oder verwerfen.
-3. `project.json` lesen. Fehlt die Datei oder ist sie kein gültiges JSON: abbrechen, nichts schreiben. Das Projekt steht in der Liste als „nicht zu öffnen“ mit dem Grund und dem Angebot, die letzte Sicherungskopie einzuspielen. Dasselbe gilt für `schema.json`. Ist `formatVersion` größer als bekannt: abbrechen, nichts schreiben, Meldung. Ist sie kleiner: Sicherungskopie, dann Migration (Abschnitt 6).
+3. `project.json` lesen. Fehlt die Datei oder ist sie kein gültiges JSON: abbrechen, nichts schreiben. Das Projekt steht in der Liste als „nicht zu öffnen“ mit dem Grund und dem Angebot, die letzte Sicherungskopie einzuspielen (Aufruf `projects.restoreBackup`, Abschnitt 6). Dasselbe gilt für `schema.json`. Ist `formatVersion` größer als bekannt: abbrechen, nichts schreiben, Meldung. Ist sie kleiner: Sicherungskopie, dann Migration (Abschnitt 6).
 4. `schema.json` und alle Datendateien lesen. Jede Zeile wird gegen das wirksame Schema geprüft. Beschädigtes wird isoliert (siehe `01-datenschema.md`, Abschnitt 3).
-5. Zusammenhang prüfen: Verknüpfungen ins Leere, doppelte Kennungen, mehr als ein übergeordnetes Element, Kreise. Verstöße werden isoliert und als Befund gemeldet; das Projekt öffnet trotzdem.
+5. Zusammenhang prüfen: Verknüpfungen ins Leere, doppelte Kennungen, auch in zwei verschiedenen Dateien, mehr als ein übergeordnetes Element, Kreise. Verstöße werden isoliert und als Befund gemeldet; das Projekt öffnet trotzdem. Das gilt auch, wenn die Zeile des Wurzelelements beschädigt ist oder fehlt: Vor dieser Prüfung setzt die Anwendung einen Ersatz für das Wurzelelement ein, damit der Aufbau erhalten bleibt, meldet es als Befund und bietet an, die letzte Sicherungskopie einzuspielen (`01-datenschema.md`, Abschnitt 3; Abschnitt 6 hier).
 6. Das Modell steht bereit, der Dienst liefert den Abzug an die Oberfläche.
 
 Öffnen ändert keine Datei, außer bei einer Migration.
@@ -57,10 +57,10 @@ Die verbindliche Regel 5 verlangt atomares Schreiben. Ein Änderungssatz betriff
 
 Ablauf:
 
-1. Jede betroffene Datei wird vollständig in eine Nachbardatei geschrieben (`<name>.jsonl.next`) und auf die Platte gezwungen.
-2. Die Schreibvormerkung `.platform/pending.json` wird atomar geschrieben und samt ihrem Ordner auf die Platte gezwungen. Sie nennt die Dateien, die getauscht werden sollen, und Dateien, die gelöscht werden sollen.
-3. Jede `.next`-Datei wird über ihr Original umbenannt. Leere Dateien werden gelöscht. Danach wird der Ordner `data/` auf die Platte gezwungen.
-4. Die Schreibvormerkung wird gelöscht.
+1. Jede betroffene Datei wird vollständig in eine Nachbardatei mit der Endung `.next` geschrieben und auf die Platte gezwungen: `<name>.jsonl.next` für Datendateien, ebenso `project.json.next` und `schema.json.next`.
+2. Die Schreibvormerkung `.platform/pending.json` wird atomar geschrieben und samt ihrem Ordner auf die Platte gezwungen. Sie nennt jede Datei des Schreibvorgangs mit der Prüfsumme ihres neuen Inhalts, und die Dateien, die gelöscht werden sollen.
+3. Jede `.next`-Datei wird über ihr Original umbenannt. Leere Dateien werden gelöscht. Danach werden die Ordner `data/` und `.platform/` auf die Platte gezwungen.
+4. Die Schreibvormerkung wird gelöscht. Das Löschen wird wie ihr Anlegen samt Ordner auf die Platte gezwungen.
 
 Die Vormerkung liegt bewusst nicht in `local/`. Dieser Ordner darf gelöscht werden; eine Vormerkung darf dabei nicht verloren gehen. Sie wird nie gesichert (Ausnahmeliste in Abschnitt 8).
 
@@ -70,9 +70,9 @@ Beim Öffnen:
 | --- | --- | --- |
 | Keine Vormerkung, keine `.next`-Dateien | Normalfall | nichts |
 | `.next`-Dateien ohne Vormerkung | Abbruch vor Schritt 2 | `.next`-Dateien löschen. Es gilt der alte Stand |
-| Vormerkung vorhanden | Abbruch in Schritt 3 oder 4 | Die noch nicht getauschten Dateien tauschen, Vormerkung löschen. Es gilt der neue Stand |
+| Vormerkung vorhanden | Abbruch in Schritt 3 oder 4 | Jede `.next`-Datei, deren Prüfsumme zur Vormerkung passt, über ihr Original tauschen; alle anderen `.next`-Dateien löschen. Die zu löschenden Dateien löschen, Vormerkung löschen. Es gilt der neue Stand |
 
-So gilt nach jedem Abbruch entweder der alte oder der neue Stand aller Dateien, auch nach einem Stromausfall: Die Vormerkung verschwindet erst von der Platte, wenn alle Umbenennungen dort angekommen sind.
+So gilt nach jedem Abbruch entweder der alte oder der neue Stand aller Dateien, auch nach einem Stromausfall: Die Vormerkung verschwindet erst von der Platte, wenn alle Umbenennungen dort angekommen sind. Taucht nach einem Stromausfall doch eine alte Vormerkung wieder auf, tauscht sie keine `.next`-Datei eines späteren Schreibvorgangs, weil deren Prüfsumme nicht passt.
 
 Unter Windows kann das Umbenennen kurz scheitern, wenn ein Virenscanner oder die Indizierung die Datei hält. Der Speicher wiederholt dann bis zu fünfmal mit wachsender Pause.
 
@@ -83,7 +83,7 @@ Die Datendateien können sich ändern, ohne dass ein Befehl sie geschrieben hat:
 - Der Speicher merkt sich je Datei Größe, Änderungszeit und Hash dessen, was er zuletzt gelesen oder geschrieben hat.
 - Er prüft **alle** Dateien unter `.platform/` (ohne `local/`), nicht nur die, die er gerade schreiben will: wenn das Fenster wieder nach vorn kommt, und vor jedem Schreiben. Größe und Änderungszeit genügen als erste Stufe, gehasht wird nur bei Abweichung. Ab v0.1b meldet auch die Dateiüberwachung Änderungen.
 - Weicht eine Datei ab, schreibt er nicht. Er lädt das Projekt neu wie beim Öffnen. Was beschädigt ist, wird isoliert und gemeldet.
-- Befehle, deren Ergebnis noch nicht auf der Platte lag, gehen dabei nicht still verloren: Der Dienst führt sie auf dem neu geladenen Stand in ihrer Reihenfolge erneut aus. Lehnt der Kern einen davon jetzt ab, nennt die Oberfläche dem Nutzer, welche Änderung nicht übernommen werden konnte.
+- Schritte, deren Ergebnis noch nicht auf der Platte lag, gehen dabei nicht still verloren. Der Dienst führt nicht die Befehle erneut aus, sondern wendet die gemerkten Änderungssätze dieser Schritte auf den neu geladenen Stand an, in ihrer Reihenfolge und je Feld wie beim Undo (`02-befehle.md`, Abschnitt 6). Das schließt Schritte von Undo und Redo ein. Lässt sich ein Änderungssatz nicht anwenden, weil das Objekt fehlt oder ein betroffenes Feld anders ist, wird er ausgelassen, und die Oberfläche sagt dem Nutzer, welcher Schritt nicht übernommen wurde.
 - Danach meldet der Dienst `session.reloaded` und leert Undo und Redo.
 - Ab v0.1c führt die Anwendung in diesem Fall zusammen, mit derselben Funktion wie beim Abgleich zweier Rechner.
 
@@ -92,8 +92,9 @@ Die Datendateien können sich ändern, ohne dass ein Befehl sie geschrieben hat:
 **Sicherungspunkt bis v0.1c.** Der Kern gibt die Schnittstelle „Sicherungspunkt anlegen“ vor. Bis v0.1c erfüllt sie eine Kopie:
 
 - Kopiert wird `.platform/` ohne `local/` nach `backups/<Projekt-id>/<Zeitpunkt>-<Anlass>/`.
-- Anlässe: `migration` (immer vor einer Migration) und `daily` (beim ersten Öffnen an einem Tag).
-- Aufbewahrt werden alle Kopien vor Migrationen sowie die letzten 14 Tageskopien.
+- Anlässe: `migration` (immer vor einer Migration), `daily` (beim ersten Öffnen an einem Tag) und `restore` (vor dem Einspielen einer Sicherungskopie).
+- Aufbewahrt werden alle Kopien vor Migrationen und vor dem Einspielen sowie die letzten 14 Tageskopien.
+- **Einspielen:** Der Aufruf `projects.restoreBackup` (`02-befehle.md`, Abschnitt 8) spielt die genannte Sicherungskopie ein, nach einer Kopie des jetzigen Stands. Die Oberfläche bietet das an, wenn ein Projekt nicht zu öffnen ist, und in der Projektliste.
 - Ab v0.1c ist der Sicherungspunkt ein Sicherungspunkt in Git. Die Tageskopien entfallen dann.
 
 **Migration.**
@@ -140,7 +141,7 @@ Einzelheiten und Messwerte: Versuch 3 in `docs/spikes/`.
 2. Je Datei Größe und Änderungszeit mit `local/files-index.json` vergleichen. Stimmen beide, gilt die Datei als unverändert.
 3. Nur neue und abweichende Dateien werden gehasht.
 4. Zuordnen:
-   - Bekannter Pfad, anderer Hash: geändert.
+   - Bekannter Pfad, anderer Hash: geändert. Ab v0.1c erkennt die Anwendung Platzhalter nicht geladener großer Dateien (Zeigerdateien, Abschnitt 9) und hält sie nicht für geändert.
    - Bekanntes Artefakt fehlt, und genau eine neue Datei hat denselben Hash: umbenannt oder verschoben. Automatisch zugeordnet.
    - Mehrere Kandidaten, oder umbenannt und zugleich geändert: Rückfrage mit Kandidaten. Nie eine automatische Zuordnung im Zweifel.
    - Neue Datei ohne passendes fehlendes Artefakt: neu, ohne Zuordnung.
@@ -194,7 +195,7 @@ _autosave-*
 # Anwendung
 .platform/local/
 .platform/pending.json
-*.jsonl.next
+.platform/**/*.next
 ```
 
 Belege je Eintrag: Bericht des Agenten, zusammengefasst in `08-klaerungen.md`, Punkt 24. Drei Einträge stammen nur aus Sammlungen der Gemeinschaft und nicht vom Hersteller: `.~lock.*#`, `*-backups/`, `_autosave-*`.
@@ -206,9 +207,18 @@ Diese eine Regel gilt überall. Sie hat zwei Stufen, weil Erkennen und Sichern v
 | Stufe | Wann | Bedingung |
 | --- | --- | --- |
 | Erkennen: Abgleich und Hash | 150 ms nach dem letzten Ereignis der Dateiüberwachung, und bei jedem Start | Die Änderungszeit der Datei liegt mindestens 0,5 Sekunden zurück, und Größe und Änderungszeit sind vor und nach dem Hashen gleich. Sonst wird später erneut versucht |
-| Sichern: in einen Sicherungspunkt aufnehmen | beim Sichern | Die Datei ist seit mindestens 5 Sekunden unverändert. Neben ihr liegt keine Sperrdatei ihres Programms. Unter Windows lässt sie sich zum Lesen öffnen. Ist sie ein Archiv (FreeCAD, 3MF, XLSX), ist es vollständig lesbar |
+| Sichern: in einen Sicherungspunkt aufnehmen | beim Sichern | Die Datei ist seit mindestens 5 Sekunden unverändert und lesbar: Unter Windows lässt sie sich zum Lesen öffnen. Ist sie ein Archiv (FreeCAD, 3MF, XLSX), ist es vollständig lesbar. Eine Sperrdatei ihres Programms daneben ist nur ein Hinweis |
 
-Erfüllt eine Datei die zweite Stufe nicht, wartet das automatische Sichern. Beim Sichern von Hand fragt die Anwendung nach. Verwaiste Sperrdateien löscht die Anwendung nie; sie zeigt sie an.
+**Sperrdateien und Warten** (Entscheidung 66, gilt ab v0.1c): Eine Sperrdatei eines anderen Programms ist nur ein Hinweis. Das automatische Sichern wartet nicht darauf, dass das andere Programm die Datei schließt. Speichert ein Programm mehrere Dateien nacheinander, kann so ein Zwischenstand gesichert werden; die nächste Sicherung berichtigt das.
+
+- Erfüllt eine Datei die zweite Stufe nicht (nicht lesbar, oder noch keine 5 Sekunden Ruhe), wartet das automatische Sichern. Solange es auf eine Datei wartet, zeigt die Anwendung das deutlich an.
+- Beim Sichern von Hand fragt die Anwendung nach.
+- Beim Schließen des Projekts fragt die Anwendung, wenn neben einer geänderten Datei noch eine Sperrdatei liegt oder eine Datei gerade nicht lesbar ist: trotzdem sichern, warten, oder ohne Sichern schließen.
+- Verwaiste Sperrdateien löscht die Anwendung nie; sie zeigt sie an.
+
+### Arbeitsdateien löschen
+
+Die Anwendung löscht Arbeitsdateien über den Papierkorb des Betriebssystems, nie endgültig (gilt ab v0.1b). Bis v0.1c gibt es für Dateien keinen Verlauf, und die Sicherungskopien enthalten nur das Modell; ohne Papierkorb wäre eine gelöschte Datei verloren. Den Papierkorb erreicht der Dienst über eine Schnittstelle, die `apps/desktop` bereitstellt, wie bei `projects.remove` (`02-befehle.md`, Abschnitt 8).
 
 ### Mehrere Dateien als ein Eintrag
 
@@ -254,7 +264,7 @@ files/** -merge
 Drei Regeln dahinter:
 
 1. **LFS von Anfang an.** Die Datei steht im allerersten Sicherungspunkt. Was einmal ohne LFS im Verlauf liegt, lässt sich nur durch Umschreiben des Verlaufs herausnehmen.
-2. **Unbekannte Dateitypen.** Nimmt der Nutzer eine Datei mit unbekannter Endung auf, die binär oder größer als 1 MB ist, trägt die Anwendung die Endung vor dem Sichern in `.gitattributes` nach. So landet nie versehentlich eine große Binärdatei im normalen Verlauf.
+2. **Unbekannte Dateitypen.** Nimmt der Nutzer eine Datei mit unbekannter Endung auf, die binär oder größer als 1 MB ist, trägt die Anwendung die Endung vor dem Sichern in `.gitattributes` nach. So landet nie versehentlich eine große Binärdatei im normalen Verlauf. Wird eine Endung so nachträglich zur „großen Datei“, gilt das für neue Fassungen. Schon gesicherte Fassungen bleiben, wie sie sind.
 3. **Kein Zusammenführen durch Git** für Modelldateien und Dateien des Nutzers. Die Vorgabe von Git LFS (`merge=lfs`) wird ersetzt, weil sie ohne weitere Einrichtung Zeigerdateien mit Konfliktmarken erzeugt. Auch das Erkennen von Umbenennungen durch Git ist abgeschaltet; die Anwendung erkennt Umbenennungen selbst über die Artefakte.
 4. **Keine Umwandlung von Zeilenenden.** Der Versuch 2 hat gezeigt, dass die übliche automatische Umwandlung Textdateien des Nutzers verändert und ihre Prüfsumme zwischen den Rechnern abweichen lässt.
 
@@ -265,7 +275,7 @@ Drei Regeln dahinter:
 - „Alles auf diesem Rechner bereithalten“ lädt die aktuelle Fassung aller Dateien. Alte Fassungen kommen nur, wenn der Nutzer sie ansieht, und dann in einen Zwischenspeicher der Anwendung, nie in die Arbeitskopie.
 - „Freigeben“ löscht die Datei, holt den Zeiger zurück und entfernt den Inhalt aus dem Speicher von Git LFS auf dem Rechner. Freigegeben wird nur, was unverändert ist und schon bei GitHub liegt. Den Zeigertext selbst in die Datei zu schreiben, geht nicht: Git meldet dann eine Änderung.
 - **Die Anwendung merkt sich je Datei, ob sie geladen sein soll** (`local/device.json`). Hat der andere Rechner eine geladene Datei geändert, liegt nach dem Holen wieder nur der Zeiger da. Die Anwendung lädt dann nach.
-- Die Anwendung prüft vor jedem Hochladen, dass keine Datei, die über LFS laufen soll, als gewöhnliche Datei festgehalten wurde.
+- Die Anwendung prüft vor jedem Hochladen, dass keine Datei, die über LFS laufen soll, als gewöhnliche Datei festgehalten wurde. Ausgenommen sind Fassungen, die schon gesichert waren, bevor ihre Endung zur „großen Datei“ wurde.
 - Eine Zeigerdatei wird nie als Inhalt an ein Programm oder eine Vorschau gegeben.
 - **Namen werden geprüft**, bevor ein Stand gesichert oder übernommen wird: Namen, die sich nur in Groß- und Kleinschreibung unterscheiden, unter Windows verbotene Zeichen und Namen, zerlegte Umlaute, sehr lange Pfade. Im Zweifel wird nicht automatisch gesichert. Umbenannt wird über Git, nicht nur auf der Platte, weil Mac und Windows eine reine Änderung der Schreibweise sonst nicht bemerken.
 
@@ -290,16 +300,23 @@ Die Anwendung führt zusammen, ohne die Arbeitskopie anzufassen (Ergebnis des Ve
 Der Weg über einen angefangenen Zusammenführungs-Zustand von Git (drei Stände im Index) liefert dasselbe Ergebnis, macht aber eine geladene große Datei wieder zum Zeiger, auch nach einem Abbruch. Er wird deshalb nicht genutzt. Die Befehlsfolgen stehen in `docs/spikes/02-synchronisation.md`, Abschnitt 5.8 und 6. Die Anwendung erwartet genau einen gemeinsamen Ausgangsstand; bei zwei Rechnern und einem Zweig ist das immer so.
 
 - **Vorher:** Haben die drei Stände verschiedene Formatversionen, werden alle drei im Arbeitsspeicher auf die aktuelle Version umgerechnet.
-- **Modelldateien:** Die Funktion `merge3` des Fachkerns vergleicht je Objekt und Feld. Ändert nur eine Seite ein Feld, gilt diese Änderung. Ändern beide dasselbe Feld verschieden, ist das ein Konflikt. Gelöscht gegen geändert ist ein Konflikt.
-- **Was ein Feld ist:** `title`, `status`, `description` und bei Verknüpfungen `source` und `target` sind je ein Feld. In `props` ist jeder Schlüssel ein eigenes Feld, bei Objekten und Zuordnungen darin wieder jeder Schlüssel (`props.metrics.mass` und `props.metrics.cost` sind verschieden, ebenso die Lage zweier Knoten in einer Ansicht). Eine Größe mit Einheit und eine geordnete Liste sind unteilbar. Mengen (`variants`, `disciplines`) werden Element für Element zusammengeführt: Was eine Seite hinzufügt, kommt hinzu; was eine Seite entfernt, entfällt. Die Zähler der Kürzel nehmen das Maximum. Bei `review` gilt je Eintrag die jüngere Bestätigung.
+- **Modelldateien:** Die Funktion `merge3` des Fachkerns vergleicht je Objekt und Feld. Ändert nur eine Seite ein Feld, gilt diese Änderung. Ändern beide dasselbe Feld verschieden, ist das ein Konflikt. Gelöscht gegen geändert ist ein Konflikt. Ausnahmen: Ansichten und Verknüpfungen, deren Ende gelöscht wurde (beide unten).
+- **Was ein Feld ist:** `title`, `status`, `description` und bei Verknüpfungen `source` und `target` sind je ein Feld. In `props` ist jeder Schlüssel ein eigenes Feld, bei Objekten und Zuordnungen darin wieder jeder Schlüssel (`props.metrics.mass` und `props.metrics.cost` sind verschieden, ebenso die Lage zweier Knoten in einer Ansicht). Eine Größe mit Einheit und eine geordnete Liste sind unteilbar. Ebenso unteilbar sind Mengen, bei denen ein fehlendes Feld etwas anderes bedeutet als eine leere Menge: `variants` an Objekten und Verknüpfungen (fehlt heißt „gilt für alle“) und die Filter einer Ansicht (`relations`, `disciplines`, `layers`). Ändern beide Seiten ein solches Feld verschieden, ist das ein Konflikt; bei einer Ansicht gilt stattdessen die Regel für Ansichten unten. Element für Element zusammengeführt werden nur Mengen, bei denen „fehlt“ und „leer“ dasselbe heißen, etwa `props.disciplines` eines Elements: Was eine Seite hinzufügt, kommt hinzu; was eine Seite entfernt, entfällt. Beleg: Der Versuch 2 hat jede Liste unteilbar gebaut und so getestet (`docs/spikes/code/sync/src/merge3.ts`); die Regel „Element für Element“ für `variants` war nie getestet. Die Zähler der Kürzel nehmen das Maximum. Bei `review` gilt je Eintrag die jüngere Bestätigung.
+- **Ansichten:** Objekte vom Typ `view` lösen nie einen Konflikt aus. Haben beide Seiten dieselbe Stelle einer Ansicht verschieden geändert, gewinnt der spätere Sicherungspunkt. Hat eine Seite die Ansicht gelöscht, gilt das Löschen.
 - **Danach** läuft immer die Prüfung des Zusammenhangs über das ganze Modell, auch für Dateien, die nur eine Seite geändert hat:
-  - Eine Verknüpfung oder ein Verweis in einer Eigenschaft auf ein Objekt, das die andere Seite gelöscht hat, wird entfernt und gemeldet. Hier ist bekannt, dass das Ziel absichtlich gelöscht wurde (Entscheidung 36); anders als beim bloßen Laden, wo nichts entfernt wird.
-  - Haben beide Seiten dieselbe Verknüpfung angelegt (gleicher Typ, gleicher Ausgang, gleiches Ziel), bleibt die mit der kleineren `id`. Unterscheiden sich ihre Angaben, ist das ein Konflikt an dieser Verknüpfung.
+  - Eine Verknüpfung oder ein Verweis in einer Eigenschaft auf ein Objekt, das die andere Seite gelöscht hat, wird entfernt und gemeldet. Das gilt auch für eine Verknüpfung, die hier geändert wurde; es ist kein Konflikt. Hier ist bekannt, dass das Ziel absichtlich gelöscht wurde (Entscheidung 36); anders als beim bloßen Laden, wo nichts entfernt wird.
+  - Ausnahme: Würde eine Menge `variants` dadurch leer, dass die andere Seite eine Variante gelöscht hat, ist das ein Konflikt und kein stilles „gilt für alle“.
+  - Haben beide Seiten dieselbe Verknüpfung angelegt (gleicher Typ, gleicher Ausgang, gleiches Ziel; bei symmetrischen Typen in beliebiger Richtung) und überschneiden sich ihre Varianten (`01-datenschema.md`, Abschnitt 6), bleibt die mit der kleineren `id`. Unterscheiden sich ihre Angaben, ist das ein Konflikt an dieser Verknüpfung. Zwei solche Verknüpfungen mit getrennten Varianten bleiben beide.
+  - Beiseitegelegte, unlesbare Zeilen (`01-datenschema.md`, Abschnitt 3) werden als Text zusammengeführt: Jede verschiedene Zeile bleibt einmal erhalten.
   - Doppelte Kürzel werden umnummeriert (`01-datenschema.md`, Abschnitt 4).
   - Zwei übergeordnete Elemente oder ein Kreis sind ein Konflikt.
 - **Binärdateien:** Haben beide Seiten dieselbe Datei geändert, ist das ein Konflikt.
 - **In v0.1c:** Ohne Konflikt führt die Anwendung von selbst zusammen. Mit Konflikt hält sie an, und der Nutzer wählt für das ganze Projekt den Stand dieses oder des anderen Rechners (Entscheidung 29). Der andere Stand bleibt im Verlauf.
 - **Ab v0.4:** Auflösung je Feld, je Objekt und je Datei (eigene, andere, beide behalten).
+
+### Zurücksetzen auf einen früheren Sicherungspunkt
+
+Setzt der Nutzer ab v0.1c das ganze Projekt auf einen früheren Sicherungspunkt zurück, bleibt je Zähler der Kürzel der höhere Wert aus dem jetzigen und dem früheren Stand. So bekommt kein neues Objekt ein Kürzel, das im Verlauf schon ein anderes hatte (`01-datenschema.md`, Abschnitt 4).
 
 ### Anmeldung
 

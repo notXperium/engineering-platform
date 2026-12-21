@@ -40,20 +40,35 @@ Diese Gesetze gelten für zufällig erzeugte Modelle und zufällige Folgen von B
 | Lesen und wieder Schreiben einer streng geschriebenen Datei ergibt dieselben Bytes | v0.1a |
 | Die Reihenfolge der Zeilen und Felder in der Eingabe ändert die geschriebenen Bytes nicht | v0.1a |
 | Befehl, dann Undo ergibt bytegleich den Ausgangszustand, bis auf die Zähler der Kürzel. Undo, dann Redo ergibt den Zustand nach dem Befehl | v0.1a |
+| Zähler gehen nie zurück, auch nicht über Undo und Redo, in beliebiger Folge von Befehlen, Undo und Redo | v0.1a |
+| Undo nimmt nur die Felder zurück, die der Befehl geändert hat: Eine fremde Änderung an einem anderen Feld desselben Objekts bleibt nach Undo stehen. Ist ein Feld, das der Befehl geändert hat, inzwischen anders, lehnt Undo ab und ändert nichts | v0.1a |
 | Nach jeder Folge gültiger Befehle ist das Modell gültig: Schema eingehalten, keine Verknüpfung ins Leere, kein Kreis in `contains`, höchstens ein übergeordnetes Element, Kürzel eindeutig | v0.1a |
 | Ein abgelehnter Befehl ändert nichts | v0.1a |
 | Die Kopie der Oberfläche, aus Änderungssätzen nachgeführt, gleicht einem frischen Abzug | v0.1a |
 | Zusammenführen: ändert nur eine Seite, gewinnt diese Seite. Ändern beide dasselbe gleich, bleibt es so. Nicht überlappende Änderungen gehen nie verloren. Das Ergebnis hängt nicht davon ab, welcher Rechner zusammenführt | v0.1c |
 | Wiedererkennung von Dateien: nie eine falsche automatische Zuordnung | v0.1b |
 
+Neben dem Zufall gibt es feste Probefälle für die Schreibweise. Einer davon sind Schlüssel, die wie Zahlen aussehen: `{"10":1,"9":2}` ist die richtige Reihenfolge, `{"9":2,"10":1}` die falsche (`01-datenschema.md`, Abschnitt 3).
+
 ## 4. Probedaten
 
 | Probe | Ort | Zweck |
 | --- | --- | --- |
-| Beispielprojekt Tangara | `docs/handmodell/projekt/` | Maßstab für T3, T6, T8 und die Abnahme. Wird mit jeder Stufe um deren Typen erweitert |
+| Beispielprojekt Tangara | `docs/handmodell/projekt/` | Maßstab für T3, T6, T8 und die Abnahme. Wird mit jeder Stufe um deren Typen erweitert. Bleibt die Abbildung der Vorlage mit 60 Objekten und 110 Verknüpfungen; ergänzt ist nur, was an Zahl und Aussage nichts ändert: mindestens ein Zeichen außerhalb von ASCII und ein Zeilenumbruch in der Beschreibung einer eigenen Notiz |
+| Probeprojekt „Grenzfälle“ | `packages/testing/fixtures/edge-cases/`, legt AP2 an | Heikle Fälle der Schreibweise und des Modells, die das Beispielprojekt nicht zeigt. Für T3 (lesen und bytegleich wieder schreiben) und die Tests des Kerns. Inhalt siehe unten |
 | Großes Projekt | zur Laufzeit erzeugt, fester Startwert: 5.000 Objekte, 15.000 Verknüpfungen | T10 |
-| Kaputte Projekte | `packages/testing/fixtures/broken/` | Beschädigte Zeile, doppelte Kennung, Verknüpfung ins Leere, neuere Formatversion, halb geschriebene Datei |
+| Kaputte Projekte | `packages/testing/fixtures/broken/` | Beschädigte Zeile, doppelte Kennung, Verknüpfung ins Leere, neuere Formatversion, halb geschriebene Datei und die übrigen Fälle der Tabelle unten |
 | Migrationen | `packages/testing/fixtures/migrations/<von>-<nach>/` | Dateien vorher und nachher |
+
+**Probeprojekt „Grenzfälle“** (Auftrag an AP2, gilt ab v0.1a). Es ist gültig und enthält mindestens:
+
+- ein loses Element („noch nicht eingeordnet“),
+- eine Schnittstelle mit einem Ende,
+- einen Kenngrößen-Wert als Eigenanteil neben einem Gesamtwert, dazu Leistung und Kosten,
+- einen Varianten-Vermerk an einer Verknüpfung,
+- zwei Verknüpfungen zwischen denselben Objekten mit getrennten Varianten (`01-datenschema.md`, Abschnitt 6),
+- Umlaute und mehrzeiligen Text,
+- Schlüssel, die wie Zahlen aussehen (`01-datenschema.md`, Abschnitt 3).
 
 Die kaputten Projekte und was der Kern mit ihnen tun muss. Das Werkzeug `tools/handmodell-check` meldet alle diese Fälle; der Kern muss sie zusätzlich richtig behandeln:
 
@@ -64,7 +79,9 @@ Die kaputten Projekte und was der Kern mit ihnen tun muss. Das Werkzeug `tools/h
 | Unbekanntes Feld | Laden, erhalten, Befund |
 | Verknüpfung ins Leere | Verknüpfung isolieren, Befund |
 | Zwei übergeordnete Elemente, Kreis in `contains` | Die jüngste beteiligte Verknüpfung isolieren, Befund |
-| Doppelte Kennung, doppelte Verknüpfung | Die erste Zeile bzw. die mit der kleineren `id` gilt, die andere isolieren, Befund |
+| Doppelte Kennung in derselben Datei, doppelte Verknüpfung mit sich überschneidenden Varianten | Die erste Zeile bzw. die mit der kleineren `id` gilt, die andere isolieren, Befund |
+| Dieselbe Kennung in zwei verschiedenen Dateien | Beide Zeilen isolieren, Befund, Projekt öffnet |
+| Zeile des Wurzelelements beschädigt | Zeile isolieren. Das Projekt öffnet mit einem Ersatz für das Wurzelelement (gleiche Kennung, Titel des Projekts); der Aufbau bleibt erhalten. Befund der Stufe „Problem“ und Angebot, die letzte Sicherungskopie einzuspielen (`01-datenschema.md`, Abschnitt 3) |
 | Doppeltes Kürzel | Laden, Befund. Umnummeriert wird nur beim Zusammenführen |
 | Unerlaubte Beziehung (falsche Typen an den Enden) | Verknüpfung isolieren, Befund |
 | Zeilen in falscher Reihenfolge, CRLF, BOM | Laden ohne Befund. Die strenge Form entsteht beim nächsten Schreiben |
@@ -81,7 +98,7 @@ Für v0.1a lautet „Fertig, wenn“: Die Struktur des Beispielprojekts lässt s
 Der Test dazu:
 
 1. Die gebaute Anwendung startet mit leerem Datenverzeichnis.
-2. Ein Skript legt über die Oberfläche das Beispielprojekt an: Projekt, Elemente im Graph und in der Tabelle, Funktionen, Schnittstellen mit ihren Enden, Anforderungen, Notizen, Verknüpfungen. Es nutzt dabei jede Eingabeart mindestens einmal: Graph, Tabelle, Inspector, Befehlspalette, Tastatur.
+2. Ein Skript legt über die Oberfläche das Beispielprojekt an: Projekt, Elemente im Graph und in der Tabelle, Funktionen, Schnittstellen mit ihren Enden, Anforderungen, Notizen, Verknüpfungen. Es nutzt dabei jede Eingabeart mindestens einmal: Graph, Tabelle, Inspector, Befehlspalette, Tastatur. Danach legt es zusätzlich ein loses Element und eine Schnittstelle mit nur einem Ende an, prüft, dass die Prüfleiste beide als Befund zeigt, und löscht beide wieder. So bleibt die Prüfleiste bei der Abnahme nicht leer. Die Zähler der Kürzel stehen danach höher als im Beispielprojekt; sie gehören nicht zum Vergleich.
 3. Die Anwendung wird beendet und neu gestartet.
 4. Das Modell wird mit dem Beispielprojekt verglichen. Kennungen und Zeitpunkte unterscheiden sich naturgemäß; verglichen wird nach Kürzel, Titel, Status, Eigenschaften, Beschreibung und Verknüpfungen samt deren Angaben.
 
@@ -114,7 +131,7 @@ Vorschläge, gemessen am großen Projekt. Die Werte werden mit den ersten Messun
 | Systemgraph, erste Darstellung bei 500 sichtbaren Kästen | 1,5 s |
 | Automatische Anordnung von 500 sichtbaren Kästen, im Arbeiter | 2 s; das Fenster bleibt dabei bedienbar |
 
-Die Werte für den Systemgraph stammen aus dem Versuch 1 (`docs/spikes/01-graph-editor.md`). Zwei Hinweise dazu:
+Die Werte für den Systemgraph stammen aus dem Versuch 1 (`docs/spikes/01-graph-editor.md`). Drei Hinweise dazu:
 
 - Die Rechner von GitHub haben keine Grafikkarte. Die Grenzen für die Bildzeit werden auf Linux, Windows und dem Mac mit Apple-Chip geprüft. Auf einem Intel-Mac wird nicht gemessen: Der Nutzer hat einen Mac mit Apple-Chip (M3), und der Intel-Mac von GitHub zeigt ohnehin nur rund 30 Bilder je Sekunde.
 - Bildzeiten fallen auf Vielfache von 16,7 ms. Eine Grenze von 20 ms heißt: Im Normalfall fällt kein Bild aus. 33,4 ms heißt: Höchstens jedes zweite fällt aus.
@@ -127,21 +144,21 @@ Entscheidung des Nutzers (Freigabe, Punkt 10, Möglichkeit C, und Fragen F1 und 
 | Ort | Was | Wann |
 | --- | --- | --- |
 | Arbeitsverzeichnis des Agenten (Linux) | `pnpm check` und `pnpm test`: T1 bis T7, T9 | vor jedem Hochladen |
-| GitHub, Linux | dasselbe, dazu T8 | bei jedem Hochladen in einen Arbeitszweig |
-| GitHub, macOS | T1 bis T9 | bei jedem Zusammenführen in den Zweig der Stufe. Zusätzlich schon im Arbeitszweig, wenn ein Arbeitspaket etwas berührt, das sich auf dem Mac anders verhält: Dateien und Pfade, Fenster, Menüs, Tastenkürzel, Bau der Anwendung |
-| GitHub, Windows | T1 bis T9 | bei jedem Zusammenführen in den Zweig der Stufe |
+| GitHub, Linux | dasselbe, dazu T8 | bei jedem Hochladen in einen Arbeitszweig, zu dem ein Pull Request in den Zweig der Stufe offen ist. Ohne Pull Request startet nichts; so kostet das Sichern des Zwischenstands nichts |
+| GitHub, macOS | T1 bis T9 | vor jedem Zusammenführen in den Zweig der Stufe, auf genau dem Stand, der zusammengeführt wird: Die leitende Sitzung setzt am Pull Request das Etikett `voll`. Früher im Arbeitszweig, wenn ein Arbeitspaket etwas berührt, das sich auf dem Mac anders verhält |
+| GitHub, Windows | T1 bis T9 | wie macOS |
 | GitHub, alle drei | T10 und Bau der Testversion | vor jeder Testversion, und immer wenn der Nutzer eine Testversion verlangt |
 
 Regeln für den Verbrauch:
 
 1. **Der Mac geht vor.** Muss gespart werden, entfällt zuerst ein Lauf auf Windows oder Linux, nie der Mac-Lauf beim Zusammenführen.
-2. Jeder Auftrag hat eine Zeitgrenze (`timeout-minutes`). Ein neuer Lauf bricht den laufenden desselben Zweigs ab (`concurrency` mit `cancel-in-progress`).
+2. Jeder Auftrag hat eine Zeitgrenze (`timeout-minutes`). Ein neuer Lauf bricht den laufenden desselben Pull Requests ab (`concurrency` mit `cancel-in-progress`). Läufe starten am Pull Request (`pull_request`) und beim Hochladen in den Zweig `testversion`, sonst nie.
 3. Preise, Stand Dezember 2026: Linux 0,006, Windows 0,010, macOS 0,062 US-Dollar je Minute; 12 US-Dollar im Monat sind frei. Ein Bau der Testversion kostet rund 0,35 US-Dollar.
-4. Die leitende Sitzung rechnet am Ende jeder Stufe aus den Laufzeiten der Aufträge, was die Läufe gekostet haben, und trägt es in `docs/STATUS.md` ein. Ist der Freibetrag zu drei Vierteln verbraucht, meldet sie es dem Nutzer, damit er das Zahlungsmittel hinterlegen kann, bevor die Läufe anhalten. Die Abrechnung selbst kann eine Sitzung nicht einsehen.
+4. Die leitende Sitzung rechnet nach jedem Zusammenführen aus den Laufzeiten der Aufträge, was die Läufe im laufenden Monat gekostet haben (`tools/dev/ci-cost`), und trägt es in `docs/STATUS.md` ein. Ist der Freibetrag zu drei Vierteln verbraucht (9 US-Dollar), meldet sie es dem Nutzer, damit er das Zahlungsmittel hinterlegen kann, bevor die Läufe anhalten. Die Abrechnung selbst kann eine Sitzung nicht einsehen.
 5. Die Ausgabengrenze bei GitHub setzt der Nutzer (`docs/testversionen.md`, Abschnitt 6). Keine Sitzung verlässt sich darauf, dass sie gesetzt ist: Regel 2 gilt immer.
-6. Messungen, die viele Minuten auf dem Mac brauchen und keinen privaten Code enthalten, dürfen weiter in einem öffentlichen Wegwerf-Repository laufen, wo sie nichts kosten.
+6. Öffentliche Repositorys werden für dieses Vorhaben nicht mehr genutzt, auch nicht für Messungen: Der Nutzer will den Code nicht öffentlich haben (Freigabe, Punkt 10). Das Wegwerf-Repository der Stufe 0 wird nicht mehr gebraucht.
 
-Was die Tests im Monat kosten, ist erst mit v0.1a messbar. Die Schätzung der Architektur-Sitzung: In einem Monat mit viel Bauarbeit zwischen nichts und rund 15 US-Dollar über dem Freibetrag. Zahlen zum Bau der Testversion stehen in `docs/testversionen.md`.
+Was die Tests im Monat kosten, ist erst mit v0.1a messbar. Die Schätzung der Architektur-Sitzung: In einem Monat mit viel Bauarbeit zwischen nichts und rund 15 US-Dollar über dem Freibetrag. Zahlen zum Bau der Testversion stehen in `docs/testversionen.md`. Schätzung der Vorbereitung der Entwicklung vom 21.12.2026 für die ganze Stufe v0.1a: 15 bis 30 US-Dollar, gerechnet aus den Minutenpreisen und angenommenen Laufzeiten (`docs/arbeitsweise/README.md`, Abschnitt 7.7). Gemessen wird ab AP1.
 
 ## 8. Regeln
 

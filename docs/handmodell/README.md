@@ -52,6 +52,10 @@ Das Konzept nannte 30 bis 40 Objekte. Es sind 60 geworden, weil die Vorlage sons
 
 Inhalte des Modells sind englisch, wie die Vorlage und die Oberfläche.
 
+**Heikle Fälle der Schreibweise** (Prüfung nach Stufe 0, L15): Die Anforderung REQ-010 schreibt ihre Maße mit dem Malzeichen „×“ (Zeichen außerhalb von ASCII). Die Notiz „Netlist exports are older than the schematics“ hat einen Text in zwei Zeilen. An Zahl und Aussage ändert das nichts.
+
+**Systemgraph:** Der Knotenpunkt des I2C-Busses (IF-001) gehört zum Kasten des Geräts, weil seine Enden auf Hauptplatine und Frontplatine liegen. Er liegt in der freien Lücke zwischen beiden Platinen, nicht auf einem Unterkasten (Prüfung nach Stufe 0, L9). Die anderen vier Schnittstellen mit mehr als zwei Enden haben keine gespeicherte Lage; die Anwendung ordnet sie selbst an.
+
 ### Prüfen
 
 ```bash
@@ -61,6 +65,8 @@ node src/check.ts ../../docs/handmodell/projekt
 ```
 
 Erwartet: `Ergebnis: gueltig, in deterministischer Schreibweise.`
+
+Der Selbsttest des Werkzeugs (`node src/selftest.ts`, auch `pnpm test`) prüft, dass das Werkzeug absichtlich falsche Fälle wirklich meldet: Schlüssel, die wie Zahlen aussehen, doppelte Verknüpfungen je nach Varianten, die Währung in `project.json` und die Lage der Knotenpunkte.
 
 Die Dateien wurden aus der lesbaren Quelle `tools/handmodell-check/src/tangara.ts` erzeugt (`node src/build.ts`). Maßgeblich sind ab jetzt die Dateien in `projekt/`.
 

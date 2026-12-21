@@ -37,6 +37,7 @@ const quantity = z.strictObject({ basis: z.literal('total').optional(), unit: z.
 
 export interface Context {
   phases: ReadonlySet<string>;
+  currency: string; // project.json "currency", or DEFAULT_CURRENCY
 }
 
 function zodForProp(def: PropDef, ctx: Context): z.ZodType {
@@ -80,7 +81,9 @@ function zodForProp(def: PropDef, ctx: Context): z.ZodType {
               continue;
             }
             const unit = (entry as { unit?: string }).unit;
-            if (unit !== undefined && !(unit in metric.units)) {
+            // Cost has exactly one unit: the currency of the project.
+            const fits = key === 'cost' ? unit === ctx.currency : unit !== undefined && Object.hasOwn(metric.units, unit);
+            if (unit !== undefined && !fits) {
               issue.addIssue({ code: 'custom', message: `Einheit "${unit}" passt nicht zur Kenngroesse "${key}"` });
             }
           }
@@ -145,6 +148,8 @@ export const projectSchema = z.looseObject({
   root: id,
   phase: z.string().optional(),
   phases: z.array(z.strictObject({ id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/), title: singleLine(80) })).min(1),
+  // ISO 4217 code, three capital letters. Missing means DEFAULT_CURRENCY (EUR).
+  currency: z.string().regex(/^[A-Z]{3}$/, 'Waehrung muss ein Kuerzel aus drei Grossbuchstaben sein (ISO 4217)').optional(),
   modules: z
     .strictObject({ enabled: z.array(z.string()).min(1).optional(), hidden: z.array(z.string()).min(1).optional() })
     .optional(),
