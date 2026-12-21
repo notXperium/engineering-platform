@@ -382,6 +382,9 @@ importers:
       '@platform/store':
         specifier: workspace:*
         version: link:../store
+      handmodell-check:
+        specifier: workspace:*
+        version: link:../../tools/handmodell-check
 
   packages/texts: {}
 

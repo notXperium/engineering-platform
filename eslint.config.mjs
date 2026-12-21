@@ -2,6 +2,8 @@ import tseslint from 'typescript-eslint';
 
 const environments = ['pure', 'node', 'web', 'preload', 'test'];
 const testFiles = ['**/*.test.ts', '**/*.test.tsx'];
+/** Tests can also stand in the suites that several packages share. */
+const filesWithTests = [...testFiles, 'packages/testing/src/**', 'apps/desktop/e2e/**'];
 
 /** Switching a test off: it.skip, describe.only, it.concurrent.skip, test['skip'], xit, ... */
 const switchedOffTest = 'skip|only|todo|skipIf|runIf|fails';
@@ -22,10 +24,24 @@ const noDefaultExport = {
 };
 
 /** Texts of the user interface stand in packages/texts (CLAUDE.md, section 6). */
+const textInBraces = [
+  'Literal[value=/[A-Za-z]/]',
+  'TemplateLiteral:has(> TemplateElement[value.raw=/[A-Za-z]/])',
+].join(', ');
+const shownAttribute =
+  'JSXAttribute[name.name=/^(title|alt|label|placeholder|aria-label|aria-description)$/]';
 const textsInComponents = [
   'JSXText[value=/[A-Za-z]/]',
-  'JSXAttribute[name.name=/^(title|alt|label|placeholder|aria-label|aria-description)$/] > Literal',
+  `:matches(JSXElement, JSXFragment, ${shownAttribute}) > JSXExpressionContainer > :matches(${textInBraces})`,
+  `${shownAttribute} > Literal`,
 ].map((selector) => ({ selector, message: 'Texts come from packages/texts.' }));
+
+/** Names behind which every global name can be reached. */
+const globalObjects = ['globalThis', 'global', 'window', 'self'];
+const forbidGlobals = (/** @type {string} */ message, /** @type {string[]} */ ...names) => [
+  'error',
+  ...[...names, ...globalObjects].map((name) => ({ name, message })),
+];
 
 export default tseslint.config(
   {
@@ -79,7 +95,7 @@ export default tseslint.config(
     rules: { 'no-restricted-syntax': ['error', noDefaultExport, ...textsInComponents] },
   },
   {
-    files: testFiles,
+    files: filesWithTests,
     rules: { 'no-restricted-syntax': ['error', noDefaultExport, ...switchedOffTests] },
   },
   {
@@ -93,15 +109,48 @@ export default tseslint.config(
     files: ['packages/core/src/**', 'packages/modules/*/src/{model,engine}/**'],
     ignores: testFiles,
     rules: {
-      'no-restricted-globals': [
-        'error',
-        ...['Date', 'Temporal', 'crypto', 'performance', 'setTimeout', 'setInterval'].map(
-          (name) => ({ name, message: 'Clock and chance come through a port.' }),
-        ),
-      ],
+      'no-restricted-globals': forbidGlobals(
+        'Clock and chance come through a port.',
+        'Date',
+        'Temporal',
+        'crypto',
+        'performance',
+        'setTimeout',
+        'setInterval',
+      ),
       'no-restricted-properties': [
         'error',
         { object: 'Math', property: 'random', message: 'Chance comes through a port.' },
+      ],
+    },
+  },
+  {
+    // The types of Node are known here only because of "store".
+    files: ['packages/host/src/**'],
+    ignores: testFiles,
+    rules: {
+      'no-restricted-globals': forbidGlobals(
+        'The service reaches Node through "store" or through what apps/desktop gives it.',
+        'process',
+        'Buffer',
+        'require',
+        'module',
+        'setTimeout',
+        'setInterval',
+        'setImmediate',
+        'fetch',
+        'console',
+      ),
+    },
+  },
+  {
+    // Every other rule, tsconfig/ and the import boundaries look at .ts and .tsx.
+    files: ['**/*.{mts,cts,jsx}', '{packages,apps}/**/src/**/*.{js,mjs,cjs}'],
+    extends: [tseslint.configs.base],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        { selector: 'Program', message: 'Source files end in .ts or .tsx.' },
       ],
     },
   },

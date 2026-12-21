@@ -1,4 +1,4 @@
-import { appName } from '../../packages/texts/src/app-name.ts';
+import { appName } from '@platform/texts';
 
 const machineName = appName.toLowerCase();
 
@@ -9,7 +9,6 @@ const machineName = appName.toLowerCase();
 export default {
   appId: `com.example.${machineName}`,
   productName: appName,
-  executableName: machineName,
   // Names of the folder for the data of the user and of the installation.
   extraMetadata: { name: machineName, productName: appName },
   directories: { output: 'dist', buildResources: 'resources' },
@@ -38,7 +37,8 @@ export default {
     gatekeeperAssess: false,
     notarize: false,
   },
-  win: { target: [{ target: 'nsis', arch: ['x64'] }] },
+  // On Windows and Linux the program has the plain name, on a Mac the real one.
+  win: { executableName: machineName, target: [{ target: 'nsis', arch: ['x64'] }] },
   nsis: { oneClick: true, perMachine: false },
-  linux: { target: ['dir'], category: 'Development' },
+  linux: { executableName: machineName, target: ['dir'], category: 'Development' },
 };

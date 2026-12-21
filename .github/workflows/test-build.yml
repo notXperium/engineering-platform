@@ -74,6 +74,13 @@ jobs:
       - name: Install and start the application
         if: runner.os == 'Windows'
         run: pnpm --filter @platform/desktop installer-test
+      # The file system of a Mac hides a wrong upper or lower case, the archive does not.
+      - name: Check the name in the archive
+        if: runner.os == 'macOS'
+        run: |
+          name="$(node --input-type=module --eval \
+            'import { appName } from "./packages/texts/src/app-name.ts"; console.log(appName)')"
+          unzip -Z1 apps/desktop/dist/*.zip | grep -xF "$name.app/Contents/MacOS/$name"
       - name: Attach to the draft
         run: |
           shopt -s nullglob
@@ -84,14 +91,16 @@ jobs:
   clean-up:
     name: Remove drafts that are no longer needed
     needs: [draft, build]
-    if: ${{ !cancelled() && needs.draft.result == 'success' }}
+    if: always()
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     permissions:
       contents: write
     steps:
-      # After a complete build all older drafts go, after a failed one its own.
+      # After a complete build all older drafts go. If the build failed or a newer
+      # run has stopped it, its own draft goes.
       - name: Remove drafts
+        shell: bash
         run: |
           if [ "$BUILD" = success ]; then condition='!='; else condition='=='; fi
           gh api --paginate "repos/$GITHUB_REPOSITORY/releases" --jq \

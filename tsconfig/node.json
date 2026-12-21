@@ -6,6 +6,8 @@
     "types": ["node", "../apps/desktop/node_modules/electron"]
   },
   "include": [
+    // "host" uses no Node itself, but "store", which does.
+    "../packages/host/src",
     "../packages/store/src",
     "../packages/artifacts/src",
     "../packages/vcs/src",

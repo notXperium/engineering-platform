@@ -1,4 +1,5 @@
-import { execFileSync } from 'node:child_process';
+import { getFromGitHub, readAll } from './github.ts';
+import type { Get } from './github.ts';
 
 // Files that say how the work is checked. A pull request may change them only
 // with the label "regeln", which the leading session sets.
@@ -7,10 +8,12 @@ const label = 'regeln';
 const protectedPaths: readonly RegExp[] = [
   /^\.github\//,
   /^\.claude\//,
-  /^CLAUDE\.md$/,
+  /(^|\/)CLAUDE\.md$/,
+  /^\.mcp\.json$/,
   /^docs\/architecture\//,
   // "pnpm check", "pnpm test", their settings and the tests that guard them
-  /^tools\/(checks|dev)\//,
+  /^tools\/(checks|dev|handmodell-check)\//,
+  /^apps\/desktop\/scripts\//,
   /^package\.json$/,
   /^pnpm-workspace\.yaml$/,
   /^\.gitattributes$/,
@@ -43,26 +46,28 @@ export function judge(
     : { passed: false, text: `Protected files are changed without the label "${label}":\n${list}` };
 }
 
-function read(address: string, filter: string): string[] {
-  const output = execFileSync('gh', ['api', '--paginate', address, '--jq', filter], {
-    encoding: 'utf8',
-    maxBuffer: 2 ** 28,
-  });
-  return output.split('\n').filter((line) => line !== '');
+/** A renamed file counts with its old name, too. */
+export function changedFiles(get: Get, repository: string, number: string): string[] {
+  const entries = readAll(
+    get,
+    `repos/${repository}/pulls/${number}/files`,
+    (page) => page as { filename: string; previous_filename?: string }[],
+  );
+  return entries.flatMap(({ filename, previous_filename: before }) =>
+    before === undefined ? [filename] : [filename, before],
+  );
 }
 
 // Usage: node tools/dev/protected-files.ts <owner/name> <number of the pull request>
 if (import.meta.main) {
   const [repository, number] = process.argv.slice(2);
   if (!repository || !number) throw new Error('Repository and number are missing');
-  const base = `repos/${repository}`;
-  // A renamed file counts with its old name, too.
-  const files = read(
-    `${base}/pulls/${number}/files?per_page=100`,
-    '.[] | .filename, (.previous_filename // empty)',
-  );
-  const labels = read(`${base}/issues/${number}/labels?per_page=100`, '.[].name');
-  const { passed, text } = judge(files, labels);
+  const labels = readAll(
+    getFromGitHub,
+    `repos/${repository}/issues/${number}/labels`,
+    (page) => page as { name: string }[],
+  ).map(({ name }) => name);
+  const { passed, text } = judge(changedFiles(getFromGitHub, repository, number), labels);
   console.log(text);
   if (!passed) process.exitCode = 1;
 }

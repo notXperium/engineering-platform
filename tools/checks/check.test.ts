@@ -18,14 +18,39 @@ const violations = [
   ['skip.test.ts', 'packages/core/src/model', 'Tests are not switched off'],
   ['only.test.ts', 'packages/core/src/model', 'Tests are not switched off'],
   ['skip-option.test.ts', 'packages/core/src/model', 'Tests are not switched off'],
+  ['skip-in-shared-suite.ts', 'packages/testing/src', 'Tests are not switched off'],
+  ['other-ending.mts', 'packages/ui/src', 'Source files end in .ts or .tsx'],
+  ['other-ending.cts', 'packages/ui/src', 'Source files end in .ts or .tsx'],
+  ['plain-javascript.js', 'packages/core/src/model', 'Source files end in .ts or .tsx'],
+  ['settings-over-lines.ts', 'packages/ui/src', 'settings for ESLint in a file'],
+  ['disable-for-whole-file.ts', 'packages/ui/src', 'settings for ESLint in a file'],
+  ['text-in-braces.tsx', 'packages/ui/src', 'Texts come from packages/texts'],
+  ['text-in-backticks.tsx', 'packages/ui/src', 'Texts come from packages/texts'],
+  ['label-in-braces.tsx', 'packages/ui/src', 'Texts come from packages/texts'],
   ['text-in-component.tsx', 'packages/ui/src', 'Texts come from packages/texts'],
   ['clock.ts', 'packages/core/src/engine', 'Clock and chance come through a port'],
+  ['clock-by-global-object.ts', 'packages/core/src/engine', 'Clock and chance come through a port'],
+  ['host-uses-node.ts', 'packages/host/src', 'The service reaches Node through "store"'],
+  [
+    'relative-import-leaves-package.ts',
+    'packages/modules/kernel/src/ui',
+    'packages-import-each-other-by-name',
+  ],
   ['core-imports-node.ts', 'packages/core/src/model', 'core-imports-only-what-it-may'],
   [
     'module-imports-module.ts',
     'packages/modules/requirements/src/model',
     'module/model-imports-only-what-it-may',
   ],
+] as const;
+
+/** What the rules must let through: [file in "allowed", its path in the repository]. */
+const allowed = [
+  ['disable-with-reason.ts', 'packages/ui/src/disable-with-reason.ts'],
+  // The service uses "store", and "store" uses Node.
+  ['store-uses-node.ts', 'packages/store/src/index.ts'],
+  ['host-uses-store.ts', 'packages/host/src/uses-store.ts'],
+  ['testing-uses-reference-schema.ts', 'packages/testing/src/reference-schema.ts'],
 ] as const;
 
 let copy: RepositoryCopy;
@@ -46,11 +71,10 @@ afterAll(() => {
 });
 
 describe('pnpm check', { timeout: 180_000 }, () => {
-  it('passes on the repository, also with an "eslint-disable" that gives a reason', () => {
-    cpSync(
-      path.join(fixtures, 'allowed-disable.ts'),
-      path.join(copy.folder, 'packages/ui/src/allowed-disable.ts'),
-    );
+  it('passes on the repository, also with everything that is allowed', () => {
+    for (const [file, place] of allowed) {
+      cpSync(path.join(fixtures, 'allowed', file), path.join(copy.folder, place));
+    }
     const { status, output } = check();
     expect(output).not.toContain('FAILED');
     expect(status).toBe(0);

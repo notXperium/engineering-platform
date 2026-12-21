@@ -48,7 +48,7 @@ export function copyRepository(): RepositoryCopy {
 
   const manifests = files
     .split('\0')
-    .filter((file) => /^(apps|packages)\/.*package\.json$/.test(file));
+    .filter((file) => /^(apps|packages|tools)\/.*package\.json$/.test(file));
   const packages = new Map(
     manifests.map((file) => [nameIn(path.join(root, file)), path.dirname(path.join(folder, file))]),
   );
@@ -85,6 +85,7 @@ export function linkFolder(target: string, place: string): void {
   symlinkSync(target, place, 'junction');
 }
 
-function nameIn(manifest: string): string {
+/** The name of the package with this package.json. */
+export function nameIn(manifest: string): string {
   return (JSON.parse(readFileSync(manifest, 'utf8')) as { name: string }).name;
 }

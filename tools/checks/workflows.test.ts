@@ -59,3 +59,23 @@ it('checks run on Linux, with the label "voll" on macOS and Windows as well', ()
     `contains(github.event.pull_request.labels.*.name, 'voll') && fromJSON('["ubuntu-24.04", "macos-15", "windows-2025"]') || fromJSON('["ubuntu-24.04"]')`,
   );
 });
+
+describe('test-build.yml', () => {
+  const text = workflows.find(({ name }) => name === 'test-build.yml')?.text ?? '';
+  const cleanUp = jobs(text).find((job) => job.includes('clean-up:')) ?? '';
+
+  it('removes its own draft even if a newer run stops it', () => {
+    expect(cleanUp).toMatch(/^ {4}if: always\(\)$/m);
+  });
+
+  it('fails if it cannot list the drafts', () => {
+    // GitHub adds "-o pipefail" only where the shell is named.
+    expect(cleanUp).toMatch(/^ {8}shell: bash$/m);
+  });
+
+  it('looks for the name of the application in the archive for the Mac', () => {
+    const build = jobs(text).find((job) => job.includes('  build:')) ?? '';
+    expect(build).toContain('packages/texts/src/app-name.ts');
+    expect(build).toContain('.app/Contents/MacOS/');
+  });
+});

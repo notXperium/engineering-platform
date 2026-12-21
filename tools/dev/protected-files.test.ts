@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { judge, protectedAmong } from './protected-files.ts';
+import { changedFiles, judge, protectedAmong } from './protected-files.ts';
 
 describe('the protected files', () => {
   it.each([
@@ -24,6 +24,10 @@ describe('the protected files', () => {
     'tools/checks/check.ts',
     'tools/dev/protected-files.ts',
     'tools/dev/git-remote.sh',
+    'tools/handmodell-check/src/check.ts',
+    'apps/desktop/scripts/self-test.ts',
+    'packages/core/CLAUDE.md',
+    '.mcp.json',
   ])('contain %s', (file) => {
     expect(protectedAmong([file])).toEqual([file]);
   });
@@ -46,6 +50,37 @@ describe('the protected files', () => {
       .filter((file) => file !== '' && !file.includes('/'));
     const free = files.filter((file) => protectedAmong([file]).length === 0);
     expect(free).toEqual(['.gitignore', 'README.md', 'pnpm-lock.yaml']);
+  });
+});
+
+describe('the changed files of a pull request', () => {
+  /** Answers like GitHub: at most 100 entries a page, the rest on further pages. */
+  function gitHubWith(entries: readonly object[]): (address: string) => unknown {
+    return (address) => {
+      const { pathname, searchParams } = new URL(address, 'https://api.github.test');
+      expect(pathname).toBe('/repos/owner/name/pulls/7/files');
+      const size = Math.min(Number(searchParams.get('per_page') ?? 30), 100);
+      const page = Number(searchParams.get('page') ?? 1);
+      return entries.slice((page - 1) * size, page * size);
+    };
+  }
+  const plain = Array.from({ length: 100 }, (_, index) => ({ filename: `docs/${String(index)}` }));
+
+  it('include those on the second page', () => {
+    const files = changedFiles(
+      gitHubWith([...plain, { filename: 'CLAUDE.md' }]),
+      'owner/name',
+      '7',
+    );
+    expect(files).toHaveLength(101);
+    expect(judge(files, []).passed).toBe(false);
+  });
+
+  it('include the old name of a renamed file', () => {
+    const renamed = { filename: 'docs/old-rules.md', previous_filename: 'CLAUDE.md' };
+    const files = changedFiles(gitHubWith([renamed]), 'owner/name', '7');
+    expect(files).toEqual(['docs/old-rules.md', 'CLAUDE.md']);
+    expect(judge(files, []).passed).toBe(false);
   });
 });
 

@@ -9,7 +9,6 @@
     "../packages/extension-api/src/model",
     "../packages/extension-api/src/engine",
     "../packages/extension-api/src/host",
-    "../packages/host/src",
     "../packages/texts/src",
     "../packages/modules/*/src/model",
     "../packages/modules/*/src/engine",

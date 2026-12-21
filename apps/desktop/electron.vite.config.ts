@@ -4,6 +4,8 @@ import { defineConfig } from 'electron-vite';
 export default defineConfig({
   main: {
     build: {
+      // The packaged application has no node_modules; everything is bundled.
+      externalizeDeps: false,
       rolldownOptions: {
         input: { index: 'src/main/index.ts', service: 'src/service/index.ts' },
       },
@@ -11,6 +13,7 @@ export default defineConfig({
   },
   preload: {
     build: {
+      externalizeDeps: false,
       rolldownOptions: {
         input: { index: 'src/preload/index.ts' },
         // A preload script in the sandbox must be CommonJS.

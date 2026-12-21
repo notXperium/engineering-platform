@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { report, usageOf } from './ci-cost.ts';
+import { report, runsOf, usageOf } from './ci-cost.ts';
 import type { Job } from './ci-cost.ts';
 
 function job(label: string, seconds: number, conclusion = 'success'): Job {
@@ -37,6 +37,40 @@ describe('usageOf', () => {
     };
     const jobs = [job('macos-15', 30, 'failure'), job('macos-15', 30, 'skipped'), running];
     expect(usageOf(jobs)).toMatchObject({ minutes: { macos: 1 }, running: 1 });
+  });
+});
+
+describe('runsOf', () => {
+  /** Answers like GitHub, which serves at most 1,000 runs for one question. */
+  function gitHubWith(perDay: number): (address: string) => unknown {
+    return (address) => {
+      const { searchParams } = new URL(address, 'https://api.github.test');
+      const [from = '', to = ''] = (searchParams.get('created') ?? '').split('..');
+      const days = (Date.parse(to) - Date.parse(from)) / 86_400_000 + 1;
+      const first = Date.parse(from) / 1000;
+      const page = Number(searchParams.get('page') ?? 1);
+      const served = Math.min(days * perDay, 1000);
+      const ids = Array.from({ length: served }, (_, index) => ({ id: first + index }));
+      return {
+        total_count: days * perDay,
+        workflow_runs: ids.slice((page - 1) * 100, page * 100),
+      };
+    };
+  }
+
+  it('finds every run of a month with more than 1,000', () => {
+    const runs = runsOf(gitHubWith(50), 'owner/name', '2026-12', '2026-12-31');
+    expect(new Set(runs).size).toBe(31 * 50);
+  });
+
+  it('asks for no day after today', () => {
+    expect(runsOf(gitHubWith(1), 'owner/name', '2026-12', '2026-12-03')).toHaveLength(3);
+  });
+
+  it('fails if one day has more runs than GitHub serves', () => {
+    expect(() => runsOf(gitHubWith(1001), 'owner/name', '2026-12', '2026-12-01')).toThrow(
+      'GitHub serves only 1000 of 1001 runs on 2026-12-01',
+    );
   });
 });
 

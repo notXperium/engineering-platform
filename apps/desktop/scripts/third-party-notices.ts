@@ -17,12 +17,15 @@ const requiredLines: Readonly<Record<string, string>> = {
 
 const desktop = path.resolve(import.meta.dirname, '..');
 
-/** Everything the packages of the application use at run time, plus Electron. */
-export function shippedPackages(): ShippedPackage[] {
+/**
+ * What apps/desktop and the packages of the application name as "dependencies",
+ * plus Electron. An import rule sees to it that nothing else is shipped.
+ */
+export function shippedPackages(folder: string = desktop): ShippedPackage[] {
   const output = execFileSync(
-    'pnpm --filter "@platform/desktop^..." licenses list --prod --json',
+    'pnpm --filter "@platform/desktop..." licenses list --prod --json',
     // The shell finds "pnpm.cmd" on Windows. The command is a constant.
-    { cwd: desktop, encoding: 'utf8', shell: true },
+    { cwd: folder, encoding: 'utf8', shell: true },
   );
   const byLicense = JSON.parse(output) as Record<
     string,
@@ -33,7 +36,7 @@ export function shippedPackages(): ShippedPackage[] {
       versions.map((version, index) => ({ name, version, license, folder: paths[index] ?? '' })),
     ),
   );
-  const electron = path.join(desktop, 'node_modules/electron');
+  const electron = path.join(folder, 'node_modules/electron');
   const { version } = JSON.parse(readFileSync(path.join(electron, 'package.json'), 'utf8')) as {
     version: string;
   };

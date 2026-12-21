@@ -1,4 +1,6 @@
 import { execFileSync } from 'node:child_process';
+import { getFromGitHub, readAll } from './github.ts';
+import type { Get } from './github.ts';
 
 /** US dollars per minute, December 2026 (05-teststrategie.md, section 7, rule 3). */
 const prices = { linux: 0.006, windows: 0.01, macos: 0.062 } as const;
@@ -69,15 +71,32 @@ export function report(month: string, usage: Usage, runs: number, isPrivate: boo
   ].join('\n');
 }
 
-function read(address: string, filter: string): unknown[] {
-  const output = execFileSync('gh', ['api', '--paginate', address, '--jq', filter], {
-    encoding: 'utf8',
-    maxBuffer: 2 ** 28,
-  });
-  return output
-    .split('\n')
-    .filter((line) => line !== '')
-    .map((line): unknown => JSON.parse(line));
+/**
+ * The runs of a month up to today, as their numbers. Day by day, because GitHub
+ * serves at most 1,000 runs for one question.
+ */
+export function runsOf(get: Get, repository: string, month: string, today: string): number[] {
+  const [year = 0, number = 0] = month.split('-').map(Number);
+  const length = new Date(Date.UTC(year, number, 0)).getUTCDate();
+  return Array.from({ length }, (_, index) => `${month}-${String(index + 1).padStart(2, '0')}`)
+    .filter((day) => day <= today)
+    .flatMap((day) => {
+      let total = 0;
+      const address = `repos/${repository}/actions/runs?created=${day}..${day}`;
+      const runs = readAll(get, address, (page) => {
+        const { total_count, workflow_runs } = page as {
+          total_count: number;
+          workflow_runs: { id: number }[];
+        };
+        total = Math.max(total, total_count);
+        return workflow_runs;
+      });
+      if (runs.length < total || runs.length >= 1000) {
+        const counts = `${String(runs.length)} of ${String(total)}`;
+        throw new Error(`GitHub serves only ${counts} runs on ${day}; the sum would be too low`);
+      }
+      return runs.map(({ id }) => id);
+    });
 }
 
 /** "owner/name" of the repository this working directory belongs to. */
@@ -91,20 +110,15 @@ function repository(): string {
 if (import.meta.main) {
   const month = process.argv[2] ?? new Date().toISOString().slice(0, 7);
   if (!/^\d{4}-\d{2}$/.test(month)) throw new Error('The month has the form YYYY-MM');
-  const base = `repos/${repository()}`;
-  const [isPrivate] = read(base, '.private') as boolean[];
-  const last = new Date(Date.UTC(Number(month.slice(0, 4)), Number(month.slice(5)), 0));
-  const created = `${month}-01..${last.toISOString().slice(0, 10)}`;
-  const runs = read(
-    `${base}/actions/runs?per_page=100&created=${created}`,
-    '.workflow_runs[].id',
-  ) as number[];
-  const jobs = runs.flatMap(
-    (run) =>
-      read(
-        `${base}/actions/runs/${String(run)}/jobs?per_page=100&filter=all`,
-        '.jobs[] | {labels, conclusion, started_at, completed_at}',
-      ) as Job[],
+  const name = repository();
+  const { private: isPrivate } = getFromGitHub(`repos/${name}`) as { private: boolean };
+  const runs = runsOf(getFromGitHub, name, month, new Date().toISOString().slice(0, 10));
+  const jobs = runs.flatMap((run) =>
+    readAll(
+      getFromGitHub,
+      `repos/${name}/actions/runs/${String(run)}/jobs?filter=all`,
+      (page) => (page as { jobs: Job[] }).jobs,
+    ),
   );
-  console.log(report(month, usageOf(jobs), runs.length, isPrivate ?? true));
+  console.log(report(month, usageOf(jobs), runs.length, isPrivate));
 }

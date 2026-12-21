@@ -38,6 +38,8 @@ const protocol = '^packages/protocol/src/';
 const store = '^packages/store/src/';
 const texts = '^packages/texts/src/';
 const ui = '^packages/ui/src/';
+/** The reference schema of stage 0, which only "testing" passes on to tests. */
+const referenceSchema = '^tools/handmodell-check/src/schema[.]ts$';
 
 /**
  * @type {{
@@ -93,8 +95,22 @@ const areas = [
   {
     name: 'testing',
     files: '^packages/testing/src/',
-    mayImport: ['^packages/testing/src/', core, protocol, store, libraries, testTools],
+    mayImport: ['^packages/testing/src/', core, protocol, store, testTools, referenceSchema],
     mayUseNode: true,
+  },
+  {
+    // What runs in the window. "shared" belongs to it because the window imports it.
+    name: 'window',
+    files: '^apps/desktop/src/(renderer|shared)/',
+    mayImport: [
+      '^apps/desktop/src/(renderer|shared)/',
+      ui,
+      texts,
+      protocol,
+      coreModel,
+      extensionApi,
+      '^packages/(modules|integrations)/[^/]+/src/(model|ui)/',
+    ],
   },
 ];
 
@@ -155,6 +171,30 @@ forbidden.push(
     severity: 'error',
     from: { path: '^(packages|apps)/' },
     to: { dependencyTypes: ['npm-no-pkg', 'npm-unknown'], pathNot: testTools },
+  },
+  {
+    name: 'packages-import-each-other-by-name',
+    comment: 'A relative import would go past the "exports" of the other package.',
+    severity: 'error',
+    from: { path: '^(packages/(?:(?:modules|integrations)/)?[^/]+|apps/[^/]+)/' },
+    to: { dependencyTypes: ['local'], pathNot: '^$1/' },
+  },
+  {
+    name: 'shipped-code-uses-only-dependencies',
+    comment: 'The list of licences leaves out what stands under "devDependencies".',
+    severity: 'error',
+    from: { path: ['^apps/desktop/src/', '^packages/(?!testing/)'], pathNot: testFile },
+    to: {
+      dependencyTypes: ['npm-dev'],
+      dependencyTypesNot: ['type-only'],
+      pathNot: '(^|/)node_modules/electron/',
+    },
+  },
+  {
+    name: 'only-testing-uses-tools',
+    severity: 'error',
+    from: { path: '^(packages|apps)/', pathNot: '^packages/testing/src/' },
+    to: { path: '(^|/)tools/' },
   },
   {
     name: 'nobody-imports-tests',
