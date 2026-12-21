@@ -99,7 +99,7 @@ Das Dokument: https://claude.ai/artifact/KXpGQxxjer7CjJpM3kncBo (Kennung `9611f0
 
 | Was | Stand |
 | --- | --- |
-| Abschnitt „Gestaltung“ durch „Designkonzept“ ersetzen, mit den Unterabschnitten 1 bis 21 | offen |
+| Abschnitt „Gestaltung“ durch „Designkonzept“ ersetzen, mit den Unterabschnitten 1 bis 21 | begonnen am 21.12.2026 (Revision 427): „Gestaltung“ ist ersetzt durch „## Designkonzept“ mit Einleitung und 37 Platzhaltern („Designkonzept, Teil n von 37: …“); Teil 1 ist gefüllt. Jeder Platzhalter wird durch den im Platzhalter genannten Abschnitt aus `docs/design.md` ersetzt, wörtlich, Überschriften eine Stufe tiefer (`##` wird `###`), ohne die Zeilen `<!-- ERZEUGT … -->`. Kennung des Platzhalters n: `mv1t47gc0q3.` gefolgt von 245451 + n. Drei Agenten füllen die Teile 2 bis 37; danach vergleicht die Sitzung den Export des Dokuments mit `docs/design.md` |
 | Neue Zeilen in der Tabelle „Entscheidungen“ (ab Nr. 73, aus „Entscheidungen des Nutzers“ unten) | offen |
 | Tabelle „Stand“: Zeile „Design-Sitzung“ | offen (Schritt 6) |
 | „Noch offen im Konzept“: das Design streichen | offen (Schritt 6) |
