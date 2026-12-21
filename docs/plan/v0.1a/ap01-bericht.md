@@ -3,14 +3,24 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/01-fundament` |
-| Geprüfter Commit | `be72976` (danach nur noch dieser Bericht) |
-| Basis | `stufe-v0.1a` bei `72231bb`, zusammengeführt mit `c3aad71` |
-| Runde | 1 |
+| Geprüfter Commit | `cac2822` (danach nur noch dieser Bericht) |
+| Basis | `stufe-v0.1a` bei `72231bb`, zusammengeführt mit `ed96193` |
+| Runde | 2 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag `high`, aus eigenen Angaben nicht ablesbar |
+
+## Runde 2
+
+| Befund | Geändert | Belegt durch |
+| --- | --- | --- |
+| A, G | `tools/checks/lint.ts` sucht nicht mehr selbst im Text. ESLint nennt die Kommentare, die es als Einstellung liest; jeder davon muss mit `eslint-disable-line` oder `eslint-disable-next-line` beginnen, einen Regelnamen und nach dem ersten ` -- ` einen Grund haben. Lässt sich eine Datei nicht lesen, scheitert die Prüfung. Folge: Auch `/* global … */` und `/* exported … */` scheitern, denn ESLint liest sie als Einstellung | `check.test.ts` mit den drei Proben `settings-with-allowed-words.ts`, `disable-file-with-allowed-words.ts`, `disable-without-rule-name.ts` in `fixtures/violations/`; erlaubt: `comment-about-eslint.ts` in `fixtures/allowed/` |
+| B | `only-testing-uses-tools` meint nur `tools/` im Wurzelordner | `check.test.ts`: `uses-tool-of-the-package.ts` bindet `./tools/select.ts` im eigenen Paket ein und besteht; `imports.test.ts` belegt weiter das Verbot |
+| F | Abschnitt 9 berichtigt: keine Ausnahme für `.skip` | – |
+
+Beide Tests waren vor der Behebung rot. Nicht behoben, wie entschieden: C, D, E. Zu D: Die Sperre beim Ausführen umgeht auch `--reporter` auf der Befehlszeile, nicht nur `-t`, wie unten in Runde 1 steht.
 
 ## Runde 1
 
-Alle Befunde, die der Auftrag verlangt, sind geschlossen. Zu jedem gab es zuerst ein Beispiel oder einen Test, der rot war. Die Befunde 12 und 16 sind nur so weit geprüft, wie es ohne den Ablauf „Test build“ geht.
+Alle Befunde, die der Auftrag verlangt, sind geschlossen. Zu jedem gab es zuerst ein Beispiel oder einen Test, der rot war. Die Befunde 12 und 16 hat die Leitung danach im Ablauf „Test build“ gesehen.
 
 | Befund | Geändert | Belegt durch |
 | --- | --- | --- |
@@ -48,13 +58,13 @@ Die Ordner der Nutzerdaten folgen aus `productName`; gesehen habe ich nur den au
 
 ## 1. Ergebnis
 
-AP1 ist nach Runde 1 fertig bis auf das, was die Leitung mit dem nächsten Bau der Testversion prüft (Befunde 12 und 16). Der volle Lauf auf Linux, macOS und Windows ist auf `be72976` grün.
+AP1 ist nach Runde 2 fertig. Der volle Lauf auf Linux, macOS und Windows ist auf `cac2822` grün. Die Befunde 12 und 16 hat die Leitung im echten Lauf gesehen (Testversion 3).
 
 ## 2. Abnahmepunkte
 
 | Nr. | Punkt, in Stichworten | Test (Datei und Name) | Stand |
 | --- | --- | --- | --- |
-| 1 | `install`, `check`, `test` auf Linux, macOS, Windows | Ablauf „Checks“, Lauf 50912360940 auf `be72976`, drei Aufträge grün. Ausnahme: `guards.test.sh` läuft nur auf Linux (Abschnitt 5, Nr. 8) | erfüllt |
+| 1 | `install`, `check`, `test` auf Linux, macOS, Windows | Ablauf „Checks“, Lauf 50917467974 auf `cac2822`, drei Aufträge grün. Ausnahme: `guards.test.sh` läuft nur auf Linux (Abschnitt 5, Nr. 8) | erfüllt |
 | 2 | Verbotener Import lässt `pnpm check` scheitern | `tools/checks/check.test.ts`, „fails for every single broken rule“ (Kern importiert `node:fs`; Modul importiert Modul). Die ganze Tabelle: `tools/checks/imports.test.ts` | erfüllt |
 | 3 | Gebaute Anwendung startet auf macOS und Windows, zeigt `app.info` | Schritt „Start the built application“ (Selbsttest) und `apps/desktop/e2e/app.test.ts`, „shows app.info, which came through the real message channel“ | erfüllt |
 | 4 | Release-Entwurf mit Dateien für Mac und Windows | Ablauf „Test build“, Lauf 50906096221, von der Leitung ausgelöst und gesehen (Prüfbericht) | erfüllt |
@@ -67,42 +77,42 @@ AP1 ist nach Runde 1 fertig bis auf das, was die Leitung mit dem nächsten Bau d
 
 ## 3. Prüfbefehle
 
-Ausgeführt auf Commit `be72976`:
+Ausgeführt auf Commit `cac2822`:
 
     $ pnpm check
-    ok     types (pure) (1.7 s)
-    ok     types (preload) (3.5 s)
-    ok     types (web) (3.5 s)
-    ok     imports (3.7 s)
-    ok     types (node) (4.5 s)
-    ok     format (4.5 s)
-    ok     types (test) (4.8 s)
-    ok     lint (9.5 s)
-    real 0m10.160s
+    ok     types (pure) (2.6 s)
+    ok     imports (4.0 s)
+    ok     types (preload) (4.2 s)
+    ok     types (web) (4.3 s)
+    ok     format (4.9 s)
+    ok     types (node) (5.0 s)
+    ok     types (test) (5.7 s)
+    ok     lint (11.4 s)
+    real 0m11.908s
 
     $ pnpm test
      Test Files  17 passed (17)
           Tests  309 passed (309)
-       Duration  23.00s
+       Duration  27.83s
     24 bestanden, 0 fehlgeschlagen.
     Ergebnis: gueltig, in deterministischer Schreibweise.
     passed: 52, failed: 0
-    real 0m27.797s
+    real 0m32.826s
 
-    $ pnpm app:build && pnpm app:self-test && pnpm test:app   (vor dem Commit, selber Stand)
+    $ pnpm app:build && pnpm app:self-test && pnpm test:app   (in Runde 1 auf dem Stand von `be72976`; in Runde 2 nur bei GitHub)
     SELF-TEST-OK electron=45.8.2 platform=linux arch=x64 picture=yes window="Platform App version 0.1.0 …"
           Tests  9 passed (9)
 
-Dauer der Aufträge bei GitHub im Lauf 50912360940 (jeweils alles: installieren, `check`, `test`, bauen, Selbsttest, Test der Anwendung):
+Dauer der Aufträge bei GitHub im Lauf 50917467974 (jeweils alles: installieren, `check`, `test`, bauen, Selbsttest, Test der Anwendung):
 
 | Auftrag | Dauer |
 | --- | --- |
-| Checks (ubuntu-24.04) | 1:07 |
-| Checks (macos-15) | 1:26 |
-| Checks (windows-2025) | 1:51 |
-| Protected files | 0:06 |
+| Checks (ubuntu-24.04) | 0:57 |
+| Checks (macos-15) | 1:08, davor 5 Minuten Warten auf einen Rechner |
+| Checks (windows-2025) | 1:47 |
+| Protected files | 0:14 |
 
-Ein voller Lauf kostet damit gerechnet rund 0,16 US-Dollar zu den Preisen eines privaten Repositorys.
+Ein voller Lauf kostet damit gerechnet rund 0,16 US-Dollar (je Auftrag auf volle Minuten gerundet) zu den Preisen eines privaten Repositorys.
 
 ## 4. Was gebaut wurde
 
@@ -158,7 +168,7 @@ Nur Pakete aus Abschnitt 8 des Auftrags, in den Versionen aus `07-pakete.md`, au
 
 ## 8. Nicht geprüft
 
-- „Test build“ mit den Änderungen aus Runde 1: Aufräumen nach einem Abbruch, Scheitern beim Auflisten, Prüfung des Namens im Archiv auf dem Mac, Installer unter Windows. Das prüft die Leitung mit der nächsten Testversion.
+- „Test build“ habe ich nicht selbst gesehen; das hat die Leitung (Testversion 3). Das Scheitern beim Auflisten der Entwürfe belegt nur der Test auf die Zeile `shell: bash`.
 - Ob GitHub bei einem Pull Request mit mehr als 3.000 Dateien alle liefert; das Skript merkt es nicht.
 - Das Bild des Fensters auf Mac und Windows habe ich nicht gesehen, nur den Text, den das Fenster dort laut Selbsttest zeigt.
 - Auf dem Rechner der Sitzung läuft Chromium als Administrator ohne seine Prozess-Sandbox (`--no-sandbox`). Mit Sandbox geprüft ist die Anwendung bei GitHub auf allen drei Systemen.
@@ -187,15 +197,13 @@ Nur Pakete aus Abschnitt 8 des Auftrags, in den Versionen aus `07-pakete.md`, au
 - Fremde Pakete immer über den Namen einbinden (`@platform/core/model`), nie über `../..`.
 - Eine Bibliothek, die im Programm landet, steht unter `dependencies`, nie unter `devDependencies`.
 - AP2: `import { TYPES } from 'handmodell-check/schema'` geht nur in `packages/testing/src`.
-- AP5: Gemeinsame Testreihen in `packages/testing/src` dürfen nichts überspringen. Was nur auf einem System gilt, prüft dort das andere Ergebnis oder läuft anders, statt zu entfallen.
 - v0.1b, v0.1c: Der Bau packt alles in das Programm und liefert kein `node_modules` mit. `@parcel/watcher` und `dugite` bringen Binärdateien mit und brauchen dann eine Ausnahme in `electron.vite.config.ts` und `electron-builder.config.mjs`.
-- `.skip`, `.only`, `.todo`, `skipIf` und `runIf` sind verboten; eine begründete Ausnahme braucht `// eslint-disable-next-line … -- Grund`.
+- `.skip`, `.only`, `.todo`, `skipIf` und `runIf` sind verboten, ohne Ausnahme: Auch mit Begründung für ESLint scheitert der Lauf. Ein Test, der nur auf einem System gilt, wird dort angemeldet, wo er gilt, und nirgends übersprungen. Den Weg dafür legt die Leitung mit dem Auftrag für AP5 fest.
 - AP6: `ServiceError` und `TextRef` stehen vorläufig in `protocol`; sie gehören zu `CommandError` in `core`. Wirft eine Antwort im Dienst einen Fehler, gibt es noch keine Antwort `internal`.
 - AP7: Die Inhaltsrichtlinie (`apps/desktop/src/main/page-address.ts`) erlaubt keine `<style>`-Blöcke zur Laufzeit und keine `data:`-Bilder; alle Rechte des Fensters sind gesperrt, auch das Schreiben in die Zwischenablage. Ein ESLint-Zusatz für React Hooks fehlt (`eslint-plugin-react-hooks`, nicht im Auftrag); Vorschlag: vor AP7 prüfen.
 
 **Für die Leitung**
 
-- *Testversion:* `tools/dev/git-remote.sh push origin ap/v0.1a/01-fundament:testversion`. Erwartet: alle Aufträge grün, der Schritt „Check the name in the archive“ gibt `Platform.app/Contents/MacOS/Platform` aus, danach genau ein Entwurf. Für Befund 12: während des Baus noch einmal hochladen (dafür braucht es einen neuen Commit); der abgebrochene Lauf führt „Remove drafts that are no longer needed“ trotzdem aus und löscht seinen eigenen Entwurf.
 - *Schutzliste* (`tools/dev/protected-files.ts`): `.github/`, `.claude/`, jede `CLAUDE.md`, `docs/architecture/`, `tools/checks/`, `tools/dev/`, `tools/handmodell-check/`, `apps/desktop/scripts/`, `.mcp.json`, `package.json` und `pnpm-workspace.yaml` im Wurzelordner, `.gitattributes`, `tsconfig/`, und überall: `tsconfig*.json`, `eslint.config.*`, Einstellungen von Prettier und dependency-cruiser, `vitest.config.*`, `vite.config.*`, `.npmrc`, `.pnpmfile.*`, `.node-version`. Umbenannte Dateien zählen auch mit dem alten Namen. Nicht darauf: `package.json` der einzelnen Pakete und das Lockfile, sonst bräuchte jedes neue Paket das Etikett.
 
 ## 10. Stand
@@ -208,3 +216,4 @@ Nur Pakete aus Abschnitt 8 des Auftrags, in den Versionen aus `07-pakete.md`, au
 - 21:35 UTC, `ed1d259`: zwei unbenutzte Abhängigkeiten entfernt. Voller Lauf grün. Offen: Punkte 4, 6, 8 bei der Leitung.
 - 22:10 UTC, `54291d4`: Runde 1 begonnen, `stufe-v0.1a` (`c3aad71`) zusammengeführt, Beispiele zu den Befunden rot.
 - 22:18 UTC, `be72976`: alle verlangten Befunde behoben, voller Lauf grün. Als Nächstes: Testversion durch die Leitung.
+- 22:44 UTC, `cac2822`: Runde 2, `ed96193` zusammengeführt, Befunde A, B, F, G behoben, voller Lauf grün.
