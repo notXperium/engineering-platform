@@ -1,6 +1,6 @@
 # Stand der Design-Runde
 
-Zuletzt geändert: 21.12.2026, 19:10 UTC
+Zuletzt geändert: 21.12.2026, 19:50 UTC
 Schritt: 5 – die Regeln stehen als Entwurf in `docs/design.md` (Schritt 4 erledigt); der Nutzer bekommt das Ergebnis in fünf Teilen gezeigt, danach wird es ins Konzept-Dokument eingetragen
 Als Nächstes: dem Nutzer die Teile 1 bis 5 zeigen (Tabelle „Schritt 5“ unten), seine Antworten einarbeiten, dann eintragen: Abschnitt „Designkonzept“ und Tabelle „Entscheidungen“ im Konzept-Dokument, `docs/architecture/07-pakete.md`, `muster/00-richtung.html`, `entwurf/` löschen. Danach Schritt 6.
 
@@ -77,7 +77,7 @@ Absichten der Sitzung, noch nicht gebaut und dem Nutzer noch nicht gezeigt. Sie 
 
 | Teil | Inhalt (Abschnitte in `docs/design.md`) | Stand |
 | --- | --- | --- |
-| 1 von 5 | Leitlinie und Grundlagen: Fenster, eine Dichte, Vergrößerung, Hell und Dunkel, Mac und Windows, Menü (1, 2). Dazu die Frage nach dem Bildschirm des Windows-PCs und die Bitte, eine Seite an beiden Rechnern anzusehen | offen |
+| 1 von 5 | Leitlinie und Grundlagen: Fenster, eine Dichte, Vergrößerung, Hell und Dunkel, Mac und Windows, Menü (1, 2). Dazu die Frage nach dem Bildschirm des Windows-PCs und die Bitte, eine Seite an beiden Rechnern anzusehen | gezeigt am 21.12.2026, Antwort steht aus |
 | 2 von 5 | Farben mit Nachweis des Kontrasts, Schrift, Abstände und Maße, Symbole (3 bis 6) | offen |
 | 3 von 5 | Aufbau eines Bildschirms und die Bausteine: Fenster, Bausteine, Systemgraph, Tabelle, Inspector, Prüfleiste, Zustände (7 bis 13) | offen |
 | 4 von 5 | Tastatur und Kürzel, Meldungen und Fehler, Bewegung (14 bis 16) | offen |
@@ -102,7 +102,11 @@ Abgeleitet aus den freigegebenen Mustern. Der Nutzer sieht es in Schritt 5.
 | Neue benannte Werte | `size.workspace.min-width` (480), `size.form.max-width` (640), `motion.delay.tooltip` (500 ms), `motion.delay.waiting` (1000 ms) |
 | Werkzeug | `tokens/build-doc.mjs` schreibt die Tabellen der Werte und den Nachweis des Kontrasts nach `docs/design.md`; `--check` meldet, wenn sie veraltet sind |
 
-Kleine Berichtigungen an freigegebenen Musterseiten, damit sie zu den Regeln passen (nur Beispieltexte, kein Aussehen): in `06-meldungen.html` „System graph ⌘2“ statt „⌘1“, „Can’t undo“ mit typografischem Apostroph, „Delete this view?“ und „Delete view“ statt „Remove …“; in `05-inspector.html` die Überschrift „Verified by“ statt „Has note“ bei den ausgeblendeten Objekten und der Tooltip „Delete link“; dazu die zusätzlichen Anker `#objekt-verweis`, `#warten`, `#ansicht`, `#auswahl`, `#suche`. Die privaten Seiten der Gruppen 5 und 6 werden in Schritt 5 auf diesen Stand gebracht.
+Kleine Berichtigungen an freigegebenen Musterseiten, damit sie zu den Regeln passen (nur Beispieltexte, kein Aussehen): in `06-meldungen.html` „System graph ⌘2“ statt „⌘1“, „Can’t undo“ mit typografischem Apostroph, „Delete this view?“ und „Delete view“ statt „Remove …“; in `05-inspector.html` die Überschrift „Verified by“ statt „Has note“ bei den ausgeblendeten Objekten und der Tooltip „Delete link“; dazu die zusätzlichen Anker `#objekt-verweis`, `#warten`, `#ansicht`, `#auswahl`, `#suche`. Die privaten Seiten der Gruppen 5 und 6 sind auf diesem Stand (21.12.2026).
+
+Die Sitzung hat `docs/design.md` danach Bild für Bild mit den Musterseiten 1, 3, 4, 5 und 6 verglichen und die Regeln dort berichtigt, wo sie vom freigegebenen Muster abwichen (Kreuz im Dialog, Reihenfolge im Menü beim Verbinden, Lage von „Group“, „Columns“ und der Filter-Marken in der Kopfzeile, `↵` in der Tabellenzelle, leere Gruppen der Verknüpfungen, Feld „Write a note“, Schalter „Total value“). Es gilt das freigegebene Muster.
+
+Ein Agent ohne Vorwissen prüft seit dem 21.12.2026, 19:15 UTC, ob sich AP4 und AP7 bis AP11 mit `docs/design.md` und `docs/design/` bauen lassen (Vorlauf zu Schritt 6). Sein Bericht kommt als Nachricht an die Sitzung; die Befunde werden nachgeprüft und hier eingetragen.
 
 ## Was die Sitzung in Gruppe 3 selbst festgelegt hat
 
@@ -189,8 +193,8 @@ Jede Gruppe ist eine Seite in `docs/design/muster/` (bis zur Freigabe als Entwur
 | Gruppe 2 von 7: Bedienelemente | https://claude.ai/artifact/PAzkKXSLrVogSgjCPsNXXn (Kennung `b38e550d-34df-478e-b210-6a92be1a5a19`, Fassung `1797861828-f03b`) | `docs/design/muster/02-bedienelemente.html` | **freigegeben am 21.12.2026** | „Gruppe 2 passt“ |
 | Gruppe 3 von 7: Systemgraph | https://claude.ai/artifact/REuGB8iAQMdp4QxbsCZAsj (Kennung `c44c3448-1c90-40d7-a341-fbef363c66b2`, Fassung `1797863328-a436`) | `docs/design/muster/03-systemgraph.html` | **freigegeben am 21.12.2026** | „Gruppe 3 passt“ |
 | Gruppe 4 von 7: Tabelle und Strukturbaum | https://claude.ai/artifact/JzF3ziQntSJucsGerqDz1d (Kennung `91a96967-cc6f-48c8-af90-5f2f2bd62a68`, Fassung `1797869173-d3ea`) | `docs/design/muster/04-tabelle.html` | **freigegeben am 21.12.2026** | „Gruppe 4 passt“ |
-| Gruppe 5 von 7: Inspector | https://claude.ai/artifact/RdTmbK8yvM78yuUSHc3YQz (Kennung `c77299b5-e2e2-4980-bd51-a35dd5a2fc0b`, Fassung `1797869514-5e9b`) | `docs/design/muster/05-inspector.html` | **freigegeben am 21.12.2026** | „Gruppe 5 passt“ |
-| Gruppe 6 von 7: Prüfleiste, Meldungen, Dialoge, Befehle | https://claude.ai/artifact/UzU9KjJPfeSb2UNixDnEri (Kennung `e2acddd1-f70e-493e-b7d6-90ad1380a2ff`, Fassung `1797869910-e5c2`) | `docs/design/muster/06-meldungen.html` | **freigegeben am 21.12.2026** | „Gruppe 6 passt“ |
+| Gruppe 5 von 7: Inspector | https://claude.ai/artifact/RdTmbK8yvM78yuUSHc3YQz (Kennung `c77299b5-e2e2-4980-bd51-a35dd5a2fc0b`, Fassung `1797872623-9767`, Texte am 21.12.2026 an die Regeln angeglichen) | `docs/design/muster/05-inspector.html` | **freigegeben am 21.12.2026** | „Gruppe 5 passt“ |
+| Gruppe 6 von 7: Prüfleiste, Meldungen, Dialoge, Befehle | https://claude.ai/artifact/UzU9KjJPfeSb2UNixDnEri (Kennung `e2acddd1-f70e-493e-b7d6-90ad1380a2ff`, Fassung `1797872625-b11b`, Texte am 21.12.2026 an die Regeln angeglichen) | `docs/design/muster/06-meldungen.html` | **freigegeben am 21.12.2026** | „Gruppe 6 passt“ |
 | Gruppe 7 von 7: Zustände und Namen | https://claude.ai/artifact/4X84VXgwF4djdwefWRTEEn (Kennung `1c801480-80ac-4eda-ab48-f21687104aa3`, Fassung `1797870334-701a`) | `docs/design/muster/07-zustaende.html` | **freigegeben am 21.12.2026** | „Gruppe 7 passt“ |
 
 ## Punkte aus festlegungen.md
@@ -449,4 +453,4 @@ Aus `festlegungen.md`, Teil 3, mit „später“:
 
 ## Offene Fragen an den Nutzer
 
-1. Bildschirm des Windows-PCs und die Bitte, eine Seite an beiden Rechnern anzusehen (wird in Schritt 5 gestellt).
+1. Gestellt am 21.12.2026 mit Teil 1 von 5: Passt Teil 1 (Leitlinie und Grundlagen)? Welchen Bildschirm hat der Windows-PC (Größe, Auflösung, Vergrößerung in Windows)? Bitte die Seite „Muster 1“ einmal am Mac und einmal am Windows-PC öffnen und sagen, ob Schrift und Linien an beiden gleich gut aussehen.
