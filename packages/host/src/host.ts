@@ -59,5 +59,11 @@ function answer(handlers: Handlers, request: Request): Response {
 }
 
 function failure(id: number, code: ServiceError['code'], key: string): Response {
-  return { v: PROTOCOL_VERSION, kind: 'response', id, ok: false, error: { code, message: { key } } };
+  return {
+    v: PROTOCOL_VERSION,
+    kind: 'response',
+    id,
+    ok: false,
+    error: { code, message: { key } },
+  };
 }

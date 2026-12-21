@@ -1,0 +1,10 @@
+# Documents and the tools of earlier sessions keep their own form.
+/docs/
+/.claude/
+/CLAUDE.md
+/README.md
+/tools/handmodell-check/
+# Written by pnpm.
+/pnpm-lock.yaml
+# Data files have their own strict notation (01-datenschema.md, section 3).
+/packages/testing/fixtures/

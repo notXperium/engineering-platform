@@ -21,7 +21,10 @@ export function initialBounds(workArea: Rectangle): Rectangle {
 }
 
 /** Options of the window with the security settings of 04-code-aufbau.md, section 4. */
-export function windowOptions(workArea: Rectangle, preload: string): BrowserWindowConstructorOptions {
+export function windowOptions(
+  workArea: Rectangle,
+  preload: string,
+): BrowserWindowConstructorOptions {
   return {
     ...initialBounds(workArea),
     minWidth: windowSize.minWidth,

@@ -9,7 +9,10 @@ let host: Host | undefined;
 
 process.parentPort.on('message', ({ data, ports: [port] }) => {
   const { appVersion } = data as ConnectMessage;
-  host ??= createHost({ appVersion, os: { platform: platform(), version: osVersion(), arch: arch() } });
+  host ??= createHost({
+    appVersion,
+    os: { platform: platform(), version: osVersion(), arch: arch() },
+  });
   if (port) host.serve(createPortChannel(port));
 });
 

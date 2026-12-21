@@ -14,7 +14,10 @@ describe('the window', () => {
   });
 
   it('cannot be made smaller than 1024 x 640', () => {
-    expect(windowOptions(workArea, 'preload.cjs')).toMatchObject({ minWidth: 1024, minHeight: 640 });
+    expect(windowOptions(workArea, 'preload.cjs')).toMatchObject({
+      minWidth: 1024,
+      minHeight: 640,
+    });
   });
 
   it('has the security settings', () => {

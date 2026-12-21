@@ -22,7 +22,10 @@ describe('the service client', () => {
       }
     });
     const client = createServiceClient(channel);
-    const answers = await Promise.all([client.call('app.info', null), client.call('app.info', null)]);
+    const answers = await Promise.all([
+      client.call('app.info', null),
+      client.call('app.info', null),
+    ]);
     expect(answers.map((answer) => answer.appVersion)).toEqual(['answer 1', 'answer 2']);
   });
 

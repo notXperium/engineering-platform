@@ -3,7 +3,10 @@ import type { Channel, Method, MethodMap, Request, ServiceError } from '@platfor
 
 export interface ServiceClient {
   /** Calls the service. Rejects with a ServiceCallError if the call fails. */
-  call<M extends Method>(method: M, params: MethodMap[M]['params']): Promise<MethodMap[M]['result']>;
+  call<M extends Method>(
+    method: M,
+    params: MethodMap[M]['params'],
+  ): Promise<MethodMap[M]['result']>;
 }
 
 export class ServiceCallError extends Error {
