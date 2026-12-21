@@ -312,3 +312,5 @@ Die Prüfung ist am 21.12.2026 abgeschlossen. Der Nutzer hat am 21.12.2026 die f
 
 Als Nächstes kommt die Design-Runde (`docs/design/start/SO-STARTEST-DU.md`), danach die leitende Sitzung für v0.1a (`docs/arbeitsweise/startnachrichten/SO-STARTEST-DU.md`).
 
+**Nachtrag vom 21.12.2026, nach dem Abschluss:** Der Nutzer hat entschieden, dass das Repository öffentlich sein darf, solange das Vorhaben für Fremde nicht interessant ist (Entscheidung Nr. 72). Dann kosten die Läufe bei GitHub nichts. Vorher geprüft: Im Verlauf des Repositorys steht keine private Adresse und kein Zugang. Eingetragen in `05-teststrategie.md`, Abschnitt 7, Regel 6, `docs/testversionen.md`, Abschnitt 6, und `CLAUDE.md`, Abschnitt 9. Die Sichtbarkeit stellt der Nutzer selbst bei GitHub um.
+
