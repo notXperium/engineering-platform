@@ -1,6 +1,6 @@
 # Geprüfte Bausteine: Wartung und Lizenz
 
-Stand: 19.12.2026, ergänzt am 21.12.2026. Geprüft wurde jeder Baustein aus dem Abschnitt „Technology Stack“ des Konzepts. Am 21.12.2026 kamen die Werkzeuge für Stil und Bau dazu, die AP1 braucht (Bereich „Werkzeuge“ in Abschnitt 2), geprüft in der Paket-Registratur von npm. Ebenfalls am 21.12.2026 kamen Schrift und Symbolsatz aus der Design-Runde dazu (Abschnitt 7).
+Stand: 19.12.2026, ergänzt am 21.12.2026. Geprüft wurde jeder Baustein aus dem Abschnitt „Technology Stack“ des Konzepts. Am 21.12.2026 kamen die Werkzeuge für Stil und Bau dazu, die AP1 braucht (Bereich „Werkzeuge“ in Abschnitt 2), geprüft in der Paket-Registratur von npm. Ebenfalls am 21.12.2026 kamen Schrift und Symbolsatz aus der Design-Runde dazu (Abschnitt 7). Am selben Tag hat die leitende Sitzung der Stufe v0.1a die Testhilfen für Bausteine der Oberfläche ergänzt (Bereich „Tests der Oberfläche“ in Abschnitt 2), geprüft in der Paket-Registratur von npm: Version, Lizenz und Datum der letzten Veröffentlichung. Nach AP1 von v0.1a (21.12.2026) steht TypeScript auf 6.0.3 (Hinweis 1), und die Typ-Pakete zu Node und React sind eingetragen.
 
 **Wie geprüft wurde:** Ein Agent hat Version, Datum der letzten Veröffentlichung und Lizenz aus der npm-Registry gelesen, die Lizenzdateien in den Repositorys geöffnet und die Abhängigkeiten der Pakete untereinander verglichen. Die Sitzung hat Version und Lizenz aller Pakete danach selbst gegen die npm-Registry nachgeprüft; die Angaben stimmen überein.
 
@@ -14,7 +14,10 @@ Alle vorgeschlagenen Bausteine sind brauchbar. Zwei brauchen einen Ausweg (STEP-
 
 | Bereich | Paket | Version | Letzte Veröffentlichung | Lizenz | Urteil |
 | --- | --- | --- | --- | --- | --- |
-| Sprache | `typescript` | 7.1.2 | 17.12.2026 | Apache-2.0 | ok mit Hinweis 1 |
+| Sprache | `typescript` | 6.0.3 | 16.04.2026 | Apache-2.0 | ok mit Hinweis 1 |
+| Typen (Ergänzung aus AP1) | `@types/node` | 22.20.8 | 10.12.2026 | MIT | ok |
+| Typen (Ergänzung aus AP1) | `@types/react` | 19.3.4 | 14.12.2026 | MIT | ok |
+| Typen (Ergänzung aus AP1) | `@types/react-dom` | 19.3.0 | 09.09.2026 | MIT | ok |
 | Desktop-Schale | `electron` | 45.8.2 | 18.12.2026 | MIT | ok mit Hinweis 2 |
 | Oberfläche | `react`, `react-dom` | 19.3.1 | 14.10.2026 | MIT | ok |
 | Oberfläche | `vite` | 8.4.4 | 15.12.2026 | MIT | ok |
@@ -42,6 +45,10 @@ Alle vorgeschlagenen Bausteine sind brauchbar. Zwei brauchen einen Ausweg (STEP-
 | Tests | `vitest` | 5.1.2 | 25.11.2026 | MIT | ok |
 | Tests | `fast-check` | 5.0.1 | 17.12.2026 | MIT | ok mit Hinweis 8 |
 | Tests | `playwright` | 1.66.1 | 17.12.2026 | Apache-2.0 | ok mit Hinweis 9 |
+| Tests der Oberfläche | `@testing-library/react` | 16.3.3 | 27.08.2026 | MIT | ok mit Hinweis 14 |
+| Tests der Oberfläche | `@testing-library/dom` | 10.4.2 | 13.09.2026 | MIT | ok, Gegenstück zu `@testing-library/react` |
+| Tests der Oberfläche | `@testing-library/user-event` | 14.6.15 | 10.12.2026 | MIT | ok mit Hinweis 14 |
+| Tests der Oberfläche | `jsdom` | 31.3.0 | 13.12.2026 | MIT | ok mit Hinweis 14 |
 | Pakete verwalten | `pnpm` | 12.30.1 | 17.12.2026 | MIT | ok |
 | Bauen | `electron-vite` | 6.0.0 | 14.10.2026 | MIT | ok mit Hinweis 10 |
 | Verteilen | `electron-builder` | 26.18.0 | 20.10.2026 | MIT | ok |
@@ -62,7 +69,7 @@ Die Liste der Lizenzen aus dem Bau erzeugt `pnpm licenses list`; dafür ist kein
 
 ## 3. Hinweise
 
-1. **TypeScript 7** ist eine neue Hauptversion. Ob alle Werkzeuge (ESLint mit typescript-eslint, dependency-cruiser, Vitest) damit sauber laufen, ist nicht geprüft. Stand 21.12.2026 nennt `typescript-eslint` 8.76.0 als verträglich nur `typescript` ab 4.8.4 und unter 6.1.0 (Angabe `peerDependencies`). TypeScript 7 gehört nicht dazu; die neueste Version der Reihe 6 ist 6.0.3. Das erste Arbeitspaket von v0.1a probiert es trotzdem aus. Läuft es nicht, bleibt es bei der letzten verträglichen Version von TypeScript, denn die Verbote in `pnpm check` (etwa ein Versprechen ohne `await`) brauchen `typescript-eslint`.
+1. **TypeScript 7** ist eine neue Hauptversion. Ob alle Werkzeuge (ESLint mit typescript-eslint, dependency-cruiser, Vitest) damit sauber laufen, ist nicht geprüft. Stand 21.12.2026 nennt `typescript-eslint` 8.76.0 als verträglich nur `typescript` ab 4.8.4 und unter 6.1.0 (Angabe `peerDependencies`). TypeScript 7 gehört nicht dazu; die neueste Version der Reihe 6 ist 6.0.3. Das erste Arbeitspaket von v0.1a probiert es trotzdem aus. Läuft es nicht, bleibt es bei der letzten verträglichen Version von TypeScript, denn die Verbote in `pnpm check` (etwa ein Versprechen ohne `await`) brauchen `typescript-eslint`. **Ergebnis aus AP1 (21.12.2026):** Mit TypeScript 7.1.2 liefen `tsc`, dependency-cruiser und Vitest, ESLint brach ab („typescript-eslint does not support TS 7.0“). Festgelegt ist deshalb TypeScript 6.0.3. Nachgezogen wird, sobald `typescript-eslint` TypeScript 7 unterstützt; das prüft die leitende Sitzung zu Beginn jeder Stufe.
 2. **Electron** unterstützt nur die drei neuesten Hauptversionen und bringt etwa alle acht Wochen eine neue. Version 46 ist für den 05.01.2027 geplant. Jede Stufe beginnt deshalb mit der Frage, ob Electron nachgezogen wird.
 3. **elkjs** steht unter EPL-2.0. Unverändert mitliefern ist erlaubt, wenn Lizenztext und Bezugsquelle beiliegen. Der eigene Code bleibt davon unberührt.
 4. **cmdk** hatte 2026 keine Veröffentlichung. Es ist klein und stabil. Die Befehlspalette wird so gekapselt, dass eine eigene Lösung auf Basis von Radix sie ersetzen kann.
@@ -75,6 +82,7 @@ Die Liste der Lizenzen aus dem Bau erzeugt `pnpm licenses list`; dafür ist kein
 11. **Automatisches Update** auf dem Mac setzt eine signierte und notarisierte Anwendung voraus, also ein Entwicklerkonto bei Apple. Für Testversionen entfällt es (siehe `docs/testversionen.md`).
 12. **IBM Plex** trägt den geschützten Namen „Plex“. Die Schriftdateien werden deshalb unverändert mitgeliefert, nicht zugeschnitten und nicht umgebaut. Einzelheiten in Abschnitt 7.
 13. **Carbon Icons** bereitet die Hauptversion 12 vor; Namen von Symbolen können sich dort ändern. Die Anwendung spricht Symbole nur über die Bedeutung aus `docs/design/muster/symbole.json` an, damit ein Wechsel an einer Stelle bleibt. Einzelheiten in Abschnitt 7.
+14. **Testhilfen für Bausteine der Oberfläche** (T7 in `05-teststrategie.md`; „Testing Library“ in `04-code-aufbau.md`, Abschnitt 3): `@testing-library/react` mit `@testing-library/dom` und `@testing-library/user-event`, dazu `jsdom` als Umgebung für Vitest. Sie stehen nur in Testdateien und werden nie mit der Anwendung ausgeliefert. Das freiwillige Gegenstück `@napi-rs/canvas` von `jsdom` wird nicht installiert. Gebraucht ab AP7.
 
 ## 4. Zwei Bausteine mit Ausweg
 

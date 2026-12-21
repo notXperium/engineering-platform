@@ -53,7 +53,7 @@ Das ist dem Nutzer am wichtigsten (Entscheidung 31).
 - Ergebnisse von Agenten werden nachgeprüft, nicht geglaubt.
 - Jede Fehlerbehebung beginnt mit einem Test, der den Fehler zeigt.
 - `docs/STATUS.md` pflegt nur die leitende Sitzung, auf dem Zweig der Stufe: nach jedem Schritt aktualisieren und hochladen. Agenten ändern die Datei nicht; sie melden ihren Stand der leitenden Sitzung. So entstehen beim Zusammenführen keine Konflikte in dieser Datei. Zwischen zwei Stufen, wenn keine leitende Sitzung arbeitet, bringt die Sitzung, die gerade arbeitet, ihre Stellen auf den Stand, etwa die Design-Sitzung die Zeilen zum Design.
-- Vor dem Bau eines neuen Bildschirms sieht der Nutzer eine einfache Skizze und sagt Ja.
+- Vor dem Bau eines neuen Bildschirms prüft die leitende Sitzung, ob er etwas enthält, das über die freigegebenen Muster und Regeln in `docs/design.md` hinausgeht. Nur dann sieht der Nutzer eine einfache Skizze, erfährt, was daran neu ist, und sagt Ja. Alles andere wird direkt nach den freigegebenen Mustern gebaut (Entscheidung Nr. 87 vom 21.12.2026; zuvor: eine Skizze vor jedem neuen Bildschirm).
 
 ## 5. Befehle
 
@@ -85,16 +85,46 @@ In den Hauptzweig lädt nur eine der Sitzungen aus Abschnitt 4 hoch, und nur nac
 PLATFORM_ALLOW_MAIN_PUSH=1 tools/dev/git-remote.sh push origin main
 ```
 
-`pnpm check` prüft Typen, Stil und Importgrenzen. Bis das Gerüst aus dem ersten Arbeitspaket steht, gibt es nur das Prüfwerkzeug für das Beispielprojekt:
+`pnpm check` prüft Typen, Stil, Importgrenzen und die Verbote (`any`, `@ts-ignore`, `eslint-disable` ohne Begründung, `.skip` und `.only` in Tests, ein Versprechen ohne `await`, Uhr und Zufall im Fachkern, Texte in Komponenten, Default-Exporte). `pnpm test` führt alle Tests aus, dazu das Prüfwerkzeug für das Beispielprojekt mit seinem Selbsttest und, nur auf Linux, den Test der Schutzvorrichtungen. Festgelegt sind Node in `.node-version` und pnpm über `packageManager` in der `package.json`.
+
+Den Code in die Form bringen, die `pnpm check` verlangt:
 
 ```bash
-cd tools/handmodell-check && pnpm install && node src/check.ts ../../docs/handmodell/projekt
+pnpm format
 ```
 
-Das Prüfwerkzeug hat einen Selbsttest (Reihenfolge der Schlüssel, doppelte Verknüpfungen bei Varianten, Währung, Lage der Knotenpunkte):
+Die Anwendung für diesen Rechner bauen (nach `apps/desktop/dist/`):
 
 ```bash
-cd tools/handmodell-check && pnpm test
+pnpm app:build
+```
+
+Die gebaute Anwendung starten und das Fenster prüfen. Auf dem Rechner der Sitzung läuft das von selbst mit unsichtbarem Bildschirm. Das Bild liegt danach in `apps/desktop/dist/self-test/window.png`:
+
+```bash
+pnpm app:self-test
+```
+
+Die Tests an der gebauten Anwendung (braucht `pnpm app:build` davor). Bilder liegen danach in `apps/desktop/dist/pictures/`:
+
+```bash
+pnpm test:app
+```
+
+Das Prüfwerkzeug für das Beispielprojekt einzeln, mit seinem Selbsttest (Reihenfolge der Schlüssel, doppelte Verknüpfungen bei Varianten, Währung, Lage der Knotenpunkte):
+
+```bash
+pnpm --filter handmodell-check check
+```
+
+```bash
+pnpm --filter handmodell-check test
+```
+
+Was die Läufe bei GitHub in einem Monat verbraucht haben (nur die leitende Sitzung):
+
+```bash
+tools/dev/ci-cost 2026-12
 ```
 
 ## 6. Code

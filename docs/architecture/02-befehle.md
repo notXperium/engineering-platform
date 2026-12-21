@@ -237,7 +237,7 @@ type Event    = { v: 1; kind: 'event'; topic: string; payload: unknown };
 | --- | --- | --- |
 | `app.info` | – | Version der Anwendung, Formatversion, Protokollversion, Betriebssystem |
 | `app.saveDiagnostics` | `{ path, sessionId?, includeProject? }` | Schreibt die Diagnosedatei nach `04-code-aufbau.md`, Abschnitt 8, an den gewählten Ort: das Protokoll des Dienstes und die Versionen. Mit `includeProject` kommt der Ordner `.platform/` des offenen Projekts ohne `local/` dazu |
-| `projects.list` | – | Projekte auf diesem Rechner: Kennung, Name, Formatversion, ob es sich öffnen lässt, und je Projekt die vorhandenen Sicherungskopien (Kennung, Zeitpunkt, Anlass) |
+| `projects.list` | – | Projekte auf diesem Rechner: Kennung, Name, Formatversion, ob es sich öffnen lässt (wenn nicht: der Grund), wann es hier zuletzt geöffnet wurde, die Zahl seiner Objekte, und je Projekt die vorhandenen Sicherungskopien (Kennung, Zeitpunkt, Anlass, Zahl der Objekte). Einzelheiten unter der Tabelle |
 | `projects.create` | `{ title, description?, modules?, viewTitle }` | `{ projectId }`. Legt Ordner, `project.json`, das Wurzelelement und eine erste Graph-Ansicht an. Den Titel der Ansicht (`viewTitle`) gibt die Oberfläche aus der Textsammlung mit; fehlt er, lehnt der Dienst mit `invalid-input` ab (`04-code-aufbau.md`, Abschnitt 7) |
 | `projects.restoreBackup` | `{ projectId, backupId }` | –. Spielt die genannte Sicherungskopie ein (`backupId` aus `projects.list`). Vorher legt er eine Kopie des jetzigen Stands an (`06-speicher.md`, Abschnitt 6). Fehler: `not-found`, wenn Projekt oder Sicherungskopie unbekannt sind; `conflict`, wenn das Projekt gerade geöffnet ist. Schlägt die Kopie des jetzigen Stands fehl, wird nichts eingespielt |
 | `projects.remove` | `{ projectId, deleteFiles? }` | –. Ohne `deleteFiles` verschwindet das Projekt nur aus der Liste; seine Dateien bleiben (`06-speicher.md`, Abschnitt 1). Mit `deleteFiles` kommt der Projektordner in den Papierkorb des Betriebssystems, über eine Schnittstelle, die `apps/desktop` dem Dienst bereitstellt. Fehler: `not-found`, wenn das Projekt unbekannt ist; `conflict`, wenn es gerade geöffnet ist; `internal`, wenn der Papierkorb den Ordner nicht annimmt, dann bleibt alles, wie es war |
@@ -252,6 +252,13 @@ type Event    = { v: 1; kind: 'event'; topic: string; payload: unknown };
 | `local.get`, `local.set` | `{ sessionId, key, value? }` | Einstellungen dieses Rechners für das Projekt |
 
 `snapshot` ist `{ rev, project, schema, objects, links }`: das ganze Modell und das wirksame Schema.
+
+**Angaben in `projects.list`** (ergänzt am 21.12.2026, weil die freigegebene Liste der Projekte sie zeigt: `docs/design.md`, Abschnitt 7.7 und 15.3):
+
+- `lastOpened`: Zeitpunkt in UTC, zu dem das Projekt auf diesem Rechner zuletzt geöffnet wurde. Fehlt, solange es hier nie geöffnet war. Der Speicher hält ihn beim Öffnen in `.platform/local/state.json` fest (`01-datenschema.md`, Abschnitt 10). Die Angabe gehört zum Rechner, nicht zum Projekt.
+- `objectCount`: Zahl der Objekte ohne Verknüpfungen. Sie wird beim Auflisten gezählt und nie gespeichert (verbindliche Regel 3): die nicht leeren Zeilen aller Datendateien außer `links.jsonl`. Beschädigte Zeilen zählen mit; die Zahl ist eine Angabe für die Liste, keine Aussage über die Gültigkeit. Lässt sich das Projekt nicht öffnen, fehlt sie.
+- Je Sicherungskopie ebenfalls `objectCount`, auf dieselbe Weise in der Kopie gezählt.
+- Lässt sich ein Projekt nicht öffnen, nennt der Eintrag den Grund als Kennung, nie als Satz (Regel 5 unten). Ist `project.json` nicht lesbar, steht als Name der Name des Ordners.
 
 ### Ereignisse
 

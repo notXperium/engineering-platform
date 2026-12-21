@@ -327,17 +327,17 @@ Ein Wert steht am Element als `{"unit":"g","value":185}`. Gespeichert wird in de
 | --- | --- | --- | --- | --- | --- |
 | `contains` | `element` → `element` | contains / part of | Jedes Element hat höchstens ein übergeordnetes Element. Kein Kreis | keine | architecture |
 | `realizes` | `element` → `function` | realizes / realized by | | keine | architecture |
-| `connects` | `interface` → `element` | connects / has interface | Siehe 8.2 | `port`, `role` | architecture |
+| `connects` | `interface` → `element` | connects / interfaces | Siehe 8.2 | `port`, `role` | architecture |
 | `runs-on` | `element` → `element` | runs on / hosts | Kein Kreis | keine | architecture |
 | `satisfies` | `element`, `function` → `requirement` | satisfies / satisfied by | | keine | requirements |
 | `derives-from` | `requirement` → `requirement` | derived from / refined by | Kein Kreis | keine | requirements |
 | `depends-on` | beliebig → beliebig | depends on / required by | | keine | kernel |
 | `relates-to` | beliebig → beliebig | relates to / relates to | Symmetrisch | keine | kernel |
-| `concerns` | `note` → jedes Objekt | concerns / has note | | keine | kernel |
+| `concerns` | `note` → jedes Objekt | about / notes | | keine | kernel |
 
 „Beliebig“ meint jeden Objekttyp außer `view` und `variant`. „Jedes Objekt“ bei `concerns` schließt auch diese beiden ein: Das Konzept legt fest, dass Notizen an beliebigen Objekten hängen können, und Ansicht und Variante sind Objekte. Entschieden bei der Prüfung nach Stufe 0 am 20.12.2026 (`docs/pruefung/README.md`, S2).
 
-Die Lesarten sind Texte der Oberfläche und liegen in der Textsammlung, nicht in den Daten. Das Konzept nennt für `depends-on` zwei Gegenrichtungen („wird benötigt von“, „blockiert“). Technisch ist es eine Gegenrichtung mit zwei Wörtern für die Anzeige.
+Die Lesarten sind Texte der Oberfläche und liegen in der Textsammlung, nicht in den Daten. Maßgeblich für den angezeigten Wortlaut ist `docs/design.md`, Abschnitt 17.5 (dort mit großem Anfangsbuchstaben, etwa „Part of“); die Spalte hier dient der Orientierung. Am 21.12.2026 an die freigegebenen Bezeichnungen angeglichen (Entscheidung 85): „interfaces“ statt „has interface“, „about / notes“ statt „concerns / has note“. Das Konzept nennt für `depends-on` zwei Gegenrichtungen („wird benötigt von“, „blockiert“). Technisch ist es eine Gegenrichtung mit zwei Wörtern für die Anzeige.
 
 Beziehungstypen späterer Stufen stehen in Abschnitt 11.1.
 
@@ -447,6 +447,7 @@ Eigene Objekttypen, Statuslisten und Textfelder kommen erst mit dem Schema-Edito
 | --- | --- | --- |
 | `ui.json` | Geöffnete Reiter, Breiten der Leisten, Ausschnitt und Zoom je Ansicht, zuletzt gewähltes Objekt | v0.1a |
 | `lock` | Sperre, damit nicht zwei Fenster dasselbe Projekt gleichzeitig beschreiben | v0.1a |
+| `state.json` | Wann das Projekt auf diesem Rechner zuletzt geöffnet wurde: `{"lastOpened":"2026-12-21T20:15:00Z"}`. Der Speicher schreibt die Datei beim Öffnen; die Liste der Projekte liest sie (`02-befehle.md`, Abschnitt 8, `projects.list`) | v0.1a |
 | `files-index.json` | Größe, Änderungszeit und Hash je Arbeitsdatei für den schnellen Abgleich beim Start | v0.1b |
 | `device.json` | Einstellungen dieses Rechners, etwa „Alles auf diesem Rechner bereithalten“ | v0.1c |
 
