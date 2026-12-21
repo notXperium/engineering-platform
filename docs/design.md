@@ -1,6 +1,6 @@
 # Designvorgaben
 
-Stand 21.12.2026: **Entwurf der Design-Sitzung.** Die Richtung und alle sieben Gruppen der Muster hat der Nutzer am 21.12.2026 freigegeben. Die Regeln in dieser Datei sind daraus abgeleitet; die Freigabe des Ganzen steht noch aus (`docs/design/STAND.md`).
+Stand 21.12.2026: **Ergebnis der Design-Sitzung.** Der Nutzer hat am 21.12.2026 die Richtung A „Fein“ gewählt und alle sieben Gruppen der Muster freigegeben. Die Regeln in dieser Datei sind daraus abgeleitet; am selben Tag hat er gesagt, dass er sie nicht einzeln durchgehen will. Ein Agent ohne Vorwissen hat geprüft, ob sich AP4 und AP7 bis AP11 damit bauen lassen; seine 25 Befunde sind eingearbeitet (`docs/design/STAND.md`).
 
 **Für den Nutzer, kurz.** Gewählt ist die Richtung A „Fein“: Die Oberfläche ordnet sich durch dünne Linien wie eine technische Zeichnung, ist eckig und fast weiß (oder fast schwarz), hat ein einziges Blau für Auswahl und Hauptaktion, und Farbe steht sonst nur für einen Zustand. Ansehen kannst du die Muster als private Seiten in der Claude-App; die Adressen stehen in `docs/design/STAND.md`, Tabelle „Gezeigte Seiten“.
 
