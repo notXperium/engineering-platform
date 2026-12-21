@@ -1,6 +1,6 @@
 # Geprüfte Bausteine: Wartung und Lizenz
 
-Stand: 19.12.2026, ergänzt am 21.12.2026. Geprüft wurde jeder Baustein aus dem Abschnitt „Technology Stack“ des Konzepts. Am 21.12.2026 kamen die Werkzeuge für Stil und Bau dazu, die AP1 braucht (Bereich „Werkzeuge“ in Abschnitt 2), geprüft in der Paket-Registratur von npm.
+Stand: 19.12.2026, ergänzt am 21.12.2026. Geprüft wurde jeder Baustein aus dem Abschnitt „Technology Stack“ des Konzepts. Am 21.12.2026 kamen die Werkzeuge für Stil und Bau dazu, die AP1 braucht (Bereich „Werkzeuge“ in Abschnitt 2), geprüft in der Paket-Registratur von npm. Ebenfalls am 21.12.2026 kamen Schrift und Symbolsatz aus der Design-Runde dazu (Abschnitt 7).
 
 **Wie geprüft wurde:** Ein Agent hat Version, Datum der letzten Veröffentlichung und Lizenz aus der npm-Registry gelesen, die Lizenzdateien in den Repositorys geöffnet und die Abhängigkeiten der Pakete untereinander verglichen. Die Sitzung hat Version und Lizenz aller Pakete danach selbst gegen die npm-Registry nachgeprüft; die Angaben stimmen überein.
 
@@ -52,6 +52,9 @@ Alle vorgeschlagenen Bausteine sind brauchbar. Zwei brauchen einen Ausweg (STEP-
 | Werkzeuge | `prettier` | 3.10.3 | 14.12.2026 | MIT | ok |
 | Werkzeuge | `@vitejs/plugin-react` | 6.3.1 | 02.12.2026 | MIT | ok |
 | Kennungen (Ergänzung) | `ulid` | 3.0.2 | 30.11.2025 | MIT | ok |
+| Schrift (Design-Runde) | `@ibm/plex-sans` | 2.0.0 | 18.11.2026 | OFL-1.1 | ok mit Hinweis 12 |
+| Schrift (Design-Runde) | `@ibm/plex-mono` | 2.5.0 | 11.06.2026 | OFL-1.1 | ok mit Hinweis 12 |
+| Symbole (Design-Runde) | `@carbon/icons` | 11.94.0 | 16.12.2026 | Apache-2.0 | ok mit Hinweis 13 |
 
 Die Pakete passen zusammen: React 19 mit React Flow, TanStack, Radix, cmdk, zustand und den Panels; Vite 8 mit `@vitejs/plugin-react` 6, electron-vite 6 und Vitest 5; Electron 45 (enthält Node 24 und Chromium 156) mit Playwright und `@parcel/watcher`.
 
@@ -70,6 +73,8 @@ Die Liste der Lizenzen aus dem Bau erzeugt `pnpm licenses list`; dafür ist kein
 9. **Playwright** nennt die Electron-Unterstützung „experimentell“. Tests der ganzen Anwendung bleiben deshalb wenige (siehe Teststrategie).
 10. **electron-vite** pflegt eine einzelne Person. Ausweg ohne Umbau: drei eigene Vite-Konfigurationen für Hauptprozess, Brücke und Fenster.
 11. **Automatisches Update** auf dem Mac setzt eine signierte und notarisierte Anwendung voraus, also ein Entwicklerkonto bei Apple. Für Testversionen entfällt es (siehe `docs/testversionen.md`).
+12. **IBM Plex** trägt den geschützten Namen „Plex“. Die Schriftdateien werden deshalb unverändert mitgeliefert, nicht zugeschnitten und nicht umgebaut. Einzelheiten in Abschnitt 7.
+13. **Carbon Icons** bereitet die Hauptversion 12 vor; Namen von Symbolen können sich dort ändern. Die Anwendung spricht Symbole nur über die Bedeutung aus `docs/design/muster/symbole.json` an, damit ein Wechsel an einer Stelle bleibt. Einzelheiten in Abschnitt 7.
 
 ## 4. Zwei Bausteine mit Ausweg
 
@@ -98,5 +103,43 @@ Solange die Anwendung privat bleibt, entstehen keine Pflichten. Für eine späte
 | LGPL-2.1 | occt-import-js | Lizenztext, Bezugsquelle, Bibliothek austauschbar halten |
 | GPL-2.0 | Git (in dugite), als eigenes Programm | Lizenztext und Hinweis auf den Quellcode |
 | Chromium, Node | in Electron | Die mitgelieferte Lizenzdatei von Electron bleibt im Paket |
+| SIL Open Font License 1.1 | IBM Plex Sans, IBM Plex Mono | Lizenztext und Urheberhinweis beilegen („Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"“). Die Schrift darf nicht einzeln verkauft werden. Die Dateien bleiben unverändert |
+| Apache-2.0 | Carbon Icons | Lizenztext und die Zeile „Carbon Icons, Copyright IBM Corp., Apache-2.0“ in der Liste „Third-party notices“. Veränderte Symbole als verändert kennzeichnen |
 
 Das erste Arbeitspaket von v0.1a richtet ein, dass die Liste der Lizenzen beim Bau automatisch entsteht.
+
+## 7. Schrift und Symbole (Design-Runde)
+
+Stand: 21.12.2026. Die Design-Runde hat die Schrift IBM Plex und den Symbolsatz Carbon Icons gewählt (`docs/design.md`, Abschnitte 4, 6 und 18). Beides wird mit der Anwendung ausgeliefert und nie aus dem Netz geladen. Geprüft hat ein Agent ohne Vorwissen an der Quelle; die Sitzung hat Version und Lizenz gegen die npm-Registry nachgeprüft.
+
+### 7.1 Schrift: IBM Plex Sans und IBM Plex Mono
+
+| Punkt | Ergebnis | Quelle |
+| --- | --- | --- |
+| Lizenz | SIL Open Font License 1.1. Erste Zeile: `Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"` | https://raw.githubusercontent.com/IBM/plex/master/LICENSE.txt |
+| Mitliefern in einer Anwendung | Erlaubt, auch in einer verkauften. Beiliegen müssen Urheberhinweis und Lizenztext. Die Schrift darf nicht einzeln verkauft werden | Lizenztext; https://openfontlicense.org/ofl-faq/ (Fragen 1.3, 1.20) |
+| Verändern | Wer die Dateien zuschneidet oder umbaut, darf den Namen „Plex“ nicht mehr führen. Deshalb: die Dateien von IBM unverändert mitliefern | FAQ 2.2, 2.6, 5.3 |
+| Pakete | `@ibm/plex-sans` 2.0.0 (veröffentlicht 18.11.2026), `@ibm/plex-mono` 2.5.0 (11.06.2026), beide OFL-1.1. Das alte Sammelpaket `@ibm/plex` nicht nehmen | npm-Registry |
+| Pflege | Repository aktiv, letzter Commit 21.12.2026, Veröffentlichungen im Februar, Mai/Juni, Juli und November 2026 | git, Seite der Veröffentlichungen |
+| Welche Schnitte gebraucht werden | Sechs Dateien aus `fonts/complete/woff2/`: `IBMPlexSans-Regular.woff2`, `-Italic`, `-Medium`, `-SemiBold` (je 65 bis 70 kB); `IBMPlexMono-Regular.woff2`, `-Medium` (je rund 50 kB) | Inhalt der Pakete; `docs/design.md`, Abschnitt 4.1 |
+| Ziffern | Alle Ziffern sind von Haus aus gleich breit. Ein Schalter dafür ist nicht nötig und nicht vorhanden | Tabellen der Schriftdateien |
+| Sonderformen | Durchgestrichene Null: `ss03` (Sans und Mono). Gepunktete Null: `ss04` (nur Sans). Nur in den Dateien von IBM; die Pakete von Fontsource enthalten sie nicht und kommen nicht in Frage. Das Design benutzt die Sonderformen nicht | Tabellen der Schriftdateien |
+| Hinweise für den Bau | Eigene `@font-face`-Regeln ohne `local()`, sonst gewinnt eine auf dem Rechner installierte Fassung. Die Pakete starten beim Installieren ein Messprogramm von IBM, laut IBM nur in automatischen Läufen; abschalten mit `IBM_TELEMETRY_DISABLED=true` | Inhalt der Pakete; README von `ibm-telemetry/telemetry-js` |
+| Was beiliegen muss | Lizenztext und Urheberhinweis | Lizenztext |
+
+### 7.2 Symbole: Carbon Icons
+
+| Punkt | Ergebnis | Quelle |
+| --- | --- | --- |
+| Lizenz | Apache-2.0, „Copyright 2015 IBM Corp.“ Eine NOTICE-Datei gibt es nicht | https://raw.githubusercontent.com/carbon-design-system/carbon/main/LICENSE |
+| Mitliefern | Erlaubt. Beiliegen muss der Lizenztext, dazu eine Zeile wie „Carbon Icons, Copyright IBM Corp., Apache-2.0“. Geänderte Symbole müssen als geändert gekennzeichnet sein | Lizenztext, Abschnitt 4 |
+| Paket | `@carbon/icons` 11.94.0 (16.12.2026). Für React gibt es `@carbon/icons-react` in derselben Version; welches der beiden der Bau nimmt, entscheidet AP7 | npm-Registry |
+| Pflege | Repository aktiv, Veröffentlichung etwa alle zwei Wochen. Version 12 ist in Vorbereitung; Namen können sich dort ändern | Seite der Veröffentlichungen, npm |
+| Umfang | 2.788 Symbole. Gezeichnet auf einem Raster von 32 Bildpunkten und verkleinert. 68 häufige Symbole haben eine eigene Zeichnung für 16 | Inhalt des Pakets; https://www.ibm.com/design/language/iconography/ui-icons/design/ |
+| Größen | Strichstärke 2 bei 32, 1 bei 16. Bei 20 und 24 entstehen Bruchteile von Bildpunkten. Folge: Die Anwendung zeichnet Symbole nur in 16 und 32 | https://carbondesignsystem.com/elements/icons/usage/ |
+| Marken | Für die gewöhnlichen Symbole fand sich keine Einschränkung. Nicht benutzen: alle Symbole mit den Namen `logo--…`, `ibm--…` und `watson…`; das sind Marken ihrer Inhaber | https://www.ibm.com/design/language/iconography/ui-icons/usage/; Lizenz, Abschnitt 6 |
+| Welche Symbole gebraucht werden | Die Zuordnung „Bedeutung → Name“ in `docs/design/muster/symbole.json` | `docs/design.md`, Abschnitt 6.2 |
+
+### 7.3 Nicht geprüft
+
+Die Startseite des Repositorys IBM/plex bei GitHub ließ sich nicht öffnen (der Zugang der Sitzung sperrt fremde Repositorys). Gelesen wurden die Rohdateien, die Seite der Veröffentlichungen und die Pakete selbst. Das ist keine Rechtsberatung.

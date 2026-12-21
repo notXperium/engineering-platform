@@ -46,7 +46,7 @@ Zusätze des Nutzers: zu Punkt 5 „wenn ich nicht selber irgendwas machen muss�
 
 ### Wie es nach Stufe 0 weitergeht
 
-1. **Design-Runde.** Der Nutzer startet sie nach `docs/design/start/SO-STARTEST-DU.md`. Sie schreibt ihr Ergebnis ins Konzept-Dokument und ins Repository (Zweig `design`) und führt es nach seiner Freigabe in den Hauptzweig zusammen.
+1. **Design-Runde.** Erledigt am 21.12.2026. Der Nutzer hat die Richtung A „Fein“ gewählt und sieben Gruppen von Mustern freigegeben. Das Ergebnis steht im Konzept-Dokument (Abschnitt „Designkonzept“, Entscheidungen Nr. 75 bis 86) und im Repository: `docs/design.md`, `docs/design/tokens/`, `docs/design/muster/`, `docs/design/STAND.md`, Schrift und Symbole in `docs/architecture/07-pakete.md`, Abschnitt 7. Die Design-Sitzung hat auf dem Zweig `design` gearbeitet; er ist am 21.12.2026 nach dem Ja des Nutzers in den Hauptzweig zusammengeführt. Was die Design-Runde der leitenden Sitzung mitgibt, steht in `docs/design/STAND.md` unter „Auffälligkeiten am Funktionskonzept“ (darunter: Angaben der Projektliste, die der Aufruf `projects.list` noch nicht liefert; Lesarten der Beziehungen).
 2. **Leitende Sitzung für v0.1a.** Der Nutzer startet sie nach `docs/arbeitsweise/startnachrichten/SO-STARTEST-DU.md`. Sie arbeitet nach `docs/arbeitsweise/README.md` und `docs/plan/v0.1a.md` und fasst diese Datei beim Start neu (der Stand hier wandert dann nach `docs/plan/stufe-0/abschluss.md`).
 
 Die Startnachrichten stehen auch im Konzept-Dokument (Startanweisungen Nr. 2 und Nr. 4). Diese Sitzung baut nichts.
@@ -80,7 +80,7 @@ Nur auf dem Rechner der Sitzung (geht mit der Sitzung verloren, wird nicht mehr 
 | 6 | Testversionen | `docs/testversionen.md`, Probelauf in `docs/spikes/04-testversion-probelauf.md` | Das Öffnen an einem echten Mac und PC kann nur der Nutzer prüfen |
 | 7 | Arbeitspakete v0.1a | `docs/plan/v0.1a.md`: zwölf Arbeitspakete mit Abhängigkeiten und Abnahmepunkten | – |
 | – | Freigabeliste | `docs/freigabe.md`: 14 Punkte einzeln, 3 Fragen, 39 leicht umkehrbare Punkte. Alles entschieden | – |
-| – | Designvorgaben | `docs/design.md`: Platzhalter und neun offene Fragen an das Design | Der Abschnitt „Designkonzept“ steht noch nicht im Konzept-Dokument |
+| – | Designvorgaben | `docs/design.md`: die Regeln der Design-Runde in 21 Abschnitten, mit den Antworten auf die neun Fragen der Architektur (Abschnitt 19) | – (erledigt am 21.12.2026 durch die Design-Sitzung) |
 | – | Einträge für das Konzept-Dokument | `docs/konzept-nachtrag.md` | Eingetragen, auch im Schaubild „Datenmodell“ (beim Interface „Enden“ statt „2 Enden“, auf Wunsch des Nutzers) |
 
 ### Die Versuche in einem Satz je Versuch
@@ -111,7 +111,7 @@ Nur auf dem Rechner der Sitzung (geht mit der Sitzung verloren, wird nicht mehr 
 | Seltener Sonderfall beim Umbenennen | Vorschlag liegt vor, ist nicht gemessen | Abnahmepunkt in v0.1b |
 | Dateien im Gigabyte-Bereich beim Abgleich | Nicht gemessen, um den kostenlosen Speicher bei GitHub zu schonen | v0.1c |
 | Absturz mitten im Zusammenführen | Folgt aus dem Aufbau, nicht durch absichtliches Abbrechen geprüft | Abnahmepunkt in v0.1c |
-| Designvorgaben | Die Design-Sitzung hat noch nicht stattgefunden | Nach der Design-Sitzung |
+| Designvorgaben am Windows-PC | Die Muster hat der Nutzer am Mac angesehen und freigegeben. Am Windows-PC (derselbe Bildschirm) wollte er eine Seite noch öffnen | Erste Testversion |
 
 ## Verbrauch
 
