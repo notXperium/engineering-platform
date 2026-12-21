@@ -72,7 +72,7 @@ export function closesCycle(graph: LinkSurroundings, link: Link): boolean {
   for (const id of above) {
     if (id === link.target) return true;
     for (const other of graph.linksOf(id, { type: link.type, direction: 'in' })) {
-      if (other.id !== link.id) above.add(other.source);
+      above.add(other.source);
     }
   }
   return false;

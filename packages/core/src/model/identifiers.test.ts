@@ -1,6 +1,15 @@
 import { createFixedIds, fixedId, referenceSchema } from '@platform/testing';
 import { describe, expect, it } from 'vitest';
-import { createGraph, creationTime, formatKey, isId, nextKey, parseKey } from './index.ts';
+import {
+  counterOf,
+  createGraph,
+  creationTime,
+  formatKey,
+  isId,
+  nextKey,
+  parseKey,
+  raiseCounter,
+} from './index.ts';
 
 describe('identifiers', () => {
   it.each([
@@ -64,6 +73,14 @@ describe('keys', () => {
   it('go on from the counter, not from the largest key in use', () => {
     expect(nextKey(graph({ EL: 41 }, 'EL-001'), 'EL')).toEqual({ key: 'EL-042', number: 42 });
     expect(nextKey(graph({}, 'EL-001'), 'REQ')).toEqual({ key: 'REQ-001', number: 1 });
+  });
+
+  it('raise the counter, which never goes back', () => {
+    const { project } = graph({ EL: 5, FN: 1 });
+    expect(raiseCounter(project, 'EL', 7).counters).toEqual({ EL: 7, FN: 1 });
+    expect(raiseCounter(project, 'REQ', 1).counters).toEqual({ EL: 5, FN: 1, REQ: 1 });
+    expect(raiseCounter(project, 'EL', 4)).toBe(project);
+    expect(counterOf({ ...project, counters: 'broken' }, 'EL')).toBe(0);
   });
 
   it('are never given twice, even if the counter was damaged', () => {

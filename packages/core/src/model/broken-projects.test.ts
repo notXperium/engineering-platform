@@ -231,6 +231,22 @@ describe('an id that is used twice', () => {
   });
 });
 
+it('several damaged lines keep the order in which they stood in the file', () => {
+  const files = load('dangling-link');
+  const [first, dangling, ...others] = linesOf(files, links);
+  const mixed = ['no JSON 1', dangling, first, first, 'no JSON 2', ...others];
+  const result = readProject({ ...files, [links]: `${mixed.join('\n')}\n` }, referenceSchema);
+  if (!result.ok) throw new Error(result.problem.code);
+  expect(result.graph.notes.setAside.map(({ line, reason }) => [line, reason])).toEqual([
+    [1, 'not-an-object'],
+    [2, 'missing-end'],
+    [4, 'duplicate-id'],
+    [5, 'not-an-object'],
+  ]);
+  const kept = ['no JSON 1', dangling, first, 'no JSON 2'];
+  expect(linesOf(writeProject(result.graph), links)).toEqual([first, ...others, ...kept]);
+});
+
 describe('root-line-damaged', () => {
   it('sets the line aside and puts a replacement in its place', () => {
     const { graph, findings, rootReplacement } = open('root-line-damaged');

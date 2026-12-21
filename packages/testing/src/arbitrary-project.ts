@@ -19,7 +19,7 @@ import {
 } from '@platform/core/model';
 import * as fc from 'fast-check';
 import { fixedId } from './fixed-ports.ts';
-import { referenceSchema } from './reference-schema.ts';
+import { referenceSchema } from './comparison-schema.ts';
 
 const character = fc.oneof(
   { weight: 6, arbitrary: fc.constantFrom(...'abcXYZ019 -_.,"\\/{}[]:') },

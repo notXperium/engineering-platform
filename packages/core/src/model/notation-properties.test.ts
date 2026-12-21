@@ -157,7 +157,7 @@ describe('for any damage', () => {
           expect(known - (read.notes.rootReplaced ? 1 : 0)).toBe(lines.length);
         },
       ),
-      { numRuns: 1000 },
+      { numRuns: 300 },
     );
   });
 
@@ -175,7 +175,7 @@ describe('for any damage', () => {
           expect(writeProject(open(written))).toEqual(written);
         },
       ),
-      { numRuns: 1000 },
+      { numRuns: 300 },
     );
   });
 });

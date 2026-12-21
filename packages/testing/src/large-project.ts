@@ -8,7 +8,7 @@ import {
   type Project,
 } from '@platform/core/model';
 import { fixedId } from './fixed-ports.ts';
-import { referenceSchema } from './reference-schema.ts';
+import { referenceSchema } from './comparison-schema.ts';
 
 export interface LargeProjectSize {
   readonly objects: number;

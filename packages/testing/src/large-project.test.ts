@@ -1,7 +1,7 @@
 import { modelFindings, readProject, writeProject } from '@platform/core/model';
 import { describe, expect, it } from 'vitest';
 import { createLargeProject, hasOnlyValidLinks } from './large-project.ts';
-import { referenceSchema } from './reference-schema.ts';
+import { referenceSchema } from './comparison-schema.ts';
 
 describe('createLargeProject', () => {
   const size = { objects: 500, links: 1500 };

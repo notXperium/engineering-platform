@@ -75,9 +75,9 @@ function isKept(literal: string): boolean {
 const MAX_DEPTH = 100;
 
 function isNestedTooDeep(text: string, value: JsonValue): boolean {
-  let brackets = 0;
-  for (const char of text) if (char === '{' || char === '[') brackets++;
-  return brackets > MAX_DEPTH && isDeeperThan(value, MAX_DEPTH);
+  // With so few brackets it cannot be, and almost every line has few.
+  if (text.split(/[{[]/, MAX_DEPTH + 2).length <= MAX_DEPTH + 1) return false;
+  return isDeeperThan(value, MAX_DEPTH);
 }
 
 function isDeeperThan(value: JsonValue | undefined, depth: number): boolean {

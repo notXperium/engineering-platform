@@ -89,6 +89,11 @@ describe('reading', () => {
     expect(of(fixedId(99))).toEqual([]);
   });
 
+  it('names a link from an object to itself only once', () => {
+    const looped = graph.with({ putLinks: [link('depends-on', c, c)] });
+    expect(looped.linksOf(c, { type: 'depends-on' })).toHaveLength(1);
+  });
+
   it('gives the neighbors, each once', () => {
     expect(ids(graph.neighbors(d))).toEqual([b, e]);
     expect(ids(graph.neighbors(d, { type: 'contains', direction: 'in' }))).toEqual([b]);

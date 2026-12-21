@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   createGraph,
   readProject,
+  writeDataFile,
   writeProject,
   type ModelObject,
   type ProjectFiles,
@@ -146,6 +147,14 @@ describe('what is left out', () => {
       'data/elements.jsonl',
     ]);
   });
+});
+
+it('there is no content for a data file nobody knows', () => {
+  const result = readProject(filesWith(), referenceSchema);
+  if (!result.ok) throw new Error(result.problem.code);
+  expect(writeDataFile(result.graph, 'elements')).toContain('EL-001');
+  expect(writeDataFile(result.graph, 'notes')).toBeUndefined();
+  expect(writeDataFile(result.graph, 'gadgets')).toBeUndefined();
 });
 
 describe('sets, texts and numbers', () => {
