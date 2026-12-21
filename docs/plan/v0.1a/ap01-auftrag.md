@@ -7,7 +7,7 @@
 | Basis | Zweig `stufe-v0.1a`. Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1a/ap01-bericht.md` in deinem Zweig |
-| Runde | 0 (erster Auftrag) |
+| Runde | 1 (Korrektur nach der Prüfung, siehe Abschnitt „Korrektur, Runde 1“ am Ende) |
 
 ## 1. Ziel
 
@@ -111,3 +111,56 @@ Verlangt eines dieser Pakete ein weiteres als Gegenstück (peer dependency), dar
 ## 10. Fertig
 
 Wie in deiner Agenten-Datei beschrieben. Deine Abschlussmeldung: höchstens 15 Zeilen.
+
+## Korrektur, Runde 1
+
+Stand: 21.12.2026, nach dem Prüfbericht `docs/plan/v0.1a/ap01-pruefung.md` (Urteil „nicht bestanden“, fünf Befunde der Stufe „muss“) und der Stichprobe der leitenden Sitzung. Die Architektur ist eingehalten, alle zehn Abnahmepunkte sind belegt (4, 6 und 8 hat die Leitung selbst ausgelöst und gesehen: `docs/STATUS.md`, „Proben der Leitung zu AP1“). Es geht in dieser Runde um Lücken in den Schutzregeln. Sie werden jetzt geschlossen, weil alle späteren Pakete sich auf sie verlassen und weil ihre Dateien auf der Schutzliste stehen.
+
+**Zuerst:** Führe `origin/stufe-v0.1a` in deinen Zweig zusammen (`git merge`, kein `rebase`). Dort haben sich nur Dokumente geändert: `CLAUDE.md`, Abschnitt 5; `04-code-aufbau.md`, Abschnitte 2, 3 und 9; `07-pakete.md`; dieser Auftrag; der Prüfbericht. Lies den Prüfbericht ganz und in `04-code-aufbau.md`, Abschnitt 3, den neuen Teil „Wie die Tabelle zu lesen ist“ und die neue Zeile für den Code des Fensters.
+
+**Regeln für diese Runde:**
+
+- Jede Behebung beginnt mit einem Test oder einem Beispiel unter `tools/checks/fixtures/`, das die Lücke zeigt und vor der Behebung scheitert (`CLAUDE.md`, Abschnitt 4).
+- Je Befund die kleinste Änderung, die ihn schließt. Keine neuen Schichten, keine neuen Abhängigkeiten.
+- Nichts wird gelockert. Kein bestehender Test wird geändert, außer er ist nachweislich falsch; dann steht im Bericht, warum.
+- Die Nummern unten sind die Nummern der Befunde im Prüfbericht.
+
+### Muss
+
+| Befund | Verlangt |
+| --- | --- |
+| 1 (mit 9) | Das Verbot abgeschalteter Tests gilt überall, wo Tests stehen können, auch in gemeinsamen Testreihen unter `packages/testing/src/`. Dazu eine Sperre beim Ausführen, die keine Schreibweise umgehen kann: `pnpm test` und `pnpm test:app` scheitern, wenn Vitest auch nur einen Test als übersprungen oder als „todo“ meldet. Ein Wächter-Test belegt beides, auch die Schreibweisen aus Befund 9 (umbenannter Import, `it('name')` ohne Funktion) |
+| 2 | Keine Quelldatei bleibt ungeprüft. Entweder ESLint liest auch `.mts` und `.cts` (und jede weitere Endung, die in einer tsconfig vorkommen kann), oder solche Dateien sind verboten und `pnpm check` scheitert an ihnen. Nimm den Weg mit weniger Code |
+| 3 | Einstellungen für ESLint in einer Datei werden in jeder Schreibweise erkannt, auch über mehrere Zeilen. Erlaubt bleibt nur `eslint-disable-next-line <Regel> -- <Grund>` (und die Form für eine Zeile), wie bisher |
+| 4 | Jede Testdatei, die geprüft wird, wird auch ausgeführt. Die Einstellungen von Vitest (beide) und `tsconfig/test.json` erfassen dieselben Dateien. Ein Wächter-Test belegt: Jede Datei `*.test.ts` und `*.test.tsx` im Repository, außer den absichtlich kaputten Beispielen, gehört zu genau einem der Läufe, die `pnpm test` oder `pnpm test:app` startet |
+| 5 | Das Lesen der Dateiliste in `tools/dev/protected-files.ts` hat einen Test: eine geschützte Datei auf der zweiten Seite, eine umbenannte Datei mit geschütztem altem Namen. Die Gegenprobe des Prüf-Agenten (ohne `--paginate`, ohne `previous_filename`) muss danach scheitern |
+
+### Sollte, von der Leitung entschieden: wird behoben
+
+| Befund | Verlangt |
+| --- | --- |
+| 6 | `host` kann `store` einbinden, ohne dass die Typprüfung scheitert. `host` selbst bleibt ohne `node:*` (Festlegung der Leitung, `04-code-aufbau.md`, Abschnitt 3); das hält ein Beispiel fest (Befund 14, erster Teil) |
+| 7 | Ein relativer Import, der das eigene Paket verlässt, scheitert in `pnpm check`. Fremde Pakete werden nur über ihren Namen und ihre `exports` eingebunden |
+| 8 | Regel für den Code des Fensters in `apps/desktop/src/renderer`, nach der neuen Zeile der Tabelle: erlaubt sind `ui`, `texts`, `protocol`, `core/model`, `extension-api`, die Einstiege `model` und `ui` der Module und die eigenen Dateien unter `apps/desktop/src/renderer` und `apps/desktop/src/shared`; alles andere scheitert, insbesondere `core/engine`, `host`, `store`, `vcs`, `artifacts`, die Einstiege `engine` und `host` der Module, `node:*`, Electron. Für `testing`: keine beliebigen npm-Bibliotheken mehr, nur `core`, `protocol`, `store`, `node:*`, das Testwerkzeug und das Vergleichsschema (siehe „Zusätzlich“ unten) |
+| 10 | Uhr und Zufall im Kern werden auch über `globalThis` (und gleichwertige Namen) gemeldet |
+| 11 | Text in einer Komponente wird auch als `{'…'}` und als Zeichenkette in Backticks gemeldet |
+| 12 | „Test build“: Bricht ein neuer Lauf den laufenden ab, räumt der abgebrochene Lauf seinen eigenen Entwurf weg. Scheitert das Auflisten der Entwürfe, scheitert der Auftrag (`pipefail`). `tools/checks/workflows.test.ts` hält beides fest |
+| 14 | Beispiel für „`host` ohne `node:*`“ in den Wächter-Tests. Für „`protocol` ohne Zod“ noch keines: Das entscheidet der Nutzer vor AP6a |
+| 15 | Auf die Schutzliste kommen: `tools/handmodell-check/`, `apps/desktop/scripts/`, jede Datei `CLAUDE.md` (auch in Unterordnern), `.mcp.json`. Die Skripte in `apps/desktop/package.json` nicht |
+| 16 | Das Programm heißt auf dem Mac `Platform.app`, mit dem Namen aus `packages/texts`. `packaged-app.ts` findet es unter genau diesem Namen. Der Ablauf „Test build“ prüft den Namen im Archiv, so dass ein falscher Name den Bau scheitern lässt. Auf Windows ändert sich nichts, außer es ist für die Behebung nötig; nenne im Bericht, wie Programm, Installationsordner und Ordner der Nutzerdaten auf Mac und Windows jetzt heißen |
+| 17 | `tools/dev/ci-cost` rechnet auch bei mehr als 1.000 Läufen im Monat richtig, oder es scheitert mit einer klaren Meldung. Still zu wenig rechnen darf es nicht |
+| 19 | Jede npm-Bibliothek, die in der ausgelieferten Anwendung landet, steht in der Lizenzliste, auch eine, die `apps/desktop` später selbst einbindet. Eine Prüfung verhindert die stille Lücke (zum Beispiel: Code unter `apps/desktop/src` bindet nur Pakete aus `dependencies` ein, und die Liste nimmt sie auf). Electron selbst bleibt wie bisher |
+
+### Wird nicht behoben
+
+| Befund | Grund |
+| --- | --- |
+| 13 | Die Herkunftsprüfung des Absenders ist eine zweite Sperre hinter Inhaltsrichtlinie, Navigationssperre und fehlendem zweitem Fenster, die alle getestet sind. Ein Test bräuchte eine fremde Seite im Fenster, die genau diese Sperren verhindern. Angenommen, wie es ist |
+| 18 | `tools/checks/` ist von der Leitung nachträglich gebilligt und steht jetzt in `04-code-aufbau.md`, Abschnitt 2 |
+
+### Zusätzlich, von der Leitung
+
+- **Vergleichsschema für AP2.** Der Plan (AP2) sieht vor: `packages/testing` reicht das Vergleichsschema aus `tools/handmodell-check/src/schema.ts` weiter; Tests binden es nur über `testing` ein, Produktcode nie. Richte die Importregeln so ein, dass genau das geht und nichts sonst: `packages/testing/src` darf `schema.ts` aus `tools/handmodell-check` einbinden; jeder andere Import aus `tools/` in `packages/` oder `apps/` scheitert. In `tools/handmodell-check/package.json` darfst du dafür ergänzen, was nötig ist (etwa `exports`); `tools/handmodell-check/src/**` änderst du nicht. Belege mit einem Beispiel, dass eine Datei in `packages/testing/src`, die `schema.ts` einbindet, `pnpm check` besteht, die Typprüfung eingeschlossen. Scheitert die Typprüfung an `schema.ts` selbst, behebe das nicht, sondern melde es mit der Ausgabe. Das Weiterreichen selbst baut AP2.
+- **Bericht.** Ergänze `ap01-bericht.md`: Kopfzeile „Runde 1“, neuer geprüfter Commit; oben ein Abschnitt „Runde 1“ mit einer Zeile je Befund (Befund, was geändert, welcher Test oder welches Beispiel es jetzt belegt); die Zahlen in Abschnitt 3 neu; in Abschnitt 6, was die Leitung in `04-code-aufbau.md` noch nachtragen muss.
+- **Läufe.** Der Pull Request trägt `regeln` und `voll`; jedes Hochladen startet Linux, Mac und Windows. Fertig bist du, wenn der volle Lauf auf deinem letzten Commit grün ist und dein Zweig `origin/stufe-v0.1a` enthält. Die Testversion baut danach die Leitung und prüft dabei die Befunde 12 und 16.
+- **Wenn etwas nicht geht:** Lässt sich ein Punkt nicht mit einer kleinen Änderung schließen, baue ihn nicht groß, sondern beschreibe im Bericht, was im Weg steht. Das gilt vor allem für die Befunde 6, 8 und 19.

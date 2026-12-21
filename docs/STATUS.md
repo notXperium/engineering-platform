@@ -1,16 +1,16 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 21.12.2026, 21:54 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 21.12.2026, 22:06 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
 ## Kurz
 
-**0 von 13 Arbeitspaketen sind fertig.** Du hast dem Plan am 21.12.2026 zugestimmt. Das erste Arbeitspaket ist gebaut und wird geprüft.
+**0 von 13 Arbeitspaketen sind fertig.** Du hast dem Plan am 21.12.2026 zugestimmt. Das erste Arbeitspaket ist gebaut und geprüft; der Bau-Agent schließt gerade Lücken in den Schutzregeln, die der Prüf-Agent gefunden hat (Korrekturrunde 1).
 
 | Arbeitspaket | In einem Satz | Stand |
 | --- | --- | --- |
-| AP1 Fundament | Das leere Gerüst, die automatischen Tests, der Bau der Testversion | gebaut, wird geprüft |
+| AP1 Fundament | Das leere Gerüst, die automatischen Tests, der Bau der Testversion | in Korrektur (Runde 1) |
 | AP2 Kern: Modell | Das Datenmodell als Code | als Nächstes |
 | AP3 Kern: Befehle | Jede Änderung als Befehl, mit Rückgängig | wartet |
 | AP5 Speicher | Das Projekt sicher auf der Platte | wartet |
@@ -38,7 +38,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 ## Nächster Schritt
 
-1. AP1 ist gebaut (gemeldet am 21.12. um 21:40 UTC, Commit `9a862ab`, geprüfter Code `ed1d259`). Eingangskontrolle der Leitung am 21.12. um 21:42 UTC bestanden (siehe „Eingangskontrolle AP1“ unten). Der Prüf-Agent läuft seit 21:42 UTC. Die Testversion ist gebaut (Abnahmepunkt 4 erfüllt) und die Proben zu den Abnahmepunkten 6 und 8 sind gemacht (beide erfüllt); Einzelheiten unter „Proben der Leitung zu AP1“. Für die Korrekturrunde vorgemerkt: Das Programm heißt im Mac-Archiv `platform.app` statt `Platform.app`. Danach: Prüfbericht als `ap01-pruefung.md` ablegen, eigene Stichprobe, wenn nötig Korrektur durch den Bau-Agenten (fortsetzen, nicht neu starten), voller Lauf auf dem Stand, der zusammengeführt wird, zusammenführen, Messwerte, Meldung an den Nutzer mit dem Angebot der ersten Testversion.
+1. AP1 ist in Korrektur, Runde 1 (seit 21.12., 22:06 UTC). Der Prüfbericht liegt in `docs/plan/v0.1a/ap01-pruefung.md` (Urteil „nicht bestanden“: Architektur eingehalten, Abnahmepunkte belegt, aber fünf Lücken in den Schutzregeln, Stufe „muss“). Was behoben wird, steht in `ap01-auftrag.md`, „Korrektur, Runde 1“. Der Bau-Agent `a47ecdced74bc0803` wurde fortgesetzt. Wenn er fertig meldet: Eingangskontrolle auf dem neuen Commit; den Prüf-Agenten `a86ffd0c123d2a5fa` fortsetzen (er prüft nur die Befunde nach; die Korrektur berührt aber viele Regeln, also mit der Bitte, seine Proben zu wiederholen); eigene Stichprobe; Testversion neu bauen (prüft die Befunde 12 und 16: Name `Platform.app` im Archiv); voller Lauf grün auf dem Stand, der zusammengeführt wird; zusammenführen; Messwerte; Meldung an den Nutzer mit L-1, L-2, L-11 bis L-13.
 2. Skizzen: Es gilt Entscheidung Nr. 87. Die Skizzen 1 bis 3 liegen in `docs/skizzen/v0.1a/` und sind die Vorlage für AP7 und AP8. Beim Schreiben der Aufträge für AP9, AP10 und AP11 den Bildschirm gegen `docs/design.md` und die Musterseiten prüfen; nur wenn etwas fehlt, eine Skizze anfertigen lassen und dem Nutzer das Neue zeigen.
 3. Währenddessen: den Auftrag für AP2 vorbereiten (`docs/plan/v0.1a/ap02-auftrag.md`); die Aufträge für die Skizzen 4 bis 6 in `skizzen-auftrag.md` ergänzen. Dem Nutzer die Änderungen an der Architektur (L-6, L-7) kurz melden.
 4. Wenn AP1 fertig meldet: Eingangskontrolle, Prüf-Agent, eigene Stichprobe, Probe-Pull-Requests für die Abnahmepunkte 6 und 8, Testversion über den Zweig `testversion`, dann zusammenführen und dem Nutzer die erste Testversion anbieten.
@@ -47,7 +47,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 | AP | Zustand | Zweig | Letzter Commit | Pull Request | Agent (Kennung) | Modell | Runde | Abnahmepunkte | Zusammengeführt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | in Prüfung seit 21.12., 21:42 UTC (im Bau 20:59 bis 21:40 UTC) | `ap/v0.1a/01-fundament` | `9a862ab` (Code: `ed1d259`) | Nr. 2, Etiketten `regeln` und `voll` | Bau: `a47ecdced74bc0803`; Prüfung: `a86ffd0c123d2a5fa` | Bau: Opus 5.6 (`claude-opus-5-6`), `high`; Prüfung: Fable, `high` | 0 | laut Bericht: 1, 2, 3, 5, 7, 9, 10 erfüllt. Von der Leitung selbst belegt: 4, 6, 8 und 10. Urteil des Prüf-Agenten steht aus | – |
+| 1 | in Korrektur (Runde 1) seit 21.12., 22:06 UTC (im Bau 20:59 bis 21:40, in Prüfung 21:42 bis 22:02 UTC) | `ap/v0.1a/01-fundament` | `9a862ab` (Code: `ed1d259`) | Nr. 2, Etiketten `regeln` und `voll` | Bau: `a47ecdced74bc0803`; Prüfung: `a86ffd0c123d2a5fa` | Bau: Opus 5.6 (`claude-opus-5-6`), `high`; Prüfung: Fable 5.2, `high` | 1 | laut Bericht: 1, 2, 3, 5, 7, 9, 10 erfüllt. Von der Leitung selbst belegt: 4, 6, 8 und 10. Prüf-Agent: alle zehn im Wortlaut belegt, 5 Befunde „muss“, 14 „sollte“ (davon 0 Verstöße gegen die Architektur) | – |
 | 2 bis 12 (6a und 6b getrennt) | geplant | – | – | – | – | – | – | – | – |
 
 ## Eingangskontrolle AP1 (21.12., 21:42 UTC, Prüfstand auf `9a862ab`)
@@ -80,6 +80,22 @@ Das Programmsymbol der Testversion ist ein neutraler Platzhalter (graues Feld mi
 | 10 Start auf dem Rechner der Sitzung | `pnpm app:build`, `pnpm app:self-test` im Prüfstand | Bild selbst angesehen | erfüllt |
 
 Pull Request Nr. 3 ist geschlossen, nicht zusammengeführt. Der Zweig `ap/v0.1a/01-probe` bleibt bis zum Ende der Stufe liegen.
+
+## Prüfung und Stichprobe AP1 (21.12., 22:02 bis 22:06 UTC)
+
+Prüf-Agent: 234.722 Tokens, 53 Werkzeugaufrufe, 19,8 Minuten. Urteil „nicht bestanden“. Stichprobe der Leitung nach `docs/arbeitsweise/README.md`, Abschnitt 8.3:
+
+| Schritt | Ergebnis |
+| --- | --- |
+| Jeden Befund „muss“ an der Stelle nachgelesen | Alle fünf stimmen: Verbot von `.skip` nur in `*.test.ts(x)` (`eslint.config.mjs`, Block für Testdateien); ESLint liest nur `.ts` und `.tsx`; die Suche nach Einstellungen in `tools/checks/lint.ts` arbeitet zeilenweise; `tsconfig/test.json` und `vitest.config.ts` erfassen nicht dieselben Dateien; das Lesen der Dateiliste in `protected-files.ts` hat keinen Test. Die Zeilennummern des Prüfberichts weichen um wenige Zeilen ab, die Stellen sind eindeutig |
+| Zwei Abnahmepunkte ohne Gegenprobe des Prüf-Agenten selbst gelesen | Punkt 3 (`apps/desktop/e2e/app.test.ts`): wartet auf den Zustand „ready“ und vergleicht Version, Formatversion, Protokollversion und Betriebssystem; ohne Antwort des Dienstes scheitert er. Punkt 10 (`src/main/self-test.ts`, `scripts/self-test.ts`): Rückgabewert 0 nur, wenn das Fenster das Ergebnis zeigt und ein Bild entsteht |
+| Öffentliche Einstiege gegen `docs/architecture/` | `protocol`: Hülle wie `02-befehle.md`, Abschnitt 8. Fenster, Brücke, Hauptprozess: wie `04-code-aufbau.md`, Abschnitt 4; die Brücke gibt genau eine Funktion heraus. `.dependency-cruiser.mjs` Zeile für Zeile gegen die Tabelle gelesen: nirgends lockerer |
+| Eine Zahl in den Rohdaten nachgeschlagen | Dauer der Aufträge im Lauf auf `ed1d259`: 1:07, 1:24, 1:58, bei GitHub abgefragt, stimmt. `tools/dev/ci-cost 2026-12` selbst ausgeführt |
+| Läufe bei GitHub abgefragt | `9a862ab`: „Checks“ auf Linux, Mac, Windows und „Protected files“ grün; Pull Request Nr. 2 ohne Konflikt |
+
+Entscheidung zu den Befunden „sollte“: 6, 7, 8, 10, 11, 12, 14, 15, 16, 17 und 19 werden behoben, 9 mit Befund 1 zusammen; 13 und 18 nicht (Gründe im Auftrag). Dazu richtet AP1 die Importregel für das Vergleichsschema ein, das AP2 über `packages/testing` braucht.
+
+Nicht nachprüfbar von hier: ob die festen Commits der beiden fremden Aktionen (`actions/checkout`, `actions/setup-node`) zu den genannten Versionen gehören; der Zugang der Sitzung reicht nicht in fremde Repositories.
 
 ## Skizzen
 
@@ -136,6 +152,7 @@ Erledigt die Leitung in `docs/architecture/`, bevor das betroffene Arbeitspaket 
 | L-10 | 21.12. | Die Liste der Projekte ist nach „Last opened“ sortiert, das zuletzt geöffnete oben | `docs/design.md`, Abschnitt 7.7, nennt keine Sortierung | ja, am 21.12. |
 | L-11 | 21.12. | Die Tabelle der Importgrenzen (`04-code-aufbau.md`, Abschnitt 3) wird streng gelesen: Was nicht unter „Darf importieren“ steht, ist verboten. Dazu festgehalten, was die Tabelle nicht nennt, der Aufbau aber braucht: `ui` und die Oberflächen-Seiten der Module dürfen die Bibliotheken der Oberfläche aus `07-pakete.md` einbinden; `testing` darf `node:*` und das Testwerkzeug; `host` bleibt ohne `node:*`, Schreiben auf die Platte geht über `store` oder einen Zugang von `apps/desktop`. Nichts wurde gelockert | Bericht AP1, Abschnitt 6. Die Regeln in `pnpm check` sind genau so gebaut | noch nicht; mit der Meldung zu AP1 |
 | L-12 | 21.12. | TypeScript 6.0.3 statt 7.1.2, weil das Stil-Werkzeug (`typescript-eslint`) mit Version 7 abbricht. Node 22.23.5 für Entwicklung und Läufe. Beides in `07-pakete.md` und `04-code-aufbau.md` eingetragen. Neue Befehle in `CLAUDE.md`, Abschnitt 5 | Bericht AP1, Abschnitt 5; in `07-pakete.md`, Hinweis 1, so vorgesehen | noch nicht; mit der Meldung zu AP1 |
+| L-13 | 21.12. | Die Importregeln werden an drei Stellen strenger, nach der Prüfung von AP1: Der Code des Fensters in `apps/desktop/src/renderer` darf nur einbinden, was im Fenster laufen soll (eigene Zeile in der Tabelle); ein relativer Import über Paketgrenzen ist verboten; `testing` darf keine beliebigen npm-Bibliotheken, dafür das Vergleichsschema aus `tools/handmodell-check` (Plan, AP2). Die Schutzliste wächst um `tools/handmodell-check/`, `apps/desktop/scripts/`, jede `CLAUDE.md` und `.mcp.json` | Prüfbericht AP1, Befunde 7, 8 und 15. Hält nur fest, was `04-code-aufbau.md`, Abschnitte 3 und 4, schon meint; nichts wird gelockert | noch nicht; mit der Meldung zu AP1 |
 
 ## Fähigkeiten der Sitzung (Schritt 0)
 

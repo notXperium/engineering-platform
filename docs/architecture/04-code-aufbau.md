@@ -82,7 +82,8 @@ docs/                   Architektur, Plan, Stand, Versuche, Beispielprojekt
 | `ui` | `core/model`, `protocol`, `extension-api`, `texts` | Module, `core/engine`, `store`, `host`, `node:*`, Electron |
 | `texts` | – | alles |
 | `testing` | `core`, `protocol`, `store` | Electron |
-| `apps/desktop` | alles | – |
+| `apps/desktop`: Hauptprozess, Brücke, Dienst | alles | – |
+| `apps/desktop`: Code des Fensters (`src/renderer`) | `ui`, `texts`, `protocol`, `core/model`, `extension-api`, die Einstiege `model` und `ui` der Module | `core/engine`, `host`, `store`, `vcs`, `artifacts`, die Einstiege `engine` und `host` der Module, `node:*`, Electron |
 
 Die Tabelle gilt für den Produktcode. Testdateien (`*.test.ts`, `*.test.tsx`) dürfen zusätzlich das Testwerkzeug (Vitest, fast-check, Testing Library) und das Paket `testing` einbinden, sonst nichts über die Grenzen ihres Pakets hinaus. Die Prüfung „`core` importiert nur Zod“ meint den Produktcode.
 
@@ -94,7 +95,9 @@ Die Tabelle gilt für den Produktcode. Testdateien (`*.test.ts`, `*.test.tsx`) d
 Drei Stellen nennt die Tabelle nicht, obwohl der Aufbau sie braucht. Sie gelten so:
 
 - `ui` und `modules/*/ui` dürfen die Bibliotheken der Oberfläche aus `07-pakete.md` einbinden (React und die weiteren dort genannten), soweit sie in der `package.json` des eigenen Pakets stehen. Nie Electron, nie das Testwerkzeug im Produktcode.
-- `testing` darf zusätzlich `node:*` (Probedaten lesen) und das Testwerkzeug einbinden, weil das Paket nur von Tests benutzt wird.
+- `testing` darf zusätzlich `node:*` (Probedaten lesen) und das Testwerkzeug einbinden, weil das Paket nur von Tests benutzt wird; sonst keine npm-Bibliothek. `testing` reicht außerdem das Vergleichsschema aus `tools/handmodell-check/src/schema.ts` an Tests weiter. Produktcode bindet nichts aus `tools/` ein.
+- Die Zeile für den Code des Fensters hält fest, was Abschnitt 4 schon sagt: Im Fenster laufen nur `ui`, die Oberflächen-Seiten der Module und `texts`, ohne Node. Sie ist seit dem 21.12.2026 eine eigene Regel in `pnpm check` (Befund 8 der Prüfung von AP1).
+- Fremde Pakete werden nur über ihren Namen und ihre `exports` eingebunden. Ein relativer Import, der das eigene Paket verlässt, ist verboten.
 - Die Einstiege von `extension-api` richten sich nach der Seite, der sie dienen: `model` für die Modell-Seite der Module, `engine` für die Kern-Seite, `host` für den Dienst, `ui` für die Oberfläche. Ob die Einstiege `model` und `ui` nur `core/model` einbinden dürfen (damit die Oberfläche `core/engine` auch mittelbar nie lädt), wird mit AP4 entschieden.
 
 Nur `apps/desktop` importiert `electron`. Ein späterer Wechsel der Schale betrifft damit nur dieses Paket.

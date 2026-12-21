@@ -29,3 +29,5 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 21.12. 21:42 AP1 in den Zweig `testversion` hochgeladen; 21:45 Testversion 1 gebaut (Mac und Windows, Entwurf `testversion-1`)
 - 21.12. 21:43 bis 21:50 Probe-Pull-Request Nr. 3 für die Abnahmepunkte 6 und 8: beide erfüllt; geschlossen, nicht zusammengeführt
 - 21.12. 21:54 Erste Testversion dem Nutzer angeboten (Öffnen am Mac und am PC)
+- 21.12. 22:02 AP1: Prüfbericht da, „nicht bestanden“ (5 „muss“, 14 „sollte“, kein Verstoß gegen die Architektur; Prüf-Agent 234.722 Tokens, 19,8 Minuten)
+- 21.12. 22:06 AP1: Stichprobe der Leitung gemacht, Korrektur-Auftrag Runde 1 geschrieben, Bau-Agent fortgesetzt
