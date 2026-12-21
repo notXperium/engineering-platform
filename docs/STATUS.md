@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 21.12.2026, 23:03 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 21.12.2026, 23:04 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -59,7 +59,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | AP | Zustand | Zweig | Letzter Commit | Pull Request | Agent (Kennung) | Modell | Runde | Abnahmepunkte | Zusammengeführt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | **zusammengeführt** am 21.12., 23:01 UTC (im Bau ab 20:59; zwei Korrekturrunden). Einzelheiten: `docs/plan/v0.1a/ap01-leitung.md` | `ap/v0.1a/01-fundament` | `05a38b1` (Code: `cac2822`) | Nr. 2, zusammengeführt | Bau: `a47ecdced74bc0803`; Prüfung: `a86ffd0c123d2a5fa` | Bau: Opus 5.6 (`claude-opus-5-6`), `high`; Prüfung: Fable 5.2, `high` | 2 | alle zehn erfüllt; 4, 6, 8 und 10 von der Leitung selbst gesehen | `1d348d3` |
-| 2 | im Bau seit 21.12., 23:03 UTC | `ap/v0.1a/02-kern-modell` | – | wird angelegt, sobald der Zweig hochgeladen ist | Bau: wird nachgetragen | Opus, `high` | 0 | – | – |
+| 2 | im Bau seit 21.12., 23:04 UTC | `ap/v0.1a/02-kern-modell` (Basis `941c044`) | – | wird angelegt, sobald der Zweig hochgeladen ist | Bau: `a98d4d1ad98af0847` | Opus, `high` | 0 | – | – |
 | 3 bis 12 (6a und 6b getrennt) | geplant | – | – | – | – | – | – | – | – |
 
 ## Skizzen
@@ -105,8 +105,8 @@ Erledigt die Leitung in `docs/architecture/`, bevor das betroffene Arbeitspaket 
 
 | Nr. | Datum | Entscheidung | Grund | Dem Nutzer gemeldet |
 | --- | --- | --- | --- | --- |
-| L-1 | 21.12. | Zweige der Arbeitspakete heißen `ap/v0.1a/NN-name`, die Skizzen liegen auf `ap/v0.1a/00-skizzen` | `docs/arbeitsweise/README.md`, Abschnitt 7.4 | noch nicht; mit der Meldung zu AP1 |
-| L-2 | 21.12. | Electron bleibt für AP1 bei 45.8.2. Version 46 ist noch Beta (geplant für den 05.01.2027); nachgezogen wird, sobald sie stabil ist, spätestens vor AP12 | `07-pakete.md`, Hinweis 2; npm-Registry am 21.12. | noch nicht; mit der Meldung zu AP1 |
+| L-1 | 21.12. | Zweige der Arbeitspakete heißen `ap/v0.1a/NN-name`, die Skizzen liegen auf `ap/v0.1a/00-skizzen` | `docs/arbeitsweise/README.md`, Abschnitt 7.4 | ja, am 21.12. mit der Meldung zu AP1 |
+| L-2 | 21.12. | Electron bleibt für AP1 bei 45.8.2. Version 46 ist noch Beta (geplant für den 05.01.2027); nachgezogen wird, sobald sie stabil ist, spätestens vor AP12 | `07-pakete.md`, Hinweis 2; npm-Registry am 21.12. | ja, am 21.12. mit der Meldung zu AP1 |
 | L-3 | 21.12. | Das Repository ist öffentlich (bei GitHub abgefragt am 21.12.). Die Läufe kosten deshalb nichts. Der Verbrauch wird trotzdem aus den Laufzeiten gerechnet, zu den Preisen eines privaten Repositorys, und hier genannt. Die Meldung bei 9 US-Dollar gilt, sobald das Repository privat ist | Entscheidung Nr. 72; `05-teststrategie.md`, Abschnitt 7, Regel 6 | ja, mit dem Plan |
 | L-4 | 21.12. | AP10 läuft auf dem Ausweichweg aus `docs/arbeitsweise/README.md`, Abschnitt 6, weil ein Manager-Agent hier keine Agenten starten kann (Probe K7). Welcher der Wege dort es wird, legt die Leitung kurz vor AP10 fest und meldet es; die Auswertung vermerkt es | Probe K7 | ja, mit dem Plan |
 | L-5 | 21.12. | Die Agenten laufen mit den Modellen, die ihre Dateien nennen (`opus`, `fable`, `sonnet`). Die Sitzung nimmt dafür die neueste Fassung der Familie; beim Mess-Agenten ist das Sonnet 5.6 statt 5.5. Welche Fassung „opus“ ist, steht im Bericht von AP1. Die Agenten-Dateien bleiben unverändert (`.claude/` nur nach Rückfrage) | Probe K1; eine bestimmte Fassung lässt sich beim Start nicht wählen | ja, mit dem Plan |
@@ -115,9 +115,9 @@ Erledigt die Leitung in `docs/architecture/`, bevor das betroffene Arbeitspaket 
 | L-8 | 21.12. | Der Kopf des Inspectors (Symbol, Kennung, Titel) bleibt beim Rollen stehen | In `docs/design.md`, Abschnitt 11, nicht festgelegt; so bleibt immer sichtbar, welches Objekt gezeigt wird | ja, am 21.12. |
 | L-9 | 21.12. | Die Prüfleiste ist zugeklappt, wenn ein Projekt zum ersten Mal geöffnet wird; danach gilt, was der Rechner sich gemerkt hat | `docs/design.md`, Abschnitte 7.5 und 7.8, nennen den Anfangszustand nicht. Zugeklappt nimmt sie keinen Platz weg und zeigt trotzdem die Zähler | ja, mit Skizze 1 und am 21.12. noch einmal |
 | L-10 | 21.12. | Die Liste der Projekte ist nach „Last opened“ sortiert, das zuletzt geöffnete oben | `docs/design.md`, Abschnitt 7.7, nennt keine Sortierung | ja, am 21.12. |
-| L-11 | 21.12. | Die Tabelle der Importgrenzen (`04-code-aufbau.md`, Abschnitt 3) wird streng gelesen: Was nicht unter „Darf importieren“ steht, ist verboten. Dazu festgehalten, was die Tabelle nicht nennt, der Aufbau aber braucht: `ui` und die Oberflächen-Seiten der Module dürfen die Bibliotheken der Oberfläche aus `07-pakete.md` einbinden; `testing` darf `node:*` und das Testwerkzeug; `host` bleibt ohne `node:*`, Schreiben auf die Platte geht über `store` oder einen Zugang von `apps/desktop`. Nichts wurde gelockert | Bericht AP1, Abschnitt 6. Die Regeln in `pnpm check` sind genau so gebaut | noch nicht; mit der Meldung zu AP1 |
-| L-12 | 21.12. | TypeScript 6.0.3 statt 7.1.2, weil das Stil-Werkzeug (`typescript-eslint`) mit Version 7 abbricht. Node 22.23.5 für Entwicklung und Läufe. Beides in `07-pakete.md` und `04-code-aufbau.md` eingetragen. Neue Befehle in `CLAUDE.md`, Abschnitt 5 | Bericht AP1, Abschnitt 5; in `07-pakete.md`, Hinweis 1, so vorgesehen | noch nicht; mit der Meldung zu AP1 |
-| L-13 | 21.12. | Die Importregeln werden an drei Stellen strenger, nach der Prüfung von AP1: Der Code des Fensters in `apps/desktop/src/renderer` darf nur einbinden, was im Fenster laufen soll (eigene Zeile in der Tabelle); ein relativer Import über Paketgrenzen ist verboten; `testing` darf keine beliebigen npm-Bibliotheken, dafür das Vergleichsschema aus `tools/handmodell-check` (Plan, AP2). Die Schutzliste wächst um `tools/handmodell-check/`, `apps/desktop/scripts/`, jede `CLAUDE.md` und `.mcp.json` | Prüfbericht AP1, Befunde 7, 8 und 15. Hält nur fest, was `04-code-aufbau.md`, Abschnitte 3 und 4, schon meint; nichts wird gelockert | noch nicht; mit der Meldung zu AP1 |
+| L-11 | 21.12. | Die Tabelle der Importgrenzen (`04-code-aufbau.md`, Abschnitt 3) wird streng gelesen: Was nicht unter „Darf importieren“ steht, ist verboten. Dazu festgehalten, was die Tabelle nicht nennt, der Aufbau aber braucht: `ui` und die Oberflächen-Seiten der Module dürfen die Bibliotheken der Oberfläche aus `07-pakete.md` einbinden; `testing` darf `node:*` und das Testwerkzeug; `host` bleibt ohne `node:*`, Schreiben auf die Platte geht über `store` oder einen Zugang von `apps/desktop`. Nichts wurde gelockert | Bericht AP1, Abschnitt 6. Die Regeln in `pnpm check` sind genau so gebaut | ja, am 21.12. mit der Meldung zu AP1 |
+| L-12 | 21.12. | TypeScript 6.0.3 statt 7.1.2, weil das Stil-Werkzeug (`typescript-eslint`) mit Version 7 abbricht. Node 22.23.5 für Entwicklung und Läufe. Beides in `07-pakete.md` und `04-code-aufbau.md` eingetragen. Neue Befehle in `CLAUDE.md`, Abschnitt 5 | Bericht AP1, Abschnitt 5; in `07-pakete.md`, Hinweis 1, so vorgesehen | ja, am 21.12. mit der Meldung zu AP1 |
+| L-13 | 21.12. | Die Importregeln werden an drei Stellen strenger, nach der Prüfung von AP1: Der Code des Fensters in `apps/desktop/src/renderer` darf nur einbinden, was im Fenster laufen soll (eigene Zeile in der Tabelle); ein relativer Import über Paketgrenzen ist verboten; `testing` darf keine beliebigen npm-Bibliotheken, dafür das Vergleichsschema aus `tools/handmodell-check` (Plan, AP2). Die Schutzliste wächst um `tools/handmodell-check/`, `apps/desktop/scripts/`, jede `CLAUDE.md` und `.mcp.json` | Prüfbericht AP1, Befunde 7, 8 und 15. Hält nur fest, was `04-code-aufbau.md`, Abschnitte 3 und 4, schon meint; nichts wird gelockert | ja, am 21.12. mit der Meldung zu AP1 |
 
 ## Fähigkeiten der Sitzung (Schritt 0)
 
