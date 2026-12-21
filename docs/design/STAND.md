@@ -1,8 +1,8 @@
 # Stand der Design-Runde
 
-Zuletzt geändert: 21.12.2026, 11:55 UTC
-Schritt: 1 – Fragen an den Nutzer: Programme, deren Aussehen ihm gefällt oder nicht gefällt, und seine Bildschirme
-Als Nächstes: Auf die Antwort des Nutzers warten, dann drei Richtungen als Beispielbilder bauen (Schritt 2).
+Zuletzt geändert: 21.12.2026, 12:20 UTC
+Schritt: 2 – drei Richtungen als Beispielbilder bauen (Systemgraph des Beispielprojekts, hell und dunkel)
+Als Nächstes: Die Seite mit den drei Richtungen fertigstellen, selbst als Bild prüfen, dem Nutzer zeigen und nach seiner Wahl fragen.
 
 Diese Datei führt die Design-Sitzung auf dem Zweig `design`. Wer nach einer Unterbrechung fortsetzt, liest sie zuerst und macht beim ersten offenen Punkt weiter.
 
@@ -18,11 +18,17 @@ Diese Datei führt die Design-Sitzung auf dem Zweig `design`. Wer nach einer Unt
 
 ## Antworten des Nutzers
 
-Noch keine. Gefragt am 21.12.2026:
+**Schritt 1, beantwortet am 21.12.2026.** Wortlaut des Nutzers:
 
-1. Programme, deren Aussehen ihm gefällt, und Programme, deren Aussehen ihm nicht gefällt.
-2. Bildschirm am Mac und am Windows-PC (Größe, Auflösung, zusätzlicher Bildschirm).
-3. An welchem Rechner er sich die Bilder ansieht.
+> ich hab keine programme bei denen ich sage so möchte ich es haben. ich weiß nur ich möchte nicht dass es nach "ai slop" aussieht. keine übermäßigen spielerein, einheitliches simples design und farb konzept. ich hab nen 27zoll monitor an den mac angeschlossen auflösung full hd. ich schau mir eig nur am mac bilder an.
+
+Was daraus folgt (Auslegung der Sitzung, nicht Wortlaut des Nutzers):
+
+- Kein Vorbild-Programm. Die drei Richtungen müssen deshalb für sich stehen und sich klar unterscheiden.
+- „Kein AI-Slop“: keine Farbverläufe, kein Glas-Effekt, keine weichen Schatten-Karten, keine Emojis als Symbole, kein Violett-Indigo als Standardakzent, nichts Dekoratives ohne Aufgabe.
+- Ein einheitliches, einfaches Design- und Farbkonzept: wenige Farben, jede mit fester Bedeutung.
+- Bildschirm am Mac: 27 Zoll, Full HD (1920 × 1080). Das sind rund 82 Bildpunkte je Zoll, also keine hochauflösende Anzeige: Ein Bildpunkt der Seite ist ein Bildpunkt des Bildschirms. Folgen: keine Linien unter 1 Bildpunkt, keine dünnen Schriftschnitte, Schrift wirkt körperlich groß, hohe Dichte ist gut lesbar. Das Fenster der Anwendung ist dort höchstens rund 1920 × 1050 groß.
+- Der Nutzer sieht sich die Bilder am Mac an. Zum Bildschirm des Windows-PCs hat er nichts gesagt; das wird gefragt, wenn es um die Seite geht, die er an beiden Rechnern ansehen soll (Regel für Mac und Windows).
 
 ## Gezeigte Seiten
 
@@ -266,5 +272,4 @@ Aus `festlegungen.md`, Teil 3, mit „später“:
 
 ## Offene Fragen an den Nutzer
 
-1. Programme, deren Aussehen ihm gefällt oder nicht gefällt (Schritt 1).
-2. Bildschirme an Mac und Windows-PC, und an welchem Rechner er die Bilder ansieht (Schritt 1).
+1. Bildschirm des Windows-PCs (offen aus Schritt 1; wird mit der Seite für beide Rechner gefragt).
