@@ -4,13 +4,15 @@ Stand 20.12.2026: **Noch leer.** Im Konzept-Dokument gibt es den Abschnitt „De
 
 ## Was hier stehen wird
 
-Sobald die Design-Sitzung den Abschnitt „Designkonzept“ ins Konzept-Dokument eingetragen hat, überträgt die leitende Sitzung ihn als Erstes hierher:
+Die Design-Sitzung trägt ihr Ergebnis als Abschnitt „Designkonzept“ ins Konzept-Dokument ein und schreibt denselben Inhalt hierher:
 
 - die Regeln als benannte Werte für Hell und Dunkel (Farben, Schrift, Abstände, Symbole),
 - die Regeln für den Aufbau eines Bildschirms,
 - die Darstellung aller Zustände aus dem Abschnitt „Zustände, die sichtbar sein müssen“,
 - die englischen Bezeichnungen der Oberfläche,
 - die Muster der Bausteine (Tabelle, Kasten und Linie im Systemgraph, Abschnitt im Inspector, Statusanzeigen, Schaltflächen, Eingabefelder, Karte im Board, Balken der Zeitachse).
+
+Was die Design-Sitzung festlegen muss und was schon feststeht, steht in `docs/design/festlegungen.md`. In welcher Form das Ergebnis vorliegt, steht in `docs/design/form-des-ergebnisses.md`. Die benannten Werte liegen als Dateien in `docs/design/tokens/`, die freigegebenen Musterseiten in `docs/design/muster/`, der Stand der Runde in `docs/design/STAND.md`.
 
 Die benannten Werte werden in `packages/ui` zu Design-Tokens. Kein Paket bringt eigene Farben, Schriftgrößen oder Abstände mit (`docs/architecture/04-code-aufbau.md`, Abschnitt 7).
 

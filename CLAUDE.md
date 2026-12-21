@@ -9,7 +9,7 @@ Stand: Ergebnis der Architektur-Sitzung (Stufe 0). Vom Nutzer freigegeben am 20.
 1. `docs/STATUS.md`: wo die Arbeit steht. Nach jeder Unterbrechung zuerst hier weitermachen, auch wenn der Gesprächsverlauf zusammengefasst wurde.
 2. `docs/architecture/README.md` und die dort genannten Dateien.
 3. `docs/plan/<stufe>.md`: die Arbeitspakete der laufenden Stufe.
-4. `docs/design.md`: die Designvorgaben, bevor irgendetwas an der Oberfläche entsteht.
+4. `docs/design.md` und der Ordner `docs/design/`: die Designvorgaben, die benannten Werte und die Musterseiten, bevor irgendetwas an der Oberfläche entsteht.
 
 ## 2. Was gilt
 
@@ -39,6 +39,8 @@ Das ist dem Nutzer am wichtigsten (Entscheidung 31).
 
 **Wenn die Architektur nicht passt:** nicht umgehen. Begründen, `docs/architecture/` ändern, in `docs/STATUS.md` festhalten und dem Nutzer melden. Betrifft es etwas Verbindliches oder schwer Umkehrbares, vorher fragen.
 
+**Wenn das Design nicht passt oder etwas fehlt:** nicht eigene Werte erfinden. Fehlt ein Baustein für eine spätere Stufe, wird er aus den Regeln in `docs/design.md` abgeleitet und dem Nutzer in der Skizze gezeigt. Muss ein benannter Wert geändert oder ergänzt werden, wird das begründet, in `docs/design.md` unter „Änderungen seit der Design-Runde“ eingetragen, dem Nutzer gemeldet und im Abschnitt „Designkonzept“ des Konzept-Dokuments nachgezogen. Sieht der Nutzer den Unterschied am Bildschirm, wird er vorher gefragt.
+
 ## 4. So wird gearbeitet
 
 - Ein Agent bearbeitet genau ein Arbeitspaket, auf einem eigenen Zweig, in einem eigenen Arbeitsverzeichnis.
@@ -46,7 +48,7 @@ Das ist dem Nutzer am wichtigsten (Entscheidung 31).
 - Ein Arbeitspaket ist fertig, wenn seine Abnahmepunkte erfüllt sind, `pnpm check` und `pnpm test` sauber sind und ein Prüf-Agent, nie der Autor, den Code gegen `docs/architecture/` gelesen hat.
 - Ergebnisse von Agenten werden nachgeprüft, nicht geglaubt.
 - Jede Fehlerbehebung beginnt mit einem Test, der den Fehler zeigt.
-- `docs/STATUS.md` pflegt nur die leitende Sitzung, auf dem Zweig der Stufe: nach jedem Schritt aktualisieren und hochladen. Agenten ändern die Datei nicht; sie melden ihren Stand der leitenden Sitzung. So entstehen beim Zusammenführen keine Konflikte in dieser Datei.
+- `docs/STATUS.md` pflegt nur die leitende Sitzung, auf dem Zweig der Stufe: nach jedem Schritt aktualisieren und hochladen. Agenten ändern die Datei nicht; sie melden ihren Stand der leitenden Sitzung. So entstehen beim Zusammenführen keine Konflikte in dieser Datei. Zwischen zwei Stufen, wenn keine leitende Sitzung arbeitet, bringt die Sitzung, die gerade arbeitet, ihre Stellen auf den Stand, etwa die Design-Sitzung die Zeilen zum Design.
 - Vor dem Bau eines neuen Bildschirms sieht der Nutzer eine einfache Skizze und sagt Ja.
 
 ## 5. Befehle

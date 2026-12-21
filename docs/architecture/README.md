@@ -32,7 +32,7 @@ Dazu gehören außerhalb dieses Verzeichnisses:
 | `docs/handmodell/` | Das Beispielprojekt als Probedaten, mit Quelle und Lizenz |
 | `docs/testversionen.md` | Wie der Nutzer Testversionen für Mac und Windows bekommt |
 | `docs/plan/v0.1a.md` | Arbeitspakete der ersten Baustufe |
-| `docs/design.md` | Designvorgaben, sobald die Design-Sitzung sie festgelegt hat |
+| `docs/design.md`, `docs/design/` | Designvorgaben, sobald die Design-Sitzung sie festgelegt hat. Im Ordner: was sie festlegen muss, die benannten Werte, die Musterseiten |
 | `tools/handmodell-check/` | Das Schema als Code und ein Prüfwerkzeug für das Beispielprojekt |
 
 ## Die Architektur in zehn Sätzen

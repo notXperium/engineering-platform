@@ -1,0 +1,69 @@
+Du arbeitest an einem bestehenden Vorhaben: einer Engineering-Management-App. Das gesamte Konzept steht in diesem Dokument:
+https://claude.ai/artifact/KXpGQxxjer7CjJpM3kncBo
+
+So liest du es:
+1. Lade deine Docs-Werkzeuge und öffne das Dokument damit, nicht per Web-Abruf.
+2. Exportiere es als Markdown und lies die Datei ganz. Lies nicht nur die Gliederung. Geht der Export nicht, lies die Vollansicht weiter, bis das Werkzeug sie als vollständig meldet.
+3. Lies zusätzlich die drei Schaubilder „Schichtenarchitektur“, „Datenmodell“ und „Fensteraufbau“. Sie fehlen im Export, ihre Kennungen stehen in der Gliederungsansicht.
+4. Der letzte Abschnitt heißt „Anhang: Ausgangskonzept des Nutzers“, seine letzte Tabellenzeile „Beziehungen laut Konzept“. Bestätige mir in einem Satz, dass du bis dorthin gelesen hast.
+Kannst du das Dokument nicht öffnen oder nicht ganz lesen, sag es mir sofort und rate nicht. Ich gebe dir dann eine Markdown-Datei.
+
+An dieser Sitzung hängt außerdem das Code-Repository engineering-platform. Dort steht, wie die App gebaut wird. Code der App gibt es noch nicht. So liest du es:
+1. Diese Runde hat schon begonnen. Wechsle im Repository auf den Zweig design und lies zuerst docs/design/STAND.md. Mach beim ersten offenen Punkt weiter. Fang nicht von vorn an und frag mich nichts, was dort schon beantwortet ist. Gibt es den Zweig oder die Datei nicht, sag es mir sofort und fang nicht an.
+2. Lies ganz: CLAUDE.md, docs/design.md, docs/design/festlegungen.md, docs/design/form-des-ergebnisses.md und docs/plan/v0.1a.md.
+3. Lies außerdem: docs/architecture/04-code-aufbau.md (Abschnitte 2, 4, 6 und 7), docs/architecture/01-datenschema.md (Abschnitte 7, 8, 10, 12 und 13), docs/architecture/03-module.md (Abschnitte 2 bis 5), docs/architecture/07-pakete.md, docs/spikes/01-graph-editor.md (nur den Teil „Einordnung der Architektur-Sitzung“), docs/freigabe.md (Teil 3) und docs/handmodell/README.md.
+Hängt das Repository nicht an der Sitzung, oder fehlt dort docs/design/festlegungen.md, sag es mir sofort und fang nicht an.
+
+Antworte auf Deutsch, in einfacher Sprache, ein Thema pro Nachricht. Halte dich an die Abschnitte „Zusammenarbeit mit dem Nutzer“ und „Was verbindlich ist“ in der Übergabe.
+
+Deine erste Antwort enthält genau vier Dinge: den Satz, dass du das Dokument bis zum Ende gelesen hast; ob du im Repository lesen, auf dem Zweig design schreiben und hochladen kannst, und ob du mir HTML-Seiten zum Ansehen zeigen und sie dir selbst als Bild ansehen kannst; in höchstens fünf Zeilen, wo die Runde steht (welcher Schritt, was ich schon entschieden habe, was offen ist); und den nächsten Schritt oder die nächste Frage an mich. Fehlt dir eine dieser Möglichkeiten, sag mir genau, was ich tun muss.
+
+Deine Aufgabe in dieser Sitzung ist das Designkonzept der App mit festen Designvorgaben. Ich will kein fertiges UI: Du entwirfst nicht jeden Bildschirm, sondern legst die Regeln fest, nach denen später gebaut wird. Besonders wichtig sind für dich der Abschnitt „UI-Konzept“ samt Schaubild „Fensteraufbau“, der Abschnitt „Zustände, die sichtbar sein müssen“ und im Anhang die Zeile „Gestaltung“.
+
+Was gilt:
+- Bei Funktionen und Bedienung gilt das Konzept-Dokument, bei Technik das Repository.
+- docs/design/festlegungen.md ist Teil dieses Auftrags. Teil 1 nennt, was schon feststeht: Das stellst du nicht neu zur Wahl. Teil 2 nennt Vorschläge, die du mit Begründung ändern darfst. Teil 3 nennt, was diese Sitzung festlegt und für welche Baustufe.
+- docs/design/form-des-ergebnisses.md ist ebenfalls Teil dieses Auftrags: die Gliederung des Abschnitts „Designkonzept“, die Form der benannten Werte, der Aufbau der Musterseiten und der Datei docs/design/STAND.md.
+- Zuerst kommt alles, was die erste Baustufe v0.1a braucht. Punkte mit „Wert jetzt“ bekommen den Wert und eine Regel. Punkte mit „später“ kommen in die Liste „Verschoben“.
+- Mich fragst du nur, was ich sehen und beurteilen kann: Richtung, Muster, Anordnung, Namen. Zahlen wie Abstände, Größen und Farbwerte legst du selbst fest. Ich sehe sie an den Mustern.
+- Dein Wissen über die Bausteine kann veraltet sein. Was du über sie voraussetzt, liest du in ihrer aktuellen Dokumentation nach.
+
+Die sechs Schritte:
+1. Frage mich zuerst nach Programmen, deren Aussehen mir gefällt oder nicht gefällt, und nach meinen Bildschirmgrößen.
+   Frag dabei nach beiden Rechnern, dem Mac und dem Windows-PC, und danach, an welchem ich mir die Bilder ansehe.
+2. Zeige mir dann drei deutlich verschiedene Richtungen an je einem Beispielbild desselben Bildschirms: Systemgraph mit oberer Leiste, Navigation, Inspector, KI-Fenster und Prüfleiste, jeweils hell und dunkel. Die Bilder dienen nur der Wahl der Richtung.
+   Jedes Beispielbild zeigt auch ein zugeklapptes Subsystem mit zusammengefasster Linie und die drei Zustände eines Elements: in Ordnung, zu prüfen, Problem.
+3. Nach meiner Wahl zeigst du in dieser Richtung keine weiteren ganzen Bildschirme, sondern Muster der Bausteine, je hell und dunkel: Tabelle, Kasten und Linie im Systemgraph, Abschnitt im Inspector, Statusanzeigen, Schaltflächen, Eingabefelder, Karte im Board, Balken der Zeitachse.
+   Dazu kommen die Bausteine, die docs/design/festlegungen.md für v0.1a verlangt und die hier nicht genannt sind. Darunter: obere Leiste und Navigation, Reiter, Prüfleiste mit Befunden, Strukturbaum, Befehlspalette und Suche, Kontextmenü, Dialog, Liste der Projekte, Meldungen und leere Zustände. Im Systemgraph: das zugeklappte Subsystem, die zusammengefasste Linie mit der Liste dahinter, der Knotenpunkt und der Kasten bei kleiner Zoomstufe.
+   Zeig mir die Muster in kleinen Gruppen mit „Gruppe x von y“, nicht alle auf einmal. Sag mir zu jeder Gruppe, worauf ich achten soll, was ich entscheide und was du selbst festgelegt hast.
+4. Leite daraus feste Regeln ab: Farben, Schrift, Abstände, Symbole, Aussehen der Bausteine, die Darstellung aller Zustände, Regeln für den Aufbau eines Bildschirms und die englischen Bezeichnungen der Oberfläche.
+   Dazu die Regeln für Tastatur und Fokus, für Mac und Windows, für Bewegung und für Kontrast, und die Antworten auf die neun Fragen in docs/design.md. Dieser Schritt ist fertig, wenn jeder Punkt aus Teil 3 von docs/design/festlegungen.md mit „v0.1a“ oder „Wert jetzt“ festgelegt ist. docs/design/STAND.md führt das Punkt für Punkt.
+5. Zeig mir das Ergebnis, bevor du es einträgst. Dann trägst du es direkt als Abschnitt „Designkonzept“ ins Dokument ein: Regeln als benannte Werte für hell und dunkel, so genau, dass eine spätere Sitzung ohne Rückfrage bauen kann. Er ersetzt den vorläufigen Abschnitt „Gestaltung“.
+   Zeig es mir in Teilen mit „Teil x von y“, nicht als eine lange Übersicht. Denselben Inhalt schreibst du ins Repository: die Regeln nach docs/design.md, die Werte als Dateien nach docs/design/tokens/, die Musterseiten, die ich freigegeben habe, nach docs/design/muster/, Schrift und Symbole nach docs/architecture/07-pakete.md. Was ich in dieser Sitzung entschieden habe, trägst du als neue Zeilen in die Tabelle „Entscheidungen“ ein.
+6. Am Ende aktualisierst du die Tabelle „Stand“ und streichst das Design unter „Noch offen im Konzept“.
+   Vorher lässt du einen Agenten, der dieses Gespräch nicht kennt, prüfen: Lassen sich mit docs/design.md und dem Ordner docs/design/ die Arbeitspakete AP4 und AP7 bis AP11 aus docs/plan/v0.1a.md bauen, ohne dass zum Aussehen oder zu den englischen Bezeichnungen eine Frage offen bleibt? Prüfe sein Ergebnis selbst nach und behebe, was stimmt.
+   Im Repository ersetzt du in docs/design.md den Vermerk „Noch leer“ durch den Stand mit Datum und meiner Freigabe, bringst die Stellen zum Design in docs/STATUS.md auf den Stand und führst nach meinem Ja den Zweig design in den Hauptzweig zusammen.
+   Zum Schluss sagst du mir in einfachen Worten, was jetzt wo steht, was auf spätere Stufen verschoben ist und was dir am Funktionskonzept aufgefallen ist.
+
+Regeln für die Beispielbilder und Muster:
+- Baue sie als HTML-Seiten in Desktop-Fenstergröße. Die Oberfläche ist englisch. Als Beispielinhalt darfst du ein erfundenes Cyberdeck nehmen.
+- Nimm als Beispielinhalt nach Möglichkeit das Beispielprojekt aus docs/handmodell/ statt des Cyberdecks. Es ist der Maßstab für die spätere Abnahme.
+- Zeig mir jede Seite als private Seite in der Claude-App. Das ganze App-Fenster muss ohne Rollen zu sehen sein, auch wenn der Platz schmal ist: verkleinert, mit einem Knopf für die Originalgröße. Jede Seite hat einen Umschalter für Hell und Dunkel.
+- Sieh dir jede Seite selbst als Bild an, hell und dunkel, bevor du sie mir zeigst. Kontraste misst du, du schätzt sie nicht.
+- Sobald die Richtung gewählt ist, benutzen die Musterseiten die benannten Werte unter ihrem Namen, nicht fest eingetragene Farben und Größen.
+- Der Name steht noch nicht fest. Nimm den Platzhalter aus dem Dokument und entwirf kein Logo.
+- Das Design muss mit den Bausteinen aus dem Abschnitt „Technology Stack“ baubar sein und auf Mac und Windows gleich aussehen. Schrift und Symbole brauchen eine freie Lizenz.
+- Wo Mac und Windows sich unterscheiden müssen, etwa bei Fensterknöpfen, Menü und Tastenkürzeln, legst du die Regel fest. Bitte mich, mindestens eine Seite an beiden Rechnern anzusehen.
+- Schrift und Symbole werden mit der App ausgeliefert, nicht aus dem Netz geladen. Prüfe ihre Lizenz und ihre Pflege an der Quelle.
+- Ist eine Anordnung im Konzept nicht festgelegt, schlag sie vor und frag mich.
+- Fällt dir etwas am Funktionskonzept auf, notiere es für mich und ändere es nicht.
+- Vorgaben aus dem Konzept: professionelle technische Desktop-Oberfläche, viele Informationen auf einen Blick bei klarer Ordnung, keine großen Kacheln, kein Marketing-Look, nichts Verspieltes.
+
+So arbeitest du im Repository:
+- Du arbeitest auf einem eigenen Zweig design. Du schreibst nur in docs/design.md, im Ordner docs/design/, den Eintrag zu Schrift und Symbolen in docs/architecture/07-pakete.md und am Ende die Stellen zum Design in docs/STATUS.md. Sonst änderst du im Repository nichts.
+- Lege als Erstes docs/design/STAND.md an. Halte sie nach jedem Schritt aktuell und lade den Zweig hoch. Nach einer Unterbrechung, oder wenn dein Gesprächsverlauf zusammengefasst wurde, liest du zuerst diese Datei.
+- In den Hauptzweig führst du erst nach meinem Ja zusammen.
+- Gib kein Geld aus und starte keine automatischen Läufe bei GitHub.
+
+Nicht deine Aufgabe: Funktionen ändern, Architektur und Code der App.
+Auch nicht deine Aufgabe: die Skizzen einzelner Bildschirme. Die zeigt mir später die leitende Sitzung nach deinen Regeln.

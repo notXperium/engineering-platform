@@ -125,3 +125,27 @@ Nicht von der Sitzung zu entscheiden, weil es die Startanweisungen und die Vorbe
 | Startanweisung der leitenden Sitzung | „Fehlt docs/design.md …“ greift wörtlich nie, weil die Datei als Platzhalter existiert. „Die Abnahmepunkte stehen in docs/STATUS.md“ stimmt nicht; sie stehen in `docs/plan/v0.1a.md`. Das gehört zur Vorbereitung der Entwicklung und wird dem Nutzer mit deren Ergebnis vorgelegt |
 
 Die Startanweisungen im Konzept-Dokument sind Texte des Nutzers. Niemand hat sie geändert.
+
+## 7. Vorbereitung der Design-Runde
+
+Auf Wunsch des Nutzers hat ein weiterer Agent (Fable 5.2, hohe Denkstufe) vorbereitet, was die Design-Runde festlegen muss, und eine Startnachricht fertig zum Einfügen geschrieben. Der Nutzer hat das Ergebnis am 21.12.2026 mit den vier Empfehlungen übernommen:
+
+| Frage | Entscheidung des Nutzers |
+| --- | --- |
+| Schreibt die Design-Sitzung ihr Ergebnis auch ins Repository? | Ja, auf einem eigenen Zweig `design`; in den Hauptzweig nach seinem Ja |
+| Was gilt, wenn sich beim Bau ein Design-Wert ändern muss? | Wie bei der Architektur: begründen, eintragen, melden; bei sichtbarem Unterschied vorher fragen (`CLAUDE.md`, Abschnitt 3) |
+| Ersetzt die neue Startnachricht die alte im Konzept-Dokument? | Ja |
+| Modell und Denkstufe der Design-Sitzung | Fable 5.2, hohe Denkstufe |
+
+Eingetragen:
+
+| Ort | Was |
+| --- | --- |
+| `docs/design/festlegungen.md`, `docs/design/form-des-ergebnisses.md` | Neu: was die Runde festlegen muss und was schon feststeht; die Form des Ergebnisses |
+| `docs/design/start/` | Neu: die Anleitung „So startest du“ für den Nutzer und die vier Nachrichten zum Einfügen |
+| `docs/design.md` | Die Design-Sitzung schreibt ihr Ergebnis selbst hierher; Verweise auf den Ordner `docs/design/` |
+| `CLAUDE.md` | Abschnitt 1: der Ordner `docs/design/` gehört zum Lesestoff. Abschnitt 3: Regel für Änderungen am Design. Abschnitt 4: Zwischen zwei Stufen bringt die arbeitende Sitzung ihre Stellen in `docs/STATUS.md` auf den Stand |
+| `docs/architecture/README.md` | Verweis auf den Ordner `docs/design/` |
+| Konzept-Dokument (danach Revision 404) | Startanweisung der Design-Sitzung ersetzt, zweiter Kasten zum Fortsetzen; beide Kästen Zeichen für Zeichen gegen die Dateien in `docs/design/start/` geprüft; „Zustände, die sichtbar sein müssen“ um die Zustände der ersten Baustufe ergänzt; „Systemgraph“ um L37 und L38 ergänzt; Entscheidungen Nr. 59 und 60 |
+
+Noch nicht eingetragen, weil es auch die leitende Sitzung betrifft und mit der Vorbereitung der Entwicklung abgestimmt wird: die Vorschläge zum Plan (Voraussetzungen der leitenden Sitzung, Ablage der Design-Werte für AP7, kleine Zoomstufe in AP10) und zur Startanweisung der leitenden Sitzung.
