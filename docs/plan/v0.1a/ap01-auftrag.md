@@ -7,7 +7,7 @@
 | Basis | Zweig `stufe-v0.1a`. Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1a/ap01-bericht.md` in deinem Zweig |
-| Runde | 1 (Korrektur nach der Prüfung, siehe Abschnitt „Korrektur, Runde 1“ am Ende) |
+| Runde | 2 (Korrekturen nach der Prüfung, siehe die Abschnitte „Korrektur, Runde 1“ und „Korrektur, Runde 2“ am Ende) |
 
 ## 1. Ziel
 
@@ -164,3 +164,25 @@ Stand: 21.12.2026, nach dem Prüfbericht `docs/plan/v0.1a/ap01-pruefung.md` (Urt
 - **Bericht.** Ergänze `ap01-bericht.md`: Kopfzeile „Runde 1“, neuer geprüfter Commit; oben ein Abschnitt „Runde 1“ mit einer Zeile je Befund (Befund, was geändert, welcher Test oder welches Beispiel es jetzt belegt); die Zahlen in Abschnitt 3 neu; in Abschnitt 6, was die Leitung in `04-code-aufbau.md` noch nachtragen muss.
 - **Läufe.** Der Pull Request trägt `regeln` und `voll`; jedes Hochladen startet Linux, Mac und Windows. Fertig bist du, wenn der volle Lauf auf deinem letzten Commit grün ist und dein Zweig `origin/stufe-v0.1a` enthält. Die Testversion baut danach die Leitung und prüft dabei die Befunde 12 und 16.
 - **Wenn etwas nicht geht:** Lässt sich ein Punkt nicht mit einer kleinen Änderung schließen, baue ihn nicht groß, sondern beschreibe im Bericht, was im Weg steht. Das gilt vor allem für die Befunde 6, 8 und 19.
+
+## Korrektur, Runde 2
+
+Stand: 21.12.2026, nach dem Nachtrag zum Prüfbericht (`docs/plan/v0.1a/ap01-pruefung.md`, zweiter Teil). Alle Befunde der ersten Prüfung sind zu, bis auf einen. Die Befunde 12 und 16 hat die Leitung im echten Lauf gesehen (`docs/STATUS.md`, „Testversion nach der Korrektur“). Diese Runde ist klein.
+
+**Zuerst:** `origin/stufe-v0.1a` in deinen Zweig zusammenführen (nur Dokumente). Dann den Nachtrag lesen, Abschnitt 3 („Neue Befunde“).
+
+| Befund | Stufe | Verlangt |
+| --- | --- | --- |
+| A (mit G) | muss | `tools/checks/lint.ts` prüft die Anweisung selbst, nicht den Rest der Zeile. Erlaubt ist genau: ein Kommentar, dessen Inhalt mit `eslint-disable-next-line` oder `eslint-disable-line` beginnt, danach mindestens ein Regelname, danach ` -- ` und ein Grund. Alles andere, was ESLint als Einstellung in einer Datei liest, scheitert. Die drei Proben des Prüf-Agenten stehen als Beispiele unter `tools/checks/fixtures/violations/` und scheitern. Ein gewöhnlicher Kommentar, der nur mit dem Wort „eslint“ beginnt (Befund G), ist keine Einstellung und besteht; auch dafür ein Beispiel unter `fixtures/allowed/` |
+| B | sollte, wird behoben | `only-testing-uses-tools` meint nur den Ordner `tools/` im Wurzelordner. Ein Ordner `tools` innerhalb eines Pakets ist erlaubt; Beispiel dazu |
+| F | sollte, wird behoben (nur der Bericht) | Der Bericht nennt keine begründete Ausnahme für `.skip` mehr. Schreibe stattdessen in Abschnitt 9, was gilt: Es gibt keine Ausnahme; ein Test, der nur auf einem System gilt, wird dort angemeldet, wo er gilt, und nirgends übersprungen. Den Weg dafür legt die Leitung mit dem Auftrag für AP5 fest |
+
+Nicht behoben, von der Leitung entschieden:
+
+| Befund | Grund |
+| --- | --- |
+| C | Die Architektur verlangt von `host` keine Reinheit wie vom Fachkern, sondern nur: kein `node:*`. Das erzwingt die Importregel. Die Liste verbotener Namen in `host` ist eine Hilfe und bleibt, wie sie ist; ob `host` Zeit, Zufall und Netz nur über Zugänge von außen nutzt, prüft der Prüf-Agent von AP6b |
+| D | `--reporter` auf der Befehlszeile ist Absicht, kein Versehen. Die Läufe bei GitHub starten `pnpm test` und `pnpm test:app`; `package.json` im Wurzelordner und beide Einstellungen von Vitest stehen auf der Schutzliste, und eine Änderung am Skript in `apps/desktop/package.json` steht im Vergleich, den der Prüf-Agent liest |
+| E | Reste mit abnehmendem Nutzen. Texte in Komponenten und Zufall im Kern prüft außerdem jeder Prüf-Agent am Code |
+
+Fertig bist du wie in Runde 1: `pnpm check` und `pnpm test` sauber, voller Lauf auf deinem letzten Commit grün auf Linux, Mac und Windows, der Zweig enthält `origin/stufe-v0.1a`, der Bericht hat einen Abschnitt „Runde 2“. Ändere in dieser Runde nichts, was nicht in der Tabelle steht.

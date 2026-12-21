@@ -1,16 +1,16 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 21.12.2026, 22:06 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 21.12.2026, 22:40 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
 ## Kurz
 
-**0 von 13 Arbeitspaketen sind fertig.** Du hast dem Plan am 21.12.2026 zugestimmt. Das erste Arbeitspaket ist gebaut und geprüft; der Bau-Agent schließt gerade Lücken in den Schutzregeln, die der Prüf-Agent gefunden hat (Korrekturrunde 1).
+**0 von 13 Arbeitspaketen sind fertig.** Du hast dem Plan am 21.12.2026 zugestimmt. Das erste Arbeitspaket ist gebaut und geprüft. Der Bau-Agent hat die Lücken in den Schutzregeln geschlossen (Korrekturrunde 1). Bei der Nachprüfung blieb eine Lücke offen; sie wird gerade geschlossen (Korrekturrunde 2 von höchstens 3).
 
 | Arbeitspaket | In einem Satz | Stand |
 | --- | --- | --- |
-| AP1 Fundament | Das leere Gerüst, die automatischen Tests, der Bau der Testversion | in Korrektur (Runde 1) |
+| AP1 Fundament | Das leere Gerüst, die automatischen Tests, der Bau der Testversion | in Korrektur (Runde 2, klein) |
 | AP2 Kern: Modell | Das Datenmodell als Code | als Nächstes |
 | AP3 Kern: Befehle | Jede Änderung als Befehl, mit Rückgängig | wartet |
 | AP5 Speicher | Das Projekt sicher auf der Platte | wartet |
@@ -38,7 +38,8 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 ## Nächster Schritt
 
-1. AP1 ist in Korrektur, Runde 1 (seit 21.12., 22:06 UTC). Der Prüfbericht liegt in `docs/plan/v0.1a/ap01-pruefung.md` (Urteil „nicht bestanden“: Architektur eingehalten, Abnahmepunkte belegt, aber fünf Lücken in den Schutzregeln, Stufe „muss“). Was behoben wird, steht in `ap01-auftrag.md`, „Korrektur, Runde 1“. Der Bau-Agent `a47ecdced74bc0803` wurde fortgesetzt. Wenn er fertig meldet: Eingangskontrolle auf dem neuen Commit; den Prüf-Agenten `a86ffd0c123d2a5fa` fortsetzen (er prüft nur die Befunde nach; die Korrektur berührt aber viele Regeln, also mit der Bitte, seine Proben zu wiederholen); eigene Stichprobe; Testversion neu bauen (prüft die Befunde 12 und 16: Name `Platform.app` im Archiv); voller Lauf grün auf dem Stand, der zusammengeführt wird; zusammenführen; Messwerte; Meldung an den Nutzer mit L-1, L-2, L-11 bis L-13.
+1. AP1 ist in Korrektur, Runde 2 (seit 21.12., 22:40 UTC). Die Nachprüfung der Runde 1 (Nachtrag in `ap01-pruefung.md`) ergab: alle Befunde der ersten Prüfung zu, bis auf Befund 3; neu ein Befund „muss“ (A: Die Ausnahme in `tools/checks/lint.ts` ist nicht verankert, damit lässt sich jede Regel abschalten) und sechs „sollte“ (B bis G). Die Leitung hat A an der Stelle nachgelesen (stimmt) und entschieden: A mit G, B und F werden behoben, C, D und E nicht (Gründe in `ap01-auftrag.md`, „Korrektur, Runde 2“). Der Bau-Agent `a47ecdced74bc0803` wurde fortgesetzt. Wenn er fertig meldet: Eingangskontrolle; den Prüf-Agenten `a86ffd0c123d2a5fa` fortsetzen, nur für A, B, G; voller Lauf grün auf dem letzten Commit; zusammenführen (`git merge --no-ff`), hochladen, `pnpm check` und `pnpm test` auf dem Stufen-Zweig; `tools/dev/ci-cost 2026-12`; Zeile in `messwerte.md`; Meldung an den Nutzer mit L-1, L-2, L-11 bis L-13. Danach AP2 starten (`ap02-auftrag.md` ist bis auf den Basis-Commit fertig). Bliebe nach Runde 3 noch ein Befund „muss“, wird der Nutzer gefragt.
+   Für den Auftrag von AP5 vormerken (Befund F): Es gibt keine Ausnahme für übersprungene Tests. Ein Test, der nur auf einem System gilt (AP5, Punkt 7: Pfade über 260 Zeichen unter Windows), wird über eine benannte Hilfe in `packages/testing` nur dort angemeldet; der Prüf-Agent von AP5 sieht im Protokoll des Laufs nach, dass er auf diesem System wirklich lief.
 2. Skizzen: Es gilt Entscheidung Nr. 87. Die Skizzen 1 bis 3 liegen in `docs/skizzen/v0.1a/` und sind die Vorlage für AP7 und AP8. Beim Schreiben der Aufträge für AP9, AP10 und AP11 den Bildschirm gegen `docs/design.md` und die Musterseiten prüfen; nur wenn etwas fehlt, eine Skizze anfertigen lassen und dem Nutzer das Neue zeigen.
 3. Währenddessen: den Auftrag für AP2 vorbereiten (`docs/plan/v0.1a/ap02-auftrag.md`); die Aufträge für die Skizzen 4 bis 6 in `skizzen-auftrag.md` ergänzen. Dem Nutzer die Änderungen an der Architektur (L-6, L-7) kurz melden.
 4. Wenn AP1 fertig meldet: Eingangskontrolle, Prüf-Agent, eigene Stichprobe, Probe-Pull-Requests für die Abnahmepunkte 6 und 8, Testversion über den Zweig `testversion`, dann zusammenführen und dem Nutzer die erste Testversion anbieten.
@@ -47,7 +48,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 | AP | Zustand | Zweig | Letzter Commit | Pull Request | Agent (Kennung) | Modell | Runde | Abnahmepunkte | Zusammengeführt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | in Korrektur (Runde 1) seit 21.12., 22:06 UTC (im Bau 20:59 bis 21:40, in Prüfung 21:42 bis 22:02 UTC) | `ap/v0.1a/01-fundament` | `9a862ab` (Code: `ed1d259`) | Nr. 2, Etiketten `regeln` und `voll` | Bau: `a47ecdced74bc0803`; Prüfung: `a86ffd0c123d2a5fa` | Bau: Opus 5.6 (`claude-opus-5-6`), `high`; Prüfung: Fable 5.2, `high` | 1 | laut Bericht: 1, 2, 3, 5, 7, 9, 10 erfüllt. Von der Leitung selbst belegt: 4, 6, 8 und 10. Prüf-Agent: alle zehn im Wortlaut belegt, 5 Befunde „muss“, 14 „sollte“ (davon 0 Verstöße gegen die Architektur) | – |
+| 1 | in Korrektur (Runde 2) seit 21.12., 22:40 UTC; Nachprüfung der Runde 1 seit 22:25 UTC; in Korrektur seit 22:06 UTC (im Bau 20:59 bis 21:40, in Prüfung 21:42 bis 22:02 UTC) | `ap/v0.1a/01-fundament` | `40c0b90` (Code: `be72976`) | Nr. 2, Etiketten `regeln` und `voll` | Bau: `a47ecdced74bc0803`; Prüfung: `a86ffd0c123d2a5fa` | Bau: Opus 5.6 (`claude-opus-5-6`), `high`; Prüfung: Fable 5.2, `high` | 2 | laut Bericht: 1, 2, 3, 5, 7, 9, 10 erfüllt. Von der Leitung selbst belegt: 4, 6, 8 und 10. Prüf-Agent: alle zehn im Wortlaut belegt, 5 Befunde „muss“, 14 „sollte“ (davon 0 Verstöße gegen die Architektur) | – |
 | 2 bis 12 (6a und 6b getrennt) | geplant | – | – | – | – | – | – | – | – |
 
 ## Eingangskontrolle AP1 (21.12., 21:42 UTC, Prüfstand auf `9a862ab`)
@@ -97,6 +98,15 @@ Entscheidung zu den Befunden „sollte“: 6, 7, 8, 10, 11, 12, 14, 15, 16, 17 u
 
 Nicht nachprüfbar von hier: ob die festen Commits der beiden fremden Aktionen (`actions/checkout`, `actions/setup-node`) zu den genannten Versionen gehören; der Zugang der Sitzung reicht nicht in fremde Repositories.
 
+## Testversion nach der Korrektur (21.12., 22:25 bis 22:34 UTC)
+
+| Was getan | Was gesehen |
+| --- | --- |
+| `be72976` in `testversion` hochgeladen, 50 Sekunden später `40c0b90` | Lauf 2 (50914171860) wurde abgebrochen; sein Auftrag „Remove drafts that are no longer needed“ lief trotzdem und hat den eigenen Entwurf `testversion-2` gelöscht (Befund 12 des Prüfberichts, im echten Lauf gesehen) |
+| Lauf 3 (50914332152) auf `40c0b90` | Alle Aufträge grün. Mac: Signatur gültig, gestartet, Schritt „Check the name in the archive“ gibt `Platform.app/Contents/MacOS/Platform` aus (Befund 16). Windows: installiert und gestartet. Danach genau ein Entwurf, `testversion-3`, mit `Platform-0.1.0-test.3-mac-arm64.zip` und `Platform-0.1.0-test.3-win-x64.exe`; `testversion-1` ist gelöscht |
+| Voller Lauf am Pull Request Nr. 2 auf `40c0b90` | „Checks“ auf Linux, Mac, Windows und „Protected files“ grün (bei GitHub abgefragt, 22:35 UTC) |
+| Zwei eigene Gegenproben im Prüfstand | Eine Datei `.mts` mit `any`: `pnpm check` scheitert („Source files end in .ts or .tsx“). Ein Test, der über einen umbenannten Import abgeschaltet ist: der Lauf scheitert („did not run: …“) |
+
 ## Skizzen
 
 Seit dem 21.12.2026 gilt Entscheidung Nr. 87: Der Nutzer sieht eine Skizze nur noch, wenn ein Bildschirm etwas enthält, das über die freigegebenen Muster hinausgeht. Skizzen-Agent der Runde 1: Kennung `af4eeac3ce2a7abbf`, Zweig `ap/v0.1a/00-skizzen` (zusammengeführt bis `a840e51`).
@@ -112,7 +122,7 @@ Seit dem 21.12.2026 gilt Entscheidung Nr. 87: Der Nutzer sieht eine Skizze nur n
 
 ## Offene Fragen an den Nutzer
 
-Offen seit 21.12., 21:54 UTC (hält kein Arbeitspaket auf): Der Nutzer öffnet die Testversion 1 (`testversion-1`, Dateien `Platform-0.1.0-test.1-mac-arm64.zip` und `Platform-0.1.0-test.1-win-x64.exe`) am Mac und, wenn er mag, am PC, und sagt, ob es geklappt hat (`docs/testversionen.md`, Abschnitte 2, 3 und 5). Gesagt wurde ihm: Das Programm heißt in dieser Fassung noch „platform“ mit kleinem p; das Fenster zeigt nur den Namen und vier Zeilen mit Versionen.
+Offen seit 21.12., 21:54 UTC (hält kein Arbeitspaket auf): Der Nutzer öffnet die Testversion (seit 22:34 UTC ist es `testversion-3` mit den Dateien `Platform-0.1.0-test.3-mac-arm64.zip` und `Platform-0.1.0-test.3-win-x64.exe`; die Testversion 1 ist damit gelöscht, das wurde ihm um 22:31 UTC gesagt) am Mac und, wenn er mag, am PC, und sagt, ob es geklappt hat (`docs/testversionen.md`, Abschnitte 2, 3 und 5). Gesagt wurde ihm: Das Programm heißt in dieser Fassung noch „platform“ mit kleinem p; das Fenster zeigt nur den Namen und vier Zeilen mit Versionen.
 
 Vorgemerkt, zu stellen vor dem Auftrag für AP6a (Welle 4), als eigene Nachricht mit Möglichkeiten und Empfehlung, weil es die Importgrenzen erweitert (`docs/arbeitsweise/README.md`, Abschnitt 8.5):
 

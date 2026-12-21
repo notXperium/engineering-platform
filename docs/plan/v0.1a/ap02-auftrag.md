@@ -60,7 +60,23 @@ Nicht enthalten, auch wenn es naheliegt:
 
 ## 5. Was schon da ist
 
-Wird nach dem Zusammenführen von AP1 aus dessen Bericht ergänzt: Pakete und Einstiege, Befehle, Testwerkzeuge, Regeln der Importgrenzen.
+AP1 „Fundament“ ist zusammengeführt. Sein Bericht: `docs/plan/v0.1a/ap01-bericht.md`, vor allem Abschnitt 9 („Für die Nachbarn“, mit den Fallen).
+
+| Was | Wo und wie |
+| --- | --- |
+| Befehle | `pnpm check` (Typen je Umgebung, Importgrenzen, Stil, Verbote), `pnpm test` (alle Tests, dazu Prüfwerkzeug und Schutzvorrichtungen), `pnpm format`. Alle in `CLAUDE.md`, Abschnitt 5 |
+| `@platform/core` | Drei Einstiege: `@platform/core/model` (bisher nur `FORMAT_VERSION` in `src/model/format-version.ts`), `@platform/core/engine` und `@platform/core/ports` (beide leer). Einen Einstieg ohne Zusatz gibt es nicht. `zod` 4.6.7 ist schon Abhängigkeit |
+| Typen im Kern | `packages/core/src` wird mit `tsconfig/pure.json` geprüft: weder Node noch Browser. `Date`, Zeitgeber, `crypto`, `Math.random` und die Umwege über `globalThis` sind im Kern verboten und lassen `pnpm check` scheitern. Uhr und Kennungen kommen über deine Ports |
+| `@platform/testing` | Ein Einstieg `@platform/testing`, bisher mit `createChannelPair`. Das Paket darf `core`, `protocol`, `store`, `node:*`, das Testwerkzeug (Vitest, fast-check) und das Vergleichsschema einbinden, sonst nichts |
+| Vergleichsschema | `import { … } from 'handmodell-check/schema'`, erlaubt nur in `packages/testing/src`. Die Abhängigkeit steht schon in `packages/testing/package.json`. Jeder andere Import aus `tools/` scheitert. Tests des Kerns binden es über `@platform/testing` ein |
+| Probedaten | `packages/testing/fixtures/**` behält seine Bytes (`.gitattributes`, auch CRLF und BOM); Prettier fasst den Ordner nicht an |
+| Tests | Vitest findet jede Datei `*.test.ts` unter `packages/`. Testdateien dürfen zusätzlich Vitest, fast-check und `@platform/testing` einbinden. Fester Startwert für alle Eigenschaftstests in `tools/checks/test-setup.ts`; setze keinen eigenen, außer ein Test braucht mehrere. fast-check 5: `import * as fc from 'fast-check'`, und immer `await fc.assert(…)` |
+| Kein Test wird übersprungen | `.skip`, `.only`, `.todo`, `skipIf`, `runIf` scheitern in `pnpm check`; ein Test, der nicht läuft, lässt `pnpm test` scheitern |
+| Importe | Innerhalb eines Pakets mit Endung (`./x.ts`). Zwischen Paketen nur über den Namen und die Einstiege in `exports`; ein relativer Pfad aus dem Paket hinaus scheitert. Ein neuer Einstieg braucht einen Eintrag in `exports` der `package.json` |
+| Quelldateien | enden auf `.ts` oder `.tsx`. Keine Default-Exporte. `eslint-disable` nur für eine Zeile, mit Regel und Grund |
+| Läufe bei GitHub | Die Leitung legt den Pull Request an. Danach startet jedes Hochladen den Lauf auf Linux. Ergebnisse liest du selbst, nur lesend, über `gh api` (`repos/notXperium/engineering-platform/actions/runs?branch=<zweig>`). Du setzt keine Etiketten und startest nichts von Hand |
+
+Dateien der Schutzliste (`tools/dev/protected-files.ts`: Prüfregeln, `tsconfig/`, `.github/`, `tools/checks/`, `tools/dev/`, `tools/handmodell-check/`, `docs/architecture/` und weitere) änderst du nicht. Brauchst du dort etwas, hältst du an und meldest es.
 
 ## 6. Abnahmepunkte
 

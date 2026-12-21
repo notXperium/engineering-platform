@@ -31,3 +31,8 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 21.12. 21:54 Erste Testversion dem Nutzer angeboten (Öffnen am Mac und am PC)
 - 21.12. 22:02 AP1: Prüfbericht da, „nicht bestanden“ (5 „muss“, 14 „sollte“, kein Verstoß gegen die Architektur; Prüf-Agent 234.722 Tokens, 19,8 Minuten)
 - 21.12. 22:06 AP1: Stichprobe der Leitung gemacht, Korrektur-Auftrag Runde 1 geschrieben, Bau-Agent fortgesetzt
+- 21.12. 22:23 AP1: Runde 1 fertig gemeldet (`40c0b90`; Angabe der Sitzung zum Bau-Agenten: 472.557 Tokens, 16,8 Minuten in dieser Runde)
+- 21.12. 22:25 AP1: Eingangskontrolle der Runde 1 bestanden (309 Tests). Prüf-Agent fortgesetzt, Testversion neu gebaut
+- 21.12. 22:34 Testversion 3 gebaut (`40c0b90`): Name `Platform.app` stimmt, abgebrochener Bau räumt seinen Entwurf weg; voller Lauf auf `40c0b90` grün
+- 21.12. 22:38 AP1: Nachprüfung der Runde 1 da, „nicht bestanden“: 1 neuer Befund „muss“ (A), 6 „sollte“; alle alten Befunde zu bis auf Befund 3 (Prüf-Agent bisher 333.372 Tokens, diese Runde 12,7 Minuten)
+- 21.12. 22:40 AP1: Korrektur-Auftrag Runde 2 (A mit G, B, F), Bau-Agent fortgesetzt
