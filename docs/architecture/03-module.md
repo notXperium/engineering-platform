@@ -146,7 +146,7 @@ Festlegungen des Konzepts: Kernmodule sind in jedem Projekt vorhanden. Requireme
 | --- | --- | --- | --- | --- |
 | Eingeblendet | ja | bleiben | sichtbar | sichtbar |
 | Ausgeblendet (Kernmodul) | ja | bleiben, bleiben gültig | fehlen | fehlen. Verknüpfungen zu ihnen bleiben bestehen und werden als Zahl „ausgeblendet“ genannt |
-| Nicht aktiviert (Fachmodul) | zusätzliche Eigenschaften fehlen im Schema | bereits vorhandene Angaben bleiben als unbekannte Felder erhalten | fehlen | Elemente bleiben sichtbar, nur die Zusatzangaben nicht |
+| Nicht aktiviert (Fachmodul) | zusätzliche Eigenschaften fehlen im wirksamen Schema | bereits vorhandene Angaben bleiben erhalten. Sie sind keine unbekannten Felder und erzeugen keinen Befund je Feld, denn die Anwendung kennt die Felder aller Module, die sie mitbringt (gilt ab v0.5, `01-datenschema.md`, Abschnitt 5) | fehlen | Elemente bleiben sichtbar, nur die Zusatzangaben nicht |
 
 **Abhängigkeiten zwischen Modulen** (Frage aus dem Konzept: Verification, wenn Requirements ausgeblendet ist):
 

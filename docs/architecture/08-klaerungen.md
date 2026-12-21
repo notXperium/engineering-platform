@@ -59,14 +59,14 @@ Nachteil: Bis v0.1c gibt es keinen Verlauf. Der Nutzer arbeitet in dieser Zeit n
 | Anlass | Was geschieht |
 | --- | --- |
 | Sichern von Hand | Alles wird gesichert |
-| Schließen des Projekts | Alles wird gesichert |
+| Schließen des Projekts | Alles wird gesichert. Liegt neben einer geänderten Datei noch eine Sperrdatei, oder ist eine Datei gerade nicht lesbar, fragt die Anwendung: trotzdem sichern, warten, oder ohne Sichern schließen (Entscheidung 66) |
 | Automatisch nach einer Pause | Alles wird gesichert. Ausnahme: Ist eine große Datei geändert (über Git LFS, größer als 5 MB), deren letzte gesicherte Fassung jünger als eine Stunde ist, wartet das automatische Sichern als Ganzes, bis die Stunde um ist |
 
 Ein Sicherungspunkt ist immer vollständig. Würde nur die große Datei weggelassen, stünde im Modell schon ihr neuer Hash, im Sicherungspunkt aber noch ihr alter Inhalt; der Stand wäre in sich widersprüchlich.
 
-Dazu: Eine Datei geht nur mit, wenn sie „fertig“ ist (`06-speicher.md`, Abschnitt 8). Die Anwendung zeigt vor dem Hochladen, wie viel Speicher die neue Fassung kostet, und warnt bei 70 % und 90 % des Kontingents.
+Dazu: Eine Datei geht nur mit, wenn sie „fertig“ ist (`06-speicher.md`, Abschnitt 8). Eine Sperrdatei eines anderen Programms ist dabei nur ein Hinweis: Das automatische Sichern wartet nicht darauf, dass das Programm die Datei schließt, sondern nur auf 5 Sekunden Ruhe und Lesbarkeit. Wird so ein Zwischenstand gesichert, berichtigt das die nächste Sicherung. Solange das automatische Sichern auf eine Datei wartet, zeigt die Anwendung das deutlich an (Entscheidung 66). Die Anwendung zeigt vor dem Hochladen, wie viel Speicher die neue Fassung kostet, und warnt bei 70 % und 90 % des Kontingents.
 
-**Begründung:** Bei GitHub zählt jede Fassung in voller Größe, und nichts lässt sich einzeln löschen (belegt, siehe Teil 2, Punkt E). Eine CAD-Datei mit 50 MB, zweihundertmal gesichert, füllt das ganze kostenlose Kontingent. Die Stundenregel begrenzt das, ohne dass beim Wechsel des Rechners etwas fehlt, denn Schließen sichert alles. Solange das automatische Sichern wartet, liegt die jüngste Arbeit höchstens eine Stunde lang nur auf dem Rechner. Die Zahlen sind leicht änderbar.
+**Begründung:** Bei GitHub zählt jede Fassung in voller Größe, und nichts lässt sich einzeln löschen (belegt, siehe Teil 2, Punkt E). Eine CAD-Datei mit 50 MB, zweihundertmal gesichert, füllt das ganze kostenlose Kontingent. Die Stundenregel begrenzt das, ohne dass beim Wechsel des Rechners etwas fehlt, denn Schließen sichert alles oder fragt nach, wenn eine Datei noch offen oder nicht lesbar ist. Solange das automatische Sichern wartet, liegt die jüngste Arbeit höchstens eine Stunde lang nur auf dem Rechner. Die Zahlen sind leicht änderbar.
 
 ### 8. Testversionen für Mac und Windows
 
@@ -125,7 +125,7 @@ Zwei Einschränkungen: Der Platz bei GitHub wird erst frei, wenn das Repository 
 
 **Vorschlag:** Ja. Ändern beide Rechner verschiedene Objekte, verschiedene Felder desselben Objekts oder verschiedene Dateien, führt die Anwendung in v0.1c von selbst zusammen. Nur echte Überschneidungen halten an und führen zum Notausgang aus Entscheidung 29.
 
-**Begründung:** Die Funktion zum Zusammenführen ist eine reine Funktion des Fachkerns und wird für v0.4 ohnehin gebraucht. In v0.4 kommt nur die Bedienung für die Auflösung je Feld dazu. Ohne das würde schon ein Rechner, der einmal offline war, bei jeder Kleinigkeit zum Notausgang führen. Der Versuch 2 hat die Funktion gebaut und gemessen: Für 5.000 Objekte und 15.000 Verknüpfungen braucht sie 82 bis 118 ms (so lange oder kürzer dauern 95 % der Läufe; der mittlere Lauf dauert 67 bis 78 ms), auf allen drei Systemen, und 31 Tests samt Eigenschaftstests bestehen. Steht in der Freigabe.
+**Begründung:** Die Funktion zum Zusammenführen ist eine reine Funktion des Fachkerns und wird für v0.4 ohnehin gebraucht. In v0.4 kommt nur die Bedienung für die Auflösung je Feld dazu. Ohne das würde schon ein Rechner, der einmal offline war, bei jeder Kleinigkeit zum Notausgang führen. Der Versuch 2 hat die Funktion gebaut und gemessen: Für 5.000 Objekte und 15.000 Verknüpfungen braucht sie 82 bis 118 ms (so lange oder kürzer dauern 95 % der Läufe; der mittlere Lauf dauert 67 bis 78 ms), auf allen drei Systemen, und 31 Tests samt Eigenschaftstests bestehen. Diese Tests belegen die Fassung, in der jede Menge, auch `variants`, beim Zusammenführen ein unteilbares Feld ist; so steht die Regel seit der Logik-Prüfung in `06-speicher.md`, Abschnitt 9. Steht in der Freigabe.
 
 ### 17. Sichern in Software-Repositorys
 
@@ -181,7 +181,7 @@ Einzelheiten: `01-datenschema.md`, Abschnitt 11.4.
 
 **Vorschlag:** Eine feste Ausnahmeliste, die die Anwendung in jedes Projekt legt und die Integrationen ergänzen. Sie nennt Dateien des Betriebssystems (`.DS_Store`, `Thumbs.db`, `desktop.ini`), Sperr- und Sicherungsdateien von Office, KiCad, FreeCAD und Editoren sowie Build-Ordner. Die vollständige Liste mit Beleg je Eintrag steht in `06-speicher.md`.
 
-Regel für „Programm schreibt gerade“: Ein Ereignis der Dateiüberwachung ist nur ein Hinweis. Wann eine Datei als „fertig“ gilt, steht an genau einer Stelle, in `06-speicher.md`, Abschnitt 8. Kurz: Zum Erkennen muss die Datei kurz zur Ruhe gekommen sein. In einen Sicherungspunkt kommt sie erst, wenn sie 5 Sekunden unverändert ist, keine Sperrdatei ihres Programms daneben liegt, sie sich unter Windows zum Lesen öffnen lässt und, falls sie ein Archiv ist, vollständig lesbar ist. Verwaiste Sperrdateien nach einem Absturz löscht die Anwendung nie.
+Regel für „Programm schreibt gerade“: Ein Ereignis der Dateiüberwachung ist nur ein Hinweis. Wann eine Datei als „fertig“ gilt, steht an genau einer Stelle, in `06-speicher.md`, Abschnitt 8. Kurz: Zum Erkennen muss die Datei kurz zur Ruhe gekommen sein. In einen Sicherungspunkt kommt sie erst, wenn sie 5 Sekunden unverändert ist, sie sich unter Windows zum Lesen öffnen lässt und, falls sie ein Archiv ist, vollständig lesbar ist. Eine Sperrdatei ihres Programms daneben ist nur ein Hinweis; das automatische Sichern wartet nicht darauf. Beim Schließen des Projekts fragt die Anwendung nach, wenn neben einer geänderten Datei noch eine Sperrdatei liegt (Entscheidung 66). Verwaiste Sperrdateien nach einem Absturz löscht die Anwendung nie.
 
 ### 25. Ein Artefakt aus mehreren Dateien
 
@@ -283,3 +283,18 @@ Nicht geprüft, weil die Seiten automatische Abrufe abwiesen: eine Umsatzgrenze,
 - Alte Fassungen werden nie von selbst geladen.
 
 Zahlen von GitHub (Stand 19.12.2026): 10 GiB Speicher und 10 GiB Herunterladen je Monat sind kostenlos, für das ganze Konto. Jede Fassung zählt voll. Einzelne Fassungen lassen sich nicht löschen. Ohne Zahlungsmittel nimmt GitHub bei vollem Speicher keine neuen großen Dateien an. Eine Datei darf höchstens 2 GB groß sein.
+
+## Teil 3: Vormerkungen aus der Logik-Prüfung
+
+Die Logik-Prüfung nach Stufe 0 (21.12.2026) hat acht Fragen gestellt, die sie nicht zu Ende belegen konnte. Sie betreffen spätere Stufen. Sie sind nicht entschieden. Hier steht je Frage ein Vorschlag; die genannte Stufe klärt sie.
+
+| Nr. | Stufe | Frage | Vorschlag |
+| --- | --- | --- | --- |
+| 1 | v0.1c | Eine Datei ist auf einem Rechner umbenannt und auf dem anderen geändert. Das Modell führt Pfad und Prüfsumme zusammen, auf Dateiebene steht am alten Pfad „geändert gegen gelöscht“ und am neuen der alte Inhalt | Die Anwendung löst es über das Artefakt auf: neuer Pfad, neuer Inhalt. Der Ablauf kommt in die Tests von v0.1c |
+| 2 | v0.4 | Abspalten eines Elements für eine Variante: Abgespalten wird nach der Änderung, der Befehl kopiert den jetzigen Stand. Woher kommt der alte Stand? | Abspalten geschieht vor der Änderung, oder der Befehl nimmt den alten Stand aus dem letzten Sicherungspunkt |
+| 3 | v0.4 | Eine Version (Baseline) ist eine Zeile im Modell und eine Marke in Git. Nach dem Zurücksetzen hinter eine Version verschwindet die Zeile, die Marke bleibt. Welche Liste der Versionen gilt? | Maßgeblich ist die Marke in Git; die Zeile wird daraus wiederhergestellt |
+| 4 | v0.2 | Löschen und neu Anlegen eines Elements umgeht die Prüfmarkierung, weil die Verknüpfungen mit dem Objekt verschwinden. Auch eine gelöschte Datei markiert ihr Objekt nicht | So gewollt; die Vorschau beim Löschen warnt. In v0.2 am Beispielprojekt prüfen |
+| 5 | v0.2, v0.3 | Das Beispielprojekt hat Varianten, einen Umschalter gibt es erst in v0.4. Für welche Variante werden Erfüllung und Summen gerechnet? | Für alles, was für alle Varianten gilt, plus die erste Variante der Liste. In v0.2 festlegen |
+| 6 | v0.3 | Zählt eine Baugruppe ohne eigenen Wert bei „Elemente ohne Gewicht“ als fehlend oder als null? | Null Eigenanteil; „ohne Gewicht“ zählt nur Elemente ohne Unterelemente |
+| 7 | v0.2 | Ändert sich das Kriterium eines Testfalls, bleibt sein letztes Ergebnis gültig? | Nein. Das Kriterium des Testfalls gehört zu den Feldern, die ein Ergebnis veralten lassen |
+| 8 | v0.1b | Eine in v0.1b gelöschte Arbeitsdatei wäre ohne Verlauf weg; die Sicherungskopien enthalten nur das Modell | Die Anwendung löscht Dateien über den Papierkorb des Betriebssystems. Steht als Regel ab v0.1b in `06-speicher.md`, Abschnitt 8 („Arbeitsdateien löschen“) |

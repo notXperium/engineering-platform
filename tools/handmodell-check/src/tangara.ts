@@ -313,10 +313,10 @@ export const objects: Obj[] = [
   ),
   req(
     'rSize',
-    'Outer dimensions of at most 57.4 x 101.1 x 22.1 mm',
+    'Outer dimensions of at most 57.4 × 101.1 × 22.1 mm',
     'approved',
     { kind: 'constraint', priority: 'should', verification: 'inspection' },
-    'Converted from 2.26 x 3.98 x 0.87 inch. Source: CNX Software, quoting the campaign page.',
+    'Converted from 2.26 × 3.98 × 0.87 inch. Source: CNX Software, quoting the campaign page.',
   ),
   req(
     'rOpen',
@@ -333,7 +333,7 @@ export const objects: Obj[] = [
     title: 'Netlist exports are older than the schematics',
     props: { date: '2026-12-19T22:10:00Z' },
     description:
-      'The XML netlists in the hardware repository were exported on 2023-11-07. Their reference designators no longer match the current schematics. Use part numbers instead of reference designators.',
+      'The XML netlists in the hardware repository were exported on 2023-11-07. Their reference designators no longer match the current schematics.\nUse part numbers instead of reference designators.',
   },
   {
     name: 'nFreecad',
@@ -370,7 +370,9 @@ export const objects: Obj[] = [
         fwSamd: { x: 980, y: 160 },
         esp32: { x: 20, y: 40 },
         samd21: { x: 20, y: 140 },
-        i2c: { x: 300, y: 90 },
+        // Knotenpunkt of the I2C bus: its ends lie on mainboard and faceplate, so it belongs to the
+        // device box (innermost box containing all ends) and sits in the free gap between both boards.
+        i2c: { x: 590, y: 150 },
       },
     },
   },

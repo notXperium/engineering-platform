@@ -1,6 +1,6 @@
 # Prüfung nach Stufe 0
 
-Stand: 20.12.2026, spät abends. Diese Datei wird fortgeschrieben, bis die Prüfung abgeschlossen ist.
+Stand: 21.12.2026. Diese Datei wird fortgeschrieben, bis die Prüfung abgeschlossen ist.
 
 Nach der Freigabe von Stufe 0 hat der Nutzer eine unabhängige Prüfung verlangt, bevor auf der Architektur gebaut wird. Sie läuft auf dem Zweig `pruefung`. In den Hauptzweig kommt das Ergebnis erst, wenn der Nutzer es gesehen hat.
 
@@ -116,15 +116,15 @@ Nicht von der Sitzung zu entscheiden, weil es die Startanweisungen und die Vorbe
 - Die heutige Startanweisung der Design-Sitzung nennt Muster, die nicht zu v0.1a passen (es fehlen etwa Strukturbaum, Prüfleiste, Befehlspalette, Dialoge; Karte und Zeitachse kommen erst in v0.3), und sie weiß nichts davon, dass aufwendige Kästen im Systemgraph Bildzeit kosten.
 - Dem Nutzer fehlt eine Anleitung, welchen Text er wann einfügt, dass er das Repository anhängen muss und in welchem Modus er die leitende Sitzung startet.
 
-## 6. Offen für den Nutzer
+## 6. Was für den Nutzer offen war, und wie es geklärt ist
 
-| Punkt | Was offen ist |
-| --- | --- |
-| Frage F2 | Die Antwort „nein, aber schnell geändert, wenn nötig“ ist als „kein Zahlungsmittel hinterlegt“ eingetragen. Der Betrag der Ausgabengrenze ist damit nicht beantwortet. Er wird erst wichtig, wenn ein Zahlungsmittel hinterlegt wird; der Vorschlag bleibt 15 US-Dollar |
-| Startanweisung der Design-Sitzung | Sie nennt das Repository nicht. Die Design-Sitzung sähe weder die neun Fragen in `docs/design.md` noch die Festlegungen L36 bis L38. In der Liste „Zustände, die sichtbar sein müssen“ fehlen vier Zustände aus v0.1a: „noch nicht eingeordnet“, fehlerhaftes Feld, Schnittstelle mit weniger als zwei Enden, zusammengefasste Linie mit Zahl. Das gehört zur Vorbereitung der Design-Runde und wird dem Nutzer mit deren Ergebnis vorgelegt |
-| Startanweisung der leitenden Sitzung | „Fehlt docs/design.md …“ greift wörtlich nie, weil die Datei als Platzhalter existiert. „Die Abnahmepunkte stehen in docs/STATUS.md“ stimmt nicht; sie stehen in `docs/plan/v0.1a.md`. Das gehört zur Vorbereitung der Entwicklung und wird dem Nutzer mit deren Ergebnis vorgelegt |
+| Punkt | Was offen war | Geklärt |
+| --- | --- | --- |
+| Frage F2 | Die Antwort „nein, aber schnell geändert, wenn nötig“ ist als „kein Zahlungsmittel hinterlegt“ eingetragen. Der Betrag der Ausgabengrenze war damit nicht beantwortet | Am 21.12.2026: 25 US-Dollar im Monat, sobald ein Zahlungsmittel hinterlegt ist (Entscheidung Nr. 65, `docs/testversionen.md`, Abschnitt 6) |
+| Startanweisung der Design-Sitzung | Sie nannte das Repository nicht. Die Design-Sitzung hätte weder die neun Fragen in `docs/design.md` noch die Festlegungen L36 bis L38 gesehen. In der Liste „Zustände, die sichtbar sein müssen“ fehlten vier Zustände aus v0.1a | Am 21.12.2026 mit der Vorbereitung der Design-Runde ersetzt und ergänzt (Abschnitt 7) |
+| Startanweisung der leitenden Sitzung | „Fehlt docs/design.md …“ griff wörtlich nie, weil die Datei als Platzhalter existiert. „Die Abnahmepunkte stehen in docs/STATUS.md“ stimmte nicht; sie stehen in `docs/plan/v0.1a.md` | Am 21.12.2026 mit der Vorbereitung der Entwicklung ersetzt (Abschnitt 8) |
 
-Die Startanweisungen im Konzept-Dokument sind Texte des Nutzers. Niemand hat sie geändert.
+Die Startanweisungen im Konzept-Dokument sind Texte des Nutzers. Geändert wurden sie erst, nachdem er die neuen Fassungen gesehen und übernommen hatte.
 
 ## 7. Vorbereitung der Design-Runde
 
@@ -148,4 +148,96 @@ Eingetragen:
 | `docs/architecture/README.md` | Verweis auf den Ordner `docs/design/` |
 | Konzept-Dokument (danach Revision 404) | Startanweisung der Design-Sitzung ersetzt, zweiter Kasten zum Fortsetzen; beide Kästen Zeichen für Zeichen gegen die Dateien in `docs/design/start/` geprüft; „Zustände, die sichtbar sein müssen“ um die Zustände der ersten Baustufe ergänzt; „Systemgraph“ um L37 und L38 ergänzt; Entscheidungen Nr. 59 und 60 |
 
-Noch nicht eingetragen, weil es auch die leitende Sitzung betrifft und mit der Vorbereitung der Entwicklung abgestimmt wird: die Vorschläge zum Plan (Voraussetzungen der leitenden Sitzung, Ablage der Design-Werte für AP7, kleine Zoomstufe in AP10) und zur Startanweisung der leitenden Sitzung.
+Die Vorschläge der Design-Vorbereitung zum Plan (Voraussetzungen der leitenden Sitzung, Ablage der Design-Werte für AP7, kleine Zoomstufe in AP10, Skizzen) und zur Startanweisung der leitenden Sitzung sind mit der Vorbereitung der Entwicklung eingetragen (Abschnitt 8).
+
+## 8. Vorbereitung der Entwicklung: Arbeitsweise mit leitender Sitzung und Agenten
+
+Auf Wunsch des Nutzers hat ein weiterer Agent (Fable 5.2, sehr hohe Denkstufe) geplant und recherchiert, wie die Entwicklung über eine leitende Sitzung und einzelne Agenten am besten läuft, und die Startnachrichten fertig zum Einfügen geschrieben. Der Agent wurde kurz vor seinem Abschlussbericht versehentlich gestoppt. Seine Dateien lagen vollständig vor; die Sitzung hat sie selbst geprüft (alle Dateien gelesen, Skripte und Hooks gelesen, Schutz-Tests ausgeführt: 52 bestanden).
+
+Der Nutzer hat das Ergebnis am 21.12.2026 übernommen. Seine Antworten auf die acht Fragen:
+
+| Frage | Entscheidung des Nutzers |
+| --- | --- |
+| 1. Die vorgeschlagene Arbeitsweise übernehmen? | Ja (Entscheidung Nr. 61) |
+| 2. Bleibt der Modus „Ultracode“ aus? | Ja (Nr. 62) |
+| 3. Wie viele Agenten arbeiten zugleich? | **Anders als empfohlen.** Empfohlen waren zwei Bau-Agenten. Der Nutzer will mehr: bis zu vier Bau-Agenten mit Opus 5.5 zugleich, so viele, wie die Abhängigkeiten im Plan erlauben; die leitende Sitzung fährt von selbst zurück. Dazu als Probe eine Manager-Ebene beim größten Arbeitspaket (AP10, Systemgraph). Nach v0.1a wird mit Zahlen entschieden, wie es weitergeht (Nr. 63) |
+| 4. Denkstufe der leitenden Sitzung | Fable 5.2, sehr hohe Denkstufe („xhigh“) (Nr. 62) |
+| 5. Welche Modelle bauen und prüfen? | Gebaut wird mit Opus 5.5, geprüft mit Fable 5.2 (Nr. 62) |
+| 6. Ein Pull Request je Arbeitspaket? | Ja (Nr. 64) |
+| 7. Die neue Startnachricht vorher einmal durchspielen? | Ja. Ergebnis in Abschnitt 10 |
+| 8. Ausgabengrenze bei GitHub | 25 US-Dollar im Monat, sobald ein Zahlungsmittel hinterlegt ist (Nr. 65) |
+
+Das Bild des Nutzers dazu: Er ist der Kunde. Die leitende Sitzung führt das Vorhaben und nimmt ab. Manager-Agenten leiten einzelne große Pakete, verteilen die Arbeit auf Bau-Agenten und prüfen deren Teile. So ist es als Probe bei AP10 eingerichtet.
+
+**Wie nach v0.1a entschieden wird.** Der Nutzer hat gefragt, wie das geprüft wird und wer sicherstellt, dass es geschieht. Festgelegt in `docs/arbeitsweise/README.md`, Abschnitt 14: Die leitende Sitzung führt je Arbeitspaket Messwerte und schreibt vor der Abnahme eine Auswertung von höchstens zwei Seiten. Die Maßstäbe stehen vorher fest. Ein Agent ohne Vorwissen rechnet die Zahlen nach, bevor der Nutzer sie bekommt. Der Nutzer entscheidet. Damit es nicht vergessen wird, steht es an vier Stellen: als Abnahmepunkte 5 und 6 von AP12 im Plan, als Voraussetzung in den Startnachrichten der nächsten Stufe, als Zeile in `docs/STATUS.md`, und als Punkt zum Abhaken in der Anleitung für den Nutzer.
+
+Eingetragen:
+
+| Ort | Was |
+| --- | --- |
+| `docs/arbeitsweise/README.md`, `docs/arbeitsweise/vorlagen.md` | Neu: Ablauf einer Stufe und eines Arbeitspakets, Rollen, Gleichzeitigkeit, Qualität, Unterbrechungen, Messen und Auswerten; Vorlagen für Auftrag, Bericht, Prüfbericht, `docs/STATUS.md`, Messwerte und Auswertung |
+| `docs/arbeitsweise/startnachrichten/` | Neu: die Anleitung „So startest du“ für den Nutzer und vier Nachrichten zum Einfügen |
+| `.claude/agents/` | Neu: Regeln für Bau-, Prüf-, Mess-, Skizzen- und Manager-Agent |
+| `.claude/settings.json`, `.claude/hooks/` | Neu: Ein einfaches Hochladen in den Hauptzweig wird abgewiesen; beim Start einer Sitzung wird der Stand angezeigt |
+| `tools/dev/git-remote.sh`, `tools/dev/guards.test.sh` | Neu: ein Hochladevorgang zugleich, Wiederholung bei Fehler 429; 52 Tests für die Schutzregeln |
+| `docs/recherche/arbeitsweise.md` | Neu: die Recherche mit Adressen und Datum |
+| `docs/plan/v0.1a.md` | Voraussetzungen der leitenden Sitzung; AP1 (Läufe am Pull Request, Etiketten, Kostenrechnung, Schutzliste, Verbote in `pnpm check`); AP7 (Design-Werte); AP10 (Besetzung mit Manager-Agent, kleine Zoomstufe); AP12 (Messwerte und Auswertung); Wellen und Skizzen |
+| `docs/architecture/05-teststrategie.md`, Abschnitt 7 | Läufe starten am Pull Request und im Zweig `testversion`, sonst nie; Mac und Windows vor dem Zusammenführen über das Etikett `voll`; Kostenrechnung nach jedem Zusammenführen |
+| `docs/testversionen.md` | Ausgabengrenze 25 US-Dollar; Auslöser für den Bau ist das Hochladen in den Zweig `testversion` (ein Tag kann eine Sitzung nicht hochladen) |
+| `CLAUDE.md` | Abschnitt 1: Lesestoff der leitenden Sitzung. Abschnitt 4: Unterzweige für die Teile eines Manager-Pakets. Abschnitt 5: Hochladen und Holen über `tools/dev/git-remote.sh` |
+| Konzept-Dokument (danach Revision 410) | Startanweisung Nr. 4 ersetzt, dazu zwei weitere Kästen (Weitermachen nach einer Unterbrechung, neue Sitzung mitten in der Stufe); alle drei Kästen Zeichen für Zeichen gegen die Dateien in `docs/arbeitsweise/startnachrichten/` geprüft; „Geplanter Ablauf der Sitzungen“ angepasst; Entscheidungen Nr. 61 bis 65 |
+
+Die Übernahme hat ein Agent (Opus 5.5) ausgeführt. Die Sitzung hat nachgeprüft: alle Unterschiede gelesen, Schutz-Tests und Prüfwerkzeug ausgeführt, Hooks, Skripte und Agenten-Regeln Byte für Byte mit der geprüften Vorlage verglichen (abweichend nur die Regeln des Bau-Agenten, ergänzt um den Manager), die vier Stellen zur Auswertung gesucht und gefunden.
+
+## 9. Logik-Prüfung durch Agent D
+
+Agent D (Fable 5.2, sehr hohe Denkstufe) hat Konzept-Dokument und Repository auf Logikfehler und Lücken durchgesehen, ohne etwas zu ändern. Geprüfter Stand: Konzept-Dokument Revision 401, Repository Commit d1f3808.
+
+**Urteil:** Das Fundament trägt. Dateiformat, Befehle mit Undo, Speicher und Aufbau des Codes sind in sich stimmig. Nichts verlangt einen Bruch des Dateiformats oder einen anderen Aufbau. Die gewichtigen Fehler steckten in Regeln für spätere Stufen, die bisher nur als Grundriss dastanden. 16 Befunde und 8 Fragen.
+
+Die Sitzung hat Stichproben nachgeprüft (Wortlaut der zitierten Regeln; der Fehler in der Reihenfolge der Schlüssel im Prüfwerkzeug ließ sich nachstellen). Der Nutzer hat den Bericht bekommen. Fünf Befunde brauchten seine Entscheidung; er hat am 21.12.2026 alle fünf wie empfohlen entschieden und die Sitzung beauftragt, die übrigen elf zu lösen und alles einzutragen.
+
+### Vom Nutzer entschieden
+
+| Befund | Entscheidung | Gilt ab | Nr. im Konzept-Dokument | Wo im Repository |
+| --- | --- | --- | --- | --- |
+| 1. Sichern, während ein anderes Programm eine Datei offen hat | Eine Sperrdatei ist nur ein Hinweis; es zählen 5 Sekunden Ruhe und Lesbarkeit. Beim Schließen des Projekts fragt die Anwendung: trotzdem sichern, warten oder ohne Sichern schließen. Wartet das Sichern, zeigt sie es deutlich an | v0.1c | 66 | `06-speicher.md`, `08-klaerungen.md` |
+| 4. „Geprüft, keine Auswirkung“ und die Tests | Die Testergebnisse gelten weiter. Bei „angepasst“ gelten sie als veraltet; die Anwendung fragt dabei einmal, ob das auch für die Tests gilt. Veraltete Tests zeigen „zu prüfen“, nicht „nicht erfüllt“ | v0.2 | 67 | `01-datenschema.md` |
+| 5. Löschen eines Elements | Schnittstellen, die danach weniger als zwei Enden hätten, werden mitgelöscht. Die Vorschau nennt ihre Zahl. Ein Undo-Schritt holt alles zurück | v0.1a | 68 | `02-befehle.md`, `01-datenschema.md`, Plan AP4 und AP10 |
+| 10. Aufgeteilte Anforderung | Ohne eigene Tests gilt sie als erfüllt, wenn alle Teilanforderungen erfüllt sind | v0.2 | 69 | `01-datenschema.md` |
+| 11. Änderung an einem verbundenen Teil | „Zu prüfen“ wird die Schnittstelle, nicht die Elemente an den anderen Enden; der Eintrag nennt die übrigen Enden | v0.2 | 70 | `01-datenschema.md` |
+
+### Von der Sitzung gelöst
+
+| Befund | Lösung | Gilt ab | Wo im Repository |
+| --- | --- | --- | --- |
+| 2. Varianten-Vermerke beim Zusammenführen | Mengen, bei denen „fehlt“ etwas anderes heißt als „leer“ (`variants`, Filter einer Ansicht), sind beim Zusammenführen ein unteilbares Feld. Verschieden geändert: Konflikt. So hatte es der Versuch 2 schon gebaut und getestet | v0.1c | `06-speicher.md`, `08-klaerungen.md` |
+| 3. Rechenregel der Prüfmarkierung | „Zu prüfen“, wenn der bestätigte Stand weder zum letzten Sicherungspunkt noch zum Arbeitsstand passt. Eine Bestätigung speichert den Arbeitsstand | v0.2 | `01-datenschema.md`; Konzept-Dokument, „Prüfmarkierung“ |
+| 6. Undo und fremde Änderungen | Undo nimmt nur die Felder zurück, die der Befehl geändert hat. Was die Anwendung selbst einträgt, kommt nie auf den Undo-Stapel | v0.1a | `02-befehle.md`, Plan AP3, `05-teststrategie.md` |
+| 7. Beide Rechner verschieben denselben Kasten | Ansichten lösen nie einen Konflikt aus; der spätere Sicherungspunkt gewinnt | v0.1c | `06-speicher.md` |
+| 8. Drei Regeln zu Varianten | Die Regel „höchstens eine Verknüpfung je Beziehungstyp“ gilt nur bei überschneidenden Varianten. Ein Element gilt für eine Variante nur, wenn sein übergeordnetes Element für sie gilt. Eine Variante, auf die noch etwas verweist, lässt sich nicht löschen | Format 1, v0.4, v0.1a | `01-datenschema.md`, `02-befehle.md`, `06-speicher.md`, Prüfwerkzeug |
+| 9. Knotenpunkt einer Schnittstelle mit mehr als zwei Enden | Er gehört zum innersten Kasten, der alle Enden enthält; ist dieser zugeklappt, ist er unsichtbar | v0.1a | `01-datenschema.md`, Plan AP10, Beispieldaten |
+| 12. Änderungen von außen bei ungespeicherten Schritten | Nicht die Befehle laufen erneut, sondern die gemerkten Änderungen werden je Feld auf den neuen Stand angewendet. Was nicht passt, wird ausgelassen und dem Nutzer genannt | v0.1a | `06-speicher.md`, Plan AP6 |
+| 13. Acht Lücken im Plan | Ausblenden eines Moduls, Sicherungskopien samt Einspielen, Rahmen für Umrechnungen nach AP2, Schema für AP2, Sperre gegen doppeltes Öffnen, Projekt aus der Liste entfernen, zwei Eingaben im Inspector, eine Genauigkeit in AP3 | v0.1a | Plan, `02-befehle.md` |
+| 14. Importregeln für Tests und gespeicherte Texte | Testdateien dürfen das Testwerkzeug und das Paket `testing` einbinden. Der Dienst erfindet keine Texte der Oberfläche; Vorgabetexte gibt die Oberfläche mit | v0.1a | `04-code-aufbau.md`, `02-befehle.md`, `CLAUDE.md` |
+| 15. Heikle Fälle in den Probedaten | Das Beispielprojekt bekommt ein Zeichen außerhalb von ASCII und einen Zeilenumbruch, ohne dass sich Zahl und Aussage ändern. Ein zweites Probeprojekt „Grenzfälle“ baut AP2. Die Abnahme legt ein loses Element und eine unvollständige Schnittstelle an | v0.1a | Beispieldaten, `05-teststrategie.md`, Plan AP12 |
+| 16. Neun kleine technische Punkte | Zähler gehen nie zurück; Schreibvormerkung mit Prüfsummen; Reihenfolge der Schlüssel (Fehler im Prüfwerkzeug behoben); zwei weitere kaputte Fälle; zwei Fälle beim Zusammenführen; große Dateien; abgeschaltetes Fachmodul; freiwilliges Feld `currency` | je nach Punkt | `01-datenschema.md`, `02-befehle.md`, `03-module.md`, `05-teststrategie.md`, `06-speicher.md`, Prüfwerkzeug |
+
+Die acht Fragen des Prüfers betreffen spätere Stufen. Sie stehen mit Vorschlag als Vormerkungen in `docs/architecture/08-klaerungen.md`, Teil 3, damit die jeweilige Stufe sie klärt.
+
+### Festlegungen beim Einarbeiten
+
+Die Einarbeitung haben zwei Agenten (Opus 5.5) ausgeführt, einer für Architektur und Plan, einer für Prüfwerkzeug und Beispieldaten. Die Sitzung hat jeden Unterschied gelesen und das Prüfwerkzeug, seinen Selbsttest und die Schutz-Tests ausgeführt. Dabei festgelegt oder berichtigt:
+
+| Punkt | Festlegung |
+| --- | --- |
+| Beschädigtes Wurzelelement (Befund 16, Punkt 5) | Die erste Fassung der Lösung („das Projekt öffnet nicht“) widersprach der verbindlichen Regel 5: Eine beschädigte Zeile blockiert nie das Projekt. Berichtigt beim Nachlesen: Die Zeile wird isoliert, das Projekt öffnet mit einem Ersatz für das Wurzelelement (gleiche Kennung, Titel des Projekts), der Aufbau bleibt erhalten; die Anwendung meldet es und bietet die letzte Sicherungskopie an (`01-datenschema.md`, Abschnitt 3) |
+| Übergeordnetes Element und Varianten | Ein Element hat unabhängig von Varianten höchstens ein übergeordnetes Element. Die Lockerung aus Befund 8 gilt für `contains` nicht (`01-datenschema.md`, Abschnitt 6) |
+| Filter einer Ansicht beim Zusammenführen | Für Ansichten gilt die Regel aus Befund 7 (der spätere Sicherungspunkt gewinnt), nicht der Konflikt aus Befund 2 (`06-speicher.md`, Abschnitt 9) |
+| Währung | `currency` steht in `project.json` nach `phases`. Der Vorgabewert `EUR` wird nicht geschrieben. Die Einheit der Kenngröße `cost` ist die Währung des Projekts (`01-datenschema.md`, Abschnitte 7.8 und 9.1) |
+| Vorgabetexte | `projects.create` verlangt den Titel der ersten Ansicht (`viewTitle`), `interface.connect` den Titel der Schnittstelle; beide gibt die Oberfläche mit (`02-befehle.md`, Abschnitte 7 und 8) |
+| Neue Aufrufe | `projects.restoreBackup` und `projects.remove`; `projects.list` nennt je Projekt die Sicherungskopien. Aus der Liste entfernte Projekte merkt sich die Anwendung in den Einstellungen des Rechners (`02-befehle.md`, Abschnitt 8; `06-speicher.md`, Abschnitte 1 und 6). Die Zahl der Befehle bleibt 16; die neuen Einträge sind Aufrufe |
+| Plan | AP3, Punkt 8, entfällt (der Rahmen für Umrechnungen gehört jetzt zu AP2); die Nummer bleibt frei, neu ist Punkt 9. Neue Abnahmepunkte in AP1, AP2, AP4, AP5, AP6, AP7 und AP10. Das ausgefüllte Beispiel in `docs/arbeitsweise/vorlagen.md` ist nachgezogen |
+| Beispieldaten | Genau drei Zeilen geändert: Maße in REQ-010 mit „×“, ein Zeilenumbruch in einer Notiz, die Lage des Knotenpunkts des I2C-Busses (er lag auf der Fläche der Hauptplatine). Weiter 60 Objekte und 110 Verknüpfungen, alle Kennungen unverändert |
+| Prüfwerkzeug | Die Schreibfunktion setzt den Text selbst zusammen; der Probefall des Prüfers mit falscher Reihenfolge wird jetzt gemeldet. Neuer Selbsttest mit 24 Fällen (`pnpm test` in `tools/handmodell-check`). Neue Prüfung: Ein Knotenpunkt liegt nicht auf einem Unterkasten; für Kästen ohne gespeicherte Größe rechnet das Werkzeug mit den Maßen aus Versuch 1 |
+

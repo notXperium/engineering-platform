@@ -79,7 +79,7 @@ Regeln für `run`:
 | --- | --- | --- |
 | 1. Eingabe | Form der Eingabe laut `input` | Fehler `invalid-input`, nichts geschieht |
 | 2. Fachregel im Befehl | Vorbedingungen, die nur der Befehl kennt, etwa „Ziel ist kein Unterelement des verschobenen Elements“ | Fehler `constraint` oder `not-found` |
-| 3. Ergebnis | Nach `run` prüft der Kern jede berührte Zeile gegen das Schema und die berührten Beziehungen gegen ihre Regeln (erlaubte Enden, höchstens ein übergeordnetes Element, kein Kreis, keine doppelte Verknüpfung, kein Verweis ins Leere, eindeutige Kürzel, das Wurzelelement bleibt bestehen und ohne übergeordnetes Element) | Fehler `constraint`, nichts geschieht |
+| 3. Ergebnis | Nach `run` prüft der Kern jede berührte Zeile gegen das Schema und die berührten Beziehungen gegen ihre Regeln (erlaubte Enden, höchstens ein übergeordnetes Element, kein Kreis, keine doppelte Verknüpfung mit sich überschneidenden Varianten, kein Verweis ins Leere, eindeutige Kürzel, das Wurzelelement bleibt bestehen und ohne übergeordnetes Element) | Fehler `constraint`, nichts geschieht |
 
 Die Stufe 3 gilt für jeden Befehl gleich, auch für Befehle künftiger Module und für Änderungen der KI. So kann kein Befehl das Modell in einen ungültigen Zustand bringen.
 
@@ -118,12 +118,14 @@ type Change =
 
 `before: null` heißt angelegt, `after: null` heißt gelöscht.
 
+Der Änderungssatz hält ganze Zeilen vorher und nachher fest. Angewendet wird er beim Undo, beim Redo und nach einer Änderung von außen (`06-speicher.md`, Abschnitt 5) aber nur als Unterschied je Feld: Es zählen nur die Felder, die sich zwischen `before` und `after` unterscheiden (Abschnitt 6).
+
 Wer zuhört:
 
 | Zuhörer | Was er tut |
 | --- | --- |
 | Speicher | Schreibt die betroffenen Dateien (siehe `06-speicher.md`) |
-| Undo-Stapel | Merkt sich den Änderungssatz |
+| Undo-Stapel | Merkt sich den Änderungssatz. Was die Anwendung selbst einträgt, weil sich außerhalb etwas geändert hat, merkt er sich nie (Abschnitt 6) |
 | Suche | Führt den Suchindex nach |
 | Regeln der Module | Berechnen Befunde neu |
 | Oberfläche | Führt ihre Kopie des Modells nach |
@@ -133,13 +135,15 @@ Der Änderungssatz wird **nicht** dauerhaft gespeichert. Der Verlauf über Sitzu
 ## 6. Undo und Redo
 
 - Der Kern hält je geöffnetem Projekt einen Undo- und einen Redo-Stapel mit Änderungssätzen, höchstens 200 Schritte.
-- **Undo** wendet den obersten Änderungssatz umgekehrt an (`before` und `after` vertauscht) und meldet das als neuen Änderungssatz mit `origin: 'undo'`. Redo entsprechend.
+- **Undo** nimmt den obersten Änderungssatz zurück und meldet das als neuen Änderungssatz mit `origin: 'undo'`. Redo entsprechend, mit `origin: 'redo'`.
+- Zurückgenommen werden nur die Felder, die der Befehl geändert hat: Je solchem Feld wird der Stand vor dem Befehl wieder eingesetzt. Alle anderen Felder des Objekts bleiben, wie sie sind, auch wenn sie sich inzwischen geändert haben. Sind genau die Felder, die der Befehl geändert hat, inzwischen anders als nach dem Befehl, lehnt Undo ab, sagt, warum, und ändert nichts. Für Redo gilt dasselbe mit vertauschten Rollen.
+- Was die Anwendung selbst einträgt, weil sich außerhalb etwas geändert hat (ab v0.1b zum Beispiel die Prüfsumme einer Datei über `artifact.updateFromDisk`), kommt nie auf den Undo-Stapel. Gilt ab v0.1a für den Bau des Undo; wirksam wird es ab v0.1b.
 - Ein neuer Befehl leert den Redo-Stapel.
-- Beide Stapel gelten für die laufende Sitzung. Sie werden geleert, wenn das Projekt geschlossen wird, wenn die Datendateien von außen geändert wurden oder wenn ein Abgleich mit GitHub neue Stände gebracht hat.
+- Beide Stapel gelten für die laufende Sitzung. Sie werden geleert, wenn das Projekt geschlossen wird, wenn die Datendateien von außen geändert wurden (vorher werden die noch nicht gespeicherten Schritte auf den neuen Stand übernommen, `06-speicher.md`, Abschnitt 5) oder wenn ein Abgleich mit GitHub neue Stände gebracht hat.
 - Undo betrifft nur das Modell. Dateien und Sicherungspunkte lassen sich nur über den Verlauf wiederherstellen (Festlegung des Konzepts).
-- Zähler für Kürzel gehen nie zurück. Undo nimmt ein angelegtes Objekt zurück, aber nicht den Zähler. So trägt nie ein neues Objekt ein Kürzel, das im Verlauf schon ein anderes hatte. Redo stellt das Objekt mit seinem ursprünglichen Kürzel wieder her.
+- Zähler für Kürzel gehen nie zurück. Beim Anwenden eines Änderungssatzes, vorwärts wie rückwärts, gilt je Zähler der größere aus dem jetzigen und dem festgehaltenen Wert. Undo nimmt ein angelegtes Objekt zurück, aber nicht den Zähler. Auch Redo setzt keinen Zähler zurück: Wer A und B anlegt, beide zurücknimmt, A wiederholt und dann C anlegt, bekommt für C eine Nummer nach der von B. So trägt nie ein neues Objekt ein Kürzel, das im Verlauf schon ein anderes hatte. Redo stellt das Objekt mit seinem ursprünglichen Kürzel wieder her.
 
-Pflichttest: Für jeden Befehl gilt „ausführen, dann Undo ergibt bytegleich den Ausgangszustand“, mit der einzigen Ausnahme der Zähler in `project.json`, und „Undo, dann Redo ergibt bytegleich den Zustand nach dem Befehl“.
+Pflichttest: Für jeden Befehl gilt „ausführen, dann Undo ergibt bytegleich den Ausgangszustand“, mit der einzigen Ausnahme der Zähler in `project.json`, und „Undo, dann Redo ergibt bytegleich den Zustand nach dem Befehl“. Dazu: Undo nach einer fremden Änderung an einem anderen Feld desselben Objekts lässt diese Änderung stehen.
 
 ## 7. Befehle der Stufe v0.1a
 
@@ -153,7 +157,7 @@ Eingaben als JSON. `Id` ist eine ULID. Ein `?` heißt freiwillig.
 | `project.setModules` | `{ hidden?: string[], enabled?: string[] }` | – | Blendet Kernmodule aus oder ein, aktiviert Fachmodule. Löscht nie Daten |
 | `object.create` | `{ type, title, status?, variants?, props?, description?, id? }` | `{ id, key? }` | Legt ein Objekt an. Vergibt Kennung, Kürzel, Anfangsstatus und Vorgaben des Schemas, etwa den Zeitpunkt einer Notiz |
 | `object.update` | `{ id, patch }` | – | Ändert Felder eines Objekts. `patch` ist ein JSON Merge Patch (RFC 7386) über `title`, `status`, `variants`, `props`, `description`: `null` entfernt ein Feld, Objekte werden zusammengeführt, Listen ersetzt |
-| `object.delete` | `{ ids: Id[] }` | `{ links: number }` | Löscht Objekte samt ihren Verknüpfungen, ihrer Lage in allen Ansichten und allen Verweisen auf sie in Eigenschaften. Hat ein Element Unterelemente, lehnt der Befehl ab; dafür gibt es `element.delete`. Das Wurzelelement lässt sich nicht löschen |
+| `object.delete` | `{ ids: Id[] }` | `{ links: number }` | Löscht Objekte samt ihren Verknüpfungen, ihrer Lage in allen Ansichten und allen Verweisen auf sie in Eigenschaften. Hat ein Element Unterelemente, lehnt der Befehl ab; dafür gibt es `element.delete`. Die Oberfläche löscht Elemente nie hierüber, sondern immer über `element.delete`. Eine Variante, auf die noch ein Objekt oder eine Verknüpfung verweist, lässt sich nicht löschen; die Rückfrage dazu kommt mit der Bedienung in v0.4 (`01-datenschema.md`, Abschnitt 11.5). Das Wurzelelement lässt sich nicht löschen |
 | `link.create` | `{ type, source, target, props?, variants?, id? }` | `{ id }` | Legt eine Verknüpfung an |
 | `link.update` | `{ id, patch }` | – | Ändert `props` oder `variants` einer Verknüpfung |
 | `link.delete` | `{ ids: Id[] }` | – | Löscht Verknüpfungen |
@@ -179,11 +183,11 @@ Ansichten werden mit `object.create` und `object.update` angelegt und geändert,
 | Befehl | Eingabe | Ergebnis | Wirkung |
 | --- | --- | --- | --- |
 | `element.create` | `{ title, parent?: Id, props?, description?, variants?, id?, position? }` | `{ id, key }` | Legt ein Element an und ordnet es ein. Ohne `parent` gilt es als „noch nicht eingeordnet“. `position` ist `{ view: Id, x, y }` und setzt die Lage in einer Graph-Ansicht |
-| `element.move` | `{ id, parent: Id \| null, position? }` | – | Hängt ein Element um. Die Verknüpfung `contains` bleibt dieselbe, nur ihr `source` ändert sich. `null` löst die Einordnung. Die bisherige Lage des Elements entfällt in allen Graph-Ansichten; `position` setzt die neue Lage in einer Ansicht. Lehnt ab, wenn ein Kreis entstünde oder wenn das Wurzelelement umgehängt werden soll |
-| `element.delete` | `{ id, children: 'delete' \| 'lift' }` | `{ objects: number, links: number }` | Löscht ein Element. `delete`: Unterelemente mitlöschen. `lift`: Unterelemente eine Ebene höher hängen (Entscheidung 36). Das Wurzelelement lässt sich nicht löschen |
-| `interface.connect` | `{ from: Id, to: Id, title?, kind?, spec?, id? }` | `{ id, key }` | Legt ein Interface mit zwei Enden zwischen zwei Elementen an. Das ist die Geste „von Knoten zu Knoten ziehen“ |
+| `element.move` | `{ id, parent: Id \| null, position? }` | – | Hängt ein Element um. Die Verknüpfung `contains` bleibt dieselbe, nur ihr `source` ändert sich. `null` löst die Einordnung. Die bisherige Lage des Elements entfällt in allen Graph-Ansichten, ebenso die Lage jedes Knotenpunkts, dessen innerster gemeinsamer Kasten sich dadurch ändert (`01-datenschema.md`, Abschnitt 7.6); `position` setzt die neue Lage in einer Ansicht. Lehnt ab, wenn ein Kreis entstünde oder wenn das Wurzelelement umgehängt werden soll |
+| `element.delete` | `{ id, children: 'delete' \| 'lift' }` | `{ objects: number, links: number, interfaces: number }` | Löscht ein Element samt seinen Verknüpfungen, seiner Lage in allen Ansichten und allen Verweisen auf es. `delete`: Unterelemente mitlöschen. `lift`: Unterelemente eine Ebene höher hängen (Entscheidung 36). Schnittstellen, die dabei ein Ende verlieren und danach weniger als zwei Enden hätten, löscht der Befehl mit; eine Schnittstelle mit danach noch zwei oder mehr Enden verliert nur das Ende (Entscheidung 68; `01-datenschema.md`, Abschnitt 8.2). Alles zusammen ist ein Undo-Schritt. `objects` zählt die gelöschten Elemente, `interfaces` die mitgelöschten Schnittstellen. Das ist der einzige Weg, auf dem die Oberfläche Elemente löscht. Das Wurzelelement lässt sich nicht löschen |
+| `interface.connect` | `{ from: Id, to: Id, title, kind?, spec?, id? }` | `{ id, key }` | Legt ein Interface mit zwei Enden zwischen zwei Elementen an. Das ist die Geste „von Knoten zu Knoten ziehen“. Den Titel gibt immer die Oberfläche mit, auch einen Vorgabetitel aus der Textsammlung; fehlt er, lehnt der Befehl ab (`04-code-aufbau.md`, Abschnitt 7) |
 
-Ein weiteres Ende eines Interface ist `link.create` mit `type: "connects"`.
+Ein weiteres Ende eines Interface ist `link.create` mit `type: "connects"`. Ändert sich durch ein neues oder ein entferntes Ende der innerste Kasten, der alle Enden enthält, entfällt die gespeicherte Lage des Knotenpunkts in allen Graph-Ansichten (`01-datenschema.md`, Abschnitt 7.6).
 
 ### Requirements
 
@@ -193,7 +197,7 @@ Ein weiteres Ende eines Interface ist `link.create` mit `type: "connects"`.
 
 ### Vorschau vor dem Ausführen
 
-`preview` führt Befehle probeweise aus und liefert den Änderungssatz, ohne ihn zu übernehmen. Die Oberfläche nutzt das vor dem Löschen („3 Unterelemente, 5 Verknüpfungen“). Ab v0.6 beruhen darauf die Vorschläge der KI: Ein Werkzeugaufruf der KI erzeugt einen Vorschlag, der Nutzer sieht die Vorschau und übernimmt ihn. Erst dann wird daraus ein Änderungssatz mit `origin: 'ai'`.
+`preview` führt Befehle probeweise aus und liefert den Änderungssatz, ohne ihn zu übernehmen. Die Oberfläche nutzt das vor dem Löschen („3 Unterelemente, 5 Verknüpfungen, 1 Schnittstelle“; die Schnittstellen sind die, die `element.delete` mitlöscht). Ab v0.6 beruhen darauf die Vorschläge der KI: Ein Werkzeugaufruf der KI erzeugt einen Vorschlag, der Nutzer sieht die Vorschau und übernimmt ihn. Erst dann wird daraus ein Änderungssatz mit `origin: 'ai'`.
 
 ### Grundriss späterer Befehle
 
@@ -233,8 +237,10 @@ type Event    = { v: 1; kind: 'event'; topic: string; payload: unknown };
 | --- | --- | --- |
 | `app.info` | – | Version der Anwendung, Formatversion, Protokollversion, Betriebssystem |
 | `app.saveDiagnostics` | `{ path, sessionId?, includeProject? }` | Schreibt die Diagnosedatei nach `04-code-aufbau.md`, Abschnitt 8, an den gewählten Ort: das Protokoll des Dienstes und die Versionen. Mit `includeProject` kommt der Ordner `.platform/` des offenen Projekts ohne `local/` dazu |
-| `projects.list` | – | Projekte auf diesem Rechner: Kennung, Name, Formatversion, ob es sich öffnen lässt |
-| `projects.create` | `{ title, description?, modules? }` | `{ projectId }`. Legt Ordner, `project.json`, das Wurzelelement und eine erste Graph-Ansicht an |
+| `projects.list` | – | Projekte auf diesem Rechner: Kennung, Name, Formatversion, ob es sich öffnen lässt, und je Projekt die vorhandenen Sicherungskopien (Kennung, Zeitpunkt, Anlass) |
+| `projects.create` | `{ title, description?, modules?, viewTitle }` | `{ projectId }`. Legt Ordner, `project.json`, das Wurzelelement und eine erste Graph-Ansicht an. Den Titel der Ansicht (`viewTitle`) gibt die Oberfläche aus der Textsammlung mit; fehlt er, lehnt der Dienst mit `invalid-input` ab (`04-code-aufbau.md`, Abschnitt 7) |
+| `projects.restoreBackup` | `{ projectId, backupId }` | –. Spielt die genannte Sicherungskopie ein (`backupId` aus `projects.list`). Vorher legt er eine Kopie des jetzigen Stands an (`06-speicher.md`, Abschnitt 6). Fehler: `not-found`, wenn Projekt oder Sicherungskopie unbekannt sind; `conflict`, wenn das Projekt gerade geöffnet ist. Schlägt die Kopie des jetzigen Stands fehl, wird nichts eingespielt |
+| `projects.remove` | `{ projectId, deleteFiles? }` | –. Ohne `deleteFiles` verschwindet das Projekt nur aus der Liste; seine Dateien bleiben (`06-speicher.md`, Abschnitt 1). Mit `deleteFiles` kommt der Projektordner in den Papierkorb des Betriebssystems, über eine Schnittstelle, die `apps/desktop` dem Dienst bereitstellt. Fehler: `not-found`, wenn das Projekt unbekannt ist; `conflict`, wenn es gerade geöffnet ist; `internal`, wenn der Papierkorb den Ordner nicht annimmt, dann bleibt alles, wie es war |
 | `projects.open` | `{ projectId }` | `{ sessionId, snapshot }` |
 | `projects.close` | `{ sessionId }` | – |
 | `session.snapshot` | `{ sessionId }` | `snapshot`. Der ganze Stand derselben Sitzung, ohne sie neu zu öffnen |
@@ -263,7 +269,7 @@ type Event    = { v: 1; kind: 'event'; topic: string; payload: unknown };
 2. `rev` steigt mit jedem `session.changed` um genau 1. Fehlt der Oberfläche eine Revision, fordert sie mit `session.snapshot` den ganzen Stand neu an.
 3. Die Oberfläche ändert ihre Kopie nie selbst. Sie wartet auf `session.changed`. Für flüssige Bedienung zeigt sie während einer Geste einen Zwischenstand, der nur in der Oberfläche lebt.
 4. `baseRev` ist freiwillig. Ist es gesetzt und weicht es von der aktuellen Revision ab, lehnt der Dienst mit `conflict` ab. Das brauchen Befehle, deren Eingabe aus einem bestimmten Stand berechnet wurde, etwa wenn später ein zweites Fenster dasselbe Projekt zeigt.
-5. Der Dienst liefert nie fertige Sätze für den Bildschirm, nur `TextRef`. Die Texte liegen gesammelt in der Textsammlung der Oberfläche.
+5. Der Dienst liefert nie fertige Sätze für den Bildschirm, nur `TextRef`. Die Texte liegen gesammelt in der Textsammlung der Oberfläche. Auch Texte, die gespeichert werden, erfindet der Dienst nicht; die Regel dazu steht in `04-code-aufbau.md`, Abschnitt 7.
 6. Die Protokollversion `v` steigt bei jeder unverträglichen Änderung. Oberfläche und Dienst stammen immer aus demselben Build und prüfen das beim Start.
 
 ### Abfragen

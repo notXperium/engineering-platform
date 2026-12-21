@@ -83,11 +83,13 @@ docs/                   Architektur, Plan, Stand, Versuche, Beispielprojekt
 | `testing` | `core`, `protocol`, `store` | Electron |
 | `apps/desktop` | alles | – |
 
+Die Tabelle gilt für den Produktcode. Testdateien (`*.test.ts`, `*.test.tsx`) dürfen zusätzlich das Testwerkzeug (Vitest, fast-check, Testing Library) und das Paket `testing` einbinden, sonst nichts über die Grenzen ihres Pakets hinaus. Die Prüfung „`core` importiert nur Zod“ meint den Produktcode.
+
 Nur `apps/desktop` importiert `electron`. Ein späterer Wechsel der Schale betrifft damit nur dieses Paket.
 
 Das Paket `ui` kennt kein einzelnes Modul. `apps/desktop` meldet die Oberflächen-Seiten aller Module beim Start bei `ui` an; den Vertrag dafür gibt `extension-api` vor.
 
-**Durchsetzung:** `dependency-cruiser` mit genau dieser Tabelle als Regeln. Der Lauf ist Teil von `pnpm check` und der automatischen Läufe bei GitHub. Ein verbotener Import bricht den Bau. Zusätzlich legt jedes Paket in seiner `package.json` fest, welche Einstiege es anbietet (`exports`); tiefe Importe in fremde Pakete sind damit nicht möglich.
+**Durchsetzung:** `dependency-cruiser` mit genau dieser Tabelle und der Regel für Testdateien als Regeln. Der Lauf ist Teil von `pnpm check` und der automatischen Läufe bei GitHub. Ein verbotener Import bricht den Bau. Zusätzlich legt jedes Paket in seiner `package.json` fest, welche Einstiege es anbietet (`exports`); tiefe Importe in fremde Pakete sind damit nicht möglich.
 
 ## 4. Prozesse
 
@@ -138,6 +140,7 @@ Beispiel: Der Nutzer zieht im Systemgraph ein Element in ein anderes.
 - Kein Paket bringt eigene Farben, Schriftgrößen oder Abstände mit. Aussehen kommt aus den Design-Tokens.
 - Abgeleitete Werte werden nie gespeichert (verbindliche Regel 3).
 - Zugangsdaten liegen nur im Schlüsselbund (verbindliche Regel 8). Sie tauchen in keinem Protokoll, keiner Datei und keiner Fehlermeldung auf.
+- **Texte, die gespeichert werden** (gilt ab v0.1a): Der Dienst erfindet keine Texte der Oberfläche. Braucht ein Befehl oder Aufruf einen Vorgabetext, etwa den Titel der ersten Graph-Ansicht beim Anlegen eines Projekts oder den Titel einer per Ziehen angelegten Schnittstelle, gibt die Oberfläche ihn aus der Textsammlung in der Eingabe mit; fehlt er, lehnt der Befehl ab (`02-befehle.md`, `projects.create` und `interface.connect`). Was die Anwendung später selbst festhält, etwa Einträge im Logbuch oder die Beschreibung automatischer Sicherungspunkte, speichert sie als Daten (Art und Angaben), nicht als fertigen Satz; die Oberfläche zeigt daraus den Text. Die Beschreibung eines Sicherungspunkts in Git ist ein fester englischer Wortlaut, den die Anwendung aus diesen Daten bildet; sie ist kein Text der Oberfläche.
 
 ## 8. Fehler und Diagnose
 

@@ -2,6 +2,7 @@
 // Derselbe Modellzustand ergibt dieselben Bytes.
 
 import {
+  DEFAULT_CURRENCY,
   LINK_FIELD_ORDER,
   OBJECT_FIELD_ORDER,
   PROJECT_FIELD_ORDER,
@@ -10,10 +11,24 @@ import {
   type PropDef,
 } from './schema.ts';
 
-type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
+// Canonical values keep the order of object keys explicitly. A plain
+// JavaScript object cannot do this: it always puts keys that look like array
+// indices ("9", "10") first, in numeric order, whatever order they were added in.
+export class CanonObject {
+  readonly entries: ReadonlyArray<readonly [string, Canon]>;
+  constructor(entries: ReadonlyArray<readonly [string, Canon]>) {
+    this.entries = entries;
+  }
+  get(key: string): Canon | undefined {
+    return this.entries.find(([k]) => k === key)?.[1];
+  }
+}
+export type Canon = boolean | number | string | Canon[] | CanonObject;
 
 // Reihenfolge wie der Vergleich `<` in JavaScript: nach UTF-16-Codeeinheiten.
-const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+export const byCodeUnit = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
+
+const own = (value: object, key: string): unknown => (Object.hasOwn(value, key) ? (value as Record<string, unknown>)[key] : undefined);
 
 function isEmpty(value: unknown): boolean {
   if (value === undefined || value === null || value === '') return true;
@@ -26,26 +41,30 @@ function nfc(text: string): string {
   return text.normalize('NFC').replace(/\r\n?/g, '\n');
 }
 
+// Builds an object from entries in the given key order, dropping empty values.
+function objectOf(entries: Array<readonly [string, Canon | undefined]>): CanonObject | undefined {
+  const kept = entries.filter((e): e is readonly [string, Canon] => e[1] !== undefined);
+  return kept.length === 0 ? undefined : new CanonObject(kept);
+}
+
+// Keys of a parsed object, sorted by UTF-16 code units (never by insertion order).
+const sortedKeys = (value: object): string[] => Object.keys(value).sort(byCodeUnit);
+
 // Unbekannte Werte: Schluessel alphabetisch, Listen in ihrer Reihenfolge.
-function canonUnknown(value: unknown): Json | undefined {
+function canonUnknown(value: unknown): Canon | undefined {
   if (typeof value === 'string') return isEmpty(value) ? undefined : nfc(value);
   if (Array.isArray(value)) {
-    const items = value.map(canonUnknown).filter((v) => v !== undefined) as Json[];
+    const items = value.map(canonUnknown).filter((v) => v !== undefined);
     return items.length === 0 ? undefined : items;
   }
   if (value !== null && typeof value === 'object') {
-    const out: { [key: string]: Json } = {};
-    for (const key of Object.keys(value).sort(byCodeUnit)) {
-      const v = canonUnknown((value as Record<string, unknown>)[key]);
-      if (v !== undefined) out[key] = v;
-    }
-    return Object.keys(out).length === 0 ? undefined : out;
+    return objectOf(sortedKeys(value).map((key) => [key, canonUnknown(own(value, key))] as const));
   }
   if (value === undefined || value === null) return undefined;
-  return value as Json;
+  return value as Canon;
 }
 
-function canonByDef(value: unknown, def: PropDef | undefined): Json | undefined {
+function canonByDef(value: unknown, def: PropDef | undefined): Canon | undefined {
   if (def === undefined) return canonUnknown(value);
   switch (def.type) {
     case 'integer':
@@ -55,26 +74,27 @@ function canonByDef(value: unknown, def: PropDef | undefined): Json | undefined 
       return value === true ? true : undefined;
     case 'list': {
       if (!Array.isArray(value)) return canonUnknown(value);
-      let items = value.map((v) => canonByDef(v, def.of)).filter((v) => v !== undefined) as Json[];
+      let items = value.map((v) => canonByDef(v, def.of)).filter((v) => v !== undefined);
       if (def.set) {
-        items = [...new Set(items.map((v) => JSON.stringify(v)))].sort(byCodeUnit).map((s) => JSON.parse(s) as Json);
+        // Sets: no duplicates, ascending. Strings by their value, anything else by its written form.
+        const byText = new Map(items.map((v) => [stringifyCompact(v), v] as const));
+        const sortKey = (text: string): string => {
+          const v = byText.get(text);
+          return typeof v === 'string' ? v : text;
+        };
+        items = [...byText.keys()].sort((a, b) => byCodeUnit(sortKey(a), sortKey(b))).map((text) => byText.get(text)!);
       }
       return items.length === 0 ? undefined : items;
     }
     case 'map': {
       if (value === null || typeof value !== 'object' || Array.isArray(value)) return canonUnknown(value);
-      const out: { [key: string]: Json } = {};
-      for (const key of Object.keys(value).sort(byCodeUnit)) {
-        const v = canonByDef((value as Record<string, unknown>)[key], def.of);
-        if (v !== undefined) out[key] = v;
-      }
-      return Object.keys(out).length === 0 ? undefined : out;
+      return objectOf(sortedKeys(value).map((key) => [key, canonByDef(own(value, key), def.of)] as const));
     }
     case 'object':
       return canonFields(value, def.fields);
     case 'quantity': {
       const out = canonUnknown(value);
-      if (out !== null && typeof out === 'object' && !Array.isArray(out) && out.basis === 'own') delete out.basis;
+      if (out instanceof CanonObject && out.get('basis') === 'own') return objectOf(out.entries.filter(([k]) => k !== 'basis'));
       return out;
     }
     default:
@@ -82,17 +102,12 @@ function canonByDef(value: unknown, def: PropDef | undefined): Json | undefined 
   }
 }
 
-function canonFields(value: unknown, defs: Record<string, PropDef>): Json | undefined {
+function canonFields(value: unknown, defs: Record<string, PropDef>): Canon | undefined {
   if (value === null || typeof value !== 'object' || Array.isArray(value)) return canonUnknown(value);
-  const out: { [key: string]: Json } = {};
-  for (const key of Object.keys(value).sort(byCodeUnit)) {
-    const v = canonByDef((value as Record<string, unknown>)[key], defs[key]);
-    if (v !== undefined) out[key] = v;
-  }
-  return Object.keys(out).length === 0 ? undefined : out;
+  return objectOf(sortedKeys(value).map((key) => [key, canonByDef(own(value, key), Object.hasOwn(defs, key) ? defs[key] : undefined)] as const));
 }
 
-function canonSetOfIds(value: unknown): Json | undefined {
+function canonSetOfIds(value: unknown): Canon | undefined {
   if (!Array.isArray(value)) return canonUnknown(value);
   const items = [...new Set(value as string[])].sort(byCodeUnit);
   return items.length === 0 ? undefined : items;
@@ -101,23 +116,19 @@ function canonSetOfIds(value: unknown): Json | undefined {
 function ordered(
   record: Record<string, unknown>,
   order: readonly string[],
-  special: Record<string, (v: unknown) => Json | undefined>,
-): { [key: string]: Json } {
-  const out: { [key: string]: Json } = {};
+  special: Record<string, (v: unknown) => Canon | undefined>,
+): CanonObject {
   const known = new Set(order);
+  const entries: Array<readonly [string, Canon | undefined]> = [];
   for (const key of order) {
-    if (!(key in record)) continue;
-    const v = (special[key] ?? canonUnknown)(record[key]);
-    if (v !== undefined) out[key] = v;
+    if (!Object.hasOwn(record, key)) continue;
+    entries.push([key, (special[key] ?? canonUnknown)(record[key])]);
   }
-  for (const key of Object.keys(record).filter((k) => !known.has(k)).sort(byCodeUnit)) {
-    const v = canonUnknown(record[key]);
-    if (v !== undefined) out[key] = v;
-  }
-  return out;
+  for (const key of sortedKeys(record).filter((k) => !known.has(k))) entries.push([key, canonUnknown(own(record, key))]);
+  return objectOf(entries) ?? new CanonObject([]);
 }
 
-export function canonObject(record: Record<string, unknown>): { [key: string]: Json } {
+export function canonObject(record: Record<string, unknown>): CanonObject {
   const def = typeById.get(String(record.type));
   return ordered(record, OBJECT_FIELD_ORDER, {
     variants: canonSetOfIds,
@@ -125,7 +136,7 @@ export function canonObject(record: Record<string, unknown>): { [key: string]: J
   });
 }
 
-export function canonLink(record: Record<string, unknown>): { [key: string]: Json } {
+export function canonLink(record: Record<string, unknown>): CanonObject {
   const def = relationById.get(String(record.type));
   return ordered(record, LINK_FIELD_ORDER, {
     variants: canonSetOfIds,
@@ -133,10 +144,12 @@ export function canonLink(record: Record<string, unknown>): { [key: string]: Jso
   });
 }
 
-export function canonProject(record: Record<string, unknown>): { [key: string]: Json } {
+export function canonProject(record: Record<string, unknown>): CanonObject {
   return ordered(record, PROJECT_FIELD_ORDER, {
     // Die Reihenfolge der Phasen ist Inhalt, die Schluessel je Phase sind alphabetisch.
     phases: canonUnknown,
+    // The default currency is left out, like every default value.
+    currency: (v) => (v === DEFAULT_CURRENCY ? undefined : canonUnknown(v)),
     modules: (v) =>
       canonFields(v, {
         enabled: { type: 'list', of: { type: 'string' }, set: true },
@@ -145,13 +158,31 @@ export function canonProject(record: Record<string, unknown>): { [key: string]: 
   });
 }
 
+// Writes a canonical value as text, key by key in the stored order.
+// Same output as JSON.stringify(value) or JSON.stringify(value, null, indent)
+// would give for an object whose keys keep their order.
+function stringify(value: Canon, indent: number, depth: number): string {
+  if (typeof value !== 'object') return JSON.stringify(value);
+  const inner = indent > 0 ? '\n' + ' '.repeat(indent * (depth + 1)) : '';
+  const outer = indent > 0 ? '\n' + ' '.repeat(indent * depth) : '';
+  const colon = indent > 0 ? ': ' : ':';
+  const parts = Array.isArray(value)
+    ? value.map((v) => stringify(v, indent, depth + 1))
+    : value.entries.map(([k, v]) => JSON.stringify(k) + colon + stringify(v, indent, depth + 1));
+  const [open, close] = Array.isArray(value) ? ['[', ']'] : ['{', '}'];
+  if (parts.length === 0) return open + close;
+  return open + inner + parts.join(',' + inner) + outer + close;
+}
+
+export const stringifyCompact = (value: Canon): string => stringify(value, 0, 0);
+
 // Eine .jsonl-Datei: Zeilen aufsteigend nach id, LF, abschliessendes LF.
-export function serializeLines(records: Array<{ [key: string]: Json }>): string {
-  const sorted = [...records].sort((a, b) => byCodeUnit(String(a.id), String(b.id)));
-  return sorted.map((r) => JSON.stringify(r)).join('\n') + (sorted.length > 0 ? '\n' : '');
+export function serializeLines(records: readonly CanonObject[]): string {
+  const sorted = [...records].sort((a, b) => byCodeUnit(String(a.get('id')), String(b.get('id'))));
+  return sorted.map(stringifyCompact).join('\n') + (sorted.length > 0 ? '\n' : '');
 }
 
 // project.json und schema.json: zwei Leerzeichen Einrueckung, abschliessendes LF.
-export function serializePretty(record: Json): string {
-  return JSON.stringify(record, null, 2) + '\n';
+export function serializePretty(record: Canon): string {
+  return stringify(record, 2, 0) + '\n';
 }

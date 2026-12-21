@@ -28,7 +28,7 @@ Widerspricht sich etwas, gilt bei Funktionen und allem Verbindlichen das Konzept
 Das ist dem Nutzer am wichtigsten (Entscheidung 31).
 
 1. Jede Änderung am Modell ist ein Befehl. Niemand schreibt am Fachkern vorbei in das Modell oder in die Datendateien.
-2. Der Fachkern (`packages/core`) importiert nichts außer Zod: keine Dateien, kein Netz, keine Uhr, kein Zufall, kein React, kein Electron.
+2. Der Fachkern (`packages/core`) importiert nichts außer Zod: keine Dateien, kein Netz, keine Uhr, kein Zufall, kein React, kein Electron; das gilt für den Produktcode, Testdateien dürfen zusätzlich das Testwerkzeug und das Paket `testing` einbinden (`docs/architecture/04-code-aufbau.md`, Abschnitt 3).
 3. Abgeleitete Werte werden berechnet, nie gespeichert.
 4. Das Dateiformat hat eine Version. Wer es so ändert, dass eine ältere Anwendung es falsch lesen würde, erhöht die Version, schreibt eine Migration mit Probedateien und passt `docs/architecture/01-datenschema.md` und das Beispielprojekt an.
 5. Schreiben ist atomar. Eine beschädigte Zeile blockiert nie das Projekt.
@@ -82,6 +82,12 @@ tools/dev/git-remote.sh fetch origin
 
 ```bash
 cd tools/handmodell-check && pnpm install && node src/check.ts ../../docs/handmodell/projekt
+```
+
+Das Prüfwerkzeug hat einen Selbsttest (Reihenfolge der Schlüssel, doppelte Verknüpfungen bei Varianten, Währung, Lage der Knotenpunkte):
+
+```bash
+cd tools/handmodell-check && pnpm test
 ```
 
 ## 6. Code

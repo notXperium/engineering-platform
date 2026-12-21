@@ -67,7 +67,7 @@ Gilt für alle `.jsonl`-Dateien:
 | Zeile | Ein JSON-Objekt, ohne Leerraum zwischen den Zeichen, geschrieben wie `JSON.stringify` in ECMAScript ohne Einrückung |
 | Reihenfolge der Zeilen | Aufsteigend nach `id`, im selben Vergleich. Bei ULIDs ist das die Reihenfolge des Anlegens |
 | Reihenfolge der Felder | Oberste Ebene in der festen Reihenfolge aus Abschnitt 5 und 6. Unbekannte Felder danach, alphabetisch |
-| Schlüssel in `props` | Aufsteigend nach UTF-16-Codeeinheiten, auf jeder Ebene. Das ist der Vergleich `<` für Zeichenketten in JavaScript; für die üblichen Bezeichner ist es die alphabetische Reihenfolge |
+| Schlüssel in `props` | Aufsteigend nach UTF-16-Codeeinheiten, auf jeder Ebene. Das ist der Vergleich `<` für Zeichenketten in JavaScript; für die üblichen Bezeichner ist es die alphabetische Reihenfolge. Das gilt auch für Schlüssel, die wie Zahlen aussehen: `{"10":1,"9":2}` ist richtig, `{"9":2,"10":1}` ist falsch |
 | Listen | Listen, die Mengen sind (im Schema `set`), aufsteigend sortiert und ohne Doppelte. Andere Listen behalten ihre Reihenfolge |
 | Leere Werte | Werden weggelassen: nicht gesetzt, leere Zeichenkette, leere Liste, leeres Objekt. `null` kommt nicht vor. Das gilt auch innerhalb unbekannter Felder |
 | Vorgabewerte | Ein Wert, der der Vorgabe des Schemas entspricht, wird weggelassen. „Nicht vorhanden“ bedeutet dann die Vorgabe. Vorgaben ändern sich nur mit einer Migration |
@@ -76,13 +76,15 @@ Gilt für alle `.jsonl`-Dateien:
 
 `project.json` und `schema.json` sind JSON mit zwei Leerzeichen Einrückung, fester Feldreihenfolge, LF und abschließendem LF.
 
+**Hinweis für die Schreibfunktion:** Sie setzt die Zeichenkette selbst in der verlangten Reihenfolge zusammen. Sie verlässt sich nicht auf die Reihenfolge der Schlüssel in einem JavaScript-Objekt: Die ordnet Schlüssel, die wie ganze Zahlen aussehen (etwa `"9"` und `"10"`), von selbst nach vorn und nach Zahlenwert. `JSON.stringify` eines solchen Objekts ergibt deshalb nicht die Reihenfolge aus der Tabelle.
+
 **Lesen** ist nachsichtiger: BOM, CRLF, Leerzeilen, beliebige Feld- und Zeilenreihenfolge werden angenommen. Beim nächsten Schreiben der Datei entsteht die strenge Form. Eine Datei wird nur neu geschrieben, wenn sich ihr Inhalt fachlich ändert.
 
 **Probe:** Lesen und sofort wieder Schreiben einer streng geschriebenen Datei ergibt dieselben Bytes. Das ist ein Pflichttest (siehe Teststrategie).
 
 ### Beschädigte Zeilen
 
-Verbindliche Regel 5 verlangt, dass eine beschädigte Zeile das Projekt nicht blockiert.
+Verbindliche Regel 5 verlangt, dass eine beschädigte Zeile das Projekt nicht blockiert. Das gilt auch für die Zeile des Wurzelelements (letzte Zeile der Tabelle).
 
 | Fall | Verhalten |
 | --- | --- |
@@ -91,7 +93,9 @@ Verbindliche Regel 5 verlangt, dass eine beschädigte Zeile das Projekt nicht bl
 | Zeile ist ein Objekt mit gültiger `id`, verletzt aber das Schema (falscher Datentyp, unbekannter Wert einer Auswahlliste) | Das Objekt wird geladen. Das fehlerhafte Feld bleibt im Wortlaut erhalten und wird als Befund gemeldet. Der Inspector zeigt es als fehlerhaft mit seinem Wortlaut. Der Nutzer kann es durch einen gültigen Wert ersetzen oder leeren; alle anderen Felder des Objekts bleiben normal änderbar (siehe `02-befehle.md`, Abschnitt 4) |
 | Verknüpfung zeigt auf ein Objekt, das es nicht gibt | Die Verknüpfung wird wie eine undurchsichtige Zeile aufbewahrt und gemeldet. Beim Laden ist nicht bekannt, warum das Ziel fehlt, deshalb wird nichts entfernt |
 | Ein Element hat zwei übergeordnete Elemente, oder `contains` bildet einen Kreis | Von den beteiligten Verknüpfungen wird die mit der größten `id` (die jüngste) wie eine undurchsichtige Zeile aufbewahrt und gemeldet, bis die Regel wieder gilt |
-| Dieselbe Verknüpfung (Typ, Ausgang, Ziel) steht doppelt da | Die mit der kleineren `id` gilt. Die andere wird wie eine undurchsichtige Zeile aufbewahrt und gemeldet |
+| Dieselbe Verknüpfung (Typ, Ausgang, Ziel; bei symmetrischen Typen in beliebiger Richtung) steht doppelt da, und ihre Varianten überschneiden sich (ohne Vermerk: alle Varianten; Regel in Abschnitt 6) | Die mit der kleineren `id` gilt. Die andere wird wie eine undurchsichtige Zeile aufbewahrt und gemeldet. Zwei solche Verknüpfungen mit getrennten Varianten-Mengen sind kein Fall dieser Zeile; beide gelten |
+| Dieselbe `id` steht in zwei verschiedenen Dateien | Beide Zeilen werden wie undurchsichtige Zeilen aufbewahrt und gemeldet. Das Projekt öffnet |
+| Die Zeile des Wurzelelements (`root` in `project.json`) ist beschädigt oder fehlt | Eine beschädigte Zeile wird wie jede undurchsichtige Zeile aufbewahrt. Das Projekt öffnet. Vor der Prüfung des Zusammenhangs setzt die Anwendung einen Ersatz ein: ein Element mit der `id` aus `root`, dem Titel des Projekts und dem nächsten Kürzel. Weil die `id` dieselbe ist, gelten die Verknüpfungen des Wurzelelements weiter, und der Aufbau bleibt erhalten; verloren sind nur die eigenen Angaben des Wurzelelements. Der Ersatz gilt als Eintrag der Anwendung (`origin: 'external'`): Er wird mit dem nächsten Speichern geschrieben und steht nicht auf dem Undo-Stapel (`02-befehle.md`, Abschnitt 6). Die Anwendung meldet das als Befund der Stufe „Problem“ und bietet an, das Projekt zu schließen und die letzte Sicherungskopie einzuspielen (`06-speicher.md`, Abschnitt 6) |
 
 Jeder Fall erzeugt einen Befund für die Prüfliste. Nichts wird stillschweigend gelöscht.
 
@@ -110,7 +114,7 @@ Jeder Fall erzeugt einen Befund für die Prüfliste. Nichts wird stillschweigend
 - Form: `<PRÄFIX>-<Nummer>`, die Nummer mit mindestens drei Stellen: `REQ-012`, `EL-007`, `REQ-1024`.
 - Das Präfix gehört zum Typ (Abschnitt 7). Typen ohne Präfix haben kein Kürzel.
 - Das Kürzel dient nur der Anzeige. Kein Verweis nutzt es.
-- Die nächste Nummer ist `counters[PRÄFIX] + 1` aus `project.json`. Der Zähler wird in derselben Änderung erhöht und geht nie zurück, auch nicht bei Undo. Eine einmal vergebene Nummer wird nicht neu vergeben.
+- Die nächste Nummer ist `counters[PRÄFIX] + 1` aus `project.json`. Der Zähler wird in derselben Änderung erhöht und geht nie zurück, auch nicht bei Undo und Redo: Beim Anwenden eines Änderungssatzes, vorwärts wie rückwärts, gilt je Zähler der größere aus dem jetzigen und dem festgehaltenen Wert (`02-befehle.md`, Abschnitt 6). Setzt der Nutzer ab v0.1c das Projekt auf einen früheren Sicherungspunkt zurück, bleibt ebenfalls der höhere Zähler (`06-speicher.md`, Abschnitt 9). Eine einmal vergebene Nummer wird nicht neu vergeben.
 - Innerhalb eines Projekts ist ein Kürzel eindeutig. Befehle erzwingen das.
 
 **Doppelte Kürzel nach getrennter Arbeit:** Legen zwei Rechner ohne Verbindung je eine Anforderung an, tragen beide zum Beispiel `REQ-013`. Beim Zusammenführen gilt:
@@ -149,7 +153,9 @@ Feste Reihenfolge der Felder: `id`, `type`, `key`, `title`, `status`, `variants`
 
 ### Unbekannte Felder
 
-Felder auf oberster Ebene und Schlüssel in `props`, die das Schema nicht kennt, bleiben beim Lesen und Schreiben unverändert erhalten. So gehen Angaben eines ausgeblendeten Moduls oder Ergänzungen von außen nicht verloren. Unbekannte Felder werden als Befund gemeldet, aber nicht entfernt.
+Felder auf oberster Ebene und Schlüssel in `props`, die das Schema nicht kennt, bleiben beim Lesen und Schreiben unverändert erhalten. So gehen Ergänzungen von außen nicht verloren. Unbekannte Felder werden als Befund gemeldet, aber nicht entfernt.
+
+Angaben eines Fachmoduls, das im Projekt nicht aktiviert oder wieder abgeschaltet ist, sind keine unbekannten Felder (gilt ab v0.5, mit den Fachmodulen). Die Anwendung kennt die Felder aller Module, die sie mitbringt. Solche Angaben bleiben erhalten und erzeugen keinen Befund je Feld (`03-module.md`, Abschnitt 5). Die Typen ausgeblendeter Kernmodule bleiben ohnehin im Schema.
 
 ## 6. Verknüpfungszeile
 
@@ -169,7 +175,7 @@ Datei `links.jsonl`. Feste Reihenfolge: `id`, `type`, `source`, `target`, `varia
 Regeln für alle Beziehungstypen:
 
 - `source` und `target` sind verschieden.
-- Je Beziehungstyp gibt es zwischen zwei Objekten höchstens eine Verknüpfung. Bei symmetrischen Typen zählt die Richtung dabei nicht.
+- Je Beziehungstyp gibt es zwischen zwei Objekten höchstens eine Verknüpfung, deren Varianten sich überschneiden. Eine Verknüpfung ohne `variants` gilt für alle Varianten und überschneidet sich mit jeder. Zwei Verknüpfungen mit getrennten Varianten-Mengen zwischen denselben Objekten sind erlaubt, etwa zwei Enden einer Schnittstelle am selben Element mit verschiedenem Anschluss je Variante. Bei symmetrischen Typen zählt die Richtung dabei nicht. Das gilt ab Formatversion 1. Für `contains` ist das keine Ausnahme: Ein Element hat unabhängig von Varianten höchstens ein übergeordnetes Element, zwei `contains` mit getrennten Varianten zum selben Element sind nicht erlaubt. Gilt ein Element nur für bestimmte Varianten, trägt das Element selbst den Vermerk (Abschnitt 11.5).
 - Wird ein Objekt gelöscht, verschwinden alle Verknüpfungen, an denen es beteiligt ist (Entscheidung 36).
 - Eine Verknüpfung gilt für eine Variante nur, wenn sie selbst, ihr Ausgangsobjekt und ihr Zielobjekt für diese Variante gelten.
 
@@ -270,7 +276,7 @@ Gemeinsam: `props.kind` ist `graph` oder `table`.
 | `relations` | Menge von Beziehungskennungen | Wenn gesetzt, werden nur diese Beziehungstypen als Linien gezeigt |
 | `disciplines` | Menge von Fachgebieten | Wenn gesetzt, werden nur Elemente dieser Fachgebiete gezeigt |
 
-Knotenlage: `{"x":120,"y":80,"w":220,"h":140,"collapsed":true}`. `x` und `y` sind Ganzzahlen in Bildpunkten, bezogen auf die linke obere Ecke des übergeordneten Knotens, bei Knoten ohne übergeordneten Knoten auf die Zeichenfläche. `w` und `h` stehen nur bei Knoten, deren Größe der Nutzer festgelegt hat. `collapsed` steht nur bei zugeklappten Knoten.
+Knotenlage: `{"x":120,"y":80,"w":220,"h":140,"collapsed":true}`. `x` und `y` sind Ganzzahlen in Bildpunkten. Worauf sie sich beziehen, hängt von der Art des Knotens ab: Bei einem Element auf die linke obere Ecke des übergeordneten Knotens, bei einem Element ohne übergeordneten Knoten auf die Zeichenfläche. Beim Knotenpunkt einer Schnittstelle auf die linke obere Ecke des innersten Kastens, der alle ihre Enden enthält. Bei Knoten der Ebenen „Funktionen“ und „Anforderungen“ auf die Zeichenfläche. Einzelheiten zu den beiden letzten in den Regeln unten. `w` und `h` stehen nur bei Knoten, deren Größe der Nutzer festgelegt hat. `collapsed` steht nur bei zugeklappten Knoten.
 
 Regeln für die Lage:
 
@@ -280,6 +286,9 @@ Regeln für die Lage:
 - Wird ein Objekt gelöscht, entfällt sein Eintrag in allen Ansichten.
 - Die Größe eines Kastens mit Unterelementen rechnet die Anwendung beim Anzeigen: mindestens so groß, dass alle sichtbaren Unterelemente hineinpassen, und mindestens `w` und `h`, falls gesetzt. Gespeichert wird nur die vom Nutzer gezogene Größe.
 - Liegt ein Ende einer Linie in einem zugeklappten Kasten, wird die Linie auf die Ebene gehoben, auf der beide Seiten nebeneinander liegen: Sie verbindet die zwei Kästen direkt unter dem gemeinsamen übergeordneten Kasten. Mehrere solche Linien zwischen denselben zwei Kästen zeigt die Anwendung als eine Linie mit Anzahl. Linien zwischen zwei sichtbaren Elementen bleiben unverändert. Das ist reine Darstellung und wird nicht gespeichert (Ergebnis des Versuchs 1, `docs/spikes/01-graph-editor.md`).
+- **Knotenpunkt einer Schnittstelle mit drei und mehr Enden** (gilt ab v0.1a): Der Punkt gehört zum innersten Kasten, der alle Enden der Schnittstelle enthält. Seine gespeicherte Lage (Eintrag der Schnittstelle in `nodes`) bezieht sich auf die linke obere Ecke dieses Kastens. Ist dieser Kasten zugeklappt, ist der Punkt unsichtbar. Liegt ein Ende in einem zugeklappten Unterkasten, endet die Linie an diesem Unterkasten.
+- Ändert sich der innerste gemeinsame Kasten, etwa durch Umhängen eines Elements, durch ein neues oder ein entferntes Ende, entfällt die gespeicherte Lage des Punktes in allen Graph-Ansichten, wie bei einem umgehängten Element. Das erledigt der Befehl, der die Änderung bewirkt.
+- **Knoten der Ebenen „Funktionen“ und „Anforderungen“** gehören zu keinem Kasten. Ihre Lage bezieht sich auf die Zeichenfläche; sie liegen außerhalb des äußersten Kastens. Ihre Linien zu Elementen in zugeklappten Kästen enden am zugeklappten Kasten.
 
 Ausschnitt und Zoomstufe gehören nicht zur Ansicht. Sie sind Sache des Rechners (Abschnitt 10).
 
@@ -308,7 +317,7 @@ Eine Kenngröße ist im Schema definiert:
 | --- | --- | --- |
 | `mass` | `g` (1), `kg` (1000), `mg` (0,001) | ja |
 | `power` | `W` (1), `mW` (0,001) | ja |
-| `cost` | Währung des Projekts, Vorgabe `EUR` | ja |
+| `cost` | Die Währung des Projekts: `currency` in `project.json` (Abschnitt 9.1), ohne Angabe `EUR` | ja |
 
 Ein Wert steht am Element als `{"unit":"g","value":185}`. Gespeichert wird in der Einheit, in der der Nutzer eingegeben hat. Freiwillig trägt er `"basis":"total"`: Dann steht er für das ganze Element samt Inhalt. Ohne die Angabe ist er ein Eigenanteil (`own`, wird weggelassen). Das Feld gehört schon zur Formatversion 1; gerechnet wird damit ab v0.3 (Abschnitt 11.4). Eigene Kenngrößen legt der Nutzer ab v0.3 in `schema.json` an.
 
@@ -348,6 +357,7 @@ Beziehungstypen späterer Stufen stehen in Abschnitt 11.1.
 | `role` | Text, bis 30 Zeichen | Rolle dieses Endes, etwa `source`, `sink`, `controller`, `peripheral`, `host`, `device` |
 
 - Ein Interface ist vollständig, wenn es mindestens zwei Enden hat. Weniger Enden sind erlaubt, solange der Nutzer daran arbeitet, und erscheinen als Befund.
+- **Löschen eines Elements** (Entscheidung 68, gilt ab v0.1a): Löscht der Nutzer ein Element, mit oder ohne Unterelemente, werden Schnittstellen mitgelöscht, die dabei ein Ende verlieren und danach weniger als zwei Enden hätten. Eine Schnittstelle mit danach noch zwei oder mehr Enden bleibt und verliert nur das Ende. Die Vorschau vor dem Löschen nennt die Zahl der mitgelöschten Schnittstellen, etwa „10 Unterelemente, 64 Verknüpfungen, 11 Schnittstellen“. Ein Undo-Schritt holt alles zurück. Das leistet der Befehl `element.delete`; die Oberfläche löscht Elemente immer über ihn (`02-befehle.md`, Abschnitt 7). Verliert eine Schnittstelle auf anderem Weg Enden, etwa über `object.delete` oder `link.delete`, bleibt der Befund „Interface mit weniger als zwei Enden“.
 - Zwei Enden zeichnet der Graph als Linie. Drei und mehr Enden zeichnet er als Knotenpunkt mit einer Linie je Ende. So lassen sich Bus und Stromschiene abbilden, ohne dass der Nutzer mehrere Einzelverbindungen pflegen muss.
 - Das Konzept sprach von „zwei Enden“. Das Beispielprojekt hat gezeigt, dass mehr Enden nötig sind (Ergebnis in `docs/handmodell/README.md`). Der Nutzer hat das am 20.12.2026 freigegeben (`docs/freigabe.md`, Punkt 3).
 
@@ -370,6 +380,7 @@ Feste Reihenfolge der Felder wie in der Tabelle.
 | `root` | Element-`id` | ja | Wurzelelement, das Gerät |
 | `phase` | Phasenkennung | nein | Gesamtphase. Bedienung ab v0.3 |
 | `phases` | Liste von `{"id":"concept","title":"Concept"}` | ja | Phasenmodell in seiner Reihenfolge. Beim Anlegen die neun Phasen der Vorgabe |
+| `currency` | Text, drei Großbuchstaben nach ISO 4217 | nein | Währung des Projekts, Einheit der Kenngröße `cost`, etwa `USD`. Fehlt das Feld, gilt `EUR`. Die Vorgabe `EUR` wird nicht geschrieben; ein ausdrückliches `"currency": "EUR"` gilt als nicht in deterministischer Schreibweise (Regel „Vorgabewerte“ in Abschnitt 3, hier auch für `project.json`). Gebraucht ab v0.3 |
 | `modules` | Objekt | nein | `{"enabled":[…],"hidden":[…]}`. `enabled`: aktivierte Fachmodule. `hidden`: ausgeblendete Kernmodule. Beides Mengen von Modulkennungen |
 | `counters` | Objekt: Präfix → Ganzzahl | nein | Zuletzt vergebene Nummer je Kürzel-Präfix |
 
@@ -482,11 +493,18 @@ Die Markierung wird nicht als Flagge gespeichert. Gespeichert wird, **welchen St
 - `review` ist ein Objekt mit einem Eintrag je Geltung: `"*"` für alle Varianten, dazu freiwillig ein Eintrag je Varianten-`id`. Für eine Variante gilt ihr eigener Eintrag, sonst der Eintrag `"*"`. So lässt sich eine Änderung für eine Variante als „keine Auswirkung“ bestätigen und für eine andere offen lassen (Konzept, Tabelle „Varianten und Versionen“, vierter Fall). „Für alle bestätigen“ schreibt `"*"` und entfernt die Einträge der Varianten.
 - `seen`: je überwachtem Objekt ein Fingerabdruck. Der Fingerabdruck ist ein kurzer Hash über die wirkungsrelevanten Felder des Objekts in deterministischer Schreibweise.
 - Welche Enden eine Verknüpfung überwacht, steht am Beziehungstyp (Ausbreitungsregel aus der Tabelle der Beziehungstypen im Konzept).
-- Eine Verknüpfung ist für eine Variante „zu prüfen“, wenn der Fingerabdruck eines überwachten Objekts im letzten Sicherungspunkt vom gespeicherten abweicht.
-- Eine Bestätigung („geprüft, keine Auswirkung“ = `no-impact`, „angepasst“ = `adapted`) schreibt die aktuellen Fingerabdrücke samt Zeitpunkt und Bemerkung. Frühere Bestätigungen stehen im Verlauf der Verknüpfungszeile.
+- Zu jedem überwachten Objekt ist in `seen` ein bestätigter Stand gespeichert. Eine Verknüpfung ist für eine Variante „zu prüfen“, wenn der bestätigte Stand eines überwachten Objekts **weder** zu seinem Stand im letzten Sicherungspunkt **noch** zum aktuellen Arbeitsstand passt. Ein Objekt, das es im letzten Sicherungspunkt noch nicht gibt, wird nur mit dem Arbeitsstand verglichen.
+- Eine Bestätigung („geprüft, keine Auswirkung“ = `no-impact`, „angepasst“ = `adapted`) schreibt den aktuellen Arbeitsstand, also die Fingerabdrücke der Objekte, wie sie jetzt sind, samt Zeitpunkt und Bemerkung. Frühere Bestätigungen stehen im Verlauf der Verknüpfungszeile.
+- Eine neu angelegte Verknüpfung speichert beim Anlegen den aktuellen Arbeitsstand als bestätigt.
 - Eine Sammelbestätigung ist ein Befehl über mehrere Verknüpfungen.
+- Folgen, die so gewollt sind: Eine Änderung markiert erst nach dem nächsten Sichern. Nimmt der Nutzer sie vorher zurück, entsteht keine Markierung. Bestätigt er nach einer Anpassung, ist die Markierung sofort weg und kommt nach dem Sichern nicht wieder. Ändert er dasselbe Objekt nach der Bestätigung noch einmal, erscheint die Markierung sofort.
+- **Schnittstellen** (Entscheidung 70): Ändert sich ein Element, wird die Schnittstelle „zu prüfen“, an der es hängt, nicht die Elemente an ihren anderen Enden. Der Eintrag in der Prüfliste nennt die übrigen Enden. Ändert sich die Schnittstelle selbst, werden ihre Enden „zu prüfen“. Es bleibt bei einem Schritt. Für die Verknüpfung `connects` heißt das: Sie überwacht beide Seiten; ist sie zu prüfen, weil sich das Element geändert hat, erscheint die Schnittstelle als „zu prüfen“, hat sich die Schnittstelle geändert, erscheint das Element an diesem Ende als „zu prüfen“.
 
-**Die Kette zum Test** (Entscheidung 27) läuft nicht über eine Verknüpfung, denn das geänderte Element ist kein Ende von `verifies`. Der Testlauf hält selbst fest, was er geprüft hat: die Fingerabdrücke der Anforderung und aller Objekte, die sie zu diesem Zeitpunkt über `satisfies` erfüllen (`props.tested`, Objekt-`id` → Fingerabdruck). Ein Testergebnis ist veraltet, wenn einer dieser Fingerabdrücke abweicht oder ein erfüllendes Objekt hinzugekommen oder weggefallen ist. Eine Anforderung gilt als „zu prüfen“, solange eine ihrer Verknüpfungen `satisfies` zu prüfen ist.
+**Die Kette zum Test** (Entscheidung 27) läuft nicht über eine Verknüpfung, denn das geänderte Element ist kein Ende von `verifies`. Der Testlauf hält selbst fest, was er geprüft hat: die Fingerabdrücke der Anforderung und aller Objekte, die sie zu diesem Zeitpunkt über `satisfies` erfüllen (`props.tested`, Objekt-`id` → Fingerabdruck). Ein Testergebnis ist veraltet, wenn einer dieser Fingerabdrücke abweicht oder ein erfüllendes Objekt hinzugekommen oder weggefallen ist. Eine Anforderung gilt als „zu prüfen“, solange eine ihrer Verknüpfungen `satisfies` zu prüfen ist oder eines ihrer Testergebnisse veraltet ist. Eine Anforderung, deren Tests veraltet sind, zeigt „zu prüfen“, nicht „nicht erfüllt“.
+
+**Bestätigung und Tests** (Entscheidung 67): Bestätigt der Nutzer an einer Verknüpfung „geprüft, keine Auswirkung“, gelten die Testergebnisse der betroffenen Anforderung für den bestätigten Stand weiter; sie werden nicht veraltet. Bestätigt er „angepasst“, gelten die Tests als veraltet, und die Anwendung fragt bei dieser Bestätigung einmal: „Gilt das auch für die Tests?“ Antwortet er Ja, bleiben sie gültig. Jede Bestätigung steht im Verlauf. Wie das in den Feldern aussieht, legt v0.2 fest.
+
+**Aufgeteilte Anforderung** (Entscheidung 69): Eine Anforderung ohne eigene Tests, die Teilanforderungen hat, gilt als erfüllt, wenn alle ihre Teilanforderungen erfüllt sind. Sie erscheint dann nicht als „Anforderung ohne Test“. Hat sie eigene Tests, zählen diese zusätzlich.
 
 **Warum so:** Die Regel trägt sich beim Abgleich zweier Rechner von selbst. Ändert ein Rechner das Element und bestätigt der andere zur selben Zeit die Verknüpfung gegen den alten Stand, ist sie nach dem Zusammenführen zu Recht wieder „zu prüfen“. Eine gespeicherte Flagge müsste nach jedem Zusammenführen neu berechnet werden. Bestätigen beide Rechner dieselbe Verknüpfung, gilt beim Zusammenführen je Eintrag die jüngere Bestätigung; das ist kein Konflikt.
 
@@ -547,9 +565,11 @@ Einzelheiten nach dem Versuch zu umbenannten Dateien in `docs/spikes/`.
 Das Datenmodell trägt Varianten ab der ersten Stufe: Typ `variant`, Feld `variants` an jedem Objekt und jeder Verknüpfung.
 
 - Sichtbarkeit für Variante V: Objekt gilt, wenn `variants` fehlt oder V enthält.
+- Ein Element gilt für eine Variante nur, wenn auch sein übergeordnetes Element für sie gilt. Das ist eine Rechenregel, kein Feld; gerechnet wird damit ab v0.4. So erscheinen die Unterelemente eines Elements, das nur für eine Variante gilt, in den anderen Varianten nicht als „noch nicht eingeordnet“.
 - Dateien erben die Gültigkeit über ihre Verknüpfung `has-file`.
 - Abspalten eines Elements für eine Variante ist ein Befehl: Das Element wird kopiert, das Original bekommt den Vermerk der einen, die Kopie den der anderen Varianten.
-- Wird eine Variante gelöscht, verschwindet ihre `id` aus allen `variants`-Mengen. Würde eine Menge dadurch leer, fragt die Anwendung: Objekt löschen oder für alle Varianten gelten lassen.
+- Löschen einer Variante, ab v0.1a: `object.delete` lehnt das Löschen einer Variante ab, solange ein Objekt oder eine Verknüpfung auf sie verweist (`02-befehle.md`, Abschnitt 7).
+- Löschen einer Variante, ab v0.4 mit der Bedienung: Wird eine Variante gelöscht, verschwindet ihre `id` aus allen `variants`-Mengen. Würde eine Menge dadurch leer, fragt die Anwendung: Objekt löschen oder für alle Varianten gelten lassen.
 - Testlauf: `props.variants` nennt, für welche Varianten das Ergebnis gilt. Fehlt die Angabe, gilt es für alle.
 - Baseline: hält fest, welche Varianten sie einfriert, und je Variante die Stände der Software-Repositorys.
 

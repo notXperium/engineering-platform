@@ -40,20 +40,35 @@ Diese Gesetze gelten für zufällig erzeugte Modelle und zufällige Folgen von B
 | Lesen und wieder Schreiben einer streng geschriebenen Datei ergibt dieselben Bytes | v0.1a |
 | Die Reihenfolge der Zeilen und Felder in der Eingabe ändert die geschriebenen Bytes nicht | v0.1a |
 | Befehl, dann Undo ergibt bytegleich den Ausgangszustand, bis auf die Zähler der Kürzel. Undo, dann Redo ergibt den Zustand nach dem Befehl | v0.1a |
+| Zähler gehen nie zurück, auch nicht über Undo und Redo, in beliebiger Folge von Befehlen, Undo und Redo | v0.1a |
+| Undo nimmt nur die Felder zurück, die der Befehl geändert hat: Eine fremde Änderung an einem anderen Feld desselben Objekts bleibt nach Undo stehen. Ist ein Feld, das der Befehl geändert hat, inzwischen anders, lehnt Undo ab und ändert nichts | v0.1a |
 | Nach jeder Folge gültiger Befehle ist das Modell gültig: Schema eingehalten, keine Verknüpfung ins Leere, kein Kreis in `contains`, höchstens ein übergeordnetes Element, Kürzel eindeutig | v0.1a |
 | Ein abgelehnter Befehl ändert nichts | v0.1a |
 | Die Kopie der Oberfläche, aus Änderungssätzen nachgeführt, gleicht einem frischen Abzug | v0.1a |
 | Zusammenführen: ändert nur eine Seite, gewinnt diese Seite. Ändern beide dasselbe gleich, bleibt es so. Nicht überlappende Änderungen gehen nie verloren. Das Ergebnis hängt nicht davon ab, welcher Rechner zusammenführt | v0.1c |
 | Wiedererkennung von Dateien: nie eine falsche automatische Zuordnung | v0.1b |
 
+Neben dem Zufall gibt es feste Probefälle für die Schreibweise. Einer davon sind Schlüssel, die wie Zahlen aussehen: `{"10":1,"9":2}` ist die richtige Reihenfolge, `{"9":2,"10":1}` die falsche (`01-datenschema.md`, Abschnitt 3).
+
 ## 4. Probedaten
 
 | Probe | Ort | Zweck |
 | --- | --- | --- |
-| Beispielprojekt Tangara | `docs/handmodell/projekt/` | Maßstab für T3, T6, T8 und die Abnahme. Wird mit jeder Stufe um deren Typen erweitert |
+| Beispielprojekt Tangara | `docs/handmodell/projekt/` | Maßstab für T3, T6, T8 und die Abnahme. Wird mit jeder Stufe um deren Typen erweitert. Bleibt die Abbildung der Vorlage mit 60 Objekten und 110 Verknüpfungen; ergänzt ist nur, was an Zahl und Aussage nichts ändert: mindestens ein Zeichen außerhalb von ASCII und ein Zeilenumbruch in der Beschreibung einer eigenen Notiz |
+| Probeprojekt „Grenzfälle“ | `packages/testing/fixtures/edge-cases/`, legt AP2 an | Heikle Fälle der Schreibweise und des Modells, die das Beispielprojekt nicht zeigt. Für T3 (lesen und bytegleich wieder schreiben) und die Tests des Kerns. Inhalt siehe unten |
 | Großes Projekt | zur Laufzeit erzeugt, fester Startwert: 5.000 Objekte, 15.000 Verknüpfungen | T10 |
-| Kaputte Projekte | `packages/testing/fixtures/broken/` | Beschädigte Zeile, doppelte Kennung, Verknüpfung ins Leere, neuere Formatversion, halb geschriebene Datei |
+| Kaputte Projekte | `packages/testing/fixtures/broken/` | Beschädigte Zeile, doppelte Kennung, Verknüpfung ins Leere, neuere Formatversion, halb geschriebene Datei und die übrigen Fälle der Tabelle unten |
 | Migrationen | `packages/testing/fixtures/migrations/<von>-<nach>/` | Dateien vorher und nachher |
+
+**Probeprojekt „Grenzfälle“** (Auftrag an AP2, gilt ab v0.1a). Es ist gültig und enthält mindestens:
+
+- ein loses Element („noch nicht eingeordnet“),
+- eine Schnittstelle mit einem Ende,
+- einen Kenngrößen-Wert als Eigenanteil neben einem Gesamtwert, dazu Leistung und Kosten,
+- einen Varianten-Vermerk an einer Verknüpfung,
+- zwei Verknüpfungen zwischen denselben Objekten mit getrennten Varianten (`01-datenschema.md`, Abschnitt 6),
+- Umlaute und mehrzeiligen Text,
+- Schlüssel, die wie Zahlen aussehen (`01-datenschema.md`, Abschnitt 3).
 
 Die kaputten Projekte und was der Kern mit ihnen tun muss. Das Werkzeug `tools/handmodell-check` meldet alle diese Fälle; der Kern muss sie zusätzlich richtig behandeln:
 
@@ -64,7 +79,9 @@ Die kaputten Projekte und was der Kern mit ihnen tun muss. Das Werkzeug `tools/h
 | Unbekanntes Feld | Laden, erhalten, Befund |
 | Verknüpfung ins Leere | Verknüpfung isolieren, Befund |
 | Zwei übergeordnete Elemente, Kreis in `contains` | Die jüngste beteiligte Verknüpfung isolieren, Befund |
-| Doppelte Kennung, doppelte Verknüpfung | Die erste Zeile bzw. die mit der kleineren `id` gilt, die andere isolieren, Befund |
+| Doppelte Kennung in derselben Datei, doppelte Verknüpfung mit sich überschneidenden Varianten | Die erste Zeile bzw. die mit der kleineren `id` gilt, die andere isolieren, Befund |
+| Dieselbe Kennung in zwei verschiedenen Dateien | Beide Zeilen isolieren, Befund, Projekt öffnet |
+| Zeile des Wurzelelements beschädigt | Zeile isolieren. Das Projekt öffnet mit einem Ersatz für das Wurzelelement (gleiche Kennung, Titel des Projekts); der Aufbau bleibt erhalten. Befund der Stufe „Problem“ und Angebot, die letzte Sicherungskopie einzuspielen (`01-datenschema.md`, Abschnitt 3) |
 | Doppeltes Kürzel | Laden, Befund. Umnummeriert wird nur beim Zusammenführen |
 | Unerlaubte Beziehung (falsche Typen an den Enden) | Verknüpfung isolieren, Befund |
 | Zeilen in falscher Reihenfolge, CRLF, BOM | Laden ohne Befund. Die strenge Form entsteht beim nächsten Schreiben |
@@ -81,7 +98,7 @@ Für v0.1a lautet „Fertig, wenn“: Die Struktur des Beispielprojekts lässt s
 Der Test dazu:
 
 1. Die gebaute Anwendung startet mit leerem Datenverzeichnis.
-2. Ein Skript legt über die Oberfläche das Beispielprojekt an: Projekt, Elemente im Graph und in der Tabelle, Funktionen, Schnittstellen mit ihren Enden, Anforderungen, Notizen, Verknüpfungen. Es nutzt dabei jede Eingabeart mindestens einmal: Graph, Tabelle, Inspector, Befehlspalette, Tastatur.
+2. Ein Skript legt über die Oberfläche das Beispielprojekt an: Projekt, Elemente im Graph und in der Tabelle, Funktionen, Schnittstellen mit ihren Enden, Anforderungen, Notizen, Verknüpfungen. Es nutzt dabei jede Eingabeart mindestens einmal: Graph, Tabelle, Inspector, Befehlspalette, Tastatur. Danach legt es zusätzlich ein loses Element und eine Schnittstelle mit nur einem Ende an, prüft, dass die Prüfleiste beide als Befund zeigt, und löscht beide wieder. So bleibt die Prüfleiste bei der Abnahme nicht leer. Die Zähler der Kürzel stehen danach höher als im Beispielprojekt; sie gehören nicht zum Vergleich.
 3. Die Anwendung wird beendet und neu gestartet.
 4. Das Modell wird mit dem Beispielprojekt verglichen. Kennungen und Zeitpunkte unterscheiden sich naturgemäß; verglichen wird nach Kürzel, Titel, Status, Eigenschaften, Beschreibung und Verknüpfungen samt deren Angaben.
 

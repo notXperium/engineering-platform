@@ -67,6 +67,8 @@ export const DEFAULT_PHASES = [
 export const METRICS: readonly MetricDef[] = [
   { id: 'mass', units: { g: 1, kg: 1000, mg: 0.001 }, aggregate: 'sum' },
   { id: 'power', units: { W: 1, mW: 0.001 }, aggregate: 'sum' },
+  // Cost is stated in the currency of the project (project.json "currency", default EUR).
+  // validate.ts accepts exactly that currency as the unit.
   { id: 'cost', units: { EUR: 1 }, aggregate: 'sum' },
 ];
 
@@ -217,7 +219,10 @@ export const RELATIONS: readonly RelationDef[] = [
 // Feste Reihenfolge der Felder auf oberster Ebene.
 export const OBJECT_FIELD_ORDER = ['id', 'type', 'key', 'title', 'status', 'variants', 'origin', 'props', 'description'] as const;
 export const LINK_FIELD_ORDER = ['id', 'type', 'source', 'target', 'variants', 'origin', 'props', 'review'] as const;
-export const PROJECT_FIELD_ORDER = ['formatVersion', 'id', 'title', 'description', 'root', 'phase', 'phases', 'modules', 'counters'] as const;
+export const PROJECT_FIELD_ORDER = ['formatVersion', 'id', 'title', 'description', 'root', 'phase', 'phases', 'currency', 'modules', 'counters'] as const;
+
+// Currency of the project (ISO 4217 code) when project.json has no "currency".
+export const DEFAULT_CURRENCY = 'EUR';
 
 export const typeById = new Map(TYPES.map((t) => [t.id, t]));
 export const typeByFile = new Map(TYPES.map((t) => [t.file, t]));

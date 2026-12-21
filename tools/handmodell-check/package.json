@@ -6,7 +6,8 @@
   "description": "Stufe 0: Referenzschema (Formatversion 1) und Pruefung des Beispielprojekts. Kein Produktcode.",
   "scripts": {
     "build": "node src/build.ts",
-    "check": "node src/check.ts ../../docs/handmodell/projekt"
+    "check": "node src/check.ts ../../docs/handmodell/projekt",
+    "test": "node src/selftest.ts"
   },
   "dependencies": {
     "zod": "4.6.7"

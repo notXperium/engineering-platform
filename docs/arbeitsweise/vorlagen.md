@@ -4,7 +4,7 @@ Stand: 21.12.2026. Vom Nutzer freigegeben am 21.12.2026.
 
 Die Vorlagen gehören zu `docs/arbeitsweise/README.md`. Jede steht einmal leer und einmal ausgefüllt da. Das ausgefüllte Beispiel ist das Arbeitspaket AP3 „Kern: Befehle“ aus `docs/plan/v0.1a.md`.
 
-**Achtung beim Beispiel:** AP3 ist noch nicht gebaut. Im ausgefüllten **Auftrag** stimmen alle Verweise auf Dateien und Abschnitte mit dem Repository vom 21.12.2026 überein (Zweig `pruefung`, Commit d1f3808). Commits, Zahlen, Testnamen, Namen von Exporten und Ausgaben im ausgefüllten **Bericht**, im **Prüfbericht** und im **Stand** sind erfunden. Sie zeigen nur die Form.
+**Achtung beim Beispiel:** AP3 ist noch nicht gebaut. Im ausgefüllten **Auftrag** stimmen alle Verweise auf Dateien und Abschnitte mit dem Repository vom 21.12.2026 überein (Stand nach der Prüfung nach Stufe 0). Commits, Zahlen, Testnamen, Namen von Exporten und Ausgaben im ausgefüllten **Bericht**, im **Prüfbericht** und im **Stand** sind erfunden. Sie zeigen nur die Form.
 
 Grundsätze für beide Richtungen:
 
@@ -113,7 +113,7 @@ Wie in deiner Agenten-Datei beschrieben. Deine Abschlussmeldung: höchstens 15 Z
 
 ## 1. Ziel
 
-Jede Änderung am Modell ist ein Befehl. Am Ende gibt es in `packages/core/src/engine` den Teil des Fachkerns, der Befehle ausführt: mit Prüfung in drei Stufen, Änderungssatz, Undo und Redo, Stapelbefehl und Vorschau. Dazu die zehn allgemeinen Befehle und den Rahmen für Migrationen. Alles ist reines TypeScript ohne Dateien, Uhr und Zufall. Auf diesem Teil bauen die Module (AP4), der Dienst (AP6) und später die KI auf.
+Jede Änderung am Modell ist ein Befehl. Am Ende gibt es in `packages/core/src/engine` den Teil des Fachkerns, der Befehle ausführt: mit Prüfung in drei Stufen, Änderungssatz, Undo und Redo, Stapelbefehl und Vorschau. Dazu die zehn allgemeinen Befehle. Alles ist reines TypeScript ohne Dateien, Uhr und Zufall. Auf diesem Teil bauen die Module (AP4), der Dienst (AP6) und später die KI auf.
 
 ## 2. Zuerst lesen
 
@@ -122,14 +122,14 @@ Pflicht, in dieser Reihenfolge:
 1. `CLAUDE.md`
 2. `docs/plan/v0.1a.md`, Abschnitt AP3
 3. `docs/architecture/02-befehle.md`, Abschnitte 1 bis 7: Form eines Befehls, Körnung, Prüfung, Änderungssatz, Undo und Redo, Liste der Befehle. Abschnitt 8 (Protokoll) gehört zu AP6
-4. `docs/architecture/01-datenschema.md`, Abschnitt 3 (deterministische Schreibweise), Abschnitt 4 (Kennungen und Kürzel; Zähler gehen nie zurück), Abschnitt 9.2 (Formatversion und Migration)
+4. `docs/architecture/01-datenschema.md`, Abschnitt 3 (deterministische Schreibweise), Abschnitt 4 (Kennungen und Kürzel; Zähler gehen nie zurück)
 5. `docs/architecture/05-teststrategie.md`, Abschnitt 2 (T1, T2), Abschnitt 3 (Gesetze für Eigenschaftstests), Abschnitt 8 (Regeln; Regel 8 zu `await fc.assert`)
 6. `docs/architecture/04-code-aufbau.md`, Abschnitt 3 (wer wen importieren darf) und Abschnitt 7
 
 Bei Bedarf:
 
-- `docs/architecture/03-module.md`, Abschnitt 2: wie ein Modul später seine Befehle und Migrationsschritte anmeldet. Du baust die Stelle, an der sie angemeldet werden, nicht die Module
-- `docs/architecture/06-speicher.md`, Abschnitt 6: wie der Speicher (AP5) deine Migrationen später ausführt
+- `docs/architecture/03-module.md`, Abschnitt 2: wie ein Modul später seine Befehle anmeldet. Du baust die Stelle, an der sie angemeldet werden, nicht die Module
+- `docs/architecture/06-speicher.md`, Abschnitt 5: wie der Dienst (AP6) nach einer Änderung von außen deine Änderungssätze je Feld neu anwendet
 - `docs/architecture/09-gegenpruefung.md`, Befunde 3, 6, 10 und 22: Dort steht, warum einige Regeln so sind, wie sie sind
 
 ## 3. Umfang
@@ -165,18 +165,18 @@ Die genauen Namen der Exporte stehen in `docs/plan/v0.1a/ap02-bericht.md`, Absch
 
 ## 6. Abnahmepunkte
 
-Maßgeblich ist der Wortlaut in `docs/plan/v0.1a.md`, AP3, Punkte 1 bis 8. Dazu gilt für jedes Arbeitspaket: `pnpm check` und `pnpm test` sind sauber, neue Texte stehen in `packages/texts`.
+Maßgeblich ist der Wortlaut in `docs/plan/v0.1a.md`, AP3, Punkte 1 bis 9 (Punkt 8 entfällt). Dazu gilt für jedes Arbeitspaket: `pnpm check` und `pnpm test` sind sauber, neue Texte stehen in `packages/texts`.
 
 Hinweise der leitenden Sitzung zu einzelnen Punkten:
 
 - Punkt 2 und Punkt 5 („bytegleich“): Verglichen werden die Bytes, die `core/model` für den Stand schreibt, nicht Objekte im Arbeitsspeicher. Die einzige erlaubte Abweichung sind die Zähler der Kürzel in `project.json`
 - Punkt 3 (Eigenschaftstest): Der Erzeuger für Befehlsfolgen soll auch Befehle erzeugen, die abgelehnt werden. Sonst prüft der zweite Satz des Punkts nichts
-- Punkt 8 (Probe-Migration): Du legst die Form eines Migrationsschritts und das Verketten mehrerer Schritte fest. AP5 läuft gleichzeitig und führt Migrationen später auf der Platte aus; es wartet dafür auf dein Zusammenführen. Leg die Form deshalb früh fest, nenne sie im Bericht unter „Für die Nachbarn“ und ändere sie danach nicht mehr ohne Meldung
+- Punkt 9 (Undo nach einer fremden Änderung): Undo wendet nur den Unterschied je Feld an (`02-befehle.md`, Abschnitt 6). Der Dienst (AP6) nutzt dieselbe Funktion, um nach einer Änderung von außen noch nicht gespeicherte Schritte neu anzuwenden. Leg ihre Form deshalb früh fest, nenne sie im Bericht unter „Für die Nachbarn“ und ändere sie danach nicht mehr ohne Meldung
 - Texte: AP3 hat keine Texte der Oberfläche. Fehlermeldungen sind Verweise auf Texte (`TextRef`); die Texte selbst legt AP4 an. Lege die Schlüssel, die du verwendest, im Bericht als Liste ab
 
 ## 7. Festlegungen seit dem Plan
 
-- AP5 läuft gleichzeitig. Sein Abnahmepunkt 5 (Migration ausführen) wird erst geschlossen, wenn AP3 zusammengeführt ist (`docs/STATUS.md`, Entscheidung L-3)
+- AP5 läuft gleichzeitig. In dieser Welle gehören `packages/core/src/ports/**` und `packages/testing/**` AP5, `packages/core/src/engine/**` gehört dir (`docs/STATUS.md`, Entscheidung L-3)
 
 ## 8. Erlaubte neue Abhängigkeiten
 
@@ -322,7 +322,7 @@ Ausgeführt auf Commit `<Hash>`:
 
 ## 1. Ergebnis
 
-Fertig bis auf einen Teil von Punkt 6. Alle zehn Befehle, Undo und Redo, `batch`, `preview` und die Verkettung von Migrationen sind gebaut und getestet. Offen: Ein fehlerhaftes Feld lässt sich ersetzen und leeren, aber der Fall „fehlerhafte Verknüpfung ändern“ ist nicht getestet.
+Fertig bis auf einen Teil von Punkt 6. Alle zehn Befehle, Undo und Redo, `batch` und `preview` sind gebaut und getestet. Offen: Ein fehlerhaftes Feld lässt sich ersetzen und leeren, aber der Fall „fehlerhafte Verknüpfung ändern“ ist nicht getestet.
 
 ## 2. Abnahmepunkte
 
@@ -335,7 +335,8 @@ Fertig bis auf einen Teil von Punkt 6. Alle zehn Befehle, Undo und Redo, `batch`
 | 5 | Keine Uhr, kein Zufall | `engine/determinism.test.ts` › `two runs with the same seeds write the same bytes` | erfüllt |
 | 6 | Fehlerhaftes Feld: Rest änderbar, Feld ersetzbar; neuer Verstoß abgelehnt | `engine/validation-stage3.test.ts` | teilweise |
 | 7 | `batch` mit Platzhaltern | `engine/batch.test.ts` › `creates and links in one step`, `replaces a placeholder consistently` | erfüllt |
-| 8 | Probe-Migration von Version 1 auf gedachte Version 2 | `engine/migration.test.ts` › `chains steps`, `probe migration 1 to 2` | erfüllt |
+| 8 | Entfällt (der Rahmen für Migrationen gehört zu AP2) | – | – |
+| 9 | Undo lässt eine fremde Änderung an einem anderen Feld stehen; lehnt ab, wenn ein eigenes Feld inzwischen anders ist | `engine/undo-fields.test.ts` › `keeps a foreign change to another field`, `rejects when its own field changed` | erfüllt |
 
 Punkt 6: Getestet sind Objekte mit fehlerhaftem Feld. Nicht getestet ist `link.update` an einer Verknüpfung, deren `props` schon vorher fehlerhaft waren. Der Code behandelt beide gleich; ein Test fehlt.
 
@@ -360,7 +361,7 @@ Ausgeführt auf Commit `e41c07a`:
 - `createEngine(schema, ports)`: liefert `execute`, `preview`, `undo`, `redo`, `canUndo`, `canRedo`.
 - `defineCommand(def)`: die Stelle, an der ein Modul einen Befehl anmeldet.
 - `ChangeSet`, `Change`, `CommandError`: wie in `02-befehle.md`, Abschnitte 4 und 5.
-- `chainMigrations(steps)`: verkettet Schritte von Version n auf n+1.
+- `applyChangeSet(model, changeSet, direction)`: wendet einen Änderungssatz je Feld an, vorwärts oder rückwärts.
 - `kernelCommands`: die zehn allgemeinen Befehle.
 
 ## 5. Entscheidungen
@@ -384,7 +385,7 @@ Keine.
 ## 9. Für die Nachbarn
 
 - AP4: Ein Befehl ruft keinen anderen Befehl auf. Zusammengesetzte Absichten schreiben über die Transaktion oder laufen als `batch`.
-- AP5: `chainMigrations` wirft, wenn ein Schritt fehlt (Lücke zwischen zwei Versionen). Der Speicher sollte das vor dem Sicherungspunkt prüfen.
+- AP6: `applyChangeSet` lehnt ab, wenn ein Feld des Änderungssatzes inzwischen anders ist. Der Dienst sollte solche Schritte nach einer Änderung von außen auslassen und melden (`06-speicher.md`, Abschnitt 5).
 - AP6: Die Revision steigt je Änderungssatz um 1, auch bei Undo und Redo.
 - Verwendete Schlüssel für Fehlermeldungen (Texte legt AP4 an): `error.invalidInput`, `error.notFound`, `error.constraint.cycle`, `error.constraint.duplicateLink`, `error.constraint.rootElement`.
 
@@ -395,7 +396,7 @@ Keine.
 - 10:41 `a903c5f` zehn Befehle, Punkt 1 grün
 - 11:20 `c2b88d4` Undo und Redo, Punkte 2 und 5 grün
 - 12:05 `5e9f013` `batch`, Punkt 7 grün
-- 12:50 `e41c07a` Migration, Eigenschaftstests, Punkte 3 und 8 grün. Offen: Rest von Punkt 6
+- 12:50 `e41c07a` Undo je Feld, Eigenschaftstests, Punkte 3 und 9 grün. Offen: Rest von Punkt 6
 ```
 
 Die Abschlussmeldung dazu, wie sie in der leitenden Sitzung ankommt:
@@ -503,7 +504,8 @@ Der Prüf-Agent gibt den Prüfbericht als Antwort zurück. Die leitende Sitzung 
 | 5 | erfüllt | `engine/determinism.test.ts` | |
 | 6 | nicht erfüllt | `engine/validation-stage3.test.ts` | Siehe Befund 2 |
 | 7 | erfüllt | `engine/batch.test.ts` | |
-| 8 | erfüllt | `engine/migration.test.ts` | |
+| 8 | entfällt | – | Gehört zu AP2 |
+| 9 | erfüllt | `engine/undo-fields.test.ts` | |
 
 ## 3. Gegenproben
 
@@ -614,7 +616,7 @@ Keine.
 | Nr. | Datum | Entscheidung | Grund | Dem Nutzer gemeldet |
 | --- | --- | --- | --- | --- |
 | L-1 | 21.12. | Zweige der Arbeitspakete heißen `ap/v0.1a/…` | `docs/arbeitsweise/README.md` | ja |
-| L-3 | 27.12. | Abnahmepunkt 5 von AP5 wird erst geschlossen, wenn AP3 zusammengeführt ist | AP5 braucht die Form einer Migration aus AP3 | ja |
+| L-3 | 27.12. | In Welle 3 gehören `core/ports` und `packages/testing` AP5, `core/engine` gehört AP3 | Zwei Bau-Agenten arbeiten gleichzeitig im Kern | ja |
 
 ## Fähigkeiten der Sitzung (Schritt 0)
 
