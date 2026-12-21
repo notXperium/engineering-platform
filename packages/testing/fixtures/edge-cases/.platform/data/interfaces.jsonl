@@ -1,0 +1,2 @@
+{"id":"01MB0000000000000000000025","type":"interface","key":"IF-001","title":"Schnittstelle mit einem Ende","props":{"kind":"data"}}
+{"id":"01MB0000000000000000000026","type":"interface","key":"IF-002","title":"Stecker je Variante","props":{"kind":"power","spec":"3,3 V, 2 A"}}

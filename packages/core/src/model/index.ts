@@ -1,3 +1,94 @@
 // Schema description, graph, reading functions, deterministic notation (AP2).
 // May run in the user interface: it only reads.
 export { FORMAT_VERSION } from './format-version.ts';
+export type { Finding, TextRef } from './finding.ts';
+export {
+  createGraph,
+  otherEnd,
+  type Direction,
+  type Graph,
+  type GraphChange,
+  type GraphContent,
+  type GraphReader,
+  type LinkFilter,
+  type LinkProblem,
+  type LoadNotes,
+  type SetAsideLine,
+  type SetAsideReason,
+} from './graph.ts';
+export { creationTime, formatKey, isId, parseKey, type Id } from './identifiers.ts';
+export { compareText, type JsonObject, type JsonValue } from './json.ts';
+export { nextKey } from './keys.ts';
+export { linkProblem, variantsOverlap } from './link-rules.ts';
+export {
+  damagedLineFindings,
+  duplicateKeyFindings,
+  faultyFieldFindings,
+  modelFindings,
+  rootReplacedFindings,
+  unknownFieldFindings,
+} from './model-findings.ts';
+export { normalizeLink, normalizeObject, normalizeProject } from './normal-form.ts';
+export { compactJson, prettyJson } from './notation.ts';
+export {
+  dataFileName,
+  dataFilePath,
+  PROJECT_FILE,
+  SCHEMA_FILE,
+  type ProjectFiles,
+} from './project-files.ts';
+export {
+  readFormatVersion,
+  readProject,
+  type FormatVersionResult,
+  type OpenProblem,
+  type OpenProblemCode,
+  type ReadResult,
+  type RootReplacement,
+} from './read-project.ts';
+export {
+  counterOf,
+  currencyOf,
+  DEFAULT_CURRENCY,
+  descriptionOf,
+  keyOf,
+  phaseIdsOf,
+  propsOf,
+  raiseCounter,
+  ROOT_TYPE,
+  statusOf,
+  STRUCTURE_RELATION,
+  titleOf,
+  variantsOf,
+  type Link,
+  type ModelObject,
+  type Project,
+} from './record.ts';
+export {
+  allowsType,
+  composeSchema,
+  dataFileNames,
+  LINKS_FILE,
+  schemaIndex,
+  type ComposedSchema,
+  type MetricDef,
+  type PropDef,
+  type PropDefs,
+  type RelationDef,
+  type RelationEnd,
+  type Schema,
+  type SchemaContribution,
+  type SchemaIndex,
+  type SchemaProblem,
+  type TypeDef,
+} from './schema.ts';
+export {
+  fieldOf,
+  linkViolations,
+  newViolations,
+  objectViolations,
+  projectViolations,
+  type Violation,
+  type ViolationCode,
+} from './violation.ts';
+export { writeDataFile, writeProject, writeProjectFile, writeSchemaFile } from './write-project.ts';
