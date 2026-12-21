@@ -27,7 +27,7 @@
  "assistant": "chat",
  "ok": "checkmark--outline",
  "warning": "warning--alt",
- "problem": "misuse--outline",
+ "problem": "misuse",
  "info": "information",
  "win-minimize": "subtract",
  "win-maximize": "checkbox",
@@ -40,5 +40,17 @@
  "interface": "connect",
  "requirement": "list--checked",
  "note": "document",
- "menu": "menu"
+ "menu": "menu",
+ "review": "unknown",
+ "check": "checkmark",
+ "draft": "circle-dash",
+ "locked": "locked",
+ "edit": "edit",
+ "view": "view",
+ "trash": "trash-can",
+ "copy": "copy",
+ "link": "link",
+ "arrange": "flow",
+ "filter": "filter",
+ "subtract": "subtract"
 }

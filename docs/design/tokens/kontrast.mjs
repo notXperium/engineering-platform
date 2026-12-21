@@ -61,6 +61,16 @@ export const PAIRS = [
   ['color.tone.neutral.fg', 'color.surface.panel', 'Zeichen eines Hinweises in der Prüfleiste', 3],
   ['color.text.default', 'color.tone.attention.bg', 'Normaler Text auf getönter Fläche „zu prüfen“', 4.5],
   ['color.text.default', 'color.tone.negative.bg', 'Normaler Text auf getönter Fläche „Problem“', 4.5],
+  ['color.text.on-accent', 'color.accent.pressed', 'Text der Hauptaktion beim Drücken', 4.5],
+  ['color.text.on-danger', 'color.danger.default', 'Text der gefährlichen Schaltfläche', 4.5],
+  ['color.text.on-danger', 'color.danger.hover', 'Text der gefährlichen Schaltfläche unter dem Zeiger', 4.5],
+  ['color.text.default', 'color.surface.disabled', 'Wert in einem schreibgeschützten Feld', 4.5],
+  ['color.text.muted', 'color.surface.header', 'Kopf einer Tabellenspalte', 4.5],
+  ['color.accent.default', 'color.surface.panel', 'Kästchen und Schalter eingeschaltet, in der rechten Leiste', 3],
+  ['color.accent.default', 'color.surface.raised', 'Kästchen und Schalter eingeschaltet, im Dialog', 3],
+  ['color.scrollbar.thumb', 'color.surface.content', 'Griff des Rollbalkens (Zusatz, nicht nötig zum Bedienen)', 1.5],
+  ['color.tone.negative.border', 'color.surface.content', 'Rahmen eines Felds mit Fehler', 3],
+  ['color.tone.negative.fg', 'color.surface.raised', 'Fehlertext im Dialog', 4.5],
 ];
 
 function luminance(hex) {

@@ -305,6 +305,18 @@
             "hex": "#1a4fb8"
           }
         },
+        "800": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0863,
+              0.2471,
+              0.5686
+            ],
+            "hex": "#163f91"
+          }
+        },
         "900": {
           "$type": "color",
           "$value": {
@@ -455,6 +467,18 @@
             "hex": "#fce5e3"
           }
         },
+        "300": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1.0,
+              0.6157,
+              0.5922
+            ],
+            "hex": "#ff9d97"
+          }
+        },
         "400": {
           "$type": "color",
           "$value": {
@@ -477,6 +501,18 @@
               0.1059
             ],
             "hex": "#c4221b"
+          }
+        },
+        "700": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6471,
+              0.1059,
+              0.0824
+            ],
+            "hex": "#a51b15"
           }
         },
         "900": {
@@ -1121,6 +1157,116 @@
           "unit": "px"
         }
       }
+    },
+    "switch": {
+      "width": {
+        "$type": "dimension",
+        "$description": "Breite eines Schalters",
+        "$value": {
+          "value": 28,
+          "unit": "px"
+        }
+      },
+      "height": {
+        "$type": "dimension",
+        "$description": "Höhe eines Schalters",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        }
+      },
+      "thumb": {
+        "$type": "dimension",
+        "$description": "Kantenlänge des Griffs im Schalter",
+        "$value": {
+          "value": 10,
+          "unit": "px"
+        }
+      }
+    },
+    "checkbox": {
+      "size": {
+        "$type": "dimension",
+        "$description": "Kantenlänge eines Kontrollkästchens",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        }
+      }
+    },
+    "tag": {
+      "height": {
+        "$type": "dimension",
+        "$description": "Höhe eines Etiketts",
+        "$value": {
+          "value": 18,
+          "unit": "px"
+        }
+      }
+    },
+    "field": {
+      "min-height-multiline": {
+        "$type": "dimension",
+        "$description": "Kleinste Höhe eines mehrzeiligen Felds: drei Zeilen",
+        "$value": {
+          "value": 62,
+          "unit": "px"
+        }
+      },
+      "unit-width": {
+        "$type": "dimension",
+        "$description": "Breite der Einheit an einem Feld für Größe mit Einheit",
+        "$value": {
+          "value": 64,
+          "unit": "px"
+        }
+      }
+    },
+    "scrollbar": {
+      "width": {
+        "$type": "dimension",
+        "$description": "Breite der Spur eines Rollbalkens",
+        "$value": {
+          "value": 10,
+          "unit": "px"
+        }
+      },
+      "thumb": {
+        "$type": "dimension",
+        "$description": "Breite des Griffs im Rollbalken",
+        "$value": {
+          "value": 6,
+          "unit": "px"
+        }
+      },
+      "thumb-min-length": {
+        "$type": "dimension",
+        "$description": "Kleinste Länge des Griffs",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        }
+      }
+    },
+    "progress": {
+      "height": {
+        "$type": "dimension",
+        "$description": "Höhe des Fortschrittsbalkens",
+        "$value": {
+          "value": 4,
+          "unit": "px"
+        }
+      }
+    },
+    "popover": {
+      "width": {
+        "$type": "dimension",
+        "$description": "Breite eines Popovers, wenn der Inhalt nichts anderes verlangt",
+        "$value": {
+          "value": 280,
+          "unit": "px"
+        }
+      }
     }
   },
   "radius": {
@@ -1304,6 +1450,14 @@
         "$description": "Dialog, Ein- und Ausklappen einer Leiste",
         "$value": {
           "value": 220,
+          "unit": "ms"
+        }
+      },
+      "spin": {
+        "$type": "duration",
+        "$description": "Eine Umdrehung des Wartezeichens",
+        "$value": {
+          "value": 800,
           "unit": "ms"
         }
       }

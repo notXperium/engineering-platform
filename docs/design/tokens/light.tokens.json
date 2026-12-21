@@ -50,6 +50,11 @@
           "hex": "#0e1012",
           "alpha": 0.4
         }
+      },
+      "disabled": {
+        "$type": "color",
+        "$description": "Fläche eines deaktivierten oder schreibgeschützten Felds",
+        "$value": "{color.palette.neutral.100}"
       }
     },
     "text": {
@@ -87,6 +92,11 @@
         "$type": "color",
         "$description": "Verweis und Aktion, die wie Text aussieht",
         "$value": "{color.palette.blue.700}"
+      },
+      "on-danger": {
+        "$type": "color",
+        "$description": "Text auf einer gefährlichen Schaltfläche",
+        "$value": "{color.palette.neutral.0}"
       }
     },
     "border": {
@@ -158,6 +168,11 @@
         "$type": "color",
         "$description": "Getönte Fläche für Ausgewähltes und Eingeschaltetes",
         "$value": "{color.palette.blue.100}"
+      },
+      "pressed": {
+        "$type": "color",
+        "$description": "Hauptaktion beim Drücken",
+        "$value": "{color.palette.blue.800}"
       }
     },
     "tone": {
@@ -247,6 +262,30 @@
         "$type": "color",
         "$description": "Platzhalter für die Fensterknöpfe in Mustern. In der Anwendung zeichnet sie das Betriebssystem",
         "$value": "{color.palette.neutral.400}"
+      }
+    },
+    "danger": {
+      "default": {
+        "$type": "color",
+        "$description": "Schaltfläche, die etwas löscht oder verwirft",
+        "$value": "{color.palette.red.600}"
+      },
+      "hover": {
+        "$type": "color",
+        "$description": "Gefährliche Schaltfläche unter dem Zeiger und beim Drücken",
+        "$value": "{color.palette.red.700}"
+      }
+    },
+    "scrollbar": {
+      "thumb": {
+        "$type": "color",
+        "$description": "Griff des Rollbalkens",
+        "$value": "{color.palette.neutral.400}"
+      },
+      "thumb-hover": {
+        "$type": "color",
+        "$description": "Griff des Rollbalkens unter dem Zeiger",
+        "$value": "{color.palette.neutral.500}"
       }
     }
   }
