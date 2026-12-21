@@ -1,8 +1,8 @@
 # Stand der Design-Runde
 
-Zuletzt geändert: 21.12.2026, 16:10 UTC
-Schritt: 3 – Gruppen 1 bis 3 sind freigegeben; Gruppe 4 von 7 (Tabelle und Strukturbaum) ist gezeigt, die Antwort des Nutzers steht aus
-Als Nächstes: Rückmeldung zu Gruppe 4 einarbeiten, dann Gruppe 5 (Inspector) nach dem Plan unten bauen und zeigen.
+Zuletzt geändert: 21.12.2026, 16:30 UTC
+Schritt: 3 – Gruppen 1 bis 4 sind freigegeben; Gruppe 5 von 7 (Inspector) ist gezeigt, die Antwort des Nutzers steht aus
+Als Nächstes: Rückmeldung zu Gruppe 5 einarbeiten, dann Gruppe 6 (Prüfleiste, Meldungen, Dialoge, Befehle) nach dem Plan unten bauen und zeigen.
 
 Diese Datei führt die Design-Sitzung auf dem Zweig `design`. Wer nach einer Unterbrechung fortsetzt, liest sie zuerst und macht beim ersten offenen Punkt weiter.
 
@@ -42,7 +42,7 @@ Was daraus folgt (Auslegung der Sitzung, nicht Wortlaut des Nutzers):
 | `docs/design/muster/symbole.json` | Bedeutung → Name im Symbolsatz Carbon Icons |
 | `docs/design/muster/werkzeug/bauen.mjs` | `symbole <node_modules>` setzt die Symbole in jede Seite ein. `ansehen <seite> <ziel>` schreibt eine Fassung in einer Datei; diese wird als private Seite in der Claude-App angelegt |
 | `docs/design/muster/werkzeug/bild.cjs` | Macht Bilder einer Seite, hell und dunkel, in Stücken. Aufruf: `node bild.cjs <fassung-zum-ansehen.html> <ziel-vorsilbe> <node_modules>` |
-| `docs/design/muster/01-fenster.html`, `02-bedienelemente.html`, `03-systemgraph.html`, `04-tabelle.html` | Gruppen 1 bis 4. Die Seiten wurden mit Wegwerf-Skripten erzeugt und werden ab jetzt von Hand geändert |
+| `docs/design/muster/01-fenster.html`, `02-bedienelemente.html`, `03-systemgraph.html`, `04-tabelle.html`, `05-inspector.html` | Gruppen 1 bis 5. Die Seiten wurden mit Wegwerf-Skripten erzeugt und werden ab jetzt von Hand geändert |
 
 Pakete für das Werkzeug und die eigenen Bilder (nicht im Repository): `npm install @carbon/icons @ibm/plex-sans@2.0.0 @ibm/plex-mono@2.5.0` mit `IBM_TELEMETRY_DISABLED=true` und `--ignore-scripts`. Beim eigenen Bild liefert Playwright die Schriftdateien aus diesem Ordner statt aus dem Netz.
 
@@ -144,8 +144,8 @@ Jede Gruppe ist eine Seite in `docs/design/muster/` (bis zur Freigabe als Entwur
 | 1 von 7 | Fenster: obere Leiste (Mac und Windows), Navigation auf und zu, Reiter, rechte Leiste, Prüfleiste zu und auf, Leisten ändern, Lage der Einstellungen | A6, A7, F1 bis F6, F8, G14 | F2 (Ansichten in einem Bereich), F4 (Inspector und Assistent zugleich), F6 (Lage der Einstellungen) | **freigegeben am 21.12.2026** mit 1A, 2B, 3B |
 | 2 von 7 | Bedienelemente: Schaltflächen, Felder, Auswahl, Kästchen, Schalter, Statusanzeige, Etikett, Objekt-Verweis, Tooltip, Kürzelhinweis, Rollbalken, Warten | G1 bis G8, G11, G16, G17, G20, M1 | Gefallen | **freigegeben am 21.12.2026** |
 | 3 von 7 | Systemgraph: Kasten, Subsystem auf und zu, kleine Zoomstufe, Linien je Art, zusammengefasste Linie mit Liste, Knotenpunkt, Verbinden, Auswahl, Ebenen, „nicht eingeordnet“, Kopfzeile der Ansicht, Zustände am Kasten | H1 bis H17, H19, B7, B10, L3 bis L6 | H2, H3, H5, H6, H9 | **freigegeben am 21.12.2026** |
-| 4 von 7 | Tabelle und Strukturbaum | I1 bis I9 | Gefallen, Zeilenhöhe | gezeigt am 21.12.2026, Antwort steht aus |
-| 5 von 7 | Inspector: Kopf, Abschnitte, Feld je Datentyp, Verknüpfungen, Notizen, nichts oder mehreres gewählt, Markdown | J1 bis J7, G9, G15, C7, C8 | Gefallen, Reihenfolge der Abschnitte | offen |
+| 4 von 7 | Tabelle und Strukturbaum | I1 bis I9 | Gefallen, Zeilenhöhe | **freigegeben am 21.12.2026** (Zeilenhöhe 26) |
+| 5 von 7 | Inspector: Kopf, Abschnitte, Feld je Datentyp, Verknüpfungen, Notizen, nichts oder mehreres gewählt, Markdown | J1 bis J7, G9, G15, C7, C8 | Gefallen, Reihenfolge der Abschnitte | gezeigt am 21.12.2026, Antwort steht aus |
 | 6 von 7 | Prüfleiste mit Befunden, Meldungen, Dialoge, leere Zustände, Fehlerbilder, Befehlspalette, Suche, Kontextmenü, Liste der Projekte, „Projekt anlegen“ | K1, K2, G10, G12, G13, G18, G19, G21, F7, N1 bis N4 | Gefallen | offen |
 | 7 von 7 | Alle Zustände in einer Tabelle samt Probe ohne Farbe, Karte im Board, Balken der Zeitachse, englische Namen | L1 bis L11, B8, B9, B12 bis B17, G22, G23, Q2 bis Q9 | Namen der Bereiche und Begriffe | offen |
 
@@ -157,7 +157,8 @@ Jede Gruppe ist eine Seite in `docs/design/muster/` (bis zur Freigabe als Entwur
 | Gruppe 1 von 7: Fenster und Navigation | https://claude.ai/artifact/MzEfFVdg7q9mpR5CL4bayr (Kennung `a9f49606-fa11-4697-8b6c-27884361b6a5`, Fassung `1797861827-ad77`) | `docs/design/muster/01-fenster.html` | **freigegeben am 21.12.2026**; danach auf die gewählten Möglichkeiten bereinigt | „1A 2B 3B nehmen“ |
 | Gruppe 2 von 7: Bedienelemente | https://claude.ai/artifact/PAzkKXSLrVogSgjCPsNXXn (Kennung `b38e550d-34df-478e-b210-6a92be1a5a19`, Fassung `1797861828-f03b`) | `docs/design/muster/02-bedienelemente.html` | **freigegeben am 21.12.2026** | „Gruppe 2 passt“ |
 | Gruppe 3 von 7: Systemgraph | https://claude.ai/artifact/REuGB8iAQMdp4QxbsCZAsj (Kennung `c44c3448-1c90-40d7-a341-fbef363c66b2`, Fassung `1797863328-a436`) | `docs/design/muster/03-systemgraph.html` | **freigegeben am 21.12.2026** | „Gruppe 3 passt“ |
-| Gruppe 4 von 7: Tabelle und Strukturbaum | https://claude.ai/artifact/JzF3ziQntSJucsGerqDz1d (Kennung `91a96967-cc6f-48c8-af90-5f2f2bd62a68`, Fassung `1797869173-d3ea`) | `docs/design/muster/04-tabelle.html` | gezeigt am 21.12.2026 | – |
+| Gruppe 4 von 7: Tabelle und Strukturbaum | https://claude.ai/artifact/JzF3ziQntSJucsGerqDz1d (Kennung `91a96967-cc6f-48c8-af90-5f2f2bd62a68`, Fassung `1797869173-d3ea`) | `docs/design/muster/04-tabelle.html` | **freigegeben am 21.12.2026** | „Gruppe 4 passt“ |
+| Gruppe 5 von 7: Inspector | https://claude.ai/artifact/RdTmbK8yvM78yuUSHc3YQz (Kennung `c77299b5-e2e2-4980-bd51-a35dd5a2fc0b`, Fassung `1797869514-5e9b`) | `docs/design/muster/05-inspector.html` | gezeigt am 21.12.2026 | – |
 
 ## Punkte aus festlegungen.md
 
@@ -199,13 +200,13 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | C2 | v0.1a | selbst festgelegt (IBM Plex Mono) | `tokens/base.tokens.json`, `font.family.mono` |
 | C3 | v0.1a | selbst festgelegt | `tokens/base.tokens.json`, `text` |
 | C4 | v0.1a | selbst festgelegt (11) | `tokens/base.tokens.json`, `font.size.min` |
-| C5 | v0.1a | vorgeschlagen (Ziffern von Haus aus gleich breit; Zahlen rechtsbündig; Leerzeichen vor der Einheit; Zeitpunkt als JJJJ-MM-TT hh:mm) | `muster/04-tabelle.html` #datentypen |
-| C6 | v0.1a | vorgeschlagen (eine Zeile, Auslassung am Ende, ganzer Text im Tooltip) | `muster/04-tabelle.html` #datentypen |
-| C7 | v0.1a | offen | |
-| C8 | v0.1a | offen | |
+| C5 | v0.1a | vom Nutzer bestätigt | `muster/04-tabelle.html` #datentypen |
+| C6 | v0.1a | vom Nutzer bestätigt | `muster/04-tabelle.html` #datentypen |
+| C7 | v0.1a | vorgeschlagen | `muster/05-inspector.html` #markdown |
+| C8 | v0.1a | vorgeschlagen | `muster/05-inspector.html` #markdown |
 | **D. Abstände, Raster und Maße** | | | |
 | D1 | v0.1a | selbst festgelegt | `tokens/base.tokens.json`, `space` |
-| D2 | v0.1a | vorgeschlagen (Zeile 26 statt 28, Bedienelement 26 und 22, Kopf der Tabelle 28) | `tokens/base.tokens.json`, `size.*`; `muster/04-tabelle.html` #tabelle |
+| D2 | v0.1a | vom Nutzer bestätigt | `tokens/base.tokens.json`, `size.*`; `muster/04-tabelle.html` #tabelle |
 | D3 | v0.1a | selbst festgelegt | `tokens/base.tokens.json`, `size.nav`, `size.inspector`, `size.table` |
 | D4 | v0.1a | selbst festgelegt | `tokens/base.tokens.json`, `radius`, `border.width` |
 | D5 | v0.1a | selbst festgelegt | `tokens/base.tokens.json`, `shadow` |
@@ -240,13 +241,13 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | G6 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #statusanzeige |
 | G7 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #etikett |
 | G8 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #etikett |
-| G9 | v0.1a | offen | |
+| G9 | v0.1a | vorgeschlagen | `muster/05-inspector.html` #verknuepfungen |
 | G10 | v0.1a | offen | |
 | G11 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #popover |
 | G12 | v0.1a | offen | |
 | G13 | v0.1a | offen | |
 | G14 | v0.1a | vom Nutzer bestätigt | `muster/01-fenster.html` #rechte-leiste |
-| G15 | v0.1a | offen | |
+| G15 | v0.1a | vorgeschlagen | `muster/05-inspector.html` #inspector |
 | G16 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #rollbalken |
 | G17 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #schaltflaeche |
 | G18 | v0.1a | offen | |
@@ -277,23 +278,23 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | H18 | später (v0.2) | verschoben | |
 | H19 | v0.1a | offen | |
 | **I. Tabellen und Strukturbaum** | | | |
-| I1 | v0.1a | vorgeschlagen | `muster/04-tabelle.html` #tabelle |
-| I2 | v0.1a | vorgeschlagen | `muster/04-tabelle.html` #kopf, #filter |
-| I3 | v0.1a | vorgeschlagen | `muster/04-tabelle.html` #gruppen |
-| I4 | v0.1a | vorgeschlagen | `muster/04-tabelle.html` #spalten, #kopf |
-| I5 | v0.1a | vorgeschlagen | `muster/04-tabelle.html` #zeile-zelle |
-| I6 | v0.1a | vorgeschlagen | `muster/04-tabelle.html` #tabelle |
-| I7 | v0.1a | vorgeschlagen | `muster/04-tabelle.html` #datentypen |
-| I8 | v0.1a | vorgeschlagen | `muster/04-tabelle.html` #spalten |
-| I9 | v0.1a | vorgeschlagen | `muster/04-tabelle.html` #strukturbaum |
+| I1 | v0.1a | vom Nutzer bestätigt | `muster/04-tabelle.html` #tabelle |
+| I2 | v0.1a | vom Nutzer bestätigt | `muster/04-tabelle.html` #kopf, #filter |
+| I3 | v0.1a | vom Nutzer bestätigt | `muster/04-tabelle.html` #gruppen |
+| I4 | v0.1a | vom Nutzer bestätigt | `muster/04-tabelle.html` #spalten, #kopf |
+| I5 | v0.1a | vom Nutzer bestätigt | `muster/04-tabelle.html` #zeile-zelle |
+| I6 | v0.1a | vom Nutzer bestätigt | `muster/04-tabelle.html` #tabelle |
+| I7 | v0.1a | vom Nutzer bestätigt | `muster/04-tabelle.html` #datentypen |
+| I8 | v0.1a | vom Nutzer bestätigt | `muster/04-tabelle.html` #spalten |
+| I9 | v0.1a | vom Nutzer bestätigt | `muster/04-tabelle.html` #strukturbaum |
 | **J. Inspector** | | | |
-| J1 | v0.1a | offen | |
-| J2 | v0.1a | offen | |
-| J3 | v0.1a | offen | |
-| J4 | v0.1a | offen | |
-| J5 | v0.1a | offen | |
-| J6 | v0.1a | offen | |
-| J7 | v0.1a | offen | |
+| J1 | v0.1a | vorgeschlagen | `muster/05-inspector.html` #inspector |
+| J2 | v0.1a | vorgeschlagen | `muster/05-inspector.html` #inspector |
+| J3 | v0.1a | vorgeschlagen | `muster/05-inspector.html` #feld |
+| J4 | v0.1a | vorgeschlagen | `muster/05-inspector.html` #feld-datentyp |
+| J5 | v0.1a | vorgeschlagen | `muster/05-inspector.html` #verknuepfungen, #inspector |
+| J6 | v0.1a | vorgeschlagen | `muster/05-inspector.html` #notizen |
+| J7 | v0.1a | vorgeschlagen | `muster/05-inspector.html` #notizen |
 | **K. Prüfleiste** | | | |
 | K1 | v0.1a | offen | |
 | K2 | v0.1a | offen | |
@@ -382,6 +383,7 @@ Was in die Tabelle „Entscheidungen“ des Konzept-Dokuments gehört, mit Datum
 | 21.12.2026 | Die Projekteinstellungen sitzen im Menü am Projektnamen in der oberen Leiste, die App-Einstellungen unten in der Navigation; beide öffnen als Reiter (Möglichkeit 3B, Punkt F6, Frage 1 der Architektur, zu Entscheidung 37) | „1A 2B 3B nehmen“ |
 | 21.12.2026 | Die Bedienelemente der Gruppe 2 sind freigegeben, darunter der eckige Schalter und die Statusanzeige mit eigenem Zeichen je Zustand | „Gruppe 2 passt“ |
 | 21.12.2026 | Der Systemgraph der Gruppe 3 ist freigegeben: zusammengefasste Linie als Doppellinie mit Zahl und Liste dahinter (Frage 7), Knotenpunkt als gefüllter Punkt (Frage 3), Kopfzeile des Subsystems mit Pfeil links (Frage 9), Kasten bei kleiner Zoomstufe unter 50 % (Frage 8), Ebenen einzeilig und grau getönt, Art einer Schnittstelle über die Strichart | „Gruppe 3 passt“ |
+| 21.12.2026 | Tabelle und Strukturbaum der Gruppe 4 sind freigegeben. Zeilenhöhe 26 statt der vorgeschlagenen 28, für alle Listen gleich | „Gruppe 4 passt“ |
 
 ## Auffälligkeiten am Funktionskonzept
 
@@ -403,5 +405,5 @@ Aus `festlegungen.md`, Teil 3, mit „später“:
 
 ## Offene Fragen an den Nutzer
 
-1. Gruppe 4 (Tabelle und Strukturbaum), gezeigt am 21.12.2026: Gefällt sie? Eigens gefragt: die Zeilenhöhe 26.
+1. Gruppe 5 (Inspector), gezeigt am 21.12.2026: Gefällt sie? Eigens gefragt: Werte sehen aus wie Text und werden erst beim Anklicken zum Feld; Reihenfolge der Abschnitte.
 2. Bildschirm des Windows-PCs (offen aus Schritt 1; wird mit der Seite für beide Rechner gefragt).

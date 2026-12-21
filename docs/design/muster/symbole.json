@@ -68,5 +68,8 @@
  "sort-down": "arrow--down",
  "columns": "column",
  "grip": "draggable",
- "group": "list--boxes"
+ "group": "list--boxes",
+ "calendar": "calendar",
+ "show-in-graph": "flow",
+ "open": "launch"
 }

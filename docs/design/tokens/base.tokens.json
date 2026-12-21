@@ -1073,6 +1073,14 @@
           "unit": "px"
         },
         "$description": "Größte Breite der rechten Leiste"
+      },
+      "label-width": {
+        "$type": "dimension",
+        "$description": "Breite der Beschriftung links neben einem Wert im Inspector",
+        "$value": {
+          "value": 108,
+          "unit": "px"
+        }
       }
     },
     "icon": {
@@ -1309,6 +1317,16 @@
         "$description": "Einzug je Ebene im Strukturbaum",
         "$value": {
           "value": 16,
+          "unit": "px"
+        }
+      }
+    },
+    "editor": {
+      "min-height": {
+        "$type": "dimension",
+        "$description": "Kleinste Höhe des Texteditors für Markdown: fünf Zeilen",
+        "$value": {
+          "value": 98,
           "unit": "px"
         }
       }

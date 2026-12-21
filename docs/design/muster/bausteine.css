@@ -422,3 +422,98 @@
 .ui .tree__row--selected, .ui .tree__row--selected:hover { background: var(--color-state-selected); box-shadow: inset var(--border-width-thick) 0 0 var(--color-accent-default); }
 .ui .tree__row--drop-target, .ui .tree__row--drop-target:hover { background: var(--color-state-drop-target); outline: var(--border-width-thin) dashed var(--color-accent-default); outline-offset: calc(-1 * var(--border-width-thin)); }
 .tree__row--dragging { opacity: var(--graph-search-dim-opacity); }
+
+/* ================================================================== Gruppe 5: Inspector */
+
+/* Kopf (J1): Symbol des Typs, Kennung, Titel, Aktionen */
+.inspector { display: flex; flex-direction: column; min-width: 0; background: var(--color-surface-panel); }
+.insp-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-3); row-gap: var(--space-1); padding: var(--space-4) var(--space-2) var(--space-5) var(--space-5); }
+.insp-head > .icon { color: var(--color-text-muted); }
+.insp-head__title { grid-column: 1 / -1; margin: 0 var(--space-3) 0 calc(-1 * var(--space-3)); padding: var(--space-1) var(--space-3); font: var(--text-object-title); border-radius: var(--radius-sm); overflow-wrap: anywhere; }
+.ui .insp-head__title:hover, .ui .insp-head__title.is-hover { background: var(--color-state-hover); }
+
+/* Abschnitt mit auf- und zuklappbarem Kopf (G15, J2) */
+.section { display: flex; flex-direction: column; border-top: var(--border-width-thin) solid var(--color-border-subtle); padding-bottom: var(--space-3); }
+.section--closed { padding-bottom: 0; }
+.section__head { display: flex; align-items: center; gap: var(--space-3); height: var(--size-section-header-height); padding: 0 var(--space-2) 0 var(--space-4); white-space: nowrap; }
+.section__head > .icon { color: var(--color-text-muted); }
+.section__title { font: var(--text-section-title); }
+.section__count { color: var(--color-text-muted); }
+.section__head .icon-button { margin-left: auto; width: var(--size-control-sm); height: var(--size-control-sm); }
+.ui .section__head:hover, .ui .section__head.is-hover { background: var(--color-state-hover); }
+
+/* Zeile eines Felds (J3): Beschriftung links, Wert rechts. Der Wert sieht aus wie Text und wird beim Anklicken zum Feld. */
+.prop { display: grid; grid-template-columns: var(--size-inspector-label-width) minmax(0, 1fr); align-items: start; column-gap: var(--space-3); padding: 0 var(--space-4) 0 calc(var(--space-4) + var(--size-icon-md) + var(--space-3)); min-height: var(--size-row-md); }
+.prop__label { font: var(--text-label); color: var(--color-text-muted); padding-top: calc((var(--size-row-md) - var(--text-label-line-height)) / 2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.prop__value { display: flex; align-items: center; flex-wrap: wrap; gap: var(--space-2); min-height: var(--size-control-sm); margin: calc((var(--size-row-md) - var(--size-control-sm)) / 2) 0; padding: 0 var(--space-3); border: var(--border-width-thin) solid transparent; border-radius: var(--radius-sm); min-width: 0; overflow-wrap: anywhere; }
+.prop__value > .icon { color: var(--color-text-muted); margin-left: auto; visibility: hidden; }
+.prop__value--empty { color: var(--color-text-placeholder); }
+.ui .prop__value:hover, .ui .prop__value.is-hover { background: var(--color-state-hover); }
+.ui .prop__value:hover > .icon, .ui .prop__value.is-hover > .icon { visibility: visible; }
+.ui .prop__value--editing, .ui .prop__value--editing:hover { background: var(--color-surface-content); border-color: var(--color-state-focus); outline: var(--border-width-thick) solid var(--color-state-focus); outline-offset: calc(-1 * var(--border-width-thin)); }
+.ui .prop__value--error, .ui .prop__value--error:hover { background: var(--color-surface-content); border-color: var(--color-tone-negative-border); }
+.ui .prop__value--readonly, .ui .prop__value--readonly:hover { background: none; }
+.prop__value--readonly > .icon, .prop__value--editing > .icon { visibility: visible; }
+.prop__value--number { justify-content: flex-end; }
+.prop__input { flex: 1 1 0; min-width: 0; width: 100%; border: 0; margin: 0; padding: 0; background: none; font: inherit; color: inherit; outline: none; }
+.prop__below { grid-column: 2; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); padding: 0 var(--space-3) var(--space-3); }
+/* Ein Wert in der Datei, der nicht zum Schema passt (fehlerhaftes Feld): mit seinem Wortlaut gezeigt */
+.prop__raw { font: var(--text-code); color: var(--color-text-default); background: var(--color-tone-negative-bg); padding: 0 var(--space-2); border-radius: var(--radius-sm); overflow-wrap: anywhere; }
+/* Feld über die ganze Breite, etwa Markdown */
+.prop--block { display: flex; flex-direction: column; gap: var(--space-1); padding-top: var(--space-2); padding-bottom: var(--space-2); }
+.prop--block .prop__label { padding-top: 0; }
+.prop--block .prop__value { margin: 0 calc(-1 * var(--space-3)); align-items: flex-start; padding: var(--space-2) var(--space-3); }
+
+/* Verknüpfungen (J5): Gruppe je Beziehung und Richtung */
+.link-group { display: flex; flex-direction: column; }
+.link-group__head { display: flex; align-items: center; gap: var(--space-3); height: var(--size-row-md); padding: 0 var(--space-2) 0 calc(var(--space-4) + var(--size-icon-md) + var(--space-3)); font: var(--text-label); color: var(--color-text-muted); white-space: nowrap; }
+.link-group__head .icon-button { margin-left: auto; width: var(--size-control-sm); height: var(--size-control-sm); }
+.link-row { display: flex; align-items: center; gap: var(--space-3); height: var(--size-row-md); padding: 0 var(--space-2) 0 calc(var(--space-4) + var(--size-icon-md) + var(--space-3)); min-width: 0; white-space: nowrap; }
+.link-row > .objref { flex: 1 1 0; }
+.link-row__meta { font: var(--text-small); color: var(--color-text-muted); flex: none; }
+.link-row .icon-button { width: var(--size-control-sm); height: var(--size-control-sm); visibility: hidden; }
+.ui .link-row:hover, .ui .link-row.is-hover { background: var(--color-state-hover); }
+.ui .link-row:hover .icon-button, .ui .link-row.is-hover .icon-button { visibility: visible; }
+.link-row--open { background: var(--color-state-selected-inactive); }
+.link-detail { display: flex; flex-direction: column; padding-bottom: var(--space-2); background: var(--color-state-selected-inactive); }
+
+/* Objektauswahl zum Verknüpfen (G9): nur erlaubte Ziele */
+.picker { display: flex; flex-direction: column; width: var(--size-popover-width); background: var(--color-surface-raised); border: var(--border-width-thin) solid var(--color-border-default); border-radius: var(--radius-md); box-shadow: var(--shadow-menu); overflow: hidden; }
+.picker__search { display: flex; align-items: center; gap: var(--space-3); height: calc(var(--size-control-md) + var(--space-4)); padding: 0 var(--space-5); border-bottom: var(--border-width-thin) solid var(--color-border-subtle); }
+.picker__search .icon { color: var(--color-text-muted); }
+.picker__list { display: flex; flex-direction: column; padding: var(--space-2) 0; }
+.picker__item { display: flex; align-items: center; height: var(--size-row-md); padding: 0 var(--space-5); min-width: 0; }
+.ui .picker__item:hover, .ui .picker__item.is-hover { background: var(--color-state-hover); }
+.ui .picker__item--active { background: var(--color-state-selected); }
+.picker__empty { padding: var(--space-5); color: var(--color-text-muted); }
+
+/* Notizen am Objekt (J6) */
+.note-row { display: flex; flex-direction: column; gap: var(--space-1); padding: var(--space-2) var(--space-4) var(--space-2) calc(var(--space-4) + var(--size-icon-md) + var(--space-3)); min-width: 0; }
+.note-row__date { font: var(--text-small); color: var(--color-text-muted); }
+.ui .note-row:hover, .ui .note-row.is-hover { background: var(--color-state-hover); }
+.note-new { margin: var(--space-2) var(--space-4) 0 calc(var(--space-4) + var(--size-icon-md) + var(--space-3)); }
+
+/* Darstellung von Markdown (C7) */
+.markdown { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; overflow-wrap: anywhere; }
+.markdown > * { margin: 0; }
+.markdown h1 { font: var(--text-dialog-title); }
+.markdown h2, .markdown h3 { font: var(--text-section-title); }
+.markdown h3 { font-weight: var(--font-weight-medium); }
+.markdown ul, .markdown ol { padding-left: var(--space-6); display: flex; flex-direction: column; gap: var(--space-1); }
+.markdown a { color: var(--color-text-link); text-decoration: underline; text-underline-offset: var(--space-1); }
+.markdown code { font: var(--text-code); background: var(--color-tone-neutral-bg); padding: 0 var(--space-2); border-radius: var(--radius-sm); }
+.markdown pre { font: var(--text-code); background: var(--color-tone-neutral-bg); padding: var(--space-4); border-radius: var(--radius-sm); overflow-x: auto; }
+.markdown pre code { background: none; padding: 0; }
+.markdown blockquote { padding-left: var(--space-5); border-left: var(--border-width-thick) solid var(--color-border-default); color: var(--color-text-muted); }
+.markdown hr { border: 0; border-top: var(--border-width-thin) solid var(--color-border-subtle); width: 100%; }
+
+/* Texteditor für Markdown (C8, CodeMirror): dieselbe Schrift wie die Oberfläche, Zeichen der Auszeichnung zurückgenommen */
+.editor { min-height: var(--size-editor-min-height); padding: var(--space-3) var(--space-4); background: var(--color-surface-content); border: var(--border-width-thin) solid var(--color-border-control); border-radius: var(--radius-sm); font: var(--text-body); white-space: pre-wrap; overflow-wrap: anywhere; }
+.ui .editor--focus { border-color: var(--color-state-focus); outline: var(--border-width-thick) solid var(--color-state-focus); outline-offset: calc(-1 * var(--border-width-thin)); }
+.editor__mark { color: var(--color-text-muted); }
+.editor__heading { font-weight: var(--font-weight-semibold); }
+.editor__strong { font-weight: var(--font-weight-semibold); }
+.editor__link { color: var(--color-text-link); }
+.editor__code { font: var(--text-code); }
+.editor__selection { background: var(--color-state-selected); }
+.editor__cursor { display: inline-block; width: var(--border-width-thick); height: var(--text-body-line-height); margin: 0 calc(-0.5 * var(--border-width-thick)); background: var(--color-accent-default); vertical-align: text-bottom; }

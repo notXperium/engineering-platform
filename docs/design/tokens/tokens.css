@@ -132,6 +132,7 @@
   --size-inspector-width: 332px;
   --size-inspector-min-width: 280px;
   --size-inspector-max-width: 560px;
+  --size-inspector-label-width: 108px;
   --size-icon-md: 16px;
   --size-icon-lg: 32px;
   --size-hit-target-min: 24px;
@@ -158,6 +159,7 @@
   --size-popover-width: 280px;
   --size-banner-min-height: 32px;
   --size-tree-indent: 16px;
+  --size-editor-min-height: 98px;
   --radius-none: 0px;
   --radius-sm: 2px;
   --radius-md: 4px;
