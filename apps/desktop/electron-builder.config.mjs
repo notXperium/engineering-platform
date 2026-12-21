@@ -10,6 +10,8 @@ export default {
   appId: `com.example.${machineName}`,
   productName: appName,
   executableName: machineName,
+  // Names of the folder for the data of the user and of the installation.
+  extraMetadata: { name: machineName, productName: appName },
   directories: { output: 'dist', buildResources: 'resources' },
   // Everything the application needs is bundled into "out".
   files: ['out/**', 'package.json', '!**/node_modules/**'],

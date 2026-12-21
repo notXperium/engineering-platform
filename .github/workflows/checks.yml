@@ -1,0 +1,59 @@
+# Checks of a pull request: Linux on every push, macOS and Windows as well while
+# the pull request carries the label "voll" (docs/architecture/05-teststrategie.md,
+# section 7). A push to a branch without a pull request starts nothing.
+name: Checks
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, labeled]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Checks (${{ matrix.system }})
+    runs-on: ${{ matrix.system }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        system: >-
+          ${{ contains(github.event.pull_request.labels.*.name, 'voll')
+          && fromJSON('["ubuntu-24.04", "macos-15", "windows-2025"]')
+          || fromJSON('["ubuntu-24.04"]') }}
+    env:
+      IBM_TELEMETRY_DISABLED: 'true'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Install
+        run: |
+          corepack enable pnpm
+          pnpm install --frozen-lockfile
+      - name: Check
+        run: pnpm check
+      - name: Test
+        run: pnpm test
+      - name: Build the application
+        run: pnpm app:build
+      # Ubuntu 24.04 forbids the process sandbox of Chromium to ordinary programs.
+      - name: Allow the sandbox of Chromium
+        if: runner.os == 'Linux'
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+      - name: Start the built application
+        run: pnpm app:self-test
+      - name: Test the built application
+        run: pnpm test:app

@@ -11,6 +11,7 @@
     "package": "pnpm run build && electron-builder --config electron-builder.config.mjs --publish never",
     "package:test": "pnpm run package --dir -c.electronFuses.enableNodeCliInspectArguments=true",
     "self-test": "node scripts/with-display.ts node scripts/self-test.ts",
+    "installer-test": "node scripts/installer-test.ts",
     "test:app": "node scripts/with-display.ts vitest run --config e2e/vitest.config.ts"
   },
   "devDependencies": {
