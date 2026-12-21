@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 21.12.2026, 21:46 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 21.12.2026, 21:52 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -38,7 +38,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 ## Nächster Schritt
 
-1. AP1 ist gebaut (gemeldet am 21.12. um 21:40 UTC, Commit `9a862ab`, geprüfter Code `ed1d259`). Eingangskontrolle der Leitung am 21.12. um 21:45 UTC bestanden (siehe „Eingangskontrolle AP1“ unten). Es laufen zugleich: der Prüf-Agent; der Bau der Testversion über den Zweig `testversion` (Abnahmepunkt 4); die Probe am Pull Request für die Abnahmepunkte 6 und 8 (Zweig `ap/v0.1a/01-probe`, Ziel `ap/v0.1a/01-fundament`, wird nie zusammengeführt). Danach: Prüfbericht als `ap01-pruefung.md` ablegen, eigene Stichprobe, wenn nötig Korrektur durch den Bau-Agenten (fortsetzen, nicht neu starten), voller Lauf auf dem Stand, der zusammengeführt wird, zusammenführen, Messwerte, Meldung an den Nutzer mit dem Angebot der ersten Testversion.
+1. AP1 ist gebaut (gemeldet am 21.12. um 21:40 UTC, Commit `9a862ab`, geprüfter Code `ed1d259`). Eingangskontrolle der Leitung am 21.12. um 21:42 UTC bestanden (siehe „Eingangskontrolle AP1“ unten). Der Prüf-Agent läuft seit 21:42 UTC. Die Testversion ist gebaut (Abnahmepunkt 4 erfüllt) und die Proben zu den Abnahmepunkten 6 und 8 sind gemacht (beide erfüllt); Einzelheiten unter „Proben der Leitung zu AP1“. Für die Korrekturrunde vorgemerkt: Das Programm heißt im Mac-Archiv `platform.app` statt `Platform.app`. Danach: Prüfbericht als `ap01-pruefung.md` ablegen, eigene Stichprobe, wenn nötig Korrektur durch den Bau-Agenten (fortsetzen, nicht neu starten), voller Lauf auf dem Stand, der zusammengeführt wird, zusammenführen, Messwerte, Meldung an den Nutzer mit dem Angebot der ersten Testversion.
 2. Skizzen: Es gilt Entscheidung Nr. 87. Die Skizzen 1 bis 3 liegen in `docs/skizzen/v0.1a/` und sind die Vorlage für AP7 und AP8. Beim Schreiben der Aufträge für AP9, AP10 und AP11 den Bildschirm gegen `docs/design.md` und die Musterseiten prüfen; nur wenn etwas fehlt, eine Skizze anfertigen lassen und dem Nutzer das Neue zeigen.
 3. Währenddessen: den Auftrag für AP2 vorbereiten (`docs/plan/v0.1a/ap02-auftrag.md`); die Aufträge für die Skizzen 4 bis 6 in `skizzen-auftrag.md` ergänzen. Dem Nutzer die Änderungen an der Architektur (L-6, L-7) kurz melden.
 4. Wenn AP1 fertig meldet: Eingangskontrolle, Prüf-Agent, eigene Stichprobe, Probe-Pull-Requests für die Abnahmepunkte 6 und 8, Testversion über den Zweig `testversion`, dann zusammenführen und dem Nutzer die erste Testversion anbieten.
@@ -47,10 +47,10 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 | AP | Zustand | Zweig | Letzter Commit | Pull Request | Agent (Kennung) | Modell | Runde | Abnahmepunkte | Zusammengeführt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | in Prüfung seit 21.12., 21:46 UTC (im Bau 20:59 bis 21:40 UTC) | `ap/v0.1a/01-fundament` | `9a862ab` (Code: `ed1d259`) | Nr. 2, Etiketten `regeln` und `voll` | Bau: `a47ecdced74bc0803`; Prüfung: wird nachgetragen | Bau: Opus 5.6 (`claude-opus-5-6`), `high`; Prüfung: Fable, `high` | 0 | laut Bericht: 1, 2, 3, 5, 7, 9, 10 erfüllt; 4 offen, 6 und 8 teilweise (Proben der Leitung laufen) | – |
+| 1 | in Prüfung seit 21.12., 21:42 UTC (im Bau 20:59 bis 21:40 UTC) | `ap/v0.1a/01-fundament` | `9a862ab` (Code: `ed1d259`) | Nr. 2, Etiketten `regeln` und `voll` | Bau: `a47ecdced74bc0803`; Prüfung: `a86ffd0c123d2a5fa` | Bau: Opus 5.6 (`claude-opus-5-6`), `high`; Prüfung: Fable, `high` | 0 | laut Bericht: 1, 2, 3, 5, 7, 9, 10 erfüllt. Von der Leitung selbst belegt: 4, 6, 8 und 10. Urteil des Prüf-Agenten steht aus | – |
 | 2 bis 12 (6a und 6b getrennt) | geplant | – | – | – | – | – | – | – | – |
 
-## Eingangskontrolle AP1 (21.12., 21:45 UTC, Prüfstand auf `9a862ab`)
+## Eingangskontrolle AP1 (21.12., 21:42 UTC, Prüfstand auf `9a862ab`)
 
 | Punkt | Ergebnis |
 | --- | --- |
@@ -67,6 +67,17 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 Verbrauch des Bau-Agenten: 366.126 Tokens, 74 Werkzeugaufrufe, 41,5 Minuten (Angabe der Sitzung).
 
 Aus dem Bericht nachzutragen (Leitung, vor dem Zusammenführen): Node 22.23.5 in `04-code-aufbau.md`, Abschnitt 9; TypeScript 6.0.3 in `07-pakete.md`; die Befehle `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app`, `pnpm format` in `CLAUDE.md`, Abschnitt 5; die offenen Stellen der Importtabelle (`04-code-aufbau.md`, Abschnitt 3): Zod in `protocol` (vor AP6a), `node:*` in `host` (vor AP6b), fremde Pakete in `ui`, `testing`, `extension-api`. Vorschlag des Bau-Agenten für AP7: `eslint-plugin-react-hooks` prüfen.
+
+## Proben der Leitung zu AP1 (21.12., 21:42 bis 21:50 UTC)
+
+| Abnahmepunkt | Was getan | Was gesehen | Ergebnis |
+| --- | --- | --- | --- |
+| 4 Testversion | `ap/v0.1a/01-fundament` (`9a862ab`) in den Zweig `testversion` hochgeladen | Ablauf „Test build“, Lauf 50906096221: „Create the draft“, „Build (macos-15)“ 2:24, „Build (windows-2025)“ 2:02, „Remove drafts …“, alle grün. Release-Entwurf `testversion-1` mit `Platform-0.1.0-test.1-mac-arm64.zip` (117 MB) und `Platform-0.1.0-test.1-win-x64.exe` (122 MB). Auf dem Mac: Signatur gültig, Programm gestartet; auf Windows: installiert und gestartet; beide zeigen Version `0.1.0-test.1`. Mac-Archiv heruntergeladen und hineingesehen: Lizenzliste liegt bei, Version stimmt | erfüllt. Auffällig: Das Programm heißt im Archiv `platform.app`, nicht `Platform.app` (geht in die Korrektur) |
+| 6 Wann Läufe starten | Zweig `ap/v0.1a/01-probe` ohne Pull Request hochgeladen; dann Pull Request Nr. 3 ohne Etikett; dann Etikett `voll` | Ohne Pull Request: kein Lauf. Pull Request ohne Etikett: „Checks“ mit genau einem Auftrag, „Checks (ubuntu-24.04)“. Mit `voll`: neuer Lauf 50907057973 mit drei Aufträgen (Linux, Mac, Windows). Hochladen in `testversion`: baut (siehe Punkt 4) | erfüllt |
+| 8 Schutzliste | Pull Request Nr. 3 ändert `docs/architecture/README.md` um eine Leerzeile | Ohne Etikett: „Protected files“ scheitert und nennt die Datei („Protected files are changed without the label "regeln": docs/architecture/README.md“). Etikett `regeln` gesetzt: neuer Lauf grün. Etikett entfernt: wieder rot | erfüllt |
+| 10 Start auf dem Rechner der Sitzung | `pnpm app:build`, `pnpm app:self-test` im Prüfstand | Bild selbst angesehen | erfüllt |
+
+Pull Request Nr. 3 ist geschlossen, nicht zusammengeführt. Der Zweig `ap/v0.1a/01-probe` bleibt bis zum Ende der Stufe liegen.
 
 ## Skizzen
 

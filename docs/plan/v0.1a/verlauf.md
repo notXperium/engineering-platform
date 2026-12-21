@@ -25,4 +25,6 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 21.12. 21:30 Gespräch zum ersten Mal zusammengefasst; `docs/STATUS.md` wurde danach eingeblendet (K5 ja) und ganz gelesen
 - 21.12. 21:35 AP1: voller Lauf grün auf `ed1d259`
 - 21.12. 21:40 AP1 fertig gemeldet (`9a862ab`; Bau-Agent 366.126 Tokens, 41,5 Minuten)
-- 21.12. 21:45 AP1: Eingangskontrolle bestanden (247 Tests, Anwendung gestartet, Bild angesehen)
+- 21.12. 21:42 AP1: Eingangskontrolle bestanden (247 Tests, Anwendung gestartet, Bild angesehen). Prüf-Agent gestartet
+- 21.12. 21:42 AP1 in den Zweig `testversion` hochgeladen; 21:45 Testversion 1 gebaut (Mac und Windows, Entwurf `testversion-1`)
+- 21.12. 21:43 bis 21:50 Probe-Pull-Request Nr. 3 für die Abnahmepunkte 6 und 8: beide erfüllt; geschlossen, nicht zusammengeführt
