@@ -239,9 +239,6 @@ importers:
       '@platform/ui':
         specifier: workspace:*
         version: link:../../packages/ui
-      '@types/react':
-        specifier: 19.3.4
-        version: 19.3.4
       '@vitejs/plugin-react':
         specifier: 6.3.1
         version: 6.3.1(vite@8.4.4(@types/node@22.20.8)(jiti@2.7.0))
@@ -257,9 +254,6 @@ importers:
       playwright:
         specifier: 1.66.1
         version: 1.66.1
-      react:
-        specifier: 19.3.1
-        version: 19.3.1
       vite:
         specifier: 8.4.4
         version: 8.4.4(@types/node@22.20.8)(jiti@2.7.0)
