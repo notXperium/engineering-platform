@@ -1,128 +1,130 @@
-# Stand der Architektur-Sitzung (Stufe 0)
+# Stand der Stufe v0.1a
 
-Stand: 21.12.2026. **Der Nutzer hat Stufe 0 am 20.12.2026 vollständig freigegeben.** Die Prüfung danach ist am 21.12.2026 abgeschlossen.
+Zuletzt geändert: 21.12.2026, 20:50 UTC. Zweig: `stufe-v0.1a`.
 
-Wer nach einer Unterbrechung fortsetzt, liest zuerst diese Datei und macht beim ersten offenen Punkt weiter.
+Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
 ## Kurz
 
-- **Teil A** (mit dem Nutzer): erledigt.
-- **Teil B** (ohne den Nutzer): erledigt.
-- **Teil C** (mit dem Nutzer): erledigt. **Stufe 0 ist abgeschlossen.**
+**0 von 13 Arbeitspaketen sind fertig.** Die Stufe ist vorbereitet. Gebaut wird noch nichts: Zuerst bekommst du den Plan und sagst Ja.
 
-| Schritt | Stand |
-| --- | --- |
-| 1. Antworten des Nutzers in die Dateien einarbeiten | erledigt |
-| 2. Zweig `stufe-0` in den Hauptzweig zusammenführen | erledigt am 20.12.2026 |
-| 3. Konzept-Dokument nach `docs/konzept-nachtrag.md` ergänzen | erledigt am 20.12.2026, Dokument-Revision 388. Was eingetragen ist, steht in `docs/konzept-nachtrag.md` |
-
-### Prüfung nach Stufe 0 (abgeschlossen am 21.12.2026)
-
-Auf Wunsch des Nutzers wurde das Ergebnis unabhängig geprüft, auf dem Zweig `pruefung`. Er ist in den Hauptzweig zusammengeführt. Ablauf, Befunde und Entscheidungen stehen in `docs/pruefung/README.md`.
-
-| Schritt | Ergebnis |
-| --- | --- |
-| Steht alles Besprochene im Repository? Sagen Dokument und Repository dasselbe? Klappt die Übergabe? | Ja, nach kleinen Berichtigungen |
-| Vorbereitung der Design-Runde | Vom Nutzer übernommen: `docs/design/festlegungen.md`, `docs/design/form-des-ergebnisses.md`, Anleitung und Startnachrichten in `docs/design/start/` (Entscheidungen Nr. 59 und 60) |
-| Vorbereitung der Entwicklung | Vom Nutzer übernommen: `docs/arbeitsweise/`, `.claude/agents/`, `.claude/hooks/`, `tools/dev/`; bis zu vier Bau-Agenten, Manager-Probe bei AP10, Messen und Auswerten je Stufe (Entscheidungen Nr. 61 bis 65) |
-| Logik-Prüfung | Das Fundament trägt. 16 Befunde und 8 Fragen; fünf vom Nutzer entschieden (Nr. 66 bis 70), die übrigen von der Sitzung gelöst (Nr. 71). Eingearbeitet in `docs/architecture/`, den Plan, das Prüfwerkzeug und die Beispieldaten |
-| Schlussprüfung und Probelauf der Startnachricht | Alle Änderungen stehen in Repository und Dokument. Die Startnachricht der leitenden Sitzung trägt; 30 Stellen zum Raten sind behoben |
-
-Das Konzept-Dokument steht nach der Prüfung bei Revision 424.
-
-### Was der Nutzer entschieden hat
-
-| Teil | Entscheidung |
-| --- | --- |
-| Teil 1, Punkte 1 bis 9 und 11 bis 14 | Möglichkeit A |
-| Teil 1, Punkt 10 | Möglichkeit C: privat, Kosten über dem Freibetrag in Ordnung, der Mac geht vor |
-| F1 | Mac mit M3-Chip. Folge: Testversionen und Mac-Tests nur für den Apple-Chip, keine Fassung für Intel-Macs |
-| F2 | Kein Zahlungsmittel bei GitHub hinterlegt; der Nutzer holt das nach, sobald es nötig wird. Folge: Bis dahin halten die Läufe an, wenn der Freibetrag verbraucht ist. Die leitende Sitzung meldet sich bei drei Vierteln |
-| F3 | Die Probe-Testversion wird jetzt nicht ausprobiert. Folge: Das Öffnen am echten Mac wird mit der ersten Testversion von v0.1a geprüft |
-| Teil 3, L1 bis L39 | Zugestimmt als Ganzes |
-| Teil 4 | Zugestimmt |
-
-Zusätze des Nutzers: zu Punkt 5 „wenn ich nicht selber irgendwas machen muss“ und zu Punkt 12 „soll nur geprüft werden müssen, wenn es was zu prüfen gibt“. Beides steht als Grundsatz in `docs/architecture/01-datenschema.md`, Abschnitt 11.2. Die Frage zu Punkt 9 ist in `docs/handmodell/README.md` beantwortet.
-
-### Wie es nach Stufe 0 weitergeht
-
-1. **Design-Runde.** Erledigt am 21.12.2026. Der Nutzer hat die Richtung A „Fein“ gewählt und sieben Gruppen von Mustern freigegeben. Das Ergebnis steht im Konzept-Dokument (Abschnitt „Designkonzept“, Entscheidungen Nr. 75 bis 86) und im Repository: `docs/design.md`, `docs/design/tokens/`, `docs/design/muster/`, `docs/design/STAND.md`, Schrift und Symbole in `docs/architecture/07-pakete.md`, Abschnitt 7. Die Design-Sitzung hat auf dem Zweig `design` gearbeitet; er ist am 21.12.2026 nach dem Ja des Nutzers in den Hauptzweig zusammengeführt. Was die Design-Runde der leitenden Sitzung mitgibt, steht in `docs/design/STAND.md` unter „Auffälligkeiten am Funktionskonzept“ (darunter: Angaben der Projektliste, die der Aufruf `projects.list` noch nicht liefert; Lesarten der Beziehungen).
-2. **Leitende Sitzung für v0.1a.** Der Nutzer startet sie nach `docs/arbeitsweise/startnachrichten/SO-STARTEST-DU.md`. Sie arbeitet nach `docs/arbeitsweise/README.md` und `docs/plan/v0.1a.md` und fasst diese Datei beim Start neu (der Stand hier wandert dann nach `docs/plan/stufe-0/abschluss.md`).
-
-Die Startnachrichten stehen auch im Konzept-Dokument (Startanweisungen Nr. 2 und Nr. 4). Diese Sitzung baut nichts.
-
-## Wo was liegt
-
-| Ort | Inhalt |
-| --- | --- |
-| Code-Repository `engineering-platform` (privat), Hauptzweig | Alle Ergebnisdateien dieser Sitzung. Der Zweig `stufe-0` ist der Arbeitszweig der Sitzung und hat denselben Stand |
-| Wegwerf-Repository `engineering-platform-wegwerf` (öffentlich). Wird nicht mehr genutzt und kann gelöscht werden (`05-teststrategie.md`, Abschnitt 7, Regel 6) | Zweige `spike-graph`, `spike-sync`, `spike-rename`, `spike-testbuild` mit dem Code der Versuche; ein Release-Entwurf `testbuild-5` mit der Probe-Testversion. Alles Wichtige ist nach `docs/spikes/` kopiert |
-| Konzept-Dokument | Ergänzt nach `docs/konzept-nachtrag.md`: Tabelle „Stand“, Entscheidungen 44 bis 58, „Ungeprüft“, Technology Stack, Paketstruktur, Datenmodell |
-| Konzept-Dokument, nach der Prüfung | Dazu: Entscheidungen 59 bis 71, neue Startanweisungen Nr. 2 und Nr. 4, die Textstellen zu den Entscheidungen 66 bis 70, Zeile „Prüfung nach Stufe 0“ in der Tabelle „Stand“ |
-
-Nur auf dem Rechner der Sitzung (geht mit der Sitzung verloren, wird nicht mehr gebraucht): `/home/user/work/` mit dem Export des Konzepts, den Klonen der Vorlagen-Kandidaten und den Arbeitsverzeichnissen der Versuche.
-
-## Teil A – erledigt
-
-- Konzept-Dokument ganz gelesen, samt den drei Schaubildern.
-- Beide Repositorys hängen an der Sitzung. Hochladen, Git LFS und automatische Läufe bei GitHub funktionieren.
-- Das Kontingent bei GitHub lässt sich aus der Sitzung nicht einsehen. Weil das Wegwerf-Repository öffentlich ist, kosten die Läufe dort nichts. Im privaten Code-Repository ist kein einziger Lauf gestartet worden.
-
-## Teil B – Ergebnis je Aufgabe
-
-| Nr. | Aufgabe | Ergebnis | Offen geblieben |
-| --- | --- | --- | --- |
-| 1 | Pakete prüfen, „Ungeprüft“ klären | `docs/architecture/07-pakete.md`, `08-klaerungen.md` Teil 2 (A bis E) | Zwei Pakete mit Risiko, mit Ausweichweg beschrieben: das Paket für STEP-Dateien und die Tabellen-Bibliothek |
-| 2 | Liste „Für die Architektur-Sitzung“ | `08-klaerungen.md` Teil 1: alle 32 Punkte mit Antwort oder Vorschlag und Begründung | – |
-| 3 | Datenschema, Befehle, Module, Code-Aufbau, Tests, Regeln | `docs/architecture/01` bis `06`, `README.md`, `CLAUDE.md`. Gegengeprüft: `09-gegenpruefung.md` (27 Befunde, alle eingearbeitet) | – |
-| 4 | Drei technische Versuche | `docs/spikes/README.md` und die Berichte `01` bis `03`, Code und Rohdaten in `docs/spikes/code/` | Siehe „Offen geblieben“ unten |
-| 5 | Beispielprojekt | `docs/handmodell/`: Vorlage Tangara, 60 Objekte, 110 Verknüpfungen, maschinell geprüft. Vom Nutzer bestätigt | – |
-| 6 | Testversionen | `docs/testversionen.md`, Probelauf in `docs/spikes/04-testversion-probelauf.md` | Das Öffnen an einem echten Mac und PC kann nur der Nutzer prüfen |
-| 7 | Arbeitspakete v0.1a | `docs/plan/v0.1a.md`: zwölf Arbeitspakete mit Abhängigkeiten und Abnahmepunkten | – |
-| – | Freigabeliste | `docs/freigabe.md`: 14 Punkte einzeln, 3 Fragen, 39 leicht umkehrbare Punkte. Alles entschieden | – |
-| – | Designvorgaben | `docs/design.md`: die Regeln der Design-Runde in 21 Abschnitten, mit den Antworten auf die neun Fragen der Architektur (Abschnitt 19) | – (erledigt am 21.12.2026 durch die Design-Sitzung) |
-| – | Einträge für das Konzept-Dokument | `docs/konzept-nachtrag.md` | Eingetragen, auch im Schaubild „Datenmodell“ (beim Interface „Enden“ statt „2 Enden“, auf Wunsch des Nutzers) |
-
-### Die Versuche in einem Satz je Versuch
-
-1. **Graph-Editor:** 500 sichtbare Kästen flüssig auf Linux, Windows und Mac mit Apple-Chip. Der Alltagsfall (150 Kästen in einem Projekt mit 5.000 Elementen) wird nur gehalten, wenn Linien an zugeklappten Subsystemen auf die gemeinsame Ebene gehoben werden; das hat die Sitzung selbst eingebaut und nachgemessen.
-2. **Abgleich mit großen Dateien:** 16 von 16 Abläufen auf Linux, macOS und Windows, kein Inhalt verloren, nichts ungefragt geladen.
-3. **Umbenannte Dateien:** 60 von 60 Fällen auf vier Systemen, keine falsche automatische Zuordnung.
-
-## Selbst nachgeprüft
-
-- Versionen und Lizenzen der Pakete gegen die npm-Registry: stimmen mit dem Bericht überein.
-- Tangara: Lizenzdatei, Stückliste, Schaltplan-Notizen, Pin-Nummern und Adressen in den geklonten Originaldateien: stimmen. Eine Angabe des Agenten war falsch und ist berichtigt: Der letzte Commit im Hardware-Repository ist vom 15.08.2025.
-- Das Prüfwerkzeug `tools/handmodell-check` meldet das Beispielprojekt als gültig und in deterministischer Schreibweise. Es erkennt neun absichtlich eingebaute Fehler.
-- Jeder Lauf der Versuche bei GitHub wurde über die Schnittstelle abgefragt, die Rohdaten stichprobenweise gegen die Berichte gehalten und jeder Versuch auf Linux noch einmal ausgeführt. Einzelheiten am Anfang jedes Berichts unter „Selbst nachgeprüft“.
-- Versuch 1: Der Bericht des Agenten schlug als Ausweg vor, Linien je Kästen-Paar zu bündeln. Das Nachlesen des Codes zeigte, dass genau das schon eingebaut war und nicht reicht. Die Sitzung hat die strengere Regel eingebaut und auf vier Systemen gemessen (Lauf 50576275188).
-- Probelauf der Testversion: Lauf, Laufzeiten, Dateigrößen und die Zeilen zur Signatur im Protokoll.
-- Verweise zwischen den Dateien unter `docs/`: Jeder genannte Dateipfad existiert.
-
-## Offen geblieben, und warum
-
-| Punkt | Warum | Wann es sich klärt |
+| Arbeitspaket | In einem Satz | Stand |
 | --- | --- | --- |
-| Zahlungsmittel und Ausgabengrenze bei GitHub | Kann nur der Nutzer einrichten (Anleitung in `docs/testversionen.md`, Abschnitt 6). Er tut es, sobald es nötig wird; die Grenze ist dann 25 US-Dollar im Monat (Entscheidung Nr. 65) | Wenn der Freibetrag in einem Monat nicht reicht |
-| Öffnen einer unsignierten Testversion am echten Rechner | Geht nur an Mac und PC des Nutzers. Er probiert es jetzt nicht aus (F3) | Mit der ersten Testversion von v0.1a |
-| Welches Windows der PC des Nutzers hat | Nicht genannt. Annahme: üblicher PC mit 64 Bit | Spätestens mit der ersten Testversion |
-| Kontingent bei GitHub | Die Abfrage ist für die Sitzung gesperrt | Der Nutzer kann es in seinen GitHub-Einstellungen sehen |
-| Geschwindigkeit des Graphen auf dem Mac des Nutzers | Die Rechner von GitHub haben keine Grafikkarte | Erste Testversion |
-| Seltener Sonderfall beim Umbenennen | Vorschlag liegt vor, ist nicht gemessen | Abnahmepunkt in v0.1b |
-| Dateien im Gigabyte-Bereich beim Abgleich | Nicht gemessen, um den kostenlosen Speicher bei GitHub zu schonen | v0.1c |
-| Absturz mitten im Zusammenführen | Folgt aus dem Aufbau, nicht durch absichtliches Abbrechen geprüft | Abnahmepunkt in v0.1c |
-| Designvorgaben am Windows-PC | Die Muster hat der Nutzer am Mac angesehen und freigegeben. Am Windows-PC (derselbe Bildschirm) wollte er eine Seite noch öffnen | Erste Testversion |
+| AP1 Fundament | Das leere Gerüst, die automatischen Tests, der Bau der Testversion | als Nächstes |
+| AP2 Kern: Modell | Das Datenmodell als Code | wartet |
+| AP3 Kern: Befehle | Jede Änderung als Befehl, mit Rückgängig | wartet |
+| AP5 Speicher | Das Projekt sicher auf der Platte | wartet |
+| AP4 Module | Elemente, Schnittstellen, Anforderungen, Notizen als Befehle | wartet |
+| AP6a Protokoll | Der Vertrag zwischen Fenster und Hintergrund | wartet |
+| AP7 Fenster | Das Fenster mit seinen festen Zonen und die Liste der Projekte | wartet |
+| AP6b Dienst | Die Anwendung läuft ohne Fenster | wartet |
+| AP10 Systemgraph | Der Graph als Editor | wartet |
+| AP9 Tabellen | Tabellen und Strukturbaum | wartet |
+| AP8 Inspector | Angaben zum gewählten Objekt | wartet |
+| AP11 Suche | Suche, Befehlspalette, Kontextmenü | wartet |
+| AP12 Abnahme | Tests der ganzen Anwendung, Testversion, Prüfliste für dich | wartet |
+
+**Skizzen:** 0 von 6 gezeigt.
+
+**Wartet auf dich:** dein Ja zum Plan.
+
+**Geld bei GitHub im Dezember:** 0 US-Dollar. Das Repository ist öffentlich; dann kosten die automatischen Läufe nichts (deine Entscheidung Nr. 72).
+
+**Unterbrechungen:** keine.
+
+**Auswertung der Arbeitsweise:** Messwerte laufen mit (0 von 13 Zeilen). Auswertung fällig vor der Abnahme.
+
+<!-- ENDE KURZTEIL -->
+
+## Nächster Schritt
+
+1. Proben K1, K2 und K3 zu Ende führen und unten eintragen.
+2. Dem Nutzer den Plan zeigen (eine Zeile je Arbeitspaket) und auf sein Ja warten. Währenddessen den Auftrag für AP1 schreiben (`docs/plan/v0.1a/ap01-auftrag.md`).
+3. Nach dem Ja: AP1 starten (Bau-Agent, Opus, Denkstufe `high`). Nebenher den Skizzen-Agenten für die Skizzen 1 bis 3 starten (Zweig `ap/v0.1a/00-skizzen`).
+4. Während AP1 läuft: die vier Abgleiche zwischen Design und Architektur unten erledigen.
+
+## Arbeitspakete
+
+| AP | Zustand | Zweig | Letzter Commit | Pull Request | Agent (Kennung) | Modell | Runde | Abnahmepunkte | Zusammengeführt |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 bis 12 (6a und 6b getrennt) | geplant | – | – | – | – | – | – | – | – |
+
+## Skizzen
+
+| Nr. | Bildschirm | Für | Zustand |
+| --- | --- | --- | --- |
+| 1 | Fenster mit seinen festen Zonen | AP7 | geplant |
+| 2 | Projektliste, Dialog „Projekt anlegen“, Projekteinstellungen | AP7 | geplant |
+| 3 | Inspector | AP8 | geplant |
+| 4 | Tabelle und Strukturbaum | AP9 | geplant |
+| 5 | Systemgraph mit gehobener Linie, Kopfzeile und Knotenpunkt | AP10 | geplant |
+| 6 | Suche, Befehlspalette, Kontextmenü | AP11 | geplant |
+
+## Offene Fragen an den Nutzer
+
+| Frage | Gestellt | Was davon abhängt |
+| --- | --- | --- |
+| Ja zum Plan | noch nicht gezeigt | Start von AP1 und der Skizzen |
+
+## Abgleich zwischen Design und Architektur (aus `docs/design/STAND.md`, „Auffälligkeiten“)
+
+Erledigt die Leitung in `docs/architecture/`, bevor das betroffene Arbeitspaket seinen Auftrag bekommt. Jede Änderung wird dem Nutzer kurz gemeldet.
+
+| Nr. | Punkt | Vor | Stand |
+| --- | --- | --- | --- |
+| D-1 | Der Aufruf `projects.list` liefert „zuletzt geöffnet“, die Zahl der Objekte und die Zahl der Objekte je Sicherungskopie noch nicht (`02-befehle.md`, Abschnitt 8; `docs/design.md`, 7.7) | AP5, AP6a | offen |
+| D-2 | Lesarten der Beziehungen in `01-datenschema.md`, Abschnitt 8, an die freigegebenen Texte angleichen (`docs/design.md`, 17.5) | AP4 | offen |
+| D-3 | Befunde der Stufe: `03-module.md`, Abschnitt 2, nennt vier; das Design zeigt sechs (dazu „fehlerhaftes Feld“ und „Wurzelelement ersetzt“, beide Stufe „Problem“; `docs/design.md`, 15.4) | AP2, AP3 | offen |
+| D-4 | Spalte für eine Beziehung in der Tabelle braucht einen Feldpfad. Bleibt verschoben (`docs/design.md`, 20); in v0.1a nicht gebaut | – | verschoben |
+
+## Entscheidungen der leitenden Sitzung in dieser Stufe
+
+| Nr. | Datum | Entscheidung | Grund | Dem Nutzer gemeldet |
+| --- | --- | --- | --- | --- |
+| L-1 | 21.12. | Zweige der Arbeitspakete heißen `ap/v0.1a/NN-name`, die Skizzen liegen auf `ap/v0.1a/00-skizzen` | `docs/arbeitsweise/README.md`, Abschnitt 7.4 | mit dem Plan |
+| L-2 | 21.12. | Electron bleibt für AP1 bei 45.8.2. Version 46 ist noch Beta (geplant für den 05.01.2027); nachgezogen wird, sobald sie stabil ist, spätestens vor AP12 | `07-pakete.md`, Hinweis 2; npm-Registry am 21.12. | mit dem Plan |
+| L-3 | 21.12. | Das Repository ist öffentlich (bei GitHub abgefragt am 21.12.). Die Läufe kosten deshalb nichts. Der Verbrauch wird trotzdem aus den Laufzeiten gerechnet, zu den Preisen eines privaten Repositorys, und hier genannt. Die Meldung bei 9 US-Dollar gilt, sobald das Repository privat ist | Entscheidung Nr. 72; `05-teststrategie.md`, Abschnitt 7, Regel 6 | mit dem Plan |
+
+## Fähigkeiten der Sitzung (Schritt 0)
+
+| Nr. | Ergebnis |
+| --- | --- |
+| K1 Agenten-Dateien | Probe läuft |
+| K2 Arbeitsverzeichnis auf Stand der Stufe | Probe läuft |
+| K3 Pull Request | Probe läuft |
+| K4 Ereignisse der Läufe | offen; Probe am Pull Request von AP1 |
+| K5 Schutzvorrichtungen | ja: `git push --dry-run origin main` wurde blockiert. Das Einblenden des Stands hat beim Start der Sitzung funktioniert; nach der ersten Zusammenfassung wird es noch einmal geprüft |
+| K6 Repository vollständig | ja (`git rev-parse --is-shallow-repository` ergibt `false`) |
+| K7 Manager startet Agenten | offen; Probe vor AP10 |
+
+Sitzung: Modell Fable 5.2 (`claude-fable-5-2`), Denkstufe `xhigh`, Modus „Auto“. Zusatz-Guthaben wird nicht benutzt (Abfrage der Sitzung am 21.12.).
+
+## Bausteine nachgelesen (Schritt 0, Punkt 8)
+
+- Electron: neueste stabile Version 45.8.2, Beta 46.0.0-beta.6 (npm-Registry, 21.12.). Siehe L-2.
+- TypeScript: neueste Version 7.1.2. `typescript-eslint` 8.77.0 nennt als verträglich weiter nur `typescript` ab 4.8.4 und unter 6.1.0. AP1 probiert TypeScript 7 aus und bleibt sonst bei der letzten verträglichen Version (`07-pakete.md`, Hinweis 1).
+- Prüfwerkzeug für das Beispielprojekt auf dem Rechner der Sitzung: „gültig, in deterministischer Schreibweise“; Selbsttest 24 von 24.
+- Designwerte: 16 Werte aus dem Konzept-Dokument mit `docs/design/tokens/` verglichen, alle gleich. `docs/design.md` gegen den Abschnitt „Designkonzept“ Zeile für Zeile verglichen: gleich bis auf Überschriftenstufen, die Marken für erzeugte Tabellen und die Teile, die nur im Repository stehen.
+- Werkzeuge von Claude Code: Die fünf Agenten sind als Typen vorhanden. Ein Aufruf kann Modell (`sonnet`, `opus`, `haiku`, `fable`) und Denkstufe mitgeben. Eine bestimmte Fassung wie „Opus 5.5“ lässt sich nicht wählen; welche Fassung „opus“ meint, zeigt Probe K1 und der Bericht von AP1.
 
 ## Verbrauch
 
-- Geld: keines.
-- GitHub Actions: nur im öffentlichen Wegwerf-Repository, dort kostenlos.
-- Git LFS: rund 16 MB feste Testdaten im Wegwerf-Repository.
+| Was | Wert | Woher |
+| --- | --- | --- |
+| GitHub, Dezember | 0 US-Dollar; noch kein Lauf | – |
+| Nutzungsgrenze | nicht erreicht | – |
 
-## Unterbrechungen
+## Unterbrechungen und Zusammenfassungen
 
-- 20.12.2026 gegen 01:00 UTC: Das Nutzungslimit des Kontos war erreicht. Vier Agenten wurden mitten in der Arbeit beendet und nach dem Zurücksetzen fortgesetzt. Folge: danach weniger Agenten zugleich.
-- 20.12.2026 spät abends, während der Prüfung: Das Nutzungslimit war erneut erreicht. Drei Agenten brachen ab und wurden am 21.12.2026 fortgesetzt; einer wurde später versehentlich gestoppt, seine Dateien lagen vollständig vor und wurden von der Sitzung selbst geprüft.
-- Der Gesprächsverlauf der Sitzung wurde mehrmals zusammengefasst. Maßgeblich ist diese Datei.
+- Keine Unterbrechung.
+- Gespräch zusammengefasst: 0-mal seit Beginn dieser Sitzung.
 
-Es läuft kein Agent mehr.
+## Was offen bleibt
+
+| Punkt | Warum | Wann es sich klärt |
+| --- | --- | --- |
+| Öffnen einer unsignierten Testversion am echten Mac und PC | Geht nur an den Rechnern des Nutzers | Mit der ersten Testversion nach AP1 |
+| Welches Windows der PC des Nutzers hat | Nicht genannt. Annahme: üblicher PC mit 64 Bit | Spätestens mit der ersten Testversion |
+| Geschwindigkeit des Graphen auf dem Mac des Nutzers | Die Rechner von GitHub haben keine Grafikkarte | Bei der Abnahme |
+| Designvorgaben am Windows-PC | Der Nutzer wollte eine Musterseite dort noch öffnen | Mit der ersten Testversion |
+| Punkte späterer Stufen | Stehen in `docs/plan/stufe-0/abschluss.md`, „Offen geblieben“ | v0.1b, v0.1c |
