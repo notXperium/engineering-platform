@@ -98,6 +98,11 @@ Drei Stellen nennt die Tabelle nicht, obwohl der Aufbau sie braucht. Sie gelten 
 - `testing` darf zusätzlich `node:*` (Probedaten lesen) und das Testwerkzeug einbinden, weil das Paket nur von Tests benutzt wird; sonst keine npm-Bibliothek. `testing` reicht außerdem das Vergleichsschema aus `tools/handmodell-check/src/schema.ts` an Tests weiter. Produktcode bindet nichts aus `tools/` ein.
 - Die Zeile für den Code des Fensters hält fest, was Abschnitt 4 schon sagt: Im Fenster laufen nur `ui`, die Oberflächen-Seiten der Module und `texts`, ohne Node. Sie ist seit dem 21.12.2026 eine eigene Regel in `pnpm check` (Befund 8 der Prüfung von AP1).
 - Fremde Pakete werden nur über ihren Namen und ihre `exports` eingebunden. Ein relativer Import, der das eigene Paket verlässt, ist verboten.
+- Die Zeile für den Code des Fensters gilt auch für `apps/desktop/src/shared`, weil das Fenster diese Dateien mitlädt.
+- `host` bekommt nicht nur Dateien, sondern auch Zeitgeber, `console` und `process` nur über einen Zugang von außen. Im Fachkern und in `host` sind auch die Umwege über `globalThis` und gleichwertige Namen verboten.
+- Ausgelieferter Code bindet nur Pakete aus `dependencies` ein, keine aus `devDependencies` (Ausnahme: Electron und reine Typen). Nur so ist die Liste der Lizenzen aus dem Bau vollständig.
+- Quelldateien enden auf `.ts` oder `.tsx`. Andere Endungen (`.mts`, `.cts`, `.jsx`, in den Ordnern `src` auch `.js`, `.mjs`, `.cjs`) lassen `pnpm check` scheitern, weil die Verbote dort sonst nicht gälten.
+- Kein Test wird übersprungen: `pnpm check` verbietet die Schreibweisen dafür, und `pnpm test` und `pnpm test:app` scheitern zusätzlich, sobald ein Test nicht gelaufen ist.
 - Die Einstiege von `extension-api` richten sich nach der Seite, der sie dienen: `model` für die Modell-Seite der Module, `engine` für die Kern-Seite, `host` für den Dienst, `ui` für die Oberfläche. Ob die Einstiege `model` und `ui` nur `core/model` einbinden dürfen (damit die Oberfläche `core/engine` auch mittelbar nie lädt), wird mit AP4 entschieden.
 
 Nur `apps/desktop` importiert `electron`. Ein späterer Wechsel der Schale betrifft damit nur dieses Paket.
