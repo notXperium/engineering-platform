@@ -1,8 +1,8 @@
 # Stand der Design-Runde
 
-Zuletzt geändert: 21.12.2026, 13:20 UTC
-Schritt: 3 – Gruppe 1 von 7 (Fenster und Navigation) ist gezeigt, drei Antworten des Nutzers stehen aus
-Als Nächstes: Antworten zu Gruppe 1 einarbeiten, dann Gruppe 2 (Bedienelemente) bauen und zeigen.
+Zuletzt geändert: 21.12.2026, 14:10 UTC
+Schritt: 3 – Gruppe 1 ist freigegeben; Gruppe 2 von 7 (Bedienelemente) ist gezeigt, die Antwort des Nutzers steht aus
+Als Nächstes: Rückmeldung zu Gruppe 2 einarbeiten, dann Gruppe 3 (Systemgraph) bauen und zeigen.
 
 Diese Datei führt die Design-Sitzung auf dem Zweig `design`. Wer nach einer Unterbrechung fortsetzt, liest sie zuerst und macht beim ersten offenen Punkt weiter.
 
@@ -41,7 +41,7 @@ Was daraus folgt (Auslegung der Sitzung, nicht Wortlaut des Nutzers):
 | `docs/design/muster/seite.css`, `seite.js` | Rahmen einer Musterseite: Kopf, Hell und Dunkel, „Ohne Farbe“, Verkleinern breiter Proben |
 | `docs/design/muster/symbole.json` | Bedeutung → Name im Symbolsatz Carbon Icons |
 | `docs/design/muster/werkzeug/bauen.mjs` | `symbole <node_modules>` setzt die Symbole in jede Seite ein. `ansehen <seite> <ziel>` schreibt eine Fassung in einer Datei; diese wird als private Seite in der Claude-App angelegt |
-| `docs/design/muster/01-fenster.html` | Gruppe 1. Die Seite wurde mit einem Wegwerf-Skript erzeugt und wird ab jetzt von Hand geändert |
+| `docs/design/muster/01-fenster.html`, `02-bedienelemente.html` | Gruppen 1 und 2. Die Seiten wurden mit Wegwerf-Skripten erzeugt und werden ab jetzt von Hand geändert |
 
 Pakete für das Werkzeug und die eigenen Bilder (nicht im Repository): `npm install @carbon/icons @ibm/plex-sans@2.0.0 @ibm/plex-mono@2.5.0` mit `IBM_TELEMETRY_DISABLED=true` und `--ignore-scripts`. Beim eigenen Bild liefert Playwright die Schriftdateien aus diesem Ordner statt aus dem Netz.
 
@@ -91,8 +91,8 @@ Jede Gruppe ist eine Seite in `docs/design/muster/` (bis zur Freigabe als Entwur
 
 | Gruppe | Inhalt | Punkte aus `festlegungen.md` | Was der Nutzer entscheidet | Stand |
 | --- | --- | --- | --- | --- |
-| 1 von 7 | Fenster: obere Leiste (Mac und Windows), Navigation auf und zu, Reiter, rechte Leiste, Prüfleiste zu und auf, Leisten ändern, Lage der Einstellungen | A6, A7, F1 bis F6, F8, G14 | F2 (Ansichten in einem Bereich), F4 (Inspector und Assistent zugleich), F6 (Lage der Einstellungen) | gezeigt am 21.12.2026, Antwort steht aus |
-| 2 von 7 | Bedienelemente: Schaltflächen, Felder, Auswahl, Kästchen, Schalter, Statusanzeige, Etikett, Objekt-Verweis, Tooltip, Kürzelhinweis, Rollbalken, Warten | G1 bis G8, G11, G16, G17, G20, M1 | Gefallen | offen |
+| 1 von 7 | Fenster: obere Leiste (Mac und Windows), Navigation auf und zu, Reiter, rechte Leiste, Prüfleiste zu und auf, Leisten ändern, Lage der Einstellungen | A6, A7, F1 bis F6, F8, G14 | F2 (Ansichten in einem Bereich), F4 (Inspector und Assistent zugleich), F6 (Lage der Einstellungen) | **freigegeben am 21.12.2026** mit 1A, 2B, 3B |
+| 2 von 7 | Bedienelemente: Schaltflächen, Felder, Auswahl, Kästchen, Schalter, Statusanzeige, Etikett, Objekt-Verweis, Tooltip, Kürzelhinweis, Rollbalken, Warten | G1 bis G8, G11, G16, G17, G20, M1 | Gefallen | gezeigt am 21.12.2026, Antwort steht aus |
 | 3 von 7 | Systemgraph: Kasten, Subsystem auf und zu, kleine Zoomstufe, Linien je Art, zusammengefasste Linie mit Liste, Knotenpunkt, Verbinden, Auswahl, Ebenen, „nicht eingeordnet“, Kopfzeile der Ansicht, Zustände am Kasten | H1 bis H17, H19, B7, B10, L3 bis L6 | H2, H3, H5, H6, H9 | offen |
 | 4 von 7 | Tabelle und Strukturbaum | I1 bis I9 | Gefallen, Zeilenhöhe | offen |
 | 5 von 7 | Inspector: Kopf, Abschnitte, Feld je Datentyp, Verknüpfungen, Notizen, nichts oder mehreres gewählt, Markdown | J1 bis J7, G9, G15, C7, C8 | Gefallen, Reihenfolge der Abschnitte | offen |
@@ -104,7 +104,8 @@ Jede Gruppe ist eine Seite in `docs/design/muster/` (bis zur Freigabe als Entwur
 | Seite | Adresse zum Ansehen | Datei im Repository | Stand (gezeigt, freigegeben, verworfen) | Anmerkung des Nutzers |
 | --- | --- | --- | --- | --- |
 | Drei Richtungen A „Fein“, B „Ruhig“, C „Kräftig“ am selben Bildschirm (Systemgraph von Tangara), hell und dunkel, umschaltbar | https://claude.ai/artifact/Fiu6i2Y6KXCQLqY1gDTG5o (Kennung `77398ae7-4280-422f-b80e-1112de42ade2`, Fassung `1797855814-66d9`). Dieselbe Seite war zuerst die Testseite | `docs/design/entwurf/richtungen/index.html` (erzeugt aus `seite.html` mit `build.cjs`) | gezeigt am 21.12.2026; Richtung A gewählt, B und C verworfen | „Richtung A Fein“ |
-| Gruppe 1 von 7: Fenster und Navigation | https://claude.ai/artifact/MzEfFVdg7q9mpR5CL4bayr (Kennung `a9f49606-fa11-4697-8b6c-27884361b6a5`, Fassung `1797858892-9059`) | `docs/design/muster/01-fenster.html` | gezeigt am 21.12.2026 | – |
+| Gruppe 1 von 7: Fenster und Navigation | https://claude.ai/artifact/MzEfFVdg7q9mpR5CL4bayr (Kennung `a9f49606-fa11-4697-8b6c-27884361b6a5`, Fassung `1797861827-ad77`) | `docs/design/muster/01-fenster.html` | **freigegeben am 21.12.2026**; danach auf die gewählten Möglichkeiten bereinigt | „1A 2B 3B nehmen“ |
+| Gruppe 2 von 7: Bedienelemente | https://claude.ai/artifact/PAzkKXSLrVogSgjCPsNXXn (Kennung `b38e550d-34df-478e-b210-6a92be1a5a19`, Fassung `1797861828-f03b`) | `docs/design/muster/02-bedienelemente.html` | gezeigt am 21.12.2026 | – |
 
 ## Punkte aus festlegungen.md
 
@@ -118,16 +119,16 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | A3 | v0.1a | offen | |
 | A4 | v0.1a | offen | |
 | A5 | v0.1a | offen | |
-| A6 | v0.1a | offen | |
-| A7 | v0.1a | offen | |
-| A8 | v0.1a | offen | |
+| A6 | v0.1a | vorgeschlagen (Tabelle im Muster; Kürzel folgen in Schritt 4) | `muster/01-fenster.html` #mac-windows |
+| A7 | v0.1a | selbst festgelegt, am Muster gezeigt | `muster/01-fenster.html` #fenster, #obere-leiste |
+| A8 | v0.1a | vorgeschlagen (Menü-Knopf unter Windows; Liste der Einträge folgt in Schritt 4) | `muster/01-fenster.html` #obere-leiste |
 | **B. Farben** | | | |
-| B1 | v0.1a | offen | |
-| B2 | v0.1a | offen | |
-| B3 | v0.1a | offen | |
-| B4 | v0.1a | offen | |
-| B5 | v0.1a | offen | |
-| B6 | v0.1a | offen | |
+| B1 | v0.1a | selbst festgelegt | `tokens/base.tokens.json`, `color.palette` |
+| B2 | v0.1a | selbst festgelegt | `tokens/light.tokens.json`, `color.surface` |
+| B3 | v0.1a | selbst festgelegt | `tokens/light.tokens.json`, `color.text` |
+| B4 | v0.1a | selbst festgelegt | `tokens/light.tokens.json`, `color.border` |
+| B5 | v0.1a | selbst festgelegt | `tokens/light.tokens.json`, `color.state` |
+| B6 | v0.1a | selbst festgelegt (ein Blau) | `tokens/light.tokens.json`, `color.accent` |
 | B7 | Wert jetzt (v0.2), mit Muster | offen | |
 | B8 | v0.1a | offen | |
 | B9 | v0.1a | offen | |
@@ -142,63 +143,63 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | B18 | später (v0.3) | verschoben | |
 | B19 | v0.1a (nur die Regel) | offen | |
 | **C. Schrift** | | | |
-| C1 | v0.1a | offen | |
-| C2 | v0.1a | offen | |
-| C3 | v0.1a | offen | |
-| C4 | v0.1a | offen | |
+| C1 | v0.1a | selbst festgelegt (IBM Plex Sans) | `tokens/base.tokens.json`, `font.family.ui`; `entwurf/pruefung-schrift-symbole.md` |
+| C2 | v0.1a | selbst festgelegt (IBM Plex Mono) | `tokens/base.tokens.json`, `font.family.mono` |
+| C3 | v0.1a | selbst festgelegt | `tokens/base.tokens.json`, `text` |
+| C4 | v0.1a | selbst festgelegt (11) | `tokens/base.tokens.json`, `font.size.min` |
 | C5 | v0.1a | offen | |
 | C6 | v0.1a | offen | |
 | C7 | v0.1a | offen | |
 | C8 | v0.1a | offen | |
 | **D. Abstände, Raster und Maße** | | | |
-| D1 | v0.1a | offen | |
+| D1 | v0.1a | selbst festgelegt | `tokens/base.tokens.json`, `space` |
 | D2 | v0.1a | offen | |
 | D3 | v0.1a | offen | |
-| D4 | v0.1a | offen | |
-| D5 | v0.1a | offen | |
-| D6 | v0.1a | offen | |
-| D7 | v0.1a | offen | |
-| D8 | v0.1a | offen | |
+| D4 | v0.1a | selbst festgelegt | `tokens/base.tokens.json`, `radius`, `border.width` |
+| D5 | v0.1a | selbst festgelegt | `tokens/base.tokens.json`, `shadow` |
+| D6 | v0.1a | selbst festgelegt (nur 16 und 32) | `tokens/base.tokens.json`, `size.icon` |
+| D7 | v0.1a | selbst festgelegt (24) | `tokens/base.tokens.json`, `size.hit-target.min` |
+| D8 | v0.1a | selbst festgelegt | `tokens/base.tokens.json`, `z` |
 | D9 | v0.1a | offen | |
 | D10 | v0.1a | offen | |
 | **E. Symbole** | | | |
-| E1 | v0.1a | offen | |
+| E1 | v0.1a | selbst festgelegt (Carbon Icons) | `muster/symbole.json`; `entwurf/pruefung-schrift-symbole.md` |
 | E2 | v0.1a | offen | |
 | E3 | v0.1a | offen | |
 | E4 | Wert jetzt (v0.1b bis v0.4), ohne Muster | offen | |
 | E5 | v0.1a | offen | |
 | **F. Fenster, Navigation und Aufbau eines Bildschirms** | | | |
-| F1 | v0.1a | offen | |
-| F2 | v0.1a | offen | |
-| F3 | v0.1a | offen | |
-| F4 | v0.1a (Regel), KI ab v0.6 | offen | |
-| F5 | v0.1a | offen | |
-| F6 | v0.1a | offen | |
+| F1 | v0.1a | vom Nutzer bestätigt | `muster/01-fenster.html` #obere-leiste |
+| F2 | v0.1a | vom Nutzer bestätigt (1A) | `muster/01-fenster.html` #navigation |
+| F3 | v0.1a | vom Nutzer bestätigt | `muster/01-fenster.html` #reiter |
+| F4 | v0.1a (Regel), KI ab v0.6 | vom Nutzer bestätigt (2B) | `muster/01-fenster.html` #rechte-leiste |
+| F5 | v0.1a | vom Nutzer bestätigt | `muster/01-fenster.html` #pruefleiste |
+| F6 | v0.1a | vom Nutzer bestätigt (3B) | `muster/01-fenster.html` #einstellungen |
 | F7 | v0.1a | offen | |
-| F8 | v0.1a | offen | |
+| F8 | v0.1a | vom Nutzer bestätigt | `muster/01-fenster.html` #leisten |
 | F9 | v0.1a | offen | |
 | F10 | später (v0.1b bis v0.3) | verschoben | |
 | **G. Bausteine** | | | |
-| G1 | v0.1a | offen | |
-| G2 | v0.1a | offen | |
-| G3 | v0.1a | offen | |
-| G4 | v0.1a | offen | |
-| G5 | v0.1a | offen | |
-| G6 | v0.1a | offen | |
-| G7 | v0.1a | offen | |
-| G8 | v0.1a | offen | |
+| G1 | v0.1a | vorgeschlagen | `muster/02-bedienelemente.html` #schaltflaeche |
+| G2 | v0.1a | vorgeschlagen | `muster/02-bedienelemente.html` #schaltflaeche |
+| G3 | v0.1a | vorgeschlagen | `muster/02-bedienelemente.html` #eingabefeld |
+| G4 | v0.1a | vorgeschlagen | `muster/02-bedienelemente.html` #auswahl |
+| G5 | v0.1a | vorgeschlagen | `muster/02-bedienelemente.html` #kaestchen-schalter |
+| G6 | v0.1a | vorgeschlagen | `muster/02-bedienelemente.html` #statusanzeige |
+| G7 | v0.1a | vorgeschlagen | `muster/02-bedienelemente.html` #etikett |
+| G8 | v0.1a | vorgeschlagen | `muster/02-bedienelemente.html` #etikett |
 | G9 | v0.1a | offen | |
 | G10 | v0.1a | offen | |
-| G11 | v0.1a | offen | |
+| G11 | v0.1a | vorgeschlagen | `muster/02-bedienelemente.html` #popover |
 | G12 | v0.1a | offen | |
 | G13 | v0.1a | offen | |
-| G14 | v0.1a | offen | |
+| G14 | v0.1a | vom Nutzer bestätigt | `muster/01-fenster.html` #rechte-leiste |
 | G15 | v0.1a | offen | |
-| G16 | v0.1a | offen | |
-| G17 | v0.1a | offen | |
+| G16 | v0.1a | vorgeschlagen | `muster/02-bedienelemente.html` #rollbalken |
+| G17 | v0.1a | vorgeschlagen | `muster/02-bedienelemente.html` #schaltflaeche |
 | G18 | v0.1a | offen | |
 | G19 | v0.1a | offen | |
-| G20 | v0.1a | offen | |
+| G20 | v0.1a | vorgeschlagen | `muster/02-bedienelemente.html` #rollbalken |
 | G21 | v0.1a | offen | |
 | G22 | Wert jetzt (v0.3), mit Muster | offen | |
 | G23 | Wert jetzt (v0.3), mit Muster | offen | |
@@ -260,7 +261,7 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | L10 | Wert jetzt (v0.1b, v0.1c) | offen | |
 | L11 | Wert jetzt (v0.4) | offen | |
 | **M. Tastatur und Fokus** | | | |
-| M1 | v0.1a | offen | |
+| M1 | v0.1a | vorgeschlagen | `muster/bausteine.css`, Abschnitt „Fokus“; an allen Mustern gezeigt |
 | M2 | v0.1a | offen | |
 | M3 | v0.1a | offen | |
 | M4 | v0.1a | offen | |
@@ -272,11 +273,11 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | N4 | v0.1a | offen | |
 | N5 | v0.1a | offen | |
 | **O. Bewegung** | | | |
-| O1 | v0.1a | offen | |
+| O1 | v0.1a | selbst festgelegt | `tokens/base.tokens.json`, `motion` |
 | O2 | v0.1a | offen | |
 | O3 | v0.1a | offen | |
 | **P. Lesbarkeit und Kontrast** | | | |
-| P1 | v0.1a | offen | |
+| P1 | v0.1a | selbst festgelegt (4,5 zu 1 und 3 zu 1) | `tokens/kontrast.mjs` |
 | P2 | v0.1a | offen | |
 | P3 | v0.1a | offen | |
 | **Q. Englische Bezeichnungen** | | | |
@@ -306,8 +307,8 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 
 | Frage | Antwort | Vom Nutzer bestätigt am |
 | --- | --- | --- |
-| 1. Wo App-Einstellungen und Projekteinstellungen sitzen | offen | – |
-| 2. Ob Inspector und KI-Fenster zugleich sichtbar sein können | offen | – |
+| 1. Wo App-Einstellungen und Projekteinstellungen sitzen | Projekteinstellungen im Menü am Projektnamen (obere Leiste), App-Einstellungen unten in der Navigation; beide öffnen als Reiter | 21.12.2026 |
+| 2. Ob Inspector und KI-Fenster zugleich sichtbar sein können | Ja, auf Wunsch: zwei Reiter, ein Knopf teilt die Leiste (Inspector oben, Assistent unten) | 21.12.2026 |
 | 3. Schnittstelle mit mehr als zwei Enden | offen | – |
 | 4. „Noch nicht eingeordnet“, „von KI vorgeschlagen“, „importiert und schreibgeschützt“, „gilt nur für bestimmte Varianten“ ohne Farbe | offen | – |
 | 5. Englische Namen der Bereiche in v0.1a | offen | – |
@@ -324,6 +325,9 @@ Was in die Tabelle „Entscheidungen“ des Konzept-Dokuments gehört, mit Datum
 | --- | --- | --- |
 | 21.12.2026 | Richtung des Designs: A „Fein“. Ordnung durch dünne Linien wie in einer technischen Zeichnung, eckig, viel Weiß, ein Blau für Auswahl, Farbe sonst nur für Zustände | „Richtung A Fein“ |
 | 21.12.2026 | Vorgaben zum Aussehen: kein „AI-Slop“, keine übermäßigen Spielereien, ein einheitliches, einfaches Design- und Farbkonzept | siehe „Antworten des Nutzers“ |
+| 21.12.2026 | Ansichten eines Bereichs stehen in der Navigation und öffnen als Reiter der Arbeitsfläche; Reiter aus verschiedenen Bereichen können nebeneinander offen sein (Möglichkeit 1A, Punkt F2) | „1A 2B 3B nehmen“ |
+| 21.12.2026 | Inspector und Assistent sind zwei Reiter der rechten Leiste; ein Knopf zeigt auf Wunsch beide übereinander (Möglichkeit 2B, Punkt F4, Frage 2 der Architektur) | „1A 2B 3B nehmen“ |
+| 21.12.2026 | Die Projekteinstellungen sitzen im Menü am Projektnamen in der oberen Leiste, die App-Einstellungen unten in der Navigation; beide öffnen als Reiter (Möglichkeit 3B, Punkt F6, Frage 1 der Architektur, zu Entscheidung 37) | „1A 2B 3B nehmen“ |
 
 ## Auffälligkeiten am Funktionskonzept
 
@@ -345,9 +349,5 @@ Aus `festlegungen.md`, Teil 3, mit „später“:
 
 ## Offene Fragen an den Nutzer
 
-Gruppe 1, gefragt am 21.12.2026. Empfehlung der Sitzung: 1A, 2B, 3B.
-
-1. Frage 1 (F2): Ansichten eines Bereichs in der Navigation (1A) oder als Umschalter über der Ansicht (1B)?
-2. Frage 2 (F4): Inspector und Assistent immer nur einer (2A) oder Reiter und auf Wunsch beide übereinander (2B)?
-3. Frage 3 (F6): Beide Einstellungen unten in der Navigation (3A) oder Projekt am Projektnamen und Anwendung unten (3B)?
-4. Bildschirm des Windows-PCs (offen aus Schritt 1; wird mit der Seite für beide Rechner gefragt).
+1. Gruppe 2 (Bedienelemente), gezeigt am 21.12.2026: Gefällt sie, oder soll etwas anders sein? Eigens gefragt: der eckige Schalter.
+2. Bildschirm des Windows-PCs (offen aus Schritt 1; wird mit der Seite für beide Rechner gefragt).
