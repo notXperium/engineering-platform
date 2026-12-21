@@ -1,12 +1,12 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 21.12.2026, 20:50 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 21.12.2026, 21:05 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
 ## Kurz
 
-**0 von 13 Arbeitspaketen sind fertig.** Die Stufe ist vorbereitet. Gebaut wird noch nichts: Zuerst bekommst du den Plan und sagst Ja.
+**0 von 13 Arbeitspaketen sind fertig.** Die Stufe ist vorbereitet, die Proben sind gemacht. Gebaut wird noch nichts: Der Plan liegt bei dir und wartet auf dein Ja.
 
 | Arbeitspaket | In einem Satz | Stand |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 **Skizzen:** 0 von 6 gezeigt.
 
-**Wartet auf dich:** dein Ja zum Plan.
+**Wartet auf dich:** dein Ja zum Plan (gezeigt am 21.12.2026).
 
 **Geld bei GitHub im Dezember:** 0 US-Dollar. Das Repository ist öffentlich; dann kosten die automatischen Läufe nichts (deine Entscheidung Nr. 72).
 
@@ -38,10 +38,10 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 ## Nächster Schritt
 
-1. Proben K1, K2 und K3 zu Ende führen und unten eintragen.
-2. Dem Nutzer den Plan zeigen (eine Zeile je Arbeitspaket) und auf sein Ja warten. Währenddessen den Auftrag für AP1 schreiben (`docs/plan/v0.1a/ap01-auftrag.md`).
-3. Nach dem Ja: AP1 starten (Bau-Agent, Opus, Denkstufe `high`). Nebenher den Skizzen-Agenten für die Skizzen 1 bis 3 starten (Zweig `ap/v0.1a/00-skizzen`).
-4. Während AP1 läuft: die vier Abgleiche zwischen Design und Architektur unten erledigen.
+1. Auf das Ja des Nutzers zum Plan warten. Vorher startet kein Bau-Agent und kein Skizzen-Agent.
+2. Nach dem Ja: In `docs/plan/v0.1a/ap01-auftrag.md` steht der Auftrag für AP1 bereit. Diese Datei auf „im Bau“ setzen, hochladen, dann AP1 starten (Bau-Agent, Opus, Denkstufe `high`); in der Startnachricht den Commit des Stufen-Zweigs nennen. Sobald der Zweig `ap/v0.1a/01-fundament` bei GitHub liegt: Pull Request anlegen, Etikett `regeln` setzen, Benachrichtigung einschalten (Probe K4). Nach dem ersten grünen Linux-Lauf das Etikett `voll` setzen.
+3. Nebenher den Skizzen-Agenten für die Skizzen 1 bis 3 starten (Zweig `ap/v0.1a/00-skizzen`) und die Skizzen dem Nutzer einzeln zeigen.
+4. Während AP1 läuft: die Abgleiche D-1 bis D-3 unten erledigen; Lizenz und Pflege der Testhilfe für Bausteine der Oberfläche (Testing Library, `04-code-aufbau.md`, Abschnitt 3) prüfen lassen und in `07-pakete.md` eintragen, bevor AP7 beginnt.
 
 ## Arbeitspakete
 
@@ -64,7 +64,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 | Frage | Gestellt | Was davon abhängt |
 | --- | --- | --- |
-| Ja zum Plan | noch nicht gezeigt | Start von AP1 und der Skizzen |
+| Ja zum Plan | 21.12., 21:05 UTC | Start von AP1 und der Skizzen |
 
 ## Abgleich zwischen Design und Architektur (aus `docs/design/STAND.md`, „Auffälligkeiten“)
 
@@ -84,18 +84,20 @@ Erledigt die Leitung in `docs/architecture/`, bevor das betroffene Arbeitspaket 
 | L-1 | 21.12. | Zweige der Arbeitspakete heißen `ap/v0.1a/NN-name`, die Skizzen liegen auf `ap/v0.1a/00-skizzen` | `docs/arbeitsweise/README.md`, Abschnitt 7.4 | mit dem Plan |
 | L-2 | 21.12. | Electron bleibt für AP1 bei 45.8.2. Version 46 ist noch Beta (geplant für den 05.01.2027); nachgezogen wird, sobald sie stabil ist, spätestens vor AP12 | `07-pakete.md`, Hinweis 2; npm-Registry am 21.12. | mit dem Plan |
 | L-3 | 21.12. | Das Repository ist öffentlich (bei GitHub abgefragt am 21.12.). Die Läufe kosten deshalb nichts. Der Verbrauch wird trotzdem aus den Laufzeiten gerechnet, zu den Preisen eines privaten Repositorys, und hier genannt. Die Meldung bei 9 US-Dollar gilt, sobald das Repository privat ist | Entscheidung Nr. 72; `05-teststrategie.md`, Abschnitt 7, Regel 6 | mit dem Plan |
+| L-4 | 21.12. | AP10 läuft auf dem Ausweichweg aus `docs/arbeitsweise/README.md`, Abschnitt 6, weil ein Manager-Agent hier keine Agenten starten kann (Probe K7). Welcher der Wege dort es wird, legt die Leitung kurz vor AP10 fest und meldet es; die Auswertung vermerkt es | Probe K7 | mit dem Plan |
+| L-5 | 21.12. | Die Agenten laufen mit den Modellen, die ihre Dateien nennen (`opus`, `fable`, `sonnet`). Die Sitzung nimmt dafür die neueste Fassung der Familie; beim Mess-Agenten ist das Sonnet 5.6 statt 5.5. Welche Fassung „opus“ ist, steht im Bericht von AP1. Die Agenten-Dateien bleiben unverändert (`.claude/` nur nach Rückfrage) | Probe K1; eine bestimmte Fassung lässt sich beim Start nicht wählen | mit dem Plan |
 
 ## Fähigkeiten der Sitzung (Schritt 0)
 
 | Nr. | Ergebnis |
 | --- | --- |
-| K1 Agenten-Dateien | Probe läuft |
-| K2 Arbeitsverzeichnis auf Stand der Stufe | Probe läuft |
-| K3 Pull Request | Probe läuft |
+| K1 Agenten-Dateien | ja. Ein Agent vom Typ `measurer` lief. Er meldet als Modell Sonnet 5.6 (`claude-sonnet-5-6`); die Arbeitsweise nennt Sonnet 5.5. Die Denkstufe ließ sich nicht ablesen. Siehe L-5 |
+| K2 Arbeitsverzeichnis auf Stand der Stufe | ja. Eigenes Verzeichnis unter `.claude/worktrees/`, auf `ec0929d`, dem Stand des Stufen-Zweigs beim Start |
+| K3 Pull Request | ja. Pull Request Nr. 1 (`ap/v0.1a/00-start`) angelegt, mit `git merge --no-ff` und Hochladen zusammengeführt (`4de72e7`); GitHub zeigt ihn als zusammengeführt |
 | K4 Ereignisse der Läufe | offen; Probe am Pull Request von AP1 |
 | K5 Schutzvorrichtungen | ja: `git push --dry-run origin main` wurde blockiert. Das Einblenden des Stands hat beim Start der Sitzung funktioniert; nach der ersten Zusammenfassung wird es noch einmal geprüft |
 | K6 Repository vollständig | ja (`git rev-parse --is-shallow-repository` ergibt `false`) |
-| K7 Manager startet Agenten | offen; Probe vor AP10 |
+| K7 Manager startet Agenten | nein. Ein Agent vom Typ `manager` (Fable 5.2) hat kein Werkzeug, um Agenten zu starten. Ausweichweg für AP10: siehe L-4 |
 
 Sitzung: Modell Fable 5.2 (`claude-fable-5-2`), Denkstufe `xhigh`, Modus „Auto“. Zusatz-Guthaben wird nicht benutzt (Abfrage der Sitzung am 21.12.).
 

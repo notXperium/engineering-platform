@@ -6,3 +6,7 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 21.12. 20:44 Stufe begonnen, Zweig `stufe-v0.1a` vom Hauptzweig (`6f4b44a`) angelegt
 - 21.12. 20:50 Stand, Messwerte und Verlauf angelegt (`ec0929d`). Etiketten `voll` und `regeln` bei GitHub angelegt
 - 21.12. 20:52 Proben K1 und K2 gestartet (Mess-Agent). Probe K3: Diese Zeilen kommen als Pull Request `ap/v0.1a/00-start`
+- 21.12. 20:55 Probe K1 und K2 bestanden: Mess-Agent lief (Sonnet 5.6), eigenes Arbeitsverzeichnis auf dem Stand des Stufen-Zweigs
+- 21.12. 20:58 Probe K3 bestanden: Pull Request Nr. 1 zusammengeführt (`4de72e7`)
+- 21.12. 21:02 Probe K7: Ein Manager-Agent kann keine Agenten starten. AP10 läuft auf dem Ausweichweg (L-4)
+- 21.12. 21:05 Auftrag für AP1 geschrieben. Plan dem Nutzer gezeigt; warte auf sein Ja
