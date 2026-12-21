@@ -94,3 +94,72 @@ Selbst ausgeführt auf `9a862ab`: `pnpm check` 8 Schritte ok (10,6 s); `pnpm tes
 - Das Fenster auf Mac und Windows als Bild: nur der Text aus den Protokollen. Die heruntergeladenen Dateien der Testversion habe ich nicht geöffnet.
 - `pnpm app:dev`, ein privates Repository bei `ci-cost`, Pull Requests mit mehr als 3.000 Dateien.
 - Auf dem Rechner der Sitzung lief die Anwendung ohne Prozess-Sandbox (`--no-sandbox`, Administrator); mit Sandbox nur in den Läufen bei GitHub.
+
+---
+
+# Nachtrag zur Prüfung AP1 Fundament, Runde 1
+
+Abgelegt von der leitenden Sitzung am 21.12.2026, im Wortlaut des Prüf-Agenten (derselbe Agent, fortgesetzt; zusammen mit der ersten Prüfung 333.372 Tokens, diese Runde 12,7 Minuten). Was die Leitung zu den neuen Befunden entschieden hat, steht in `ap01-auftrag.md`, Abschnitt „Korrektur, Runde 2“.
+
+Geprüft: `40c0b90` im Zweig `ap/v0.1a/01-fundament` (Code zuletzt `be72976`), verglichen mit `9a862ab` und mit `origin/stufe-v0.1a` (enthalten bei `c3aad71`). Modell: Fable 5.2 (`claude-fable-5-2`), Denkstufe nicht ablesbar. `$W` = `/home/user/engineering-platform/.claude/worktrees/agent-a86ffd0c123d2a5fa`; Arbeitsverzeichnis am Ende sauber, HEAD `40c0b90`.
+
+## 1. Urteil
+
+**Nicht bestanden.** Alle Befunde bis auf einen sind zu, die Gegenproben scheitern jetzt, wie sie sollen, und nichts Bestehendes wurde entwertet. Offen ist Befund 3: Die neue Ausnahme in `lint.ts` lässt drei Schreibweisen durch, eine davon hat der alte Stand noch gemeldet (neuer Befund A, eine Zeile zu beheben).
+
+Selbst ausgeführt auf `40c0b90`: `pnpm check` 8 Schritte ok; `pnpm test` 17 Dateien, 309 Tests, dazu 24 und 52 bestanden; `pnpm app:build`, `pnpm app:self-test` (SELF-TEST-OK), `pnpm test:app` 9 Tests. Stimmt mit dem Bericht. Lauf 50913023224 auf `40c0b90`: drei Aufträge grün.
+
+## 2. Befunde der ersten Prüfung
+
+| Befund | Stand | Wie geprüft |
+| --- | --- | --- |
+| 1 | zu | Dieselbe Probe (`it.skip`, `describe.skipIf` in `packages/testing/src/`): Lint meldet drei Stellen. Variante in einer Datei `…/testing/src/x.config.ts` mit umbenanntem Import: Lint schweigt (Zeile 101-105 schaltet die Regel für `*.config.ts` ab), die Sperre beim Ausführen fängt es |
+| 2 | zu | `.mts` in `ui` und `core`, dazu `.jsx`: „Source files end in .ts or .tsx“ |
+| 3 | **offen** | Die alte Probe (Umbruch nach `/* eslint`) wird gemeldet. Drei Varianten gehen durch: neuer Befund A |
+| 4 | zu | Absichtlich falsche Tests an fünf Orten (`src/renderer/x.test.tsx`, `e2e/flows/`, `apps/desktop/`, `apps/desktop/test/`, `packages/ui/`): jeder steht in genau einem der beiden Läufe und in `tsconfig/test.json` |
+| 5 | zu | Gegenprobe wiederholt: ohne weitere Seiten scheitert „include those on the second page“, ohne alten Namen „include the old name of a renamed file“ |
+| 6 | zu | `host` bindet `store` mit `node:fs` ein: Typprüfung ok. `process` in `core` und `protocol` scheitert weiter |
+| 7 | zu | Relativer Pfad, Pfad über `node_modules/@platform/ui/src/…` und `@platform/ui/src/…` beim Namen: alle drei scheitern |
+| 8 | zu | Fenster bindet `core/engine` und `host` ein: `window-imports-only-what-it-may`. `testing` bindet `react` ein: scheitert |
+| 9 | zu, durch die Sperre | Lint meldet den umbenannten Import weiter nicht; Vitest endet mit 1 und nennt „did not run“ für `skipIf`, `todo` und `it('name')` ohne Funktion |
+| 10 | zu, mit Rest | `globalThis.Date.now()` und `globalThis.Math.random()` gemeldet. Rest: neuer Befund E |
+| 11 | zu, mit Rest | `{'Hello world'}` gemeldet. Rest: neuer Befund E |
+| 12 | zu | `workflows.test.ts` scheitert ohne `always()` und ohne `shell: bash`. Im Lauf der Leitung gelesen: abgebrochener Lauf 50914171860 führt das Aufräumen aus (`BUILD: cancelled`, `TAG: testversion-2`); danach gibt es nur den Entwurf `testversion-3` |
+| 14 | zu | `host` darf `node:*`: „host/src/x.ts may not import node:fs“ scheitert. Für `protocol` und Zod wie entschieden kein Beispiel |
+| 15 | zu | `protectedAmong`: `tools/handmodell-check/`, `apps/desktop/scripts/`, `packages/core/CLAUDE.md`, `.mcp.json` geschützt, auch die neuen `tools/checks/app-tests.config.ts` und `every-test-runs.ts` |
+| 16 | zu | Lauf 50914332152 der Leitung, Mac: `Platform.app/Contents/MacOS/Platform`, SELF-TEST-OK; Windows: `…\Programs\platform\platform.exe`, SELF-TEST-OK. Linux hier: `linux-unpacked/platform` |
+| 17 | zu | Ohne die Prüfung auf 1.000 scheitert „fails if one day has more runs than GitHub serves“. Live: 24 Läufe, gleich der Zahl von GitHub für den Monat; 32/18/20 Minuten, 1,61 US-Dollar, nachgerechnet |
+| 19 | zu | `apps/desktop/src/main` bindet `vite` ein: `shipped-code-uses-only-dependencies`. Liste nach dem Bau: 9 Pakete wie zuvor |
+
+Zu Punkt 2 der Bitte (wurde etwas gelockert?): `eslint.config.mjs`, `.dependency-cruiser.mjs`, `tsconfig/` und beide Einstellungen von Vitest gelesen und mit dem alten Stand verglichen: keine Regel entfernt, außer der Stelle in Befund A. Gegenproben wiederholt, alle scheitern: `core` darf `node:*`; `no-explicit-any` aus; Preis für macOS; Zeitgrenze entfernt; `pull_request_target`; Name an zweiter Stelle. Neue Wächter gegengeprüft, alle scheitern: Sperre aus `vitest.config.ts` entfernt; `app-tests.config.ts` nur oberste Ebene; Fenster darf `host`; Verbot von `.mts` entfernt.
+
+Zu Punkt 3 (geänderte Tests): Stimmt. In `imports.test.ts` ist kein Beispiel entfallen; vier Zeilen sind durch Obermengen ersetzt, Importe zwischen Paketen nennen jetzt den Namen (182 statt 149 Tests). `check.test.ts`, `workflows.test.ts`, `ci-cost.test.ts`, `protected-files.test.ts` sind nur erweitert; `allowed-disable.ts` ist unverändert umbenannt.
+
+## 3. Neue Befunde
+
+| Nr. | Stufe | Ort | Befund | Beleg |
+| --- | --- | --- | --- | --- |
+| A | muss | `$W/tools/checks/lint.ts:8-9` | Die Ausnahme `allowedSetting` sucht `eslint-disable-line … -- …` irgendwo im Rest der Zeile, nicht am Anfang der Anweisung. Wer die Worte in die Begründung schreibt, schaltet beliebige Regeln ab. Die erste Schreibweise hat der alte Stand gemeldet. Abhilfe: die Anweisung selbst prüfen, am Anfang verankert, mit Regelname vor dem ersten ` -- ` | Drei Proben in `packages/ui/src/` mit `any`, `pnpm check` ohne Meldung: (1) `/* eslint @typescript-eslint/no-explicit-any: off -- eslint-disable-line a -- b */`; (2) `/* eslint-disable -- eslint-disable-line a -- b */` für die ganze Datei; (3) `// eslint-disable-next-line -- a reason -- and more` ohne Regelname |
+| B | sollte | `$W/.dependency-cruiser.mjs:197` | `only-testing-uses-tools` trifft jeden Pfad mit `/tools/`, auch einen Ordner `tools` im eigenen Paket. Das steht AP7 und AP9 im Weg. Abhilfe: `^tools/` | Probe: `packages/ui/src/x.ts` bindet `./tools/select.ts` ein: `error only-testing-uses-tools` |
+| C | sollte | `$W/eslint.config.mjs:127-145`, `$W/tsconfig/node.json:10` | Seit `host` mit den Node-Typen geprüft wird, sind dort Namen erreichbar, die vorher unbekannt waren und nicht auf der Verbotsliste stehen: Netz, Zufall, Zeitgeber | Probe in `packages/host/src/`: `new WebSocket(…)`, `crypto.randomUUID()`, `AbortSignal.timeout(10)`, `performance.now()`: `pnpm check` ohne Meldung |
+| D | sollte | `$W/tools/checks/every-test-runs.ts:8`, `$W/apps/desktop/package.json:15` | Die Sperre ist ein Reporter. `--reporter=…` auf der Befehlszeile ersetzt ihn. Das Skript `test:app` steht nicht auf der Schutzliste | Probe: `vitest run --reporter=dot` mit drei abgeschalteten Tests endet mit 0 |
+| E | sollte | `$W/eslint.config.mjs:27-37` und `:121-124` | Reste zu 11 und 10: Text in einer Bedingung oder Verkettung und Zufall über einen zweiten Namen gehen durch | `{isOpen ? 'Close' : 'Open'}`, `{'Hello ' + name}`, `title={isOpen ? 'Close it' : 'Open it'}`; `const numbers = Math; numbers.random()` in `core`: ohne Meldung |
+| F | sollte | `$W/docs/plan/v0.1a/ap01-bericht.md:192` gegen `:190` | Der Bericht nennt noch die begründete Ausnahme für `.skip`. Seit der Sperre gibt es keine. Für Tests, die nur auf einem System gelten (AP5, Punkt 7), fehlt ein erlaubter Weg; der nächstliegende, `if (…) it(…)`, ist für Lint und Sperre unsichtbar | Probe: `if (1 + 1 !== 2) { it(…) }` und `it.each([])(…)`: Lint ok, Vitest „1 passed“, Rückgabewert 0 |
+| G | sollte | `$W/tools/checks/lint.ts:8` | Ein gewöhnlicher Kommentar, der mit „eslint“ beginnt, gilt als Einstellung. Laut, nicht still | `// eslint is strict about this export …`: „settings for ESLint in a file“ |
+
+Zu Punkt 4 (strenger als verlangt): nichts davon ist falsch.
+
+- **Fensterregel für `src/shared`:** richtig. Folge für AP6: Was Hauptprozess und Dienst teilen und Node, Electron oder Typen aus `host` braucht, kann nicht dort liegen; ein neuer Ordner braucht einen Platz in `tsconfig/` und damit das Etikett `regeln`.
+- **`host` ohne Zeitgeber, `console`, `process`:** passt zu `04-code-aufbau.md`, Abschnitt 3; AP6b braucht dann für alles Zeitgesteuerte einen Zugang von außen. Die Liste ist unvollständig (Befund C).
+- **`/* eslint-disable */` für eine ganze Datei:** Das Verbot ist richtig, greift aber nicht sicher (Befund A, Probe 2).
+
+Zu Punkt 5 (Sperre beim Ausführen): Sie greift in `pnpm test` (Probe über eine gemeinsame Testreihe: Rückgabewert 1) und in `pnpm test:app` (Probe `apps/desktop/e2e/x.test.ts` mit `skipIf`: „did not run“, Rückgabewert 1). Wege daran vorbei außer `-t`: `--reporter` (Befund D), dazu jede Auswahl auf der Befehlszeile (Dateiname, `--shard`, `--exclude`), und Tests, die gar nicht erst angemeldet werden (Befund F).
+
+## 4. Nicht geprüft
+
+- Den Bau der Testversion habe ich nicht ausgelöst; zu 12 und 16 nur den Ablauf und die Protokolle der beiden Läufe der Leitung gelesen. Die Dateien des Entwurfs habe ich nicht geöffnet.
+- Scheitern des Auflistens im Aufräumen (`pipefail`): nur durch den Test auf die Zeile `shell: bash` belegt, nicht im Lauf gesehen.
+- Ordner der Nutzerdaten auf Mac und Windows (Tabelle „Namen“ im Bericht): nicht gesehen, nur Linux.
+- `ci-cost` mit einem privaten Repository und mit wirklich mehr als 1.000 Läufen: nur gegen den nachgestellten Ersatz im Test.
+- Befunde 13 und 18: wie entschieden nicht erneut geprüft.
+- Ob die festen Commits der beiden Aktionen zu den genannten Versionen gehören: weiter kein Zugang zu fremden Repositories.
