@@ -114,6 +114,7 @@
   --size-table-header-height: 28px;
   --size-table-column-width: 160px;
   --size-table-column-min-width: 56px;
+  --size-table-group-indent: 24px;
   --size-topbar-height: 40px;
   --size-topbar-inset-mac: 76px;
   --size-topbar-inset-windows: 138px;
@@ -156,6 +157,7 @@
   --size-progress-height: 4px;
   --size-popover-width: 280px;
   --size-banner-min-height: 32px;
+  --size-tree-indent: 16px;
   --radius-none: 0px;
   --radius-sm: 2px;
   --radius-md: 4px;

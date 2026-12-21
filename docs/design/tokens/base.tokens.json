@@ -915,6 +915,14 @@
           "unit": "px"
         },
         "$description": "Kleinste Breite einer Spalte"
+      },
+      "group-indent": {
+        "$type": "dimension",
+        "$description": "Einzug der Zeilen unter einer Gruppe",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        }
       }
     },
     "topbar": {
@@ -1291,6 +1299,16 @@
         "$description": "Kleinste Höhe eines Hinweisbands",
         "$value": {
           "value": 32,
+          "unit": "px"
+        }
+      }
+    },
+    "tree": {
+      "indent": {
+        "$type": "dimension",
+        "$description": "Einzug je Ebene im Strukturbaum",
+        "$value": {
+          "value": 16,
           "unit": "px"
         }
       }

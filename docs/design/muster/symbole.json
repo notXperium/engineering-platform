@@ -63,5 +63,10 @@
  "variant": "branch",
  "unplaced": "undefined",
  "expand": "row--expand",
- "collapse": "row--collapse"
+ "collapse": "row--collapse",
+ "sort-up": "arrow--up",
+ "sort-down": "arrow--down",
+ "columns": "column",
+ "grip": "draggable",
+ "group": "list--boxes"
 }

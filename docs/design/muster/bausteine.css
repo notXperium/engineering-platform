@@ -366,3 +366,59 @@
 /* Zeile in einer kurzen Liste, etwa im Popover hinter einer zusammengefassten Linie */
 .list-row { display: flex; align-items: center; gap: var(--space-5); height: var(--size-row-md); white-space: nowrap; min-width: 0; }
 .list-row > .objref { flex: none; }
+
+/* ================================================================== Gruppe 4: Tabelle und Strukturbaum */
+
+/* Tabelle (I1). Jede Liste der Anwendung ist diese Tabelle. Die Spaltenbreiten stehen in --table-columns. */
+.table { display: flex; flex-direction: column; min-width: 0; background: var(--color-surface-content); }
+.table__head, .table__row { display: grid; grid-template-columns: var(--table-columns); align-items: stretch; }
+.table__head { height: var(--size-table-header-height); background: var(--color-surface-header); border-bottom: var(--border-width-thin) solid var(--color-border-default); font: var(--text-table-header); color: var(--color-text-muted); }
+.table__row { position: relative; height: var(--size-table-row-height); border-bottom: var(--border-width-thin) solid var(--color-border-subtle); }
+.table__cell { display: flex; align-items: center; gap: var(--space-3); min-width: 0; padding: 0 var(--space-4); white-space: nowrap; overflow: hidden; }
+.table__cell > .ellipsis, .table__cell > .objref { flex: 0 1 auto; }
+.table__cell--number { justify-content: flex-end; }
+.table__cell .tag { flex: none; }
+.table__unit, .table__more { color: var(--color-text-muted); }
+/* Kopf einer Spalte (I2, I4) */
+.table__head .table__cell { position: relative; gap: var(--space-2); overflow: visible; }
+.ui .table__head .table__cell:hover, .ui .table__head .table__cell.is-hover { background: var(--color-state-hover); color: var(--color-text-default); }
+.table__head .table__cell--sorted { color: var(--color-text-default); }
+.table__head .icon { color: inherit; }
+.table__resize { position: absolute; right: calc(-0.5 * var(--size-handle-width)); top: 0; bottom: 0; width: var(--size-handle-width); cursor: col-resize; z-index: var(--z-sticky); }
+.ui .table__resize:hover::after, .ui .table__resize.is-hover::after { content: ""; position: absolute; top: 0; bottom: 0; left: 50%; width: var(--border-width-thick); margin-left: calc(-0.5 * var(--border-width-thick)); background: var(--color-accent-default); }
+/* Zustände der Zeile und der Zelle (I5) */
+.ui .table__row:hover, .ui .table__row.is-hover { background: var(--color-state-hover); }
+.ui .table__row--selected, .ui .table__row--selected:hover { background: var(--color-state-selected); box-shadow: inset var(--border-width-thick) 0 0 var(--color-accent-default); }
+.ui .table__row--selected-inactive, .ui .table__row--selected-inactive:hover { background: var(--color-state-selected-inactive); box-shadow: none; }
+.ui .table__cell--focus { outline: var(--border-width-thick) solid var(--color-state-focus); outline-offset: calc(-1 * var(--border-width-thick)); }
+.ui .table__cell--editing { padding: 0; background: var(--color-surface-content); outline: var(--border-width-thick) solid var(--color-state-focus); outline-offset: calc(-1 * var(--border-width-thick)); }
+.ui .table__cell--error { outline: var(--border-width-thick) solid var(--color-tone-negative-border); outline-offset: calc(-1 * var(--border-width-thick)); }
+.table__editor { width: 100%; height: 100%; border: 0; margin: 0; padding: 0 var(--space-4); background: none; font: inherit; color: inherit; outline: none; }
+.table__cell-message { position: absolute; top: 100%; z-index: var(--z-popover); margin-top: var(--space-1); display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) var(--space-4); font: var(--text-small); color: var(--color-tone-negative-fg); background: var(--color-surface-raised); border: var(--border-width-thin) solid var(--color-tone-negative-border); border-radius: var(--radius-sm); box-shadow: var(--shadow-menu); white-space: nowrap; }
+/* Gruppe (I3) und die Zeile für ein neues Objekt (I6) */
+.table__row--group { display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-4) 0 var(--space-2); background: var(--color-surface-header); white-space: nowrap; }
+.table__row--group .icon { color: var(--color-text-muted); }
+.table__group-title { font-weight: var(--font-weight-semibold); }
+.table__row--in-group .table__cell:first-child { padding-left: var(--size-table-group-indent); }
+.table__row--new { display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-4); color: var(--color-text-muted); border-bottom: 0; }
+.table__row--new .icon { color: inherit; }
+
+/* Filter-Marke (I2): eine Bedingung, mit Kreuz zum Entfernen */
+.chip { display: inline-flex; align-items: center; gap: var(--space-3); height: var(--size-control-sm); padding: 0 var(--space-2) 0 var(--space-4); border: var(--border-width-thin) solid var(--color-border-control); border-radius: var(--radius-sm); background: var(--color-surface-content); white-space: nowrap; flex: none; }
+.chip__field, .chip__op { color: var(--color-text-muted); }
+.chip__remove { display: grid; place-items: center; color: var(--color-text-muted); border-radius: var(--radius-sm); }
+.ui .chip:hover, .ui .chip.is-hover { border-color: var(--color-border-strong); }
+
+/* Zeile in einem Popover mit Ziehgriff, etwa bei der Wahl der Spalten (I4) */
+.pick-row { display: flex; align-items: center; gap: var(--space-4); height: var(--size-row-md); white-space: nowrap; }
+.pick-row > .icon { color: var(--color-text-muted); cursor: grab; }
+
+/* Strukturbaum (I9). Der Einzug je Ebene steht in --tree-level. */
+.tree { display: flex; flex-direction: column; min-width: 0; }
+.tree__row { display: flex; align-items: center; gap: var(--space-3); height: var(--size-row-md); padding: 0 var(--space-4) 0 calc(var(--space-2) + var(--tree-level, 0) * var(--size-tree-indent)); white-space: nowrap; min-width: 0; }
+.tree__toggle { display: grid; place-items: center; width: var(--size-icon-md); height: var(--size-icon-md); color: var(--color-text-muted); flex: none; }
+.tree__count { margin-left: auto; padding-left: var(--space-4); font: var(--text-small); color: var(--color-text-muted); }
+.ui .tree__row:hover, .ui .tree__row.is-hover { background: var(--color-state-hover); }
+.ui .tree__row--selected, .ui .tree__row--selected:hover { background: var(--color-state-selected); box-shadow: inset var(--border-width-thick) 0 0 var(--color-accent-default); }
+.ui .tree__row--drop-target, .ui .tree__row--drop-target:hover { background: var(--color-state-drop-target); outline: var(--border-width-thin) dashed var(--color-accent-default); outline-offset: calc(-1 * var(--border-width-thin)); }
+.tree__row--dragging { opacity: var(--graph-search-dim-opacity); }
