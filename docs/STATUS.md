@@ -1,16 +1,16 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 21.12.2026, 22:06 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 21.12.2026, 22:25 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
 ## Kurz
 
-**0 von 13 Arbeitspaketen sind fertig.** Du hast dem Plan am 21.12.2026 zugestimmt. Das erste Arbeitspaket ist gebaut und geprüft; der Bau-Agent schließt gerade Lücken in den Schutzregeln, die der Prüf-Agent gefunden hat (Korrekturrunde 1).
+**0 von 13 Arbeitspaketen sind fertig.** Du hast dem Plan am 21.12.2026 zugestimmt. Das erste Arbeitspaket ist gebaut und geprüft. Der Bau-Agent hat die Lücken in den Schutzregeln geschlossen, die der Prüf-Agent gefunden hat (Korrekturrunde 1); jetzt wird nachgeprüft.
 
 | Arbeitspaket | In einem Satz | Stand |
 | --- | --- | --- |
-| AP1 Fundament | Das leere Gerüst, die automatischen Tests, der Bau der Testversion | in Korrektur (Runde 1) |
+| AP1 Fundament | Das leere Gerüst, die automatischen Tests, der Bau der Testversion | Korrektur gebaut, wird nachgeprüft |
 | AP2 Kern: Modell | Das Datenmodell als Code | als Nächstes |
 | AP3 Kern: Befehle | Jede Änderung als Befehl, mit Rückgängig | wartet |
 | AP5 Speicher | Das Projekt sicher auf der Platte | wartet |
@@ -38,7 +38,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 ## Nächster Schritt
 
-1. AP1 ist in Korrektur, Runde 1 (seit 21.12., 22:06 UTC). Der Prüfbericht liegt in `docs/plan/v0.1a/ap01-pruefung.md` (Urteil „nicht bestanden“: Architektur eingehalten, Abnahmepunkte belegt, aber fünf Lücken in den Schutzregeln, Stufe „muss“). Was behoben wird, steht in `ap01-auftrag.md`, „Korrektur, Runde 1“. Der Bau-Agent `a47ecdced74bc0803` wurde fortgesetzt. Wenn er fertig meldet: Eingangskontrolle auf dem neuen Commit; den Prüf-Agenten `a86ffd0c123d2a5fa` fortsetzen (er prüft nur die Befunde nach; die Korrektur berührt aber viele Regeln, also mit der Bitte, seine Proben zu wiederholen); eigene Stichprobe; Testversion neu bauen (prüft die Befunde 12 und 16: Name `Platform.app` im Archiv); voller Lauf grün auf dem Stand, der zusammengeführt wird; zusammenführen; Messwerte; Meldung an den Nutzer mit L-1, L-2, L-11 bis L-13.
+1. AP1, Runde 1: Der Bau-Agent hat am 21.12. um 22:23 UTC fertig gemeldet (Commit `40c0b90`, Code `be72976`, enthält `stufe-v0.1a` bei `c3aad71`). Eingangskontrolle der Leitung um 22:25 UTC bestanden: `pnpm check` sauber (9,9 s), `pnpm test` sauber (309 Tests, dazu 24 und 52; 28,1 s); 50 Dateien außerhalb von `docs/` geändert, alle im erlaubten Bereich; fünf bestehende Testdateien erweitert, in `imports.test.ts` nennen erlaubte Importe jetzt den Paketnamen statt eines relativen Pfads (Folge von Befund 7, im Bericht begründet). Es laufen: die Nachprüfung durch den Prüf-Agenten `a86ffd0c123d2a5fa` (fortgesetzt) und der neue Bau der Testversion (prüft die Befunde 12 und 16). Danach: Prüfbericht ergänzen, eigene Stichprobe, voller Lauf auf dem Stand, der zusammengeführt wird (der Zweig enthält den Stufen-Zweig; kommen nur Dokumente dazu, gilt der Lauf), zusammenführen, Messwerte, Meldung an den Nutzer mit L-1, L-2, L-11 bis L-13 und dem Hinweis, dass die Testversion jetzt eine neue Nummer hat. Aus dem Bericht noch in `04-code-aufbau.md`, Abschnitt 3, nachzutragen: Fensterregel gilt auch für `apps/desktop/src/shared`; ausgelieferter Code bindet nur `dependencies` ein; Quelldateien enden auf `.ts` oder `.tsx`; `host` bekommt Zeitgeber, `console` und `process` nur über einen Zugang von außen.
 2. Skizzen: Es gilt Entscheidung Nr. 87. Die Skizzen 1 bis 3 liegen in `docs/skizzen/v0.1a/` und sind die Vorlage für AP7 und AP8. Beim Schreiben der Aufträge für AP9, AP10 und AP11 den Bildschirm gegen `docs/design.md` und die Musterseiten prüfen; nur wenn etwas fehlt, eine Skizze anfertigen lassen und dem Nutzer das Neue zeigen.
 3. Währenddessen: den Auftrag für AP2 vorbereiten (`docs/plan/v0.1a/ap02-auftrag.md`); die Aufträge für die Skizzen 4 bis 6 in `skizzen-auftrag.md` ergänzen. Dem Nutzer die Änderungen an der Architektur (L-6, L-7) kurz melden.
 4. Wenn AP1 fertig meldet: Eingangskontrolle, Prüf-Agent, eigene Stichprobe, Probe-Pull-Requests für die Abnahmepunkte 6 und 8, Testversion über den Zweig `testversion`, dann zusammenführen und dem Nutzer die erste Testversion anbieten.
@@ -47,7 +47,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 | AP | Zustand | Zweig | Letzter Commit | Pull Request | Agent (Kennung) | Modell | Runde | Abnahmepunkte | Zusammengeführt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | in Korrektur (Runde 1) seit 21.12., 22:06 UTC (im Bau 20:59 bis 21:40, in Prüfung 21:42 bis 22:02 UTC) | `ap/v0.1a/01-fundament` | `9a862ab` (Code: `ed1d259`) | Nr. 2, Etiketten `regeln` und `voll` | Bau: `a47ecdced74bc0803`; Prüfung: `a86ffd0c123d2a5fa` | Bau: Opus 5.6 (`claude-opus-5-6`), `high`; Prüfung: Fable 5.2, `high` | 1 | laut Bericht: 1, 2, 3, 5, 7, 9, 10 erfüllt. Von der Leitung selbst belegt: 4, 6, 8 und 10. Prüf-Agent: alle zehn im Wortlaut belegt, 5 Befunde „muss“, 14 „sollte“ (davon 0 Verstöße gegen die Architektur) | – |
+| 1 | in Prüfung (Nachprüfung der Runde 1) seit 21.12., 22:25 UTC; in Korrektur seit 22:06 UTC (im Bau 20:59 bis 21:40, in Prüfung 21:42 bis 22:02 UTC) | `ap/v0.1a/01-fundament` | `40c0b90` (Code: `be72976`) | Nr. 2, Etiketten `regeln` und `voll` | Bau: `a47ecdced74bc0803`; Prüfung: `a86ffd0c123d2a5fa` | Bau: Opus 5.6 (`claude-opus-5-6`), `high`; Prüfung: Fable 5.2, `high` | 1 | laut Bericht: 1, 2, 3, 5, 7, 9, 10 erfüllt. Von der Leitung selbst belegt: 4, 6, 8 und 10. Prüf-Agent: alle zehn im Wortlaut belegt, 5 Befunde „muss“, 14 „sollte“ (davon 0 Verstöße gegen die Architektur) | – |
 | 2 bis 12 (6a und 6b getrennt) | geplant | – | – | – | – | – | – | – | – |
 
 ## Eingangskontrolle AP1 (21.12., 21:42 UTC, Prüfstand auf `9a862ab`)
