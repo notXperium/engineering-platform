@@ -1,0 +1,23 @@
+{
+  "name": "@platform/host",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@platform/artifacts": "workspace:*",
+    "@platform/core": "workspace:*",
+    "@platform/extension-api": "workspace:*",
+    "@platform/module-architecture": "workspace:*",
+    "@platform/module-kernel": "workspace:*",
+    "@platform/module-requirements": "workspace:*",
+    "@platform/protocol": "workspace:*",
+    "@platform/store": "workspace:*",
+    "@platform/vcs": "workspace:*"
+  },
+  "devDependencies": {
+    "@platform/testing": "workspace:*"
+  }
+}

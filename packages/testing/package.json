@@ -1,0 +1,15 @@
+{
+  "name": "@platform/testing",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@platform/core": "workspace:*",
+    "@platform/protocol": "workspace:*",
+    "@platform/store": "workspace:*",
+    "handmodell-check": "workspace:*"
+  }
+}

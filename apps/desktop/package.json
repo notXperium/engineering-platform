@@ -1,0 +1,34 @@
+{
+  "name": "@platform/desktop",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Desktop shell",
+  "type": "module",
+  "main": "./out/main/index.js",
+  "scripts": {
+    "dev": "electron-vite dev",
+    "build": "electron-vite build && node scripts/third-party-notices.ts",
+    "package": "pnpm run build && electron-builder --config electron-builder.config.mjs --publish never",
+    "package:test": "pnpm run package --dir -c.electronFuses.enableNodeCliInspectArguments=true",
+    "self-test": "node scripts/with-display.ts node scripts/self-test.ts",
+    "installer-test": "node scripts/installer-test.ts",
+    "test:app": "node scripts/with-display.ts vitest run --config ../../tools/checks/app-tests.config.ts"
+  },
+  "devDependencies": {
+    "@platform/core": "workspace:*",
+    "@platform/extension-api": "workspace:*",
+    "@platform/host": "workspace:*",
+    "@platform/module-architecture": "workspace:*",
+    "@platform/module-kernel": "workspace:*",
+    "@platform/module-requirements": "workspace:*",
+    "@platform/protocol": "workspace:*",
+    "@platform/texts": "workspace:*",
+    "@platform/ui": "workspace:*",
+    "@vitejs/plugin-react": "6.3.1",
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0",
+    "electron-vite": "6.0.0",
+    "playwright": "1.66.1",
+    "vite": "8.4.4"
+  }
+}

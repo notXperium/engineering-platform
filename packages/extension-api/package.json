@@ -1,0 +1,18 @@
+{
+  "name": "@platform/extension-api",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    "./model": "./src/model/index.ts",
+    "./engine": "./src/engine/index.ts",
+    "./ui": "./src/ui/index.ts",
+    "./host": "./src/host/index.ts"
+  },
+  "dependencies": {
+    "@platform/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.4"
+  }
+}

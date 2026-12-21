@@ -1,0 +1,20 @@
+// Code without surroundings: no Node, no browser. Clock, timers and network are
+// not even known here.
+{
+  "extends": "./base.json",
+  "compilerOptions": { "lib": ["ES2024"], "types": [] },
+  "include": [
+    "../packages/core/src",
+    "../packages/protocol/src",
+    "../packages/extension-api/src/model",
+    "../packages/extension-api/src/engine",
+    "../packages/extension-api/src/host",
+    "../packages/texts/src",
+    "../packages/modules/*/src/model",
+    "../packages/modules/*/src/engine",
+    "../packages/integrations/*/src/model",
+    "../packages/integrations/*/src/engine",
+    "../packages/integrations/*/src/host"
+  ],
+  "exclude": ["../**/*.test.ts", "../**/*.test.tsx"]
+}
