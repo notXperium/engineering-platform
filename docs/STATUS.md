@@ -1,17 +1,17 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 21.12.2026, 23:09 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 21.12.2026, 23:41 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
 ## Kurz
 
-**1 von 13 Arbeitspaketen ist fertig.** Du hast dem Plan am 21.12.2026 zugestimmt. Das Fundament steht, das zweite Arbeitspaket wird gebaut.
+**1 von 13 Arbeitspaketen ist fertig.** Du hast dem Plan am 21.12.2026 zugestimmt. Das Fundament steht, das zweite Arbeitspaket ist gebaut und wird geprüft.
 
 | Arbeitspaket | In einem Satz | Stand |
 | --- | --- | --- |
 | AP1 Fundament | Das leere Gerüst, die automatischen Tests, der Bau der Testversion | **fertig** (21.12.) |
-| AP2 Kern: Modell | Das Datenmodell als Code | wird gebaut |
+| AP2 Kern: Modell | Das Datenmodell als Code | gebaut, wird geprüft |
 | AP3 Kern: Befehle | Jede Änderung als Befehl, mit Rückgängig | wartet |
 | AP5 Speicher | Das Projekt sicher auf der Platte | wartet |
 | AP4 Module | Elemente, Schnittstellen, Anforderungen, Notizen als Befehle | wartet |
@@ -38,7 +38,8 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 ## Nächster Schritt
 
-1. AP2 „Kern: Modell“ läuft (Bau-Agent, Opus, `high`). Auftrag: `docs/plan/v0.1a/ap02-auftrag.md`. Pull Request Nr. 4 ist angelegt (21.12., 23:09 UTC), ohne Etikett: AP2 ändert keine geschützten Dateien; `voll` kommt erst für den vollen Lauf vor dem Zusammenführen. Die Benachrichtigung ist eingeschaltet. Wenn er fertig meldet: Eingangskontrolle, Prüf-Agent (neu starten, nicht den von AP1), Prüfbericht als `ap02-pruefung.md`, eigene Stichprobe, wenn nötig Korrektur, voller Lauf, zusammenführen, Messwerte, Meldung.
+1. AP2 „Kern: Modell“ ist gebaut (gemeldet am 21.12. um 23:39 UTC, Commit `a7f463c`, Code `a1cb1d9`; Bau-Agent 370.896 Tokens, 35,7 Minuten). Eingangskontrolle der Leitung um 23:41 UTC bestanden: `pnpm install --frozen-lockfile` sauber; `pnpm check` sauber (13,3 s); `pnpm test` sauber (531 Tests, dazu 24 und 52; 36,6 s); 196 Dateien, davon 150 Probedateien, alle im erlaubten Bereich (`packages/core/src/model`, `ports`, in `engine` nur der Rahmen für Migrationen, `packages/testing`); `packages/core/package.json` bekam `@platform/testing` als Abhängigkeit für Tests (im Bericht genannt), dadurch änderte sich das Lockfile; kein bestehender Test geändert; Bericht vollständig. Der Prüf-Agent läuft. Danach: Prüfbericht als `ap02-pruefung.md`, eigene Stichprobe, Korrektur (mindestens die Regel zum Wurzelelement, siehe unten), voller Lauf mit Etikett `voll`, zusammenführen, Messwerte, Meldung mit Hochrechnung.
+   Aus dem Bericht von AP2, von der Leitung zu erledigen: (a) Entscheidung zur `id` des Wurzelelements in zwei Dateien (L-14, unten) in `01-datenschema.md` nachtragen und von AP2 bauen lassen; (b) Datentyp `phase` in `01-datenschema.md`, Abschnitt 12, ergänzen; (c) die neuen Fälle beim Lesen (Verknüpfung mit sich selbst, Verknüpfung, die dem Wurzelelement ein übergeordnetes Element gibt, Zahlen und Tiefen, die sich nicht unverändert halten lassen, unbekannte Datendatei, Kreise auch in `runs-on` und `derives-from`) in `01-datenschema.md`, Abschnitt 3, und `03-module.md`, Abschnitt 2, nachtragen; (d) Längengrenze von `string`: Das Prüfwerkzeug der Stufe 0 begrenzt auf 500 Zeichen, das Dokument nennt keine Grenze, der Kern folgt dem Dokument; im Dokument festhalten. Offen bis zum Prüfbericht: doppelter Schlüssel in einer Zeile (der erste Wert geht ohne Befund verloren).
 2. Die Aufträge für AP3 (`ap03-auftrag.md`) und AP5 (`ap05-auftrag.md`) liegen als Entwurf vor (21.12., 23:08 UTC). Nach dem Zusammenführen von AP2 in beiden Abschnitt 5 aus dem Bericht von AP2 ergänzen, den Hinweis „Entwurf“ streichen, die Basis nennen; dann starten beide zugleich, beide mit Denkstufe `xhigh`. Der Pull Request von AP5 bekommt früh das Etikett `voll` (Speichertests auf allen drei Systemen).
 3. Nach AP2: dem Nutzer eine Hochrechnung der Dauer nennen (`docs/arbeitsweise/README.md`, „Wie lange es dauert“). Grundlage bisher: AP1 brauchte 2 Stunden 2 Minuten vom Start bis zum Zusammenführen, mit zwei Korrekturrunden.
 4. Dem Nutzer vor dem Auftrag für AP6a die Frage zu Zod in `protocol` stellen (siehe „Offene Fragen“), als eigene Nachricht.
@@ -59,7 +60,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | AP | Zustand | Zweig | Letzter Commit | Pull Request | Agent (Kennung) | Modell | Runde | Abnahmepunkte | Zusammengeführt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | **zusammengeführt** am 21.12., 23:01 UTC (im Bau ab 20:59; zwei Korrekturrunden). Einzelheiten: `docs/plan/v0.1a/ap01-leitung.md` | `ap/v0.1a/01-fundament` | `05a38b1` (Code: `cac2822`) | Nr. 2, zusammengeführt | Bau: `a47ecdced74bc0803`; Prüfung: `a86ffd0c123d2a5fa` | Bau: Opus 5.6 (`claude-opus-5-6`), `high`; Prüfung: Fable 5.2, `high` | 2 | alle zehn erfüllt; 4, 6, 8 und 10 von der Leitung selbst gesehen | `1d348d3` |
-| 2 | im Bau seit 21.12., 23:04 UTC | `ap/v0.1a/02-kern-modell` (Basis `941c044`) | – | Nr. 4 (ohne Etikett; Benachrichtigung eingeschaltet) | Bau: `a98d4d1ad98af0847` | Opus, `high` | 0 | – | – |
+| 2 | in Prüfung seit 21.12., 23:41 UTC (im Bau 23:04 bis 23:39 UTC) | `ap/v0.1a/02-kern-modell` (Basis `941c044`) | `a7f463c` (Code: `a1cb1d9`) | Nr. 4 (ohne Etikett; Benachrichtigung eingeschaltet) | Bau: `a98d4d1ad98af0847`; Prüfung: wird nachgetragen | Bau: Opus 5.6, `high`; Prüfung: Fable, `high` | 0 | laut Bericht alle sieben erfüllt | – |
 | 3 bis 12 (6a und 6b getrennt) | geplant | – | – | – | – | – | – | – | – |
 
 ## Skizzen
