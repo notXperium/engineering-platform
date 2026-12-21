@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 21.12.2026, 21:20 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 21.12.2026, 21:24 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -38,7 +38,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 ## Nächster Schritt
 
-1. AP1 läuft (Bau-Agent). Der Pull Request Nr. 2 ist angelegt, das Etikett `regeln` gesetzt, die Benachrichtigung eingeschaltet. Nach dem ersten grünen Linux-Lauf das Etikett `voll` setzen. Kommt kein Ereignis, obwohl ein Lauf fertig ist: K4 auf „nein“ setzen und Läufe mit einem wartenden Befehl im Hintergrund abfragen.
+1. AP1 läuft (Bau-Agent). Pull Request Nr. 2 mit den Etiketten `regeln` und `voll`; der erste Linux-Lauf war am 21.12. um 21:20 UTC grün (Commit `ba39310`), seitdem laufen Mac und Windows bei jedem Hochladen mit. Ergebnisse kommen als Ereignis; die Läufe bringt der Bau-Agent selbst grün. Die Leitung greift erst ein, wenn er fertig meldet oder etwas meldet, das er im Zweig nicht beheben kann.
 2. Skizzen: Es gilt Entscheidung Nr. 87. Die Skizzen 1 bis 3 liegen in `docs/skizzen/v0.1a/` und sind die Vorlage für AP7 und AP8. Beim Schreiben der Aufträge für AP9, AP10 und AP11 den Bildschirm gegen `docs/design.md` und die Musterseiten prüfen; nur wenn etwas fehlt, eine Skizze anfertigen lassen und dem Nutzer das Neue zeigen.
 3. Währenddessen: den Auftrag für AP2 vorbereiten (`docs/plan/v0.1a/ap02-auftrag.md`); die Aufträge für die Skizzen 4 bis 6 in `skizzen-auftrag.md` ergänzen. Dem Nutzer die Änderungen an der Architektur (L-6, L-7) kurz melden.
 4. Wenn AP1 fertig meldet: Eingangskontrolle, Prüf-Agent, eigene Stichprobe, Probe-Pull-Requests für die Abnahmepunkte 6 und 8, Testversion über den Zweig `testversion`, dann zusammenführen und dem Nutzer die erste Testversion anbieten.
@@ -47,7 +47,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 | AP | Zustand | Zweig | Letzter Commit | Pull Request | Agent (Kennung) | Modell | Runde | Abnahmepunkte | Zusammengeführt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | im Bau seit 21.12., 20:59 UTC | `ap/v0.1a/01-fundament` | – | Nr. 2, Etikett `regeln` | Bau: `a47ecdced74bc0803` | Opus, `high` | 0 | – | – |
+| 1 | im Bau seit 21.12., 20:59 UTC | `ap/v0.1a/01-fundament` | – | Nr. 2, Etiketten `regeln` und `voll` | Bau: `a47ecdced74bc0803` | Opus, `high` | 0 | – | – |
 | 2 bis 12 (6a und 6b getrennt) | geplant | – | – | – | – | – | – | – | – |
 
 ## Skizzen
@@ -105,7 +105,7 @@ Erledigt die Leitung in `docs/architecture/`, bevor das betroffene Arbeitspaket 
 | K1 Agenten-Dateien | ja. Ein Agent vom Typ `measurer` lief. Er meldet als Modell Sonnet 5.6 (`claude-sonnet-5-6`); die Arbeitsweise nennt Sonnet 5.5. Die Denkstufe ließ sich nicht ablesen. Siehe L-5 |
 | K2 Arbeitsverzeichnis auf Stand der Stufe | ja. Eigenes Verzeichnis unter `.claude/worktrees/`, auf `ec0929d`, dem Stand des Stufen-Zweigs beim Start |
 | K3 Pull Request | ja. Pull Request Nr. 1 (`ap/v0.1a/00-start`) angelegt, mit `git merge --no-ff` und Hochladen zusammengeführt (`4de72e7`); GitHub zeigt ihn als zusammengeführt |
-| K4 Ereignisse der Läufe | Benachrichtigung für Pull Request Nr. 2 eingeschaltet am 21.12.; ob Ereignisse ankommen, zeigt der erste Lauf |
+| K4 Ereignisse der Läufe | ja. Das Ergebnis des ersten Laufs am Pull Request Nr. 2 kam am 21.12. um 21:23 UTC als Ereignis in die Sitzung |
 | K5 Schutzvorrichtungen | ja: `git push --dry-run origin main` wurde blockiert. Das Einblenden des Stands hat beim Start der Sitzung funktioniert; nach der ersten Zusammenfassung wird es noch einmal geprüft |
 | K6 Repository vollständig | ja (`git rev-parse --is-shallow-repository` ergibt `false`) |
 | K7 Manager startet Agenten | nein. Ein Agent vom Typ `manager` (Fable 5.2) hat kein Werkzeug, um Agenten zu starten. Ausweichweg für AP10: siehe L-4 |
