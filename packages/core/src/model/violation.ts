@@ -52,11 +52,6 @@ export interface Violation {
 /** The metric whose only unit is the currency of the project (section 7.8). */
 const CURRENCY_METRIC = 'cost';
 
-const forms = {
-  date: isDate,
-  datetime: (text: string) => /^.{10}T([01]\d|2[0-3])(:[0-5]\d){2}Z$/.test(text) && isDate(text),
-};
-
 /** `object` stands in normal form, as every object of a graph does. */
 export function objectViolations(graph: GraphReader, object: ModelObject): readonly Violation[] {
   const type = schemaIndex(graph.schema).types.get(object.type);
@@ -142,10 +137,15 @@ function statusDef(values: readonly string[]): PropDef {
 }
 
 function isDate(text: string): boolean {
-  const [, year, month, day] = /^(\d{4})-(\d\d)-(\d\d)/.exec(text) ?? [];
+  const [, year, month, day] = /^(\d{4})-(\d\d)-(\d\d)$/.exec(text) ?? [];
   const leap = Number(year) % 4 === 0 && (Number(year) % 100 !== 0 || Number(year) % 400 === 0);
   const days = [31, leap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31][Number(month) - 1] ?? 0;
   return Number(day) >= 1 && Number(day) <= days;
+}
+
+/** Always UTC and to the second. */
+function isDatetime(text: string): boolean {
+  return /^.{10}T([01]\d|2[0-3])(:[0-5]\d){2}Z$/.test(text) && isDate(text.slice(0, 10));
 }
 
 /** Collects the violations of one record. */
@@ -214,13 +214,12 @@ class Check {
       case 'boolean':
         return typeof value === 'boolean' ? undefined : wrongType();
       case 'date':
+        if (typeof value !== 'string') return wrongType();
+        if (!isDate(value)) this.report(path, 'wrong-form', value);
+        return;
       case 'datetime':
         if (typeof value !== 'string') return wrongType();
-        if (
-          def.type === 'date' ? value.length !== 10 || !forms.date(value) : !forms.datetime(value)
-        ) {
-          this.report(path, 'wrong-form', value);
-        }
+        if (!isDatetime(value)) this.report(path, 'wrong-form', value);
         return;
       case 'enum':
         if (typeof value !== 'string') return wrongType();
