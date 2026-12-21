@@ -1,8 +1,8 @@
 # Stand der Design-Runde
 
-Zuletzt geändert: 21.12.2026, 21:00 UTC
-Schritt: 5 – der Nutzer will die Teile nicht einzeln durchgehen; die Sitzung trägt das Ergebnis ein. Im Repository erledigt: `07-pakete.md`, `muster/00-richtung.html`, `entwurf/` gelöscht, Befunde des Prüf-Agenten behoben. Offen: der Eintrag ins Konzept-Dokument
-Als Nächstes: (1) Abschnitt „Designkonzept“ und die Zeilen in „Entscheidungen“ ins Konzept-Dokument eintragen (Fortschritt in der Tabelle „Eintragen ins Konzept-Dokument“ unten); (2) Schritt 6: Tabelle „Stand“ und „Noch offen im Konzept“ im Dokument, Stand in `docs/design.md`, `docs/STATUS.md`; (3) den Nutzer um sein Ja zum Zusammenführen in den Hauptzweig bitten.
+Zuletzt geändert: 21.12.2026, 21:45 UTC
+Schritt: 5 und 6 – im Repository ist alles eingetragen; im Konzept-Dokument stehen das Gerüst des Abschnitts „Designkonzept“, die Entscheidungen Nr. 75 bis 86, die Tabelle „Stand“ und „Noch offen im Konzept“. Drei Agenten füllen die Teile 2 bis 37 des Abschnitts
+Als Nächstes: (1) Berichte der drei Agenten abwarten; das Dokument als Markdown exportieren und den Abschnitt „Designkonzept“ mit `docs/design.md` vergleichen; Fehlendes nachtragen (Tabelle „Eintragen ins Konzept-Dokument“ unten). (2) Den Nutzer um sein Ja zum Zusammenführen in den Hauptzweig bitten. (3) Zusammenführen: Der Hauptzweig ist seit dem Abzweigen weitergegangen (Commit `caca405`, Änderungs-Sitzungen: `CLAUDE.md` und `docs/arbeitsweise/aenderungen/`), ohne Überschneidung mit den Dateien der Design-Runde. Zuerst den lokalen Hauptzweig auf `origin/main` bringen, dann `git merge --no-ff design`, dann `PLATFORM_ALLOW_MAIN_PUSH=1 tools/dev/git-remote.sh push origin main`. (4) Danach in der Tabelle „Stand“ des Dokuments und in `docs/STATUS.md` den Zusatz „wartet auf das Ja“ berichtigen, oben „Schritt: abgeschlossen, vom Nutzer freigegeben am …“ eintragen und die Schlussnachricht schreiben.
 
 Diese Datei führt die Design-Sitzung auf dem Zweig `design`. Wer nach einer Unterbrechung fortsetzt, liest sie zuerst und macht beim ersten offenen Punkt weiter.
 
@@ -100,9 +100,9 @@ Das Dokument: https://claude.ai/artifact/KXpGQxxjer7CjJpM3kncBo (Kennung `9611f0
 | Was | Stand |
 | --- | --- |
 | Abschnitt „Gestaltung“ durch „Designkonzept“ ersetzen, mit den Unterabschnitten 1 bis 21 | begonnen am 21.12.2026 (Revision 427): „Gestaltung“ ist ersetzt durch „## Designkonzept“ mit Einleitung und 37 Platzhaltern („Designkonzept, Teil n von 37: …“); Teil 1 ist gefüllt. Jeder Platzhalter wird durch den im Platzhalter genannten Abschnitt aus `docs/design.md` ersetzt, wörtlich, Überschriften eine Stufe tiefer (`##` wird `###`), ohne die Zeilen `<!-- ERZEUGT … -->`. Kennung des Platzhalters n: `mv1t47gc0q3.` gefolgt von 245451 + n. Drei Agenten füllen die Teile 2 bis 37; danach vergleicht die Sitzung den Export des Dokuments mit `docs/design.md` |
-| Neue Zeilen in der Tabelle „Entscheidungen“ (ab Nr. 73, aus „Entscheidungen des Nutzers“ unten) | offen |
-| Tabelle „Stand“: Zeile „Design-Sitzung“ | offen (Schritt 6) |
-| „Noch offen im Konzept“: das Design streichen | offen (Schritt 6) |
+| Neue Zeilen in der Tabelle „Entscheidungen“ | erledigt am 21.12.2026 (Revision 437): Nr. 75 bis 86. Die Nummern 73 und 74 hatte inzwischen eine andere Sitzung vergeben (Änderungs-Sitzungen, Updates von Hand) |
+| Tabelle „Stand“: Zeile „Design-Sitzung“ | erledigt am 21.12.2026 (Revision 444), mit dem Zusatz, dass das Zusammenführen in den Hauptzweig auf das Ja des Nutzers wartet; der Zusatz wird nach dem Zusammenführen berichtigt. In der Zeile „Konzept“ steht jetzt „Offen ist der Name“ |
+| „Noch offen im Konzept“: das Design streichen | erledigt am 21.12.2026 (Revision 444) |
 
 ## Was die Sitzung in Schritt 4 selbst festgelegt hat
 
@@ -240,10 +240,10 @@ Jede Gruppe ist eine Seite in `docs/design/muster/` (bis zur Freigabe als Entwur
 | --- | --- | --- | --- | --- |
 | Drei Richtungen A „Fein“, B „Ruhig“, C „Kräftig“ am selben Bildschirm (Systemgraph von Tangara), hell und dunkel, umschaltbar | https://claude.ai/artifact/Fiu6i2Y6KXCQLqY1gDTG5o (Kennung `77398ae7-4280-422f-b80e-1112de42ade2`, Fassung `1797855814-66d9`). Dieselbe Seite war zuerst die Testseite | bis 21.12.2026 `docs/design/entwurf/richtungen/index.html`; aufbewahrt ist nur Richtung A als `docs/design/muster/00-richtung.html` | gezeigt am 21.12.2026; Richtung A gewählt, B und C verworfen | „Richtung A Fein“ |
 | Gruppe 1 von 7: Fenster und Navigation | https://claude.ai/artifact/MzEfFVdg7q9mpR5CL4bayr (Kennung `a9f49606-fa11-4697-8b6c-27884361b6a5`, Fassung `1797861827-ad77`) | `docs/design/muster/01-fenster.html` | **freigegeben am 21.12.2026**; danach auf die gewählten Möglichkeiten bereinigt | „1A 2B 3B nehmen“ |
-| Gruppe 2 von 7: Bedienelemente | https://claude.ai/artifact/PAzkKXSLrVogSgjCPsNXXn (Kennung `b38e550d-34df-478e-b210-6a92be1a5a19`, Fassung `1797861828-f03b`) | `docs/design/muster/02-bedienelemente.html` | **freigegeben am 21.12.2026** | „Gruppe 2 passt“ |
+| Gruppe 2 von 7: Bedienelemente | https://claude.ai/artifact/PAzkKXSLrVogSgjCPsNXXn (Kennung `b38e550d-34df-478e-b210-6a92be1a5a19`, Fassung `1797876332-19d9`, Beispieltext im Popover am 21.12.2026 angeglichen) | `docs/design/muster/02-bedienelemente.html` | **freigegeben am 21.12.2026** | „Gruppe 2 passt“ |
 | Gruppe 3 von 7: Systemgraph | https://claude.ai/artifact/REuGB8iAQMdp4QxbsCZAsj (Kennung `c44c3448-1c90-40d7-a341-fbef363c66b2`, Fassung `1797863328-a436`) | `docs/design/muster/03-systemgraph.html` | **freigegeben am 21.12.2026** | „Gruppe 3 passt“ |
 | Gruppe 4 von 7: Tabelle und Strukturbaum | https://claude.ai/artifact/JzF3ziQntSJucsGerqDz1d (Kennung `91a96967-cc6f-48c8-af90-5f2f2bd62a68`, Fassung `1797869173-d3ea`) | `docs/design/muster/04-tabelle.html` | **freigegeben am 21.12.2026** | „Gruppe 4 passt“ |
-| Gruppe 5 von 7: Inspector | https://claude.ai/artifact/RdTmbK8yvM78yuUSHc3YQz (Kennung `c77299b5-e2e2-4980-bd51-a35dd5a2fc0b`, Fassung `1797872623-9767`, Texte am 21.12.2026 an die Regeln angeglichen) | `docs/design/muster/05-inspector.html` | **freigegeben am 21.12.2026** | „Gruppe 5 passt“ |
+| Gruppe 5 von 7: Inspector | https://claude.ai/artifact/RdTmbK8yvM78yuUSHc3YQz (Kennung `c77299b5-e2e2-4980-bd51-a35dd5a2fc0b`, Fassung `1797876333-2275`, Texte am 21.12.2026 an die Regeln angeglichen) | `docs/design/muster/05-inspector.html` | **freigegeben am 21.12.2026** | „Gruppe 5 passt“ |
 | Gruppe 6 von 7: Prüfleiste, Meldungen, Dialoge, Befehle | https://claude.ai/artifact/UzU9KjJPfeSb2UNixDnEri (Kennung `e2acddd1-f70e-493e-b7d6-90ad1380a2ff`, Fassung `1797872625-b11b`, Texte am 21.12.2026 an die Regeln angeglichen) | `docs/design/muster/06-meldungen.html` | **freigegeben am 21.12.2026** | „Gruppe 6 passt“ |
 | Gruppe 7 von 7: Zustände und Namen | https://claude.ai/artifact/4X84VXgwF4djdwefWRTEEn (Kennung `1c801480-80ac-4eda-ab48-f21687104aa3`, Fassung `1797870334-701a`) | `docs/design/muster/07-zustaende.html` | **freigegeben am 21.12.2026** | „Gruppe 7 passt“ |
 
@@ -459,7 +459,7 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 
 ## Entscheidungen des Nutzers
 
-Was in die Tabelle „Entscheidungen“ des Konzept-Dokuments gehört, mit Datum. Die letzte vergebene Nummer dort ist 72. Eingetragen wird in Schritt 5.
+Was in die Tabelle „Entscheidungen“ des Konzept-Dokuments gehört, mit Datum. Eingetragen am 21.12.2026 als Nr. 75 bis 86 (zusammengefasst zu zwölf Zeilen; Nr. 86 hält fest, dass der Nutzer die abgeleiteten Regeln nicht einzeln durchgehen wollte).
 
 | Datum | Entscheidung | Wortlaut des Nutzers |
 | --- | --- | --- |
