@@ -1,8 +1,8 @@
 # Stand der Design-Runde
 
-Zuletzt geändert: 21.12.2026, 22:30 UTC
-Schritt: 6 – alles ist eingetragen und nachgeprüft, im Repository (Zweig `design`) und im Konzept-Dokument (Revision 468). Es fehlt nur das Ja des Nutzers zum Zusammenführen in den Hauptzweig
-Als Nächstes: (1) Auf das Ja des Nutzers warten (gefragt am 21.12.2026). (2) Zusammenführen: Der Hauptzweig ist seit dem Abzweigen weitergegangen (Commit `caca405`, Änderungs-Sitzungen: `CLAUDE.md` und `docs/arbeitsweise/aenderungen/`), ohne Überschneidung mit den Dateien der Design-Runde. Zuerst `tools/dev/git-remote.sh fetch origin`, den lokalen Hauptzweig auf `origin/main` bringen, dann `git merge --no-ff design`, dann `PLATFORM_ALLOW_MAIN_PUSH=1 tools/dev/git-remote.sh push origin main`. (3) Danach in der Tabelle „Stand“ des Dokuments (Zeile „Design-Sitzung“, letzter Satz) und in `docs/STATUS.md` (Punkt 1 unter „Wie es nach Stufe 0 weitergeht“) den Zusatz „nach dem Ja des Nutzers“ durch das Datum des Zusammenführens ersetzen, oben „Schritt: abgeschlossen, vom Nutzer freigegeben am …“ eintragen. (4) Schlussnachricht an den Nutzer: was wo steht, was verschoben ist (`docs/design.md`, Abschnitt 20), was am Funktionskonzept aufgefallen ist (Abschnitt „Auffälligkeiten“ unten), und kurz, was die Sitzung selbst festgelegt hat (Abschnitt „Was die Sitzung in Schritt 4 selbst festgelegt hat“).
+Zuletzt geändert: 21.12.2026, 19:00 UTC (die Uhrzeiten weiter unten in dieser Datei sind zum Teil geschätzt und gehen bis zu drei Stunden vor)
+Schritt: abgeschlossen, vom Nutzer freigegeben am 21.12.2026
+Als Nächstes: nichts mehr für die Design-Sitzung. Der Zweig `design` ist am 21.12.2026 nach dem Ja des Nutzers („Zusammenführen“) in den Hauptzweig zusammengeführt. Die leitende Sitzung für v0.1a beginnt vom Hauptzweig und liest `docs/design.md`; was sie von der Design-Runde wissen muss, steht unten unter „Auffälligkeiten am Funktionskonzept“ und in `docs/design.md`, Abschnitt 20 und „Hinweise für den Bau“.
 
 Diese Datei führt die Design-Sitzung auf dem Zweig `design`. Wer nach einer Unterbrechung fortsetzt, liest sie zuerst und macht beim ersten offenen Punkt weiter.
 
@@ -39,6 +39,8 @@ Was daraus folgt (Auslegung der Sitzung):
 - Teil 1 ist angenommen. Die Teile 2 bis 5 zeigt die Sitzung nicht einzeln; sie trägt das Ergebnis ein und nennt dem Nutzer am Ende kurz, was sie selbst festgelegt hat.
 - Der Windows-PC hängt am selben Bildschirm (27 Zoll, Full HD). Eine eigene Regel für einen zweiten Bildschirm ist nicht nötig.
 - Muster 1 sieht am Mac gut aus. Am Windows-PC will der Nutzer die Seite noch öffnen; eine Rückmeldung dazu steht aus und hält nichts auf.
+
+**Schritt 6, Antwort am 21.12.2026.** Auf die Frage „Darf ich den Zweig design in den Hauptzweig zusammenführen?“ antwortete der Nutzer im Wortlaut: „Zusammenführen“. Das ist die Freigabe des Designs im Sinn von `CLAUDE.md`, Abschnitt 4.
 
 ## So entstehen die Musterseiten
 
@@ -506,5 +508,4 @@ Aus `festlegungen.md`, Teil 3, mit „später“:
 
 ## Offene Fragen an den Nutzer
 
-1. Wie sieht „Muster 1“ am Windows-PC aus? Der Nutzer will die Seite dort noch öffnen (21.12.2026). Hält nichts auf.
-2. Am Ende von Schritt 6: sein Ja zum Zusammenführen des Zweigs `design` in den Hauptzweig.
+Keine, die etwas aufhält. Der Nutzer wollte „Muster 1“ noch am Windows-PC öffnen (derselbe Bildschirm); eine Rückmeldung dazu nimmt die leitende Sitzung mit der ersten Testversion auf.
