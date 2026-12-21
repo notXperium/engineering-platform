@@ -1,17 +1,17 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 21.12.2026, 20:54 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 21.12.2026, 20:58 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
 ## Kurz
 
-**0 von 13 Arbeitspaketen sind fertig.** Die Stufe ist vorbereitet, die Proben sind gemacht. Gebaut wird noch nichts: Der Plan liegt bei dir und wartet auf dein Ja.
+**0 von 13 Arbeitspaketen sind fertig.** Du hast dem Plan am 21.12.2026 zugestimmt. Das erste Arbeitspaket wird gebaut, und die ersten drei Skizzen entstehen.
 
 | Arbeitspaket | In einem Satz | Stand |
 | --- | --- | --- |
-| AP1 Fundament | Das leere Gerüst, die automatischen Tests, der Bau der Testversion | als Nächstes |
-| AP2 Kern: Modell | Das Datenmodell als Code | wartet |
+| AP1 Fundament | Das leere Gerüst, die automatischen Tests, der Bau der Testversion | wird gebaut |
+| AP2 Kern: Modell | Das Datenmodell als Code | als Nächstes |
 | AP3 Kern: Befehle | Jede Änderung als Befehl, mit Rückgängig | wartet |
 | AP5 Speicher | Das Projekt sicher auf der Platte | wartet |
 | AP4 Module | Elemente, Schnittstellen, Anforderungen, Notizen als Befehle | wartet |
@@ -24,9 +24,9 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | AP11 Suche | Suche, Befehlspalette, Kontextmenü | wartet |
 | AP12 Abnahme | Tests der ganzen Anwendung, Testversion, Prüfliste für dich | wartet |
 
-**Skizzen:** 0 von 6 gezeigt.
+**Skizzen:** 0 von 6 gezeigt. Die Skizzen 1 bis 3 werden gerade angefertigt.
 
-**Wartet auf dich:** dein Ja zum Plan (gezeigt am 21.12.2026).
+**Wartet auf dich:** nichts.
 
 **Geld bei GitHub im Dezember:** 0 US-Dollar. Das Repository ist öffentlich; dann kosten die automatischen Läufe nichts (deine Entscheidung Nr. 72).
 
@@ -38,33 +38,32 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 ## Nächster Schritt
 
-1. Auf das Ja des Nutzers zum Plan warten. Vorher startet kein Bau-Agent und kein Skizzen-Agent.
-2. Nach dem Ja: In `docs/plan/v0.1a/ap01-auftrag.md` steht der Auftrag für AP1 bereit. Diese Datei auf „im Bau“ setzen, hochladen, dann AP1 starten (Bau-Agent, Opus, Denkstufe `high`); in der Startnachricht den Commit des Stufen-Zweigs nennen. Sobald der Zweig `ap/v0.1a/01-fundament` bei GitHub liegt: Pull Request anlegen, Etikett `regeln` setzen, Benachrichtigung einschalten (Probe K4). Nach dem ersten grünen Linux-Lauf das Etikett `voll` setzen.
-3. Nebenher den Skizzen-Agenten für die Skizzen 1 bis 3 starten (Zweig `ap/v0.1a/00-skizzen`) und die Skizzen dem Nutzer einzeln zeigen.
-4. Während AP1 läuft: die Abgleiche D-1 bis D-3 unten erledigen; Lizenz und Pflege der Testhilfe für Bausteine der Oberfläche (Testing Library, `04-code-aufbau.md`, Abschnitt 3) prüfen lassen und in `07-pakete.md` eintragen, bevor AP7 beginnt.
+1. AP1 läuft (Bau-Agent). Ein Befehl im Hintergrund meldet, sobald der Zweig `ap/v0.1a/01-fundament` bei GitHub liegt. Dann: Pull Request in `stufe-v0.1a` anlegen, Etikett `regeln` setzen, Benachrichtigung einschalten (Probe K4). Nach dem ersten grünen Linux-Lauf das Etikett `voll` setzen.
+2. Skizzen 1 bis 3 laufen (Skizzen-Agent, Auftrag in `docs/plan/v0.1a/skizzen-auftrag.md`). Wenn er fertig meldet: Bilder selbst ansehen, den Zweig `ap/v0.1a/00-skizzen` in `stufe-v0.1a` zusammenführen, dem Nutzer die Skizzen einzeln zeigen („Skizze x von 6“).
+3. Währenddessen: die Abgleiche D-1 bis D-3 unten erledigen; Lizenz und Pflege der Testhilfe für Bausteine der Oberfläche (Testing Library, `04-code-aufbau.md`, Abschnitt 3) prüfen und in `07-pakete.md` eintragen, bevor AP7 beginnt; den Auftrag für AP2 vorbereiten.
+4. Wenn AP1 fertig meldet: Eingangskontrolle, Prüf-Agent, eigene Stichprobe, Probe-Pull-Requests für die Abnahmepunkte 6 und 8, Testversion über den Zweig `testversion`, dann zusammenführen und dem Nutzer die erste Testversion anbieten.
 
 ## Arbeitspakete
 
 | AP | Zustand | Zweig | Letzter Commit | Pull Request | Agent (Kennung) | Modell | Runde | Abnahmepunkte | Zusammengeführt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 bis 12 (6a und 6b getrennt) | geplant | – | – | – | – | – | – | – | – |
+| 1 | im Bau | `ap/v0.1a/01-fundament` | – | – | Bau: wird nach dem Start eingetragen | Opus, `high` | 0 | – | – |
+| 2 bis 12 (6a und 6b getrennt) | geplant | – | – | – | – | – | – | – | – |
 
 ## Skizzen
 
 | Nr. | Bildschirm | Für | Zustand |
 | --- | --- | --- | --- |
-| 1 | Fenster mit seinen festen Zonen | AP7 | geplant |
-| 2 | Projektliste, Dialog „Projekt anlegen“, Projekteinstellungen | AP7 | geplant |
-| 3 | Inspector | AP8 | geplant |
+| 1 | Fenster mit seinen festen Zonen | AP7 | in Arbeit |
+| 2 | Projektliste, Dialog „Projekt anlegen“, Projekteinstellungen | AP7 | in Arbeit |
+| 3 | Inspector | AP8 | in Arbeit |
 | 4 | Tabelle und Strukturbaum | AP9 | geplant |
 | 5 | Systemgraph mit gehobener Linie, Kopfzeile und Knotenpunkt | AP10 | geplant |
 | 6 | Suche, Befehlspalette, Kontextmenü | AP11 | geplant |
 
 ## Offene Fragen an den Nutzer
 
-| Frage | Gestellt | Was davon abhängt |
-| --- | --- | --- |
-| Ja zum Plan | 21.12., 20:54 UTC | Start von AP1 und der Skizzen |
+Keine. Der Nutzer hat dem Plan am 21.12.2026 um 20:56 UTC zugestimmt („Plan freigeben“).
 
 ## Abgleich zwischen Design und Architektur (aus `docs/design/STAND.md`, „Auffälligkeiten“)
 

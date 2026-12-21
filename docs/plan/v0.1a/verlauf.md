@@ -10,3 +10,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 21.12. 20:49 Probe K3 bestanden: Pull Request Nr. 1 zusammengeführt (`4de72e7`)
 - 21.12. 20:52 Probe K7: Ein Manager-Agent kann keine Agenten starten. AP10 läuft auf dem Ausweichweg (L-4)
 - 21.12. 20:54 Auftrag für AP1 geschrieben. Plan dem Nutzer gezeigt; warte auf sein Ja
+- 21.12. 20:56 Nutzer hat dem Plan zugestimmt („Plan freigeben“)
