@@ -163,3 +163,54 @@ Zu Punkt 5 (Sperre beim Ausführen): Sie greift in `pnpm test` (Probe über eine
 - `ci-cost` mit einem privaten Repository und mit wirklich mehr als 1.000 Läufen: nur gegen den nachgestellten Ersatz im Test.
 - Befunde 13 und 18: wie entschieden nicht erneut geprüft.
 - Ob die festen Commits der beiden Aktionen zu den genannten Versionen gehören: weiter kein Zugang zu fremden Repositories.
+
+---
+
+# Zweiter Nachtrag zur Prüfung AP1 Fundament, Runde 2
+
+Abgelegt von der leitenden Sitzung am 21.12.2026, im Wortlaut des Prüf-Agenten (derselbe Agent, fortgesetzt).
+
+Geprüft: `05a38b1` im Zweig `ap/v0.1a/01-fundament` (Code zuletzt `cac2822`), verglichen mit `40c0b90`. Modell: Fable 5.2 (`claude-fable-5-2`), Denkstufe nicht ablesbar. `$W` = `/home/user/engineering-platform/.claude/worktrees/agent-a86ffd0c123d2a5fa`; Arbeitsverzeichnis am Ende sauber, HEAD `05a38b1`.
+
+## 1. Urteil
+
+**Bestanden.** Die Befunde A, G und B sind zu, und ich habe keine Schreibweise mehr gefunden, die eine Regel in einer Datei abschaltet, ohne dass `pnpm check` scheitert. In den neun Dateien ist nichts gelockert; neue Befunde gibt es keine.
+
+Selbst ausgeführt auf `05a38b1`: `pnpm check` 8 Schritte ok; `pnpm test` 17 Dateien, 309 Tests, dazu 24 und 52 bestanden. Lauf 50918827579 auf `05a38b1`: Linux, Mac und Windows grün; „Protected files“ grün.
+
+## 2. Befunde
+
+| Befund | Stand | Wie geprüft |
+| --- | --- | --- |
+| A | zu | Meine drei Proben scheitern jetzt mit „settings for ESLint in a file“. Dazu 19 weitere Schreibweisen in `packages/ui/src/`, jede mit `any` (siehe unten). `lint.ts` nimmt dieselbe Liste, aus der ESLint selbst seine Einstellungen liest (`source-code.js:869` und `:923`), eine Lücke zwischen beiden kann es also nicht geben |
+| G | zu | `// eslint is strict about this export …`, `// eslint-plugin-foo …` und `/* globally unique */` bestehen. Ein Blockkommentar, der mit „eslint “ beginnt, scheitert weiter; das ist richtig, weil ESLint ihn selbst als Einstellung liest und daran scheitert |
+| B | zu | `./tools/…` in `packages/ui/src` und in `packages/modules/kernel/src/ui`: ohne Meldung. Aus dem Wurzelordner `tools/` scheitern: relativer Pfad aus `ui`, aus `apps/desktop/src/main` und aus `testing` (auch auf `schema.ts`); Paketname `handmodell-check/schema` aus `apps/desktop/src/main` und aus `store` (Abhängigkeit dafür nur in meinem Arbeitsverzeichnis eingetragen). `packages/testing/src` → `handmodell-check/schema` besteht |
+| Punkt 4 | nichts gelockert | Vergleich gelesen: in `.dependency-cruiser.mjs` nur der Anker `^tools/`; in `check.test.ts` nur Zeilen ergänzt; `lint.ts`: die Prüfung „ohne Begründung“ ist unverändert, die Suche im Text ist durch die Liste von ESLint ersetzt |
+
+Die weiteren Schreibweisen zu A, alle gemeldet:
+
+- Blockkommentar mit Regel aus, über zwei Zeilen; `eslint-disable` über drei Zeilen; `/*eslint-disable*/` ohne Leerzeichen.
+- `eslint-disable` für die ganze Datei mit Regel und Grund.
+- Erlaubte Worte in der Begründung eines verbotenen Kommentars.
+- Regelname fehlt; Grund fehlt (`… --` am Ende, `--` ohne Leerzeichen, `// eslint-disable-line` allein).
+- `/* eslint-enable */`, `/* eslint-env node */`, `/* global … */`, `/* exported … */`.
+- Zwei Kommentare in einer Zeile, erlaubter vor verbotenem und umgekehrt: Jeder wird einzeln geprüft.
+- `.tsx` mit `{/* eslint-disable */}`.
+- Eine Datei, die sich nicht parsen lässt: „settings for ESLint could not be looked up“, dazu der Fehler von ESLint.
+
+Bestanden haben nur die erlaubten Formen: Zeilen- und Blockkommentar mit Regel und Grund, dieselbe Form über mehrere Zeilen, `eslint-disable-line` am Zeilenende, und in `.tsx` als `{/* eslint-disable-next-line <Regel> -- <Grund> */}`.
+
+Ein Hinweis ohne Stufe: Als Grund genügt jede Zeichenfolge, auch `-- --`. Ob ein Grund taugt, kann nur der Prüf-Agent am Vergleich lesen.
+
+Gegenproben, beide scheitern in `tools/checks/check.test.ts`:
+
+| Was ich verändert habe | Ergebnis |
+| --- | --- |
+| `lint.ts:62`: Prüfung nicht mehr am Anfang der Anweisung verankert | „fails for every single broken rule“ scheitert an `settings-with-allowed-words.ts` |
+| `.dependency-cruiser.mjs:197`: wieder `(^\|/)tools/` | „passes on the repository, also with everything that is allowed“ scheitert, Schritt „imports“ |
+
+## 3. Nicht geprüft
+
+- C, D, E und F: wie entschieden nicht erneut geprüft; den geänderten Satz im Bericht (F) habe ich nicht gelesen.
+- `pnpm app:build`, `pnpm app:self-test` und `pnpm test:app` habe ich in dieser Runde nicht wiederholt: Die neun Dateien berühren die Anwendung nicht; im Lauf bei GitHub sind die Schritte auf allen drei Systemen grün.
+- `origin/stufe-v0.1a` steht inzwischen einen Commit weiter (`a107a9a`, nur `docs/STATUS.md` und `docs/plan/v0.1a/verlauf.md`); der Zweig enthält ihn noch nicht.
