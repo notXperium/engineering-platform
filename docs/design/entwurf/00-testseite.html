@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Platform – Design round: test page</title>
+<meta name="claude:search" content="Test page of the design round for the desktop application with the placeholder name Platform. It shows an empty application window at desktop size, scaled down to fit, with a button for the original size and a switch for light and dark. It only checks that pages of this round can be shown.">
+<style>
+  :root { color-scheme: light; }
+  html[data-theme="dark"] { color-scheme: dark; }
+  html, body { margin: 0; height: 100%; }
+  body {
+    font: 13px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: #e9eaec; color: #1c1e21;
+    display: flex; flex-direction: column;
+  }
+  html[data-theme="dark"] body { background: #0e0f11; color: #e6e7e9; }
+
+  /* Bar of the preview page itself, not part of the application */
+  .preview-bar {
+    flex: none; display: flex; align-items: center; gap: 12px;
+    padding: 8px 12px; border-bottom: 1px solid #c9ccd1; background: #f6f7f8;
+  }
+  html[data-theme="dark"] .preview-bar { background: #17181b; border-color: #303339; }
+  .preview-bar .name { font-weight: 600; }
+  .preview-bar .hint { color: #5a5f68; }
+  html[data-theme="dark"] .preview-bar .hint { color: #a1a6ae; }
+  .preview-bar .spacer { flex: 1; }
+  .preview-bar button {
+    font: inherit; color: inherit; height: 28px; padding: 0 10px;
+    border: 1px solid #b4b8bf; border-radius: 4px; background: #fff; cursor: pointer;
+  }
+  html[data-theme="dark"] .preview-bar button { background: #22242a; border-color: #454952; }
+  .preview-bar button[aria-pressed="true"] { border-color: #2f6fde; box-shadow: inset 0 0 0 1px #2f6fde; }
+  .preview-bar button:focus-visible { outline: 2px solid #2f6fde; outline-offset: 2px; }
+
+  /* Stage: holds the application window, scaled to fit or at original size */
+  .stage { flex: 1; min-height: 0; overflow: auto; padding: 16px; box-sizing: border-box; }
+  .stage.fit { overflow: hidden; }
+  .scaler { transform-origin: 0 0; }
+
+  /* The application window, fixed desktop size */
+  .app-window {
+    width: 1440px; height: 900px; box-sizing: border-box;
+    border: 1px solid #b4b8bf; border-radius: 8px; background: #fff;
+    display: grid; grid-template: 40px 1fr 120px / 220px 1fr 320px;
+    overflow: hidden;
+  }
+  html[data-theme="dark"] .app-window { background: #1b1d21; border-color: #454952; }
+  .zone { border: 0 solid #d5d8dd; padding: 10px 12px; }
+  html[data-theme="dark"] .zone { border-color: #303339; }
+  .top { grid-column: 1 / 4; border-bottom-width: 1px; display: flex; align-items: center; font-weight: 600; }
+  .nav { grid-row: 2 / 4; border-right-width: 1px; }
+  .work { display: grid; place-items: center; text-align: center; }
+  .insp { grid-row: 2 / 4; grid-column: 3; border-left-width: 1px; }
+  .review { grid-column: 2; border-top-width: 1px; }
+  .work h1 { font-size: 20px; margin: 0 0 8px; }
+  .work p { margin: 0; color: #5a5f68; }
+  html[data-theme="dark"] .work p { color: #a1a6ae; }
+</style>
+</head>
+<body>
+  <div class="preview-bar">
+    <span class="name">Design round · test page</span>
+    <span class="hint" id="scale-info"></span>
+    <span class="spacer"></span>
+    <button type="button" id="btn-size" aria-pressed="false">Original size</button>
+    <button type="button" id="btn-theme">Dark</button>
+  </div>
+  <div class="stage fit" id="stage">
+    <div class="scaler" id="scaler">
+      <div class="app-window" id="app">
+        <div class="zone top">Platform</div>
+        <div class="zone nav">Navigation</div>
+        <div class="zone work">
+          <div>
+            <h1>Test page</h1>
+            <p>Window 1440 × 900. Scaled down to fit. No design yet.</p>
+          </div>
+        </div>
+        <div class="zone insp">Inspector</div>
+        <div class="zone review">Review bar</div>
+      </div>
+    </div>
+  </div>
+<script>
+(function () {
+  var root = document.documentElement;
+  var stage = document.getElementById('stage');
+  var scaler = document.getElementById('scaler');
+  var app = document.getElementById('app');
+  var btnSize = document.getElementById('btn-size');
+  var btnTheme = document.getElementById('btn-theme');
+  var info = document.getElementById('scale-info');
+  var original = false;
+
+  function layout() {
+    var w = app.offsetWidth, h = app.offsetHeight;
+    var pad = 32;
+    var s = 1;
+    if (!original) {
+      s = Math.min((stage.clientWidth - pad) / w, (stage.clientHeight - pad) / h, 1);
+      if (!(s > 0)) s = 1;
+    }
+    scaler.style.transform = 'scale(' + s + ')';
+    scaler.style.width = (w * s) + 'px';
+    scaler.style.height = (h * s) + 'px';
+    app.style.marginBottom = '0';
+    info.textContent = w + ' × ' + h + ' · shown at ' + Math.round(s * 100) + ' %';
+  }
+  btnSize.addEventListener('click', function () {
+    original = !original;
+    stage.classList.toggle('fit', !original);
+    btnSize.setAttribute('aria-pressed', String(original));
+    btnSize.textContent = original ? 'Fit to view' : 'Original size';
+    layout();
+  });
+  btnTheme.addEventListener('click', function () {
+    var dark = root.getAttribute('data-theme') !== 'dark';
+    root.setAttribute('data-theme', dark ? 'dark' : 'light');
+    btnTheme.textContent = dark ? 'Light' : 'Dark';
+  });
+  window.addEventListener('resize', layout);
+  layout();
+})();
+</script>
+</body>
+</html>

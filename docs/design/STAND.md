@@ -1,0 +1,270 @@
+# Stand der Design-Runde
+
+Zuletzt geändert: 21.12.2026, 11:55 UTC
+Schritt: 1 – Fragen an den Nutzer: Programme, deren Aussehen ihm gefällt oder nicht gefällt, und seine Bildschirme
+Als Nächstes: Auf die Antwort des Nutzers warten, dann drei Richtungen als Beispielbilder bauen (Schritt 2).
+
+Diese Datei führt die Design-Sitzung auf dem Zweig `design`. Wer nach einer Unterbrechung fortsetzt, liest sie zuerst und macht beim ersten offenen Punkt weiter.
+
+## Wie die Sitzung arbeitet
+
+- Gelesen am 21.12.2026: das Konzept-Dokument (Revision 425, Export als Markdown, bis zur Zeile „Beziehungen laut Konzept“), die drei Schaubilder und die Dateien aus der Startanweisung.
+- Der Zweig `design` ist vom Hauptzweig abgezweigt (Commit `92bfe95`).
+- Entwürfe, die der Nutzer noch nicht freigegeben hat, liegen in `docs/design/entwurf/`. So überstehen sie eine Unterbrechung. Freigegebene Musterseiten ziehen nach `docs/design/muster/` um. Am Ende wird `entwurf/` gelöscht; die zwei verworfenen Richtungen werden nicht aufbewahrt (`form-des-ergebnisses.md`, Abschnitt 5).
+- Jede Seite, die der Nutzer sieht, wird als private Seite in der Claude-App veröffentlicht. Die Adresse steht unten in der Tabelle „Gezeigte Seiten“.
+- Jede Seite sieht sich die Sitzung vorher selbst als Bild an, hell und dunkel (Chromium über Playwright auf dem Rechner der Sitzung; Aufruf mit `require('playwright')` in einer `.cjs`-Datei, ein `import` findet das Paket dort nicht).
+- Geprüft am 21.12.2026: Lesen im Repository, Schreiben und Hochladen auf dem Zweig `design`, Anlegen einer privaten Seite in der Claude-App und das Bild der Seite auf dem Rechner der Sitzung funktionieren.
+- Der Rahmen jeder gezeigten Seite stammt aus `docs/design/entwurf/00-testseite.html`: Das App-Fenster hat eine feste Größe und wird so verkleinert, dass es ohne Rollen ganz zu sehen ist; ein Knopf zeigt die Originalgröße, ein zweiter schaltet Hell und Dunkel um.
+
+## Antworten des Nutzers
+
+Noch keine. Gefragt am 21.12.2026:
+
+1. Programme, deren Aussehen ihm gefällt, und Programme, deren Aussehen ihm nicht gefällt.
+2. Bildschirm am Mac und am Windows-PC (Größe, Auflösung, zusätzlicher Bildschirm).
+3. An welchem Rechner er sich die Bilder ansieht.
+
+## Gezeigte Seiten
+
+| Seite | Adresse zum Ansehen | Datei im Repository | Stand (gezeigt, freigegeben, verworfen) | Anmerkung des Nutzers |
+| --- | --- | --- | --- | --- |
+| Testseite (kein Design, prüft nur das Zeigen: verkleinertes Fenster 1440 × 900, Knopf „Original size“, Umschalter Hell und Dunkel) | https://claude.ai/artifact/Fiu6i2Y6KXCQLqY1gDTG5o (Kennung `77398ae7-4280-422f-b80e-1112de42ade2`) | `docs/design/entwurf/00-testseite.html` | angelegt am 21.12.2026, dem Nutzer als Probe genannt | – |
+
+## Punkte aus festlegungen.md
+
+Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgelegt, verschoben. Was ein Punkt verlangt, steht unter seiner Nummer in `docs/design/festlegungen.md`, Teil 3.
+
+| Nr. | Für | Stand | Fundstelle |
+| --- | --- | --- | --- |
+| **A. Grundlagen** | | | |
+| A1 | v0.1a | offen | |
+| A2 | v0.1a | offen | |
+| A3 | v0.1a | offen | |
+| A4 | v0.1a | offen | |
+| A5 | v0.1a | offen | |
+| A6 | v0.1a | offen | |
+| A7 | v0.1a | offen | |
+| A8 | v0.1a | offen | |
+| **B. Farben** | | | |
+| B1 | v0.1a | offen | |
+| B2 | v0.1a | offen | |
+| B3 | v0.1a | offen | |
+| B4 | v0.1a | offen | |
+| B5 | v0.1a | offen | |
+| B6 | v0.1a | offen | |
+| B7 | Wert jetzt (v0.2), mit Muster | offen | |
+| B8 | v0.1a | offen | |
+| B9 | v0.1a | offen | |
+| B10 | v0.1a | offen | |
+| B11 | v0.1a | offen | |
+| B12 | Wert jetzt (v0.2) | offen | |
+| B13 | Wert jetzt (v0.3) | offen | |
+| B14 | Wert jetzt (v0.1b bis v0.6) | offen | |
+| B15 | Wert jetzt (v0.1b, v0.1c) | offen | |
+| B16 | Wert jetzt (v0.4) | offen | |
+| B17 | Wert jetzt (v0.1c) | offen | |
+| B18 | später (v0.3) | verschoben | |
+| B19 | v0.1a (nur die Regel) | offen | |
+| **C. Schrift** | | | |
+| C1 | v0.1a | offen | |
+| C2 | v0.1a | offen | |
+| C3 | v0.1a | offen | |
+| C4 | v0.1a | offen | |
+| C5 | v0.1a | offen | |
+| C6 | v0.1a | offen | |
+| C7 | v0.1a | offen | |
+| C8 | v0.1a | offen | |
+| **D. Abstände, Raster und Maße** | | | |
+| D1 | v0.1a | offen | |
+| D2 | v0.1a | offen | |
+| D3 | v0.1a | offen | |
+| D4 | v0.1a | offen | |
+| D5 | v0.1a | offen | |
+| D6 | v0.1a | offen | |
+| D7 | v0.1a | offen | |
+| D8 | v0.1a | offen | |
+| D9 | v0.1a | offen | |
+| D10 | v0.1a | offen | |
+| **E. Symbole** | | | |
+| E1 | v0.1a | offen | |
+| E2 | v0.1a | offen | |
+| E3 | v0.1a | offen | |
+| E4 | Wert jetzt (v0.1b bis v0.4), ohne Muster | offen | |
+| E5 | v0.1a | offen | |
+| **F. Fenster, Navigation und Aufbau eines Bildschirms** | | | |
+| F1 | v0.1a | offen | |
+| F2 | v0.1a | offen | |
+| F3 | v0.1a | offen | |
+| F4 | v0.1a (Regel), KI ab v0.6 | offen | |
+| F5 | v0.1a | offen | |
+| F6 | v0.1a | offen | |
+| F7 | v0.1a | offen | |
+| F8 | v0.1a | offen | |
+| F9 | v0.1a | offen | |
+| F10 | später (v0.1b bis v0.3) | verschoben | |
+| **G. Bausteine** | | | |
+| G1 | v0.1a | offen | |
+| G2 | v0.1a | offen | |
+| G3 | v0.1a | offen | |
+| G4 | v0.1a | offen | |
+| G5 | v0.1a | offen | |
+| G6 | v0.1a | offen | |
+| G7 | v0.1a | offen | |
+| G8 | v0.1a | offen | |
+| G9 | v0.1a | offen | |
+| G10 | v0.1a | offen | |
+| G11 | v0.1a | offen | |
+| G12 | v0.1a | offen | |
+| G13 | v0.1a | offen | |
+| G14 | v0.1a | offen | |
+| G15 | v0.1a | offen | |
+| G16 | v0.1a | offen | |
+| G17 | v0.1a | offen | |
+| G18 | v0.1a | offen | |
+| G19 | v0.1a | offen | |
+| G20 | v0.1a | offen | |
+| G21 | v0.1a | offen | |
+| G22 | Wert jetzt (v0.3), mit Muster | offen | |
+| G23 | Wert jetzt (v0.3), mit Muster | offen | |
+| G24 | später (v0.1b bis v0.6) | verschoben | |
+| **H. Systemgraph** | | | |
+| H1 | v0.1a | offen | |
+| H2 | v0.1a | offen | |
+| H3 | v0.1a | offen | |
+| H4 | v0.1a | offen | |
+| H5 | v0.1a | offen | |
+| H6 | v0.1a | offen | |
+| H7 | v0.1a | offen | |
+| H8 | v0.1a | offen | |
+| H9 | v0.1a | offen | |
+| H10 | v0.1a | offen | |
+| H11 | Wert jetzt (v0.2), mit Muster | offen | |
+| H12 | Wert jetzt (v0.4 bis v0.6) | offen | |
+| H13 | v0.1a | offen | |
+| H14 | v0.1a | offen | |
+| H15 | v0.1a | offen | |
+| H16 | v0.1a | offen | |
+| H17 | v0.1a | offen | |
+| H18 | später (v0.2) | verschoben | |
+| H19 | v0.1a | offen | |
+| **I. Tabellen und Strukturbaum** | | | |
+| I1 | v0.1a | offen | |
+| I2 | v0.1a | offen | |
+| I3 | v0.1a | offen | |
+| I4 | v0.1a | offen | |
+| I5 | v0.1a | offen | |
+| I6 | v0.1a | offen | |
+| I7 | v0.1a | offen | |
+| I8 | v0.1a | offen | |
+| I9 | v0.1a | offen | |
+| **J. Inspector** | | | |
+| J1 | v0.1a | offen | |
+| J2 | v0.1a | offen | |
+| J3 | v0.1a | offen | |
+| J4 | v0.1a | offen | |
+| J5 | v0.1a | offen | |
+| J6 | v0.1a | offen | |
+| J7 | v0.1a | offen | |
+| **K. Prüfleiste** | | | |
+| K1 | v0.1a | offen | |
+| K2 | v0.1a | offen | |
+| K3 | später (v0.1c, v0.2) | verschoben | |
+| **L. Zustände** | | | |
+| L1 | v0.1a | offen | |
+| L2 | v0.1a | offen | |
+| L3 | v0.1a | offen | |
+| L4 | v0.1a | offen | |
+| L5 | v0.1a | offen | |
+| L5a | v0.1a | offen | |
+| L5b | v0.1a | offen | |
+| L6 | Wert jetzt (v0.2), mit Muster | offen | |
+| L7 | Wert jetzt (v0.2) | offen | |
+| L8 | Wert jetzt (v0.3) | offen | |
+| L9 | Wert jetzt (v0.1b bis v0.6) | offen | |
+| L10 | Wert jetzt (v0.1b, v0.1c) | offen | |
+| L11 | Wert jetzt (v0.4) | offen | |
+| **M. Tastatur und Fokus** | | | |
+| M1 | v0.1a | offen | |
+| M2 | v0.1a | offen | |
+| M3 | v0.1a | offen | |
+| M4 | v0.1a | offen | |
+| M5 | v0.1a | offen | |
+| **N. Leere Zustände, Warten, Fehler und Meldungen** | | | |
+| N1 | v0.1a | offen | |
+| N2 | v0.1a | offen | |
+| N3 | v0.1a | offen | |
+| N4 | v0.1a | offen | |
+| N5 | v0.1a | offen | |
+| **O. Bewegung** | | | |
+| O1 | v0.1a | offen | |
+| O2 | v0.1a | offen | |
+| O3 | v0.1a | offen | |
+| **P. Lesbarkeit und Kontrast** | | | |
+| P1 | v0.1a | offen | |
+| P2 | v0.1a | offen | |
+| P3 | v0.1a | offen | |
+| **Q. Englische Bezeichnungen** | | | |
+| Q1 | v0.1a | offen | |
+| Q2 | v0.1a | offen | |
+| Q3 | v0.1a | offen | |
+| Q4 | v0.1a | offen | |
+| Q5 | v0.1a | offen | |
+| Q6 | v0.1a | offen | |
+| Q7 | v0.1a | offen | |
+| Q8 | Wert jetzt (v0.1b bis v0.5) | offen | |
+| Q9 | Wert jetzt (v0.1b bis v0.4) | offen | |
+| **R. Lizenzen** | | | |
+| R1 | v0.1a | offen | |
+| R2 | v0.1a | offen | |
+| R3 | v0.1a | offen | |
+| **S. Übergabe** | | | |
+| S1 | v0.1a | offen | |
+| S2 | v0.1a | offen | |
+| S3 | v0.1a | offen | |
+| S4 | v0.1a | offen | |
+| S5 | v0.1a | offen | |
+| S6 | v0.1a | offen | |
+| S7 | v0.1a | offen | |
+
+## Die neun Fragen aus docs/design.md
+
+| Frage | Antwort | Vom Nutzer bestätigt am |
+| --- | --- | --- |
+| 1. Wo App-Einstellungen und Projekteinstellungen sitzen | offen | – |
+| 2. Ob Inspector und KI-Fenster zugleich sichtbar sein können | offen | – |
+| 3. Schnittstelle mit mehr als zwei Enden | offen | – |
+| 4. „Noch nicht eingeordnet“, „von KI vorgeschlagen“, „importiert und schreibgeschützt“, „gilt nur für bestimmte Varianten“ ohne Farbe | offen | – |
+| 5. Englische Namen der Bereiche in v0.1a | offen | – |
+| 6. Befunde in der Prüfleiste | offen | – |
+| 7. Gehobene Linie | offen | – |
+| 8. Kasten bei kleiner Zoomstufe | offen | – |
+| 9. Kopfzeile eines Subsystems | offen | – |
+
+## Entscheidungen des Nutzers
+
+Was in die Tabelle „Entscheidungen“ des Konzept-Dokuments gehört, mit Datum. Die letzte vergebene Nummer dort ist 72.
+
+Noch keine.
+
+## Auffälligkeiten am Funktionskonzept
+
+Nur notiert, nichts geändert.
+
+Noch keine.
+
+## Verschoben auf spätere Stufen
+
+Aus `festlegungen.md`, Teil 3, mit „später“:
+
+| Nr. | Punkt | Stufe |
+| --- | --- | --- |
+| B18 | Farben für Zeitachse und Kennzahlen im Dashboard | v0.3 |
+| F10 | Portfolio, Dashboard, Planung, Dateien, Verlauf als Bildschirme | v0.1b bis v0.3 |
+| G24 | Baustein des Dashboards, Zeile einer Datei mit Vorschau, Änderungsübersicht, Wahl bei einem Konflikt, Zelle der Traceability-Matrix, Nachricht und Vorschau im KI-Fenster | v0.1b bis v0.6 |
+| H18 | Auswirkungsmodus im Systemgraph | v0.2 |
+| K3 | Prüfmarkierungen bestätigen, auch gesammelt; Probleme; Synchronisation | v0.1c, v0.2 |
+
+## Offene Fragen an den Nutzer
+
+1. Programme, deren Aussehen ihm gefällt oder nicht gefällt (Schritt 1).
+2. Bildschirme an Mac und Windows-PC, und an welchem Rechner er die Bilder ansieht (Schritt 1).
