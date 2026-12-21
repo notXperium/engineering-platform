@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 21.12.2026, 21:00 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 21.12.2026, 21:06 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -40,7 +40,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 1. AP1 läuft (Bau-Agent). Ein Befehl im Hintergrund meldet, sobald der Zweig `ap/v0.1a/01-fundament` bei GitHub liegt. Dann: Pull Request in `stufe-v0.1a` anlegen, Etikett `regeln` setzen, Benachrichtigung einschalten (Probe K4). Nach dem ersten grünen Linux-Lauf das Etikett `voll` setzen.
 2. Skizzen 1 bis 3 laufen (Skizzen-Agent, Auftrag in `docs/plan/v0.1a/skizzen-auftrag.md`). Wenn er fertig meldet: Bilder selbst ansehen, den Zweig `ap/v0.1a/00-skizzen` in `stufe-v0.1a` zusammenführen, dem Nutzer die Skizzen einzeln zeigen („Skizze x von 6“).
-3. Währenddessen: die Abgleiche D-1 bis D-3 unten erledigen; Lizenz und Pflege der Testhilfe für Bausteine der Oberfläche (Testing Library, `04-code-aufbau.md`, Abschnitt 3) prüfen und in `07-pakete.md` eintragen, bevor AP7 beginnt; den Auftrag für AP2 vorbereiten.
+3. Währenddessen: den Auftrag für AP2 vorbereiten (`docs/plan/v0.1a/ap02-auftrag.md`); die Aufträge für die Skizzen 4 bis 6 in `skizzen-auftrag.md` ergänzen. Dem Nutzer die Änderungen an der Architektur (L-6, L-7) kurz melden.
 4. Wenn AP1 fertig meldet: Eingangskontrolle, Prüf-Agent, eigene Stichprobe, Probe-Pull-Requests für die Abnahmepunkte 6 und 8, Testversion über den Zweig `testversion`, dann zusammenführen und dem Nutzer die erste Testversion anbieten.
 
 ## Arbeitspakete
@@ -73,9 +73,9 @@ Erledigt die Leitung in `docs/architecture/`, bevor das betroffene Arbeitspaket 
 
 | Nr. | Punkt | Vor | Stand |
 | --- | --- | --- | --- |
-| D-1 | Der Aufruf `projects.list` liefert „zuletzt geöffnet“, die Zahl der Objekte und die Zahl der Objekte je Sicherungskopie noch nicht (`02-befehle.md`, Abschnitt 8; `docs/design.md`, 7.7) | AP5, AP6a | offen |
-| D-2 | Lesarten der Beziehungen in `01-datenschema.md`, Abschnitt 8, an die freigegebenen Texte angleichen (`docs/design.md`, 17.5) | AP4 | offen |
-| D-3 | Befunde der Stufe: `03-module.md`, Abschnitt 2, nennt vier; das Design zeigt sechs (dazu „fehlerhaftes Feld“ und „Wurzelelement ersetzt“, beide Stufe „Problem“; `docs/design.md`, 15.4) | AP2, AP3 | offen |
+| D-1 | Der Aufruf `projects.list` liefert „zuletzt geöffnet“, die Zahl der Objekte und die Zahl der Objekte je Sicherungskopie noch nicht (`02-befehle.md`, Abschnitt 8; `docs/design.md`, 7.7) | AP5, AP6a | erledigt am 21.12.: `02-befehle.md`, Abschnitt 8 („Angaben in `projects.list`“); `06-speicher.md`, Abschnitte 1, 2 und 7; `01-datenschema.md`, Abschnitt 10 (neue Datei `local/state.json`) |
+| D-2 | Lesarten der Beziehungen in `01-datenschema.md`, Abschnitt 8, an die freigegebenen Texte angleichen (`docs/design.md`, 17.5) | AP4 | erledigt am 21.12.: „connects / interfaces“, „about / notes“ |
+| D-3 | Befunde der Stufe: `03-module.md`, Abschnitt 2, nennt vier; das Design zeigt sechs (dazu „fehlerhaftes Feld“ und „Wurzelelement ersetzt“, beide Stufe „Problem“; `docs/design.md`, 15.4) | AP2, AP3 | erledigt am 21.12.: Tabelle der sieben Befunde mit Stufe in `03-module.md`, Abschnitt 2; `Finding` bekommt die freiwillige Angabe `source` (Datei und Zeile); Zeile „Prüfleiste“ im Plan ergänzt |
 | D-4 | Spalte für eine Beziehung in der Tabelle braucht einen Feldpfad. Bleibt verschoben (`docs/design.md`, 20); in v0.1a nicht gebaut | – | verschoben |
 
 ## Entscheidungen der leitenden Sitzung in dieser Stufe
@@ -87,6 +87,8 @@ Erledigt die Leitung in `docs/architecture/`, bevor das betroffene Arbeitspaket 
 | L-3 | 21.12. | Das Repository ist öffentlich (bei GitHub abgefragt am 21.12.). Die Läufe kosten deshalb nichts. Der Verbrauch wird trotzdem aus den Laufzeiten gerechnet, zu den Preisen eines privaten Repositorys, und hier genannt. Die Meldung bei 9 US-Dollar gilt, sobald das Repository privat ist | Entscheidung Nr. 72; `05-teststrategie.md`, Abschnitt 7, Regel 6 | mit dem Plan |
 | L-4 | 21.12. | AP10 läuft auf dem Ausweichweg aus `docs/arbeitsweise/README.md`, Abschnitt 6, weil ein Manager-Agent hier keine Agenten starten kann (Probe K7). Welcher der Wege dort es wird, legt die Leitung kurz vor AP10 fest und meldet es; die Auswertung vermerkt es | Probe K7 | mit dem Plan |
 | L-5 | 21.12. | Die Agenten laufen mit den Modellen, die ihre Dateien nennen (`opus`, `fable`, `sonnet`). Die Sitzung nimmt dafür die neueste Fassung der Familie; beim Mess-Agenten ist das Sonnet 5.6 statt 5.5. Welche Fassung „opus“ ist, steht im Bericht von AP1. Die Agenten-Dateien bleiben unverändert (`.claude/` nur nach Rückfrage) | Probe K1; eine bestimmte Fassung lässt sich beim Start nicht wählen | mit dem Plan |
+| L-6 | 21.12. | Architektur an drei Stellen an das freigegebene Design angeglichen (D-1 bis D-3 oben). Dazu neu festgelegt: Ein doppeltes Kürzel ist ein Befund der Stufe „Warning“; der Zeitpunkt des letzten Öffnens liegt in `local/state.json`; die Zahl der Objekte in der Projektliste wird beim Auflisten gezählt, nie gespeichert | `docs/design/STAND.md`, Auffälligkeiten 4, 5 und 9. Leicht umkehrbar, nichts Verbindliches betroffen | mit der nächsten Nachricht |
+| L-7 | 21.12. | Testhilfen für Bausteine der Oberfläche in `07-pakete.md` aufgenommen: `@testing-library/react`, `@testing-library/dom`, `@testing-library/user-event`, `jsdom` (alle MIT, 2026 veröffentlicht) | `04-code-aufbau.md`, Abschnitt 3, nennt Testing Library; in `07-pakete.md` fehlte der Eintrag | mit der nächsten Nachricht |
 
 ## Fähigkeiten der Sitzung (Schritt 0)
 

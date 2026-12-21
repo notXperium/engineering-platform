@@ -1,6 +1,6 @@
 # Geprüfte Bausteine: Wartung und Lizenz
 
-Stand: 19.12.2026, ergänzt am 21.12.2026. Geprüft wurde jeder Baustein aus dem Abschnitt „Technology Stack“ des Konzepts. Am 21.12.2026 kamen die Werkzeuge für Stil und Bau dazu, die AP1 braucht (Bereich „Werkzeuge“ in Abschnitt 2), geprüft in der Paket-Registratur von npm. Ebenfalls am 21.12.2026 kamen Schrift und Symbolsatz aus der Design-Runde dazu (Abschnitt 7).
+Stand: 19.12.2026, ergänzt am 21.12.2026. Geprüft wurde jeder Baustein aus dem Abschnitt „Technology Stack“ des Konzepts. Am 21.12.2026 kamen die Werkzeuge für Stil und Bau dazu, die AP1 braucht (Bereich „Werkzeuge“ in Abschnitt 2), geprüft in der Paket-Registratur von npm. Ebenfalls am 21.12.2026 kamen Schrift und Symbolsatz aus der Design-Runde dazu (Abschnitt 7). Am selben Tag hat die leitende Sitzung der Stufe v0.1a die Testhilfen für Bausteine der Oberfläche ergänzt (Bereich „Tests der Oberfläche“ in Abschnitt 2), geprüft in der Paket-Registratur von npm: Version, Lizenz und Datum der letzten Veröffentlichung.
 
 **Wie geprüft wurde:** Ein Agent hat Version, Datum der letzten Veröffentlichung und Lizenz aus der npm-Registry gelesen, die Lizenzdateien in den Repositorys geöffnet und die Abhängigkeiten der Pakete untereinander verglichen. Die Sitzung hat Version und Lizenz aller Pakete danach selbst gegen die npm-Registry nachgeprüft; die Angaben stimmen überein.
 
@@ -42,6 +42,10 @@ Alle vorgeschlagenen Bausteine sind brauchbar. Zwei brauchen einen Ausweg (STEP-
 | Tests | `vitest` | 5.1.2 | 25.11.2026 | MIT | ok |
 | Tests | `fast-check` | 5.0.1 | 17.12.2026 | MIT | ok mit Hinweis 8 |
 | Tests | `playwright` | 1.66.1 | 17.12.2026 | Apache-2.0 | ok mit Hinweis 9 |
+| Tests der Oberfläche | `@testing-library/react` | 16.3.3 | 27.08.2026 | MIT | ok mit Hinweis 14 |
+| Tests der Oberfläche | `@testing-library/dom` | 10.4.2 | 13.09.2026 | MIT | ok, Gegenstück zu `@testing-library/react` |
+| Tests der Oberfläche | `@testing-library/user-event` | 14.6.15 | 10.12.2026 | MIT | ok mit Hinweis 14 |
+| Tests der Oberfläche | `jsdom` | 31.3.0 | 13.12.2026 | MIT | ok mit Hinweis 14 |
 | Pakete verwalten | `pnpm` | 12.30.1 | 17.12.2026 | MIT | ok |
 | Bauen | `electron-vite` | 6.0.0 | 14.10.2026 | MIT | ok mit Hinweis 10 |
 | Verteilen | `electron-builder` | 26.18.0 | 20.10.2026 | MIT | ok |
@@ -75,6 +79,7 @@ Die Liste der Lizenzen aus dem Bau erzeugt `pnpm licenses list`; dafür ist kein
 11. **Automatisches Update** auf dem Mac setzt eine signierte und notarisierte Anwendung voraus, also ein Entwicklerkonto bei Apple. Für Testversionen entfällt es (siehe `docs/testversionen.md`).
 12. **IBM Plex** trägt den geschützten Namen „Plex“. Die Schriftdateien werden deshalb unverändert mitgeliefert, nicht zugeschnitten und nicht umgebaut. Einzelheiten in Abschnitt 7.
 13. **Carbon Icons** bereitet die Hauptversion 12 vor; Namen von Symbolen können sich dort ändern. Die Anwendung spricht Symbole nur über die Bedeutung aus `docs/design/muster/symbole.json` an, damit ein Wechsel an einer Stelle bleibt. Einzelheiten in Abschnitt 7.
+14. **Testhilfen für Bausteine der Oberfläche** (T7 in `05-teststrategie.md`; „Testing Library“ in `04-code-aufbau.md`, Abschnitt 3): `@testing-library/react` mit `@testing-library/dom` und `@testing-library/user-event`, dazu `jsdom` als Umgebung für Vitest. Sie stehen nur in Testdateien und werden nie mit der Anwendung ausgeliefert. Das freiwillige Gegenstück `@napi-rs/canvas` von `jsdom` wird nicht installiert. Gebraucht ab AP7.
 
 ## 4. Zwei Bausteine mit Ausweg
 

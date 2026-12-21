@@ -13,3 +13,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 21.12. 20:56 Nutzer hat dem Plan zugestimmt („Plan freigeben“)
 - 21.12. 20:59 AP1 gestartet (Bau `a47ecdced74bc0803`, Basis `72231bb`)
 - 21.12. 20:59 Skizzen 1 bis 3 gestartet (Skizzen-Agent `af4eeac3ce2a7abbf`)
+- 21.12. 21:06 Architektur an das Design angeglichen (D-1 bis D-3, L-6); Testhilfen der Oberfläche in `07-pakete.md` (L-7)

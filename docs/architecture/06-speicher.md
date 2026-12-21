@@ -25,7 +25,7 @@ Unter Windows ist es bewusst der lokale Teil, nicht der mitwandernde: Der Pfad i
 ```
 
 - `<kurzname>`: der Name des Projekts in Kleinbuchstaben, nur `a–z`, `0–9` und Bindestrich, höchstens 24 Zeichen. `<6 Zeichen>`: das Ende der Projekt-`id`. Der Ordnername ändert sich nie, auch wenn das Projekt umbenannt wird.
-- Die Liste der Projekte entsteht, indem die Anwendung `projects/` durchsieht und je Ordner `project.json` liest. Eine eigene Liste gibt es nicht. Ausgenommen sind Projekte, die der Nutzer mit `projects.remove` ohne `deleteFiles` aus der Liste genommen hat (`02-befehle.md`, Abschnitt 8): Ihre Kennungen stehen in `settings.json`, und die Liste lässt sie weg.
+- Die Liste der Projekte entsteht, indem die Anwendung `projects/` durchsieht und je Ordner `project.json` liest. Eine eigene Liste gibt es nicht. Ausgenommen sind Projekte, die der Nutzer mit `projects.remove` ohne `deleteFiles` aus der Liste genommen hat (`02-befehle.md`, Abschnitt 8): Ihre Kennungen stehen in `settings.json`, und die Liste lässt sie weg. Je Projekt nennt die Liste außerdem, wann es hier zuletzt geöffnet wurde (aus `local/state.json`), und die Zahl seiner Objekte, je Sicherungskopie ebenfalls die Zahl der Objekte; beide Zahlen werden beim Auflisten gezählt, nicht gespeichert (`02-befehle.md`, Abschnitt 8, „Angaben in `projects.list`“).
 - Der Ort ist eine Einstellung. Als Ausweg lässt er sich auf einen sichtbaren Ordner legen, ohne dass sich am Code etwas ändert.
 
 **Pfadlänge unter Windows:** Der feste Teil bleibt bei rund 80 Zeichen. Die Anwendung warnt, wenn der Pfad einer Datei innerhalb des Projekts länger als 150 Zeichen wird. Die Anwendung selbst nutzt die langen Pfade des Systems; ob ein fremdes Programm das auch kann, liegt an diesem Programm.
@@ -39,7 +39,7 @@ Unter Windows ist es bewusst der lokale Teil, nicht der mitwandernde: Der Pfad i
 5. Zusammenhang prüfen: Verknüpfungen ins Leere, doppelte Kennungen, auch in zwei verschiedenen Dateien, mehr als ein übergeordnetes Element, Kreise. Verstöße werden isoliert und als Befund gemeldet; das Projekt öffnet trotzdem. Das gilt auch, wenn die Zeile des Wurzelelements beschädigt ist oder fehlt: Vor dieser Prüfung setzt die Anwendung einen Ersatz für das Wurzelelement ein, damit der Aufbau erhalten bleibt, meldet es als Befund und bietet an, die letzte Sicherungskopie einzuspielen (`01-datenschema.md`, Abschnitt 3; Abschnitt 6 hier).
 6. Das Modell steht bereit, der Dienst liefert den Abzug an die Oberfläche.
 
-Öffnen ändert keine Datei, außer bei einer Migration.
+Öffnen ändert keine Datei des Projekts, außer bei einer Migration. In `local/` setzt der Speicher beim Öffnen die Sperre und hält in `state.json` fest, wann das Projekt geöffnet wurde (`01-datenschema.md`, Abschnitt 10); `local/` gehört nur diesem Rechner.
 
 ## 3. Speichern
 
@@ -122,7 +122,7 @@ interface ProjectStore {
 }
 ```
 
-`ProjectFiles` und `ChangedFiles` sind Dateiinhalte als Text. Das Lesen und Schreiben der Zeilen selbst (Schreibweise, Prüfung) liegt im Kern. Für Tests gibt es denselben Port im Arbeitsspeicher; beide bestehen dieselbe Vertragstestreihe.
+`ProjectEntry` trägt, was `projects.list` nennt (`02-befehle.md`, Abschnitt 8): Kennung, Name, Formatversion, ob sich das Projekt öffnen lässt und sonst den Grund, den Zeitpunkt des letzten Öffnens, die Zahl der Objekte und die Sicherungskopien mit Kennung, Zeitpunkt, Anlass und Zahl der Objekte. `ProjectFiles` und `ChangedFiles` sind Dateiinhalte als Text. Das Lesen und Schreiben der Zeilen selbst (Schreibweise, Prüfung) liegt im Kern. Für Tests gibt es denselben Port im Arbeitsspeicher; beide bestehen dieselbe Vertragstestreihe.
 
 ## 8. Dateien (Grundriss für v0.1b)
 

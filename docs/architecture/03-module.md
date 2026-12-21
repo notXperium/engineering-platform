@@ -66,6 +66,7 @@ interface Finding {
   rule: string;
   severity: 'info' | 'warning' | 'problem';
   objects: Id[];
+  source?: { file: string; line?: number };   // Befund zu einer Zeile einer Datendatei: Dateiname und Zeilennummer
   message: TextRef;
 }
 
@@ -93,7 +94,19 @@ Das wirksame Schema ist ein JSON-Wert. Die Oberfläche erhält es mit dem `snaps
 ### Regeln und Befunde
 
 - Regeln sind reine Funktionen über den Graph. Sie liefern Befunde, sie ändern nichts und lehnen nichts ab.
-- Die Prüfliste der Oberfläche zeigt alle Befunde. In v0.1a gibt es diese Regeln: beschädigte Zeile, unbekanntes Feld, Element nicht eingeordnet, Interface mit weniger als zwei Enden.
+- Die Prüfliste der Oberfläche zeigt alle Befunde. Die Befunde der Stufe v0.1a und ihre Stufe stehen in der Tabelle unten. Am 21.12.2026 mit dem freigegebenen Design abgeglichen (`docs/design.md`, Abschnitte 12 und 15.4); zuvor nannte dieser Punkt nur vier davon, obwohl `01-datenschema.md`, Abschnitt 3, schon das fehlerhafte Feld und das ersetzte Wurzelelement als Befund verlangt.
+
+| Befund | Stufe | Bezug | Woher |
+| --- | --- | --- | --- |
+| Beschädigte Zeile. Dazu zählt jede Zeile, die beim Laden beiseitegelegt wird (`01-datenschema.md`, Abschnitt 3): kein JSON-Objekt, keine gültige `id`, fremder `type`; doppelte `id` in einer oder in zwei Dateien; Verknüpfung ins Leere; unerlaubte Beziehung; zweites übergeordnetes Element oder Kreis in `contains`; doppelte Verknüpfung | `problem` | Datei und Zeile (`source`), kein Objekt | Laden; Regel von `kernel` |
+| Wurzelelement beschädigt und ersetzt | `problem` | das Wurzelelement | Laden; Regel von `kernel` |
+| Fehlerhaftes Feld (falscher Datentyp, unbekannter Wert einer Auswahl) | `problem` | das Objekt | Regel von `kernel` |
+| Doppeltes Kürzel | `warning` | die Objekte mit diesem Kürzel | Regel von `kernel` |
+| Interface mit weniger als zwei Enden | `warning` | die Schnittstelle | Regel von `architecture` |
+| Element nicht eingeordnet | `warning` | das Element | Regel von `architecture` |
+| Unbekanntes Feld | `info` | das Objekt | Regel von `kernel` |
+
+  Aussehen und Wortlaut stehen in `docs/design.md`, Abschnitt 15.4. Für Fälle, die dort keinen eigenen Satz haben (doppeltes Kürzel, unerlaubte Beziehung, dieselbe `id` in zwei Dateien, Kreis), bildet der Bau den Satz nach dem Muster der Nachbarzeilen und den Schreibregeln in Abschnitt 17.1.
 - Die Ausbreitung von Prüfmarkierungen (v0.2) ist keine Regel eines einzelnen Moduls. Sie ist am Beziehungstyp beschrieben (welche Enden überwacht werden) und wird vom Kern für alle Module gleich ausgewertet.
 
 ## 3. Oberflächen-Seite
