@@ -11,3 +11,5 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 21.12. 20:52 Probe K7: Ein Manager-Agent kann keine Agenten starten. AP10 läuft auf dem Ausweichweg (L-4)
 - 21.12. 20:54 Auftrag für AP1 geschrieben. Plan dem Nutzer gezeigt; warte auf sein Ja
 - 21.12. 20:56 Nutzer hat dem Plan zugestimmt („Plan freigeben“)
+- 21.12. 20:59 AP1 gestartet (Bau `a47ecdced74bc0803`, Basis `72231bb`)
+- 21.12. 20:59 Skizzen 1 bis 3 gestartet (Skizzen-Agent `af4eeac3ce2a7abbf`)

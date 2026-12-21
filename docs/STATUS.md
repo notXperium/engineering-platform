@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 21.12.2026, 20:58 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 21.12.2026, 21:00 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -47,10 +47,12 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 | AP | Zustand | Zweig | Letzter Commit | Pull Request | Agent (Kennung) | Modell | Runde | Abnahmepunkte | Zusammengeführt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | im Bau | `ap/v0.1a/01-fundament` | – | – | Bau: wird nach dem Start eingetragen | Opus, `high` | 0 | – | – |
+| 1 | im Bau seit 21.12., 20:59 UTC | `ap/v0.1a/01-fundament` | – | – | Bau: `a47ecdced74bc0803` | Opus, `high` | 0 | – | – |
 | 2 bis 12 (6a und 6b getrennt) | geplant | – | – | – | – | – | – | – | – |
 
 ## Skizzen
+
+Skizzen-Agent der Runde 1 (Skizzen 1 bis 3): Kennung `af4eeac3ce2a7abbf`, Zweig `ap/v0.1a/00-skizzen`, gestartet am 21.12., 20:59 UTC, Basis `72231bb`.
 
 | Nr. | Bildschirm | Für | Zustand |
 | --- | --- | --- | --- |
