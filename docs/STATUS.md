@@ -24,7 +24,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | AP11 Suche | Suche, Befehlspalette, Kontextmenü | wartet |
 | AP12 Abnahme | Tests der ganzen Anwendung, Testversion, Prüfliste für dich | wartet |
 
-**Skizzen:** 1 von 6 gezeigt. Skizze 1 (das Fenster) wartet auf dein Ja. Skizze 2 ist fertig und kommt danach, Skizze 3 wird noch einmal angepasst.
+**Skizzen:** 1 von 6 gezeigt. Skizze 1 (das Fenster) wartet auf dein Ja. Die Skizzen 2 und 3 sind fertig und kommen danach.
 
 **Wartet auf dich:** dein Ja zu Skizze 1 (das Fenster), dazu die Frage, ob die Prüfleiste anfangs auf- oder zugeklappt sein soll.
 
@@ -39,7 +39,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 ## Nächster Schritt
 
 1. AP1 läuft (Bau-Agent). Der Pull Request Nr. 2 ist angelegt, das Etikett `regeln` gesetzt, die Benachrichtigung eingeschaltet. Nach dem ersten grünen Linux-Lauf das Etikett `voll` setzen. Kommt kein Ereignis, obwohl ein Lauf fertig ist: K4 auf „nein“ setzen und Läufe mit einem wartenden Befehl im Hintergrund abfragen.
-2. Skizzen: Skizze 1 ist dem Nutzer gezeigt; auf seine Antwort warten, dann Skizze 2 zeigen (liegt fertig in `docs/skizzen/v0.1a/02a` bis `02c`), dann Skizze 3. Skizze 3 wird vom Skizzen-Agenten noch einmal geändert (Element „Enclosure“ statt „Mainboard“); wenn er fertig meldet: Bilder ansehen, den Zweig `ap/v0.1a/00-skizzen` erneut zusammenführen.
+2. Skizzen: Skizze 1 ist dem Nutzer gezeigt; auf seine Antwort warten, dann Skizze 2 zeigen (liegt fertig in `docs/skizzen/v0.1a/02a` bis `02c`), dann Skizze 3. Skizze 3 ist geändert (Element „Enclosure“) und zusammengeführt; vor dem Zeigen das Bild `03-inspector-hell.png` selbst ansehen. Offener Punkt des Skizzen-Agenten dazu: Der Titel einer Anforderung wird im Abschnitt „Requirements“ gekürzt, weil rechts ihr Stand als Wort steht.
 3. Währenddessen: den Auftrag für AP2 vorbereiten (`docs/plan/v0.1a/ap02-auftrag.md`); die Aufträge für die Skizzen 4 bis 6 in `skizzen-auftrag.md` ergänzen. Dem Nutzer die Änderungen an der Architektur (L-6, L-7) kurz melden.
 4. Wenn AP1 fertig meldet: Eingangskontrolle, Prüf-Agent, eigene Stichprobe, Probe-Pull-Requests für die Abnahmepunkte 6 und 8, Testversion über den Zweig `testversion`, dann zusammenführen und dem Nutzer die erste Testversion anbieten.
 
@@ -58,7 +58,7 @@ Skizzen-Agent der Runde 1 (Skizzen 1 bis 3): Kennung `af4eeac3ce2a7abbf`, Zweig 
 | --- | --- | --- | --- |
 | 1 | Fenster mit seinen festen Zonen | AP7 | fertig (`docs/skizzen/v0.1a/01-fenster`), dem Nutzer gezeigt am 21.12., wartet auf sein Ja |
 | 2 | Projektliste, Dialog „Projekt anlegen“, Projekteinstellungen | AP7 | fertig (`02a`, `02b`, `02c`), von der Leitung angesehen, noch nicht gezeigt |
-| 3 | Inspector | AP8 | erste Fassung fertig; wird geändert: Element „Enclosure“ (hat Anforderung und Notiz) statt „Mainboard“ |
+| 3 | Inspector | AP8 | fertig (`03-inspector`, Element „Enclosure“, Commit `a840e51`); die Leitung sieht das Bild an, bevor sie es zeigt; noch nicht gezeigt |
 | 4 | Tabelle und Strukturbaum | AP9 | geplant |
 | 5 | Systemgraph mit gehobener Linie, Kopfzeile und Knotenpunkt | AP10 | geplant |
 | 6 | Suche, Befehlspalette, Kontextmenü | AP11 | geplant |

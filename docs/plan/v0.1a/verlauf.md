@@ -17,3 +17,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 21.12. 21:03 Pull Request Nr. 2 für AP1 angelegt, Etikett `regeln` gesetzt, Benachrichtigung eingeschaltet
 - 21.12. 21:05 Skizzen 1 bis 3 fertig gemeldet (`98a0ab7`), von der Leitung angesehen und in `stufe-v0.1a` zusammengeführt (`87e7572`)
 - 21.12. 21:05 Skizze 3 zur Änderung zurück an den Skizzen-Agenten (Element „Enclosure“). Skizze 1 von 6 dem Nutzer gezeigt
+- 21.12. 21:06 Skizze 3 geändert (`a840e51`) und zusammengeführt
