@@ -39,3 +39,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 21.12. 22:52 AP1: Runde 2 fertig gemeldet (`05a38b1`; Bau-Agent bisher 498.738 Tokens, diese Runde 13,2 Minuten)
 - 21.12. 22:55 AP1: Eingangskontrolle der Runde 2 bestanden; Prüf-Agent prüft A, B, G nach
 - 21.12. 23:00 AP1: Nachprüfung der Runde 2 bestanden; voller Lauf auf `05a38b1` grün
+- 21.12. 23:01 AP1 zusammengeführt (`1d348d3`); `pnpm check` und `pnpm test` auf dem Stufen-Zweig sauber; GitHub im Dezember: 28 Läufe, 1,93 US-Dollar zu Privatpreisen, berechnet 0

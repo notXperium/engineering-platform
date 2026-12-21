@@ -1,12 +1,10 @@
 # Auftrag AP2 Kern: Modell
 
-**Entwurf der leitenden Sitzung vom 21.12.2026.** Er gilt erst, wenn AP1 zusammengeführt ist und Abschnitt 5 und die Basis ausgefüllt sind. Bis dahin startet kein Agent damit.
-
 | | |
 | --- | --- |
 | Stufe | v0.1a |
 | Zweig, den du anlegst | `ap/v0.1a/02-kern-modell` |
-| Basis | Zweig `stufe-v0.1a`. Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag und das zusammengeführte AP1 |
+| Basis | Zweig `stufe-v0.1a`, mit dem zusammengeführten AP1 (`1d348d3`). Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1a/ap02-bericht.md` in deinem Zweig |
 | Runde | 0 (erster Auftrag) |
@@ -87,7 +85,7 @@ Hinweise der leitenden Sitzung zu einzelnen Punkten:
 - **Punkte 1 und 7 („bytegleich“):** Verglichen werden Bytes, nicht Objekte im Arbeitsspeicher, und zwar für jede Datei des Projekts, auch `project.json` und `schema.json`.
 - **Punkt 2:** Je Zeile der Tabelle der kaputten Projekte eine eigene Probedatei unter `packages/testing/fixtures/broken/` und ein Test, der das erwartete Verhalten prüft: was im Modell steht, welcher Befund mit welcher Stufe entsteht, und dass die Zeile beim Schreiben im Wortlaut erhalten bleibt. Im Bericht steht die Zuordnung „Zeile der Tabelle, Probedatei, Test“.
 - **Punkt 3:** Der Erzeuger für Modelle erzeugt auch die heiklen Fälle: Schlüssel, die wie Zahlen aussehen, Zeichen außerhalb von ASCII, mehrzeilige Texte, leere Werte, Vorgabewerte, unbekannte Felder.
-- **Punkt 4:** `pnpm check` belegt es über die Importgrenzen. Das Vergleichsschema aus `tools/handmodell-check` binden nur Tests ein, und nur über `packages/testing`. Nenne im Bericht den Satz, der dafür in `04-code-aufbau.md`, Abschnitt 3, nachzutragen ist.
+- **Punkt 4:** `pnpm check` belegt es über die Importgrenzen. Das Vergleichsschema aus `tools/handmodell-check` binden nur Tests ein, und nur über `packages/testing`. Die Regel dafür steht schon (Abschnitt 5) und ist in `04-code-aufbau.md`, Abschnitt 3, nachgetragen; du baust nur das Weiterreichen.
 - **Punkt 6:** Die Probe-Migration existiert nur im Test.
 - **Zeit:** Miss am großen Projekt (5.000 Objekte, 15.000 Verknüpfungen, fester Startwert), wie lange Lesen und Schreiben im Kern dauern, und nenne die Werte mit Rohdaten im Bericht. Die Grenzen prüft AP12; hier geht es um einen frühen Wert.
 

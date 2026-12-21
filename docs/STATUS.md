@@ -1,17 +1,17 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 21.12.2026, 23:00 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 21.12.2026, 23:03 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
 ## Kurz
 
-**0 von 13 Arbeitspaketen sind fertig.** Du hast dem Plan am 21.12.2026 zugestimmt. Das erste Arbeitspaket ist gebaut und geprüft. Der Bau-Agent hat die Lücken in den Schutzregeln geschlossen (Korrekturrunde 1). Bei der Nachprüfung blieb eine Lücke offen; sie ist geschlossen (Korrekturrunde 2 von höchstens 3) und wird gerade nachgeprüft.
+**1 von 13 Arbeitspaketen ist fertig.** Du hast dem Plan am 21.12.2026 zugestimmt. Das Fundament steht, das zweite Arbeitspaket wird gebaut.
 
 | Arbeitspaket | In einem Satz | Stand |
 | --- | --- | --- |
-| AP1 Fundament | Das leere Gerüst, die automatischen Tests, der Bau der Testversion | Korrektur 2 gebaut, wird nachgeprüft |
-| AP2 Kern: Modell | Das Datenmodell als Code | als Nächstes |
+| AP1 Fundament | Das leere Gerüst, die automatischen Tests, der Bau der Testversion | **fertig** (21.12.) |
+| AP2 Kern: Modell | Das Datenmodell als Code | wird gebaut |
 | AP3 Kern: Befehle | Jede Änderung als Befehl, mit Rückgängig | wartet |
 | AP5 Speicher | Das Projekt sicher auf der Platte | wartet |
 | AP4 Module | Elemente, Schnittstellen, Anforderungen, Notizen als Befehle | wartet |
@@ -28,84 +28,39 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 **Wartet auf dich:** Die erste Testversion (noch leer) liegt bereit. Bitte einmal am Mac öffnen, wenn du magst auch am PC, und kurz Bescheid sagen. Das hält nichts auf.
 
-**Geld bei GitHub im Dezember:** 0 US-Dollar. Das Repository ist öffentlich; dann kosten die automatischen Läufe nichts (deine Entscheidung Nr. 72).
+**Geld bei GitHub im Dezember:** 0 US-Dollar. Das Repository ist öffentlich; dann kosten die automatischen Läufe nichts (deine Entscheidung Nr. 72). In einem privaten Repository hätten die bisherigen 28 Läufe 1,93 US-Dollar gekostet.
 
 **Unterbrechungen:** keine. Das Gespräch wurde einmal zusammengefasst; der Stand stand danach wieder vor der Sitzung.
 
-**Auswertung der Arbeitsweise:** Messwerte laufen mit (0 von 13 Zeilen). Auswertung fällig vor der Abnahme.
+**Auswertung der Arbeitsweise:** Messwerte laufen mit (1 von 13 Zeilen). Auswertung fällig vor der Abnahme.
 
 <!-- ENDE KURZTEIL -->
 
 ## Nächster Schritt
 
-1. **Stand 23:00 UTC: Der Prüf-Agent hat die Runde 2 bestanden (zweiter Nachtrag in `ap01-pruefung.md`); zwei seiner Proben hat die Leitung selbst wiederholt, beide werden abgefangen; der volle Lauf auf `05a38b1` ist auf Linux, Mac und Windows grün (bei GitHub abgefragt). Seit `05a38b1` kamen im Stufen-Zweig nur Dokumente dazu. Als Nächstes: zusammenführen (`git merge --no-ff origin/ap/v0.1a/01-fundament`), hochladen, `pnpm check` und `pnpm test` auf dem Stufen-Zweig, Messwerte, Meldung an den Nutzer, AP2 starten.** Davor: **Stand 22:55 UTC:** Runde 2 ist fertig gemeldet (22:52 UTC, Commit `05a38b1`, Code `cac2822`, enthält `stufe-v0.1a` bei `ed96193`). Eingangskontrolle bestanden: `pnpm check` sauber (9,5 s), `pnpm test` sauber (309 Tests, dazu 24 und 52; 24,9 s); neun Dateien geändert, alle unter `tools/checks/` und `.dependency-cruiser.mjs`; eine bestehende Testdatei um sieben Zeilen erweitert. Voller Lauf auf `05a38b1`: bei GitHub abfragen. Der Prüf-Agent prüft A, B und G nach. Vorgeschichte: AP1 ist in Korrektur, Runde 2 (seit 21.12., 22:40 UTC). Die Nachprüfung der Runde 1 (Nachtrag in `ap01-pruefung.md`) ergab: alle Befunde der ersten Prüfung zu, bis auf Befund 3; neu ein Befund „muss“ (A: Die Ausnahme in `tools/checks/lint.ts` ist nicht verankert, damit lässt sich jede Regel abschalten) und sechs „sollte“ (B bis G). Die Leitung hat A an der Stelle nachgelesen (stimmt) und entschieden: A mit G, B und F werden behoben, C, D und E nicht (Gründe in `ap01-auftrag.md`, „Korrektur, Runde 2“). Der Bau-Agent `a47ecdced74bc0803` wurde fortgesetzt. Wenn er fertig meldet: Eingangskontrolle; den Prüf-Agenten `a86ffd0c123d2a5fa` fortsetzen, nur für A, B, G; voller Lauf grün auf dem letzten Commit; zusammenführen (`git merge --no-ff`), hochladen, `pnpm check` und `pnpm test` auf dem Stufen-Zweig; `tools/dev/ci-cost 2026-12`; Zeile in `messwerte.md`; Meldung an den Nutzer mit L-1, L-2, L-11 bis L-13. Danach AP2 starten (`ap02-auftrag.md` ist bis auf den Basis-Commit fertig). Bliebe nach Runde 3 noch ein Befund „muss“, wird der Nutzer gefragt.
-   Für den Auftrag von AP5 vormerken (Befund F): Es gibt keine Ausnahme für übersprungene Tests. Ein Test, der nur auf einem System gilt (AP5, Punkt 7: Pfade über 260 Zeichen unter Windows), wird über eine benannte Hilfe in `packages/testing` nur dort angemeldet; der Prüf-Agent von AP5 sieht im Protokoll des Laufs nach, dass er auf diesem System wirklich lief.
-2. Skizzen: Es gilt Entscheidung Nr. 87. Die Skizzen 1 bis 3 liegen in `docs/skizzen/v0.1a/` und sind die Vorlage für AP7 und AP8. Beim Schreiben der Aufträge für AP9, AP10 und AP11 den Bildschirm gegen `docs/design.md` und die Musterseiten prüfen; nur wenn etwas fehlt, eine Skizze anfertigen lassen und dem Nutzer das Neue zeigen.
-3. Währenddessen: den Auftrag für AP2 vorbereiten (`docs/plan/v0.1a/ap02-auftrag.md`); die Aufträge für die Skizzen 4 bis 6 in `skizzen-auftrag.md` ergänzen. Dem Nutzer die Änderungen an der Architektur (L-6, L-7) kurz melden.
-4. Wenn AP1 fertig meldet: Eingangskontrolle, Prüf-Agent, eigene Stichprobe, Probe-Pull-Requests für die Abnahmepunkte 6 und 8, Testversion über den Zweig `testversion`, dann zusammenführen und dem Nutzer die erste Testversion anbieten.
+1. AP2 „Kern: Modell“ läuft (Bau-Agent, Opus, `high`). Auftrag: `docs/plan/v0.1a/ap02-auftrag.md`. Sobald sein Zweig `ap/v0.1a/02-kern-modell` hochgeladen ist: Pull Request in `stufe-v0.1a` anlegen (kein Etikett `regeln` nötig, AP2 ändert keine geschützten Dateien; `voll` erst für den vollen Lauf vor dem Zusammenführen) und die Benachrichtigung einschalten. Wenn er fertig meldet: Eingangskontrolle, Prüf-Agent (neu starten, nicht den von AP1), Prüfbericht als `ap02-pruefung.md`, eigene Stichprobe, wenn nötig Korrektur, voller Lauf, zusammenführen, Messwerte, Meldung.
+2. Währenddessen: die Aufträge für AP3 (Kern: Befehle) und AP5 (Speicher) schreiben; beide starten nach AP2 zugleich, beide mit Denkstufe `xhigh`. Für AP5 den Weg für Tests festlegen, die nur auf einem System gelten (siehe „Vorgemerkt“ unten).
+3. Nach AP2: dem Nutzer eine Hochrechnung der Dauer nennen (`docs/arbeitsweise/README.md`, „Wie lange es dauert“). Grundlage bisher: AP1 brauchte 2 Stunden 2 Minuten vom Start bis zum Zusammenführen, mit zwei Korrekturrunden.
+4. Dem Nutzer vor dem Auftrag für AP6a die Frage zu Zod in `protocol` stellen (siehe „Offene Fragen“), als eigene Nachricht.
+5. Skizzen: Es gilt Entscheidung Nr. 87. Die Skizzen 1 bis 3 liegen in `docs/skizzen/v0.1a/` und sind die Vorlage für AP7 und AP8. Beim Schreiben der Aufträge für AP9, AP10 und AP11 den Bildschirm gegen `docs/design.md` und die Musterseiten prüfen; nur wenn etwas fehlt, eine Skizze anfertigen lassen und dem Nutzer das Neue zeigen.
+
+**Vorgemerkt für spätere Aufträge (aus AP1):**
+
+- AP5: Es gibt keine Ausnahme für übersprungene Tests. Ein Test, der nur auf einem System gilt (AP5, Punkt 7: Pfade über 260 Zeichen unter Windows), wird über eine benannte Hilfe in `packages/testing` nur dort angemeldet; der Prüf-Agent sieht im Protokoll des Laufs nach, dass er auf diesem System wirklich lief.
+- AP6a: `ServiceError` und `TextRef` stehen vorläufig in `protocol`; sie gehören zu `CommandError` in `core`. Wirft eine Antwort im Dienst einen Fehler, gibt es noch keine Antwort `internal`.
+- AP6b: `host` bleibt ohne `node:*`; Dateien, Zeitgeber, `console` und `process` kommen über `store` oder einen Zugang von `apps/desktop`. Was Hauptprozess und Dienst teilen und Node oder Electron braucht, kann nicht in `apps/desktop/src/shared` liegen (dort gilt die Fensterregel); ein neuer Ordner braucht einen Platz in `tsconfig/` und damit das Etikett `regeln`. Der Prüf-Agent prüft, dass `host` Zeit, Zufall und Netz nur über Zugänge nutzt (Befund C von AP1, nicht per Regel erzwungen).
+- AP7: Die Inhaltsrichtlinie des Fensters erlaubt keine `<style>`-Blöcke zur Laufzeit und keine `data:`-Bilder; alle Rechte des Fensters sind gesperrt, auch das Schreiben in die Zwischenablage. Der Knopf „Navigation“ ist nach `docs/design.md`, 7.1, eingeschaltet dargestellt. `eslint-plugin-react-hooks` 7.1.1 (MIT, verträgt ESLint 10) vor dem Auftrag in `07-pakete.md` aufnehmen und AP7 erlauben; das braucht das Etikett `regeln`.
+- AP8: Der Titel einer Anforderung wird im Abschnitt „Requirements“ gekürzt, weil rechts der Stand als Wort steht.
+- Alle: Wer eine Datei der Schutzliste ändern muss, hält an und meldet es; die Leitung setzt dann das Etikett `regeln`. Die Liste steht in `tools/dev/protected-files.ts`.
+- Vor AP12: Electron 46 prüfen (L-2); `appId` der Anwendung ist noch der Platzhalter `com.example.platform`.
 
 ## Arbeitspakete
 
 | AP | Zustand | Zweig | Letzter Commit | Pull Request | Agent (Kennung) | Modell | Runde | Abnahmepunkte | Zusammengeführt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | in Korrektur (Runde 2) seit 21.12., 22:40 UTC; Nachprüfung der Runde 1 seit 22:25 UTC; in Korrektur seit 22:06 UTC (im Bau 20:59 bis 21:40, in Prüfung 21:42 bis 22:02 UTC) | `ap/v0.1a/01-fundament` | `05a38b1` (Code: `cac2822`) | Nr. 2, Etiketten `regeln` und `voll` | Bau: `a47ecdced74bc0803`; Prüfung: `a86ffd0c123d2a5fa` | Bau: Opus 5.6 (`claude-opus-5-6`), `high`; Prüfung: Fable 5.2, `high` | 2 | laut Bericht: 1, 2, 3, 5, 7, 9, 10 erfüllt. Von der Leitung selbst belegt: 4, 6, 8 und 10. Prüf-Agent: alle zehn im Wortlaut belegt, 5 Befunde „muss“, 14 „sollte“ (davon 0 Verstöße gegen die Architektur) | – |
-| 2 bis 12 (6a und 6b getrennt) | geplant | – | – | – | – | – | – | – | – |
-
-## Eingangskontrolle AP1 (21.12., 21:42 UTC, Prüfstand auf `9a862ab`)
-
-| Punkt | Ergebnis |
-| --- | --- |
-| `pnpm install --frozen-lockfile` | sauber, pnpm 12.30.1 |
-| `pnpm check` | sauber, 11,4 s (Bericht: 8,8 s) |
-| `pnpm test` | sauber: 247 von 247, Selbsttest des Prüfwerkzeugs 24 von 24, Schutzvorrichtungen 52 von 52; 25,9 s (Bericht: 24,2 s) |
-| `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` | sauber; 9 von 9; Bild des Fensters selbst angesehen: Name, Version, Formatversion, Protokollversion, Betriebssystem |
-| Geänderte Dateien | 137, alle neu bis auf eine gelöschte: `tools/handmodell-check/pnpm-lock.yaml` (das Werkzeug gehört jetzt zum Workspace). Außerhalb der genannten Ordner des Auftrags, aber im Sinn von „Workspace und Werkzeuge“: `tools/checks/**`, `tsconfig/**`, `.gitattributes`, `.node-version`, `.prettierignore`, `vitest.config.ts`. Von der Leitung angenommen; `tools/checks` wird in `04-code-aufbau.md` nachgetragen |
-| Schutzliste berührt | ja, wie erwartet (`.github/`, Prüfregeln); Etikett `regeln` ist gesetzt |
-| Bestehende Tests geändert oder gelöscht | nein |
-| Abhängigkeiten | nur die im Auftrag erlaubten; TypeScript 6.0.3 statt 7.1.2 (mit Ausgabe begründet), `typescript-eslint` 8.76.0 |
-| Bericht vollständig | ja |
-
-Verbrauch des Bau-Agenten: 366.126 Tokens, 74 Werkzeugaufrufe, 41,5 Minuten (Angabe der Sitzung).
-
-Aus dem Bericht nachzutragen (Leitung, vor dem Zusammenführen): Node 22.23.5 in `04-code-aufbau.md`, Abschnitt 9; TypeScript 6.0.3 in `07-pakete.md`; die Befehle `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app`, `pnpm format` in `CLAUDE.md`, Abschnitt 5; die offenen Stellen der Importtabelle (`04-code-aufbau.md`, Abschnitt 3): Zod in `protocol` (vor AP6a), `node:*` in `host` (vor AP6b), fremde Pakete in `ui`, `testing`, `extension-api`. Vorschlag des Bau-Agenten für AP7: `eslint-plugin-react-hooks` prüfen.
-
-## Proben der Leitung zu AP1 (21.12., 21:42 bis 21:50 UTC)
-
-Das Programmsymbol der Testversion ist ein neutraler Platzhalter (graues Feld mit hellem Rahmen), von der Leitung angesehen.
-
-| Abnahmepunkt | Was getan | Was gesehen | Ergebnis |
-| --- | --- | --- | --- |
-| 4 Testversion | `ap/v0.1a/01-fundament` (`9a862ab`) in den Zweig `testversion` hochgeladen | Ablauf „Test build“, Lauf 50906096221: „Create the draft“, „Build (macos-15)“ 2:24, „Build (windows-2025)“ 2:02, „Remove drafts …“, alle grün. Release-Entwurf `testversion-1` mit `Platform-0.1.0-test.1-mac-arm64.zip` (117 MB) und `Platform-0.1.0-test.1-win-x64.exe` (122 MB). Auf dem Mac: Signatur gültig, Programm gestartet; auf Windows: installiert und gestartet; beide zeigen Version `0.1.0-test.1`. Mac-Archiv heruntergeladen und hineingesehen: Lizenzliste liegt bei, Version stimmt | erfüllt. Auffällig: Das Programm heißt im Archiv `platform.app`, nicht `Platform.app` (geht in die Korrektur) |
-| 6 Wann Läufe starten | Zweig `ap/v0.1a/01-probe` ohne Pull Request hochgeladen; dann Pull Request Nr. 3 ohne Etikett; dann Etikett `voll` | Ohne Pull Request: kein Lauf. Pull Request ohne Etikett: „Checks“ mit genau einem Auftrag, „Checks (ubuntu-24.04)“. Mit `voll`: neuer Lauf 50907057973 mit drei Aufträgen (Linux, Mac, Windows). Hochladen in `testversion`: baut (siehe Punkt 4) | erfüllt |
-| 8 Schutzliste | Pull Request Nr. 3 ändert `docs/architecture/README.md` um eine Leerzeile | Ohne Etikett: „Protected files“ scheitert und nennt die Datei („Protected files are changed without the label "regeln": docs/architecture/README.md“). Etikett `regeln` gesetzt: neuer Lauf grün. Etikett entfernt: wieder rot | erfüllt |
-| 10 Start auf dem Rechner der Sitzung | `pnpm app:build`, `pnpm app:self-test` im Prüfstand | Bild selbst angesehen | erfüllt |
-
-Pull Request Nr. 3 ist geschlossen, nicht zusammengeführt. Der Zweig `ap/v0.1a/01-probe` bleibt bis zum Ende der Stufe liegen.
-
-## Prüfung und Stichprobe AP1 (21.12., 22:02 bis 22:06 UTC)
-
-Prüf-Agent: 234.722 Tokens, 53 Werkzeugaufrufe, 19,8 Minuten. Urteil „nicht bestanden“. Stichprobe der Leitung nach `docs/arbeitsweise/README.md`, Abschnitt 8.3:
-
-| Schritt | Ergebnis |
-| --- | --- |
-| Jeden Befund „muss“ an der Stelle nachgelesen | Alle fünf stimmen: Verbot von `.skip` nur in `*.test.ts(x)` (`eslint.config.mjs`, Block für Testdateien); ESLint liest nur `.ts` und `.tsx`; die Suche nach Einstellungen in `tools/checks/lint.ts` arbeitet zeilenweise; `tsconfig/test.json` und `vitest.config.ts` erfassen nicht dieselben Dateien; das Lesen der Dateiliste in `protected-files.ts` hat keinen Test. Die Zeilennummern des Prüfberichts weichen um wenige Zeilen ab, die Stellen sind eindeutig |
-| Zwei Abnahmepunkte ohne Gegenprobe des Prüf-Agenten selbst gelesen | Punkt 3 (`apps/desktop/e2e/app.test.ts`): wartet auf den Zustand „ready“ und vergleicht Version, Formatversion, Protokollversion und Betriebssystem; ohne Antwort des Dienstes scheitert er. Punkt 10 (`src/main/self-test.ts`, `scripts/self-test.ts`): Rückgabewert 0 nur, wenn das Fenster das Ergebnis zeigt und ein Bild entsteht |
-| Öffentliche Einstiege gegen `docs/architecture/` | `protocol`: Hülle wie `02-befehle.md`, Abschnitt 8. Fenster, Brücke, Hauptprozess: wie `04-code-aufbau.md`, Abschnitt 4; die Brücke gibt genau eine Funktion heraus. `.dependency-cruiser.mjs` Zeile für Zeile gegen die Tabelle gelesen: nirgends lockerer |
-| Eine Zahl in den Rohdaten nachgeschlagen | Dauer der Aufträge im Lauf auf `ed1d259`: 1:07, 1:24, 1:58, bei GitHub abgefragt, stimmt. `tools/dev/ci-cost 2026-12` selbst ausgeführt |
-| Läufe bei GitHub abgefragt | `9a862ab`: „Checks“ auf Linux, Mac, Windows und „Protected files“ grün; Pull Request Nr. 2 ohne Konflikt |
-
-Entscheidung zu den Befunden „sollte“: 6, 7, 8, 10, 11, 12, 14, 15, 16, 17 und 19 werden behoben, 9 mit Befund 1 zusammen; 13 und 18 nicht (Gründe im Auftrag). Dazu richtet AP1 die Importregel für das Vergleichsschema ein, das AP2 über `packages/testing` braucht.
-
-Nicht nachprüfbar von hier: ob die festen Commits der beiden fremden Aktionen (`actions/checkout`, `actions/setup-node`) zu den genannten Versionen gehören; der Zugang der Sitzung reicht nicht in fremde Repositories.
-
-## Testversion nach der Korrektur (21.12., 22:25 bis 22:34 UTC)
-
-| Was getan | Was gesehen |
-| --- | --- |
-| `be72976` in `testversion` hochgeladen, 50 Sekunden später `40c0b90` | Lauf 2 (50914171860) wurde abgebrochen; sein Auftrag „Remove drafts that are no longer needed“ lief trotzdem und hat den eigenen Entwurf `testversion-2` gelöscht (Befund 12 des Prüfberichts, im echten Lauf gesehen) |
-| Lauf 3 (50914332152) auf `40c0b90` | Alle Aufträge grün. Mac: Signatur gültig, gestartet, Schritt „Check the name in the archive“ gibt `Platform.app/Contents/MacOS/Platform` aus (Befund 16). Windows: installiert und gestartet. Danach genau ein Entwurf, `testversion-3`, mit `Platform-0.1.0-test.3-mac-arm64.zip` und `Platform-0.1.0-test.3-win-x64.exe`; `testversion-1` ist gelöscht |
-| Voller Lauf am Pull Request Nr. 2 auf `40c0b90` | „Checks“ auf Linux, Mac, Windows und „Protected files“ grün (bei GitHub abgefragt, 22:35 UTC) |
-| Zwei eigene Gegenproben im Prüfstand | Eine Datei `.mts` mit `any`: `pnpm check` scheitert („Source files end in .ts or .tsx“). Ein Test, der über einen umbenannten Import abgeschaltet ist: der Lauf scheitert („did not run: …“) |
+| 1 | **zusammengeführt** am 21.12., 23:01 UTC (im Bau ab 20:59; zwei Korrekturrunden). Einzelheiten: `docs/plan/v0.1a/ap01-leitung.md` | `ap/v0.1a/01-fundament` | `05a38b1` (Code: `cac2822`) | Nr. 2, zusammengeführt | Bau: `a47ecdced74bc0803`; Prüfung: `a86ffd0c123d2a5fa` | Bau: Opus 5.6 (`claude-opus-5-6`), `high`; Prüfung: Fable 5.2, `high` | 2 | alle zehn erfüllt; 4, 6, 8 und 10 von der Leitung selbst gesehen | `1d348d3` |
+| 2 | im Bau seit 21.12., 23:03 UTC | `ap/v0.1a/02-kern-modell` | – | wird angelegt, sobald der Zweig hochgeladen ist | Bau: wird nachgetragen | Opus, `high` | 0 | – | – |
+| 3 bis 12 (6a und 6b getrennt) | geplant | – | – | – | – | – | – | – | – |
 
 ## Skizzen
 
@@ -190,7 +145,7 @@ Sitzung: Modell Fable 5.2 (`claude-fable-5-2`), Denkstufe `xhigh`, Modus „Auto
 
 | Was | Wert | Woher |
 | --- | --- | --- |
-| GitHub, Dezember | 0 US-Dollar (Repository öffentlich). Bisher drei Läufe am Pull Request Nr. 2, jeder Auftrag unter zwei Minuten. Der Wert zu den Preisen eines privaten Repositorys wird nach dem Zusammenführen von AP1 mit `tools/dev/ci-cost` gerechnet | Läufe bei GitHub, 21.12. |
+| GitHub, Dezember | 0 US-Dollar berechnet (Repository öffentlich). 28 Läufe: Linux 37, Windows 22, macOS 24 Minuten; zu den Preisen eines privaten Repositorys 1,93 US-Dollar | `tools/dev/ci-cost 2026-12` am 21.12., 23:02 UTC |
 | Nutzungsgrenze | nicht erreicht | – |
 
 ## Unterbrechungen und Zusammenfassungen
