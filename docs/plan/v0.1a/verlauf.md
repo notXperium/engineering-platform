@@ -33,3 +33,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 21.12. 22:06 AP1: Stichprobe der Leitung gemacht, Korrektur-Auftrag Runde 1 geschrieben, Bau-Agent fortgesetzt
 - 21.12. 22:23 AP1: Runde 1 fertig gemeldet (`40c0b90`; Angabe der Sitzung zum Bau-Agenten: 472.557 Tokens, 16,8 Minuten in dieser Runde)
 - 21.12. 22:25 AP1: Eingangskontrolle der Runde 1 bestanden (309 Tests). Prüf-Agent fortgesetzt, Testversion neu gebaut
+- 21.12. 22:34 Testversion 3 gebaut (`40c0b90`): Name `Platform.app` stimmt, abgebrochener Bau räumt seinen Entwurf weg; voller Lauf auf `40c0b90` grün

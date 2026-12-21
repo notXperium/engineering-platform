@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 21.12.2026, 22:25 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 21.12.2026, 22:35 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -97,6 +97,15 @@ Entscheidung zu den Befunden „sollte“: 6, 7, 8, 10, 11, 12, 14, 15, 16, 17 u
 
 Nicht nachprüfbar von hier: ob die festen Commits der beiden fremden Aktionen (`actions/checkout`, `actions/setup-node`) zu den genannten Versionen gehören; der Zugang der Sitzung reicht nicht in fremde Repositories.
 
+## Testversion nach der Korrektur (21.12., 22:25 bis 22:34 UTC)
+
+| Was getan | Was gesehen |
+| --- | --- |
+| `be72976` in `testversion` hochgeladen, 50 Sekunden später `40c0b90` | Lauf 2 (50914171860) wurde abgebrochen; sein Auftrag „Remove drafts that are no longer needed“ lief trotzdem und hat den eigenen Entwurf `testversion-2` gelöscht (Befund 12 des Prüfberichts, im echten Lauf gesehen) |
+| Lauf 3 (50914332152) auf `40c0b90` | Alle Aufträge grün. Mac: Signatur gültig, gestartet, Schritt „Check the name in the archive“ gibt `Platform.app/Contents/MacOS/Platform` aus (Befund 16). Windows: installiert und gestartet. Danach genau ein Entwurf, `testversion-3`, mit `Platform-0.1.0-test.3-mac-arm64.zip` und `Platform-0.1.0-test.3-win-x64.exe`; `testversion-1` ist gelöscht |
+| Voller Lauf am Pull Request Nr. 2 auf `40c0b90` | „Checks“ auf Linux, Mac, Windows und „Protected files“ grün (bei GitHub abgefragt, 22:35 UTC) |
+| Zwei eigene Gegenproben im Prüfstand | Eine Datei `.mts` mit `any`: `pnpm check` scheitert („Source files end in .ts or .tsx“). Ein Test, der über einen umbenannten Import abgeschaltet ist: der Lauf scheitert („did not run: …“) |
+
 ## Skizzen
 
 Seit dem 21.12.2026 gilt Entscheidung Nr. 87: Der Nutzer sieht eine Skizze nur noch, wenn ein Bildschirm etwas enthält, das über die freigegebenen Muster hinausgeht. Skizzen-Agent der Runde 1: Kennung `af4eeac3ce2a7abbf`, Zweig `ap/v0.1a/00-skizzen` (zusammengeführt bis `a840e51`).
@@ -112,7 +121,7 @@ Seit dem 21.12.2026 gilt Entscheidung Nr. 87: Der Nutzer sieht eine Skizze nur n
 
 ## Offene Fragen an den Nutzer
 
-Offen seit 21.12., 21:54 UTC (hält kein Arbeitspaket auf): Der Nutzer öffnet die Testversion 1 (`testversion-1`, Dateien `Platform-0.1.0-test.1-mac-arm64.zip` und `Platform-0.1.0-test.1-win-x64.exe`) am Mac und, wenn er mag, am PC, und sagt, ob es geklappt hat (`docs/testversionen.md`, Abschnitte 2, 3 und 5). Gesagt wurde ihm: Das Programm heißt in dieser Fassung noch „platform“ mit kleinem p; das Fenster zeigt nur den Namen und vier Zeilen mit Versionen.
+Offen seit 21.12., 21:54 UTC (hält kein Arbeitspaket auf): Der Nutzer öffnet die Testversion (seit 22:34 UTC ist es `testversion-3` mit den Dateien `Platform-0.1.0-test.3-mac-arm64.zip` und `Platform-0.1.0-test.3-win-x64.exe`; die Testversion 1 ist damit gelöscht, das wurde ihm um 22:31 UTC gesagt) am Mac und, wenn er mag, am PC, und sagt, ob es geklappt hat (`docs/testversionen.md`, Abschnitte 2, 3 und 5). Gesagt wurde ihm: Das Programm heißt in dieser Fassung noch „platform“ mit kleinem p; das Fenster zeigt nur den Namen und vier Zeilen mit Versionen.
 
 Vorgemerkt, zu stellen vor dem Auftrag für AP6a (Welle 4), als eigene Nachricht mit Möglichkeiten und Empfehlung, weil es die Importgrenzen erweitert (`docs/arbeitsweise/README.md`, Abschnitt 8.5):
 
