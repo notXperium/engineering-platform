@@ -29,4 +29,4 @@ Im Bau. Noch nichts fertig.
 
 ## 10. Stand
 
-- 21:10 UTC: Zweig und Bericht angelegt. Als Nächstes: Workspace, Versionen, Probe mit TypeScript 7.
+- 21:02 UTC: Zweig und Bericht angelegt. Als Nächstes: Workspace, Versionen, Probe mit TypeScript 7.

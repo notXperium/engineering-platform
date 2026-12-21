@@ -1,0 +1,29 @@
+{
+  "name": "platform-workspace",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "packageManager": "pnpm@12.30.1",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "check": "node tools/checks/check.ts",
+    "test": "vitest run && pnpm --filter handmodell-check test && pnpm --filter handmodell-check check && node tools/dev/run-guards-test.ts",
+    "format": "prettier --write .",
+    "app:dev": "pnpm --filter @platform/desktop dev",
+    "app:build": "pnpm --filter @platform/desktop package:test",
+    "app:self-test": "pnpm --filter @platform/desktop self-test",
+    "test:app": "pnpm --filter @platform/desktop test:app"
+  },
+  "devDependencies": {
+    "typescript": "6.0.3",
+    "eslint": "10.17.0",
+    "typescript-eslint": "8.76.0",
+    "prettier": "3.10.3",
+    "dependency-cruiser": "18.9.1",
+    "vitest": "5.1.2",
+    "fast-check": "5.0.1",
+    "@types/node": "22.20.8"
+  }
+}

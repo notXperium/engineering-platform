@@ -1,0 +1,42 @@
+import { appName } from '../../packages/texts/src/app-name.ts';
+
+const machineName = appName.toLowerCase();
+
+/**
+ * Packaging of the application, see docs/testversionen.md.
+ * @type {import('electron-builder').Configuration}
+ */
+export default {
+  appId: `com.example.${machineName}`,
+  productName: appName,
+  executableName: machineName,
+  directories: { output: 'dist', buildResources: 'resources' },
+  // Everything the application needs is bundled into "out".
+  files: ['out/**', 'package.json', '!**/node_modules/**'],
+  extraResources: [{ from: 'dist/THIRD-PARTY-NOTICES.txt', to: 'THIRD-PARTY-NOTICES.txt' }],
+  artifactName: `${appName}-\${version}-\${os}-\${arch}.\${ext}`,
+  asar: true,
+  npmRebuild: false,
+  publish: null,
+  electronFuses: {
+    runAsNode: false,
+    enableNodeOptionsEnvironmentVariable: false,
+    // Playwright needs this one. "package:test" turns it on; nothing else differs.
+    enableNodeCliInspectArguments: false,
+    enableEmbeddedAsarIntegrityValidation: true,
+    onlyLoadAppFromAsar: true,
+    grantFileProtocolExtraPrivileges: false,
+  },
+  mac: {
+    target: [{ target: 'zip', arch: ['arm64'] }],
+    // Ad-hoc signature. Without this line there is none, and the application
+    // does not start on a Mac with an Apple chip.
+    identity: '-',
+    hardenedRuntime: false,
+    gatekeeperAssess: false,
+    notarize: false,
+  },
+  win: { target: [{ target: 'nsis', arch: ['x64'] }] },
+  nsis: { oneClick: true, perMachine: false },
+  linux: { target: ['dir'], category: 'Development' },
+};

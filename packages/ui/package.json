@@ -1,0 +1,25 @@
+{
+  "name": "@platform/ui",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@carbon/icons": "11.94.0",
+    "@ibm/plex-mono": "2.5.0",
+    "@ibm/plex-sans": "2.0.0",
+    "@platform/core": "workspace:*",
+    "@platform/extension-api": "workspace:*",
+    "@platform/protocol": "workspace:*",
+    "@platform/texts": "workspace:*",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@platform/testing": "workspace:*",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0"
+  }
+}

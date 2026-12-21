@@ -1,0 +1,23 @@
+// Code that runs in Node: adapters, test helpers, the Electron processes, tools.
+{
+  "extends": "./base.json",
+  "compilerOptions": {
+    "lib": ["ES2024"],
+    "types": ["node", "../apps/desktop/node_modules/electron"]
+  },
+  "include": [
+    "../packages/store/src",
+    "../packages/artifacts/src",
+    "../packages/vcs/src",
+    "../packages/testing/src",
+    "../apps/desktop/src/main",
+    "../apps/desktop/src/service",
+    "../apps/desktop/src/shared",
+    "../apps/desktop/scripts",
+    "../apps/desktop/*.config.ts",
+    "../tools/checks",
+    "../tools/dev",
+    "../*.config.ts"
+  ],
+  "exclude": ["../**/*.test.ts", "../**/*.test.tsx", "../tools/checks/fixtures"]
+}

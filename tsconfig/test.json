@@ -1,0 +1,18 @@
+// All tests. They run in Node and may touch browser types.
+{
+  "extends": "./base.json",
+  "compilerOptions": {
+    "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    "types": ["node", "../apps/desktop/node_modules/electron"]
+  },
+  "include": [
+    "../packages/**/*.test.ts",
+    "../packages/**/*.test.tsx",
+    "../apps/desktop/**/*.test.ts",
+    "../apps/desktop/**/*.test.tsx",
+    "../apps/desktop/e2e",
+    "../tools/checks/**/*.test.ts",
+    "../tools/dev/**/*.test.ts"
+  ],
+  "exclude": ["../**/node_modules", "../tools/checks/fixtures"]
+}

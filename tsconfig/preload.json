@@ -1,0 +1,7 @@
+// The bridge between the main process and the window. It alone sees both the
+// window and Electron.
+{
+  "extends": "./base.json",
+  "compilerOptions": { "lib": ["ES2024", "DOM", "DOM.Iterable"], "types": [] },
+  "include": ["../apps/desktop/src/preload"]
+}

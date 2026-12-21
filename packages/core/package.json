@@ -1,0 +1,14 @@
+{
+  "name": "@platform/core",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    "./model": "./src/model/index.ts",
+    "./engine": "./src/engine/index.ts",
+    "./ports": "./src/ports/index.ts"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}
