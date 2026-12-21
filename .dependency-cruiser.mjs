@@ -194,7 +194,7 @@ forbidden.push(
     name: 'only-testing-uses-tools',
     severity: 'error',
     from: { path: '^(packages|apps)/', pathNot: '^packages/testing/src/' },
-    to: { path: '(^|/)tools/' },
+    to: { path: '^tools/' },
   },
   {
     name: 'nobody-imports-tests',

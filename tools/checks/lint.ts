@@ -1,12 +1,18 @@
 import { readFileSync } from 'node:fs';
-import { ESLint } from 'eslint';
+import path from 'node:path';
+import { ESLint, Linter } from 'eslint';
+import tseslint from 'typescript-eslint';
+
+interface Comment {
+  readonly value: string;
+  readonly loc: { readonly start: { readonly line: number; readonly column: number } };
+}
 
 // Runs ESLint on the working directory, plus two rules that no comment in the
 // code can switch off:
 //   - "eslint-disable" needs a reason: // eslint-disable-next-line rule -- reason
-//   - no other settings for ESLint inside a file, in whatever way they are written
-const settings = /(\/\*\s*|\/\/[^\S\n]*)eslint(-[\w-]+)?(?=\s|\*\/).*/g;
-const allowedSetting = /eslint-disable-(next-)?line\s+\S.*\s-{2,}\s+\S/;
+//   - no other settings for ESLint inside a file: every comment that ESLint reads
+//     as a setting must be of that one form
 const eslint = new ESLint();
 const results = await eslint.lintFiles(['.']);
 
@@ -19,11 +25,11 @@ for (const result of results) {
     const isExplained = suppressions.some(({ justification }) => justification.trim() !== '');
     if (!isExplained) complain(line, column, `${ruleId ?? 'a rule'} is disabled without a reason`);
   }
-  const code = readFileSync(result.filePath, 'utf8');
-  for (const { 0: comment, index } of code.matchAll(settings)) {
-    const before = code.slice(0, index).split('\n');
-    if (!allowedSetting.test(comment)) {
-      complain(before.length, (before.at(-1)?.length ?? 0) + 1, 'settings for ESLint in a file');
+  const comments = settingsIn(result.filePath);
+  if (!comments) complain(1, 1, 'settings for ESLint could not be looked up');
+  for (const { value, loc } of comments ?? []) {
+    if (!isAllowed(value)) {
+      complain(loc.start.line, loc.start.column + 1, 'settings for ESLint in a file');
     }
   }
 }
@@ -32,4 +38,26 @@ const formatter = await eslint.loadFormatter('stylish');
 process.stdout.write(await formatter.format(results));
 if (results.some(({ errorCount, warningCount }) => errorCount + warningCount > 0)) {
   process.exitCode = 1;
+}
+
+/** The comments that ESLint itself takes for settings, found with its own search. */
+function settingsIn(file: string): Comment[] | undefined {
+  const linter = new Linter();
+  linter.verify(
+    readFileSync(file, 'utf8'),
+    { files: ['**/*.*'], languageOptions: { parser: tseslint.parser } },
+    path.basename(file),
+  );
+  // The types of ESLint leave this method out. Without a result, for example
+  // because the file cannot be parsed, the check fails instead of saying nothing.
+  const code = linter.getSourceCode() as unknown as
+    { getInlineConfigNodes(): Comment[] } | undefined;
+  return code?.getInlineConfigNodes();
+}
+
+/** Only "eslint-disable-line" and "-next-line", with a rule and with a reason. */
+function isAllowed(comment: string): boolean {
+  // ESLint, too, ends the setting at the first " -- ".
+  const [setting = '', ...reason] = comment.split(/\s-{2,}\s/);
+  return /^\s*eslint-disable-(next-)?line\s+[\w@]/.test(setting) && reason.join(' ').trim() !== '';
 }

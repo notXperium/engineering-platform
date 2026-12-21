@@ -24,6 +24,9 @@ const violations = [
   ['plain-javascript.js', 'packages/core/src/model', 'Source files end in .ts or .tsx'],
   ['settings-over-lines.ts', 'packages/ui/src', 'settings for ESLint in a file'],
   ['disable-for-whole-file.ts', 'packages/ui/src', 'settings for ESLint in a file'],
+  ['settings-with-allowed-words.ts', 'packages/ui/src', 'settings for ESLint in a file'],
+  ['disable-file-with-allowed-words.ts', 'packages/ui/src', 'settings for ESLint in a file'],
+  ['disable-without-rule-name.ts', 'packages/ui/src', 'settings for ESLint in a file'],
   ['text-in-braces.tsx', 'packages/ui/src', 'Texts come from packages/texts'],
   ['text-in-backticks.tsx', 'packages/ui/src', 'Texts come from packages/texts'],
   ['label-in-braces.tsx', 'packages/ui/src', 'Texts come from packages/texts'],
@@ -47,6 +50,10 @@ const violations = [
 /** What the rules must let through: [file in "allowed", its path in the repository]. */
 const allowed = [
   ['disable-with-reason.ts', 'packages/ui/src/disable-with-reason.ts'],
+  ['comment-about-eslint.ts', 'packages/ui/src/comment-about-eslint.ts'],
+  // A folder "tools" of a package is not the folder "tools" of the repository.
+  ['tool-of-the-package.ts', 'packages/ui/src/tools/select.ts'],
+  ['uses-tool-of-the-package.ts', 'packages/ui/src/uses-tool-of-the-package.ts'],
   // The service uses "store", and "store" uses Node.
   ['store-uses-node.ts', 'packages/store/src/index.ts'],
   ['host-uses-store.ts', 'packages/host/src/uses-store.ts'],
