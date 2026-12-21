@@ -619,7 +619,7 @@ Das Fenster hat fünf Zonen (`.window` in `muster/bausteine.css`, Muster `muster
 - **Zweck:** die Bereiche der Anwendung und ihre Ansichten.
 - **Aufbau:** eine Zeile je Bereich mit Symbol und Name. Der Bereich, in dem die aktive Ansicht liegt, ist aufgeklappt und zeigt darunter seine Ansichten, eingerückt und ohne Symbol. Ein Klick auf einen Bereich klappt ihn auf und öffnet seine erste Ansicht (oder die zuletzt benutzte); ein Klick auf eine Ansicht öffnet sie als Reiter oder macht ihren Reiter aktiv. Ganz unten, über einer Linie, steht „Settings“. Bereiche in v0.1a, von oben: Projects, System (System graph, Structure, Elements, Functions, Interfaces), Engineering (Requirements), History (Notes). Gespeicherte Ansichten des Nutzers erscheinen nicht in der Navigation, sondern im Knopf der Ansicht in der Kopfzeile (Abschnitt 10.6).
 - **Maße:** Breite `size.nav.width`, zugeklappt `size.nav.collapsed-width`; Zeile `size.row.md`; Innenrand `space.4`; Abstand der Zeilen `space.1`; Fläche `color.surface.window`; rechts eine Linie in `color.border.default`.
-- **Zugeklappt:** nur die Symbole der Bereiche, je 26 × 26; ein Klick auf ein Symbol öffnet die erste Ansicht des Bereichs, alle Ansichten erreicht man über die Befehlspalette. Der Tooltip nennt den Namen des Bereichs und das Kürzel.
+- **Zugeklappt:** nur die Symbole der Bereiche, je 26 × 26; der Bereich der aktiven Ansicht ist markiert wie eine aktive Ansicht; ein Klick auf ein Symbol öffnet die erste Ansicht des Bereichs, alle Ansichten erreicht man über die Befehlspalette. Der Tooltip nennt den Namen des Bereichs und das Kürzel.
 
 | Zustand | Fläche | Text | Sonstiges |
 | --- | --- | --- | --- |
@@ -681,7 +681,7 @@ Aufbau einer Einstellungs-Seite: Innenrand `space.6`; Inhalt linksbündig und h�
 - **Aufbau:** eine Seite mit Überschrift „Projects“ in `text.object-title`, rechts daneben die Hauptschaltfläche „Create project“; darunter die Tabelle (Abschnitt 10) mit den Spalten Name, Last opened, Objects. Unter dem Zeiger und in der ausgewählten Zeile stehen rechts die Aktionen „Open“ und ein Menü mit „Show in Finder“ (Windows: „Show in File Explorer“), „Restore backup“ und „Remove project“. Lässt sich ein Projekt nicht öffnen, steht in seiner Zeile statt der Zahl die Statusanzeige „Can’t open“, der Grund als Satz und „Restore backup“. Ist die Liste leer: leerer Zustand (Abschnitt 15.2).
 - **Ohne offenes Projekt** zeigt das Fenster nur die obere Leiste und diese Seite: keine Navigation, keine rechte Leiste, keine Prüfleiste; in der oberen Leiste fehlen dann Projektname, Undo und Redo. **Mit offenem Projekt** ist sie ein Reiter wie jede Ansicht.
 - **Maße:** Innenrand der Seite `space.6`.
-- **Tastatur:** `↵` öffnet das Projekt der gewählten Zeile.
+- **Tastatur:** `↵` öffnet das Projekt der gewählten Zeile. Die Zellen dieser Tabelle lassen sich nicht bearbeiten.
 - **Muster:** `muster/06-meldungen.html#projektliste`, `#dialog` („Create project“, „Remove project“, „Restore a backup“); Vorlage `.page`.
 
 ### 7.8 Leisten in der Größe ändern und einklappen
@@ -693,12 +693,12 @@ Die Grenze zwischen zwei Zonen ist eine Linie von 1 in `color.border.default`; d
 Nach diesen Regeln zeichnet die leitende Sitzung jede Skizze.
 
 1. **Ein Bildschirm ist eine Ansicht in einem Reiter.** Kein eigenes Fenster, keine Seite, die die Navigation verdeckt. Einzige Ausnahme ist die Liste der Projekte, solange kein Projekt offen ist.
-2. **Aufbau von oben nach unten:** die Kopfzeile der Ansicht (`size.viewbar.height`); wenn Filter gesetzt sind, die Zeile der Filter-Marken; wenn nötig ein Hinweisband; dann der Inhalt, der den Rest füllt. Nur der Inhalt rollt, nie die ganze Ansicht.
-3. **Kopfzeile, links:** was gezeigt wird. Zuerst der Knopf der gespeicherten Ansicht (Name und Pfeil), dann die Bedienelemente, die die Anzeige verändern, in der Reihenfolge vom Groben zum Feinen: Ebenen („Layers“), Filter, Gruppierung („Group“), Spalten („Columns“).
-4. **Kopfzeile, rechts:** die Werkzeuge der Ansicht (Suche in der Ansicht, Anordnen, Zoom) und ganz rechts die eine Aktion zum Anlegen, als gewöhnliche Schaltfläche mit Pluszeichen und Namen („New element“).
-5. **Abstände in der Kopfzeile:** Innenrand `space.5`, zwischen Bedienelementen `space.4`, zwischen der linken und der rechten Gruppe der freie Platz. Schaltflächen in der Kopfzeile sind von der Art „unauffällig“ oder „normal“, nie die Hauptaktion.
+2. **Aufbau von oben nach unten:** die Kopfzeile der Ansicht (`size.viewbar.height`); wenn nötig ein Hinweisband; dann der Inhalt, der den Rest füllt. Nur der Inhalt rollt, nie die ganze Ansicht.
+3. **Kopfzeile, links:** was gezeigt wird. Zuerst der Knopf der gespeicherten Ansicht (Name und Pfeil, normale Schaltfläche), dann nach einer senkrechten Linie, was den Inhalt einschränkt: Ebenen („Layers“), die gesetzten Filter als Filter-Marken und „Add filter“ (im Graph: „Filter“).
+4. **Kopfzeile, rechts:** wie es gezeigt wird und die Werkzeuge der Ansicht („Group“, „Columns“; Suche in der Ansicht, „Arrange“, Zoom), als unauffällige Schaltflächen mit Symbol, und ganz rechts die eine Aktion zum Anlegen, als normale Schaltfläche mit Pluszeichen und Namen („New element“).
+5. **Abstände in der Kopfzeile:** Innenrand `space.5`, zwischen Bedienelementen `space.4`, zwischen der linken und der rechten Gruppe der freie Platz. Schaltflächen in der Kopfzeile sind von der Art „unauffällig“ oder „normal“, nie die Hauptaktion. Die Kopfzeile ist immer eine Zeile hoch: Passen die Filter-Marken nicht, steht nach den sichtbaren eine Marke „+2“, die die übrigen in einem Popover zeigt.
 6. **Bei wenig Platz** wandern Bedienelemente der Kopfzeile von rechts her in ein Menü „More“; die Aktion zum Anlegen und der Knopf der Ansicht bleiben.
-7. **Hauptschaltfläche (blau):** höchstens eine je Dialog, je leerem Zustand und auf der Seite der Projekte. In der Kopfzeile einer Ansicht nie.
+7. **Hauptschaltfläche (blau):** höchstens eine je Dialog, je Formular in einem Popover oder in einer Leiste („Add filter“, „Add note“), je leerem Zustand, auf der Seite der Projekte und in einem Hinweisband, das eine Entscheidung verlangt („Keep arrangement“). In der Kopfzeile einer Ansicht nie.
 8. **Eine Ansicht zeigt viele Objekte, der Inspector eines.** Einzelheiten zu einem Objekt stehen nie in der Ansicht selbst und nie in einem Dialog, sondern im Inspector. Eine Ansicht öffnet für ein Objekt keine eigene Seite.
 9. **Jede Liste ist die Tabelle** aus Abschnitt 10. Keine Raster aus Karten. Karten gibt es nur im Board (ab v0.3), klein und dicht (Abschnitt 8.22).
 10. **Flächen:** Der Inhalt liegt auf `color.surface.content`. Eine Ansicht führt keine neue Flächenfarbe ein. Gegliedert wird mit Linien und Abständen, nicht mit getönten Kästen.
@@ -728,7 +728,7 @@ Jeder Steckbrief nennt Zweck, Aufbau, Maße, Zustände, Tastatur, was nie geschi
 
 - **Zweck:** eine Aktion auslösen.
 - **Aufbau:** Text; davor wahlweise ein Symbol. Der Text nennt die Aktion mit Verb und Gegenstand („Create project“).
-- **Arten:** *normal* für jede Aktion. *Hauptaktion* (`primary`, blau): höchstens eine je Dialog, leerem Zustand oder Seite; nie in der Kopfzeile einer Ansicht. *Unauffällig* (`subtle`, ohne Rahmen): in Leisten und Kopfzeilen, wo ein Rahmen ablenkt. *Gefährlich* (`danger`, rot): nur die Schaltfläche, die wirklich löscht oder verwirft, und nur im Dialog. *Eingeschaltet* (`aria-pressed`): eine normale Schaltfläche, die etwas ein- und ausschaltet, etwa eine Ebene im Graph.
+- **Arten:** *normal* für jede Aktion. *Hauptaktion* (`primary`, blau): höchstens eine je Dialog, Formular in einem Popover, leerem Zustand, Seite oder Hinweisband, das eine Entscheidung verlangt; nie in der Kopfzeile einer Ansicht. *Unauffällig* (`subtle`, ohne Rahmen): in Leisten und Kopfzeilen, wo ein Rahmen ablenkt. *Gefährlich* (`danger`, rot): nur die Schaltfläche, die wirklich löscht oder verwirft, und nur im Dialog. *Eingeschaltet* (`aria-pressed`): eine normale Schaltfläche, die etwas ein- und ausschaltet, etwa eine Ebene im Graph.
 - **Maße:** Höhe `size.control.md`, klein `size.control.sm`; Innenrand links und rechts `space.5`, klein `space.4`; Abstand Symbol zu Text `space.3`; Rundung `radius.sm`; Rahmen `border.width.thin`; Schrift `text.body`, bei Hauptaktion und gefährlich Gewicht 500.
 
 | Zustand | normal | Hauptaktion | unauffällig | gefährlich |
@@ -879,7 +879,7 @@ Jeder Steckbrief nennt Zweck, Aufbau, Maße, Zustände, Tastatur, was nie geschi
 | Fokus | wie markiert | | Der markierte Eintrag ist der Fokus; kein Ring |
 | gedrückt, schreibgeschützt, Fehler, lädt | entfällt | | |
 
-- **Kontextmenü eines Objekts:** überall dieselben Einträge in dieser Reihenfolge: Open `↵`, Link to `⌘L`, Show in graph `⌘G` – Rename `F2`, Copy key – Delete `⌫` (gefährlich). Eine Ansicht darf darunter eigene Gruppen ergänzen (im Graph etwa „Collapse“ und „Expand“; in der Tabelle der Anforderungen „Derive requirement“). Für mehrere ausgewählte Objekte stehen nur die Einträge, die für alle gehen. Spätere Stufen ergänzen „Create task“ und „History“.
+- **Kontextmenü eines Objekts:** überall dieselben Einträge in dieser Reihenfolge: Open `↵` (in der Tabelle ohne Kürzel), Link to `⌘L`, Show in graph `⌘G` – Rename `F2`, Copy key – Delete `⌫` (gefährlich). Eine Ansicht darf darunter eigene Gruppen ergänzen (im Graph etwa „Collapse“ und „Expand“; in der Tabelle der Anforderungen „Derive requirement“). Für mehrere ausgewählte Objekte stehen nur die Einträge, die für alle gehen. Spätere Stufen ergänzen „Create task“ und „History“.
 - **Was die Einträge tun:** „Open“ wählt das Objekt aus, zeigt es im Inspector und setzt den Fokus dorthin; zeigt die aktive Ansicht das Objekt nicht, öffnet vorher die Tabelle seines Typs und markiert seine Zeile. „Link to“ öffnet die Objektauswahl; davor steht, wenn mehrere Beziehungen möglich sind, ein Menü der erlaubten Beziehungen. „Show in graph“ öffnet den Systemgraph, klappt auf, was nötig ist, wählt das Objekt aus und holt es in die Mitte. „Rename“ macht den Titel an Ort und Stelle zum Eingabefeld. „Copy key“ legt die Kennung in die Zwischenablage. „Delete“ löscht nach den Regeln aus Abschnitt 15.3.
 - **Tastatur:** `↑` `↓` bewegen, `→` öffnet ein Untermenü, `←` schließt es, `↵` löst aus, Tippen springt, `Esc` schließt.
 - **Nie:** mehr als zwölf Einträge ohne Gruppen; Einträge verstecken statt deaktivieren; ein eigenes Kontextmenü auf den ziehbaren Flächen der oberen Leiste.
@@ -894,7 +894,7 @@ Jeder Steckbrief nennt Zweck, Aufbau, Maße, Zustände, Tastatur, was nie geschi
 ### 8.12 Dialog
 
 - **Zweck:** eine Entscheidung, ohne die es nicht weitergeht, oder eine Rückfrage vor etwas, das löscht (Abschnitt 15.1).
-- **Aufbau:** mittig über dem abgedunkelten Fenster (`color.surface.scrim`). Oben der Titel in `text.dialog-title`: die Frage oder die Aktion, mit dem Namen des Objekts („Delete “Mainboard”?“). Darunter der Inhalt: ein Satz oder ein Formular; Zahlen der Folgen in einer Liste (`.fact-list`). Unten, über einer Linie, rechts die Schaltflächen: ganz rechts die ausführende, links daneben „Cancel“. Ein Kreuz oben rechts gibt es nur, wo es kein „Cancel“ gibt.
+- **Aufbau:** mittig über dem abgedunkelten Fenster (`color.surface.scrim`). Oben der Titel in `text.dialog-title`: die Frage oder die Aktion, mit dem Namen des Objekts („Delete “Mainboard”?“). Darunter der Inhalt: ein Satz oder ein Formular; Zahlen der Folgen in einer Liste (`.fact-list`). Unten, über einer Linie, rechts die Schaltflächen: ganz rechts die ausführende, links daneben „Cancel“. Oben rechts steht ein Kreuz; es wirkt wie „Cancel“ (in einer Mitteilung wie „Close“).
 - **Arten:** Rückfrage (Breite `size.dialog.width-sm`); Formular (Breite `size.dialog.width-md`); Mitteilung mit nur „Close“.
 - **Maße:** Innenrand `space.6`; Abstand der Teile `space.5`; Fläche `color.surface.raised`; Rahmen `color.border.default`; Rundung `radius.md`; `shadow.dialog`; Ebene `z.dialog`.
 - **Regeln:** Die ausführende Schaltfläche nennt die Aktion („Delete element“, „Create project“, „Restore backup“). Sie ist die Hauptaktion (blau); rot (gefährlich) nur, wenn sie löscht oder verwirft. Sie ist deaktiviert, solange ein Pflichtfeld leer ist. Lässt sich die Aktion zurücknehmen, sagt der Dialog das in einem Satz („You can undo this with one step.“).
@@ -904,8 +904,8 @@ Jeder Steckbrief nennt Zweck, Aufbau, Maße, Zustände, Tastatur, was nie geschi
 
 ### 8.13 Meldung und Hinweisband
 
-- **Meldung** (`.toast`): bestätigt, was gerade geschehen ist, oder sagt, warum etwas nicht ging. Unten rechts im Fenster, `space.6` vom Rand; Zeichen, Text, wahlweise eine Aktion als Text („Undo“), ein Kreuz. Breite zwischen `size.toast.min-width` und `size.toast.max-width`; Fläche `color.surface.raised`; Rahmen `color.border.default`, bei einer Ablehnung `color.tone.negative.border`; Rundung `radius.md`; `shadow.dialog`; Ebene `z.toast`. Sie verschwindet nach `motion.duration.toast` von selbst; solange der Zeiger auf ihr ruht oder sie den Fokus hat, bleibt sie. Höchstens drei stehen übereinander, die neueste unten; eine neue Meldung derselben Art ersetzt die alte. Zeichen: Erfolg „in Ordnung“ in `color.tone.positive.fg`; Ablehnung „Problem“ in `color.tone.negative.fg`; sonst „Hinweis“ zurückgenommen.
-- **Hinweisband** (`.banner`): für einen Zustand, der andauert und die Arbeit in dieser Ansicht oder im ganzen Projekt betrifft. Es liegt oben in der Arbeitsfläche unter der Kopfzeile der Ansicht (betrifft es das ganze Projekt: unter der Zeile der Reiter) und bleibt, bis der Grund weg ist oder der Nutzer es mit „Dismiss“ schließt. Zeichen, ein Satz, rechts höchstens zwei Aktionen. Mindesthöhe `size.banner.min-height`; unten eine Linie in `color.border.default`. Drei Arten: Hinweis (Fläche `color.surface.header`, Zeichen zurückgenommen), Warnung (Fläche `color.tone.attention.bg`, Zeichen `color.tone.attention.fg`), Problem (Fläche `color.tone.negative.bg`, Zeichen `color.tone.negative.fg`). Der Text ist immer `color.text.default`.
+- **Meldung** (`.toast`): bestätigt, was gerade geschehen ist, oder sagt, warum etwas nicht ging. Unten rechts im Fenster, `space.6` vom Rand; Zeichen, Text, wahlweise eine Aktion als Text („Undo“), ein Kreuz. Breite zwischen `size.toast.min-width` und `size.toast.max-width`; Fläche `color.surface.raised`; Rahmen `color.border.default`, bei einer Ablehnung `color.tone.negative.border`; Rundung `radius.md`; `shadow.dialog`; Ebene `z.toast`. Sie verschwindet nach `motion.duration.toast` von selbst; solange der Zeiger auf ihr ruht oder sie den Fokus hat, bleibt sie. Höchstens drei stehen übereinander, die neueste unten; eine neue Meldung derselben Art ersetzt die alte. Zeichen: Erfolg `ok` in `color.tone.positive.fg`; Ablehnung `problem` in `color.tone.negative.fg`; nach Undo und Redo das Symbol `undo` oder `redo`, zurückgenommen; sonst `info`, zurückgenommen.
+- **Hinweisband** (`.banner`): für einen Zustand, der andauert und die Arbeit in dieser Ansicht oder im ganzen Projekt betrifft. Es liegt oben in der Arbeitsfläche unter der Kopfzeile der Ansicht (betrifft es das ganze Projekt: unter der Zeile der Reiter) und bleibt, bis der Grund weg ist oder der Nutzer es mit „Dismiss“ schließt. Zeichen (`info`, `warning` oder `problem`), ein Satz, rechts höchstens zwei Aktionen: die wichtigere als normale Schaltfläche, die andere unauffällig. Mindesthöhe `size.banner.min-height`; unten eine Linie in `color.border.default`. Drei Arten: Hinweis (Fläche `color.surface.header`, Zeichen zurückgenommen), Warnung (Fläche `color.tone.attention.bg`, Zeichen `color.tone.attention.fg`), Problem (Fläche `color.tone.negative.bg`, Zeichen `color.tone.negative.fg`). Der Text ist immer `color.text.default`.
 - **Tastatur:** Eine Meldung wird Vorleseprogrammen angesagt und nimmt den Fokus nicht weg. `⌘Z` wirkt wie ihr „Undo“.
 - **Nie:** eine Meldung für etwas, das der Nutzer ohnehin sieht (ein angelegtes Element erscheint in der Tabelle; dafür keine Meldung); eine Meldung, die eine Entscheidung verlangt.
 - **Muster:** `muster/06-meldungen.html#meldung`.
@@ -917,7 +917,7 @@ Für zwei bis vier Ansichten innerhalb einer Leiste oder eines Popovers, etwa �
 ### 8.15 Abschnitt mit Kopf (section)
 
 - **Zweck:** Inhalt in einer Leiste gliedern, auf- und zuklappbar.
-- **Aufbau:** Kopf mit Pfeil (rechts heißt zu, unten heißt auf), Titel in `text.section-title`, dahinter zurückgenommen die Anzahl, ganz rechts wahlweise eine Schaltfläche mit Symbol („Add“). Darunter der Inhalt. Über dem Kopf eine Linie in `color.border.subtle`.
+- **Aufbau:** Kopf mit Pfeil (rechts heißt zu, unten heißt auf), Titel in `text.section-title`, dahinter zurückgenommen die Anzahl (bei „Properties“ keine), ganz rechts wahlweise eine Schaltfläche mit Symbol („Add“). Darunter der Inhalt. Über dem Kopf eine Linie in `color.border.subtle`.
 - **Maße:** Kopf `size.section.header-height`, Innenrand links `space.4`.
 - **Zustände:** Kopf unter dem Zeiger `color.state.hover`; Fokus: Ring innen. Ob ein Abschnitt offen ist, merkt sich der Rechner je Typ des Objekts.
 - **Tastatur:** `↵` oder `Leertaste` klappt um; `→` auf, `←` zu.
@@ -992,7 +992,7 @@ Wert jetzt, gebaut ab v0.3. Zeile `size.timeline.row-height`; Balken `size.timel
 
 ### 8.24 Filter-Marke (chip)
 
-Eine gesetzte Bedingung eines Filters: Feld (zurückgenommen), Bedingung (zurückgenommen), Wert, ein Kreuz. Höhe `size.control.sm`, Rahmen `color.border.control`, unter dem Zeiger `color.border.strong`, Rundung `radius.sm`, Fläche `color.surface.content`. Ein Klick öffnet das Formular der Bedingung als Popover, das Kreuz entfernt sie. Muster: `muster/04-tabelle.html#filter`; Vorlage `.chip`.
+Eine gesetzte Bedingung eines Filters: Feld (zurückgenommen), Bedingung (zurückgenommen), Wert, ein Kreuz. Höhe `size.control.sm`, Rahmen `color.border.control`, unter dem Zeiger `color.border.strong`, Rundung `radius.sm`, Fläche `color.surface.content`. Die Marken stehen in der Kopfzeile der Ansicht, zwischen dem Knopf der Ansicht und „Add filter“. Ein Klick öffnet das Formular der Bedingung als Popover, das Kreuz entfernt sie. Muster: `muster/04-tabelle.html#filter`; Vorlage `.chip`.
 
 ## 9. Systemgraph
 
@@ -1047,7 +1047,7 @@ Fläche `color.surface.canvas` mit einem Punktraster: Punkte von 1 in `color.gra
 | Fokus (Tastatur) | wie normal | wie normal | Fokusring außen |
 | Ziel beim Hineinziehen oder Verbinden | `color.state.drop-target` | `color.accent.default`, gestrichelt, doppelte Stärke | |
 | wird gezogen | wie ausgewählt | | bewegt sich mit dem Zeiger, ohne Schatten |
-| nicht eingeordnet | wie normal | gestrichelt | in Zeile 2 statt des Etiketts das Zeichen „nicht eingeordnet“ und der Text „Not placed“ |
+| nicht eingeordnet | wie normal | gestrichelt | in Zeile 2 steht an der Stelle des Typ-Symbols das Zeichen „nicht eingeordnet“ und an der Stelle des Etiketts der Text „Not placed“ |
 | in Ordnung (ab v0.2) | wie normal | wie normal | nur das Zeichen „in Ordnung“ in `color.tone.positive.fg`; keine Kante |
 | zu prüfen (ab v0.2) | wie normal | wie normal | Kante links, `graph.node.status-bar` breit, `color.tone.attention.border`; Zeichen „zu prüfen“ in `color.tone.attention.fg` |
 | Problem (ab v0.2) | wie normal | wie normal | Kante links in `color.tone.negative.border`; Zeichen „Problem“ in `color.tone.negative.fg` |
@@ -1063,7 +1063,7 @@ Fläche `color.surface.canvas` mit einem Punktraster: Punkte von 1 in `color.gra
 Ein Element mit Unterelementen. Kein eigener Typ.
 
 - **Aufgeklappt** (`.g-sub`): ein Rahmen (1, `color.border.strong`, Rundung `radius.sm`) mit Kopfzeile (`graph.subsystem.header-height`, Fläche `color.surface.header`, unten eine Linie in `color.border.default`). In der Kopfzeile von links: der Pfeil zum Zuklappen (Schaltfläche mit Symbol, klein), die Kennung, der Titel (Gewicht 600), rechts zurückgenommen die Zahl der Unterelemente („6 elements“). Die ganze Kopfzeile ist der Ziehgriff. Innen bleibt rundum `graph.subsystem.padding` frei. Der Kasten ist mindestens so groß, dass alle sichtbaren Unterelemente hineinpassen; an Rand und Ecken lässt er sich größer ziehen. Ausgewählt: Rahmen in `color.accent.default` in doppelter Stärke, Kopfzeile `color.state.selected`. Als Ziel beim Hineinziehen: Rahmen gestrichelt in `color.accent.default`, Fläche `color.state.drop-target`.
-- **Zugeklappt** (`.g-node--collapsed`): so groß wie ein gewöhnlicher Kasten, mit demselben Aufbau; ganz links in Zeile 1 der Pfeil zum Aufklappen; in Zeile 2 statt des Etiketts die Zahl der Unterelemente. Dahinter liegt, um `graph.node.stack-offset` nach rechts unten versetzt, eine zweite Kontur: Sie sagt, dass mehr darin steckt. Ab v0.2 zeigt das zugeklappte Subsystem den schlechtesten Zustand seiner Unterelemente.
+- **Zugeklappt** (`.g-node--collapsed`): so groß wie ein gewöhnlicher Kasten, mit demselben Aufbau; ganz links in Zeile 1 der Pfeil zum Aufklappen; in Zeile 2 die Kennung und die Zahl der Unterelemente („2 elements“), ohne Symbol des Typs. Dahinter liegt, um `graph.node.stack-offset` nach rechts unten versetzt, eine zweite Kontur: Sie sagt, dass mehr darin steckt. Ab v0.2 zeigt das zugeklappte Subsystem den schlechtesten Zustand seiner Unterelemente.
 - **Auf- und Zuklappen** geschieht ohne Übergang.
 - **Muster:** `#subsystem`.
 
@@ -1097,7 +1097,7 @@ Eine Schnittstelle mit mehr als zwei Enden ist ein gefüllter Punkt (`graph.junc
 
 ### 9.7 Verbinden
 
-Die Anschlusspunkte (`graph.handle.size`, quadratisch, Fläche der Zeichenfläche, Rahmen `color.border.strong`) sitzen in der Mitte der vier Seiten und erscheinen nur, wenn der Zeiger über dem Kasten ist oder gerade verbunden wird; der gegriffene Punkt ist `color.accent.default`. Im Bau bleiben sie vorhanden und sind nur unsichtbar (`visibility`, nie `display: none`). Die Linie am Zeiger ist `color.accent.default`, Stärke `graph.edge.width-selected`, gestrichelt (`graph.edge.style.connecting`). Der Kasten unter dem Zeiger wird als Ziel markiert (Abschnitt 9.2). Nach dem Loslassen erscheint am Ziel ein Menü mit genau den Beziehungen, die zwischen den beiden erlaubt sind, die Schnittstelle zuerst: „New interface“, „Runs on“, „Depends on“, „Relates to“. Ist nur eine erlaubt, entsteht sie ohne Menü. Eine neue Schnittstelle heißt zunächst „New interface“; ihr Titel ist sofort zum Überschreiben markiert. Loslassen auf der freien Fläche bricht ab. Muster: `#verbinden`; Vorlage `.g-handle`, `.g-edge--connecting`.
+Die Anschlusspunkte (`graph.handle.size`, quadratisch, Fläche der Zeichenfläche, Rahmen `color.border.strong`) sitzen in der Mitte der vier Seiten und erscheinen nur, wenn der Zeiger über dem Kasten ist oder gerade verbunden wird; der gegriffene Punkt ist `color.accent.default`. Im Bau bleiben sie vorhanden und sind nur unsichtbar (`visibility`, nie `display: none`). Die Linie am Zeiger ist `color.accent.default`, Stärke `graph.edge.width-selected`, gestrichelt (`graph.edge.style.connecting`). Der Kasten unter dem Zeiger wird als Ziel markiert (Abschnitt 9.2). Nach dem Loslassen erscheint am Ziel ein Menü: als Überschrift die beiden Enden („ESP32 firmware to ESP32 module“), darunter genau die Beziehungen, die zwischen den beiden erlaubt sind („Runs on“, „Depends on“, „Relates to“), und nach einer Trennlinie „New interface“. Ist nur eines davon möglich, entsteht es ohne Menü. Eine neue Schnittstelle heißt zunächst „New interface“; ihr Titel ist sofort zum Überschreiben markiert. Loslassen auf der freien Fläche bricht ab. Muster: `#verbinden`; Vorlage `.g-handle`, `.g-edge--connecting`.
 
 ### 9.8 Auswahl
 
@@ -1113,10 +1113,10 @@ Unter der Zoomstufe `graph.lod.zoom-threshold` zeigt ein Kasten nur noch: den Ra
 
 ### 9.11 Kopfzeile der Graph-Ansicht
 
-Von links: der Knopf der gespeicherten Ansicht („Overview“); „Layers“ mit den zwei Ebenen als eingeschaltete Schaltflächen; „Filter“ (Fachgebiete und Beziehungen als Popover). Rechts: die Suche im Graph, „Arrange“, der Zoom (Verkleinern, der Wert in Prozent, Vergrößern) und „Alles zeigen“.
+Von links: der Knopf der gespeicherten Ansicht („Overview“ mit Pfeil, normale Schaltfläche); nach einer senkrechten Linie das Wort „Layers“ und die zwei Ebenen „Functions“ und „Requirements“ als Schaltflächen mit Symbol, die ein- und ausschalten; nach einer weiteren Linie „Filter“ (unauffällig, mit Symbol; öffnet Fachgebiete und Beziehungen als Popover). Rechts: die Suche im Graph (Lupe), „Arrange“ (normale Schaltfläche mit Symbol), der Zoom (Verkleinern, der Wert in Prozent, Vergrößern) und „Alles zeigen“, je als Schaltfläche nur mit Symbol.
 
 - **Suche im Graph:** Treffer bleiben kräftig; alles andere bekommt die Deckkraft `graph.search.dim-opacity`. Der Treffer, auf dem die Suche steht, hat einen Rahmen von 2 in `color.accent.default` mit 2 Abstand. `↵` springt zum nächsten Treffer.
-- **Automatisch anordnen:** Während gerechnet wird, steht an der Stelle des Knopfs das Wartezeichen mit „Arranging…“ und „Cancel“; das Fenster bleibt bedienbar. Danach liegt das Ergebnis nur zur Ansicht da, und ein Hinweisband sagt: „The new arrangement is not saved yet.“ mit „Revert“ und „Keep arrangement“. Dauert es länger als fünf Sekunden, bricht die Anwendung ab und sagt im Hinweisband: „Arranging took longer than 5 seconds and was stopped. Collapse some subsystems and try again.“
+- **Automatisch anordnen:** Während gerechnet wird, steht an der Stelle des Knopfs das Wartezeichen mit „Arranging…“ und „Cancel“; das Fenster bleibt bedienbar. Danach liegt das Ergebnis nur zur Ansicht da, und ein Hinweisband (Art Hinweis, Zeichen `info`) sagt: „The new arrangement is not saved yet.“ mit „Revert“ und der Hauptschaltfläche „Keep arrangement“. Dauert es länger als fünf Sekunden, bricht die Anwendung ab und sagt im Hinweisband (Art Hinweis, Zeichen `warning`): „Arranging took longer than 5 seconds and was stopped. Collapse some subsystems and try again.“ mit „Dismiss“.
 - **Muster:** `#ansicht-kopf`.
 
 ### 9.12 Bewegung und Rückfall
@@ -1149,11 +1149,11 @@ Jede Liste der Anwendung ist diese Tabelle: Elemente, Funktionen, Schnittstellen
 | Zelle mit Fokus | wie die Zeile | Ring innen, 2, `color.state.focus` |
 | Zelle wird bearbeitet | `color.surface.content` | Das Feld füllt die Zelle; Ring innen, 2, `color.state.focus`; Baustein je Datentyp wie im Inspector (Abschnitt 11.4) |
 | Zelle, Wert abgelehnt | wie bearbeitet | Ring innen in `color.tone.negative.border`; direkt unter der Zelle eine kleine Fläche (`color.surface.raised`, Rahmen `color.tone.negative.border`) mit Zeichen „Problem“ und einem Satz in `text.small` |
-| Zelle schreibgeschützt | wie die Zeile | lässt sich nicht bearbeiten; `↵` und Tippen tun nichts |
+| Zelle schreibgeschützt | wie die Zeile | lässt sich nicht bearbeiten; `↵` und Tippen beginnen kein Bearbeiten |
 | Zeile wird gezogen (Baum) | | Deckkraft `graph.search.dim-opacity` |
 | deaktiviert, lädt | entfällt | Lädt die Tabelle, steht das Wartezeichen mittig in der Fläche |
 
-Die Zeile der Zelle mit Fokus ist ausgewählt; der Inspector zeigt ihr Objekt. Muster: `#zeile-zelle`.
+Die Zeile der Zelle mit Fokus ist ausgewählt; der Inspector zeigt ihr Objekt. Bearbeitet wird eine Zelle mit `↵`, `F2`, einem Doppelklick oder einfach durch Tippen (das ersetzt den Wert); `Esc` bricht ab. Muster: `#zeile-zelle`.
 
 ### 10.3 Kopf einer Spalte: Sortieren und Breite
 
@@ -1161,18 +1161,18 @@ Ein Klick auf den Kopf sortiert aufsteigend, ein zweiter absteigend, ein dritter
 
 ### 10.4 Filter
 
-In der Kopfzeile der Ansicht steht „Add filter“. Es öffnet ein Popover mit drei Feldern: „Field“, „Condition“ (is, is not, contains, is empty, is not empty) und „Value“; unten „Cancel“ und „Add filter“. Bei „is empty“ und „is not empty“ entfällt der Wert. Gesetzte Bedingungen stehen als Filter-Marken (Abschnitt 8.24) in einer eigenen Zeile unter der Kopfzeile; alle müssen zutreffen. Trifft nichts zu: leerer Zustand „Nothing matches the filter“ mit „Clear filter“. Muster: `#filter`.
+In der Kopfzeile der Ansicht steht links, nach dem Knopf der Ansicht, „Add filter“ (unauffällig, mit Symbol). Es öffnet ein Popover mit dem Titel „Filter“ und drei Feldern: „Field“ und „Condition“ nebeneinander (is, is not, contains, is empty, is not empty), darunter „Value“; unten rechts „Cancel“ und die Hauptschaltfläche „Add filter“. Bei „is empty“ und „is not empty“ entfällt der Wert. Gesetzte Bedingungen stehen als Filter-Marken (Abschnitt 8.24) in der Kopfzeile, vor „Add filter“; alle müssen zutreffen. Trifft nichts zu: leerer Zustand „Nothing matches the filter“ mit „Clear filter“. Muster: `#filter`.
 
 ### 10.5 Gruppen und Anlegen
 
-- **Gruppe:** „Group“ in der Kopfzeile wählt ein Feld. Jede Gruppe beginnt mit einer Zeile auf `color.surface.header`: Pfeil, „Feld: Wert“ in Gewicht 600, dahinter zurückgenommen die Anzahl. Die Zeilen darunter sind um `size.table.group-indent` eingerückt. Auch leere Gruppen einer Auswahl stehen da, mit 0.
+- **Gruppe:** „Group“ rechts in der Kopfzeile wählt ein Feld. Jede Gruppe beginnt mit einer Zeile auf `color.surface.header`: Pfeil, „Feld: Wert“ in Gewicht 600, dahinter zurückgenommen die Anzahl. Die Zeilen darunter sind um `size.table.group-indent` eingerückt. Auch leere Gruppen einer Auswahl stehen da, mit 0.
 - **Anlegen:** Die letzte Zeile ist „New element“ (der Name des Typs), mit Pluszeichen, zurückgenommen. Ein Klick oder Tippen setzt die Schreibmarke in den Titel; `↵` legt an und geht in die nächste neue Zeile. Dazu die Schaltfläche rechts in der Kopfzeile, die dasselbe tut. Pflicht ist nur der Titel.
 - **Muster:** `#gruppen`, `#tabelle`.
 
 ### 10.6 Spalten und gespeicherte Ansicht
 
-- **Spalten:** „Columns“ öffnet ein Popover: je Feld eine Zeile mit Ziehgriff, Kontrollkästchen und Name. Die Kennung und der Titel lassen sich nicht abwählen.
-- **Gespeicherte Ansicht:** Der Knopf ganz links in der Kopfzeile zeigt den Namen der Ansicht und einen Pfeil. Sein Menü: die Ansichten dieser Tabelle (Haken an der aktuellen), dann „New view“, „Rename“, „Delete view“. Jede Änderung an Spalten, Breite, Sortierung, Filter und Gruppe gilt sofort für die Ansicht; „Speichern“ gibt es nicht. Die erste Ansicht jeder Tabelle heißt „All elements“ (der Name des Typs in der Mehrzahl) und lässt sich nicht löschen.
+- **Spalten:** „Columns“ rechts in der Kopfzeile öffnet ein Popover mit dem Titel „Columns“: je Feld eine Zeile mit Ziehgriff, Kontrollkästchen und Name. Die Kennung und der Titel lassen sich nicht abwählen.
+- **Gespeicherte Ansicht:** Der Knopf ganz links in der Kopfzeile zeigt den Namen der Ansicht und einen Pfeil. Sein Menü: unter der Überschrift „Views“ die Ansichten dieser Tabelle (Haken an der aktuellen), dann nach einer Trennlinie „New view“, „Rename“, „Delete view“, je mit Symbol. Jede Änderung an Spalten, Breite, Sortierung, Filter und Gruppe gilt sofort für die Ansicht; „Speichern“ gibt es nicht. Die erste Ansicht jeder Tabelle heißt „All elements“ (der Name des Typs in der Mehrzahl) und lässt sich nicht löschen.
 - **Muster:** `#spalten`, `#ansicht`.
 
 ### 10.7 Darstellung je Datentyp
@@ -1183,7 +1183,7 @@ In der Kopfzeile der Ansicht steht „Add filter“. Es öffnet ein Popover mit 
 | Text | einzeilig, gekürzt | links |
 | Markdown-Text | die erste Zeile, ohne Zeichen der Auszeichnung, gekürzt | links |
 | Ganzzahl, Zahl | Ziffern | rechts |
-| Größe mit Einheit | Zahl, Leerzeichen, Einheit zurückgenommen: „150 g“. Ein Gesamtwert trägt dahinter zurückgenommen „Total“ | rechts |
+| Größe mit Einheit | Zahl, Leerzeichen, Einheit zurückgenommen: „150 g“. Ein Gesamtwert trägt dahinter das Etikett „Total“ | rechts |
 | Auswahl | der englische Text des Werts | links |
 | Bearbeitungsstand und jeder Zustand | Statusanzeige: Zeichen und Wort | links |
 | Mehrfachauswahl | Etiketten; passen nicht alle, steht am Ende „+2“ | links |
@@ -1244,7 +1244,7 @@ Ein Wert wird übernommen, wenn das Feld den Fokus verliert oder mit `↵`; `Esc
 | Text, eine Zeile | Eingabefeld | |
 | Markdown-Text | Texteditor über die ganze Breite, mindestens `size.editor.min-height`; gelesen als Markdown (Abschnitt 4.3) | übernehmen mit `⌘↵` oder beim Verlassen |
 | Ganzzahl, Zahl | Eingabefeld, rechtsbündig | Komma und Punkt gelten beide als Dezimalzeichen; angezeigt wird der Punkt |
-| Größe mit Einheit | Eingabefeld für die Zahl und Auswahl der Einheit; dahinter das Kästchen „Total value“ | |
+| Größe mit Einheit | Eingabefeld für die Zahl mit der Einheit als Auswahl am rechten Rand; darunter der Schalter „Total value“ | gelesen: Zahl, Einheit und bei einem Gesamtwert das Etikett „Total“ |
 | Auswahl | Auswahl | der leere Eintrag heißt „None“ |
 | Bearbeitungsstand | Auswahl, Einträge als Statusanzeige | |
 | Mehrfachauswahl | Mehrfachauswahl mit Etiketten | |
@@ -1257,13 +1257,13 @@ Muster: `#feld-datentyp`.
 
 ### 11.5 Verknüpfungen
 
-Je Beziehung und Richtung eine Gruppe mit ihrer Lesart als Überschrift in `text.label`, zurückgenommen („Part of“, „Interfaces“, „Satisfied by“); rechts in der Überschrift die Schaltfläche „Add“ (Pluszeichen), die die Objektauswahl mit den erlaubten Zielen öffnet. Darunter je Verknüpfung eine Zeile (`size.row.md`): Objekt-Verweis auf das andere Ende; dahinter zurückgenommen eine Angabe der Verknüpfung, wo es eine gibt (am Ende einer Schnittstelle die Rolle). Unter dem Zeiger: Fläche `color.state.hover` und rechts ein Kreuz, das die Verknüpfung löscht (Tooltip „Delete link“). Ein Klick auf den Objekt-Verweis wählt das andere Objekt aus. Hat die Verknüpfung eigene Felder (am Ende einer Schnittstelle „Port“ und „Role“), klappt ein Klick auf die Zeile sie darunter auf, auf `color.state.selected-inactive`. Gruppen ohne Verknüpfung erscheinen nicht; angelegt wird dann über „Add“ im Kopf des Abschnitts, das zuerst nach der Beziehung fragt. Mehr als fünf Zeilen einer Gruppe: die ersten fünf und „Show 2 more“. Objekte ausgeblendeter Module stehen als eine Zeile „2 hidden“ mit dem Symbol „Auge“, zurückgenommen. Ohne jede Verknüpfung steht im Abschnitt „No links“. Vorlage `.link-group`, `.link-row`. Muster: `#verknuepfungen`.
+Je Beziehung und Richtung eine Gruppe mit ihrer Lesart als Überschrift in `text.label`, zurückgenommen („Part of“, „Interfaces“, „Satisfied by“); rechts in der Überschrift die Schaltfläche „Add“ (Pluszeichen), die die Objektauswahl mit den erlaubten Zielen öffnet. Darunter je Verknüpfung eine Zeile (`size.row.md`): Objekt-Verweis auf das andere Ende; dahinter zurückgenommen eine Angabe der Verknüpfung, wo es eine gibt (am Ende einer Schnittstelle die Rolle). Unter dem Zeiger: Fläche `color.state.hover` und rechts ein Kreuz, das die Verknüpfung löscht (Tooltip „Delete link“). Ein Klick auf den Objekt-Verweis wählt das andere Objekt aus. Hat die Verknüpfung eigene Felder (am Ende einer Schnittstelle „Port“ und „Role“), klappt ein Klick auf die Zeile sie darunter auf, auf `color.state.selected-inactive`. Eine Gruppe ohne Verknüpfung erscheint nur dort, wo ihr Fehlen etwas bedeutet, mit dem Wort „No links“ darunter: an der Anforderung „Satisfied by“ und „Derived from“, am Interface „Connects“, an der Funktion „Realized by“. Jede andere Beziehung legt man über „Link to“ an (Menü „Mehr“ im Kopf des Inspectors, Kontextmenü, `⌘L`); es fragt zuerst nach der Beziehung. Mehr als fünf Zeilen einer Gruppe: die ersten fünf und „Show 2 more“. Objekte ausgeblendeter Module stehen als eine Zeile „2 hidden“ mit dem Symbol „Auge“, zurückgenommen. Hat ein Objekt gar keine Verknüpfung und keine solche Gruppe, steht im Abschnitt „No links“. Vorlage `.link-group`, `.link-row`. Muster: `#verknuepfungen`.
 
 ### 11.6 Notizen, nichts gewählt, mehreres gewählt
 
-- **Notizen:** je Notiz eine Zeile mit dem Datum in `text.small`, zurückgenommen, und darunter der ersten Zeile des Textes; ein Klick wählt die Notiz aus. Darunter „Add note“: Es öffnet an Ort und Stelle den Texteditor mit „Cancel“ und „Add note“; die erste Zeile wird der Titel.
+- **Notizen:** je Notiz eine Zeile mit dem Datum in `text.small`, zurückgenommen, und darunter der ersten Zeile des Textes; ein Klick wählt die Notiz aus. Darunter ein Eingabefeld mit dem Platzhalter „Write a note“: Ein Klick macht daraus an Ort und Stelle den Texteditor, mit „Cancel“ und der Hauptschaltfläche „Add note“ darunter; die erste Zeile wird der Titel.
 - **Nichts gewählt:** leerer Zustand in kurzer Form: „Nothing selected“ und „Select an object to see its properties.“
-- **Mehreres gewählt:** im Kopf das Symbol des Typs und „3 elements“, als Titel „3 elements selected“ (bei verschiedenen Typen „3 objects selected“). Darunter nur der Abschnitt „Properties“ mit den Feldern, die alle gemeinsam haben; wo die Werte verschieden sind, steht „Mixed values“. Eine Änderung gilt für alle und ist ein Undo-Schritt. Im Menü „Mehr“ stehen „Link to“ und „Delete“.
+- **Mehreres gewählt:** im Kopf das Symbol des Typs und „3 elements“, als Titel „3 elements selected“ (bei verschiedenen Typen „3 objects selected“). Darunter nur der Abschnitt „Properties“ mit den Feldern, die alle gemeinsam haben; wo die Werte verschieden sind, steht „Mixed values“. Eine Änderung gilt für alle und ist ein Undo-Schritt. Unter den Feldern stehen, über einer Linie, die zwei Schaltflächen „Link to“ und „Delete“, je mit Symbol.
 - **Muster:** `#notizen`, `#auswahl`.
 
 ## 12. Prüfleiste
@@ -1401,7 +1401,7 @@ Der Fokus sieht an jedem Baustein gleich aus: eine `outline` von `border.width.t
 | Reiter schließen | `⌘W` | `Ctrl+W` | überall |
 | Einstellungen | `⌘,` | `Ctrl+,` | überall |
 | Projekt wechseln (öffnet „Projects“) | `⌘O` | `Ctrl+O` | überall |
-| Öffnen (im Inspector zeigen) | `↵` | `Enter` | Objekt mit Fokus in Graph, Tabelle, Baum, Suche, Prüfleiste |
+| Öffnen (im Inspector zeigen) | `↵` | `Enter` | Objekt mit Fokus in Graph, Baum, Suche, Prüfleiste und Liste der Projekte (dort: das Projekt öffnen). Nicht in einer Tabellenzelle: Dort beginnt `↵` das Bearbeiten |
 | Umbenennen | `F2` | `F2` | Objekt mit Fokus |
 | Löschen | `⌫`, `⌦` | `Delete` | ausgewählte Objekte und Verknüpfungen |
 | Verknüpfen | `⌘L` | `Ctrl+L` | ausgewähltes Objekt |
@@ -1427,7 +1427,7 @@ Der Fokus sieht an jedem Baustein gleich aus: eine `outline` von `border.width.t
 | Erste, letzte Zeile | `⌘↑`, `⌘↓` | `Ctrl+Home`, `Ctrl+End` | Tabelle |
 | Seite hoch, runter | `Page Up`, `Page Down` | ebenso | Tabelle |
 | Auswahl erweitern | `⇧↑`, `⇧↓` | `Shift+Up`, `Shift+Down` | Tabelle, Baum |
-| Zelle bearbeiten | `F2`, oder einfach tippen (ersetzt den Wert) | ebenso | Zelle mit Fokus |
+| Zelle bearbeiten | `↵`, `F2`, Doppelklick, oder einfach tippen (ersetzt den Wert) | ebenso | Zelle mit Fokus |
 | Eingabe übernehmen | `↵` (weiter in die Zeile darunter), `⇥` (weiter nach rechts), `⇧⇥` (nach links) | ebenso | Zelle wird bearbeitet |
 | Eingabe verwerfen | `Esc` | `Esc` | Zelle wird bearbeitet |
 | Gruppe auf, zu | `→`, `←` | ebenso | Zeile einer Gruppe |
@@ -1446,7 +1446,7 @@ Der Fokus sieht an jedem Baustein gleich aus: eine `outline` von `border.width.t
 | Beenden; Fenster schließen; Vollbild | `⌘Q`; –; `⌃⌘F` | `Alt+F4`; `Alt+F4`; `F11` | überall |
 | Menü öffnen | – | `F10` | überall |
 
-`↵` in der Tabelle heißt „Öffnen“, nicht „Bearbeiten“: So tut `↵` an jedem Objekt dasselbe. Bearbeitet wird mit `F2` oder durch Tippen.
+In der Tabelle beginnt `↵` das Bearbeiten der Zelle; so hat es der Nutzer am Muster freigegeben. Das Objekt der Zeile zeigt der Inspector dort ohnehin; mit `F6` geht der Fokus hinüber. „Open“ steht in der Tabelle im Kontextmenü, ohne Kürzel.
 
 ### 14.5 Was nie umbelegt wird
 
@@ -1475,15 +1475,15 @@ Muster: `muster/06-meldungen.html#meldung`.
 | Fall | Form | Überschrift | Satz | Aktion |
 | --- | --- | --- | --- | --- |
 | Noch kein Projekt | voll, Symbol `projects` | No projects yet | A project holds everything about one device: its parts, requirements and notes. | Create project (Hauptschaltfläche) |
-| Graph nur mit dem Gerät | Hinweis mittig im äußersten Kasten, ohne Symbol | Only the device so far | Double-click the canvas to add the first element. | – |
-| Leere Tabelle | voll, Symbol des Typs; die Zeile „New …“ bleibt sichtbar | No requirements yet (je Typ: No elements yet, No functions yet, No interfaces yet, No notes yet) | Type a title in the last row to add one. | – |
+| Graph nur mit dem Gerät | voll, Symbol `view-graph`, mittig im äußersten Kasten | Only the device so far | Double-click the canvas to add the first element. | – |
+| Leere Tabelle | voll, Symbol `view-table`; die Zeile „New …“ bleibt sichtbar | No requirements yet (je Typ: No elements yet, No functions yet, No interfaces yet, No notes yet) | Type a title in the last row to add one. | – |
 | Kein Treffer im Filter | voll, Symbol `filter` | Nothing matches the filter | No element meets all 3 conditions. (Einzahl: „meets the condition“) | Clear filter |
 | Kein Treffer in der Suche | ein Satz in der Liste | – | No results for “gyroscope”. The search covers keys, titles, descriptions and notes. | – |
-| Kein Treffer in der Objektauswahl | ein Satz in der Liste | – | No matching objects. | – |
+| Kein Treffer in der Objektauswahl | ein Satz in der Liste | – | No matching objects. Only objects that this link allows are listed. | – |
 | Nichts ausgewählt (Inspector) | kurz | Nothing selected | Select an object to see its properties. | – |
 | Keine Befunde (Prüfleiste) | in der Kopfzeile der Leiste, Zeichen `ok` | Nothing to review | – | – |
-| Keine Verknüpfungen | ein Wort im Abschnitt | – | No links | „Add“ im Kopf des Abschnitts |
-| Keine Notizen | nur die Aktion | – | – | Add note |
+| Keine Verknüpfungen | ein Wort im Abschnitt oder in der Gruppe | – | No links | das Pluszeichen der Gruppe; sonst „Link to“ |
+| Keine Notizen | nur das Eingabefeld | – | (Platzhalter) Write a note | – |
 
 Muster: `muster/06-meldungen.html#leer`, `muster/01-fenster.html#fenster`, `muster/05-inspector.html#notizen`.
 
@@ -1506,8 +1506,8 @@ Die Namen in Anführungszeichen sind Beispiele; an ihrer Stelle steht der echte 
 | Ein Schritt wurde nach einer Änderung von außen nicht übernommen | Hinweisband, Art Warnung | „1 of your last 3 changes could not be applied to the newer state.“ | Show details; Dismiss |
 | Schreiben fehlgeschlagen | Hinweisband, Art Problem | „The project file could not be written. Your changes are kept in memory.“ | Try again; Save diagnostics file |
 | Unerwarteter Fehler | Dialog | Titel „Something went wrong“; „Platform ran into an unexpected error. Your project is saved up to your last change.“; „A diagnostics file helps to find the cause. It contains no project content unless you tick the box.“; Kästchen „Include the project content“ | Save diagnostics file; Close |
-| Automatische Anordnung abgebrochen | Hinweisband, Art Hinweis | „Arranging took longer than 5 seconds and was stopped. Collapse some subsystems and try again.“ | Dismiss |
-| Projekt aus der Liste entfernen | Dialog, Rückfrage | Titel „Remove “Tangara” from the list?“; die Wahl „Remove from the list only“ („The project files stay on this computer.“) oder „Move the project files to the trash“ („You can get them back from the trash of your computer.“; Windows: „Recycle Bin“) | Cancel; Remove project |
+| Automatische Anordnung abgebrochen | Hinweisband, Art Hinweis, Zeichen `warning` | „Arranging took longer than 5 seconds and was stopped. Collapse some subsystems and try again.“ | Dismiss |
+| Projekt aus der Liste entfernen | Dialog, Rückfrage | Titel „Remove “Tangara” from the list?“; die Wahl „Remove from the list only“ („The project files stay on this computer.“) oder „Move the project files to the trash“ („You can get them back from the trash of your computer.“; Windows: „Recycle Bin“) | Cancel; Remove project (rot) |
 | Ansicht löschen | Dialog, Rückfrage | Titel „Delete this view?“; „The view “Electronics only” will be deleted. The objects it shows are not affected.“ | Cancel; Delete view (rot) |
 
 Muster: `muster/06-meldungen.html#meldung`, `#dialog`, `#befund`, `#projektliste`; `muster/03-systemgraph.html#ansicht-kopf`.
@@ -1657,7 +1657,7 @@ Die Reihenfolge der Zeilen je Typ ist die Reihenfolge der Felder im Inspector.
 | Element | `props.metrics.mass` | Mass | Einheiten: g, kg, mg |
 | Element | `props.metrics.power` | Power | Einheiten: W, mW |
 | Element | `props.metrics.cost` | Cost | Einheit: die Währung des Projekts, etwa EUR |
-| Element, Kenngröße | `basis: total` | Total value (Kästchen am Feld); in Tabelle und Inspector hinter dem Wert „Total“ | |
+| Element, Kenngröße | `basis: total` | Total value (Schalter unter dem Feld); gelesen steht hinter dem Wert das Etikett „Total“ | |
 | Interface | `props.kind` | Kind | `data` → Data, `electrical` → Electrical, `power` → Power, `mechanical` → Mechanical |
 | Interface | `props.spec` | Spec | |
 | Ende eines Interface | `port` | Port | |
@@ -1721,7 +1721,7 @@ Die Lesart ist die Überschrift der Gruppe im Inspector und der Eintrag im Menü
 | Projekt | Create project; Switch project; Close project; Project settings; Remove project; Restore backup; Show in Finder / Show in File Explorer | Projektliste, Menü am Projektnamen |
 | Graph | Layers; Filter; Arrange; Arrange graph (im Menü); Keep arrangement; Revert; Zoom in; Zoom out; Actual size; Zoom to fit; Zoom to selection; Collapse; Expand; Expand both | Kopfzeile, Menü, Popover |
 | Tabelle | Add filter; Clear filter; Group; Columns; Rename; Delete view | Kopfzeile |
-| Inspector | Add; Add note; Replace; Clear; Show 2 more; Delete link | Abschnitte |
+| Inspector | Add; Write a note (Platzhalter); Add note; Replace; Clear; Show 2 more; Delete link | Abschnitte |
 | Fenster | Navigation; Inspector; Review; Settings; Next tab; Previous tab; Close tab; Next pane; Previous pane; n more | Menü, Reiter |
 | Prüfleiste und Bänder | Show; Show details; Dismiss; Try again; Save diagnostics file | Befund, Hinweisband |
 | Dialog | Cancel; Close; und die ausführende Schaltfläche mit ihrer Aktion | Dialog |

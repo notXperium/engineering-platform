@@ -93,7 +93,7 @@ Abgeleitet aus den freigegebenen Mustern. Der Nutzer sieht es in Schritt 5.
 | A4 | Die Anwendung folgt der Vergrößerung des Systems. Dazu eine eigene Einstellung „Interface size“ (90, 100, 110, 125, 150 %), ohne Kürzel |
 | A5 | „Theme“: System (Vorgabe), Light, Dark; in „Settings“, im Menü „View“ und in der Befehlspalette; gilt für den Rechner |
 | A8 | Menüs: Platform (nur Mac), File, Edit, View, Go, Window (nur Mac), Help. Unter Windows als Untermenüs des Menü-Knopfs |
-| M4 | Bereiche auf `⌘1` bis `⌘9` nach ihrer Stelle in der Navigation. `↵` heißt an jedem Objekt „Open“ (im Inspector zeigen); in der Tabelle wird mit `F2` oder durch Tippen bearbeitet. `⌘+`, `⌘−`, `⌘0` zoomen den Graph. Keine Kürzel aus Ctrl+Alt |
+| M4 | Bereiche auf `⌘1` bis `⌘9` nach ihrer Stelle in der Navigation. `↵` heißt „Open“ (im Inspector zeigen) in Graph, Baum, Suche und Prüfleiste; in einer Tabellenzelle beginnt `↵` das Bearbeiten, wie am Muster der Gruppe 4 freigegeben. `⌘+`, `⌘−`, `⌘0` zoomen den Graph. Keine Kürzel aus Ctrl+Alt |
 | Q1 | Amerikanisches Englisch; nur das erste Wort groß; keine Auslassungspunkte an Schaltflächen; „Delete“ für alles, was aus dem Projekt verschwindet, „Remove“ für etwas, das nur aus einer Liste genommen wird; Datum als `2026-12-19`; Punkt als Dezimalzeichen, bei der Eingabe gilt auch das Komma |
 | N1 | Eine Meldung gibt es nur, wenn man das Ergebnis einer Aktion nicht ohnehin sieht |
 | Kontextmenü | „Open“ zeigt das Objekt im Inspector und setzt den Fokus dorthin; zeigt die aktive Ansicht das Objekt nicht, öffnet die Tabelle seines Typs |
