@@ -7,7 +7,7 @@
 | Basis | Zweig `stufe-v0.1a`, mit dem zusammengeführten AP1 (`1d348d3`). Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1a/ap02-bericht.md` in deinem Zweig |
-| Runde | 0 (erster Auftrag) |
+| Runde | 1 (Korrektur nach der Prüfung, siehe Abschnitt „Korrektur, Runde 1“ am Ende) |
 
 ## 1. Ziel
 
@@ -109,3 +109,36 @@ Keine. `core` importiert nur Zod. Vitest und fast-check sind für Tests schon da
 ## 10. Fertig
 
 Wie in deiner Agenten-Datei beschrieben. Deine Abschlussmeldung: höchstens 15 Zeilen.
+
+## Korrektur, Runde 1
+
+Stand: 21.12.2026, nach dem Prüfbericht `docs/plan/v0.1a/ap02-pruefung.md` (Urteil „bestanden mit Auflagen“) und der Stichprobe der leitenden Sitzung. Die Architektur ist eingehalten, alle sieben Abnahmepunkte sind in der Sache erfüllt, der volle Lauf auf `a7f463c` ist auf Linux, Mac und Windows grün. Der Pull Request trägt jetzt das Etikett `voll`: Jedes Hochladen startet alle drei Systeme.
+
+**Zuerst:** Führe `origin/stufe-v0.1a` in deinen Zweig zusammen (`git merge`, kein `rebase`). Dort haben sich nur Dokumente geändert, darunter `01-datenschema.md`, Abschnitte 3 und 12, `03-module.md`, Abschnitt 2, und `05-teststrategie.md`, Abschnitt 4: Sie enthalten jetzt deine Fälle aus dem Bericht, Abschnitt 5, und die neue Regel zum Wurzelelement. Lies diese Stellen und den Prüfbericht ganz.
+
+**Regeln für diese Runde:** Jede Behebung beginnt mit einem Test, der die Lücke zeigt und vorher scheitert. Je Befund die kleinste Änderung. Kein bestehender Test wird geändert, außer er prüft die alte Regel zum Wurzelelement; dann steht im Bericht, welcher und warum. Die Nummern sind die des Prüfberichts.
+
+### Muss
+
+| Befund | Verlangt |
+| --- | --- |
+| 1 | Ein fester Test belegt „im Wortlaut“ auch am Rand der Zeile: beiseitegelegte Zeilen mit Leerzeichen am Ende, aus einer Datei mit CRLF, mit anderer Feldreihenfolge, mit ungültigem JSON. Die Gegenproben 1 und 2 des Prüf-Agenten müssen danach an einem festen Test scheitern, nicht erst am Zufallstest. Schreib im Bericht genau auf, was „im Wortlaut“ am Zeilenende heißt (was mit CR und dem Zeilenende geschieht) |
+| 2 | Ein Objekt, das denselben Schlüssel zweimal nennt, wird nicht still gelesen: Die Zeile wird beiseitegelegt und gemeldet, wie in `01-datenschema.md`, Abschnitt 3, jetzt steht (auf jeder Ebene, auch in `props` und in unbekannten Feldern). Für `project.json` und `schema.json` heißt das: nicht lesbar. Dazu eine Probe unter `fixtures/broken/` und ein Test |
+| 3 | Die Regel zum Wurzelelement, wie sie jetzt in `01-datenschema.md`, Abschnitt 3 (letzte Zeile der Tabelle), steht: Alles mit der `id` aus `root`, das nicht die erste Elementzeile in `elements.jsonl` ist, wird beiseitegelegt, bevor „dieselbe `id` in zwei Dateien“ geprüft wird. Proben für die drei Lagen des Prüfberichts (A: gültige Wurzelzeile und eine Zeile mit derselben `id` in einer anderen Datei; B: Wurzelzeile fehlt, die `id` gehört einer Zeile in einer anderen Datei; E: eine Verknüpfung trägt die `id`). Für jede ein Test: öffnen, schreiben, öffnen ergibt keinen zweiten Ersatz, kein weiteres Kürzel und dieselben Bytes wie nach dem ersten Schreiben |
+
+### Sollte, von der Leitung entschieden: wird behoben
+
+| Befund | Verlangt |
+| --- | --- |
+| 4 | Was der Graph herausgibt, lässt sich auch mit einer Typumwandlung nicht verändern: die Listen von `objects()`, `links()`, `objectsWithKey()` und `notes` samt `notes.setAside`. Miss vorher und nachher die fünf Zeitwerte aus deinem Bericht; wird etwas spürbar langsamer, nenne es und wähle den Weg mit dem kleineren Preis |
+| 5 | Ein alter Verstoß, der in einer Liste nur den Platz wechselt, gilt in `newViolations` nicht als neu. Beispiel des Prüf-Agenten: `disciplines: ["zzz"]`, dann kommt `"electronics"` dazu |
+| 6 | `core/model` gibt eine Lesefunktion heraus, die AP3 für das Löschen braucht: Welche Zeilen verweisen in ihren Feldern auf diese `id` (Datentyp `ref`, Schlüssel einer `map` mit `id`, `variants`, die Lage in Ansichten)? Nenne sie im Bericht, Abschnitt 9, mit ihrer Form |
+| 7 | Die langsamen Eigenschaftstests bekommen eine eigene, großzügige Zeitgrenze, damit sie auf Mac und Windows nicht abbrechen. Die Zahl der Fälle bleibt |
+| 8 | Zahlen, die sich nicht unverändert halten lassen, werden in jeder Schreibweise erkannt, auch mit `.0` oder Exponent (`12345678901234567890.0`, `9007199254740993.0`) |
+| 9 | Als Leerzeile gilt nur eine Zeile, die leer ist oder nur aus Leerzeichen, Tabulatoren und CR besteht. Ein BOM wird nur am Anfang der Datei entfernt, nicht aus einer beiseitegelegten Zeile |
+
+### Zusätzlich, von der Leitung
+
+- **Messskript.** Die Zeitwerte im Bericht haben keine Rohdatei im Zweig. Lege das Skript, mit dem du misst, in den Zweig (unter `packages/testing/src/`, nicht als Teil von `pnpm test`), nenne im Bericht den Befehl und die Werte nach dieser Runde.
+- **Bericht.** Kopfzeile „Runde 1“, neuer geprüfter Commit; oben ein Abschnitt „Runde 1“ mit einer Zeile je Befund (was geändert, welcher Test es belegt); Abschnitt 4 und 9 nachführen, wo sich Exporte ändern. AP3 und AP5 starten gleich nach dem Zusammenführen und lesen diese Abschnitte.
+- **Fertig** bist du, wenn `pnpm check` und `pnpm test` sauber sind, der volle Lauf auf deinem letzten Commit auf Linux, Mac und Windows grün ist und dein Zweig `origin/stufe-v0.1a` enthält. Abschlussmeldung: höchstens 15 Zeilen, mit dem letzten Commit.

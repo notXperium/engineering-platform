@@ -80,8 +80,9 @@ Die kaputten Projekte und was der Kern mit ihnen tun muss. Das Werkzeug `tools/h
 | Verknüpfung ins Leere | Verknüpfung isolieren, Befund |
 | Zwei übergeordnete Elemente, Kreis in `contains` | Die jüngste beteiligte Verknüpfung isolieren, Befund |
 | Doppelte Kennung in derselben Datei, doppelte Verknüpfung mit sich überschneidenden Varianten | Die erste Zeile bzw. die mit der kleineren `id` gilt, die andere isolieren, Befund |
-| Dieselbe Kennung in zwei verschiedenen Dateien | Beide Zeilen isolieren, Befund, Projekt öffnet |
-| Zeile des Wurzelelements beschädigt | Zeile isolieren. Das Projekt öffnet mit einem Ersatz für das Wurzelelement (gleiche Kennung, Titel des Projekts); der Aufbau bleibt erhalten. Befund der Stufe „Problem“ und Angebot, die letzte Sicherungskopie einzuspielen (`01-datenschema.md`, Abschnitt 3) |
+| Dieselbe Kennung in zwei verschiedenen Dateien | Beide Zeilen isolieren, Befund, Projekt öffnet. Ausnahme: die Kennung des Wurzelelements, nächste Zeile |
+| Zeile des Wurzelelements beschädigt | Zeile isolieren. Das Projekt öffnet mit einem Ersatz für das Wurzelelement (gleiche Kennung, Titel des Projekts); der Aufbau bleibt erhalten. Befund der Stufe „Problem“ und Angebot, die letzte Sicherungskopie einzuspielen (`01-datenschema.md`, Abschnitt 3). Trägt noch etwas anderes die Kennung des Wurzelelements, gilt die erste Elementzeile in `elements.jsonl`, alles andere mit dieser Kennung wird isoliert. Öffnen, Schreiben und wieder Öffnen ergibt keinen zweiten Ersatz |
+| Zeile mit doppeltem Schlüssel, mit einer Zahl, die sich nicht unverändert halten lässt, oder mit mehr als 100 Ebenen (ergänzt am 21.12.2026 nach AP2) | Zeile isolieren, Befund. Beim Schreiben bleibt die Zeile im Wortlaut |
 | Doppeltes Kürzel | Laden, Befund. Umnummeriert wird nur beim Zusammenführen |
 | Unerlaubte Beziehung (falsche Typen an den Enden) | Verknüpfung isolieren, Befund |
 | Zeilen in falscher Reihenfolge, CRLF, BOM | Laden ohne Befund. Die strenge Form entsteht beim nächsten Schreiben |
