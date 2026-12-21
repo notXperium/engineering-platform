@@ -1390,6 +1390,58 @@
           "unit": "px"
         }
       }
+    },
+    "board": {
+      "card-width": {
+        "$type": "dimension",
+        "$description": "Breite einer Karte und einer Spalte im Board",
+        "$value": {
+          "value": 240,
+          "unit": "px"
+        }
+      },
+      "column-gap": {
+        "$type": "dimension",
+        "$description": "Abstand zwischen zwei Spalten im Board",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        }
+      }
+    },
+    "timeline": {
+      "bar-height": {
+        "$type": "dimension",
+        "$description": "Höhe eines Balkens der Zeitachse",
+        "$value": {
+          "value": 18,
+          "unit": "px"
+        }
+      },
+      "row-height": {
+        "$type": "dimension",
+        "$description": "Höhe einer Zeile der Zeitachse",
+        "$value": {
+          "value": 26,
+          "unit": "px"
+        }
+      },
+      "milestone": {
+        "$type": "dimension",
+        "$description": "Kantenlänge der Raute eines Meilensteins",
+        "$value": {
+          "value": 12,
+          "unit": "px"
+        }
+      },
+      "day-width": {
+        "$type": "dimension",
+        "$description": "Breite eines Tages bei der Vorgabe-Zoomstufe",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        }
+      }
     }
   },
   "radius": {

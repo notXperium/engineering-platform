@@ -306,6 +306,44 @@
         "$description": "Griff des Rollbalkens unter dem Zeiger",
         "$value": "{color.palette.neutral.450}"
       }
+    },
+    "change": {
+      "added": {
+        "fg": {
+          "$type": "color",
+          "$description": "Zeichen und Text für „hinzugefügt“",
+          "$value": "{color.tone.positive.fg}"
+        },
+        "bg": {
+          "$type": "color",
+          "$description": "Fläche für „hinzugefügt“",
+          "$value": "{color.tone.positive.bg}"
+        }
+      },
+      "changed": {
+        "fg": {
+          "$type": "color",
+          "$description": "Zeichen und Text für „geändert“",
+          "$value": "{color.tone.attention.fg}"
+        },
+        "bg": {
+          "$type": "color",
+          "$description": "Fläche für „geändert“",
+          "$value": "{color.tone.attention.bg}"
+        }
+      },
+      "removed": {
+        "fg": {
+          "$type": "color",
+          "$description": "Zeichen und Text für „entfernt“",
+          "$value": "{color.tone.negative.fg}"
+        },
+        "bg": {
+          "$type": "color",
+          "$description": "Fläche für „entfernt“",
+          "$value": "{color.tone.negative.bg}"
+        }
+      }
     }
   }
 }

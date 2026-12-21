@@ -75,5 +75,19 @@
  "restore": "reset",
  "folder-open": "folder--open",
  "diagnostics": "document--download",
- "enter": "arrow--right"
+ "enter": "arrow--right",
+ "stale": "time",
+ "severity-blocking": "error--filled",
+ "severity-high": "arrow--up",
+ "severity-low": "arrow--down",
+ "issue-open": "radio-button",
+ "in-progress": "in-progress",
+ "not-reproducible": "unlink",
+ "changed": "dot-mark",
+ "on-computer": "laptop",
+ "on-github": "cloud",
+ "offline": "cloud--offline",
+ "conflict": "compare",
+ "milestone": "flag",
+ "test-case": "task"
 }

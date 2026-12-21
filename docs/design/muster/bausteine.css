@@ -593,3 +593,49 @@
 .page { display: flex; flex-direction: column; min-width: 0; background: var(--color-surface-content); }
 .page__head { display: flex; align-items: center; gap: var(--space-5); padding: var(--space-6) var(--space-6) var(--space-5); }
 .page__title { flex: 1 1 auto; margin: 0; font: var(--text-object-title); }
+
+/* ================================================================== Gruppe 7: Zustände, Board, Zeitachse */
+
+/* Änderung (B17): hinzugefügt, geändert, entfernt. Immer mit Zeichen (+, ~, −) vor dem Text. */
+.change { display: inline-flex; align-items: center; gap: var(--space-3); height: var(--size-control-sm); padding: 0 var(--space-4) 0 var(--space-3); border-radius: var(--radius-sm); white-space: nowrap; }
+.change__sign { font: var(--text-key); font-weight: var(--font-weight-medium); width: var(--space-4); text-align: center; }
+.change--added { background: var(--color-change-added-bg); } .change--added .change__sign { color: var(--color-change-added-fg); }
+.change--changed { background: var(--color-change-changed-bg); } .change--changed .change__sign { color: var(--color-change-changed-fg); }
+.change--removed { background: var(--color-change-removed-bg); } .change--removed .change__sign { color: var(--color-change-removed-fg); }
+.change--removed .change__text { text-decoration: line-through; }
+
+/* Offenes Ende einer Schnittstelle mit weniger als zwei Enden (L5a): hohler Ring statt Kasten */
+.g-open-end { position: absolute; transform: translate(-50%, -50%); width: var(--graph-junction-size); height: var(--graph-junction-size); border-radius: 50%; background: var(--color-surface-canvas); border: var(--border-width-thin) solid var(--color-tone-attention-fg); }
+
+/* Karte im Board (G22). Klein und dicht: keine großen Kacheln. */
+.board { display: flex; align-items: flex-start; gap: var(--size-board-column-gap); }
+.board__column { display: flex; flex-direction: column; gap: var(--space-4); width: var(--size-board-card-width); flex: none; }
+.board__head { display: flex; align-items: center; gap: var(--space-3); height: var(--size-section-header-height); padding: 0 var(--space-2); border-bottom: var(--border-width-thin) solid var(--color-border-default); font: var(--text-section-title); }
+.board__count { font: var(--text-body); color: var(--color-text-muted); }
+.card { display: flex; flex-direction: column; gap: var(--space-3); padding: var(--space-4) var(--space-4) var(--space-4) var(--space-5); background: var(--color-surface-content); border: var(--border-width-thin) solid var(--color-border-default); border-radius: var(--radius-sm); min-width: 0; }
+.card__title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card__meta { display: flex; align-items: center; gap: var(--space-4); font: var(--text-small); color: var(--color-text-muted); white-space: nowrap; min-width: 0; }
+.card__meta .icon { color: inherit; }
+.card__meta > span { display: inline-flex; align-items: center; gap: var(--space-2); min-width: 0; }
+.card__due--late { color: var(--color-tone-negative-fg); }
+.ui .card:hover, .ui .card.is-hover { border-color: var(--color-border-strong); }
+.ui .card--selected, .ui .card--selected:hover { border-color: var(--color-accent-default); box-shadow: 0 0 0 var(--border-width-thin) var(--color-accent-default); background: var(--color-state-selected); }
+.card--dragging { opacity: var(--graph-search-dim-opacity); }
+.board__drop { height: var(--border-width-thick); background: var(--color-accent-default); }
+
+/* Balken der Zeitachse (G23) */
+.timeline { position: relative; display: flex; flex-direction: column; background: var(--color-surface-content); background-image: linear-gradient(to right, var(--color-border-subtle) var(--border-width-thin), transparent var(--border-width-thin)); background-size: calc(7 * var(--size-timeline-day-width)) 100%; }
+.timeline__row { position: relative; height: var(--size-timeline-row-height); border-bottom: var(--border-width-thin) solid var(--color-border-subtle); }
+.timeline__row--scale { height: var(--size-table-header-height); background: var(--color-surface-header); border-bottom-color: var(--color-border-default); }
+.timeline__tick { position: absolute; top: 0; bottom: 0; display: flex; align-items: center; padding-left: var(--space-3); font: var(--text-table-header); color: var(--color-text-muted); }
+.bar { position: absolute; top: 50%; height: var(--size-timeline-bar-height); margin-top: calc(-0.5 * var(--size-timeline-bar-height)); display: flex; align-items: center; gap: var(--space-2); padding: 0 var(--space-3); background: var(--color-surface-header); border: var(--border-width-thin) solid var(--color-border-strong); border-radius: var(--radius-sm); font: var(--text-small); white-space: nowrap; overflow: hidden; }
+.bar--phase { background: none; border-style: dashed; color: var(--color-text-muted); }
+.bar--late { border-color: var(--color-tone-negative-border); }
+.bar--late .icon { color: var(--color-tone-negative-fg); }
+.ui .bar:hover, .ui .bar.is-hover { border-color: var(--color-text-default); }
+.ui .bar--selected, .ui .bar--selected:hover { border-color: var(--color-accent-default); box-shadow: 0 0 0 var(--border-width-thin) var(--color-accent-default); background: var(--color-state-selected); }
+.milestone { position: absolute; top: 50%; display: flex; align-items: center; gap: var(--space-3); transform: translateY(-50%); font: var(--text-small); white-space: nowrap; }
+.milestone::before { content: ""; width: var(--size-timeline-milestone); height: var(--size-timeline-milestone); margin-left: calc(-0.5 * var(--size-timeline-milestone)); background: var(--color-text-default); transform: rotate(45deg); flex: none; }
+.milestone--reached::before { background: var(--color-surface-content); border: var(--border-width-thick) solid var(--color-text-default); }
+.timeline__today { position: absolute; top: 0; bottom: 0; width: var(--border-width-thick); background: var(--color-accent-default); }
+.timeline__today-label { position: absolute; top: 0; height: var(--size-table-header-height); display: flex; align-items: center; padding: 0 var(--space-3); font: var(--text-table-header); color: var(--color-text-link); }
