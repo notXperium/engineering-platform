@@ -98,7 +98,8 @@ Das wirksame Schema ist ein JSON-Wert. Die Oberfläche erhält es mit dem `snaps
 
 | Befund | Stufe | Bezug | Woher |
 | --- | --- | --- | --- |
-| Beschädigte Zeile. Dazu zählt jede Zeile, die beim Laden beiseitegelegt wird (`01-datenschema.md`, Abschnitt 3): kein JSON-Objekt, keine gültige `id`, fremder `type`; doppelte `id` in einer oder in zwei Dateien; Verknüpfung ins Leere; unerlaubte Beziehung; zweites übergeordnetes Element oder Kreis in `contains`; doppelte Verknüpfung | `problem` | Datei und Zeile (`source`), kein Objekt | Laden; Regel von `kernel` |
+| Beschädigte Zeile. Dazu zählt jede Zeile, die beim Laden beiseitegelegt wird (`01-datenschema.md`, Abschnitt 3): kein JSON-Objekt, keine gültige `id`, fremder `type`; doppelte `id` in einer oder in zwei Dateien; Verknüpfung ins Leere; unerlaubte Beziehung; Verknüpfung mit sich selbst oder eine, die dem Wurzelelement ein übergeordnetes Element gibt; zweites übergeordnetes Element oder Kreis (`contains`, `runs-on`, `derives-from`); doppelte Verknüpfung; Zahl oder Verschachtelung, die sich nicht unverändert halten lässt | `problem` | Datei und Zeile (`source`), kein Objekt; bei einer Verknüpfung, deren Enden bekannt sind, zusätzlich ihre beiden Enden | Laden; Regel von `kernel` |
+| Unbekannte Datendatei: unter `data/` liegt eine Datei, zu der das wirksame Schema keinen Typ kennt (ergänzt am 21.12.2026 nach AP2) | `problem` | die Datei (`source` ohne Zeile), kein Objekt | Laden; Regel von `kernel` |
 | Wurzelelement beschädigt und ersetzt | `problem` | das Wurzelelement | Laden; Regel von `kernel` |
 | Fehlerhaftes Feld (falscher Datentyp, unbekannter Wert einer Auswahl) | `problem` | das Objekt | Regel von `kernel` |
 | Doppeltes Kürzel | `warning` | die Objekte mit diesem Kürzel | Regel von `kernel` |

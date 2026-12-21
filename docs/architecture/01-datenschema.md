@@ -92,7 +92,10 @@ Verbindliche Regel 5 verlangt, dass eine beschädigte Zeile das Projekt nicht bl
 | `id` kommt in der Datei doppelt vor | Die erste Zeile gilt. Jede weitere wird wie eine undurchsichtige Zeile behandelt |
 | Zeile ist ein Objekt mit gültiger `id`, verletzt aber das Schema (falscher Datentyp, unbekannter Wert einer Auswahlliste) | Das Objekt wird geladen. Das fehlerhafte Feld bleibt im Wortlaut erhalten und wird als Befund gemeldet. Der Inspector zeigt es als fehlerhaft mit seinem Wortlaut. Der Nutzer kann es durch einen gültigen Wert ersetzen oder leeren; alle anderen Felder des Objekts bleiben normal änderbar (siehe `02-befehle.md`, Abschnitt 4) |
 | Verknüpfung zeigt auf ein Objekt, das es nicht gibt | Die Verknüpfung wird wie eine undurchsichtige Zeile aufbewahrt und gemeldet. Beim Laden ist nicht bekannt, warum das Ziel fehlt, deshalb wird nichts entfernt |
-| Ein Element hat zwei übergeordnete Elemente, oder `contains` bildet einen Kreis | Von den beteiligten Verknüpfungen wird die mit der größten `id` (die jüngste) wie eine undurchsichtige Zeile aufbewahrt und gemeldet, bis die Regel wieder gilt |
+| Ein Element hat zwei übergeordnete Elemente, oder `contains` bildet einen Kreis | Von den beteiligten Verknüpfungen wird die mit der größten `id` (die jüngste) wie eine undurchsichtige Zeile aufbewahrt und gemeldet, bis die Regel wieder gilt. Dasselbe gilt für einen Kreis in jeder anderen Beziehung, die nach Abschnitt 8 keinen Kreis bilden darf (`runs-on`, `derives-from`) |
+| Eine Verknüpfung hat dasselbe Objekt als Ausgang und Ziel, oder sie gibt dem Wurzelelement ein übergeordnetes Element | Die Verknüpfung wird wie eine undurchsichtige Zeile aufbewahrt und gemeldet (ergänzt am 21.12.2026 nach AP2; erlaubt waren beide nach Abschnitt 6 und 8 nie) |
+| Eine Zeile enthält eine Zahl, die sich nicht unverändert halten lässt (mehr Stellen, als eine Zahl in JavaScript trägt, oder außerhalb ihres Bereichs), oder sie ist tiefer als 100 Ebenen verschachtelt | Die ganze Zeile wird wie eine undurchsichtige Zeile aufbewahrt und gemeldet. Sonst stünde nach dem Schreiben etwas anderes da als vorher (ergänzt am 21.12.2026 nach AP2). Kommazahlen mit überflüssigen Stellen sind kein solcher Fall; sie werden beim Schreiben gekürzt |
+| Unter `data/` liegt eine Datei, zu der das wirksame Schema keinen Typ kennt | Die Datei bleibt, wie sie ist: Sie wird nie geschrieben und nie gelöscht. Ihr Inhalt erscheint nicht im Modell. Ein Befund nennt die Datei, ohne Zeile (ergänzt am 21.12.2026 nach AP2) |
 | Dieselbe Verknüpfung (Typ, Ausgang, Ziel; bei symmetrischen Typen in beliebiger Richtung) steht doppelt da, und ihre Varianten überschneiden sich (ohne Vermerk: alle Varianten; Regel in Abschnitt 6) | Die mit der kleineren `id` gilt. Die andere wird wie eine undurchsichtige Zeile aufbewahrt und gemeldet. Zwei solche Verknüpfungen mit getrennten Varianten-Mengen sind kein Fall dieser Zeile; beide gelten |
 | Dieselbe `id` steht in zwei verschiedenen Dateien | Beide Zeilen werden wie undurchsichtige Zeilen aufbewahrt und gemeldet. Das Projekt öffnet |
 | Die Zeile des Wurzelelements (`root` in `project.json`) ist beschädigt oder fehlt | Eine beschädigte Zeile wird wie jede undurchsichtige Zeile aufbewahrt. Das Projekt öffnet. Vor der Prüfung des Zusammenhangs setzt die Anwendung einen Ersatz ein: ein Element mit der `id` aus `root`, dem Titel des Projekts und dem nächsten Kürzel. Weil die `id` dieselbe ist, gelten die Verknüpfungen des Wurzelelements weiter, und der Aufbau bleibt erhalten; verloren sind nur die eigenen Angaben des Wurzelelements. Der Ersatz gilt als Eintrag der Anwendung: Sein Änderungssatz trägt `origin: 'external'` (`02-befehle.md`, Abschnitt 5); das Feld `origin` am Objekt bleibt leer. Er wird mit dem nächsten Speichern geschrieben und steht nicht auf dem Undo-Stapel (`02-befehle.md`, Abschnitt 6). Die Anwendung meldet das als Befund der Stufe „Problem“ und bietet an, das Projekt zu schließen und die letzte Sicherungskopie einzuspielen (`06-speicher.md`, Abschnitt 6) |
@@ -578,7 +581,7 @@ Das Datenmodell trägt Varianten ab der ersten Stufe: Typ `variant`, Feld `varia
 
 | Datentyp im Schema | In JSON | Regel |
 | --- | --- | --- |
-| `string` | Zeichenkette | Eine Zeile, NFC, ohne Leerraum am Rand |
+| `string` | Zeichenkette | Eine Zeile, NFC, ohne Leerraum am Rand. Das Format kennt keine Längengrenze |
 | `text` | Zeichenkette | Markdown, mehrzeilig, LF |
 | `integer` | Zahl | Ganzzahl |
 | `number` | Zahl | Endliche Zahl |
@@ -587,10 +590,13 @@ Das Datenmodell trägt Varianten ab der ersten Stufe: Typ `variant`, Feld `varia
 | `datetime` | Zeichenkette | `JJJJ-MM-TTThh:mm:ssZ`, immer UTC, auf Sekunden genau. Mit der Vorgabe `now` setzt `object.create` den aktuellen Zeitpunkt, wenn die Angabe fehlt |
 | `enum` | Zeichenkette | Ein Wert aus der Liste des Schemas |
 | `ref` | Zeichenkette | `id` eines Objekts der erlaubten Typen |
+| `phase` | Zeichenkette | Kennung einer Phase aus `phases` in `project.json` (ergänzt am 21.12.2026: Abschnitt 7.1 und das Vergleichsschema nutzen den Datentyp schon) |
 | `quantity` | `{"unit":…,"value":…}` | Zahl mit Einheit aus der Kenngröße. Freiwillig `"basis":"total"` |
 | `list` | Liste | Mit `set`: sortiert, ohne Doppelte |
 | `map` | Objekt | Schlüssel sind Zeichenketten oder `id` |
 | `object` | Objekt | Feste Unterfelder laut Schema |
+
+Das Prüfwerkzeug der Stufe 0 (`tools/handmodell-check`) meldet einen `string` mit mehr als 500 Zeichen und einen Projekttitel mit mehr als 200 Zeichen. Das ist eine Eigenheit des Werkzeugs, keine Regel des Formats; der Fachkern kennt diese Grenzen nicht (festgehalten am 21.12.2026 nach AP2).
 
 Verweise in Eigenschaften (`ref`, Schlüssel einer `map` mit `id`) kennt das Schema. Wird ein Objekt gelöscht, entfernt der Befehl auch diese Verweise, etwa die Lage des Objekts in allen Ansichten.
 
