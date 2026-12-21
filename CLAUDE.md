@@ -11,6 +11,7 @@ Stand: Ergebnis der Architektur-Sitzung (Stufe 0). Vom Nutzer freigegeben am 20.
 3. `docs/plan/<stufe>.md`: die Arbeitspakete der laufenden Stufe.
 4. `docs/design.md` und der Ordner `docs/design/`: die Designvorgaben, die benannten Werte und die Musterseiten, bevor irgendetwas an der Oberfläche entsteht.
 5. Nur die leitende Sitzung: `docs/arbeitsweise/README.md` und `docs/arbeitsweise/vorlagen.md`. Dort steht, wie eine Stufe mit Agenten abläuft. Bau- und Prüf-Agenten lesen stattdessen ihren Auftrag; ihre Regeln stehen in `.claude/agents/`.
+6. Nur eine Änderungs-Sitzung (der Nutzer will außerhalb der Stufen etwas ändern oder ergänzen): `docs/arbeitsweise/aenderungen/README.md`.
 
 ## 2. Was gilt
 
@@ -48,7 +49,7 @@ Das ist dem Nutzer am wichtigsten (Entscheidung 31).
 - Zusammengeführt wird in den Zweig der Stufe; er heißt `stufe-<Stufe>`, für v0.1a also `stufe-v0.1a`. In den Hauptzweig erst nach dem Ja des Nutzers: Hat der Nutzer eine Stufe abgenommen, führt die leitende Sitzung den Zweig der Stufe in den Hauptzweig zusammen. Ebenso führt die Design-Sitzung ihren Zweig `design` in den Hauptzweig zusammen, wenn der Nutzer das Design freigegeben hat. Die Sitzung der nächsten Stufe beginnt vom Hauptzweig.
 - Ein Arbeitspaket ist fertig, wenn seine Abnahmepunkte erfüllt sind, `pnpm check` und `pnpm test` sauber sind, ein Prüf-Agent, nie der Autor, den Code gegen `docs/architecture/` gelesen hat, die leitende Sitzung selbst nachgeprüft hat und die Tests auf Linux, Mac und Windows bestanden sind, auf dem Stand, der zusammengeführt wird.
 - Keine Prüfung wird gelockert, damit etwas besteht: keine Regel abschalten, kein Test überspringen oder löschen. Ein bestehender Test wird nur geändert, wenn er nachweislich falsch ist; der Bericht sagt, warum.
-- Kein erzwungenes Hochladen, kein `rebase` auf hochgeladenen Zweigen. In den Hauptzweig laden genau zwei Sitzungen hoch, jede erst nach dem Ja des Nutzers: die leitende Sitzung, wenn er eine Stufe abgenommen hat, und die Design-Sitzung, wenn er das Design freigegeben hat. Agenten laden nie in den Hauptzweig hoch.
+- Kein erzwungenes Hochladen, kein `rebase` auf hochgeladenen Zweigen. In den Hauptzweig laden nur drei Arten von Sitzungen hoch, jede erst nach dem Ja des Nutzers: die leitende Sitzung, wenn er eine Stufe abgenommen hat, die Design-Sitzung, wenn er das Design freigegeben hat, und eine Änderungs-Sitzung, wenn er ihre Änderung abgenommen hat (`docs/arbeitsweise/aenderungen/README.md`). Agenten laden nie in den Hauptzweig hoch.
 - Ergebnisse von Agenten werden nachgeprüft, nicht geglaubt.
 - Jede Fehlerbehebung beginnt mit einem Test, der den Fehler zeigt.
 - `docs/STATUS.md` pflegt nur die leitende Sitzung, auf dem Zweig der Stufe: nach jedem Schritt aktualisieren und hochladen. Agenten ändern die Datei nicht; sie melden ihren Stand der leitenden Sitzung. So entstehen beim Zusammenführen keine Konflikte in dieser Datei. Zwischen zwei Stufen, wenn keine leitende Sitzung arbeitet, bringt die Sitzung, die gerade arbeitet, ihre Stellen auf den Stand, etwa die Design-Sitzung die Zeilen zum Design.
@@ -78,7 +79,7 @@ tools/dev/git-remote.sh push -u origin <zweig>
 tools/dev/git-remote.sh fetch origin
 ```
 
-In den Hauptzweig lädt nur eine der zwei Sitzungen aus Abschnitt 4 hoch, und nur nach dem Ja des Nutzers: die leitende Sitzung nach der Abnahme einer Stufe, die Design-Sitzung nach der Freigabe des Designs. Beide nehmen diesen Befehl. Ein gewöhnliches `git push` in den Hauptzweig ist immer gesperrt:
+In den Hauptzweig lädt nur eine der Sitzungen aus Abschnitt 4 hoch, und nur nach dem Ja des Nutzers: die leitende Sitzung nach der Abnahme einer Stufe, die Design-Sitzung nach der Freigabe des Designs, eine Änderungs-Sitzung nach der Abnahme ihrer Änderung. Alle nehmen diesen Befehl. Ein gewöhnliches `git push` in den Hauptzweig ist immer gesperrt:
 
 ```bash
 PLATFORM_ALLOW_MAIN_PUSH=1 tools/dev/git-remote.sh push origin main

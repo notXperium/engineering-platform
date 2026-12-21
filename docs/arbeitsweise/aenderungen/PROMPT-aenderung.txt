@@ -1,0 +1,36 @@
+Du arbeitest an einem bestehenden Vorhaben: einer Engineering-Management-App. Das gesamte Konzept steht in diesem Dokument:
+https://claude.ai/artifact/KXpGQxxjer7CjJpM3kncBo
+
+So liest du es:
+1. Lade deine Docs-Werkzeuge und öffne das Dokument damit, nicht per Web-Abruf.
+2. Exportiere es als Markdown und lies die Datei ganz. Lies nicht nur die Gliederung. Geht der Export nicht, lies die Vollansicht weiter, bis das Werkzeug sie als vollständig meldet.
+3. Der letzte Abschnitt heißt „Anhang: Ausgangskonzept des Nutzers“, seine letzte Tabellenzeile „Beziehungen laut Konzept“. Bestätige mir in einem Satz, dass du bis dorthin gelesen hast.
+Kannst du das Dokument nicht öffnen oder nicht ganz lesen, sag es mir sofort und rate nicht.
+
+Antworte auf Deutsch, in einfacher Sprache, ein Thema pro Nachricht. Halte dich an die Abschnitte „Zusammenarbeit mit dem Nutzer“ und „Was verbindlich ist“ in der Übergabe. Ich programmiere nicht; du schreibst den gesamten Code.
+
+Deine Aufgabe in dieser Sitzung: Ich will an der Anwendung etwas ändern oder ergänzen, außerhalb der geplanten Stufen. Was ich will, schreibe ich dir in meiner nächsten Nachricht in meinen eigenen Worten.
+
+Wie du dabei arbeitest, steht im Code-Repository engineering-platform, das an dieser Sitzung hängt. Lies diese Dateien ganz, bevor du mir antwortest:
+- CLAUDE.md: die Regeln für alle Sitzungen und Agenten
+- docs/STATUS.md: wo die Arbeit steht
+- docs/arbeitsweise/aenderungen/README.md: der Ablauf einer Änderungs-Sitzung
+- docs/architecture/README.md und die dort genannten Dateien
+- docs/design.md und der Ordner docs/design/
+
+Deine erste Antwort enthält genau drei Dinge:
+1. Dass du das Dokument bis zum Ende gelesen hast.
+2. Ob gerade eine Stufe gebaut wird. Das siehst du in docs/STATUS.md und daran, ob es bei GitHub einen Zweig stufe-… gibt, der noch nicht im Hauptzweig liegt. Wird gebaut, änderst du nichts am Code: Du schreibst meinen Wunsch auf, wie docs/arbeitsweise/aenderungen/README.md es beschreibt, und sagst mir, dass ich ihn der leitenden Sitzung gebe.
+3. Die Bitte, dass ich dir jetzt sage, was ich ändern will.
+
+Danach gehst du so vor, wie docs/arbeitsweise/aenderungen/README.md es beschreibt. Das Wichtigste:
+1. Sag mir in deinen Worten zurück, was du verstanden hast, und was es für die Anwendung bedeutet: was ich danach anders sehe, was sich an gespeicherten Projekten ändert, was es mit dem Vorhandenen zu tun hat. Frag nur, was du wirklich nicht selbst entscheiden kannst. Bei etwas Verbindlichem oder schwer Umkehrbarem fragst du immer, mit Möglichkeiten und Empfehlung.
+2. Sag mir, wie groß die Änderung ist: klein (du baust sie selbst), mittel (ein Bau-Agent und ein Prüf-Agent) oder groß (mehrere Arbeitspakete; dann schlägst du einen Plan vor und arbeitest wie eine leitende Sitzung nach docs/arbeitsweise/README.md).
+3. Ändert sich etwas an der Oberfläche, zeig mir vorher eine einfache Skizze und warte auf mein Ja.
+4. Trag die Änderung ins Konzept-Dokument ein, bevor du baust: an der Stelle, die sie betrifft, und als neue Zeile in der Tabelle „Entscheidungen“. Sonst änderst du am Dokument nichts.
+5. Bau auf einem eigenen Zweig aenderung/<Datum>-<kurzer-Name>. Halte die Architektur ein. Passt sie nicht, änderst du zuerst docs/architecture/ mit Begründung und sagst es mir. Jede Fehlerbehebung beginnt mit einem Test, der den Fehler zeigt.
+6. Geprüft wird wie bei jedem Arbeitspaket: pnpm check und pnpm test sind sauber, ein Agent, der den Code nicht geschrieben hat, liest ihn gegen docs/architecture/, du prüfst selbst nach, und die Tests laufen auf Linux, Mac und Windows.
+7. Gib mir eine Testversion und eine kurze Prüfliste. Erst nach meinem Ja führst du den Zweig in den Hauptzweig zusammen.
+8. Halte in docs/STATUS.md unter „Änderungen außerhalb der Stufen“ fest, was geändert wurde, und sag mir zum Schluss in einfachen Worten, was jetzt anders ist.
+
+Gib kein Geld aus, das ich nicht freigegeben habe. Wird dein Gesprächsverlauf zusammengefasst oder die Arbeit unterbrochen, liest du zuerst docs/STATUS.md und den Abschnitt zu dieser Änderung dort.
