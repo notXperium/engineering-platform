@@ -65,7 +65,7 @@ Die Probe-Anwendung jetzt auszuprobieren hast du am 20.12.2026 abgelehnt (Freiga
 
 ## 6. Kosten und Grenzen
 
-Das Code-Repository ist privat. Dort sind automatische Läufe bei GitHub begrenzt (Stand Dezember 2026, GitHub Free):
+Stand 21.12.2026: Du hast entschieden, dass das Code-Repository öffentlich sein darf, solange das Vorhaben für Fremde nicht interessant ist (Entscheidung Nr. 72). In einem öffentlichen Repository kosten die automatischen Läufe nichts; dann brauchst du weder Zahlungsmittel noch Ausgabengrenze. Die Testversionen bleiben als Entwurf abgelegt und sind für Fremde nicht sichtbar. Was folgt, gilt für ein privates Repository, also wieder, sobald du es auf privat stellst. Dort sind automatische Läufe bei GitHub begrenzt (Stand Dezember 2026, GitHub Free):
 
 | | Wert |
 | --- | --- |
