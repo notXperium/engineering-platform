@@ -1,16 +1,16 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 21.12.2026, 21:31 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 21.12.2026, 21:46 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
 ## Kurz
 
-**0 von 13 Arbeitspaketen sind fertig.** Du hast dem Plan am 21.12.2026 zugestimmt. Das erste Arbeitspaket wird gebaut, und die ersten drei Skizzen entstehen.
+**0 von 13 Arbeitspaketen sind fertig.** Du hast dem Plan am 21.12.2026 zugestimmt. Das erste Arbeitspaket ist gebaut und wird geprüft.
 
 | Arbeitspaket | In einem Satz | Stand |
 | --- | --- | --- |
-| AP1 Fundament | Das leere Gerüst, die automatischen Tests, der Bau der Testversion | wird gebaut |
+| AP1 Fundament | Das leere Gerüst, die automatischen Tests, der Bau der Testversion | gebaut, wird geprüft |
 | AP2 Kern: Modell | Das Datenmodell als Code | als Nächstes |
 | AP3 Kern: Befehle | Jede Änderung als Befehl, mit Rückgängig | wartet |
 | AP5 Speicher | Das Projekt sicher auf der Platte | wartet |
@@ -38,7 +38,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 ## Nächster Schritt
 
-1. AP1 läuft (Bau-Agent). Pull Request Nr. 2 mit den Etiketten `regeln` und `voll`; der erste Linux-Lauf war am 21.12. um 21:20 UTC grün (Commit `ba39310`), seitdem laufen Mac und Windows bei jedem Hochladen mit. Der erste volle Lauf war um 21:26 UTC auf Linux, Mac und Windows grün (Commit `2976449`; bei GitHub nachgesehen). Das ist ein Zwischenstand, nicht der Stand, der zusammengeführt wird. Ergebnisse kommen als Ereignis; die Läufe bringt der Bau-Agent selbst grün. Die Leitung greift erst ein, wenn er fertig meldet oder etwas meldet, das er im Zweig nicht beheben kann.
+1. AP1 ist gebaut (gemeldet am 21.12. um 21:40 UTC, Commit `9a862ab`, geprüfter Code `ed1d259`). Eingangskontrolle der Leitung am 21.12. um 21:45 UTC bestanden (siehe „Eingangskontrolle AP1“ unten). Es laufen zugleich: der Prüf-Agent; der Bau der Testversion über den Zweig `testversion` (Abnahmepunkt 4); die Probe am Pull Request für die Abnahmepunkte 6 und 8 (Zweig `ap/v0.1a/01-probe`, Ziel `ap/v0.1a/01-fundament`, wird nie zusammengeführt). Danach: Prüfbericht als `ap01-pruefung.md` ablegen, eigene Stichprobe, wenn nötig Korrektur durch den Bau-Agenten (fortsetzen, nicht neu starten), voller Lauf auf dem Stand, der zusammengeführt wird, zusammenführen, Messwerte, Meldung an den Nutzer mit dem Angebot der ersten Testversion.
 2. Skizzen: Es gilt Entscheidung Nr. 87. Die Skizzen 1 bis 3 liegen in `docs/skizzen/v0.1a/` und sind die Vorlage für AP7 und AP8. Beim Schreiben der Aufträge für AP9, AP10 und AP11 den Bildschirm gegen `docs/design.md` und die Musterseiten prüfen; nur wenn etwas fehlt, eine Skizze anfertigen lassen und dem Nutzer das Neue zeigen.
 3. Währenddessen: den Auftrag für AP2 vorbereiten (`docs/plan/v0.1a/ap02-auftrag.md`); die Aufträge für die Skizzen 4 bis 6 in `skizzen-auftrag.md` ergänzen. Dem Nutzer die Änderungen an der Architektur (L-6, L-7) kurz melden.
 4. Wenn AP1 fertig meldet: Eingangskontrolle, Prüf-Agent, eigene Stichprobe, Probe-Pull-Requests für die Abnahmepunkte 6 und 8, Testversion über den Zweig `testversion`, dann zusammenführen und dem Nutzer die erste Testversion anbieten.
@@ -47,8 +47,26 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 | AP | Zustand | Zweig | Letzter Commit | Pull Request | Agent (Kennung) | Modell | Runde | Abnahmepunkte | Zusammengeführt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | im Bau seit 21.12., 20:59 UTC | `ap/v0.1a/01-fundament` | – | Nr. 2, Etiketten `regeln` und `voll` | Bau: `a47ecdced74bc0803` | Opus, `high` | 0 | – | – |
+| 1 | in Prüfung seit 21.12., 21:46 UTC (im Bau 20:59 bis 21:40 UTC) | `ap/v0.1a/01-fundament` | `9a862ab` (Code: `ed1d259`) | Nr. 2, Etiketten `regeln` und `voll` | Bau: `a47ecdced74bc0803`; Prüfung: wird nachgetragen | Bau: Opus 5.6 (`claude-opus-5-6`), `high`; Prüfung: Fable, `high` | 0 | laut Bericht: 1, 2, 3, 5, 7, 9, 10 erfüllt; 4 offen, 6 und 8 teilweise (Proben der Leitung laufen) | – |
 | 2 bis 12 (6a und 6b getrennt) | geplant | – | – | – | – | – | – | – | – |
+
+## Eingangskontrolle AP1 (21.12., 21:45 UTC, Prüfstand auf `9a862ab`)
+
+| Punkt | Ergebnis |
+| --- | --- |
+| `pnpm install --frozen-lockfile` | sauber, pnpm 12.30.1 |
+| `pnpm check` | sauber, 11,4 s (Bericht: 8,8 s) |
+| `pnpm test` | sauber: 247 von 247, Selbsttest des Prüfwerkzeugs 24 von 24, Schutzvorrichtungen 52 von 52; 25,9 s (Bericht: 24,2 s) |
+| `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` | sauber; 9 von 9; Bild des Fensters selbst angesehen: Name, Version, Formatversion, Protokollversion, Betriebssystem |
+| Geänderte Dateien | 137, alle neu bis auf eine gelöschte: `tools/handmodell-check/pnpm-lock.yaml` (das Werkzeug gehört jetzt zum Workspace). Außerhalb der genannten Ordner des Auftrags, aber im Sinn von „Workspace und Werkzeuge“: `tools/checks/**`, `tsconfig/**`, `.gitattributes`, `.node-version`, `.prettierignore`, `vitest.config.ts`. Von der Leitung angenommen; `tools/checks` wird in `04-code-aufbau.md` nachgetragen |
+| Schutzliste berührt | ja, wie erwartet (`.github/`, Prüfregeln); Etikett `regeln` ist gesetzt |
+| Bestehende Tests geändert oder gelöscht | nein |
+| Abhängigkeiten | nur die im Auftrag erlaubten; TypeScript 6.0.3 statt 7.1.2 (mit Ausgabe begründet), `typescript-eslint` 8.76.0 |
+| Bericht vollständig | ja |
+
+Verbrauch des Bau-Agenten: 366.126 Tokens, 74 Werkzeugaufrufe, 41,5 Minuten (Angabe der Sitzung).
+
+Aus dem Bericht nachzutragen (Leitung, vor dem Zusammenführen): Node 22.23.5 in `04-code-aufbau.md`, Abschnitt 9; TypeScript 6.0.3 in `07-pakete.md`; die Befehle `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app`, `pnpm format` in `CLAUDE.md`, Abschnitt 5; die offenen Stellen der Importtabelle (`04-code-aufbau.md`, Abschnitt 3): Zod in `protocol` (vor AP6a), `node:*` in `host` (vor AP6b), fremde Pakete in `ui`, `testing`, `extension-api`. Vorschlag des Bau-Agenten für AP7: `eslint-plugin-react-hooks` prüfen.
 
 ## Skizzen
 

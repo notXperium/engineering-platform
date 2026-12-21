@@ -23,3 +23,6 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 21.12. 21:24 AP1: erster Linux-Lauf grün (`ba39310`), Ereignis kam in die Sitzung (K4 ja). Etikett `voll` gesetzt
 - 21.12. 21:26 AP1: erster voller Lauf grün auf Linux, Mac und Windows (`2976449`), Zwischenstand
 - 21.12. 21:30 Gespräch zum ersten Mal zusammengefasst; `docs/STATUS.md` wurde danach eingeblendet (K5 ja) und ganz gelesen
+- 21.12. 21:35 AP1: voller Lauf grün auf `ed1d259`
+- 21.12. 21:40 AP1 fertig gemeldet (`9a862ab`; Bau-Agent 366.126 Tokens, 41,5 Minuten)
+- 21.12. 21:45 AP1: Eingangskontrolle bestanden (247 Tests, Anwendung gestartet, Bild angesehen)
