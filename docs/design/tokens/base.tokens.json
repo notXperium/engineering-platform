@@ -769,6 +769,23 @@
         },
         "lineHeight": 1.2727
       }
+    },
+    "graph-lod-title": {
+      "$type": "typography",
+      "$description": "Titel im Kasten bei kleiner Zoomstufe. Groß, damit er verkleinert lesbar bleibt",
+      "$value": {
+        "fontFamily": "{font.family.ui}",
+        "fontSize": {
+          "value": 22,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.0909
+      }
     }
   },
   "space": {
@@ -1267,6 +1284,16 @@
           "unit": "px"
         }
       }
+    },
+    "banner": {
+      "min-height": {
+        "$type": "dimension",
+        "$description": "Kleinste Höhe eines Hinweisbands",
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        }
+      }
     }
   },
   "radius": {
@@ -1489,27 +1516,51 @@
     "node": {
       "width": {
         "$type": "dimension",
+        "$description": "Breite eines Kastens, auch eines zugeklappten Subsystems",
         "$value": {
           "value": 180,
           "unit": "px"
-        },
-        "$description": "Breite eines Kastens"
+        }
       },
       "height": {
         "$type": "dimension",
+        "$description": "Höhe eines Kastens, auch eines zugeklappten Subsystems",
         "$value": {
           "value": 56,
           "unit": "px"
-        },
-        "$description": "Höhe eines Kastens"
+        }
       },
-      "lod-height": {
+      "status-bar": {
         "$type": "dimension",
+        "$description": "Breite der farbigen Kante links am Kasten bei „zu prüfen“ und „Problem“",
         "$value": {
-          "value": 56,
+          "value": 4,
           "unit": "px"
-        },
-        "$description": "Höhe eines Kastens bei kleiner Zoomstufe, unverändert"
+        }
+      },
+      "stack-offset": {
+        "$type": "dimension",
+        "$description": "Versatz der zweiten Kontur an einem zugeklappten Subsystem",
+        "$value": {
+          "value": 4,
+          "unit": "px"
+        }
+      },
+      "layer-height": {
+        "$type": "dimension",
+        "$description": "Höhe eines Knotens der Ebenen „Funktionen“ und „Anforderungen“",
+        "$value": {
+          "value": 26,
+          "unit": "px"
+        }
+      },
+      "layer-width": {
+        "$type": "dimension",
+        "$description": "Breite eines Knotens der Ebenen „Funktionen“ und „Anforderungen“",
+        "$value": {
+          "value": 240,
+          "unit": "px"
+        }
       }
     },
     "subsystem": {
@@ -1551,8 +1602,16 @@
     "lod": {
       "zoom-threshold": {
         "$type": "number",
-        "$value": 0.5,
-        "$description": "Unterhalb dieser Zoomstufe zeigt ein Kasten nur Rahmen, Titel und Zustand"
+        "$description": "Unterhalb dieser Zoomstufe zeigt ein Kasten nur Rahmen, Titel und Zustand",
+        "$value": 0.5
+      },
+      "status-bar": {
+        "$type": "dimension",
+        "$description": "Breite der farbigen Kante bei kleiner Zoomstufe",
+        "$value": {
+          "value": 10,
+          "unit": "px"
+        }
       }
     },
     "junction": {
@@ -1667,7 +1726,57 @@
             ],
             "lineCap": "butt"
           }
+        },
+        "connecting": {
+          "$type": "strokeStyle",
+          "$description": "Linie, die beim Verbinden am Zeiger hängt: gestrichelt, in der Akzentfarbe",
+          "$value": {
+            "dashArray": [
+              {
+                "value": 4,
+                "unit": "px"
+              },
+              {
+                "value": 3,
+                "unit": "px"
+              }
+            ],
+            "lineCap": "butt"
+          }
         }
+      },
+      "width-selected": {
+        "$type": "dimension",
+        "$description": "Strichstärke einer ausgewählten Linie",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        }
+      },
+      "label-max-width": {
+        "$type": "dimension",
+        "$description": "Größte Breite der Beschriftung einer Linie; längerer Text wird gekürzt",
+        "$value": {
+          "value": 140,
+          "unit": "px"
+        }
+      }
+    },
+    "handle": {
+      "size": {
+        "$type": "dimension",
+        "$description": "Kantenlänge eines Anschlusspunkts",
+        "$value": {
+          "value": 7,
+          "unit": "px"
+        }
+      }
+    },
+    "search": {
+      "dim-opacity": {
+        "$type": "number",
+        "$description": "Deckkraft der Knoten und Linien, die bei der Suche im Graph kein Treffer sind",
+        "$value": 0.35
       }
     }
   }

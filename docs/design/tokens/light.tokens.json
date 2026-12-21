@@ -255,6 +255,25 @@
         "$type": "color",
         "$description": "Rasterpunkt der Zeichenfläche",
         "$value": "{color.palette.neutral.300}"
+      },
+      "marquee-fill": {
+        "$type": "color",
+        "$description": "Fläche des Auswahlrahmens im Graph",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.1216,
+            0.3608,
+            0.8196
+          ],
+          "alpha": 0.12,
+          "hex": "#1f5cd1"
+        }
+      },
+      "layer-node": {
+        "$type": "color",
+        "$description": "Fläche eines Knotens der Ebenen „Funktionen“ und „Anforderungen“",
+        "$value": "{color.palette.neutral.100}"
       }
     },
     "window": {

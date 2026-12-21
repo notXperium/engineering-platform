@@ -1,8 +1,8 @@
 # Stand der Design-Runde
 
-Zuletzt geändert: 21.12.2026, 14:10 UTC
-Schritt: 3 – Gruppe 1 ist freigegeben; Gruppe 2 von 7 (Bedienelemente) ist gezeigt, die Antwort des Nutzers steht aus
-Als Nächstes: Rückmeldung zu Gruppe 2 einarbeiten, dann Gruppe 3 (Systemgraph) bauen und zeigen.
+Zuletzt geändert: 21.12.2026, 14:35 UTC
+Schritt: 3 – Gruppen 1 und 2 sind freigegeben; Gruppe 3 von 7 (Systemgraph) ist gezeigt, die Antwort des Nutzers steht aus
+Als Nächstes: Rückmeldung zu Gruppe 3 einarbeiten, dann Gruppe 4 (Tabelle und Strukturbaum) bauen und zeigen.
 
 Diese Datei führt die Design-Sitzung auf dem Zweig `design`. Wer nach einer Unterbrechung fortsetzt, liest sie zuerst und macht beim ersten offenen Punkt weiter.
 
@@ -41,11 +41,35 @@ Was daraus folgt (Auslegung der Sitzung, nicht Wortlaut des Nutzers):
 | `docs/design/muster/seite.css`, `seite.js` | Rahmen einer Musterseite: Kopf, Hell und Dunkel, „Ohne Farbe“, Verkleinern breiter Proben |
 | `docs/design/muster/symbole.json` | Bedeutung → Name im Symbolsatz Carbon Icons |
 | `docs/design/muster/werkzeug/bauen.mjs` | `symbole <node_modules>` setzt die Symbole in jede Seite ein. `ansehen <seite> <ziel>` schreibt eine Fassung in einer Datei; diese wird als private Seite in der Claude-App angelegt |
-| `docs/design/muster/01-fenster.html`, `02-bedienelemente.html` | Gruppen 1 und 2. Die Seiten wurden mit Wegwerf-Skripten erzeugt und werden ab jetzt von Hand geändert |
+| `docs/design/muster/01-fenster.html`, `02-bedienelemente.html`, `03-systemgraph.html` | Gruppen 1 bis 3. Die Seiten wurden mit Wegwerf-Skripten erzeugt und werden ab jetzt von Hand geändert |
 
 Pakete für das Werkzeug und die eigenen Bilder (nicht im Repository): `npm install @carbon/icons @ibm/plex-sans@2.0.0 @ibm/plex-mono@2.5.0` mit `IBM_TELEMETRY_DISABLED=true` und `--ignore-scripts`. Beim eigenen Bild liefert Playwright die Schriftdateien aus diesem Ordner statt aus dem Netz.
 
 Geprüft an der Quelle am 21.12.2026 (zwei Agenten ohne Vorwissen): Lizenz und Pflege von Schrift und Symbolen in `docs/design/entwurf/pruefung-schrift-symbole.md`, die Annahmen über die Bausteine in `docs/design/entwurf/pruefung-bausteine.md`. Beides wandert in Schritt 5 nach `docs/architecture/07-pakete.md` und `docs/design.md`.
+
+## Was die Sitzung in Gruppe 3 selbst festgelegt hat
+
+Vorgeschlagen und an den Mustern gezeigt; gilt, wenn der Nutzer nicht widerspricht.
+
+| Punkt | Festlegung |
+| --- | --- |
+| H1 Kasten | 180 × 56. Zeile 1: Titel, Menge als „×2“ (nur über 1), Zeichen des Zustands. Zeile 2: Symbol, Kennung, Etikett, spätere Markierungen. Fachgebiete und Phase stehen nicht im Kasten |
+| H2 Subsystem | Aufgeklappt: Rahmen mit Kopfzeile 28; Pfeil zum Zuklappen links, dann Kennung, Titel, rechts die Zahl der Unterelemente; gezogen wird an der Kopfzeile. Zugeklappt: so groß wie ein Kasten, Pfeil links, zweite Kontur dahinter |
+| H3 Kleine Zoomstufe | Unter 0,5: nur Rahmen, Titel in 22 (zwei Zeilen), Zustand als 10 breite Kante mit getönter Fläche; „in Ordnung“ ohne Farbe. Beschriftungen der Linien entfallen |
+| H4 Linien | Eine Farbe, rechtwinklig, feste Anschlussseiten. Art der Schnittstelle über die Strichart: Daten dünn, elektrisch gestrichelt, Energie dick (3), mechanisch Strich-Punkt. Andere Beziehungen gepunktet mit Pfeil zum Ziel, „relates to“ ohne Pfeil; ihr Name erscheint unter dem Zeiger und bei Auswahl |
+| H5 Zusammengefasste Linie | Doppellinie (7 breit, heller Kern 5) mit Zahl im Kästchen, auch wenn nur eine Verknüpfung dahintersteckt. Klick öffnet ein Popover mit der Liste; Knopf zum Aufklappen |
+| H6 Knotenpunkt | Gefüllter Punkt (9), eine Linie je Ende, Kennung und Titel daneben |
+| H7 Verbinden | Anschlusspunkte (7, quadratisch) nur unter dem Zeiger. Linie am Zeiger blau gestrichelt. Nach dem Loslassen ein Menü mit den erlaubten Beziehungen |
+| H8 Auswahl | Blauer Rahmen in doppelter Stärke, blau getönte Fläche. Auswahlrahmen mit Umschalttaste |
+| H9 Ebenen | Funktionen links, Anforderungen rechts vom Gerät; einzeilig (240 × 26), grau getönt, mit Symbol des Typs |
+| H10 Nicht eingeordnet | Gestrichelter Rahmen, Raute mit Strich, Text „Not placed“ an der Stelle des Etiketts |
+| H11 Zustand | „In Ordnung“: nur Zeichen (Kreis mit Haken). „Zu prüfen“: Kante links und Raute mit Fragezeichen. „Problem“: Kante links und gefüllter Kreis mit Kreuz |
+| H12 Spätere Markierungen | Kleine Zeichen rechts in Zeile 2: „AI“ im Rahmen, Dokument mit Pfeil und Schloss, Verzweigung |
+| H13 Kopfzeile | Gespeicherte Ansicht, Ebenen, Filter, rechts Suche, Anordnen, Zoom, „alles zeigen“. Keine Übersichtskarte |
+| H15 Suche | Nicht-Treffer mit 35 % Deckkraft; aktueller Treffer mit blauem Rahmen in Abstand |
+| H16 Anordnen | Wartezeichen mit „Cancel“ an der Stelle des Knopfs; danach Hinweisband „not saved yet“ mit „Keep arrangement“ und „Revert“; Abbruch nach 5 Sekunden mit Hinweisband |
+| H17 Bewegung | Kein Übergang beim Auf- und Zuklappen, keine bewegten Linien |
+| D9 Fangraster | Ja, Schrittweite 8 |
 
 ## Was die Sitzung in Gruppe 1 selbst festgelegt hat
 
@@ -92,8 +116,8 @@ Jede Gruppe ist eine Seite in `docs/design/muster/` (bis zur Freigabe als Entwur
 | Gruppe | Inhalt | Punkte aus `festlegungen.md` | Was der Nutzer entscheidet | Stand |
 | --- | --- | --- | --- | --- |
 | 1 von 7 | Fenster: obere Leiste (Mac und Windows), Navigation auf und zu, Reiter, rechte Leiste, Prüfleiste zu und auf, Leisten ändern, Lage der Einstellungen | A6, A7, F1 bis F6, F8, G14 | F2 (Ansichten in einem Bereich), F4 (Inspector und Assistent zugleich), F6 (Lage der Einstellungen) | **freigegeben am 21.12.2026** mit 1A, 2B, 3B |
-| 2 von 7 | Bedienelemente: Schaltflächen, Felder, Auswahl, Kästchen, Schalter, Statusanzeige, Etikett, Objekt-Verweis, Tooltip, Kürzelhinweis, Rollbalken, Warten | G1 bis G8, G11, G16, G17, G20, M1 | Gefallen | gezeigt am 21.12.2026, Antwort steht aus |
-| 3 von 7 | Systemgraph: Kasten, Subsystem auf und zu, kleine Zoomstufe, Linien je Art, zusammengefasste Linie mit Liste, Knotenpunkt, Verbinden, Auswahl, Ebenen, „nicht eingeordnet“, Kopfzeile der Ansicht, Zustände am Kasten | H1 bis H17, H19, B7, B10, L3 bis L6 | H2, H3, H5, H6, H9 | offen |
+| 2 von 7 | Bedienelemente: Schaltflächen, Felder, Auswahl, Kästchen, Schalter, Statusanzeige, Etikett, Objekt-Verweis, Tooltip, Kürzelhinweis, Rollbalken, Warten | G1 bis G8, G11, G16, G17, G20, M1 | Gefallen | **freigegeben am 21.12.2026** |
+| 3 von 7 | Systemgraph: Kasten, Subsystem auf und zu, kleine Zoomstufe, Linien je Art, zusammengefasste Linie mit Liste, Knotenpunkt, Verbinden, Auswahl, Ebenen, „nicht eingeordnet“, Kopfzeile der Ansicht, Zustände am Kasten | H1 bis H17, H19, B7, B10, L3 bis L6 | H2, H3, H5, H6, H9 | gezeigt am 21.12.2026, Antwort steht aus |
 | 4 von 7 | Tabelle und Strukturbaum | I1 bis I9 | Gefallen, Zeilenhöhe | offen |
 | 5 von 7 | Inspector: Kopf, Abschnitte, Feld je Datentyp, Verknüpfungen, Notizen, nichts oder mehreres gewählt, Markdown | J1 bis J7, G9, G15, C7, C8 | Gefallen, Reihenfolge der Abschnitte | offen |
 | 6 von 7 | Prüfleiste mit Befunden, Meldungen, Dialoge, leere Zustände, Fehlerbilder, Befehlspalette, Suche, Kontextmenü, Liste der Projekte, „Projekt anlegen“ | K1, K2, G10, G12, G13, G18, G19, G21, F7, N1 bis N4 | Gefallen | offen |
@@ -105,7 +129,8 @@ Jede Gruppe ist eine Seite in `docs/design/muster/` (bis zur Freigabe als Entwur
 | --- | --- | --- | --- | --- |
 | Drei Richtungen A „Fein“, B „Ruhig“, C „Kräftig“ am selben Bildschirm (Systemgraph von Tangara), hell und dunkel, umschaltbar | https://claude.ai/artifact/Fiu6i2Y6KXCQLqY1gDTG5o (Kennung `77398ae7-4280-422f-b80e-1112de42ade2`, Fassung `1797855814-66d9`). Dieselbe Seite war zuerst die Testseite | `docs/design/entwurf/richtungen/index.html` (erzeugt aus `seite.html` mit `build.cjs`) | gezeigt am 21.12.2026; Richtung A gewählt, B und C verworfen | „Richtung A Fein“ |
 | Gruppe 1 von 7: Fenster und Navigation | https://claude.ai/artifact/MzEfFVdg7q9mpR5CL4bayr (Kennung `a9f49606-fa11-4697-8b6c-27884361b6a5`, Fassung `1797861827-ad77`) | `docs/design/muster/01-fenster.html` | **freigegeben am 21.12.2026**; danach auf die gewählten Möglichkeiten bereinigt | „1A 2B 3B nehmen“ |
-| Gruppe 2 von 7: Bedienelemente | https://claude.ai/artifact/PAzkKXSLrVogSgjCPsNXXn (Kennung `b38e550d-34df-478e-b210-6a92be1a5a19`, Fassung `1797861828-f03b`) | `docs/design/muster/02-bedienelemente.html` | gezeigt am 21.12.2026 | – |
+| Gruppe 2 von 7: Bedienelemente | https://claude.ai/artifact/PAzkKXSLrVogSgjCPsNXXn (Kennung `b38e550d-34df-478e-b210-6a92be1a5a19`, Fassung `1797861828-f03b`) | `docs/design/muster/02-bedienelemente.html` | **freigegeben am 21.12.2026** | „Gruppe 2 passt“ |
+| Gruppe 3 von 7: Systemgraph | https://claude.ai/artifact/REuGB8iAQMdp4QxbsCZAsj (Kennung `c44c3448-1c90-40d7-a341-fbef363c66b2`, Fassung `1797863328-a436`) | `docs/design/muster/03-systemgraph.html` | gezeigt am 21.12.2026 | – |
 
 ## Punkte aus festlegungen.md
 
@@ -129,11 +154,11 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | B4 | v0.1a | selbst festgelegt | `tokens/light.tokens.json`, `color.border` |
 | B5 | v0.1a | selbst festgelegt | `tokens/light.tokens.json`, `color.state` |
 | B6 | v0.1a | selbst festgelegt (ein Blau) | `tokens/light.tokens.json`, `color.accent` |
-| B7 | Wert jetzt (v0.2), mit Muster | offen | |
+| B7 | Wert jetzt (v0.2), mit Muster | vorgeschlagen | `muster/03-systemgraph.html` #kasten; `tokens`: `color.tone.*` |
 | B8 | v0.1a | offen | |
 | B9 | v0.1a | offen | |
-| B10 | v0.1a | offen | |
-| B11 | v0.1a | offen | |
+| B10 | v0.1a | vorgeschlagen | `muster/03-systemgraph.html` #linien; `tokens`: `graph.edge.style.*` |
+| B11 | v0.1a | vorgeschlagen (Fachgebiete ohne eigene Farbe, als Etikett) | `muster/02-bedienelemente.html` #etikett |
 | B12 | Wert jetzt (v0.2) | offen | |
 | B13 | Wert jetzt (v0.3) | offen | |
 | B14 | Wert jetzt (v0.1b bis v0.6) | offen | |
@@ -160,8 +185,8 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | D6 | v0.1a | selbst festgelegt (nur 16 und 32) | `tokens/base.tokens.json`, `size.icon` |
 | D7 | v0.1a | selbst festgelegt (24) | `tokens/base.tokens.json`, `size.hit-target.min` |
 | D8 | v0.1a | selbst festgelegt | `tokens/base.tokens.json`, `z` |
-| D9 | v0.1a | offen | |
-| D10 | v0.1a | offen | |
+| D9 | v0.1a | vorgeschlagen | `tokens/base.tokens.json`, `graph.grid.step` (8) |
+| D10 | v0.1a | vorgeschlagen | `tokens/base.tokens.json`, `graph.node.*`, `graph.subsystem.*` |
 | **E. Symbole** | | | |
 | E1 | v0.1a | selbst festgelegt (Carbon Icons) | `muster/symbole.json`; `entwurf/pruefung-schrift-symbole.md` |
 | E2 | v0.1a | offen | |
@@ -180,48 +205,48 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | F9 | v0.1a | offen | |
 | F10 | später (v0.1b bis v0.3) | verschoben | |
 | **G. Bausteine** | | | |
-| G1 | v0.1a | vorgeschlagen | `muster/02-bedienelemente.html` #schaltflaeche |
-| G2 | v0.1a | vorgeschlagen | `muster/02-bedienelemente.html` #schaltflaeche |
-| G3 | v0.1a | vorgeschlagen | `muster/02-bedienelemente.html` #eingabefeld |
-| G4 | v0.1a | vorgeschlagen | `muster/02-bedienelemente.html` #auswahl |
-| G5 | v0.1a | vorgeschlagen | `muster/02-bedienelemente.html` #kaestchen-schalter |
-| G6 | v0.1a | vorgeschlagen | `muster/02-bedienelemente.html` #statusanzeige |
-| G7 | v0.1a | vorgeschlagen | `muster/02-bedienelemente.html` #etikett |
-| G8 | v0.1a | vorgeschlagen | `muster/02-bedienelemente.html` #etikett |
+| G1 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #schaltflaeche |
+| G2 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #schaltflaeche |
+| G3 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #eingabefeld |
+| G4 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #auswahl |
+| G5 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #kaestchen-schalter |
+| G6 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #statusanzeige |
+| G7 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #etikett |
+| G8 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #etikett |
 | G9 | v0.1a | offen | |
 | G10 | v0.1a | offen | |
-| G11 | v0.1a | vorgeschlagen | `muster/02-bedienelemente.html` #popover |
+| G11 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #popover |
 | G12 | v0.1a | offen | |
 | G13 | v0.1a | offen | |
 | G14 | v0.1a | vom Nutzer bestätigt | `muster/01-fenster.html` #rechte-leiste |
 | G15 | v0.1a | offen | |
-| G16 | v0.1a | vorgeschlagen | `muster/02-bedienelemente.html` #rollbalken |
-| G17 | v0.1a | vorgeschlagen | `muster/02-bedienelemente.html` #schaltflaeche |
+| G16 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #rollbalken |
+| G17 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #schaltflaeche |
 | G18 | v0.1a | offen | |
 | G19 | v0.1a | offen | |
-| G20 | v0.1a | vorgeschlagen | `muster/02-bedienelemente.html` #rollbalken |
+| G20 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #rollbalken |
 | G21 | v0.1a | offen | |
 | G22 | Wert jetzt (v0.3), mit Muster | offen | |
 | G23 | Wert jetzt (v0.3), mit Muster | offen | |
 | G24 | später (v0.1b bis v0.6) | verschoben | |
 | **H. Systemgraph** | | | |
-| H1 | v0.1a | offen | |
-| H2 | v0.1a | offen | |
-| H3 | v0.1a | offen | |
-| H4 | v0.1a | offen | |
-| H5 | v0.1a | offen | |
-| H6 | v0.1a | offen | |
-| H7 | v0.1a | offen | |
-| H8 | v0.1a | offen | |
-| H9 | v0.1a | offen | |
-| H10 | v0.1a | offen | |
-| H11 | Wert jetzt (v0.2), mit Muster | offen | |
-| H12 | Wert jetzt (v0.4 bis v0.6) | offen | |
-| H13 | v0.1a | offen | |
-| H14 | v0.1a | offen | |
-| H15 | v0.1a | offen | |
-| H16 | v0.1a | offen | |
-| H17 | v0.1a | offen | |
+| H1 | v0.1a | vorgeschlagen | `muster/03-systemgraph.html` #kasten |
+| H2 | v0.1a | vorgeschlagen | `muster/03-systemgraph.html` #subsystem |
+| H3 | v0.1a | vorgeschlagen | `muster/03-systemgraph.html` #zoom |
+| H4 | v0.1a | vorgeschlagen | `muster/03-systemgraph.html` #linien |
+| H5 | v0.1a | vorgeschlagen | `muster/03-systemgraph.html` #zusammengefasst |
+| H6 | v0.1a | vorgeschlagen | `muster/03-systemgraph.html` #knotenpunkt |
+| H7 | v0.1a | vorgeschlagen | `muster/03-systemgraph.html` #verbinden |
+| H8 | v0.1a | vorgeschlagen | `muster/03-systemgraph.html` #auswahl |
+| H9 | v0.1a | vorgeschlagen | `muster/03-systemgraph.html` #ebenen |
+| H10 | v0.1a | vorgeschlagen | `muster/03-systemgraph.html` #kasten, #zusammenspiel |
+| H11 | Wert jetzt (v0.2), mit Muster | vorgeschlagen | `muster/03-systemgraph.html` #kasten |
+| H12 | Wert jetzt (v0.4 bis v0.6) | vorgeschlagen | `muster/03-systemgraph.html` #kasten |
+| H13 | v0.1a | vorgeschlagen | `muster/03-systemgraph.html` #ansicht-kopf |
+| H14 | v0.1a | vorgeschlagen | `muster/03-systemgraph.html` #zusammenspiel |
+| H15 | v0.1a | vorgeschlagen | `muster/03-systemgraph.html` #ansicht-kopf |
+| H16 | v0.1a | vorgeschlagen | `muster/03-systemgraph.html` #ansicht-kopf |
+| H17 | v0.1a | selbst festgelegt (kein Übergang beim Auf- und Zuklappen, keine bewegten Linien) | Regel; kommt in Schritt 4 nach `docs/design.md` |
 | H18 | später (v0.2) | verschoben | |
 | H19 | v0.1a | offen | |
 | **I. Tabellen und Strukturbaum** | | | |
@@ -261,7 +286,7 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | L10 | Wert jetzt (v0.1b, v0.1c) | offen | |
 | L11 | Wert jetzt (v0.4) | offen | |
 | **M. Tastatur und Fokus** | | | |
-| M1 | v0.1a | vorgeschlagen | `muster/bausteine.css`, Abschnitt „Fokus“; an allen Mustern gezeigt |
+| M1 | v0.1a | vom Nutzer bestätigt | `muster/bausteine.css`, Abschnitt „Fokus“; an allen Mustern gezeigt |
 | M2 | v0.1a | offen | |
 | M3 | v0.1a | offen | |
 | M4 | v0.1a | offen | |
@@ -328,6 +353,7 @@ Was in die Tabelle „Entscheidungen“ des Konzept-Dokuments gehört, mit Datum
 | 21.12.2026 | Ansichten eines Bereichs stehen in der Navigation und öffnen als Reiter der Arbeitsfläche; Reiter aus verschiedenen Bereichen können nebeneinander offen sein (Möglichkeit 1A, Punkt F2) | „1A 2B 3B nehmen“ |
 | 21.12.2026 | Inspector und Assistent sind zwei Reiter der rechten Leiste; ein Knopf zeigt auf Wunsch beide übereinander (Möglichkeit 2B, Punkt F4, Frage 2 der Architektur) | „1A 2B 3B nehmen“ |
 | 21.12.2026 | Die Projekteinstellungen sitzen im Menü am Projektnamen in der oberen Leiste, die App-Einstellungen unten in der Navigation; beide öffnen als Reiter (Möglichkeit 3B, Punkt F6, Frage 1 der Architektur, zu Entscheidung 37) | „1A 2B 3B nehmen“ |
+| 21.12.2026 | Die Bedienelemente der Gruppe 2 sind freigegeben, darunter der eckige Schalter und die Statusanzeige mit eigenem Zeichen je Zustand | „Gruppe 2 passt“ |
 
 ## Auffälligkeiten am Funktionskonzept
 
@@ -349,5 +375,5 @@ Aus `festlegungen.md`, Teil 3, mit „später“:
 
 ## Offene Fragen an den Nutzer
 
-1. Gruppe 2 (Bedienelemente), gezeigt am 21.12.2026: Gefällt sie, oder soll etwas anders sein? Eigens gefragt: der eckige Schalter.
+1. Gruppe 3 (Systemgraph), gezeigt am 21.12.2026: Gefällt sie, oder soll etwas anders sein? Eigens genannt: zusammengefasste Linie mit Liste, Knotenpunkt, kleine Zoomstufe, Ebenen.
 2. Bildschirm des Windows-PCs (offen aus Schritt 1; wird mit der Seite für beide Rechner gefragt).

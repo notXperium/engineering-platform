@@ -71,6 +71,11 @@ export const PAIRS = [
   ['color.scrollbar.thumb', 'color.surface.content', 'Griff des Rollbalkens (Zusatz, nicht nötig zum Bedienen)', 1.5],
   ['color.tone.negative.border', 'color.surface.content', 'Rahmen eines Felds mit Fehler', 3],
   ['color.tone.negative.fg', 'color.surface.raised', 'Fehlertext im Dialog', 4.5],
+  ['color.text.default', 'color.graph.layer-node', 'Titel im Knoten einer Ebene', 4.5],
+  ['color.text.muted', 'color.graph.layer-node', 'Kennung im Knoten einer Ebene', 4.5],
+  ['color.accent.default', 'color.surface.canvas', 'Rahmen eines ausgewählten Kastens, ausgewählte Linie', 3],
+  ['color.text.default', 'color.state.drop-target', 'Titel im Kasten, der Ziel beim Ziehen ist', 4.5],
+  ['color.text.muted', 'color.state.selected', 'Kennung im ausgewählten Kasten', 4.5],
 ];
 
 function luminance(hex) {

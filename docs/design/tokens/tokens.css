@@ -95,6 +95,10 @@
   --text-badge-size: 11px;
   --text-badge-line-height: 14px;
   --text-badge-weight: 500;
+  --text-graph-lod-title: 600 22px/24px "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --text-graph-lod-title-size: 22px;
+  --text-graph-lod-title-line-height: 24px;
+  --text-graph-lod-title-weight: 600;
   --space-1: 2px;
   --space-2: 4px;
   --space-3: 6px;
@@ -151,6 +155,7 @@
   --size-scrollbar-thumb-min-length: 24px;
   --size-progress-height: 4px;
   --size-popover-width: 280px;
+  --size-banner-min-height: 32px;
   --radius-none: 0px;
   --radius-sm: 2px;
   --radius-md: 4px;
@@ -174,12 +179,16 @@
   --motion-easing-exit: cubic-bezier(0.4, 0, 1, 1);
   --graph-node-width: 180px;
   --graph-node-height: 56px;
-  --graph-node-lod-height: 56px;
+  --graph-node-status-bar: 4px;
+  --graph-node-stack-offset: 4px;
+  --graph-node-layer-height: 26px;
+  --graph-node-layer-width: 240px;
   --graph-subsystem-header-height: 28px;
   --graph-subsystem-padding: 16px;
   --graph-grid-step: 8px;
   --graph-grid-dot-gap: 16px;
   --graph-lod-zoom-threshold: 0.5;
+  --graph-lod-status-bar: 10px;
   --graph-junction-size: 9px;
   --graph-edge-width: 1px;
   --graph-edge-width-power: 3px;
@@ -190,6 +199,11 @@
   --graph-edge-style-electrical: 7 3;
   --graph-edge-style-mechanical: 11 3 2 3;
   --graph-edge-style-relation: 2 3;
+  --graph-edge-style-connecting: 4 3;
+  --graph-edge-width-selected: 2px;
+  --graph-edge-label-max-width: 140px;
+  --graph-handle-size: 7px;
+  --graph-search-dim-opacity: 0.35;
   --color-surface-window: #f3f4f6;
   --color-surface-panel: #f8f9fa;
   --color-surface-content: #ffffff;
@@ -235,6 +249,8 @@
   --color-tone-neutral-border: #69717c;
   --color-graph-edge: #474e57;
   --color-graph-grid-dot: #c9ced5;
+  --color-graph-marquee-fill: rgba(31, 92, 209, 0.12);
+  --color-graph-layer-node: #f3f4f6;
   --color-window-control: #a3aab3;
   --color-danger-default: #c4221b;
   --color-danger-hover: #a51b15;
@@ -289,6 +305,8 @@
     --color-tone-neutral-border: #868e99;
     --color-graph-edge: #a3aab3;
     --color-graph-grid-dot: #3b4149;
+    --color-graph-marquee-fill: rgba(120, 166, 255, 0.16);
+    --color-graph-layer-node: #1f2226;
     --color-window-control: #69717c;
     --color-danger-default: #ff7068;
     --color-danger-hover: #ff9d97;
@@ -343,6 +361,8 @@
   --color-tone-neutral-border: #868e99;
   --color-graph-edge: #a3aab3;
   --color-graph-grid-dot: #3b4149;
+  --color-graph-marquee-fill: rgba(120, 166, 255, 0.16);
+  --color-graph-layer-node: #1f2226;
   --color-window-control: #69717c;
   --color-danger-default: #ff7068;
   --color-danger-hover: #ff9d97;

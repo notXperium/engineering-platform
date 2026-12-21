@@ -52,5 +52,16 @@
  "link": "link",
  "arrange": "flow",
  "filter": "filter",
- "subtract": "subtract"
+ "subtract": "subtract",
+ "software": "code",
+ "layers": "layers",
+ "fit": "fit-to-screen",
+ "zoom-in": "zoom--in",
+ "zoom-out": "zoom--out",
+ "ai": "ai-label",
+ "imported": "document--import",
+ "variant": "branch",
+ "unplaced": "undefined",
+ "expand": "row--expand",
+ "collapse": "row--collapse"
 }
