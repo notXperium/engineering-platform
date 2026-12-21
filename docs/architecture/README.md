@@ -68,3 +68,4 @@ Keine dieser Verfeinerungen widerspricht einer Entscheidung aus der Tabelle „E
 - Ändert sich beim Bau die Architektur, wird das begründet, hier nachgetragen und dem Nutzer gemeldet (Entscheidung 31).
 - Jede Datei nennt oben ihren Stand. Ein Abschnitt, der nur Grundriss ist, sagt das.
 - Feldgenaue Angaben stehen genau einmal: im Datenschema und im Code des Schemas. Andere Dateien verweisen darauf.
+
