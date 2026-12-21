@@ -94,7 +94,11 @@ Seit dem 21.12.2026 gilt Entscheidung Nr. 87: Der Nutzer sieht eine Skizze nur n
 
 ## Offene Fragen an den Nutzer
 
-Keine.
+Keine gestellt. Vorgemerkt, zu stellen vor dem Auftrag für AP6a (Welle 4), als eigene Nachricht mit Möglichkeiten und Empfehlung, weil es die Importgrenzen erweitert (`docs/arbeitsweise/README.md`, Abschnitt 8.5):
+
+- Darf `protocol` die Prüf-Bibliothek Zod einbinden, die der Fachkern schon nutzt? Möglichkeit A (Empfehlung): ja, eine Zeile der Tabelle wird erweitert; die Prüfregeln aller Nachrichten entstehen dann mit demselben Werkzeug wie im Kern. Möglichkeit B: nein, die Prüfungen werden von Hand geschrieben; mehr Code und mehr Stellen für Fehler.
+
+Mit AP4 zu entscheiden (Leitung, macht die Regel strenger, nicht lockerer): Die Einstiege `model` und `ui` von `extension-api` dürfen nur `core/model` einbinden.
 
 Antworten des Nutzers in dieser Stufe, im Wortlaut:
 
@@ -126,6 +130,8 @@ Erledigt die Leitung in `docs/architecture/`, bevor das betroffene Arbeitspaket 
 | L-8 | 21.12. | Der Kopf des Inspectors (Symbol, Kennung, Titel) bleibt beim Rollen stehen | In `docs/design.md`, Abschnitt 11, nicht festgelegt; so bleibt immer sichtbar, welches Objekt gezeigt wird | ja, am 21.12. |
 | L-9 | 21.12. | Die Prüfleiste ist zugeklappt, wenn ein Projekt zum ersten Mal geöffnet wird; danach gilt, was der Rechner sich gemerkt hat | `docs/design.md`, Abschnitte 7.5 und 7.8, nennen den Anfangszustand nicht. Zugeklappt nimmt sie keinen Platz weg und zeigt trotzdem die Zähler | ja, mit Skizze 1 und am 21.12. noch einmal |
 | L-10 | 21.12. | Die Liste der Projekte ist nach „Last opened“ sortiert, das zuletzt geöffnete oben | `docs/design.md`, Abschnitt 7.7, nennt keine Sortierung | ja, am 21.12. |
+| L-11 | 21.12. | Die Tabelle der Importgrenzen (`04-code-aufbau.md`, Abschnitt 3) wird streng gelesen: Was nicht unter „Darf importieren“ steht, ist verboten. Dazu festgehalten, was die Tabelle nicht nennt, der Aufbau aber braucht: `ui` und die Oberflächen-Seiten der Module dürfen die Bibliotheken der Oberfläche aus `07-pakete.md` einbinden; `testing` darf `node:*` und das Testwerkzeug; `host` bleibt ohne `node:*`, Schreiben auf die Platte geht über `store` oder einen Zugang von `apps/desktop`. Nichts wurde gelockert | Bericht AP1, Abschnitt 6. Die Regeln in `pnpm check` sind genau so gebaut | noch nicht; mit der Meldung zu AP1 |
+| L-12 | 21.12. | TypeScript 6.0.3 statt 7.1.2, weil das Stil-Werkzeug (`typescript-eslint`) mit Version 7 abbricht. Node 22.23.5 für Entwicklung und Läufe. Beides in `07-pakete.md` und `04-code-aufbau.md` eingetragen. Neue Befehle in `CLAUDE.md`, Abschnitt 5 | Bericht AP1, Abschnitt 5; in `07-pakete.md`, Hinweis 1, so vorgesehen | noch nicht; mit der Meldung zu AP1 |
 
 ## Fähigkeiten der Sitzung (Schritt 0)
 

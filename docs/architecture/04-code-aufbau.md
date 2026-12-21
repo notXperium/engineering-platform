@@ -47,7 +47,8 @@ packages/
 ├── artifacts/          ab v0.1b: Datei-Registry, Hashes, Vorschau-Bausteine
 ├── vcs/                ab v0.1c: Git-Schnittstelle und dugite-Adapter
 └── integrations/       ab v0.5: github, kicad, vscode, fusion, …
-tools/                  Entwicklungswerkzeuge, kein Produktcode (z. B. handmodell-check)
+tools/                  Entwicklungswerkzeuge, kein Produktcode: checks (pnpm check und seine Wächter-Tests),
+                        dev (Skripte der Sitzungen), handmodell-check
 docs/                   Architektur, Plan, Stand, Versuche, Beispielprojekt
 ```
 
@@ -84,6 +85,17 @@ docs/                   Architektur, Plan, Stand, Versuche, Beispielprojekt
 | `apps/desktop` | alles | – |
 
 Die Tabelle gilt für den Produktcode. Testdateien (`*.test.ts`, `*.test.tsx`) dürfen zusätzlich das Testwerkzeug (Vitest, fast-check, Testing Library) und das Paket `testing` einbinden, sonst nichts über die Grenzen ihres Pakets hinaus. Die Prüfung „`core` importiert nur Zod“ meint den Produktcode.
+
+**Wie die Tabelle zu lesen ist (ergänzt am 21.12.2026 nach AP1 von v0.1a).** Was in der Spalte „Darf importieren“ nicht steht, ist verboten, auch wenn die Spalte „Darf nicht“ es nicht nennt. So setzt `pnpm check` die Tabelle durch. Daraus folgt:
+
+- `host` importiert kein `node:*`. Was der Dienst auf die Platte schreibt (auch seine Protokolldatei und die Diagnosedatei), geht über `store` oder über einen Zugang, den `apps/desktop` dem Dienst beim Start übergibt. So lässt sich `host` ganz im Speicher testen.
+- `protocol` importiert nur `core`, zurzeit also auch kein Zod. Ob `protocol` Zod für die Prüfregeln der Nachrichten nutzen darf, wird vor AP6a entschieden (`docs/STATUS.md`).
+
+Drei Stellen nennt die Tabelle nicht, obwohl der Aufbau sie braucht. Sie gelten so:
+
+- `ui` und `modules/*/ui` dürfen die Bibliotheken der Oberfläche aus `07-pakete.md` einbinden (React und die weiteren dort genannten), soweit sie in der `package.json` des eigenen Pakets stehen. Nie Electron, nie das Testwerkzeug im Produktcode.
+- `testing` darf zusätzlich `node:*` (Probedaten lesen) und das Testwerkzeug einbinden, weil das Paket nur von Tests benutzt wird.
+- Die Einstiege von `extension-api` richten sich nach der Seite, der sie dienen: `model` für die Modell-Seite der Module, `engine` für die Kern-Seite, `host` für den Dienst, `ui` für die Oberfläche. Ob die Einstiege `model` und `ui` nur `core/model` einbinden dürfen (damit die Oberfläche `core/engine` auch mittelbar nie lädt), wird mit AP4 entschieden.
 
 Nur `apps/desktop` importiert `electron`. Ein späterer Wechsel der Schale betrifft damit nur dieses Paket.
 
@@ -155,10 +167,11 @@ Der Nutzer kann nicht selbst nach Fehlern suchen. Die Anwendung muss einer spät
 
 | Zweck | Werkzeug | Hinweis |
 | --- | --- | --- |
-| Pakete verwalten | pnpm-Workspaces | Version über `packageManager` in der `package.json` festgelegt |
+| Laufzeit für Entwicklung und Läufe | Node 22.23.5 | Festgelegt in `.node-version`; die Läufe bei GitHub lesen die Datei. Der Dienst der Anwendung läuft mit dem Node, das Electron mitbringt |
+| Pakete verwalten | pnpm-Workspaces | Version über `packageManager` in der `package.json` festgelegt; Installationsskripte fremder Pakete laufen nur, wenn `pnpm-workspace.yaml` sie erlaubt |
 | Bauen | electron-vite, Vite | electron-vite pflegt eine einzelne Person. Ausweg ohne Umbau: drei eigene Vite-Konfigurationen |
 | Verteilen | electron-builder | Siehe `docs/testversionen.md` |
-| Prüfen | TypeScript, ESLint, Prettier, dependency-cruiser | Ein Befehl `pnpm check` für alles |
+| Prüfen | TypeScript, ESLint, Prettier, dependency-cruiser | Ein Befehl `pnpm check` für alles (`tools/checks/check.ts`). Je Umgebung eine eigene Einstellung für TypeScript unter `tsconfig/` (`pure`: weder Node noch Browser; `node`; `web`; `preload`; `test`). Eine Datei, die in keiner davon vorkommt, lässt die Prüfung scheitern |
 | Testen | Vitest, fast-check, Playwright | Siehe `05-teststrategie.md` |
 
 Die geprüften Pakete mit Version, Lizenz und Urteil stehen in `07-pakete.md`.
