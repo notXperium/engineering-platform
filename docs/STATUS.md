@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 21.12.2026, 21:01 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 21.12.2026, 21:05 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -24,9 +24,9 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | AP11 Suche | Suche, Befehlspalette, Kontextmenü | wartet |
 | AP12 Abnahme | Tests der ganzen Anwendung, Testversion, Prüfliste für dich | wartet |
 
-**Skizzen:** 0 von 6 gezeigt. Die Skizzen 1 bis 3 werden gerade angefertigt.
+**Skizzen:** 1 von 6 gezeigt. Skizze 1 (das Fenster) wartet auf dein Ja. Skizze 2 ist fertig und kommt danach, Skizze 3 wird noch einmal angepasst.
 
-**Wartet auf dich:** nichts.
+**Wartet auf dich:** dein Ja zu Skizze 1 (das Fenster), dazu die Frage, ob die Prüfleiste anfangs auf- oder zugeklappt sein soll.
 
 **Geld bei GitHub im Dezember:** 0 US-Dollar. Das Repository ist öffentlich; dann kosten die automatischen Läufe nichts (deine Entscheidung Nr. 72).
 
@@ -38,8 +38,8 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 ## Nächster Schritt
 
-1. AP1 läuft (Bau-Agent). Ein Befehl im Hintergrund meldet, sobald der Zweig `ap/v0.1a/01-fundament` bei GitHub liegt. Dann: Pull Request in `stufe-v0.1a` anlegen, Etikett `regeln` setzen, Benachrichtigung einschalten (Probe K4). Nach dem ersten grünen Linux-Lauf das Etikett `voll` setzen.
-2. Skizzen 1 bis 3 laufen (Skizzen-Agent, Auftrag in `docs/plan/v0.1a/skizzen-auftrag.md`). Wenn er fertig meldet: Bilder selbst ansehen, den Zweig `ap/v0.1a/00-skizzen` in `stufe-v0.1a` zusammenführen, dem Nutzer die Skizzen einzeln zeigen („Skizze x von 6“).
+1. AP1 läuft (Bau-Agent). Der Pull Request Nr. 2 ist angelegt, das Etikett `regeln` gesetzt, die Benachrichtigung eingeschaltet. Nach dem ersten grünen Linux-Lauf das Etikett `voll` setzen. Kommt kein Ereignis, obwohl ein Lauf fertig ist: K4 auf „nein“ setzen und Läufe mit einem wartenden Befehl im Hintergrund abfragen.
+2. Skizzen: Skizze 1 ist dem Nutzer gezeigt; auf seine Antwort warten, dann Skizze 2 zeigen (liegt fertig in `docs/skizzen/v0.1a/02a` bis `02c`), dann Skizze 3. Skizze 3 wird vom Skizzen-Agenten noch einmal geändert (Element „Enclosure“ statt „Mainboard“); wenn er fertig meldet: Bilder ansehen, den Zweig `ap/v0.1a/00-skizzen` erneut zusammenführen.
 3. Währenddessen: den Auftrag für AP2 vorbereiten (`docs/plan/v0.1a/ap02-auftrag.md`); die Aufträge für die Skizzen 4 bis 6 in `skizzen-auftrag.md` ergänzen. Dem Nutzer die Änderungen an der Architektur (L-6, L-7) kurz melden.
 4. Wenn AP1 fertig meldet: Eingangskontrolle, Prüf-Agent, eigene Stichprobe, Probe-Pull-Requests für die Abnahmepunkte 6 und 8, Testversion über den Zweig `testversion`, dann zusammenführen und dem Nutzer die erste Testversion anbieten.
 
@@ -47,7 +47,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 | AP | Zustand | Zweig | Letzter Commit | Pull Request | Agent (Kennung) | Modell | Runde | Abnahmepunkte | Zusammengeführt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | im Bau seit 21.12., 20:59 UTC | `ap/v0.1a/01-fundament` | – | – | Bau: `a47ecdced74bc0803` | Opus, `high` | 0 | – | – |
+| 1 | im Bau seit 21.12., 20:59 UTC | `ap/v0.1a/01-fundament` | – | Nr. 2, Etikett `regeln` | Bau: `a47ecdced74bc0803` | Opus, `high` | 0 | – | – |
 | 2 bis 12 (6a und 6b getrennt) | geplant | – | – | – | – | – | – | – | – |
 
 ## Skizzen
@@ -56,16 +56,20 @@ Skizzen-Agent der Runde 1 (Skizzen 1 bis 3): Kennung `af4eeac3ce2a7abbf`, Zweig 
 
 | Nr. | Bildschirm | Für | Zustand |
 | --- | --- | --- | --- |
-| 1 | Fenster mit seinen festen Zonen | AP7 | in Arbeit |
-| 2 | Projektliste, Dialog „Projekt anlegen“, Projekteinstellungen | AP7 | in Arbeit |
-| 3 | Inspector | AP8 | in Arbeit |
+| 1 | Fenster mit seinen festen Zonen | AP7 | fertig (`docs/skizzen/v0.1a/01-fenster`), dem Nutzer gezeigt am 21.12., wartet auf sein Ja |
+| 2 | Projektliste, Dialog „Projekt anlegen“, Projekteinstellungen | AP7 | fertig (`02a`, `02b`, `02c`), von der Leitung angesehen, noch nicht gezeigt |
+| 3 | Inspector | AP8 | erste Fassung fertig; wird geändert: Element „Enclosure“ (hat Anforderung und Notiz) statt „Mainboard“ |
 | 4 | Tabelle und Strukturbaum | AP9 | geplant |
 | 5 | Systemgraph mit gehobener Linie, Kopfzeile und Knotenpunkt | AP10 | geplant |
 | 6 | Suche, Befehlspalette, Kontextmenü | AP11 | geplant |
 
 ## Offene Fragen an den Nutzer
 
-Keine. Der Nutzer hat dem Plan am 21.12.2026 um 20:56 UTC zugestimmt („Plan freigeben“).
+Der Nutzer hat dem Plan am 21.12.2026 um 20:56 UTC zugestimmt („Plan freigeben“).
+
+| Frage | Gestellt | Was davon abhängt |
+| --- | --- | --- |
+| Skizze 1 von 6 (Fenster): Passt die Anordnung? Soll die Prüfleiste beim ersten Öffnen eines Projekts zugeklappt (Empfehlung) oder aufgeklappt sein? | 21.12., 21:05 UTC | Auftrag für AP7. Kein laufendes Arbeitspaket wartet darauf |
 
 ## Abgleich zwischen Design und Architektur (aus `docs/design/STAND.md`, „Auffälligkeiten“)
 
@@ -89,6 +93,7 @@ Erledigt die Leitung in `docs/architecture/`, bevor das betroffene Arbeitspaket 
 | L-5 | 21.12. | Die Agenten laufen mit den Modellen, die ihre Dateien nennen (`opus`, `fable`, `sonnet`). Die Sitzung nimmt dafür die neueste Fassung der Familie; beim Mess-Agenten ist das Sonnet 5.6 statt 5.5. Welche Fassung „opus“ ist, steht im Bericht von AP1. Die Agenten-Dateien bleiben unverändert (`.claude/` nur nach Rückfrage) | Probe K1; eine bestimmte Fassung lässt sich beim Start nicht wählen | mit dem Plan |
 | L-6 | 21.12. | Architektur an drei Stellen an das freigegebene Design angeglichen (D-1 bis D-3 oben). Dazu neu festgelegt: Ein doppeltes Kürzel ist ein Befund der Stufe „Warning“; der Zeitpunkt des letzten Öffnens liegt in `local/state.json`; die Zahl der Objekte in der Projektliste wird beim Auflisten gezählt, nie gespeichert | `docs/design/STAND.md`, Auffälligkeiten 4, 5 und 9. Leicht umkehrbar, nichts Verbindliches betroffen | mit der nächsten Nachricht |
 | L-7 | 21.12. | Testhilfen für Bausteine der Oberfläche in `07-pakete.md` aufgenommen: `@testing-library/react`, `@testing-library/dom`, `@testing-library/user-event`, `jsdom` (alle MIT, 2026 veröffentlicht) | `04-code-aufbau.md`, Abschnitt 3, nennt Testing Library; in `07-pakete.md` fehlte der Eintrag | mit der nächsten Nachricht |
+| L-8 | 21.12. | Der Kopf des Inspectors (Symbol, Kennung, Titel) bleibt beim Rollen stehen. Wird dem Nutzer in Skizze 3 gezeigt | In `docs/design.md`, Abschnitt 11, nicht festgelegt; so bleibt immer sichtbar, welches Objekt gezeigt wird | mit Skizze 3 |
 
 ## Fähigkeiten der Sitzung (Schritt 0)
 
@@ -97,7 +102,7 @@ Erledigt die Leitung in `docs/architecture/`, bevor das betroffene Arbeitspaket 
 | K1 Agenten-Dateien | ja. Ein Agent vom Typ `measurer` lief. Er meldet als Modell Sonnet 5.6 (`claude-sonnet-5-6`); die Arbeitsweise nennt Sonnet 5.5. Die Denkstufe ließ sich nicht ablesen. Siehe L-5 |
 | K2 Arbeitsverzeichnis auf Stand der Stufe | ja. Eigenes Verzeichnis unter `.claude/worktrees/`, auf `ec0929d`, dem Stand des Stufen-Zweigs beim Start |
 | K3 Pull Request | ja. Pull Request Nr. 1 (`ap/v0.1a/00-start`) angelegt, mit `git merge --no-ff` und Hochladen zusammengeführt (`4de72e7`); GitHub zeigt ihn als zusammengeführt |
-| K4 Ereignisse der Läufe | offen; Probe am Pull Request von AP1 |
+| K4 Ereignisse der Läufe | Benachrichtigung für Pull Request Nr. 2 eingeschaltet am 21.12.; ob Ereignisse ankommen, zeigt der erste Lauf |
 | K5 Schutzvorrichtungen | ja: `git push --dry-run origin main` wurde blockiert. Das Einblenden des Stands hat beim Start der Sitzung funktioniert; nach der ersten Zusammenfassung wird es noch einmal geprüft |
 | K6 Repository vollständig | ja (`git rev-parse --is-shallow-repository` ergibt `false`) |
 | K7 Manager startet Agenten | nein. Ein Agent vom Typ `manager` (Fable 5.2) hat kein Werkzeug, um Agenten zu starten. Ausweichweg für AP10: siehe L-4 |
