@@ -1442,6 +1442,26 @@
           "unit": "px"
         }
       }
+    },
+    "workspace": {
+      "min-width": {
+        "$type": "dimension",
+        "$description": "Kleinste Breite der Arbeitsfläche. Wird das Fenster schmaler, gibt zuerst die rechte Leiste Breite ab",
+        "$value": {
+          "value": 480,
+          "unit": "px"
+        }
+      }
+    },
+    "form": {
+      "max-width": {
+        "$type": "dimension",
+        "$description": "Größte Breite des Inhalts einer Einstellungs-Seite und eines Formulars in der Arbeitsfläche",
+        "$value": {
+          "value": 640,
+          "unit": "px"
+        }
+      }
     }
   },
   "radius": {
@@ -1493,7 +1513,7 @@
   "shadow": {
     "menu": {
       "$type": "shadow",
-      "$description": "Menü, Popover, Tooltip und Befehlspalette. Dazu immer ein Rahmen, weil der Schatten im Kontrastmodus entfällt",
+      "$description": "Menü, Popover und Objektauswahl. Dazu immer ein Rahmen, weil der Schatten im Kontrastmodus entfällt",
       "$value": [
         {
           "color": {
@@ -1527,7 +1547,7 @@
     },
     "dialog": {
       "$type": "shadow",
-      "$description": "Dialog und Meldung. Dazu immer ein Rahmen",
+      "$description": "Dialog, Befehlspalette und Meldung. Dazu immer ein Rahmen",
       "$value": [
         {
           "color": {
@@ -1665,6 +1685,24 @@
           1,
           1
         ]
+      }
+    },
+    "delay": {
+      "tooltip": {
+        "$type": "duration",
+        "$description": "So lange ruht der Zeiger, bevor ein Tooltip erscheint",
+        "$value": {
+          "value": 500,
+          "unit": "ms"
+        }
+      },
+      "waiting": {
+        "$type": "duration",
+        "$description": "So lange wartet die Anwendung, bevor sie ein Wartezeichen zeigt. Kürzere Vorgänge zeigen nichts",
+        "$value": {
+          "value": 1000,
+          "unit": "ms"
+        }
       }
     }
   },

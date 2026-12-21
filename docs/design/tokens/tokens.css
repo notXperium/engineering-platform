@@ -173,6 +173,8 @@
   --size-timeline-row-height: 26px;
   --size-timeline-milestone: 12px;
   --size-timeline-day-width: 24px;
+  --size-workspace-min-width: 480px;
+  --size-form-max-width: 640px;
   --radius-none: 0px;
   --radius-sm: 2px;
   --radius-md: 4px;
@@ -195,6 +197,8 @@
   --motion-duration-toast: 6000ms;
   --motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
   --motion-easing-exit: cubic-bezier(0.4, 0, 1, 1);
+  --motion-delay-tooltip: 500ms;
+  --motion-delay-waiting: 1000ms;
   --graph-node-width: 180px;
   --graph-node-height: 56px;
   --graph-node-status-bar: 4px;
