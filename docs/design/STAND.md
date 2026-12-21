@@ -1,8 +1,8 @@
 # Stand der Design-Runde
 
-Zuletzt geändert: 21.12.2026, 21:45 UTC
-Schritt: 5 und 6 – im Repository ist alles eingetragen; im Konzept-Dokument stehen das Gerüst des Abschnitts „Designkonzept“, die Entscheidungen Nr. 75 bis 86, die Tabelle „Stand“ und „Noch offen im Konzept“. Drei Agenten füllen die Teile 2 bis 37 des Abschnitts
-Als Nächstes: (1) Berichte der drei Agenten abwarten; das Dokument als Markdown exportieren und den Abschnitt „Designkonzept“ mit `docs/design.md` vergleichen; Fehlendes nachtragen (Tabelle „Eintragen ins Konzept-Dokument“ unten). (2) Den Nutzer um sein Ja zum Zusammenführen in den Hauptzweig bitten. (3) Zusammenführen: Der Hauptzweig ist seit dem Abzweigen weitergegangen (Commit `caca405`, Änderungs-Sitzungen: `CLAUDE.md` und `docs/arbeitsweise/aenderungen/`), ohne Überschneidung mit den Dateien der Design-Runde. Zuerst den lokalen Hauptzweig auf `origin/main` bringen, dann `git merge --no-ff design`, dann `PLATFORM_ALLOW_MAIN_PUSH=1 tools/dev/git-remote.sh push origin main`. (4) Danach in der Tabelle „Stand“ des Dokuments und in `docs/STATUS.md` den Zusatz „wartet auf das Ja“ berichtigen, oben „Schritt: abgeschlossen, vom Nutzer freigegeben am …“ eintragen und die Schlussnachricht schreiben.
+Zuletzt geändert: 21.12.2026, 22:30 UTC
+Schritt: 6 – alles ist eingetragen und nachgeprüft, im Repository (Zweig `design`) und im Konzept-Dokument (Revision 468). Es fehlt nur das Ja des Nutzers zum Zusammenführen in den Hauptzweig
+Als Nächstes: (1) Auf das Ja des Nutzers warten (gefragt am 21.12.2026). (2) Zusammenführen: Der Hauptzweig ist seit dem Abzweigen weitergegangen (Commit `caca405`, Änderungs-Sitzungen: `CLAUDE.md` und `docs/arbeitsweise/aenderungen/`), ohne Überschneidung mit den Dateien der Design-Runde. Zuerst `tools/dev/git-remote.sh fetch origin`, den lokalen Hauptzweig auf `origin/main` bringen, dann `git merge --no-ff design`, dann `PLATFORM_ALLOW_MAIN_PUSH=1 tools/dev/git-remote.sh push origin main`. (3) Danach in der Tabelle „Stand“ des Dokuments (Zeile „Design-Sitzung“, letzter Satz) und in `docs/STATUS.md` (Punkt 1 unter „Wie es nach Stufe 0 weitergeht“) den Zusatz „nach dem Ja des Nutzers“ durch das Datum des Zusammenführens ersetzen, oben „Schritt: abgeschlossen, vom Nutzer freigegeben am …“ eintragen. (4) Schlussnachricht an den Nutzer: was wo steht, was verschoben ist (`docs/design.md`, Abschnitt 20), was am Funktionskonzept aufgefallen ist (Abschnitt „Auffälligkeiten“ unten), und kurz, was die Sitzung selbst festgelegt hat (Abschnitt „Was die Sitzung in Schritt 4 selbst festgelegt hat“).
 
 Diese Datei führt die Design-Sitzung auf dem Zweig `design`. Wer nach einer Unterbrechung fortsetzt, liest sie zuerst und macht beim ersten offenen Punkt weiter.
 
@@ -99,7 +99,7 @@ Das Dokument: https://claude.ai/artifact/KXpGQxxjer7CjJpM3kncBo (Kennung `9611f0
 
 | Was | Stand |
 | --- | --- |
-| Abschnitt „Gestaltung“ durch „Designkonzept“ ersetzen, mit den Unterabschnitten 1 bis 21 | begonnen am 21.12.2026 (Revision 427): „Gestaltung“ ist ersetzt durch „## Designkonzept“ mit Einleitung und 37 Platzhaltern („Designkonzept, Teil n von 37: …“); Teil 1 ist gefüllt. Jeder Platzhalter wird durch den im Platzhalter genannten Abschnitt aus `docs/design.md` ersetzt, wörtlich, Überschriften eine Stufe tiefer (`##` wird `###`), ohne die Zeilen `<!-- ERZEUGT … -->`. Kennung des Platzhalters n: `mv1t47gc0q3.` gefolgt von 245451 + n. Drei Agenten füllen die Teile 2 bis 37; danach vergleicht die Sitzung den Export des Dokuments mit `docs/design.md` |
+| Abschnitt „Gestaltung“ durch „Designkonzept“ ersetzen, mit den Unterabschnitten 1 bis 21 | erledigt am 21.12.2026 (Revisionen 427 bis 468). „Gestaltung“ ist ersetzt durch „## Designkonzept“ mit einer Einleitung und den Unterabschnitten 1 bis 21 (im Dokument eine Überschriftenstufe tiefer als in `docs/design.md`; „Hinweise für den Bau“ und „Änderungen seit der Design-Runde“ stehen nur im Repository). Eingetragen in 37 Teilen, Teil 1 von der Sitzung, die übrigen von drei Agenten. Nachgeprüft: Die Sitzung hat das Dokument als Markdown exportiert und den Abschnitt Zeile für Zeile mit `docs/design.md` verglichen (1.751 Zeilen); die einzige Abweichung (typografische statt gerader Anführungszeichen um „Plex“ in Abschnitt 18) ist berichtigt. Außerhalb des Abschnitts hat sich im Dokument nur geändert, was diese Tabelle nennt |
 | Neue Zeilen in der Tabelle „Entscheidungen“ | erledigt am 21.12.2026 (Revision 437): Nr. 75 bis 86. Die Nummern 73 und 74 hatte inzwischen eine andere Sitzung vergeben (Änderungs-Sitzungen, Updates von Hand) |
 | Tabelle „Stand“: Zeile „Design-Sitzung“ | erledigt am 21.12.2026 (Revision 444), mit dem Zusatz, dass das Zusammenführen in den Hauptzweig auf das Ja des Nutzers wartet; der Zusatz wird nach dem Zusammenführen berichtigt. In der Zeile „Konzept“ steht jetzt „Offen ist der Name“ |
 | „Noch offen im Konzept“: das Design streichen | erledigt am 21.12.2026 (Revision 444) |
@@ -254,14 +254,14 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | Nr. | Für | Stand | Fundstelle |
 | --- | --- | --- | --- |
 | **A. Grundlagen** | | | |
-| A1 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, Abschnitt 1 |
-| A2 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 2.1; `tokens`: `size.window.*`, `size.workspace.min-width` |
-| A3 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 2.2 (eine feste Dichte) |
-| A4 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 2.3 (folgt dem System; eigene Einstellung „Interface size“) |
-| A5 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 2.4 (System, Light, Dark; Schalter in „Settings“) |
+| A1 | v0.1a | selbst festgelegt | `docs/design.md`, Abschnitt 1 |
+| A2 | v0.1a | selbst festgelegt | `docs/design.md`, 2.1; `tokens`: `size.window.*`, `size.workspace.min-width` |
+| A3 | v0.1a | selbst festgelegt | `docs/design.md`, 2.2 (eine feste Dichte) |
+| A4 | v0.1a | selbst festgelegt | `docs/design.md`, 2.3 (folgt dem System; eigene Einstellung „Interface size“) |
+| A5 | v0.1a | selbst festgelegt | `docs/design.md`, 2.4 (System, Light, Dark; Schalter in „Settings“) |
 | A6 | v0.1a | vom Nutzer am Muster bestätigt, in Schritt 4 ergänzt | `docs/design.md`, 2.5; `muster/01-fenster.html` #mac-windows |
 | A7 | v0.1a | selbst festgelegt, am Muster gezeigt | `muster/01-fenster.html` #fenster, #obere-leiste |
-| A8 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 2.7 |
+| A8 | v0.1a | selbst festgelegt | `docs/design.md`, 2.7 |
 | **B. Farben** | | | |
 | B1 | v0.1a | selbst festgelegt | `tokens/base.tokens.json`, `color.palette` |
 | B2 | v0.1a | selbst festgelegt | `tokens/light.tokens.json`, `color.surface` |
@@ -281,7 +281,7 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | B16 | Wert jetzt (v0.4) | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
 | B17 | Wert jetzt (v0.1c) | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende; `tokens`: `color.change.*` |
 | B18 | später (v0.3) | verschoben | |
-| B19 | v0.1a (nur die Regel) | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 3.5 |
+| B19 | v0.1a (nur die Regel) | selbst festgelegt | `docs/design.md`, 3.5 |
 | **C. Schrift** | | | |
 | C1 | v0.1a | selbst festgelegt (IBM Plex Sans) | `tokens/base.tokens.json`, `font.family.ui`; `docs/architecture/07-pakete.md`, Abschnitt 7 |
 | C2 | v0.1a | selbst festgelegt (IBM Plex Mono) | `tokens/base.tokens.json`, `font.family.mono` |
@@ -304,10 +304,10 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | D10 | v0.1a | vom Nutzer bestätigt | `tokens/base.tokens.json`, `graph.node.*`, `graph.subsystem.*` |
 | **E. Symbole** | | | |
 | E1 | v0.1a | selbst festgelegt (Carbon Icons) | `muster/symbole.json`; `docs/architecture/07-pakete.md`, Abschnitt 7 |
-| E2 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 6.1 |
+| E2 | v0.1a | selbst festgelegt | `docs/design.md`, 6.1 |
 | E3 | v0.1a | vom Nutzer bestätigt | `muster/symbole.json`; an allen Mustern gezeigt |
 | E4 | Wert jetzt (v0.1b bis v0.4), ohne Muster | vom Nutzer bestätigt | `muster/symbole.json`; `muster/07-zustaende.html` #zustaende |
-| E5 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 6.1 („Eigene Symbole“) |
+| E5 | v0.1a | selbst festgelegt | `docs/design.md`, 6.1 („Eigene Symbole“) |
 | **F. Fenster, Navigation und Aufbau eines Bildschirms** | | | |
 | F1 | v0.1a | vom Nutzer bestätigt | `muster/01-fenster.html` #obere-leiste |
 | F2 | v0.1a | vom Nutzer bestätigt (1A) | `muster/01-fenster.html` #navigation |
@@ -317,7 +317,7 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | F6 | v0.1a | vom Nutzer bestätigt (3B) | `muster/01-fenster.html` #einstellungen |
 | F7 | v0.1a | vom Nutzer bestätigt | `muster/06-meldungen.html` #projektliste, #dialog |
 | F8 | v0.1a | vom Nutzer bestätigt | `muster/01-fenster.html` #leisten |
-| F9 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 7.9 (18 Regeln) |
+| F9 | v0.1a | selbst festgelegt | `docs/design.md`, 7.9 (18 Regeln) |
 | F10 | später (v0.1b bis v0.3) | verschoben | |
 | **G. Bausteine** | | | |
 | G1 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #schaltflaeche |
@@ -361,9 +361,9 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | H14 | v0.1a | vom Nutzer bestätigt | `muster/03-systemgraph.html` #zusammenspiel |
 | H15 | v0.1a | vom Nutzer bestätigt | `muster/03-systemgraph.html` #ansicht-kopf |
 | H16 | v0.1a | vom Nutzer bestätigt | `muster/03-systemgraph.html` #ansicht-kopf |
-| H17 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 9.12 |
+| H17 | v0.1a | selbst festgelegt | `docs/design.md`, 9.12 |
 | H18 | später (v0.2) | verschoben | |
-| H19 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 9.12 |
+| H19 | v0.1a | selbst festgelegt | `docs/design.md`, 9.12 |
 | **I. Tabellen und Strukturbaum** | | | |
 | I1 | v0.1a | vom Nutzer bestätigt | `muster/04-tabelle.html` #tabelle |
 | I2 | v0.1a | vom Nutzer bestätigt | `muster/04-tabelle.html` #kopf, #filter |
@@ -402,10 +402,10 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | L11 | Wert jetzt (v0.4) | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
 | **M. Tastatur und Fokus** | | | |
 | M1 | v0.1a | vom Nutzer bestätigt | `muster/bausteine.css`, Abschnitt „Fokus“; an allen Mustern gezeigt |
-| M2 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 14.2 |
-| M3 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 14.3 |
-| M4 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 14.4 |
-| M5 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 14.5 |
+| M2 | v0.1a | selbst festgelegt | `docs/design.md`, 14.2 |
+| M3 | v0.1a | selbst festgelegt | `docs/design.md`, 14.3 |
+| M4 | v0.1a | selbst festgelegt | `docs/design.md`, 14.4 |
+| M5 | v0.1a | selbst festgelegt | `docs/design.md`, 14.5 |
 | **N. Leere Zustände, Warten, Fehler und Meldungen** | | | |
 | N1 | v0.1a | vom Nutzer bestätigt | `muster/06-meldungen.html` #meldung (Tabelle) |
 | N2 | v0.1a | vom Nutzer bestätigt | `muster/06-meldungen.html` #leer; `muster/01-fenster.html` #fenster; `muster/05-inspector.html` #notizen |
@@ -414,19 +414,19 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | N5 | v0.1a | vom Nutzer bestätigt | `docs/design.md`, 17.1; Texte in `muster/06-meldungen.html` |
 | **O. Bewegung** | | | |
 | O1 | v0.1a | selbst festgelegt | `tokens/base.tokens.json`, `motion` |
-| O2 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 16 |
-| O3 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 16 |
+| O2 | v0.1a | selbst festgelegt | `docs/design.md`, 16 |
+| O3 | v0.1a | selbst festgelegt | `docs/design.md`, 16 |
 | **P. Lesbarkeit und Kontrast** | | | |
 | P1 | v0.1a | selbst festgelegt (4,5 zu 1 und 3 zu 1) | `tokens/kontrast.mjs` |
-| P2 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 3.4 (erzeugt aus `tokens/kontrast.mjs`, 67 Paare) |
+| P2 | v0.1a | selbst festgelegt | `docs/design.md`, 3.4 (erzeugt aus `tokens/kontrast.mjs`, 67 Paare) |
 | P3 | v0.1a | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
 | **Q. Englische Bezeichnungen** | | | |
-| Q1 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 17.1 |
+| Q1 | v0.1a | selbst festgelegt | `docs/design.md`, 17.1 |
 | Q2 | v0.1a | vom Nutzer bestätigt | `muster/07-zustaende.html` #namen-bereiche |
 | Q3 | v0.1a | vom Nutzer bestätigt | `muster/07-zustaende.html` #namen-typen |
-| Q4 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 17.4 |
+| Q4 | v0.1a | selbst festgelegt | `docs/design.md`, 17.4 |
 | Q5 | v0.1a | vom Nutzer bestätigt | `muster/07-zustaende.html` #namen-typen |
-| Q6 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 17.6 |
+| Q6 | v0.1a | selbst festgelegt | `docs/design.md`, 17.6 |
 | Q7 | v0.1a | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
 | Q8 | Wert jetzt (v0.1b bis v0.5) | vom Nutzer bestätigt | `muster/07-zustaende.html` #namen-begriffe |
 | Q9 | Wert jetzt (v0.1b bis v0.4) | vom Nutzer bestätigt | `muster/07-zustaende.html` #namen-typen, #zustaende |
@@ -435,13 +435,13 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | R2 | v0.1a | selbst festgelegt, an der Quelle geprüft | `docs/architecture/07-pakete.md`, Abschnitte 2, 3, 6 und 7; `docs/design.md`, 18 |
 | R3 | v0.1a | selbst festgelegt, an der Quelle geprüft | `docs/architecture/07-pakete.md`, Abschnitte 2, 3, 6 und 7; `docs/design.md`, 18 |
 | **S. Übergabe** | | | |
-| S1 | v0.1a | offen | |
-| S2 | v0.1a | vorgeschlagen (Entwurf steht; Freigabe und Stand folgen) | `docs/design.md` |
+| S1 | v0.1a | selbst festgelegt, nachgeprüft | Konzept-Dokument, Abschnitt „Designkonzept“ (Revision 468) |
+| S2 | v0.1a | selbst festgelegt | `docs/design.md` |
 | S3 | v0.1a | selbst festgelegt | `docs/design/tokens/` |
 | S4 | v0.1a | vom Nutzer bestätigt | `docs/design/muster/`, samt `00-richtung.html` |
 | S5 | v0.1a | vom Nutzer bestätigt | `docs/design.md`, 19 |
 | S6 | v0.1a | selbst festgelegt | `docs/design.md`, 20 |
-| S7 | v0.1a | offen | |
+| S7 | v0.1a | selbst festgelegt | diese Datei |
 
 ## Die neun Fragen aus docs/design.md
 
