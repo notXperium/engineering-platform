@@ -1,16 +1,16 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 21.12.2026, 22:40 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 21.12.2026, 22:55 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
 ## Kurz
 
-**0 von 13 Arbeitspaketen sind fertig.** Du hast dem Plan am 21.12.2026 zugestimmt. Das erste Arbeitspaket ist gebaut und geprüft. Der Bau-Agent hat die Lücken in den Schutzregeln geschlossen (Korrekturrunde 1). Bei der Nachprüfung blieb eine Lücke offen; sie wird gerade geschlossen (Korrekturrunde 2 von höchstens 3).
+**0 von 13 Arbeitspaketen sind fertig.** Du hast dem Plan am 21.12.2026 zugestimmt. Das erste Arbeitspaket ist gebaut und geprüft. Der Bau-Agent hat die Lücken in den Schutzregeln geschlossen (Korrekturrunde 1). Bei der Nachprüfung blieb eine Lücke offen; sie ist geschlossen (Korrekturrunde 2 von höchstens 3) und wird gerade nachgeprüft.
 
 | Arbeitspaket | In einem Satz | Stand |
 | --- | --- | --- |
-| AP1 Fundament | Das leere Gerüst, die automatischen Tests, der Bau der Testversion | in Korrektur (Runde 2, klein) |
+| AP1 Fundament | Das leere Gerüst, die automatischen Tests, der Bau der Testversion | Korrektur 2 gebaut, wird nachgeprüft |
 | AP2 Kern: Modell | Das Datenmodell als Code | als Nächstes |
 | AP3 Kern: Befehle | Jede Änderung als Befehl, mit Rückgängig | wartet |
 | AP5 Speicher | Das Projekt sicher auf der Platte | wartet |
@@ -38,7 +38,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 ## Nächster Schritt
 
-1. AP1 ist in Korrektur, Runde 2 (seit 21.12., 22:40 UTC). Die Nachprüfung der Runde 1 (Nachtrag in `ap01-pruefung.md`) ergab: alle Befunde der ersten Prüfung zu, bis auf Befund 3; neu ein Befund „muss“ (A: Die Ausnahme in `tools/checks/lint.ts` ist nicht verankert, damit lässt sich jede Regel abschalten) und sechs „sollte“ (B bis G). Die Leitung hat A an der Stelle nachgelesen (stimmt) und entschieden: A mit G, B und F werden behoben, C, D und E nicht (Gründe in `ap01-auftrag.md`, „Korrektur, Runde 2“). Der Bau-Agent `a47ecdced74bc0803` wurde fortgesetzt. Wenn er fertig meldet: Eingangskontrolle; den Prüf-Agenten `a86ffd0c123d2a5fa` fortsetzen, nur für A, B, G; voller Lauf grün auf dem letzten Commit; zusammenführen (`git merge --no-ff`), hochladen, `pnpm check` und `pnpm test` auf dem Stufen-Zweig; `tools/dev/ci-cost 2026-12`; Zeile in `messwerte.md`; Meldung an den Nutzer mit L-1, L-2, L-11 bis L-13. Danach AP2 starten (`ap02-auftrag.md` ist bis auf den Basis-Commit fertig). Bliebe nach Runde 3 noch ein Befund „muss“, wird der Nutzer gefragt.
+1. **Stand 22:55 UTC:** Runde 2 ist fertig gemeldet (22:52 UTC, Commit `05a38b1`, Code `cac2822`, enthält `stufe-v0.1a` bei `ed96193`). Eingangskontrolle bestanden: `pnpm check` sauber (9,5 s), `pnpm test` sauber (309 Tests, dazu 24 und 52; 24,9 s); neun Dateien geändert, alle unter `tools/checks/` und `.dependency-cruiser.mjs`; eine bestehende Testdatei um sieben Zeilen erweitert. Voller Lauf auf `05a38b1`: bei GitHub abfragen. Der Prüf-Agent prüft A, B und G nach. Vorgeschichte: AP1 ist in Korrektur, Runde 2 (seit 21.12., 22:40 UTC). Die Nachprüfung der Runde 1 (Nachtrag in `ap01-pruefung.md`) ergab: alle Befunde der ersten Prüfung zu, bis auf Befund 3; neu ein Befund „muss“ (A: Die Ausnahme in `tools/checks/lint.ts` ist nicht verankert, damit lässt sich jede Regel abschalten) und sechs „sollte“ (B bis G). Die Leitung hat A an der Stelle nachgelesen (stimmt) und entschieden: A mit G, B und F werden behoben, C, D und E nicht (Gründe in `ap01-auftrag.md`, „Korrektur, Runde 2“). Der Bau-Agent `a47ecdced74bc0803` wurde fortgesetzt. Wenn er fertig meldet: Eingangskontrolle; den Prüf-Agenten `a86ffd0c123d2a5fa` fortsetzen, nur für A, B, G; voller Lauf grün auf dem letzten Commit; zusammenführen (`git merge --no-ff`), hochladen, `pnpm check` und `pnpm test` auf dem Stufen-Zweig; `tools/dev/ci-cost 2026-12`; Zeile in `messwerte.md`; Meldung an den Nutzer mit L-1, L-2, L-11 bis L-13. Danach AP2 starten (`ap02-auftrag.md` ist bis auf den Basis-Commit fertig). Bliebe nach Runde 3 noch ein Befund „muss“, wird der Nutzer gefragt.
    Für den Auftrag von AP5 vormerken (Befund F): Es gibt keine Ausnahme für übersprungene Tests. Ein Test, der nur auf einem System gilt (AP5, Punkt 7: Pfade über 260 Zeichen unter Windows), wird über eine benannte Hilfe in `packages/testing` nur dort angemeldet; der Prüf-Agent von AP5 sieht im Protokoll des Laufs nach, dass er auf diesem System wirklich lief.
 2. Skizzen: Es gilt Entscheidung Nr. 87. Die Skizzen 1 bis 3 liegen in `docs/skizzen/v0.1a/` und sind die Vorlage für AP7 und AP8. Beim Schreiben der Aufträge für AP9, AP10 und AP11 den Bildschirm gegen `docs/design.md` und die Musterseiten prüfen; nur wenn etwas fehlt, eine Skizze anfertigen lassen und dem Nutzer das Neue zeigen.
 3. Währenddessen: den Auftrag für AP2 vorbereiten (`docs/plan/v0.1a/ap02-auftrag.md`); die Aufträge für die Skizzen 4 bis 6 in `skizzen-auftrag.md` ergänzen. Dem Nutzer die Änderungen an der Architektur (L-6, L-7) kurz melden.
@@ -48,7 +48,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 | AP | Zustand | Zweig | Letzter Commit | Pull Request | Agent (Kennung) | Modell | Runde | Abnahmepunkte | Zusammengeführt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | in Korrektur (Runde 2) seit 21.12., 22:40 UTC; Nachprüfung der Runde 1 seit 22:25 UTC; in Korrektur seit 22:06 UTC (im Bau 20:59 bis 21:40, in Prüfung 21:42 bis 22:02 UTC) | `ap/v0.1a/01-fundament` | `40c0b90` (Code: `be72976`) | Nr. 2, Etiketten `regeln` und `voll` | Bau: `a47ecdced74bc0803`; Prüfung: `a86ffd0c123d2a5fa` | Bau: Opus 5.6 (`claude-opus-5-6`), `high`; Prüfung: Fable 5.2, `high` | 2 | laut Bericht: 1, 2, 3, 5, 7, 9, 10 erfüllt. Von der Leitung selbst belegt: 4, 6, 8 und 10. Prüf-Agent: alle zehn im Wortlaut belegt, 5 Befunde „muss“, 14 „sollte“ (davon 0 Verstöße gegen die Architektur) | – |
+| 1 | in Korrektur (Runde 2) seit 21.12., 22:40 UTC; Nachprüfung der Runde 1 seit 22:25 UTC; in Korrektur seit 22:06 UTC (im Bau 20:59 bis 21:40, in Prüfung 21:42 bis 22:02 UTC) | `ap/v0.1a/01-fundament` | `05a38b1` (Code: `cac2822`) | Nr. 2, Etiketten `regeln` und `voll` | Bau: `a47ecdced74bc0803`; Prüfung: `a86ffd0c123d2a5fa` | Bau: Opus 5.6 (`claude-opus-5-6`), `high`; Prüfung: Fable 5.2, `high` | 2 | laut Bericht: 1, 2, 3, 5, 7, 9, 10 erfüllt. Von der Leitung selbst belegt: 4, 6, 8 und 10. Prüf-Agent: alle zehn im Wortlaut belegt, 5 Befunde „muss“, 14 „sollte“ (davon 0 Verstöße gegen die Architektur) | – |
 | 2 bis 12 (6a und 6b getrennt) | geplant | – | – | – | – | – | – | – | – |
 
 ## Eingangskontrolle AP1 (21.12., 21:42 UTC, Prüfstand auf `9a862ab`)
