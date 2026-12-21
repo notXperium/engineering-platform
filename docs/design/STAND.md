@@ -1,8 +1,8 @@
 # Stand der Design-Runde
 
-Zuletzt geändert: 21.12.2026, 17:15 UTC
-Schritt: 3 – Gruppen 1 bis 6 sind freigegeben; Gruppe 7 von 7 (Zustände, Board, Zeitachse, Namen) ist gezeigt, die Antwort des Nutzers steht aus
-Als Nächstes: Rückmeldung zu Gruppe 7 einarbeiten. Dann Schritt 4: Regeln ableiten (Kürzel, Menü, Aufbau eines Bildschirms, Schreibregeln, Felder und Aktionen nach `docs/architecture/02-befehle.md`, Abschnitt 7, Kontrast-Tabelle), die Seite für Mac und Windows zeigen und nach dem Bildschirm des Windows-PCs fragen.
+Zuletzt geändert: 21.12.2026, 17:25 UTC
+Schritt: 4 – alle sieben Gruppen der Muster sind freigegeben; die Regeln werden abgeleitet und nach `docs/design.md` geschrieben
+Als Nächstes: `docs/design.md` in der Gliederung aus `form-des-ergebnisses.md` schreiben (Entwurf), dann dem Nutzer in Teilen zeigen (Schritt 5), dabei die Seite für Mac und Windows und die Frage nach dem Bildschirm des Windows-PCs.
 
 Diese Datei führt die Design-Sitzung auf dem Zweig `design`. Wer nach einer Unterbrechung fortsetzt, liest sie zuerst und macht beim ersten offenen Punkt weiter.
 
@@ -147,7 +147,7 @@ Jede Gruppe ist eine Seite in `docs/design/muster/` (bis zur Freigabe als Entwur
 | 4 von 7 | Tabelle und Strukturbaum | I1 bis I9 | Gefallen, Zeilenhöhe | **freigegeben am 21.12.2026** (Zeilenhöhe 26) |
 | 5 von 7 | Inspector: Kopf, Abschnitte, Feld je Datentyp, Verknüpfungen, Notizen, nichts oder mehreres gewählt, Markdown | J1 bis J7, G9, G15, C7, C8 | Gefallen, Reihenfolge der Abschnitte | **freigegeben am 21.12.2026** |
 | 6 von 7 | Prüfleiste mit Befunden, Meldungen, Dialoge, leere Zustände, Fehlerbilder, Befehlspalette, Suche, Kontextmenü, Liste der Projekte, „Projekt anlegen“ | K1, K2, G10, G12, G13, G18, G19, G21, F7, N1 bis N4 | Gefallen | **freigegeben am 21.12.2026** |
-| 7 von 7 | Alle Zustände in einer Tabelle samt Probe ohne Farbe, Karte im Board, Balken der Zeitachse, englische Namen | L1 bis L11, B8, B9, B12 bis B17, G22, G23, Q2 bis Q9 | Namen der Bereiche und Begriffe | gezeigt am 21.12.2026, Antwort steht aus |
+| 7 von 7 | Alle Zustände in einer Tabelle samt Probe ohne Farbe, Karte im Board, Balken der Zeitachse, englische Namen | L1 bis L11, B8, B9, B12 bis B17, G22, G23, Q2 bis Q9 | Namen der Bereiche und Begriffe | **freigegeben am 21.12.2026** |
 
 ## Gezeigte Seiten
 
@@ -160,7 +160,7 @@ Jede Gruppe ist eine Seite in `docs/design/muster/` (bis zur Freigabe als Entwur
 | Gruppe 4 von 7: Tabelle und Strukturbaum | https://claude.ai/artifact/JzF3ziQntSJucsGerqDz1d (Kennung `91a96967-cc6f-48c8-af90-5f2f2bd62a68`, Fassung `1797869173-d3ea`) | `docs/design/muster/04-tabelle.html` | **freigegeben am 21.12.2026** | „Gruppe 4 passt“ |
 | Gruppe 5 von 7: Inspector | https://claude.ai/artifact/RdTmbK8yvM78yuUSHc3YQz (Kennung `c77299b5-e2e2-4980-bd51-a35dd5a2fc0b`, Fassung `1797869514-5e9b`) | `docs/design/muster/05-inspector.html` | **freigegeben am 21.12.2026** | „Gruppe 5 passt“ |
 | Gruppe 6 von 7: Prüfleiste, Meldungen, Dialoge, Befehle | https://claude.ai/artifact/UzU9KjJPfeSb2UNixDnEri (Kennung `e2acddd1-f70e-493e-b7d6-90ad1380a2ff`, Fassung `1797869910-e5c2`) | `docs/design/muster/06-meldungen.html` | **freigegeben am 21.12.2026** | „Gruppe 6 passt“ |
-| Gruppe 7 von 7: Zustände und Namen | https://claude.ai/artifact/4X84VXgwF4djdwefWRTEEn (Kennung `1c801480-80ac-4eda-ab48-f21687104aa3`, Fassung `1797870334-701a`) | `docs/design/muster/07-zustaende.html` | gezeigt am 21.12.2026 | – |
+| Gruppe 7 von 7: Zustände und Namen | https://claude.ai/artifact/4X84VXgwF4djdwefWRTEEn (Kennung `1c801480-80ac-4eda-ab48-f21687104aa3`, Fassung `1797870334-701a`) | `docs/design/muster/07-zustaende.html` | **freigegeben am 21.12.2026** | „Gruppe 7 passt“ |
 
 ## Punkte aus festlegungen.md
 
@@ -186,15 +186,15 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | B6 | v0.1a | selbst festgelegt (ein Blau) | `tokens/light.tokens.json`, `color.accent` |
 | B7 | Wert jetzt (v0.2), mit Muster | vom Nutzer bestätigt | `muster/03-systemgraph.html` #kasten; `tokens`: `color.tone.*` |
 | B8 | v0.1a | vom Nutzer bestätigt | `muster/06-meldungen.html` #befund (Befund „Warnung“ und „Problem“ haben dieselben Farben wie „zu prüfen“ und „Problem“ am Element; „Hinweis“ ist grau) |
-| B9 | v0.1a | vorgeschlagen | `muster/07-zustaende.html` #zustaende |
+| B9 | v0.1a | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
 | B10 | v0.1a | vom Nutzer bestätigt | `muster/03-systemgraph.html` #linien; `tokens`: `graph.edge.style.*` |
 | B11 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #etikett |
-| B12 | Wert jetzt (v0.2) | vorgeschlagen | `muster/07-zustaende.html` #zustaende |
-| B13 | Wert jetzt (v0.3) | vorgeschlagen | `muster/07-zustaende.html` #zustaende |
-| B14 | Wert jetzt (v0.1b bis v0.6) | vorgeschlagen | `muster/07-zustaende.html` #zustaende |
-| B15 | Wert jetzt (v0.1b, v0.1c) | vorgeschlagen | `muster/07-zustaende.html` #zustaende |
-| B16 | Wert jetzt (v0.4) | vorgeschlagen | `muster/07-zustaende.html` #zustaende |
-| B17 | Wert jetzt (v0.1c) | vorgeschlagen | `muster/07-zustaende.html` #zustaende; `tokens`: `color.change.*` |
+| B12 | Wert jetzt (v0.2) | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
+| B13 | Wert jetzt (v0.3) | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
+| B14 | Wert jetzt (v0.1b bis v0.6) | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
+| B15 | Wert jetzt (v0.1b, v0.1c) | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
+| B16 | Wert jetzt (v0.4) | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
+| B17 | Wert jetzt (v0.1c) | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende; `tokens`: `color.change.*` |
 | B18 | später (v0.3) | verschoben | |
 | B19 | v0.1a (nur die Regel) | offen | |
 | **C. Schrift** | | | |
@@ -220,8 +220,8 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | **E. Symbole** | | | |
 | E1 | v0.1a | selbst festgelegt (Carbon Icons) | `muster/symbole.json`; `entwurf/pruefung-schrift-symbole.md` |
 | E2 | v0.1a | offen | |
-| E3 | v0.1a | vorgeschlagen | `muster/symbole.json`; an allen Mustern gezeigt |
-| E4 | Wert jetzt (v0.1b bis v0.4), ohne Muster | vorgeschlagen | `muster/symbole.json`; `muster/07-zustaende.html` #zustaende |
+| E3 | v0.1a | vom Nutzer bestätigt | `muster/symbole.json`; an allen Mustern gezeigt |
+| E4 | Wert jetzt (v0.1b bis v0.4), ohne Muster | vom Nutzer bestätigt | `muster/symbole.json`; `muster/07-zustaende.html` #zustaende |
 | E5 | v0.1a | offen | |
 | **F. Fenster, Navigation und Aufbau eines Bildschirms** | | | |
 | F1 | v0.1a | vom Nutzer bestätigt | `muster/01-fenster.html` #obere-leiste |
@@ -256,8 +256,8 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | G19 | v0.1a | vom Nutzer bestätigt | `muster/06-meldungen.html` #befehlspalette |
 | G20 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #rollbalken |
 | G21 | v0.1a | vom Nutzer bestätigt | `muster/06-meldungen.html` #leer |
-| G22 | Wert jetzt (v0.3), mit Muster | vorgeschlagen | `muster/07-zustaende.html` #board-karte |
-| G23 | Wert jetzt (v0.3), mit Muster | vorgeschlagen | `muster/07-zustaende.html` #zeitachse |
+| G22 | Wert jetzt (v0.3), mit Muster | vom Nutzer bestätigt | `muster/07-zustaende.html` #board-karte |
+| G23 | Wert jetzt (v0.3), mit Muster | vom Nutzer bestätigt | `muster/07-zustaende.html` #zeitachse |
 | G24 | später (v0.1b bis v0.6) | verschoben | |
 | **H. Systemgraph** | | | |
 | H1 | v0.1a | vom Nutzer bestätigt | `muster/03-systemgraph.html` #kasten |
@@ -302,19 +302,19 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | K2 | v0.1a | vom Nutzer bestätigt | `muster/06-meldungen.html` #befund; `muster/01-fenster.html` #pruefleiste |
 | K3 | später (v0.1c, v0.2) | verschoben | |
 | **L. Zustände** | | | |
-| L1 | v0.1a | vorgeschlagen | `muster/07-zustaende.html` #zustaende |
-| L2 | v0.1a | vorgeschlagen | `muster/07-zustaende.html` #zustaende |
-| L3 | v0.1a | vorgeschlagen | `muster/07-zustaende.html` #zustaende |
-| L4 | v0.1a | vorgeschlagen | `muster/07-zustaende.html` #zustaende |
-| L5 | v0.1a | vorgeschlagen | `muster/07-zustaende.html` #zustaende |
-| L5a | v0.1a | vorgeschlagen | `muster/07-zustaende.html` #zustaende |
-| L5b | v0.1a | vorgeschlagen | `muster/07-zustaende.html` #zustaende |
-| L6 | Wert jetzt (v0.2), mit Muster | vorgeschlagen | `muster/07-zustaende.html` #zustaende |
-| L7 | Wert jetzt (v0.2) | vorgeschlagen | `muster/07-zustaende.html` #zustaende |
-| L8 | Wert jetzt (v0.3) | vorgeschlagen | `muster/07-zustaende.html` #zustaende |
-| L9 | Wert jetzt (v0.1b bis v0.6) | vorgeschlagen | `muster/07-zustaende.html` #zustaende |
-| L10 | Wert jetzt (v0.1b, v0.1c) | vorgeschlagen | `muster/07-zustaende.html` #zustaende |
-| L11 | Wert jetzt (v0.4) | vorgeschlagen | `muster/07-zustaende.html` #zustaende |
+| L1 | v0.1a | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
+| L2 | v0.1a | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
+| L3 | v0.1a | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
+| L4 | v0.1a | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
+| L5 | v0.1a | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
+| L5a | v0.1a | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
+| L5b | v0.1a | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
+| L6 | Wert jetzt (v0.2), mit Muster | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
+| L7 | Wert jetzt (v0.2) | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
+| L8 | Wert jetzt (v0.3) | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
+| L9 | Wert jetzt (v0.1b bis v0.6) | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
+| L10 | Wert jetzt (v0.1b, v0.1c) | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
+| L11 | Wert jetzt (v0.4) | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
 | **M. Tastatur und Fokus** | | | |
 | M1 | v0.1a | vom Nutzer bestätigt | `muster/bausteine.css`, Abschnitt „Fokus“; an allen Mustern gezeigt |
 | M2 | v0.1a | offen | |
@@ -334,17 +334,17 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | **P. Lesbarkeit und Kontrast** | | | |
 | P1 | v0.1a | selbst festgelegt (4,5 zu 1 und 3 zu 1) | `tokens/kontrast.mjs` |
 | P2 | v0.1a | offen | |
-| P3 | v0.1a | vorgeschlagen | `muster/07-zustaende.html` #zustaende |
+| P3 | v0.1a | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
 | **Q. Englische Bezeichnungen** | | | |
 | Q1 | v0.1a | offen | |
-| Q2 | v0.1a | vorgeschlagen | `muster/07-zustaende.html` #namen-bereiche |
-| Q3 | v0.1a | vorgeschlagen | `muster/07-zustaende.html` #namen-typen |
+| Q2 | v0.1a | vom Nutzer bestätigt | `muster/07-zustaende.html` #namen-bereiche |
+| Q3 | v0.1a | vom Nutzer bestätigt | `muster/07-zustaende.html` #namen-typen |
 | Q4 | v0.1a | offen | |
-| Q5 | v0.1a | vorgeschlagen | `muster/07-zustaende.html` #namen-typen |
+| Q5 | v0.1a | vom Nutzer bestätigt | `muster/07-zustaende.html` #namen-typen |
 | Q6 | v0.1a | offen | |
-| Q7 | v0.1a | vorgeschlagen | `muster/07-zustaende.html` #zustaende |
-| Q8 | Wert jetzt (v0.1b bis v0.5) | vorgeschlagen | `muster/07-zustaende.html` #namen-begriffe |
-| Q9 | Wert jetzt (v0.1b bis v0.4) | vorgeschlagen | `muster/07-zustaende.html` #namen-typen, #zustaende |
+| Q7 | v0.1a | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
+| Q8 | Wert jetzt (v0.1b bis v0.5) | vom Nutzer bestätigt | `muster/07-zustaende.html` #namen-begriffe |
+| Q9 | Wert jetzt (v0.1b bis v0.4) | vom Nutzer bestätigt | `muster/07-zustaende.html` #namen-typen, #zustaende |
 | **R. Lizenzen** | | | |
 | R1 | v0.1a | offen | |
 | R2 | v0.1a | offen | |
@@ -366,7 +366,7 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | 2. Ob Inspector und KI-Fenster zugleich sichtbar sein können | Ja, auf Wunsch: zwei Reiter, ein Knopf teilt die Leiste (Inspector oben, Assistent unten) | 21.12.2026 |
 | 3. Schnittstelle mit mehr als zwei Enden | Gefüllter Punkt (9 Bildpunkte) mit einer rechtwinkligen Linie je Ende; Kennung und Titel stehen daneben (`muster/03-systemgraph.html` #knotenpunkt) | 21.12.2026 |
 | 4. „Noch nicht eingeordnet“, „von KI vorgeschlagen“, „importiert und schreibgeschützt“, „gilt nur für bestimmte Varianten“ ohne Farbe | Nicht eingeordnet: gestrichelter Rahmen, Raute mit Strich, Text „Not placed“. Die drei anderen: kleines Zeichen in der zweiten Zeile des Kastens („AI“ im Rahmen; Dokument mit Pfeil und Schloss; Verzweigung). Die Zustands-Tabelle in Gruppe 7 führt sie mit Text auf (`muster/03-systemgraph.html` #kasten) | 21.12.2026 |
-| 5. Englische Namen der Bereiche in v0.1a | offen | – |
+| 5. Englische Namen der Bereiche in v0.1a | Projects, System, Engineering, History; dazu Project settings und Settings (`muster/07-zustaende.html` #namen-bereiche) | 21.12.2026 |
 | 6. Befunde in der Prüfleiste | Eine Zeile je Befund: Zeichen und Wort der Stufe, Objekt-Verweis, ein Satz, „Show“. Stufen: Problem (gefüllter Kreis mit Kreuz, rot), Warning (Dreieck, ocker), Note (Kreis mit i, grau). Zugeklappt Zähler je Stufe (`muster/06-meldungen.html` #befund) | 21.12.2026 |
 | 7. Gehobene Linie | Doppellinie (7 breit, heller Kern) mit Zahl im Kästchen, auch bei nur einer Verknüpfung; ein Klick öffnet ein Popover mit der Liste und einem Knopf zum Aufklappen (#zusammengefasst) | 21.12.2026 |
 | 8. Kasten bei kleiner Zoomstufe | Unter Zoom 0,5: Rahmen, Titel in 22 Bildpunkten, Zustand als 10 breite farbige Kante mit getönter Fläche; „in Ordnung“ ohne Farbe (#zoom) | 21.12.2026 |
@@ -388,6 +388,8 @@ Was in die Tabelle „Entscheidungen“ des Konzept-Dokuments gehört, mit Datum
 | 21.12.2026 | Tabelle und Strukturbaum der Gruppe 4 sind freigegeben. Zeilenhöhe 26 statt der vorgeschlagenen 28, für alle Listen gleich | „Gruppe 4 passt“ |
 | 21.12.2026 | Der Inspector der Gruppe 5 ist freigegeben: Werte sehen aus wie Text und werden beim Anklicken zum Feld; Abschnitte in der Reihenfolge Properties, Links, Abschnitte der Module, Notes | „Gruppe 5 passt“ |
 | 21.12.2026 | Prüfleiste, Meldungen, Dialoge, Befehlspalette, Suche, Kontextmenü, Liste der Projekte und leere Zustände der Gruppe 6 sind freigegeben, auch der Ton der englischen Texte. Befunde antworten auf Frage 6 der Architektur | „Gruppe 6 passt“ |
+| 21.12.2026 | Die Darstellung aller Zustände (Zeichen, Wort, Farbe; jeder auch ohne Farbe erkennbar), die Karte im Board und der Balken der Zeitachse sind freigegeben | „Gruppe 7 passt“ |
+| 21.12.2026 | Englische Namen: Bereiche wie im Konzept (Projects, System, Engineering, History, später Portfolio, Dashboard, Planning, Files). Begriffe: Save checkpoint, Checkpoint, Baseline, Release, Version (einer Datei), Review flag, Review (die Leiste), Phase review, Finding, Issue, Part, File, Inspector, Assistant, Module, Variant, Metric. Dazu die Namen der Typen und der Beziehungen in beiden Leserichtungen | „Gruppe 7 passt“ |
 
 ## Auffälligkeiten am Funktionskonzept
 
@@ -409,5 +411,4 @@ Aus `festlegungen.md`, Teil 3, mit „später“:
 
 ## Offene Fragen an den Nutzer
 
-1. Gruppe 7, gezeigt am 21.12.2026: Passen die Zustände? Passen die englischen Namen, vor allem „Save checkpoint“, „Baseline“, „Version“ (einer Datei), „Review“ (die Leiste) und „Phase review“?
-2. Bildschirm des Windows-PCs (offen aus Schritt 1; wird mit der Seite für beide Rechner gefragt).
+1. Bildschirm des Windows-PCs und die Bitte, eine Seite an beiden Rechnern anzusehen (wird in Schritt 5 gestellt).
