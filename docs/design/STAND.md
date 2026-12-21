@@ -1,8 +1,8 @@
 # Stand der Design-Runde
 
-Zuletzt geändert: 21.12.2026, 16:30 UTC
-Schritt: 3 – Gruppen 1 bis 4 sind freigegeben; Gruppe 5 von 7 (Inspector) ist gezeigt, die Antwort des Nutzers steht aus
-Als Nächstes: Rückmeldung zu Gruppe 5 einarbeiten, dann Gruppe 6 (Prüfleiste, Meldungen, Dialoge, Befehle) nach dem Plan unten bauen und zeigen.
+Zuletzt geändert: 21.12.2026, 16:50 UTC
+Schritt: 3 – Gruppen 1 bis 5 sind freigegeben; Gruppe 6 von 7 (Prüfleiste, Meldungen, Dialoge, Befehle) ist gezeigt, die Antwort des Nutzers steht aus
+Als Nächstes: Rückmeldung zu Gruppe 6 einarbeiten, dann Gruppe 7 (Zustände, Karte im Board, Balken der Zeitachse, englische Namen) nach dem Plan unten bauen und zeigen.
 
 Diese Datei führt die Design-Sitzung auf dem Zweig `design`. Wer nach einer Unterbrechung fortsetzt, liest sie zuerst und macht beim ersten offenen Punkt weiter.
 
@@ -42,7 +42,7 @@ Was daraus folgt (Auslegung der Sitzung, nicht Wortlaut des Nutzers):
 | `docs/design/muster/symbole.json` | Bedeutung → Name im Symbolsatz Carbon Icons |
 | `docs/design/muster/werkzeug/bauen.mjs` | `symbole <node_modules>` setzt die Symbole in jede Seite ein. `ansehen <seite> <ziel>` schreibt eine Fassung in einer Datei; diese wird als private Seite in der Claude-App angelegt |
 | `docs/design/muster/werkzeug/bild.cjs` | Macht Bilder einer Seite, hell und dunkel, in Stücken. Aufruf: `node bild.cjs <fassung-zum-ansehen.html> <ziel-vorsilbe> <node_modules>` |
-| `docs/design/muster/01-fenster.html`, `02-bedienelemente.html`, `03-systemgraph.html`, `04-tabelle.html`, `05-inspector.html` | Gruppen 1 bis 5. Die Seiten wurden mit Wegwerf-Skripten erzeugt und werden ab jetzt von Hand geändert |
+| `docs/design/muster/01-fenster.html`, `02-bedienelemente.html`, `03-systemgraph.html`, `04-tabelle.html`, `05-inspector.html`, `06-meldungen.html` | Gruppen 1 bis 6. Die Seiten wurden mit Wegwerf-Skripten erzeugt und werden ab jetzt von Hand geändert |
 
 Pakete für das Werkzeug und die eigenen Bilder (nicht im Repository): `npm install @carbon/icons @ibm/plex-sans@2.0.0 @ibm/plex-mono@2.5.0` mit `IBM_TELEMETRY_DISABLED=true` und `--ignore-scripts`. Beim eigenen Bild liefert Playwright die Schriftdateien aus diesem Ordner statt aus dem Netz.
 
@@ -145,8 +145,8 @@ Jede Gruppe ist eine Seite in `docs/design/muster/` (bis zur Freigabe als Entwur
 | 2 von 7 | Bedienelemente: Schaltflächen, Felder, Auswahl, Kästchen, Schalter, Statusanzeige, Etikett, Objekt-Verweis, Tooltip, Kürzelhinweis, Rollbalken, Warten | G1 bis G8, G11, G16, G17, G20, M1 | Gefallen | **freigegeben am 21.12.2026** |
 | 3 von 7 | Systemgraph: Kasten, Subsystem auf und zu, kleine Zoomstufe, Linien je Art, zusammengefasste Linie mit Liste, Knotenpunkt, Verbinden, Auswahl, Ebenen, „nicht eingeordnet“, Kopfzeile der Ansicht, Zustände am Kasten | H1 bis H17, H19, B7, B10, L3 bis L6 | H2, H3, H5, H6, H9 | **freigegeben am 21.12.2026** |
 | 4 von 7 | Tabelle und Strukturbaum | I1 bis I9 | Gefallen, Zeilenhöhe | **freigegeben am 21.12.2026** (Zeilenhöhe 26) |
-| 5 von 7 | Inspector: Kopf, Abschnitte, Feld je Datentyp, Verknüpfungen, Notizen, nichts oder mehreres gewählt, Markdown | J1 bis J7, G9, G15, C7, C8 | Gefallen, Reihenfolge der Abschnitte | gezeigt am 21.12.2026, Antwort steht aus |
-| 6 von 7 | Prüfleiste mit Befunden, Meldungen, Dialoge, leere Zustände, Fehlerbilder, Befehlspalette, Suche, Kontextmenü, Liste der Projekte, „Projekt anlegen“ | K1, K2, G10, G12, G13, G18, G19, G21, F7, N1 bis N4 | Gefallen | offen |
+| 5 von 7 | Inspector: Kopf, Abschnitte, Feld je Datentyp, Verknüpfungen, Notizen, nichts oder mehreres gewählt, Markdown | J1 bis J7, G9, G15, C7, C8 | Gefallen, Reihenfolge der Abschnitte | **freigegeben am 21.12.2026** |
+| 6 von 7 | Prüfleiste mit Befunden, Meldungen, Dialoge, leere Zustände, Fehlerbilder, Befehlspalette, Suche, Kontextmenü, Liste der Projekte, „Projekt anlegen“ | K1, K2, G10, G12, G13, G18, G19, G21, F7, N1 bis N4 | Gefallen | gezeigt am 21.12.2026, Antwort steht aus |
 | 7 von 7 | Alle Zustände in einer Tabelle samt Probe ohne Farbe, Karte im Board, Balken der Zeitachse, englische Namen | L1 bis L11, B8, B9, B12 bis B17, G22, G23, Q2 bis Q9 | Namen der Bereiche und Begriffe | offen |
 
 ## Gezeigte Seiten
@@ -158,7 +158,8 @@ Jede Gruppe ist eine Seite in `docs/design/muster/` (bis zur Freigabe als Entwur
 | Gruppe 2 von 7: Bedienelemente | https://claude.ai/artifact/PAzkKXSLrVogSgjCPsNXXn (Kennung `b38e550d-34df-478e-b210-6a92be1a5a19`, Fassung `1797861828-f03b`) | `docs/design/muster/02-bedienelemente.html` | **freigegeben am 21.12.2026** | „Gruppe 2 passt“ |
 | Gruppe 3 von 7: Systemgraph | https://claude.ai/artifact/REuGB8iAQMdp4QxbsCZAsj (Kennung `c44c3448-1c90-40d7-a341-fbef363c66b2`, Fassung `1797863328-a436`) | `docs/design/muster/03-systemgraph.html` | **freigegeben am 21.12.2026** | „Gruppe 3 passt“ |
 | Gruppe 4 von 7: Tabelle und Strukturbaum | https://claude.ai/artifact/JzF3ziQntSJucsGerqDz1d (Kennung `91a96967-cc6f-48c8-af90-5f2f2bd62a68`, Fassung `1797869173-d3ea`) | `docs/design/muster/04-tabelle.html` | **freigegeben am 21.12.2026** | „Gruppe 4 passt“ |
-| Gruppe 5 von 7: Inspector | https://claude.ai/artifact/RdTmbK8yvM78yuUSHc3YQz (Kennung `c77299b5-e2e2-4980-bd51-a35dd5a2fc0b`, Fassung `1797869514-5e9b`) | `docs/design/muster/05-inspector.html` | gezeigt am 21.12.2026 | – |
+| Gruppe 5 von 7: Inspector | https://claude.ai/artifact/RdTmbK8yvM78yuUSHc3YQz (Kennung `c77299b5-e2e2-4980-bd51-a35dd5a2fc0b`, Fassung `1797869514-5e9b`) | `docs/design/muster/05-inspector.html` | **freigegeben am 21.12.2026** | „Gruppe 5 passt“ |
+| Gruppe 6 von 7: Prüfleiste, Meldungen, Dialoge, Befehle | https://claude.ai/artifact/UzU9KjJPfeSb2UNixDnEri (Kennung `e2acddd1-f70e-493e-b7d6-90ad1380a2ff`, Fassung `1797869910-e5c2`) | `docs/design/muster/06-meldungen.html` | gezeigt am 21.12.2026 | – |
 
 ## Punkte aus festlegungen.md
 
@@ -183,7 +184,7 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | B5 | v0.1a | selbst festgelegt | `tokens/light.tokens.json`, `color.state` |
 | B6 | v0.1a | selbst festgelegt (ein Blau) | `tokens/light.tokens.json`, `color.accent` |
 | B7 | Wert jetzt (v0.2), mit Muster | vom Nutzer bestätigt | `muster/03-systemgraph.html` #kasten; `tokens`: `color.tone.*` |
-| B8 | v0.1a | offen | |
+| B8 | v0.1a | vorgeschlagen | `muster/06-meldungen.html` #befund (Befund „Warnung“ und „Problem“ haben dieselben Farben wie „zu prüfen“ und „Problem“ am Element; „Hinweis“ ist grau) |
 | B9 | v0.1a | offen | |
 | B10 | v0.1a | vom Nutzer bestätigt | `muster/03-systemgraph.html` #linien; `tokens`: `graph.edge.style.*` |
 | B11 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #etikett |
@@ -202,8 +203,8 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | C4 | v0.1a | selbst festgelegt (11) | `tokens/base.tokens.json`, `font.size.min` |
 | C5 | v0.1a | vom Nutzer bestätigt | `muster/04-tabelle.html` #datentypen |
 | C6 | v0.1a | vom Nutzer bestätigt | `muster/04-tabelle.html` #datentypen |
-| C7 | v0.1a | vorgeschlagen | `muster/05-inspector.html` #markdown |
-| C8 | v0.1a | vorgeschlagen | `muster/05-inspector.html` #markdown |
+| C7 | v0.1a | vom Nutzer bestätigt | `muster/05-inspector.html` #markdown |
+| C8 | v0.1a | vom Nutzer bestätigt | `muster/05-inspector.html` #markdown |
 | **D. Abstände, Raster und Maße** | | | |
 | D1 | v0.1a | selbst festgelegt | `tokens/base.tokens.json`, `space` |
 | D2 | v0.1a | vom Nutzer bestätigt | `tokens/base.tokens.json`, `size.*`; `muster/04-tabelle.html` #tabelle |
@@ -228,7 +229,7 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | F4 | v0.1a (Regel), KI ab v0.6 | vom Nutzer bestätigt (2B) | `muster/01-fenster.html` #rechte-leiste |
 | F5 | v0.1a | vom Nutzer bestätigt | `muster/01-fenster.html` #pruefleiste |
 | F6 | v0.1a | vom Nutzer bestätigt (3B) | `muster/01-fenster.html` #einstellungen |
-| F7 | v0.1a | offen | |
+| F7 | v0.1a | vorgeschlagen | `muster/06-meldungen.html` #projektliste, #dialog |
 | F8 | v0.1a | vom Nutzer bestätigt | `muster/01-fenster.html` #leisten |
 | F9 | v0.1a | offen | |
 | F10 | später (v0.1b bis v0.3) | verschoben | |
@@ -241,19 +242,19 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | G6 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #statusanzeige |
 | G7 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #etikett |
 | G8 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #etikett |
-| G9 | v0.1a | vorgeschlagen | `muster/05-inspector.html` #verknuepfungen |
-| G10 | v0.1a | offen | |
+| G9 | v0.1a | vom Nutzer bestätigt | `muster/05-inspector.html` #verknuepfungen |
+| G10 | v0.1a | vorgeschlagen | `muster/06-meldungen.html` #befehlspalette; `muster/01-fenster.html` #einstellungen |
 | G11 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #popover |
-| G12 | v0.1a | offen | |
-| G13 | v0.1a | offen | |
+| G12 | v0.1a | vorgeschlagen | `muster/06-meldungen.html` #dialog |
+| G13 | v0.1a | vorgeschlagen | `muster/06-meldungen.html` #meldung |
 | G14 | v0.1a | vom Nutzer bestätigt | `muster/01-fenster.html` #rechte-leiste |
-| G15 | v0.1a | vorgeschlagen | `muster/05-inspector.html` #inspector |
+| G15 | v0.1a | vom Nutzer bestätigt | `muster/05-inspector.html` #inspector |
 | G16 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #rollbalken |
 | G17 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #schaltflaeche |
-| G18 | v0.1a | offen | |
-| G19 | v0.1a | offen | |
+| G18 | v0.1a | vorgeschlagen | `muster/06-meldungen.html` #befehlspalette |
+| G19 | v0.1a | vorgeschlagen | `muster/06-meldungen.html` #befehlspalette |
 | G20 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #rollbalken |
-| G21 | v0.1a | offen | |
+| G21 | v0.1a | vorgeschlagen | `muster/06-meldungen.html` #leer |
 | G22 | Wert jetzt (v0.3), mit Muster | offen | |
 | G23 | Wert jetzt (v0.3), mit Muster | offen | |
 | G24 | später (v0.1b bis v0.6) | verschoben | |
@@ -288,16 +289,16 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | I8 | v0.1a | vom Nutzer bestätigt | `muster/04-tabelle.html` #spalten |
 | I9 | v0.1a | vom Nutzer bestätigt | `muster/04-tabelle.html` #strukturbaum |
 | **J. Inspector** | | | |
-| J1 | v0.1a | vorgeschlagen | `muster/05-inspector.html` #inspector |
-| J2 | v0.1a | vorgeschlagen | `muster/05-inspector.html` #inspector |
-| J3 | v0.1a | vorgeschlagen | `muster/05-inspector.html` #feld |
-| J4 | v0.1a | vorgeschlagen | `muster/05-inspector.html` #feld-datentyp |
-| J5 | v0.1a | vorgeschlagen | `muster/05-inspector.html` #verknuepfungen, #inspector |
-| J6 | v0.1a | vorgeschlagen | `muster/05-inspector.html` #notizen |
-| J7 | v0.1a | vorgeschlagen | `muster/05-inspector.html` #notizen |
+| J1 | v0.1a | vom Nutzer bestätigt | `muster/05-inspector.html` #inspector |
+| J2 | v0.1a | vom Nutzer bestätigt | `muster/05-inspector.html` #inspector |
+| J3 | v0.1a | vom Nutzer bestätigt | `muster/05-inspector.html` #feld |
+| J4 | v0.1a | vom Nutzer bestätigt | `muster/05-inspector.html` #feld-datentyp |
+| J5 | v0.1a | vom Nutzer bestätigt | `muster/05-inspector.html` #verknuepfungen, #inspector |
+| J6 | v0.1a | vom Nutzer bestätigt | `muster/05-inspector.html` #notizen |
+| J7 | v0.1a | vom Nutzer bestätigt | `muster/05-inspector.html` #notizen |
 | **K. Prüfleiste** | | | |
-| K1 | v0.1a | offen | |
-| K2 | v0.1a | offen | |
+| K1 | v0.1a | vorgeschlagen | `muster/06-meldungen.html` #befund |
+| K2 | v0.1a | vorgeschlagen | `muster/06-meldungen.html` #befund; `muster/01-fenster.html` #pruefleiste |
 | K3 | später (v0.1c, v0.2) | verschoben | |
 | **L. Zustände** | | | |
 | L1 | v0.1a | offen | |
@@ -320,11 +321,11 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | M4 | v0.1a | offen | |
 | M5 | v0.1a | offen | |
 | **N. Leere Zustände, Warten, Fehler und Meldungen** | | | |
-| N1 | v0.1a | offen | |
-| N2 | v0.1a | offen | |
-| N3 | v0.1a | offen | |
-| N4 | v0.1a | offen | |
-| N5 | v0.1a | offen | |
+| N1 | v0.1a | vorgeschlagen | `muster/06-meldungen.html` #meldung (Tabelle) |
+| N2 | v0.1a | vorgeschlagen | `muster/06-meldungen.html` #leer; `muster/01-fenster.html` #fenster; `muster/05-inspector.html` #notizen |
+| N3 | v0.1a | vorgeschlagen | `muster/06-meldungen.html` #meldung, #dialog, #befund, #projektliste; `muster/03-systemgraph.html` #ansicht-kopf |
+| N4 | v0.1a | vorgeschlagen | `muster/06-meldungen.html` #meldung, #befehlspalette |
+| N5 | v0.1a | vorgeschlagen | vorgeschlagen an den Texten der Seite; Regeln folgen in Schritt 4 |
 | **O. Bewegung** | | | |
 | O1 | v0.1a | selbst festgelegt | `tokens/base.tokens.json`, `motion` |
 | O2 | v0.1a | offen | |
@@ -384,6 +385,7 @@ Was in die Tabelle „Entscheidungen“ des Konzept-Dokuments gehört, mit Datum
 | 21.12.2026 | Die Bedienelemente der Gruppe 2 sind freigegeben, darunter der eckige Schalter und die Statusanzeige mit eigenem Zeichen je Zustand | „Gruppe 2 passt“ |
 | 21.12.2026 | Der Systemgraph der Gruppe 3 ist freigegeben: zusammengefasste Linie als Doppellinie mit Zahl und Liste dahinter (Frage 7), Knotenpunkt als gefüllter Punkt (Frage 3), Kopfzeile des Subsystems mit Pfeil links (Frage 9), Kasten bei kleiner Zoomstufe unter 50 % (Frage 8), Ebenen einzeilig und grau getönt, Art einer Schnittstelle über die Strichart | „Gruppe 3 passt“ |
 | 21.12.2026 | Tabelle und Strukturbaum der Gruppe 4 sind freigegeben. Zeilenhöhe 26 statt der vorgeschlagenen 28, für alle Listen gleich | „Gruppe 4 passt“ |
+| 21.12.2026 | Der Inspector der Gruppe 5 ist freigegeben: Werte sehen aus wie Text und werden beim Anklicken zum Feld; Abschnitte in der Reihenfolge Properties, Links, Abschnitte der Module, Notes | „Gruppe 5 passt“ |
 
 ## Auffälligkeiten am Funktionskonzept
 
@@ -405,5 +407,5 @@ Aus `festlegungen.md`, Teil 3, mit „später“:
 
 ## Offene Fragen an den Nutzer
 
-1. Gruppe 5 (Inspector), gezeigt am 21.12.2026: Gefällt sie? Eigens gefragt: Werte sehen aus wie Text und werden erst beim Anklicken zum Feld; Reihenfolge der Abschnitte.
+1. Gruppe 6 (Prüfleiste, Meldungen, Dialoge, Befehle), gezeigt am 21.12.2026: Gefällt sie, auch der Ton der englischen Texte?
 2. Bildschirm des Windows-PCs (offen aus Schritt 1; wird mit der Seite für beide Rechner gefragt).

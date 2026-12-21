@@ -1029,6 +1029,22 @@
           "unit": "px"
         },
         "$description": "Kleinste Höhe der aufgeklappten Prüfleiste"
+      },
+      "level-width": {
+        "$type": "dimension",
+        "$description": "Breite der Spalte mit Zeichen und Wort der Stufe in der Prüfleiste",
+        "$value": {
+          "value": 104,
+          "unit": "px"
+        }
+      },
+      "ref-width": {
+        "$type": "dimension",
+        "$description": "Breite der Spalte mit dem Objekt-Verweis in der Prüfleiste",
+        "$value": {
+          "value": 240,
+          "unit": "px"
+        }
       }
     },
     "nav": {
@@ -1330,6 +1346,50 @@
           "unit": "px"
         }
       }
+    },
+    "palette": {
+      "width": {
+        "$type": "dimension",
+        "$description": "Breite der Befehlspalette",
+        "$value": {
+          "value": 560,
+          "unit": "px"
+        }
+      },
+      "input-height": {
+        "$type": "dimension",
+        "$description": "Höhe der Eingabezeile der Befehlspalette",
+        "$value": {
+          "value": 40,
+          "unit": "px"
+        }
+      },
+      "max-list-height": {
+        "$type": "dimension",
+        "$description": "Größte Höhe der Liste: dreizehn Zeilen",
+        "$value": {
+          "value": 338,
+          "unit": "px"
+        }
+      }
+    },
+    "toast": {
+      "min-width": {
+        "$type": "dimension",
+        "$description": "Kleinste Breite einer Meldung",
+        "$value": {
+          "value": 280,
+          "unit": "px"
+        }
+      },
+      "max-width": {
+        "$type": "dimension",
+        "$description": "Größte Breite einer Meldung",
+        "$value": {
+          "value": 440,
+          "unit": "px"
+        }
+      }
     }
   },
   "radius": {
@@ -1521,6 +1581,14 @@
         "$description": "Eine Umdrehung des Wartezeichens",
         "$value": {
           "value": 800,
+          "unit": "ms"
+        }
+      },
+      "toast": {
+        "$type": "duration",
+        "$description": "So lange bleibt eine Meldung stehen, die von selbst verschwindet",
+        "$value": {
+          "value": 6000,
           "unit": "ms"
         }
       }

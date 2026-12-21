@@ -517,3 +517,79 @@
 .editor__code { font: var(--text-code); }
 .editor__selection { background: var(--color-state-selected); }
 .editor__cursor { display: inline-block; width: var(--border-width-thick); height: var(--text-body-line-height); margin: 0 calc(-0.5 * var(--border-width-thick)); background: var(--color-accent-default); vertical-align: text-bottom; }
+
+/* ================================================================== Gruppe 6: Prüfleiste, Meldungen, Dialoge, Befehle */
+
+/* Zeile eines Befunds (K1): Zeichen und Wort der Stufe, Objekt-Verweis, Text, Sprung zum Objekt */
+.finding-row { display: grid; grid-template-columns: var(--size-review-level-width) var(--size-review-ref-width) minmax(0, 1fr) auto; align-items: center; column-gap: var(--space-5); height: var(--size-row-md); padding: 0 var(--space-4) 0 var(--space-5); border-bottom: var(--border-width-thin) solid var(--color-border-subtle); white-space: nowrap; }
+.finding-row__text { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.ui .finding-row:hover, .ui .finding-row.is-hover { background: var(--color-state-hover); }
+.ui .finding-row--selected { background: var(--color-state-selected); box-shadow: inset var(--border-width-thick) 0 0 var(--color-accent-default); }
+.review__list { display: flex; flex-direction: column; border-top: var(--border-width-thin) solid var(--color-border-subtle); overflow: hidden; }
+
+/* Hinweisband (G13): bleibt stehen, bis der Grund weg ist oder der Nutzer es schließt */
+.banner--attention { background: var(--color-tone-attention-bg); }
+.banner--attention > .icon { color: var(--color-tone-attention-fg); }
+.banner--negative { background: var(--color-tone-negative-bg); }
+.banner--negative > .icon { color: var(--color-tone-negative-fg); }
+
+/* Meldung, die von selbst verschwindet (G13). Unten rechts im Fenster. */
+.toast { display: flex; align-items: flex-start; gap: var(--space-4); min-width: var(--size-toast-min-width); max-width: var(--size-toast-max-width); padding: var(--space-4) var(--space-3) var(--space-4) var(--space-5); background: var(--color-surface-raised); border: var(--border-width-thin) solid var(--color-border-default); border-radius: var(--radius-md); box-shadow: var(--shadow-dialog); }
+.toast > .icon { margin-top: var(--border-width-thin); color: var(--color-text-muted); }
+.toast--positive > .icon { color: var(--color-tone-positive-fg); }
+.toast--negative > .icon { color: var(--color-tone-negative-fg); }
+.toast--negative { border-color: var(--color-tone-negative-border); }
+.toast__text { flex: 1 1 auto; min-width: 0; }
+.toast__actions { display: flex; align-items: center; gap: var(--space-4); margin: calc(-1 * var(--space-1)) 0; flex: none; }
+.toast .icon-button { width: var(--size-control-sm); height: var(--size-control-sm); }
+
+/* Dialog (G12) */
+.scrim { background: var(--color-surface-scrim); display: grid; place-items: center; padding: var(--space-7); }
+.dialog { display: flex; flex-direction: column; width: var(--size-dialog-width-sm); max-width: 100%; background: var(--color-surface-raised); border: var(--border-width-thin) solid var(--color-border-default); border-radius: var(--radius-md); box-shadow: var(--shadow-dialog); }
+.dialog--md { width: var(--size-dialog-width-md); }
+.dialog__head { display: flex; align-items: center; gap: var(--space-4); padding: var(--space-5) var(--space-4) 0 var(--space-6); }
+.dialog__title { flex: 1 1 auto; margin: 0; font: var(--text-dialog-title); }
+.dialog__body { display: flex; flex-direction: column; gap: var(--space-5); padding: var(--space-4) var(--space-6) var(--space-6); }
+.dialog__body p { margin: 0; }
+.dialog__foot { display: flex; justify-content: flex-end; align-items: center; gap: var(--space-4); padding: var(--space-5) var(--space-6); border-top: var(--border-width-thin) solid var(--color-border-subtle); }
+.dialog__foot-start { margin-right: auto; }
+.fact-list { display: flex; flex-direction: column; gap: var(--space-1); margin: 0; padding: var(--space-4) var(--space-5); list-style: none; background: var(--color-surface-header); border: var(--border-width-thin) solid var(--color-border-subtle); border-radius: var(--radius-sm); }
+.fact-list li { display: flex; gap: var(--space-4); }
+.fact-list__n { min-width: var(--space-7); text-align: right; font-weight: var(--font-weight-semibold); }
+.radio { display: inline-flex; align-items: flex-start; gap: var(--space-4); }
+.radio__dot { position: relative; width: var(--size-checkbox-size); height: var(--size-checkbox-size); margin-top: var(--border-width-thin); border: var(--border-width-thin) solid var(--color-border-control); border-radius: 50%; background: var(--color-surface-content); flex: none; }
+.radio--checked .radio__dot { border-color: var(--color-accent-default); }
+.radio--checked .radio__dot::after { content: ""; position: absolute; inset: var(--space-2); border-radius: 50%; background: var(--color-accent-default); }
+.radio__hint { display: block; font: var(--text-small); color: var(--color-text-muted); }
+.choice-list { display: flex; flex-direction: column; gap: var(--space-4); }
+
+/* Befehlspalette und Suche (G18, G19) */
+.palette { display: flex; flex-direction: column; width: var(--size-palette-width); max-width: 100%; background: var(--color-surface-raised); border: var(--border-width-thin) solid var(--color-border-default); border-radius: var(--radius-md); box-shadow: var(--shadow-dialog); overflow: hidden; }
+.palette__input { display: flex; align-items: center; gap: var(--space-4); height: var(--size-palette-input-height); padding: 0 var(--space-5); border-bottom: var(--border-width-thin) solid var(--color-border-subtle); }
+.palette__input .icon { color: var(--color-text-muted); }
+.palette__list { display: flex; flex-direction: column; padding: var(--space-2) 0; max-height: var(--size-palette-max-list-height); overflow: hidden; }
+.palette__group { font: var(--text-label); color: var(--color-text-muted); padding: var(--space-3) var(--space-5) var(--space-2); }
+.palette__item { display: flex; align-items: center; gap: var(--space-4); height: var(--size-row-md); padding: 0 var(--space-5); white-space: nowrap; min-width: 0; }
+.palette__item > .icon { color: var(--color-text-muted); }
+.palette__item .kbd, .palette__item .palette__hint { margin-left: auto; }
+.palette__hint { font: var(--text-small); color: var(--color-text-muted); }
+.ui .palette__item:hover, .ui .palette__item.is-hover { background: var(--color-state-hover); }
+.ui .palette__item--active { background: var(--color-state-selected); box-shadow: inset var(--border-width-thick) 0 0 var(--color-accent-default); }
+.palette__empty { padding: var(--space-6) var(--space-5); color: var(--color-text-muted); }
+.palette__foot { display: flex; gap: var(--space-6); padding: var(--space-3) var(--space-5); border-top: var(--border-width-thin) solid var(--color-border-subtle); font: var(--text-small); color: var(--color-text-muted); }
+.match { font-weight: var(--font-weight-semibold); background: var(--color-accent-soft); }
+
+/* Menüeinträge: deaktiviert und gefährlich */
+.ui .menu__item:disabled, .ui .menu__item:disabled:hover { color: var(--color-text-disabled); background: none; }
+.ui .menu__item:disabled .icon { color: inherit; }
+.menu__item--danger, .menu__item--danger .icon { color: var(--color-tone-negative-fg); }
+
+/* Leerer Zustand in voller Form (G21): Zeichen, Überschrift, ein Satz, eine Aktion */
+.empty--full { gap: var(--space-4); padding: var(--space-8) var(--space-6); }
+.empty--full > .icon { color: var(--color-text-muted); margin-bottom: var(--space-2); }
+.empty__text { max-width: 44ch; }
+
+/* Seite ohne Navigation: Liste der Projekte (F7) */
+.page { display: flex; flex-direction: column; min-width: 0; background: var(--color-surface-content); }
+.page__head { display: flex; align-items: center; gap: var(--space-5); padding: var(--space-6) var(--space-6) var(--space-5); }
+.page__title { flex: 1 1 auto; margin: 0; font: var(--text-object-title); }

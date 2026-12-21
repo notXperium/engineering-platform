@@ -127,6 +127,8 @@
   --size-review-collapsed-height: 28px;
   --size-review-default-height: 156px;
   --size-review-min-height: 96px;
+  --size-review-level-width: 104px;
+  --size-review-ref-width: 240px;
   --size-nav-width: 196px;
   --size-nav-collapsed-width: 44px;
   --size-inspector-width: 332px;
@@ -160,6 +162,11 @@
   --size-banner-min-height: 32px;
   --size-tree-indent: 16px;
   --size-editor-min-height: 98px;
+  --size-palette-width: 560px;
+  --size-palette-input-height: 40px;
+  --size-palette-max-list-height: 338px;
+  --size-toast-min-width: 280px;
+  --size-toast-max-width: 440px;
   --radius-none: 0px;
   --radius-sm: 2px;
   --radius-md: 4px;
@@ -179,6 +186,7 @@
   --motion-duration-normal: 140ms;
   --motion-duration-slow: 220ms;
   --motion-duration-spin: 800ms;
+  --motion-duration-toast: 6000ms;
   --motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);
   --motion-easing-exit: cubic-bezier(0.4, 0, 1, 1);
   --graph-node-width: 180px;
