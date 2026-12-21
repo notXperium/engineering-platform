@@ -141,6 +141,13 @@ Regeln:
 Fünf Familien. Die Stufen laufen von hell (kleine Zahl) nach dunkel. Eine Komponente benutzt die Palette nie direkt.
 
 <!-- ERZEUGT:palette START -->
+| Familie | Name | Stufen und Werte |
+| --- | --- | --- |
+| neutral | `color.palette.neutral.<stufe>` | 0 `#ffffff` · 50 `#f8f9fa` · 100 `#f3f4f6` · 150 `#e9ecef` · 200 `#dfe2e6` · 300 `#c9ced5` · 400 `#a3aab3` · 450 `#868e99` · 500 `#69717c` · 600 `#555c66` · 650 `#474e57` · 700 `#3b4149` · 750 `#2f343a` · 800 `#272b30` · 850 `#1f2226` · 900 `#1b1e21` · 950 `#17191c` · 1000 `#0e1012` |
+| blue | `color.palette.blue.<stufe>` | 50 `#f0f5fe` · 100 `#e2eafb` · 200 `#c4d6f8` · 300 `#a3c0ff` · 400 `#78a6ff` · 600 `#1f5cd1` · 700 `#1a4fb8` · 800 `#163f91` · 900 `#1d2d4d` · 950 `#111c33` |
+| green | `color.palette.green.<stufe>` | 100 `#e3f3e8` · 400 `#58c487` · 600 `#1d7a45` · 900 `#17301f` |
+| amber | `color.palette.amber.<stufe>` | 100 `#fdf1d3` · 400 `#f0b63a` · 500 `#c28600` · 700 `#935700` · 900 `#3a2c0c` |
+| red | `color.palette.red.<stufe>` | 100 `#fce5e3` · 300 `#ff9d97` · 400 `#ff7068` · 600 `#c4221b` · 700 `#a51b15` · 900 `#40201d` |
 <!-- ERZEUGT:palette ENDE -->
 
 ### 3.2 Rollen
@@ -148,6 +155,66 @@ Fünf Familien. Die Stufen laufen von hell (kleine Zahl) nach dunkel. Eine Kompo
 Jede Rolle hat für Hell und Dunkel je einen Wert unter demselben Namen. In Klammern steht die Stufe der Palette.
 
 <!-- ERZEUGT:rollen START -->
+| Name | Bedeutung | Hell | Dunkel |
+| --- | --- | --- | --- |
+| `color.surface.window` | Obere Leiste, Navigation und die Zeile der Reiter | `#f3f4f6` (neutral.100) | `#1f2226` (neutral.850) |
+| `color.surface.panel` | Rechte Leiste und Prüfleiste | `#f8f9fa` (neutral.50) | `#1b1e21` (neutral.900) |
+| `color.surface.content` | Arbeitsfläche: Tabellen, Kopfzeile einer Ansicht, Eingabefelder | `#ffffff` (neutral.0) | `#17191c` (neutral.950) |
+| `color.surface.canvas` | Zeichenfläche des Systemgraphen und Fläche eines Kastens | `#ffffff` (neutral.0) | `#17191c` (neutral.950) |
+| `color.surface.header` | Kopf einer Tabelle, Kopfzeile eines Subsystems | `#f3f4f6` (neutral.100) | `#1f2226` (neutral.850) |
+| `color.surface.raised` | Menü, Popover, Dialog, Befehlspalette, Meldung | `#ffffff` (neutral.0) | `#272b30` (neutral.800) |
+| `color.surface.tooltip` | Tooltip | `#272b30` (neutral.800) | `#e9ecef` (neutral.150) |
+| `color.surface.scrim` | Abdunklung hinter einem Dialog | `#0e1012`, 40 % deckend | `#000000`, 60 % deckend |
+| `color.surface.disabled` | Fläche eines deaktivierten oder schreibgeschützten Felds | `#f3f4f6` (neutral.100) | `#1f2226` (neutral.850) |
+| `color.text.default` | Normaler Text | `#17191c` (neutral.950) | `#e9ecef` (neutral.150) |
+| `color.text.muted` | Zurückgenommener Text: Beschriftungen, Kennungen, Zusatzangaben | `#555c66` (neutral.600) | `#a3aab3` (neutral.400) |
+| `color.text.disabled` | Text eines deaktivierten Bedienelements | `#a3aab3` (neutral.400) | `#69717c` (neutral.500) |
+| `color.text.placeholder` | Platzhalter in einem leeren Feld | `#69717c` (neutral.500) | `#868e99` (neutral.450) |
+| `color.text.on-accent` | Text auf der Akzentfarbe | `#ffffff` (neutral.0) | `#111c33` (blue.950) |
+| `color.text.on-tooltip` | Text im Tooltip | `#ffffff` (neutral.0) | `#17191c` (neutral.950) |
+| `color.text.link` | Verweis und Aktion, die wie Text aussieht | `#1a4fb8` (blue.700) | `#a3c0ff` (blue.300) |
+| `color.text.on-danger` | Text auf einer gefährlichen Schaltfläche | `#ffffff` (neutral.0) | `#0e1012` (neutral.1000) |
+| `color.border.subtle` | Trennlinie zwischen Zeilen und Abschnitten | `#dfe2e6` (neutral.200) | `#2f343a` (neutral.750) |
+| `color.border.default` | Trennlinie zwischen den Zonen des Fensters, Rahmen von Menü und Dialog | `#c9ced5` (neutral.300) | `#3b4149` (neutral.700) |
+| `color.border.control` | Rahmen eines Bedienelements. Mindestens 3 zu 1 gegen die Fläche | `#868e99` (neutral.450) | `#868e99` (neutral.450) |
+| `color.border.strong` | Rahmen eines Kastens im Graph | `#69717c` (neutral.500) | `#868e99` (neutral.450) |
+| `color.state.hover` | Fläche unter dem Zeiger | `#e9ecef` (neutral.150) | `#2f343a` (neutral.750) |
+| `color.state.pressed` | Fläche beim Drücken | `#dfe2e6` (neutral.200) | `#3b4149` (neutral.700) |
+| `color.state.selected` | Ausgewählt, im Bereich mit Fokus | `#e2eafb` (blue.100) | `#1d2d4d` (blue.900) |
+| `color.state.selected-inactive` | Ausgewählt, im Bereich ohne Fokus | `#e9ecef` (neutral.150) | `#2f343a` (neutral.750) |
+| `color.state.focus` | Fokusring | `#1f5cd1` (blue.600) | `#78a6ff` (blue.400) |
+| `color.state.drop-target` | Fläche eines Ziels beim Ziehen. Dazu ein Rahmen in der Akzentfarbe | `#f0f5fe` (blue.50) | `#111c33` (blue.950) |
+| `color.accent.default` | Die eine Akzentfarbe: Hauptaktion, Auswahl, aktiver Reiter | `#1f5cd1` (blue.600) | `#78a6ff` (blue.400) |
+| `color.accent.hover` | Hauptaktion unter dem Zeiger | `#1a4fb8` (blue.700) | `#a3c0ff` (blue.300) |
+| `color.accent.soft` | Getönte Fläche für Ausgewähltes und Eingeschaltetes | `#e2eafb` (blue.100) | `#1d2d4d` (blue.900) |
+| `color.accent.pressed` | Hauptaktion beim Drücken | `#163f91` (blue.800) | `#c4d6f8` (blue.200) |
+| `color.tone.positive.fg` | Zeichen und Text für „in Ordnung“ | `#1d7a45` (green.600) | `#58c487` (green.400) |
+| `color.tone.positive.bg` | Getönte Fläche für „in Ordnung“ | `#e3f3e8` (green.100) | `#17301f` (green.900) |
+| `color.tone.positive.border` | Kante für „in Ordnung“ | `#1d7a45` (green.600) | `#58c487` (green.400) |
+| `color.tone.attention.fg` | Zeichen und Text für „zu prüfen“ und Warnung | `#935700` (amber.700) | `#f0b63a` (amber.400) |
+| `color.tone.attention.bg` | Getönte Fläche für „zu prüfen“ und Warnung | `#fdf1d3` (amber.100) | `#3a2c0c` (amber.900) |
+| `color.tone.attention.border` | Kante für „zu prüfen“ und Warnung | `#c28600` (amber.500) | `#f0b63a` (amber.400) |
+| `color.tone.negative.fg` | Zeichen und Text für „Problem“ und Fehler | `#c4221b` (red.600) | `#ff7068` (red.400) |
+| `color.tone.negative.bg` | Getönte Fläche für „Problem“ und Fehler | `#fce5e3` (red.100) | `#40201d` (red.900) |
+| `color.tone.negative.border` | Kante für „Problem“ und Fehler | `#c4221b` (red.600) | `#ff7068` (red.400) |
+| `color.tone.neutral.fg` | Zeichen und Text für Hinweise und alles ohne Wertung | `#555c66` (neutral.600) | `#a3aab3` (neutral.400) |
+| `color.tone.neutral.bg` | Getönte Fläche ohne Wertung | `#e9ecef` (neutral.150) | `#2f343a` (neutral.750) |
+| `color.tone.neutral.border` | Kante ohne Wertung | `#69717c` (neutral.500) | `#868e99` (neutral.450) |
+| `color.graph.edge` | Linie im Systemgraph | `#474e57` (neutral.650) | `#a3aab3` (neutral.400) |
+| `color.graph.grid-dot` | Rasterpunkt der Zeichenfläche | `#c9ced5` (neutral.300) | `#3b4149` (neutral.700) |
+| `color.graph.marquee-fill` | Fläche des Auswahlrahmens im Graph | `#1f5cd1`, 12 % deckend | `#78a6ff`, 16 % deckend |
+| `color.graph.layer-node` | Fläche eines Knotens der Ebenen „Funktionen“ und „Anforderungen“ | `#f3f4f6` (neutral.100) | `#1f2226` (neutral.850) |
+| `color.window.control` | Platzhalter für die Fensterknöpfe in Mustern. In der Anwendung zeichnet sie das Betriebssystem | `#a3aab3` (neutral.400) | `#69717c` (neutral.500) |
+| `color.danger.default` | Schaltfläche, die etwas löscht oder verwirft | `#c4221b` (red.600) | `#ff7068` (red.400) |
+| `color.danger.hover` | Gefährliche Schaltfläche unter dem Zeiger und beim Drücken | `#a51b15` (red.700) | `#ff9d97` (red.300) |
+| `color.scrollbar.thumb` | Griff des Rollbalkens | `#a3aab3` (neutral.400) | `#69717c` (neutral.500) |
+| `color.scrollbar.thumb-hover` | Griff des Rollbalkens unter dem Zeiger | `#69717c` (neutral.500) | `#868e99` (neutral.450) |
+| `color.change.added.fg` | Zeichen und Text für „hinzugefügt“ | `#1d7a45` | `#58c487` |
+| `color.change.added.bg` | Fläche für „hinzugefügt“ | `#e3f3e8` | `#17301f` |
+| `color.change.changed.fg` | Zeichen und Text für „geändert“ | `#935700` | `#f0b63a` |
+| `color.change.changed.bg` | Fläche für „geändert“ | `#fdf1d3` | `#3a2c0c` |
+| `color.change.removed.fg` | Zeichen und Text für „entfernt“ | `#c4221b` | `#ff7068` |
+| `color.change.removed.bg` | Fläche für „entfernt“ | `#fce5e3` | `#40201d` |
 <!-- ERZEUGT:rollen ENDE -->
 
 ### 3.3 Regeln für Farbe
@@ -168,6 +235,77 @@ Jede Rolle hat für Hell und Dunkel je einen Wert unter demselben Namen. In Klam
 Das Ziel als Zahl (WCAG 2.2, Kriterien 1.4.3 und 1.4.11): **Text mindestens 4,5 zu 1** gegen seine Fläche. **Zeichen, Linien, Rahmen von Bedienelementen und der Fokusring mindestens 3 zu 1** gegen die Umgebung. Trennlinien zwischen Zeilen und Zonen (`color.border.subtle`, `color.border.default`) sind Gliederung und kein Bedienelement; für sie gilt kein Ziel. Jede Paarung, die in einem Baustein vorkommt, ist gemessen. Kommt ein Baustein mit einer neuen Paarung dazu, wird sie in `docs/design/tokens/kontrast.mjs` in die Liste `PAIRS` eingetragen.
 
 <!-- ERZEUGT:kontrast START -->
+| Vordergrund | Fläche | Wofür | Hell | Dunkel | Ziel | Erfüllt |
+| --- | --- | --- | --- | --- | --- | --- |
+| `color.text.default` | `color.surface.window` | Text in oberer Leiste und Navigation | 16,0 : 1 | 13,5 : 1 | 4,5 : 1 | ja |
+| `color.text.default` | `color.surface.panel` | Text in rechter Leiste und Prüfleiste | 16,7 : 1 | 14,1 : 1 | 4,5 : 1 | ja |
+| `color.text.default` | `color.surface.content` | Text in Tabellen und Feldern | 17,6 : 1 | 14,9 : 1 | 4,5 : 1 | ja |
+| `color.text.default` | `color.surface.canvas` | Titel im Kasten | 17,6 : 1 | 14,9 : 1 | 4,5 : 1 | ja |
+| `color.text.default` | `color.surface.raised` | Text in Menü und Dialog | 17,6 : 1 | 12,0 : 1 | 4,5 : 1 | ja |
+| `color.text.default` | `color.surface.header` | Text im Tabellenkopf | 16,0 : 1 | 13,5 : 1 | 4,5 : 1 | ja |
+| `color.text.default` | `color.state.hover` | Text auf einer Zeile unter dem Zeiger | 14,9 : 1 | 10,6 : 1 | 4,5 : 1 | ja |
+| `color.text.default` | `color.state.selected` | Text auf einer ausgewählten Zeile | 14,6 : 1 | 11,5 : 1 | 4,5 : 1 | ja |
+| `color.text.default` | `color.state.selected-inactive` | Text auf einer ausgewählten Zeile ohne Fokus | 14,9 : 1 | 10,6 : 1 | 4,5 : 1 | ja |
+| `color.text.muted` | `color.surface.window` | Zurückgenommener Text in der Navigation | 6,1 : 1 | 6,8 : 1 | 4,5 : 1 | ja |
+| `color.text.muted` | `color.surface.panel` | Beschriftung im Inspector | 6,4 : 1 | 7,1 : 1 | 4,5 : 1 | ja |
+| `color.text.muted` | `color.surface.content` | Kennung in der Tabelle | 6,8 : 1 | 7,5 : 1 | 4,5 : 1 | ja |
+| `color.text.muted` | `color.surface.canvas` | Kennung im Kasten | 6,8 : 1 | 7,5 : 1 | 4,5 : 1 | ja |
+| `color.text.muted` | `color.surface.raised` | Kürzel im Menü | 6,8 : 1 | 6,1 : 1 | 4,5 : 1 | ja |
+| `color.text.muted` | `color.state.hover` | Zurückgenommener Text unter dem Zeiger | 5,7 : 1 | 5,4 : 1 | 4,5 : 1 | ja |
+| `color.text.muted` | `color.state.selected` | Kennung auf einer ausgewählten Zeile | 5,6 : 1 | 5,8 : 1 | 4,5 : 1 | ja |
+| `color.text.placeholder` | `color.surface.content` | Platzhalter im Feld | 4,9 : 1 | 5,3 : 1 | 4,5 : 1 | ja |
+| `color.text.link` | `color.surface.panel` | Verweis in der Prüfleiste | 7,0 : 1 | 9,2 : 1 | 4,5 : 1 | ja |
+| `color.text.link` | `color.surface.content` | Verweis in der Arbeitsfläche | 7,4 : 1 | 9,7 : 1 | 4,5 : 1 | ja |
+| `color.text.link` | `color.state.selected` | Aktiver Eintrag der Navigation | 6,1 : 1 | 7,5 : 1 | 4,5 : 1 | ja |
+| `color.text.on-accent` | `color.accent.default` | Text der Hauptaktion | 6,0 : 1 | 7,0 : 1 | 4,5 : 1 | ja |
+| `color.text.on-accent` | `color.accent.hover` | Text der Hauptaktion unter dem Zeiger | 7,4 : 1 | 9,3 : 1 | 4,5 : 1 | ja |
+| `color.text.on-tooltip` | `color.surface.tooltip` | Text im Tooltip | 14,2 : 1 | 14,9 : 1 | 4,5 : 1 | ja |
+| `color.accent.default` | `color.surface.content` | Markierung des aktiven Reiters, Rahmen der Auswahl | 6,0 : 1 | 7,3 : 1 | 3,0 : 1 | ja |
+| `color.accent.default` | `color.surface.window` | Markierung des aktiven Eintrags | 5,4 : 1 | 6,6 : 1 | 3,0 : 1 | ja |
+| `color.state.focus` | `color.surface.content` | Fokusring auf der Arbeitsfläche | 6,0 : 1 | 7,3 : 1 | 3,0 : 1 | ja |
+| `color.state.focus` | `color.surface.window` | Fokusring in Leiste und Navigation | 5,4 : 1 | 6,6 : 1 | 3,0 : 1 | ja |
+| `color.state.focus` | `color.surface.panel` | Fokusring in der rechten Leiste | 5,7 : 1 | 6,9 : 1 | 3,0 : 1 | ja |
+| `color.border.control` | `color.surface.content` | Rahmen eines Felds auf der Arbeitsfläche | 3,3 : 1 | 5,3 : 1 | 3,0 : 1 | ja |
+| `color.border.control` | `color.surface.panel` | Rahmen eines Felds in der rechten Leiste | 3,1 : 1 | 5,1 : 1 | 3,0 : 1 | ja |
+| `color.border.control` | `color.surface.window` | Rahmen eines Felds in der oberen Leiste | 3,0 : 1 | 4,8 : 1 | 3,0 : 1 | ja |
+| `color.border.control` | `color.surface.raised` | Rahmen eines Felds im Dialog | 3,3 : 1 | 4,3 : 1 | 3,0 : 1 | ja |
+| `color.border.strong` | `color.surface.canvas` | Rahmen eines Kastens | 4,9 : 1 | 5,3 : 1 | 3,0 : 1 | ja |
+| `color.graph.edge` | `color.surface.canvas` | Linie im Graph | 8,4 : 1 | 7,5 : 1 | 3,0 : 1 | ja |
+| `color.tone.positive.fg` | `color.surface.canvas` | Zeichen „in Ordnung“ im Kasten | 5,4 : 1 | 8,1 : 1 | 3,0 : 1 | ja |
+| `color.tone.positive.fg` | `color.surface.panel` | Text „in Ordnung“ in der rechten Leiste | 5,1 : 1 | 7,7 : 1 | 4,5 : 1 | ja |
+| `color.tone.positive.fg` | `color.surface.content` | Text „in Ordnung“ in der Tabelle | 5,4 : 1 | 8,1 : 1 | 4,5 : 1 | ja |
+| `color.tone.attention.fg` | `color.surface.canvas` | Zeichen „zu prüfen“ im Kasten | 5,8 : 1 | 9,6 : 1 | 3,0 : 1 | ja |
+| `color.tone.attention.fg` | `color.surface.panel` | Text „zu prüfen“ in der Prüfleiste | 5,5 : 1 | 9,1 : 1 | 4,5 : 1 | ja |
+| `color.tone.attention.fg` | `color.surface.content` | Text „zu prüfen“ in der Tabelle | 5,8 : 1 | 9,6 : 1 | 4,5 : 1 | ja |
+| `color.tone.attention.fg` | `color.tone.attention.bg` | Text auf getönter Fläche „zu prüfen“ | 5,2 : 1 | 7,4 : 1 | 4,5 : 1 | ja |
+| `color.tone.attention.border` | `color.surface.canvas` | Kante „zu prüfen“ am Kasten (dazu immer das Zeichen) | 3,1 : 1 | 9,6 : 1 | 3,0 : 1 | ja |
+| `color.tone.negative.fg` | `color.surface.canvas` | Zeichen „Problem“ im Kasten | 5,8 : 1 | 6,5 : 1 | 3,0 : 1 | ja |
+| `color.tone.negative.fg` | `color.surface.panel` | Text „Problem“ in der Prüfleiste | 5,5 : 1 | 6,2 : 1 | 4,5 : 1 | ja |
+| `color.tone.negative.fg` | `color.surface.content` | Text „Problem“ in der Tabelle | 5,8 : 1 | 6,5 : 1 | 4,5 : 1 | ja |
+| `color.tone.negative.fg` | `color.tone.negative.bg` | Text auf getönter Fläche „Problem“ | 4,9 : 1 | 5,4 : 1 | 4,5 : 1 | ja |
+| `color.tone.negative.border` | `color.surface.canvas` | Kante „Problem“ am Kasten | 5,8 : 1 | 6,5 : 1 | 3,0 : 1 | ja |
+| `color.tone.positive.fg` | `color.tone.positive.bg` | Text auf getönter Fläche „in Ordnung“ | 4,7 : 1 | 6,5 : 1 | 4,5 : 1 | ja |
+| `color.tone.neutral.fg` | `color.tone.neutral.bg` | Text auf getönter Fläche ohne Wertung | 5,7 : 1 | 5,4 : 1 | 4,5 : 1 | ja |
+| `color.tone.neutral.fg` | `color.surface.panel` | Zeichen eines Hinweises in der Prüfleiste | 6,4 : 1 | 7,1 : 1 | 3,0 : 1 | ja |
+| `color.text.default` | `color.tone.attention.bg` | Normaler Text auf getönter Fläche „zu prüfen“ | 15,7 : 1 | 11,5 : 1 | 4,5 : 1 | ja |
+| `color.text.default` | `color.tone.negative.bg` | Normaler Text auf getönter Fläche „Problem“ | 14,6 : 1 | 12,3 : 1 | 4,5 : 1 | ja |
+| `color.text.on-accent` | `color.accent.pressed` | Text der Hauptaktion beim Drücken | 9,7 : 1 | 11,6 : 1 | 4,5 : 1 | ja |
+| `color.text.on-danger` | `color.danger.default` | Text der gefährlichen Schaltfläche | 5,8 : 1 | 7,1 : 1 | 4,5 : 1 | ja |
+| `color.text.on-danger` | `color.danger.hover` | Text der gefährlichen Schaltfläche unter dem Zeiger | 7,6 : 1 | 9,6 : 1 | 4,5 : 1 | ja |
+| `color.text.default` | `color.surface.disabled` | Wert in einem schreibgeschützten Feld | 16,0 : 1 | 13,5 : 1 | 4,5 : 1 | ja |
+| `color.text.muted` | `color.surface.header` | Kopf einer Tabellenspalte | 6,1 : 1 | 6,8 : 1 | 4,5 : 1 | ja |
+| `color.accent.default` | `color.surface.panel` | Kästchen und Schalter eingeschaltet, in der rechten Leiste | 5,7 : 1 | 6,9 : 1 | 3,0 : 1 | ja |
+| `color.accent.default` | `color.surface.raised` | Kästchen und Schalter eingeschaltet, im Dialog | 6,0 : 1 | 5,9 : 1 | 3,0 : 1 | ja |
+| `color.scrollbar.thumb` | `color.surface.content` | Griff des Rollbalkens (Zusatz, nicht nötig zum Bedienen) | 2,3 : 1 | 3,6 : 1 | 1,5 : 1 | ja |
+| `color.tone.negative.border` | `color.surface.content` | Rahmen eines Felds mit Fehler | 5,8 : 1 | 6,5 : 1 | 3,0 : 1 | ja |
+| `color.tone.negative.fg` | `color.surface.raised` | Fehlertext im Dialog | 5,8 : 1 | 5,3 : 1 | 4,5 : 1 | ja |
+| `color.text.default` | `color.graph.layer-node` | Titel im Knoten einer Ebene | 16,0 : 1 | 13,5 : 1 | 4,5 : 1 | ja |
+| `color.text.muted` | `color.graph.layer-node` | Kennung im Knoten einer Ebene | 6,1 : 1 | 6,8 : 1 | 4,5 : 1 | ja |
+| `color.accent.default` | `color.surface.canvas` | Rahmen eines ausgewählten Kastens, ausgewählte Linie | 6,0 : 1 | 7,3 : 1 | 3,0 : 1 | ja |
+| `color.text.default` | `color.state.drop-target` | Titel im Kasten, der Ziel beim Ziehen ist | 16,1 : 1 | 14,3 : 1 | 4,5 : 1 | ja |
+| `color.text.muted` | `color.state.selected` | Kennung im ausgewählten Kasten | 5,6 : 1 | 5,8 : 1 | 4,5 : 1 | ja |
+
+Gemessen mit `docs/design/tokens/kontrast.mjs`: 67 Paare, alle erreichen ihr Ziel.
 <!-- ERZEUGT:kontrast ENDE -->
 
 **Probe für Rot-Grün-Schwäche.** Die drei Zustände „in Ordnung“, „zu prüfen“ und „Problem“ sind die klassische Falle. Geprüft am 21.12.2026 an `muster/07-zustaende.html` mit dem Knopf „Ohne Farbe“ (Graustufen): Innerhalb jeder Gruppe von Zuständen unterscheidet sich jeder Zustand von jedem anderen durch die Form seines Zeichens und durch sein Wort. Das Ergebnis hängt damit nicht von einer Farbe ab.
@@ -181,6 +319,14 @@ Die Anwendung bringt kein eigenes Design für den Kontrastmodus mit. Es gilt ein
 ### 4.1 Schriften
 
 <!-- ERZEUGT:schrift START -->
+| Name | Bedeutung | Wert |
+| --- | --- | --- |
+| `font.family.ui` | Schrift der Oberfläche. IBM Plex Sans wird mitgeliefert, der Rest ist Ersatz | IBM Plex Sans, Segoe UI, system-ui, sans-serif |
+| `font.family.mono` | Festbreitenschrift für Kennungen und Code. IBM Plex Mono wird mitgeliefert | IBM Plex Mono, ui-monospace, Menlo, Consolas, monospace |
+| `font.weight.regular` | Fließtext und Werte | 400 |
+| `font.weight.medium` | Titel eines Objekts in einer Zeile, aktiver Reiter, Kopf einer Tabelle | 500 |
+| `font.weight.semibold` | Überschriften und Titel | 600 |
+| `font.size.min` | Kleinste erlaubte Schriftgröße. Nur für Zähler und Marken, nie für Fließtext | 11 px |
 <!-- ERZEUGT:schrift ENDE -->
 
 Beide Schriften werden mit der Anwendung ausgeliefert und nie aus dem Netz geladen (Lizenz in Abschnitt 18). Gebraucht werden sechs Dateien: IBM Plex Sans in Regular (400), Italic (400 kursiv), Medium (500) und SemiBold (600); IBM Plex Mono in Regular (400) und Medium (500). Andere Gewichte gibt es nicht; fett (700) und dünn kommen nicht vor.
@@ -190,6 +336,20 @@ Beide Schriften werden mit der Anwendung ausgeliefert und nie aus dem Netz gelad
 Eine Komponente wählt einen Textstil, nie eine Schriftgröße. Die Zeilenhöhe ist immer eine ganze Zahl.
 
 <!-- ERZEUGT:textstile START -->
+| Name | Wofür | Schrift | Größe / Zeilenhöhe | Gewicht |
+| --- | --- | --- | --- | --- |
+| `text.body` | Grundtext in Tabellen, Feldern, Listen und Menüs | IBM Plex Sans | 13 / 18 | 400 |
+| `text.body-strong` | Hervorgehobener Grundtext, etwa der Name des Projekts | IBM Plex Sans | 13 / 18 | 600 |
+| `text.small` | Kleiner Text: Zusatzangaben, Hinweise unter einem Feld, Beschriftung einer Linie im Graph | IBM Plex Sans | 12 / 16 | 400 |
+| `text.label` | Beschriftung eines Felds | IBM Plex Sans | 12 / 16 | 400 |
+| `text.table-header` | Kopf einer Tabellenspalte | IBM Plex Sans | 12 / 16 | 500 |
+| `text.section-title` | Überschrift eines Abschnitts, etwa im Inspector | IBM Plex Sans | 13 / 18 | 600 |
+| `text.object-title` | Titel des gewählten Objekts im Kopf des Inspectors | IBM Plex Sans | 16 / 22 | 600 |
+| `text.dialog-title` | Titel eines Dialogs | IBM Plex Sans | 14 / 20 | 600 |
+| `text.key` | Kennung eines Objekts, etwa EL-003 | IBM Plex Mono | 12 / 16 | 400 |
+| `text.code` | Code und Wortlaut eines fehlerhaften Werts | IBM Plex Mono | 12 / 18 | 400 |
+| `text.badge` | Zähler und Marken. Kleinste Schrift | IBM Plex Sans | 11 / 14 | 500 |
+| `text.graph-lod-title` | Titel im Kasten bei kleiner Zoomstufe. Groß, damit er verkleinert lesbar bleibt | IBM Plex Sans | 22 / 24 | 600 |
 <!-- ERZEUGT:textstile ENDE -->
 
 ### 4.3 Regeln
@@ -211,6 +371,16 @@ Eine Komponente wählt einen Textstil, nie eine Schriftgröße. Die Zeilenhöhe 
 Acht Stufen. Andere Abstände gibt es nicht.
 
 <!-- ERZEUGT:abstaende START -->
+| Name | Bedeutung | Wert |
+| --- | --- | --- |
+| `space.1` | Abstand zwischen eng zusammengehörigen Teilen, etwa Symbol und Zahl | 2 px |
+| `space.2` | Innenabstand kleiner Bausteine | 4 px |
+| `space.3` | Abstand zwischen Symbol und Text | 6 px |
+| `space.4` | Üblicher Innenabstand links und rechts | 8 px |
+| `space.5` | Innenabstand von Leisten und Abschnitten | 12 px |
+| `space.6` | Abstand zwischen Gruppen | 16 px |
+| `space.7` | Abstand zwischen Abschnitten eines Dialogs | 24 px |
+| `space.8` | Größter Abstand, etwa um einen leeren Zustand | 32 px |
 <!-- ERZEUGT:abstaende ENDE -->
 
 Regeln:
@@ -222,6 +392,76 @@ Regeln:
 ### 5.2 Höhen, Breiten und Größen
 
 <!-- ERZEUGT:masse START -->
+| Name | Bedeutung | Wert |
+| --- | --- | --- |
+| `size.control.sm` | Höhe eines kleinen Bedienelements in einer dichten Zeile | 22 px |
+| `size.control.md` | Höhe eines Bedienelements: Schaltfläche, Eingabefeld, Auswahl | 26 px |
+| `size.row.md` | Höhe einer Zeile in Listen: Navigation, Baum, Menü, Inspector, Befunde | 26 px |
+| `size.table.row-height` | Höhe einer Tabellenzeile. Fest, damit lange Tabellen flüssig blättern | 26 px |
+| `size.table.header-height` | Höhe des Tabellenkopfs | 28 px |
+| `size.table.column-width` | Breite einer Spalte, wenn nichts gespeichert ist | 160 px |
+| `size.table.column-min-width` | Kleinste Breite einer Spalte | 56 px |
+| `size.table.group-indent` | Einzug der Zeilen unter einer Gruppe | 24 px |
+| `size.topbar.height` | Höhe der oberen Leiste | 40 px |
+| `size.topbar.inset-mac` | Freier Platz links in der oberen Leiste für die Fensterknöpfe von macOS | 76 px |
+| `size.topbar.inset-windows` | Freier Platz rechts in der oberen Leiste für die Fensterknöpfe von Windows | 138 px |
+| `size.topbar.command-width` | Größte Breite des Felds „Suche und Befehle“ | 400 px |
+| `size.tab.height` | Höhe eines Reiters der Arbeitsfläche | 32 px |
+| `size.tab.min-width` | Kleinste Breite eines Reiters | 96 px |
+| `size.tab.max-width` | Größte Breite eines Reiters | 220 px |
+| `size.viewbar.height` | Höhe der Kopfzeile einer Ansicht | 36 px |
+| `size.section.header-height` | Höhe des Kopfs eines Abschnitts | 28 px |
+| `size.review.collapsed-height` | Höhe der zugeklappten Prüfleiste | 28 px |
+| `size.review.default-height` | Höhe der aufgeklappten Prüfleiste, wenn nichts gespeichert ist | 156 px |
+| `size.review.min-height` | Kleinste Höhe der aufgeklappten Prüfleiste | 96 px |
+| `size.review.level-width` | Breite der Spalte mit Zeichen und Wort der Stufe in der Prüfleiste | 104 px |
+| `size.review.ref-width` | Breite der Spalte mit dem Objekt-Verweis in der Prüfleiste | 240 px |
+| `size.nav.width` | Breite der Navigation | 196 px |
+| `size.nav.collapsed-width` | Breite der zugeklappten Navigation, nur Symbole | 44 px |
+| `size.inspector.width` | Breite der rechten Leiste, wenn nichts gespeichert ist | 332 px |
+| `size.inspector.min-width` | Kleinste Breite der rechten Leiste | 280 px |
+| `size.inspector.max-width` | Größte Breite der rechten Leiste | 560 px |
+| `size.inspector.label-width` | Breite der Beschriftung links neben einem Wert im Inspector | 108 px |
+| `size.icon.md` | Größe eines Symbols. Symbole werden nie kleiner und nie in Zwischengrößen gezeichnet | 16 px |
+| `size.icon.lg` | Größe eines Symbols in leeren Zuständen. Nur 16 und 32 ergeben Striche in ganzen Bildpunkten | 32 px |
+| `size.hit-target.min` | Kleinste Klickfläche, in beiden Richtungen | 24 px |
+| `size.window.min-width` | Kleinste Breite des Fensters | 1024 px |
+| `size.window.min-height` | Kleinste Höhe des Fensters | 640 px |
+| `size.window.default-width` | Breite des Fensters beim ersten Start | 1440 px |
+| `size.window.default-height` | Höhe des Fensters beim ersten Start | 900 px |
+| `size.dialog.width-sm` | Breite eines Bestätigungsdialogs | 400 px |
+| `size.dialog.width-md` | Breite eines Dialogs mit Formular | 560 px |
+| `size.handle.width` | Breite der Greiffläche zwischen zwei Leisten | 5 px |
+| `size.menu.min-width` | Kleinste Breite eines Menüs | 200 px |
+| `size.menu.max-width` | Größte Breite eines Menüs | 360 px |
+| `size.switch.width` | Breite eines Schalters | 28 px |
+| `size.switch.height` | Höhe eines Schalters | 16 px |
+| `size.switch.thumb` | Kantenlänge des Griffs im Schalter | 10 px |
+| `size.checkbox.size` | Kantenlänge eines Kontrollkästchens | 16 px |
+| `size.tag.height` | Höhe eines Etiketts | 18 px |
+| `size.field.min-height-multiline` | Kleinste Höhe eines mehrzeiligen Felds: drei Zeilen | 62 px |
+| `size.field.unit-width` | Breite der Einheit an einem Feld für Größe mit Einheit | 64 px |
+| `size.scrollbar.width` | Breite der Spur eines Rollbalkens | 10 px |
+| `size.scrollbar.thumb` | Breite des Griffs im Rollbalken | 6 px |
+| `size.scrollbar.thumb-min-length` | Kleinste Länge des Griffs | 24 px |
+| `size.progress.height` | Höhe des Fortschrittsbalkens | 4 px |
+| `size.popover.width` | Breite eines Popovers, wenn der Inhalt nichts anderes verlangt | 280 px |
+| `size.banner.min-height` | Kleinste Höhe eines Hinweisbands | 32 px |
+| `size.tree.indent` | Einzug je Ebene im Strukturbaum | 16 px |
+| `size.editor.min-height` | Kleinste Höhe des Texteditors für Markdown: fünf Zeilen | 98 px |
+| `size.palette.width` | Breite der Befehlspalette | 560 px |
+| `size.palette.input-height` | Höhe der Eingabezeile der Befehlspalette | 40 px |
+| `size.palette.max-list-height` | Größte Höhe der Liste: dreizehn Zeilen | 338 px |
+| `size.toast.min-width` | Kleinste Breite einer Meldung | 280 px |
+| `size.toast.max-width` | Größte Breite einer Meldung | 440 px |
+| `size.board.card-width` | Breite einer Karte und einer Spalte im Board | 240 px |
+| `size.board.column-gap` | Abstand zwischen zwei Spalten im Board | 12 px |
+| `size.timeline.bar-height` | Höhe eines Balkens der Zeitachse | 18 px |
+| `size.timeline.row-height` | Höhe einer Zeile der Zeitachse | 26 px |
+| `size.timeline.milestone` | Kantenlänge der Raute eines Meilensteins | 12 px |
+| `size.timeline.day-width` | Breite eines Tages bei der Vorgabe-Zoomstufe | 24 px |
+| `size.workspace.min-width` | Kleinste Breite der Arbeitsfläche. Wird das Fenster schmaler, gibt zuerst die rechte Leiste Breite ab | 480 px |
+| `size.form.max-width` | Größte Breite des Inhalts einer Einstellungs-Seite und eines Formulars in der Arbeitsfläche | 640 px |
 <!-- ERZEUGT:masse ENDE -->
 
 Regeln:
@@ -233,6 +473,23 @@ Regeln:
 ### 5.3 Rundung, Rahmen, Erhöhung, Ebenen
 
 <!-- ERZEUGT:formen START -->
+| Name | Bedeutung | Wert |
+| --- | --- | --- |
+| `radius.none` | Fenster, Leisten, Zeilen | 0 px |
+| `radius.sm` | Bedienelemente, Kästen im Graph, Marken | 2 px |
+| `radius.md` | Menü, Popover, Dialog, Meldung | 4 px |
+| `border.width.thin` | Jede Linie und jeder Rahmen | 1 px |
+| `border.width.thick` | Fokusring, Markierung des aktiven Reiters und der aktiven Zeile | 2 px |
+| `shadow.menu` | Menü, Popover und Objektauswahl. Dazu immer ein Rahmen, weil der Schatten im Kontrastmodus entfällt | 0 4 12 0 `#0e1012`, 16 % deckend |
+| `shadow.dialog` | Dialog, Befehlspalette und Meldung. Dazu immer ein Rahmen | 0 12 32 0 `#0e1012`, 24 % deckend |
+| `z.base` | Inhalt | 0 |
+| `z.sticky` | Feststehender Tabellenkopf | 10 |
+| `z.panel` | Leisten und ihre Greifflächen | 20 |
+| `z.popover` | Popover | 100 |
+| `z.menu` | Menü und Kontextmenü | 110 |
+| `z.dialog` | Dialog samt Abdunklung | 200 |
+| `z.toast` | Meldung, die von selbst verschwindet | 300 |
+| `z.tooltip` | Tooltip | 400 |
 <!-- ERZEUGT:formen ENDE -->
 
 Regeln:
@@ -742,6 +999,35 @@ Eine gesetzte Bedingung eines Filters: Feld (zurückgenommen), Bedingung (zurüc
 Gebaut mit React Flow (`@xyflow/react`). Jeder Kasten und jede Linie ist eine eigene Komponente; von React Flow wird nur die Grund-Stilvorlage geladen (`base.css`), seine Stellgrößen (`--xy-…`) werden aus den benannten Werten gesetzt. Alle Muster: `muster/03-systemgraph.html`. Werte nur für den Graph:
 
 <!-- ERZEUGT:graph START -->
+| Name | Bedeutung | Wert |
+| --- | --- | --- |
+| `graph.node.width` | Breite eines Kastens, auch eines zugeklappten Subsystems | 180 px |
+| `graph.node.height` | Höhe eines Kastens, auch eines zugeklappten Subsystems | 56 px |
+| `graph.node.status-bar` | Breite der farbigen Kante links am Kasten bei „zu prüfen“ und „Problem“ | 4 px |
+| `graph.node.stack-offset` | Versatz der zweiten Kontur an einem zugeklappten Subsystem | 4 px |
+| `graph.node.layer-height` | Höhe eines Knotens der Ebenen „Funktionen“ und „Anforderungen“ | 26 px |
+| `graph.node.layer-width` | Breite eines Knotens der Ebenen „Funktionen“ und „Anforderungen“ | 240 px |
+| `graph.subsystem.header-height` | Höhe der Kopfzeile eines Subsystems | 28 px |
+| `graph.subsystem.padding` | Abstand zwischen dem Rand eines Subsystems und seinen Unterelementen | 16 px |
+| `graph.grid.step` | Schrittweite des Fangrasters | 8 px |
+| `graph.grid.dot-gap` | Abstand der Rasterpunkte auf der Zeichenfläche | 16 px |
+| `graph.lod.zoom-threshold` | Unterhalb dieser Zoomstufe zeigt ein Kasten nur Rahmen, Titel und Zustand | 0,5 |
+| `graph.lod.status-bar` | Breite der farbigen Kante bei kleiner Zoomstufe | 10 px |
+| `graph.junction.size` | Durchmesser eines Knotenpunkts | 9 px |
+| `graph.edge.width` | Strichstärke einer Linie | 1 px |
+| `graph.edge.width-power` | Strichstärke einer Linie der Art Energie | 3 px |
+| `graph.edge.width-merged` | Außenbreite einer zusammengefassten Linie | 7 px |
+| `graph.edge.width-merged-inner` | Breite des hellen Kerns einer zusammengefassten Linie | 5 px |
+| `graph.edge.style.data` | Schnittstelle der Art Daten: durchgezogen, dünn | durchgezogen |
+| `graph.edge.style.power` | Schnittstelle der Art Energie: durchgezogen, dick | durchgezogen |
+| `graph.edge.style.electrical` | Schnittstelle der Art elektrisch: gestrichelt | Strich und Lücke: 7 3 |
+| `graph.edge.style.mechanical` | Schnittstelle der Art mechanisch: Strich-Punkt | Strich und Lücke: 11 3 2 3 |
+| `graph.edge.style.relation` | Jede andere Beziehung: gepunktet, mit Pfeil | Strich und Lücke: 2 3 |
+| `graph.edge.style.connecting` | Linie, die beim Verbinden am Zeiger hängt: gestrichelt, in der Akzentfarbe | Strich und Lücke: 4 3 |
+| `graph.edge.width-selected` | Strichstärke einer ausgewählten Linie | 2 px |
+| `graph.edge.label-max-width` | Größte Breite der Beschriftung einer Linie; längerer Text wird gekürzt | 140 px |
+| `graph.handle.size` | Kantenlänge eines Anschlusspunkts | 7 px |
+| `graph.search.dim-opacity` | Deckkraft der Knoten und Linien, die bei der Suche im Graph kein Treffer sind | 0,35 |
 <!-- ERZEUGT:graph ENDE -->
 
 ### 9.1 Zeichenfläche
@@ -1003,3 +1289,841 @@ Die Prüfleiste heißt in der Oberfläche „Review“. Sie zeigt Befunde: was a
 - **Muster:** `muster/06-meldungen.html#befund`, `muster/01-fenster.html#pruefleiste`; Vorlage `.finding-row`, `.count`.
 
 Prüfmarkierungen bestätigen, Probleme und der Stand der Synchronisation kommen später in diese Leiste: Abschnitt 20.
+
+## 13. Zustände
+
+Jeder Zustand, den das Konzept im Abschnitt „Zustände, die sichtbar sein müssen“ verlangt, dazu die der Stufe v0.1a. Jeder Zustand erscheint als Statusanzeige (Zeichen und Wort, Abschnitt 8.6), wo nichts anderes steht. „Ton“ ist einer der vier Töne aus Abschnitt 3.3; das Zeichen und das Wort haben die Farbe `color.tone.<ton>.fg`. „Symbol“ ist der Schlüssel in `symbole.json`. Der englische Text steht in der Textsammlung; „Bezeichner“ ist der feste Name in den Dateien, wo es einen gibt. Muster für alle: `muster/07-zustaende.html#zustaende`.
+
+| Gruppe | Zustand | Bezeichner | Englischer Text | Ton | Symbol | Merkmal ohne Farbe | Erscheint in | Für |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Befund | Hinweis | `info` | Note | neutral | `info` | Kreis mit i | Prüfleiste | v0.1a |
+| Befund | Warnung | `warning` | Warning | attention | `warning` | Dreieck mit Ausrufezeichen | Prüfleiste | v0.1a |
+| Befund | Problem | `problem` | Problem | negative | `problem` | gefüllter Kreis mit Kreuz | Prüfleiste | v0.1a |
+| Anforderung, Bearbeitungsstand | Entwurf | `draft` | Draft | neutral | `draft` | gestrichelter Kreis | Tabelle, Inspector, Suche | v0.1a |
+| Anforderung, Bearbeitungsstand | freigegeben | `approved` | Approved | neutral | `check` | Haken ohne Kreis | Tabelle, Inspector, Suche | v0.1a |
+| Art einer Schnittstelle | Daten | `data` | Data | Linie in `color.graph.edge` | – | dünne durchgezogene Linie | Graph; als Text im Inspector und in der Tabelle | v0.1a |
+| Art einer Schnittstelle | elektrisch | `electrical` | Electrical | wie Daten | – | gestrichelte Linie | wie Daten | v0.1a |
+| Art einer Schnittstelle | Energie | `power` | Power | wie Daten | – | dicke Linie | wie Daten | v0.1a |
+| Art einer Schnittstelle | mechanisch | `mechanical` | Mechanical | wie Daten | – | Strich-Punkt-Linie | wie Daten | v0.1a |
+| Element | noch nicht eingeordnet | berechnet | Not placed | neutral | `unplaced` | Raute mit Strich; im Graph gestrichelter Rahmen; im Baum eigene Gruppe | Graph, Baum, Tabelle; dazu ein Befund „Warning“ | v0.1a |
+| Schnittstelle | weniger als zwei Enden | berechnet | Incomplete | attention | `warning` | Dreieck; im Graph endet die Linie in einem hohlen Ring | Graph, Inspector; dazu ein Befund „Warning“ | v0.1a |
+| Feld | fehlerhaft in der Datei | – | Invalid value | negative | `problem` | roter Rahmen mit Zeichen; der Wortlaut steht in Festbreitenschrift | Inspector; dazu ein Befund | v0.1a |
+| Feld | Eingabe abgelehnt | – | (der Satz mit dem Grund) | negative | `problem` | Rahmen, Zeichen und ein Satz unter dem Feld | Feld, Zelle | v0.1a |
+| Feld | schreibgeschützt | – | (Tooltip) Read-only | neutral | `locked` | Schloss | Feld, Inspector | v0.1a |
+| Datei des Projekts | Zeile beschädigt | – | Damaged line | negative | `problem` | Befund der Stufe „Problem“ | Prüfleiste | v0.1a |
+| Projekt | nicht zu öffnen | – | Can’t open | negative | `problem` | gefüllter Kreis mit Kreuz und der Grund als Satz | Liste der Projekte | v0.1a |
+| Linie | einzelne Verknüpfung | – | – | `color.graph.edge` | – | einfache Linie | Graph | v0.1a |
+| Linie | zusammengefasst | – | (die Zahl) | `color.graph.edge` | – | Doppellinie mit Zahl im Kästchen | Graph | v0.1a |
+| Verknüpfungen | Objekte ausgeblendeter Module | – | 2 hidden | neutral | `view` | Auge mit Zahl | Inspector | v0.1a |
+| Bedienung | ausgewählt | – | – | `color.state.selected` und `color.accent.default` | – | Kante oder Rahmen in doppelter Stärke | überall | v0.1a |
+| Bedienung | eingeschaltet | – | – | `color.accent.soft` | – | Rahmen; bei Menüpunkten ein Haken | Schaltflächen, Menü | v0.1a |
+| Element | in Ordnung | berechnet | OK | positive | `ok` | Kreis mit Haken; keine Kante | Graph, Tabelle, Inspector | v0.2 |
+| Element | zu prüfen | berechnet | To review | attention | `review` | Raute mit Fragezeichen; im Graph Kante links | Graph, Tabelle, Inspector | v0.2 |
+| Element | Problem | berechnet | Problem | negative | `problem` | gefüllter Kreis mit Kreuz; im Graph Kante links | Graph, Tabelle, Inspector | v0.2 |
+| Anforderung, Erfüllung | erfüllt | berechnet | Met | positive | `ok` | Kreis mit Haken | Tabelle, Inspector, Ebene im Graph | v0.2 |
+| Anforderung, Erfüllung | nicht erfüllt | berechnet | Not met | negative | `problem` | gefüllter Kreis mit Kreuz | wie zuvor | v0.2 |
+| Anforderung, Erfüllung | zu prüfen | berechnet | To review | attention | `review` | Raute mit Fragezeichen | wie zuvor | v0.2 |
+| Verknüpfung | Prüfmarkierung gesetzt | – | To review | attention | `review` | Raute mit Fragezeichen an der Verknüpfung | Inspector, Prüfleiste, Linie im Graph | v0.2 |
+| Testfall | bestanden | – | Passed | positive | `ok` | Kreis mit Haken | Tabelle, Inspector | v0.2 |
+| Testfall | nicht bestanden | – | Failed | negative | `problem` | gefüllter Kreis mit Kreuz | Tabelle, Inspector | v0.2 |
+| Testfall | veraltet | – | Outdated | attention | `stale` | Uhr | Tabelle, Inspector | v0.2 |
+| Testlauf | nicht reproduzierbar | – | Not reproducible | attention | `not-reproducible` | aufgetrennte Kette | Tabelle, Inspector | v0.2 |
+| Issue, Schwere | blockierend | `blocking` | Blocking | negative | `severity-blocking` | gefüllter Kreis mit Ausrufezeichen | Tabelle, Board, Inspector | v0.3 |
+| Issue, Schwere | hoch | `high` | High | attention | `severity-high` | Pfeil nach oben | wie zuvor | v0.3 |
+| Issue, Schwere | niedrig | `low` | Low | neutral | `severity-low` | Pfeil nach unten | wie zuvor | v0.3 |
+| Issue, Stand | offen | `open` | Open | neutral | `issue-open` | leerer Kreis | Tabelle, Board, Inspector | v0.3 |
+| Issue, Stand | in Arbeit | `in-progress` | In progress | neutral | `in-progress` | teilweise gefüllter Kreis | wie zuvor | v0.3 |
+| Issue, Stand | gelöst | `resolved` | Resolved | positive | `ok` | Kreis mit Haken | wie zuvor | v0.3 |
+| Aufgabe, Meilenstein | überfällig | berechnet | Overdue | negative | `problem` | Zeichen am Datum; im Balken roter Rahmen | Board, Zeitachse | v0.3 |
+| Herkunft | von der KI vorgeschlagen | `origin` | Suggested by AI | neutral | `ai` | Zeichen „AI“ im Rahmen | Kasten, Zeile, Inspector | v0.6 |
+| Herkunft | importiert und schreibgeschützt | `origin` | Imported, read-only | neutral | `imported`, `locked` | Dokument mit Pfeil und Schloss | Kasten, Zeile, Inspector | v0.5 |
+| Datei | geändert seit dem letzten Sichern | – | Changed | neutral | `changed` | gefüllter Punkt | Zeile der Datei, obere Leiste | v0.1c |
+| Datei | liegt auf dem Rechner | – | On this computer | neutral | `on-computer` | Rechner | Zeile der Datei | v0.1b |
+| Datei | liegt nur bei GitHub | – | Only on GitHub | neutral | `on-github` | Wolke | Zeile der Datei | v0.1b |
+| Projekt | gesichert und hochgeladen | – | Saved | positive | `ok` | Kreis mit Haken | obere Leiste | v0.1c |
+| Projekt | wird gesichert | – | Saving… | neutral | Wartezeichen | drehender Ring und Wort | obere Leiste | v0.1c |
+| Projekt | wartet auf Verbindung | – | Waiting for connection | neutral | `offline` | durchgestrichene Wolke | obere Leiste | v0.1c |
+| Projekt | Konflikt | – | Conflict | negative | `conflict` | zwei Spalten nebeneinander | obere Leiste, Prüfleiste | v0.1c |
+| Variante | gilt für alle | – | – | – | – | nichts | – | v0.4 |
+| Variante | gilt nur für bestimmte | `variants` | Only in: ‹Name der Variante› | neutral | `variant` | Verzweigung, dazu der Name | Kasten, Zeile, Inspector | v0.4 |
+| Änderung | hinzugefügt | – | Added | `color.change.added.*` | Zeichen `+` | Pluszeichen vor dem Text | Änderungsübersicht | v0.1c |
+| Änderung | geändert | – | Changed | `color.change.changed.*` | Zeichen `~` | Tilde vor dem Text | Änderungsübersicht | v0.1c |
+| Änderung | entfernt | – | Removed | `color.change.removed.*` | Zeichen `−` | Minuszeichen, Text durchgestrichen | Änderungsübersicht | v0.1c |
+
+Regeln:
+
+1. **Ein Zustand, eine Form.** Derselbe Zustand sieht in Graph, Tabelle, Inspector und Prüfleiste gleich aus: dasselbe Zeichen, dasselbe Wort, derselbe Ton.
+2. **Leise, wenn alles gut ist.** „In Ordnung“ bekommt im Graph nur das Zeichen, keine Kante und keine Fläche. Farbe im Graph heißt immer: hinsehen.
+3. **Im Kasten des Graphen** steht das Zeichen eines Zustands rechts in Zeile 1; die Zeichen für Herkunft und Variante stehen rechts in Zeile 2, in der Reihenfolge KI, importiert, Variante. Jedes hat einen Tooltip mit dem englischen Text.
+4. **Schlechtester Zustand.** Ein zugeklapptes Subsystem zeigt den schlechtesten Zustand seiner Unterelemente: Problem vor „zu prüfen“ vor „in Ordnung“.
+5. **Neuer Zustand in einer späteren Stufe:** einer der vier Töne, ein eigenes Zeichen, das sich in der Form von den anderen seiner Gruppe unterscheidet, ein Wort. Er wird in diese Tabelle eingetragen und an `muster/07-zustaende.html` mit dem Knopf „Ohne Farbe“ geprüft.
+6. Die Zeichen der Stufen v0.4 bis v0.6 (KI, importiert, Variante) haben ein Muster im Kasten (`muster/03-systemgraph.html#kasten`), sind dort aber noch nicht im Zusammenspiel mit allem anderen erprobt; die Stufe zeigt sie dem Nutzer in ihrer Skizze.
+
+## 14. Tastatur und Fokus
+
+### 14.1 Fokus
+
+Der Fokus sieht an jedem Baustein gleich aus: eine `outline` von `border.width.thick` in `color.state.focus`. Bei freistehenden Bausteinen (Schaltfläche, Kästchen, Kasten im Graph) liegt er außen mit `border.width.thin` Abstand; bei Zeilen, Zellen und Reitern innen. Beim Eingabefeld färbt sich zusätzlich der Rahmen. Der Ring erscheint nur, wenn mit der Tastatur bedient wird (`:focus-visible`), nicht nach einem Klick. Er wird nie abgeschaltet und nie durch eine bloße Farbänderung ersetzt. Vorlage: Abschnitt „Fokus“ in `muster/bausteine.css`; gezeigt an jedem Muster.
+
+### 14.2 Wechsel zwischen den Zonen
+
+1. Das Fenster hat fünf Zonen in dieser Reihenfolge: obere Leiste, Navigation, Arbeitsfläche (Zeile der Reiter, dann die Ansicht), rechte Leiste, Prüfleiste. `F6` springt zur nächsten Zone, `⇧F6` zur vorigen. Eingeklappte Zonen werden übersprungen.
+2. In einer Zone geht `⇥` von Bedienelement zu Bedienelement. Eine Liste, eine Tabelle, ein Baum, der Graph, eine Reihe von Reitern und ein Menü sind **ein** Halt für `⇥`; darin bewegen die Pfeiltasten.
+3. Jede Zone merkt sich, wo ihr Fokus war, und nimmt ihn dort wieder auf.
+4. Auswahl und Fokus sind zwei Dinge: Was ausgewählt ist, bleibt ausgewählt, wenn der Fokus die Zone verlässt; es wechselt dann von `color.state.selected` zu `color.state.selected-inactive`.
+5. Was sich öffnet (Menü, Popover, Dialog, Befehlspalette), bekommt den Fokus und gibt ihn beim Schließen dorthin zurück, wo er war.
+6. `Esc` tut das Erste, das zutrifft: das oberste Geöffnete schließen; eine Eingabe verwerfen; im Graph die Auswahl aufheben; aus rechter Leiste oder Prüfleiste zurück in die Ansicht.
+7. Wird ein Reiter aktiv, geht der Fokus in seine Ansicht. Wird ein Objekt mit „Open“ gezeigt, geht der Fokus in den Inspector.
+
+### 14.3 Regel für Mac und Windows
+
+1. Die Haupttaste ist am Mac `⌘`, unter Windows `Ctrl`. Wo die Tabelle unten nur die Fassung für den Mac nennt, gilt unter Windows dasselbe mit `Ctrl` statt `⌘`, `Alt` statt `⌥` und `Shift` statt `⇧`.
+2. Angezeigt wird ein Kürzel im Tooltip des Bedienelements, rechts im Menü und in der Befehlspalette, in der Schreibweise des Systems (Abschnitt 2.5).
+3. Kürzel mit Buchstaben gelten für die Taste, nicht für das Zeichen der Tastaturbelegung; `⇧1` meint die Taste 1 der oberen Reihe.
+4. In einem Eingabefeld gelten die Kürzel des Felds (Ausschneiden, Kopieren, Einfügen, alles markieren, Rückgängig im Text). Kürzel ohne Haupttaste (`F2`, `⌫`, `⇧1`, Pfeile) wirken dort nicht auf Objekte.
+5. Kürzel aus `Ctrl+Alt` plus Buchstabe gibt es nicht, weil das unter Windows der Taste AltGr entspricht.
+6. In v0.1a kann der Nutzer Kürzel nicht umbelegen.
+
+### 14.4 Kürzel der Stufe v0.1a
+
+| Aktion | Mac | Windows | Gilt wo |
+| --- | --- | --- | --- |
+| Suche und Befehle öffnen | `⌘K` | `Ctrl+K` | überall |
+| Rückgängig | `⌘Z` | `Ctrl+Z` | überall; im Eingabefeld für den Text |
+| Wiederholen | `⇧⌘Z` | `Ctrl+Y`, `Ctrl+Shift+Z` | überall |
+| Neues Element (Schnell-Anlegen) | `⌘N` | `Ctrl+N` | überall; legt in der aktiven Ansicht an: im Graph im ausgewählten Kasten, in der Tabelle als neue Zeile, sonst nicht eingeordnet, und setzt die Schreibmarke in den Titel |
+| Bereich an Stelle 1 bis 9 der Navigation (v0.1a: Projects, System, Engineering, History) | `⌘1` … `⌘9` | `Ctrl+1` … `Ctrl+9` | überall |
+| Navigation ein und aus | `⌘B` | `Ctrl+B` | überall |
+| Rechte Leiste ein und aus | `⇧⌘B` | `Ctrl+Shift+B` | überall |
+| Prüfleiste auf und zu | `⌘J` | `Ctrl+J` | überall |
+| Nächste, vorige Zone | `F6`, `⇧F6` | `F6`, `Shift+F6` | überall |
+| Nächster, voriger Reiter | `⌃⇥`, `⌃⇧⇥` | `Ctrl+Tab`, `Ctrl+Shift+Tab` | überall |
+| Reiter schließen | `⌘W` | `Ctrl+W` | überall |
+| Einstellungen | `⌘,` | `Ctrl+,` | überall |
+| Projekt wechseln (öffnet „Projects“) | `⌘O` | `Ctrl+O` | überall |
+| Öffnen (im Inspector zeigen) | `↵` | `Enter` | Objekt mit Fokus in Graph, Tabelle, Baum, Suche, Prüfleiste |
+| Umbenennen | `F2` | `F2` | Objekt mit Fokus |
+| Löschen | `⌫`, `⌦` | `Delete` | ausgewählte Objekte und Verknüpfungen |
+| Verknüpfen | `⌘L` | `Ctrl+L` | ausgewähltes Objekt |
+| Im Graph zeigen | `⌘G` | `Ctrl+G` | ausgewähltes Objekt; in der Suche `⌘↵` |
+| Kontextmenü | `⇧F10` | `Shift+F10`, Menü-Taste | Objekt mit Fokus |
+| Alles auswählen | `⌘A` | `Ctrl+A` | Tabelle, Baum, Graph |
+| In der Ansicht suchen | `⌘F` | `Ctrl+F` | Graph, Tabelle |
+| Abbrechen, Schließen | `Esc` | `Esc` | Abschnitt 14.2, Regel 6 |
+| **Graph** | | | |
+| Vergrößern, Verkleinern | `⌘+`, `⌘−` | `Ctrl++`, `Ctrl+−` | Graph mit Fokus |
+| Zoom 100 % | `⌘0` | `Ctrl+0` | Graph |
+| Alles zeigen | `⇧1` | `Shift+1` | Graph |
+| Auswahl zeigen | `⇧2` | `Shift+2` | Graph |
+| Automatisch anordnen | `⇧⌘L` | `Ctrl+Shift+L` | Graph |
+| Subsystem aufklappen, zuklappen | `⌥→`, `⌥←` | `Alt+Right`, `Alt+Left` | ausgewähltes Subsystem |
+| Nächster, voriger Kasten | `⇥`, `⇧⇥` | `Tab`, `Shift+Tab` | Graph; `↵` oder Leertaste wählt aus |
+| Ausgewählte Kästen verschieben | Pfeiltasten: ein Rasterschritt; mit `⇧` vier | ebenso | Graph. React Flow bringt das mit |
+| Ansicht verschieben | Leertaste plus Ziehen, mittlere Maustaste, Rollen | ebenso | Graph |
+| Mehrere auswählen | `⇧` plus Klick; `⇧` plus Ziehen auf freier Fläche | ebenso | Graph |
+| **Tabelle** | | | |
+| Zelle wechseln | Pfeiltasten | ebenso | Tabelle |
+| Erste, letzte Zelle der Zeile | `Home`, `End` (Mac: `Fn←`, `Fn→`) | `Home`, `End` | Tabelle |
+| Erste, letzte Zeile | `⌘↑`, `⌘↓` | `Ctrl+Home`, `Ctrl+End` | Tabelle |
+| Seite hoch, runter | `Page Up`, `Page Down` | ebenso | Tabelle |
+| Auswahl erweitern | `⇧↑`, `⇧↓` | `Shift+Up`, `Shift+Down` | Tabelle, Baum |
+| Zelle bearbeiten | `F2`, oder einfach tippen (ersetzt den Wert) | ebenso | Zelle mit Fokus |
+| Eingabe übernehmen | `↵` (weiter in die Zeile darunter), `⇥` (weiter nach rechts), `⇧⇥` (nach links) | ebenso | Zelle wird bearbeitet |
+| Eingabe verwerfen | `Esc` | `Esc` | Zelle wird bearbeitet |
+| Gruppe auf, zu | `→`, `←` | ebenso | Zeile einer Gruppe |
+| **Baum** | | | |
+| Zeile wechseln | `↑`, `↓` | ebenso | Baum |
+| Aufklappen oder zum ersten Unterelement; zuklappen oder zum übergeordneten | `→`; `←` | ebenso | Baum |
+| **Inspector** | | | |
+| Feld wechseln | `⇥`, `⇧⇥` | ebenso | Inspector |
+| Wert bearbeiten | `↵` oder Leertaste | ebenso | Wert mit Fokus |
+| Übernehmen | `↵`; im mehrzeiligen Feld `⌘↵` | `Enter`; `Ctrl+Enter` | Feld |
+| Verwerfen | `Esc` | `Esc` | Feld |
+| **Befehlspalette, Menü, Dialog** | | | |
+| Bewegen, ausführen, schließen | `↑` `↓`, `↵`, `Esc` | ebenso | Befehlspalette, Menü, Objektauswahl |
+| Ausführende Schaltfläche des Dialogs | `⌘↵` | `Ctrl+Enter` | Dialog |
+| **System** | | | |
+| Beenden; Fenster schließen; Vollbild | `⌘Q`; –; `⌃⌘F` | `Alt+F4`; `Alt+F4`; `F11` | überall |
+| Menü öffnen | – | `F10` | überall |
+
+`↵` in der Tabelle heißt „Öffnen“, nicht „Bearbeiten“: So tut `↵` an jedem Objekt dasselbe. Bearbeitet wird mit `F2` oder durch Tippen.
+
+### 14.5 Was nie umbelegt wird
+
+Diese Kürzel behalten in jeder Stufe ihre übliche Bedeutung und werden nie für etwas anderes benutzt: `⌘Z`, `⇧⌘Z` und `Ctrl+Y` (Rückgängig, Wiederholen); `⌘X`, `⌘C`, `⌘V`, `⌘A` (Ausschneiden, Kopieren, Einfügen, alles auswählen); `⌘F` (Suchen); `⌘W` (Schließen); `⌘Q`, `⌘H`, `⌘M`, `⌘,` und `⌘Tab` am Mac; `Alt+F4`, `F10`, `F11` und `Alt+Tab` unter Windows; `F2` (Umbenennen), `F6` (nächste Zone), `Esc`, `⇥`, `↵`, Leertaste und die Pfeiltasten. Neue Kürzel späterer Stufen kommen in die Tabelle oben; ein Kürzel, das dort schon steht, bekommt keine zweite Bedeutung.
+
+## 15. Leere Zustände, Warten, Fehler, Meldungen
+
+### 15.1 Welche Nachricht auf welchem Weg
+
+| Was mitgeteilt wird | Wo es erscheint | Baustein |
+| --- | --- | --- |
+| Eine Eingabe in einem Feld wird abgelehnt | am Feld: roter Rahmen, darunter ein Satz | Eingabefeld, Zelle, Zeile im Inspector |
+| Eine Aktion ist ausgeführt, und man sieht ihr Ergebnis nicht ohnehin | Meldung unten rechts, mit „Undo“, wo es geht | Meldung |
+| Eine Aktion ohne Feld wird abgelehnt, etwa Undo oder Umhängen | Meldung unten rechts, mit dem Grund | Meldung, Art Ablehnung |
+| Etwas am Projekt ist unvollständig oder verdächtig | Befund in der Prüfleiste. Nie ein Dialog, nie eine Meldung | Prüfleiste |
+| Ein Zustand, der andauert und die Arbeit betrifft | Hinweisband oben in der Arbeitsfläche | Hinweisband |
+| Etwas wird gelöscht und reißt anderes mit, oder es lässt sich nicht zurücknehmen | Dialog mit Vorschau der Folgen, vor der Aktion | Dialog |
+| Die Anwendung braucht eine Entscheidung, um weiterzumachen | Dialog | Dialog |
+| Es ist noch nichts da | leerer Zustand an der Stelle des Inhalts | leerer Zustand |
+| Es dauert | Wartezeichen an der Stelle des Ergebnisses | Warten |
+
+Muster: `muster/06-meldungen.html#meldung`.
+
+### 15.2 Leere Zustände der Stufe
+
+| Fall | Form | Überschrift | Satz | Aktion |
+| --- | --- | --- | --- | --- |
+| Noch kein Projekt | voll, Symbol `projects` | No projects yet | A project holds everything about one device: its parts, requirements and notes. | Create project (Hauptschaltfläche) |
+| Graph nur mit dem Gerät | Hinweis mittig im äußersten Kasten, ohne Symbol | Only the device so far | Double-click the canvas to add the first element. | – |
+| Leere Tabelle | voll, Symbol des Typs; die Zeile „New …“ bleibt sichtbar | No requirements yet (je Typ: No elements yet, No functions yet, No interfaces yet, No notes yet) | Type a title in the last row to add one. | – |
+| Kein Treffer im Filter | voll, Symbol `filter` | Nothing matches the filter | No element meets all 3 conditions. (Einzahl: „meets the condition“) | Clear filter |
+| Kein Treffer in der Suche | ein Satz in der Liste | – | No results for “gyroscope”. The search covers keys, titles, descriptions and notes. | – |
+| Kein Treffer in der Objektauswahl | ein Satz in der Liste | – | No matching objects. | – |
+| Nichts ausgewählt (Inspector) | kurz | Nothing selected | Select an object to see its properties. | – |
+| Keine Befunde (Prüfleiste) | in der Kopfzeile der Leiste, Zeichen `ok` | Nothing to review | – | – |
+| Keine Verknüpfungen | ein Wort im Abschnitt | – | No links | „Add“ im Kopf des Abschnitts |
+| Keine Notizen | nur die Aktion | – | – | Add note |
+
+Muster: `muster/06-meldungen.html#leer`, `muster/01-fenster.html#fenster`, `muster/05-inspector.html#notizen`.
+
+### 15.3 Fehlerbilder der Stufe
+
+Die Namen in Anführungszeichen sind Beispiele; an ihrer Stelle steht der echte Name.
+
+| Fall | Weg | Text | Aktionen |
+| --- | --- | --- | --- |
+| Befehl abgelehnt, mit Feld | am Feld | der Grund in einem Satz, etwa „Use 40 characters or fewer.“, „Enter a whole number of 1 or more.“, „A title is required.“ | – |
+| Befehl abgelehnt, ohne Feld | Meldung, Art Ablehnung | „Can’t move “Mainboard” into one of its own child elements.“, „The root element can’t be deleted.“ | – |
+| Undo oder Redo abgelehnt | Meldung, Art Ablehnung | „Can’t undo: the title was changed in the meantime.“ Ebenso „Can’t redo: …“. Nach dem Doppelpunkt steht der Grund | – |
+| Löschen eines Elements | Dialog, Rückfrage | Titel „Delete “Mainboard”?“; „This also affects:“ und die Liste „10 child elements“, „64 links“, „11 interfaces that would have fewer than two ends“; die Wahl „Delete the child elements too“ (darunter „All 10 child elements are deleted.“) oder „Keep the child elements“ (darunter „They move up one level, into “Tangara”.“); „You can undo this with one step.“ | Cancel; Delete element (rot) |
+| Löschen ohne Folgen (ein Objekt ohne Unterelemente und ohne Verknüpfungen, eine Verknüpfung, eine Notiz) | kein Dialog; danach eine Meldung | „Deleted “Faceplate”.“ | Undo |
+| Projekt nicht zu öffnen | in der Zeile der Projektliste | Statusanzeige „Can’t open“ und der Grund, etwa „The project file is not valid JSON.“ | Restore backup (öffnet den Dialog „Restore a backup“) |
+| Sicherungskopie einspielen | Dialog | Titel „Restore a backup“; „The current state is saved as a new backup first.“; Liste der Sicherungskopien als Einfachauswahl: Datum, Anlass, Zahl der Objekte | Cancel; Restore backup |
+| Wurzelelement beschädigt und ersetzt | Befund, Stufe Problem | „The line of the root element was damaged. A replacement is in use.“ | Restore backup |
+| Projekt aus einer neueren Version | Dialog, Mitteilung | Titel „This project needs a newer version“; „“Tangara” was saved with a newer version of Platform. Update Platform to open it. Nothing was changed.“ | Close |
+| Änderung von außen erkannt | Hinweisband, Art Hinweis | „This project was changed outside Platform. The newer state is loaded.“ | Dismiss |
+| Ein Schritt wurde nach einer Änderung von außen nicht übernommen | Hinweisband, Art Warnung | „1 of your last 3 changes could not be applied to the newer state.“ | Show details; Dismiss |
+| Schreiben fehlgeschlagen | Hinweisband, Art Problem | „The project file could not be written. Your changes are kept in memory.“ | Try again; Save diagnostics file |
+| Unerwarteter Fehler | Dialog | Titel „Something went wrong“; „Platform ran into an unexpected error. Your project is saved up to your last change.“; „A diagnostics file helps to find the cause. It contains no project content unless you tick the box.“; Kästchen „Include the project content“ | Save diagnostics file; Close |
+| Automatische Anordnung abgebrochen | Hinweisband, Art Hinweis | „Arranging took longer than 5 seconds and was stopped. Collapse some subsystems and try again.“ | Dismiss |
+| Projekt aus der Liste entfernen | Dialog, Rückfrage | Titel „Remove “Tangara” from the list?“; die Wahl „Remove from the list only“ („The project files stay on this computer.“) oder „Move the project files to the trash“ („You can get them back from the trash of your computer.“; Windows: „Recycle Bin“) | Cancel; Remove project |
+| Ansicht löschen | Dialog, Rückfrage | Titel „Delete this view?“; „The view “Electronics only” will be deleted. The objects it shows are not affected.“ | Cancel; Delete view (rot) |
+
+Muster: `muster/06-meldungen.html#meldung`, `#dialog`, `#befund`, `#projektliste`; `muster/03-systemgraph.html#ansicht-kopf`.
+
+### 15.4 Befunde der Stufe
+
+Welche Regel welchen Befund in welcher Stufe meldet, legt der Code fest (`docs/architecture/03-module.md`, Abschnitt 2). Hier stehen Aussehen und Text.
+
+| Befund | Stufe | Verweis | Satz | Aktion |
+| --- | --- | --- | --- | --- |
+| Beschädigte Zeile | Problem | der Name der Datei statt eines Objekts, in `text.key` | „Line 14 of elements.jsonl could not be read. It is kept unchanged and left out of the project.“ | Show in Finder (Windows: Show in File Explorer) |
+| Wurzelelement ersetzt | Problem | das Gerät | „The line of the root element was damaged. A replacement is in use.“ | Restore backup |
+| Fehlerhaftes Feld | Warning | das Objekt | „The field “Quantity” has a value that does not fit. Replace or clear it.“ | Show |
+| Interface mit weniger als zwei Enden | Warning | die Schnittstelle | „This interface has only one end. An interface needs at least two.“ (ohne Ende: „This interface has no ends yet. …“) | Show |
+| Element nicht eingeordnet | Warning | das Element | „Not placed in the structure yet.“ | Show |
+| Unbekanntes Feld | Note | das Objekt | „The field “legacyNote” is unknown to this version. It is kept unchanged.“ | Show |
+
+### 15.5 Rückmeldung nach Undo und Redo
+
+1. Vor dem Ausführen sagt die Anwendung, was zurückgenommen würde: im Tooltip der Knöpfe und im Menü steht „Undo: Rename element“ und „Redo: Rename element“ (Texte je Befehl in Abschnitt 17.6).
+2. Nach dem Ausführen erscheint eine Meldung: „Undid: Rename element“ oder „Redid: Rename element“, ohne Aktion.
+3. Betraf der Schritt etwas, das in der aktiven Ansicht nicht zu sehen ist, wählt die Anwendung das betroffene Objekt aus, wechselt aber nicht von selbst die Ansicht.
+4. Wird Undo oder Redo abgelehnt, sagt die Meldung den Grund (Abschnitt 15.3).
+5. Eine Meldung mit „Undo“ nach einer Aktion nimmt genau diese Aktion zurück, auch wenn danach anderes geschah, solange der Befehl das erlaubt; sonst wird sie abgelehnt wie oben.
+
+## 16. Bewegung
+
+<!-- ERZEUGT:bewegung START -->
+| Name | Bedeutung | Wert |
+| --- | --- | --- |
+| `motion.duration.fast` | Wechsel der Farbe beim Darüberfahren und Drücken | 80 ms |
+| `motion.duration.normal` | Menü, Popover, Auf- und Zuklappen eines Abschnitts | 140 ms |
+| `motion.duration.slow` | Dialog, Ein- und Ausklappen einer Leiste | 220 ms |
+| `motion.duration.spin` | Eine Umdrehung des Wartezeichens | 800 ms |
+| `motion.duration.toast` | So lange bleibt eine Meldung stehen, die von selbst verschwindet | 6000 ms |
+| `motion.easing.standard` | Alles, was erscheint oder sich öffnet | cubic-bezier(0.2, 0, 0, 1) |
+| `motion.easing.exit` | Alles, was verschwindet | cubic-bezier(0.4, 0, 1, 1) |
+| `motion.delay.tooltip` | So lange ruht der Zeiger, bevor ein Tooltip erscheint | 500 ms |
+| `motion.delay.waiting` | So lange wartet die Anwendung, bevor sie ein Wartezeichen zeigt. Kürzere Vorgänge zeigen nichts | 1000 ms |
+<!-- ERZEUGT:bewegung ENDE -->
+
+**Wo sich etwas bewegt:**
+
+| Was | Wie | Dauer |
+| --- | --- | --- |
+| Farbe unter dem Zeiger, beim Drücken, bei Fokus | Farbwechsel | `motion.duration.fast` |
+| Menü, Popover, Tooltip, Befehlspalette, Objektauswahl erscheinen | nur die Deckkraft, von 0 auf 1; kein Gleiten, kein Wachsen | `motion.duration.normal`, `motion.easing.standard` |
+| Dieselben verschwinden | Deckkraft | `motion.duration.fast`, `motion.easing.exit` |
+| Dialog und Abdunklung | Deckkraft | `motion.duration.slow` |
+| Meldung erscheint und verschwindet | Deckkraft | `motion.duration.normal`; sie bleibt `motion.duration.toast` |
+| Abschnitt auf- und zuklappen | Höhe | `motion.duration.normal` |
+| Leiste ein- und ausklappen | Breite oder Höhe | `motion.duration.slow` |
+| Wartezeichen | dreht sich | `motion.duration.spin` je Umdrehung |
+| Ausschnitt des Graphen springt zu einem Objekt | gleitet | `motion.duration.slow` |
+
+**Wo sich nie etwas bewegt:** im Systemgraph (Auf- und Zuklappen, Linien, Kästen; Ausnahme siehe oben); in Tabellen und im Baum (Zeilen erscheinen und verschwinden sofort, auch beim Sortieren und Filtern); beim Wechsel eines Reiters oder einer Ansicht; Text. Es gibt kein Federn, kein Nachschwingen, kein Pulsieren, kein Schimmern, kein Anheben unter dem Zeiger und keine Bewegung, die auf sich aufmerksam machen soll. Bewegung erklärt nur, woher etwas kommt.
+
+**„Bewegung reduzieren“** (Einstellung des Betriebssystems, `prefers-reduced-motion`): Alle Dauern außer dem Farbwechsel werden 0; was erschien, ist sofort da. Der Ausschnitt des Graphen springt. Das Wartezeichen steht still; das Wort daneben sagt weiter, dass gewartet wird. Die Meldung bleibt gleich lang stehen.
+
+## 17. Englische Bezeichnungen
+
+Die Oberfläche ist englisch. Jeder Text steht in `packages/texts`; welchen Schlüssel er dort bekommt, entscheidet der Bau. Die Bezeichner in den Dateien stehen fest (`docs/architecture/01-datenschema.md`); hier stehen nur die angezeigten Texte.
+
+### 17.1 Schreibregeln
+
+1. **Sprache:** amerikanisches Englisch.
+2. **Groß und klein:** Nur das erste Wort und Eigennamen beginnen groß („Save checkpoint“, „New element“, „Project settings“), überall: Schaltflächen, Menüs, Überschriften, Spalten, Reiter. Namen von Objekttypen stehen im Satz klein („Delete element“, „3 elements“). Ausnahmen: die Einträge, die das Betriebssystem stellt, und Namen, die der Nutzer oder das Projekt vergeben hat (Titel, Namen der Phasen).
+3. **Punkt:** Kein Punkt am Ende von Schaltflächen, Menüpunkten, Überschriften, Beschriftungen, Tooltips und Zellen. Ganze Sätze (Meldungen, Hinweise, Befunde, der Satz im leeren Zustand) enden mit Punkt. Kein Ausrufezeichen. Ein Fragezeichen nur im Titel eines Dialogs, der fragt.
+4. **Auslassungspunkte:** das eine Zeichen „…“. Es steht nur für etwas, das gerade läuft („Saving…“, „Arranging…“), und in gekürztem Text. Nicht an Schaltflächen oder Menüpunkten, die einen Dialog öffnen.
+5. **Anführungszeichen und Apostroph:** typografisch. Namen, die der Nutzer vergeben hat, stehen in „“ ”“ („Delete “Mainboard”?“). Der Apostroph ist „’“ („Can’t open“). Kennungen und Namen von Feldern stehen ohne Anführungszeichen.
+6. **Anrede und Ton:** knapp und sachlich. Die Anwendung nennt sich beim Namen („Platform“), nie „we“ oder „I“. „You“ nur, wo es ohne nicht geht. Kein „please“, kein „sorry“, kein „oops“, kein Scherz. Verkürzungen wie „can’t“ sind erlaubt.
+7. **Meldungen:** zuerst, was geschehen ist, dann, was der Nutzer tun kann. Ein oder zwei Sätze. Das betroffene Objekt wird genannt. Keine Schuld, keine Fehlernummer; Einzelheiten stehen in der Diagnosedatei.
+8. **Schaltflächen** nennen die Aktion mit Verb und Gegenstand („Delete element“, „Create project“, „Restore backup“). Nie „OK“, „Yes“, „No“. Abbrechen heißt immer „Cancel“; nur schließen heißt „Close“; ein Hinweisband schließen heißt „Dismiss“.
+9. **Ein Wort je Sache.** Es gelten die Tabellen unten; Synonyme gibt es nicht. Besonders: „Delete“ für alles, was danach im Projekt nicht mehr da ist (Objekt, Verknüpfung, Ansicht). „Remove“ für etwas, das nur aus einer Liste genommen wird und bestehen bleibt (ein Projekt aus der Liste, ein Filter, ein Wert aus einer Mehrfachauswahl). „Create“ und „New“: Der Eintrag zum Anlegen heißt „New element“, die ausführende Schaltfläche im Dialog „Create project“. „Add“ für etwas, das zu einem Objekt hinzukommt (eine Verknüpfung, eine Notiz, ein Filter).
+10. **Zahlen:** immer Ziffern („3 elements“). Einzahl und Mehrzahl stimmen („1 element“, „2 elements“); die Textsammlung hat beide Formen. Dezimalzeichen ist der Punkt („57.4“), Tausender mit Komma („5,000“). Bei der Eingabe gelten Komma und Punkt beide als Dezimalzeichen. Zahlen, die der Nutzer in einen Text geschrieben hat, bleiben, wie sie sind.
+11. **Einheiten:** Leerzeichen zwischen Zahl und Einheit, auch vor dem Prozentzeichen („150 g“, „3.3 V“, „100 %“). Mal ist „×“ („×2“, „57.4 × 101.1 mm“), Minus ist „−“.
+12. **Datum und Zeit:** `2026-12-19` und `2026-12-19 14:05`, Ortszeit, 24 Stunden.
+13. **Kennungen:** in Festbreitenschrift, mit Bindestrich: `EL-003`. Ein Objekt wird als Kennung und Titel genannt. Zwischen zwei Enden steht ein Halbgeviertstrich mit Leerzeichen („Mainboard – Faceplate“).
+14. **Platzhalter** in einem leeren Feld sagen, was man eintragen kann („Add description“), und sind nie die einzige Beschriftung.
+15. **Tooltips** nennen die Aktion und ihr Kürzel, keinen Satz.
+16. **Kürzel:** Schreibweise je System nach Abschnitt 2.5.
+
+### 17.2 Bereiche und Ansichten
+
+| Deutsch im Konzept | Englisch in der Oberfläche | Ansichten darin | Für |
+| --- | --- | --- | --- |
+| Liste der Projekte | Projects | – | v0.1a |
+| Portfolio | Portfolio (ersetzt dann „Projects“) | – | v0.1c |
+| Dashboard | Dashboard | – | v0.3 |
+| System | System | System graph, Structure, Elements, Functions, Interfaces | v0.1a |
+| Engineering | Engineering | Requirements | v0.1a |
+| Planung | Planning | – | v0.3 |
+| Dateien | Files | – | v0.1b |
+| Verlauf | History | Notes | v0.1a |
+| Projekteinstellungen | Project settings | – | v0.1a |
+| App-Einstellungen | Settings | – | v0.1a |
+| Rechte Leiste | Inspector; ab v0.6 dazu Assistant | – | v0.1a |
+| Prüfleiste | Review | – | v0.1a |
+
+Vorgaben für Namen, die die Anwendung selbst vergibt: Die erste Graph-Ansicht eines Projekts heißt „Overview“. Die erste Ansicht einer Tabelle heißt „All elements“, „All functions“, „All interfaces“, „All requirements“, „All notes“. Eine neue Ansicht heißt „New view“, eine neue Schnittstelle „New interface“; beides ist sofort zum Überschreiben markiert.
+
+### 17.3 Objekttypen
+
+| Deutsch im Konzept | Bezeichner in den Dateien | Englisch, Einzahl | Englisch, Mehrzahl | Kürzel | Für |
+| --- | --- | --- | --- | --- | --- |
+| Projekt | `project` | Project | Projects | – | v0.1a |
+| Element | `element` | Element | Elements | EL | v0.1a |
+| Funktion | `function` | Function | Functions | FN | v0.1a |
+| Interface | `interface` | Interface | Interfaces | IF | v0.1a |
+| Anforderung | `requirement` | Requirement | Requirements | REQ | v0.1a |
+| Notiz | `note` | Note | Notes | – | v0.1a |
+| Ansicht | `view` | View | Views | – | v0.1a |
+| Variante | `variant` | Variant | Variants | – | v0.4 |
+| Artefakt | `artifact` | File | Files | – | v0.1b |
+| Testfall | `test-case` | Test case | Test cases | – | v0.2 |
+| Testlauf | `test-run` | Test run | Test runs | – | v0.2 |
+| Aufgabe | `task` | Task | Tasks | – | v0.3 |
+| Meilenstein | `milestone` | Milestone | Milestones | – | v0.3 |
+| Review | `review` | Phase review | Phase reviews | – | v0.3 |
+| Issue | `issue` | Issue | Issues | – | v0.3 |
+| Risiko | `risk` | Risk | Risks | – | v0.3 |
+| Entscheidung | `decision` | Decision | Decisions | – | v0.3 |
+| Logeintrag | `log-entry` | Log entry | Log entries | – | v0.3 |
+| Teil (Kleinteil) | `part` | Part | Parts | – | v0.3 |
+| Baseline | `baseline` | Baseline | Baselines | – | v0.4 |
+
+Für mehrere Objekte verschiedener Typen: „object“, „objects“. Kürzel späterer Typen legt die Architektur fest.
+
+### 17.4 Felder und Auswahlwerte der Stufe v0.1a
+
+Die Reihenfolge der Zeilen je Typ ist die Reihenfolge der Felder im Inspector.
+
+| Wo | Bezeichner | Englischer Text | Auswahlwerte: Bezeichner → Text |
+| --- | --- | --- | --- |
+| alle Objekte | `key` | Key | |
+| alle Objekte | `title` | Title | |
+| alle Objekte | `type` | Type | die Namen aus 17.3 |
+| alle mit Statusliste | `status` | Status | Anforderung: `draft` → Draft, `approved` → Approved |
+| alle Objekte | `description` | Description | |
+| Element | `props.label` | Label | frei; Vorschläge: System, Subsystem, Assembly, Component, Firmware |
+| Element | `props.disciplines` | Disciplines | `electronics` → Electronics, `mechanical` → Mechanical, `software` → Software |
+| Element | `props.phase` | Phase | die Namen der Phasen des Projekts. Vorgabe beim Anlegen: Ideation, Concept, Preliminary Design, Detailed Design, Implementation, Integration, Verification & Validation, Release, Maintenance |
+| Element | `props.quantity` | Quantity (Kopf einer schmalen Spalte: Qty) | |
+| Element | `props.manufacturer` | Manufacturer | |
+| Element | `props.model` | Model | |
+| Element | `props.partNumber` | Part number | |
+| Element | `props.metrics.mass` | Mass | Einheiten: g, kg, mg |
+| Element | `props.metrics.power` | Power | Einheiten: W, mW |
+| Element | `props.metrics.cost` | Cost | Einheit: die Währung des Projekts, etwa EUR |
+| Element, Kenngröße | `basis: total` | Total value (Kästchen am Feld); in Tabelle und Inspector hinter dem Wert „Total“ | |
+| Interface | `props.kind` | Kind | `data` → Data, `electrical` → Electrical, `power` → Power, `mechanical` → Mechanical |
+| Interface | `props.spec` | Spec | |
+| Ende eines Interface | `port` | Port | |
+| Ende eines Interface | `role` | Role | frei; Vorschläge: source, sink, controller, peripheral, host, device |
+| Anforderung | `props.kind` | Kind | `goal` → Goal, `functional` → Functional, `performance` → Performance, `constraint` → Constraint |
+| Anforderung | `props.priority` | Priority | `must` → Must, `should` → Should, `could` → Could |
+| Anforderung | `props.verification` | Verification | `test` → Test, `analysis` → Analysis, `inspection` → Inspection, `demonstration` → Demonstration |
+| Anforderung | `props.rationale` | Rationale | |
+| Notiz | `props.date` | Date | |
+| Notiz | `description` | Text | |
+| Ansicht | `title` | Name | |
+| Ansicht | `props.kind` | Kind | `graph` → Graph, `table` → Table |
+| Graph-Ansicht | `props.layers` | Layers | `functions` → Functions, `requirements` → Requirements |
+| Graph-Ansicht | `props.relations`, `props.disciplines` | Filter: Relations, Disciplines | die Namen aus 17.5 und oben |
+| Tabellen-Ansicht | `props.columns` | Columns | |
+| Tabellen-Ansicht | `props.sort` | Sort | `asc` → Ascending, `desc` → Descending |
+| Tabellen-Ansicht | `props.filter` | Filter; im Formular: Field, Condition, Value | `eq` → is, `ne` → is not, `contains` → contains, `empty` → is empty, `not-empty` → is not empty |
+| Tabellen-Ansicht | `props.group` | Group | |
+| Projekt | `title` | Name | |
+| Projekt | `description` | Description | |
+| Projekt | `modules` | Modules | `architecture` → Architecture (mit dem Zusatz „always on“), `requirements` → Requirements |
+| Liste der Projekte | – | Name, Last opened, Objects | |
+| Einstellungen | – | Appearance; Theme; Interface size | System, Light, Dark |
+| Leerer Wert einer Auswahl | – | None | |
+| Verschiedene Werte bei mehreren Objekten | – | Mixed values | |
+
+Der leere Wert im Inspector heißt „Add“ plus der Name des Felds in Kleinbuchstaben: „Add description“, „Add manufacturer“, „Add mass“.
+
+### 17.5 Beziehungen
+
+| Deutsch im Konzept | Bezeichner | Vorwärts gelesen | Rückwärts gelesen | Für |
+| --- | --- | --- | --- | --- |
+| enthält | `contains` | Contains | Part of | v0.1a |
+| realisiert | `realizes` | Realizes | Realized by | v0.1a |
+| verbindet | `connects` | Connects | Interfaces | v0.1a |
+| läuft auf | `runs-on` | Runs on | Hosts | v0.1a |
+| erfüllt | `satisfies` | Satisfies | Satisfied by | v0.1a |
+| abgeleitet von | `derives-from` | Derived from | Refined by | v0.1a |
+| hängt ab von | `depends-on` | Depends on | Required by | v0.1a |
+| bezieht sich auf | `relates-to` | Relates to | Relates to | v0.1a |
+| betrifft | `concerns` | About | Notes | v0.1a |
+| verifiziert | `verifies` | Verifies | Verified by | v0.2 |
+| Durchführung von | `run-of` | Run of | Test runs | v0.2 |
+| hat Datei | `has-file` | Files | Used by | v0.1b |
+| verwendet | `uses` | Uses | Used in | v0.3 |
+| ersetzt | `supersedes` | Replaces | Replaced by | v0.3 |
+
+Die Lesart ist die Überschrift der Gruppe im Inspector und der Eintrag im Menü beim Verbinden. Am Objekt, von dem die Verknüpfung ausgeht, steht die Lesart vorwärts, am Ziel die Lesart rückwärts. Die Architektur nennt als Lesarten zum Teil andere Wörter („has interface“, „concerns“, „has note“); für die Oberfläche gelten die Texte dieser Tabelle. Notizen zu einem Objekt stehen im Abschnitt „Notes“, nicht unter „Links“.
+
+### 17.6 Aktionen und der Text je Befehl
+
+**Aktionen** in Menü, Kontextmenü, Kopfzeilen und Befehlspalette:
+
+| Aktion | Englischer Text | Wo |
+| --- | --- | --- |
+| Öffnen, Verknüpfen, Im Graph zeigen | Open; Link to; Show in graph | Kontextmenü, Menü |
+| Umbenennen, Kennung kopieren, Löschen | Rename; Copy key; Delete | Kontextmenü, Menü |
+| Anlegen | New element; New function; New interface; New requirement; New note; New view; New project | Befehlspalette (Gruppe „Create“), Kopfzeile, letzte Zeile der Tabelle, Menü |
+| Anforderung ableiten | Derive requirement | Kontextmenü einer Anforderung |
+| Rückgängig, Wiederholen | Undo; Redo (mit Zusatz: „Undo: Rename element“) | obere Leiste, Menü |
+| Projekt | Create project; Switch project; Close project; Project settings; Remove project; Restore backup; Show in Finder / Show in File Explorer | Projektliste, Menü am Projektnamen |
+| Graph | Layers; Filter; Arrange; Arrange graph (im Menü); Keep arrangement; Revert; Zoom in; Zoom out; Actual size; Zoom to fit; Zoom to selection; Collapse; Expand; Expand both | Kopfzeile, Menü, Popover |
+| Tabelle | Add filter; Clear filter; Group; Columns; Rename; Delete view | Kopfzeile |
+| Inspector | Add; Add note; Replace; Clear; Show 2 more; Delete link | Abschnitte |
+| Fenster | Navigation; Inspector; Review; Settings; Next tab; Previous tab; Close tab; Next pane; Previous pane; n more | Menü, Reiter |
+| Prüfleiste und Bänder | Show; Show details; Dismiss; Try again; Save diagnostics file | Befund, Hinweisband |
+| Dialog | Cancel; Close; und die ausführende Schaltfläche mit ihrer Aktion | Dialog |
+| Suche | Search or run a command; Go to; Create; Commands; Show all 12 | Befehlspalette |
+
+**Text je Befehl** für „Undo: …“, „Redo: …“, „Undid: …“ und „Redid: …“. Die Befehle stehen in `docs/architecture/02-befehle.md`, Abschnitt 7. Wo die Oberfläche eine genauere Fassung kennt, nimmt sie diese; sonst die erste.
+
+| Befehl | Text | Genauere Fassungen |
+| --- | --- | --- |
+| `project.update` | Edit project | Rename project (wenn der Name geändert wurde) |
+| `project.setModules` | Change modules | |
+| `object.create` | Create ‹Typ›: Create function, Create requirement, Create view | |
+| `object.update` | Edit ‹Typ›: Edit element | Rename ‹Typ› (nur der Titel); Change status (nur der Status); Edit view (jede Änderung an Spalten, Filter, Sortierung, Gruppe, Ebenen) |
+| `object.delete` | Delete ‹Typ› | bei mehreren: Delete 3 requirements; bei verschiedenen Typen: Delete 3 objects |
+| `link.create` | Create link | |
+| `link.update` | Edit link | |
+| `link.delete` | Delete link | bei mehreren: Delete 3 links |
+| `view.setNodes` | Move in graph | Collapse subsystem; Expand subsystem; Resize box; Arrange graph (nach „Keep arrangement“) |
+| `note.create` | Create note | |
+| `element.create` | Create element | |
+| `element.move` | Move element | |
+| `element.delete` | Delete element | |
+| `interface.connect` | Connect elements | |
+| `requirement.derive` | Derive requirement | |
+| `batch` | der Text, den der Auslöser mitgibt (`label`), etwa „Edit 3 elements“ bei einer Änderung an mehreren Objekten | ohne Angabe: Several changes |
+
+**Meldung nach einer Aktion,** wo man das Ergebnis nicht ohnehin sieht: Vergangenheit, mit dem Namen, ganzer Satz: „Deleted “Faceplate” and 2 child elements.“, „Backup from 2026-12-18 restored.“, „Key copied.“
+
+### 17.7 Begriffe
+
+Die Begriffe aus der Tabelle „Begriffe in diesem Dokument“ des Konzepts und weitere, damit nicht jede Stufe ein anderes Wort wählt.
+
+| Deutsch im Konzept | Englisch in der Oberfläche | Anmerkung | Für |
+| --- | --- | --- | --- |
+| Sichern (der Vorgang) | Save checkpoint | Schaltfläche und Menüpunkt | v0.1c |
+| Checkpoint, Sicherungspunkt | Checkpoint | ein gesicherter Stand des Projekts | v0.1c |
+| Baseline, Version | Baseline | ein benannter, eingefrorener Stand, etwa „Prototype 1“ | v0.4 |
+| Release | Release | eine freigegebene Baseline | v0.4 |
+| Fassung (einer Datei) | Version | ein gesicherter Stand einer einzelnen Datei | v0.1b |
+| Sicherungskopie | Backup | die Kopie des Projekts auf dem Rechner | v0.1a |
+| Prüfmarkierung | Review flag | Hinweis an einer Verknüpfung nach einer Änderung | v0.2 |
+| Prüfliste, Prüfleiste | Review | die Leiste unten | v0.1a |
+| Review (Freigabe einer Phase) | Phase review | damit es sich von der Leiste „Review“ unterscheidet | v0.3 |
+| Befund | Finding | eine Zeile in der Leiste „Review“. Stufen: Problem, Warning, Note | v0.1a |
+| Issue, Problem (das Objekt) | Issue | „Problem“ bleibt das Wort für die Stufe eines Befunds und den Zustand | v0.3 |
+| Subsystem | Subsystem | ein Element mit Unterelementen; kein eigener Typ | v0.1a |
+| Unterelement, übergeordnetes Element | Child element, parent element | | v0.1a |
+| Gerät, Wurzelelement | Device; in Fehlertexten „root element“ | | v0.1a |
+| Kleinteil | Part | | v0.3 |
+| Artefakt | File | für Dateien; für Netzadressen „Link“, für Software „Repository“ | v0.1b |
+| Inspector, rechte Leiste | Inspector | | v0.1a |
+| KI-Fenster | Assistant | | v0.6 |
+| Modul, Fachmodul | Module | | v0.1a |
+| Variante | Variant | | v0.4 |
+| Kenngröße | Metric | Mass, Power, Cost | v0.1a |
+| Gesamtwert | Total value | | v0.1a |
+| Fachgebiet | Discipline | | v0.1a |
+| Etikett (eines Elements) | Label | | v0.1a |
+| Ebene (im Graph) | Layer | | v0.1a |
+| Ansicht | View | | v0.1a |
+| Verknüpfung | Link | | v0.1a |
+| Kennung, Kürzel | Key | | v0.1a |
+| noch nicht eingeordnet | Not placed | | v0.1a |
+| Diagnosedatei | Diagnostics file | | v0.1a |
+| Papierkorb | Trash (Mac), Recycle Bin (Windows) | | v0.1a |
+
+Die Texte der Zustände stehen in Abschnitt 13. Muster: `muster/07-zustaende.html#namen-bereiche`, `#namen-begriffe`, `#namen-typen`.
+
+## 18. Lizenzen
+
+Ausführlich in `docs/architecture/07-pakete.md`. Geprüft an der Quelle am 21.12.2026.
+
+| Was | Paket und Version | Lizenz | Letzte Veröffentlichung | Was beiliegen muss |
+| --- | --- | --- | --- | --- |
+| Schrift IBM Plex Sans | `@ibm/plex-sans` 2.0.0 | SIL Open Font License 1.1 | 18.11.2026 | Lizenztext und Urheberhinweis („Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"“). Die Schriftdateien werden unverändert mitgeliefert |
+| Schrift IBM Plex Mono | `@ibm/plex-mono` 2.5.0 | SIL Open Font License 1.1 | 11.06.2026 | wie oben |
+| Symbole Carbon Icons | `@carbon/icons` 11.94.0 | Apache-2.0 | 16.12.2026 | Lizenztext und die Zeile „Carbon Icons, Copyright IBM Corp., Apache-2.0“. Veränderte Symbole werden als verändert gekennzeichnet |
+
+## 19. Antworten auf die neun Fragen der Architektur
+
+| Nr. | Frage | Antwort | Abschnitt |
+| --- | --- | --- | --- |
+| 1 | Wo App-Einstellungen und Projekteinstellungen sitzen | Projekteinstellungen im Menü am Projektnamen in der oberen Leiste, App-Einstellungen unten in der Navigation; beide öffnen als Reiter | 7.6 |
+| 2 | Ob Inspector und KI-Fenster zugleich sichtbar sein können | Ja, auf Wunsch: zwei Reiter in der rechten Leiste, ein Knopf teilt sie (Inspector oben, Assistent unten) | 7.4 |
+| 3 | Schnittstelle mit mehr als zwei Enden | ein gefüllter Punkt mit einer rechtwinkligen Linie je Ende; Kennung und Titel stehen daneben | 9.6 |
+| 4 | „Noch nicht eingeordnet“, „von KI vorgeschlagen“, „importiert und schreibgeschützt“, „gilt nur für bestimmte Varianten“ ohne Farbe | Nicht eingeordnet: gestrichelter Rahmen, Raute mit Strich, Text „Not placed“. Die drei anderen: je ein eigenes kleines Zeichen in der zweiten Zeile des Kastens („AI“ im Rahmen; Dokument mit Pfeil und Schloss; Verzweigung), in Zeilen als Statusanzeige mit Wort | 9.2, 13 |
+| 5 | Englische Namen der Bereiche in v0.1a | Projects, System, Engineering, History; dazu Project settings und Settings | 17.2 |
+| 6 | Befunde in der Prüfleiste | eine Zeile je Befund: Zeichen und Wort der Stufe, Objekt-Verweis, ein Satz, eine Aktion. Zugeklappt Zähler je Stufe | 12 |
+| 7 | Gehobene Linie | Doppellinie mit Zahl im Kästchen, auch bei nur einer Verknüpfung; ein Klick öffnet die Liste dahinter und bietet an, beide Subsysteme aufzuklappen | 9.5 |
+| 8 | Kasten bei kleiner Zoomstufe | unter Zoom 0,5: Rahmen, Titel in großer Schrift, Zustand als breite Kante mit getönter Fläche; „in Ordnung“ ohne Farbe | 9.10 |
+| 9 | Kopfzeile eines Subsystems | 28 hoch, getönt; Pfeil zum Zuklappen links, dann Kennung und Titel, rechts die Zahl der Unterelemente; die ganze Kopfzeile ist der Ziehgriff | 9.3 |
+
+## 20. Verschoben
+
+Was erst eine spätere Stufe festlegt. Sie leitet es aus den Regeln hier ab und zeigt es dem Nutzer in ihrer Skizze.
+
+| Punkt | Was offen bleibt | Stufe |
+| --- | --- | --- |
+| Farben für Zeitachse und Kennzahlen im Dashboard (B18) | Farben für mehrere Reihen in einem Schaubild. Bis dahin gilt: keine neuen Farben; Grau und die vier Töne | v0.3 |
+| Bildschirme Portfolio, Dashboard, Planung, Dateien, Verlauf (F10) | ihr Aufbau; es gelten die Regeln aus Abschnitt 7.9 | v0.1b bis v0.3 |
+| Weitere Bausteine (G24) | Baustein des Dashboards; Zeile einer Datei mit Vorschau; Änderungsübersicht; Wahl bei einem Konflikt; Zelle der Traceability-Matrix; Nachricht und Vorschau im Assistenten. Farben, Zeichen und Wörter dafür stehen schon in Abschnitt 13 | v0.1b bis v0.6 |
+| Auswirkungsmodus im Systemgraph (H18) | wie betroffene Kästen und Linien hervortreten. Vorgabe: wie die Suche im Graph (alles andere blass), dazu der Ton „attention“ | v0.2 |
+| Prüfleiste: Prüfmarkierungen bestätigen, auch gesammelt; Probleme; Synchronisation (K3) | Aufbau der zusätzlichen Zeilen und der Sammelaktion | v0.1c, v0.2 |
+| Umschalter der Variante in der oberen Leiste | Aussehen; der Platz neben dem Projektnamen ist frei gehalten | v0.4 |
+| Bilder und Tabellen in Markdown | Darstellung im gelesenen Text | v0.1b |
+| Kürzel vom Nutzer umbelegen | ob und wie | offen, keine Stufe |
+| Kontrastmodus am Bildschirm prüfen | in v0.1a gilt nur die Regel aus Abschnitt 3.5 | wenn gebraucht |
+| Kürzel der Objekttypen späterer Stufen | legt die Architektur fest | je Stufe |
+
+## 21. Verzeichnis der benannten Werte
+
+Jeder Name mit Bedeutung und Wert. Quelle sind die Dateien in `docs/design/tokens/`.
+
+<!-- ERZEUGT:verzeichnis START -->
+**Rollen der Farben** (58 Namen, je ein Wert für Hell und Dunkel)
+
+| Name | Bedeutung | Hell | Dunkel |
+| --- | --- | --- | --- |
+| `color.surface.window` | Obere Leiste, Navigation und die Zeile der Reiter | `#f3f4f6` | `#1f2226` |
+| `color.surface.panel` | Rechte Leiste und Prüfleiste | `#f8f9fa` | `#1b1e21` |
+| `color.surface.content` | Arbeitsfläche: Tabellen, Kopfzeile einer Ansicht, Eingabefelder | `#ffffff` | `#17191c` |
+| `color.surface.canvas` | Zeichenfläche des Systemgraphen und Fläche eines Kastens | `#ffffff` | `#17191c` |
+| `color.surface.header` | Kopf einer Tabelle, Kopfzeile eines Subsystems | `#f3f4f6` | `#1f2226` |
+| `color.surface.raised` | Menü, Popover, Dialog, Befehlspalette, Meldung | `#ffffff` | `#272b30` |
+| `color.surface.tooltip` | Tooltip | `#272b30` | `#e9ecef` |
+| `color.surface.scrim` | Abdunklung hinter einem Dialog | `#0e1012`, 40 % deckend | `#000000`, 60 % deckend |
+| `color.surface.disabled` | Fläche eines deaktivierten oder schreibgeschützten Felds | `#f3f4f6` | `#1f2226` |
+| `color.text.default` | Normaler Text | `#17191c` | `#e9ecef` |
+| `color.text.muted` | Zurückgenommener Text: Beschriftungen, Kennungen, Zusatzangaben | `#555c66` | `#a3aab3` |
+| `color.text.disabled` | Text eines deaktivierten Bedienelements | `#a3aab3` | `#69717c` |
+| `color.text.placeholder` | Platzhalter in einem leeren Feld | `#69717c` | `#868e99` |
+| `color.text.on-accent` | Text auf der Akzentfarbe | `#ffffff` | `#111c33` |
+| `color.text.on-tooltip` | Text im Tooltip | `#ffffff` | `#17191c` |
+| `color.text.link` | Verweis und Aktion, die wie Text aussieht | `#1a4fb8` | `#a3c0ff` |
+| `color.text.on-danger` | Text auf einer gefährlichen Schaltfläche | `#ffffff` | `#0e1012` |
+| `color.border.subtle` | Trennlinie zwischen Zeilen und Abschnitten | `#dfe2e6` | `#2f343a` |
+| `color.border.default` | Trennlinie zwischen den Zonen des Fensters, Rahmen von Menü und Dialog | `#c9ced5` | `#3b4149` |
+| `color.border.control` | Rahmen eines Bedienelements. Mindestens 3 zu 1 gegen die Fläche | `#868e99` | `#868e99` |
+| `color.border.strong` | Rahmen eines Kastens im Graph | `#69717c` | `#868e99` |
+| `color.state.hover` | Fläche unter dem Zeiger | `#e9ecef` | `#2f343a` |
+| `color.state.pressed` | Fläche beim Drücken | `#dfe2e6` | `#3b4149` |
+| `color.state.selected` | Ausgewählt, im Bereich mit Fokus | `#e2eafb` | `#1d2d4d` |
+| `color.state.selected-inactive` | Ausgewählt, im Bereich ohne Fokus | `#e9ecef` | `#2f343a` |
+| `color.state.focus` | Fokusring | `#1f5cd1` | `#78a6ff` |
+| `color.state.drop-target` | Fläche eines Ziels beim Ziehen. Dazu ein Rahmen in der Akzentfarbe | `#f0f5fe` | `#111c33` |
+| `color.accent.default` | Die eine Akzentfarbe: Hauptaktion, Auswahl, aktiver Reiter | `#1f5cd1` | `#78a6ff` |
+| `color.accent.hover` | Hauptaktion unter dem Zeiger | `#1a4fb8` | `#a3c0ff` |
+| `color.accent.soft` | Getönte Fläche für Ausgewähltes und Eingeschaltetes | `#e2eafb` | `#1d2d4d` |
+| `color.accent.pressed` | Hauptaktion beim Drücken | `#163f91` | `#c4d6f8` |
+| `color.tone.positive.fg` | Zeichen und Text für „in Ordnung“ | `#1d7a45` | `#58c487` |
+| `color.tone.positive.bg` | Getönte Fläche für „in Ordnung“ | `#e3f3e8` | `#17301f` |
+| `color.tone.positive.border` | Kante für „in Ordnung“ | `#1d7a45` | `#58c487` |
+| `color.tone.attention.fg` | Zeichen und Text für „zu prüfen“ und Warnung | `#935700` | `#f0b63a` |
+| `color.tone.attention.bg` | Getönte Fläche für „zu prüfen“ und Warnung | `#fdf1d3` | `#3a2c0c` |
+| `color.tone.attention.border` | Kante für „zu prüfen“ und Warnung | `#c28600` | `#f0b63a` |
+| `color.tone.negative.fg` | Zeichen und Text für „Problem“ und Fehler | `#c4221b` | `#ff7068` |
+| `color.tone.negative.bg` | Getönte Fläche für „Problem“ und Fehler | `#fce5e3` | `#40201d` |
+| `color.tone.negative.border` | Kante für „Problem“ und Fehler | `#c4221b` | `#ff7068` |
+| `color.tone.neutral.fg` | Zeichen und Text für Hinweise und alles ohne Wertung | `#555c66` | `#a3aab3` |
+| `color.tone.neutral.bg` | Getönte Fläche ohne Wertung | `#e9ecef` | `#2f343a` |
+| `color.tone.neutral.border` | Kante ohne Wertung | `#69717c` | `#868e99` |
+| `color.graph.edge` | Linie im Systemgraph | `#474e57` | `#a3aab3` |
+| `color.graph.grid-dot` | Rasterpunkt der Zeichenfläche | `#c9ced5` | `#3b4149` |
+| `color.graph.marquee-fill` | Fläche des Auswahlrahmens im Graph | `#1f5cd1`, 12 % deckend | `#78a6ff`, 16 % deckend |
+| `color.graph.layer-node` | Fläche eines Knotens der Ebenen „Funktionen“ und „Anforderungen“ | `#f3f4f6` | `#1f2226` |
+| `color.window.control` | Platzhalter für die Fensterknöpfe in Mustern. In der Anwendung zeichnet sie das Betriebssystem | `#a3aab3` | `#69717c` |
+| `color.danger.default` | Schaltfläche, die etwas löscht oder verwirft | `#c4221b` | `#ff7068` |
+| `color.danger.hover` | Gefährliche Schaltfläche unter dem Zeiger und beim Drücken | `#a51b15` | `#ff9d97` |
+| `color.scrollbar.thumb` | Griff des Rollbalkens | `#a3aab3` | `#69717c` |
+| `color.scrollbar.thumb-hover` | Griff des Rollbalkens unter dem Zeiger | `#69717c` | `#868e99` |
+| `color.change.added.fg` | Zeichen und Text für „hinzugefügt“ | `#1d7a45` | `#58c487` |
+| `color.change.added.bg` | Fläche für „hinzugefügt“ | `#e3f3e8` | `#17301f` |
+| `color.change.changed.fg` | Zeichen und Text für „geändert“ | `#935700` | `#f0b63a` |
+| `color.change.changed.bg` | Fläche für „geändert“ | `#fdf1d3` | `#3a2c0c` |
+| `color.change.removed.fg` | Zeichen und Text für „entfernt“ | `#c4221b` | `#ff7068` |
+| `color.change.removed.bg` | Fläche für „entfernt“ | `#fce5e3` | `#40201d` |
+
+**Werte, die in Hell und Dunkel gleich sind** (145 Namen)
+
+| Name | Bedeutung | Wert |
+| --- | --- | --- |
+| `font.family.ui` | Schrift der Oberfläche. IBM Plex Sans wird mitgeliefert, der Rest ist Ersatz | IBM Plex Sans, Segoe UI, system-ui, sans-serif |
+| `font.family.mono` | Festbreitenschrift für Kennungen und Code. IBM Plex Mono wird mitgeliefert | IBM Plex Mono, ui-monospace, Menlo, Consolas, monospace |
+| `font.weight.regular` | Fließtext und Werte | 400 |
+| `font.weight.medium` | Titel eines Objekts in einer Zeile, aktiver Reiter, Kopf einer Tabelle | 500 |
+| `font.weight.semibold` | Überschriften und Titel | 600 |
+| `font.size.min` | Kleinste erlaubte Schriftgröße. Nur für Zähler und Marken, nie für Fließtext | 11 px |
+| `text.body` | Grundtext in Tabellen, Feldern, Listen und Menüs | IBM Plex Sans, 13 / 18, Gewicht 400 |
+| `text.body-strong` | Hervorgehobener Grundtext, etwa der Name des Projekts | IBM Plex Sans, 13 / 18, Gewicht 600 |
+| `text.small` | Kleiner Text: Zusatzangaben, Hinweise unter einem Feld, Beschriftung einer Linie im Graph | IBM Plex Sans, 12 / 16, Gewicht 400 |
+| `text.label` | Beschriftung eines Felds | IBM Plex Sans, 12 / 16, Gewicht 400 |
+| `text.table-header` | Kopf einer Tabellenspalte | IBM Plex Sans, 12 / 16, Gewicht 500 |
+| `text.section-title` | Überschrift eines Abschnitts, etwa im Inspector | IBM Plex Sans, 13 / 18, Gewicht 600 |
+| `text.object-title` | Titel des gewählten Objekts im Kopf des Inspectors | IBM Plex Sans, 16 / 22, Gewicht 600 |
+| `text.dialog-title` | Titel eines Dialogs | IBM Plex Sans, 14 / 20, Gewicht 600 |
+| `text.key` | Kennung eines Objekts, etwa EL-003 | IBM Plex Mono, 12 / 16, Gewicht 400 |
+| `text.code` | Code und Wortlaut eines fehlerhaften Werts | IBM Plex Mono, 12 / 18, Gewicht 400 |
+| `text.badge` | Zähler und Marken. Kleinste Schrift | IBM Plex Sans, 11 / 14, Gewicht 500 |
+| `text.graph-lod-title` | Titel im Kasten bei kleiner Zoomstufe. Groß, damit er verkleinert lesbar bleibt | IBM Plex Sans, 22 / 24, Gewicht 600 |
+| `space.1` | Abstand zwischen eng zusammengehörigen Teilen, etwa Symbol und Zahl | 2 px |
+| `space.2` | Innenabstand kleiner Bausteine | 4 px |
+| `space.3` | Abstand zwischen Symbol und Text | 6 px |
+| `space.4` | Üblicher Innenabstand links und rechts | 8 px |
+| `space.5` | Innenabstand von Leisten und Abschnitten | 12 px |
+| `space.6` | Abstand zwischen Gruppen | 16 px |
+| `space.7` | Abstand zwischen Abschnitten eines Dialogs | 24 px |
+| `space.8` | Größter Abstand, etwa um einen leeren Zustand | 32 px |
+| `size.control.sm` | Höhe eines kleinen Bedienelements in einer dichten Zeile | 22 px |
+| `size.control.md` | Höhe eines Bedienelements: Schaltfläche, Eingabefeld, Auswahl | 26 px |
+| `size.row.md` | Höhe einer Zeile in Listen: Navigation, Baum, Menü, Inspector, Befunde | 26 px |
+| `size.table.row-height` | Höhe einer Tabellenzeile. Fest, damit lange Tabellen flüssig blättern | 26 px |
+| `size.table.header-height` | Höhe des Tabellenkopfs | 28 px |
+| `size.table.column-width` | Breite einer Spalte, wenn nichts gespeichert ist | 160 px |
+| `size.table.column-min-width` | Kleinste Breite einer Spalte | 56 px |
+| `size.table.group-indent` | Einzug der Zeilen unter einer Gruppe | 24 px |
+| `size.topbar.height` | Höhe der oberen Leiste | 40 px |
+| `size.topbar.inset-mac` | Freier Platz links in der oberen Leiste für die Fensterknöpfe von macOS | 76 px |
+| `size.topbar.inset-windows` | Freier Platz rechts in der oberen Leiste für die Fensterknöpfe von Windows | 138 px |
+| `size.topbar.command-width` | Größte Breite des Felds „Suche und Befehle“ | 400 px |
+| `size.tab.height` | Höhe eines Reiters der Arbeitsfläche | 32 px |
+| `size.tab.min-width` | Kleinste Breite eines Reiters | 96 px |
+| `size.tab.max-width` | Größte Breite eines Reiters | 220 px |
+| `size.viewbar.height` | Höhe der Kopfzeile einer Ansicht | 36 px |
+| `size.section.header-height` | Höhe des Kopfs eines Abschnitts | 28 px |
+| `size.review.collapsed-height` | Höhe der zugeklappten Prüfleiste | 28 px |
+| `size.review.default-height` | Höhe der aufgeklappten Prüfleiste, wenn nichts gespeichert ist | 156 px |
+| `size.review.min-height` | Kleinste Höhe der aufgeklappten Prüfleiste | 96 px |
+| `size.review.level-width` | Breite der Spalte mit Zeichen und Wort der Stufe in der Prüfleiste | 104 px |
+| `size.review.ref-width` | Breite der Spalte mit dem Objekt-Verweis in der Prüfleiste | 240 px |
+| `size.nav.width` | Breite der Navigation | 196 px |
+| `size.nav.collapsed-width` | Breite der zugeklappten Navigation, nur Symbole | 44 px |
+| `size.inspector.width` | Breite der rechten Leiste, wenn nichts gespeichert ist | 332 px |
+| `size.inspector.min-width` | Kleinste Breite der rechten Leiste | 280 px |
+| `size.inspector.max-width` | Größte Breite der rechten Leiste | 560 px |
+| `size.inspector.label-width` | Breite der Beschriftung links neben einem Wert im Inspector | 108 px |
+| `size.icon.md` | Größe eines Symbols. Symbole werden nie kleiner und nie in Zwischengrößen gezeichnet | 16 px |
+| `size.icon.lg` | Größe eines Symbols in leeren Zuständen. Nur 16 und 32 ergeben Striche in ganzen Bildpunkten | 32 px |
+| `size.hit-target.min` | Kleinste Klickfläche, in beiden Richtungen | 24 px |
+| `size.window.min-width` | Kleinste Breite des Fensters | 1024 px |
+| `size.window.min-height` | Kleinste Höhe des Fensters | 640 px |
+| `size.window.default-width` | Breite des Fensters beim ersten Start | 1440 px |
+| `size.window.default-height` | Höhe des Fensters beim ersten Start | 900 px |
+| `size.dialog.width-sm` | Breite eines Bestätigungsdialogs | 400 px |
+| `size.dialog.width-md` | Breite eines Dialogs mit Formular | 560 px |
+| `size.handle.width` | Breite der Greiffläche zwischen zwei Leisten | 5 px |
+| `size.menu.min-width` | Kleinste Breite eines Menüs | 200 px |
+| `size.menu.max-width` | Größte Breite eines Menüs | 360 px |
+| `size.switch.width` | Breite eines Schalters | 28 px |
+| `size.switch.height` | Höhe eines Schalters | 16 px |
+| `size.switch.thumb` | Kantenlänge des Griffs im Schalter | 10 px |
+| `size.checkbox.size` | Kantenlänge eines Kontrollkästchens | 16 px |
+| `size.tag.height` | Höhe eines Etiketts | 18 px |
+| `size.field.min-height-multiline` | Kleinste Höhe eines mehrzeiligen Felds: drei Zeilen | 62 px |
+| `size.field.unit-width` | Breite der Einheit an einem Feld für Größe mit Einheit | 64 px |
+| `size.scrollbar.width` | Breite der Spur eines Rollbalkens | 10 px |
+| `size.scrollbar.thumb` | Breite des Griffs im Rollbalken | 6 px |
+| `size.scrollbar.thumb-min-length` | Kleinste Länge des Griffs | 24 px |
+| `size.progress.height` | Höhe des Fortschrittsbalkens | 4 px |
+| `size.popover.width` | Breite eines Popovers, wenn der Inhalt nichts anderes verlangt | 280 px |
+| `size.banner.min-height` | Kleinste Höhe eines Hinweisbands | 32 px |
+| `size.tree.indent` | Einzug je Ebene im Strukturbaum | 16 px |
+| `size.editor.min-height` | Kleinste Höhe des Texteditors für Markdown: fünf Zeilen | 98 px |
+| `size.palette.width` | Breite der Befehlspalette | 560 px |
+| `size.palette.input-height` | Höhe der Eingabezeile der Befehlspalette | 40 px |
+| `size.palette.max-list-height` | Größte Höhe der Liste: dreizehn Zeilen | 338 px |
+| `size.toast.min-width` | Kleinste Breite einer Meldung | 280 px |
+| `size.toast.max-width` | Größte Breite einer Meldung | 440 px |
+| `size.board.card-width` | Breite einer Karte und einer Spalte im Board | 240 px |
+| `size.board.column-gap` | Abstand zwischen zwei Spalten im Board | 12 px |
+| `size.timeline.bar-height` | Höhe eines Balkens der Zeitachse | 18 px |
+| `size.timeline.row-height` | Höhe einer Zeile der Zeitachse | 26 px |
+| `size.timeline.milestone` | Kantenlänge der Raute eines Meilensteins | 12 px |
+| `size.timeline.day-width` | Breite eines Tages bei der Vorgabe-Zoomstufe | 24 px |
+| `size.workspace.min-width` | Kleinste Breite der Arbeitsfläche. Wird das Fenster schmaler, gibt zuerst die rechte Leiste Breite ab | 480 px |
+| `size.form.max-width` | Größte Breite des Inhalts einer Einstellungs-Seite und eines Formulars in der Arbeitsfläche | 640 px |
+| `radius.none` | Fenster, Leisten, Zeilen | 0 px |
+| `radius.sm` | Bedienelemente, Kästen im Graph, Marken | 2 px |
+| `radius.md` | Menü, Popover, Dialog, Meldung | 4 px |
+| `border.width.thin` | Jede Linie und jeder Rahmen | 1 px |
+| `border.width.thick` | Fokusring, Markierung des aktiven Reiters und der aktiven Zeile | 2 px |
+| `shadow.menu` | Menü, Popover und Objektauswahl. Dazu immer ein Rahmen, weil der Schatten im Kontrastmodus entfällt | 0 4 12 0 `#0e1012`, 16 % deckend |
+| `shadow.dialog` | Dialog, Befehlspalette und Meldung. Dazu immer ein Rahmen | 0 12 32 0 `#0e1012`, 24 % deckend |
+| `z.base` | Inhalt | 0 |
+| `z.sticky` | Feststehender Tabellenkopf | 10 |
+| `z.panel` | Leisten und ihre Greifflächen | 20 |
+| `z.popover` | Popover | 100 |
+| `z.menu` | Menü und Kontextmenü | 110 |
+| `z.dialog` | Dialog samt Abdunklung | 200 |
+| `z.toast` | Meldung, die von selbst verschwindet | 300 |
+| `z.tooltip` | Tooltip | 400 |
+| `motion.duration.fast` | Wechsel der Farbe beim Darüberfahren und Drücken | 80 ms |
+| `motion.duration.normal` | Menü, Popover, Auf- und Zuklappen eines Abschnitts | 140 ms |
+| `motion.duration.slow` | Dialog, Ein- und Ausklappen einer Leiste | 220 ms |
+| `motion.duration.spin` | Eine Umdrehung des Wartezeichens | 800 ms |
+| `motion.duration.toast` | So lange bleibt eine Meldung stehen, die von selbst verschwindet | 6000 ms |
+| `motion.easing.standard` | Alles, was erscheint oder sich öffnet | cubic-bezier(0.2, 0, 0, 1) |
+| `motion.easing.exit` | Alles, was verschwindet | cubic-bezier(0.4, 0, 1, 1) |
+| `motion.delay.tooltip` | So lange ruht der Zeiger, bevor ein Tooltip erscheint | 500 ms |
+| `motion.delay.waiting` | So lange wartet die Anwendung, bevor sie ein Wartezeichen zeigt. Kürzere Vorgänge zeigen nichts | 1000 ms |
+| `graph.node.width` | Breite eines Kastens, auch eines zugeklappten Subsystems | 180 px |
+| `graph.node.height` | Höhe eines Kastens, auch eines zugeklappten Subsystems | 56 px |
+| `graph.node.status-bar` | Breite der farbigen Kante links am Kasten bei „zu prüfen“ und „Problem“ | 4 px |
+| `graph.node.stack-offset` | Versatz der zweiten Kontur an einem zugeklappten Subsystem | 4 px |
+| `graph.node.layer-height` | Höhe eines Knotens der Ebenen „Funktionen“ und „Anforderungen“ | 26 px |
+| `graph.node.layer-width` | Breite eines Knotens der Ebenen „Funktionen“ und „Anforderungen“ | 240 px |
+| `graph.subsystem.header-height` | Höhe der Kopfzeile eines Subsystems | 28 px |
+| `graph.subsystem.padding` | Abstand zwischen dem Rand eines Subsystems und seinen Unterelementen | 16 px |
+| `graph.grid.step` | Schrittweite des Fangrasters | 8 px |
+| `graph.grid.dot-gap` | Abstand der Rasterpunkte auf der Zeichenfläche | 16 px |
+| `graph.lod.zoom-threshold` | Unterhalb dieser Zoomstufe zeigt ein Kasten nur Rahmen, Titel und Zustand | 0,5 |
+| `graph.lod.status-bar` | Breite der farbigen Kante bei kleiner Zoomstufe | 10 px |
+| `graph.junction.size` | Durchmesser eines Knotenpunkts | 9 px |
+| `graph.edge.width` | Strichstärke einer Linie | 1 px |
+| `graph.edge.width-power` | Strichstärke einer Linie der Art Energie | 3 px |
+| `graph.edge.width-merged` | Außenbreite einer zusammengefassten Linie | 7 px |
+| `graph.edge.width-merged-inner` | Breite des hellen Kerns einer zusammengefassten Linie | 5 px |
+| `graph.edge.style.data` | Schnittstelle der Art Daten: durchgezogen, dünn | durchgezogen |
+| `graph.edge.style.power` | Schnittstelle der Art Energie: durchgezogen, dick | durchgezogen |
+| `graph.edge.style.electrical` | Schnittstelle der Art elektrisch: gestrichelt | Strich und Lücke: 7 3 |
+| `graph.edge.style.mechanical` | Schnittstelle der Art mechanisch: Strich-Punkt | Strich und Lücke: 11 3 2 3 |
+| `graph.edge.style.relation` | Jede andere Beziehung: gepunktet, mit Pfeil | Strich und Lücke: 2 3 |
+| `graph.edge.style.connecting` | Linie, die beim Verbinden am Zeiger hängt: gestrichelt, in der Akzentfarbe | Strich und Lücke: 4 3 |
+| `graph.edge.width-selected` | Strichstärke einer ausgewählten Linie | 2 px |
+| `graph.edge.label-max-width` | Größte Breite der Beschriftung einer Linie; längerer Text wird gekürzt | 140 px |
+| `graph.handle.size` | Kantenlänge eines Anschlusspunkts | 7 px |
+| `graph.search.dim-opacity` | Deckkraft der Knoten und Linien, die bei der Suche im Graph kein Treffer sind | 0,35 |
+
+**Grundpalette** (43 Namen; nur die Rollen dürfen darauf verweisen, nie eine Komponente)
+
+| Name | Wert |
+| --- | --- |
+| `color.palette.neutral.0` | `#ffffff` |
+| `color.palette.neutral.50` | `#f8f9fa` |
+| `color.palette.neutral.100` | `#f3f4f6` |
+| `color.palette.neutral.150` | `#e9ecef` |
+| `color.palette.neutral.200` | `#dfe2e6` |
+| `color.palette.neutral.300` | `#c9ced5` |
+| `color.palette.neutral.400` | `#a3aab3` |
+| `color.palette.neutral.450` | `#868e99` |
+| `color.palette.neutral.500` | `#69717c` |
+| `color.palette.neutral.600` | `#555c66` |
+| `color.palette.neutral.650` | `#474e57` |
+| `color.palette.neutral.700` | `#3b4149` |
+| `color.palette.neutral.750` | `#2f343a` |
+| `color.palette.neutral.800` | `#272b30` |
+| `color.palette.neutral.850` | `#1f2226` |
+| `color.palette.neutral.900` | `#1b1e21` |
+| `color.palette.neutral.950` | `#17191c` |
+| `color.palette.neutral.1000` | `#0e1012` |
+| `color.palette.blue.50` | `#f0f5fe` |
+| `color.palette.blue.100` | `#e2eafb` |
+| `color.palette.blue.200` | `#c4d6f8` |
+| `color.palette.blue.300` | `#a3c0ff` |
+| `color.palette.blue.400` | `#78a6ff` |
+| `color.palette.blue.600` | `#1f5cd1` |
+| `color.palette.blue.700` | `#1a4fb8` |
+| `color.palette.blue.800` | `#163f91` |
+| `color.palette.blue.900` | `#1d2d4d` |
+| `color.palette.blue.950` | `#111c33` |
+| `color.palette.green.100` | `#e3f3e8` |
+| `color.palette.green.400` | `#58c487` |
+| `color.palette.green.600` | `#1d7a45` |
+| `color.palette.green.900` | `#17301f` |
+| `color.palette.amber.100` | `#fdf1d3` |
+| `color.palette.amber.400` | `#f0b63a` |
+| `color.palette.amber.500` | `#c28600` |
+| `color.palette.amber.700` | `#935700` |
+| `color.palette.amber.900` | `#3a2c0c` |
+| `color.palette.red.100` | `#fce5e3` |
+| `color.palette.red.300` | `#ff9d97` |
+| `color.palette.red.400` | `#ff7068` |
+| `color.palette.red.600` | `#c4221b` |
+| `color.palette.red.700` | `#a51b15` |
+| `color.palette.red.900` | `#40201d` |
+<!-- ERZEUGT:verzeichnis ENDE -->
+
+## Hinweise für den Bau
+
+Ergebnis der Prüfung gegen die aktuelle Dokumentation der Bausteine am 21.12.2026 (`@xyflow/react` 13.1.0, `electron` 45.8.2, `radix-ui` 1.9.1, `cmdk` 1.1.1, `react-resizable-panels` 4.27.6, `@tanstack/react-table` 9.3.3, `@tanstack/react-virtual` 3.15.4, CodeMirror 6). Das Design ist damit baubar. Was der Bau wissen muss:
+
+| Nr. | Baustein | Hinweis | Quelle |
+| --- | --- | --- | --- |
+| 1 | Electron | Eigene Titelleiste: `titleBarStyle: 'hidden'`; am Mac `trafficLightPosition`; unter Windows `titleBarOverlay` mit `color`, `symbolColor`, `height`, zur Laufzeit `setTitleBarOverlay`. Farbe und Höhe der Fensterknöpfe lassen sich nur unter Windows setzen | https://www.electronjs.org/docs/latest/tutorial/custom-title-bar |
+| 2 | Electron | Unter Windows gibt es mit eigener Titelleiste keine Menüleiste des Systems; auch `Alt` blendet sie nicht ein. Die Kürzel des Menüs bleiben wirksam. Deshalb der Menü-Knopf (Abschnitt 2.5) | Quelltext von Electron 45.8.2 |
+| 3 | Electron | Ziehen des Fensters: `app-region: drag`; jedes Bedienelement darin `no-drag`; kein eigenes Kontextmenü auf ziehbaren Flächen | https://www.electronjs.org/docs/latest/tutorial/custom-window-interactions |
+| 4 | Electron | Hell, Dunkel, System: `nativeTheme.themeSource`; Kontrast: `shouldUseHighContrastColors`, `inForcedColorsMode`. Fenster: `minWidth`, `minHeight`, `backgroundColor` (beim Start `color.surface.window`), Vergrößerung `webContents.setZoomFactor` | https://www.electronjs.org/docs/latest/api/native-theme |
+| 5 | React Flow | Rechtwinklige Linien: Linienart `step`. Eigene Linien dürfen beliebiges SVG zeichnen (Doppellinie aus zwei Pfaden); Beschriftung und anklickbare Zahl über `EdgeLabelRenderer` mit `pointerEvents: 'all'` und der Klasse `nopan`; eigene Pfeilspitze über `markerEnd` | https://reactflow.dev/learn/customization/custom-edges |
+| 6 | React Flow | Verschachtelung über `parentId`. Der eingebaute Gruppenknoten hat keine Anschlusspunkte: Das Subsystem ist ein eigener Knotentyp | https://reactflow.dev/learn/layouting/sub-flows |
+| 7 | React Flow | Linien an einem Unterelement liegen von selbst über den Kästen; eine Linie zwischen zwei Kästen der obersten Ebene liegt darunter. Solchen Linien `zIndex` geben, damit keine Linie unter der Fläche eines Subsystems liegt | https://reactflow.dev/api-reference/types/edge |
+| 8 | React Flow | Umhängen durch Hineinziehen ist nur als kostenpflichtiges Beispiel beschrieben; die Bausteine dafür sind frei. Selbst schreiben, wie im Versuch 1 | https://reactflow.dev/learn/layouting/sub-flows |
+| 9 | React Flow | Feste Anschlussseiten (oben, rechts, unten, links, je Mitte). Frei wandernde Ansatzpunkte sind nur Beispielcode und nicht vorgesehen | https://reactflow.dev/learn/customization/handles |
+| 10 | React Flow | Version 13: `useStore` ist entfernt; die Zoomstufe liest man mit `useViewportStore`. Die Stilregeln der Bibliothek liegen in der CSS-Ebene `xyflow`; eigene Regeln ohne Ebene gewinnen. Nötig ist nur `@xyflow/react/dist/base.css`; Farben über die Stellgrößen `--xy-…` | https://reactflow.dev/learn/customization/theming |
+| 11 | React Flow | Punktraster: `Background` mit `variant` Dots, `gap`, `size`, `color`. Größe ziehen: `NodeResizer`. Auswahlrahmen: `selectionKeyCode`. Linie beim Verbinden: `connectionLineComponent` | https://reactflow.dev/api-reference/react-flow |
+| 12 | React Flow | Verschieben ausgewählter Kästen mit den Pfeiltasten bringt die Bibliothek mit. Der Bau prüft, dass ein Schritt `graph.grid.step` ist und `⇧` vier Schritte | https://reactflow.dev/api-reference/react-flow |
+| 13 | Radix | Kein eigenes Aussehen. Zustände als `data-state`, `data-disabled`, `data-highlighted`. Der Tooltip meldet `closed`, `delayed-open`, `instant-open`. Eine Auswahl mit Suche gibt es nicht: Die Objektauswahl wird aus cmdk oder aus Popover und Liste gebaut. Rollbalken: `ScrollArea` | https://www.radix-ui.com/primitives/docs/guides/styling |
+| 14 | cmdk | Der markierte Eintrag trägt `data-selected="true"` | README des Pakets |
+| 15 | react-resizable-panels | Version 4: `Group`, `Panel`, `Separator`; Zahlen sind Bildpunkte; gespeichert wird über `useDefaultLayout`; der Zustand der Grenze steht in `data-separator` (`inactive`, `hover`, `active`, `focus`) | README des Pakets |
+| 16 | TanStack Table | Version 9: Jede Funktion wird einzeln angemeldet; Gruppieren, Aufklappen und Summen sind drei Funktionen | https://tanstack.com/table/latest/docs/overview |
+| 17 | TanStack Virtual | Feste Zeilenhöhe ist der einfache, beschriebene Fall; „schneller“ ist nicht belegt und bleibt Empfehlung | https://tanstack.com/virtual/latest |
+| 18 | CodeMirror | Thema über `EditorView.theme`; Farben als `var(--…)` funktionieren, sicher dokumentiert ist der Weg über Klassen | https://codemirror.net/examples/styling/ |
+| 19 | Schrift | Eigene `@font-face`-Regeln ohne `local()`, sonst gewinnt eine auf dem Rechner installierte Fassung. Die Dateien aus `fonts/complete/woff2/` der Pakete von IBM unverändert nehmen; die Pakete von Fontsource sind Zuschnitte und kommen nicht in Frage. Beim Installieren `IBM_TELEMETRY_DISABLED=true` setzen | Inhalt der Pakete |
+| 20 | Symbole | Für 16 die Zeichnung aus `svg/16` nehmen, wo es sie gibt, sonst `svg/32`. Nur über die Bedeutung aus `symbole.json` ansprechen. Version 12 von Carbon ist in Vorbereitung; Namen können sich dort ändern | Inhalt des Pakets |
+| 21 | Musterseiten | Die Musterseiten laden die Schrift zum Ansehen aus dem Netz und zeigen Zustände über die Klassen `.is-hover`, `.is-pressed`, `.is-focus`. Beides gehört nicht in die Anwendung | `docs/design/muster/seite.css` |
+
+Die Seite der Musterseiten neu bauen: `docs/design/STAND.md`, Abschnitt „So entstehen die Musterseiten“.

@@ -1,8 +1,8 @@
 # Stand der Design-Runde
 
-Zuletzt geändert: 21.12.2026, 17:25 UTC
-Schritt: 4 – alle sieben Gruppen der Muster sind freigegeben; die Regeln werden abgeleitet und nach `docs/design.md` geschrieben
-Als Nächstes: `docs/design.md` in der Gliederung aus `form-des-ergebnisses.md` schreiben (Entwurf), dann dem Nutzer in Teilen zeigen (Schritt 5), dabei die Seite für Mac und Windows und die Frage nach dem Bildschirm des Windows-PCs.
+Zuletzt geändert: 21.12.2026, 19:10 UTC
+Schritt: 5 – die Regeln stehen als Entwurf in `docs/design.md` (Schritt 4 erledigt); der Nutzer bekommt das Ergebnis in fünf Teilen gezeigt, danach wird es ins Konzept-Dokument eingetragen
+Als Nächstes: dem Nutzer die Teile 1 bis 5 zeigen (Tabelle „Schritt 5“ unten), seine Antworten einarbeiten, dann eintragen: Abschnitt „Designkonzept“ und Tabelle „Entscheidungen“ im Konzept-Dokument, `docs/architecture/07-pakete.md`, `muster/00-richtung.html`, `entwurf/` löschen. Danach Schritt 6.
 
 Diese Datei führt die Design-Sitzung auf dem Zweig `design`. Wer nach einer Unterbrechung fortsetzt, liest sie zuerst und macht beim ersten offenen Punkt weiter.
 
@@ -72,6 +72,37 @@ Absichten der Sitzung, noch nicht gebaut und dem Nutzer noch nicht gezeigt. Sie 
 **Zeichen, die schon feststehen** (`muster/symbole.json`): in Ordnung = Kreis mit Haken; zu prüfen = Raute mit Fragezeichen; Warnung = Dreieck; Problem = gefüllter Kreis mit Kreuz; Hinweis = Kreis mit i; Entwurf = gestrichelter Kreis; freigegeben = Haken ohne Kreis; nicht eingeordnet = Raute mit Strich.
 
 **Danach:** Schritt 4 (Regeln ableiten, Tastenkürzel, Menü, neun Fragen, Kontrast-Tabelle), Schritt 5 (dem Nutzer in Teilen zeigen, dann ins Konzept-Dokument und nach `docs/design.md` schreiben, `07-pakete.md` ergänzen, `entwurf/` löschen), Schritt 6 (Prüfung durch einen Agenten ohne Vorwissen, Tabelle „Stand“, `docs/STATUS.md`, nach dem Ja des Nutzers in den Hauptzweig zusammenführen). Die Seite, die der Nutzer an Mac und Windows ansehen soll, und die Frage nach dem Bildschirm des Windows-PCs stehen noch aus.
+
+## Schritt 5: Teile, in denen der Nutzer das Ergebnis sieht
+
+| Teil | Inhalt (Abschnitte in `docs/design.md`) | Stand |
+| --- | --- | --- |
+| 1 von 5 | Leitlinie und Grundlagen: Fenster, eine Dichte, Vergrößerung, Hell und Dunkel, Mac und Windows, Menü (1, 2). Dazu die Frage nach dem Bildschirm des Windows-PCs und die Bitte, eine Seite an beiden Rechnern anzusehen | offen |
+| 2 von 5 | Farben mit Nachweis des Kontrasts, Schrift, Abstände und Maße, Symbole (3 bis 6) | offen |
+| 3 von 5 | Aufbau eines Bildschirms und die Bausteine: Fenster, Bausteine, Systemgraph, Tabelle, Inspector, Prüfleiste, Zustände (7 bis 13) | offen |
+| 4 von 5 | Tastatur und Kürzel, Meldungen und Fehler, Bewegung (14 bis 16) | offen |
+| 5 von 5 | Englische Bezeichnungen, Lizenzen, die neun Antworten, Verschoben (17 bis 20) | offen |
+
+## Was die Sitzung in Schritt 4 selbst festgelegt hat
+
+Abgeleitet aus den freigegebenen Mustern. Der Nutzer sieht es in Schritt 5.
+
+| Punkt | Festlegung |
+| --- | --- |
+| A3 | Eine feste Dichte, keine Umschaltung |
+| A4 | Die Anwendung folgt der Vergrößerung des Systems. Dazu eine eigene Einstellung „Interface size“ (90, 100, 110, 125, 150 %), ohne Kürzel |
+| A5 | „Theme“: System (Vorgabe), Light, Dark; in „Settings“, im Menü „View“ und in der Befehlspalette; gilt für den Rechner |
+| A8 | Menüs: Platform (nur Mac), File, Edit, View, Go, Window (nur Mac), Help. Unter Windows als Untermenüs des Menü-Knopfs |
+| M4 | Bereiche auf `⌘1` bis `⌘9` nach ihrer Stelle in der Navigation. `↵` heißt an jedem Objekt „Open“ (im Inspector zeigen); in der Tabelle wird mit `F2` oder durch Tippen bearbeitet. `⌘+`, `⌘−`, `⌘0` zoomen den Graph. Keine Kürzel aus Ctrl+Alt |
+| Q1 | Amerikanisches Englisch; nur das erste Wort groß; keine Auslassungspunkte an Schaltflächen; „Delete“ für alles, was aus dem Projekt verschwindet, „Remove“ für etwas, das nur aus einer Liste genommen wird; Datum als `2026-12-19`; Punkt als Dezimalzeichen, bei der Eingabe gilt auch das Komma |
+| N1 | Eine Meldung gibt es nur, wenn man das Ergebnis einer Aktion nicht ohnehin sieht |
+| Kontextmenü | „Open“ zeigt das Objekt im Inspector und setzt den Fokus dorthin; zeigt die aktive Ansicht das Objekt nicht, öffnet die Tabelle seines Typs |
+| O2 | Bewegt wird nur die Deckkraft (Menü, Dialog, Meldung) und die Größe von Leisten und Abschnitten. Im Graph gleitet nur der Ausschnitt, wenn die Ansicht zu einem Objekt springt |
+| H19 | Rückfall in vier Stufen; Rahmen, Titel, Zustand und Strichart fallen nie weg |
+| Neue benannte Werte | `size.workspace.min-width` (480), `size.form.max-width` (640), `motion.delay.tooltip` (500 ms), `motion.delay.waiting` (1000 ms) |
+| Werkzeug | `tokens/build-doc.mjs` schreibt die Tabellen der Werte und den Nachweis des Kontrasts nach `docs/design.md`; `--check` meldet, wenn sie veraltet sind |
+
+Kleine Berichtigungen an freigegebenen Musterseiten, damit sie zu den Regeln passen (nur Beispieltexte, kein Aussehen): in `06-meldungen.html` „System graph ⌘2“ statt „⌘1“, „Can’t undo“ mit typografischem Apostroph, „Delete this view?“ und „Delete view“ statt „Remove …“; in `05-inspector.html` die Überschrift „Verified by“ statt „Has note“ bei den ausgeblendeten Objekten und der Tooltip „Delete link“; dazu die zusätzlichen Anker `#objekt-verweis`, `#warten`, `#ansicht`, `#auswahl`, `#suche`. Die privaten Seiten der Gruppen 5 und 6 werden in Schritt 5 auf diesen Stand gebracht.
 
 ## Was die Sitzung in Gruppe 3 selbst festgelegt hat
 
@@ -169,14 +200,14 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | Nr. | Für | Stand | Fundstelle |
 | --- | --- | --- | --- |
 | **A. Grundlagen** | | | |
-| A1 | v0.1a | offen | |
-| A2 | v0.1a | offen | |
-| A3 | v0.1a | offen | |
-| A4 | v0.1a | offen | |
-| A5 | v0.1a | offen | |
-| A6 | v0.1a | vorgeschlagen (Tabelle im Muster; Kürzel folgen in Schritt 4) | `muster/01-fenster.html` #mac-windows |
+| A1 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, Abschnitt 1 |
+| A2 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 2.1; `tokens`: `size.window.*`, `size.workspace.min-width` |
+| A3 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 2.2 (eine feste Dichte) |
+| A4 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 2.3 (folgt dem System; eigene Einstellung „Interface size“) |
+| A5 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 2.4 (System, Light, Dark; Schalter in „Settings“) |
+| A6 | v0.1a | vom Nutzer am Muster bestätigt, in Schritt 4 ergänzt | `docs/design.md`, 2.5; `muster/01-fenster.html` #mac-windows |
 | A7 | v0.1a | selbst festgelegt, am Muster gezeigt | `muster/01-fenster.html` #fenster, #obere-leiste |
-| A8 | v0.1a | vorgeschlagen (Menü-Knopf unter Windows; Liste der Einträge folgt in Schritt 4) | `muster/01-fenster.html` #obere-leiste |
+| A8 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 2.7 |
 | **B. Farben** | | | |
 | B1 | v0.1a | selbst festgelegt | `tokens/base.tokens.json`, `color.palette` |
 | B2 | v0.1a | selbst festgelegt | `tokens/light.tokens.json`, `color.surface` |
@@ -196,7 +227,7 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | B16 | Wert jetzt (v0.4) | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
 | B17 | Wert jetzt (v0.1c) | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende; `tokens`: `color.change.*` |
 | B18 | später (v0.3) | verschoben | |
-| B19 | v0.1a (nur die Regel) | offen | |
+| B19 | v0.1a (nur die Regel) | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 3.5 |
 | **C. Schrift** | | | |
 | C1 | v0.1a | selbst festgelegt (IBM Plex Sans) | `tokens/base.tokens.json`, `font.family.ui`; `entwurf/pruefung-schrift-symbole.md` |
 | C2 | v0.1a | selbst festgelegt (IBM Plex Mono) | `tokens/base.tokens.json`, `font.family.mono` |
@@ -219,10 +250,10 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | D10 | v0.1a | vom Nutzer bestätigt | `tokens/base.tokens.json`, `graph.node.*`, `graph.subsystem.*` |
 | **E. Symbole** | | | |
 | E1 | v0.1a | selbst festgelegt (Carbon Icons) | `muster/symbole.json`; `entwurf/pruefung-schrift-symbole.md` |
-| E2 | v0.1a | offen | |
+| E2 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 6.1 |
 | E3 | v0.1a | vom Nutzer bestätigt | `muster/symbole.json`; an allen Mustern gezeigt |
 | E4 | Wert jetzt (v0.1b bis v0.4), ohne Muster | vom Nutzer bestätigt | `muster/symbole.json`; `muster/07-zustaende.html` #zustaende |
-| E5 | v0.1a | offen | |
+| E5 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 6.1 („Eigene Symbole“) |
 | **F. Fenster, Navigation und Aufbau eines Bildschirms** | | | |
 | F1 | v0.1a | vom Nutzer bestätigt | `muster/01-fenster.html` #obere-leiste |
 | F2 | v0.1a | vom Nutzer bestätigt (1A) | `muster/01-fenster.html` #navigation |
@@ -232,7 +263,7 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | F6 | v0.1a | vom Nutzer bestätigt (3B) | `muster/01-fenster.html` #einstellungen |
 | F7 | v0.1a | vom Nutzer bestätigt | `muster/06-meldungen.html` #projektliste, #dialog |
 | F8 | v0.1a | vom Nutzer bestätigt | `muster/01-fenster.html` #leisten |
-| F9 | v0.1a | offen | |
+| F9 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 7.9 (18 Regeln) |
 | F10 | später (v0.1b bis v0.3) | verschoben | |
 | **G. Bausteine** | | | |
 | G1 | v0.1a | vom Nutzer bestätigt | `muster/02-bedienelemente.html` #schaltflaeche |
@@ -276,9 +307,9 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | H14 | v0.1a | vom Nutzer bestätigt | `muster/03-systemgraph.html` #zusammenspiel |
 | H15 | v0.1a | vom Nutzer bestätigt | `muster/03-systemgraph.html` #ansicht-kopf |
 | H16 | v0.1a | vom Nutzer bestätigt | `muster/03-systemgraph.html` #ansicht-kopf |
-| H17 | v0.1a | selbst festgelegt (kein Übergang beim Auf- und Zuklappen, keine bewegten Linien) | Regel; kommt in Schritt 4 nach `docs/design.md` |
+| H17 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 9.12 |
 | H18 | später (v0.2) | verschoben | |
-| H19 | v0.1a | offen | |
+| H19 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 9.12 |
 | **I. Tabellen und Strukturbaum** | | | |
 | I1 | v0.1a | vom Nutzer bestätigt | `muster/04-tabelle.html` #tabelle |
 | I2 | v0.1a | vom Nutzer bestätigt | `muster/04-tabelle.html` #kopf, #filter |
@@ -317,45 +348,45 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 | L11 | Wert jetzt (v0.4) | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
 | **M. Tastatur und Fokus** | | | |
 | M1 | v0.1a | vom Nutzer bestätigt | `muster/bausteine.css`, Abschnitt „Fokus“; an allen Mustern gezeigt |
-| M2 | v0.1a | offen | |
-| M3 | v0.1a | offen | |
-| M4 | v0.1a | offen | |
-| M5 | v0.1a | offen | |
+| M2 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 14.2 |
+| M3 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 14.3 |
+| M4 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 14.4 |
+| M5 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 14.5 |
 | **N. Leere Zustände, Warten, Fehler und Meldungen** | | | |
 | N1 | v0.1a | vom Nutzer bestätigt | `muster/06-meldungen.html` #meldung (Tabelle) |
 | N2 | v0.1a | vom Nutzer bestätigt | `muster/06-meldungen.html` #leer; `muster/01-fenster.html` #fenster; `muster/05-inspector.html` #notizen |
 | N3 | v0.1a | vom Nutzer bestätigt | `muster/06-meldungen.html` #meldung, #dialog, #befund, #projektliste; `muster/03-systemgraph.html` #ansicht-kopf |
 | N4 | v0.1a | vom Nutzer bestätigt | `muster/06-meldungen.html` #meldung, #befehlspalette |
-| N5 | v0.1a | vom Nutzer bestätigt | vorgeschlagen an den Texten der Seite; Regeln folgen in Schritt 4 |
+| N5 | v0.1a | vom Nutzer bestätigt | `docs/design.md`, 17.1; Texte in `muster/06-meldungen.html` |
 | **O. Bewegung** | | | |
 | O1 | v0.1a | selbst festgelegt | `tokens/base.tokens.json`, `motion` |
-| O2 | v0.1a | offen | |
-| O3 | v0.1a | offen | |
+| O2 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 16 |
+| O3 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 16 |
 | **P. Lesbarkeit und Kontrast** | | | |
 | P1 | v0.1a | selbst festgelegt (4,5 zu 1 und 3 zu 1) | `tokens/kontrast.mjs` |
-| P2 | v0.1a | offen | |
+| P2 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 3.4 (erzeugt aus `tokens/kontrast.mjs`, 67 Paare) |
 | P3 | v0.1a | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
 | **Q. Englische Bezeichnungen** | | | |
-| Q1 | v0.1a | offen | |
+| Q1 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 17.1 |
 | Q2 | v0.1a | vom Nutzer bestätigt | `muster/07-zustaende.html` #namen-bereiche |
 | Q3 | v0.1a | vom Nutzer bestätigt | `muster/07-zustaende.html` #namen-typen |
-| Q4 | v0.1a | offen | |
+| Q4 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 17.4 |
 | Q5 | v0.1a | vom Nutzer bestätigt | `muster/07-zustaende.html` #namen-typen |
-| Q6 | v0.1a | offen | |
+| Q6 | v0.1a | selbst festgelegt; wird dem Nutzer in Schritt 5 gezeigt | `docs/design.md`, 17.6 |
 | Q7 | v0.1a | vom Nutzer bestätigt | `muster/07-zustaende.html` #zustaende |
 | Q8 | Wert jetzt (v0.1b bis v0.5) | vom Nutzer bestätigt | `muster/07-zustaende.html` #namen-begriffe |
 | Q9 | Wert jetzt (v0.1b bis v0.4) | vom Nutzer bestätigt | `muster/07-zustaende.html` #namen-typen, #zustaende |
 | **R. Lizenzen** | | | |
-| R1 | v0.1a | offen | |
-| R2 | v0.1a | offen | |
-| R3 | v0.1a | offen | |
+| R1 | v0.1a | vorgeschlagen (geprüft; der Eintrag in `07-pakete.md` folgt in Schritt 5) | `docs/design.md`, 18; `entwurf/pruefung-schrift-symbole.md` |
+| R2 | v0.1a | vorgeschlagen (geprüft; der Eintrag in `07-pakete.md` folgt in Schritt 5) | `docs/design.md`, 18; `entwurf/pruefung-schrift-symbole.md` |
+| R3 | v0.1a | vorgeschlagen (geprüft; der Eintrag in `07-pakete.md` folgt in Schritt 5) | `docs/design.md`, 18; `entwurf/pruefung-schrift-symbole.md` |
 | **S. Übergabe** | | | |
 | S1 | v0.1a | offen | |
-| S2 | v0.1a | offen | |
-| S3 | v0.1a | offen | |
-| S4 | v0.1a | offen | |
-| S5 | v0.1a | offen | |
-| S6 | v0.1a | offen | |
+| S2 | v0.1a | vorgeschlagen (Entwurf steht; Freigabe und Stand folgen) | `docs/design.md` |
+| S3 | v0.1a | selbst festgelegt | `docs/design/tokens/` |
+| S4 | v0.1a | vom Nutzer bestätigt (00-richtung.html folgt in Schritt 5) | `docs/design/muster/` |
+| S5 | v0.1a | vom Nutzer bestätigt | `docs/design.md`, 19 |
+| S6 | v0.1a | selbst festgelegt | `docs/design.md`, 20 |
 | S7 | v0.1a | offen | |
 
 ## Die neun Fragen aus docs/design.md
@@ -393,9 +424,16 @@ Was in die Tabelle „Entscheidungen“ des Konzept-Dokuments gehört, mit Datum
 
 ## Auffälligkeiten am Funktionskonzept
 
-Nur notiert, nichts geändert.
+Nur notiert, nichts geändert. Der Nutzer bekommt sie in der Schlussnachricht.
 
-Noch keine.
+1. **„Review“ ist doppelt belegt:** die Leiste unten (Prüfleiste) und die Freigabe einer Phase. In der Oberfläche heißt die Leiste „Review“ und die Freigabe „Phase review“.
+2. **„Öffnen“ im Kontextmenü ist nicht beschrieben:** Ein Objekt hat keine eigene Seite. Das Design legt fest: „Open“ zeigt es im Inspector (`docs/design.md`, 8.10).
+3. **Schnell-Anlegen:** Das Konzept sagt nicht, wo ein so angelegtes Element landet. Das Design legt fest: im ausgewählten Kasten des Graphen, als neue Zeile der Tabelle, sonst nicht eingeordnet (14.4).
+4. **Fehlerhaftes Feld als Befund:** Die Architektur nennt für v0.1a vier Befunde (beschädigte Zeile, unbekanntes Feld, nicht eingeordnet, Interface mit weniger als zwei Enden), sagt aber an anderer Stelle, dass auch ein fehlerhaftes Feld und das ersetzte Wurzelelement Befunde sind. Das Design zeigt alle sechs (15.4); welche Stufe das fehlerhafte Feld hat, sollte die leitende Sitzung mit der Architektur abgleichen.
+5. **Lesarten der Beziehungen:** `docs/architecture/01-datenschema.md`, Abschnitt 8, nennt als Lesarten „has interface“, „concerns“, „has note“. Freigegeben hat der Nutzer „Interfaces“, „About“, „Notes“ (17.5). Die Architektur sagt selbst, dass die Lesarten Texte der Oberfläche sind; die leitende Sitzung sollte die Tabelle dort angleichen.
+6. **Dezimalzeichen:** Das Konzept sagt nichts dazu. Die Oberfläche ist englisch (Punkt), der Nutzer tippt deutsch (Komma auf dem Ziffernblock). Das Design lässt bei der Eingabe beides gelten.
+7. **Beispielprojekt:** Es hat kein nicht eingeordnetes Element und keine Schnittstelle mit nur einem Ende. Die Muster zeigen diese Fälle mit erfundenen Objekten („Vibration motor“, „Antenna feed“).
+8. **Eigene Vergrößerung und Hell/Dunkel-Wahl** sind kleine neue Einstellungen („Interface size“, „Theme“), die das Konzept nicht nennt; `festlegungen.md` (A4, A5) hat die Entscheidung der Design-Runde zugewiesen.
 
 ## Verschoben auf spätere Stufen
 
