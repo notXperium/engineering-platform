@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 21.12.2026, 23:04 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 21.12.2026, 23:08 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -39,7 +39,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 ## Nächster Schritt
 
 1. AP2 „Kern: Modell“ läuft (Bau-Agent, Opus, `high`). Auftrag: `docs/plan/v0.1a/ap02-auftrag.md`. Sobald sein Zweig `ap/v0.1a/02-kern-modell` hochgeladen ist: Pull Request in `stufe-v0.1a` anlegen (kein Etikett `regeln` nötig, AP2 ändert keine geschützten Dateien; `voll` erst für den vollen Lauf vor dem Zusammenführen) und die Benachrichtigung einschalten. Wenn er fertig meldet: Eingangskontrolle, Prüf-Agent (neu starten, nicht den von AP1), Prüfbericht als `ap02-pruefung.md`, eigene Stichprobe, wenn nötig Korrektur, voller Lauf, zusammenführen, Messwerte, Meldung.
-2. Währenddessen: die Aufträge für AP3 (Kern: Befehle) und AP5 (Speicher) schreiben; beide starten nach AP2 zugleich, beide mit Denkstufe `xhigh`. Für AP5 den Weg für Tests festlegen, die nur auf einem System gelten (siehe „Vorgemerkt“ unten).
+2. Die Aufträge für AP3 (`ap03-auftrag.md`) und AP5 (`ap05-auftrag.md`) liegen als Entwurf vor (21.12., 23:08 UTC). Nach dem Zusammenführen von AP2 in beiden Abschnitt 5 aus dem Bericht von AP2 ergänzen, den Hinweis „Entwurf“ streichen, die Basis nennen; dann starten beide zugleich, beide mit Denkstufe `xhigh`. Der Pull Request von AP5 bekommt früh das Etikett `voll` (Speichertests auf allen drei Systemen).
 3. Nach AP2: dem Nutzer eine Hochrechnung der Dauer nennen (`docs/arbeitsweise/README.md`, „Wie lange es dauert“). Grundlage bisher: AP1 brauchte 2 Stunden 2 Minuten vom Start bis zum Zusammenführen, mit zwei Korrekturrunden.
 4. Dem Nutzer vor dem Auftrag für AP6a die Frage zu Zod in `protocol` stellen (siehe „Offene Fragen“), als eigene Nachricht.
 5. Skizzen: Es gilt Entscheidung Nr. 87. Die Skizzen 1 bis 3 liegen in `docs/skizzen/v0.1a/` und sind die Vorlage für AP7 und AP8. Beim Schreiben der Aufträge für AP9, AP10 und AP11 den Bildschirm gegen `docs/design.md` und die Musterseiten prüfen; nur wenn etwas fehlt, eine Skizze anfertigen lassen und dem Nutzer das Neue zeigen.
