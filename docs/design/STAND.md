@@ -1,8 +1,8 @@
 # Stand der Design-Runde
 
-Zuletzt geändert: 21.12.2026, 12:30 UTC
-Schritt: 2 – drei Richtungen sind gezeigt, die Wahl des Nutzers steht aus
-Als Nächstes: Nach der Wahl der Richtung die benannten Werte dieser Richtung nach `docs/design/tokens/` schreiben und die Muster der Bausteine in Gruppen zeigen (Schritt 3).
+Zuletzt geändert: 21.12.2026, 13:05 UTC
+Schritt: 3 – Muster der Bausteine in Richtung A, in Gruppen; Gruppe 1 (Fenster und Navigation) wird gebaut
+Als Nächstes: Benannte Werte nach `docs/design/tokens/` schreiben, gemeinsame Regeln der Bausteine nach `docs/design/muster/bausteine.css`, dann Gruppe 1 zeigen.
 
 Diese Datei führt die Design-Sitzung auf dem Zweig `design`. Wer nach einer Unterbrechung fortsetzt, liest sie zuerst und macht beim ersten offenen Punkt weiter.
 
@@ -47,13 +47,29 @@ Gleich in allen drei: Anordnung, Inhalt und Größe der Zonen. Verschieden: Farb
 
 Die Kontraste der Farbpaare sind gemessen (`node build.cjs` gibt die Tabelle aus): Alle Paare erreichen ihr Ziel (Text 4,5 zu 1, Zeichen und Linien 3 zu 1), hell und dunkel.
 
-Empfehlung der Sitzung an den Nutzer: A, weil es am ruhigsten ist, mit den wenigsten Mitteln auskommt und auf seinem Bildschirm (ein Bildpunkt der Seite ist ein Bildpunkt des Bildschirms) am schärfsten wirkt.
+**Gewählt am 21.12.2026: Richtung A „Fein“.** Wortlaut des Nutzers: „Richtung A Fein“. Ohne Zusatz, also ohne Mischung mit B oder C.
+
+Empfehlung der Sitzung an den Nutzer war: A, weil es am ruhigsten ist, mit den wenigsten Mitteln auskommt und auf seinem Bildschirm (ein Bildpunkt der Seite ist ein Bildpunkt des Bildschirms) am schärfsten wirkt.
+
+## Plan für Schritt 3: Gruppen der Muster
+
+Jede Gruppe ist eine Seite in `docs/design/muster/` (bis zur Freigabe als Entwurf gekennzeichnet in der Tabelle „Gezeigte Seiten“). Alle Seiten benutzen `docs/design/tokens/tokens.css` und `docs/design/muster/bausteine.css`.
+
+| Gruppe | Inhalt | Punkte aus `festlegungen.md` | Was der Nutzer entscheidet | Stand |
+| --- | --- | --- | --- | --- |
+| 1 von 7 | Fenster: obere Leiste (Mac und Windows), Navigation auf und zu, Reiter, rechte Leiste, Prüfleiste zu und auf, Leisten ändern, Lage der Einstellungen | A6, A7, F1 bis F6, F8, G14 | F2 (Ansichten in einem Bereich), F4 (Inspector und Assistent zugleich), F6 (Lage der Einstellungen) | in Arbeit |
+| 2 von 7 | Bedienelemente: Schaltflächen, Felder, Auswahl, Kästchen, Schalter, Statusanzeige, Etikett, Objekt-Verweis, Tooltip, Kürzelhinweis, Rollbalken, Warten | G1 bis G8, G11, G16, G17, G20, M1 | Gefallen | offen |
+| 3 von 7 | Systemgraph: Kasten, Subsystem auf und zu, kleine Zoomstufe, Linien je Art, zusammengefasste Linie mit Liste, Knotenpunkt, Verbinden, Auswahl, Ebenen, „nicht eingeordnet“, Kopfzeile der Ansicht, Zustände am Kasten | H1 bis H17, H19, B7, B10, L3 bis L6 | H2, H3, H5, H6, H9 | offen |
+| 4 von 7 | Tabelle und Strukturbaum | I1 bis I9 | Gefallen, Zeilenhöhe | offen |
+| 5 von 7 | Inspector: Kopf, Abschnitte, Feld je Datentyp, Verknüpfungen, Notizen, nichts oder mehreres gewählt, Markdown | J1 bis J7, G9, G15, C7, C8 | Gefallen, Reihenfolge der Abschnitte | offen |
+| 6 von 7 | Prüfleiste mit Befunden, Meldungen, Dialoge, leere Zustände, Fehlerbilder, Befehlspalette, Suche, Kontextmenü, Liste der Projekte, „Projekt anlegen“ | K1, K2, G10, G12, G13, G18, G19, G21, F7, N1 bis N4 | Gefallen | offen |
+| 7 von 7 | Alle Zustände in einer Tabelle samt Probe ohne Farbe, Karte im Board, Balken der Zeitachse, englische Namen | L1 bis L11, B8, B9, B12 bis B17, G22, G23, Q2 bis Q9 | Namen der Bereiche und Begriffe | offen |
 
 ## Gezeigte Seiten
 
 | Seite | Adresse zum Ansehen | Datei im Repository | Stand (gezeigt, freigegeben, verworfen) | Anmerkung des Nutzers |
 | --- | --- | --- | --- | --- |
-| Drei Richtungen A „Fein“, B „Ruhig“, C „Kräftig“ am selben Bildschirm (Systemgraph von Tangara), hell und dunkel, umschaltbar | https://claude.ai/artifact/Fiu6i2Y6KXCQLqY1gDTG5o (Kennung `77398ae7-4280-422f-b80e-1112de42ade2`, Fassung `1797855814-66d9`). Dieselbe Seite war zuerst die Testseite | `docs/design/entwurf/richtungen/index.html` (erzeugt aus `seite.html` mit `build.cjs`) | gezeigt am 21.12.2026 | – |
+| Drei Richtungen A „Fein“, B „Ruhig“, C „Kräftig“ am selben Bildschirm (Systemgraph von Tangara), hell und dunkel, umschaltbar | https://claude.ai/artifact/Fiu6i2Y6KXCQLqY1gDTG5o (Kennung `77398ae7-4280-422f-b80e-1112de42ade2`, Fassung `1797855814-66d9`). Dieselbe Seite war zuerst die Testseite | `docs/design/entwurf/richtungen/index.html` (erzeugt aus `seite.html` mit `build.cjs`) | gezeigt am 21.12.2026; Richtung A gewählt, B und C verworfen | „Richtung A Fein“ |
 
 ## Punkte aus festlegungen.md
 
@@ -267,9 +283,12 @@ Stand ist eines von: offen, vorgeschlagen, vom Nutzer bestätigt, selbst festgel
 
 ## Entscheidungen des Nutzers
 
-Was in die Tabelle „Entscheidungen“ des Konzept-Dokuments gehört, mit Datum. Die letzte vergebene Nummer dort ist 72.
+Was in die Tabelle „Entscheidungen“ des Konzept-Dokuments gehört, mit Datum. Die letzte vergebene Nummer dort ist 72. Eingetragen wird in Schritt 5.
 
-Noch keine.
+| Datum | Entscheidung | Wortlaut des Nutzers |
+| --- | --- | --- |
+| 21.12.2026 | Richtung des Designs: A „Fein“. Ordnung durch dünne Linien wie in einer technischen Zeichnung, eckig, viel Weiß, ein Blau für Auswahl, Farbe sonst nur für Zustände | „Richtung A Fein“ |
+| 21.12.2026 | Vorgaben zum Aussehen: kein „AI-Slop“, keine übermäßigen Spielereien, ein einheitliches, einfaches Design- und Farbkonzept | siehe „Antworten des Nutzers“ |
 
 ## Auffälligkeiten am Funktionskonzept
 
@@ -291,5 +310,4 @@ Aus `festlegungen.md`, Teil 3, mit „später“:
 
 ## Offene Fragen an den Nutzer
 
-1. Welche der drei Richtungen (Schritt 2, gefragt am 21.12.2026). Mischen ist erlaubt.
-2. Bildschirm des Windows-PCs (offen aus Schritt 1; wird mit der Seite für beide Rechner gefragt).
+1. Bildschirm des Windows-PCs (offen aus Schritt 1; wird mit der Seite für beide Rechner gefragt).
