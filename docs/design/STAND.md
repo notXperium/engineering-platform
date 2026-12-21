@@ -1,8 +1,8 @@
 # Stand der Design-Runde
 
-Zuletzt geändert: 21.12.2026, 13:05 UTC
-Schritt: 3 – Muster der Bausteine in Richtung A, in Gruppen; Gruppe 1 (Fenster und Navigation) wird gebaut
-Als Nächstes: Benannte Werte nach `docs/design/tokens/` schreiben, gemeinsame Regeln der Bausteine nach `docs/design/muster/bausteine.css`, dann Gruppe 1 zeigen.
+Zuletzt geändert: 21.12.2026, 13:20 UTC
+Schritt: 3 – Gruppe 1 von 7 (Fenster und Navigation) ist gezeigt, drei Antworten des Nutzers stehen aus
+Als Nächstes: Antworten zu Gruppe 1 einarbeiten, dann Gruppe 2 (Bedienelemente) bauen und zeigen.
 
 Diese Datei führt die Design-Sitzung auf dem Zweig `design`. Wer nach einer Unterbrechung fortsetzt, liest sie zuerst und macht beim ersten offenen Punkt weiter.
 
@@ -29,6 +29,40 @@ Was daraus folgt (Auslegung der Sitzung, nicht Wortlaut des Nutzers):
 - Ein einheitliches, einfaches Design- und Farbkonzept: wenige Farben, jede mit fester Bedeutung.
 - Bildschirm am Mac: 27 Zoll, Full HD (1920 × 1080). Das sind rund 82 Bildpunkte je Zoll, also keine hochauflösende Anzeige: Ein Bildpunkt der Seite ist ein Bildpunkt des Bildschirms. Folgen: keine Linien unter 1 Bildpunkt, keine dünnen Schriftschnitte, Schrift wirkt körperlich groß, hohe Dichte ist gut lesbar. Das Fenster der Anwendung ist dort höchstens rund 1920 × 1050 groß.
 - Der Nutzer sieht sich die Bilder am Mac an. Zum Bildschirm des Windows-PCs hat er nichts gesagt; das wird gefragt, wenn es um die Seite geht, die er an beiden Rechnern ansehen soll (Regel für Mac und Windows).
+
+## So entstehen die Musterseiten
+
+| Datei | Inhalt |
+| --- | --- |
+| `docs/design/tokens/base.tokens.json`, `light.tokens.json`, `dark.tokens.json` | Die benannten Werte der Richtung A. Quelle |
+| `docs/design/tokens/build-css.mjs` | Erzeugt `tokens.css`. Aufruf: `node build-css.mjs` |
+| `docs/design/tokens/kontrast.mjs` | Misst die Farbpaare, die vorkommen. `node kontrast.mjs --strict` bricht ab, wenn ein Paar sein Ziel verfehlt. Bei jedem neuen Baustein die Liste `PAIRS` ergänzen |
+| `docs/design/muster/bausteine.css` | Die Bausteine als CSS, nur mit benannten Werten. Wächst mit jeder Gruppe |
+| `docs/design/muster/seite.css`, `seite.js` | Rahmen einer Musterseite: Kopf, Hell und Dunkel, „Ohne Farbe“, Verkleinern breiter Proben |
+| `docs/design/muster/symbole.json` | Bedeutung → Name im Symbolsatz Carbon Icons |
+| `docs/design/muster/werkzeug/bauen.mjs` | `symbole <node_modules>` setzt die Symbole in jede Seite ein. `ansehen <seite> <ziel>` schreibt eine Fassung in einer Datei; diese wird als private Seite in der Claude-App angelegt |
+| `docs/design/muster/01-fenster.html` | Gruppe 1. Die Seite wurde mit einem Wegwerf-Skript erzeugt und wird ab jetzt von Hand geändert |
+
+Pakete für das Werkzeug und die eigenen Bilder (nicht im Repository): `npm install @carbon/icons @ibm/plex-sans@2.0.0 @ibm/plex-mono@2.5.0` mit `IBM_TELEMETRY_DISABLED=true` und `--ignore-scripts`. Beim eigenen Bild liefert Playwright die Schriftdateien aus diesem Ordner statt aus dem Netz.
+
+Geprüft an der Quelle am 21.12.2026 (zwei Agenten ohne Vorwissen): Lizenz und Pflege von Schrift und Symbolen in `docs/design/entwurf/pruefung-schrift-symbole.md`, die Annahmen über die Bausteine in `docs/design/entwurf/pruefung-bausteine.md`. Beides wandert in Schritt 5 nach `docs/architecture/07-pakete.md` und `docs/design.md`.
+
+## Was die Sitzung in Gruppe 1 selbst festgelegt hat
+
+Vorgeschlagen und an den Mustern gezeigt; gilt, wenn der Nutzer nicht widerspricht.
+
+| Punkt | Festlegung |
+| --- | --- |
+| A7 Titelleiste | Die obere Leiste ist die Titelleiste (40 hoch). Am Mac sitzen die Fensterknöpfe links, unter Windows rechts; dafür bleibt Platz frei (`size.topbar.inset-mac`, `size.topbar.inset-windows`) |
+| A8 Menü | Am Mac die Menüleiste des Systems. Unter Windows ein Menü-Knopf ganz links in der oberen Leiste, weil es mit eigener Titelleiste keine Menüleiste gibt (`pruefung-bausteine.md`, Nr. 1) |
+| F1 Obere Leiste | Links: Navigation ein und aus, Projektname mit Menü. Mitte: „Suche und Befehle“. Rechts: Undo, Redo, später der Stand des Sicherns, ganz rechts rechte Leiste ein und aus. Platz für die Variante neben dem Projektnamen |
+| F3 Reiter | Aktiver Reiter mit blauer Linie oben und der Farbe der Arbeitsfläche. Kreuz am aktiven Reiter und unter dem Zeiger. Zu viele Reiter: Knopf „n more“ rechts. Kein Knopf „neuer Reiter“ |
+| F5 Prüfleiste | Unter der Arbeitsfläche. Zugeklappt eine Zeile (28) mit Zählern je Stufe, jeder mit eigenem Zeichen; aufgeklappt 156 hoch, ziehbar |
+| F8 Leisten | Grenze ist eine Linie; unter dem Zeiger blau und 2 dick; Doppelklick stellt die Vorgabe her |
+| G14 Kleine Reiter | Text mit blauer Linie unten am aktiven Reiter |
+| D6 Symbole | Nur in 16 und 32 Bildpunkten, weil Carbon Icons nur dort Striche in ganzen Bildpunkten hat und der Bildschirm des Nutzers nicht hochauflösend ist |
+| Einstellungen | Beide Einstellungen öffnen als Reiter der Arbeitsfläche, nicht als eigenes Fenster |
+| Zeilenhöhe | 26 statt der vorgeschlagenen 28 (W2), für alle Listen und Tabellen gleich. Begründung: 18 Zeilenhöhe der Schrift plus je 4; die Bildpunkte des Nutzers sind groß. Wird in Gruppe 4 an der Tabelle gezeigt |
 
 ## Die drei Richtungen (Schritt 2)
 
@@ -57,7 +91,7 @@ Jede Gruppe ist eine Seite in `docs/design/muster/` (bis zur Freigabe als Entwur
 
 | Gruppe | Inhalt | Punkte aus `festlegungen.md` | Was der Nutzer entscheidet | Stand |
 | --- | --- | --- | --- | --- |
-| 1 von 7 | Fenster: obere Leiste (Mac und Windows), Navigation auf und zu, Reiter, rechte Leiste, Prüfleiste zu und auf, Leisten ändern, Lage der Einstellungen | A6, A7, F1 bis F6, F8, G14 | F2 (Ansichten in einem Bereich), F4 (Inspector und Assistent zugleich), F6 (Lage der Einstellungen) | in Arbeit |
+| 1 von 7 | Fenster: obere Leiste (Mac und Windows), Navigation auf und zu, Reiter, rechte Leiste, Prüfleiste zu und auf, Leisten ändern, Lage der Einstellungen | A6, A7, F1 bis F6, F8, G14 | F2 (Ansichten in einem Bereich), F4 (Inspector und Assistent zugleich), F6 (Lage der Einstellungen) | gezeigt am 21.12.2026, Antwort steht aus |
 | 2 von 7 | Bedienelemente: Schaltflächen, Felder, Auswahl, Kästchen, Schalter, Statusanzeige, Etikett, Objekt-Verweis, Tooltip, Kürzelhinweis, Rollbalken, Warten | G1 bis G8, G11, G16, G17, G20, M1 | Gefallen | offen |
 | 3 von 7 | Systemgraph: Kasten, Subsystem auf und zu, kleine Zoomstufe, Linien je Art, zusammengefasste Linie mit Liste, Knotenpunkt, Verbinden, Auswahl, Ebenen, „nicht eingeordnet“, Kopfzeile der Ansicht, Zustände am Kasten | H1 bis H17, H19, B7, B10, L3 bis L6 | H2, H3, H5, H6, H9 | offen |
 | 4 von 7 | Tabelle und Strukturbaum | I1 bis I9 | Gefallen, Zeilenhöhe | offen |
@@ -70,6 +104,7 @@ Jede Gruppe ist eine Seite in `docs/design/muster/` (bis zur Freigabe als Entwur
 | Seite | Adresse zum Ansehen | Datei im Repository | Stand (gezeigt, freigegeben, verworfen) | Anmerkung des Nutzers |
 | --- | --- | --- | --- | --- |
 | Drei Richtungen A „Fein“, B „Ruhig“, C „Kräftig“ am selben Bildschirm (Systemgraph von Tangara), hell und dunkel, umschaltbar | https://claude.ai/artifact/Fiu6i2Y6KXCQLqY1gDTG5o (Kennung `77398ae7-4280-422f-b80e-1112de42ade2`, Fassung `1797855814-66d9`). Dieselbe Seite war zuerst die Testseite | `docs/design/entwurf/richtungen/index.html` (erzeugt aus `seite.html` mit `build.cjs`) | gezeigt am 21.12.2026; Richtung A gewählt, B und C verworfen | „Richtung A Fein“ |
+| Gruppe 1 von 7: Fenster und Navigation | https://claude.ai/artifact/MzEfFVdg7q9mpR5CL4bayr (Kennung `a9f49606-fa11-4697-8b6c-27884361b6a5`, Fassung `1797858892-9059`) | `docs/design/muster/01-fenster.html` | gezeigt am 21.12.2026 | – |
 
 ## Punkte aus festlegungen.md
 
@@ -310,4 +345,9 @@ Aus `festlegungen.md`, Teil 3, mit „später“:
 
 ## Offene Fragen an den Nutzer
 
-1. Bildschirm des Windows-PCs (offen aus Schritt 1; wird mit der Seite für beide Rechner gefragt).
+Gruppe 1, gefragt am 21.12.2026. Empfehlung der Sitzung: 1A, 2B, 3B.
+
+1. Frage 1 (F2): Ansichten eines Bereichs in der Navigation (1A) oder als Umschalter über der Ansicht (1B)?
+2. Frage 2 (F4): Inspector und Assistent immer nur einer (2A) oder Reiter und auf Wunsch beide übereinander (2B)?
+3. Frage 3 (F6): Beide Einstellungen unten in der Navigation (3A) oder Projekt am Projektnamen und Anwendung unten (3B)?
+4. Bildschirm des Windows-PCs (offen aus Schritt 1; wird mit der Seite für beide Rechner gefragt).

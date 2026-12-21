@@ -1,0 +1,253 @@
+{
+  "$description": "Farb-Rollen für Hell. Dieselben Namen wie in der anderen Datei.",
+  "color": {
+    "surface": {
+      "window": {
+        "$type": "color",
+        "$description": "Obere Leiste, Navigation und die Zeile der Reiter",
+        "$value": "{color.palette.neutral.100}"
+      },
+      "panel": {
+        "$type": "color",
+        "$description": "Rechte Leiste und Prüfleiste",
+        "$value": "{color.palette.neutral.50}"
+      },
+      "content": {
+        "$type": "color",
+        "$description": "Arbeitsfläche: Tabellen, Kopfzeile einer Ansicht, Eingabefelder",
+        "$value": "{color.palette.neutral.0}"
+      },
+      "canvas": {
+        "$type": "color",
+        "$description": "Zeichenfläche des Systemgraphen und Fläche eines Kastens",
+        "$value": "{color.palette.neutral.0}"
+      },
+      "header": {
+        "$type": "color",
+        "$description": "Kopf einer Tabelle, Kopfzeile eines Subsystems",
+        "$value": "{color.palette.neutral.100}"
+      },
+      "raised": {
+        "$type": "color",
+        "$description": "Menü, Popover, Dialog, Befehlspalette, Meldung",
+        "$value": "{color.palette.neutral.0}"
+      },
+      "tooltip": {
+        "$type": "color",
+        "$description": "Tooltip",
+        "$value": "{color.palette.neutral.800}"
+      },
+      "scrim": {
+        "$type": "color",
+        "$description": "Abdunklung hinter einem Dialog",
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [
+            0.0549,
+            0.0627,
+            0.0706
+          ],
+          "hex": "#0e1012",
+          "alpha": 0.4
+        }
+      }
+    },
+    "text": {
+      "default": {
+        "$type": "color",
+        "$description": "Normaler Text",
+        "$value": "{color.palette.neutral.950}"
+      },
+      "muted": {
+        "$type": "color",
+        "$description": "Zurückgenommener Text: Beschriftungen, Kennungen, Zusatzangaben",
+        "$value": "{color.palette.neutral.600}"
+      },
+      "disabled": {
+        "$type": "color",
+        "$description": "Text eines deaktivierten Bedienelements",
+        "$value": "{color.palette.neutral.400}"
+      },
+      "placeholder": {
+        "$type": "color",
+        "$description": "Platzhalter in einem leeren Feld",
+        "$value": "{color.palette.neutral.500}"
+      },
+      "on-accent": {
+        "$type": "color",
+        "$description": "Text auf der Akzentfarbe",
+        "$value": "{color.palette.neutral.0}"
+      },
+      "on-tooltip": {
+        "$type": "color",
+        "$description": "Text im Tooltip",
+        "$value": "{color.palette.neutral.0}"
+      },
+      "link": {
+        "$type": "color",
+        "$description": "Verweis und Aktion, die wie Text aussieht",
+        "$value": "{color.palette.blue.700}"
+      }
+    },
+    "border": {
+      "subtle": {
+        "$type": "color",
+        "$description": "Trennlinie zwischen Zeilen und Abschnitten",
+        "$value": "{color.palette.neutral.200}"
+      },
+      "default": {
+        "$type": "color",
+        "$description": "Trennlinie zwischen den Zonen des Fensters, Rahmen von Menü und Dialog",
+        "$value": "{color.palette.neutral.300}"
+      },
+      "control": {
+        "$type": "color",
+        "$description": "Rahmen eines Bedienelements. Mindestens 3 zu 1 gegen die Fläche",
+        "$value": "{color.palette.neutral.450}"
+      },
+      "strong": {
+        "$type": "color",
+        "$description": "Rahmen eines Kastens im Graph",
+        "$value": "{color.palette.neutral.500}"
+      }
+    },
+    "state": {
+      "hover": {
+        "$type": "color",
+        "$description": "Fläche unter dem Zeiger",
+        "$value": "{color.palette.neutral.150}"
+      },
+      "pressed": {
+        "$type": "color",
+        "$description": "Fläche beim Drücken",
+        "$value": "{color.palette.neutral.200}"
+      },
+      "selected": {
+        "$type": "color",
+        "$description": "Ausgewählt, im Bereich mit Fokus",
+        "$value": "{color.palette.blue.100}"
+      },
+      "selected-inactive": {
+        "$type": "color",
+        "$description": "Ausgewählt, im Bereich ohne Fokus",
+        "$value": "{color.palette.neutral.150}"
+      },
+      "focus": {
+        "$type": "color",
+        "$description": "Fokusring",
+        "$value": "{color.palette.blue.600}"
+      },
+      "drop-target": {
+        "$type": "color",
+        "$description": "Fläche eines Ziels beim Ziehen. Dazu ein Rahmen in der Akzentfarbe",
+        "$value": "{color.palette.blue.50}"
+      }
+    },
+    "accent": {
+      "default": {
+        "$type": "color",
+        "$description": "Die eine Akzentfarbe: Hauptaktion, Auswahl, aktiver Reiter",
+        "$value": "{color.palette.blue.600}"
+      },
+      "hover": {
+        "$type": "color",
+        "$description": "Hauptaktion unter dem Zeiger",
+        "$value": "{color.palette.blue.700}"
+      },
+      "soft": {
+        "$type": "color",
+        "$description": "Getönte Fläche für Ausgewähltes und Eingeschaltetes",
+        "$value": "{color.palette.blue.100}"
+      }
+    },
+    "tone": {
+      "positive": {
+        "fg": {
+          "$type": "color",
+          "$description": "Zeichen und Text für „in Ordnung“",
+          "$value": "{color.palette.green.600}"
+        },
+        "bg": {
+          "$type": "color",
+          "$description": "Getönte Fläche für „in Ordnung“",
+          "$value": "{color.palette.green.100}"
+        },
+        "border": {
+          "$type": "color",
+          "$description": "Kante für „in Ordnung“",
+          "$value": "{color.palette.green.600}"
+        }
+      },
+      "attention": {
+        "fg": {
+          "$type": "color",
+          "$description": "Zeichen und Text für „zu prüfen“ und Warnung",
+          "$value": "{color.palette.amber.700}"
+        },
+        "bg": {
+          "$type": "color",
+          "$description": "Getönte Fläche für „zu prüfen“ und Warnung",
+          "$value": "{color.palette.amber.100}"
+        },
+        "border": {
+          "$type": "color",
+          "$description": "Kante für „zu prüfen“ und Warnung",
+          "$value": "{color.palette.amber.500}"
+        }
+      },
+      "negative": {
+        "fg": {
+          "$type": "color",
+          "$description": "Zeichen und Text für „Problem“ und Fehler",
+          "$value": "{color.palette.red.600}"
+        },
+        "bg": {
+          "$type": "color",
+          "$description": "Getönte Fläche für „Problem“ und Fehler",
+          "$value": "{color.palette.red.100}"
+        },
+        "border": {
+          "$type": "color",
+          "$description": "Kante für „Problem“ und Fehler",
+          "$value": "{color.palette.red.600}"
+        }
+      },
+      "neutral": {
+        "fg": {
+          "$type": "color",
+          "$description": "Zeichen und Text für Hinweise und alles ohne Wertung",
+          "$value": "{color.palette.neutral.600}"
+        },
+        "bg": {
+          "$type": "color",
+          "$description": "Getönte Fläche ohne Wertung",
+          "$value": "{color.palette.neutral.150}"
+        },
+        "border": {
+          "$type": "color",
+          "$description": "Kante ohne Wertung",
+          "$value": "{color.palette.neutral.500}"
+        }
+      }
+    },
+    "graph": {
+      "edge": {
+        "$type": "color",
+        "$description": "Linie im Systemgraph",
+        "$value": "{color.palette.neutral.650}"
+      },
+      "grid-dot": {
+        "$type": "color",
+        "$description": "Rasterpunkt der Zeichenfläche",
+        "$value": "{color.palette.neutral.300}"
+      }
+    },
+    "window": {
+      "control": {
+        "$type": "color",
+        "$description": "Platzhalter für die Fensterknöpfe in Mustern. In der Anwendung zeichnet sie das Betriebssystem",
+        "$value": "{color.palette.neutral.400}"
+      }
+    }
+  }
+}

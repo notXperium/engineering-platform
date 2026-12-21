@@ -1,0 +1,1520 @@
+{
+  "$description": "Grundwerte und alles, was in Hell und Dunkel gleich ist. Richtung A „Fein“. Komponenten benutzen aus color.palette nichts direkt, nur die Rollen aus light.tokens.json und dark.tokens.json.",
+  "color": {
+    "palette": {
+      "neutral": {
+        "0": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1.0,
+              1.0,
+              1.0
+            ],
+            "hex": "#ffffff"
+          }
+        },
+        "50": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9725,
+              0.9765,
+              0.9804
+            ],
+            "hex": "#f8f9fa"
+          }
+        },
+        "100": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9529,
+              0.9569,
+              0.9647
+            ],
+            "hex": "#f3f4f6"
+          }
+        },
+        "150": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9137,
+              0.9255,
+              0.9373
+            ],
+            "hex": "#e9ecef"
+          }
+        },
+        "200": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8745,
+              0.8863,
+              0.902
+            ],
+            "hex": "#dfe2e6"
+          }
+        },
+        "300": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7882,
+              0.8078,
+              0.8353
+            ],
+            "hex": "#c9ced5"
+          }
+        },
+        "400": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6392,
+              0.6667,
+              0.702
+            ],
+            "hex": "#a3aab3"
+          }
+        },
+        "450": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5255,
+              0.5569,
+              0.6
+            ],
+            "hex": "#868e99"
+          }
+        },
+        "500": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4118,
+              0.4431,
+              0.4863
+            ],
+            "hex": "#69717c"
+          }
+        },
+        "600": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3333,
+              0.3608,
+              0.4
+            ],
+            "hex": "#555c66"
+          }
+        },
+        "650": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2784,
+              0.3059,
+              0.3412
+            ],
+            "hex": "#474e57"
+          }
+        },
+        "700": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2314,
+              0.2549,
+              0.2863
+            ],
+            "hex": "#3b4149"
+          }
+        },
+        "750": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1843,
+              0.2039,
+              0.2275
+            ],
+            "hex": "#2f343a"
+          }
+        },
+        "800": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1529,
+              0.1686,
+              0.1882
+            ],
+            "hex": "#272b30"
+          }
+        },
+        "850": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1216,
+              0.1333,
+              0.149
+            ],
+            "hex": "#1f2226"
+          }
+        },
+        "900": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1059,
+              0.1176,
+              0.1294
+            ],
+            "hex": "#1b1e21"
+          }
+        },
+        "950": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0902,
+              0.098,
+              0.1098
+            ],
+            "hex": "#17191c"
+          }
+        },
+        "1000": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0549,
+              0.0627,
+              0.0706
+            ],
+            "hex": "#0e1012"
+          }
+        }
+      },
+      "blue": {
+        "50": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9412,
+              0.9608,
+              0.9961
+            ],
+            "hex": "#f0f5fe"
+          }
+        },
+        "100": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8863,
+              0.9176,
+              0.9843
+            ],
+            "hex": "#e2eafb"
+          }
+        },
+        "200": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7686,
+              0.8392,
+              0.9725
+            ],
+            "hex": "#c4d6f8"
+          }
+        },
+        "300": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.6392,
+              0.7529,
+              1.0
+            ],
+            "hex": "#a3c0ff"
+          }
+        },
+        "400": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.4706,
+              0.651,
+              1.0
+            ],
+            "hex": "#78a6ff"
+          }
+        },
+        "600": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1216,
+              0.3608,
+              0.8196
+            ],
+            "hex": "#1f5cd1"
+          }
+        },
+        "700": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.102,
+              0.3098,
+              0.7216
+            ],
+            "hex": "#1a4fb8"
+          }
+        },
+        "900": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1137,
+              0.1765,
+              0.302
+            ],
+            "hex": "#1d2d4d"
+          }
+        },
+        "950": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0667,
+              0.1098,
+              0.2
+            ],
+            "hex": "#111c33"
+          }
+        }
+      },
+      "green": {
+        "100": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.8902,
+              0.9529,
+              0.9098
+            ],
+            "hex": "#e3f3e8"
+          }
+        },
+        "400": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.3451,
+              0.7686,
+              0.5294
+            ],
+            "hex": "#58c487"
+          }
+        },
+        "600": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.1137,
+              0.4784,
+              0.2706
+            ],
+            "hex": "#1d7a45"
+          }
+        },
+        "900": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0902,
+              0.1882,
+              0.1216
+            ],
+            "hex": "#17301f"
+          }
+        }
+      },
+      "amber": {
+        "100": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9922,
+              0.9451,
+              0.8275
+            ],
+            "hex": "#fdf1d3"
+          }
+        },
+        "400": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9412,
+              0.7137,
+              0.2275
+            ],
+            "hex": "#f0b63a"
+          }
+        },
+        "500": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7608,
+              0.5255,
+              0.0
+            ],
+            "hex": "#c28600"
+          }
+        },
+        "700": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.5765,
+              0.3412,
+              0.0
+            ],
+            "hex": "#935700"
+          }
+        },
+        "900": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.2275,
+              0.1725,
+              0.0471
+            ],
+            "hex": "#3a2c0c"
+          }
+        }
+      },
+      "red": {
+        "100": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.9882,
+              0.898,
+              0.8902
+            ],
+            "hex": "#fce5e3"
+          }
+        },
+        "400": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              1.0,
+              0.4392,
+              0.4078
+            ],
+            "hex": "#ff7068"
+          }
+        },
+        "600": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.7686,
+              0.1333,
+              0.1059
+            ],
+            "hex": "#c4221b"
+          }
+        },
+        "900": {
+          "$type": "color",
+          "$value": {
+            "colorSpace": "srgb",
+            "components": [
+              0.251,
+              0.1255,
+              0.1137
+            ],
+            "hex": "#40201d"
+          }
+        }
+      }
+    }
+  },
+  "font": {
+    "family": {
+      "ui": {
+        "$type": "fontFamily",
+        "$description": "Schrift der Oberfläche. IBM Plex Sans wird mitgeliefert, der Rest ist Ersatz",
+        "$value": [
+          "IBM Plex Sans",
+          "Segoe UI",
+          "system-ui",
+          "sans-serif"
+        ]
+      },
+      "mono": {
+        "$type": "fontFamily",
+        "$description": "Festbreitenschrift für Kennungen und Code. IBM Plex Mono wird mitgeliefert",
+        "$value": [
+          "IBM Plex Mono",
+          "ui-monospace",
+          "Menlo",
+          "Consolas",
+          "monospace"
+        ]
+      }
+    },
+    "weight": {
+      "regular": {
+        "$type": "fontWeight",
+        "$description": "Fließtext und Werte",
+        "$value": 400
+      },
+      "medium": {
+        "$type": "fontWeight",
+        "$description": "Titel eines Objekts in einer Zeile, aktiver Reiter, Kopf einer Tabelle",
+        "$value": 500
+      },
+      "semibold": {
+        "$type": "fontWeight",
+        "$description": "Überschriften und Titel",
+        "$value": 600
+      }
+    },
+    "size": {
+      "min": {
+        "$type": "dimension",
+        "$value": {
+          "value": 11,
+          "unit": "px"
+        },
+        "$description": "Kleinste erlaubte Schriftgröße. Nur für Zähler und Marken, nie für Fließtext"
+      }
+    }
+  },
+  "text": {
+    "body": {
+      "$type": "typography",
+      "$description": "Grundtext in Tabellen, Feldern, Listen und Menüs",
+      "$value": {
+        "fontFamily": "{font.family.ui}",
+        "fontSize": {
+          "value": 13,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.3846
+      }
+    },
+    "body-strong": {
+      "$type": "typography",
+      "$description": "Hervorgehobener Grundtext, etwa der Name des Projekts",
+      "$value": {
+        "fontFamily": "{font.family.ui}",
+        "fontSize": {
+          "value": 13,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.3846
+      }
+    },
+    "small": {
+      "$type": "typography",
+      "$description": "Kleiner Text: Zusatzangaben, Hinweise unter einem Feld, Beschriftung einer Linie im Graph",
+      "$value": {
+        "fontFamily": "{font.family.ui}",
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.3333
+      }
+    },
+    "label": {
+      "$type": "typography",
+      "$description": "Beschriftung eines Felds",
+      "$value": {
+        "fontFamily": "{font.family.ui}",
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.3333
+      }
+    },
+    "table-header": {
+      "$type": "typography",
+      "$description": "Kopf einer Tabellenspalte",
+      "$value": {
+        "fontFamily": "{font.family.ui}",
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "fontWeight": 500,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.3333
+      }
+    },
+    "section-title": {
+      "$type": "typography",
+      "$description": "Überschrift eines Abschnitts, etwa im Inspector",
+      "$value": {
+        "fontFamily": "{font.family.ui}",
+        "fontSize": {
+          "value": 13,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.3846
+      }
+    },
+    "object-title": {
+      "$type": "typography",
+      "$description": "Titel des gewählten Objekts im Kopf des Inspectors",
+      "$value": {
+        "fontFamily": "{font.family.ui}",
+        "fontSize": {
+          "value": 16,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.375
+      }
+    },
+    "dialog-title": {
+      "$type": "typography",
+      "$description": "Titel eines Dialogs",
+      "$value": {
+        "fontFamily": "{font.family.ui}",
+        "fontSize": {
+          "value": 14,
+          "unit": "px"
+        },
+        "fontWeight": 600,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.4286
+      }
+    },
+    "key": {
+      "$type": "typography",
+      "$description": "Kennung eines Objekts, etwa EL-003",
+      "$value": {
+        "fontFamily": "{font.family.mono}",
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.3333
+      }
+    },
+    "code": {
+      "$type": "typography",
+      "$description": "Code und Wortlaut eines fehlerhaften Werts",
+      "$value": {
+        "fontFamily": "{font.family.mono}",
+        "fontSize": {
+          "value": 12,
+          "unit": "px"
+        },
+        "fontWeight": 400,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.5
+      }
+    },
+    "badge": {
+      "$type": "typography",
+      "$description": "Zähler und Marken. Kleinste Schrift",
+      "$value": {
+        "fontFamily": "{font.family.ui}",
+        "fontSize": {
+          "value": 11,
+          "unit": "px"
+        },
+        "fontWeight": 500,
+        "letterSpacing": {
+          "value": 0,
+          "unit": "px"
+        },
+        "lineHeight": 1.2727
+      }
+    }
+  },
+  "space": {
+    "1": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Abstand zwischen eng zusammengehörigen Teilen, etwa Symbol und Zahl"
+    },
+    "2": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      },
+      "$description": "Innenabstand kleiner Bausteine"
+    },
+    "3": {
+      "$type": "dimension",
+      "$value": {
+        "value": 6,
+        "unit": "px"
+      },
+      "$description": "Abstand zwischen Symbol und Text"
+    },
+    "4": {
+      "$type": "dimension",
+      "$value": {
+        "value": 8,
+        "unit": "px"
+      },
+      "$description": "Üblicher Innenabstand links und rechts"
+    },
+    "5": {
+      "$type": "dimension",
+      "$value": {
+        "value": 12,
+        "unit": "px"
+      },
+      "$description": "Innenabstand von Leisten und Abschnitten"
+    },
+    "6": {
+      "$type": "dimension",
+      "$value": {
+        "value": 16,
+        "unit": "px"
+      },
+      "$description": "Abstand zwischen Gruppen"
+    },
+    "7": {
+      "$type": "dimension",
+      "$value": {
+        "value": 24,
+        "unit": "px"
+      },
+      "$description": "Abstand zwischen Abschnitten eines Dialogs"
+    },
+    "8": {
+      "$type": "dimension",
+      "$value": {
+        "value": 32,
+        "unit": "px"
+      },
+      "$description": "Größter Abstand, etwa um einen leeren Zustand"
+    }
+  },
+  "size": {
+    "control": {
+      "sm": {
+        "$type": "dimension",
+        "$value": {
+          "value": 22,
+          "unit": "px"
+        },
+        "$description": "Höhe eines kleinen Bedienelements in einer dichten Zeile"
+      },
+      "md": {
+        "$type": "dimension",
+        "$value": {
+          "value": 26,
+          "unit": "px"
+        },
+        "$description": "Höhe eines Bedienelements: Schaltfläche, Eingabefeld, Auswahl"
+      }
+    },
+    "row": {
+      "md": {
+        "$type": "dimension",
+        "$value": {
+          "value": 26,
+          "unit": "px"
+        },
+        "$description": "Höhe einer Zeile in Listen: Navigation, Baum, Menü, Inspector, Befunde"
+      }
+    },
+    "table": {
+      "row-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 26,
+          "unit": "px"
+        },
+        "$description": "Höhe einer Tabellenzeile. Fest, damit lange Tabellen flüssig blättern"
+      },
+      "header-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 28,
+          "unit": "px"
+        },
+        "$description": "Höhe des Tabellenkopfs"
+      },
+      "column-width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 160,
+          "unit": "px"
+        },
+        "$description": "Breite einer Spalte, wenn nichts gespeichert ist"
+      },
+      "column-min-width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 56,
+          "unit": "px"
+        },
+        "$description": "Kleinste Breite einer Spalte"
+      }
+    },
+    "topbar": {
+      "height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 40,
+          "unit": "px"
+        },
+        "$description": "Höhe der oberen Leiste"
+      },
+      "inset-mac": {
+        "$type": "dimension",
+        "$description": "Freier Platz links in der oberen Leiste für die Fensterknöpfe von macOS",
+        "$value": {
+          "value": 76,
+          "unit": "px"
+        }
+      },
+      "inset-windows": {
+        "$type": "dimension",
+        "$description": "Freier Platz rechts in der oberen Leiste für die Fensterknöpfe von Windows",
+        "$value": {
+          "value": 138,
+          "unit": "px"
+        }
+      },
+      "command-width": {
+        "$type": "dimension",
+        "$description": "Größte Breite des Felds „Suche und Befehle“",
+        "$value": {
+          "value": 400,
+          "unit": "px"
+        }
+      }
+    },
+    "tab": {
+      "height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        },
+        "$description": "Höhe eines Reiters der Arbeitsfläche"
+      },
+      "min-width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 96,
+          "unit": "px"
+        },
+        "$description": "Kleinste Breite eines Reiters"
+      },
+      "max-width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 220,
+          "unit": "px"
+        },
+        "$description": "Größte Breite eines Reiters"
+      }
+    },
+    "viewbar": {
+      "height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 36,
+          "unit": "px"
+        },
+        "$description": "Höhe der Kopfzeile einer Ansicht"
+      }
+    },
+    "section": {
+      "header-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 28,
+          "unit": "px"
+        },
+        "$description": "Höhe des Kopfs eines Abschnitts"
+      }
+    },
+    "review": {
+      "collapsed-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 28,
+          "unit": "px"
+        },
+        "$description": "Höhe der zugeklappten Prüfleiste"
+      },
+      "default-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 156,
+          "unit": "px"
+        },
+        "$description": "Höhe der aufgeklappten Prüfleiste, wenn nichts gespeichert ist"
+      },
+      "min-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 96,
+          "unit": "px"
+        },
+        "$description": "Kleinste Höhe der aufgeklappten Prüfleiste"
+      }
+    },
+    "nav": {
+      "width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 196,
+          "unit": "px"
+        },
+        "$description": "Breite der Navigation"
+      },
+      "collapsed-width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 44,
+          "unit": "px"
+        },
+        "$description": "Breite der zugeklappten Navigation, nur Symbole"
+      }
+    },
+    "inspector": {
+      "width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 332,
+          "unit": "px"
+        },
+        "$description": "Breite der rechten Leiste, wenn nichts gespeichert ist"
+      },
+      "min-width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 280,
+          "unit": "px"
+        },
+        "$description": "Kleinste Breite der rechten Leiste"
+      },
+      "max-width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 560,
+          "unit": "px"
+        },
+        "$description": "Größte Breite der rechten Leiste"
+      }
+    },
+    "icon": {
+      "md": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        },
+        "$description": "Größe eines Symbols. Symbole werden nie kleiner und nie in Zwischengrößen gezeichnet"
+      },
+      "lg": {
+        "$type": "dimension",
+        "$description": "Größe eines Symbols in leeren Zuständen. Nur 16 und 32 ergeben Striche in ganzen Bildpunkten",
+        "$value": {
+          "value": 32,
+          "unit": "px"
+        }
+      }
+    },
+    "hit-target": {
+      "min": {
+        "$type": "dimension",
+        "$value": {
+          "value": 24,
+          "unit": "px"
+        },
+        "$description": "Kleinste Klickfläche, in beiden Richtungen"
+      }
+    },
+    "window": {
+      "min-width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1024,
+          "unit": "px"
+        },
+        "$description": "Kleinste Breite des Fensters"
+      },
+      "min-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 640,
+          "unit": "px"
+        },
+        "$description": "Kleinste Höhe des Fensters"
+      },
+      "default-width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1440,
+          "unit": "px"
+        },
+        "$description": "Breite des Fensters beim ersten Start"
+      },
+      "default-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 900,
+          "unit": "px"
+        },
+        "$description": "Höhe des Fensters beim ersten Start"
+      }
+    },
+    "dialog": {
+      "width-sm": {
+        "$type": "dimension",
+        "$value": {
+          "value": 400,
+          "unit": "px"
+        },
+        "$description": "Breite eines Bestätigungsdialogs"
+      },
+      "width-md": {
+        "$type": "dimension",
+        "$value": {
+          "value": 560,
+          "unit": "px"
+        },
+        "$description": "Breite eines Dialogs mit Formular"
+      }
+    },
+    "handle": {
+      "width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 5,
+          "unit": "px"
+        },
+        "$description": "Breite der Greiffläche zwischen zwei Leisten"
+      }
+    },
+    "menu": {
+      "min-width": {
+        "$type": "dimension",
+        "$description": "Kleinste Breite eines Menüs",
+        "$value": {
+          "value": 200,
+          "unit": "px"
+        }
+      },
+      "max-width": {
+        "$type": "dimension",
+        "$description": "Größte Breite eines Menüs",
+        "$value": {
+          "value": 360,
+          "unit": "px"
+        }
+      }
+    }
+  },
+  "radius": {
+    "none": {
+      "$type": "dimension",
+      "$value": {
+        "value": 0,
+        "unit": "px"
+      },
+      "$description": "Fenster, Leisten, Zeilen"
+    },
+    "sm": {
+      "$type": "dimension",
+      "$value": {
+        "value": 2,
+        "unit": "px"
+      },
+      "$description": "Bedienelemente, Kästen im Graph, Marken"
+    },
+    "md": {
+      "$type": "dimension",
+      "$value": {
+        "value": 4,
+        "unit": "px"
+      },
+      "$description": "Menü, Popover, Dialog, Meldung"
+    }
+  },
+  "border": {
+    "width": {
+      "thin": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "px"
+        },
+        "$description": "Jede Linie und jeder Rahmen"
+      },
+      "thick": {
+        "$type": "dimension",
+        "$value": {
+          "value": 2,
+          "unit": "px"
+        },
+        "$description": "Fokusring, Markierung des aktiven Reiters und der aktiven Zeile"
+      }
+    }
+  },
+  "shadow": {
+    "menu": {
+      "$type": "shadow",
+      "$description": "Menü, Popover, Tooltip und Befehlspalette. Dazu immer ein Rahmen, weil der Schatten im Kontrastmodus entfällt",
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0549,
+              0.0627,
+              0.0706
+            ],
+            "alpha": 0.16,
+            "hex": "#0e1012"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 4,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 12,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      ]
+    },
+    "dialog": {
+      "$type": "shadow",
+      "$description": "Dialog und Meldung. Dazu immer ein Rahmen",
+      "$value": [
+        {
+          "color": {
+            "colorSpace": "srgb",
+            "components": [
+              0.0549,
+              0.0627,
+              0.0706
+            ],
+            "alpha": 0.24,
+            "hex": "#0e1012"
+          },
+          "offsetX": {
+            "value": 0,
+            "unit": "px"
+          },
+          "offsetY": {
+            "value": 12,
+            "unit": "px"
+          },
+          "blur": {
+            "value": 32,
+            "unit": "px"
+          },
+          "spread": {
+            "value": 0,
+            "unit": "px"
+          }
+        }
+      ]
+    }
+  },
+  "z": {
+    "base": {
+      "$type": "number",
+      "$value": 0,
+      "$description": "Inhalt"
+    },
+    "sticky": {
+      "$type": "number",
+      "$value": 10,
+      "$description": "Feststehender Tabellenkopf"
+    },
+    "panel": {
+      "$type": "number",
+      "$value": 20,
+      "$description": "Leisten und ihre Greifflächen"
+    },
+    "popover": {
+      "$type": "number",
+      "$value": 100,
+      "$description": "Popover"
+    },
+    "menu": {
+      "$type": "number",
+      "$value": 110,
+      "$description": "Menü und Kontextmenü"
+    },
+    "dialog": {
+      "$type": "number",
+      "$value": 200,
+      "$description": "Dialog samt Abdunklung"
+    },
+    "toast": {
+      "$type": "number",
+      "$value": 300,
+      "$description": "Meldung, die von selbst verschwindet"
+    },
+    "tooltip": {
+      "$type": "number",
+      "$value": 400,
+      "$description": "Tooltip"
+    }
+  },
+  "motion": {
+    "duration": {
+      "fast": {
+        "$type": "duration",
+        "$description": "Wechsel der Farbe beim Darüberfahren und Drücken",
+        "$value": {
+          "value": 80,
+          "unit": "ms"
+        }
+      },
+      "normal": {
+        "$type": "duration",
+        "$description": "Menü, Popover, Auf- und Zuklappen eines Abschnitts",
+        "$value": {
+          "value": 140,
+          "unit": "ms"
+        }
+      },
+      "slow": {
+        "$type": "duration",
+        "$description": "Dialog, Ein- und Ausklappen einer Leiste",
+        "$value": {
+          "value": 220,
+          "unit": "ms"
+        }
+      }
+    },
+    "easing": {
+      "standard": {
+        "$type": "cubicBezier",
+        "$description": "Alles, was erscheint oder sich öffnet",
+        "$value": [
+          0.2,
+          0,
+          0,
+          1
+        ]
+      },
+      "exit": {
+        "$type": "cubicBezier",
+        "$description": "Alles, was verschwindet",
+        "$value": [
+          0.4,
+          0,
+          1,
+          1
+        ]
+      }
+    }
+  },
+  "graph": {
+    "node": {
+      "width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 180,
+          "unit": "px"
+        },
+        "$description": "Breite eines Kastens"
+      },
+      "height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 56,
+          "unit": "px"
+        },
+        "$description": "Höhe eines Kastens"
+      },
+      "lod-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 56,
+          "unit": "px"
+        },
+        "$description": "Höhe eines Kastens bei kleiner Zoomstufe, unverändert"
+      }
+    },
+    "subsystem": {
+      "header-height": {
+        "$type": "dimension",
+        "$value": {
+          "value": 28,
+          "unit": "px"
+        },
+        "$description": "Höhe der Kopfzeile eines Subsystems"
+      },
+      "padding": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        },
+        "$description": "Abstand zwischen dem Rand eines Subsystems und seinen Unterelementen"
+      }
+    },
+    "grid": {
+      "step": {
+        "$type": "dimension",
+        "$value": {
+          "value": 8,
+          "unit": "px"
+        },
+        "$description": "Schrittweite des Fangrasters"
+      },
+      "dot-gap": {
+        "$type": "dimension",
+        "$value": {
+          "value": 16,
+          "unit": "px"
+        },
+        "$description": "Abstand der Rasterpunkte auf der Zeichenfläche"
+      }
+    },
+    "lod": {
+      "zoom-threshold": {
+        "$type": "number",
+        "$value": 0.5,
+        "$description": "Unterhalb dieser Zoomstufe zeigt ein Kasten nur Rahmen, Titel und Zustand"
+      }
+    },
+    "junction": {
+      "size": {
+        "$type": "dimension",
+        "$value": {
+          "value": 9,
+          "unit": "px"
+        },
+        "$description": "Durchmesser eines Knotenpunkts"
+      }
+    },
+    "edge": {
+      "width": {
+        "$type": "dimension",
+        "$value": {
+          "value": 1,
+          "unit": "px"
+        },
+        "$description": "Strichstärke einer Linie"
+      },
+      "width-power": {
+        "$type": "dimension",
+        "$value": {
+          "value": 3,
+          "unit": "px"
+        },
+        "$description": "Strichstärke einer Linie der Art Energie"
+      },
+      "width-merged": {
+        "$type": "dimension",
+        "$value": {
+          "value": 7,
+          "unit": "px"
+        },
+        "$description": "Außenbreite einer zusammengefassten Linie"
+      },
+      "width-merged-inner": {
+        "$type": "dimension",
+        "$value": {
+          "value": 5,
+          "unit": "px"
+        },
+        "$description": "Breite des hellen Kerns einer zusammengefassten Linie"
+      },
+      "style": {
+        "data": {
+          "$type": "strokeStyle",
+          "$description": "Schnittstelle der Art Daten: durchgezogen, dünn",
+          "$value": "solid"
+        },
+        "power": {
+          "$type": "strokeStyle",
+          "$description": "Schnittstelle der Art Energie: durchgezogen, dick",
+          "$value": "solid"
+        },
+        "electrical": {
+          "$type": "strokeStyle",
+          "$description": "Schnittstelle der Art elektrisch: gestrichelt",
+          "$value": {
+            "dashArray": [
+              {
+                "value": 7,
+                "unit": "px"
+              },
+              {
+                "value": 3,
+                "unit": "px"
+              }
+            ],
+            "lineCap": "butt"
+          }
+        },
+        "mechanical": {
+          "$type": "strokeStyle",
+          "$description": "Schnittstelle der Art mechanisch: Strich-Punkt",
+          "$value": {
+            "dashArray": [
+              {
+                "value": 11,
+                "unit": "px"
+              },
+              {
+                "value": 3,
+                "unit": "px"
+              },
+              {
+                "value": 2,
+                "unit": "px"
+              },
+              {
+                "value": 3,
+                "unit": "px"
+              }
+            ],
+            "lineCap": "butt"
+          }
+        },
+        "relation": {
+          "$type": "strokeStyle",
+          "$description": "Jede andere Beziehung: gepunktet, mit Pfeil",
+          "$value": {
+            "dashArray": [
+              {
+                "value": 2,
+                "unit": "px"
+              },
+              {
+                "value": 3,
+                "unit": "px"
+              }
+            ],
+            "lineCap": "butt"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,91 @@
+/* Rahmen einer Musterseite: Kopf, Abschnitte, Beschriftungen. Gehört nicht zur Anwendung.
+   Die Bausteine selbst stehen in bausteine.css. Beide benutzen nur die Werte aus ../tokens/tokens.css. */
+
+/* Schrift nur zum Ansehen aus dem Netz: die unveränderten Dateien aus den Paketen von IBM.
+   Die Anwendung liefert dieselben Dateien mit (docs/architecture/07-pakete.md). Kein local(), damit
+   nie eine andere Fassung vom Rechner genommen wird. */
+@font-face{font-family:"IBM Plex Sans";font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@ibm/plex-sans@2.0.0/fonts/complete/woff2/IBMPlexSans-Regular.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:400;font-style:italic;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@ibm/plex-sans@2.0.0/fonts/complete/woff2/IBMPlexSans-Italic.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:500;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@ibm/plex-sans@2.0.0/fonts/complete/woff2/IBMPlexSans-Medium.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Sans";font-weight:600;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@ibm/plex-sans@2.0.0/fonts/complete/woff2/IBMPlexSans-SemiBold.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@ibm/plex-mono@2.5.0/fonts/complete/woff2/IBMPlexMono-Regular.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;font-display:swap;src:url(https://cdn.jsdelivr.net/npm/@ibm/plex-mono@2.5.0/fonts/complete/woff2/IBMPlexMono-Medium.woff2) format("woff2")}
+
+html, body { margin: 0; }
+body {
+  background: var(--color-surface-panel);
+  color: var(--color-text-default);
+  font: var(--text-body);
+}
+body.graustufen .blatt { filter: grayscale(1); }
+.symbole { display: none; }
+
+/* Kopf der Seite */
+.kopf {
+  position: sticky; top: 0; z-index: var(--z-toast);
+  display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4) var(--space-5);
+  padding: var(--space-4) var(--space-6);
+  background: var(--color-surface-window);
+  border-bottom: var(--border-width-thin) solid var(--color-border-default);
+}
+.kopf__titel { font: var(--text-dialog-title); margin: 0; flex: 1 1 auto; }
+.kopf__titel small { font: var(--text-body); color: var(--color-text-muted); margin-left: var(--space-4); }
+.kopf__knopf {
+  font: var(--text-body); color: var(--color-text-default);
+  height: var(--size-control-md); padding: 0 var(--space-5);
+  background: var(--color-surface-content);
+  border: var(--border-width-thin) solid var(--color-border-control);
+  border-radius: var(--radius-sm); cursor: pointer;
+}
+.kopf__knopf[aria-pressed="true"] { background: var(--color-accent-soft); border-color: var(--color-accent-default); color: var(--color-text-link); }
+.kopf__knopf:focus-visible { outline: var(--border-width-thick) solid var(--color-state-focus); outline-offset: var(--border-width-thin); }
+.kopf__gruppe { display: flex; gap: var(--space-2); }
+
+/* Inhalt */
+.blatt { max-width: 1320px; margin: 0 auto; padding: var(--space-6) var(--space-6) var(--space-8); display: flex; flex-direction: column; gap: var(--space-8); }
+.einleitung { margin: 0; max-width: 75ch; color: var(--color-text-muted); }
+.muster { display: flex; flex-direction: column; gap: var(--space-5); min-width: 0; }
+.muster__titel { font: var(--text-object-title); margin: 0; }
+.muster__titel small { font: var(--text-key); color: var(--color-text-muted); margin-left: var(--space-4); }
+.muster__text { margin: 0; max-width: 80ch; color: var(--color-text-muted); }
+.muster__text strong { color: var(--color-text-default); font-weight: var(--font-weight-semibold); }
+.flaeche {
+  background: var(--color-surface-content);
+  border: var(--border-width-thin) solid var(--color-border-default);
+  padding: var(--space-6);
+  min-width: 0;
+}
+.flaeche--fenster { background: var(--color-surface-window); }
+.flaeche--panel { background: var(--color-surface-panel); }
+.flaeche--randlos { padding: 0; overflow: hidden; }
+.reihe { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--space-6) var(--space-7); }
+.reihe--oben { align-items: flex-start; }
+.probe { display: flex; flex-direction: column; gap: var(--space-3); min-width: 0; }
+.probe__name { font: var(--text-small); color: var(--color-text-muted); }
+
+/* Zwei Möglichkeiten nebeneinander */
+.wahl { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: var(--space-6); }
+.wahl__seite { display: flex; flex-direction: column; gap: var(--space-4); min-width: 0; }
+.wahl__kopf { display: flex; align-items: baseline; gap: var(--space-4); }
+.wahl__marke {
+  font: var(--text-body-strong);
+  min-width: var(--size-control-md); height: var(--size-control-md); padding: 0 var(--space-3);
+  display: inline-grid; place-items: center;
+  border: var(--border-width-thin) solid var(--color-text-default); border-radius: var(--radius-sm);
+}
+.wahl__name { font: var(--text-body-strong); }
+.wahl__empfohlen { font: var(--text-small); color: var(--color-text-link); }
+.wahl__text { margin: 0; color: var(--color-text-muted); max-width: 60ch; }
+
+/* Breite Proben werden verkleinert, bis sie ohne Rollen passen */
+.passend { min-width: 0; overflow: hidden; }
+.passend__inhalt { transform-origin: 0 0; }
+body.original .passend { overflow-x: auto; }
+
+/* Hinweis im Muster, der nicht zur Anwendung gehört */
+.anmerkung { font: var(--text-small); color: var(--color-text-muted); border: var(--border-width-thin) dashed var(--color-border-control); border-radius: var(--radius-sm); padding: var(--space-1) var(--space-3); white-space: nowrap; }
+.platzhalter { display: grid; place-items: center; text-align: center; color: var(--color-text-muted); font: var(--text-small); padding: var(--space-6); }
+
+table.regeln { border-collapse: collapse; font: var(--text-body); width: 100%; }
+table.regeln th, table.regeln td { text-align: left; vertical-align: top; padding: var(--space-3) var(--space-5) var(--space-3) 0; border-bottom: var(--border-width-thin) solid var(--color-border-subtle); }
+table.regeln th { font: var(--text-table-header); color: var(--color-text-muted); }
