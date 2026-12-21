@@ -21,3 +21,5 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 21.12. 21:17 Nutzer fragt, ob die Design-Sitzung die Designs nicht schon bearbeitet hat. Rückfrage: Skizzen wie geplant, nur Neues, oder keine
 - 21.12. 21:20 Nutzer entscheidet „b“: Skizzen nur noch für Neues (Entscheidung Nr. 87, im Konzept-Dokument eingetragen). `CLAUDE.md`, Arbeitsweise und Plan nachgezogen. Festgelegt: L-9, L-10
 - 21.12. 21:24 AP1: erster Linux-Lauf grün (`ba39310`), Ereignis kam in die Sitzung (K4 ja). Etikett `voll` gesetzt
+- 21.12. 21:26 AP1: erster voller Lauf grün auf Linux, Mac und Windows (`2976449`), Zwischenstand
+- 21.12. 21:30 Gespräch zum ersten Mal zusammengefasst; `docs/STATUS.md` wurde danach eingeblendet (K5 ja) und ganz gelesen

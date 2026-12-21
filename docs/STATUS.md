@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 21.12.2026, 21:24 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 21.12.2026, 21:31 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -30,7 +30,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 **Geld bei GitHub im Dezember:** 0 US-Dollar. Das Repository ist öffentlich; dann kosten die automatischen Läufe nichts (deine Entscheidung Nr. 72).
 
-**Unterbrechungen:** keine.
+**Unterbrechungen:** keine. Das Gespräch wurde einmal zusammengefasst; der Stand stand danach wieder vor der Sitzung.
 
 **Auswertung der Arbeitsweise:** Messwerte laufen mit (0 von 13 Zeilen). Auswertung fällig vor der Abnahme.
 
@@ -38,7 +38,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 ## Nächster Schritt
 
-1. AP1 läuft (Bau-Agent). Pull Request Nr. 2 mit den Etiketten `regeln` und `voll`; der erste Linux-Lauf war am 21.12. um 21:20 UTC grün (Commit `ba39310`), seitdem laufen Mac und Windows bei jedem Hochladen mit. Ergebnisse kommen als Ereignis; die Läufe bringt der Bau-Agent selbst grün. Die Leitung greift erst ein, wenn er fertig meldet oder etwas meldet, das er im Zweig nicht beheben kann.
+1. AP1 läuft (Bau-Agent). Pull Request Nr. 2 mit den Etiketten `regeln` und `voll`; der erste Linux-Lauf war am 21.12. um 21:20 UTC grün (Commit `ba39310`), seitdem laufen Mac und Windows bei jedem Hochladen mit. Der erste volle Lauf war um 21:26 UTC auf Linux, Mac und Windows grün (Commit `2976449`; bei GitHub nachgesehen). Das ist ein Zwischenstand, nicht der Stand, der zusammengeführt wird. Ergebnisse kommen als Ereignis; die Läufe bringt der Bau-Agent selbst grün. Die Leitung greift erst ein, wenn er fertig meldet oder etwas meldet, das er im Zweig nicht beheben kann.
 2. Skizzen: Es gilt Entscheidung Nr. 87. Die Skizzen 1 bis 3 liegen in `docs/skizzen/v0.1a/` und sind die Vorlage für AP7 und AP8. Beim Schreiben der Aufträge für AP9, AP10 und AP11 den Bildschirm gegen `docs/design.md` und die Musterseiten prüfen; nur wenn etwas fehlt, eine Skizze anfertigen lassen und dem Nutzer das Neue zeigen.
 3. Währenddessen: den Auftrag für AP2 vorbereiten (`docs/plan/v0.1a/ap02-auftrag.md`); die Aufträge für die Skizzen 4 bis 6 in `skizzen-auftrag.md` ergänzen. Dem Nutzer die Änderungen an der Architektur (L-6, L-7) kurz melden.
 4. Wenn AP1 fertig meldet: Eingangskontrolle, Prüf-Agent, eigene Stichprobe, Probe-Pull-Requests für die Abnahmepunkte 6 und 8, Testversion über den Zweig `testversion`, dann zusammenführen und dem Nutzer die erste Testversion anbieten.
@@ -106,7 +106,7 @@ Erledigt die Leitung in `docs/architecture/`, bevor das betroffene Arbeitspaket 
 | K2 Arbeitsverzeichnis auf Stand der Stufe | ja. Eigenes Verzeichnis unter `.claude/worktrees/`, auf `ec0929d`, dem Stand des Stufen-Zweigs beim Start |
 | K3 Pull Request | ja. Pull Request Nr. 1 (`ap/v0.1a/00-start`) angelegt, mit `git merge --no-ff` und Hochladen zusammengeführt (`4de72e7`); GitHub zeigt ihn als zusammengeführt |
 | K4 Ereignisse der Läufe | ja. Das Ergebnis des ersten Laufs am Pull Request Nr. 2 kam am 21.12. um 21:23 UTC als Ereignis in die Sitzung |
-| K5 Schutzvorrichtungen | ja: `git push --dry-run origin main` wurde blockiert. Das Einblenden des Stands hat beim Start der Sitzung funktioniert; nach der ersten Zusammenfassung wird es noch einmal geprüft |
+| K5 Schutzvorrichtungen | ja: `git push --dry-run origin main` wurde blockiert. Das Einblenden des Stands hat beim Start der Sitzung funktioniert und nach der ersten Zusammenfassung am 21.12. um 21:30 UTC wieder |
 | K6 Repository vollständig | ja (`git rev-parse --is-shallow-repository` ergibt `false`) |
 | K7 Manager startet Agenten | nein. Ein Agent vom Typ `manager` (Fable 5.2) hat kein Werkzeug, um Agenten zu starten. Ausweichweg für AP10: siehe L-4 |
 
@@ -124,13 +124,13 @@ Sitzung: Modell Fable 5.2 (`claude-fable-5-2`), Denkstufe `xhigh`, Modus „Auto
 
 | Was | Wert | Woher |
 | --- | --- | --- |
-| GitHub, Dezember | 0 US-Dollar; noch kein Lauf | – |
+| GitHub, Dezember | 0 US-Dollar (Repository öffentlich). Bisher drei Läufe am Pull Request Nr. 2, jeder Auftrag unter zwei Minuten. Der Wert zu den Preisen eines privaten Repositorys wird nach dem Zusammenführen von AP1 mit `tools/dev/ci-cost` gerechnet | Läufe bei GitHub, 21.12. |
 | Nutzungsgrenze | nicht erreicht | – |
 
 ## Unterbrechungen und Zusammenfassungen
 
 - Keine Unterbrechung.
-- Gespräch zusammengefasst: 0-mal seit Beginn dieser Sitzung.
+- Gespräch zusammengefasst: 1-mal seit Beginn dieser Sitzung (21.12., gegen 21:30 UTC). Nach dem dritten Mal schlägt die Leitung dem Nutzer einen Wechsel der Sitzung vor.
 
 ## Was offen bleibt
 
