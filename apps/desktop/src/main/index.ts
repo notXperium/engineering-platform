@@ -1,5 +1,3 @@
-import { mkdtempSync } from 'node:fs';
-import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { appName } from '@platform/texts';
 import { app, BrowserWindow, ipcMain, session } from 'electron';
@@ -16,7 +14,7 @@ const testFolder = selfTestFolder(process.argv);
 
 app.setName(appName);
 // The self-test must not touch the data of the user.
-if (testFolder) app.setPath('userData', mkdtempSync(path.join(tmpdir(), 'self-test-')));
+if (testFolder) app.setPath('userData', path.join(testFolder, 'user-data'));
 registerPageScheme();
 
 app.on('window-all-closed', () => {

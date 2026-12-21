@@ -21,6 +21,12 @@ const noDefaultExport = {
   message: 'No default exports (04-code-aufbau.md, section 7).',
 };
 
+/** Texts of the user interface stand in packages/texts (CLAUDE.md, section 6). */
+const textsInComponents = [
+  'JSXText[value=/[A-Za-z]/]',
+  'JSXAttribute[name.name=/^(title|alt|label|placeholder|aria-label|aria-description)$/] > Literal',
+].map((selector) => ({ selector, message: 'Texts come from packages/texts.' }));
+
 export default tseslint.config(
   {
     // handmodell-check is a tool of stage 0 with its own self-test.
@@ -67,6 +73,10 @@ export default tseslint.config(
       'no-restricted-syntax': ['error', noDefaultExport],
       eqeqeq: 'error',
     },
+  },
+  {
+    files: ['**/*.tsx'],
+    rules: { 'no-restricted-syntax': ['error', noDefaultExport, ...textsInComponents] },
   },
   {
     files: testFiles,

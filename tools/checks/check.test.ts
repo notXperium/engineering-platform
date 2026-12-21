@@ -18,6 +18,7 @@ const violations = [
   ['skip.test.ts', 'packages/core/src/model', 'Tests are not switched off'],
   ['only.test.ts', 'packages/core/src/model', 'Tests are not switched off'],
   ['skip-option.test.ts', 'packages/core/src/model', 'Tests are not switched off'],
+  ['text-in-component.tsx', 'packages/ui/src', 'Texts come from packages/texts'],
   ['clock.ts', 'packages/core/src/engine', 'Clock and chance come through a port'],
   ['core-imports-node.ts', 'packages/core/src/model', 'core-imports-only-what-it-may'],
   [
