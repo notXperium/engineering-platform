@@ -1,8 +1,8 @@
 # Stand der Design-Runde
 
-Zuletzt geändert: 21.12.2026, 12:20 UTC
-Schritt: 2 – drei Richtungen als Beispielbilder bauen (Systemgraph des Beispielprojekts, hell und dunkel)
-Als Nächstes: Die Seite mit den drei Richtungen fertigstellen, selbst als Bild prüfen, dem Nutzer zeigen und nach seiner Wahl fragen.
+Zuletzt geändert: 21.12.2026, 12:30 UTC
+Schritt: 2 – drei Richtungen sind gezeigt, die Wahl des Nutzers steht aus
+Als Nächstes: Nach der Wahl der Richtung die benannten Werte dieser Richtung nach `docs/design/tokens/` schreiben und die Muster der Bausteine in Gruppen zeigen (Schritt 3).
 
 Diese Datei führt die Design-Sitzung auf dem Zweig `design`. Wer nach einer Unterbrechung fortsetzt, liest sie zuerst und macht beim ersten offenen Punkt weiter.
 
@@ -14,7 +14,7 @@ Diese Datei führt die Design-Sitzung auf dem Zweig `design`. Wer nach einer Unt
 - Jede Seite, die der Nutzer sieht, wird als private Seite in der Claude-App veröffentlicht. Die Adresse steht unten in der Tabelle „Gezeigte Seiten“.
 - Jede Seite sieht sich die Sitzung vorher selbst als Bild an, hell und dunkel (Chromium über Playwright auf dem Rechner der Sitzung; Aufruf mit `require('playwright')` in einer `.cjs`-Datei, ein `import` findet das Paket dort nicht).
 - Geprüft am 21.12.2026: Lesen im Repository, Schreiben und Hochladen auf dem Zweig `design`, Anlegen einer privaten Seite in der Claude-App und das Bild der Seite auf dem Rechner der Sitzung funktionieren.
-- Der Rahmen jeder gezeigten Seite stammt aus `docs/design/entwurf/00-testseite.html`: Das App-Fenster hat eine feste Größe und wird so verkleinert, dass es ohne Rollen ganz zu sehen ist; ein Knopf zeigt die Originalgröße, ein zweiter schaltet Hell und Dunkel um.
+- Der Rahmen jeder gezeigten Seite steht in `docs/design/entwurf/richtungen/seite.html` (Teil „the page around the window“): Das App-Fenster hat eine feste Größe und wird so verkleinert, dass es ohne Rollen ganz zu sehen ist; ein Knopf zeigt die Originalgröße, ein zweiter schaltet Hell und Dunkel um.
 
 ## Antworten des Nutzers
 
@@ -30,11 +30,30 @@ Was daraus folgt (Auslegung der Sitzung, nicht Wortlaut des Nutzers):
 - Bildschirm am Mac: 27 Zoll, Full HD (1920 × 1080). Das sind rund 82 Bildpunkte je Zoll, also keine hochauflösende Anzeige: Ein Bildpunkt der Seite ist ein Bildpunkt des Bildschirms. Folgen: keine Linien unter 1 Bildpunkt, keine dünnen Schriftschnitte, Schrift wirkt körperlich groß, hohe Dichte ist gut lesbar. Das Fenster der Anwendung ist dort höchstens rund 1920 × 1050 groß.
 - Der Nutzer sieht sich die Bilder am Mac an. Zum Bildschirm des Windows-PCs hat er nichts gesagt; das wird gefragt, wenn es um die Seite geht, die er an beiden Rechnern ansehen soll (Regel für Mac und Windows).
 
+## Die drei Richtungen (Schritt 2)
+
+Gleich in allen drei: Anordnung, Inhalt und Größe der Zonen. Verschieden: Farben, Schrift, Formen, Linienführung, Symbolsatz und die Art, wie ein Zustand gezeigt wird. Die Anordnung im Bild ist vorläufig (Unterpunkte der Navigation, Inspector und Assistent übereinander, Fensterknöpfe in der oberen Leiste); darüber entscheidet der Nutzer erst in Schritt 3.
+
+| | A „Fein“ | B „Ruhig“ | C „Kräftig“ |
+| --- | --- | --- | --- |
+| Leitgedanke | Ordnung durch dünne Linien, wie eine technische Zeichnung | Ordnung durch Grautöne statt Linien, wie die Front eines Geräts | Ordnung durch starke Kontraste und Kopfbalken, wie Typenschilder |
+| Schrift | IBM Plex Sans 13, Kennungen in IBM Plex Mono | Source Sans 3 in 14, Kennungen in Source Code Pro | Barlow Semi Condensed 14 (schmal, kräftig), Kennungen in JetBrains Mono |
+| Formen | eckig (Rundung 2), Rahmen 1 Bildpunkt | gerundet (5 bis 7), keine Rahmen | Rundung 3, Rahmen 2 Bildpunkte |
+| Akzent | ein Blau für Auswahl und Hauptaktion | keine Akzentfarbe; Auswahl ist Schwarz (hell) oder Weiß (dunkel) | Blau für Auswahl; dunkle Navigation auch im hellen Modus |
+| Zustand am Kasten | Zeichen rechts oben und farbige Kante links; „in Ordnung“ bleibt leise | Zeichen links und getönte Fläche des Kastens | farbiger Kopfbalken mit Zeichen |
+| Linien | rechtwinklig; Art über die Strichart (dünn, gestrichelt, dick, Strich-Punkt) | Bögen; Art über ein Zeichen im Schild an der Linie | rechtwinklig mit runden Ecken, kräftig; dunkle Schilder |
+| Zusammengefasste Linie | Doppellinie („Rohr“) mit Zahl im Kästchen | breite graue Linie mit Zahl in runder Marke | sehr breite Linie mit Zahl im dunklen Schild |
+| Symbole | Carbon Icons | Phosphor Icons | Tabler Icons |
+
+Die Kontraste der Farbpaare sind gemessen (`node build.cjs` gibt die Tabelle aus): Alle Paare erreichen ihr Ziel (Text 4,5 zu 1, Zeichen und Linien 3 zu 1), hell und dunkel.
+
+Empfehlung der Sitzung an den Nutzer: A, weil es am ruhigsten ist, mit den wenigsten Mitteln auskommt und auf seinem Bildschirm (ein Bildpunkt der Seite ist ein Bildpunkt des Bildschirms) am schärfsten wirkt.
+
 ## Gezeigte Seiten
 
 | Seite | Adresse zum Ansehen | Datei im Repository | Stand (gezeigt, freigegeben, verworfen) | Anmerkung des Nutzers |
 | --- | --- | --- | --- | --- |
-| Testseite (kein Design, prüft nur das Zeigen: verkleinertes Fenster 1440 × 900, Knopf „Original size“, Umschalter Hell und Dunkel) | https://claude.ai/artifact/Fiu6i2Y6KXCQLqY1gDTG5o (Kennung `77398ae7-4280-422f-b80e-1112de42ade2`) | `docs/design/entwurf/00-testseite.html` | angelegt am 21.12.2026, dem Nutzer als Probe genannt | – |
+| Drei Richtungen A „Fein“, B „Ruhig“, C „Kräftig“ am selben Bildschirm (Systemgraph von Tangara), hell und dunkel, umschaltbar | https://claude.ai/artifact/Fiu6i2Y6KXCQLqY1gDTG5o (Kennung `77398ae7-4280-422f-b80e-1112de42ade2`, Fassung `1797855814-66d9`). Dieselbe Seite war zuerst die Testseite | `docs/design/entwurf/richtungen/index.html` (erzeugt aus `seite.html` mit `build.cjs`) | gezeigt am 21.12.2026 | – |
 
 ## Punkte aus festlegungen.md
 
@@ -272,4 +291,5 @@ Aus `festlegungen.md`, Teil 3, mit „später“:
 
 ## Offene Fragen an den Nutzer
 
-1. Bildschirm des Windows-PCs (offen aus Schritt 1; wird mit der Seite für beide Rechner gefragt).
+1. Welche der drei Richtungen (Schritt 2, gefragt am 21.12.2026). Mischen ist erlaubt.
+2. Bildschirm des Windows-PCs (offen aus Schritt 1; wird mit der Seite für beide Rechner gefragt).
