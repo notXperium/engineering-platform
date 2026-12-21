@@ -127,21 +127,21 @@ Entscheidung des Nutzers (Freigabe, Punkt 10, Möglichkeit C, und Fragen F1 und 
 | Ort | Was | Wann |
 | --- | --- | --- |
 | Arbeitsverzeichnis des Agenten (Linux) | `pnpm check` und `pnpm test`: T1 bis T7, T9 | vor jedem Hochladen |
-| GitHub, Linux | dasselbe, dazu T8 | bei jedem Hochladen in einen Arbeitszweig |
-| GitHub, macOS | T1 bis T9 | bei jedem Zusammenführen in den Zweig der Stufe. Zusätzlich schon im Arbeitszweig, wenn ein Arbeitspaket etwas berührt, das sich auf dem Mac anders verhält: Dateien und Pfade, Fenster, Menüs, Tastenkürzel, Bau der Anwendung |
-| GitHub, Windows | T1 bis T9 | bei jedem Zusammenführen in den Zweig der Stufe |
+| GitHub, Linux | dasselbe, dazu T8 | bei jedem Hochladen in einen Arbeitszweig, zu dem ein Pull Request in den Zweig der Stufe offen ist. Ohne Pull Request startet nichts; so kostet das Sichern des Zwischenstands nichts |
+| GitHub, macOS | T1 bis T9 | vor jedem Zusammenführen in den Zweig der Stufe, auf genau dem Stand, der zusammengeführt wird: Die leitende Sitzung setzt am Pull Request das Etikett `voll`. Früher im Arbeitszweig, wenn ein Arbeitspaket etwas berührt, das sich auf dem Mac anders verhält |
+| GitHub, Windows | T1 bis T9 | wie macOS |
 | GitHub, alle drei | T10 und Bau der Testversion | vor jeder Testversion, und immer wenn der Nutzer eine Testversion verlangt |
 
 Regeln für den Verbrauch:
 
 1. **Der Mac geht vor.** Muss gespart werden, entfällt zuerst ein Lauf auf Windows oder Linux, nie der Mac-Lauf beim Zusammenführen.
-2. Jeder Auftrag hat eine Zeitgrenze (`timeout-minutes`). Ein neuer Lauf bricht den laufenden desselben Zweigs ab (`concurrency` mit `cancel-in-progress`).
+2. Jeder Auftrag hat eine Zeitgrenze (`timeout-minutes`). Ein neuer Lauf bricht den laufenden desselben Pull Requests ab (`concurrency` mit `cancel-in-progress`). Läufe starten am Pull Request (`pull_request`) und beim Hochladen in den Zweig `testversion`, sonst nie.
 3. Preise, Stand Dezember 2026: Linux 0,006, Windows 0,010, macOS 0,062 US-Dollar je Minute; 12 US-Dollar im Monat sind frei. Ein Bau der Testversion kostet rund 0,35 US-Dollar.
-4. Die leitende Sitzung rechnet am Ende jeder Stufe aus den Laufzeiten der Aufträge, was die Läufe gekostet haben, und trägt es in `docs/STATUS.md` ein. Ist der Freibetrag zu drei Vierteln verbraucht, meldet sie es dem Nutzer, damit er das Zahlungsmittel hinterlegen kann, bevor die Läufe anhalten. Die Abrechnung selbst kann eine Sitzung nicht einsehen.
+4. Die leitende Sitzung rechnet nach jedem Zusammenführen aus den Laufzeiten der Aufträge, was die Läufe im laufenden Monat gekostet haben (`tools/dev/ci-cost`), und trägt es in `docs/STATUS.md` ein. Ist der Freibetrag zu drei Vierteln verbraucht (9 US-Dollar), meldet sie es dem Nutzer, damit er das Zahlungsmittel hinterlegen kann, bevor die Läufe anhalten. Die Abrechnung selbst kann eine Sitzung nicht einsehen.
 5. Die Ausgabengrenze bei GitHub setzt der Nutzer (`docs/testversionen.md`, Abschnitt 6). Keine Sitzung verlässt sich darauf, dass sie gesetzt ist: Regel 2 gilt immer.
 6. Öffentliche Repositorys werden für dieses Vorhaben nicht mehr genutzt, auch nicht für Messungen: Der Nutzer will den Code nicht öffentlich haben (Freigabe, Punkt 10). Das Wegwerf-Repository der Stufe 0 wird nicht mehr gebraucht.
 
-Was die Tests im Monat kosten, ist erst mit v0.1a messbar. Die Schätzung der Architektur-Sitzung: In einem Monat mit viel Bauarbeit zwischen nichts und rund 15 US-Dollar über dem Freibetrag. Zahlen zum Bau der Testversion stehen in `docs/testversionen.md`.
+Was die Tests im Monat kosten, ist erst mit v0.1a messbar. Die Schätzung der Architektur-Sitzung: In einem Monat mit viel Bauarbeit zwischen nichts und rund 15 US-Dollar über dem Freibetrag. Zahlen zum Bau der Testversion stehen in `docs/testversionen.md`. Schätzung der Vorbereitung der Entwicklung vom 21.12.2026 für die ganze Stufe v0.1a: 15 bis 30 US-Dollar, gerechnet aus den Minutenpreisen und angenommenen Laufzeiten (`docs/arbeitsweise/README.md`, Abschnitt 7.7). Gemessen wird ab AP1.
 
 ## 8. Regeln
 

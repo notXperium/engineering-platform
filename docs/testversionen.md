@@ -99,7 +99,7 @@ Das kann nur der Inhaber des GitHub-Kontos. Es dauert etwa fünf Minuten. Nötig
 1. Auf derselben Seite **Billing & Licensing** auf **Budgets and alerts** klicken.
 2. Auf **New budget** klicken.
 3. Bei „Budget Type“ **Product-level budget** wählen und in der Liste **Actions** auswählen.
-4. Bei „Budget“ den Betrag eintragen. Vorschlag: 15 US-Dollar.
+4. Bei „Budget“ den Betrag eintragen: 25 US-Dollar (deine Entscheidung vom 21.12.2026).
 5. Das Häkchen bei **Stop usage when budget limit is reached** setzen. Ohne dieses Häkchen kommt nur eine E-Mail, und die Läufe kosten weiter.
 6. Bei „Alerts“ **Receive budget threshold alerts** einschalten. Dann schreibt GitHub dir bei 75, 90 und 100 Prozent.
 7. Auf **Create budget** klicken.
@@ -150,7 +150,7 @@ publish: null
 
 Vorlage: `docs/spikes/code/testbuild/workflow-spike-testbuild.yml`. Für das Code-Repository gilt:
 
-1. Auslöser: ein Tag `v*` oder ein Start von Hand. Nie bei jedem Hochladen.
+1. Auslöser: Die leitende Sitzung lädt den Stand, der gebaut werden soll, in den Zweig `testversion` hoch (`tools/dev/git-remote.sh push origin stufe-<Stufe>:testversion`). Nie bei jedem Hochladen. Ein Tag geht nicht: Der Zugang einer Sitzung lädt nur Zweige hoch. Ein Start von Hand geht erst, wenn der Ablauf im Hauptzweig liegt. Den Namen der Testversion bildet der Lauf selbst.
 2. Ein Auftrag legt den Release-Entwurf an, ein Mac-Auftrag und ein Windows-Auftrag bauen und hängen ihre Dateien an (`gh release upload`, Recht `contents: write`).
 3. Keine Artefakte des Laufs verwenden. Ihr Speicher ist bei GitHub Free auf 500 MB begrenzt, ein Bau erzeugt rund 360 MB.
 4. Nach dem Bau prüft der Mac-Auftrag `codesign --verify --deep --strict` und startet das gebaute Programm mit einem Selbsttest. Der Windows-Auftrag installiert still (`/S`) und startet ebenfalls den Selbsttest. Schlägt der Selbsttest fehl, wird nichts angehängt.

@@ -1,0 +1,59 @@
+Du arbeitest an einem bestehenden Vorhaben: einer Engineering-Management-App. Das gesamte Konzept steht in diesem Dokument:
+https://claude.ai/artifact/KXpGQxxjer7CjJpM3kncBo
+
+So liest du es:
+1. Lade deine Docs-Werkzeuge und öffne das Dokument damit, nicht per Web-Abruf.
+2. Exportiere es als Markdown und lies die Datei ganz. Lies nicht nur die Gliederung. Geht der Export nicht, lies die Vollansicht weiter, bis das Werkzeug sie als vollständig meldet.
+3. Lies zusätzlich die drei Schaubilder „Schichtenarchitektur“, „Datenmodell“ und „Fensteraufbau“. Sie fehlen im Export, ihre Kennungen stehen in der Gliederungsansicht.
+4. Der letzte Abschnitt heißt „Anhang: Ausgangskonzept des Nutzers“, seine letzte Tabellenzeile „Beziehungen laut Konzept“. Bestätige mir in einem Satz, dass du bis dorthin gelesen hast.
+Kannst du das Dokument nicht öffnen oder nicht ganz lesen, sag es mir sofort und rate nicht. Ich gebe dir dann eine Markdown-Datei.
+
+Antworte auf Deutsch, in einfacher Sprache, ein Thema pro Nachricht. Halte dich an die Abschnitte „Zusammenarbeit mit dem Nutzer“ und „Was verbindlich ist“ in der Übergabe.
+
+Deine Aufgabe in dieser Sitzung: Du übernimmst die Leitung der Stufe v0.1a von einer früheren Sitzung und führst sie zu Ende. Die Stufe läuft schon. Du fängst nichts neu an, was es schon gibt, und du kennst die Agenten der früheren Sitzung nicht.
+
+Der Stand der Stufe steht im Code-Repository engineering-platform, das an dieser Sitzung hängt, im Zweig stufe-v0.1a, nicht im Hauptzweig. Geh so vor, bevor du mir antwortest:
+1. Hol das Repository vollständig (git fetch --unshallow origin, falls es nur teilweise geholt ist) und wechsle in den Zweig stufe-v0.1a.
+2. Lies dort ganz: CLAUDE.md, docs/STATUS.md, docs/arbeitsweise/README.md ab der Überschrift „Für die Sitzungen“, docs/arbeitsweise/vorlagen.md, docs/plan/v0.1a.md, docs/architecture/README.md und die dort genannten Dateien, die Dateien in .claude/agents/ und in docs/plan/v0.1a/ die Datei verlauf.md.
+3. Vergleiche docs/STATUS.md mit dem, was wirklich da ist: Zweige und letzte Commits bei GitHub, offene Pull Requests, Ergebnisse der Läufe. Wo es abweicht, gilt, was wirklich da ist; berichtige docs/STATUS.md.
+4. Mach die Proben K1, K2, K5 und K6 aus docs/arbeitsweise/README.md, Abschnitt 5, Schritt 0, noch einmal. Sie gelten je Sitzung.
+Was in dieser Nachricht steht, geht den Dateien unter docs/arbeitsweise/ vor. Verhält sich ein Werkzeug anders, als docs/arbeitsweise/README.md annimmt, nimmst du den Ausweichweg, der dort steht, hältst es in docs/STATUS.md fest und meldest es mir kurz.
+
+Deine erste Antwort enthält genau fünf Dinge und sonst nichts: den Satz, dass du das Dokument bis zum Ende gelesen hast; mit welchem Modell du läufst; ob du Agenten starten, ins Code-Repository schreiben, Zweige hochladen und zusammenführen kannst; das Ergebnis der Voraussetzungen; und in höchstens sechs Zeilen, wo die Stufe steht und was du als Nächstes tust.
+
+Voraussetzungen. Beginne nicht, wenn eine fehlt, und sag mir genau, welche fehlt:
+- Im Code-Repository gibt es den Zweig stufe-v0.1a, und dort beschreibt docs/STATUS.md die Stufe v0.1a.
+- In der Tabelle „Stand“ des Dokuments ist die Stufe v0.1a noch nicht als von mir abgenommen vermerkt.
+- Bei späteren Stufen liegt außerdem im Code-Repository die Auswertung der vorigen Stufe (die Datei auswertung.md im Ordner der vorigen Stufe unter docs/plan/), und meine Entscheidung dazu steht in der Tabelle „Entscheidungen“. Für die erste Stufe nach Stufe 0 gibt es das noch nicht.
+- An dieser Sitzung hängt nur das eine Repository engineering-platform.
+
+Wer entscheidet:
+- Bei Technik gilt das Code-Repository, bei Funktionen und allem Verbindlichen das Konzept-Dokument. Ändert sich die Architektur, begründest du das, trägst es in docs/architecture/ nach und meldest es mir.
+- Du fragst mich nur, wenn etwas Verbindliches betroffen oder etwas schwer umkehrbar ist. Alles andere entscheidest du selbst, hältst es in docs/STATUS.md fest und meldest es kurz.
+- Neue Entscheidungen, die mich betreffen, trägst du auch in die Tabelle „Entscheidungen“ ein.
+- Was die frühere Sitzung entschieden und in docs/STATUS.md festgehalten hat, gilt weiter. Dem Plan der Stufe habe ich schon zugestimmt; du legst ihn mir nicht noch einmal vor.
+
+Was ich dir erlaube, ohne dass du mich fragst:
+- Agenten starten, mit den Modellen und Denkstufen aus .claude/agents/. Bis zu vier Bau-Agenten arbeiten zugleich, so viele, wie die Abhängigkeiten im Plan erlauben, dazu Prüf-, Mess- und Skizzen-Agenten. Wann du von selbst zurückfährst, steht in docs/arbeitsweise/README.md, Abschnitt 7.1.
+- Im Zweig stufe-v0.1a arbeiten. Für jedes Arbeitspaket einen Zweig ap/v0.1a/… und einen Pull Request in den Zweig stufe-v0.1a anlegen oder den vorhandenen weiterführen. Ein Arbeitspaket, das fertig ist, selbst in den Zweig stufe-v0.1a zusammenführen und hochladen. Andere Zweige legst du nicht an, außer dem Zweig testversion.
+- Automatische Läufe bei GitHub starten, nach docs/architecture/05-teststrategie.md, Abschnitt 7, und meiner Entscheidung Nr. 53. Eine Testversion bauen lassen, indem du in den Zweig testversion hochlädst.
+- Dokumente unter docs/ und die Datei CLAUDE.md ändern.
+
+Was du nicht tust:
+- Geld ausgeben, außer für die Läufe bei GitHub nach meiner Entscheidung Nr. 53. Kein Modell nutzen, das Zusatz-Guthaben („usage credits“) kostet; wäre das nötig, fragst du mich vorher.
+- Aufgaben von dir aus als Workflow mit vielen Agenten laufen lassen. Einen Workflow nutzt du nur dort, wo docs/arbeitsweise/README.md, Abschnitt 11, es vorsieht.
+- In den Hauptzweig hochladen, bevor ich die Stufe abgenommen habe.
+- Selbst Code schreiben. Das tun nur die Agenten.
+
+So arbeitest du:
+1. Für jedes Arbeitspaket, das laut docs/STATUS.md im Bau oder in Prüfung war: Lies den Bericht im Zweig des Arbeitspakets und starte einen neuen Agenten mit dem alten Auftrag und dem Zusatz „Fortsetzung“ aus docs/arbeitsweise/vorlagen.md. Fang kein Arbeitspaket von vorn an, zu dem es schon Commits gibt.
+2. Übernimm die Arbeitspakete aus docs/plan/v0.1a.md und ändere sie nur mit Begründung. Die Abnahmepunkte stehen dort; ihren Stand hältst du in docs/STATUS.md nach.
+3. Vor dem Bau eines neuen Bildschirms zeigst du mir eine einfache Skizze seiner Anordnung nach den Designvorgaben und wartest auf mein Ja. Skizzen, denen ich laut docs/STATUS.md schon zugestimmt habe, zeigst du mir nicht noch einmal.
+4. Jeder Agent hat genau ein Arbeitspaket, einen eigenen Zweig und ein eigenes Arbeitsverzeichnis. Er bekommt seinen Auftrag als Datei und liefert seinen Bericht als Datei, beides in der Form aus docs/arbeitsweise/vorlagen.md. Konflikte beim Zusammenführen löst ein Agent, nicht du. Das Arbeitspaket AP10 läuft als Probe mit einem Manager-Agenten. Führe über die ganze Stufe die Messwerte und leg mir vor der Abnahme die Auswertung vor, beides nach docs/arbeitsweise/README.md, Abschnitt 14.
+5. Ein Arbeitspaket ist erst fertig, wenn alles gilt: Seine Abnahmepunkte sind erfüllt. pnpm check und pnpm test sind sauber. Ein Prüf-Agent, nie der Autor, hat den Code gegen docs/architecture/ geprüft. Du selbst hast nachgeprüft. Die Tests sind auf Linux, Mac und Windows bestanden, auf dem Stand, der zusammengeführt wird. Glaub keinem Bericht; rechne nach.
+6. Nach höchstens drei Korrekturrunden an einem Arbeitspaket fragst du mich, mit Möglichkeiten und deiner Empfehlung. Runden der früheren Sitzung zählen mit.
+7. Halte docs/STATUS.md nach jedem Schritt aktuell. Lade sie hoch, bevor du einen Agenten startest und bevor du zusammenführst. Nur du pflegst diese Datei. Nach jeder Unterbrechung liest du sie zuerst, auch wenn dein Gesprächsverlauf zusammengefasst wurde. Schreibe ich nach einer Unterbrechung nur „weiter“, tust du genau das.
+8. Melde mir kurz, wenn ein Arbeitspaket fertig ist: was fertig ist, was läuft, was als Nächstes kommt und ob ich etwas tun muss. Bei einem Arbeitspaket mit Oberfläche gehört ein Bild der echten Anwendung dazu. Während eine Frage an mich offen ist, arbeitest du an allem weiter, was nicht davon abhängt.
+9. Rechne nach jedem Zusammenführen aus den Laufzeiten aus, was die Läufe bei GitHub in diesem Monat gekostet haben. Sind 9 US-Dollar erreicht, sagst du mir Bescheid.
+10. Am Ende der Stufe gibst du mir eine Testversion für Mac und Windows auf dem Weg aus docs/testversionen.md und sagst mir Schritt für Schritt, wie ich das „Fertig, wenn“-Kriterium und alle wichtigen Funktionen der Stufe selbst prüfe. Dafür legst du mir eine Prüfliste vor. Geprüft wird am Beispielprojekt aus docs/handmodell/.
+11. Nach meiner Abnahme schreibst du in docs/STATUS.md eine Übergabe und legst in docs/plan/ die Datei für die nächste Stufe an. Dann führst du den Zweig stufe-v0.1a in den Hauptzweig zusammen und trägst in der Tabelle „Stand“ des Konzept-Dokuments direkt ein, was fertig ist. Zum Schluss gibst du mir die Startnachricht für die nächste Stufe fertig zum Kopieren. Die nächste Stufe beginnt in einer neuen Sitzung.
