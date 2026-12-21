@@ -58,7 +58,7 @@ Seit dem 21.12.2026 gilt Entscheidung Nr. 87: Der Nutzer sieht eine Skizze nur n
 | --- | --- | --- | --- |
 | 1 | Fenster mit seinen festen Zonen | AP7 | liegt vor (`docs/skizzen/v0.1a/01-fenster`), von der Leitung geprüft, dem Nutzer am 21.12. gezeigt. Neu war nur L-9 |
 | 2 | Projektliste, Dialog „Projekt anlegen“, Projekteinstellungen | AP7 | liegt vor (`02a`, `02b`, `02c`), von der Leitung geprüft. Neu war nur L-10. Dem Nutzer nicht einzeln gezeigt |
-| 3 | Inspector | AP8 | liegt vor (`03-inspector`, Element „Enclosure“); die Leitung sieht das geänderte Bild noch an, bevor AP8 seinen Auftrag bekommt. Neu war nur L-8. Dem Nutzer nicht einzeln gezeigt |
+| 3 | Inspector | AP8 | liegt vor (`03-inspector`, Element „Enclosure“); das geänderte Bild hat die Leitung am 21.12. um 21:33 UTC angesehen, es passt zum Design. Für den Auftrag von AP8 merken: Der Titel einer Anforderung wird im Abschnitt „Requirements“ gekürzt, weil rechts der Stand als Wort steht. Neu war nur L-8. Dem Nutzer nicht einzeln gezeigt |
 | 4 | Tabelle und Strukturbaum | AP9 | nur, wenn beim Auftrag für AP9 etwas auffällt, das die Muster nicht abdecken |
 | 5 | Systemgraph | AP10 | ebenso, beim Auftrag für AP10 |
 | 6 | Suche, Befehlspalette, Kontextmenü | AP11 | ebenso, beim Auftrag für AP11 |
