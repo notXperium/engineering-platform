@@ -191,9 +191,20 @@ export async function openSession(options: SessionOptions): Promise<OpenedSessio
     else tell(answer.error);
   };
 
+  /**
+   * The service sends the events about a call before it answers. An answer that
+   * knows a later revision than the copy says that one of them was lost.
+   */
+  const catchUp = async (rev: number) => {
+    if (rev > copy.store.getState().rev) await session.refresh();
+  };
+
   const step = async (method: 'session.undo' | 'session.redo') => {
     const answer = await client.call(method, { sessionId: id });
-    if (answer.ok) return;
+    if (answer.ok) {
+      await catchUp(answer.result.rev);
+      return;
+    }
     const sentence = method === 'session.undo' ? noticeTexts.cannotUndo : noticeTexts.cannotRedo;
     messages.refused(answer.error, { graph: store.getState().graph, sentence });
   };
@@ -221,7 +232,10 @@ export async function openSession(options: SessionOptions): Promise<OpenedSessio
         sessionId: id,
         command: { name, input },
       });
-      if (answer.ok) return { ok: true, result: answer.result.result };
+      if (answer.ok) {
+        await catchUp(answer.result.rev);
+        return { ok: true, result: answer.result.result };
+      }
       const { error } = answer;
       const { graph: now } = store.getState();
       const atFields: Record<string, string> = {};

@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useStore } from 'zustand';
-import { appActions, isAppAction } from '../actions/app-actions.ts';
 import type { MenuState } from '../actions/app-menu.ts';
-import { shortcutsFor, worksInFields } from '../actions/shortcuts.ts';
-import { isDialogOpen, openDialogs } from '../components/dialog.tsx';
+import { openDialogs } from '../components/dialog.tsx';
 import { Toasts } from '../components/toast.tsx';
 import { TooltipProvider } from '../components/tooltip.tsx';
 import { CommandPalette } from '../palette/command-palette.tsx';
@@ -12,7 +10,7 @@ import { StartPage } from '../projects/start-page.tsx';
 import type { App } from '../state/app.ts';
 import { AppProvider, SessionProvider, useApp } from '../state/context.ts';
 import { Layout } from './layout.tsx';
-import { isTextField } from './text-field-undo.ts';
+import { isWithinReach } from './reach.ts';
 import { TopBar } from './top-bar.tsx';
 import { ErrorBoundary, UnexpectedErrorDialog } from './unexpected-error.tsx';
 import { useShortcuts } from './use-shortcuts.ts';
@@ -72,9 +70,8 @@ function Frame() {
 
 /**
  * Tells the main process how the entries of the menu stand, seen from where the
- * focus is. On a Mac the menu bar gets a key without Command before the page
- * does: "Delete" would take the backspace key away from a text field. An entry
- * that is off leaves the key alone.
+ * focus is: Electron can show a shortcut without taking its key only on Windows
+ * and Linux ("registerAccelerator"), not on a Mac.
  */
 function useMenuOfTheSystem() {
   const app = useApp();
@@ -108,17 +105,13 @@ function useMenuOfTheSystem() {
   }, [app]);
 }
 
-/** Switches off what does not work from where the focus is (docs/design.md, 8.12 and 14.3). */
+/** An entry that is out of reach is off, and then the menu leaves its key alone. */
 function reachable(state: MenuState): MenuState {
-  const isBehindDialog = isDialogOpen();
-  const isTyping = isTextField(document.activeElement);
-  if (!isBehindDialog && !isTyping) return state;
   return Object.fromEntries(
-    Object.entries(state).map(([id, item]) => {
-      const taken = isAppAction(id) ? shortcutsFor(appActions[id].shortcuts, 'mac') : [];
-      const isOff = isBehindDialog || !taken.every(worksInFields);
-      return [id, isOff ? { ...item, enabled: false } : item];
-    }),
+    Object.entries(state).map(([id, item]) => [
+      id,
+      isWithinReach(id) ? item : { ...item, enabled: false },
+    ]),
   );
 }
 

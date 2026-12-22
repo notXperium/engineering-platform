@@ -23,6 +23,7 @@
     "@platform/module-kernel": "workspace:*",
     "@platform/module-requirements": "workspace:*",
     "@platform/protocol": "workspace:*",
+    "@platform/store": "workspace:*",
     "@platform/testing": "workspace:*",
     "@platform/texts": "workspace:*",
     "@platform/ui": "workspace:*",

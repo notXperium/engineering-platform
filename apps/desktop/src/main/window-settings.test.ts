@@ -1,8 +1,24 @@
 import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import type * as fs from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { openWindowSettings } from './window-settings.ts';
+
+/** While it is on, writing stops in the middle, as when the power fails. */
+const failure = vi.hoisted(() => ({ isOn: false }));
+vi.mock('node:fs', async (importOriginal) => {
+  const real = await importOriginal<typeof fs>();
+  const writeHalf: typeof real.writeFileSync = (file, content, options) => {
+    if (!failure.isOn) {
+      real.writeFileSync(file, content, options);
+      return;
+    }
+    real.writeFileSync(file, (content as string).slice(0, 20), options);
+    throw new Error('The power has failed');
+  };
+  return { ...real, writeFileSync: writeHalf };
+});
 
 const defaults = {
   theme: 'system',
@@ -51,6 +67,22 @@ it('keeps the parts that are fine', () => {
   const content = { theme: 'dark', interfaceSize: 'huge', bounds: { x: 1 } };
   writeFileSync(path.join(folder, 'window.json'), JSON.stringify(content));
   expect(open().current).toEqual({ ...defaults, theme: 'dark' });
+});
+
+it('leaves the old file whole if writing stops in the middle', () => {
+  open().change({ theme: 'dark', interfaceSize: 125 });
+  const before = readFileSync(path.join(folder, 'window.json'), 'utf8');
+  const onError = vi.fn();
+  failure.isOn = true;
+  openWindowSettings(folder, onError).change({ theme: 'light' });
+  failure.isOn = false;
+  expect(onError).toHaveBeenCalledOnce();
+  expect(readFileSync(path.join(folder, 'window.json'), 'utf8')).toBe(before);
+  expect(open().current).toMatchObject({ theme: 'dark', interfaceSize: 125 });
+  // What is left over does not stand in the way of the next time.
+  open().change({ theme: 'light' });
+  expect(open().current.theme).toBe('light');
+  expect(readdirSync(folder)).toEqual(['window.json']);
 });
 
 it('writes only what is new', () => {

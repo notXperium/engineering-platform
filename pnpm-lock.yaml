@@ -236,6 +236,9 @@ importers:
       '@platform/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol
+      '@platform/store':
+        specifier: workspace:*
+        version: link:../../packages/store
       '@platform/testing':
         specifier: workspace:*
         version: link:../../packages/testing
@@ -350,10 +353,16 @@ importers:
       '@platform/ui':
         specifier: workspace:*
         version: link:../../ui
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
     devDependencies:
       '@platform/testing':
         specifier: workspace:*
         version: link:../../testing
+      '@types/react':
+        specifier: 19.3.4
+        version: 19.3.4
 
   packages/modules/kernel:
     dependencies:
@@ -369,10 +378,16 @@ importers:
       '@platform/ui':
         specifier: workspace:*
         version: link:../../ui
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
     devDependencies:
       '@platform/testing':
         specifier: workspace:*
         version: link:../../testing
+      '@types/react':
+        specifier: 19.3.4
+        version: 19.3.4
 
   packages/modules/requirements:
     dependencies:
@@ -388,10 +403,16 @@ importers:
       '@platform/ui':
         specifier: workspace:*
         version: link:../../ui
+      react:
+        specifier: 19.3.1
+        version: 19.3.1
     devDependencies:
       '@platform/testing':
         specifier: workspace:*
         version: link:../../testing
+      '@types/react':
+        specifier: 19.3.4
+        version: 19.3.4
 
   packages/protocol:
     dependencies:

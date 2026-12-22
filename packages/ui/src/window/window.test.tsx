@@ -611,7 +611,7 @@ describe('the menu bar of a Mac, which gets some keys before the page', () => {
     reportMenu.mock.lastCall?.[0];
 
   it('leaves the keys of a text field alone while the user types in one', async () => {
-    const { app, shell } = await start();
+    const { app, shell, pick } = await start();
     const run = vi.fn();
     act(() => {
       app.actions.register('object.delete', { run });
@@ -622,6 +622,12 @@ describe('the menu bar of a Mac, which gets some keys before the page', () => {
     });
     const field = document.body.appendChild(document.createElement('input'));
     field.focus();
+    // Also if the menu has not followed the focus yet.
+    act(() => {
+      pick('object.delete');
+      pick('graph.zoom-to-fit');
+    });
+    expect(run).not.toHaveBeenCalled();
     await waitFor(() => {
       expect(report(shell)).toMatchObject({
         'object.delete': { enabled: false },
@@ -767,6 +773,34 @@ describe('review (docs/design.md, 12)', () => {
     });
     expect(service.revealed[0]).toMatchObject({ projectId: session(app).projectId });
     expect(service.revealed[0]?.file).toMatch(/\.jsonl$/);
+  });
+
+  it('offers the backup for a replaced root element, also with the keyboard', async () => {
+    const { app, user } = await start({
+      projects: [{ files: loadBrokenProject('root-line-damaged') }],
+    });
+    await user.click(button('Show the list'));
+    const row = list().find(({ textContent }) => textContent.includes('A replacement is in use.'));
+    if (!row) throw new Error('No such finding');
+    // Off until AP7b registers it; until then Enter shows the object.
+    expect(
+      within(row).getByRole<HTMLButtonElement>('button', { name: 'Restore backup' }).disabled,
+    ).toBe(true);
+    row.focus();
+    await user.keyboard('{Enter}');
+    expect(session(app).store.getState().selection).toHaveLength(1);
+    const run = vi.fn();
+    act(() => {
+      app.actions.register('project.restore-backup', { run });
+      session(app).select([]);
+    });
+    row.focus();
+    await user.keyboard('{Enter}');
+    expect(run).toHaveBeenCalledOnce();
+    // A click on the row still shows the object.
+    await user.click(row);
+    expect(run).toHaveBeenCalledOnce();
+    expect(session(app).store.getState().selection).toHaveLength(1);
   });
 
   it('names an object of a hidden module only as hidden', async () => {

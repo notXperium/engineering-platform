@@ -1,10 +1,9 @@
-import { homedir } from 'node:os';
 import path from 'node:path';
 import { appName } from '@platform/texts';
 import { app, BrowserWindow, ipcMain, session } from 'electron';
 import { servicePortMessage } from '../shared/bridge.ts';
 import { pageOrigin, registerPageScheme, servePages } from './app-pages.ts';
-import { dataFolder } from './data-folder.ts';
+import { currentDataFolder } from './data-folder.ts';
 import { openMainWindow } from './main-window.ts';
 import { runSelfTest, selfTestFolder } from './self-test.ts';
 import { restrictSession } from './session-rules.ts';
@@ -37,17 +36,7 @@ async function start(): Promise<void> {
   });
 
   const settings = openWindowSettings(
-    dataFolder({
-      platform: process.platform,
-      home: homedir(),
-      environment: process.env,
-      appName,
-      // Tests start the application with a folder of their own.
-      instead:
-        testFolder !== undefined || app.commandLine.hasSwitch('user-data-dir')
-          ? app.getPath('userData')
-          : undefined,
-    }),
+    currentDataFolder(app, testFolder !== undefined),
     console.error,
   );
   const shell = startShell(settings, (origin) => origin === trustedOrigin);

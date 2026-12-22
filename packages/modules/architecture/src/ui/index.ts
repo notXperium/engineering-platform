@@ -1,7 +1,11 @@
-// What the module "architecture" adds to the window. AP9 and AP10 give the
-// pages their content.
+// What the module "architecture" adds to the window. Every page has a file of its own.
 
 import type { ModuleUi } from '@platform/extension-api/ui';
+import { elementsPage } from './elements-page.ts';
+import { functionsPage } from './functions-page.ts';
+import { interfacesPage } from './interfaces-page.ts';
+import { structurePage } from './structure-page.ts';
+import { systemGraphPage } from './system-graph-page.ts';
 
 export const architectureUi: ModuleUi = {
   id: 'architecture',
@@ -42,39 +46,5 @@ export const architectureUi: ModuleUi = {
       order: 5,
     },
   ],
-  pages: [
-    {
-      id: 'architecture.graph',
-      title: { key: 'page.system-graph' },
-      icon: 'view-graph',
-      shows: ['element', 'interface'],
-    },
-    {
-      id: 'architecture.structure',
-      title: { key: 'page.structure' },
-      icon: 'view-tree',
-      shows: ['element'],
-    },
-    {
-      id: 'architecture.elements',
-      title: { key: 'page.elements' },
-      icon: 'view-table',
-      shows: ['element'],
-      tableOf: 'element',
-    },
-    {
-      id: 'architecture.functions',
-      title: { key: 'page.functions' },
-      icon: 'view-table',
-      shows: ['function'],
-      tableOf: 'function',
-    },
-    {
-      id: 'architecture.interfaces',
-      title: { key: 'page.interfaces' },
-      icon: 'view-table',
-      shows: ['interface'],
-      tableOf: 'interface',
-    },
-  ],
+  pages: [systemGraphPage, structurePage, elementsPage, functionsPage, interfacesPage],
 };

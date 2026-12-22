@@ -1,7 +1,7 @@
-// What the module "requirements" adds to the window. AP9 gives the page its
-// content.
+// What the module "requirements" adds to the window. Every page has a file of its own.
 
 import type { ModuleUi } from '@platform/extension-api/ui';
+import { requirementsPage } from './requirements-page.ts';
 
 export const requirementsUi: ModuleUi = {
   id: 'requirements',
@@ -14,13 +14,5 @@ export const requirementsUi: ModuleUi = {
       order: 1,
     },
   ],
-  pages: [
-    {
-      id: 'requirements.table',
-      title: { key: 'page.requirements' },
-      icon: 'view-table',
-      shows: ['requirement'],
-      tableOf: 'requirement',
-    },
-  ],
+  pages: [requirementsPage],
 };

@@ -113,7 +113,12 @@ function FindingList({ findings }: { readonly findings: readonly Finding[] }) {
   const roving = useRoving(ids, undefined, 'column');
   return (
     <ScrollArea className="review__list" tabIndex={-1} data-zone-start="">
-      <div role="list" aria-label={frameTexts.review} onKeyDown={roving.onKeyDown}>
+      <div
+        className="review__rows"
+        role="list"
+        aria-label={frameTexts.review}
+        onKeyDown={roving.onKeyDown}
+      >
         {sorted.map((finding, index) => (
           <FindingRow key={index} finding={finding} entry={roving.entry(String(index))} />
         ))}
@@ -178,7 +183,9 @@ function FindingRow({ finding, entry }: FindingRowProps) {
       onKeyDown={(event) => {
         if (event.key !== 'Enter' || event.target !== event.currentTarget) return;
         event.preventDefault();
-        (show ?? reveal?.run)?.();
+        // The action at the end of the row, if it is on; otherwise it shows the object.
+        const isOff = action && 'disabled' in action && action.disabled;
+        (isOff ? show : action?.run)?.();
       }}
     >
       <Status {...looks[severity]} word={severityTexts[severity]} />
@@ -192,7 +199,7 @@ function FindingRow({ finding, entry }: FindingRowProps) {
             <HiddenObjects count={objects.length} />
           ))}
       </span>
-      <Shortened text={text} />
+      <Shortened className="finding__text" text={text} />
       {action && (
         <LinkButton
           strong

@@ -1,6 +1,7 @@
-// What the module "kernel" adds to the window. AP9 gives the page its content.
+// What the module "kernel" adds to the window. Every page has a file of its own.
 
 import type { ModuleUi } from '@platform/extension-api/ui';
+import { notesPage } from './notes-page.ts';
 
 export const kernelUi: ModuleUi = {
   id: 'kernel',
@@ -13,13 +14,5 @@ export const kernelUi: ModuleUi = {
       order: 1,
     },
   ],
-  pages: [
-    {
-      id: 'kernel.notes',
-      title: { key: 'page.notes' },
-      icon: 'view-table',
-      shows: ['note'],
-      tableOf: 'note',
-    },
-  ],
+  pages: [notesPage],
 };

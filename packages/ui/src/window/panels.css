@@ -327,13 +327,22 @@
   flex: 1 1 0;
   border-top: var(--border-width-thin) solid var(--color-border-subtle);
 }
-.finding {
+/* One grid for all rows, so that their columns stay in line. In a narrow window the
+   reference gives way as well, so that some of the sentence is left. */
+.review__rows {
   display: grid;
   grid-template-columns:
-    var(--size-review-level-width) var(--size-review-ref-width) minmax(0, 1fr)
-    auto;
-  align-items: center;
+    /* The margin of a row lies in its first column. */
+    calc(var(--space-5) + var(--size-review-level-width))
+    minmax(0, var(--size-review-ref-width))
+    minmax(25%, 1fr) auto;
   column-gap: var(--space-5);
+}
+.finding {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
   height: var(--size-row-md);
   padding: 0 var(--space-4) 0 var(--space-5);
   border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
@@ -351,6 +360,9 @@
 /* What is selected stays selected when the focus leaves the zone (14.2, rule 4). */
 [data-zone]:not(:focus-within) .finding--selected {
   background: var(--color-state-selected-inactive);
+}
+.finding > .link-button {
+  justify-self: end;
 }
 .finding__ref {
   display: flex;

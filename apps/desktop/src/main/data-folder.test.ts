@@ -1,21 +1,23 @@
-import path from 'node:path';
+import { homedir } from 'node:os';
+import { dataFolder } from '@platform/store';
+import { appName } from '@platform/texts';
 import { expect, it } from 'vitest';
-import { dataFolder } from './data-folder.ts';
+import { currentDataFolder } from './data-folder.ts';
 
-const home = path.join('home', 'ada');
-const appName = 'Sample';
+const start = (...switches: string[]) => ({
+  getPath: () => 'folder of the test',
+  commandLine: { hasSwitch: (name: string) => switches.includes(name) },
+});
+type App = Parameters<typeof currentDataFolder>[0];
+const folderOf = (app: object, isSelfTest = false) => currentDataFolder(app as App, isSelfTest);
 
-// 06-speicher.md, section 1
-it.each([
-  ['darwin', {}, path.join(home, 'Library', 'Application Support', appName)],
-  ['win32', { LOCALAPPDATA: path.join('local', 'data') }, path.join('local', 'data', appName)],
-  ['win32', {}, path.join(home, 'AppData', 'Local', appName)],
-  ['linux', {}, path.join(home, '.local', 'share', appName)],
-] as const)('on %s with %j', (platform, environment, folder) => {
-  expect(dataFolder({ platform, home, environment, appName })).toBe(folder);
+// Which folder that is on which system, is tested in packages/store.
+it('is the one that the store knows for this computer', () => {
+  const computer = { platform: process.platform, env: process.env, home: homedir() };
+  expect(folderOf(start())).toBe(dataFolder(computer, appName));
 });
 
-it('is the folder that a test has set', () => {
-  const instead = path.join('tmp', 'test');
-  expect(dataFolder({ platform: 'darwin', home, environment: {}, appName, instead })).toBe(instead);
+it('is a folder of their own for tests and for the self-test', () => {
+  expect(folderOf(start('user-data-dir'))).toBe('folder of the test');
+  expect(folderOf(start(), true)).toBe('folder of the test');
 });

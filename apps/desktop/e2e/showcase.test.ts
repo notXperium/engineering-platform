@@ -8,6 +8,7 @@ import { describeOn } from '@platform/testing/systems';
 import { tokens } from '@platform/ui/tokens';
 import type { Locator } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { shellMessage } from '../src/shared/bridge.ts';
 import { openShowcase, type Showcase } from './showcase/open-showcase.ts';
 
 const topBar = tokens['size.topbar.height'];
@@ -102,7 +103,8 @@ describe('the window', () => {
       width: middle,
       height: reviewClosed,
     });
-    expect((await box(showcase.page.getByRole('tab').first())).height).toBeCloseTo(tabs, -1);
+    expect((await box(showcase.page.locator('.tab-bar'))).height).toBe(tabs);
+    expect((await box(showcase.page.locator('.tab--active'))).height).toBe(tabs);
   });
 
   it('looks like the sketch, light and dark, with the same rules for both', async () => {
@@ -130,6 +132,18 @@ describe('the window', () => {
     await showcase.setTheme('light');
     const rows = zone('review').getByRole('listitem');
     expect(await rows.count()).toBe(3);
+    // Level, reference and sentence begin where the sketch has them.
+    const row = rows.first();
+    const level = tokens['space.5'];
+    const reference = level + tokens['size.review.level-width'] + tokens['space.5'];
+    const sentence = reference + tokens['size.review.ref-width'] + tokens['space.5'];
+    const starts = [
+      row.locator('.status'),
+      row.locator('.finding__ref'),
+      row.locator('.finding__text'),
+    ];
+    const found = await Promise.all(starts.map(async (part) => (await box(part)).x - nav));
+    expect(found).toEqual([level, reference, sentence]);
     expect(await rows.first().innerText()).toContain('Line 4 of notes.jsonl could not be read.');
   });
 
@@ -225,6 +239,18 @@ describe('the window', () => {
     expect((right?.x ?? 0) + (right?.width ?? 0)).toBe(1024);
     expect(below?.height).toBe(Math.floor((640 - topBar - tabs) / 2));
     await showcase.picture('window-smallest');
+    // Something is left of every sentence, and no action touches the edge.
+    for (const row of await zone('review').getByRole('listitem').all()) {
+      const sentence = row.locator('.finding__text');
+      const { width } = await box(sentence);
+      expect(width).toBeGreaterThan(tokens['size.tab.min-width']);
+      const isShortened = await sentence.evaluate(
+        (element) => element.scrollWidth > element.clientWidth,
+      );
+      expect(isShortened).toBe(true);
+      const [action, whole] = [await box(row.getByRole('button')), await box(row)];
+      expect(action.x + action.width).toBeCloseTo(whole.x + whole.width - tokens['space.4'], 0);
+    }
     const isTooWide = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth,
     );
@@ -295,6 +321,47 @@ describe('the window', () => {
     await page.locator('.toast', { hasText: 'Redid: Rename element' }).waitFor();
   });
 
+  it('lets the menu of the system reach neither behind a dialog nor into a text', async () => {
+    const { app, page } = showcase;
+    /** The message that a click or a key in the menu bar of a Mac sends to the window. */
+    const pick = (id: string) =>
+      app.evaluate(
+        ({ BrowserWindow }, [channel, action]) => {
+          const message = { kind: 'action', id: action };
+          BrowserWindow.getAllWindows()[0]?.webContents.send(channel, message);
+        },
+        [shellMessage, id] as const,
+      );
+    const isOpen = async () => (await zone('review').getAttribute('data-collapsed')) === null;
+    const before = await isOpen();
+    await countRuns();
+    await page.evaluate(() => {
+      (globalThis as unknown as { app: ShownApp }).app.messages.unexpected();
+    });
+    await page.getByRole('dialog').waitFor();
+    await pick('view.review');
+    await pick('object.delete');
+    await page.waitForTimeout(200);
+    expect(await isOpen()).toBe(before);
+    await press('Escape');
+    await expect.poll(() => page.getByRole('dialog').count()).toBe(0);
+
+    await addField();
+    await pick('object.delete');
+    await pick('object.rename');
+    await page.waitForTimeout(200);
+    expect(await runs()).toEqual({
+      'object.delete': 0,
+      'object.rename': 0,
+      'graph.zoom-to-fit': 0,
+    });
+    await page.locator('#field').evaluate((field) => {
+      field.remove();
+    });
+    await pick('object.delete');
+    await expect.poll(async () => (await runs())['object.delete']).toBe(1);
+  });
+
   it('leaves its edges alone while a dialog or a menu lies over them', async () => {
     const { page } = showcase;
     const before = await box(zone('inspector'));
@@ -347,19 +414,46 @@ interface ShownApp {
   };
 }
 
+/** Registers what later packages will register, and counts how often it runs. */
+async function countRuns(): Promise<void> {
+  await showcase.page.evaluate(() => {
+    const { app } = globalThis as unknown as { app: ShownApp };
+    const counted: Record<string, number> = {};
+    Object.assign(globalThis, { counted });
+    for (const id of ['object.delete', 'object.rename', 'graph.zoom-to-fit']) {
+      counted[id] = 0;
+      app.actions.register(id, { run: () => (counted[id] = (counted[id] ?? 0) + 1) });
+    }
+  });
+}
+const runs = () =>
+  showcase.page.evaluate(
+    () => (globalThis as unknown as { counted: Record<string, number> }).counted,
+  );
+/** The window has no field of its own yet. */
+const addField = () =>
+  showcase.page.evaluate(() => {
+    const field = document.body.appendChild(document.createElement('input'));
+    field.id = 'field';
+    field.focus();
+  });
+
 describeOn(['darwin'], 'real keys, which pass the menu bar of the system', () => {
   /** Unlike the keys of Playwright, these go the way of the keyboard. */
   const type = (keys: string) =>
     execFileSync('osascript', ['-e', `tell application "System Events" to ${keys}`]);
   const backspace = 'key code 51';
+  const f2 = 'key code 120';
   const f6 = 'key code 97';
+  const commandJ = 'keystroke "j" using command down';
   const isOn = (id: string) =>
     showcase.app.evaluate(
       ({ Menu }, wanted) => Menu.getApplicationMenu()?.getMenuItemById(wanted)?.enabled,
       id,
     );
-  const counts = () =>
-    showcase.page.evaluate(() => (globalThis as unknown as { runs: Record<string, number> }).runs);
+  const isClosed = async () => (await zone('review').getAttribute('data-collapsed')) !== null;
+  /** Long enough for a second effect to show. */
+  const pause = () => showcase.page.waitForTimeout(500);
 
   beforeAll(async () => {
     showcase = await openShowcase();
@@ -367,55 +461,61 @@ describeOn(['darwin'], 'real keys, which pass the menu bar of the system', () =>
       app.focus({ steal: true });
       BrowserWindow.getAllWindows()[0]?.focus();
     });
-    await showcase.page.evaluate(() => {
-      const { app } = globalThis as unknown as { app: ShownApp };
-      const runs: Record<string, number> = {};
-      Object.assign(globalThis, { runs });
-      for (const id of ['object.delete', 'graph.zoom-to-fit']) {
-        runs[id] = 0;
-        app.actions.register(id, { run: () => (runs[id] = (runs[id] ?? 0) + 1) });
-      }
-    });
+    await countRuns();
     await expect.poll(() => isOn('object.delete')).toBe(true);
   });
   afterAll(() => showcase.close());
 
   it('with Command work once, not once more through the menu', async () => {
-    const list = () => zone('review').getAttribute('data-collapsed');
-    expect(await list()).toBe('');
-    type('keystroke "j" using command down');
-    await expect.poll(list).toBe(null);
-    await showcase.page.waitForTimeout(500);
-    expect(await list()).toBe(null);
+    expect(await isClosed()).toBe(true);
+    type(commandJ);
+    await expect.poll(isClosed).toBe(false);
+    await pause();
+    expect(await isClosed()).toBe(false);
   });
 
   it('without Command work once as well', async () => {
     await button('Hide navigation').focus();
     type(f6);
     await expect.poll(zoneOfFocus).toBe('navigation');
-    await showcase.page.waitForTimeout(500);
+    await pause();
     expect(await zoneOfFocus()).toBe('navigation');
     type(backspace);
-    await expect.poll(counts).toEqual({ 'object.delete': 1, 'graph.zoom-to-fit': 0 });
-    await showcase.page.waitForTimeout(500);
-    expect(await counts()).toEqual({ 'object.delete': 1, 'graph.zoom-to-fit': 0 });
+    await expect.poll(async () => (await runs())['object.delete']).toBe(1);
+    await pause();
+    expect(await runs()).toEqual({
+      'object.delete': 1,
+      'object.rename': 0,
+      'graph.zoom-to-fit': 0,
+    });
   });
 
   it('belong to the text while the user types in a field', async () => {
-    const { page } = showcase;
-    const before = await counts();
-    await page.evaluate(() => {
-      const field = document.body.appendChild(document.createElement('input'));
-      field.id = 'field';
-      field.focus();
-    });
+    const before = await runs();
+    await addField();
     await expect.poll(() => isOn('object.delete')).toBe(false);
+    const text = () => showcase.page.locator('#field').inputValue();
     type('keystroke "ab!"');
-    const text = () => page.locator('#field').inputValue();
     await expect.poll(text).toBe('ab!');
     type(backspace);
     await expect.poll(text).toBe('ab');
-    expect(await counts()).toEqual(before);
+    type(f2);
+    await pause();
+    expect(await runs()).toEqual(before);
+  });
+
+  it('do not reach behind a dialog', async () => {
+    const { page } = showcase;
+    await page.evaluate(() => {
+      (globalThis as unknown as { app: ShownApp }).app.messages.unexpected();
+    });
+    await page.getByRole('dialog').waitFor();
+    await expect.poll(() => isOn('view.review')).toBe(false);
+    const before = [await isClosed(), await runs()];
+    type(commandJ);
+    type(backspace);
+    await pause();
+    expect([await isClosed(), await runs()]).toEqual(before);
     expect(showcase.complaints).toEqual([]);
   });
 });

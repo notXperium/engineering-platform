@@ -108,28 +108,56 @@ describe('the copy of the model', () => {
       else on(message);
     });
     await rename(session, 'Late');
-    expect(elements(session)[3]?.title).not.toBe('Late');
+    expect(elements(session)[3]?.title).toBe('Late');
+    // The event finds its change in the copy already.
     waiting.splice(0).forEach((late) => {
       late();
     });
-    expect(elements(session)[3]?.title).toBe('Late');
     expect(held(session)).toEqual(await fresh());
   });
 
-  it('fetches the whole state after an event was lost', async () => {
-    let isLossy = false;
-    const { session, fresh } = await open((message, on) => {
-      if (isLossy && isEvent(message, 'session.changed')) isLossy = false;
-      else on(message);
+  it.each(['execute', 'undo', 'redo'] as const)(
+    'notices from the answer to "%s" that the event about it was lost, also if it was the last one',
+    async (call) => {
+      let isLossy = false;
+      const { session, client, fresh } = await open((message, on) => {
+        if (!isLossy || !isEvent(message, 'session.changed')) on(message);
+      });
+      await rename(session, 'Old');
+      if (call === 'redo') await session.undo();
+      isLossy = true;
+      if (call === 'execute') await rename(session, 'Lost');
+      else await session[call]();
+      expect(held(session)).toEqual(await fresh());
+      expect(session.store.getState().rev).toBe(call === 'redo' ? 3 : 2);
+      // Without a loss, nobody asks for the whole state.
+      isLossy = false;
+      const calls = vi.spyOn(client, 'call');
+      await rename(session, 'Next');
+      expect(calls.mock.calls.map(([method]) => method)).toEqual(['session.execute']);
+    },
+  );
+
+  it('notices from a gap that an event before was lost', async () => {
+    const { session, service, fresh } = await open(pass);
+    const state = await fresh();
+    const { sessionId } = session;
+    const label = { key: 'command.object.rename' };
+    const unfetched = session.store.getState().rev;
+    service.send('session.changed', {
+      sessionId,
+      rev: unfetched + 2,
+      origin: 'user',
+      label,
+      changes: [],
+      undo: { can: true, label },
+      redo: { can: false },
     });
-    isLossy = true;
-    await rename(session, 'Lost');
-    expect(elements(session)[3]?.title).not.toBe('Lost');
-    await rename(session, 'Next', 4);
     await vi.waitFor(() => {
-      expect(elements(session)[3]?.title).toBe('Lost');
+      expect(session.store.getState().undo.can).toBe(false);
     });
-    expect(held(session)).toEqual(await fresh());
+    // The gap was not taken in: the copy is what the service says.
+    expect(held(session)).toEqual(state);
   });
 
   it('fetches the whole state after something unreadable', async () => {
@@ -283,18 +311,14 @@ it('equals a fresh snapshot although events get lost', async () => {
       fc.array(fc.tuple(step, fc.boolean()), { minLength: 1, maxLength: 8 }),
       async (steps) => {
         const lost = steps.map(([, isLost]) => isLost);
-        const { session, client, fresh } = await open((message, on) => {
+        const { session, fresh } = await open((message, on) => {
           if (isEvent(message, 'session.changed') && lost.shift()) return;
           on(message);
         });
-        for (const [taken] of steps) await take(session, taken);
-        // The next change that arrives shows that something is missing.
-        lost.length = 0;
-        await rename(session, `Last ${String(steps.length)}`, 0);
-        await vi.waitFor(async () => {
+        for (const [taken] of steps) {
+          await take(session, taken);
           expect(held(session)).toEqual(await fresh());
-        });
-        expect(client).toBeDefined();
+        }
       },
     ),
     { numRuns: 30 },

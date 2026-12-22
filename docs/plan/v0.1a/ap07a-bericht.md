@@ -8,9 +8,29 @@
 | Runde | 1 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
 
+## Runde 1
+
+Anlass: der rote Mac-Lauf 50984611919 und elf Befunde der Prüfung. Alle elf sind behoben; jeder Test hat vorher gefehlt oder ist vorher gescheitert.
+
+| Befund | Behoben durch | Test |
+| --- | --- | --- |
+| 1 | `ContextMenu` löst `⇧F10` am Mac selbst aus | `components.test.ts` („menus, popovers and lists…“) auf drei Systemen; `overlays.test.tsx` |
+| 2 | Eine Stelle, `window/reach.ts`, entscheidet für das Menü des Systems wie für die Taste. Die Einträge folgen dem Fokus und dem Dialog | `window.test.tsx`, Gruppe „the menu bar of a Mac…“; `showcase.test.ts`: „lets the menu of the system reach neither…“ (drei Systeme) und „real keys…“ (Mac) |
+| 3 | Der Wächter liest Komponenten als Syntaxbaum und kennt, was neben einer Farbe erlaubt ist | `fixed-values.test.ts`, 65 Proben |
+| 4 | Neuer Test; ohne die Prüfung scheitern 3 seiner 5 Fälle, ohne eine Hälfte 2 oder 1 | `src/main/shell.test.ts` |
+| 5 | Neuer Test; mit direktem Schreiben scheitert er | `window-settings.test.ts`: „leaves the old file whole…“ |
+| 6 | Der Objekt-Verweis gibt im schmalen Fenster Breite ab. **Der Bericht hatte das schon behauptet, die Änderung war aber nicht im Code; das war mein Fehler** | `showcase.test.ts`: „keeps to the limits…“ misst Satz und Rand |
+| 7 | Die Antwort wird mit der Kopie verglichen | `model-copy.test.ts`: „notices from the answer…“ (drei Aufrufe); der Eigenschaftstest mit verlorenen Ereignissen prüft jetzt nach jedem Schritt |
+| 8 | `data-folder.ts` ist nur noch eine Hülle um `dataFolder` aus `@platform/store` | `data-folder.test.ts` |
+| 9 | `↵` auf der Zeile führt ihre Aktion aus; ist sie aus, zeigt es das Objekt | `window.test.tsx`: „offers the backup for a replaced root element…“ |
+| 10 | Höhe der Zeile und des aktiven Reiters genau | `showcase.test.ts` |
+| 11 | `react` in den drei Modulen, je Seite eine Datei (Abschnitt 9) | `module-uis.test.ts` |
+
+Geänderter Test: „stays right if the answer came before the event“ in `model-copy.test.ts` erwartete, dass die Kopie bis zum Ereignis alt bleibt. Nach Befund 7 holt sie den Stand sofort; der Test prüft das und danach das verspätete Ereignis.
+
 ## 1. Ergebnis
 
-Fertig, geprüft auf Linux. Das Fenster steht mit fünf Zonen, Menü, Kopie des Modells, Undo und Redo, Meldungen, Prüfleiste und allen Bausteinen aus dem Auftrag. Mac und Windows habe ich nicht gesehen (Abschnitt 8).
+Fertig. Das Fenster steht mit fünf Zonen, Menü, Kopie des Modells, Undo und Redo, Meldungen, Prüfleiste und allen Bausteinen aus dem Auftrag. Mac und Windows kenne ich nur aus den Läufen bei GitHub (Abschnitt 8).
 
 ## 2. Abnahmepunkte
 
@@ -18,7 +38,7 @@ Fertig, geprüft auf Linux. Das Fenster steht mit fünf Zonen, Menü, Kopie des 
 | --- | --- | --- | --- |
 | R1 | Fünf Zonen, Maße, Hell und Dunkel, Leisten | `apps/desktop/e2e/showcase.test.ts`: „has its five zones in the places and sizes of the design“, „looks like the sketch, light and dark…“, „gives a panel back the width it had…“, „changes the width of the inspector with the pointer…“, „changes both sizes with the arrow keys…“, „remembers the sizes…“, „keeps to the limits in the smallest window (2.1)“ | erfüllt |
 | R2 | Undo und Redo auf allen Wegen, mit Namen | `packages/ui/src/window/window.test.tsx`: Gruppe „Undo and Redo“ (Knöpfe, Mac, `Ctrl+Y`, `Ctrl+Shift+Z`, Menü des Systems, Menü-Knopf); Schaufenster: „takes back and repeats a step with the keys…“ | erfüllt |
-| R3 | Tokens gleich der Quelle, nichts fest eingetragen | `apps/desktop/design.config.test.ts`; `tools/checks/fixed-values.test.ts`, Gegenprobe im selben Test (15 Fälle) und unten in Abschnitt 4 | erfüllt |
+| R3 | Tokens gleich der Quelle, nichts fest eingetragen | `apps/desktop/design.config.test.ts`; `tools/checks/fixed-values.test.ts`, 65 Proben im selben Test, dazu Abschnitt 4 | erfüllt |
 | R4 | Kopie des Modells, Nachführen, Neuholen; echter Dienst | `packages/ui/src/state/model-copy.test.ts`, zwei Eigenschaftstests („equals a fresh snapshot after any sequence…“, „…although events get lost“); `apps/desktop/e2e/app.test.ts` | erfüllt |
 | R5 | Ausgeblendetes Modul | `packages/ui/src/state/visibility.test.ts`; `window.test.tsx`: Gruppe „a hidden module“ | erfüllt |
 | R6 | Menü nach 2.7 | `apps/desktop/src/main/app-menu.test.ts` (Mac, Wort für Wort), `packages/ui/src/actions/app-menu.test.ts` (Windows), `actions/shortcuts.test.ts` (doppelte Kürzel, 14.5), `window.test.tsx`: „switches off everything in the menu that needs one“ | erfüllt |
@@ -86,9 +106,17 @@ Der Lauf bei GitHub auf Linux zu `6d84757` ist bestanden (Lauf 50983545731).
 | Datei | Änderung |
 | --- | --- |
 | `eslint.config.mjs`, `package.json` | `eslint-plugin-react-hooks`, alle Regeln der Reihe `recommended-latest`, für `ui`, die Oberflächen-Seiten, das Fenster und `e2e` |
-| `tools/checks/fixed-values.test.ts` | neu: findet Farben, Schriftgrößen, Längen und Grundwerte der Palette |
+| `tools/checks/fixed-values.test.ts` | neu: findet Farben, Schrift, Längen, Dauer, Ebene, Deckkraft und Grundwerte der Palette, in Stilregeln und Komponenten |
 
-Probe mit einem Hook hinter einer Bedingung: vorher keine Meldung (Ende 0), nachher `error React Hook "useState" is called conditionally … react-hooks/rules-of-hooks` (Ende 1). Probe mit `style={{ color: '#ff0000' }}` in einer Komponente: Der neue Test scheitert mit `packages/ui/src/window/probe.tsx: #ff0000`. Damit Stilregeln und Schrift neben `.ts` liegen, war keine geschützte Änderung nötig.
+Probe mit einem Hook hinter einer Bedingung: vorher keine Meldung (Ende 0), nachher `error React Hook "useState" is called conditionally … react-hooks/rules-of-hooks` (Ende 1). Probe mit `style={{ color: '#ff0000' }}` in einer Komponente: Der neue Test scheitert mit `packages/ui/src/window/probe.tsx: #ff0000`. Runde 1, dieselben 65 Proben am alten und am neuen Wächter: vorher `Tests  39 failed | 26 passed (65)` (nicht gefunden etwa `coral`, `borderTopColor: 'red'`, `width: 240`, `<svg width={24}>`, `4dvh`, `200ms`, `z-index: 7`), nachher alle gefunden. Die wörtliche Liste der 29 Proben des Prüf-Agenten lag mir nicht vor; ich habe jede in seinem Bericht genannte Art aufgenommen. Ausnahmen, einzeln im Test:
+
+| Datei | Wert | Grund |
+| --- | --- | --- |
+| `components/notice.css` | `max-width: 44ch` | `docs/design.md`, 8.21: höchstens 44 Zeichen breit |
+| `styles/base.css` | `--motion-duration-normal: 0s` und `--motion-duration-slow: 0s` | Abschnitt 16: mit weniger Bewegung wird die Dauer 0 |
+| `components/waiting.tsx` | die berechnete Breite des Balkens | der erledigte Anteil |
+
+Ein weiterer Test scheitert, sobald eine Ausnahme nicht mehr gebraucht wird. Damit Stilregeln und Schrift neben `.ts` liegen, war keine geschützte Änderung nötig.
 
 Geänderte Tests: `app.test.ts` liest statt der alten Seite das Fenster, sammelt auch `pageerror` und nennt drei statt einer Funktion der Brücke. `window-options.test.ts` nutzt die neue Form des Aufrufs; alle alten Prüfungen sind noch da. `app-info-page.test.tsx` ist mit seiner Seite entfallen. `self-test.ts` blieb unverändert, weil das Fenster weiter `data-state="ready"` trägt.
 
@@ -151,9 +179,19 @@ Nur die aus Abschnitt 8 des Auftrags, in den Versionen aus `07-pakete.md`: `zust
 | --- | --- | --- |
 | AP7b | `projects/` | `start-page.tsx` (ohne Projekt), `projects-root.tsx` (immer da: Aktionen, Dialoge), `frame-pages.ts` (`content` für Projects, Settings, Project settings) |
 | AP8 | `inspector/` | `inspector-content.tsx`, gezeigt, sobald etwas ausgewählt ist |
-| AP9 | `table/` | Ansichten hängt es als `content` an die Seiten in `packages/modules/*/src/ui` |
-| AP10 | `graph/` | ebenso, Seite `architecture.graph` |
+| AP9 | `table/` | `content` in den Dateien der Seiten, siehe unten |
+| AP10 | `graph/` | ebenso |
 | AP11 | `palette/` | `command-palette.tsx`, immer da |
+
+**Dateien der Seiten.** Jede Seite steht in ihrer eigenen Datei; dort kommt `content` dazu. `react` steht schon in der `package.json` der Module.
+
+| Seite | Datei in `packages/modules/` | Paket |
+| --- | --- | --- |
+| System graph | `architecture/src/ui/system-graph-page.ts` | AP10 |
+| Structure | `architecture/src/ui/structure-page.ts` | AP9 |
+| Elements, Functions, Interfaces | `architecture/src/ui/elements-page.ts`, `functions-page.ts`, `interfaces-page.ts` | AP9 |
+| Requirements | `requirements/src/ui/requirements-page.ts` | AP9 |
+| Notes | `kernel/src/ui/notes-page.ts` | AP9 |
 
 **Eine Aktion anmelden.** Steht sie im Menü (`actions/app-actions.ts`), genügt in einer Komponente:
 
@@ -185,16 +223,15 @@ Sie gilt, solange die Komponente da ist; die zuletzt angemeldete gewinnt. Menü,
 
 Starten mit `pnpm test:app` oder nur eine Datei mit `pnpm test:app showcase`. `showcase.service` ist der Ersatz-Dienst (`hold`, `failNext`, `send`). Es läuft die gebaute Anwendung; nur die Seiten werden ausgetauscht, deshalb lädt der Lauf nichts herunter. Nach einer Änderung an der Oberfläche ist kein neuer Bau der Anwendung nötig, nach einer am Hauptprozess schon.
 
-**AP6b:** `apps/desktop/src/main/data-folder.ts` gibt das Datenverzeichnis nach `06-speicher.md`, Abschnitt 1, und in Tests (`--user-data-dir`, Selbsttest) einen eigenen Ordner. Bitte dieselbe Funktion nehmen.
+**AP6b:** Das Datenverzeichnis kommt aus `currentDataFolder` in `apps/desktop/src/main/data-folder.ts`; in Tests und im Selbsttest ist es ein eigener Ordner. Bitte dieselbe Stelle nehmen.
 
 **Aufräumen:** `appInfoTexts` in `packages/texts` benutzt niemand mehr. Ich habe sie stehen lassen, weil vorhandene Dateien nur zu ergänzen waren.
 
-### Tasten am Mac (Runde 1)
+### Tasten am Mac
 
-- **Kontextmenü.** Das Design nennt für den Mac `⇧F10` und den Klick mit gedrückter `⌃`-Taste (2.5, 14.4). Chromium macht auf dem Mac aus `⇧F10` kein Kontextmenü, unter Windows und Linux schon. `ContextMenu` löst es am Mac jetzt selbst aus. Alle späteren Listen bekommen das mit dem Baustein. Tests: `overlays.test.tsx` („opens a context menu with Shift+F10 where the browser does not“), `components.test.ts` (`⇧F10` auf allen drei Systemen, `⌃`-Klick nur am Mac, Menü-Taste nur unter Windows und Linux).
-- **Die Menüleiste bekommt manche Tasten vor dem Fenster.** Nach meiner Kenntnis von Chromium gehen Kürzel mit `⌘` zuerst an das Fenster, Kürzel ohne `⌘` (`⌫`, `⇧1`, `F2`, `F6`, `⌃⇥`) zuerst an die Menüleiste. Sobald ein Paket „Delete“ anmeldet, hätte `⌫` in einem Textfeld das Objekt gelöscht statt den Buchstaben. Behoben: Steht der Fokus in einem Textfeld, meldet das Fenster diese Einträge als deaktiviert. Ebenso sind alle Einträge der Anwendung aus, solange ein Dialog offen ist; vorher ging über die Menüleiste hinter dem Dialog noch alles.
-- **Doppelt wirken** kann ein Kürzel danach nicht. Ob das stimmt, prüfen am Mac drei Tests mit echten Tastendrücken („real keys, which pass the menu bar of the system“). Sie laufen nur dort (`describeOn`) und brauchen, dass der Rechner der Läufe `osascript` Tasten senden lässt; hier konnte ich sie nicht ausführen.
+- **Die Menüleiste bekommt manche Tasten vor dem Fenster.** Nach meiner Kenntnis von Chromium gehen Kürzel mit `⌘` zuerst an das Fenster, Kürzel ohne `⌘` (`⌫`, `⇧1`, `F2`, `F6`, `⌃⇥`) zuerst an die Menüleiste. Ein Kürzel nur anzeigen, ohne die Taste zu nehmen (`registerAccelerator`), kann Electron laut seiner Beschreibung nur unter Windows und Linux. Deshalb folgt der Zustand der Einträge dem Fokus: Im Textfeld und hinter einem Dialog sind sie deaktiviert, dann bleibt die Taste beim Text.
 - **Sonst nachgesehen:** `F10` öffnet nur den Menü-Knopf, den es am Mac nicht gibt; `Alt` kommt nur als Text „Alt+F4“ vor; `⌃⇥` ist auch am Mac die Taste `Ctrl` (14.4); `⌘↵` und `Ctrl+Enter` gelten in Feld und Dialog beide.
+- Tests, die es nur auf einem System gibt (`describeOn`): „on a Mac“ (Klick mit `⌃`), „elsewhere“ (Menü-Taste), „real keys, which pass the menu bar of the system“ (Mac). Zeile im Lauf auf Linux: `only on linux and win32, ran on linux: elsewhere`.
 
 ## 10. Stand
 
