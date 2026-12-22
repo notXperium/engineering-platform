@@ -94,6 +94,27 @@ describe.each(directions)('$name', ({ cases, wrap, check, refusal }) => {
     });
   });
 
+  it('is refused without one of the fields of its envelope', () => {
+    const message = wrap(cases.valid[0]);
+    // Without a kind, or without "ok", nobody can say what else is missing.
+    for (const field of Object.keys(message).filter((name) => name !== 'kind' && name !== 'ok')) {
+      const { [field]: _, ...rest } = message;
+      expect(check(rest)).toMatchObject({
+        ok: false,
+        error: { ...(refusal.error as object), issues: [{ path: field, code: 'missing' }] },
+      });
+    }
+  });
+
+  it('is refused if its envelope is no plain object', () => {
+    const inherited: unknown = Object.create(wrap(cases.valid[0]));
+    expect(check(inherited)).toMatchObject({
+      ok: false,
+      ...refusal,
+      error: { issues: [{ path: '', code: 'not-json' }] },
+    });
+  });
+
   it('is refused with a field too many in its envelope', () => {
     expect(check({ ...wrap(cases.valid[0]), more: 1 })).toMatchObject({ ok: false, ...refusal });
   });

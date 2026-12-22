@@ -3,7 +3,7 @@
 
 import type { CommandError, CommandIssue } from '@platform/core/engine';
 import { z } from '@platform/core/model';
-import { formProblems, problemsOf } from './check.ts';
+import { envelopeProblems, problemsOf } from './check.ts';
 import { commandError, json } from './forms.ts';
 import { isMethod, methods, type Method, type MethodMap } from './methods.ts';
 import { isTopic, topics, type Topic, type TopicMap } from './topics.ts';
@@ -91,7 +91,7 @@ export function checkRequest(message: unknown): { ok: true; request: Request } |
   const answerTo = fieldOf(message, 'kind') === 'response' ? {} : idOf(message);
   const reject = (error: CommandError): Rejected => ({ ok: false, ...answerTo, error });
 
-  const problems = formProblems(requestRule, message);
+  const problems = envelopeProblems(requestRule, message);
   if (problems.length > 0) return reject(invalidInput(problems));
   const { method, params } = message as z.infer<typeof requestRule>;
   if (!isMethod(method)) return reject(unknownMethod(method));
@@ -117,14 +117,14 @@ export function checkServiceMessage(
   });
 
   if (isEvent) {
-    const problems = formProblems(eventRule, message);
+    const problems = envelopeProblems(eventRule, message);
     if (problems.length > 0) return reject(problems);
     const { topic, payload } = message as z.infer<typeof eventRule>;
     if (!isTopic(topic)) return reject([]);
     const wrong = problemsOf(topics[topic], payload);
     return wrong.length > 0 ? reject(wrong) : { ok: true, message: message as Event };
   }
-  const problems = formProblems(responseRule, message);
+  const problems = envelopeProblems(responseRule, message);
   if (problems.length > 0) return reject(problems);
   const response = message as z.infer<typeof responseRule>;
   const method = methodOf(response.id);

@@ -2,12 +2,9 @@
 // This list is the only place that describes an event; the types follow from it.
 
 import { z } from '@platform/core/model';
-import { commandError, newState, origin, rev, snapshot, textRef } from './forms.ts';
+import { commandError, newState, origin, rev, snapshot, step, textRef } from './forms.ts';
 
 const sessionId = z.string().min(1);
-
-/** Whether there is a step to take back or to repeat, and what it was. */
-const step = z.strictObject({ can: z.boolean(), label: textRef.exactOptional() });
 
 /** The rule for the content of every event. */
 export const topics = {
@@ -24,8 +21,16 @@ export const topics = {
   'session.saved': z.strictObject({ sessionId, rev }),
   'session.saveFailed': z.strictObject({ sessionId, error: commandError }),
   'session.findingsChanged': z.strictObject({ sessionId }),
-  /** Files were changed from outside; the model was loaded again. */
-  'session.reloaded': z.strictObject({ sessionId, snapshot }),
+  /** Files were changed from outside; the model was loaded again. Nothing can be undone. */
+  'session.reloaded': z.strictObject({
+    sessionId,
+    snapshot,
+    /** Steps that were not saved yet and do not fit the files any more. */
+    skipped: z
+      .array(z.strictObject({ label: textRef }))
+      .readonly()
+      .exactOptional(),
+  }),
 } as const satisfies Readonly<Record<string, z.ZodType>>;
 
 export type Topic = keyof typeof topics;

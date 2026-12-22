@@ -33,6 +33,9 @@ const appInfo = z.strictObject({
   }),
 });
 
+/** Which problem it is, as whoever reads the files names it, and the text for it. */
+const problem = z.strictObject({ code: z.string().min(1), message: textRef });
+
 const backupEntry = z.strictObject({
   id: z.string().min(1),
   time,
@@ -46,7 +49,7 @@ const projectEntry = z.strictObject({
   name: z.string(),
   formatVersion: z.int().exactOptional(),
   /** Why the project cannot be opened: "newer-format", "unreadable-file". Missing if it can. */
-  problem: z.strictObject({ code: z.string().min(1), message: textRef }).exactOptional(),
+  problem: problem.exactOptional(),
   /** Missing if the project was never opened on this computer. */
   lastOpened: time.exactOptional(),
   /** Without links. Missing if the project cannot be opened. */
@@ -80,6 +83,9 @@ const command = z.strictObject({ name: z.string().min(1), input: json });
 /** A plain name, never a path: the setting becomes a file in the folder "local". */
 const settingKey = z.string().regex(/^[a-z0-9-]{1,64}$/i);
 
+/** Name of a data file as in a finding, "elements.jsonl", never a path. */
+const dataFile = z.string().regex(/^[^/\\:]+\.jsonl$/);
+
 /** The rules for input and result of every call. Both ends use them. */
 export const methods = {
   'app.info': { params: nothing, result: appInfo },
@@ -102,6 +108,11 @@ export const methods = {
         .exactOptional(),
       /** Title of the first view. The service makes up no texts. */
       viewTitle: z.string().min(1),
+      /** In their order, with their names. */
+      phases: z
+        .array(z.strictObject({ id: z.string().min(1), title: z.string().min(1) }))
+        .min(1)
+        .readonly(),
     }),
     result: z.strictObject({ projectId }),
   },
@@ -115,7 +126,13 @@ export const methods = {
   },
   'projects.open': {
     params: z.strictObject({ projectId }),
-    result: z.strictObject({ sessionId, snapshot }),
+    /** The project is open, also if its daily backup could not be made. */
+    result: z.strictObject({ sessionId, snapshot, backupProblem: problem.exactOptional() }),
+  },
+  /** Shows the folder of the project, or this data file in it, outside of the application. */
+  'projects.reveal': {
+    params: z.strictObject({ projectId, file: dataFile.exactOptional() }),
+    result: nothing,
   },
   'projects.close': { params: ofSession, result: nothing },
   'session.snapshot': { params: ofSession, result: snapshot },

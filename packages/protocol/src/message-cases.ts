@@ -211,24 +211,26 @@ const projects = refusing({ ...record(project, ['id', 'root']), valid: [project,
   { formatVersion: 'x' },
 ]);
 
+const step = form({ can: true }, { label });
+const whole = form({
+  rev: 3,
+  project,
+  schema: schema.valid[0],
+  objects: [object],
+  links: [link],
+  undo: { can: true, label },
+  redo: { can: false },
+});
+const parts = {
+  project: projects,
+  schema,
+  objects: listOf(objects),
+  links: listOf(links),
+  undo: step,
+  redo: step,
+};
 const snapshot = refusing(
-  inside(
-    inside(
-      inside(
-        inside(
-          form({ rev: 3, project, schema: schema.valid[0], objects: [object], links: [link] }),
-          'schema',
-          schema,
-        ),
-        'project',
-        projects,
-      ),
-      'objects',
-      listOf(objects),
-    ),
-    'links',
-    listOf(links),
-  ),
+  Object.entries(parts).reduce((cases, [name, part]) => inside(cases, name, part), whole),
   ['a revision below zero', { rev: -1 }],
   ['a broken revision', { rev: 1.5 }],
 );
@@ -264,6 +266,7 @@ const backup = refusing(
   ['an unknown reason', { reason: 'weekly' }],
   ['a count below zero', { objectCount: -1 }],
 );
+const problem = form({ code: 'newer-format', message: label });
 const entry = refusing(
   inside(
     inside(
@@ -281,11 +284,16 @@ const entry = refusing(
       listOf(backup),
     ),
     'problem',
-    form({ code: 'newer-format', message: label }),
+    problem,
   ),
   ...wrongTimes.map((wrong) => [`the time "${wrong}"`, { lastOpened: wrong }] as const),
 );
 
+const phase = refusing(
+  form({ id: 'concept', title: 'Concept' }),
+  ['no id', { id: '' }],
+  ['no title', { title: '' }],
+);
 const command = refusing(form({ name: 'object.create' }, {}, { input: { type: 'element' } }), [
   'no name',
   { name: '' },
@@ -370,14 +378,19 @@ export const methodCases: Readonly<Record<Method, { params: Cases; result: Cases
   'projects.create': {
     params: refusing(
       inside(
-        form(
-          { title: 'Tangara', viewTitle: 'System graph' },
-          { description: '', modules: { hidden: ['requirements'] } },
+        inside(
+          form(
+            { title: 'Tangara', viewTitle: 'System graph', phases: [phase.valid[0]] },
+            { description: '', modules: { hidden: ['requirements'] } },
+          ),
+          'modules',
+          // Both lists can be missing, so an empty object is fine.
+          form({}, { hidden: ['a'], enabled: [] }),
         ),
-        'modules',
-        // Both lists can be missing, so an empty object is fine.
-        form({}, { hidden: ['a'], enabled: [] }),
+        'phases',
+        { ...listOf(phase), valid: [phase.valid] },
       ),
+      ['no phases', { phases: [] }],
       ['no title', { title: '' }],
       ['no title for the view', { viewTitle: '' }],
     ),
@@ -387,7 +400,24 @@ export const methodCases: Readonly<Record<Method, { params: Cases; result: Cases
   'projects.remove': { params: form({ projectId: a }, { deleteFiles: true }), result: nothing },
   'projects.open': {
     params: refusing(form({ projectId: a }), ['no project', { projectId: '' }]),
-    result: inside(form({ ...session, snapshot: snapshot.valid[0] }), 'snapshot', snapshot),
+    result: inside(
+      inside(
+        form({ ...session, snapshot: snapshot.valid[0] }, { backupProblem: problem.valid[0] }),
+        'snapshot',
+        snapshot,
+      ),
+      'backupProblem',
+      problem,
+    ),
+  },
+  'projects.reveal': {
+    params: refusing(
+      form({ projectId: a }, { file: 'elements.jsonl' }),
+      ...['', 'project', '../x.jsonl', 'data/elements.jsonl', 'C:\\x.jsonl', 'C:x.jsonl'].map(
+        (file) => [`the file "${file}"`, { file }] as const,
+      ),
+    ),
+    result: nothing,
   },
   'projects.close': { params: form(session), result: nothing },
   'session.snapshot': {
@@ -449,10 +479,10 @@ export const topicCases: Readonly<Record<Topic, Cases>> = {
           listOf(newStates),
         ),
         'undo',
-        form({ can: true }, { label }),
+        step,
       ),
       'redo',
-      form({ can: true }, { label }),
+      step,
     ),
     ['an unknown origin', { origin: 'somebody' }],
   ),
@@ -460,9 +490,13 @@ export const topicCases: Readonly<Record<Topic, Cases>> = {
   'session.saveFailed': inside(form({ ...session, error: error.valid[0] }), 'error', error),
   'session.findingsChanged': form(session),
   'session.reloaded': inside(
-    form({ ...session, snapshot: snapshot.valid[0] }),
-    'snapshot',
-    snapshot,
+    inside(
+      form({ ...session, snapshot: snapshot.valid[0] }, { skipped: [] }),
+      'snapshot',
+      snapshot,
+    ),
+    'skipped',
+    listOf(inside(form({ label }), 'label', text)),
   ),
 };
 

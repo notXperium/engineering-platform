@@ -4,18 +4,24 @@
 import type { CommandIssue, InputCode } from '@platform/core/engine';
 import type { FieldPath, z } from '@platform/core/model';
 
-/** Does this value follow the rule? Names everything that is wrong. */
-export function formProblems(rule: z.ZodType, value: unknown): readonly CommandIssue[] {
-  const parsed = rule.safeParse(value);
-  return parsed.success ? [] : parsed.error.issues.flatMap((issue) => issuesOf(issue, value));
-}
-
-/** The same, and is it plain JSON all the way down? */
+/** Does this value follow the rule, and is it plain JSON? Names everything that is wrong. */
 export function problemsOf(rule: z.ZodType, value: unknown): readonly CommandIssue[] {
   const problems = formProblems(rule, value);
   if (problems.length > 0) return problems;
   const place = placeOfNoJson(value);
   return place ? [inputIssue('not-json', place)] : [];
+}
+
+/** The same for the envelope of a message. What it carries is checked with a rule of its own. */
+export function envelopeProblems(rule: z.ZodType, message: unknown): readonly CommandIssue[] {
+  const problems = formProblems(rule, message);
+  if (problems.length > 0 || isPlain(message as object)) return problems;
+  return [inputIssue('not-json', [])];
+}
+
+function formProblems(rule: z.ZodType, value: unknown): readonly CommandIssue[] {
+  const parsed = rule.safeParse(value);
+  return parsed.success ? [] : parsed.error.issues.flatMap((issue) => issuesOf(issue, value));
 }
 
 /** The texts are those for the inputs of commands. */
