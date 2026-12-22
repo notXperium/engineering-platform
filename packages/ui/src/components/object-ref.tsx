@@ -24,7 +24,13 @@ export function ObjectRef({ object, onSelect, onOpen }: ObjectRefProps) {
     </>
   );
   return onSelect ? (
-    <button type="button" className="objref objref--link" onClick={onSelect} onDoubleClick={onOpen}>
+    <button
+      type="button"
+      className="objref objref--link"
+      data-object={object.id}
+      onClick={onSelect}
+      onDoubleClick={onOpen}
+    >
       {content}
     </button>
   ) : (

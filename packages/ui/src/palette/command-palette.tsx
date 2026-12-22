@@ -14,6 +14,7 @@ import { NewObjectActions } from '../actions/new-object.tsx';
 import {
   canShowInGraph,
   CopyKeyAction,
+  LinkToAction,
   openObjects,
   showInGraph,
 } from '../actions/object-actions.tsx';
@@ -61,6 +62,7 @@ export function CommandPalette() {
         <>
           <NewObjectActions />
           <CopyKeyAction />
+          <LinkToAction />
         </>
       )}
       <Radix.Root open={isOpen} onOpenChange={setIsOpen} modal={false}>

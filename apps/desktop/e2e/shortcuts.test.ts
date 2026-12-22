@@ -97,15 +97,23 @@ const inCell = async (key: string, field: string) => {
   await elements();
   await row(key).locator(`[data-field="${field}"]`).click();
 };
+/** The row of a field in the inspector. */
+const valueOf = (label: string) =>
+  page()
+    .getByRole('complementary', { name: 'Inspector' })
+    .locator('.prop')
+    .filter({ has: page().locator('.prop__label', { hasText: new RegExp(`^${label}$`) }) })
+    .locator('.prop__value');
+const inInspector = async (label: string) => {
+  await bench.select('EL-005');
+  await valueOf(label).focus();
+};
 const viewport = () =>
   page().evaluate(
     () => document.querySelector<HTMLElement>('.react-flow__viewport')?.style.transform,
   );
 
-/** Built and tested elsewhere, because its place is not in this window yet. */
-const elsewhere = (where: string) => ({ where });
-
-const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: string }>> = {
+const rows: Readonly<Record<string, () => Promise<void>>> = {
   'Suche und Befehle öffnen': async () => {
     await press('Mod+k');
     const palette = page().getByRole('dialog', { name: 'Search or run a command' });
@@ -536,6 +544,16 @@ const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: st
   'Eingabe übernehmen': async () => {
     await inCell('EL-010', 'title');
     const { place } = await active();
+    // A value that stays as it is does not keep anybody in the cell either.
+    for (const [keys, field] of [
+      ['Tab', 'props.label'],
+      ['Shift+Tab', 'key'],
+    ] as const) {
+      await inCell('EL-010', 'title');
+      await press('F2');
+      await press(keys);
+      await expect.poll(active).toMatchObject({ place, field });
+    }
     for (const [keys, to] of [
       ['Enter', { place: place + 1, field: 'title' }],
       ['Tab', { place, field: 'props.label' }],
@@ -597,10 +615,48 @@ const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: st
     await expect.poll(count).toBe(before);
   },
 
-  'Feld wechseln': elsewhere('AP8'),
-  'Wert bearbeiten': elsewhere('AP8'),
-  Übernehmen: elsewhere('AP8'),
-  Verwerfen: elsewhere('AP8'),
+  'Feld wechseln': async () => {
+    await inInspector('Manufacturer');
+    const label = () =>
+      page().evaluate(() => document.activeElement?.closest('.prop')?.textContent.trim());
+    const first = await label();
+    await press('Tab');
+    await expect.poll(label).not.toBe(first);
+    await expect.poll(zoneOfFocus).toBe('inspector');
+    await press('Shift+Tab');
+    await expect.poll(label).toBe(first);
+  },
+  'Wert bearbeiten': async () => {
+    for (const keys of ['Enter', 'Space']) {
+      await inInspector('Manufacturer');
+      await press(keys);
+      await expect.poll(inField).toBe(true);
+      await press('Escape');
+    }
+  },
+  Übernehmen: async () => {
+    await inInspector('Manufacturer');
+    await press('Enter');
+    await page().keyboard.type('Acme');
+    await press('Enter');
+    await expect.poll(() => valueOf('Manufacturer').innerText()).toContain('Acme');
+    await press('Mod+z');
+    await inInspector('Description');
+    await press('Enter');
+    await page().keyboard.type('Two lines');
+    await press('Mod+Enter');
+    await expect.poll(() => valueOf('Description').innerText()).toContain('Two lines');
+    await press('Mod+z');
+  },
+  Verwerfen: async () => {
+    await inInspector('Manufacturer');
+    const before = await valueOf('Manufacturer').innerText();
+    await press('Enter');
+    await page().keyboard.type('Acme');
+    await press('Escape');
+    await expect.poll(inField).toBe(false);
+    await expect.poll(() => valueOf('Manufacturer').innerText()).toBe(before);
+  },
 
   'Bewegen, ausführen, schließen': async () => {
     await press('Mod+k');
@@ -679,14 +735,13 @@ it('has a test for every row of the design, and none without a row', () => {
   expect(Object.keys(rows).toSorted()).toEqual(names.toSorted());
 });
 
-const isTested = ({ name }: { readonly name: string }) => typeof rows[name] === 'function';
 /** Enter, Shift+F10 or the arrows are the same everywhere; "⌘" and "Ctrl" are not. */
 const isOther = ({ mac, windows }: (typeof lines)[number]) =>
   /⌘|–/.test(mac) || /Ctrl/.test(windows);
 
 describe.each([
-  ['mac', lines.filter(isTested)],
-  ['windows', lines.filter(isTested).filter(isOther)],
+  ['mac', lines],
+  ['windows', lines.filter(isOther)],
 ] as const)('with the keys of %s', (which, pressed) => {
   beforeAll(async () => {
     system = which;
@@ -709,7 +764,6 @@ describe.each([
   });
 
   it.each(pressed)('$name', async ({ name }) => {
-    const test = rows[name];
-    if (typeof test === 'function') await test();
+    await rows[name]?.();
   });
 });

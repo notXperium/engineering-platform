@@ -229,11 +229,18 @@ function OptionList({ id, label, options, isMultiple, chosen, onPick }: OptionLi
   const wanted = search.trim().toLowerCase();
   const found = options.filter((option) => option.label.toLowerCase().includes(wanted));
   const [marked, setMarked] = useState(
-    () => (options.find(({ value }) => chosen.includes(value)) ?? options.find(isUsable))?.value,
+    () =>
+      (
+        options.find(({ value }) => chosen.includes(value)) ??
+        (isMultiple || chosen.length === 0 ? options.find(isUsable) : undefined)
+      )?.value,
   );
   const typed = useRef({ text: '', at: 0 });
   // The search can take the marked option away.
-  const current = found.find(({ value }) => value === marked) ?? found.find(isUsable);
+  // A value that is no option marks none: Enter must not choose what nobody has looked at.
+  const isUnknown = !isMultiple && marked === undefined && wanted === '';
+  const current =
+    found.find(({ value }) => value === marked) ?? (isUnknown ? undefined : found.find(isUsable));
   const optionId = (value: string) => `${id}-${value}`;
 
   const mark = (option: Option | undefined) => {
@@ -244,7 +251,9 @@ function OptionList({ id, label, options, isMultiple, chosen, onPick }: OptionLi
   const move = (step: 1 | -1) => {
     const usable = found.filter(isUsable);
     const place = usable.findIndex(({ value }) => value === current?.value);
-    mark(usable[(place + step + usable.length) % usable.length]);
+    // Without a marked one, the arrows begin at the ends.
+    const next = place < 0 && step < 0 ? -1 : place + step;
+    mark(usable.at(next % usable.length));
   };
   /** Typing goes on to the next option that begins like this. */
   const jump = (letter: string, now: number) => {
@@ -272,7 +281,10 @@ function OptionList({ id, label, options, isMultiple, chosen, onPick }: OptionLi
     else if (key === 'Home' && !isInSearch) mark(found.find(isUsable));
     else if (key === 'End' && !isInSearch) mark(found.findLast(isUsable));
     else if (key === 'Enter' || (key === ' ' && !isInSearch)) {
+      const [chosenOne] = chosen;
       if (current) onPick(current.value);
+      // The same value once more: the list closes, and nothing changes.
+      else if (chosenOne !== undefined) onPick(chosenOne);
     } else if (key.length === 1 && !isInSearch && !(event.metaKey || event.ctrlKey)) {
       jump(key, event.timeStamp);
     } else return;

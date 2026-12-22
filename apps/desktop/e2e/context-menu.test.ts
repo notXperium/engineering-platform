@@ -2,6 +2,7 @@
 // entries everywhere, with the right button and with the keys (AP11: point 3,
 // S4, S5). Its pattern is docs/design/muster/06-meldungen.html#befehlspalette.
 
+import type { App } from '@platform/ui';
 import { tokens } from '@platform/ui/tokens';
 import type { Locator } from 'playwright';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -9,6 +10,7 @@ import { GraphBench, likeThePattern, sampleWithView } from './graph-bench.ts';
 import { openShowcase, type ShowcaseOptions } from './showcase/open-showcase.ts';
 
 let bench: GraphBench;
+type InPage = typeof globalThis & { readonly app: App };
 
 const open = async (options: ShowcaseOptions = {}) => {
   bench = new GraphBench(
@@ -103,11 +105,7 @@ describe('has the same entries everywhere', () => {
     for (const view of views) {
       await go(view);
       await rightClick(row(key));
-      // "Link to" outside of the graph comes with the inspector (AP8).
-      const isLink = (entry: string) => entry.includes('Link to');
-      expect((await ofTheObject()).filter((entry) => !isLink(entry))).toEqual(
-        inGraph.filter((entry) => !isLink(entry)),
-      );
+      expect(await ofTheObject()).toEqual(inGraph);
       expect(await bench.selection()).toEqual([await bench.idOf(key)]);
       await close();
     }
@@ -119,7 +117,7 @@ describe('has the same entries everywhere', () => {
     await rightClick(row('FreeCAD'));
     expect(await entries()).toEqual([
       'Open',
-      expect.stringContaining('Link to'),
+      'Link to',
       '(Show in graph)',
       '-',
       'Rename',
@@ -136,7 +134,7 @@ describe('has the same entries everywhere', () => {
     const inGraph = await ofTheObject();
     expect(inGraph).toEqual([
       'Open',
-      '(Link to)',
+      'Link to',
       'Show in graph',
       '-',
       '(Rename)',
@@ -243,6 +241,53 @@ describe('does the same everywhere', () => {
     }
   });
 
+  it('"Link to" asks for the relation and then for the object', async () => {
+    await open();
+    for (const [view, place, isClosed] of [
+      ['System graph', () => bench.box('EL-005'), false],
+      ['Elements', () => row('EL-006'), false],
+      // It hangs on the inspector, which opens for it.
+      ['Structure', () => row('EL-007'), true],
+    ] as const) {
+      await go(view);
+      if (isClosed) await bench.press('Meta+Shift+b');
+      await bench.isOneStep('Create link', async () => {
+        await rightClick(place());
+        await menu().getByRole('menuitem', { name: 'Link to' }).click();
+        await menu().getByRole('menuitem', { name: 'Depends on' }).click();
+        const picker = page().locator('.picker');
+        await picker.getByRole('combobox').fill('EL-016');
+        await page().keyboard.press('Enter');
+        await picker.waitFor({ state: 'detached' });
+      });
+    }
+  });
+
+  it('"Link to" links several at once, from the graph as from a table', async () => {
+    await open();
+    for (const [view, place, target] of [
+      ['System graph', () => bench.box('EL-006'), 'EL-016'],
+      ['Elements', () => row('EL-006'), 'EL-017'],
+    ] as const) {
+      await go(view);
+      await bench.select('EL-005', 'EL-006');
+      const links = () =>
+        page().evaluate(
+          () =>
+            (globalThis as InPage).app.store.getState().session?.store.getState().graph.links()
+              .length ?? 0,
+        );
+      const before = await links();
+      await rightClick(place());
+      await menu().getByRole('menuitem', { name: 'Link to' }).click();
+      await menu().getByRole('menuitem', { name: 'Depends on' }).click();
+      const picker = page().locator('.picker');
+      await picker.getByRole('combobox').fill(target);
+      await page().keyboard.press('Enter');
+      await expect.poll(links).toBe(before + 2);
+    }
+  });
+
   it('"Show in graph" and "Delete" work from a table', async () => {
     await open();
     await go('Requirements');
@@ -296,6 +341,70 @@ describe('does the same everywhere', () => {
     await bench.select('REQ-001', 'REQ-002');
     await rightClick(row('REQ-002'));
     expect(await entries()).not.toContain('Derive requirement');
+  });
+});
+
+describe('at a reference to an object', () => {
+  it('in the inspector it is about that object, and the focus stays in there', async () => {
+    await open();
+    await bench.select('EL-005');
+    const inspector = page().getByRole('complementary', { name: 'Inspector' });
+    const reference = inspector.locator('.objref--link').filter({ hasText: 'EL-002' }).first();
+    await reference.click({ button: 'right' });
+    expect(await entries()).toEqual([
+      'Open',
+      'Link to',
+      'Show in graph',
+      '-',
+      'Rename',
+      'Copy key',
+      '-',
+      'Delete',
+    ]);
+    expect(await bench.selection()).toEqual([await bench.idOf('EL-002')]);
+    await close();
+    expect(await zoneOfFocus()).toBe('inspector');
+    // With the keys as well.
+    await bench.select('EL-005');
+    await reference.focus();
+    await page().keyboard.press('Shift+F10');
+    expect((await entries())[0]).toBe('Open');
+    expect(await bench.selection()).toEqual([await bench.idOf('EL-002')]);
+    await close();
+    expect(await zoneOfFocus()).toBe('inspector');
+    // Next to a reference, there is none.
+    await inspector.locator('.insp-head__heading').click({ button: 'right' });
+    await bench.settled();
+    expect(await menu().count()).toBe(0);
+  });
+
+  it('at a note in the inspector it is about the note', async () => {
+    await open();
+    await bench.execute('note.create', {
+      text: 'Ask for a sample',
+      about: [await bench.idOf('EL-005')],
+    });
+    await bench.select('EL-005');
+    const inspector = page().getByRole('complementary', { name: 'Inspector' });
+    await inspector.locator('.note-row').first().click({ button: 'right' });
+    expect(await entries()).toContain('(Copy key)');
+    await pick('Open');
+    expect(await activeTab()).toBe('Notes');
+    expect(await zoneOfFocus()).toBe('inspector');
+  });
+
+  it('in the review it is about the object of the finding', async () => {
+    await open();
+    await bench.execute('element.create', { title: 'Loose' });
+    await bench.press('Meta+j');
+    const finding = page().locator('.finding').first();
+    await finding.click({ button: 'right' });
+    const all = await entries();
+    expect(all.slice(0, 2)).toEqual(['Open', 'Link to']);
+    expect(all).toHaveLength(8);
+    expect(await bench.selection()).toEqual([await bench.idOf('EL-023')]);
+    await pick('Open');
+    expect(await zoneOfFocus()).toBe('inspector');
   });
 });
 

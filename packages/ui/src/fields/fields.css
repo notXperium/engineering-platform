@@ -60,7 +60,46 @@
 .field-input--markdown {
   align-self: stretch;
   min-height: var(--size-editor-min-height);
-  field-sizing: content;
+}
+/* The editor for Markdown (4.3, rule 9): the font of the user interface. The
+   editor brings basic rules of its own along; these are more exact. */
+.field-input--markdown > .cm-editor {
+  height: 100%;
+}
+.field-input--markdown > .cm-editor.cm-focused {
+  outline: none;
+}
+.field-input--markdown > .cm-editor > .cm-scroller {
+  min-height: var(--size-editor-min-height);
+  font: var(--text-body);
+}
+.field-input--markdown > .cm-editor > .cm-scroller > .cm-content {
+  padding: 0;
+  caret-color: var(--color-accent-default);
+}
+.field-input--markdown .cm-content > .cm-line {
+  padding: 0;
+}
+.field-input--markdown .cm-line::selection,
+.field-input--markdown .cm-line ::selection {
+  background: var(--color-state-selected);
+}
+.editor__mark {
+  color: var(--color-text-muted);
+  font-weight: var(--font-weight-regular);
+}
+.editor__heading,
+.editor__strong {
+  font-weight: var(--font-weight-semibold);
+}
+.editor__emphasis {
+  font-style: italic;
+}
+.editor__code {
+  font: var(--text-code);
+}
+.editor__link {
+  color: var(--color-text-link);
 }
 .field-unit {
   display: flex;

@@ -7,7 +7,7 @@ import { findGraphPage } from '../graph/graph-pages.ts';
 import { graphLayers } from '../graph/layers.ts';
 import { VIEW_TYPE } from '../graph/view-settings.ts';
 import type { App } from '../state/app.ts';
-import { useApp, useGraph, useSelection } from '../state/context.ts';
+import { useApp, useFrame, useGraph, useSelection, useSession } from '../state/context.ts';
 import type { Session } from '../state/session.ts';
 
 export interface OpenOptions {
@@ -55,6 +55,33 @@ export function showInGraph(app: App, session: Session, id: Id): void {
   window.setTimeout(() => {
     app.actions.run('object.show-in-graph');
   });
+}
+
+/**
+ * "Link to" outside of the graph hangs on the inspector. While that is closed,
+ * the action opens it first.
+ */
+export function LinkToAction() {
+  const isClosed = useFrame((frame) => !frame.inspector);
+  return isClosed && <LinkToWithInspector />;
+}
+
+function LinkToWithInspector() {
+  const app = useApp();
+  const session = useSession();
+  const graph = useGraph();
+  const selection = useSelection();
+  useStandingAction('object.link-to', {
+    enabled: selection.length > 0 && selection.every((id) => graph.object(id) !== undefined),
+    run: () => {
+      session.frame.setState({ inspector: true });
+      // The inspector has registered its own by then.
+      window.setTimeout(() => {
+        app.actions.run('object.link-to');
+      });
+    },
+  });
+  return null;
 }
 
 /** "Copy key" for the one object that is selected. Always there while a project is open. */

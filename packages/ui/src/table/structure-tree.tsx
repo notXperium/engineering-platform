@@ -196,6 +196,10 @@ export function StructureTree({ unplaced, move, create, newAction }: StructureTr
     },
   });
   const isBusy = useRef(false);
+  const nameOf = (id: string) => {
+    const element = graph.object(id);
+    return element && titleOf(element);
+  };
   const save = async (now: string, value: JsonValue | null | undefined, by: FieldEndedBy) => {
     if (isBusy.current) return;
     if (value !== undefined) {
@@ -212,7 +216,7 @@ export function StructureTree({ unplaced, move, create, newAction }: StructureTr
           const text =
             now === NEW
               ? tableTexts.notCreated(ROOT_TYPE, sentence)
-              : valueTexts.notChanged(titleField?.name ?? '', sentence);
+              : valueTexts.notChanged(titleField?.name ?? '', sentence, nameOf(now));
           app.messages.toast({ kind: 'refusal', text });
         }
         setEditing((one) =>
@@ -237,6 +241,7 @@ export function StructureTree({ unplaced, move, create, newAction }: StructureTr
       >
         <FieldInput
           field={titleField}
+          objectName={nameOf(editing.row)}
           value={value}
           errorId={editing.sentence === undefined ? undefined : `${treeId}-why`}
           onFinish={(by, next) => {

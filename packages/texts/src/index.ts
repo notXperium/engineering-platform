@@ -21,6 +21,7 @@ export type { System } from './system.ts';
 export { deleteTexts, graphTexts, pickerTexts } from './graph.ts';
 export { columnTexts, newText, tableTexts, valueTexts } from './tables.ts';
 export { foundTitle, objectMenuTexts, paletteTexts } from './palette.ts';
+export { inspectorTexts, linkSearchText, stateTexts, suggestionTexts } from './inspector.ts';
 export {
   createProjectTexts,
   diagnosticsTexts,

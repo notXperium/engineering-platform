@@ -101,3 +101,70 @@ Selbst ausgeführt auf `9459846`: `pnpm check` sauber (8 Schritte), `pnpm test` 
 - Der erste Editor aus der Tabelle heraus; beide Wege nutzen denselben Baustein.
 - Eingaben aus mehreren Tasten (etwa Japanisch), Vorleseprogramme, Kontrastmodus, die kleinste Breite der Leiste.
 - Zuklappen von Leiste und Abschnitt während einer Eingabe als eigener Versuch; nur am Code nachvollzogen.
+
+---
+
+# Nachtrag zur Prüfung AP8 Inspector, Runde 1
+
+Abgelegt von der leitenden Sitzung am 22.12.2026, im Wortlaut des Prüf-Agenten (insgesamt 425.753 Tokens). Entscheidung der Leitung: zusammenführen. „Neu“ 1 (in der Objektauswahl mit „None“ ist beim Öffnen nichts markiert; L-44) und 2 (`date` der Notiz nicht fest in `ui`) gehen als kleine Reste an AP11; 3 hat die Leitung in `01-datenschema.md`, Abschnitt 10, nachgetragen; 4 ist ein Hinweis.
+
+| | |
+| --- | --- |
+| Geprüfter Commit | `4c12341` im Zweig `ap/v0.1a/08-inspector` |
+| Verglichen mit | `stufe-v0.1a` bei `79caebd` (mit AP10 und AP7b); Runde 1 gegen `9459846` |
+| Modell | Fable 5.2 (`claude-fable-5-2`); die Denkstufe kann ich nicht nachprüfen |
+| Arbeitsverzeichnis | `/home/user/engineering-platform/.claude/worktrees/agent-a3346e5e68616a33d`, am Ende `git status` leer |
+| Protokolle | `/tmp/claude-0/s/369326977726/scratchpad/pruef-ap08/` (Dateien `r1-*`) |
+
+## Urteil
+
+**Bestanden mit Auflagen.** Die drei „muss“ sind behoben und jetzt durch Tests gesichert; meine alten Gegenproben scheitern. Offen sind eine Entscheidung zu „None“ in der Objektauswahl und drei Kleinigkeiten (unten, „Neu“).
+
+Selbst ausgeführt, ohne volle Läufe: 14 Testdateien der berührten Bereiche (`inspector/`, `delete/`, `fields/`, `components/`, `window.test.tsx`), 469 Tests grün, Last 12. Am Schaufenster nach `pnpm app:build`: `inspector.test.ts`, `field-keys.test.ts`, `graph-actions.test.ts`, 45 Tests grün. Lauf 51103111781 auf `4c12341` gelesen: Linux, Mac, Windows „success“.
+
+## Je Befund
+
+| Nr. | Stand | Beleg |
+| --- | --- | --- |
+| 1 (muss) | behoben | `link-choices.ts:143-164` prüft die letzte Verknüpfung mit allen anderen zusammen. Test „is offered to two objects exactly if the service accepts the step“: sieben Paare, alle gemeinsamen Beziehungen, gegen den Stapel beim Dienst. Gegenprobe (Schritt nicht als Ganzes gefragt): zwei Tests scheitern. Im echten Fenster: zwei Elemente, „Link to“ → „Contains“ ist aus |
+| 2 (muss) | behoben | Im echten Fenster: „approved“ und „draft“, `↵`, `↵`: nichts markiert, Revision unverändert. `↓` und `↵` wählt bewusst. Gegenprobe (`select.tsx` wie in der Stufe): „are not changed by opening a field and closing it with Enter“ scheitert |
+| 2, `select.tsx` | eng | 18 Zeilen. Anders ist nur ein Fall: eine einfache Auswahl, deren Wert kein Eintrag ist (auch ein fehlerhafter Wert in einer Zelle, ein Pflichtfeld ohne Wert). Dort ist nichts markiert, `↵` schließt ohne zu schreiben; vorher schrieb `↵` den ersten Eintrag. Wert in der Liste, kein Wert, Mehrfachauswahl, Zeiger, Suche: wie zuvor. Die Tests in `components/` sind grün; einen eigenen Test für den neuen Zweig gibt es dort nicht, er hängt am Test des Inspectors |
+| 3 (muss) | behoben | Test „are offered neither by the plus nor by "Link to"“. Meine Gegenproben 3 und 4 scheitern jetzt beide |
+| 4 | behoben | Suche in `packages/ui/src/inspector/`: kein Modul, keine Beziehung, keine Regel, kein Typ mehr; ein Rest unter „Neu“, Punkt 2. `boundaries.test.ts` sichert es (Gegenprobe: `'connects'` in `link-rows.tsx` → scheitert). `extension-api`: 54 Zeilen, nur ergänzt (`LinkLook`, `StateLook`, `Suggestions`, `CommandCall`; `types` freiwillig). Die Module nennen nur eigene Beziehungen, Regeln und Typen; Importe erlaubt (`extension-api/ui`, `core/model`, `texts`, eigenes Paket) |
+| 5 | behoben | Jede Abfrage je Suche einmal (`lookingUpOnce`). Rohdaten im Bericht: 13, 158, 318 ms für 1, 50, 100 Objekte bei Last 1,8. Bei mir, Last 12: 18, 362, 587 ms. Vorher 32, 650, 1.522 ms. Grenze jetzt 100. Der Test druckt die Zeiten; seine Grenze (5 s) fängt nur groben Rückfall |
+| 6 | behoben | Im echten Fenster: nach dem Löschen per Tastatur liegt der Fokus auf der nächsten Zeile. Gegenprobe scheitert |
+| 7 | behoben | `delete/delete-links.ts`: letzter Schritt → gewöhnliches Undo; sonst Wiederanlegen mit Kennung, `props`, `variants`; trägt die Zeile anderes, Ablehnung „Can’t undo: there are newer changes. Undo them first.“ Gegenprobe: zwei Tests scheitern |
+| 8 | behoben | `boundaries.test.ts`: nur `fields/markdown-editor.tsx` bindet `@codemirror/*` ein und legt einen Editor an |
+| 9 | behoben | `kernel` nennt keine Typen mehr, `NotesSection` fragt das Schema; Test „are there for a type that nobody has thought of yet“ |
+| 10 | behoben | `e2e/inspector.test.ts:461-488`: `⌫` und `⌦` auf jedem Halt der Leiste mit echtem „Delete“, dazu die Gegenkontrolle in der Tabelle |
+| 11 | behoben | einmal statt zweimal je Tastendruck (`markdown-editor.tsx`, `told`); kein eigener Test |
+| 12 | behoben | `fields.css` steht im Bericht; der Test prüft wieder `refusal` |
+
+## Fragen und Nachträge
+
+- **„Part of“ hängt um:** Der Befehl kommt von `architecture` (`inspector-looks.ts`, `graphCommands.move`). Am Wurzelelement fehlt die Gruppe. „None“ löst.
+- **„None“ ist beim Öffnen markiert:** stimmt, und im Graph ebenso (derselbe Baustein, `fields/object-picker.tsx:76`, im Graph `graph/link-menu.tsx:124`). Im echten Fenster: Pluszeichen an „Part of“, `↵` ohne Tippen → Revision +1, „Not placed“. 8.9 nennt „None“ gar nicht; dort verknüpft `↵`. Empfehlung: beim Öffnen das erste Objekt markieren, „None“ mit `↑` erreichbar. Das passt zur Entscheidung bei Befund 2 (nichts wird geschrieben, bevor der Nutzer gewählt hat). Kleine Änderung an einer Stelle, wirkt in Graph, Inspector und im Feld für Verweise.
+- **Vorschläge für „Label“ und „Role“:** Im echten Fenster: `↵` allein ändert nichts; „Sys“ und `↵` ergibt „Sys“; zweimal `↓` und `↵` ergibt „Subsystem“; `↓` und `Esc` ändert nichts. Wörter in `texts`, Zuordnung bei `architecture`.
+- **Undo wechselt das Objekt nicht:** zwei Zeilen in `state/app.ts`, sonst nichts dort. Gegenprobe scheitert.
+- **Nach AP10:** ein Helfer (`use-standing-action.ts`), eine Funktion für das Löschen von Verknüpfungen in Graph und Inspector. Die drei geänderten Tests von AP10 sind begründet, nicht gelockert: der Wortlaut der Meldung; aus „eine Verknüpfung kommt nicht zurück“ wurde „kommt allein zurück“, und die Ablehnung wird jetzt an einem gelöschten Objekt geprüft; in `graph.test.ts` steht statt „EL-001 zuerst“ jetzt „zuletzt Gewähltes zuerst, EL-001 dabei, kein None“.
+- **Nach AP7b:** Gegenprobe (Merkmal `data-refused-input` an der Notiz entfernt): „stops at a note that was refused“ scheitert. Die übrigen Tests der Gruppe sind grün.
+- **`⇥` in der Zelle:** Gegenprobe am Schaufenster (Sprung des Browsers nicht angehalten): zwei der vier Fälle der Tabelle scheitern, die vier des Inspectors bleiben grün.
+- **Begonnene Notiz:** Sie liegt nur in den Einstellungen des Rechners (`local.set` an den Dienst, Schlüssel `inspector-drafts`, also `.platform/local/`), nie in den Projektdateien, nie im Kanal der Schale. Die Diagnosedatei lässt `local/` aus, auch mit Projektinhalt (`host/src/diagnostics.ts:24`). Sie hängt an der Kennung des Objekts; Einträge gelöschter Objekte fallen beim Laden weg. Gespeichert wird beim Verlassen des Felds; das Schließen des Projekts verlässt es zuerst. Gegenprobe scheitert.
+- **Geänderte Tests gegen die Stufe:** kein Test entfernt, keine Erwartung gelockert, kein `skip`. Geschützte Dateien: Unterschied leer. Außerhalb des Auftrags nur `components/select.tsx`, `state/app.ts`, `delete/`, `extension-api/src/ui/index.ts`, alle freigegeben.
+
+**Für `03-module.md`, Abschnitt 3:** `ModuleUi` hat drei freiwillige Einträge mehr: `links` (je Beziehung und Richtung: Platz der Gruppe, an welchen Typen sie auch leer dasteht, welches Feld der Verknüpfung am Zeilenende steht, und für eine Beziehung, die ein Objekt nur einmal haben kann, der Befehl zum Umhängen), `states` (welche Regel welchen Zustand unter dem Titel zeigt) und `suggestions` (Wörter für ein freies Textfeld je Typ oder Beziehung); `types` an `InspectorSection` ist freiwillig, ohne Angabe gilt der Abschnitt für jeden Typ. Das Paket `ui` kennt Namen von Beziehungen, Regeln und Feldern nur aus diesen Beiträgen; die Wörter stehen in `texts`.
+
+## Neu
+
+| Nr. | Stufe | Ort | Befund |
+| --- | --- | --- | --- |
+| 1 | sollte | `packages/ui/src/fields/object-picker.tsx:76` | „None“ ist beim Öffnen markiert, `↵` löst das Element sofort aus der Einordnung (siehe oben). Die Leitung entscheidet |
+| 2 | sollte | `packages/ui/src/inspector/notes-section.tsx:42` | Ein Rest zu Befund 4: `propsOf(other)['date']` nennt das Feld der Notiz fest. Der Grenztest sieht es nicht, weil dort nur `'date'` steht |
+| 3 | sollte | `docs/architecture/01-datenschema.md`, Abschnitt 10 | Unter `.platform/local/` liegt jetzt auch Text des Nutzers (begonnene Notizen). Die Tabelle dort nennt nur Reiter, Breiten und Ähnliches |
+| 4 | Hinweis | `inspector/links-section.tsx` | Nach dem Lösen verschwindet die Gruppe „Part of“. Wieder einordnen geht nur über „Link to“. So steht es in 11.5; an einem Element mit „Not placed“ fällt es auf |
+
+## Nicht geprüft
+
+- `pnpm check`, `pnpm test`, `pnpm test:app` als volle Läufe, wie verlangt.
+- `e2e/graph.test.ts` (ein geänderter Test) und `e2e/inspector-restart.test.ts` selbst; nur Diff und Ergebnis des Laufs bei GitHub.
+- Mac und Windows selbst. Den Auftrag „Protected files“ habe ich im Lauf nicht gesehen.

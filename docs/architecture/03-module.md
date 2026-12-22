@@ -136,6 +136,8 @@ Alle Beiträge der Oberfläche erweitern `Contribution`.
 
 Regeln:
 
+**Ergänzt mit AP8 (22.12.2026):** `ModuleUi` hat drei weitere freiwillige Einträge. `links`: je Beziehung und Richtung der Platz der Gruppe im Inspector, an welchen Typen sie auch leer dasteht, welches Feld der Verknüpfung am Zeilenende steht, und für eine Beziehung, die ein Objekt nur einmal haben kann, der Befehl zum Umhängen. `states`: welche Regel welchen Zustand unter dem Titel zeigt (etwa „Not placed“). `suggestions`: Wörter für ein freies Textfeld je Typ oder Beziehung (etwa „Label“ und „Role“). `types` an `InspectorSection` ist freiwillig; ohne Angabe gilt der Abschnitt für jeden Typ. Das Paket `ui` kennt Namen von Beziehungen, Regeln und Feldern nur aus diesen Beiträgen; die Wörter stehen in `texts`. Maßgeblich ist der Code in `packages/extension-api/src/ui/index.ts`.
+
 1. Eine Oberflächen-Seite ändert das Modell ausschließlich, indem sie Befehle an den Dienst schickt.
 2. Sie liest aus der Kopie des Modells und nutzt dafür die Lesefunktionen des Kerns (`core/model`) und den Einstieg `model` des eigenen Moduls. Den Einstieg `engine` lädt sie nie.
 3. Jede Liste ist die gemeinsame Tabelle mit eigenen Spalten, nie eine eigene Tabellen-Komponente. Jedes Objekt öffnet denselben Inspector. So sieht jedes Objekt überall gleich aus (Entscheidung 26).

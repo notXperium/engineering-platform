@@ -89,8 +89,9 @@ export const valueTexts = {
       isOneComma ? ` or ${sign}${other}` : ''
     }. A comma counts as a decimal point.`;
   },
-  /** An input was lost with its field, because its value was refused. */
-  notChanged: (field: string, reason: string) => refused(`change ${quoted(field)}`)(reason),
+  /** An input was lost with its field, because its value was refused. `name`: of the object. */
+  notChanged: (field: string, reason: string, name = '') =>
+    refused(`change ${quoted(field)}${name === '' ? '' : ` of ${quoted(name)}`}`)(reason),
   notANumber: 'Enter a number.',
   /** "Choose priority" (17.4) */
   choose: (field: string) => `Choose ${field.toLowerCase()}`,

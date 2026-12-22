@@ -161,7 +161,7 @@ it('has the entries of the design in its order, and those of the view below', as
   expect(selection(app)).toEqual([withKey(app, 'EL-005')]);
   expect(entries()).toEqual([
     'Open',
-    '(Link to)',
+    'Link to',
     '(Show in graph)',
     '-',
     '(Rename)',
@@ -257,7 +257,7 @@ it('is the same at a finding, without the entries of the view', async () => {
   expect(selection(app)).toHaveLength(1);
   expect(entries()).toEqual([
     'Open',
-    '(Link to)',
+    'Link to',
     '(Show in graph)',
     '-',
     '(Rename)',
