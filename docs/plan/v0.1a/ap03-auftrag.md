@@ -7,7 +7,7 @@
 | Basis | Zweig `stufe-v0.1a`, mit dem zusammengeführten AP2 (`eeb16eb`). Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe sehr hoch (`xhigh`) |
 | Dein Bericht | `docs/plan/v0.1a/ap03-bericht.md` in deinem Zweig |
-| Runde | 0 (erster Auftrag) |
+| Runde | 1 (Korrektur nach der Prüfung, siehe Abschnitt „Korrektur, Runde 1“ am Ende) |
 
 ## 1. Ziel
 
@@ -123,3 +123,30 @@ Keine. `core` importiert nur Zod. fast-check ist für Tests schon da.
 ## 10. Fertig
 
 Wie in deiner Agenten-Datei beschrieben. Deine Abschlussmeldung: höchstens 15 Zeilen.
+
+## Korrektur, Runde 1
+
+Stand: 22.12.2026, nach dem Prüfbericht `docs/plan/v0.1a/ap03-pruefung.md` (Urteil „bestanden mit Auflagen“) und der Stichprobe der leitenden Sitzung. Die Architektur ist eingehalten, alle acht Abnahmepunkte sind belegt, alle 22 eingebauten Fehler des Prüf-Agenten fielen auf. Der Pull Request trägt das Etikett `voll`: Jedes Hochladen startet Linux, Mac und Windows. Der Mac-Lauf auf `b8d8d9b` wurde bei GitHub abgebrochen, bevor er anfing; mit deinem nächsten Hochladen läuft er neu.
+
+**Zuerst:** Führe `origin/stufe-v0.1a` in deinen Zweig zusammen (`git merge`, kein `rebase`). Dort haben sich nur Dokumente geändert, darunter `docs/architecture/02-befehle.md`, Abschnitte 2, 4, 5 und 6: Deine vier Stellen aus dem Bericht, Abschnitt 6, und deine Entscheidungen 2, 4, 5, 6 und 12 stehen jetzt dort, Entscheidung 5 in der engeren Fassung von Befund 2. Lies diese Stellen und den Prüfbericht ganz.
+
+**Regeln für diese Runde:** Jede Behebung beginnt mit einem Test, der die Lücke zeigt und vorher scheitert. Je Befund die kleinste Änderung. Kein bestehender Test wird geändert, außer er prüft etwas, das diese Runde ausdrücklich ändert; dann steht im Bericht, welcher und warum. Die Nummern sind die des Prüfberichts.
+
+| Befund | Stufe | Verlangt |
+| --- | --- | --- |
+| 1 | muss | Der volle Lauf ist auf deinem letzten Commit auf Linux, Mac und Windows grün. Wird ein Auftrag bei GitHub wieder abgebrochen, ohne zu starten, melde es; starte nichts von Hand |
+| 2 | sollte, wird behoben | Undo, Redo und `applyChanges` lehnen eine zurückkehrende Zeile ab, wenn eines ihrer Felder auf ein Objekt verweist, das es jetzt nicht mehr gibt (`variants`, `scope`, jeder Datentyp `ref`, Schlüssel einer `map` mit `id`), so wie sie eine Verknüpfung ins Leere ablehnen. Ein Fehler, den die Zeile schon hatte, bevor sie verschwand, bleibt erlaubt (`02-befehle.md`, Abschnitt 6, neue Fassung). Die drei Proben des Prüf-Agenten werden zu Tests |
+| 3 | sollte, wird behoben | `packages/core/src/model/values.ts` stellt Zod selbst so ein, dass es nie `new Function` probiert (`jitless`), für alle, die `z` von dort nehmen. Ein Test belegt: `core/model` laden, ein Objekt-Schema beschreiben und prüfen ruft `Function` nicht auf. Der Hinweis für AP6a im Bericht wird entsprechend geändert |
+| 4 | sollte, wird behoben | `RuleDef`, `evaluateRules` und `boxOf` ziehen nach `core/model` um (neue Dateien dort, Export über `model/index.ts`); `core/engine` nimmt sie von dort und gibt sie nicht noch einmal heraus. In `engine` bleibt, was die Transaktion braucht (`changeLinks`, `stalePositions`, `dropPositions`). Du darfst dafür in `packages/core/src/model/` neue Dateien anlegen und `index.ts` ergänzen; vorhandene Dateien dort änderst du nicht |
+| 5 | sollte, wird nicht behoben | Eine gelöschte Kennung gilt als frei. Der Kern sieht nicht, was früher einmal vergeben war; das steht jetzt so in `02-befehle.md`, Abschnitt 4, und wird für v0.1c noch einmal angesehen |
+| 6 | sollte, kein Code | Lehnt Undo ab, bleibt der Schritt oben auf dem Stapel. So steht es jetzt in `02-befehle.md`, Abschnitt 6. Halte es mit einem Test fest, falls es noch keinen gibt |
+| 7 | sollte, wird behoben | Die Zeitwerte brauchen Rohdaten im Zweig: Lege das Messskript als Datei ab (`packages/testing/src/measure-commands.ts`, nicht Teil von `pnpm test`; die Datei darfst du neu anlegen, sonst bleibt `packages/testing` unberührt), nenne im Bericht den Befehl und die Werte nach dieser Runde. Für die übrigen Zahlen ohne Rohdaten (59 eingebaute Fehler, zehnfache Eigenschaftstests) genügt im Bericht der Satz, dass sie von Hand ermittelt und nicht im Zweig belegt sind |
+
+### Zusätzlich, von der Leitung
+
+- **`project.setModules`** prüft nicht, ob es ein Modul gibt und ob es sich ausblenden lässt (Hinweis des Prüf-Agenten, Abschnitt 6). Der Kern kennt die Module nicht; gib `createEngine` deshalb die bekannten Module mit (Kennung und ob ausblendbar), und `project.setModules` lehnt ein unbekanntes Modul und das Ausblenden eines nicht ausblendbaren ab (`03-module.md`, Abschnitt 5). Tests für beide Ablehnungen. Wer die Liste übergibt, ist später der Dienst.
+- **Hinweise für die Nachbarn** im Bericht, Abschnitt 9, ergänzen: `preview` verbraucht Kennungen aus der Quelle (ein späteres Ausführen bekommt andere, wenn die Oberfläche sie nicht vorgibt); `view.setNodes` ersetzt die Lage ganz (AP10 sendet `w`, `h` und `collapsed` mit); die neuen Orte von `RuleDef`, `evaluateRules`, `boxOf`.
+- **Kürzel reparieren:** In v0.1a gibt es dafür keinen Befehl. Der Befund für das Feld `key` bekommt in AP4 einen eigenen Satz ohne „Replace or clear it“. Du baust dazu nichts.
+- **Zeit:** Die Werte mit 3.398 Lagen bleiben, wie sie sind. Ob dort nachgebessert oder die Grenze für diesen Fall anders gefasst wird, entscheidet sich in AP12. Du baust dazu nichts.
+- **Bericht.** Kopfzeile „Runde 1“, neuer geprüfter Commit; oben ein Abschnitt „Runde 1“ mit einer Zeile je Befund; Abschnitte 4 und 9 nachführen. AP4 und AP6a starten nach dem Zusammenführen und lesen diese Abschnitte.
+- **Fertig** bist du, wenn `pnpm check` und `pnpm test` sauber sind, der volle Lauf auf deinem letzten Commit auf Linux, Mac und Windows grün ist und dein Zweig `origin/stufe-v0.1a` enthält. Warte den Lauf auf dem allerletzten Commit ab, bevor du meldest. Abschlussmeldung: höchstens 12 Zeilen, mit dem letzten Commit.
