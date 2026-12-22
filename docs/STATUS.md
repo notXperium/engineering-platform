@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 22.12.2026, 01:45 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 22.12.2026, 01:50 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -46,7 +46,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
    Davor: AP3 „Kern: Befehle“ und AP5 „Speicher“ laufen zugleich (zwei Bau-Agenten, Opus, `xhigh`), beide auf der Basis des Stufen-Zweigs mit AP2. Aufträge: `ap03-auftrag.md`, `ap05-auftrag.md`. In dieser Welle gehören `packages/core/src/engine/**` AP3 und `packages/core/src/ports/**`, `packages/testing/**`, `packages/store/**` AP5. Sobald ein Zweig hochgeladen ist: Pull Request in `stufe-v0.1a` anlegen und die Benachrichtigung einschalten; AP5 bekommt gleich das Etikett `voll` (Speichertests auf allen drei Systemen), AP3 erst vor dem Zusammenführen. Meldet einer fertig: Eingangskontrolle, je ein neuer Prüf-Agent, Prüfbericht ablegen, Stichprobe, Korrektur, voller Lauf, zusammenführen. Die Pakete gehen einzeln durch den vollen Lauf und das Zusammenführen; das zweite holt vorher den Stufen-Zweig mit dem ersten in seinen Zweig (Konflikte löst sein Bau-Agent).
 2. Der Auftrag für AP4 liegt als Entwurf vor (`ap04-auftrag.md`, 22.12., 00:36 UTC); nach dem Zusammenführen von AP3 Abschnitt 5 ergänzen, „Entwurf“ streichen, Basis nennen. AP4 bekommt das Etikett `regeln` (eine Regel zu `extension-api`).
 3. Die Hochrechnung der Dauer hat der Nutzer am 22.12. mit der Meldung zu AP2 bekommen: bei diesem Tempo rund 14 bis 17 Stunden reine Arbeitszeit für die übrigen elf Pakete; mit Pausen durch die Nutzungsgrenze eher zwei bis vier Tage. Grundlage: AP1 brauchte 2 Stunden 2 Minuten, AP2 1 Stunde 19 Minuten, jeweils vom Start bis zum Zusammenführen.
-4. Zod: `core/model` gibt den Baustein `z` heraus (L-17); der Bau-Agent von AP3 hat den Auftrag dazu am 22.12. um 01:06 UTC bekommen. Die Aufträge für AP4 und AP6a nennen ihn. Noch zu schreiben: der Auftrag für AP6a (Protokoll und Ersatz-Dienst).
+4. Zod: `core/model` gibt den Baustein `z` heraus (L-17); der Bau-Agent von AP3 hat den Auftrag dazu am 22.12. um 01:06 UTC bekommen. Die Aufträge für AP4 und AP6a nennen ihn. Der Auftrag für AP6a liegt als Entwurf vor (`ap06a-auftrag.md`, 22.12., 01:50 UTC); nach dem Zusammenführen von AP3 Abschnitt 5 ergänzen, „Entwurf“ streichen, Basis nennen. AP4 und AP6a starten dann zugleich.
 5. Skizzen: Es gilt Entscheidung Nr. 87. Die Skizzen 1 bis 3 liegen in `docs/skizzen/v0.1a/` und sind die Vorlage für AP7 und AP8. Beim Schreiben der Aufträge für AP9, AP10 und AP11 den Bildschirm gegen `docs/design.md` und die Musterseiten prüfen; nur wenn etwas fehlt, eine Skizze anfertigen lassen und dem Nutzer das Neue zeigen.
 
 **Vorgemerkt für spätere Aufträge (aus AP1):**
