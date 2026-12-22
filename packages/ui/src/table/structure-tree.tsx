@@ -24,6 +24,7 @@ import { classes } from '../components/classes.ts';
 import { ObjectRef } from '../components/object-ref.tsx';
 import { ScrollArea } from '../components/scroll-area.tsx';
 import { Shortened } from '../components/tooltip.tsx';
+import { ObjectMenu } from '../context-menu/object-menu.tsx';
 import { fieldsOf } from '../fields/field.ts';
 import { FieldInput, type FieldEndedBy } from '../fields/field-input.tsx';
 import { useVisibleRows } from '../fields/visible-rows.ts';
@@ -364,7 +365,7 @@ export function StructureTree({ unplaced, move, create, newAction }: StructureTr
   const isTarget = (id: Id): boolean => carried?.target === id && canMove(graph, carried.id, id);
 
   return (
-    <>
+    <ObjectMenu isObject={(target) => target.closest('[role="treeitem"]') !== null}>
       <div className="view-bar">
         <span className="view-bar__room" />
         <Button icon="add" label={newText(ROOT_TYPE)} onClick={startNew} />
@@ -463,7 +464,7 @@ export function StructureTree({ unplaced, move, create, newAction }: StructureTr
         </div>
       </ScrollArea>
       <CursorTooltip target={activeRow} isOn={hasKeys && !editing} />
-    </>
+    </ObjectMenu>
   );
 }
 

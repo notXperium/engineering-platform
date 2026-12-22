@@ -2,8 +2,10 @@ import type { Id, JsonValue } from '@platform/core/model';
 import { tableTexts } from '@platform/texts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AppActionId } from '../actions/app-actions.ts';
+import { useNewObjectWanted } from '../actions/new-object.tsx';
 import { Button } from '../components/button.tsx';
 import { EmptyState } from '../components/empty-state.tsx';
+import { ObjectMenu } from '../context-menu/object-menu.tsx';
 import { fieldAt, fieldsOf } from '../fields/field.ts';
 import {
   useAction,
@@ -120,6 +122,7 @@ export function ObjectTable({ type, sort = byKey, create, newAction }: ObjectTab
   const startNew = () => {
     grid.current?.create();
   };
+  useNewObjectWanted(type, view && startNew);
   useAction('edit.find', {
     run: () => {
       setSearch((now) => now ?? '');
@@ -171,8 +174,12 @@ export function ObjectTable({ type, sort = byKey, create, newAction }: ObjectTab
 
   if (!view) return <div className="view-bar" />;
   const { config } = view;
+  const isObject = (target: Element) => {
+    const id = target.closest<HTMLElement>('[data-row]')?.dataset['row'];
+    return id !== undefined && graph.object(id) !== undefined;
+  };
   return (
-    <>
+    <ObjectMenu kind="table" isObject={isObject}>
       {newAction && <NewAction action={newAction} run={startNew} />}
       <ViewBar
         type={type}
@@ -217,7 +224,7 @@ export function ObjectTable({ type, sort = byKey, create, newAction }: ObjectTab
           />
         }
       />
-    </>
+    </ObjectMenu>
   );
 }
 

@@ -13,6 +13,7 @@ import { ScrollArea } from '../components/scroll-area.tsx';
 import { Status, type Tone } from '../components/status.tsx';
 import { Shortened } from '../components/tooltip.tsx';
 import { shortcutText } from '../actions/shortcuts.ts';
+import { ObjectMenu } from '../context-menu/object-menu.tsx';
 import type { IconName } from '../icons/icon-table.ts';
 import { objectContext, refText } from '../messages/message-text.ts';
 import {
@@ -112,18 +113,20 @@ function FindingList({ findings }: { readonly findings: readonly Finding[] }) {
   const ids = sorted.map((_finding, index) => String(index));
   const roving = useRoving(ids, undefined, 'column');
   return (
-    <ScrollArea className="review__list" tabIndex={-1} data-zone-start="">
-      <div
-        className="review__rows"
-        role="list"
-        aria-label={frameTexts.review}
-        onKeyDown={roving.onKeyDown}
-      >
-        {sorted.map((finding, index) => (
-          <FindingRow key={index} finding={finding} entry={roving.entry(String(index))} />
-        ))}
-      </div>
-    </ScrollArea>
+    <ObjectMenu kind="panel" isObject={(target) => target.closest('[data-objects]') !== null}>
+      <ScrollArea className="review__list" tabIndex={-1} data-zone-start="">
+        <div
+          className="review__rows"
+          role="list"
+          aria-label={frameTexts.review}
+          onKeyDown={roving.onKeyDown}
+        >
+          {sorted.map((finding, index) => (
+            <FindingRow key={index} finding={finding} entry={roving.entry(String(index))} />
+          ))}
+        </div>
+      </ScrollArea>
+    </ObjectMenu>
   );
 }
 
@@ -179,6 +182,12 @@ function FindingRow({ finding, entry }: FindingRowProps) {
       role="listitem"
       className={classes('finding focus-inside', isShown && 'finding--selected')}
       {...entry}
+      {...(visible.length > 0 && {
+        'data-objects': '',
+        onContextMenu: () => {
+          if (!isShown) session.select(visible);
+        },
+      })}
       onClick={show}
       onKeyDown={(event) => {
         if (event.key !== 'Enter' || event.target !== event.currentTarget) return;

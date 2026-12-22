@@ -24,6 +24,8 @@ export interface Shell {
   /** Tells how the entries of the menu stand, for the menu of the system. */
   readonly reportMenu: (state: MenuState) => void;
   readonly run: (task: ShellTask) => void;
+  /** Puts the key of an object, "EL-007", into the clipboard, which the window cannot reach. */
+  readonly copyKey: (key: string) => void;
   /** The appearance that holds now, and every later one. */
   readonly onAppearance: (listener: (appearance: Appearance) => void) => void;
   /** The user has picked this action in the menu of the system. */
