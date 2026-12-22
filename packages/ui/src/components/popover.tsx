@@ -1,5 +1,6 @@
 import { Popover as Radix } from 'radix-ui';
 import type { ReactElement, ReactNode } from 'react';
+import { useOverlayRoot } from './overlay-root.ts';
 import { tokens } from '../tokens/values.ts';
 
 export interface PopoverProps {
@@ -22,10 +23,11 @@ export interface PopoverProps {
  */
 export function Popover(props: PopoverProps) {
   const { trigger, title, label, children, actions, align = 'start', open, onOpenChange } = props;
+  const overlayRoot = useOverlayRoot();
   return (
     <Radix.Root {...(open !== undefined && { open })} {...(onOpenChange && { onOpenChange })}>
       <Radix.Trigger asChild>{trigger}</Radix.Trigger>
-      <Radix.Portal>
+      <Radix.Portal {...overlayRoot}>
         <Radix.Content
           className="popover"
           align={align}

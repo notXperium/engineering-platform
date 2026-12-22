@@ -4,6 +4,8 @@
   inset: 0;
   z-index: var(--z-dialog);
   background: var(--color-surface-scrim);
+  /* Everything behind the dialog is switched off; this keeps clicks from it. */
+  pointer-events: auto;
   animation: appear var(--motion-duration-slow) var(--motion-easing-standard);
 }
 .dialog {

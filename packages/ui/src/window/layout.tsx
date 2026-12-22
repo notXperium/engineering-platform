@@ -154,17 +154,23 @@ interface EdgeProps {
 
 /** The line between two zones, which can be taken with the pointer and with the arrow keys. */
 function Edge({ label, direction, panel, usual, isOn, onResize }: EdgeProps) {
+  /** What was asked for since the last frame; the panel gets there only with the next one. */
+  const wanted = useRef<number>(undefined);
   const resize = (size: number) => {
+    wanted.current = size;
     panel.current?.resize(size);
-    // The panel knows its limits.
-    const now = panel.current?.getSize().inPixels;
-    if (now !== undefined) onResize(Math.round(now));
+    window.requestAnimationFrame(() => {
+      wanted.current = undefined;
+      // The panel knows its limits.
+      const now = panel.current?.getSize().inPixels;
+      if (now !== undefined) onResize(Math.round(now));
+    });
   };
   const onKeyDown = (event: KeyboardEvent) => {
     const steps: Readonly<Record<string, number>> =
       direction === 'horizontal' ? { ArrowLeft: 1, ArrowRight: -1 } : { ArrowUp: 1, ArrowDown: -1 };
     const step = steps[event.key];
-    const now = panel.current?.getSize().inPixels;
+    const now = wanted.current ?? panel.current?.getSize().inPixels;
     if (step === undefined || now === undefined) return;
     // The library would move it by a share of the window.
     event.preventDefault();
@@ -203,11 +209,15 @@ function useSwitchedPanel(
   });
   useEffect(() => {
     if (settled === isOpen) return undefined;
-    panel.current?.resize(isOpen ? wanted.current() : closedSize);
+    // The library takes over the new limits first, in the next frame.
+    const frame = window.requestAnimationFrame(() => {
+      panel.current?.resize(isOpen ? wanted.current() : closedSize);
+    });
     const timer = window.setTimeout(() => {
       setSettled(isOpen);
     }, tokens['motion.duration.slow']);
     return () => {
+      window.cancelAnimationFrame(frame);
       window.clearTimeout(timer);
     };
   }, [panel, isOpen, settled, closedSize]);

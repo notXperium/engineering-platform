@@ -4,6 +4,7 @@ import type { IconName } from '../icons/icon-table.ts';
 import { Icon } from '../icons/icon.tsx';
 import { tokens } from '../tokens/values.ts';
 import { classes } from './classes.ts';
+import { useOverlayRoot } from './overlay-root.ts';
 
 export interface MenuAction {
   readonly kind: 'action';
@@ -40,6 +41,7 @@ interface ItemsProps {
 }
 
 function MenuItems({ items, parts, pick }: ItemsProps) {
+  const overlayRoot = useOverlayRoot();
   const hasChecks = items.some((item) => item.kind === 'action' && item.checked !== undefined);
   return items.map((item, index) => {
     if (item.kind === 'separator') {
@@ -67,7 +69,7 @@ function MenuItems({ items, parts, pick }: ItemsProps) {
               <Icon name="chevron-right" />
             </span>
           </parts.SubTrigger>
-          <parts.Portal>
+          <parts.Portal {...overlayRoot}>
             <parts.SubContent className="menu" collisionPadding={tokens['space.2']}>
               <MenuItems items={item.items} parts={parts} pick={pick} />
             </parts.SubContent>
@@ -133,6 +135,7 @@ export interface MenuProps {
 
 export function Menu({ items, children, align = 'start', open, onOpenChange }: MenuProps) {
   const { pick, runPicked } = usePicked();
+  const overlayRoot = useOverlayRoot();
   return (
     <RadixDropdown.Root
       modal={false}
@@ -140,7 +143,7 @@ export function Menu({ items, children, align = 'start', open, onOpenChange }: M
       {...(onOpenChange && { onOpenChange })}
     >
       <RadixDropdown.Trigger asChild>{children}</RadixDropdown.Trigger>
-      <RadixDropdown.Portal>
+      <RadixDropdown.Portal {...overlayRoot}>
         <RadixDropdown.Content
           className="menu"
           align={align}
@@ -165,10 +168,11 @@ export interface ContextMenuProps {
 /** Opens with the right button, with Shift+F10 and with the key for menus. */
 export function ContextMenu({ items, children }: ContextMenuProps) {
   const { pick, runPicked } = usePicked();
+  const overlayRoot = useOverlayRoot();
   return (
     <RadixContext.Root modal={false}>
       <RadixContext.Trigger asChild>{children}</RadixContext.Trigger>
-      <RadixContext.Portal>
+      <RadixContext.Portal {...overlayRoot}>
         <RadixContext.Content
           className="menu"
           collisionPadding={tokens['space.2']}

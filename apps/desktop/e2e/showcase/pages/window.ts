@@ -30,4 +30,6 @@ if (!wanted.has('start')) {
     if (!opened.ok) throw new Error(`The project does not open: ${opened.error.message.key}`);
   }
 }
+// Tests change the project through it, as another part of the window would.
+Object.assign(globalThis, { app });
 document.documentElement.dataset['ready'] = '';

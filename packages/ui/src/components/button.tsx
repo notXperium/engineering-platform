@@ -84,7 +84,7 @@ export function IconButton(props: IconButtonProps) {
 
 export interface LinkButtonProps extends Native {
   readonly label: string;
-  /** In a toast. */
+  /** In a finding and in a toast. */
   readonly strong?: boolean;
   readonly ref?: Ref<HTMLButtonElement>;
 }

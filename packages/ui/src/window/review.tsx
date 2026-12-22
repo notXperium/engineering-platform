@@ -195,6 +195,7 @@ function FindingRow({ finding, entry }: FindingRowProps) {
       <Shortened text={text} />
       {action && (
         <LinkButton
+          strong
           label={action.label}
           // The row is the stop for the keyboard; Enter does the same.
           tabIndex={-1}

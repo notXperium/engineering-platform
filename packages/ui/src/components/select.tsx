@@ -6,6 +6,7 @@ import { Icon } from '../icons/icon.tsx';
 import { tokens } from '../tokens/values.ts';
 import { classes } from './classes.ts';
 import { FieldError, FormRow, ReadOnlySign } from './field.tsx';
+import { useOverlayRoot } from './overlay-root.ts';
 import { ScrollArea } from './scroll-area.tsx';
 import { Tag } from './tag.tsx';
 
@@ -76,6 +77,7 @@ function Choice(props: ChoiceProps) {
   const trigger = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
   const isLocked = readOnly || disabled;
+  const overlayRoot = useOverlayRoot();
 
   const toggle = (value: string) => {
     if (!isMultiple) {
@@ -161,7 +163,7 @@ function Choice(props: ChoiceProps) {
           {readOnly ? <ReadOnlySign /> : <Icon name="chevron-down" />}
         </div>
       </Popover.Anchor>
-      <Popover.Portal>
+      <Popover.Portal {...overlayRoot}>
         <Popover.Content
           className="choice-list"
           align="start"
@@ -173,7 +175,9 @@ function Choice(props: ChoiceProps) {
           }}
           onCloseAutoFocus={(event) => {
             event.preventDefault();
-            trigger.current?.focus();
+            // This comes after the list has faded out. By then the user may have
+            // gone on, for example into the next list, which must stay open.
+            if (document.activeElement === document.body) trigger.current?.focus();
           }}
           onInteractOutside={(event) => {
             // The field opens and closes the list on its own.

@@ -122,6 +122,8 @@ export async function openShowcase(options: ShowcaseOptions = {}): Promise<Showc
   const page = await app.firstWindow();
   await page.locator('[data-state="ready"]').waitFor();
 
+  // Long enough for a slow computer, short enough to see where a test hangs.
+  page.setDefaultTimeout(10_000);
   const complaints: string[] = [];
   page.on('pageerror', (error) => complaints.push(`error: ${error.stack ?? error.message}`));
   page.on('console', (message) => complaints.push(`console: ${message.text()}`));

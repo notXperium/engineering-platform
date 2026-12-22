@@ -48,9 +48,10 @@ export interface Session {
   readonly store: StoreApi<SessionState>;
   readonly frame: FrameStore;
   /**
-   * Sends a command. `fields` are the paths of the input that have a field on
-   * the screen, such as "title": their reasons come back, and the caller shows
-   * them there. Every other reason is told right here (section 15.1).
+   * Sends a command. `fields` are the paths that have a field on the screen, as
+   * they are called in the object: "title", "props.quantity". Their reasons come
+   * back, and the caller shows them there. Every other reason is told right here
+   * (section 15.1).
    */
   readonly execute: (
     name: string,
@@ -225,7 +226,9 @@ export async function openSession(options: SessionOptions): Promise<OpenedSessio
       const { graph: now } = store.getState();
       const atFields: Record<string, string> = {};
       const others = (error.issues ?? []).filter(({ path, message, objectId }) => {
-        const field = fields.find((one) => path === one || path.startsWith(`${one}.`));
+        // What is wrong with the input itself is found below "patch".
+        const inObject = path.replace(/^patch\./, '');
+        const field = fields.find((one) => inObject === one || inObject.startsWith(`${one}.`));
         if (field === undefined) return true;
         atFields[field] ??= refText(message, objectContext(now, objectId));
         return false;

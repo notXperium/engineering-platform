@@ -56,8 +56,10 @@
 .edge:focus-visible::after {
   background: var(--color-accent-default);
 }
+/* The ring is the line itself: one pixel on each side of an element without any width. */
 .edge:focus-visible {
-  outline-offset: calc(-1 * var(--border-width-thin));
+  outline-width: var(--border-width-thin);
+  outline-offset: 0;
 }
 
 /* Navigation */

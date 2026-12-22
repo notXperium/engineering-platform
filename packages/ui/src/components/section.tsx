@@ -27,7 +27,7 @@ export function Section({ title, count, open, onOpenChange, action, children }: 
           }}
         >
           <Icon name={open ? 'chevron-down' : 'chevron-right'} />
-          <span className="section__title">{title}</span>
+          <span className="section__title">{title}</span>{' '}
           {count !== undefined && <span className="section__count">{count}</span>}
         </Collapsible.Trigger>
         {action}

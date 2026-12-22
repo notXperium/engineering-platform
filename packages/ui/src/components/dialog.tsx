@@ -1,8 +1,9 @@
 import { componentTexts } from '@platform/texts';
 import { Dialog as Radix } from 'radix-ui';
-import { useRef, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { Button, IconButton } from './button.tsx';
 import { classes } from './classes.ts';
+import { OverlayRootProvider } from './overlay-root.ts';
 
 /** On the element that covers the window; shortcuts look for it. */
 export const MODAL = 'data-modal-dialog';
@@ -45,9 +46,12 @@ const fields =
 export function Dialog(props: DialogProps) {
   const { open, onClose, title, children, action, size = 'sm' } = props;
   const { closeLabel = action ? componentTexts.cancel : componentTexts.close } = props;
+  const [content, setContent] = useState<HTMLElement | null>(null);
   const body = useRef<HTMLDivElement>(null);
   const closeButton = useRef<HTMLButtonElement>(null);
   const actionButton = useRef<HTMLButtonElement>(null);
+  /** Where the focus was. The library only knows it for a dialog with a button of its own. */
+  const before = useRef<Element>(null);
   const canRun = action !== undefined && !action.disabled && !action.loading;
 
   return (
@@ -58,17 +62,30 @@ export function Dialog(props: DialogProps) {
       }}
     >
       <Radix.Portal>
-        <div className="scrim" data-state={open ? 'open' : 'closed'} {...{ [MODAL]: '' }} />
+        <div
+          className="scrim"
+          data-state={open ? 'open' : 'closed'}
+          {...{ [MODAL]: '' }}
+          // A click on it would take the focus out of the dialog.
+          onMouseDown={(event) => {
+            event.preventDefault();
+          }}
+        />
         <Radix.Content
+          ref={setContent}
           className={classes('dialog', size === 'md' && 'dialog--md')}
           aria-modal="true"
           aria-describedby={undefined}
           onOpenAutoFocus={(event) => {
             event.preventDefault();
+            before.current = document.activeElement;
             const field = body.current?.querySelector<HTMLElement>(fields);
             // What deletes is never one careless key away.
             const button = action && !action.danger && canRun ? actionButton : closeButton;
             (field ?? button.current)?.focus();
+          }}
+          onCloseAutoFocus={() => {
+            if (before.current instanceof HTMLElement) before.current.focus();
           }}
           // A click next to it would throw away what stands in the form.
           onPointerDownOutside={(event) => {
@@ -88,7 +105,7 @@ export function Dialog(props: DialogProps) {
             <IconButton icon="close" label={closeLabel} onClick={onClose} />
           </div>
           <div className="dialog__body" ref={body}>
-            {children}
+            <OverlayRootProvider value={content}>{children}</OverlayRootProvider>
           </div>
           <div className="dialog__foot">
             <Button label={closeLabel} ref={closeButton} onClick={onClose} />
