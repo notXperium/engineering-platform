@@ -29,6 +29,9 @@ export function openShell(bridge: Pick<AppBridge, 'sendToShell' | 'onShellMessag
     run: (task) => {
       send({ kind: 'run', task });
     },
+    copyKey: (key) => {
+      send({ kind: 'copy-key', key });
+    },
     onAppearance: (listener) => {
       appearances.add(listener);
       send({ kind: 'ready' });

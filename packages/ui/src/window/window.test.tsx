@@ -106,6 +106,7 @@ function createShell() {
     setAppearance: vi.fn(),
     reportMenu: vi.fn<(state: MenuState) => void>(),
     run: vi.fn(),
+    copyKey: vi.fn(),
     onAppearance: (listener) => {
       tellAppearance = listener;
     },
@@ -220,6 +221,7 @@ describe('without a project', () => {
     const menu = shell.reportMenu.mock.lastCall?.[0];
     const on = Object.entries(menu ?? {}).filter(([, item]) => item.enabled);
     expect(on.map(([id]) => id).sort()).toEqual([
+      'go.search',
       'interface-size.100',
       'interface-size.110',
       'interface-size.125',
