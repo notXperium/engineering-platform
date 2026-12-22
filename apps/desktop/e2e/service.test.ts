@@ -15,11 +15,10 @@ import path from 'node:path';
 import { createGraph, writeProject } from '@platform/core/model';
 import { buildSampleProject, ProtocolClient } from '@platform/testing';
 import { unzipSync } from 'fflate';
-import { _electron } from 'playwright';
 import type { ElectronApplication, Page } from 'playwright';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import desktop from '../package.json' with { type: 'json' };
-import { launchArguments, packagedApp } from '../scripts/packaged-app.ts';
+import { launchApp } from './launch.ts';
 import { servicePortMessage } from '../src/shared/bridge.ts';
 
 // On a Mac the folder for temporary files goes by two names; the application tells the real one.
@@ -29,10 +28,7 @@ let app: ElectronApplication;
 
 /** Starts the application with the same data as before. */
 async function start(): Promise<ProtocolClient> {
-  app = await _electron.launch({
-    executablePath: packagedApp(),
-    args: [...launchArguments, `--user-data-dir=${userData}`],
-  });
+  app = await launchApp({ userData });
   return connect(await app.firstWindow());
 }
 

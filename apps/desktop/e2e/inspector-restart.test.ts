@@ -8,10 +8,10 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import react from '@vitejs/plugin-react';
-import { _electron, type ElectronApplication, type Page } from 'playwright';
+import type { ElectronApplication, Page } from 'playwright';
 import { build } from 'vite';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { launchArguments, packagedApp } from '../scripts/packaged-app.ts';
+import { launchApp } from './launch.ts';
 import { contentPolicy } from '../src/main/page-address.ts';
 
 const pages = path.join(import.meta.dirname, 'showcase/pages');
@@ -66,10 +66,7 @@ interface Window {
 
 /** Starts the application with the same data as before, and opens its one project. */
 async function start(): Promise<void> {
-  app = await _electron.launch({
-    executablePath: packagedApp(),
-    args: [...launchArguments, `--user-data-dir=${userData}`],
-  });
+  app = await launchApp({ userData });
   page = await app.firstWindow();
   page.setDefaultTimeout(20_000);
   await page.locator('[data-state="ready"]').waitFor();

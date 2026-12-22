@@ -6,9 +6,9 @@ import { cpSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { sampleProjectFolder } from '@platform/testing';
-import { _electron, type ElectronApplication, type Page } from 'playwright';
+import type { ElectronApplication, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { launchArguments, packagedApp } from '../scripts/packaged-app.ts';
+import { launchApp } from './launch.ts';
 import type { AppBridge } from '../src/shared/bridge.ts';
 
 let userData: string;
@@ -20,10 +20,7 @@ const main = process.platform === 'darwin' ? 'Meta' : 'Control';
 async function start(): Promise<void> {
   userData = mkdtempSync(path.join(realpathSync(tmpdir()), 'search-real-'));
   cpSync(sampleProjectFolder, path.join(userData, 'projects', 'Tangara'), { recursive: true });
-  app = await _electron.launch({
-    executablePath: packagedApp(),
-    args: [...launchArguments, `--user-data-dir=${userData}`],
-  });
+  app = await launchApp({ userData });
   page = await app.firstWindow();
   page.setDefaultTimeout(20_000);
   await page.locator('[data-state="ready"]').waitFor();

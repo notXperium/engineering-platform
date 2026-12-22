@@ -33,7 +33,7 @@ export function differencesBetween(
   options: ComparisonOptions = {},
 ): readonly string[] {
   const [is, shouldBe] = [recordsOf(found, options), recordsOf(wanted, options)];
-  return [...new Set([...shouldBe.keys(), ...is.keys()])].flatMap((name) => {
+  return [...new Set([...shouldBe.keys(), ...is.keys()])].toSorted().flatMap((name) => {
     const [one, other] = [is.get(name), shouldBe.get(name)];
     if (!one) return [`${name}: is missing`];
     if (!other) return [`${name}: does not belong here`];
