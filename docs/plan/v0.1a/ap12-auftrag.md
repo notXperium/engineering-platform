@@ -37,7 +37,10 @@ Pflicht, in dieser Reihenfolge:
 4. **Zeitgrenzen (T10)** auf Linux, Mac und Windows messen, alle Zeilen der Tabelle in `05-teststrategie.md`, Abschnitt 6, auf einem Rechner ohne Nebenlast (maßgeblich ist der Lauf bei GitHub). Eine Datei `docs/plan/v0.1a/zeitgrenzen.md` nennt je Zeile die Grenze, den Wert je System, den Lauf und, wo ein Wert die Grenze reißt, die Ursache und einen Vorschlag: nachbessern oder die Grenze begründet ändern. Du änderst keine Grenze selbst. Bekannte knappe Stellen: Schreiben zweier Dateien unter Windows 133 bis 155 ms (Grenze 100); ein Befehl an einer Ansicht mit über 3.000 gespeicherten Lagen 10 bis 24 ms (Grenze 10); Öffnen des großen Projekts mit beschädigter Zeile unter Windows einmal 1.217 ms (Grenze 1.000); Graph unter Windows: verschieben bei 500 Kästen Median 31,2 ms (Grenze 33,4).
 5. **Die Prüfliste für den Nutzer** als Datei `docs/plan/v0.1a/pruefliste.md`: deutsch, einfache Sprache, ohne Fachjargon, Schritt für Schritt, je Schritt was er tut und was er sehen soll. Sie prüft das „Fertig, wenn“ und alle wichtigen Funktionen der Stufe am Beispielprojekt, zuerst am Mac, dann am PC: Testversion öffnen (nach `docs/testversionen.md`), Projekt anlegen, Elemente im Graph anlegen, umhängen und verbinden, Tabelle mit Sortieren, Filtern und Gruppieren, Inspector, Suche und Befehlspalette, Kontextmenü, Undo und Redo, Löschen mit Vorschau, Hell und Dunkel, Neustart, ein Projekt aus der Liste entfernen, die Diagnosedatei. Am Ende ein Abschnitt „Bitte ansehen und entscheiden“ mit den Punkten aus `docs/STATUS.md`, „Was offen bleibt“, die dort für die Prüfliste vermerkt sind. Die Leitung ergänzt die Liste danach selbst.
 6. **Abweichungen zwischen Code und `docs/architecture/`:** im Bericht eine Liste, je Abweichung Datei und Stelle im Dokument, was im Code gilt, und ob das Dokument oder der Code geändert werden sollte. Du änderst `docs/architecture/` nicht; das trägt die Leitung nach.
-7. **Kleine Reste,** die in `docs/STATUS.md` für AP12 vermerkt sind und die die Startnachricht nennt.
+7. **Kleine Reste** (Stand 22.12.2026, 17:15 UTC; die Startnachricht nennt, was noch dazukommt):
+   - (a) `packages/ui/src/table/object-table.test.tsx`, Test „shows what fits of a view that was changed from outside“: Er prüft die Zeilen sofort nach den Spaltenköpfen, ohne zu warten, und scheiterte einmal unter Last. Berichtige ihn (warten, bis die Zeilen da sind), ohne die Erwartung zu ändern; nenne alten und neuen Wortlaut im Bericht.
+   - (b) Tests am Schaufenster und an der gebauten Anwendung, die mit `expect.poll` ohne Zeitangabe warten (dann gilt 1 Sekunde): Unter Last scheiterte daran einmal `apps/desktop/e2e/showcase.test.ts` unter Windows (Lauf 51109003943). Gib solchen Stellen eine Wartezeit wie in den Dateien von AP7b (20 Sekunden), ohne eine Erwartung zu ändern. Eine feste Pause (`waitForTimeout`) ist kein Ersatz.
+   - (c) Die Tabelle der Kürzel (`docs/design.md`, 14.4) und die Prüfliste nennen dieselben Tasten; fällt dir beim Schreiben der Prüfliste ein Unterschied zwischen Dokument und Anwendung auf, kommt er in die Liste der Abweichungen.
 
 Nicht enthalten: neue Funktionen; Änderungen an Grenzen oder am Design; die Testversion; die Auswertung.
 
@@ -48,6 +51,7 @@ Nicht enthalten: neue Funktionen; Änderungen an Grenzen oder am Design; die Tes
 | `apps/desktop/e2e/` | neue Testdateien für T8; in vorhandenen nur die Stelle, die Fehler im Fenster sammelt (Punkt 3) |
 | `packages/testing/src/**` | Helfer für den Vergleich mit dem Beispielprojekt und für T6; vorhandene nur ergänzen |
 | `packages/host/src/**`, `packages/store/src/**` | nur neue Testdateien (T6, Messungen); kein Produktcode, außer ein Test zeigt einen Fehler: Dann hältst du an und meldest ihn |
+| `packages/ui/src/table/object-table.test.tsx`, `apps/desktop/e2e/*.test.ts` | nur die Stellen der kleinen Reste (a) und (b): Wartezeiten, keine Erwartung |
 | `docs/plan/v0.1a/pruefliste.md`, `zeitgrenzen.md`, `ap12-bericht.md` | neu |
 
 Geschützte Dateien fasst du nicht an. Brauchst du eine, hältst du an. Findest du einen Fehler in einem anderen Arbeitspaket, behebst du ihn nicht selbst: Du schreibst den Test, der ihn zeigt, und meldest ihn.
@@ -72,6 +76,9 @@ Dazu wie immer: `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test
 - Die Messtests für Tabelle und Graph brauchen einen ruhigen Rechner; maßgeblich ist der Lauf bei GitHub.
 - Die Ausnahme für beschädigte Projekte bei der Grenze von 10 ms je Befehl (`05-teststrategie.md`, Abschnitt 6).
 - Der Pull Request trägt von Anfang an das Etikett `voll`.
+- Die Zeitgrenze je Auftrag bei GitHub liegt seit dem 22.12.2026 bei 40 Minuten (L-43); der volle Lauf braucht auf Mac und Windows inzwischen rund 19 Minuten. Halte neue Tests an der gebauten Anwendung knapp: keine festen Pausen, ein Start der Anwendung für mehrere Schritte, wo es geht. Nenne im Bericht, wie lange dein Abnahme-Test je System braucht.
+- Electron bleibt in v0.1a bei 45.8.2: Version 46 ist am 22.12.2026 noch Beta (L-45). Die Kennung der Anwendung (`appId`) bleibt der Platzhalter, bis der Name der Anwendung feststeht (L-45). Beides ist nicht dein Auftrag.
+- Du arbeitest als einziger Bau-Agent; der Rechner ist ruhig. Scheitert lokal trotzdem ein Messtest an seiner Zeitgrenze, fahre die Datei allein nach und nenne es im Bericht.
 
 ## 8. Erlaubte neue Abhängigkeiten
 
