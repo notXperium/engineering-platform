@@ -212,3 +212,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 18:21 AP7b Runde 2: unter Windows zweimal rot an einem Test von AP7a (Farbschema binnen 1 s); der Bau-Agent sucht die Ursache
 - 22.12. 18:32 AP11: Eingangskontrolle bestanden (4.958 Tests, 337 an der Anwendung); Gegenprobe zu „Copy key“ bemerkt
 - 22.12. 18:40 AP11: Prüfbericht „nicht bestanden“ (2 muss, 7 sollte; Prüf-Agent 315.273 Tokens, 24,2 Minuten); Runde 1 beauftragt; L-46, L-47; `03-module.md` nachgetragen
+- 22.12. 18:55 AP7b Runde 2 fertig gemeldet (`21c887e`): der rote Windows-Test war ein Fehler aus Runde 2 (zwei Sitzungen desselben Projekts), behoben; Mac-Auftrag ohne Rechner, wird neu gestartet; Eingangskontrolle und Nachprüfung gestartet
