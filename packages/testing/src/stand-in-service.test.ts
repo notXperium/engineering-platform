@@ -42,6 +42,8 @@ type Answer<M extends Method> =
  */
 class Client {
   readonly events: Event[] = [];
+  /** The topics of the events and the methods of the answers, as they came in. */
+  readonly arrivals: string[] = [];
   readonly service;
   readonly #channel;
   readonly #waiting = new Map<number, { method: Method; settle: (answer: never) => void }>();
@@ -61,6 +63,7 @@ class Client {
       const { message } = checked;
       if (message.kind === 'response') {
         const { id } = message;
+        this.arrivals.push(`answer to ${this.#waiting.get(id)?.method ?? 'nothing'}`);
         const answer = message.ok
           ? { ok: true, result: message.result }
           : { ok: false, error: message.error };
@@ -69,6 +72,7 @@ class Client {
         return;
       }
       this.events.push(message);
+      this.arrivals.push(message.topic);
       if (message.topic === 'session.changed') this.#follow(message.payload);
     });
   }
@@ -137,6 +141,8 @@ class Client {
   }
 }
 
+type Phases = MethodMap['projects.create']['params']['phases'];
+
 const graphOf = (snapshot: Snapshot): Graph => createGraph(snapshot);
 const filesOf = (graph: Graph | undefined) => graph && writeProject(graph);
 
@@ -170,6 +176,7 @@ describe('the sample project, built through the channel', () => {
       title: sample.project.title as string,
       description: sample.project.description as string,
       viewTitle: firstView?.title as string,
+      phases: sample.project.phases as unknown as Phases,
     });
     const { project, objects } = await client.open(projectId);
     const view = objects.find(({ type }) => type === 'view');
@@ -234,7 +241,8 @@ describe('the sample project, built through the channel', () => {
         backups: [],
       },
     ]);
-    expect(await client.open(projectId)).toEqual({ ...built, rev: 0 });
+    const past = { undo: { can: false }, redo: { can: false } };
+    expect(await client.open(projectId)).toEqual({ ...built, rev: 0, ...past });
   });
 
   it('gives a copy that equals the model after every step, also of undo and redo', async () => {
@@ -269,10 +277,14 @@ describe('a session', () => {
   it('tells what changed before it answers, with what can be undone', async () => {
     const client = await openSample();
     const { sessionId } = client;
-    const answer = client.run('object.update', { id: root, patch: { title: 'Player' } });
-    const eventsAtAnswer = answer.then(() => client.topics());
-    expect(await answer).toEqual({ rev: 1, result: null });
-    expect(await eventsAtAnswer).toEqual(['session.changed', 'session.saved']);
+    const renamed = await client.run('object.update', { id: root, patch: { title: 'Player' } });
+    expect(renamed).toEqual({ rev: 1, result: null });
+    expect(client.arrivals).toEqual([
+      'answer to projects.open',
+      'session.changed',
+      'session.saved',
+      'answer to session.execute',
+    ]);
     const label = { key: 'command.object.rename', params: { type: 'element' } };
     const changed = {
       sessionId,
@@ -285,6 +297,11 @@ describe('a session', () => {
     };
     expect(client.events[0]?.payload).toEqual(changed);
     expect(await client.get('session.undo', { sessionId })).toEqual({ rev: 2 });
+    expect(client.arrivals.slice(4)).toEqual([
+      'session.changed',
+      'session.saved',
+      'answer to session.undo',
+    ]);
     expect(client.events[2]?.payload).toEqual({
       ...changed,
       rev: 2,
@@ -293,6 +310,24 @@ describe('a session', () => {
       undo: { can: false },
       redo: { can: true, label },
     });
+  });
+
+  it('says in every snapshot what can be undone and redone', async () => {
+    const client = await openSample();
+    const { sessionId } = client;
+    const none = { can: false };
+    expect(await client.snapshot()).toMatchObject({ undo: none, redo: none });
+    await client.run('project.update', { title: 'A' });
+    await client.run('object.update', { id: root, patch: { title: 'B' } });
+    await client.get('session.undo', { sessionId });
+    const undo = { can: true, label: { key: 'command.project.rename' } };
+    const redo = {
+      can: true,
+      label: { key: 'command.object.rename', params: { type: 'element' } },
+    };
+    expect(await client.snapshot()).toMatchObject({ undo, redo });
+    // As a window does it that was loaded again.
+    expect(await client.open(sample.project.id)).toMatchObject({ rev: 3, undo, redo });
   });
 
   it('sends no event if a command changes nothing, and keeps the revision', async () => {
@@ -471,10 +506,17 @@ describe('the projects', () => {
       title: 'Lamp',
       modules: { hidden: ['requirements'] },
       viewTitle: 'System graph',
+      phases: [
+        { id: 'second', title: 'Second' },
+        { id: 'first', title: 'First' },
+      ],
     });
     const { project, objects, links } = await client.open(projectId);
     expect(project).toMatchObject({ title: 'Lamp', modules: { hidden: ['requirements'] } });
-    expect(project.phases).toHaveLength(9);
+    expect(project.phases).toEqual([
+      { id: 'second', title: 'Second' },
+      { id: 'first', title: 'First' },
+    ]);
     expect([project.id, project.root].every(isId)).toBe(true);
     expect(objects).toMatchObject([
       { id: project.root, type: 'element', key: 'EL-001', title: 'Lamp' },
@@ -511,6 +553,25 @@ describe('the projects', () => {
     expect(await client.refusal('projects.open', { projectId: 'lamp' })).toMatchObject({
       message: { key: 'error.open-project.unreadable-file' },
     });
+  });
+
+  it('open although their daily backup failed, and say so once', async () => {
+    const backupProblem = { code: 'disk-failed', message: { key: 'error.store.disk-failed' } };
+    const client = new Client({ projects: [{ files: loadSampleProject(), backupProblem }] });
+    const open = { projectId: sample.project.id };
+    const opened = await client.get('projects.open', open);
+    expect(opened.backupProblem).toEqual(backupProblem);
+    // The session is there already; nothing was tried again.
+    expect(await client.get('projects.open', open)).not.toHaveProperty('backupProblem');
+  });
+
+  it('are shown outside of the application, which only leaves a note', async () => {
+    const client = new Client({ projects: [{ files: loadSampleProject() }] });
+    const projectId = sample.project.id;
+    const file = 'elements.jsonl';
+    expect(await client.get('projects.reveal', { projectId })).toBeNull();
+    expect(await client.get('projects.reveal', { projectId, file })).toBeNull();
+    expect(client.service.revealed).toEqual([{ projectId }, { projectId, file }]);
   });
 
   it('go back to a backup, but not while they are open', async () => {
@@ -561,6 +622,7 @@ describe('every call', () => {
   it.each<{ [M in Method]: [M, MethodMap[M]['params']] }[Method]>([
     ['projects.open', { projectId: 'unknown' }],
     ['projects.remove', { projectId: 'unknown' }],
+    ['projects.reveal', { projectId: 'unknown' }],
     ['projects.restoreBackup', { projectId: 'unknown', backupId: 'b' }],
     ['projects.close', { sessionId }],
     ['app.saveDiagnostics', { path: '/tmp/x', sessionId }],
@@ -582,7 +644,13 @@ describe('every call', () => {
     const client = new Client();
     expect(await client.askAnything('projects.create', { title: 'Lamp' })).toMatchObject({
       ok: false,
-      error: { code: 'invalid-input', issues: [{ path: 'viewTitle', code: 'missing' }] },
+      error: {
+        code: 'invalid-input',
+        issues: [
+          { path: 'viewTitle', code: 'missing' },
+          { path: 'phases', code: 'missing' },
+        ],
+      },
     });
     expect(await client.askAnything('app.info', {})).toMatchObject({
       ok: false,
@@ -595,5 +663,34 @@ describe('every call', () => {
     expect(await client.get('app.info', null)).toMatchObject({ protocolVersion: 1 });
     expect(await client.get('app.saveDiagnostics', { path: '/tmp/x' })).toBeNull();
     expect(await client.get('projects.list', null)).toEqual([]);
+  });
+});
+
+describe('for a test, the service', () => {
+  const init = { title: 'Lamp', viewTitle: 'Graph', phases: [{ id: 'a', title: 'A' }] };
+
+  it('holds back a call, and everything after it, until it is let go', async () => {
+    const client = new Client();
+    const letGo = client.service.hold('projects.create');
+    const created = client.get('projects.create', init);
+    const listed = client.get('projects.list', null);
+    for (let turn = 0; turn < 10; turn++) await Promise.resolve();
+    expect(client.arrivals).toEqual([]);
+    letGo();
+    const { projectId } = await created;
+    expect(await listed).toMatchObject([{ id: projectId }]);
+    expect(client.arrivals).toEqual(['answer to projects.create', 'answer to projects.list']);
+    await client.get('projects.create', init);
+  });
+
+  it('lets the next call of a method fail, and nothing happens', async () => {
+    const client = new Client();
+    const error = { code: 'internal', message: { key: 'error.store.disk-failed' } } as const;
+    client.service.failNext('projects.create', error);
+    expect(await client.get('projects.list', null)).toEqual([]);
+    expect(await client.refusal('projects.create', init)).toEqual(error);
+    expect(await client.get('projects.list', null)).toEqual([]);
+    await client.get('projects.create', init);
+    expect(await client.get('projects.list', null)).toHaveLength(1);
   });
 });

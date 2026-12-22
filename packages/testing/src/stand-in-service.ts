@@ -77,6 +77,15 @@ export interface StandInService {
   serve(channel: Channel): void;
   /** Sends an event that nothing in here would cause, such as "session.saveFailed". */
   send<T extends Topic>(topic: T, payload: TopicMap[T]): void;
+  /**
+   * From now on calls of this method wait, and so does every call after them,
+   * until the function that this gives is called.
+   */
+  hold(method: Method): () => void;
+  /** The next call of this method gets this error, and nothing else happens. */
+  failNext(method: Method, error: CommandError): void;
+  /** What was to be shown outside of the application. */
+  readonly revealed: readonly MethodMap['projects.reveal']['params'][];
 }
 
 type Outcome<M extends Method> =
@@ -111,6 +120,11 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
     }),
   );
   const channels = new Set<Channel>();
+  const revealed: MethodMap['projects.reveal']['params'][] = [];
+  const holds = new Set<{ readonly method: Method }>();
+  const failures: { readonly method: Method; readonly error: CommandError }[] = [];
+  /** Requests in the order in which they came. */
+  const queue: { readonly request: Request; readonly channel: Channel }[] = [];
 
   const send: StandInService['send'] = (topic, payload) => {
     const event = { v: PROTOCOL_VERSION, kind: 'event', topic, payload } as Event;
@@ -192,6 +206,8 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
     // There is one session for each open project, however many windows show it.
     'projects.open': ({ projectId }) =>
       withProject(projectId, (project) => {
+        const { backupProblem } = project;
+        const isNew = !project.session;
         if (!project.session) {
           const read = readProject(project.files, schema);
           if (!read.ok) return refuse('constraint', read.problem.message);
@@ -199,7 +215,13 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
           project.lastOpened = clock.now();
         }
         const { id: sessionId, state } = project.session;
-        return ok({ sessionId, snapshot: snapshotOf(state) });
+        const snapshot = snapshotOf(state);
+        return ok({ sessionId, snapshot, ...(isNew && backupProblem && { backupProblem }) });
+      }),
+    'projects.reveal': (what) =>
+      withProject(what.projectId, () => {
+        revealed.push(what);
+        return ok(null);
       }),
     'projects.close': ({ sessionId }) =>
       withSession(sessionId, (_, project) => {
@@ -245,6 +267,9 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
   };
 
   const answer = <M extends Method>({ id, method, params }: Request<M>): Response => {
+    const failing = failures.findIndex((next) => next.method === method);
+    const [planned] = failing < 0 ? [] : failures.splice(failing, 1);
+    if (planned) return failure(id, planned.error);
     try {
       const outcome = handlers[method](params);
       if (outcome.ok) return success(id, outcome.result);
@@ -256,6 +281,15 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
     }
   };
 
+  const work = () => {
+    for (;;) {
+      const [next] = queue;
+      if (!next || [...holds].some(({ method }) => method === next.request.method)) return;
+      queue.shift();
+      next.channel.send(answer(next.request));
+    }
+  };
+
   return {
     serve(channel) {
       channels.add(channel);
@@ -264,11 +298,25 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
       });
       channel.onMessage((message) => {
         const checked = checkRequest(message);
-        if (checked.ok) channel.send(answer(checked.request));
-        else if (checked.id !== undefined) channel.send(failure(checked.id, checked.error));
+        if (checked.ok) {
+          queue.push({ request: checked.request, channel });
+          work();
+        } else if (checked.id !== undefined) channel.send(failure(checked.id, checked.error));
       });
     },
     send,
+    hold(method) {
+      const held = { method };
+      holds.add(held);
+      return () => {
+        holds.delete(held);
+        work();
+      };
+    },
+    failNext(method, error) {
+      failures.push({ method, error });
+    },
+    revealed,
   };
 }
 
@@ -282,20 +330,26 @@ function refuse(code: CommandError['code'], message: CommandError['message']): R
   return { ok: false, error: { code, message } };
 }
 
-function snapshotOf({ graph, rev }: ModelState): Snapshot {
+function snapshotOf(state: ModelState): Snapshot {
+  const { graph, rev } = state;
   const { project, schema } = graph;
-  return { rev, project, schema, objects: graph.objects(), links: graph.links() };
+  return { rev, project, schema, objects: graph.objects(), links: graph.links(), ...steps(state) };
 }
 
-function changed(
-  sessionId: string,
-  { undoStack, redoStack }: ModelState,
-  { rev, origin, label, changes }: ChangeSet,
-): TopicMap['session.changed'] {
+/** What can be undone and redone. */
+function steps({ undoStack, redoStack }: ModelState): Pick<Snapshot, 'undo' | 'redo'> {
   const top = (stack: readonly ChangeSet[]) => {
     const next = stack.at(-1);
     return next ? { can: true, label: next.label } : { can: false };
   };
+  return { undo: top(undoStack), redo: top(redoStack) };
+}
+
+function changed(
+  sessionId: string,
+  state: ModelState,
+  { rev, origin, label, changes }: ChangeSet,
+): TopicMap['session.changed'] {
   return {
     sessionId,
     rev,
@@ -308,8 +362,7 @@ function changed(
         ? { kind, id, after: change.after }
         : { kind, id, after: change.after };
     }),
-    undo: top(undoStack),
-    redo: top(redoStack),
+    ...steps(state),
   };
 }
 

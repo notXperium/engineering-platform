@@ -22,6 +22,11 @@ export interface ServiceClient {
    * protocol. An event may be lost with it, so the copy of the model may be old.
    */
   onUnreadable(listener: (error: CommandError) => void): () => void;
+  /**
+   * A listener has thrown this. The others got the event all the same, but
+   * whatever the listener keeps, such as the copy of the model, may be old.
+   */
+  onListenerError(listener: (cause: unknown) => void): () => void;
 }
 
 type Outcome = Success | Failed;
@@ -35,6 +40,10 @@ interface Waiting {
   settle(outcome: Outcome): void;
 }
 
+type Listener<Value> = (value: Value) => void;
+
+/** For a call that did not get out. */
+const notSent: CommandError = { code: 'internal', message: { key: 'error.internal' } };
 const connectionClosed: CommandError = {
   code: 'internal',
   message: { key: 'error.internal.connection-closed' },
@@ -42,8 +51,9 @@ const connectionClosed: CommandError = {
 
 export function createServiceClient(channel: Channel): ServiceClient {
   const waiting = new Map<number, Waiting>();
-  const listeners = new Map<Topic, Set<(payload: never) => void>>();
-  const unreadable = new Set<(error: CommandError) => void>();
+  const listeners = new Map<Topic, Set<Listener<never>>>();
+  const unreadable = new Set<Listener<CommandError>>();
+  const listenerErrors = new Set<Listener<unknown>>();
   let nextId = 1;
   let isOpen = true;
 
@@ -55,12 +65,24 @@ export function createServiceClient(channel: Channel): ServiceClient {
     return call !== undefined;
   };
 
+  /** Tells every listener, whatever the others do. Nothing gets out into the channel. */
+  const tell = <Value>(those: Iterable<Listener<Value>>, value: Value): void => {
+    for (const listener of [...those]) {
+      try {
+        listener(value);
+      } catch (cause) {
+        // One that listens for errors and throws itself would be told without end.
+        if (those !== listenerErrors) tell(listenerErrors, cause);
+      }
+    }
+  };
+
   channel.onMessage((received) => {
     const checked = checkServiceMessage(received, (id) => waiting.get(id)?.method);
     if (!checked.ok) {
       const { id, error } = checked;
       if (id !== undefined && settle(id, checked)) return;
-      for (const listener of [...unreadable]) listener(error);
+      tell(unreadable, error);
       return;
     }
     const { message } = checked;
@@ -68,10 +90,8 @@ export function createServiceClient(channel: Channel): ServiceClient {
       settle(message.id, message);
       return;
     }
-    for (const listener of [...(listeners.get(message.topic) ?? [])]) {
-      // Listeners stand under their topic, and the check knows what belongs to it.
-      listener(message.payload as never);
-    }
+    // Listeners stand under their topic, and the check knows what belongs to it.
+    tell(listeners.get(message.topic) ?? [], message.payload as never);
   });
 
   channel.onClose(() => {
@@ -87,38 +107,45 @@ export function createServiceClient(channel: Channel): ServiceClient {
           return;
         }
         const id = nextId++;
-        // What the service would refuse stays here. It may not even fit through the channel.
         const request = { v: PROTOCOL_VERSION, kind: 'request', id, method, params };
-        const checked = checkRequest(request);
-        if (!checked.ok) {
-          resolve({ ok: false, error: checked.error });
-          return;
+        try {
+          // What the service would refuse stays here.
+          const checked = checkRequest(request);
+          if (!checked.ok) {
+            resolve({ ok: false, error: checked.error });
+            return;
+          }
+          waiting.set(id, {
+            method,
+            settle: (outcome) => {
+              // The result was checked with the rule of this method.
+              resolve(
+                outcome.ok
+                  ? { ok: true, result: outcome.result as MethodMap[M]['result'] }
+                  : { ok: false, error: outcome.error },
+              );
+            },
+          });
+          channel.send(request);
+        } catch {
+          // Some things look like JSON, but do not fit through the channel.
+          waiting.delete(id);
+          resolve({ ok: false, error: notSent });
         }
-        waiting.set(id, {
-          method,
-          settle: (outcome) => {
-            // The result was checked with the rule of this method.
-            resolve(
-              outcome.ok
-                ? { ok: true, result: outcome.result as MethodMap[M]['result'] }
-                : { ok: false, error: outcome.error },
-            );
-          },
-        });
-        channel.send(request);
       }),
     on: (topic, listener) => {
       const ofTopic = listeners.get(topic) ?? new Set();
-      listeners.set(topic, ofTopic.add(listener));
-      return () => {
-        ofTopic.delete(listener);
-      };
+      listeners.set(topic, ofTopic);
+      return listen(ofTopic, listener);
     },
-    onUnreadable: (listener) => {
-      unreadable.add(listener);
-      return () => {
-        unreadable.delete(listener);
-      };
-    },
+    onUnreadable: (listener) => listen(unreadable, listener),
+    onListenerError: (listener) => listen(listenerErrors, listener),
+  };
+}
+
+function listen<Value>(those: Set<Listener<Value>>, listener: Listener<Value>): () => void {
+  those.add(listener);
+  return () => {
+    those.delete(listener);
   };
 }

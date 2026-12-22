@@ -31,7 +31,11 @@ export interface StandInProject {
   readonly lastOpened?: string;
   /** The newest one first. */
   readonly backups?: readonly StandInBackup[];
+  /** Opening it says that the daily backup could not be made, and why. */
+  readonly backupProblem?: BackupProblem;
 }
+
+type BackupProblem = NonNullable<MethodMap['projects.open']['result']['backupProblem']>;
 
 /** A project as it is right now. */
 export interface KeptProject {
@@ -40,6 +44,7 @@ export interface KeptProject {
   files: ProjectFiles;
   lastOpened: string | undefined;
   backups: readonly StandInBackup[];
+  readonly backupProblem: BackupProblem | undefined;
   /** Settings of this computer. */
   readonly settings: Map<string, MethodMap['local.get']['result']>;
   /** While it is open. */
@@ -47,7 +52,13 @@ export interface KeptProject {
 }
 
 export function keepProject(project: StandInProject, number: number): KeptProject {
-  const { files, folder = `project-${String(number)}`, lastOpened, backups = [] } = project;
+  const {
+    files,
+    folder = `project-${String(number)}`,
+    lastOpened,
+    backups = [],
+    backupProblem,
+  } = project;
   const id = contentOf(files)['id'];
   return {
     id: typeof id === 'string' ? id : folder,
@@ -55,6 +66,7 @@ export function keepProject(project: StandInProject, number: number): KeptProjec
     files,
     lastOpened,
     backups,
+    backupProblem,
     settings: new Map(),
     session: undefined,
   };
@@ -98,22 +110,9 @@ function countObjects(files: ProjectFiles): number {
     .reduce((sum, [, text]) => sum + text.split('\n').filter((line) => line.trim()).length, 0);
 }
 
-/** The phases that a new project starts with (01-datenschema.md, section 9.1). */
-const phases = [
-  { id: 'ideation', title: 'Ideation' },
-  { id: 'concept', title: 'Concept' },
-  { id: 'preliminary-design', title: 'Preliminary Design' },
-  { id: 'detailed-design', title: 'Detailed Design' },
-  { id: 'implementation', title: 'Implementation' },
-  { id: 'integration', title: 'Integration' },
-  { id: 'verification-validation', title: 'Verification & Validation' },
-  { id: 'release', title: 'Release' },
-  { id: 'maintenance', title: 'Maintenance' },
-];
-
 /** A new project: the root element with the title of the project, and a first graph view. */
 export function newProject(
-  { title, description, modules, viewTitle }: MethodMap['projects.create']['params'],
+  { title, description, modules, viewTitle, phases }: MethodMap['projects.create']['params'],
   schema: Schema,
   ids: IdSource,
 ): StandInProject {
@@ -127,7 +126,7 @@ export function newProject(
       title,
       ...(description !== undefined && { description }),
       root,
-      phases,
+      phases: phases.map((phase) => ({ ...phase })),
       ...(modules && { modules }),
       ...(prefix !== undefined && { counters: { [prefix]: 1 } }),
     },

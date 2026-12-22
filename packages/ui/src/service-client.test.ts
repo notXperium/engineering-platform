@@ -81,6 +81,21 @@ describe('a call', () => {
     expect(received).toEqual([]);
   });
 
+  it('gives an error as a value, too, if it cannot be sent', async () => {
+    const { client, received } = answeredWith({ ok: true, result: null });
+    // Looks like plain JSON, but no channel can copy it.
+    const value = new Proxy({}, {});
+    const params = { sessionId: 's', key: 'ui', value };
+    expect(await client.call('local.set', params)).toEqual({ ok: false, error: unreadable });
+    const broken = {
+      get sessionId(): string {
+        throw new Error('no session');
+      },
+    };
+    expect(await client.call('projects.close', broken)).toEqual({ ok: false, error: unreadable });
+    expect(received).toEqual([]);
+  });
+
   it('fails once the connection is gone, open or later', async () => {
     const pair = createChannelPair();
     const client = createServiceClient(pair.client);
@@ -141,11 +156,58 @@ describe('an event', () => {
   });
 });
 
+describe('a listener that throws', () => {
+  const broken = () => {
+    throw new Error('listener broke');
+  };
+  const cause = new Error('listener broke');
+
+  it('keeps no event from the others, and is reported', async () => {
+    const { client: channel, service } = createChannelPair();
+    const client = createServiceClient(channel);
+    const seen: unknown[] = [];
+    const causes: unknown[] = [];
+    client.on('session.saved', broken);
+    client.on('session.saved', (payload) => seen.push(payload));
+    client.onListenerError(broken);
+    const stop = client.onListenerError((thrown) => causes.push(thrown));
+    const payload = { sessionId: 's', rev: 1 };
+    const event = { v: 1, kind: 'event', topic: 'session.saved', payload };
+    service.send(event);
+    await Promise.resolve();
+    expect(seen).toEqual([payload]);
+    expect(causes).toEqual([cause]);
+    stop();
+    service.send(event);
+    await Promise.resolve();
+    expect(seen).toEqual([payload, payload]);
+    expect(causes).toEqual([cause]);
+  });
+
+  it('does the same when it listens for what cannot be read', async () => {
+    const { client: channel, service } = createChannelPair();
+    const client = createServiceClient(channel);
+    const problems: unknown[] = [];
+    const causes: unknown[] = [];
+    client.onUnreadable(broken);
+    client.onUnreadable((problem) => problems.push(problem));
+    client.onListenerError((thrown) => causes.push(thrown));
+    service.send('x');
+    await Promise.resolve();
+    expect(problems).toMatchObject([unreadable]);
+    expect(causes).toEqual([cause]);
+  });
+});
+
 it('works with the service for tests', async () => {
   const pair = createChannelPair();
   createStandInService().serve(pair.service);
   const client = createServiceClient(pair.client);
-  const created = await client.call('projects.create', { title: 'Lamp', viewTitle: 'Graph' });
+  const created = await client.call('projects.create', {
+    title: 'Lamp',
+    viewTitle: 'Graph',
+    phases: [{ id: 'concept', title: 'Concept' }],
+  });
   if (!created.ok) throw new Error(created.error.message.key);
   const opened = await client.call('projects.open', created.result);
   if (!opened.ok) throw new Error(opened.error.message.key);
