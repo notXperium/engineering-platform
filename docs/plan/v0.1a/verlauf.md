@@ -154,3 +154,5 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 08:19 AP10: Zwischenstand (`4817eae`, 3.912 Tests); darf eine Zeile in einem vorhandenen Test am Schaufenster ändern (Suche nicht mehr eindeutig)
 - 22.12. 08:21 AP9: Messtest steht (Linux laut Bau-Agent: Median 16,7 ms); Pull Request Nr. 13 mit `voll`
 - 22.12. 08:48 AP10: Messtest steht (Linux laut Bau-Agent: Median 16,7 ms bei 500 Kästen); Etikett `voll`
+- 22.12. 09:30 AP9 fertig gemeldet (`1ff205b`; Bau-Agent 767.293 Tokens, 119,3 Minuten); Mac-Auftrag ohne Rechner, von der Leitung neu gestartet; Eingangskontrolle gestartet
+- 22.12. 09:30 AP6b: Runde 2 gestartet (Stufen-Zweig holen, N1, N2)
