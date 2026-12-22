@@ -3,6 +3,7 @@
 import type { ModuleUi } from '@platform/extension-api/ui';
 import { tables } from './architecture-tables.tsx';
 import { elementsPage } from './elements-page.ts';
+import { functionsLayer } from './functions-layer.ts';
 import { functionsPage } from './functions-page.ts';
 import { interfacesPage } from './interfaces-page.ts';
 import { structurePage } from './structure-page.ts';
@@ -48,5 +49,6 @@ export const architectureUi: ModuleUi = {
     },
   ],
   pages: [systemGraphPage, structurePage, elementsPage, functionsPage, interfacesPage],
+  graphLayers: [functionsLayer],
   tables,
 };

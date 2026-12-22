@@ -1,9 +1,12 @@
 import type { PageDef } from '@platform/extension-api/ui';
+import { graphPage } from '@platform/ui';
+import { graphCommands, interfaces } from './graph-commands.ts';
 
-/** AP10 gives it its `content`. */
 export const systemGraphPage: PageDef = {
   id: 'architecture.graph',
   title: { key: 'page.system-graph' },
   icon: 'view-graph',
-  shows: ['element', 'interface'],
+  // A step that moves boxes changes the view itself, and that can be seen here.
+  shows: ['element', 'interface', 'view'],
+  content: graphPage({ commands: graphCommands, interfaces, title: { key: 'page.system-graph' } }),
 };

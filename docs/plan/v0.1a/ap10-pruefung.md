@@ -100,3 +100,69 @@ Vermutete Ursache: Der Effekt läuft, wenn sich `nodes` und `edges` ändern; die
 - Ob jeder der sechs „Fehler aus den Tests“ vorher wirklich scheiterte: nicht nachgestellt. Fünf Tests gibt es und sie passen; der sechste (Fokus nach dem Löschen) belegt es nicht, siehe Befund 2.
 - Trackpad, Bildschirmleser, hoher Kontrast, echte Grafikkarte.
 - `hideAttribution`: Sache der Leitung.
+
+---
+
+# Nachtrag zum Prüfbericht AP10, Runde 1
+
+Abgelegt von der leitenden Sitzung am 22.12.2026, im Wortlaut des Prüf-Agenten. Entscheidung der Leitung: zusammenführen. „Neu“ 1 (in einer Ansicht mit `scope` bietet „Part of“ auch Elemente außerhalb des Teils an) geht als kleiner Rest an AP11; 2 und 3 sind vorgemerkt.
+
+Modell: Fable 5.2 (`claude-fable-5-2`). Geprüft: `f5507da` gegen `af0dc69` (Runde 1) und gegen `a285819` (Stufe mit AP9), im Arbeitsverzeichnis `/home/user/engineering-platform/.claude/worktrees/agent-a731a39ab3c266da6`; es ist wieder sauber. Protokolle: `/tmp/claude-0/s/369326977726/scratchpad/pruef-ap10/` (`r1-probe1.log`, `r1-probe2.log`, `r1-graph.log`, `ci3/`).
+
+## Urteil
+
+**Bestanden.** Alle drei „muss“ und G11 sind behoben und durch eigene Proben am Schaufenster belegt; die Gegenprobe zu Befund 3 scheitert jetzt. Offen bleiben nur drei kleine Hinweise (unten, „Neu“), keiner hindert das Zusammenführen.
+
+Selbst ausgeführt (keine vollen Läufe): die Tests unter `packages/ui/src/graph`, `packages/ui/src/delete` und `window.test.tsx` (10 Dateien, 194 Tests, grün); am Schaufenster `graph.test.ts` (50 Tests), `graph-actions.test.ts`, `graph-look.test.ts`, `graph-focus.test.ts` und drei eigene Probedateien. Lauf 51066066115 auf `f5507da` im Protokoll gelesen: 4.654 bis 4.660 und 168 bis 173 Tests je System, alles bestanden.
+
+## Je Befund
+
+| Befund | Stand | Beleg |
+| --- | --- | --- |
+| 1 (muss) | behoben | Probe: Undo und Redo einer Änderung an REQ-001 und FN-001 bei Graph im Bild: Fassung nur +1, „Redo“ bleibt, die Ansicht ist Byte für Byte gleich lang, keine Ebene erscheint. Auswahl von außen (Element im zugeklappten Kasten, Anforderung, Funktion mit Element, Verknüpfung, Schnittstelle, unbekannte Kennung): Fassung und „Redo“ unverändert, nichts klappt auf. `revealStep` hat nur noch zwei Wege: „Show in graph“ und `app.onShow` (`editor.ts:435`, `graph-page.tsx:174`). Nach `session.reloaded` gibt es damit keinen Weg zu einem Befehl; nicht eigens nachgestellt |
+| 1, `onShow` | richtig | `app.ts`: ein Zusatz und der eine Aufruf in `show`, nur wenn die aktive Seite den Typ zeigt. Es hört nur der Graph zu, und nur solange er die aktive Seite ist (`workspace.tsx:36` zeichnet nur diese). Probe: `app.show` auf EL-012 im zugeklappten Mainboard klappt auf, ein Schritt „Expand subsystem“. Tabellen und Baum sind nicht berührt |
+| 1, Nebenfund | behoben | `steps.ts:397-404`, Test „clears a filter for relations only for a link that it hides“ |
+| 2 (muss) | behoben | Probe direkt nach der Geste, ohne Undo und Redo: Kasten ohne Rückfrage gelöscht, Fokus am Kasten darum (Faceplate), `⌘A` wählt 19; mit Rückfrage, Fokus am Gerät, `⇥` geht weiter zu Mainboard; Linie gelöscht, Fokus auf der Fläche, `⌘A` wählt 19; „Part of“ per Tastatur, Fokus am Kasten selbst, Pfeiltaste verschiebt ihn. Dazu `graph-focus.test.ts` (7 Fälle) |
+| 3 (muss) | behoben | Gegenprobe (Schutz in `delete-selection.tsx` entfernt): „takes back nothing when something newer lies above it, and says so“ scheitert |
+| G11 | behoben | Probe: „None“ steht als Erstes und löst aus der Einordnung, ein Schritt „Move element“, Fokus bleibt am Kasten. Ist das Element schon draußen, fehlt „None“, „Part of“ bleibt mit den Zielen. Mit `scope` fehlt „None“. Eine Geste ohne Tastaturweg habe ich nicht mehr gefunden |
+| 14.4 | behoben | Probe: `⌘N` ohne ausgewählten Kasten legt „Loose part“ ohne übergeordnetes Element an; mit `scope` liegt das neue Element im Teil |
+| 4 | behoben | Test „asks nothing, although it is linked with two objects“ (bei mir grün) |
+| 5 | behoben | `components/picker.tsx` und `picker.css` sind weg; `git diff a285819 f5507da -- packages/ui/src/fields packages/ui/src/table packages/ui/src/components` ist leer, also nichts an `object-picker.tsx` geändert. „Zuletzt benutzt“ (8.9) fehlt im Graph, bis AP8 es ergänzt |
+| 6 | behoben | `graph.png` angesehen: „I2S, MCLK GPIO0,…“ und „VBUS 5 V from US…“ sind auf die freie Strecke gekürzt, „15-pin FFC, 0.…“ steht auf einer freien Strecke; keine Beschriftung einer Linie liegt unter einem Kasten. Tests in `graph-look.test.ts` und `labels.test.ts` |
+| 7 | behoben | `graph-far.png` (33 %), vergrößert angesehen: beide Doppellinien zeigen zwei dunkle Ränder mit hellem Kern, die Zahl bleibt. Auf dem Bildschirm misst der Bau 7 bis 9,9 außen und 5 bis 7,1 innen; das ist bis zu 3 breiter als im Muster (7 und 5), aber klar als Doppellinie zu lesen |
+| 7, Messung | Grenzen mit Abstand | Lauf 51066066115 auf `f5507da`, Median / 95 %: Linux 500: alle 16,7 / höchstens 33,3; Windows 500: alle 15,6 / höchstens 31,4 (verschieben jetzt 15,6 statt 31,2); Mac 500: 16,7 bis 17,2 / höchstens 35,0. 150 von 5.000: 15,6 bis 17,1 (Grenze 20). Erste Darstellung 245 bis 376 ms; Anordnen 868 bis 1.037 ms |
+| 8 | behoben | Test „can be kept although some of it was deleted or put elsewhere in the meantime“; `editor.ts` schickt nur, was es noch gibt und im selben Kasten liegt |
+| 9 | behoben | `putStep` in `steps.ts`, ein `batch`; Test „keeps size and "collapsed" when a box is put into another one …“ |
+| 10 | behoben | `structure-any.test.ts` (Ebenen, Filter, `scope`, Knotenpunkt, Anzahl). Zwei eigene Gegenproben fallen auf: Knotenpunkt im Kasten des ersten Endes; Bündeln je Paar statt Heben |
+| 11 | behoben | `docs/plan/v0.1a/ap10-messwerte.md` mit den Zeilen `[speed]` je System. Sie stammen aus Lauf 51062126939 auf `a79d41c`; danach kamen nur der Bericht und diese Datei (`git diff --stat a79d41c f5507da`). Der Messtest verlangt jetzt, dass sich die Fläche während des Rechnens bewegt hat |
+| 12 | behoben | `routes.ts` und `arrange.ts` binden keine Bibliothek mehr ein; React Flow kommt für die Rechnung nur über `step-path.ts`, ELK nur über `arranger.ts` und den Arbeiter. `element.delete`, `connects` und der Typ `interface` stehen nicht mehr in `packages/ui`; das Modul gibt `remove` und `interfaces` hinein (`graph-commands.ts`). Die übrigen Treffer für `'interface'` sind eigene Kennzeichen (Art einer Wahl, Name eines Symbols). Neu steht `'note'` fest in `delete/plan.ts`; das ist ein Typ des Kerns |
+| 13 a | geprüft | Test „keeps the selection when "Undo" took back something in another view“ |
+| 13 b | behoben | Test „selects what lies under the pointer with a right click, before a menu opens“. Für AP11 steht im Bericht, Abschnitt 9: Das Kontextmenü gehört um `<div className="g-canvas">` in `graph/surface.tsx`; „Collapse“ und „Expand“ sind als `graph.collapse` und `graph.expand` angemeldet |
+
+## Geänderte Tests und geschützte Dateien
+
+- `table.test.ts`: nur der Helfer `go` sucht jetzt in der Navigation; `showcase.test.ts`: die eine Zeile mit dem engeren Zugriff; `window.test.tsx`: 58 Zeilen dazu, keine entfernt. Keine Erwartung gelockert, kein Test entfernt.
+- Gegen `a285819` geschützt geändert: weiter nur `apps/desktop/scripts/third-party-notices.ts`, sein Test und der Lizenztext.
+- Von den eigenen Tests aus Runde 0 ist einer umgekehrt worden (verlangte das Aufklappen bei bloßer Auswahl); das folgt aus Befund 1 und steht im Bericht.
+
+## Zusammenspiel mit AP9 (eigene Probe, ein Fenster)
+
+- In der Tabelle „Elements“ mit „New element“ angelegt („Antenna“, ein Schritt „Create element“): Im Graph steht der Kasten sofort mit „Not placed“.
+- Zeile EL-012 in der Tabelle gewählt, dann zum Graph gewechselt: Fassung unverändert, das zugeklappte Mainboard bleibt zu. Kasten im Graph gewählt, dann zum Baum: dieselbe Zeile ist dort gewählt, Fassung unverändert.
+- „Delete“ aus Baum (`⌫`) und Tabelle (Aktion) zeigt dieselbe Rückfrage: „Delete “Mainboard”?“, „10 child elements“, „64 links“, „11 interfaces that would have fewer than two ends“.
+- `complaints` blieb in allen Proben leer.
+
+## Neu
+
+1. **sollte, klein:** In einer Ansicht mit `scope` bietet „Part of“ auch Elemente außerhalb des Teils an (Probe mit `scope` EL-002: erster Eintrag „EL-001 Tangara“). Wer so umhängt, sieht das Element aus dem Bild fallen. Aus demselben Grund fehlt dort „None“, und mit der Maus geht es nicht. `link-options.ts`, `targetsOf` für `part-of`.
+2. **Hinweis:** Der Name eines Knotenpunkts kann weiter an einen Kasten stoßen (`graph.png`: „IF-011 3.3 V rail“ am linken Rand von „Enclosure“). L-39 regelt nur die Beschriftung von Linien; die Lage kommt hier aus der gespeicherten Stelle des Punkts.
+3. **Hinweis:** `use-kept-focus.ts:69-70` beobachtet jede Änderung an der ganzen Seite, solange der Graph offen ist. Die Messung zeigt keinen Nachteil; wer später viel in die Seite schreibt (lange Listen im Inspector), sollte es im Blick behalten.
+
+Wie entschieden unverändert: Linien laufen hinter Kästen durch (`graph-merged-list.png` zeigt weiter die Doppellinie hinter „ESP32 firmware“), kein gezieltes Undo, `hideAttribution`.
+
+## Nicht geprüft
+
+- Volle Läufe (`pnpm check`, `pnpm test`, `pnpm test:app`, Bau) nicht wiederholt, wie vorgegeben; Mac und Windows nur im Protokoll.
+- `session.reloaded` nicht nachgestellt, nur am Code gelesen.
+- `labels.ts` und `line-views.tsx` nur über Tests und Bilder geprüft, nicht Zeile für Zeile gelesen.
+- Die neuen Tests zu den Befunden 4, 8, 9, 13 habe ich laufen sehen, aber nicht einzeln mit Gegenproben belegt.

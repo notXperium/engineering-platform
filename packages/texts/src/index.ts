@@ -18,6 +18,7 @@ export {
 } from './frame.ts';
 export { noticeTexts } from './notices.ts';
 export type { System } from './system.ts';
+export { deleteTexts, graphTexts, pickerTexts } from './graph.ts';
 export { columnTexts, newText, tableTexts, valueTexts } from './tables.ts';
 export {
   createProjectTexts,
