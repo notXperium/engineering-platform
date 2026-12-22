@@ -87,3 +87,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 03:24 AP4: Korrektur-Auftrag Runde 1 (mit Texten zu Speicher und Protokoll, Vorgabenamen, Phasen; L-21), Bau-Agent fortgesetzt
 - 22.12. 03:32 AP7 in zwei Aufträge geschnitten (L-22); Entwurf `ap07a-auftrag.md`; Architektur: Kanal für die Schale, `window.json`; `eslint-plugin-react-hooks` in `07-pakete.md`
 - 22.12. 03:32 AP5: Runde 1 fertig gemeldet (`efb1b80`; Bau-Agent insgesamt 761.643 Tokens); Eingangskontrolle gestartet
+- 22.12. 03:36 AP5: Eingangskontrolle Runde 1 bestanden (1.245 Tests; `pnpm test` 132,1 s mit zwei Bau-Agenten daneben); zwei volle Läufe grün; Prüf-Agent für die Nachprüfung fortgesetzt
