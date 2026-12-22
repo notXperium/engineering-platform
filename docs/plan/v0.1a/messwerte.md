@@ -58,3 +58,7 @@ Dauer eines vollen `pnpm test` auf dem Prüfstand, allein und in einer Besetzung
 | 22.12. | `af0dc69` (4.389 Tests, AP10) | ein Bau-Agent (AP9 Runde 1, wartete auf seinen Lauf) arbeitete daneben | 187,9 s |
 | 22.12. | `200321c` (4.515 Tests, AP9 Runde 1) | ein Prüf-Agent (AP10) arbeitete daneben | 288,0 s |
 | 22.12. | `a285819` (4.515 Tests, Stufen-Zweig mit AP9) | zwei Bau-Agenten (AP8, AP7b, beide am Anfang) und ein Prüf-Agent (AP10) arbeiteten daneben | 167,1 s |
+| 22.12. | `9459846` (4.621 Tests, AP8) | zwei Bau-Agenten (AP10 Runde 1, AP7b) arbeiteten daneben | 254,2 s |
+| 22.12. | `1a5c668` (4.588 Tests, AP7b) | ein Bau-Agent (AP10 Runde 1) und ein Prüf-Agent (AP8) arbeiteten daneben | 194,5 s |
+| 22.12. | `f5507da` (4.660 Tests, AP10 Runde 1) | ein Bau-Agent (AP8 Runde 1) und ein Prüf-Agent (AP7b) arbeiteten daneben | 170,8 s |
+| 22.12. | `422f581` (4.660 Tests, Stufen-Zweig mit AP10) | drei Bau-Agenten (AP7b Runde 1, AP8 Runde 1, AP11) arbeiteten daneben, Last 20 | 332,5 s |
