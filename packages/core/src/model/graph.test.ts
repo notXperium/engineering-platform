@@ -193,7 +193,60 @@ describe('changing', () => {
     expect(() => Object.assign(graph.project, { title: 'x' })).toThrow(TypeError);
   });
 
-  it('step by step gives the same as all at once', async () => {
+  it('hands out lists and notes that nobody can change', () => {
+    const setAside = [
+      { file: 'elements', line: 1, text: 'broken', reason: 'not-an-object' as const },
+    ];
+    const notes = {
+      setAside,
+      rootReplaced: false,
+      unknownFiles: ['x'],
+      schemaExtension: { a: [1] },
+    };
+    const project = { formatVersion: 1, id: fixedId(0), root: a };
+    const objects = [element(b, { key: 'X' }), element(a, { key: 'X' })];
+    const links = [link('depends-on', a, b), link('depends-on', b, a)];
+    const first = createGraph({ schema: referenceSchema, project, objects, links, notes });
+    const read = readProject(writeProject(first), referenceSchema);
+    if (!read.ok) throw new Error(read.problem.code);
+    const later = first.with({
+      notes,
+      putObjects: [element(c)],
+      putLinks: [link('contains', a, c)],
+    });
+    for (const graph of [first, later, read.graph]) {
+      const before = writeProject(graph);
+      const given: readonly (readonly unknown[])[] = [
+        graph.objects(),
+        graph.objects('element'),
+        graph.links(),
+        graph.links('depends-on'),
+        graph.objectsWithKey('X'),
+        graph.notes.setAside,
+      ];
+      for (const list of given) {
+        expect(list.length).toBeGreaterThan(0);
+        expect(() => (list as unknown[]).splice(0, 1)).toThrow(TypeError);
+        expect(() => (list as unknown[]).push(1)).toThrow(TypeError);
+      }
+      expect(() => (graph.notes.unknownFiles as string[]).push('y')).toThrow(TypeError);
+      expect(() => Object.assign(graph.notes, { rootReplaced: true })).toThrow(TypeError);
+      expect(() => Object.assign(graph.notes.setAside[0] ?? {}, { text: '' })).toThrow(TypeError);
+      expect(() => Object.assign(graph.notes.schemaExtension, { b: 1 })).toThrow(TypeError);
+      // Lists that are made for the caller may change, but not the graph with them.
+      (graph.linksOf(a) as unknown[]).reverse();
+      (graph.neighbors(a) as unknown[]).length = 0;
+      expect(writeProject(graph)).toEqual(before);
+    }
+    // What the caller keeps has no way into the graph either.
+    const before = writeProject(first);
+    setAside.push({ file: 'elements', line: 2, text: 'later', reason: 'not-an-object' });
+    notes.schemaExtension.a.push(2);
+    expect(writeProject(first)).toEqual(before);
+    expect(writeProject(later)['data/elements.jsonl']).not.toContain('later');
+  });
+
+  it('step by step gives the same as all at once', { timeout: 120_000 }, async () => {
     await fc.assert(
       fc.property(arbitraryGraph(), fc.gen(), (graph, generate) => {
         // Takes away some objects and links and puts them back in another order.

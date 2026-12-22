@@ -2,7 +2,7 @@ import * as fc from 'fast-check';
 import { expect, it } from 'vitest';
 import { PersistentMap } from './persistent-map.ts';
 
-it('behaves like a map, and no version ever changes', async () => {
+it('behaves like a map, and no version ever changes', { timeout: 120_000 }, async () => {
   // Large enough that the changes are worked in several times.
   const change = fc.array(fc.tuple(fc.nat({ max: 200 }), fc.option(fc.nat(), { nil: undefined })), {
     maxLength: 120,

@@ -82,12 +82,14 @@ export {
   type SchemaProblem,
   type TypeDef,
 } from './schema.ts';
+export { referencesTo, type Reference } from './references.ts';
 export {
   fieldOf,
   linkViolations,
   newViolations,
   objectViolations,
   projectViolations,
+  type FieldPath,
   type Violation,
   type ViolationCode,
 } from './violation.ts';

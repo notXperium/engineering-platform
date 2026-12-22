@@ -101,6 +101,65 @@ describe('a line that is no JSON object with a valid id and a type of its file',
   });
 });
 
+describe('a line that would not come back the same', () => {
+  it.each(['repeated-field', 'number-out-of-reach', 'nested-too-deep'])(
+    '%s: is set aside and reported',
+    (name) => {
+      const opened = open(name);
+      expect(opened.findings).toEqual([damagedLine('elements.jsonl', 3, 'unsupported-value')]);
+      expect(opened.graph.object(id(14))).toBeUndefined();
+      expectKeptAtEnd(opened, elements, 3);
+    },
+  );
+});
+
+it('kept-to-the-letter: a line that is set aside keeps every character before its line end', () => {
+  const { files, findings, graph, written } = open('kept-to-the-letter');
+  expect(findings).toEqual([
+    damagedLine('elements.jsonl', 2, 'foreign-type'),
+    damagedLine('elements.jsonl', 3, 'not-an-object'),
+    damagedLine('elements.jsonl', 5, 'duplicate-id'),
+    damagedLine('elements.jsonl', 6, 'not-an-object'),
+    damagedLine('elements.jsonl', 7, 'not-an-object'),
+  ]);
+  // Spelled out here: spaces at both ends, order of the fields, 1.50, null, a mark, a hard space.
+  const kept = [
+    `  { "type": "gadget",\t"id": "${id(14)}", "b": 1, "a": 1.50 }  \t`,
+    `\t{"id":"${id(15)}","type":"element","title":"Cut off   `,
+    `{"title":"Same id as the board","id":"${board}" , "type":"element","key":"EL-002","x":null} `,
+    `\uFEFF{"id":"${id(16)}","type":"element","key":"EL-006","title":"With a mark"}`,
+    '\u00A0',
+  ];
+  expect(files[elements]?.split('\r\n').filter((line) => kept.includes(line))).toEqual(kept);
+  // The other lines become strict, CR goes with the line end, blank lines go.
+  expect(written[elements]).toBe(
+    [
+      `{"id":"${device}","type":"element","key":"EL-001","title":"Device"}`,
+      `{"id":"${board}","type":"element","key":"EL-002","title":"Board"}`,
+      `{"id":"${sensor}","type":"element","key":"EL-003","title":"Sensor"}`,
+      `{"id":"${housing}","type":"element","key":"EL-004","title":"Case"}`,
+      ...kept,
+      '',
+    ].join('\n'),
+  );
+  expect(graph.objects('element')).toHaveLength(4);
+  const again = readProject(written, referenceSchema);
+  expect(again.ok && writeProject(again.graph)).toEqual(written);
+});
+
+it('a kept line that begins with a mark stays what it is at the start of a file', () => {
+  const files = load('line-not-json');
+  const marked = `\uFEFF${linesOf(files, functions)[0] ?? ''}`;
+  const result = readProject({ ...files, [functions]: `\n${marked}\n` }, referenceSchema);
+  if (!result.ok) throw new Error(result.problem.code);
+  expect(result.graph.notes.setAside).toMatchObject([{}, { line: 2, text: marked }, {}]);
+  const written = writeProject(result.graph);
+  const again = readProject(written, referenceSchema);
+  if (!again.ok) throw new Error(again.problem.code);
+  expect(again.graph.notes.setAside).toMatchObject([{}, { line: 1, text: marked }, {}]);
+  expect(writeProject(again.graph)).toEqual(written);
+});
+
 describe('a field that does not fit the schema', () => {
   const faultyField = (object: string, field: string): Finding => ({
     rule: 'kernel.faulty-field',
@@ -313,6 +372,77 @@ describe('root-line-damaged', () => {
   });
 });
 
+describe('something else with the id of the root element', () => {
+  /** Opens and writes twice more: no second replacement, no further key, the same bytes. */
+  function expectStable(written: ProjectFiles): void {
+    let files = written;
+    for (let round = 0; round < 2; round++) {
+      const again = readProject(files, referenceSchema);
+      if (!again.ok) throw new Error(again.problem.code);
+      expect(again.rootReplacement).toBeUndefined();
+      expect(again.graph.notes.rootReplaced).toBe(false);
+      files = writeProject(again.graph);
+      expect(files).toEqual(written);
+    }
+  }
+
+  it('root-id-in-two-files: the line of the element counts', () => {
+    const { files, graph, findings, written, rootReplacement } = open('root-id-in-two-files');
+    expect(findings).toEqual([damagedLine('functions.jsonl', 2, 'id-in-two-files')]);
+    expect(rootReplacement).toBeUndefined();
+    expect(graph.object(device)).toMatchObject({ key: 'EL-001', title: 'Device' });
+    expect(graph.links()).toHaveLength(5);
+    expect(written).toEqual(files);
+    expectStable(written);
+  });
+
+  it('root-id-elsewhere: the replacement is made once and counts from then on', () => {
+    const { files, graph, findings, written, rootReplacement } = open('root-id-elsewhere');
+    expect(findings).toMatchObject([
+      { rule: 'kernel.root-replaced', objects: [device] },
+      damagedLine('functions.jsonl', 2, 'id-in-two-files'),
+    ]);
+    expect(rootReplacement?.object).toMatchObject({ key: 'EL-005', title: 'Broken sample' });
+    expect(graph.links()).toHaveLength(5);
+    expect(written[functions]).toBe(files[functions]);
+    expectStable(written);
+  });
+
+  it('root-id-on-link: the line of the element counts', () => {
+    const { files, graph, findings, written, rootReplacement } = open('root-id-on-link');
+    expect(findings).toEqual([damagedLine('links.jsonl', 6, 'id-in-two-files')]);
+    expect(rootReplacement).toBeUndefined();
+    expect(graph.object(device)).toMatchObject({ key: 'EL-001', title: 'Device' });
+    expect(graph.links()).toHaveLength(5);
+    expect(written).toEqual(files);
+    expectStable(written);
+  });
+
+  it('a second line in the same file: the first one counts', () => {
+    const files = load('root-id-in-two-files');
+    const second = `{"id":"${device}","type":"element","key":"EL-009","title":"Second"}`;
+    const twice = { ...files, [elements]: `${files[elements] ?? ''}${second}\n` };
+    const result = readProject(twice, referenceSchema);
+    if (!result.ok) throw new Error(result.problem.code);
+    expect(result.graph.object(device)?.title).toBe('Device');
+    expect(result.findings).toEqual([
+      damagedLine('elements.jsonl', 5, 'duplicate-id'),
+      damagedLine('functions.jsonl', 2, 'id-in-two-files'),
+    ]);
+    expect(writeProject(result.graph)).toEqual(twice);
+    expectStable(twice);
+  });
+
+  it('a damaged line of the root and a link with its id', () => {
+    const files = load('root-id-on-link');
+    const damaged = (files[elements] ?? '').replace('"title":"Device"', '"title":"Dev');
+    const result = readProject({ ...files, [elements]: damaged }, referenceSchema);
+    if (!result.ok) throw new Error(result.problem.code);
+    expect(result.rootReplacement?.object).toMatchObject({ key: 'EL-005' });
+    expectStable(writeProject(result.graph));
+  });
+});
+
 it('duplicate-key: both objects are loaded, one warning names them', () => {
   const { graph, findings, files, written } = open('duplicate-key');
   expect(findings).toEqual([
@@ -372,6 +502,17 @@ describe('a project that does not open', () => {
     const project = JSON.parse(files['project.json'] ?? '') as object;
     const changed = { ...files, 'project.json': JSON.stringify({ ...project, ...change }) };
     expect(readProject(changed, referenceSchema)).toMatchObject({ ok: false, problem: { code } });
+  });
+
+  it.each(['project.json', 'schema.json'])('%s holds something that would get lost', (file) => {
+    const files = load('dangling-link');
+    for (const field of ['"x":1,"x":2', '"x":[{"y":1,"\\u0079":2}]', '"x":9007199254740993.0']) {
+      const comma = files[file] === '{}\n' ? '' : ',';
+      const changed = { ...files, [file]: (files[file] ?? '').replace('{', `{${field}${comma}`) };
+      expect(readProject(changed, referenceSchema)).toMatchObject({
+        problem: { code: 'unreadable-file', file },
+      });
+    }
   });
 
   it.each(['project.json', 'schema.json'])('%s is missing or damaged', (file) => {

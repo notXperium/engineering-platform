@@ -28,6 +28,7 @@ import {
   normalizeUnknown,
 } from './normal-form.ts';
 import {
+  BYTE_ORDER_MARK,
   dataFileName,
   dataFilePath,
   PROJECT_FILE,
@@ -93,6 +94,7 @@ export function readProject(files: ProjectFiles, schema: Schema): ReadResult {
   if (!extension.ok) return extension;
 
   const sorter = new Sorter(files, schema, project);
+  sorter.setAsideRootImpostors();
   sorter.setAsideRepeatedIds();
   const rootReplacement = sorter.replaceRoot();
   sorter.setAsideBrokenLinks();
@@ -151,8 +153,9 @@ function unknownFiles(files: ProjectFiles, schema: Schema): readonly string[] {
     .sort(compareText);
 }
 
+/** Only at the start of a file, and only one: anything else is content. */
 function withoutMark(text: string): string {
-  return text.replace(/^\uFEFF+/, '');
+  return text.startsWith(BYTE_ORDER_MARK) ? text.slice(BYTE_ORDER_MARK.length) : text;
 }
 
 interface Line {
@@ -211,6 +214,24 @@ class Sorter {
     return this.#setAside.sort((a, b) => compareText(a.file, b.file) || a.line - b.line);
   }
 
+  /**
+   * The first element line with the id of the root counts, whatever else
+   * carries this id. So a replacement that was written once stays the root.
+   */
+  setAsideRootImpostors(): void {
+    const { root } = this.project;
+    const first = this.#objectRows.find(
+      ({ record }) => record.id === root && record.type === ROOT_TYPE,
+    );
+    const isNoImpostor = (row: Row<ModelObject | Link>): boolean => {
+      if (row.record.id !== root || row === first) return true;
+      this.#put(row, row.record.type === ROOT_TYPE ? 'duplicate-id' : 'id-in-two-files');
+      return false;
+    };
+    this.#objectRows = this.#objectRows.filter(isNoImpostor);
+    this.#linkRows = this.#linkRows.filter(isNoImpostor);
+  }
+
   /** In one file the first line counts; in two files neither does. */
   setAsideRepeatedIds(): void {
     const filesOfId = new Map<Id, Set<string>>();
@@ -238,14 +259,6 @@ class Sorter {
    */
   replaceRoot(): RootReplacement | undefined {
     const { root } = this.project;
-    const isRoot = (row: Row<ModelObject | Link>): boolean =>
-      row.record.id === root && row.record.type !== ROOT_TYPE;
-    // Whatever else carries the id of the root would share it with the replacement.
-    for (const row of [...this.#objectRows, ...this.#linkRows].filter(isRoot)) {
-      this.#put(row, 'id-in-two-files');
-    }
-    this.#objectRows = this.#objectRows.filter((row) => !isRoot(row));
-    this.#linkRows = this.#linkRows.filter((row) => !isRoot(row));
     for (const { record } of this.#objectRows) this.objects.set(record.id, record);
     if (this.objects.has(root)) return undefined;
 
@@ -318,10 +331,13 @@ function append(lists: Map<Id, Link[]>, id: Id, link: Link): void {
   else lists.set(id, [link]);
 }
 
-/** Accepts byte order marks, CRLF and blank lines. The number counts every line. */
+/**
+ * Accepts CRLF, blank lines and a byte order mark at the start of the file.
+ * CR belongs to the end of a line. The number counts every line.
+ */
 function linesOf(file: string, content: string): Line[] {
-  return content
+  return withoutMark(content)
     .split('\n')
-    .map((text, index) => ({ file, line: index + 1, text: withoutMark(text).replace(/\r+$/, '') }))
-    .filter(({ text }) => text.trim() !== '');
+    .map((text, index) => ({ file, line: index + 1, text: text.replace(/\r+$/, '') }))
+    .filter(({ text }) => !/^[ \t\r]*$/.test(text));
 }

@@ -3,7 +3,12 @@
 
 import type { Id } from './identifiers.ts';
 import { compareText, type JsonObject } from './json.ts';
-import { normalizeLink, normalizeObject, normalizeProject } from './normal-form.ts';
+import {
+  normalizeLink,
+  normalizeObject,
+  normalizeProject,
+  normalizeUnknown,
+} from './normal-form.ts';
 import { PersistentMap } from './persistent-map.ts';
 import { keyOf, type Link, type ModelObject, type Project } from './record.ts';
 import type { Schema } from './schema.ts';
@@ -119,6 +124,16 @@ export const noNotes: LoadNotes = {
   schemaExtension: {},
 };
 
+/** A copy that neither the caller nor a reader of the graph can change. */
+function frozenNotes(notes: LoadNotes): LoadNotes {
+  return Object.freeze({
+    setAside: Object.freeze(notes.setAside.map((line) => Object.freeze({ ...line }))),
+    rootReplaced: notes.rootReplaced,
+    unknownFiles: Object.freeze([...notes.unknownFiles]),
+    schemaExtension: normalizeUnknown(notes.schemaExtension),
+  });
+}
+
 export function createGraph(content: GraphContent): Graph {
   const { schema, objects = [], links = [], notes = noNotes } = content;
   return emptyGraph(schema, normalizeProject(content.project), notes).with({
@@ -137,7 +152,7 @@ function emptyGraph(schema: Schema, project: Project, notes: LoadNotes): ModelGr
   return new ModelGraph({
     schema,
     project,
-    notes,
+    notes: frozenNotes(notes),
     objectsById: PersistentMap.empty(),
     linksById: PersistentMap.empty(),
     objectLists: PersistentMap.empty(),
@@ -291,7 +306,7 @@ class ModelGraph implements Graph {
     return new ModelGraph({
       schema: state.schema,
       project: change.project ?? state.project,
-      notes: change.notes ?? state.notes,
+      notes: change.notes ? frozenNotes(change.notes) : state.notes,
       objectsById: objects.byId,
       objectLists: objects.lists,
       linksById: links.byId,
@@ -334,7 +349,7 @@ function replace<T extends { readonly id: Id }>(
     if (record) for (const name of listsOf(record)) insertSorted(draft(name), record);
   }
   const listChanges = new Map(
-    [...drafts].map(([name, list]) => [name, list.length > 0 ? list : undefined]),
+    [...drafts].map(([name, list]) => [name, list.length > 0 ? Object.freeze(list) : undefined]),
   );
   return { byId: byIdBefore.with(changed), lists: listsBefore.with(listChanges) };
 }

@@ -9,7 +9,7 @@ import {
   type OpenProblem,
   type ProjectFiles,
 } from '../model/index.ts';
-import { jsonTokens } from '../model/json.ts';
+import { isKey, jsonTokens } from '../model/json.ts';
 
 /**
  * Turns the files of version `from` into files of version `from + 1`. It gives
@@ -98,15 +98,16 @@ function withFormatVersion(project: string, version: number): string {
   let isValueNext = false;
   let result = '';
   let copied = 0;
-  for (const { text, index } of jsonTokens(project)) {
+  for (const token of jsonTokens(project)) {
+    const { text, index } = token;
     if (isValueNext && /^-?\d/.test(text)) {
       result += project.slice(copied, index) + String(version);
       copied = index + text.length;
     }
     if (text === '{' || text === '[') depth++;
     if (text === '}' || text === ']') depth--;
-    const isKey = text.startsWith('"') && /^\s*:/.test(project.slice(index + text.length));
-    isValueNext = depth === 1 && isKey && JSON.parse(text) === 'formatVersion';
+    const isFieldName = text.startsWith('"') && isKey(project, token);
+    isValueNext = depth === 1 && isFieldName && JSON.parse(text) === 'formatVersion';
   }
   return result + project.slice(copied);
 }

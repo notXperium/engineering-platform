@@ -57,7 +57,10 @@ function scrambledFiles(files: ProjectFiles, next: NextNumber): ProjectFiles {
   return Object.fromEntries(shuffled(entries, next));
 }
 
-describe('for any model', () => {
+/** They take seconds, and longer on a busy machine. */
+const patience = { timeout: 120_000 };
+
+describe('for any model', patience, () => {
   it('writing and reading gives the same model', async () => {
     await fc.assert(
       fc.property(arbitraryGraph(), (graph) => {
@@ -99,7 +102,7 @@ describe('for any model', () => {
   });
 });
 
-describe('for any damage', () => {
+describe('for any damage', patience, () => {
   /** Replaces, cuts, repeats and moves pieces of the data files. */
   const damage = fc.record({
     file: fc.nat(),

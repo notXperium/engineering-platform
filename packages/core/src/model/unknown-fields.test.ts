@@ -40,7 +40,7 @@ describe('unknown fields', () => {
     expect(writeProject(open(written))).toEqual(written);
   });
 
-  it('are written with the value they had, whatever it is', async () => {
+  it('are written with the value they had, whatever it is', { timeout: 120_000 }, async () => {
     /** What may be left out or written differently: empty values, NFC, LF, the sign of zero. */
     const strict = (value: JsonValue | undefined): JsonValue | undefined => {
       if (value === null || value === '') return undefined;

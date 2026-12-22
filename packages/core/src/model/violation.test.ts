@@ -329,6 +329,40 @@ describe('comparing before and after', () => {
     expect(short(newViolations([], at(0)))).toEqual(['props.quantity too-small 0']);
   });
 
+  it('does not take a violation for new that only moved within its list', () => {
+    const elementWith = (disciplines: JsonValue): readonly Violation[] => {
+      const object = {
+        id: root,
+        type: 'element',
+        key: 'EL-001',
+        title: 'E',
+        props: { disciplines },
+      };
+      const changed = graph.with({ putObjects: [object] });
+      return changed.objects('element').flatMap((found) => objectViolations(changed, found));
+    };
+    const old = elementWith(['zzz']);
+    expect(newViolations(old, elementWith(['zzz', 'electronics']))).toEqual([]);
+    expect(short(newViolations(old, elementWith(['zzz', 'electronics', 'yyy'])))).toEqual([
+      'props.disciplines.1 unknown-choice "yyy"',
+    ]);
+
+    const table = (...widths: number[]): readonly Violation[] => {
+      const columns = widths.map((width) => ({ field: 'title', width }));
+      const view = { id: fixedId(9), type: 'view', title: 'V', props: { kind: 'table', columns } };
+      const changed = graph.with({ putObjects: [view] });
+      return changed.objects('view').flatMap((found) => objectViolations(changed, found));
+    };
+    expect(newViolations(table(5, 0), table(0, 5, 5))).toEqual([]);
+    // Once more the same is one more than before.
+    expect(short(newViolations(table(5, 0), table(0, 5, 0)))).toEqual([
+      'props.columns.2.width too-small 0',
+    ]);
+    // A key that looks like a position is none.
+    const nodes = (key: string): Violation => ({ path: ['props', 'nodes', key], code: 'required' });
+    expect(newViolations([nodes('1')], [nodes('2')])).toEqual([nodes('2')]);
+  });
+
   it('names the field as the user sees it', () => {
     const fields = [['title'], ['props', 'metrics', 'mass', 'unit'], ['props'], ['variants', '0']];
     expect(fields.map((path) => fieldOf({ path, code: 'required' }))).toEqual([

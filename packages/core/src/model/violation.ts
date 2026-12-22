@@ -41,9 +41,11 @@ export type ViolationCode =
   /** The same, for the key of an entry, such as the position of a node in a view. */
   | 'missing-object-of-entry';
 
+/** Names, and numbers for positions in lists: ["props", "columns", 0, "width"]. */
+export type FieldPath = readonly (string | number)[];
+
 export interface Violation {
-  /** Names and positions from the record down to the value: ["props", "columns", "0", "width"]. */
-  readonly path: readonly string[];
+  readonly path: FieldPath;
   readonly code: ViolationCode;
   /** What stands there now. */
   readonly value?: JsonValue;
@@ -102,7 +104,7 @@ export function projectViolations(project: Project): readonly Violation[] {
     for (const [index, phase] of project.phases.entries()) {
       const id = isJsonObject(phase) ? ownValue(phase, 'id') : undefined;
       if (typeof id === 'string' && !/^[a-z0-9]+(-[a-z0-9]+)*$/.test(id)) {
-        check.report(['phases', String(index), 'id'], 'wrong-form', id);
+        check.report(['phases', index, 'id'], 'wrong-form', id);
       }
     }
   }
@@ -112,15 +114,27 @@ export function projectViolations(project: Project): readonly Violation[] {
   return check.violations;
 }
 
-/** Violations in `after` that were not there in `before`: same place, same kind, same value. */
+/**
+ * Violations in `after` that were not there in `before`: same place, same
+ * kind, same value. In a list the position does not matter, only how often.
+ */
 export function newViolations(
   before: readonly Violation[],
   after: readonly Violation[],
 ): readonly Violation[] {
-  const identity = ({ path, code, value }: Violation): string =>
-    compactJson([path, code, value === undefined ? [] : [value]]);
-  const known = new Set(before.map(identity));
-  return after.filter((violation) => !known.has(identity(violation)));
+  const identity = ({ path, code, value }: Violation): string => {
+    const place = path.map((step) => (typeof step === 'number' ? 0 : step));
+    return compactJson([place, code, value === undefined ? [] : [value]]);
+  };
+  const known = new Map<string, number>();
+  for (const violation of before) {
+    known.set(identity(violation), (known.get(identity(violation)) ?? 0) + 1);
+  }
+  return after.filter((violation) => {
+    const left = known.get(identity(violation)) ?? 0;
+    known.set(identity(violation), left - 1);
+    return left <= 0;
+  });
 }
 
 /** The field a violation belongs to, as the user sees fields: "title", "props.metrics". */
@@ -160,15 +174,15 @@ class Check {
     this.#project = project;
   }
 
-  report(path: readonly string[], code: ViolationCode, value?: JsonValue): void {
+  report(path: FieldPath, code: ViolationCode, value?: JsonValue): void {
     this.violations.push(value === undefined ? { path, code } : { path, code, value });
   }
 
-  notAllowed(path: readonly string[], value: JsonValue | undefined): void {
+  notAllowed(path: FieldPath, value: JsonValue | undefined): void {
     if (value !== undefined) this.report(path, 'not-allowed', value);
   }
 
-  field(path: readonly string[], value: JsonValue | undefined, def: PropDef): void {
+  field(path: FieldPath, value: JsonValue | undefined, def: PropDef): void {
     if (value !== undefined) this.value(path, value, def);
     else if (def.required === true) this.report(path, 'required');
   }
@@ -189,13 +203,13 @@ class Check {
     this.fields(['props'], props ?? {}, defs);
   }
 
-  fields(path: readonly string[], object: JsonObject, defs: PropDefs): void {
+  fields(path: FieldPath, object: JsonObject, defs: PropDefs): void {
     for (const [name, def] of Object.entries(defs)) {
       this.field([...path, name], ownValue(object, name), def);
     }
   }
 
-  value(path: readonly string[], value: JsonValue, def: PropDef): void {
+  value(path: FieldPath, value: JsonValue, def: PropDef): void {
     const wrongType = (): void => this.report(path, 'wrong-type', value);
     switch (def.type) {
       case 'string':
@@ -241,7 +255,7 @@ class Check {
       case 'list':
         if (!isJsonList(value)) return wrongType();
         for (const [index, item] of value.entries()) {
-          this.value([...path, String(index)], item, def.of);
+          this.value([...path, index], item, def.of);
         }
         return;
       case 'map':
@@ -257,7 +271,7 @@ class Check {
   }
 
   entry(
-    path: readonly string[],
+    path: FieldPath,
     key: string,
     value: JsonValue | undefined,
     def: PropDef & { type: 'map' },
@@ -277,7 +291,7 @@ class Check {
     this.value(path, value, def.of);
   }
 
-  quantity(path: readonly string[], value: JsonValue, metric: MetricDef | undefined): void {
+  quantity(path: FieldPath, value: JsonValue, metric: MetricDef | undefined): void {
     if (!isJsonObject(value)) return this.report(path, 'wrong-type', value);
     this.fields(path, value, {
       unit: { type: 'string', required: true },
@@ -294,7 +308,7 @@ class Check {
     if (!fits) this.report([...path, 'unit'], 'wrong-unit', unit);
   }
 
-  unknownSubfields(path: readonly string[], object: JsonObject, known: readonly string[]): void {
+  unknownSubfields(path: FieldPath, object: JsonObject, known: readonly string[]): void {
     for (const [name, value] of Object.entries(object)) {
       if (!known.includes(name)) this.report([...path, name], 'unknown-subfield', value);
     }
