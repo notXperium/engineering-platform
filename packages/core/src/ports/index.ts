@@ -15,5 +15,6 @@ export type {
   ProjectStore,
   StoreProblem,
   StoreResult,
+  UnexpectedProblem,
   Unsubscribe,
 } from './project-store.ts';

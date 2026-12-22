@@ -1,8 +1,10 @@
 // What the files and folders of real computers look like: names with accents,
 // long paths, files other programs have written.
 
-import { stat, utimes } from 'node:fs/promises';
+import { execFile } from 'node:child_process';
+import { open, stat, utimes } from 'node:fs/promises';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import {
   createGraph,
   dataFilePath,
@@ -134,6 +136,33 @@ describe('damaged lines', ON_REAL_DISK, () => {
     const [entry] = await store.list();
     expect(entry?.problem?.code).toBe('unreadable-file');
     expect(await nodeDisk.read(path.join(root, 'project.json'))).toEqual(project);
+  });
+});
+
+describe('a file that is too large to be read', ON_REAL_DISK, () => {
+  /** More than Node reads in one piece. It is thinly filled, so it takes no room on the disk. */
+  async function putHugeFile(file: string): Promise<void> {
+    await nodeDisk.write(file, new Uint8Array());
+    if (process.platform === 'win32') {
+      await promisify(execFile)('fsutil', ['sparse', 'setflag', file]);
+    }
+    const opened = await open(file, 'r+');
+    await opened.truncate(2 ** 31);
+    await opened.close();
+  }
+
+  it('makes its project impossible to open, and no other', async () => {
+    const { store, root, id, data } = await lay(loadEdgeCases());
+    const other = valueOf(await store.create({ files: loadSampleProject() }));
+    await store.close(other);
+    await putHugeFile(path.join(root, 'data', 'tasks.jsonl'));
+    const problem = { code: 'disk-failed', system: 'ERR_FS_FILE_TOO_LARGE' };
+    const entries = await startStore(data).list();
+    expect(entries.find((entry) => entry.id === id)).toMatchObject({ problem });
+    expect(entries.find((entry) => entry.id === other.projectId)).toMatchObject({
+      objectCount: 60,
+    });
+    expect(await store.open(id)).toMatchObject({ ok: false, problem });
   });
 });
 

@@ -30,6 +30,8 @@ interface RemainingWork {
   readonly remove: readonly string[];
   /** The ".next" files of these belong to no write that counts. */
   readonly discard: readonly string[];
+  /** Where names change, or have been changed already without being forced to the disk. */
+  readonly folders: readonly string[];
   readonly hasPendingFile: boolean;
 }
 
@@ -60,20 +62,20 @@ export async function writeFiles(disk: Disk, root: string, changes: FileChanges)
   await disk.syncFolder(root);
 
   const remove = Object.keys(removed).sort();
-  await finishWrite(disk, root, { swap, remove, discard: [], hasPendingFile: true });
+  const changing = foldersOf([...swap, ...remove]);
+  const work = { swap, remove, discard: [], folders: changing, hasPendingFile: true };
+  await finishWrite(disk, root, work);
 }
 
 /** Steps 3 and 4. They can be interrupted and started again as often as needed. */
 async function finishWrite(disk: Disk, root: string, work: RemainingWork): Promise<void> {
-  const { swap, remove, discard, hasPendingFile } = work;
+  const { swap, remove, discard, folders, hasPendingFile } = work;
   for (const name of swap) {
     await disk.rename(placeOf(root, name) + NEXT, placeOf(root, name));
   }
   for (const name of remove) await disk.remove(placeOf(root, name));
   if (hasPendingFile) {
-    for (const folder of foldersOf([PENDING_FILE, ...swap, ...remove])) {
-      await disk.syncFolder(placeOf(root, folder));
-    }
+    for (const folder of folders) await disk.syncFolder(placeOf(root, folder));
   }
   for (const name of discard) await disk.remove(placeOf(root, name) + NEXT);
   if (hasPendingFile) {
@@ -92,7 +94,7 @@ export interface FileState {
 
 /** Changes nothing. */
 export async function findState(disk: Disk, root: string): Promise<FileState> {
-  const { names, waiting } = await findFiles(disk, root);
+  const { names, waiting, folders } = await findFiles(disk, root);
   const pendingFile = await disk.read(placeOf(root, PENDING_FILE));
   const pending = parseRecord(pendingFile);
   const files = new Map(Object.entries(recordOf(pending['files'])));
@@ -119,11 +121,17 @@ export async function findState(disk: Disk, root: string): Promise<FileState> {
     (isPart ? swap : discard).push(name);
     if (isPart) places.set(name, file);
   }
-  return { places, work: { swap, remove, discard, hasPendingFile: pendingFile !== undefined } };
+  // Some files can have got their place before the interruption. Nothing tells which, so all
+  // folders are forced to the disk before "pending.json" goes.
+  const hasPendingFile = pendingFile !== undefined;
+  return { places, work: { swap, remove, discard, folders, hasPendingFile } };
 }
 
 /** Finishes an interrupted write, or clears away what it left before it counted. */
 export async function settle(disk: Disk, root: string): Promise<void> {
   const { work } = await findState(disk, root);
+  // The interruption can have come before the name "pending.json" was safe on the disk. If it
+  // got lost after the first file has its new place, old and new files would be mixed.
+  if (work.hasPendingFile) await disk.syncFolder(root);
   await finishWrite(disk, root, work);
 }

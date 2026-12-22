@@ -6,10 +6,15 @@
 // text never contains a lone surrogate, so the pair is unmistakable. And JSON
 // allows no bare NUL: the core sets the line aside and keeps it as it is.
 
+import { constants } from 'node:buffer';
+
 const strict = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true });
 const LINE_FEED = 0x0a;
 
 export function decodeText(bytes: Uint8Array): string {
+  if (bytes.length > constants.MAX_STRING_LENGTH) {
+    throw Object.assign(new Error('ERR_STRING_TOO_LONG'), { code: 'ERR_STRING_TOO_LONG' });
+  }
   const text = decodeStrictly(bytes);
   if (text !== undefined) return text;
   const lines: string[] = [];

@@ -37,12 +37,13 @@ export interface Disk {
 }
 
 /**
- * The code of the system, such as "ENOSPC"; undefined if the error is none of
- * the system. Its message is never passed on: it names the folders of the user.
+ * The code of the system or of Node, such as "ENOSPC"; undefined if the error
+ * is a mistake in the program. The message is never passed on: it names the
+ * folders of the user.
  */
 export function systemCode(error: unknown): string | undefined {
   const code = error instanceof Error && 'code' in error ? error.code : undefined;
-  return typeof code === 'string' && !code.startsWith('ERR_') ? code : undefined;
+  return typeof code === 'string' ? code : undefined;
 }
 
 /** With all the folders above it. Their names survive a power failure. */
@@ -58,6 +59,16 @@ export async function makeFolders(disk: Disk, folder: string): Promise<void> {
     isNew = await disk.makeFolder(folder);
   }
   if (isNew) await disk.syncFolder(above);
+}
+
+/**
+ * Forces the names in a folder to the disk, and those of the folder itself and
+ * of so many above it. An application that crashed can have made them without
+ * getting as far as that.
+ */
+export async function forceNames(disk: Disk, folder: string, above: number): Promise<void> {
+  await disk.syncFolder(folder);
+  if (above > 0) await forceNames(disk, path.dirname(folder), above - 1);
 }
 
 /** A single file that is either old or new, also after a power failure. */

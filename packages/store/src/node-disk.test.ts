@@ -1,9 +1,10 @@
 import { constants, readdirSync, readFileSync } from 'node:fs';
-import { open } from 'node:fs/promises';
+import { open, stat, type FileHandle } from 'node:fs/promises';
 import path from 'node:path';
+import { describeDiskContract } from '@platform/testing/disk-contract';
 import { describeOn } from '@platform/testing/systems';
 import { ON_REAL_DISK, temporaryFolders } from '@platform/testing/temporary-folder';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { makeFolders, patientDisk } from './disk.ts';
 import { nodeDisk } from './node-disk.ts';
 
@@ -21,7 +22,42 @@ it('is the only part of the store that reaches the file system', () => {
   expect(reaching).toEqual(['node-disk.ts', 'processes.ts']);
 });
 
+describeDiskContract(
+  'of this computer',
+  async () => ({ disk: nodeDisk, folder: await newFolder() }),
+  ON_REAL_DISK,
+);
+
+/** Notes every file and folder for which the system has carried out "sync" without a failure. */
+async function noteForced(action: () => Promise<void>): Promise<bigint[]> {
+  const some = await open(import.meta.filename, 'r');
+  // All handles have it in common.
+  const handles = Object.getPrototypeOf(some) as { sync: (this: FileHandle) => Promise<void> };
+  await some.close();
+  const forced: bigint[] = [];
+  const { sync } = handles;
+  const spy = vi.spyOn(handles, 'sync').mockImplementation(async function (this: FileHandle) {
+    await sync.call(this);
+    forced.push((await this.stat({ bigint: true })).ino);
+  });
+  try {
+    await action();
+  } finally {
+    spy.mockRestore();
+  }
+  return forced;
+}
+
 describe('the disk of this computer', ON_REAL_DISK, () => {
+  it('has the system force exactly the file or folder that is meant, and that succeeds', async () => {
+    const folder = await newFolder();
+    const file = path.join(folder, 'a file');
+    await nodeDisk.write(file, Buffer.from('x'));
+    const numberOf = async (name: string) => (await stat(name, { bigint: true })).ino;
+    expect(await noteForced(() => nodeDisk.syncFile(file))).toEqual([await numberOf(file)]);
+    expect(await noteForced(() => nodeDisk.syncFolder(folder))).toEqual([await numberOf(folder)]);
+  });
+
   it('forces files and folders to the disk without complaint', async () => {
     const folder = await newFolder();
     const file = path.join(folder, 'a file');

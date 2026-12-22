@@ -1,5 +1,6 @@
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { describeDiskContract } from './disk-contract.ts';
 import { interruptDisk } from './interrupted-disk.ts';
 import { MemoryDisk } from './memory-disk.ts';
 
@@ -23,6 +24,8 @@ async function possible(disk: MemoryDisk): Promise<(string | undefined)[]> {
   }
   return [...found].sort();
 }
+
+describeDiskContract('in memory', async () => ({ disk: await newDisk(), folder }));
 
 describe('a power failure in memory', () => {
   it('can take away what was not forced to the disk', async () => {

@@ -1,3 +1,4 @@
+import { constants } from 'node:buffer';
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { decodeText, encodeText } from './utf8.ts';
@@ -9,6 +10,12 @@ describe('data files as text', () => {
     const sample = '\uFEFF{"a":"Größe – ½ 🙂"}\r\n\u0000 Größe\n';
     expect(decodeText(text(sample))).toBe(sample);
     expect(encodeText(sample)).toEqual(Buffer.from(sample));
+  });
+
+  it('refuses at once what would not fit into a text', () => {
+    // Nothing is written into these bytes, so they take no memory.
+    const bytes = new Uint8Array(constants.MAX_STRING_LENGTH + 1);
+    expect(() => decodeText(bytes)).toThrow('ERR_STRING_TOO_LONG');
   });
 
   it('marks bytes that are no UTF-8, and nothing else', () => {

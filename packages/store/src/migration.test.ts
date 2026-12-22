@@ -133,6 +133,40 @@ describe('a project of an older format', () => {
     valueOf(await start().open(id));
   });
 
+  it('gets one copy, however often it is tried', async () => {
+    const { disk, start, add } = begin();
+    const id = await add(loadEdgeCases());
+    const store = start(sampleFormat([failingStep]));
+    const kept = async (): Promise<number> => (await store.list())[0]?.backups.length ?? 0;
+    const first = await store.open(id);
+    expect(first).toMatchObject({ problem: { backupId: '2027-01-05T09-00-00Z-migration' } });
+    for (let time = 0; time < 3; time++) expect(await store.open(id)).toEqual(first);
+    expect(await kept()).toBe(1);
+
+    // Another state gets its own copy.
+    const root = path.join(memoryFolder, 'projects', 'grenzfalle-000000', '.platform');
+    await disk.remove(path.join(root, notes));
+    expect(await store.open(id)).toMatchObject({
+      problem: { backupId: '2027-01-05T09-00-00Z-migration-2' },
+    });
+    expect(await store.open(id)).toMatchObject({
+      problem: { backupId: '2027-01-05T09-00-00Z-migration-2' },
+    });
+    expect(await kept()).toBe(2);
+  });
+
+  it('never leaves its folder, whatever names a step makes up', async () => {
+    const { disk, start, add } = begin();
+    const id = await add(loadEdgeCases());
+    const before = await allFiles(disk, path.join(memoryFolder, 'projects'));
+    const step: MigrationStep = {
+      from: 1,
+      migrate: (files) => ({ ...sampleMigration.migrate(files), '../../outside.jsonl': '{}' }),
+    };
+    expect((await start(sampleFormat([step])).open(id)).ok).toBe(false);
+    expect(await allFiles(disk, path.join(memoryFolder, 'projects'))).toEqual(before);
+  });
+
   it('is not touched if the backup fails', async () => {
     const { disk, start, add } = begin();
     const id = await add(loadEdgeCases());

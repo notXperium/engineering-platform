@@ -24,14 +24,14 @@ import {
   writeNewFolder,
 } from './backups.ts';
 import { contentOf, type Content } from './content.ts';
-import { patientDisk, replaceFile, type Disk, type Pause } from './disk.ts';
+import { forceNames, patientDisk, replaceFile, type Disk, type Pause } from './disk.ts';
 import type { ProjectFormat } from './format.ts';
 import { jsonFile, parseRecord } from './json.ts';
 import { isLocked, takeLock, type Lock, type LockContext } from './lock.ts';
-import { LOCAL_FOLDER, MODEL_FOLDER } from './model-files.ts';
+import { isProjectFile, isReservedName, LOCAL_FOLDER, MODEL_FOLDER } from './model-files.ts';
 import { nodeDisk } from './node-disk.ts';
 import { countObjects } from './object-count.ts';
-import { asResult, diskProblem, ifPossible, refuse } from './problems.ts';
+import { asResult, failureProblem, ifPossible, refuse } from './problems.ts';
 import { systemProcesses, type Processes } from './processes.ts';
 import { findProjects, folderNameFor, type FoundProject, type ProjectFolders } from './projects.ts';
 import { Queue } from './queue.ts';
@@ -55,13 +55,18 @@ export function createProjectStore(options: StoreOptions): ProjectStore {
 }
 
 const STATE_FILE = 'state.json';
-/** What the store and later stages keep in "local" themselves, and names Windows reserves. */
-const reservedNames = /^(lock|state|files-index|device|con|prn|aux|nul|com\d|lpt\d)$/i;
+/** What the store and later stages keep in "local" themselves. */
+const ownNames = /^(lock|state|files-index|device)$/i;
 
 const realPause: Pause = (milliseconds) =>
   new Promise((resolve) => {
     setTimeout(resolve, milliseconds);
   });
+
+/** The names of the backups hold the time to the second, in UTC. Not every clock tells it so. */
+function inSeconds(clock: Clock): Clock {
+  return { now: () => new Date(clock.now()).toISOString().replace(/\.\d+Z$/, 'Z') };
+}
 
 class DiskStore implements ProjectStore {
   readonly #options: StoreOptions;
@@ -75,7 +80,7 @@ class DiskStore implements ProjectStore {
 
   constructor(options: StoreOptions) {
     const { disk = nodeDisk, processes = systemProcesses, pause = realPause } = options;
-    this.#options = options;
+    this.#options = { ...options, clock: inSeconds(options.clock) };
     this.#disk = patientDisk(disk, pause);
     this.#folder = path.resolve(options.folder);
     this.#folders = {
@@ -113,9 +118,7 @@ class DiskStore implements ProjectStore {
       const { places } = await findState(this.#disk, root);
       return { objectCount: await countObjects(this.#disk, places) };
     } catch (error) {
-      const problem = diskProblem(error);
-      if (!problem) throw error;
-      return { problem };
+      return { problem: failureProblem(error) };
     }
   }
 
@@ -152,6 +155,7 @@ class DiskStore implements ProjectStore {
   create({ files }: ProjectInit): Promise<StoreResult<ProjectHandle>> {
     return this.#queue.run(() =>
       asResult(async () => {
+        if (!Object.keys(files).every(isProjectFile)) refuse('invalid-name');
         const read = this.#options.format.read(files);
         if (!read.ok) refuse(read.problem);
         const { project } = read.graph;
@@ -174,7 +178,7 @@ class DiskStore implements ProjectStore {
             new Map(contents.map(([name, text]) => [name, encodeText(text)])),
           );
           await this.#disk.rename(unfinished, finished);
-          await this.#disk.syncFolder(this.#folders.projects);
+          await forceNames(this.#disk, this.#folders.projects, 1);
           await session.load();
         } catch (error) {
           await ifPossible(() => session.close());
@@ -323,6 +327,7 @@ class DiskStore implements ProjectStore {
 
 /** The name comes from outside: it must never lead out of the folder "local". */
 function localFile(session: Session, name: string): string {
-  if (!/^[a-z0-9-]{1,64}$/i.test(name) || reservedNames.test(name)) refuse('invalid-name');
+  const isSimple = /^[a-z0-9-]{1,64}$/i.test(name);
+  if (!isSimple || ownNames.test(name) || isReservedName(name)) refuse('invalid-name');
   return path.join(session.localFolder, `${name}.json`);
 }

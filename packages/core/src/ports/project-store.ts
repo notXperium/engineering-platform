@@ -84,7 +84,7 @@ interface Problem<Code extends string> {
 
 /** The disk refused something: it is full, a file is held by another program, ... */
 export interface DiskProblem extends Problem<'disk-failed'> {
-  /** The answer of the system, such as "ENOSPC". */
+  /** The answer of the system or of Node, such as "ENOSPC". */
   readonly system: string;
 }
 
@@ -94,9 +94,16 @@ export interface MigrationFailure extends Problem<'migration-failed'> {
   readonly backupId: string;
 }
 
+/** A mistake in the program. Nothing is known about it, but it does not escape either. */
+export interface UnexpectedProblem extends Problem<'unexpected'> {
+  /** For whoever looks for the mistake. It can name folders of the user, so nobody is shown it. */
+  readonly cause: unknown;
+}
+
 export type ListProblem =
   | OpenProblem
   | DiskProblem
+  | UnexpectedProblem
   /** Another folder holds a project with the same id, and that one counts. */
   | Problem<'duplicate-project'>;
 
@@ -112,7 +119,7 @@ export type StoreProblem =
       | 'project-not-open'
       /** Files were changed by somebody else. Nothing was written; "reload" comes first. */
       | 'changed-outside'
-      /** The name of a file or of a setting is not one the store writes. */
+      /** The name of a file or of a setting is not one the store writes or removes. */
       | 'invalid-name'
       /** There is a project with this id already. */
       | 'project-exists'
@@ -124,8 +131,9 @@ export type StoreResult<T = void> =
 export type Unsubscribe = () => void;
 
 /**
- * The projects on this computer. Whatever can fail gives its failure as a
- * value. Calls for the same project are carried out one after the other.
+ * The projects on this computer. Whatever goes wrong comes back as a value; no
+ * function throws or gives a promise that is rejected. Calls for the same
+ * project are carried out one after the other.
  */
 export interface ProjectStore {
   /** Writes nothing. A project that cannot be read is in the list, with the reason. */

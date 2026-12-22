@@ -36,7 +36,8 @@ export class MemoryDisk implements Disk {
   read(file: string): Promise<Uint8Array | undefined> {
     return atOnce(() => {
       const node = this.#tree.get(file);
-      return node === 'folder' ? undefined : node?.content.slice();
+      if (node === 'folder') throw systemError('EISDIR');
+      return node?.content.slice();
     });
   }
 
@@ -95,9 +96,8 @@ export class MemoryDisk implements Disk {
       const node = this.#tree.get(from);
       const target = this.#tree.get(to);
       if (!node) throw systemError('ENOENT');
-      if (node === 'folder' ? target !== undefined : target === 'folder') {
-        throw systemError('ENOTEMPTY');
-      }
+      if (node === 'folder' && target !== undefined) throw systemError('ENOTEMPTY');
+      if (node !== 'folder' && target === 'folder') throw systemError('EISDIR');
       if (node !== 'folder') node.revision = ++this.#lastRevision;
       this.#change([path.dirname(from), path.dirname(to)], (tree) => {
         for (const [name, moved] of namesIn(tree, from)) {
@@ -121,7 +121,8 @@ export class MemoryDisk implements Disk {
   syncFile(file: string): Promise<void> {
     return atOnce(() => {
       const node = this.#tree.get(file);
-      if (!node || node === 'folder') throw systemError('ENOENT');
+      if (!node) throw systemError('ENOENT');
+      if (node === 'folder') throw systemError('EISDIR');
       node.safeContent = node.content;
     });
   }
@@ -142,6 +143,11 @@ export class MemoryDisk implements Disk {
     }
     this.#safeTree = new Map(this.#tree);
     this.#nameChanges = [];
+  }
+
+  /** Another disk with the same folders and files, all of them safe. */
+  copy(): MemoryDisk {
+    return new MemoryDisk(remains(this.#tree, 1));
   }
 
   /** The same for two disks with the same folders and files. */
@@ -175,7 +181,8 @@ export class MemoryDisk implements Disk {
   }
 
   #requireFolder(folder: string): void {
-    if (this.#tree.get(folder) !== 'folder') throw systemError('ENOENT');
+    const node = this.#tree.get(folder);
+    if (node !== 'folder') throw systemError(node ? 'ENOTDIR' : 'ENOENT');
   }
 
   #change(folders: readonly string[], apply: (tree: Tree) => void): void {

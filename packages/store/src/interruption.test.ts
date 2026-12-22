@@ -6,7 +6,7 @@
 import { cp, rm } from 'node:fs/promises';
 import path from 'node:path';
 import { dataFilePath, type ProjectFiles } from '@platform/core/model';
-import type { ProjectStore } from '@platform/core/ports';
+import type { ChangedFiles, ProjectStore } from '@platform/core/ports';
 import {
   createFixedClock,
   fixedProcesses,
@@ -60,8 +60,9 @@ function startStore(
   application: number,
   format: ProjectFormat = currentFormat(referenceSchema),
 ): ProjectStore {
-  // On the real disk everything happens on one day, so not every opening makes a copy.
-  const day = folder === memoryFolder ? application : 1;
+  // The later ones run on the same day, so not every opening makes a daily copy. On the real
+  // disk even the first one does.
+  const day = folder === memoryFolder ? Math.min(application, 2) : 1;
   return createProjectStore({
     folder,
     format,
@@ -229,6 +230,8 @@ interface Case {
   readonly outcomes: readonly string[];
   /** What is there for good once the work was reported as done. */
   readonly done: string;
+  /** If a power failure takes it away after all, the next opening makes it again. */
+  readonly isMadeAgain?: true;
 }
 
 const version2 = sampleMigration.migrate(oldFiles);
@@ -291,6 +294,7 @@ const cases: readonly Case[] = [
     },
     outcomes: ['with a copy', 'without a copy'],
     done: 'with a copy',
+    isMadeAgain: true,
   },
   {
     name: 'migrating',
@@ -344,56 +348,200 @@ async function copyOf(disk: MemoryDisk): Promise<MemoryDisk> {
   return Promise.resolve(copy ?? disk);
 }
 
-describe.each(cases)('$name', LONG, ({ format, prepare, work, judge, outcomes, done }) => {
-  let template: MemoryDisk;
+describe.each(cases)(
+  '$name',
+  LONG,
+  ({ format, prepare, work, judge, outcomes, done, isMadeAgain }) => {
+    let template: MemoryDisk;
 
-  beforeAll(async () => {
-    template = new MemoryDisk();
-    const store = startStore(template, memoryFolder, 1);
-    await store.close(valueOf(await store.create({ files: oldFiles })));
-    await prepare?.(template);
-  }, LONG.timeout);
+    beforeAll(async () => {
+      template = new MemoryDisk();
+      const store = startStore(template, memoryFolder, 1);
+      await store.close(valueOf(await store.create({ files: oldFiles })));
+      await prepare?.(template);
+    }, LONG.timeout);
 
-  it('can be interrupted at every step', async () => {
-    const all = await stepsOf(work, await copyOf(template), memoryFolder, { format });
-    const seen = new Set<string>();
-    for (const interruption of interruptionsOf(all)) {
-      const disk = await copyOf(template);
-      await stepsOf(work, disk, memoryFolder, { interruption, format });
-      seen.add(await judge(disk));
-    }
-    expect([...seen].sort()).toEqual(outcomes);
-  });
+    it('can be interrupted at every step', async () => {
+      const all = await stepsOf(work, await copyOf(template), memoryFolder, { format });
+      const seen = new Set<string>();
+      for (const interruption of interruptionsOf(all)) {
+        const disk = await copyOf(template);
+        await stepsOf(work, disk, memoryFolder, { interruption, format });
+        seen.add(await judge(disk));
+      }
+      expect([...seen].sort()).toEqual(outcomes);
+    });
 
-  it('is safe from a power failure once it was reported as done', async () => {
-    const disk = await copyOf(template);
-    const begin = (): void => {
-      disk.syncAll();
-    };
-    await stepsOf(work, disk, memoryFolder, { format, begin });
-    for (const state of disk.afterPowerFailure()) expect(await judge(state)).toBe(done);
-  });
-
-  // Of everything that was not forced to the disk, any part can be missing.
-  it('survives a power failure at every step', async () => {
-    const all = await stepsOf(work, await copyOf(template), memoryFolder, { format });
-    const seen = new Set<string>();
-    const judged = new Set<string>();
-    for (const interruption of interruptionsOf(all)) {
+    it('is safe from a power failure once it was reported as done', async () => {
       const disk = await copyOf(template);
       const begin = (): void => {
         disk.syncAll();
       };
-      await stepsOf(work, disk, memoryFolder, { interruption, format, begin });
+      await stepsOf(work, disk, memoryFolder, { format, begin });
+      for (const state of disk.afterPowerFailure()) expect(await judge(state)).toBe(done);
+    });
+
+    // What the first application has left on the disk need not have been forced to it.
+    it('is safe from a power failure as well if an earlier application has crashed at it', async () => {
+      const all = await stepsOf(work, await copyOf(template), memoryFolder, { format });
+      const judged = new Set<string>();
+      for (const interruption of interruptionsOf(all)) {
+        const disk = await copyOf(template);
+        const begin = (): void => {
+          disk.syncAll();
+        };
+        await stepsOf(work, disk, memoryFolder, { interruption, format, begin });
+        await stepsOf(work, disk, memoryFolder, { application: 4, format });
+        const outcomeNow = await judge(disk.copy());
+        const where = `${interruption.when} ${all.steps[interruption.step - all.first]}`;
+        for (const state of disk.afterPowerFailure()) {
+          const key = `${outcomeNow} ${state.fingerprint}`;
+          if (judged.has(key)) continue;
+          judged.add(key);
+          const outcome = await judge(state);
+          if (!isMadeAgain) expect(outcome, where).toBe(outcomeNow);
+        }
+      }
+    });
+
+    // Of everything that was not forced to the disk, any part can be missing.
+    it('survives a power failure at every step', async () => {
+      const all = await stepsOf(work, await copyOf(template), memoryFolder, { format });
+      const seen = new Set<string>();
+      const judged = new Set<string>();
+      for (const interruption of interruptionsOf(all)) {
+        const disk = await copyOf(template);
+        const begin = (): void => {
+          disk.syncAll();
+        };
+        await stepsOf(work, disk, memoryFolder, { interruption, format, begin });
+        for (const state of disk.afterPowerFailure()) {
+          if (judged.has(state.fingerprint)) continue;
+          judged.add(state.fingerprint);
+          seen.add(await judge(state));
+        }
+      }
+      console.log(`${judged.size} different states after a power failure`);
+      expect(judged.size).toBeGreaterThan(all.steps.length);
+      expect([...seen].sort()).toEqual(outcomes);
+    });
+  },
+);
+
+describe('a migration that finds the copy of an earlier try', LONG, () => {
+  it('makes sure that the copy is safe before it changes anything', async () => {
+    const migration = cases.find(({ name }) => name === 'migrating');
+    if (!migration) throw new Error('No such case');
+    const { work, judge, format } = migration;
+    const crashed = async (step?: Interruption): Promise<MemoryDisk> => {
+      const disk = new MemoryDisk();
+      const store = startStore(disk, memoryFolder, 1);
+      await store.close(valueOf(await store.create({ files: oldFiles })));
+      disk.syncAll();
+      await stepsOf(work, disk, memoryFolder, { format, ...(step && { interruption: step }) });
+      return disk;
+    };
+    const all = await stepsOf(
+      work,
+      (await crashed({ step: 0, when: 'before' })).copy(),
+      memoryFolder,
+      { format },
+    );
+    const named = all.steps.findIndex((step) => /^rename .*-migration$/.test(step));
+    const copied = { step: all.first + named, when: 'after' } as const;
+
+    const second = { application: 4, format };
+    const again = await stepsOf(work, await crashed(copied), memoryFolder, second);
+    const seen = new Set<string>();
+    const judged = new Set<string>();
+    for (const interruption of interruptionsOf(again)) {
+      const disk = await crashed(copied);
+      await stepsOf(work, disk, memoryFolder, { ...second, interruption });
       for (const state of disk.afterPowerFailure()) {
         if (judged.has(state.fingerprint)) continue;
         judged.add(state.fingerprint);
         seen.add(await judge(state));
       }
     }
-    console.log(`${judged.size} different states after a power failure`);
-    expect(judged.size).toBeGreaterThan(all.steps.length);
-    expect([...seen].sort()).toEqual(outcomes);
+    expect([...seen].sort()).toEqual(['migrated', 'old', 'old, with a copy']);
+  });
+});
+
+describe('a write of some files', LONG, () => {
+  const onlyData = { [elements]: changed[elements], [links]: changed[links], [notes]: undefined };
+  const writing =
+    (changes: ChangedFiles): Work =>
+    async (store, begin) => {
+      const { handle } = valueOf(await store.open(projectId));
+      begin();
+      valueOf(await store.write(handle, changes));
+    };
+  let template: MemoryDisk;
+
+  beforeAll(async () => {
+    template = new MemoryDisk();
+    const store = startStore(template, memoryFolder, 1);
+    await store.close(valueOf(await store.create({ files: oldFiles })));
+  }, LONG.timeout);
+
+  it('forces the folder ".platform" only for "pending.json" if it has only data files', async () => {
+    const disk = await copyOf(template);
+    const { steps } = await stepsOf(writing(onlyData), disk, memoryFolder, {});
+    expect(steps.slice(steps.indexOf('rename pending.json.next'))).toEqual([
+      'rename pending.json.next',
+      'force folder .platform',
+      'rename elements.jsonl.next',
+      'rename links.jsonl.next',
+      'remove notes.jsonl',
+      'force folder data',
+      'remove pending.json',
+      'force folder .platform',
+    ]);
+  });
+
+  // The application crashes, the next one finishes the write, and then the power fails: what
+  // the first one has renamed need not have reached the disk by then.
+  it.each([
+    ['only data files', onlyData],
+    ['project.json and schema.json as well', changed],
+  ])('survives a crash and a power failure soon after it: %s', async (_, changes) => {
+    const expected = withChanges(oldFiles, changes);
+    const all = await stepsOf(writing(changes), await copyOf(template), memoryFolder, {});
+    const open: Work = async (store, begin) => {
+      begin();
+      valueOf(await store.open(projectId));
+    };
+    const seen = new Set<string>();
+    const judged = new Set<string>();
+    for (const interruption of interruptionsOf(all)) {
+      const crashed = async (): Promise<MemoryDisk> => {
+        const disk = await copyOf(template);
+        const begin = (): void => {
+          disk.syncAll();
+        };
+        await stepsOf(writing(changes), disk, memoryFolder, { interruption, begin });
+        return disk;
+      };
+      const recovery = await stepsOf(open, await crashed(), memoryFolder, { application: 4 });
+      // Up to the first step that belongs to opening and not to the write.
+      const end = recovery.steps.indexOf('write state.json.next');
+      expect(end).toBeGreaterThan(0);
+      for (let step = 0; step < end; step++) {
+        const disk = await crashed();
+        const place = { step: recovery.first + step, when: 'after' } as const;
+        await stepsOf(open, disk, memoryFolder, { interruption: place, application: 4 });
+        for (const state of disk.afterPowerFailure()) {
+          if (judged.has(state.fingerprint)) continue;
+          judged.add(state.fingerprint);
+          const files = await filesAfter(state, memoryFolder);
+          const isNew = files[notes] === undefined;
+          expect(files).toEqual(isNew ? expected : oldFiles);
+          seen.add(isNew ? 'new' : 'old');
+        }
+      }
+    }
+    console.log(`${judged.size} different states after a crash and a power failure`);
+    expect([...seen].sort()).toEqual(['new', 'old']);
   });
 });
 
@@ -408,6 +556,27 @@ describe('creating a project', LONG, () => {
     await stepsOf(create, disk, memoryFolder, {});
     for (const state of disk.afterPowerFailure()) {
       expect(await filesAfter(state, memoryFolder)).toEqual(oldFiles);
+    }
+  });
+
+  it('is safe from a power failure as well if an earlier application has crashed at it', async () => {
+    // The data folder itself is made once, when the application is started for the first time.
+    const withDataFolder = async (): Promise<MemoryDisk> => {
+      const disk = new MemoryDisk();
+      await disk.makeFolder(memoryFolder);
+      disk.syncAll();
+      return disk;
+    };
+    const all = await stepsOf(create, await withDataFolder(), memoryFolder, {});
+    for (const interruption of interruptionsOf(all)) {
+      const disk = await withDataFolder();
+      await stepsOf(create, disk, memoryFolder, { interruption });
+      const again = await startStore(disk, memoryFolder, 4).create({ files: oldFiles });
+      // Otherwise the first application was done already, and never said so.
+      if (!again.ok) continue;
+      for (const state of disk.afterPowerFailure()) {
+        expect(await filesAfter(state, memoryFolder)).toEqual(oldFiles);
+      }
     }
   });
 

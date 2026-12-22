@@ -21,6 +21,8 @@ export interface LockContext {
 const LOCK_FILE = 'lock';
 /** Two sources tell when a process started, and they differ a little. */
 const TOLERANCE = 10_000;
+/** So often the lock can be gone when looked at and there again when taken. */
+const ATTEMPTS = 5;
 
 /** The numbers of the locks this process holds. */
 const heldHere = new Set<number>();
@@ -34,7 +36,8 @@ export async function takeLock(
   const { disk, processes } = context;
   const file = path.join(localFolder, LOCK_FILE);
   const number = ++lastNumber;
-  const content = jsonFile({ process: processes.own, started: processes.ownStart, number });
+  const { own, ownStart, boot } = processes;
+  const content = jsonFile({ process: own, started: ownStart, boot, number });
   await makeFolders(disk, localFolder);
   // Before the file is there: whoever finds it must not take it for an abandoned one.
   heldHere.add(number);
@@ -61,10 +64,11 @@ async function putLock(
   content: Uint8Array,
   aside: string,
 ): Promise<boolean> {
-  while (!(await context.disk.create(file, content))) {
+  for (let attempt = 0; attempt < ATTEMPTS; attempt++) {
+    if (await context.disk.create(file, content)) return true;
     if (!(await removeAbandoned(context, file, aside))) return false;
   }
-  return true;
+  return false;
 }
 
 function isSame(a: Uint8Array, b: Uint8Array): boolean {
@@ -111,8 +115,10 @@ async function isHeld(
   { processes }: LockContext,
   content: Uint8Array | undefined,
 ): Promise<boolean> {
-  const { process, started, number } = parseRecord(content);
+  const { process, started, boot, number } = parseRecord(content);
   if (typeof process !== 'number' || typeof started !== 'number') return false;
+  // No process outlives the computer it runs on.
+  if (boot !== processes.boot) return false;
   if (process === processes.own) {
     // Otherwise the lock is from an earlier process that had the same number.
     return started === processes.ownStart && typeof number === 'number' && heldHere.has(number);

@@ -13,7 +13,7 @@ import {
 import { problemOf, valueOf } from '@platform/testing/store-contract';
 import { describeOn } from '@platform/testing/systems';
 import { temporaryFolders } from '@platform/testing/temporary-folder';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createProjectStore, currentFormat } from './index.ts';
 import { systemProcesses, type Processes } from './processes.ts';
 
@@ -133,6 +133,40 @@ describe('the lock of a project, with real processes', LONG, () => {
   });
 });
 
+// Windows and macOS keep the time a process started; Linux counts from the start of the computer.
+describeOn(['linux'], 'the lock of a project whose computer is set to another time', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it.each([
+    ['forward', 86_400_000],
+    ['back', -86_400_000],
+  ])('is respected, also after the clock was set %s', LONG, async (_, distance) => {
+    const folder = await newFolder();
+    const format = currentFormat(referenceSchema);
+    const store = createProjectStore({ folder, format, clock: createFixedClock() });
+    await store.close(valueOf(await store.create({ files })));
+    const other = await openElsewhere(folder);
+    vi.useFakeTimers({ now: Date.now() + distance, toFake: ['Date'] });
+    expect(problemOf(await store.open(id))).toBe('project-in-use');
+    await end(other);
+    valueOf(await store.open(id));
+  });
+
+  it('is taken over after the computer was started again, whoever has the number now', async () => {
+    const folder = await newFolder();
+    const format = currentFormat(referenceSchema);
+    const start = (processes: Processes) =>
+      createProjectStore({ folder, format, clock: createFixedClock(), processes });
+    const earlier = { ...fixedProcesses(process.pid), ownStart: 5_000_000, boot: 'earlier' };
+    valueOf(await start(earlier).create({ files }));
+    // Soon after the start of the computer, so by the time alone it could be the same process.
+    const now = { ...fixedProcesses(1, { [process.pid]: 20_000 }), boot: 'now' };
+    valueOf(await start(now).open(id));
+  });
+});
+
 describe('the lock of a project, with every kind of process', () => {
   const lockFile = path.join(
     memoryFolder,
@@ -228,6 +262,17 @@ describe('the lock of a project, with every kind of process', () => {
       },
     };
     expect(await openAs(slow)).toBe('open');
+  });
+
+  it('never waits for ever, whatever stands in its place', async () => {
+    const { disk, openAs } = await begin();
+    await disk.makeFolder(lockFile);
+    expect(await openAs(fixedProcesses(78))).toBe('disk-failed');
+
+    // A disk on which the lock is always there, and gone as soon as somebody looks.
+    await disk.remove(lockFile);
+    disk.create = () => Promise.resolve(false);
+    expect(await openAs(fixedProcesses(78))).toBe('project-in-use');
   });
 
   it('leaves the lock of somebody else alone when a project is closed', async () => {

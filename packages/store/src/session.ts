@@ -4,7 +4,6 @@
 import path from 'node:path';
 import { migrateFiles, type MigrationProblem } from '@platform/core/engine';
 import {
-  dataFileName,
   dataFilePath,
   PROJECT_FILE,
   SCHEMA_FILE,
@@ -22,12 +21,12 @@ import type {
   Unsubscribe,
 } from '@platform/core/ports';
 import { findState, settle, writeFiles } from './atomic-write.ts';
-import { hasDailyBackup, makeBackup } from './backups.ts';
+import { hasDailyBackup, makeBackup, makeMigrationBackup } from './backups.ts';
 import { contentOf, contentOfText, type Content } from './content.ts';
 import type { Disk } from './disk.ts';
 import type { ProjectFormat } from './format.ts';
 import type { Lock } from './lock.ts';
-import { findFiles, LOCAL_FOLDER, placeOf } from './model-files.ts';
+import { findFiles, isProjectFile, LOCAL_FOLDER, placeOf } from './model-files.ts';
 import { diskProblem, refuse } from './problems.ts';
 import { Queue } from './queue.ts';
 import { decodeText } from './utf8.ts';
@@ -115,7 +114,8 @@ export class Session {
     known: Map<string, KnownFile>,
   ): Promise<{ files: ProjectFiles; result: ReadResult }> {
     const { format } = this.#options;
-    const backupId = await this.makeBackup('migration');
+    const { disk, root, backups, clock } = this.#options;
+    const backupId = await makeMigrationBackup(disk, root, backups, clock.now());
     const fail = (cause: MigrationProblem | OpenProblem): never =>
       refuse({
         code: 'migration-failed',
@@ -144,10 +144,9 @@ export class Session {
     await writeFiles(disk, root, changes);
     for (const [name, content] of changes) {
       if (!content) known.delete(name);
-      else {
-        const stamp = await disk.stamp(placeOf(root, name));
-        known.set(name, { hash: content.hash, stamp });
-      }
+      // Whoever has changed the file since it got its place must not go unnoticed. So the
+      // next check compares the content instead of trusting what the file looks like now.
+      else known.set(name, { hash: content.hash, stamp: undefined });
     }
   }
 
@@ -171,7 +170,7 @@ export class Session {
   #mayWrite(name: string, text: string | undefined): boolean {
     // These two always exist (01-datenschema.md, section 2).
     if (name === PROJECT_FILE || name === SCHEMA_FILE) return Boolean(text);
-    return dataFileName(name) !== undefined && !this.#unknownFiles.has(name);
+    return isProjectFile(name) && !this.#unknownFiles.has(name);
   }
 
   /** Finishes a write that failed on the way, or takes back what it had begun. */

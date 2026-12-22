@@ -1,3 +1,4 @@
+import path from 'node:path';
 import { referenceSchema } from '@platform/testing';
 import { describeStoreContract, type StorePlace } from '@platform/testing/store-contract';
 import { ON_REAL_DISK, temporaryFolders } from '@platform/testing/temporary-folder';
@@ -7,7 +8,8 @@ import { nodeDisk } from './node-disk.ts';
 const newFolder = temporaryFolders();
 
 const makePlace = async (): Promise<StorePlace> => {
-  const folder = await newFolder();
+  // The tests also look at what is beside the data folder.
+  const folder = path.join(await newFolder(), 'data');
   return {
     folder,
     disk: nodeDisk,

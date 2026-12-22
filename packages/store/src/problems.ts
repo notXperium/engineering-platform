@@ -1,7 +1,12 @@
 // Inside the store a failure travels as an exception. At its border it becomes
 // a value (04-code-aufbau.md, section 7).
 
-import type { DiskProblem, StoreProblem, StoreResult } from '@platform/core/ports';
+import type {
+  DiskProblem,
+  StoreProblem,
+  StoreResult,
+  UnexpectedProblem,
+} from '@platform/core/ports';
 import { systemCode } from './disk.ts';
 
 class Refusal extends Error {
@@ -19,8 +24,12 @@ type PlainCode = Exclude<
   { readonly file: string } | { readonly system: string } | { readonly cause: unknown }
 >['code'];
 
-export function plainProblem<Code extends PlainCode>(code: Code) {
+function plainText<Code extends string>(code: Code) {
   return { code, message: { key: `error.store.${code}` } } as const;
+}
+
+export function plainProblem<Code extends PlainCode>(code: Code) {
+  return plainText(code);
 }
 
 export function refuse(problem: StoreProblem | PlainCode): never {
@@ -35,22 +44,24 @@ export function diskProblem(error: unknown): DiskProblem | undefined {
   return { code: 'disk-failed', system, message };
 }
 
+export function failureProblem(error: unknown): DiskProblem | UnexpectedProblem {
+  return diskProblem(error) ?? { ...plainText('unexpected'), cause: error };
+}
+
 export async function asResult<T>(action: () => Promise<T>): Promise<StoreResult<T>> {
   try {
     return { ok: true, value: await action() };
   } catch (error) {
-    const problem = error instanceof Refusal ? error.problem : diskProblem(error);
-    if (!problem) throw error;
+    const problem = error instanceof Refusal ? error.problem : failureProblem(error);
     return { ok: false, problem };
   }
 }
 
-/** For what is good to have but must not keep anybody from working: undefined if the disk fails. */
+/** For what is good to have but must not keep anybody from working: undefined if it fails. */
 export async function ifPossible<T>(action: () => Promise<T>): Promise<T | undefined> {
   try {
     return await action();
-  } catch (error) {
-    if (!diskProblem(error)) throw error;
+  } catch {
     return undefined;
   }
 }

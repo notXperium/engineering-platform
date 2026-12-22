@@ -4,13 +4,15 @@
 import path from 'node:path';
 import type { BackupEntry, BackupReason } from '@platform/core/ports';
 import { findState } from './atomic-write.ts';
-import { makeFolders, type Disk } from './disk.ts';
+import { forceNames, makeFolders, type Disk } from './disk.ts';
 import { foldersOf, placeOf } from './model-files.ts';
 import { countObjects } from './object-count.ts';
 import { ifPossible } from './problems.ts';
 
 /** So many daily backups stay. All others stay for good. */
 const DAILY_BACKUPS = 14;
+/** "backups" and the data folder stand above the folder with the backups of a project. */
+const FOLDERS_ABOVE = 2;
 /** The start of the name while a backup is made or removed. It does not count as one then. */
 export const UNFINISHED = '.unfinished-';
 
@@ -71,10 +73,38 @@ export async function makeBackup(
   const contents = await readBackup(disk, root);
   await writeNewFolder(disk, path.join(folder, UNFINISHED + id), contents);
   await disk.rename(path.join(folder, UNFINISHED + id), path.join(folder, id));
-  await disk.syncFolder(folder);
+  await forceNames(disk, folder, FOLDERS_ABOVE);
   // The backup is made. What cannot be tidied up now goes with the next one.
   await ifPossible(() => tidy(disk, folder));
   return id;
+}
+
+/**
+ * The same for the reason "migration", but only once for the same files: a
+ * migration that fails is tried again with every opening.
+ */
+export async function makeMigrationBackup(
+  disk: Disk,
+  root: string,
+  folder: string,
+  now: string,
+): Promise<string> {
+  const last = (await findBackups(disk, folder)).find(({ reason }) => reason === 'migration');
+  if (last && (await areSame(disk, root, path.join(folder, last.id)))) {
+    await forceNames(disk, folder, FOLDERS_ABOVE);
+    return last.id;
+  }
+  return makeBackup(disk, root, folder, { reason: 'migration', now });
+}
+
+async function areSame(disk: Disk, root: string, otherRoot: string): Promise<boolean> {
+  const files = await readBackup(disk, root);
+  const others = await readBackup(disk, otherRoot);
+  const isSame = ([name, bytes]: [string, Uint8Array]): boolean => {
+    const other = others.get(name);
+    return other !== undefined && Buffer.compare(bytes, other) === 0;
+  };
+  return files.size === others.size && [...files].every(isSame);
 }
 
 /** The files of a backup or of a project, byte by byte. */

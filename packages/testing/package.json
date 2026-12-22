@@ -8,7 +8,8 @@
     "./store-contract": "./src/store-contract.ts",
     "./systems": "./src/systems.ts",
     "./temporary-folder": "./src/temporary-folder.ts",
-    "./measure-store": "./src/measure-store.ts"
+    "./measure-store": "./src/measure-store.ts",
+    "./disk-contract": "./src/disk-contract.ts"
   },
   "dependencies": {
     "@platform/core": "workspace:*",

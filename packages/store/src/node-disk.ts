@@ -8,8 +8,8 @@ const missingCodes: ReadonlySet<string | undefined> = new Set(['ENOENT', 'ENOTDI
 
 /** The list of projects reads thousands of files, and a Mac lets a program open only 256. */
 const limited = limitTo(32);
-/** Some file systems, such as those of memory sticks, cannot force a folder to the disk. */
-const cannotForceCodes: ReadonlySet<string | undefined> = new Set(['EINVAL', 'ENOTSUP', 'EISDIR']);
+/** Some file systems cannot force a folder to the disk. "/proc" on Linux is one of them. */
+const cannotForceCodes: ReadonlySet<string | undefined> = new Set(['EINVAL', 'ENOTSUP']);
 
 async function unlessMissing<T>(action: Promise<T>): Promise<T | undefined> {
   try {

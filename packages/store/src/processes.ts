@@ -3,6 +3,7 @@
 // sooner or later.
 
 import { execFile } from 'node:child_process';
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
@@ -11,18 +12,23 @@ import { systemCode } from './disk.ts';
 export interface Processes {
   /** The number of this process. */
   readonly own: number;
-  /** When this process started, in milliseconds since 1970. */
+  /** When this process started, in milliseconds since 1970 or, with "boot", since the boot. */
   readonly ownStart: number;
+  /** Tells one start of the computer from the next, where the system has a name for it. */
+  readonly boot?: string;
   /**
-   * When the process with this number started. undefined if there is none,
+   * When the process with this number started, like ownStart. undefined if there is none,
    * "unknown" if there is one and the system does not tell.
    */
   startOf(process: number): Promise<number | 'unknown' | undefined>;
 }
 
+/** The state of a process that has ended while the one that started it takes no notice. */
+const ENDED = 'Z';
+
 export const systemProcesses: Processes = {
   own: process.pid,
-  ownStart: performance.timeOrigin,
+  ...ownStart(),
   async startOf(number) {
     try {
       process.kill(number, 0); // Sends nothing, only looks.
@@ -38,15 +44,14 @@ export const systemProcesses: Processes = {
   },
 };
 
-/** The state of a process that has ended while the one that started it takes no notice. */
-const ENDED = 'Z';
-
 const run = promisify(execFile);
 /** PowerShell can take seconds the first time after the computer was started. */
 const limits = { timeout: 20_000, windowsHide: true };
 
 async function askSystem(number: number): Promise<number | 'unknown' | undefined> {
-  if (process.platform === 'linux') return askLinux(number);
+  if (process.platform === 'linux') {
+    return startFromTable(await readFile(`/proc/${number}/stat`, 'utf8'));
+  }
   if (process.platform !== 'win32') {
     const { stdout } = await run('/bin/ps', ['-o', 'stat=,etime=', '-p', String(number)], limits);
     const [state = '', age = ''] = stdout.trim().split(/\s+/);
@@ -62,15 +67,26 @@ async function askSystem(number: number): Promise<number | 'unknown' | undefined
   return startFromWindows(stdout.trim());
 }
 
+/**
+ * Linux counts from the start of the computer. Turning that into a time of day
+ * would take the clock, and a clock that was set in the meantime would make a
+ * running process look like another one.
+ */
+function ownStart(): Pick<Processes, 'ownStart' | 'boot'> {
+  if (process.platform === 'linux') {
+    const start = startFromTable(readFileSync('/proc/self/stat', 'utf8'));
+    const boot = readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').trim();
+    if (typeof start === 'number') return { ownStart: start, boot };
+  }
+  return { ownStart: performance.timeOrigin };
+}
+
 /** The table of processes that Linux shows as files. */
-async function askLinux(number: number): Promise<number | 'unknown' | undefined> {
-  const stat = await readFile(`/proc/${number}/stat`, 'utf8');
-  const uptime = Number.parseFloat(await readFile('/proc/uptime', 'utf8'));
+function startFromTable(stat: string): number | 'unknown' | undefined {
   // The name in brackets can hold spaces and brackets; the state follows it.
   const fields = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
-  if (fields[0] === ENDED) return undefined;
-  const secondsAfterBoot = Number(fields[19]) / 100;
-  return known(Date.now() - (uptime - secondsAfterBoot) * 1000);
+  // In hundredths of a second.
+  return fields[0] === ENDED ? undefined : known(Number(fields[19]) * 10);
 }
 
 /** "ps" tells how long a process has been running: "[[days-]hours:]minutes:seconds". */

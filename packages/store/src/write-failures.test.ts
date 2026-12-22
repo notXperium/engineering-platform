@@ -17,7 +17,7 @@ import {
 } from '@platform/testing';
 import { allFiles, problemOf, valueOf } from '@platform/testing/store-contract';
 import { describe, expect, it } from 'vitest';
-import type { Disk } from './disk.ts';
+import type { Disk, DiskEntry } from './disk.ts';
 import { createProjectStore, currentFormat } from './index.ts';
 
 const notes = dataFilePath('notes');
@@ -28,14 +28,23 @@ const newFiles = Object.fromEntries(
   Object.entries({ ...files, ...changed }).filter(([, text]) => text !== undefined),
 );
 
-/** Lets a test refuse any step: "refuse" gives the code of the error, or undefined. */
+/** Lets a test refuse any step: "refuse" gives the code of the error or the error, or undefined. */
 class StubbornDisk extends MemoryDisk {
-  refuse: (step: string) => string | undefined = () => undefined;
+  refuse: (step: string, target: string) => string | Error | undefined = () => undefined;
 
   async #try<T>(step: string, target: string, action: () => Promise<T>): Promise<T> {
-    const code = this.refuse(`${step} ${path.basename(target)}`);
-    if (code !== undefined) throw systemError(code);
+    const refusal = this.refuse(`${step} ${path.basename(target)}`, target);
+    if (refusal !== undefined) throw refusal instanceof Error ? refusal : systemError(refusal);
     return action();
+  }
+  override list(folder: string): Promise<readonly DiskEntry[]> {
+    return this.#try('list', folder, () => super.list(folder));
+  }
+  override stamp(file: string): Promise<string | undefined> {
+    return this.#try('stamp', file, () => super.stamp(file));
+  }
+  override create(file: string, content: Uint8Array): Promise<boolean> {
+    return this.#try('create', file, () => super.create(file, content));
   }
   override write(file: string, content: Uint8Array): Promise<void> {
     return this.#try('write', file, () => super.write(file, content));
@@ -73,12 +82,14 @@ interface World {
     process: number,
     others?: Readonly<Record<number, number>>,
   ) => ProjectStore;
+  /** The id of a second project that is not open, if the test asks for one. */
+  readonly closed: string;
   /** What another application finds if this one ends now. */
   readonly filesOnDisk: () => Promise<unknown>;
 }
 
 /** Each test has its own, so none can notice what another one does. */
-async function begin(): Promise<World> {
+async function begin({ withClosedProject = false } = {}): Promise<World> {
   const pauses: number[] = [];
   const startStore: World['startStore'] = (from, process, others = {}) =>
     createProjectStore({
@@ -96,11 +107,19 @@ async function begin(): Promise<World> {
   const store = startStore(disk, 1);
   const created = valueOf(await store.create({ files }));
   await store.close(created);
+  let closed = '';
+  if (withClosedProject) {
+    const second = valueOf(await store.create({ files: loadSampleProject() }));
+    await store.close(second);
+    closed = second.projectId;
+    await store.close(valueOf(await store.open(closed)).handle);
+  }
   const { handle } = valueOf(await store.open(created.projectId));
   return {
     disk,
     store,
     handle,
+    closed,
     pauses,
     startStore,
     filesOnDisk: async () => {
@@ -121,14 +140,14 @@ describe('a write the disk refuses', () => {
       return undefined;
     };
     valueOf(await store.write(handle, changed));
-    const changing = steps.filter((step) => !step.startsWith('read'));
-    expect(changing).toHaveLength(14);
+    const isChanging = (step: string): boolean => !/^(read|stamp|list) /.test(step);
+    const changing = steps.filter(isChanging);
+    expect(changing).toHaveLength(13);
     valueOf(await store.write(handle, files));
 
     for (const [number, name] of changing.entries()) {
       let count = 0;
-      disk.refuse = (step) =>
-        !step.startsWith('read') && count++ === number ? 'ENOSPC' : undefined;
+      disk.refuse = (step) => (isChanging(step) && count++ === number ? 'ENOSPC' : undefined);
       const result = await store.write(handle, changed);
       expect(result, name).toEqual({
         ok: false,
@@ -225,7 +244,8 @@ describe('a project that could not be created', () => {
   it('is cleared away with the next one if the application has ended', async () => {
     const { disk, startStore } = await begin();
     const interrupted = interruptDisk(disk, { step: 12, when: 'after' });
-    await expect(startStore(interrupted, 3).create({ files: sample })).rejects.toThrow();
+    const created = await startStore(interrupted, 3).create({ files: sample });
+    expect(problemOf(created)).toBe('unexpected');
     expect(await unfinished(disk)).toHaveLength(1);
     // While the other application is still at it, nobody touches its folder.
     const whileRunning = startStore(disk, 4, { 3: 0 });
@@ -265,6 +285,42 @@ describe('a backup that fails', () => {
   });
 });
 
+describe('a file that somebody else changes while the store is writing', () => {
+  const others = '{"id":"of somebody else"}\n';
+
+  it('is never taken for the own one, from the moment it has its place', async () => {
+    const steps: string[] = [];
+    const first = await begin();
+    first.disk.refuse = (step) => void steps.push(step);
+    valueOf(await first.store.write(first.handle, changed));
+    const placed = steps.indexOf('rename links.jsonl.next');
+    const later = steps.slice(placed + 1);
+    // Among them the forcing of the folders, which takes longest.
+    expect(later.filter((step) => step.startsWith('force folder')).length).toBeGreaterThan(1);
+
+    for (const number of later.keys()) {
+      const { disk, store, handle } = await begin();
+      const root = path.join(memoryFolder, 'projects', 'grenzfalle-000000', '.platform');
+      const file = path.join(root, 'data', 'links.jsonl');
+      let count = 0;
+      const writing: Promise<void>[] = [];
+      disk.refuse = () => {
+        if (count++ === placed + 1 + number) {
+          writing.push(MemoryDisk.prototype.write.call(disk, file, Buffer.from(others)));
+        }
+        return undefined;
+      };
+      valueOf(await store.write(handle, changed));
+      await Promise.all(writing);
+      disk.refuse = () => undefined;
+      expect(valueOf(await store.checkForChanges(handle)), later[number]).toBe(true);
+      const again = await store.write(handle, { [links]: files[links] });
+      expect(problemOf(again), later[number]).toBe('changed-outside');
+      expect(Buffer.from((await disk.read(file)) ?? []).toString()).toBe(others);
+    }
+  });
+});
+
 describe('looking for changes', () => {
   it('reads no file again that looks as it was left', async () => {
     const { disk, store, handle } = await begin();
@@ -272,8 +328,72 @@ describe('looking for changes', () => {
     expect(valueOf(await store.checkForChanges(handle))).toBe(false);
     disk.refuse = () => undefined;
     valueOf(await store.write(handle, changed));
+    // The first look after a write compares the content of what was written.
+    const read: string[] = [];
+    disk.refuse = (step) => void (step.startsWith('read ') && read.push(step));
+    expect(valueOf(await store.checkForChanges(handle))).toBe(false);
+    expect(read).toEqual(['read links.jsonl']);
     disk.refuse = (step) => (step.startsWith('read ') ? 'EIO' : undefined);
     expect(valueOf(await store.checkForChanges(handle))).toBe(false);
+  });
+});
+
+describe('whatever goes wrong', () => {
+  const failures = [
+    ['the system refuses', systemError('EIO')],
+    ['Node itself refuses', systemError('ERR_FS_FILE_TOO_LARGE')],
+    ['there is a mistake in the program', new TypeError('undefined is not a function')],
+  ] as const;
+
+  // Several hundred projects are created for this.
+  it.each(failures)(
+    'no function of the port throws: %s',
+    { timeout: 60_000 },
+    async (_, failure) => {
+      const daily = '2026-01-01T00-00-00Z-daily';
+      const calls: readonly [string, (world: World) => Promise<unknown>][] = [
+        ['list', ({ store }) => store.list()],
+        ['create', ({ store }) => store.create({ files: loadSampleProject() })],
+        ['open', ({ store, closed }) => store.open(closed)],
+        ['write', ({ store, handle }) => store.write(handle, changed)],
+        ['checkpoint', ({ store, handle }) => store.checkpoint(handle, 'migration')],
+        ['checkForChanges', ({ store, handle }) => store.checkForChanges(handle)],
+        ['reload', ({ store, handle }) => store.reload(handle)],
+        ['close', ({ store, handle }) => store.close(handle)],
+        ['restoreBackup', ({ store, closed }) => store.restoreBackup(closed, daily)],
+        ['setListed', ({ store, closed }) => store.setListed(closed, false)],
+        ['locate', ({ store, closed }) => store.locate(closed)],
+        ['readLocal', ({ store, handle }) => store.readLocal(handle, 'ui')],
+        ['writeLocal', ({ store, handle }) => store.writeLocal(handle, 'ui', '{}')],
+      ];
+      const needsClosed = ['list', 'open', 'restoreBackup', 'setListed', 'locate'];
+      for (const [name, call] of calls) {
+        let hasEveryStepFailed = false;
+        for (let number = 0; !hasEveryStepFailed; number++) {
+          const world = await begin({ withClosedProject: needsClosed.includes(name) });
+          let count = 0;
+          world.disk.refuse = () => (count++ === number ? failure : undefined);
+          const outcome = await call(world).then(
+            () => 'a value',
+            () => 'thrown',
+          );
+          expect(outcome, `${name}, step ${number}`).toBe('a value');
+          hasEveryStepFailed = count <= number;
+        }
+      }
+    },
+  );
+
+  it.each(failures)('the other projects stay in the list: %s', async (_, failure) => {
+    const { disk, store, closed, handle } = await begin({ withClosedProject: true });
+    await store.close(handle);
+    const { folder } = valueOf(await store.locate(closed));
+    disk.refuse = (step, target) =>
+      step === 'read functions.jsonl' && target.startsWith(folder) ? failure : undefined;
+    const entries = await store.list();
+    expect(entries.map(({ id }) => id).sort()).toEqual([closed, handle.projectId].sort());
+    const sound = entries.filter(({ problem }) => problem === undefined);
+    expect(sound.map(({ id }) => id)).toEqual([handle.projectId]);
   });
 });
 

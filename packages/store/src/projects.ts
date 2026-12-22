@@ -14,7 +14,7 @@ import { findState } from './atomic-write.ts';
 import type { Disk } from './disk.ts';
 import type { ProjectFormat } from './format.ts';
 import { MODEL_FOLDER } from './model-files.ts';
-import { diskProblem, ifPossible, plainProblem } from './problems.ts';
+import { failureProblem, ifPossible, plainProblem } from './problems.ts';
 import { decodeText } from './utf8.ts';
 
 export interface FoundProject {
@@ -128,9 +128,7 @@ async function look(disk: Disk, folder: string, format: ProjectFormat): Promise<
       ...(!read.ok && read.problem.code !== 'older-format' && { problem: read.problem }),
     };
   } catch (error) {
-    const problem = diskProblem(error);
-    if (!problem) throw error;
-    return { root, problem };
+    return { root, problem: failureProblem(error) };
   }
 }
 

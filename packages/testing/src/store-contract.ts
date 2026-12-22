@@ -26,8 +26,8 @@ export interface StartOptions {
   readonly format?: ProjectFormat;
 }
 
-/** A data folder that is empty at first. */
 export interface StorePlace {
+  /** The data folder. It need not be there yet, and nothing else stands beside it. */
   readonly folder: string;
   /** To look at the files and to change them behind the back of the store. */
   readonly disk: Disk;
@@ -36,8 +36,11 @@ export interface StorePlace {
 }
 
 export function valueOf<T>(result: StoreResult<T>): T {
-  if (!result.ok) throw new Error(`Unexpected problem: ${JSON.stringify(result.problem)}`);
-  return result.value;
+  if (result.ok) return result.value;
+  const { problem } = result;
+  // A mistake in the program is best seen where it happened.
+  if (problem.code === 'unexpected' && problem.cause instanceof Error) throw problem.cause;
+  throw new Error(`Unexpected problem: ${JSON.stringify(problem)}`);
 }
 
 export function problemOf(result: StoreResult<unknown>): StoreProblem['code'] | undefined {
@@ -218,6 +221,35 @@ export function describeStoreContract(
         const broken = await store.create({ files: { 'project.json': '{}' } });
         expect(problemOf(broken)).toBe('invalid-project');
         expect((await store.list()).map((entry) => entry.id)).toEqual([id]);
+      });
+
+      it.each([
+        '../outside.jsonl',
+        '../../../outside.txt',
+        'data/../../outside.jsonl',
+        'data/..\\..\\outside.jsonl',
+        'data/a:b.jsonl',
+        'data/con.jsonl',
+        '/outside.txt',
+        'local/lock',
+        'local/state.json',
+        'pending.json',
+        '.hidden',
+        'other.json',
+        'data/more/notes.jsonl',
+        'project.json.next',
+      ])('neither creates nor writes a file with the name %s', async (file) => {
+        const { place, store, addAndOpen } = await begin();
+        const before = await allFiles(place.disk, path.dirname(place.folder));
+        const created = await store.create({ files: { ...loadEdgeCases(), [file]: '{}\n' } });
+        expect(problemOf(created)).toBe('invalid-name');
+        expect(await allFiles(place.disk, path.dirname(place.folder))).toEqual(before);
+        expect(await store.list()).toEqual([]);
+
+        const { handle } = await addAndOpen();
+        const opened = await allFiles(place.disk, path.dirname(place.folder));
+        expect(problemOf(await store.write(handle, { [file]: '{}\n' }))).toBe('invalid-name');
+        expect(await allFiles(place.disk, path.dirname(place.folder))).toEqual(opened);
       });
 
       it('counts a new project as open until it is closed', async () => {
@@ -440,6 +472,23 @@ export function describeStoreContract(
           '2026-03-02T08-00-00Z-migration',
           '2026-03-01T08-00-00Z-daily-4',
         ]);
+      });
+
+      it.each([
+        ['with milliseconds', '2026-03-02T09:30:15.123Z', '2026-03-02T09:30:15Z'],
+        ['with the distance to UTC', '2026-03-03T00:30:15+01:00', '2026-03-02T23:30:15Z'],
+      ])('understands a clock that tells the time %s', async (_, told, time) => {
+        const { clock, store, add, onlyEntry } = await begin();
+        const id = await add();
+        clock.set(told);
+        const { handle } = valueOf(await store.open(id));
+        valueOf(await store.checkpoint(handle, 'migration'));
+        await store.close(handle);
+        const { backups, lastOpened } = await onlyEntry();
+        expect(backups.map((backup) => backup.time)).toEqual([time, time]);
+        expect(lastOpened).toBe(time);
+        const daily = backups.find(({ reason }) => reason === 'daily');
+        valueOf(await store.restoreBackup(id, daily?.id ?? ''));
       });
 
       it('makes a daily copy the first time on a day, and keeps the last 14', async () => {
