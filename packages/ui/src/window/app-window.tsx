@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { useStore } from 'zustand';
 import type { MenuState } from '../actions/app-menu.ts';
+import type { ActionRegistry } from '../actions/registry.ts';
 import { openDialogs } from '../components/dialog.tsx';
 import { Toasts } from '../components/toast.tsx';
 import { TooltipProvider } from '../components/tooltip.tsx';
@@ -11,7 +12,7 @@ import type { App } from '../state/app.ts';
 import { AppProvider, SessionProvider, useApp } from '../state/context.ts';
 import { Layout } from './layout.tsx';
 import { isWithinReach } from './reach.ts';
-import { TopBar } from './top-bar.tsx';
+import { TopBar, type MenuPlace } from './top-bar.tsx';
 import { ErrorBoundary, UnexpectedErrorDialog } from './unexpected-error.tsx';
 import { useShortcuts } from './use-shortcuts.ts';
 import { ProjectActions, WindowActions } from './window-actions.tsx';
@@ -32,10 +33,14 @@ function Frame() {
   const app = useApp();
   const connection = useStore(app.store, (state) => state.connection);
   const session = useStore(app.store, (state) => state.session);
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const openMenu = useCallback(() => {
-    setIsMenuOpen(true);
+  const [menu, setMenu] = useState<MenuPlace>({ isOpen: false, focus: null });
+  const changeMenu = useCallback((isOpen: boolean) => {
+    const focus = document.activeElement;
+    setMenu((last) => (isOpen && !last.isOpen ? { isOpen, focus } : { ...last, isOpen }));
   }, []);
+  const openMenu = useCallback(() => {
+    changeMenu(true);
+  }, [changeMenu]);
   useShortcuts(openMenu);
   useEffect(() => app.zones.watch(), [app]);
   useMenuOfTheSystem();
@@ -50,7 +55,7 @@ function Frame() {
         <SessionProvider value={session} key={session.sessionId}>
           <ProjectActions />
           <CommandPalette />
-          <TopBar isMenuOpen={isMenuOpen} onMenuOpenChange={setIsMenuOpen} />
+          <TopBar menu={menu} onMenuOpenChange={changeMenu} />
           <ErrorBoundary onError={onError}>
             <Layout />
           </ErrorBoundary>
@@ -58,7 +63,7 @@ function Frame() {
       ) : (
         <>
           <CommandPalette />
-          <TopBar isMenuOpen={isMenuOpen} onMenuOpenChange={setIsMenuOpen} />
+          <TopBar menu={menu} onMenuOpenChange={changeMenu} />
           <ErrorBoundary onError={onError}>
             <StartPage />
           </ErrorBoundary>
@@ -81,7 +86,7 @@ function useMenuOfTheSystem() {
     let isOver = false;
     const report = () => {
       isPlanned = false;
-      const state = reachable(app.actions.menuState());
+      const state = reachable(app.actions);
       const text = JSON.stringify(state);
       if (isOver || text === last) return;
       last = text;
@@ -106,11 +111,11 @@ function useMenuOfTheSystem() {
 }
 
 /** An entry that is out of reach is off, and then the menu leaves its key alone. */
-function reachable(state: MenuState): MenuState {
+function reachable(actions: ActionRegistry): MenuState {
   return Object.fromEntries(
-    Object.entries(state).map(([id, item]) => [
+    Object.entries(actions.menuState()).map(([id, item]) => [
       id,
-      isWithinReach(id) ? item : { ...item, enabled: false },
+      isWithinReach(actions, id) ? item : { ...item, enabled: false },
     ]),
   );
 }
