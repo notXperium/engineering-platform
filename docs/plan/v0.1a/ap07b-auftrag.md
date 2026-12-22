@@ -61,7 +61,20 @@ Geschützte Dateien fasst du nicht an. Brauchst du eine, hältst du an.
 
 ## 5. Was schon da ist
 
-Wird ergänzt, sobald AP6b und AP9 zusammengeführt sind: die Einstiege aus AP7a, die Aufrufe des echten Dienstes, die Tabelle aus AP9, die Aktionen, die auf dich warten (`session.save`, `help.save-diagnostics`, `project.restore-backup`), `app.openProject(id)` (liefert den Fehler zurück, statt ihn zu zeigen), der Ersatz-Dienst mit `hold` und `failNext`.
+Einzelheiten: `ap07a-bericht.md`, Abschnitt 9; `ap06b-bericht.md`, Abschnitt 9; `ap09-bericht.md`, Abschnitt 9.
+
+| Was | Wo | Hinweis |
+| --- | --- | --- |
+| Einstiege | `packages/ui/src/projects/start-page.tsx`, `projects-root.tsx`, `frame-pages.ts` (AP7a) | die Seite ohne Projekt und die Seiten „Projects“, „Project settings“, „Settings“ sind angelegt und leer |
+| Liste | `<ListTable label items idOf columns sort onOpen menuFor empty />` aus `@platform/ui` (AP9) | ohne offenes Projekt und ohne Sitzung; Beispiel mit „Can’t open“ in `apps/desktop/e2e/showcase/pages/list-table.tsx` |
+| Aufrufe des Dienstes | `docs/architecture/02-befehle.md`, Abschnitt 8: `projects.list`, `projects.create` (mit `phases`, `viewTitle`), `projects.open` (kann `backupProblem` melden), `projects.close` (mit `discardUnsaved`), `projects.remove`, `projects.restoreBackup`, `projects.reveal`, `app.saveDiagnostics`, `session.save` | echter Dienst seit AP6b; der Ersatz-Dienst verhält sich gleich (gemeinsame Testreihe) |
+| Ereignisse | `session.saved`, `session.saveFailed`, `session.reloaded` (mit `reason` und `skipped`), `session.findingsChanged` | `packages/ui/src/state/session.ts` wertet `reason` noch nicht aus |
+| Projekt öffnen | `app.openProject(id)` | liefert den Fehler zurück, statt ihn zu zeigen |
+| Aktionen, die auf dich warten | `session.save` („Try again“ im Hinweisband, bisher deaktiviert), `help.save-diagnostics`, `project.restore-backup` | anmelden mit `useAction` oder `registerOwn` |
+| Beenden | `apps/desktop/src/main/end-of-work.ts`, `endOnlyWhenSaved` mit `onStay` (AP6b) | scheitert das Schreiben beim Beenden, bleibt die Anwendung offen und ruft `onStay`; dort gibst du dem Fenster Bescheid |
+| Vorgaben | `defaultNameTexts`, `phaseTexts` (`packages/texts`), `defaultPhaseIds` (`kernel/model`) | Namen der ersten Ansicht und der neun Phasen |
+| Tests | Ersatz-Dienst mit `hold`, `failNext`; an der gebauten Anwendung mit dem echten Dienst: Vorbilder `apps/desktop/e2e/service.test.ts` und `table-restart.test.ts` (eigener Datenordner, Neustart) | |
+| Schaufenster | `openShowcase({ theme })`, `showcase.picture(name)`, `showcase.service`, `showcase.complaints` | |
 
 ## 6. Abnahmepunkte
 
