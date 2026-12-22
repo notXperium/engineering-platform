@@ -155,7 +155,12 @@ describe('for any damage', patience, () => {
           }
           const lines = Object.entries(files)
             .filter(([name]) => name.endsWith('.jsonl'))
-            .flatMap(([, text]) => text.split('\n').filter((line) => /[^\s\uFEFF]/.test(line)));
+            .flatMap(([, text]) =>
+              text
+                .replace(/^\uFEFF/, '')
+                .split('\n')
+                .filter((line) => /[^ \t\r]/.test(line)),
+            );
           const known = read.objects().length + read.links().length + read.notes.setAside.length;
           expect(known - (read.notes.rootReplaced ? 1 : 0)).toBe(lines.length);
         },
