@@ -123,7 +123,10 @@ describe('a project of an older format', () => {
       ok: false,
       problem: {
         code: 'migration-failed',
-        message: { key: 'error.store.migration-failed', params: { backup: backupId } },
+        message: {
+          key: 'error.store.migration-failed',
+          params: { version: 2, backup: backupId },
+        },
         cause,
         backupId,
       },

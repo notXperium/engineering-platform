@@ -21,9 +21,14 @@ export const topics = {
   'session.saved': z.strictObject({ sessionId, rev }),
   'session.saveFailed': z.strictObject({ sessionId, error: commandError }),
   'session.findingsChanged': z.strictObject({ sessionId }),
-  /** Files were changed from outside; the model was loaded again. Nothing can be undone. */
+  /** The model is another one now; its revision is one higher. Nothing can be undone. */
   'session.reloaded': z.strictObject({
     sessionId,
+    /**
+     * "outside": somebody else has changed the files. "damaged-lines": a command
+     * has made a line count again that was set aside (01-datenschema.md, section 3).
+     */
+    reason: z.enum(['outside', 'damaged-lines']),
     snapshot,
     /** Steps that were not saved yet and do not fit the files any more. */
     skipped: z

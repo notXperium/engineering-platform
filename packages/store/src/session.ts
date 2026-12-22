@@ -119,7 +119,10 @@ export class Session {
     const fail = (cause: MigrationProblem | OpenProblem): never =>
       refuse({
         code: 'migration-failed',
-        message: { key: 'error.store.migration-failed', params: { backup: backupId } },
+        message: {
+          key: 'error.store.migration-failed',
+          params: { version: format.version, backup: backupId },
+        },
         cause,
         backupId,
       });
