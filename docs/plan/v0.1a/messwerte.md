@@ -42,3 +42,4 @@ Dauer eines vollen `pnpm test` auf dem Prüfstand, allein und in einer Besetzung
 | 22.12. | `b3abc11` (3.266 Tests, Stufen-Zweig mit AP5) | zwei Bau-Agenten (AP7a, AP6b) arbeiteten daneben | 165,9 s |
 | 22.12. | `21254ec` (3.689 Tests, AP7a) | ein Bau-Agent (AP6b) und ein Prüf-Agent (AP7a) arbeiteten daneben | 258,6 s |
 | 22.12. | `663e794` (3.628 Tests, AP6b) | ein Bau-Agent (AP7a, Runde 1) und zwei Prüf-Agenten arbeiteten daneben | 272,1 s |
+| 22.12. | `d43a7b3` (3.761 Tests, AP7a Runde 1) | ein Bau-Agent (AP6b, Runde 1) und ein Prüf-Agent (AP7a) arbeiteten daneben | 389,5 s |

@@ -130,3 +130,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 06:39 AP6b: Prüfbericht da, „bestanden mit Auflagen“ (2 „muss“, 11 „sollte“; Prüf-Agent 361.125 Tokens, 31,3 Minuten); Korrektur-Auftrag Runde 1; B16 für v0.1a hingenommen (L-32)
 - 22.12. 06:42 Nutzer: „Dialog so bauen“ (Rückfrage „Close without saving?“); Entscheidung Nr. 88 im Konzept-Dokument (Revision 472) und in `docs/design.md`
 - 22.12. 06:55 AP7a: Runde 1 fertig gemeldet (`d43a7b3`); voller Lauf grün; Eingangskontrolle gestartet, Prüf-Agent für die Nachprüfung fortgesetzt
+- 22.12. 07:04 AP7a: Eingangskontrolle Runde 1 bestanden (3.761 Tests, 49 an der gebauten Anwendung; `pnpm test` 389,5 s unter Last)
