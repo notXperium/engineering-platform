@@ -26,8 +26,8 @@ function App({ client }: { readonly client: ServiceClient }) {
   const [state, setState] = useState<AppInfoState>({ kind: 'loading' });
   useEffect(() => {
     client.call('app.info', null).then(
-      (info) => {
-        setState({ kind: 'ready', info });
+      (answer) => {
+        setState(answer.ok ? { kind: 'ready', info: answer.result } : { kind: 'failed' });
       },
       () => {
         setState({ kind: 'failed' });
