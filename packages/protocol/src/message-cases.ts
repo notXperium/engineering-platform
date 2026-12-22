@@ -286,6 +286,7 @@ const entry = refusing(
           formatVersion: 1,
           lastOpened: time,
           objectCount: 68,
+          isOpen: true,
           problem: { code: 'newer-format', message: label },
         },
       ),
@@ -296,6 +297,7 @@ const entry = refusing(
     problem,
   ),
   ...wrongTimes.map((wrong) => [`the time "${wrong}"`, { lastOpened: wrong }] as const),
+  ['a closed project that says so', { isOpen: false }],
 );
 
 const phase = refusing(

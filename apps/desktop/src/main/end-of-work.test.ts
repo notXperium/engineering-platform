@@ -114,9 +114,22 @@ describe('the window is asked first', () => {
   /** `isMac`: the application goes on without a window. */
   const beginAsking = (isMac: boolean) => {
     const answers: ((isReady: boolean) => void)[] = [];
-    const all = begin(isMac, (answer) => answers.push(answer) > 0);
+    /** What the window was asked about, and its answers to the question about itself. */
+    const asked: string[] = [];
+    const ofWindow: ((isReady: boolean) => void)[] = [];
+    const all = begin(isMac, (target, answer) => {
+      asked.push(target);
+      return (target === 'window' ? ofWindow : answers).push(answer) > 0;
+    });
     const window = all.app.openWindow();
-    return { ...all, window, answers, answer: (isReady: boolean) => answers.at(-1)?.(isReady) };
+    return {
+      ...all,
+      window,
+      asked,
+      answers,
+      answer: (isReady: boolean) => answers.at(-1)?.(isReady),
+      answerOfWindow: (isReady: boolean) => ofWindow.at(-1)?.(isReady),
+    };
   };
 
   it.each([true, false])('and nothing is written before it is ready (Mac: %s)', async (isMac) => {
@@ -132,21 +145,88 @@ describe('the window is asked first', () => {
     expect([app.hasEnded, app.windows.length]).toEqual([true, 0]);
   });
 
-  it('but not for ever: without an answer the application goes on after a while', async () => {
-    const { app, finishing, finish } = beginAsking(false);
-    app.quit();
-    vi.advanceTimersByTime(PATIENCE_MS - 1);
-    // Asking again does not make it wait longer.
-    app.quit();
-    expect(finishing).toHaveLength(0);
-    vi.advanceTimersByTime(1);
-    expect(finishing).toHaveLength(1);
-    await finish(true);
-    expect(app.hasEnded).toBe(true);
-  });
+  it.each([true, false])(
+    'but not for ever: a window that hangs does not keep it from ending (Mac: %s)',
+    async (isMac) => {
+      const { app, finishing, finish } = beginAsking(isMac);
+      app.quit();
+      vi.advanceTimersByTime(PATIENCE_MS - 1);
+      // Asking again does not make it wait longer.
+      app.quit();
+      expect(finishing).toHaveLength(0);
+      vi.advanceTimersByTime(1);
+      expect(finishing).toHaveLength(1);
+      // Nor does a third try while it is written.
+      app.quit();
+      await finish(true);
+      expect([app.hasEnded, app.windows.length, finishing.length]).toEqual([true, 0, 0]);
+    },
+  );
 
-  it('an answer that comes later still counts, if nothing could be written until then', async () => {
-    const { app, finishing, finish, answer, stays } = beginAsking(false);
+  it.each([true, false])(
+    'ends when it could be written after all, also under the open question (Mac: %s)',
+    async (isMac) => {
+      const { app, asked, finish, stays } = beginAsking(isMac);
+      app.quit();
+      vi.advanceTimersByTime(PATIENCE_MS);
+      // The disk refuses, and "Close without saving?" stays where it is.
+      await finish(false);
+      expect([app.hasEnded, stays()]).toEqual([false, 1]);
+      app.quit();
+      vi.advanceTimersByTime(PATIENCE_MS);
+      // The service has closed its projects with that: there is no way back to work.
+      await finish(true);
+      expect([app.hasEnded, asked]).toEqual([true, ['application', 'application']]);
+    },
+  );
+
+  it.each([true, false])(
+    'after "Cancel", the next try asks and writes from the beginning (Mac: %s)',
+    async (isMac) => {
+      const { app, asked, answer, finishing, finish } = beginAsking(isMac);
+      app.quit();
+      vi.advanceTimersByTime(PATIENCE_MS);
+      await finish(false);
+      answer(false);
+      vi.advanceTimersByTime(60 * PATIENCE_MS);
+      expect([app.hasEnded, app.windows.length, finishing.length]).toEqual([false, 1, 0]);
+      app.quit();
+      expect([asked, finishing.length]).toEqual([['application', 'application'], 0]);
+      answer(true);
+      expect(finishing).toHaveLength(1);
+      await finish(true);
+      expect(app.hasEnded).toBe(true);
+    },
+  );
+
+  it.each([true, false])(
+    'also after an end that something else has stopped (Mac: %s)',
+    async (isMac) => {
+      const { app, window, asked, answer, finishing, finish } = beginAsking(isMac);
+      let isStopped = true;
+      window.on('close', (event: { preventDefault(): void }) => {
+        if (isStopped) event.preventDefault();
+      });
+      app.quit();
+      answer(true);
+      await finish(true);
+      expect(app.hasEnded).toBe(false);
+      isStopped = false;
+      // Whatever was written then says nothing about what has been done since.
+      app.quit();
+      expect([app.hasEnded, asked, finishing.length]).toEqual([
+        false,
+        ['application', 'application'],
+        0,
+      ]);
+      answer(true);
+      await finish(true);
+      expect(app.hasEnded).toBe(true);
+    },
+  );
+
+  it.each([true, false])('an answer that comes later still counts (Mac: %s)', async (isMac) => {
+    const { app, finishing, finish, answer, stays } = beginAsking(isMac);
     app.quit();
     vi.advanceTimersByTime(PATIENCE_MS);
     // The user reads the question meanwhile. Then he gives the changes up.
@@ -157,41 +237,49 @@ describe('the window is asked first', () => {
     expect(app.hasEnded).toBe(true);
   });
 
-  it('"no" keeps the application open, and the waiting is over', async () => {
-    const { app, finishing, answer } = beginAsking(false);
-    app.quit();
-    answer(false);
-    vi.advanceTimersByTime(10 * PATIENCE_MS);
-    expect([finishing.length, app.hasEnded]).toEqual([0, false]);
-    // Much later it is a new "no": the user has not seen its reason yet.
-    app.quit();
-    answer(false);
-    expect(finishing).toHaveLength(0);
-    await Promise.resolve();
-  });
+  it.each([true, false])(
+    '"no" keeps the application open, and the waiting is over (Mac: %s)',
+    (isMac) => {
+      const { app, finishing, answer } = beginAsking(isMac);
+      app.quit();
+      answer(false);
+      vi.advanceTimersByTime(10 * PATIENCE_MS);
+      expect([finishing.length, app.hasEnded, app.windows.length]).toEqual([0, false, 1]);
+      // Much later it is a new "no": the user has not seen its reason yet.
+      app.quit();
+      answer(false);
+      expect(finishing).toHaveLength(0);
+    },
+  );
 
-  it('a second "no" shortly after the first does not hold it any more', async () => {
-    const { app, finishing, finish, answer, stays } = beginAsking(false);
-    app.quit();
-    answer(false);
-    vi.advanceTimersByTime(AGAIN_MS - 1);
-    app.quit();
-    answer(false);
-    // It only writes. If that fails, the application stays all the same.
-    expect(finishing).toHaveLength(1);
-    await finish(false);
-    expect([app.hasEnded, stays()]).toEqual([false, 1]);
-  });
+  it.each([true, false])(
+    'a second "no" shortly after the first does not hold it any more (Mac: %s)',
+    async (isMac) => {
+      const { app, finishing, finish, answer, stays } = beginAsking(isMac);
+      const twice = () => {
+        app.quit();
+        answer(false);
+        vi.advanceTimersByTime(AGAIN_MS - 1);
+        app.quit();
+        answer(false);
+      };
+      twice();
+      // It only writes. If that fails, the application stays all the same.
+      expect(finishing).toHaveLength(1);
+      await finish(false);
+      expect([app.hasEnded, stays()]).toEqual([false, 1]);
+      twice();
+      await finish(true);
+      expect(app.hasEnded).toBe(true);
+    },
+  );
 
   describe('on a Mac, when only the window is closed', () => {
-    it('it closes once it is ready, and the application goes on', () => {
-      const { app, window, finishing, answer } = beginAsking(true);
+    it('it is asked about itself, closes once it is ready, and the application goes on', () => {
+      const { app, window, finishing, asked, answerOfWindow } = beginAsking(true);
       expect(app.closeWindow(window)).toBe(false);
-      answer(false);
-      expect(app.windows).toHaveLength(1);
-      vi.advanceTimersByTime(AGAIN_MS);
-      expect(app.closeWindow(window)).toBe(false);
-      answer(true);
+      expect(asked).toEqual(['window']);
+      answerOfWindow(true);
       expect([app.windows.length, finishing.length, app.hasEnded]).toEqual([0, 0, false]);
     });
 
@@ -202,12 +290,53 @@ describe('the window is asked first', () => {
       expect(app.windows).toHaveLength(0);
     });
 
-    it('it does not matter any more once the whole application is to end', async () => {
-      const { app, window, finish, finishing, answer } = beginAsking(true);
+    it('it stays with every "no", also with a second one: a question may be open', () => {
+      const { app, window, answerOfWindow } = beginAsking(true);
+      for (let count = 0; count < 3; count++) {
+        expect(app.closeWindow(window)).toBe(false);
+        answerOfWindow(false);
+        vi.advanceTimersByTime(PATIENCE_MS);
+      }
+      expect(app.windows).toHaveLength(1);
+    });
+
+    it('it is not closed under the question whether the application ends', async () => {
+      const { app, window, asked, answer, finish, stays } = beginAsking(true);
+      app.quit();
+      vi.advanceTimersByTime(PATIENCE_MS);
+      await finish(false);
+      expect(stays()).toBe(1);
+      // The user still reads "Close without saving?".
+      expect(app.closeWindow(window)).toBe(false);
+      vi.advanceTimersByTime(10 * PATIENCE_MS);
+      expect([app.windows.length, asked]).toEqual([1, ['application']]);
+      // After "Cancel", the window can be closed like any other.
+      answer(false);
+      app.closeWindow(window);
+      expect(asked).toEqual(['application', 'window']);
+    });
+
+    it('and then the application is to end: that question comes first, and the window waits', async () => {
+      const { app, window, asked, answer, answerOfWindow, finish } = beginAsking(true);
       app.closeWindow(window);
       app.quit();
+      answerOfWindow(true);
+      vi.advanceTimersByTime(PATIENCE_MS - 1);
+      expect(app.windows).toHaveLength(1);
       answer(true);
-      expect([app.windows.length, finishing.length]).toEqual([1, 1]);
+      vi.advanceTimersByTime(PATIENCE_MS);
+      // While it is written, the window stays: if that fails, the user needs it.
+      expect(app.closeWindow(window)).toBe(false);
+      expect(asked).toEqual(['window', 'application']);
+      await finish(true);
+      expect([app.hasEnded, app.windows.length]).toEqual([true, 0]);
+    });
+
+    it('and then the application is to end, but it hangs', async () => {
+      const { app, window, finish } = beginAsking(true);
+      app.closeWindow(window);
+      app.quit();
+      vi.advanceTimersByTime(PATIENCE_MS);
       await finish(true);
       expect(app.hasEnded).toBe(true);
     });

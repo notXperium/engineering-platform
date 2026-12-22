@@ -15,8 +15,8 @@ describe('from the window', () => {
     { kind: 'copy-key', key: 'REQ-1024' },
     // The longest one: 32 characters
     { kind: 'copy-key', key: `REQ-${'9'.repeat(28)}` },
-    { kind: 'end', isReady: true },
-    { kind: 'end', isReady: false },
+    { kind: 'end', target: 'application', isReady: true },
+    { kind: 'end', target: 'window', isReady: false },
   ])('takes %j', (message) => {
     expect(readFromWindow(message)).toEqual(message);
   });
@@ -56,9 +56,11 @@ describe('from the window', () => {
     { kind: 'copy-key', key: ['EL-007'] },
     { kind: 'copy-key', key: 'EL-007', text: 'more' },
     { kind: 'copy-key', key: `REQ-${'9'.repeat(29)}` },
-    { kind: 'end' },
-    { kind: 'end', isReady: 'yes' },
-    { kind: 'end', isReady: true, project: 'Tangara' },
+    { kind: 'end', target: 'application' },
+    { kind: 'end', isReady: true },
+    { kind: 'end', target: 'project', isReady: true },
+    { kind: 'end', target: 'window', isReady: 'yes' },
+    { kind: 'end', target: 'window', isReady: true, project: 'Tangara' },
   ])('takes nothing else: %j', (message) => {
     expect(readFromWindow(message)).toBeUndefined();
   });
@@ -75,7 +77,8 @@ describe('to the window', () => {
   it.each([
     { kind: 'appearance', appearance },
     { kind: 'action', id: 'go.system' },
-    { kind: 'end' },
+    { kind: 'end', target: 'application' },
+    { kind: 'end', target: 'window' },
   ])('takes %j', (message) => {
     expect(readToWindow(message)).toEqual(message);
   });
@@ -85,7 +88,8 @@ describe('to the window', () => {
     { kind: 'action' },
     { kind: 'action', id: 7 },
     { kind: 'menu', items: {} },
-    { kind: 'end', isReady: true },
+    { kind: 'end' },
+    { kind: 'end', target: 'window', isReady: true },
   ])('takes nothing else: %j', (message) => {
     expect(readToWindow(message)).toBeUndefined();
   });

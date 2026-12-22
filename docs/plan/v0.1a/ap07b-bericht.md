@@ -3,12 +3,86 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/07b-projekte` |
-| Geprüfter Commit | `8a70f59` (danach nur noch dieser Bericht) |
-| Basis | `stufe-v0.1a` bei `7de0494`; für Runde 1 `stufe-v0.1a` bei `0bc5884` (nur Dokumente) und bei `422f581` (mit AP10) hereingeholt, ohne Konflikt |
-| Runde | 1 |
+| Geprüfter Commit | `c642800` (danach nur noch ein weiterer Test und dieser Bericht) |
+| Basis | `stufe-v0.1a` bei `7de0494`; für Runde 1 `stufe-v0.1a` bei `0bc5884` (nur Dokumente) und bei `422f581` (mit AP10) hereingeholt, für Runde 2 bei `79caebd` und bei `3d466d0` (mit AP8), ohne Konflikt; für Runde 3 bei `e4e1f68` (mit AP11), zwei Konflikte |
+| Runde | 3 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
 
+## Runde 3
+
+Anlass: Befund M4 und der rote Mac im Lauf 51138688759. **Ausgelöst hat beide Fälle mein Code aus Runde 2:**
+
+- **A:** „Unter einer offenen Rückfrage bleibt das Fenster stehen“ galt auch noch, nachdem alles geschrieben war und die Anwendung schon endete. Der Hauptprozess kann „keine Antwort“ nicht von „Rückfrage offen“ unterscheiden, also hielt sich das hängende Fenster selbst fest.
+- **B:** Der Zustand `finished` blieb nach einem abgebrochenen Beenden stehen und galt beim nächsten Versuch weiter. Beim Durchgehen zeigte sich: Das betraf **auch Windows und Linux**, sobald irgendetwas das Beenden abbricht. Der stehen bleibende Zustand war schon vor diesem Paket im Code (AP6b); gefährlich wurde er am Mac durch meine Regel aus Runde 2.
+
+**Warum nicht die kleinste Behebung.** `finish()` schreibt nicht nur, der Dienst schließt dabei auch alle Projekte. Danach gibt es keinen Weg zurück zur Arbeit; ein stehen gebliebenes Fenster hätte eine tote Sitzung. Deshalb sind die Zustände in `end-of-work.ts` neu geordnet: `working` → `writing` → `leaving`. Ab `leaving` hält nichts von hier das Fenster mehr auf. Und `leaving` gilt nur für das eigene `app.quit()`; jedes andere Beenden beginnt von vorn, fragt neu und schreibt neu.
+
+Alle Fälle, einmal ganz durchgegangen. Die Tests stehen in `apps/desktop/src/main/end-of-work.test.ts`, mit nachgestelltem Electron; „beide“ heißt: für den Mac und für Windows und Linux.
+
+| Fall | Was geschieht | Test |
+| --- | --- | --- |
+| Beenden, Fenster hängt | Nach 5 Sekunden wird geschrieben, dann endet die Anwendung. Weitere Versuche dazwischen verlängern nichts | „but not for ever: a window that hangs does not keep it from ending“ (beide; Mac vorher rot); an der gebauten Anwendung „does not wait for a window that hangs…“, unverändert |
+| Beenden, Rückfrage offen, Schreiben scheitert weiter | Die Anwendung bleibt, das Fenster kommt nach vorn, die Rückfrage steht noch da | „ends when it could be written after all…“, erste Hälfte (beide) |
+| Beenden, Rückfrage offen, Schreiben gelingt doch | Sie endet, mit allem gespeichert, auch unter der Rückfrage | derselbe Test, zweite Hälfte (beide; Mac vorher rot). Das ist Fall B: Zu „Cancel“ danach kommt es nicht mehr |
+| Beenden, „Cancel“, später noch einmal | Das Fenster wird neu gefragt, es wird neu geschrieben | „after "Cancel", the next try asks and writes from the beginning“ (beide) |
+| Beenden wird von etwas anderem abgebrochen, später noch einmal | wie oben, der alte Stand zählt nicht | „also after an end that something else has stopped“ (beide, vorher beide rot) |
+| Beenden, „Close without saving“ erst nach den 5 Sekunden | Die späte Antwort zählt | „an answer that comes later still counts“ (beide) |
+| Zweimal Beenden kurz nacheinander, zweimal „nicht bereit“ | Beim zweiten wird geschrieben; scheitert es, bleibt sie offen | „a second "no" shortly after the first…“ (beide) |
+| Roter Knopf | Nur das Fenster schließt, ohne Rückfrage; bei „nicht bereit“ bleibt es; hängt es, schließt es nach 5 Sekunden | „on a Mac, when only the window is closed“, erste drei |
+| Beenden, dann roter Knopf | Das Fenster wartet, bis das Beenden entschieden ist | „it is not closed under the question whether the application ends“ |
+| Roter Knopf, dann Beenden | Das Beenden geht vor. Das Fenster bleibt, bis geschrieben ist, und geht mit der Anwendung | „and then the application is to end: that question comes first…“ |
+| Roter Knopf, dann Beenden, Fenster hängt | endet nach 5 Sekunden | „and then the application is to end, but it hangs“ (vorher rot) |
+
+**Der Test der Zuordnung** in `shell.test.ts` gibt die Antworten jetzt in umgekehrter Reihenfolge.
+
+**Gegenproben:** acht, jede scheitert jetzt an mindestens einem Test: Fenster hält sich beim Enden fest; alter Zustand zählt; schließt unter der Rückfrage; schließt während des Schreibens; zweiter Versuch wartet länger; niemand erfährt vom gescheiterten Schreiben; späte Antwort geht verloren; Antwort geht an die älteste Frage. Die vierte blieb zuerst grün; der Test ist seither schärfer.
+
+**Eine Grenze:** Hängt das Fenster **und** scheitert das Schreiben, lässt sich am Mac nur dieses Fenster mit dem roten Knopf nicht schließen, weil eine Rückfrage offen sein könnte. Ein weiteres Beenden versucht es neu.
+
+**Zusammengeführt mit `stufe-v0.1a` bei `e4e1f68` (AP11),** Commit `c642800`. Zwei Konflikte: In `shell-messages.ts` bleiben `LONGEST_KEY` (AP11) und `endTarget` (AP7b) nebeneinander; in `shell-messages.test.ts` bleiben alle Fälle von `copy-key`, bei `end` gelten die Fälle mit `target`. Neu geprüft, ohne Änderung an der Anwendung: Eine offene Befehlspalette oder ein offenes Kontextmenü hält weder das Fenster noch die Anwendung auf, und die Rückfrage zu verlorenen Änderungen löst die Palette ab (`projects.test.tsx`, zwei Fälle „an open … holds neither the window nor the application back“; an der gebauten Anwendung mit dem echten Dienst „is not held back by an open palette, and takes along what was typed before“, nur Beenden und nur mit der Palette). Ein mit `⌘N` begonnenes Element steht im neu geladenen Fenster und nach dem Beenden in der Datei (gebaute Anwendung: „an element begun with its shortcut is kept by a new window and at the end“; die Frage des roten Knopfs ist darin nachgestellt). Alle vier Tests waren von Anfang an grün. Gegenprobe nur zu den zwei in `projects.test.tsx`: Zählt jeder offene Dialog und jedes offene Menü als Rückfrage, scheitern beide.
+
+## Runde 2
+
+Anlass: N1 bis N3 aus dem Nachtrag des Prüf-Agenten. Alle drei sind behoben; jeder Test scheiterte vorher, wo nichts anderes dabeisteht.
+
+| Punkt | Was geändert ist | Test |
+| --- | --- | --- |
+| N1 | Der rote Knopf übernimmt nur, was getippt wird, und schließt das Fenster. Er schreibt nicht und fragt nicht. Ist eine Rückfrage offen, zum Projekt oder zum Beenden, bleibt das Fenster stehen, auch nach Ablauf der 5 Sekunden. Dafür sagt die Nachricht `end` jetzt in beide Richtungen, worum es geht: `target: 'application'` oder `'window'` | `end-of-work.test.ts`: „on a Mac, when only the window is closed“ (fünf Fälle); `shell.test.ts`: „hands each answer on to the question it belongs to“; `projects.test.tsx`: „closing only the window never asks…“, „the window does not go away under an open question“, „by "window", from a cell of a table“ |
+| N2 | `projects.list` trägt `isOpen: true` für ein Projekt, das der Dienst offen hält. Beim Start nimmt das Fenster dieses Projekt auf, bei mehreren das zuletzt geöffnete. `projects.open` gibt dieselbe Sitzung zurück | gemeinsame Testreihe: „say in the list that they are open, for as long as they are“ (echter Dienst und Ersatz-Dienst); `projects.test.tsx`: „a window that is opened again“ (drei Fälle, der dritte war schon grün); `projects-service.test.ts`: „a new window goes on with the project that is still open“ |
+| N3 | „A damaged line is valid again and part of the project. Earlier steps can’t be undone.“ | `packages/texts/src/projects.test.ts`, `projects.test.tsx` |
+
+**Ein Fehler von mir in Runde 2, gefunden am roten Windows-Lauf.** `showcase.test.ts`, „has the menu of the application behind a button…“, war unter Windows zweimal rot (Läufe 51109003943 und 51123986807), auf keinem anderen Zweig. Ich hatte das zuerst als knappe Grenze eines fremden Tests abgetan; das war falsch.
+
+- **Ursache:** Seit N2 nimmt das Fenster beim Start ein offenes Projekt selbst auf. Öffnete es im selben Augenblick noch jemand, entstanden zwei Sitzungen desselben Projekts, und die zweite ersetzte die erste mitten in der Bedienung. Der Test davor lädt die Seite neu; dort geschah das jedes Mal. Beim Nutzer wäre es am Mac beim Wiederöffnen des Fensters möglich gewesen.
+- **Behebung:** `app.openProject` arbeitet nacheinander; die zweite Öffnung bekommt dieselbe Sitzung. Test: `projects.test.tsx`, „has one session, also if the user opens the project while the window takes it up“ (vorher zwei Sitzungen).
+- **Der Weg vom Klick zum Farbschema selbst ist unverändert.** Gemessen mit derselben Probe, je 12 Mal neu geladen, Last um 4,5, Fenster künstlich gebremst (Linux):
+
+| Stand | Sitzungen | Klick bis Dunkel, Median (höchstens), Bremse 1 / 4 / 8 | Fenster danach beschäftigt, Median, Bremse 1 / 4 / 8 |
+| --- | --- | --- | --- |
+| `3d466d0` (Stufen-Zweig) | 1 | 177 (195) / 465 (539) / 804 (968) ms | 105 / 672 / 1978 ms |
+| `cbb8d0b` (rot) | 2 | 175 (206) / 450 (629) / 803 (884) ms | 119 / 1060 / 2242 ms |
+| `0254e90` (behoben) | 1 | 97 (169) / 445 (502) / 782 (885) ms | 59 / 666 / 2057 ms |
+
+- **Warum der Test trotzdem scheitert:** Fällt die zweite Öffnung mit dem Klick zusammen, zeichnet das Fenster den Graphen neu, bevor es dunkel wird. Gezielt darauf gelegt (`cbb8d0b`, je 8 Mal): bei Bremse 1 220 statt 169 ms, bei 3 632 statt 382 ms, bei 5 1039 statt 605 ms (höchstens 1424). Das liegt über der Grenze von einer Sekunde.
+- **Was offen bleibt:** Unter Windows selbst habe ich es nicht beobachtet, nur auf Linux nachgestellt; ohne Bremse war der Test hier in 39 Runden nie rot. Die Proben liegen nicht im Zweig. An `showcase.test.ts` ist nichts geändert, auch nicht die Wartezeit.
+
+**Was wo geprüft ist:**
+
+- Am echten Mac, nur im Lauf bei GitHub: `projects-service.test.ts`, „the red button asks nothing, and a new window has the project with everything“. Er schließt das Fenster, während nichts geschrieben werden kann, öffnet es über `activate` und beendet. Diesen Test habe ich selbst nicht laufen sehen. Das Schließen löst er über `window.close()` aus, nicht mit einem Klick auf den Knopf, und `activate` löst er selbst aus.
+- Auf allen Systemen an der gebauten Anwendung: die neu geladene Seite statt eines neuen Fensters. Für den Dienst ist das dasselbe.
+- Nur mit nachgestelltem Electron: Das Fenster bleibt unter einer offenen Rückfrage stehen, ein hängendes Fenster schließt nach 5 Sekunden.
+
+**Mit AP8 dazugekommen:** Eine begonnene, nicht hinzugefügte Notiz ist nach dem Schließen des Fensters im neuen Fenster wieder da: `projects-service.test.ts`, „a note that was only begun is there again in a new window“. Er schickt auf allen Systemen die Frage, die sonst der rote Knopf auslöst. Am Code war nichts zu ändern. Zu sehen ist die Notiz erst, wenn man „Notes“ aufklappt: Ein Abschnitt ohne Einträge beginnt immer zugeklappt (AP8).
+
+**Entscheidungen:**
+
+- Ein „nicht bereit“ hält das Fenster am Mac jedes Mal, auch beim zweiten Klick. Der Hauptprozess kann eine abgelehnte Eingabe nicht von einer offenen Rückfrage unterscheiden. Mit `Esc` ist die Eingabe verworfen. Beim Beenden der Anwendung gilt die Regel zum zweiten Versuch aus Runde 1 weiter.
+- Hält der Dienst mehrere Projekte offen, stehen die anderen mit `isOpen` in der Antwort von `projects.list`. In der Liste auf dem Bildschirm ist das nicht zu sehen; dafür gibt es im Design kein Zeichen.
+- `02-befehle.md`, Abschnitt 8, ist mit Erlaubnis der Leitung um dieses eine Feld ergänzt; `packages/protocol`, `packages/host` und `packages/testing` ebenso nur an den genannten Stellen. **Bitte nachtragen:** In `04-code-aufbau.md`, Abschnitt 4, trägt `end` jetzt zusätzlich `target`.
+
 ## Runde 1
+
+(Stand nach Runde 1. N1 bis N3 oben ersetzen, was hier zu S1 und S6 steht.)
 
 Anlass: der Prüfbericht `ap07b-pruefung.md`. Alle verlangten Befunde sind behoben. Jeder genannte Test scheiterte vorher; Ausnahmen stehen dabei.
 
@@ -70,6 +144,58 @@ Kürzel der Testdateien: **UI** `packages/ui/src/projects/projects.test.tsx` (js
 **Gegenproben in Runde 0** (die Zahlen sind nicht belegt: Ausgaben habe ich nicht im Zweig abgelegt; der Prüf-Agent hat die meisten wiederholt; Code verändert, Test scheitert, Code zurück): ohne das Übernehmen vor dem Schließen scheitern 6 Tests; mit bloßem `blur` statt eines neuen Fokus 1 (Liste mit mehreren Werten); ohne Rückfrage 4; Band beim Neuladen gelöscht 1; Befunde nicht neu geholt 2.
 
 ## 3. Prüfbefehle
+
+**Runde 3, mit AP11,** alles auf `c642800`, im ersten Versuch, Last 2 bis 13 bei 4 Kernen.
+
+    $ pnpm check                    (alle acht Schritte ok)
+
+    $ pnpm test
+     Test Files  151 passed (151)
+          Tests  5050 passed (5050)
+    passed: 52, failed: 0
+
+    $ pnpm app:build                (ohne Fehler)
+    $ pnpm app:self-test            SELF-TEST-OK electron=45.8.2 platform=linux arch=x64 picture=yes
+
+    $ pnpm test:app
+     Test Files  23 passed (23)
+          Tests  357 passed (357)
+
+**Runde 3, vor AP11,** alles auf `17d0ec2`, im ersten Versuch, Last 2 bis 6 bei 4 Kernen.
+
+    $ pnpm check                    (alle acht Schritte ok)
+
+    $ pnpm test
+     Test Files  146 passed (146)
+          Tests  4918 passed (4918)
+    passed: 52, failed: 0
+
+    $ pnpm app:build                (ohne Fehler)
+    $ pnpm app:self-test            SELF-TEST-OK electron=45.8.2 platform=linux arch=x64 picture=yes
+
+    $ pnpm test:app
+     Test Files  19 passed (19)
+          Tests  221 passed (221)
+
+**Runde 2, letzter Stand,** auf `0254e90`: `pnpm check`, `pnpm app:build` und `pnpm app:self-test` sauber; `pnpm test` 146 Dateien, 4907 Tests bestanden. `pnpm test:app`: 220 von 221 bestanden; rot war der Messtest des Graphen („box, 95 of 100“: 66,7 statt höchstens 50,5 ms, Last um 5). Allein wiederholt bei Last 1,1 ist er grün.
+
+**Runde 2, mit AP8,** auf `8f18d96`: `pnpm check` und `pnpm app:self-test` sauber, `pnpm test:app` 19 Dateien, 221 Tests bestanden. `pnpm test`: 4904 von 4906 bestanden; die zwei Fälle von `tools/checks/check.test.ts` liefen bei Last 14 über ihre Grenze von 180 Sekunden. Allein wiederholt bei Last 5 sind beide grün (72 und 67 Sekunden).
+
+**Runde 2, vor AP8,** alles auf `bfd0170`, im ersten Versuch. Last zwischen 4 und 17 bei 4 Kernen.
+
+    $ pnpm check                    (alle acht Schritte ok)
+
+    $ pnpm test
+     Test Files  140 passed (140)
+          Tests  4763 passed (4763)
+    passed: 52, failed: 0
+
+    $ pnpm app:build                (ohne Fehler)
+    $ pnpm app:self-test            SELF-TEST-OK electron=45.8.2 platform=linux arch=x64 picture=yes
+
+    $ pnpm test:app
+     Test Files  16 passed (16)
+          Tests  191 passed (191)
 
 **Runde 1,** `pnpm test:app` und `pnpm check` auf `8a70f59`, die übrigen auf `ae8d774` (dazwischen nur eine Zeile in `projects-service.test.ts`). Last um 9 bei 4 Kernen.
 
@@ -134,7 +260,7 @@ Rot war nur `app-name.test.ts`: Meine Tests schrieben den Namen der Anwendung au
 | `apps/desktop/src/main/shell.ts`, `end-of-work.ts`, `src/shared/shell-messages.ts`, `src/renderer/shell.ts` | die Nachricht `end` |
 | `packages/host/src/host.ts` | die eine Stelle |
 
-**So endet die Anwendung.** Der Hauptprozess schickt `{ kind: 'end' }`. Das Fenster übernimmt, was getippt ist, lässt mit `session.save` schreiben und fragt, wenn das scheitert. Dann antwortet es `{ kind: 'end', isReady }`. Erst nach `true` lässt der Hauptprozess den Dienst schreiben und schließen wie bisher. Ein Hinweis, eine Antwort, kein Inhalt. Gibt es kein Fenster, hört die Seite noch nicht zu oder ist sie abgestürzt, fragt der Hauptprozess nicht. Hängt sie, wartet er höchstens 5 Sekunden (Runde 1, M1).
+**So endet die Anwendung.** Der Hauptprozess schickt `{ kind: 'end', target }`; `target` sagt seit Runde 2, ob die Anwendung endet oder am Mac nur das Fenster schließt. Das Fenster übernimmt, was getippt ist, lässt mit `session.save` schreiben und fragt, wenn das scheitert. Dann antwortet es `{ kind: 'end', target, isReady }`. Erst nach `true` lässt der Hauptprozess den Dienst schreiben und schließen wie bisher. Ein Hinweis, eine Antwort, kein Inhalt. Gibt es kein Fenster, hört die Seite noch nicht zu oder ist sie abgestürzt, fragt der Hauptprozess nicht. Hängt sie, wartet er höchstens 5 Sekunden (Runde 1, M1).
 
 ## 5. Entscheidungen und Abgeleitetes
 
@@ -144,7 +270,7 @@ Rot war nur `app-name.test.ts`: Meine Tests schrieben den Namen der Anwendung au
 
 **Texte, die in keinem Muster stehen** (nach 17.1):
 
-- „A damaged line is valid again and part of the project. Earlier steps can’t be undone. Review lists the lines that are still damaged.“ (Band nach `damaged-lines`; Runde 1)
+- „A damaged line is valid again and part of the project. Earlier steps can’t be undone.“ (Band nach `damaged-lines`)
 - „Can’t close “…”: ‹Grund›.“ (das neue Projekt ließ sich nach „Cancel“ beim Wechseln nicht wieder schließen; Runde 1)
 - „Can’t save the project: ‹Grund›.“ (nach „Try again“, wenn es wieder scheitert; das Band allein ändert sich ja nicht)
 - „Diagnostics file saved.“, „Loading…“, „Can’t restore the backup: there is no backup of this project yet.“
@@ -181,9 +307,8 @@ Keine.
 
 ## 8. Nicht geprüft
 
-- **Der Mac selbst.** Das Aufhalten des roten Knopfs und das Öffnen des Fensters nach einem gescheiterten Beenden sind nur mit nachgestelltem Electron geprüft. Am echten Mac sieht man nur den Lauf bei GitHub, und dort schließt kein Test nur das Fenster.
+- **Der Mac selbst.** Siehe „Was wo geprüft ist“ unter Runde 2. Das Öffnen des Fensters nach einem gescheiterten Beenden ist nur mit nachgestelltem Electron geprüft.
 - Das Hervorholen eines minimierten Fensters ebenfalls nur nachgestellt.
-- Wird das Fenster erst nach dem gescheiterten Beenden geöffnet, erscheint das Band mit dem nächsten Versuch des Dienstes, also nach höchstens 30 Sekunden; bis dahin steht die Liste der Projekte da.
 - **Der Anlass „Before the update to format version …“** nennt die neueste Version, weil `projects.list` die Version nicht liefert. Ab Formatversion 3 stimmt das für ältere Kopien nicht mehr; dann braucht der Aufruf die Angabe.
 - Papierkorb, Dateiverwalter und der Dialog für den Ort der Diagnosedatei sind in den Tests ersetzt; ihre Wirkung auf dem Rechner habe ich nicht gesehen.
 - „Already open in another window“ und der gescheiterte Papierkorb nur mit dem Ersatz-Dienst.
@@ -215,3 +340,16 @@ Nur am Schaufenster und in jsdom geprüft: alle Bilder und Maße, die Einstellun
 - 13:58 `a3ec58d` Stufen-Zweig mit AP10 geholt.
 - 14:00 `ae8d774` Graph: Punkt 7 und abgelehnte Titel.
 - 14:16 `8a70f59` Test zur Diagnosedatei berichtigt; alle Prüfungen sauber. Als Nächstes: Nachprüfung.
+- 15:43 `bfd0170` Runde 2: N1 bis N3, jeder zuerst mit seinem Test. Als Nächstes: Nachprüfung.
+- 16:40 Lauf 51103841244 auf `9bd1f40`: Windows grün, Mac ohne Rechner, Linux rot an einem Wettlauf in meinem Test („a project that does not open gets its backup back…“). Er öffnete das Menü einer Zeile noch im Reiter „Projects“ des Projekts, das gerade zuging. Am Schaufenster nachgestellt, indem `projects.close` aufgehalten wird; der Test wartet jetzt, bis das Projekt zu ist. An der Anwendung ist nichts geändert.
+- 16:50 Beim Wiederholen unter Last war einmal von sechs Runden „a project is created, closed, found again…“ rot. Die Ausgabe habe ich dabei nicht aufgehoben, und in 36 weiteren Runden kam es nicht wieder; **die Ursache ist also nicht belegt.** Meine Vermutung ist `expect.poll`, das von Haus aus nur eine Sekunde wartet. In meinen zwei Dateien wartet es jetzt 20 Sekunden wie die übrigen Schritte; danach acht Runden unter Last grün.
+- Lauf 51109003943 auf `4bdea63`: Linux grün, Mac ohne Rechner, Windows rot an `e2e/showcase.test.ts`. Ursache war mein Code, siehe oben unter Runde 2.
+- Lauf 51114734362 auf `a0fc48f`: Linux und Windows grün, Mac ohne Rechner.
+- 17:35 `8f18d96` Stufen-Zweig mit AP8 geholt, Test zur begonnenen Notiz. Als Nächstes: der volle Lauf darauf.
+- Lauf 51123986807 auf `cbb8d0b`: Linux grün, Mac ohne Rechner, Windows wieder rot an `showcase.test.ts`.
+- 18:45 `0254e90` nie mehr zwei Sitzungen desselben Projekts in einem Fenster.
+- Lauf 51138688759 auf `21c887e`: Linux und Windows grün, Mac rot („does not wait for a window that hangs…“); der Test, der nur am Mac läuft, ist dort zum ersten Mal gelaufen und grün.
+- `17d0ec2` Runde 3: Zustände des Beendens neu geordnet.
+- Lauf 51151489967 auf `a502858`: Linux und Windows grün; Mac laut Leitung nach dem Neustart nur an `inspector-restart.test.ts` (AP8) rot.
+- 22:05 `c642800` Stufen-Zweig mit AP11 geholt, voller Lauf darauf grün. Als Nächstes: der Lauf bei GitHub.
+- 22:30 Danach nur noch ein Test in `projects-service.test.ts` (`⌘N`) dazu; diese Datei allein lief danach sechsmal grün, `pnpm check` und `pnpm test` noch einmal ganz. Der Lauf 51185572824 auf `de1f7d5` wird dadurch abgelöst.

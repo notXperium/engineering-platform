@@ -188,6 +188,7 @@ export function createHost(options: HostOptions): Host {
             ...(problem && { problem: publicProblem(problem) }),
             ...(lastOpened !== undefined && { lastOpened }),
             ...(objectCount !== undefined && { objectCount }),
+            ...(sessionOf(id) && { isOpen: true as const }),
             backups: backups.map((backup) => ({
               id: backup.id,
               time: backup.time,

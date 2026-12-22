@@ -8,11 +8,13 @@ import type { ModuleUi } from '@platform/extension-api/ui';
 import type { CommandError } from '@platform/protocol';
 import {
   createChannelPair,
+  createFixedClock,
   createStandInService,
   loadBrokenProject,
   loadSampleProject,
   referenceContributions,
   type StandInProject,
+  type StandInService,
 } from '@platform/testing';
 import { appName, type System } from '@platform/texts';
 import { act, cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
@@ -109,20 +111,23 @@ const newer: StandInProject = { files: loadBrokenProject('newer-format'), folder
 let ends: (() => void)[] = [];
 interface Options {
   readonly projects?: readonly StandInProject[];
+  /** The service of a window before, which goes on. */
+  readonly goesOn?: StandInService;
   readonly system?: System;
   /** Opens the project with this name. */
   readonly open?: string;
 }
 
-async function start({ projects = [tangara], system = 'mac', open }: Options = {}) {
-  const service = createStandInService({ projects });
+async function start({ projects = [tangara], system = 'mac', open, goesOn }: Options = {}) {
+  const service = goesOn ?? createStandInService({ projects });
   const pair = createChannelPair();
   ends.push(() => {
     pair.close();
   });
   service.serve(pair.service);
-  let askEnd: () => void = () => undefined;
+  let ask: (target: 'application' | 'window') => void = () => undefined;
   const endAnswers: boolean[] = [];
+  const windowAnswers: boolean[] = [];
   const shell = {
     setAppearance: vi.fn(),
     reportMenu: vi.fn(),
@@ -131,10 +136,11 @@ async function start({ projects = [tangara], system = 'mac', open }: Options = {
     onAppearance: vi.fn(),
     onAction: vi.fn(),
     end: {
-      onAsked: (listener: () => void) => {
-        askEnd = listener;
+      onAsked: (listener: typeof ask) => {
+        ask = listener;
       },
-      answer: (isReady: boolean) => endAnswers.push(isReady),
+      answer: (target: 'application' | 'window', isReady: boolean) =>
+        (target === 'window' ? windowAnswers : endAnswers).push(isReady),
     },
   };
   const app = createApp({ channel: pair.client, shell, system, moduleUis, moduleModels });
@@ -162,9 +168,16 @@ async function start({ projects = [tangara], system = 'mac', open }: Options = {
     /** As if the main process had asked. */
     askEnd: () => {
       act(() => {
-        askEnd();
+        ask('application');
       });
     },
+    /** The same for the red button of a Mac, which closes only the window. */
+    askWindow: () => {
+      act(() => {
+        ask('window');
+      });
+    },
+    windowAnswers,
     endAnswers,
   };
 }
@@ -730,7 +743,7 @@ describe('the project is loaded anew', () => {
   };
   const outside = `This project was changed outside ${appName}. The newer state is loaded.`;
   const back =
-    'A damaged line is valid again and part of the project. Earlier steps can’t be undone. Review lists the lines that are still damaged.';
+    'A damaged line is valid again and part of the project. Earlier steps can’t be undone.';
 
   it.each([
     ['outside', outside, back],
@@ -748,6 +761,66 @@ describe('the project is loaded anew', () => {
       expect(screen.queryByText(says)).toBeNull();
     },
   );
+});
+
+describe('a window that is opened again (a Mac)', () => {
+  /** Another window at the same service, after the one before has gone. */
+  const again = async (service: StandInService) => {
+    cleanup();
+    return start({ goesOn: service });
+  };
+
+  it('shows the project that the service still has open, with its tabs', async () => {
+    const first = await start({ projects: [tangara, cyberdeck], open: 'Tangara' });
+    run(first.app, 'project.settings');
+    const { sessionId } = session(first.app) ?? {};
+    const { app } = await again(first.service);
+    await isOpen(app, 'Tangara');
+    // The same session, not a second one.
+    expect(session(app)?.sessionId).toBe(sessionId);
+    expect(screen.getAllByRole('tab').map(({ textContent }) => textContent)).toEqual([
+      'Elements',
+      'Project settings',
+    ]);
+    expect(screen.getByRole('tab', { selected: true }).textContent).toBe('Project settings');
+  });
+
+  it('shows the one opened last if there are several, and leaves the others open', async () => {
+    const clock = createFixedClock();
+    const service = createStandInService({ projects: [tangara, cyberdeck], clock });
+    const first = await start({ goesOn: service });
+    for (const { files } of [cyberdeck, tangara]) {
+      clock.set(files === tangara.files ? '2026-12-22T08:00:00Z' : '2026-12-21T08:00:00Z');
+      await first.app.client.call('projects.open', { projectId: idOf(files) });
+    }
+    const { app, calls } = await again(service);
+    await isOpen(app, 'Tangara');
+    expect(calls('projects.close')).toEqual([]);
+    const all = await app.client.call('projects.list', null);
+    expect(all.ok && all.result.map(({ isOpen: held }) => held)).toEqual([true, true]);
+  });
+
+  it('has one session, also if the user opens the project while the window takes it up', async () => {
+    const { app, calls } = await start();
+    const sessions = new Set<unknown>();
+    app.store.subscribe(({ session: now }) => sessions.add(now));
+    // Both begin before either of them is done.
+    await act(async () => {
+      const id = idOf(tangara.files);
+      await Promise.all([app.openProject(id), app.openProject(id)]);
+    });
+    expect(sessions.size).toBe(1);
+    expect(calls('projects.open')).toHaveLength(1);
+  });
+
+  it('shows the list if no project is open', async () => {
+    const first = await start({ open: 'Tangara' });
+    run(first.app, 'project.close');
+    await list();
+    const { app, calls } = await again(first.service);
+    await list();
+    expect([session(app), calls('projects.open')]).toEqual([undefined, []]);
+  });
 });
 
 describe('leaving a project (15.3, decision 88)', () => {
@@ -882,6 +955,105 @@ describe('leaving a project (15.3, decision 88)', () => {
     await question();
   });
 
+  it('closing only the window never asks, although nothing can be written', async () => {
+    const { app, service, askWindow, windowAnswers, calls } = await start({ open: 'Tangara' });
+    service.failNext('session.save', refusal('error.store.disk-failed'));
+    askWindow();
+    await waitFor(() => {
+      expect(windowAnswers).toEqual([true]);
+    });
+    expect(screen.queryByRole('dialog')).toBeNull();
+    // The service goes on with the project and what is not written yet.
+    expect([calls('projects.close'), calls('session.save')]).toEqual([[], []]);
+    expect(projectName(app)).toBe('Tangara');
+  });
+
+  it('the window does not go away under an open question', async () => {
+    const { user, app, service, askWindow, windowAnswers, endAnswers, askEnd } = await start({
+      open: 'Tangara',
+    });
+    service.failNext('projects.close', unsaved);
+    run(app, 'project.close');
+    const asked = await question();
+    askWindow();
+    await waitFor(() => {
+      expect(windowAnswers).toEqual([false]);
+    });
+    await user.click(button('Cancel', asked.querySelector('.dialog__foot') as HTMLElement));
+    await noDialog();
+    service.failNext('session.save', refusal('error.store.disk-failed'));
+    askEnd();
+    await question();
+    askWindow();
+    await waitFor(() => {
+      expect(windowAnswers).toEqual([false, false]);
+    });
+    // That answer was not the one about the application.
+    expect(endAnswers).toEqual([]);
+  });
+
+  it('an open palette holds neither the window nor the application back', async () => {
+    const { app, service, user, calls, ...window } = await start({ open: 'Tangara' });
+    const palette = () => screen.queryByRole('dialog', { name: 'Search or run a command' });
+    const openPalette = async () => {
+      run(app, 'go.search');
+      await waitFor(() => {
+        expect(document.activeElement).toBe(palette()?.querySelector('input'));
+      });
+    };
+    await openPalette();
+    window.askWindow();
+    await waitFor(() => {
+      expect(window.windowAnswers).toEqual([true]);
+    });
+
+    if (!palette()) await openPalette();
+    window.askEnd();
+    await waitFor(() => {
+      expect(window.endAnswers).toEqual([true]);
+    });
+    expect(calls('session.save')).toHaveLength(1);
+
+    // The question about lost changes takes the place of the palette.
+    if (!palette()) await openPalette();
+    service.failNext('session.save', refusal('error.store.disk-failed'));
+    window.askEnd();
+    const asked = await question();
+    await waitFor(() => {
+      expect(palette()).toBeNull();
+    });
+    expect(asked.contains(document.activeElement)).toBe(true);
+    await user.keyboard('{Enter}');
+    await waitFor(() => {
+      expect(window.endAnswers).toEqual([true, false]);
+    });
+    await noDialog();
+    expect(projectName(app)).toBe('Tangara');
+  });
+
+  it('an open context menu holds neither the window nor the application back', async () => {
+    const { app, user, ...window } = await start({ open: 'Tangara' });
+    const openMenu = async () => {
+      if (screen.queryByRole('menu')) return;
+      const [cell] = await screen.findAllByText('EL-001');
+      await user.pointer({ keys: '[MouseRight]', target: cell as HTMLElement });
+      await screen.findByRole('menu');
+    };
+    act(() => {
+      app.openPage('elements');
+    });
+    await openMenu();
+    window.askWindow();
+    await waitFor(() => {
+      expect(window.windowAnswers).toEqual([true]);
+    });
+    await openMenu();
+    window.askEnd();
+    await waitFor(() => {
+      expect(window.endAnswers).toEqual([true]);
+    });
+  });
+
   it('does not hold the application back when the service is gone', async () => {
     const { askEnd, endAnswers } = await start({ open: 'Tangara' });
     act(() => {
@@ -911,30 +1083,38 @@ describe('nothing typed is lost when a project is left (point 12)', () => {
     return session(app)?.store.getState().graph.objects('element').map(titleOf);
   };
 
-  it.each(['project.close', 'end', 'switch'])('by "%s", from a cell of a table', async (way) => {
-    const { app, user, askEnd, endAnswers } = await start({
-      projects: [tangara, cyberdeck],
-      open: 'Tangara',
-    });
-    await editCell(user, 'Typed just now');
-    if (way === 'end') {
-      askEnd();
-      await waitFor(() => {
-        expect(endAnswers).toEqual([true]);
+  it.each(['project.close', 'end', 'window', 'switch'])(
+    'by "%s", from a cell of a table',
+    async (way) => {
+      const { app, user, askEnd, endAnswers, askWindow, windowAnswers } = await start({
+        projects: [tangara, cyberdeck],
+        open: 'Tangara',
       });
-    } else if (way === 'switch') {
-      await act(async () => {
-        await app.openProject(idOf(cyberdeck.files));
-      });
-      expect(projectName(app)).toBe('Cyberdeck');
-    } else run(app, way);
-    if (way !== 'end') {
-      await waitFor(() => {
-        expect(projectName(app)).not.toBe('Tangara');
-      });
-    }
-    expect(await titles(app)).toContain('Typed just now');
-  });
+      await editCell(user, 'Typed just now');
+      if (way === 'end') {
+        askEnd();
+        await waitFor(() => {
+          expect(endAnswers).toEqual([true]);
+        });
+      } else if (way === 'window') {
+        askWindow();
+        await waitFor(() => {
+          expect(windowAnswers).toEqual([true]);
+        });
+      } else if (way === 'switch') {
+        await act(async () => {
+          await app.openProject(idOf(cyberdeck.files));
+        });
+        expect(projectName(app)).toBe('Cyberdeck');
+      } else run(app, way);
+      if (way !== 'end' && way !== 'window') {
+        await waitFor(() => {
+          expect(projectName(app)).not.toBe('Tangara');
+        });
+      }
+      expect(await titles(app)).toContain('Typed just now');
+    },
+  );
 
   it('from a list with several values, which closes', async () => {
     const { app, user } = await start({ open: 'Tangara' });

@@ -9,6 +9,10 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { GraphBench } from './graph-bench.ts';
 import { openShowcase, type Showcase, type ShowcaseOptions } from './showcase/open-showcase.ts';
 
+/** Waits like the other steps do. By itself, `expect.poll` gives up after one second. */
+const poll = <T>(read: () => T, options?: { readonly timeout: number }) =>
+  expect.poll(read, { timeout: 20_000, ...options });
+
 /** The sample project under another name, as another project with this many elements. */
 function another(title: string, end: string, elements: number): ProjectFiles {
   const files = loadSampleProject();
@@ -270,9 +274,9 @@ describe('the settings (sketch 2c)', () => {
     await both('settings');
     await page.getByRole('combobox', { name: 'Theme' }).click();
     await page.getByRole('option', { name: 'Dark' }).click();
-    await expect
-      .poll(() => page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches))
-      .toBe(true);
+    await poll(() => page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches)).toBe(
+      true,
+    );
   });
 
   it('hide a module everywhere and bring it back (point 7)', async () => {
@@ -287,7 +291,7 @@ describe('the settings (sketch 2c)', () => {
     expect(await page.getByRole('tab', { name: 'Requirements' }).count()).toBe(0);
     await page.getByRole('switch', { name: 'Requirements' }).click();
     await area.click();
-    await expect.poll(() => page.getByRole('row').count()).toBe(count);
+    await poll(() => page.getByRole('row').count()).toBe(count);
   });
 });
 
@@ -326,7 +330,7 @@ describe('the system graph (AP10) and a project that is changed or left', () => 
     // Only they are gone.
     expect(await page.locator('.react-flow__node').count()).toBe(all - count);
     await turn();
-    await expect.poll(() => requirements.count()).toBe(count);
+    await poll(() => requirements.count()).toBe(count);
     expect(await page.locator('.react-flow__node').count()).toBe(all);
   });
 
@@ -343,7 +347,7 @@ describe('the system graph (AP10) and a project that is changed or left', () => 
     await closeWithMenu();
     await page.locator('.g-name__error').waitFor();
     const input = page.locator('.g-name__input');
-    await expect.poll(() => input.evaluate((one) => one === document.activeElement)).toBe(true);
+    await poll(() => input.evaluate((one) => one === document.activeElement)).toBe(true);
     expect(await input.getAttribute('data-refused-input')).toBe('');
     await page.keyboard.press('Escape');
     await edit('Main circuit board');
@@ -359,8 +363,8 @@ describe('the system graph (AP10) and a project that is changed or left', () => 
     const input = page.locator('.g-header__view input');
     await input.fill('x'.repeat(201));
     await run('project.close');
-    await expect.poll(() => input.getAttribute('data-refused-input')).toBe('');
-    await expect.poll(() => input.evaluate((one) => one === document.activeElement)).toBe(true);
+    await poll(() => input.getAttribute('data-refused-input')).toBe('');
+    await poll(() => input.evaluate((one) => one === document.activeElement)).toBe(true);
     await page.keyboard.press('Escape');
     await closeWithMenu();
     await row('Tangara').waitFor();
@@ -386,7 +390,7 @@ describe('with the keyboard alone (P13)', () => {
       expect(await form.evaluate((one) => one.contains(document.activeElement))).toBe(true);
     }
     // The tooltip of the cross fades out; until then, Escape would mean it.
-    await expect.poll(() => page.locator('.tooltip').count()).toBe(0);
+    await poll(() => page.locator('.tooltip').count()).toBe(0);
     await keyboard.press('Escape');
     await form.waitFor({ state: 'hidden' });
     expect(await focused()).toContain('Create project');
@@ -395,19 +399,17 @@ describe('with the keyboard alone (P13)', () => {
     await keyboard.press('ControlOrMeta+Enter');
     await button('Keys only').waitFor();
     // The keys work in the view at once.
-    await expect
-      .poll(() =>
-        page.evaluate(() =>
-          document.activeElement?.closest('[data-zone]')?.getAttribute('data-zone'),
-        ),
-      )
-      .toBe('workspace');
+    await poll(() =>
+      page.evaluate(() =>
+        document.activeElement?.closest('[data-zone]')?.getAttribute('data-zone'),
+      ),
+    ).toBe('workspace');
 
     await button('Keys only').focus();
     await keyboard.press('Enter');
     await page.getByRole('menuitem', { name: 'Close project' }).waitFor();
     await keyboard.press('End');
-    await expect.poll(focused).toBe('Close project');
+    await poll(focused).toBe('Close project');
     await keyboard.press('Enter');
     await row('Keys only').waitFor();
     await page.getByRole('grid').focus();
@@ -421,7 +423,7 @@ describe('with the keyboard alone (P13)', () => {
     await keyboard.press('Enter');
     await page.getByRole('menuitem', { name: 'Remove project' }).waitFor();
     await keyboard.press('Escape');
-    await expect.poll(focused).toBe('More actions');
+    await poll(focused).toBe('More actions');
     await page.getByRole('grid').focus();
     await keyboard.press('Enter');
     await button('Keys only').waitFor();
@@ -461,7 +463,7 @@ describe('what is typed in a table while the project is closed (point 12)', () =
     await close();
     await page.getByText('Use 200 characters or fewer.').first().waitFor();
     const field = page.getByRole('textbox', { name: 'Title' });
-    await expect.poll(() => field.evaluate((one) => one === document.activeElement)).toBe(true);
+    await poll(() => field.evaluate((one) => one === document.activeElement)).toBe(true);
     await showcase.picture('projects-refused-on-closing');
     await page.keyboard.press('Escape');
     await close();

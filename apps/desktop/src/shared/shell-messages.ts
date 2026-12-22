@@ -26,6 +26,9 @@ const menuItem = z.strictObject({
   detail: z.string().exactOptional(),
 });
 
+/** What is about to go: the whole application, or on a Mac only its window. */
+const endTarget = z.enum(['application', 'window']);
+
 /** Far more than any key has: nobody can lay a whole text into the clipboard with it. */
 const LONGEST_KEY = 32;
 
@@ -49,21 +52,22 @@ const fromWindow = z.discriminatedUnion('kind', [
       .refine((key) => parseKey(key) !== undefined),
   }),
   /** The answer to "end": everything is handed over, or the user has been told why not. */
-  z.strictObject({ kind: z.literal('end'), isReady: z.boolean() }),
+  z.strictObject({ kind: z.literal('end'), target: endTarget, isReady: z.boolean() }),
 ]);
 
 const toWindow = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('appearance'), appearance }),
   /** The user has picked this action in the menu of the system. */
   z.strictObject({ kind: z.literal('action'), id: actionId }),
-  /** The application is about to end: is everything handed over? */
-  z.strictObject({ kind: z.literal('end') }),
+  /** The application or its window is about to go: is everything handed over? */
+  z.strictObject({ kind: z.literal('end'), target: endTarget }),
 ]);
 
 export type Appearance = z.infer<typeof appearance>;
 export type FromWindow = z.infer<typeof fromWindow>;
 export type ToWindow = z.infer<typeof toWindow>;
 export type MenuItems = Extract<FromWindow, { kind: 'menu' }>['items'];
+export type EndTarget = z.infer<typeof endTarget>;
 export type ShellTask = Extract<FromWindow, { kind: 'run' }>['task'];
 
 /** undefined if it is none of the messages above. */

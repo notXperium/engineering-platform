@@ -47,13 +47,13 @@ it('hands on that the application is about to end, and answers', () => {
   const { shell, sendToShell, arrive } = connect();
   const onAsked = vi.fn();
   shell.end?.onAsked(onAsked);
-  arrive({ kind: 'end', more: true });
+  arrive({ kind: 'end', target: 'window', more: true });
   expect(onAsked).not.toHaveBeenCalled();
-  arrive({ kind: 'end' });
-  expect(onAsked).toHaveBeenCalledOnce();
+  arrive({ kind: 'end', target: 'window' });
+  expect(onAsked).toHaveBeenCalledExactlyOnceWith('window');
   for (const isReady of [false, true]) {
-    shell.end?.answer(isReady);
-    const message = { kind: 'end', isReady };
+    shell.end?.answer('window', isReady);
+    const message = { kind: 'end', target: 'window', isReady };
     expect(sendToShell).toHaveBeenLastCalledWith(message);
     expect(readFromWindow(message)).toEqual(message);
   }

@@ -108,6 +108,7 @@ export function describeProject(project: KeptProject, schema: Schema): ProjectEn
     ...(read.ok
       ? { objectCount: countObjects(files) }
       : { problem: { code: read.problem.code, message: read.problem.message } }),
+    ...(project.session && { isOpen: true as const }),
     backups: project.backups.map(({ id, time, reason, files: copy }) => ({
       id,
       time,

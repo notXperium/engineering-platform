@@ -6,7 +6,7 @@ import { readToWindow, type FromWindow } from '../shared/shell-messages.ts';
 export function openShell(bridge: Pick<AppBridge, 'sendToShell' | 'onShellMessage'>): Shell {
   const appearances = new Set<Parameters<Shell['onAppearance']>[0]>();
   const actions = new Set<Parameters<Shell['onAction']>[0]>();
-  const ends = new Set<() => void>();
+  const ends = new Set<Parameters<NonNullable<Shell['end']>['onAsked']>[0]>();
   const send = (message: FromWindow) => {
     bridge.sendToShell(message);
   };
@@ -18,7 +18,7 @@ export function openShell(bridge: Pick<AppBridge, 'sendToShell' | 'onShellMessag
     } else if (message?.kind === 'action') {
       for (const listener of actions) listener(message.id);
     } else if (message?.kind === 'end') {
-      for (const listener of ends) listener();
+      for (const listener of ends) listener(message.target);
     }
   });
 
@@ -46,8 +46,8 @@ export function openShell(bridge: Pick<AppBridge, 'sendToShell' | 'onShellMessag
       onAsked: (listener) => {
         ends.add(listener);
       },
-      answer: (isReady) => {
-        send({ kind: 'end', isReady });
+      answer: (target, isReady) => {
+        send({ kind: 'end', target, isReady });
       },
     },
   };

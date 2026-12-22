@@ -549,6 +549,27 @@ export function describeServiceContract(
         });
       });
 
+      it('say in the list that they are open, for as long as they are', async () => {
+        const { client } = await begin([
+          sampleProject,
+          { files: loadBrokenProject('project-not-json'), folder: 'lamp' },
+        ]);
+        const open = async () =>
+          (await client.get('projects.list', null))
+            .filter((entry) => 'isOpen' in entry)
+            .map(({ id, isOpen }) => [id, isOpen]);
+        expect(await open()).toEqual([]);
+        await client.open(sampleId);
+        const { sessionId } = client;
+        expect(await open()).toEqual([[sampleId, true]]);
+        // Whoever opens it because of that gets the same session, not a second one.
+        expect(await client.get('projects.open', { projectId: sampleId })).toMatchObject({
+          sessionId,
+        });
+        await client.close();
+        expect(await open()).toEqual([]);
+      });
+
       it('are in the list in the order of their ids', async () => {
         const { client } = await begin([
           { files: loadBrokenProject('project-not-json'), folder: 'b' },

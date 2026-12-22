@@ -15,11 +15,16 @@ import {
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { defaultPhaseIds } from '@platform/module-kernel/model';
+import { describeOn } from '@platform/testing/systems';
 import { phaseTexts } from '@platform/texts';
 import { unzipSync } from 'fflate';
 import { _electron, type ElectronApplication, type Page } from 'playwright';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { launchArguments, packagedApp } from '../scripts/packaged-app.ts';
+
+/** Waits like the other steps do. By itself, `expect.poll` gives up after one second. */
+const poll = <T>(read: () => T, options?: { readonly timeout: number }) =>
+  expect.poll(read, { timeout: 20_000, ...options });
 
 let userData: string;
 let app: ElectronApplication | undefined;
@@ -51,7 +56,7 @@ const quit = () =>
   });
 const ended = async () => {
   const child = running().process();
-  await expect.poll(() => child.exitCode ?? child.signalCode, { timeout: 30_000 }).not.toBeNull();
+  await poll(() => child.exitCode ?? child.signalCode, { timeout: 30_000 }).not.toBeNull();
   app = undefined;
 };
 
@@ -126,9 +131,9 @@ it('a project is created, closed, found again after a new start, renamed, and a 
   await page.keyboard.press('Enter');
   await button('Music player').waitFor();
   await page.getByRole('switch', { name: 'Requirements' }).click();
-  await expect
-    .poll(() => page.getByRole('navigation').getByRole('button', { name: 'Engineering' }).count())
-    .toBe(0);
+  await poll(() =>
+    page.getByRole('navigation').getByRole('button', { name: 'Engineering' }).count(),
+  ).toBe(0);
   await quit();
   await ended();
   expect(readProject()).toMatchObject({
@@ -180,6 +185,8 @@ it('a project that does not open gets its backup back, and can go to the trash',
     };
   });
   await projectMenu('Player', 'Close project');
+  // The list in the tab of the project has the same row, and goes away with it.
+  await page.getByRole('navigation').waitFor({ state: 'detached' });
   await fromRow(
     'Player',
     process.platform === 'darwin' ? 'Show in Finder' : 'Show in File Explorer',
@@ -189,9 +196,10 @@ it('a project that does not open gets its backup back, and can go to the trash',
   await question.getByRole('button', { name: 'Remove project' }).click();
   await question.waitFor({ state: 'hidden' });
   const folder = path.dirname(projectFolder());
-  await expect
-    .poll(() => running().evaluate(() => (globalThis as { places?: string[] }).places))
-    .toEqual([folder, folder]);
+  await poll(() => running().evaluate(() => (globalThis as { places?: string[] }).places)).toEqual([
+    folder,
+    folder,
+  ]);
 
   // Only taken off the list, the files stay.
   await fromRow('Player', 'Remove project');
@@ -229,7 +237,7 @@ it('the diagnostics file has no content of the project unless the box is ticked'
     await form.getByRole('button', { name: 'Save diagnostics file' }).click();
     const saved = toast('Diagnostics file saved.');
     await saved.waitFor();
-    await expect.poll(() => existsSync(place)).toBe(true);
+    await poll(() => existsSync(place)).toBe(true);
     await saved.getByRole('button').click();
     await saved.waitFor({ state: 'hidden' });
     const files = unzipSync(readFileSync(place));
@@ -280,6 +288,47 @@ describe('the end of the application', () => {
     expect(requirements).toContain('Plays for ten hours');
   });
 
+  it('is not held back by an open palette, and takes along what was typed before', async () => {
+    await start();
+    await create('Player');
+    await projectMenu('Player', 'Project settings');
+    await page.getByRole('textbox', { name: 'Name' }).fill('Typed before the palette');
+    // The field in the top bar opens it on every system.
+    await page.locator('.command-field').click();
+    await dialog('Search or run a command').getByRole('combobox').fill('Elements');
+    await quit();
+    await ended();
+    expect(readProject().title).toBe('Typed before the palette');
+  });
+
+  it('an element begun with its shortcut is kept by a new window and at the end', async () => {
+    await start();
+    await create('Player');
+    const elements = () =>
+      readFileSync(path.join(projectFolder(), 'data', 'elements.jsonl'), 'utf8');
+    /** From a view that has no table; the shortcut opens the one of the elements. */
+    const begin = async (title: string) => {
+      await projectMenu('Player', 'Project settings');
+      await page.getByRole('switch', { name: 'Requirements' }).waitFor();
+      await page.keyboard.press('ControlOrMeta+n');
+      await page.locator('[data-row] input:focus').waitFor();
+      await page.keyboard.type(title);
+    };
+    await begin('Begun before the window');
+    // What the red button of a Mac asks before it closes the window, on every system.
+    await running().evaluate(({ BrowserWindow }) => {
+      const [window] = BrowserWindow.getAllWindows();
+      window?.webContents.send('shell', { kind: 'end', target: 'window' });
+    });
+    await poll(elements).toContain('Begun before the window');
+    await page.reload();
+    await page.locator('[data-row]').getByText('Begun before the window').waitFor();
+    await begin('Begun before the end');
+    await quit();
+    await ended();
+    expect(elements()).toContain('Begun before the end');
+  });
+
   it('does not wait for a window that hangs, and has everything written', async () => {
     await start();
     await create('Player');
@@ -295,6 +344,92 @@ describe('the end of the application', () => {
     await quit();
     await ended();
     expect(readProject().title).toBe('Before it hung');
+  });
+
+  it('a new window goes on with the project that is still open', async () => {
+    await start();
+    await create('Player');
+    await projectMenu('Player', 'Project settings');
+    await page.getByRole('switch', { name: 'Requirements' }).waitFor();
+    // On a Mac this is what a window does that is opened again; elsewhere the
+    // application ends with its window, and a page that is loaded anew has to do.
+    await page.reload();
+    await button('Player').waitFor();
+    expect(await page.getByRole('tab', { selected: true }).textContent()).toBe('Project settings');
+    await quit();
+    await ended();
+    // After a new start nothing is open, and the list stands there.
+    await start();
+    await row('Player').waitFor();
+    expect(await button('Player').count()).toBe(0);
+  });
+
+  it('a note that was only begun is there again in a new window', async () => {
+    await start();
+    await create('Player');
+    const navigation = page.getByRole('navigation');
+    const chooseDevice = async () => {
+      // Opens the area, whichever view was used last in it.
+      await navigation.getByRole('button', { name: 'System', exact: true }).click();
+      await navigation.getByRole('button', { name: 'Elements' }).click();
+      await page.locator('[data-row]').getByText('EL-001').click();
+    };
+    const note = page.getByRole('textbox', { name: 'Write a note' });
+    await chooseDevice();
+    await page.getByRole('button', { name: /^Notes/ }).click();
+    await button('Write a note').click();
+    await note.click();
+    await page.keyboard.type('Begun and not added');
+    // What the red button of a Mac asks before it closes the window, on every system.
+    await running().evaluate(({ BrowserWindow }) => {
+      const [window] = BrowserWindow.getAllWindows();
+      window?.webContents.send('shell', { kind: 'end', target: 'window' });
+    });
+    await poll(() => existsSync(path.join(projectFolder(), 'local', 'inspector-drafts.json'))).toBe(
+      true,
+    );
+    await page.reload();
+    await button('Player').waitFor();
+    await chooseDevice();
+    // A section without any entry always starts closed. The text stands in the field.
+    await page.getByRole('button', { name: /^Notes/ }).click();
+    await button('Begun and not added').click();
+    expect(await note.textContent()).toContain('Begun and not added');
+  });
+
+  describeOn(['darwin'], 'on a Mac, where the application goes on without a window', () => {
+    it('the red button asks nothing, and a new window has the project with everything', async () => {
+      await start();
+      await create('Player');
+      await projectMenu('Player', 'Project settings');
+      const whole = readFileSync(projectFile(), 'utf8');
+      // Nothing can be written until the file is whole again.
+      writeFileSync(projectFile(), '{ damaged');
+      const name = () => page.getByRole('textbox', { name: 'Name' });
+      await name().fill('Not on the disk');
+      await page.keyboard.press('Enter');
+      await page.locator('.banner').filter({ hasText: 'JSON' }).waitFor();
+      await name().fill('Typed at the end');
+      const closed = page.waitForEvent('close');
+      await running().evaluate(({ BrowserWindow }) => {
+        setTimeout(() => {
+          BrowserWindow.getAllWindows()[0]?.close();
+        });
+      });
+      await closed;
+      const next = running().waitForEvent('window');
+      await running().evaluate(({ app: electron }) => {
+        electron.emit('activate', {}, false);
+      });
+      page = await next;
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await button('Typed at the end').waitFor();
+      await page.locator('.banner').filter({ hasText: 'JSON' }).waitFor();
+      writeFileSync(projectFile(), whole);
+      await quit();
+      await ended();
+      expect(readProject().title).toBe('Typed at the end');
+    });
   });
 
   it('asks before changes are lost that cannot be written (P12)', async () => {
@@ -328,8 +463,8 @@ describe('the end of the application', () => {
     // "Try again", once the file is whole.
     writeFileSync(projectFile(), whole);
     await banner.getByRole('button', { name: 'Try again' }).click();
-    await expect.poll(() => banner.filter({ hasText: 'JSON' }).count()).toBe(0);
-    await expect.poll(() => readProject().title).toBe('Not on the disk');
+    await poll(() => banner.filter({ hasText: 'JSON' }).count()).toBe(0);
+    await poll(() => readProject().title).toBe('Not on the disk');
 
     // Given up: the application ends, and the file is as the other program left it.
     writeFileSync(projectFile(), '{ damaged once more');

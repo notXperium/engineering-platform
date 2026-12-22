@@ -144,6 +144,47 @@ export function createApp(options: AppOptions): App {
   const projects = createProjects({ client, messages, system, app: () => app });
   const leaving = createLeaving({ client, messages, askToDiscard: projects.askToDiscard });
 
+  const open: App['openProject'] = async (projectId) => {
+    const before = store.getState().session;
+    if (before?.projectId === projectId) return { ok: true, session: before };
+    const opened = await openSession({
+      client,
+      projectId,
+      modules: moduleModels,
+      messages,
+      onStep: (session, objects) => {
+        // A step nobody can see on the active view is shown by selecting what it touched.
+        const { activeTab } = session.frame.getState();
+        const shows = (activeTab === null ? undefined : page(activeTab)?.shows) ?? [];
+        const { graph } = session.store.getState();
+        const types = objects.map((id) => graph.object(id)?.type ?? '');
+        const [first] = objects;
+        // It is on the screen already, in the inspector.
+        if (session.store.getState().selection.some((id) => objects.includes(id))) return;
+        if (first !== undefined && !types.some((type) => shows.includes(type))) {
+          session.select([first]);
+        }
+      },
+    });
+    if (!opened.ok) return opened;
+    if (before && !(await leaving.close(before))) {
+      opened.session.dispose();
+      const { sessionId, store: other } = opened.session;
+      const closed = await client.call('projects.close', { sessionId });
+      if (!closed.ok) {
+        const sentence = noticeTexts.cannotClose(titleOf(other.getState().graph.project) ?? '');
+        messages.refused(closed.error, { sentence });
+      }
+      return { ok: true, session: before };
+    }
+    setSession(opened.session);
+    // The first time, the window would be empty.
+    const { tabs, lastPages } = opened.session.frame.getState();
+    if (tabs.length === 0 && Object.keys(lastPages).length === 0) app.openArea('system');
+    return opened;
+  };
+  let lastOpening: Promise<void> = Promise.resolve();
+
   const app: App = {
     system,
     client,
@@ -155,44 +196,15 @@ export function createApp(options: AppOptions): App {
     moduleUis,
     moduleModels,
     projects,
-    openProject: async (projectId) => {
-      const before = store.getState().session;
-      if (before?.projectId === projectId) return { ok: true, session: before };
-      const opened = await openSession({
-        client,
-        projectId,
-        modules: moduleModels,
-        messages,
-        onStep: (session, objects) => {
-          // A step nobody can see on the active view is shown by selecting what it touched.
-          const { activeTab } = session.frame.getState();
-          const shows = (activeTab === null ? undefined : page(activeTab)?.shows) ?? [];
-          const { graph } = session.store.getState();
-          const types = objects.map((id) => graph.object(id)?.type ?? '');
-          const [first] = objects;
-          // It is on the screen already, in the inspector.
-          if (session.store.getState().selection.some((id) => objects.includes(id))) return;
-          if (first !== undefined && !types.some((type) => shows.includes(type))) {
-            session.select([first]);
-          }
-        },
-      });
-      if (!opened.ok) return opened;
-      if (before && !(await leaving.close(before))) {
-        opened.session.dispose();
-        const { sessionId, store: other } = opened.session;
-        const closed = await client.call('projects.close', { sessionId });
-        if (!closed.ok) {
-          const sentence = noticeTexts.cannotClose(titleOf(other.getState().graph.project) ?? '');
-          messages.refused(closed.error, { sentence });
-        }
-        return { ok: true, session: before };
-      }
-      setSession(opened.session);
-      // The first time, the window would be empty.
-      const { tabs, lastPages } = opened.session.frame.getState();
-      if (tabs.length === 0 && Object.keys(lastPages).length === 0) app.openArea('system');
-      return opened;
+    // One after the other: a window that takes up a project can meet the user who
+    // opens it. The second one then gets the same session.
+    openProject: (projectId) => {
+      const work = lastOpening.then(() => open(projectId));
+      lastOpening = work.then(
+        () => undefined,
+        () => undefined,
+      );
+      return work;
     },
     closeProject: async () => {
       const { session } = store.getState();
@@ -254,20 +266,35 @@ export function createApp(options: AppOptions): App {
    * see that and do something about it.
    */
   let isTakingUp = false;
-  const takeUp = async (sessionId: string) => {
+  const takeUp = async (find: () => Promise<string | undefined>) => {
     const isBusy = isTakingUp || projects.store.getState().opening !== undefined;
     if (isBusy || store.getState().session) return;
     isTakingUp = true;
-    const held = await client.call('session.snapshot', { sessionId });
-    if (held.ok && !store.getState().session) {
-      const opened = await app.openProject(held.result.project.id);
+    const projectId = await find();
+    if (projectId !== undefined && !store.getState().session) {
+      const opened = await app.openProject(projectId);
       // Says at once how it stands; otherwise the banner would come only with the next try.
-      if (opened.ok) await client.call('session.save', { sessionId });
+      if (opened.ok) {
+        await client.call('session.save', { sessionId: opened.session.sessionId });
+      }
     }
     isTakingUp = false;
   };
+  /** A window that is opened again on a Mac goes on where the one before was closed. */
+  const findOpen = async () => {
+    const answer = await client.call('projects.list', null);
+    const open = answer.ok ? answer.result.filter(({ isOpen }) => isOpen) : [];
+    const [last] = open.toSorted((a, b) =>
+      (b.lastOpened ?? '').localeCompare(a.lastOpened ?? '', 'en'),
+    );
+    return last?.id;
+  };
   client.on('session.saveFailed', ({ sessionId }) => {
-    leave(takeUp(sessionId));
+    const find = async () => {
+      const held = await client.call('session.snapshot', { sessionId });
+      return held.ok ? held.result.project.id : undefined;
+    };
+    leave(takeUp(find));
   });
   /** While the user is asked, a second time changes nothing. */
   let isEnding = false;
@@ -275,7 +302,7 @@ export function createApp(options: AppOptions): App {
     if (isEnding) return;
     if (projects.isAsking()) {
       // About closing the project; that comes first.
-      shell.end?.answer(false);
+      shell.end?.answer('application', false);
       return;
     }
     isEnding = true;
@@ -290,10 +317,21 @@ export function createApp(options: AppOptions): App {
     });
     isEnding = false;
     if (outcome === 'discarded') setSession(undefined);
-    shell.end?.answer(outcome !== 'stays');
+    shell.end?.answer('application', outcome !== 'stays');
   };
-  shell.end?.onAsked(() => {
-    leave(prepareEnd());
+  const prepareClose = async () => {
+    const { session } = store.getState();
+    const isHandedOver = await (session ? leaving.takeOver(session) : Promise.resolve(true)).catch(
+      (cause: unknown) => {
+        console.error(cause);
+        return true;
+      },
+    );
+    // Never under a question that the user has not answered yet.
+    shell.end?.answer('window', isHandedOver && !projects.isAsking());
+  };
+  shell.end?.onAsked((target) => {
+    leave(target === 'window' ? prepareClose() : prepareEnd());
   });
   // A listener that fails leaves the copy of the model behind (service-client.ts).
   client.onListenerError((cause) => {
@@ -312,6 +350,7 @@ export function createApp(options: AppOptions): App {
       store.setState({ connection: 'ready', info: answer.result });
       // Window and service come from the same build (02-befehle.md, section 8, rule 6).
       if (answer.result.protocolVersion !== PROTOCOL_VERSION) messages.unexpected();
+      leave(takeUp(findOpen));
     }),
   );
 
