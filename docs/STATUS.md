@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 22.12.2026, 13:10 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 22.12.2026, 13:15 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -176,7 +176,7 @@ Seit dem 21.12.2026 gilt Entscheidung Nr. 87: Der Nutzer sieht eine Skizze nur n
 
 ## Offene Fragen an den Nutzer
 
-Offen seit 22.12., 10:57 UTC (hält kein Arbeitspaket auf; muss vor der Abnahme beantwortet sein, sonst steht es in der Prüfliste): **der Herkunftshinweis von React Flow im Systemgraph.** Die Bibliothek zeigt von Haus aus unten rechts klein „React Flow“. Gebaut ist er ausgeblendet, wie im Versuch aus Stufe 0 und im freigegebenen Muster. Die Lizenz erlaubt das; der Hersteller bittet aber ausdrücklich, ihn nur mit einem bezahlten Abo auszublenden (Wortlaut in `07-pakete.md`). Möglichkeiten: A sichtbar lassen (kostet nichts, entspricht der Bitte, ein kleiner Schriftzug im Graph, den das Design nicht vorsieht); B ausblenden und ein Abo abschließen (kostet Geld, Preis nicht geprüft); C ausgeblendet lassen ohne Abo (erlaubt, gegen die Bitte des Herstellers). Empfehlung der Leitung: A. Bis zur Antwort bleibt es, wie es gebaut ist (keine sichtbare Änderung am Design ohne Ja des Nutzers, kein Geld ohne Freigabe).
+Beantwortet am 22.12., 13:15 UTC: der Herkunftshinweis von React Flow im Systemgraph (gestellt um 10:57 UTC mit den Möglichkeiten A sichtbar, B ausblenden mit Abo, C ausblenden ohne Abo; Empfehlung A). Der Nutzer wollte ihn zuerst sehen („zeig mir den schriftzug“, 12:44 UTC; Bild der Anwendung geschickt). Antwort des Nutzers: „der schriftzug soll weg“. Er bleibt also ausgeblendet, wie gebaut; ein Abo gibt es nicht und wird ohne neue Entscheidung nicht abgeschlossen. Eingetragen als Entscheidung Nr. 89 im Konzept-Dokument (Revision 473) und in `07-pakete.md`.
 
 Offen seit 21.12., 21:54 UTC (hält kein Arbeitspaket auf): Der Nutzer öffnet die Testversion (seit 22:34 UTC ist es `testversion-3` mit den Dateien `Platform-0.1.0-test.3-mac-arm64.zip` und `Platform-0.1.0-test.3-win-x64.exe`; die Testversion 1 ist damit gelöscht, das wurde ihm um 22:31 UTC gesagt) am Mac und, wenn er mag, am PC, und sagt, ob es geklappt hat (`docs/testversionen.md`, Abschnitte 2, 3 und 5). Gesagt wurde ihm: Das Programm heißt in dieser Fassung noch „platform“ mit kleinem p; das Fenster zeigt nur den Namen und vier Zeilen mit Versionen.
 
@@ -189,6 +189,8 @@ Mit AP4 zu entscheiden (Leitung, macht die Regel strenger, nicht lockerer): Die 
 Antworten des Nutzers in dieser Stufe, im Wortlaut:
 
 - 21.12., 20:56 UTC, zum Plan: „Plan freigeben“.
+- 22.12., 12:44 UTC: „zeig mir den schriftzug. wo genau stehen wir gerade? was wird gemacht was wurde schon gemacht? verfass dich so kurz wie möglich“. Seitdem: Meldungen so kurz wie möglich.
+- 22.12., 13:15 UTC, auf die Frage „Soll der Schriftzug „React Flow“ sichtbar bleiben?“ (Knöpfe „Schriftzug zeigen“ und „Ausgeblendet lassen“): „der schriftzug soll weg“. Eingetragen im Konzept-Dokument als Entscheidung Nr. 89 (Revision 473).
 - 22.12., 06:42 UTC, auf die Frage „Soll die Rückfrage „Close without saving?“ so gebaut werden?“ (Knöpfe „Dialog so bauen“ und „Anders lösen“): „Dialog so bauen“. Eingetragen im Konzept-Dokument als Entscheidung Nr. 88 (Revision 472).
 - 21.12., 21:20 UTC, auf die Frage „Wie soll es mit den Skizzen weitergehen: A, B oder C?“ (A alle sechs wie geplant; B nur Neues zeigen, den Rest direkt nach den freigegebenen Mustern bauen; C keine Skizzen): „b“. Vorausgegangen war seine Frage „hat die design sitzung die designs nicht schon bearbeiete?“. Eingetragen im Konzept-Dokument als Entscheidung Nr. 87 (Revision 470).
 

@@ -181,3 +181,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 12:48 AP8: Eingangskontrolle bestanden (4.621 Tests, 90 an der Anwendung); Prüf-Agent gestartet. Nutzer fragt nach dem Schriftzug und dem Stand: Bild geschickt
 - 22.12. 13:02 AP7b fertig gemeldet (`1a5c668`; Bau-Agent 625.902 Tokens, 97,0 Minuten); Mac-Auftrag ohne Rechner, von der Leitung neu gestartet; Eingangskontrolle gestartet
 - 22.12. 13:10 AP7b: Eingangskontrolle bestanden (4.588 Tests, 94 an der Anwendung); Bilder angesehen; Prüf-Agent gestartet
+- 22.12. 13:15 Nutzer entscheidet: Der Schriftzug „React Flow“ bleibt ausgeblendet (Entscheidung Nr. 89, Konzept-Dokument Revision 473)
