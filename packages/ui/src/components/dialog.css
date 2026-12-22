@@ -1,0 +1,87 @@
+/* docs/design.md, 8.12 */
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  background: var(--color-surface-scrim);
+  animation: appear var(--motion-duration-slow) var(--motion-easing-standard);
+}
+.dialog {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-dialog);
+  display: flex;
+  flex-direction: column;
+  width: var(--size-dialog-width-sm);
+  max-width: calc(100% - 2 * var(--space-7));
+  height: fit-content;
+  max-height: calc(100% - 2 * var(--space-7));
+  margin: auto;
+  border: var(--border-width-thin) solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-dialog);
+  animation: appear var(--motion-duration-slow) var(--motion-easing-standard);
+}
+.dialog--md {
+  width: var(--size-dialog-width-md);
+}
+.scrim[data-state='closed'],
+.dialog[data-state='closed'] {
+  animation: disappear var(--motion-duration-slow) var(--motion-easing-exit);
+}
+.dialog__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex: none;
+  padding: var(--space-5) var(--space-4) 0 var(--space-6);
+}
+.dialog__title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  font: var(--text-dialog-title);
+  overflow-wrap: anywhere;
+}
+.dialog__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-height: 0;
+  padding: var(--space-4) var(--space-6) var(--space-6);
+  overflow-y: auto;
+}
+.dialog__body > p {
+  margin: 0;
+}
+.dialog__foot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: var(--space-4);
+  flex: none;
+  padding: var(--space-5) var(--space-6);
+  border-top: var(--border-width-thin) solid var(--color-border-subtle);
+}
+/* Numbers of what follows from an action. */
+.fact-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: var(--space-4) var(--space-5);
+  list-style: none;
+  border: var(--border-width-thin) solid var(--color-border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-header);
+}
+.fact-list > li {
+  display: flex;
+  gap: var(--space-4);
+}
+.fact-list__number {
+  min-width: var(--space-7);
+  font-weight: var(--font-weight-semibold);
+  text-align: right;
+}

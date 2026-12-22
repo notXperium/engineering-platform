@@ -1,0 +1,84 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  height: 100%;
+}
+body {
+  margin: 0;
+  overflow: hidden;
+  background: var(--color-surface-window);
+  color: var(--color-text-default);
+  font: var(--text-body);
+  cursor: default;
+  /* Text of the application is no document. Fields and values turn this on again. */
+  user-select: none;
+}
+/* Weak, so that every component sets its own distances and surface. */
+:where(button) {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: default;
+}
+.icon {
+  display: block;
+  flex: none;
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
+  fill: currentColor;
+}
+.icon--lg {
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+}
+.icon-slot {
+  display: grid;
+  flex: none;
+  color: var(--color-text-muted);
+}
+
+/* The same ring everywhere (docs/design.md, 14.1): outside of what stands alone,
+   inside of rows, cells and tabs. */
+:focus-visible {
+  outline: var(--border-width-thick) solid var(--color-state-focus);
+  outline-offset: var(--border-width-thin);
+}
+.focus-inside:focus-visible {
+  outline-offset: calc(-1 * var(--border-width-thick));
+}
+
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes disappear {
+  to {
+    opacity: 0;
+  }
+}
+
+/* More contrast on a Mac (3.5) */
+@media (prefers-contrast: more) {
+  :root:root:root {
+    --color-border-subtle: var(--color-border-strong);
+    --color-border-default: var(--color-border-strong);
+    --color-text-muted: var(--color-text-default);
+  }
+}
+/* Less motion (16): what appears is there at once. Only changes of color stay. */
+@media (prefers-reduced-motion: reduce) {
+  :root:root:root {
+    --motion-duration-normal: 0s;
+    --motion-duration-slow: 0s;
+  }
+}

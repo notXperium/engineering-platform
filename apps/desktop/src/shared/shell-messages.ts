@@ -1,0 +1,61 @@
+// The narrow channel between the window and the main process for the shell
+// (04-code-aufbau.md, section 4): menu, appearance, window. A fixed list, and
+// both ends check what arrives. Nothing of the model, no path and no secret
+// passes through here.
+
+import { z } from '@platform/core/model';
+
+export const appearance = z.strictObject({
+  theme: z.enum(['system', 'light', 'dark']),
+  /** In percent */
+  interfaceSize: z.union([
+    z.literal(90),
+    z.literal(100),
+    z.literal(110),
+    z.literal(125),
+    z.literal(150),
+  ]),
+});
+
+const actionId = z.string().regex(/^[a-z0-9-]+\.[a-z0-9-]+$/);
+
+const menuItem = z.strictObject({
+  enabled: z.boolean(),
+  checked: z.boolean().exactOptional(),
+  /** What "Undo" would take back: "Rename element" */
+  detail: z.string().exactOptional(),
+});
+
+const fromWindow = z.discriminatedUnion('kind', [
+  /** The window listens now and wants to know the appearance. */
+  z.strictObject({ kind: z.literal('ready') }),
+  z.strictObject({ kind: z.literal('appearance'), appearance }),
+  /** How the entries of the menu stand. */
+  z.strictObject({ kind: z.literal('menu'), items: z.record(actionId, menuItem) }),
+  /** Something that only the system can do. */
+  z.strictObject({
+    kind: z.literal('run'),
+    task: z.enum(['about', 'quit', 'cut', 'copy', 'paste', 'selectAll', 'fullScreen']),
+  }),
+]);
+
+const toWindow = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('appearance'), appearance }),
+  /** The user has picked this action in the menu of the system. */
+  z.strictObject({ kind: z.literal('action'), id: actionId }),
+]);
+
+export type Appearance = z.infer<typeof appearance>;
+export type FromWindow = z.infer<typeof fromWindow>;
+export type ToWindow = z.infer<typeof toWindow>;
+export type MenuItems = Extract<FromWindow, { kind: 'menu' }>['items'];
+export type ShellTask = Extract<FromWindow, { kind: 'run' }>['task'];
+
+/** undefined if it is none of the messages above. */
+export function readFromWindow(message: unknown): FromWindow | undefined {
+  return fromWindow.safeParse(message).data;
+}
+
+export function readToWindow(message: unknown): ToWindow | undefined {
+  return toWindow.safeParse(message).data;
+}

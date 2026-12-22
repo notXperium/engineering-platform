@@ -31,3 +31,4 @@ In Arbeit.
 ## 10. Stand
 
 - Zweig angelegt, Bericht begonnen. Rückfrage an die Leitung: Rollbalken (Radix `ScrollArea` und Inhaltsrichtlinie).
+- 05:05 Schritte 1 bis 5 stehen im ersten Durchgang: Tokens, Schrift, Symbole, Bausteine, Fenster, Kopie des Modells, Schale. Das Schaufenster läuft in der gebauten Anwendung. Als Nächstes: Tests der Oberfläche (T7), dann die Tests am Schaufenster.

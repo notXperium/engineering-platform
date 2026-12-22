@@ -1,0 +1,18 @@
+/* Everything the window looks like. Values come from the design tokens only. */
+@import './tokens/tokens.css';
+@import './styles/fonts.css';
+@import './styles/base.css';
+@import './components/button.css';
+@import './components/dialog.css';
+@import './components/field.css';
+@import './components/labels.css';
+@import './components/menu.css';
+@import './components/notice.css';
+@import './components/popover.css';
+@import './components/scroll-area.css';
+@import './components/section.css';
+@import './components/toggles.css';
+@import './components/tooltip.css';
+@import './components/waiting.css';
+@import './window/window.css';
+@import './window/panels.css';

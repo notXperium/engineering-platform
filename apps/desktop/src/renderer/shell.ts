@@ -1,0 +1,40 @@
+import type { Shell } from '@platform/ui';
+import type { AppBridge } from '../shared/bridge.ts';
+import { readToWindow, type FromWindow } from '../shared/shell-messages.ts';
+
+/** The window's end of the channel to the main process. */
+export function openShell(bridge: Pick<AppBridge, 'sendToShell' | 'onShellMessage'>): Shell {
+  const appearances = new Set<Parameters<Shell['onAppearance']>[0]>();
+  const actions = new Set<Parameters<Shell['onAction']>[0]>();
+  const send = (message: FromWindow) => {
+    bridge.sendToShell(message);
+  };
+
+  bridge.onShellMessage((received) => {
+    const message = readToWindow(received);
+    if (message?.kind === 'appearance') {
+      for (const listener of appearances) listener(message.appearance);
+    } else if (message?.kind === 'action') {
+      for (const listener of actions) listener(message.id);
+    }
+  });
+
+  return {
+    setAppearance: (appearance) => {
+      send({ kind: 'appearance', appearance });
+    },
+    reportMenu: (items) => {
+      send({ kind: 'menu', items: { ...items } });
+    },
+    run: (task) => {
+      send({ kind: 'run', task });
+    },
+    onAppearance: (listener) => {
+      appearances.add(listener);
+      send({ kind: 'ready' });
+    },
+    onAction: (listener) => {
+      actions.add(listener);
+    },
+  };
+}

@@ -1,0 +1,183 @@
+import { ContextMenu as RadixContext, DropdownMenu as RadixDropdown } from 'radix-ui';
+import { useRef, type ReactElement, type ReactNode } from 'react';
+import type { IconName } from '../icons/icon-table.ts';
+import { Icon } from '../icons/icon.tsx';
+import { tokens } from '../tokens/values.ts';
+import { classes } from './classes.ts';
+
+export interface MenuAction {
+  readonly kind: 'action';
+  readonly label: string;
+  /** Runs once the menu is closed and the focus is back where it was. */
+  readonly run: () => void;
+  readonly icon?: IconName;
+  /** As the system writes it. */
+  readonly shortcut?: string;
+  /** Not hidden, only switched off. */
+  readonly disabled?: boolean;
+  /** For an entry that is on or off. All entries of the menu then leave room for the check mark. */
+  readonly checked?: boolean;
+  /** Deletes something: the last entry, after a line. */
+  readonly danger?: boolean;
+}
+
+export type MenuItem =
+  | MenuAction
+  | { readonly kind: 'separator' }
+  | { readonly kind: 'heading'; readonly label: string }
+  | { readonly kind: 'submenu'; readonly label: string; readonly items: readonly MenuItem[] };
+
+/** Both kinds of menus consist of the same parts. */
+type Parts = Pick<
+  typeof RadixDropdown,
+  'Item' | 'CheckboxItem' | 'Separator' | 'Label' | 'Sub' | 'SubTrigger' | 'SubContent' | 'Portal'
+>;
+
+interface ItemsProps {
+  readonly items: readonly MenuItem[];
+  readonly parts: Parts;
+  readonly pick: (action: MenuAction) => void;
+}
+
+function MenuItems({ items, parts, pick }: ItemsProps) {
+  const hasChecks = items.some((item) => item.kind === 'action' && item.checked !== undefined);
+  return items.map((item, index) => {
+    if (item.kind === 'separator') {
+      return <parts.Separator key={index} className="menu__separator" />;
+    }
+    if (item.kind === 'heading') {
+      return (
+        <parts.Label key={index} className="menu__label">
+          {item.label}
+        </parts.Label>
+      );
+    }
+    const check = hasChecks && (
+      <span className="menu__check">
+        {item.kind === 'action' && item.checked && <Icon name="check" />}
+      </span>
+    );
+    if (item.kind === 'submenu') {
+      return (
+        <parts.Sub key={index}>
+          <parts.SubTrigger className="menu__item">
+            {check}
+            <span className="menu__text">{item.label}</span>
+            <span className="menu__arrow">
+              <Icon name="chevron-right" />
+            </span>
+          </parts.SubTrigger>
+          <parts.Portal>
+            <parts.SubContent className="menu" collisionPadding={tokens['space.2']}>
+              <MenuItems items={item.items} parts={parts} pick={pick} />
+            </parts.SubContent>
+          </parts.Portal>
+        </parts.Sub>
+      );
+    }
+    const shared = {
+      className: classes('menu__item', item.danger && 'menu__item--danger'),
+      disabled: item.disabled ?? false,
+      onSelect: () => {
+        pick(item);
+      },
+    };
+    const content = (
+      <>
+        {check}
+        {item.icon && <Icon name={item.icon} />}
+        <span className="menu__text">{item.label}</span>
+        {item.shortcut !== undefined && <span className="menu__shortcut">{item.shortcut}</span>}
+      </>
+    );
+    return item.checked === undefined ? (
+      <parts.Item key={index} {...shared}>
+        {content}
+      </parts.Item>
+    ) : (
+      <parts.CheckboxItem key={index} {...shared} checked={item.checked}>
+        {content}
+      </parts.CheckboxItem>
+    );
+  });
+}
+
+/**
+ * Keeps the picked action until the menu has given the focus back. Without
+ * "modal", because the library would then write a style block into the page,
+ * which the content policy forbids.
+ */
+function usePicked() {
+  const picked = useRef<MenuAction>(undefined);
+  return {
+    pick: (action: MenuAction) => {
+      picked.current = action;
+    },
+    runPicked: () => {
+      const action = picked.current;
+      picked.current = undefined;
+      // The library moves the focus right after this.
+      if (action) window.setTimeout(action.run);
+    },
+  };
+}
+
+export interface MenuProps {
+  readonly items: readonly MenuItem[];
+  /** The button that opens it. */
+  readonly children: ReactElement;
+  readonly align?: 'start' | 'end';
+  readonly open?: boolean;
+  readonly onOpenChange?: (open: boolean) => void;
+}
+
+export function Menu({ items, children, align = 'start', open, onOpenChange }: MenuProps) {
+  const { pick, runPicked } = usePicked();
+  return (
+    <RadixDropdown.Root
+      modal={false}
+      {...(open !== undefined && { open })}
+      {...(onOpenChange && { onOpenChange })}
+    >
+      <RadixDropdown.Trigger asChild>{children}</RadixDropdown.Trigger>
+      <RadixDropdown.Portal>
+        <RadixDropdown.Content
+          className="menu"
+          align={align}
+          sideOffset={tokens['space.1']}
+          collisionPadding={tokens['space.2']}
+          loop
+          onCloseAutoFocus={runPicked}
+        >
+          <MenuItems items={items} parts={RadixDropdown} pick={pick} />
+        </RadixDropdown.Content>
+      </RadixDropdown.Portal>
+    </RadixDropdown.Root>
+  );
+}
+
+export interface ContextMenuProps {
+  readonly items: readonly MenuItem[];
+  /** What the menu belongs to: one element that takes a ref. */
+  readonly children: ReactNode;
+}
+
+/** Opens with the right button, with Shift+F10 and with the key for menus. */
+export function ContextMenu({ items, children }: ContextMenuProps) {
+  const { pick, runPicked } = usePicked();
+  return (
+    <RadixContext.Root modal={false}>
+      <RadixContext.Trigger asChild>{children}</RadixContext.Trigger>
+      <RadixContext.Portal>
+        <RadixContext.Content
+          className="menu"
+          collisionPadding={tokens['space.2']}
+          loop
+          onCloseAutoFocus={runPicked}
+        >
+          <MenuItems items={items} parts={RadixContext} pick={pick} />
+        </RadixContext.Content>
+      </RadixContext.Portal>
+    </RadixContext.Root>
+  );
+}
