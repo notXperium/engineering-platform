@@ -10,8 +10,7 @@ import { isTopic, topics, type Topic, type TopicMap } from './topics.ts';
 
 /**
  * Rises with every incompatible change of the messages. Both ends come from the
- * same build; a message with another version is refused, so that shows at the
- * first message.
+ * same build. If they do not, the checks below refuse the very first message.
  */
 export const PROTOCOL_VERSION = 1;
 
