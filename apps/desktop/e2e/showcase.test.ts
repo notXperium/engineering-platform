@@ -1,8 +1,10 @@
 // The window as the user sees it: places, sizes, colors, real keys and the
 // real content policy. Pictures of it land in dist/pictures.
 
+import { execFileSync } from 'node:child_process';
 import type { Graph, Id } from '@platform/core/model';
 import { loadSampleProject } from '@platform/testing';
+import { describeOn } from '@platform/testing/systems';
 import { tokens } from '@platform/ui/tokens';
 import type { Locator } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -334,6 +336,7 @@ async function rename(title: string): Promise<void> {
 }
 interface ShownApp {
   readonly messages: { unexpected(): void };
+  readonly actions: { register(id: string, handler: { run(): void }): void };
   readonly store: {
     getState(): {
       readonly session: {
@@ -343,6 +346,79 @@ interface ShownApp {
     };
   };
 }
+
+describeOn(['darwin'], 'real keys, which pass the menu bar of the system', () => {
+  /** Unlike the keys of Playwright, these go the way of the keyboard. */
+  const type = (keys: string) =>
+    execFileSync('osascript', ['-e', `tell application "System Events" to ${keys}`]);
+  const backspace = 'key code 51';
+  const f6 = 'key code 97';
+  const isOn = (id: string) =>
+    showcase.app.evaluate(
+      ({ Menu }, wanted) => Menu.getApplicationMenu()?.getMenuItemById(wanted)?.enabled,
+      id,
+    );
+  const counts = () =>
+    showcase.page.evaluate(() => (globalThis as unknown as { runs: Record<string, number> }).runs);
+
+  beforeAll(async () => {
+    showcase = await openShowcase();
+    await showcase.app.evaluate(({ app, BrowserWindow }) => {
+      app.focus({ steal: true });
+      BrowserWindow.getAllWindows()[0]?.focus();
+    });
+    await showcase.page.evaluate(() => {
+      const { app } = globalThis as unknown as { app: ShownApp };
+      const runs: Record<string, number> = {};
+      Object.assign(globalThis, { runs });
+      for (const id of ['object.delete', 'graph.zoom-to-fit']) {
+        runs[id] = 0;
+        app.actions.register(id, { run: () => (runs[id] = (runs[id] ?? 0) + 1) });
+      }
+    });
+    await expect.poll(() => isOn('object.delete')).toBe(true);
+  });
+  afterAll(() => showcase.close());
+
+  it('with Command work once, not once more through the menu', async () => {
+    const list = () => zone('review').getAttribute('data-collapsed');
+    expect(await list()).toBe('');
+    type('keystroke "j" using command down');
+    await expect.poll(list).toBe(null);
+    await showcase.page.waitForTimeout(500);
+    expect(await list()).toBe(null);
+  });
+
+  it('without Command work once as well', async () => {
+    await button('Hide navigation').focus();
+    type(f6);
+    await expect.poll(zoneOfFocus).toBe('navigation');
+    await showcase.page.waitForTimeout(500);
+    expect(await zoneOfFocus()).toBe('navigation');
+    type(backspace);
+    await expect.poll(counts).toEqual({ 'object.delete': 1, 'graph.zoom-to-fit': 0 });
+    await showcase.page.waitForTimeout(500);
+    expect(await counts()).toEqual({ 'object.delete': 1, 'graph.zoom-to-fit': 0 });
+  });
+
+  it('belong to the text while the user types in a field', async () => {
+    const { page } = showcase;
+    const before = await counts();
+    await page.evaluate(() => {
+      const field = document.body.appendChild(document.createElement('input'));
+      field.id = 'field';
+      field.focus();
+    });
+    await expect.poll(() => isOn('object.delete')).toBe(false);
+    type('keystroke "ab!"');
+    const text = () => page.locator('#field').inputValue();
+    await expect.poll(text).toBe('ab!');
+    type(backspace);
+    await expect.poll(text).toBe('ab');
+    expect(await counts()).toEqual(before);
+    expect(showcase.complaints).toEqual([]);
+  });
+});
 
 describe('the window on Windows', () => {
   beforeAll(async () => {

@@ -1,6 +1,7 @@
 // The shared components with real layout, real colors and the real content
 // policy. How they are used with the keyboard is tested in packages/ui.
 
+import { describeOn } from '@platform/testing/systems';
 import { tokens } from '@platform/ui/tokens';
 import type { Locator } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
@@ -185,6 +186,31 @@ it('menus, popovers and lists open without a violation of the content policy', a
   await page.getByRole('option', { name: 'Software' }).waitFor();
   await showcase.picture('component-multi-select');
   await page.keyboard.press('Escape');
+});
+
+describe('the other ways to a context menu (docs/design.md, 2.5)', () => {
+  const opens = async () => {
+    const { page } = showcase;
+    await page.getByRole('menuitem', { name: /Open/ }).waitFor();
+    expect(await page.getByRole('menu').count()).toBe(1);
+    await page.keyboard.press('Escape');
+    await expect.poll(() => page.getByRole('menu').count()).toBe(0);
+  };
+
+  describeOn(['darwin'], 'on a Mac', () => {
+    it('is a click while Ctrl is held', async () => {
+      await button('Context menu').click({ modifiers: ['Control'] });
+      await opens();
+    });
+  });
+
+  describeOn(['linux', 'win32'], 'elsewhere', () => {
+    it('is the key for menus', async () => {
+      await button('Context menu').focus();
+      await showcase.page.keyboard.press('ContextMenu');
+      await opens();
+    });
+  });
 });
 
 it('a click from one open list into the next field opens the next list', async () => {

@@ -606,6 +606,60 @@ describe('panels', () => {
   });
 });
 
+describe('the menu bar of a Mac, which gets some keys before the page', () => {
+  const report = ({ reportMenu }: ReturnType<typeof createShell>['shell']) =>
+    reportMenu.mock.lastCall?.[0];
+
+  it('leaves the keys of a text field alone while the user types in one', async () => {
+    const { app, shell } = await start();
+    const run = vi.fn();
+    act(() => {
+      app.actions.register('object.delete', { run });
+      app.actions.register('graph.zoom-to-fit', { run });
+    });
+    await waitFor(() => {
+      expect(report(shell)?.['object.delete']?.enabled).toBe(true);
+    });
+    const field = document.body.appendChild(document.createElement('input'));
+    field.focus();
+    await waitFor(() => {
+      expect(report(shell)).toMatchObject({
+        'object.delete': { enabled: false },
+        'graph.zoom-to-fit': { enabled: false },
+        // These are for the window, wherever the focus is.
+        'pane.next': { enabled: true },
+        'view.review': { enabled: true, checked: false },
+      });
+    });
+    field.blur();
+    await waitFor(() => {
+      expect(report(shell)?.['object.delete']?.enabled).toBe(true);
+    });
+    field.remove();
+  });
+
+  it('does not reach behind a dialog', async () => {
+    const { app, shell, pick } = await start();
+    act(() => {
+      app.messages.unexpected();
+    });
+    await screen.findByRole('dialog');
+    await waitFor(() => {
+      expect(Object.values(report(shell) ?? {}).some(({ enabled }) => enabled)).toBe(false);
+    });
+    act(() => {
+      pick('view.review');
+    });
+    expect(session(app).frame.getState().review).toBe(false);
+    act(() => {
+      app.messages.closeUnexpected();
+    });
+    await waitFor(() => {
+      expect(report(shell)?.['view.review']?.enabled).toBe(true);
+    });
+  });
+});
+
 describe('F6 (docs/design.md, 14.2)', () => {
   it('goes through the zones in their order and leaves out closed ones', async () => {
     const { app, user } = await start();

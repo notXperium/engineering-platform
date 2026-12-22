@@ -5,7 +5,7 @@
 | Zweig | `ap/v0.1a/07a-rahmen` |
 | Geprüfter Commit | `6d84757` (danach nur noch dieser Bericht) |
 | Basis | `stufe-v0.1a` bei `83072ce`; am 22.12.2026 `stufe-v0.1a` bei `4faa3a8` (mit AP5) hereingeholt |
-| Runde | 0 |
+| Runde | 1 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
 
 ## 1. Ergebnis
@@ -136,7 +136,7 @@ Nur die aus Abschnitt 8 des Auftrags, in den Versionen aus `07-pakete.md`: `zust
 
 ## 8. Nicht geprüft
 
-- **Mac und Windows, ganz.** Nur auf Linux gelaufen. Offen ist vor allem: ob die Fensterknöpfe am Mac senkrecht mittig sitzen (die Höhe 14 ist angenommen); ob am Mac ein Kürzel nie doppelt wirkt, einmal im Fenster und einmal über das Menü des Systems (nach der Beschreibung von Electron nicht; die Tests drücken Tasten an der Menüleiste vorbei); wie die Fensterknöpfe unter Windows neben der Leiste aussehen.
+- **Mac und Windows, ganz.** Nur auf Linux gelaufen. Offen ist vor allem: ob die Fensterknöpfe am Mac senkrecht mittig sitzen (die Höhe 14 ist angenommen); wie die Fensterknöpfe unter Windows neben der Leiste aussehen.
 - „About“, Vollbild und Ausschneiden, Kopieren, Einfügen aus dem Menü-Knopf: geprüft ist nur, dass der Auftrag beim Hauptprozess ankommt, nicht seine Wirkung.
 - Ziehen des Fensters an der oberen Leiste und Doppelklick darauf.
 - Ein Projekt gegen den echten Dienst: Den gibt es erst mit AP6b.
@@ -189,9 +189,17 @@ Starten mit `pnpm test:app` oder nur eine Datei mit `pnpm test:app showcase`. `s
 
 **Aufräumen:** `appInfoTexts` in `packages/texts` benutzt niemand mehr. Ich habe sie stehen lassen, weil vorhandene Dateien nur zu ergänzen waren.
 
+### Tasten am Mac (Runde 1)
+
+- **Kontextmenü.** Das Design nennt für den Mac `⇧F10` und den Klick mit gedrückter `⌃`-Taste (2.5, 14.4). Chromium macht auf dem Mac aus `⇧F10` kein Kontextmenü, unter Windows und Linux schon. `ContextMenu` löst es am Mac jetzt selbst aus. Alle späteren Listen bekommen das mit dem Baustein. Tests: `overlays.test.tsx` („opens a context menu with Shift+F10 where the browser does not“), `components.test.ts` (`⇧F10` auf allen drei Systemen, `⌃`-Klick nur am Mac, Menü-Taste nur unter Windows und Linux).
+- **Die Menüleiste bekommt manche Tasten vor dem Fenster.** Nach meiner Kenntnis von Chromium gehen Kürzel mit `⌘` zuerst an das Fenster, Kürzel ohne `⌘` (`⌫`, `⇧1`, `F2`, `F6`, `⌃⇥`) zuerst an die Menüleiste. Sobald ein Paket „Delete“ anmeldet, hätte `⌫` in einem Textfeld das Objekt gelöscht statt den Buchstaben. Behoben: Steht der Fokus in einem Textfeld, meldet das Fenster diese Einträge als deaktiviert. Ebenso sind alle Einträge der Anwendung aus, solange ein Dialog offen ist; vorher ging über die Menüleiste hinter dem Dialog noch alles.
+- **Doppelt wirken** kann ein Kürzel danach nicht. Ob das stimmt, prüfen am Mac drei Tests mit echten Tastendrücken („real keys, which pass the menu bar of the system“). Sie laufen nur dort (`describeOn`) und brauchen, dass der Rechner der Läufe `osascript` Tasten senden lässt; hier konnte ich sie nicht ausführen.
+- **Sonst nachgesehen:** `F10` öffnet nur den Menü-Knopf, den es am Mac nicht gibt; `Alt` kommt nur als Text „Alt+F4“ vor; `⌃⇥` ist auch am Mac die Taste `Ctrl` (14.4); `⌘↵` und `Ctrl+Enter` gelten in Feld und Dialog beide.
+
 ## 10. Stand
 
 - 04:33 `03edc26` Zweig, Bericht begonnen. Rückfrage zum Rollbalken, beantwortet.
 - 05:05 `4575f9b` Tokens, Bausteine, Fenster, Kopie des Modells, Schale, Schaufenster im ersten Durchgang.
 - 05:33 `67aced4` Tests der Bausteine und des Fensters, Fehler daraus behoben.
 - 05:43 `6d84757` Ordner für die Nachbarn, Stufe hereingeholt, alle Prüfungen sauber. Als Nächstes: Prüfung durch einen anderen Agenten.
+- Runde 1: Kontextmenü am Mac, Tasten der Menüleiste, Einträge hinter einem Dialog.

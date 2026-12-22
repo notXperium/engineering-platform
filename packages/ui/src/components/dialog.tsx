@@ -1,12 +1,20 @@
 import { componentTexts } from '@platform/texts';
 import { Dialog as Radix } from 'radix-ui';
-import { useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createStore } from 'zustand/vanilla';
 import { Button, IconButton } from './button.tsx';
 import { classes } from './classes.ts';
 import { OverlayRootProvider } from './overlay-root.ts';
 
-/** On the element that covers the window; shortcuts look for it. */
-export const MODAL = 'data-modal-dialog';
+/**
+ * How many dialogs lie over the window: one or none. While one does, no
+ * shortcut and no menu reaches what is behind it.
+ */
+export const openDialogs = createStore(() => 0);
+
+export function isDialogOpen(): boolean {
+  return openDialogs.getState() > 0;
+}
 
 export interface DialogAction {
   /** Names the action: "Delete element". Never "OK" or "Yes". */
@@ -62,15 +70,7 @@ export function Dialog(props: DialogProps) {
       }}
     >
       <Radix.Portal>
-        <div
-          className="scrim"
-          data-state={open ? 'open' : 'closed'}
-          {...{ [MODAL]: '' }}
-          // A click on it would take the focus out of the dialog.
-          onMouseDown={(event) => {
-            event.preventDefault();
-          }}
-        />
+        <Scrim data-state={open ? 'open' : 'closed'} />
         <Radix.Content
           ref={setContent}
           className={classes('dialog', size === 'md' && 'dialog--md')}
@@ -123,6 +123,26 @@ export function Dialog(props: DialogProps) {
         </Radix.Content>
       </Radix.Portal>
     </Radix.Root>
+  );
+}
+
+/** The dark surface behind a dialog. It is there for as long as the dialog is. */
+function Scrim(props: { readonly 'data-state': 'open' | 'closed' }) {
+  useEffect(() => {
+    openDialogs.setState((count) => count + 1);
+    return () => {
+      openDialogs.setState((count) => count - 1);
+    };
+  }, []);
+  return (
+    <div
+      {...props}
+      className="scrim"
+      // A click on it would take the focus out of the dialog.
+      onMouseDown={(event) => {
+        event.preventDefault();
+      }}
+    />
   );
 }
 

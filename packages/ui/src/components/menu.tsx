@@ -1,5 +1,5 @@
 import { ContextMenu as RadixContext, DropdownMenu as RadixDropdown } from 'radix-ui';
-import { useRef, type ReactElement, type ReactNode } from 'react';
+import { useRef, type KeyboardEvent, type ReactElement, type ReactNode } from 'react';
 import type { IconName } from '../icons/icon-table.ts';
 import { Icon } from '../icons/icon.tsx';
 import { tokens } from '../tokens/values.ts';
@@ -165,13 +165,18 @@ export interface ContextMenuProps {
   readonly children: ReactNode;
 }
 
-/** Opens with the right button, with Shift+F10 and with the key for menus. */
+/**
+ * Opens with the right button, with Shift+F10 and with the key for menus. On a
+ * Mac also with a click while Ctrl is held; that one comes from the system.
+ */
 export function ContextMenu({ items, children }: ContextMenuProps) {
   const { pick, runPicked } = usePicked();
   const overlayRoot = useOverlayRoot();
   return (
     <RadixContext.Root modal={false}>
-      <RadixContext.Trigger asChild>{children}</RadixContext.Trigger>
+      <RadixContext.Trigger asChild onKeyDown={askForMenu}>
+        {children}
+      </RadixContext.Trigger>
       <RadixContext.Portal {...overlayRoot}>
         <RadixContext.Content
           className="menu"
@@ -183,5 +188,28 @@ export function ContextMenu({ items, children }: ContextMenuProps) {
         </RadixContext.Content>
       </RadixContext.Portal>
     </RadixContext.Root>
+  );
+}
+
+/**
+ * Elsewhere the browser turns Shift+F10 into the event for a context menu by
+ * itself. On a Mac it does not, although the design has the same keys there
+ * (docs/design.md, 2.5 and 14.4).
+ */
+function askForMenu(event: KeyboardEvent): void {
+  if (event.key !== 'F10' || !event.shiftKey || event.defaultPrevented) return;
+  if (!navigator.platform.startsWith('Mac')) return;
+  event.preventDefault();
+  const { target } = event;
+  if (!(target instanceof Element)) return;
+  // Where the browser puts it elsewhere: at the element with the focus.
+  const { left, bottom } = target.getBoundingClientRect();
+  target.dispatchEvent(
+    new MouseEvent('contextmenu', {
+      bubbles: true,
+      cancelable: true,
+      clientX: left,
+      clientY: bottom,
+    }),
   );
 }

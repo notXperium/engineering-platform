@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { worksInFields } from '../actions/shortcuts.ts';
-import { MODAL } from '../components/dialog.tsx';
+import { isDialogOpen } from '../components/dialog.tsx';
 import { useApp } from '../state/context.ts';
 import { isTextField, textStep } from './text-field-undo.ts';
 
@@ -10,7 +10,7 @@ export function useShortcuts(openMenu: () => void): void {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       // Something closer to the focus has taken it, or a dialog lies over everything.
-      if (event.defaultPrevented || document.querySelector(`[${MODAL}]`)) return;
+      if (event.defaultPrevented || isDialogOpen()) return;
 
       if (event.key === 'Escape') {
         const zone = app.zones.current();

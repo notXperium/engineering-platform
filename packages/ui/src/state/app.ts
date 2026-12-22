@@ -8,6 +8,7 @@ import { PROTOCOL_VERSION, type AppInfo, type Channel } from '@platform/protocol
 import type { System } from '@platform/texts';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { createActionRegistry, type ActionRegistry } from '../actions/registry.ts';
+import { isDialogOpen } from '../components/dialog.tsx';
 import { createMessages, type Messages } from '../messages/messages.ts';
 import { createServiceClient, type ServiceClient } from '../service-client.ts';
 import { framePages } from '../projects/frame-pages.ts';
@@ -196,7 +197,7 @@ export function createApp(options: AppOptions): App {
     store.setState({ appearance });
   });
   shell.onAction((id) => {
-    actions.run(id);
+    if (!isDialogOpen()) actions.run(id);
   });
   // A listener that fails leaves the copy of the model behind (service-client.ts).
   client.onListenerError((cause) => {

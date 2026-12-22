@@ -25,6 +25,7 @@ beforeAll(completeBrowser);
 afterEach(() => {
   cleanup();
   vi.useRealTimers();
+  vi.restoreAllMocks();
 });
 const show = (content: React.ReactNode) => {
   render(<TooltipProvider>{content}</TooltipProvider>);
@@ -136,6 +137,34 @@ describe('Menu (8.10)', () => {
     fireEvent.contextMenu(screen.getByRole('button', { name: 'Row' }));
     expect(await screen.findByRole('menuitem', { name: 'Delete' })).toBeTruthy();
   });
+
+  it.each([
+    ['MacIntel', 1],
+    // Here the browser itself makes the event; a second one would close the menu again.
+    ['Win32', 0],
+    ['Linux x86_64', 0],
+  ])(
+    'opens a context menu with Shift+F10 where the browser does not: %s',
+    async (platform, count) => {
+      vi.spyOn(navigator, 'platform', 'get').mockReturnValue(platform);
+      const { items } = create();
+      const user = show(
+        <ContextMenu items={items}>
+          <Button label="Row" />
+        </ContextMenu>,
+      );
+      await user.tab();
+      await user.keyboard('{F10}');
+      expect(screen.queryAllByRole('menu')).toHaveLength(0);
+      await user.keyboard('{Shift>}{F10}{/Shift}');
+      expect(screen.queryAllByRole('menu')).toHaveLength(count);
+      if (count === 0) return;
+      await user.keyboard('{Escape}');
+      await waitFor(() => {
+        expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Row' }));
+      });
+    },
+  );
 
   it('writes no style block into the page, which the content policy would block', async () => {
     const { items } = create();
