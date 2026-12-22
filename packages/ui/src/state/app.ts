@@ -197,7 +197,7 @@ export function createApp(options: AppOptions): App {
     store.setState({ appearance });
   });
   shell.onAction((id) => {
-    if (isWithinReach(id)) actions.run(id);
+    if (isWithinReach(actions, id)) actions.run(id);
   });
   // A listener that fails leaves the copy of the model behind (service-client.ts).
   client.onListenerError((cause) => {

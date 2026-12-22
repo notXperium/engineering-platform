@@ -18,6 +18,7 @@ export interface SessionState extends Pick<CopyState, 'graph' | 'rev' | 'undo' |
   readonly visible: VisibleModel;
   /** Missing until the service has answered for the first time. */
   readonly findings: readonly Finding[] | undefined;
+  /** Objects and links: `graph.object(id) ?? graph.link(id)`. */
   readonly selection: readonly Id[];
   /** The last attempt to write the files failed; it ends with the next one that works. */
   readonly saveFailed: boolean;
@@ -177,7 +178,7 @@ export async function openSession(options: SessionOptions): Promise<OpenedSessio
     }
     const visible = visibleModel(now.graph, modules);
     const { selection } = store.getState();
-    const still = selection.filter((object) => visible.isObjectVisible(object));
+    const still = selection.filter(visible.isVisible);
     store.setState({
       ...now,
       visible,

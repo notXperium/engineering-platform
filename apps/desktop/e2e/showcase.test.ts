@@ -358,6 +358,15 @@ describe('the window', () => {
     await page.locator('#field').evaluate((field) => {
       field.remove();
     });
+
+    // Nor to a control that needs the key itself.
+    await addObjects();
+    await disciplines().focus();
+    await pick('object.delete');
+    await press('Backspace');
+    expect(await chosen()).toEqual(['Electronics']);
+    expect((await runs())['object.delete']).toBe(0);
+    await object().focus();
     await pick('object.delete');
     await expect.poll(async () => (await runs())['object.delete']).toBe(1);
   });
@@ -430,6 +439,16 @@ const runs = () =>
   showcase.page.evaluate(
     () => (globalThis as unknown as { counted: Record<string, number> }).counted,
   );
+/** The window has no view with objects yet. */
+const addObjects = async () => {
+  await showcase.page.evaluate(() => {
+    (globalThis as unknown as { showObjectView(): void }).showObjectView();
+  });
+  await disciplines().waitFor();
+};
+const object = () => showcase.page.getByRole('group', { name: 'Object' });
+const disciplines = () => showcase.page.getByRole('combobox', { name: 'Disciplines' });
+const chosen = () => disciplines().locator('.tag').allInnerTexts();
 /** The window has no field of its own yet. */
 const addField = () =>
   showcase.page.evaluate(() => {
@@ -462,6 +481,7 @@ describeOn(['darwin'], 'real keys, which pass the menu bar of the system', () =>
       BrowserWindow.getAllWindows()[0]?.focus();
     });
     await countRuns();
+    await addObjects();
   });
   afterAll(() => showcase.close());
 
@@ -474,12 +494,13 @@ describeOn(['darwin'], 'real keys, which pass the menu bar of the system', () =>
   });
 
   it('without Command work once as well', async () => {
-    await expect.poll(() => isOn('object.delete')).toBe(true);
     await button('Hide navigation').focus();
     type(f6);
     await expect.poll(zoneOfFocus).toBe('navigation');
     await pause();
     expect(await zoneOfFocus()).toBe('navigation');
+    await object().focus();
+    await expect.poll(() => isOn('object.delete')).toBe(true);
     type(backspace);
     await expect.poll(async () => (await runs())['object.delete']).toBe(1);
     await pause();
@@ -488,6 +509,26 @@ describeOn(['darwin'], 'real keys, which pass the menu bar of the system', () =>
       'object.rename': 0,
       'graph.zoom-to-fit': 0,
     });
+  });
+
+  it('belong to a control that needs them itself', async () => {
+    const before = await runs();
+    await disciplines().focus();
+    await expect.poll(() => isOn('object.delete')).toBe(false);
+    expect(await chosen()).toEqual(['Electronics', 'Firmware']);
+    type(backspace);
+    await expect.poll(chosen).toEqual(['Electronics']);
+    // Its open list as well.
+    await press('ArrowDown');
+    await showcase.page.getByRole('listbox').waitFor();
+    type(backspace);
+    type(f2);
+    await pause();
+    expect(await chosen()).toEqual(['Electronics']);
+    expect(await runs()).toEqual(before);
+    await press('Escape');
+    await object().focus();
+    await expect.poll(() => isOn('object.delete')).toBe(true);
   });
 
   it('belong to the text while the user types in a field', async () => {
@@ -525,6 +566,29 @@ describe('the window on Windows', () => {
     showcase = await openShowcase({ system: 'windows' });
   });
   afterAll(() => showcase.close());
+
+  it('offers in its menu what the object with the focus allows, not what a control needs itself', async () => {
+    const { page } = showcase;
+    await countRuns();
+    await addObjects();
+    const openEdit = async () => {
+      await button('Menu').click();
+      await page.getByRole('menuitem', { name: 'Edit' }).press('ArrowRight');
+      return page.getByRole('menuitem', { name: /^Delete/ });
+    };
+    await disciplines().focus();
+    expect(await (await openEdit()).getAttribute('aria-disabled')).toBe('true');
+    await press('Escape');
+    // Next to the objects, still in the view.
+    await page.locator('[data-object-actions]').click({ position: { x: 2, y: 2 } });
+    const entry = await openEdit();
+    expect(await entry.getAttribute('aria-disabled')).toBeNull();
+    await entry.click();
+    await expect.poll(async () => (await runs())['object.delete']).toBe(1);
+    // Without the view, as the next test expects the window.
+    await page.reload();
+    await zone('review').waitFor();
+  });
 
   it('has the menu of the application behind a button, and room for the buttons of the system', async () => {
     const { page } = showcase;
