@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/09-tabellen` |
-| Geprüfter Commit | `b603b5c` (danach nur noch dieser Bericht) |
+| Geprüfter Commit | `b603b5c`; danach nur `8db3c75` (eine Zeile im Messtest) und dieser Bericht |
 | Basis | `stufe-v0.1a` bei `f9a9306`; am 22.12.2026 `stufe-v0.1a` bei `49c5886` (Runde 2 von AP7a) hereingeholt |
 | Runde | 0 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
@@ -52,13 +52,25 @@ Ausgeführt auf Commit `b603b5c`.
     $ pnpm test:app
           Tests  69 passed (69)
 
-Lauf bei GitHub 51009605535 auf `edb081f`: Linux, Mac und Windows grün. Die Nummer des Laufs auf dem letzten Commit steht in der Abschlussmeldung.
+Läufe bei GitHub:
+
+| Lauf | Commit | Linux | Windows | Mac |
+| --- | --- | --- | --- | --- |
+| 51009605535 | `edb081f` | grün | grün | grün |
+| 51013550430 | `79af503` | grün | grün | nicht gelaufen: „The job was not acquired by Runner“ |
+| 51016494522 | `8db3c75` | grün | grün | nicht gelaufen, derselbe Grund |
+
+Der Mac kennt also den Stand nach meiner Durchsicht noch nicht. Was der Lauf auf dem letzten Commit ergab, steht in der Abschlussmeldung.
 
 **Gegenproben** (Code verändert, Test scheitert, Code zurück): zweiter Versuch nach vergebener Kennung entfernt; Reihenfolge der Änderungen an der Ansicht entfernt; „Delete“ überall erlaubt; leere Felder nicht am Ende; Schutz für Textfelder in `reach.ts` entfernt. Für die Reihenfolge fehlte zuerst ein Test, der sie wirklich braucht; er ist ergänzt.
 
 ## 4. Bildzeiten beim Blättern
 
 Grenze: Median höchstens 20 ms, 95 % unter 50 ms. Gemessen im Fenster der gebauten Anwendung mit den Vorgabespalten der Elemente (sieben Spalten, mehr als 5.000 Zeilen), je 240 Bilder: „wheel“ bewegt acht Zeilen je Bild, „ends“ geht von oben bis ganz unten.
+
+**Mit welchem React gemessen wird.** Hinweis von AP10, geprüft: Unter Vitest ist `NODE_ENV` gleich `test`, und das Schaufenster wurde mit dem langsameren React für Entwickler gebaut. Seit `8db3c75` setzt `table-speed.test.ts` es auf `production`, auf demselben Weg wie `graph-speed.test.ts`; `open-showcase.ts` ist unverändert. Nachgesehen am gebauten Paket: vorher 1.116 kB ohne „Minified React error“, danach 860 kB mit.
+
+Vorher, mit dem React für Entwickler:
 
 | System | Weg | Median | 95 % | längstes Bild | Lauf |
 | --- | --- | --- | --- | --- | --- |
@@ -71,7 +83,20 @@ Grenze: Median höchstens 20 ms, 95 % unter 50 ms. Gemessen im Fenster der gebau
 | Linux (Rechner der Sitzung, AP10 daneben) | wheel | 16,7 ms | 33,3 ms | 50,0 ms | auf `b603b5c` |
 | Linux (Rechner der Sitzung, AP10 daneben) | ends | 16,7 ms | 33,4 ms | 66,7 ms | auf `b603b5c` |
 
-Alle halten die Grenze.
+Nachher, wie in der ausgelieferten Anwendung:
+
+| System | Weg | Median | 95 % | längstes Bild | Lauf |
+| --- | --- | --- | --- | --- | --- |
+| Linux (GitHub) | wheel | 16,7 ms | 16,7 ms | 16,8 ms | 51016494522 |
+| Linux (GitHub) | ends | 16,7 ms | 16,8 ms | 16,8 ms | 51016494522 |
+| Windows (GitHub) | wheel | 15,6 ms | 15,7 ms | 15,7 ms | 51016494522 |
+| Windows (GitHub) | ends | 15,6 ms | 15,7 ms | 15,8 ms | 51016494522 |
+| Linux (Rechner der Sitzung) | wheel | 16,7 ms | 16,7 ms | 16,8 ms | auf `8db3c75` |
+| Linux (Rechner der Sitzung) | ends | 16,7 ms | 16,8 ms | 33,4 ms | auf `8db3c75` |
+
+Für den Mac gibt es noch keinen Wert „nachher“: Der Auftrag bekam bei GitHub zweimal 15 Minuten lang keinen Rechner. Vorher, mit dem langsameren React, hielt der Mac die Grenze.
+
+Alle gemessenen Werte halten die Grenze.
 
 Gezeichnet sind dabei weniger als 80 Zeilen; der Test prüft das und dass die sichtbare Fläche am Ende ganz gefüllt ist.
 
@@ -141,7 +166,8 @@ Abweichungen von `docs/architecture/`: keine. Neue Abhängigkeiten: `@tanstack/r
 ## 8. Nicht geprüft
 
 - Der Neustart mit echten Dateien (AP6b).
-- Mac und Windows nur über die Läufe bei GitHub; Bilder von dort habe ich nicht gesehen.
+- Der Mac auf dem letzten Stand des Codes (Abschnitt 3).
+- Mac und Windows sonst nur über die Läufe bei GitHub; Bilder von dort habe ich nicht gesehen.
 - **Die Zahl „hidden“ in echten Tabellen.** Keine Spalte der Stufe zeigt eine Verknüpfung oder einen Verweis (`docs/design.md`, 10.1), deshalb kommt die Zahl heute in keiner Tabelle vor. Geprüft ist sie mit einem Probe-Feld. Auch im Baum hat sie nach 10.8 keinen Platz. Zu sehen ist sie im Inspector.
 - Die Eingaben für „Ja oder Nein“, „Zahl“, „Datum“ und „Verweis“ mit eigenen Augen: In der Stufe gibt es kein solches Feld; sie sind nur in jsdom geprüft.
 - Vorleseprogramme mit eigenen Ohren; geprüft sind Rollen, Namen und Zustände.
@@ -191,4 +217,5 @@ Abweichungen von `docs/architecture/`: keine. Neue Abhängigkeiten: `@tanstack/r
 - 08:03 `5e61111` R2-1 und R2-3; Tabelle, Ansichten, fünf Seiten.
 - 08:11 `d6a6e77` Tests der Tabelle, Strukturbaum.
 - 08:20 `edb081f` Schaufenster und Messtest; erster voller Lauf auf drei Systemen.
-- Danach eigene Durchsicht, volle Läufe, dieser Bericht. Als Nächstes: Prüfung durch einen anderen Agenten.
+- 08:35 `5fd78fd`, `b603b5c` eigene Durchsicht, volle Läufe, Bericht.
+- `8db3c75` Messung mit dem ausgelieferten React. Als Nächstes: Prüfung durch einen anderen Agenten.
