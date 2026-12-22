@@ -85,6 +85,8 @@ async function start(): Promise<void> {
     },
     { known: files, policy: contentPolicy },
   );
+  // The screen of a test computer can be so small that tools move into "More".
+  await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('app://window/real-window.html');
   await page.locator('[data-ready]').waitFor();
   const isOpen = await page.evaluate(async () => {
