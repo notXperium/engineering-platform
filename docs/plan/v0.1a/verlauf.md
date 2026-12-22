@@ -212,3 +212,9 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 18:21 AP7b Runde 2: unter Windows zweimal rot an einem Test von AP7a (Farbschema binnen 1 s); der Bau-Agent sucht die Ursache
 - 22.12. 18:32 AP11: Eingangskontrolle bestanden (4.958 Tests, 337 an der Anwendung); Gegenprobe zu „Copy key“ bemerkt
 - 22.12. 18:40 AP11: Prüfbericht „nicht bestanden“ (2 muss, 7 sollte; Prüf-Agent 315.273 Tokens, 24,2 Minuten); Runde 1 beauftragt; L-46, L-47; `03-module.md` nachgetragen
+- 22.12. 18:55 AP7b Runde 2 fertig gemeldet (`21c887e`): der rote Windows-Test war ein Fehler aus Runde 2 (zwei Sitzungen desselben Projekts), behoben; Mac-Auftrag ohne Rechner, wird neu gestartet; Eingangskontrolle und Nachprüfung gestartet
+- 22.12. 19:12 AP7b Runde 2: Eingangskontrolle bestanden (4.907 Tests; an der Anwendung 220 von 221, ein Test von AP8 hängt vom Zeitpunkt ab und läuft allein viermal grün: Rest für AP12)
+- 22.12. 19:20 AP7b Runde 2: Mac-Lauf rot (die Anwendung endet bei hängendem Fenster nicht); der Bau-Agent sucht die Ursache
+- 22.12. 19:21 AP7b: Nachprüfung der Runde 2 „nicht bestanden“ (M4: am Mac endet die Anwendung bei hängendem Fenster nie; ein zweiter Weg endet ohne zu schreiben); Runde 3 beauftragt, die letzte
+- 22.12. 19:41 AP11: Runde 1 fertig gemeldet (`bc0da28`; Linux und Windows grün, Mac ohne Rechner, wird neu gestartet; Bau-Agent insgesamt 897.629 Tokens); Eingangskontrolle und Nachprüfung gestartet; `03-module.md` um `PageDef.creates` ergänzt
+- 22.12. 19:52 AP11: Nachprüfung der Runde 1 „nicht bestanden, wegen eines kleinen Rests“ (der Grenztest bemerkt fünf Schreibweisen nicht); Runde 2 beauftragt
