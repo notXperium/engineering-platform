@@ -202,6 +202,17 @@ describe('a backup that fails', () => {
   });
 });
 
+describe('looking for changes', () => {
+  it('reads no file again that looks as it was left', async () => {
+    disk.refuse = (step) => (step.startsWith('read ') ? 'EIO' : undefined);
+    expect(valueOf(await store.checkForChanges(handle))).toBe(false);
+    disk.refuse = () => undefined;
+    valueOf(await store.write(handle, changed));
+    disk.refuse = (step) => (step.startsWith('read ') ? 'EIO' : undefined);
+    expect(valueOf(await store.checkForChanges(handle))).toBe(false);
+  });
+});
+
 describe('a disk that cannot be read', () => {
   it('leaves the project in the list, with the reason', async () => {
     await store.close(handle);

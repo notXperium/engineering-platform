@@ -83,6 +83,24 @@ describe('files that wait beside the old ones', () => {
   });
 });
 
+describe('a backup that is put in place', () => {
+  it('comes after the interrupted write, which is in the copy made before', async () => {
+    await store.close(valueOf(await store.open(id)).handle);
+    await put('project.json.next', project);
+    await put('data/later.jsonl.next', '{}\n');
+    await putPending({
+      files: { 'project.json': hashOf(project), 'data/later.jsonl': hashOf('{}\n') },
+    });
+    valueOf(await store.restoreBackup(id, '2026-01-01T00-00-00Z-daily'));
+    const names = Object.keys(await allFiles(disk, root));
+    expect(names.sort()).toEqual([...Object.keys(files), 'local/state.json'].sort());
+    const copy = path.join(memoryFolder, 'backups', id, '2026-01-01T00-00-00Z-restore-2');
+    const copied = await allFiles(disk, copy);
+    expect(copied).toMatchObject({ 'data/later.jsonl': '{}\n' });
+    expect(copied['project.json']).toBe(Buffer.from(project).toString('latin1'));
+  });
+});
+
 describe('files that are to go', () => {
   it('go if they still have the content the write knew', async () => {
     const notes = files['data/notes.jsonl'] ?? '';

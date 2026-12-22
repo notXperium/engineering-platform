@@ -46,8 +46,10 @@ export function folderNameFor(title: string, id: string): string {
   return `${short || 'project'}-${id.slice(-ID_CHARACTERS)}`;
 }
 
-function belongsTo(folderName: string, id: string): boolean {
-  return folderName.endsWith(`-${id.slice(-ID_CHARACTERS)}`);
+/** true for the names that folderNameFor gives, not for "Copy of ..." and the like. */
+function isNamedAfter(folderName: string, id: string): boolean {
+  const end = `-${id.slice(-ID_CHARACTERS)}`;
+  return folderName.endsWith(end) && /^[a-z0-9-]+$/.test(folderName.slice(0, -end.length));
 }
 
 export interface ProjectFolders {
@@ -67,7 +69,7 @@ export async function findProjects(
       const folder = path.join(folders.projects, folderName);
       const { id: idInFile, ...project } = await look(disk, folder, format);
       // Without a readable project.json, the backups know the whole id.
-      const candidates = idsWithBackups.filter((id) => isId(id) && belongsTo(folderName, id));
+      const candidates = idsWithBackups.filter((id) => isId(id) && isNamedAfter(folderName, id));
       const id = idInFile ?? (candidates.length === 1 ? candidates[0] : undefined);
       return { ...project, id: id ?? folderName, name: project.name ?? folderName, folder };
     }),
@@ -76,8 +78,8 @@ export async function findProjects(
   const owners = new Map<string, FoundProject>();
   for (const project of found) {
     const owner = owners.get(project.id);
-    const hasRightName = belongsTo(path.basename(project.folder), project.id);
-    if (!owner || (hasRightName && !belongsTo(path.basename(owner.folder), project.id))) {
+    const hasRightName = isNamedAfter(path.basename(project.folder), project.id);
+    if (!owner || (hasRightName && !isNamedAfter(path.basename(owner.folder), project.id))) {
       owners.set(project.id, project);
     }
   }

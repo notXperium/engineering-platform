@@ -1,8 +1,10 @@
-import { readdirSync, readFileSync } from 'node:fs';
+import { constants, readdirSync, readFileSync } from 'node:fs';
+import { open } from 'node:fs/promises';
 import path from 'node:path';
+import { describeOn } from '@platform/testing/systems';
 import { temporaryFolders } from '@platform/testing/temporary-folder';
 import { describe, expect, it } from 'vitest';
-import { makeFolders } from './disk.ts';
+import { makeFolders, patientDisk } from './disk.ts';
 import { nodeDisk } from './node-disk.ts';
 
 const newFolder = temporaryFolders();
@@ -63,5 +65,29 @@ describe('the disk of this computer', () => {
     await nodeDisk.write(file, Buffer.from('x'));
     await expect(makeFolders(nodeDisk, path.join(file, 'a', 'b'))).rejects.toThrow();
     expect(await nodeDisk.read(file)).toEqual(Buffer.from('x'));
+  });
+});
+
+// Elsewhere a program cannot keep others from renaming a file.
+describeOn(['win32'], 'a file that another program holds for itself', () => {
+  /** What libuv calls UV_FS_O_EXLOCK: nobody else may open, rename or delete the file. */
+  const FOR_ITSELF = 0x10000000;
+
+  it('is replaced as soon as the program lets go of it', async () => {
+    const folder = await newFolder();
+    const [from, to] = [path.join(folder, 'from'), path.join(folder, 'to')];
+    await nodeDisk.write(from, Buffer.from('new'));
+    await nodeDisk.write(to, Buffer.from('old'));
+    const held = await open(to, constants.O_RDWR | FOR_ITSELF);
+    await expect(nodeDisk.rename(from, to)).rejects.toThrow(/EPERM|EACCES|EBUSY/);
+
+    const pauses: number[] = [];
+    const disk = patientDisk(nodeDisk, async (milliseconds) => {
+      pauses.push(milliseconds);
+      if (pauses.length === 3) await held.close();
+    });
+    await disk.rename(from, to);
+    expect(pauses).toEqual([20, 50, 100]);
+    expect(await nodeDisk.read(to)).toEqual(Buffer.from('new'));
   });
 });

@@ -490,10 +490,13 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
         );
       });
 
-      it('lists the copy of a folder as what it is', async () => {
+      it.each([
+        ['behind', (name: string) => `${name} copy`],
+        ['before', (name: string) => `0 Copy of ${name}`],
+      ])('lists the copy of a folder as what it is, also %s the original', async (_, copyName) => {
         const id = await add();
         const folder = path.dirname(await modelFolder());
-        const copy = `${path.basename(folder)} copy`;
+        const copy = copyName(path.basename(folder));
         for (const above of ['', '.platform', '.platform/data']) {
           await place.disk.makeFolder(path.join(path.dirname(folder), copy, above));
         }
@@ -502,10 +505,11 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
           await place.disk.write(target, Buffer.from(text, 'latin1'));
         }
         const entries = await store.list();
-        expect(entries.map((entry) => [entry.id, entry.problem?.code])).toEqual([
-          [id, undefined],
-          [copy, 'duplicate-project'],
-        ]);
+        const problems = entries.map((entry) => [entry.id, entry.problem?.code]);
+        expect(Object.fromEntries(problems)).toEqual({
+          [id]: undefined,
+          [copy]: 'duplicate-project',
+        });
         expect(problemOf(await store.open(copy))).toBe('duplicate-project');
       });
     });

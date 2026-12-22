@@ -59,11 +59,13 @@ function startStore(
   application: number,
   format: ProjectFormat = currentFormat(referenceSchema),
 ): ProjectStore {
+  // On the real disk everything happens on one day, so not every opening makes a copy.
+  const day = folder === memoryFolder ? application : 1;
   return createProjectStore({
     folder,
     format,
     disk,
-    clock: createFixedClock(`2026-05-0${application}T10:00:00Z`),
+    clock: createFixedClock(`2026-05-0${day}T10:00:00Z`),
     processes: fixedProcesses(application),
     pause: () => Promise.resolve(),
   });
@@ -168,6 +170,7 @@ describe('a write that is interrupted, on the disk', LONG, () => {
     template = await newFolder();
     const store = startStore(nodeDisk, template, 1);
     await store.close(valueOf(await store.create({ files: oldFiles })));
+    await store.close(valueOf(await store.open(projectId)).handle);
   });
 
   async function newData(): Promise<string> {
@@ -223,6 +226,8 @@ interface Case {
   readonly work: Work;
   readonly judge: Judge;
   readonly outcomes: readonly string[];
+  /** What is there for good once the work was reported as done. */
+  readonly done: string;
 }
 
 const version2 = sampleMigration.migrate(oldFiles);
@@ -253,7 +258,7 @@ async function contentOfBackup(disk: Disk, reason: string): Promise<ProjectFiles
 }
 
 const cases: readonly Case[] = [
-  { name: 'writing', work: write, judge: oldOrNew, outcomes: ['new', 'old'] },
+  { name: 'writing', work: write, judge: oldOrNew, outcomes: ['new', 'old'], done: 'new' },
   {
     name: 'finishing an interrupted write',
     prepare: async (disk) => {
@@ -268,6 +273,7 @@ const cases: readonly Case[] = [
     },
     judge: oldOrNew,
     outcomes: ['new'],
+    done: 'new',
   },
   {
     name: 'opening for the first time on a day',
@@ -283,6 +289,7 @@ const cases: readonly Case[] = [
       return backup ? 'with a copy' : 'without a copy';
     },
     outcomes: ['with a copy', 'without a copy'],
+    done: 'with a copy',
   },
   {
     name: 'migrating',
@@ -304,6 +311,7 @@ const cases: readonly Case[] = [
       return isMigrated ? 'migrated' : backup ? 'old, with a copy' : 'old';
     },
     outcomes: ['migrated', 'old', 'old, with a copy'],
+    done: 'migrated',
   },
   {
     name: 'putting a backup in place',
@@ -325,6 +333,7 @@ const cases: readonly Case[] = [
       return outcome;
     },
     outcomes: ['new', 'old'],
+    done: 'old',
   },
 ];
 
@@ -334,7 +343,7 @@ async function copyOf(disk: MemoryDisk): Promise<MemoryDisk> {
   return Promise.resolve(copy ?? disk);
 }
 
-describe.each(cases)('$name', LONG, ({ format, prepare, work, judge, outcomes }) => {
+describe.each(cases)('$name', LONG, ({ format, prepare, work, judge, outcomes, done }) => {
   let template: MemoryDisk;
 
   beforeAll(async () => {
@@ -353,6 +362,15 @@ describe.each(cases)('$name', LONG, ({ format, prepare, work, judge, outcomes })
       seen.add(await judge(disk));
     }
     expect([...seen].sort()).toEqual(outcomes);
+  });
+
+  it('is safe from a power failure once it was reported as done', async () => {
+    const disk = await copyOf(template);
+    const begin = (): void => {
+      disk.syncAll();
+    };
+    await stepsOf(work, disk, memoryFolder, { format, begin });
+    for (const state of disk.afterPowerFailure()) expect(await judge(state)).toBe(done);
   });
 
   // Of everything that was not forced to the disk, any part can be missing.
@@ -383,6 +401,14 @@ describe('creating a project', LONG, () => {
     begin();
     valueOf(await store.create({ files: oldFiles }));
   };
+
+  it('is safe from a power failure once it was reported as done', async () => {
+    const disk = new MemoryDisk();
+    await stepsOf(create, disk, memoryFolder, {});
+    for (const state of disk.afterPowerFailure()) {
+      expect(await filesAfter(state, memoryFolder)).toEqual(oldFiles);
+    }
+  });
 
   it('gives a whole project or none, also after a power failure', async () => {
     const all = await stepsOf(create, new MemoryDisk(), memoryFolder, {});

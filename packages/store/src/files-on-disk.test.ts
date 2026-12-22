@@ -164,7 +164,10 @@ describe('files of other programs', () => {
 
   it('counts neither empty lines nor what a system or an editor leaves behind', async () => {
     const files = loadEdgeCases();
-    const { store, id, root } = await lay({ ...files, [notes]: ` \t\r\n\r\n${files[notes]}\n  ` });
+    const { store, id, root } = await lay({
+      ...files,
+      [notes]: `\uFEFF \t\r\n\r\n${files[notes]}\n  `,
+    });
     const opened = valueOf(await store.open(id));
     expect((await store.list())[0]?.objectCount).toBe(18);
     for (const name of ['.DS_Store', '._notes.jsonl', 'Thumbs.db', 'desktop.ini', 'notes.jsonl~']) {

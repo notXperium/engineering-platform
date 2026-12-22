@@ -39,7 +39,8 @@ export const systemProcesses: Processes = {
 };
 
 const run = promisify(execFile);
-const limits = { timeout: 10_000, windowsHide: true };
+/** PowerShell can take seconds the first time after the computer was started. */
+const limits = { timeout: 20_000, windowsHide: true };
 
 async function askSystem(number: number): Promise<number | 'unknown' | undefined> {
   if (process.platform === 'linux') return askLinux(number);
@@ -51,11 +52,10 @@ async function askSystem(number: number): Promise<number | 'unknown' | undefined
     process.env['SystemRoot'] ?? 'C:\\Windows',
     'System32/WindowsPowerShell/v1.0/powershell.exe',
   );
-  const question =
-    `$p = Get-CimInstance Win32_Process -Filter 'ProcessId=${number}'; ` +
-    `$p.CreationDate.ToUniversalTime().ToString('o')`;
+  // Not Get-Process: it says nothing about the processes of other users.
+  const question = `([wmi]"Win32_Process.Handle='${number}'").CreationDate`;
   const { stdout } = await run(powerShell, ['-NoProfile', '-Command', question], limits);
-  return known(Date.parse(stdout.trim()));
+  return startFromWindows(stdout.trim());
 }
 
 /** The table of processes that Linux shows as files. */
@@ -75,6 +75,16 @@ function startFromAge(age: string): number | 'unknown' {
     /^(?:(?:(\d+)-)?(\d+):)?(\d+):(\d+)$/.exec(age) ?? [];
   const inHours = Number(days) * 24 + Number(hours);
   return known(Date.now() - ((inHours * 60 + Number(minutes)) * 60 + Number(seconds)) * 1000);
+}
+
+/** Windows writes "20261222011118.123456+060", with the distance to UTC in minutes. */
+function startFromWindows(text: string): number | 'unknown' {
+  const [, day, time, milliseconds, minutes] =
+    /^(\d{8})(\d{6})\.(\d{3})\d*([+-]\d+)$/.exec(text) ?? [];
+  if (!day || !time) return 'unknown';
+  const date = day.replace(/(....)(..)(..)/, '$1-$2-$3');
+  const local = Date.parse(`${date}T${time.replace(/(..)(..)(..)/, '$1:$2:$3')}.${milliseconds}Z`);
+  return known(local - Number(minutes) * 60_000);
 }
 
 function known(time: number): number | 'unknown' {
