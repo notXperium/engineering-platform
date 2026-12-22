@@ -78,13 +78,11 @@ export function useEditing(options: EditingOptions): Editing {
     if (input || goal.current === undefined) return;
     const target = goal.current;
     goal.current = undefined;
-    // The user has gone somewhere else while the service was thinking.
+    // The user has gone somewhere else while the service was thinking. The list of
+    // this field is gone with its input, so an open one belongs to another field.
     const { activeElement } = document;
     const isElsewhere =
-      activeElement !== document.body &&
-      row.current?.contains(activeElement) === false &&
-      // The list of a choice fades out; it belongs to the field.
-      !activeElement?.closest('[data-radix-popper-content-wrapper]');
+      activeElement !== document.body && row.current?.contains(activeElement) === false;
     if (isElsewhere) return;
     if (target === 'rest') rest.current?.focus();
     else if (target === 'total')
