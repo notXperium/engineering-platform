@@ -92,3 +92,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 03:50 AP6a: Runde 1 fertig gemeldet (`cc3c600`; Bau-Agent insgesamt 447.789 Tokens)
 - 22.12. 03:52 AP4: Eingangskontrolle Runde 1 bestanden (1.255 Tests; `pnpm test` 82,9 s); eigene Gegenprobe zu Befund 1 schlägt an; Prüf-Agent für die Nachprüfung fortgesetzt. AP6a: Eingangskontrolle gestartet
 - 22.12. 03:57 AP6a: Eingangskontrolle Runde 1 bestanden (2.556 Tests; `pnpm test` 174,2 s neben drei Prüf-Agenten); eigene Gegenprobe zur neuen Importregel schlägt an; Prüf-Agent für die Nachprüfung fortgesetzt
+- 22.12. 03:59 AP4: Nachprüfung bestanden (zwei neue „sollte“ gehen an AP6b und AP7a)
