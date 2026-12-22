@@ -1,12 +1,10 @@
 # Auftrag AP4 Kern-Seiten der Module
 
-**Entwurf der leitenden Sitzung vom 22.12.2026.** Er gilt erst, wenn AP3 zusammengeführt ist und Abschnitt 5 und die Basis ausgefüllt sind. Bis dahin startet kein Agent damit.
-
 | | |
 | --- | --- |
 | Stufe | v0.1a |
 | Zweig, den du anlegst | `ap/v0.1a/04-module` |
-| Basis | Zweig `stufe-v0.1a`, mit dem zusammengeführten AP3. Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
+| Basis | Zweig `stufe-v0.1a`, mit dem zusammengeführten AP3 (`766c753`). Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1a/ap04-bericht.md` in deinem Zweig |
 | Runde | 0 (erster Auftrag) |
@@ -71,7 +69,7 @@ Aus AP3 (Bericht `docs/plan/v0.1a/ap03-bericht.md`, Abschnitte 4 und 9; dort ste
 | --- | --- |
 | `@platform/core/engine` | `createEngine({ commands, clock, ids, modules })` führt Befehle aus (`execute`, `preview`); `ModelState`, `createModelState`, `undo`, `redo`; `applyChanges`; `ChangeSet`, `Change`; `CommandError` und die Kennungen aller Ablehnungen (`ConstraintCode`, `ConflictCode`, `InputCode`). Für Module: `defineCommand(def)`, `CommandDef`, `Transaction`, `idInput`, `propsInput`, `refuse`, `issue`, `createObject`, `createLink`, `deleteObjects`, `deleteLinks`, `requireObject`, `requireLink`, `changeLinks`; `kernelCommands` (die neun allgemeinen Befehle; `batch` ist immer dabei und wird nicht angemeldet) |
 | `@platform/core/model` | wie nach AP2, dazu `z` (der Baustein zum Beschreiben und Prüfen von Eingaben; `zod` nie selbst einbinden), `RuleDef`, `evaluateRules(graph, rules)`, `boxOf(graph, id)` |
-| `@platform/testing` | wie nach AP2 und AP5: feste Uhr, feste Kennungen, Probeprojekte, `referenceSchema`, `referenceContributions`, Speicher im Arbeitsspeicher |
+| `@platform/testing` | wie nach AP2: feste Uhr, feste Kennungen, Probeprojekte, `referenceSchema`, `referenceContributions`. AP5 (Speicher) ist noch nicht zusammengeführt; du brauchst es nicht |
 
 Für dich besonders (aus dem Bericht von AP3, Abschnitt 9, Teil AP4):
 
