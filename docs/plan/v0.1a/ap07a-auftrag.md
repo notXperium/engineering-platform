@@ -1,12 +1,10 @@
 # Auftrag AP7a Rahmen des Fensters
 
-**Entwurf vom 22.12.2026.** Abschnitt 5 und die Basis werden ergänzt, sobald AP6a und AP4 zusammengeführt sind. Erst dann startet der Bau-Agent.
-
 | | |
 | --- | --- |
 | Stufe | v0.1a |
 | Zweig, den du anlegst | `ap/v0.1a/07a-rahmen` |
-| Basis | Zweig `stufe-v0.1a`, mit den zusammengeführten AP6a und AP4. Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
+| Basis | Zweig `stufe-v0.1a`, mit den zusammengeführten AP4 (`89c6a12`) und AP6a (`340709c`). Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1a/ap07a-bericht.md` in deinem Zweig |
 | Runde | 0 (erster Auftrag) |
@@ -117,6 +115,7 @@ Dazu wie immer: `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test
 - **Knopf „Navigation ein und aus“:** eingeschaltet dargestellt, solange die Leiste sichtbar ist (7.1).
 - **Reihenfolge:** Der Dienst sendet Ereignisse vor der Antwort (`02-befehle.md`, Abschnitt 8, Regel 7). Verlass dich darauf, aber bleib richtig, wenn die Antwort zuerst käme.
 - **Kein eigener Wert, kein eigener Text.** Fehlt im Design ein Wert oder ein Wortlaut, leitest du ihn nach den Regeln in `docs/design.md` ab (17.1 für Texte) und listest alles Abgeleitete im Bericht auf. Sieht der Nutzer dadurch etwas, das in keinem Muster steht, hältst du an und meldest es.
+- **Nicht gefangene Fehler im Fenster.** Die Tests an der gebauten Anwendung und am Schaufenster scheitern bei jedem nicht gefangenen Fehler im Fenster (`pageerror`), nicht nur bei Zeilen in der Konsole. `apps/desktop/e2e/app.test.ts` sammelt bisher nur die Konsole; ergänze das.
 - **Zustand der Oberfläche** liegt in `zustand`; das Modell selbst ändert die Oberfläche nie von Hand, nur über Befehle.
 
 ## 8. Erlaubte neue Abhängigkeiten
