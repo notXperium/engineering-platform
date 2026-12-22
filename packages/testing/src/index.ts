@@ -14,3 +14,6 @@ export {
   loadSampleProject,
   sampleProjectFolder,
 } from './sample-projects.ts';
+export { createStandInService } from './stand-in-service.ts';
+export type { StandInService, StandInServiceOptions } from './stand-in-service.ts';
+export type { StandInBackup, StandInProject } from './stand-in-projects.ts';

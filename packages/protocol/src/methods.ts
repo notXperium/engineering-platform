@@ -1,54 +1,173 @@
-import { isRecord } from './messages.ts';
+// All calls from the user interface to the service (02-befehle.md, section 8).
+// This list is the only place that describes a call; the types follow from it.
 
-export interface OsInfo {
-  /** Name as Node reports it: "darwin", "win32", "linux". */
-  platform: string;
-  /** Version of the operating system. */
-  version: string;
-  /** Processor architecture: "arm64", "x64". */
-  arch: string;
-}
+import { z } from '@platform/core/model';
+import { change, commandIssues, finding, id, json, rev, snapshot, textRef } from './forms.ts';
 
-export interface AppInfo {
-  appVersion: string;
-  formatVersion: number;
-  protocolVersion: number;
-  os: OsInfo;
-}
+/** A call without input or without result carries null. */
+const nothing = z.null();
+
+/** Given out by the service, which alone knows what it means. */
+const sessionId = z.string().min(1);
+const ofSession = z.strictObject({ sessionId });
+
+/** Not always a ULID: a project whose project.json is damaged goes by the name of its folder. */
+const projectId = z.string().min(1);
+
+/** In UTC and to the second, as in the data files: "2026-12-21T20:15:00Z". */
+const time = z.iso.datetime({ precision: 0 });
+const count = z.int().min(0);
+const names = z.array(z.string()).readonly();
+
+const appInfo = z.strictObject({
+  appVersion: z.string(),
+  formatVersion: z.int(),
+  protocolVersion: z.int(),
+  os: z.strictObject({
+    /** Name as Node reports it: "darwin", "win32", "linux". */
+    platform: z.string(),
+    /** Version of the operating system. */
+    version: z.string(),
+    /** Processor architecture: "arm64", "x64". */
+    arch: z.string(),
+  }),
+});
+
+const backupEntry = z.strictObject({
+  id: z.string().min(1),
+  time,
+  reason: z.enum(['migration', 'daily', 'restore']),
+  objectCount: count,
+});
+
+const projectEntry = z.strictObject({
+  id: projectId,
+  /** The title, or the name of the folder if project.json cannot be read. */
+  name: z.string(),
+  formatVersion: z.int().exactOptional(),
+  /** Why the project cannot be opened: "newer-format", "unreadable-file". Missing if it can. */
+  problem: z.strictObject({ code: z.string().min(1), message: textRef }).exactOptional(),
+  /** Missing if the project was never opened on this computer. */
+  lastOpened: time.exactOptional(),
+  /** Without links. Missing if the project cannot be opened. */
+  objectCount: count.exactOptional(),
+  /** The newest one first. */
+  backups: z.array(backupEntry).readonly(),
+});
+
+const searchHit = z.strictObject({
+  id,
+  type: z.string(),
+  title: z.string(),
+  /** Where the text was found. */
+  matches: z
+    .array(
+      z.strictObject({
+        /** "key", "title", "description", "props.label" */
+        field: z.string().min(1),
+        /** Place in the text of the field, in UTF-16 code units. */
+        start: z.int().min(0),
+        length: z.int().min(1),
+      }),
+    )
+    .min(1)
+    .readonly(),
+});
+
+/** What the input of a command has to be like, the core checks. */
+const command = z.strictObject({ name: z.string().min(1), input: json });
+
+/** A plain name, never a path: the setting becomes a file in the folder "local". */
+const settingKey = z.string().regex(/^[a-z0-9-]{1,64}$/i);
+
+/** The rules for input and result of every call. Both ends use them. */
+export const methods = {
+  'app.info': { params: nothing, result: appInfo },
+  'app.saveDiagnostics': {
+    params: z.strictObject({
+      path: z.string().min(1),
+      sessionId: sessionId.exactOptional(),
+      includeProject: z.boolean().exactOptional(),
+    }),
+    result: nothing,
+  },
+  'projects.list': { params: nothing, result: z.array(projectEntry).readonly() },
+  'projects.create': {
+    params: z.strictObject({
+      title: z.string().min(1),
+      description: z.string().exactOptional(),
+      /** As in the command "project.setModules". */
+      modules: z
+        .strictObject({ hidden: names.exactOptional(), enabled: names.exactOptional() })
+        .exactOptional(),
+      /** Title of the first view. The service makes up no texts. */
+      viewTitle: z.string().min(1),
+    }),
+    result: z.strictObject({ projectId }),
+  },
+  'projects.restoreBackup': {
+    params: z.strictObject({ projectId, backupId: z.string().min(1) }),
+    result: nothing,
+  },
+  'projects.remove': {
+    params: z.strictObject({ projectId, deleteFiles: z.boolean().exactOptional() }),
+    result: nothing,
+  },
+  'projects.open': {
+    params: z.strictObject({ projectId }),
+    result: z.strictObject({ sessionId, snapshot }),
+  },
+  'projects.close': { params: ofSession, result: nothing },
+  'session.snapshot': { params: ofSession, result: snapshot },
+  'session.execute': {
+    params: z.strictObject({ sessionId, command, baseRev: rev.exactOptional() }),
+    /** null if the command has no result. */
+    result: z.strictObject({ rev, result: json }),
+  },
+  'session.preview': {
+    params: z.strictObject({ sessionId, commands: z.array(command).readonly() }),
+    /** With issues, the commands would be refused, and there are no changes. */
+    result: z.strictObject({ changes: z.array(change).readonly(), issues: commandIssues }),
+  },
+  'session.undo': { params: ofSession, result: z.strictObject({ rev }) },
+  'session.redo': { params: ofSession, result: z.strictObject({ rev }) },
+  'session.search': {
+    params: z.strictObject({
+      sessionId,
+      text: z.string(),
+      types: names.exactOptional(),
+      limit: z.int().min(1).exactOptional(),
+    }),
+    /** The best one first. */
+    result: z.array(searchHit).readonly(),
+  },
+  'session.findings': { params: ofSession, result: z.array(finding).readonly() },
+  /** null if there is no such setting yet. */
+  'local.get': { params: z.strictObject({ sessionId, key: settingKey }), result: json },
+  /** null removes the setting. */
+  'local.set': {
+    params: z.strictObject({ sessionId, key: settingKey, value: json }),
+    result: nothing,
+  },
+} as const satisfies Readonly<Record<string, { params: z.ZodType; result: z.ZodType }>>;
+
+export type Method = keyof typeof methods;
 
 /** Input and result of every method. */
-export interface MethodMap {
-  'app.info': { params: null; result: AppInfo };
-}
-
-export type Method = keyof MethodMap;
-
-interface MethodRules<M extends Method> {
-  isParams(value: unknown): value is MethodMap[M]['params'];
-  isResult(value: unknown): value is MethodMap[M]['result'];
-}
-
-/** The checks for every method. Both ends use them. */
-export const methods: { readonly [M in Method]: MethodRules<M> } = {
-  'app.info': {
-    isParams: (value) => value === null,
-    isResult: isAppInfo,
-  },
+export type MethodMap = {
+  readonly [M in Method]: {
+    readonly params: z.infer<(typeof methods)[M]['params']>;
+    readonly result: z.infer<(typeof methods)[M]['result']>;
+  };
 };
+
+export type AppInfo = z.infer<typeof appInfo>;
+export type OsInfo = AppInfo['os'];
+export type BackupEntry = z.infer<typeof backupEntry>;
+export type ProjectEntry = z.infer<typeof projectEntry>;
+export type SearchHit = z.infer<typeof searchHit>;
+export type Snapshot = z.infer<typeof snapshot>;
 
 export function isMethod(name: string): name is Method {
   return Object.hasOwn(methods, name);
-}
-
-function isAppInfo(value: unknown): value is AppInfo {
-  return (
-    isRecord(value) &&
-    typeof value['appVersion'] === 'string' &&
-    typeof value['formatVersion'] === 'number' &&
-    typeof value['protocolVersion'] === 'number' &&
-    isRecord(value['os']) &&
-    typeof value['os']['platform'] === 'string' &&
-    typeof value['os']['version'] === 'string' &&
-    typeof value['os']['arch'] === 'string'
-  );
 }
