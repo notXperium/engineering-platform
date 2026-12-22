@@ -64,10 +64,12 @@ function isOver({ code, message }: CommandError): boolean {
   return code === 'not-found' && message.key === 'error.not-found.session';
 }
 
-/** Inputs of the project whose text was refused and still stands there; not those of a dialog. */
-const refusedInputs = ['input', 'textarea', '[contenteditable]']
-  .map((element) => `[data-zone] ${element}[aria-invalid="true"]`)
-  .join(', ');
+/**
+ * An input of the project whose text was refused and still stands there; not
+ * one of a dialog. Whatever refuses an input puts this mark on it, or on an
+ * element around it, for as long as that text would be lost.
+ */
+const refusedInput = '[data-zone] [data-refused-input]';
 
 /**
  * Has whatever is being edited handed over, and waits until the service has
@@ -87,11 +89,12 @@ async function takeOver(session: Session): Promise<boolean> {
     const outcomes = await Promise.all(commands);
     if (outcomes.some(({ ok }) => !ok)) isRefused = true;
   }
-  const input = document.querySelector<HTMLElement>(refusedInputs);
+  const refused = document.querySelector<HTMLElement>(refusedInput);
+  const input = refused?.querySelector<HTMLElement>('input, textarea, [contenteditable]');
   // The question that may follow gives the focus back to where it was.
-  const target = input ?? (before?.isConnected ? before : undefined);
+  const target = input ?? refused ?? (before?.isConnected ? before : undefined);
   if (target instanceof HTMLElement && target !== document.body) target.focus();
-  return !isRefused && input === null;
+  return !isRefused && refused === null;
 }
 
 /**

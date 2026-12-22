@@ -100,24 +100,23 @@ it('does nothing for something that is no message', () => {
 });
 
 describe('before the end of the application', () => {
-  it('asks a window that listens, and goes on once it is ready', () => {
+  it('asks a window that listens, and hands its answer on once', () => {
     const { shell, say, webContents } = connect();
-    const then = vi.fn();
-    expect(shell.askToEnd(then)).toBe(false);
+    const answer = vi.fn();
+    expect(shell.askToEnd(answer)).toBe(false);
     say({ kind: 'ready' });
     webContents.send.mockClear();
-    expect(shell.askToEnd(then)).toBe(true);
+    expect(shell.askToEnd(answer)).toBe(true);
     expect(webContents.send).toHaveBeenCalledExactlyOnceWith(shellMessage, { kind: 'end' });
     say({ kind: 'end', isReady: false });
     say({ kind: 'end', isReady: true });
-    expect(then).not.toHaveBeenCalled();
-    shell.askToEnd(then);
+    expect(answer).toHaveBeenCalledExactlyOnceWith(false);
+    shell.askToEnd(answer);
     say({ kind: 'end', isReady: true });
-    say({ kind: 'end', isReady: true });
-    expect(then).toHaveBeenCalledOnce();
+    expect(answer).toHaveBeenLastCalledWith(true);
   });
 
-  it('does not wait for a page that has gone, or for one that does not listen yet', () => {
+  it('does not ask a page that has gone, or one that does not listen yet', () => {
     const { shell, say, webContents } = connect();
     say({ kind: 'ready' });
     webContents.emit('did-start-navigation', { isMainFrame: true, isSameDocument: true });
@@ -126,25 +125,13 @@ describe('before the end of the application', () => {
     expect(shell.askToEnd(vi.fn())).toBe(false);
   });
 
-  it.each(['crashes', 'hangs'])('goes on if the page %s before it has answered', (how) => {
-    const { shell, say, window, webContents } = connect();
+  it('takes a page that crashes before it has answered as ready', () => {
+    const { shell, say, webContents } = connect();
     say({ kind: 'ready' });
-    const then = vi.fn();
-    shell.askToEnd(then);
-    if (how === 'crashes') webContents.emit('render-process-gone');
-    else window.emit('unresponsive');
-    expect(then).toHaveBeenCalledOnce();
-    expect(shell.askToEnd(then)).toBe(false);
-  });
-
-  it('a page that hangs is no reason to end by itself', () => {
-    const { shell, say, window } = connect();
-    say({ kind: 'ready' });
-    const then = vi.fn();
-    shell.askToEnd(then);
-    say({ kind: 'end', isReady: false });
-    window.emit('unresponsive');
-    expect(then).not.toHaveBeenCalled();
-    expect(shell.askToEnd(then)).toBe(true);
+    const answer = vi.fn();
+    shell.askToEnd(answer);
+    webContents.emit('render-process-gone');
+    expect(answer).toHaveBeenCalledExactlyOnceWith(true);
+    expect(shell.askToEnd(answer)).toBe(false);
   });
 });

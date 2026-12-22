@@ -397,8 +397,21 @@ describe('creating a project (15.3)', () => {
         viewTitle: 'Overview',
       },
     ]);
+    // With their names, and in their order (docs/design.md, 17.4).
+    const [{ phases }] = calls('projects.create') as [{ phases: { id: string; title: string }[] }];
+    expect(phases.map(({ id, title }) => [id, title])).toEqual([
+      ['ideation', 'Ideation'],
+      ['concept', 'Concept'],
+      ['preliminary-design', 'Preliminary Design'],
+      ['detailed-design', 'Detailed Design'],
+      ['implementation', 'Implementation'],
+      ['integration', 'Integration'],
+      ['verification-validation', 'Verification & Validation'],
+      ['release', 'Release'],
+      ['maintenance', 'Maintenance'],
+    ]);
     const { graph, visible } = session(app)?.store.getState() ?? {};
-    expect(graph?.project.phases).toHaveLength(9);
+    expect(graph?.project.phases).toEqual(phases);
     expect(graph?.objects('view').map(titleOf)).toEqual(['Overview']);
     expect(visible?.isModuleVisible('requirements')).toBe(false);
   });
@@ -716,7 +729,7 @@ describe('the project is loaded anew', () => {
   };
   const outside = `This project was changed outside ${appName}. The newer state is loaded.`;
   const back =
-    'A damaged line is valid again and part of the project. Earlier steps can’t be undone.';
+    'A damaged line is valid again and part of the project. Earlier steps can’t be undone. Review lists the lines that are still damaged.';
 
   it.each([
     ['outside', outside, back],
@@ -801,6 +814,18 @@ describe('leaving a project (15.3, decision 88)', () => {
     });
   });
 
+  it('tells if the other project could not be closed again after "Cancel"', async () => {
+    const { user, app, service } = await start({ projects: [tangara, cyberdeck], open: 'Tangara' });
+    run(app, 'project.switch');
+    service.failNext('projects.close', unsaved);
+    service.failNext('projects.close', refusal('error.store.disk-failed'));
+    await user.dblClick(await rowOf('Cyberdeck'));
+    const asked = await question();
+    await user.click(button('Cancel', asked.querySelector('.dialog__foot') as HTMLElement));
+    await screen.findByText(/^Can’t close “Cyberdeck”: the project files could not be read or/);
+    expect(projectName(app)).toBe('Tangara');
+  });
+
   it('goes on to the other project if the changes are given up', async () => {
     const { user, app, service } = await start({ projects: [tangara, cyberdeck], open: 'Tangara' });
     run(app, 'project.switch');
@@ -833,6 +858,27 @@ describe('leaving a project (15.3, decision 88)', () => {
     expect(calls('projects.close')).toEqual([
       { sessionId: expect.any(String) as string, discardUnsaved: true },
     ]);
+  });
+
+  it('a window without a project takes up the one whose changes the service cannot write', async () => {
+    const { app, service, calls, askEnd } = await start();
+    await list();
+    // Opened by a window that is gone, as on a Mac.
+    const opened = await app.client.call('projects.open', { projectId: idOf(tangara.files) });
+    if (!opened.ok) throw new Error(opened.error.message.key);
+    const { sessionId } = opened.result;
+    const error = refusal('error.store.disk-failed');
+    act(() => {
+      service.send('session.saveFailed', { sessionId, error });
+    });
+    await isOpen(app, 'Tangara');
+    // Tried at once, so that the banner does not come only with the next try.
+    await waitFor(() => {
+      expect(calls('session.save')).toEqual([{ sessionId }]);
+    });
+    service.failNext('session.save', error);
+    askEnd();
+    await question();
   });
 
   it('does not hold the application back when the service is gone', async () => {
@@ -926,8 +972,18 @@ describe('nothing typed is lost when a project is left (point 12)', () => {
       expect(endAnswers).toEqual([false]);
     });
     expect(calls('projects.close')).toEqual([]);
+    expect(field.dataset).toHaveProperty('refusedInput');
     // Given up, it is no reason to stay any more.
     await user.keyboard('{Escape}');
+    run(app, 'project.close');
+    expect(await names()).toEqual(['Tangara']);
+  });
+
+  it('a value that is only marked as wrong for screen readers holds nothing back', async () => {
+    const { app } = await start({ open: 'Tangara' });
+    const input = document.createElement('input');
+    input.setAttribute('aria-invalid', 'true');
+    document.querySelector('[data-zone="inspector"]')?.append(input);
     run(app, 'project.close');
     expect(await names()).toEqual(['Tangara']);
   });

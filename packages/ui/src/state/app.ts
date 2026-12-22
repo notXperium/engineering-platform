@@ -1,11 +1,11 @@
 // The window as a whole: connection, project, actions, messages. The parts on
 // the screen read from the stores in here and call its functions.
 
-import type { Id } from '@platform/core/model';
+import { titleOf, type Id } from '@platform/core/model';
 import type { ModuleModel } from '@platform/extension-api/model';
 import type { ModuleUi, NavArea, NavEntry, PageDef } from '@platform/extension-api/ui';
 import { PROTOCOL_VERSION, type AppInfo, type Channel } from '@platform/protocol';
-import type { System } from '@platform/texts';
+import { noticeTexts, type System } from '@platform/texts';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { createActionRegistry, type ActionRegistry } from '../actions/registry.ts';
 import { createMessages, type Messages } from '../messages/messages.ts';
@@ -162,7 +162,12 @@ export function createApp(options: AppOptions): App {
       if (!opened.ok) return opened;
       if (before && !(await leaving.close(before))) {
         opened.session.dispose();
-        await client.call('projects.close', { sessionId: opened.session.sessionId });
+        const { sessionId, store: other } = opened.session;
+        const closed = await client.call('projects.close', { sessionId });
+        if (!closed.ok) {
+          const sentence = noticeTexts.cannotClose(titleOf(other.getState().graph.project) ?? '');
+          messages.refused(closed.error, { sentence });
+        }
         return { ok: true, session: before };
       }
       setSession(opened.session);
@@ -215,6 +220,27 @@ export function createApp(options: AppOptions): App {
   });
   shell.onAction((id) => {
     if (isWithinReach(actions, id)) actions.run(id);
+  });
+  /**
+   * The service still holds a project that this window does not know, such as one
+   * whose window was closed on a Mac, and cannot write it. Only here the user can
+   * see that and do something about it.
+   */
+  let isTakingUp = false;
+  const takeUp = async (sessionId: string) => {
+    const isBusy = isTakingUp || projects.store.getState().opening !== undefined;
+    if (isBusy || store.getState().session) return;
+    isTakingUp = true;
+    const held = await client.call('session.snapshot', { sessionId });
+    if (held.ok && !store.getState().session) {
+      const opened = await app.openProject(held.result.project.id);
+      // Says at once how it stands; otherwise the banner would come only with the next try.
+      if (opened.ok) await client.call('session.save', { sessionId });
+    }
+    isTakingUp = false;
+  };
+  client.on('session.saveFailed', ({ sessionId }) => {
+    leave(takeUp(sessionId));
   });
   /** While the user is asked, a second time changes nothing. */
   let isEnding = false;

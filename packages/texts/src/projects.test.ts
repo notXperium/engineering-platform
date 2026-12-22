@@ -135,6 +135,6 @@ it('what follows from the rules for writing', () => {
     'Can’t save the project: the project files could not be written.',
   );
   expect(noticeTexts.lineBack).toBe(
-    'A damaged line is valid again and part of the project. Earlier steps can’t be undone.',
+    'A damaged line is valid again and part of the project. Earlier steps can’t be undone. Review lists the lines that are still damaged.',
   );
 });

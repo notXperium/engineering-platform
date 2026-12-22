@@ -15,6 +15,7 @@ import {
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { defaultPhaseIds } from '@platform/module-kernel/model';
+import { phaseTexts } from '@platform/texts';
 import { unzipSync } from 'fflate';
 import { _electron, type ElectronApplication, type Page } from 'playwright';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -99,7 +100,7 @@ const projectFile = () => path.join(projectFolder(), 'project.json');
 const readProject = () =>
   JSON.parse(readFileSync(projectFile(), 'utf8')) as {
     readonly title: string;
-    readonly phases: readonly { readonly id: string }[];
+    readonly phases: readonly { readonly id: string; readonly title: string }[];
     readonly modules?: { readonly hidden?: readonly string[] };
   };
 
@@ -108,7 +109,9 @@ it('a project is created, closed, found again after a new start, renamed, and a 
   await page.getByText('No projects yet').waitFor();
   await create('Player');
   await page.getByRole('navigation').getByRole('button', { name: 'Engineering' }).waitFor();
-  expect(readProject().phases.map(({ id }) => id)).toEqual(defaultPhaseIds);
+  const { phases } = readProject();
+  expect(phases.map(({ id }) => id)).toEqual(defaultPhaseIds);
+  expect(phases.map(({ title }) => title)).toEqual(Object.values(phaseTexts));
 
   await projectMenu('Player', 'Close project');
   await row('Player').waitFor();
@@ -273,6 +276,23 @@ describe('the end of the application', () => {
       'utf8',
     );
     expect(requirements).toContain('Plays for ten hours');
+  });
+
+  it('does not wait for a window that hangs, and has everything written', async () => {
+    await start();
+    await create('Player');
+    await projectMenu('Player', 'Project settings');
+    await page.getByRole('textbox', { name: 'Name' }).fill('Before it hung');
+    await page.keyboard.press('Enter');
+    await button('Before it hung').waitFor();
+    await page.evaluate(() => {
+      setTimeout(() => {
+        for (;;);
+      });
+    });
+    await quit();
+    await ended();
+    expect(readProject().title).toBe('Before it hung');
   });
 
   it('asks before changes are lost that cannot be written (P12)', async () => {

@@ -1,6 +1,6 @@
 import { EventEmitter } from 'node:events';
-import { describe, expect, it } from 'vitest';
-import { endOnlyWhenSaved, type EndOfWork } from './end-of-work.ts';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { AGAIN_MS, endOnlyWhenSaved, PATIENCE_MS, type EndOfWork } from './end-of-work.ts';
 
 /** An application as far as its end is concerned: quit() goes the way Electron goes. */
 class TestApplication extends EventEmitter {
@@ -12,8 +12,11 @@ class TestApplication extends EventEmitter {
     if ([...this.windows].every((window) => this.closeWindow(window))) this.hasEnded = true;
   }
 
-  openWindow(): EventEmitter {
-    const window = new EventEmitter();
+  openWindow() {
+    const window = Object.assign(new EventEmitter(), {
+      close: () => this.closeWindow(window),
+      isDestroyed: () => !this.windows.includes(window),
+    });
     this.windows.push(window);
     this.emit('browser-window-created', {}, window);
     return window;
@@ -47,7 +50,7 @@ function begin(goesOnWithoutWindow: boolean, askWindow?: EndOfWork['askWindow'])
   });
   const finish = async (isSaved: boolean) => {
     finishing.shift()?.(isSaved);
-    await new Promise((resolve) => setImmediate(resolve));
+    for (let count = 0; count < 5; count++) await Promise.resolve();
   };
   return { app, finishing, finish, stays: () => stays };
 }
@@ -87,26 +90,6 @@ describe('the application', () => {
     expect([app.hasEnded, app.windows.length]).toEqual([true, 0]);
   });
 
-  it.each([true, false])(
-    'writes only after the window has handed over what was typed (goes on without it: %s)',
-    async (goesOnWithoutWindow) => {
-      const ready: (() => void)[] = [];
-      const { app, finishing, finish } = begin(goesOnWithoutWindow, (then) => ready.push(then) > 0);
-      const window = app.openWindow();
-      if (goesOnWithoutWindow) app.quit();
-      else expect(app.closeWindow(window)).toBe(false);
-      expect([ready.length, finishing.length]).toEqual([1, 0]);
-      // The window does not answer: something was refused, or the user said "Cancel".
-      app.quit();
-      expect([ready.length, finishing.length, app.hasEnded]).toEqual([2, 0, false]);
-      // Every answer counts once.
-      for (const then of ready) then();
-      expect(finishing).toHaveLength(1);
-      await finish(true);
-      expect([app.hasEnded, app.windows.length]).toEqual([true, 0]);
-    },
-  );
-
   it('ends without an answer if there is no window to ask', async () => {
     const { app, finish } = begin(true, () => false);
     app.quit();
@@ -118,5 +101,115 @@ describe('the application', () => {
     const { app, finishing } = begin(true);
     expect(app.closeWindow(app.openWindow())).toBe(true);
     expect(finishing).toEqual([]);
+  });
+});
+
+describe('the window is asked first', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+  /** `isMac`: the application goes on without a window. */
+  const beginAsking = (isMac: boolean) => {
+    const answers: ((isReady: boolean) => void)[] = [];
+    const all = begin(isMac, (answer) => answers.push(answer) > 0);
+    const window = all.app.openWindow();
+    return { ...all, window, answers, answer: (isReady: boolean) => answers.at(-1)?.(isReady) };
+  };
+
+  it.each([true, false])('and nothing is written before it is ready (Mac: %s)', async (isMac) => {
+    const { app, window, finishing, finish, answers, answer } = beginAsking(isMac);
+    if (isMac) app.quit();
+    else expect(app.closeWindow(window)).toBe(false);
+    expect([answers.length, finishing.length]).toEqual([1, 0]);
+    answer(true);
+    // Every answer counts once.
+    answer(true);
+    expect(finishing).toHaveLength(1);
+    await finish(true);
+    expect([app.hasEnded, app.windows.length]).toEqual([true, 0]);
+  });
+
+  it('but not for ever: without an answer the application goes on after a while', async () => {
+    const { app, finishing, finish } = beginAsking(false);
+    app.quit();
+    vi.advanceTimersByTime(PATIENCE_MS - 1);
+    // Asking again does not make it wait longer.
+    app.quit();
+    expect(finishing).toHaveLength(0);
+    vi.advanceTimersByTime(1);
+    expect(finishing).toHaveLength(1);
+    await finish(true);
+    expect(app.hasEnded).toBe(true);
+  });
+
+  it('an answer that comes later still counts, if nothing could be written until then', async () => {
+    const { app, finishing, finish, answer, stays } = beginAsking(false);
+    app.quit();
+    vi.advanceTimersByTime(PATIENCE_MS);
+    // The user reads the question meanwhile. Then he gives the changes up.
+    answer(true);
+    await finish(false);
+    expect([finishing.length, stays()]).toEqual([1, 0]);
+    await finish(true);
+    expect(app.hasEnded).toBe(true);
+  });
+
+  it('"no" keeps the application open, and the waiting is over', async () => {
+    const { app, finishing, answer } = beginAsking(false);
+    app.quit();
+    answer(false);
+    vi.advanceTimersByTime(10 * PATIENCE_MS);
+    expect([finishing.length, app.hasEnded]).toEqual([0, false]);
+    // Much later it is a new "no": the user has not seen its reason yet.
+    app.quit();
+    answer(false);
+    expect(finishing).toHaveLength(0);
+    await Promise.resolve();
+  });
+
+  it('a second "no" shortly after the first does not hold it any more', async () => {
+    const { app, finishing, finish, answer, stays } = beginAsking(false);
+    app.quit();
+    answer(false);
+    vi.advanceTimersByTime(AGAIN_MS - 1);
+    app.quit();
+    answer(false);
+    // It only writes. If that fails, the application stays all the same.
+    expect(finishing).toHaveLength(1);
+    await finish(false);
+    expect([app.hasEnded, stays()]).toEqual([false, 1]);
+  });
+
+  describe('on a Mac, when only the window is closed', () => {
+    it('it closes once it is ready, and the application goes on', () => {
+      const { app, window, finishing, answer } = beginAsking(true);
+      expect(app.closeWindow(window)).toBe(false);
+      answer(false);
+      expect(app.windows).toHaveLength(1);
+      vi.advanceTimersByTime(AGAIN_MS);
+      expect(app.closeWindow(window)).toBe(false);
+      answer(true);
+      expect([app.windows.length, finishing.length, app.hasEnded]).toEqual([0, 0, false]);
+    });
+
+    it('it closes after a while if it hangs', () => {
+      const { app, window } = beginAsking(true);
+      app.closeWindow(window);
+      vi.advanceTimersByTime(PATIENCE_MS);
+      expect(app.windows).toHaveLength(0);
+    });
+
+    it('it does not matter any more once the whole application is to end', async () => {
+      const { app, window, finish, finishing, answer } = beginAsking(true);
+      app.closeWindow(window);
+      app.quit();
+      answer(true);
+      expect([app.windows.length, finishing.length]).toEqual([1, 1]);
+      await finish(true);
+      expect(app.hasEnded).toBe(true);
+    });
   });
 });

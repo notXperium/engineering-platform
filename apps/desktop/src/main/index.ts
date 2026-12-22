@@ -9,6 +9,7 @@ import { openMainWindow } from './main-window.ts';
 import { runSelfTest, selfTestFolder } from './self-test.ts';
 import { restrictSession } from './session-rules.ts';
 import { startService } from './service-process.ts';
+import { showWindow } from './show-window.ts';
 import { startShell } from './shell.ts';
 import { openWindowSettings } from './window-settings.ts';
 
@@ -42,23 +43,29 @@ async function start(): Promise<void> {
 
   const settings = openWindowSettings(dataFolder, console.error);
   const shell = startShell(settings, (origin) => origin === trustedOrigin);
+  const windowOptions = { settings, shell, developmentServer };
+  const show = () => {
+    showWindow({
+      windows: () => BrowserWindow.getAllWindows(),
+      open: () => openMainWindow(windowOptions),
+      onError: console.error,
+    });
+  };
   endOnlyWhenSaved({
     app,
     goesOnWithoutWindow: process.platform === 'darwin',
     windows: () => BrowserWindow.getAllWindows(),
-    askWindow: (then) => shell.askToEnd(then),
+    askWindow: (answer) => shell.askToEnd(answer),
     finish: () => service.finish(),
+    onStay: show,
   });
-  const windowOptions = { settings, shell, developmentServer };
   const window = await openMainWindow(windowOptions);
   if (testFolder) {
     app.exit((await runSelfTest(window, testFolder)) ? 0 : 1);
     return;
   }
   app.on('activate', () => {
-    if (BrowserWindow.getAllWindows().length === 0) {
-      openMainWindow(windowOptions).catch(stop);
-    }
+    if (BrowserWindow.getAllWindows().length === 0) show();
   });
 }
 

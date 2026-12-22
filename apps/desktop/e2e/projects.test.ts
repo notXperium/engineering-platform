@@ -218,10 +218,14 @@ describe('dialogs about projects', () => {
 describe('the settings (sketch 2c)', () => {
   it('of the project look like the sketch, and keep to the sizes of the design', async () => {
     const page = await open({ projects: [tangara] });
-    // With the pointer: after a key, the view would show that it has the focus.
+    // With the pointer, as the first thing at all: no ring shows (docs/design.md, 14.1).
     await button('Tangara').click();
     await page.getByRole('menuitem', { name: 'Project settings' }).click();
     await page.getByRole('switch', { name: 'Requirements' }).waitFor();
+    const focus = await page
+      .locator('.workspace__view')
+      .evaluate((one) => [one === document.activeElement, one.matches(':focus-visible')]);
+    expect(focus).toEqual([true, false]);
     await both('project-settings');
 
     const view = await box('.workspace__view');

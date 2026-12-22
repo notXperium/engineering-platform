@@ -19,11 +19,12 @@ export interface Shell {
   /** Connects a new window: its appearance, its size and place, its menu. */
   attach(window: BrowserWindow): void;
   /**
-   * Tells the window that the application is about to end, and calls `then` once
-   * everything typed there is handed over. If that does not work, the window says
-   * why, and `then` is never called. false: there is no window that could answer.
+   * Tells the window that the application is about to end, or that the window is
+   * about to close, and hands on whether everything typed there is handed over.
+   * If not, the window has said why. A page that hangs never answers. false:
+   * there is no window that could.
    */
-  askToEnd(then: () => void): boolean;
+  askToEnd(answer: (isReady: boolean) => void): boolean;
 }
 
 /** `isTrusted` says whether a message comes from the page of the application. */
@@ -34,7 +35,7 @@ export function startShell(
   let window: BrowserWindow | undefined;
   /** The page in the window has said that it listens. */
   let isListening = false;
-  let whenReady: (() => void) | undefined;
+  let onAnswer: ((isReady: boolean) => void) | undefined;
   nativeTheme.themeSource = settings.current.theme;
   app.setAboutPanelOptions({ applicationName: appName, applicationVersion: app.getVersion() });
 
@@ -42,9 +43,9 @@ export function startShell(
     if (window && !window.isDestroyed()) window.webContents.send(shellMessage, message);
   };
   const answerEnd = (isReady: boolean) => {
-    const then = whenReady;
-    whenReady = undefined;
-    if (isReady) then?.();
+    const answer = onAnswer;
+    onAnswer = undefined;
+    answer?.(isReady);
   };
   const showMenu = (items: MenuItems) => {
     // Elsewhere the window draws the menu itself, and carries out all shortcuts.
@@ -112,14 +113,10 @@ export function startShell(
       next.webContents.on('did-start-navigation', ({ isMainFrame, isSameDocument }) => {
         if (isMainFrame && !isSameDocument) isListening = false;
       });
-      // From a page that has crashed or hangs, no answer comes any more.
-      const giveUp = () => {
+      // From a page that has crashed, no answer comes any more.
+      next.webContents.on('render-process-gone', () => {
         isListening = false;
         answerEnd(true);
-      };
-      next.webContents.on('render-process-gone', giveUp);
-      next.on('unresponsive', () => {
-        if (whenReady) giveUp();
       });
       if (settings.current.isMaximized) next.maximize();
       // Chromium keeps a zoom of its own for each page, which would win after a reload.
@@ -132,14 +129,14 @@ export function startShell(
         if (window === next) {
           window = undefined;
           isListening = false;
-          whenReady = undefined;
+          onAnswer = undefined;
         }
         showMenu({});
       });
     },
-    askToEnd: (then) => {
+    askToEnd: (answer) => {
       if (!window || window.isDestroyed() || !isListening) return false;
-      whenReady = then;
+      onAnswer = answer;
       send({ kind: 'end' });
       return true;
     },
