@@ -86,6 +86,8 @@ Rot war nur `app-name.test.ts`: Meine Tests schrieben den Namen der Anwendung au
 
 **Anders als im Auftrag beschrieben:** Der Auftrag nennt `onStay`: erst schreiben, dann bei einem Fehler das Fenster fragen. Punkt 12 verlangt aber, dass das Fenster vor dem Schreiben gefragt wird. Deshalb fragt der Hauptprozess jetzt immer zuerst; `onStay` ist noch da, wird aber nicht mehr gebraucht. Es bleibt bei einem Hinweis und einer Antwort.
 
+**Außerhalb der Dateiliste:** `apps/desktop/src/renderer/shell.ts` mit seinem Test. Abschnitt 4 nennt `main`, `shared` und `preload`; geprüft und weitergegeben wird die Nachricht auf der Seite des Fensters aber dort. Geändert ist nur das. `preload` blieb unverändert.
+
 **Texte, die in keinem Muster stehen** (nach 17.1):
 
 - „A damaged line is valid again and part of the project. Earlier steps can’t be undone.“ (Band nach `damaged-lines`)
