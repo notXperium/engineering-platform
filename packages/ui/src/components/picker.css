@@ -1,0 +1,58 @@
+/* docs/design.md, 8.9 */
+.picker {
+  z-index: var(--z-menu);
+  display: flex;
+  flex-direction: column;
+  width: var(--size-popover-width);
+  max-height: var(--radix-popover-content-available-height);
+  overflow: hidden;
+  border: var(--border-width-thin) solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-menu);
+  animation: appear var(--motion-duration-normal) var(--motion-easing-standard);
+}
+.picker__search {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: none;
+  height: calc(var(--size-control-md) + var(--space-4));
+  padding: 0 var(--space-5);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+.picker__search > .icon {
+  color: var(--color-text-muted);
+}
+/* Ten rows and the space around them; then it scrolls. */
+.picker__scroll {
+  display: flex;
+  max-height: calc(10 * var(--size-row-md) + 2 * var(--space-2));
+}
+.picker__list {
+  padding: var(--space-2) 0;
+}
+.picker__item {
+  display: flex;
+  align-items: center;
+  height: var(--size-row-md);
+  min-width: 0;
+  padding: 0 var(--space-5);
+}
+.picker__item:hover {
+  background: var(--color-state-hover);
+}
+.picker__item[aria-selected='true'] {
+  background: var(--color-state-selected);
+}
+.picker__empty {
+  margin: 0;
+  padding: var(--space-5);
+  color: var(--color-text-muted);
+}
+@media (forced-colors: active) {
+  .picker__item[aria-selected='true'] {
+    outline: var(--border-width-thin) solid Highlight;
+    outline-offset: calc(-1 * var(--border-width-thin));
+  }
+}

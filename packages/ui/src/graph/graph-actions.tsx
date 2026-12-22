@@ -1,0 +1,131 @@
+// The actions that the graph carries out while it is on the screen
+// (docs/design.md, section 14.4).
+
+import { ROOT_TYPE } from '@platform/core/model';
+import { graphTexts } from '@platform/texts';
+import { useLayoutEffect, useRef, useEffect } from 'react';
+import type { OwnAction } from '../actions/registry.ts';
+import { useAction, useApp, useGraph } from '../state/context.ts';
+import { leave } from '../state/session.ts';
+import { useEditor, useEditorState } from './editor-context.ts';
+import { around } from './geometry.ts';
+import { choicesFor } from './link-options.ts';
+import { useZoom } from './stage.ts';
+
+export function GraphActions() {
+  const editor = useEditor();
+  const graph = useGraph();
+  const zoom = useZoom();
+  const selection = useEditorState((state) => state.selection);
+  const isLocked = useEditorState(({ arrangement }) => arrangement?.kind === 'shown');
+  const isArranging = useEditorState(({ arrangement }) => arrangement?.kind === 'running');
+  const boxes = useEditorState(({ structure }) => structure.boxes);
+
+  const [first, ...others] = selection;
+  const only = others.length === 0 ? first : undefined;
+  const object = only === undefined ? undefined : graph.object(only);
+  const canLink = only !== undefined && !isLocked && choicesFor(graph, only).length > 0;
+  const chosen = [...selection].flatMap((id) => boxes.get(id) ?? []);
+
+  useAction('object.new-element', {
+    enabled: !isLocked,
+    run: () => {
+      editor.startCreating(object?.type === ROOT_TYPE ? object.id : undefined);
+    },
+  });
+  useAction('object.rename', {
+    enabled: object !== undefined && !isLocked,
+    run: () => {
+      if (object) editor.startNaming(object.id);
+    },
+  });
+  useAction('object.link-to', {
+    enabled: canLink,
+    run: () => {
+      if (only !== undefined) editor.startLinking(only, placeOnScreen(only));
+    },
+  });
+  useAction('edit.find', {
+    run: () => {
+      const { search } = editor.store.getState();
+      if (search) document.querySelector<HTMLInputElement>('.g-search input')?.select();
+      else editor.setSearch('');
+    },
+  });
+  useAction('graph.zoom-in', { run: zoom.closer });
+  useAction('graph.zoom-out', { run: zoom.farther });
+  useAction('graph.actual-size', { run: zoom.actualSize });
+  useAction('graph.zoom-to-fit', { run: zoom.fit });
+  useAction('graph.arrange', {
+    enabled: !isLocked && !isArranging,
+    run: () => {
+      leave(editor.arrange());
+    },
+  });
+
+  useOwnAction('graph.zoom-to-selection', {
+    title: graphTexts.zoomToSelection,
+    shortcuts: { mac: ['Shift+2'], windows: ['Shift+2'] },
+    enabled: chosen.length > 0,
+    run: () => {
+      const { placement } = editor.store.getState();
+      const rect = around(chosen.flatMap(({ id }) => placement.onCanvas.get(id) ?? []));
+      if (rect) zoom.showRect(rect, 'center');
+    },
+  });
+  const fold = (kind: 'frame' | 'collapsed', isCollapsed: boolean) => ({
+    enabled: !isLocked && chosen.some((box) => box.kind === kind && box.childCount > 0),
+    run: () => {
+      leave(
+        editor.fold(
+          chosen.map(({ id }) => id),
+          isCollapsed,
+        ),
+      );
+    },
+  });
+  useOwnAction('graph.collapse', {
+    title: graphTexts.collapse,
+    shortcuts: { mac: ['Alt+ArrowLeft'], windows: ['Alt+ArrowLeft'] },
+    ...fold('frame', true),
+  });
+  useOwnAction('graph.expand', {
+    title: graphTexts.expand,
+    shortcuts: { mac: ['Alt+ArrowRight'], windows: ['Alt+ArrowRight'] },
+    ...fold('collapsed', false),
+  });
+  return null;
+}
+
+/** Below the box or the label of the line, where a menu for it opens. */
+export function placeOnScreen(id: string): { readonly x: number; readonly y: number } {
+  const name = CSS.escape(id);
+  const element = document.querySelector(
+    `.react-flow__node[data-id="${name}"], [data-line="${name}"], .react-flow__edge[data-id="${name}"]`,
+  );
+  const { left, bottom } = (element ?? document.body).getBoundingClientRect();
+  return { x: left, y: bottom };
+}
+
+/** For an action that is not in the menu of the stage: it brings its name along. */
+function useOwnAction(id: string, action: OwnAction): void {
+  const { actions } = useApp();
+  const latest = useRef(action);
+  useLayoutEffect(() => {
+    latest.current = action;
+  });
+  const { title, shortcuts, enabled = true } = action;
+  const keys = JSON.stringify(shortcuts);
+  useEffect(
+    () =>
+      actions.registerOwn(id, {
+        title,
+        enabled,
+        ...(keys !== undefined && { shortcuts: JSON.parse(keys) as NonNullable<typeof shortcuts> }),
+        run: () => {
+          latest.current.run();
+        },
+      }),
+    [actions, id, title, enabled, keys],
+  );
+}

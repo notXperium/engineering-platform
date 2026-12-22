@@ -92,6 +92,9 @@ export const deleteTexts = {
   /** The deleted element has no parent that they could move to. */
   keepUnplacedHint: (count: number) =>
     `${some(count, 'It is', 'They are')} no longer placed in the structure.`,
+  /** Several elements with different parents are deleted. */
+  keepChildrenSomewhereHint: (count: number) =>
+    `${some(count, 'It moves', 'They move')} up one level.`,
   undoHint: 'You can undo this with one step.',
   action: (type: string) => `Delete ${typeInText(type)}`,
   actionMany: (type: string, count: number) => `Delete ${countOf(type, count)}`,
