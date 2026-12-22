@@ -164,3 +164,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 10:10 AP6b: Eingangskontrolle Runde 2 bestanden (4.264 Tests, 53 an der Anwendung; kein Zeichen 2); eigene Gegenprobe zu N2 scheitert wie erwartet; kurze Nachprüfung angefordert
 - 22.12. 10:13 AP6b: Nachprüfung der Runde 2 bestanden (Prüf-Agent insgesamt 495.126 Tokens)
 - 22.12. 10:14 AP6b zusammengeführt (`818046a`); 8 von 14 Paketen fertig; Verbrauch 214 Läufe, 28,92 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 10:23 Stufen-Zweig mit AP6b geprüft (`818046a`: 4.264 Tests, 53 an der Anwendung, sauber); Messwerte eingetragen
