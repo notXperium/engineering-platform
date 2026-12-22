@@ -132,3 +132,5 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 06:55 AP7a: Runde 1 fertig gemeldet (`d43a7b3`); voller Lauf grün; Eingangskontrolle gestartet, Prüf-Agent für die Nachprüfung fortgesetzt
 - 22.12. 07:04 AP7a: Eingangskontrolle Runde 1 bestanden (3.761 Tests, 49 an der gebauten Anwendung; `pnpm test` 389,5 s unter Last)
 - 22.12. 07:11 AP7a: Nachprüfung „bestanden mit Auflagen“ (alle elf Befunde geschlossen; N1 bis N3 neu); zusammenführen, danach Runde 2 für N1 bis N3
+- 22.12. 07:11 AP7a zusammengeführt (`10238e6`); Runde 2 für N1 bis N3 an den Bau-Agenten
+- 22.12. 07:12 AP10: Auftrag fertig, Bau-Agent startet (`xhigh`); AP9 wartet auf einen freien Bau-Agenten
