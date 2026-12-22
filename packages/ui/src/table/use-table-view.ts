@@ -32,8 +32,8 @@ export interface TableView {
   readonly views: readonly ViewEntry[];
   readonly current: ViewEntry;
   readonly config: TableConfig;
-  /** Every change is saved at once, and is one step to undo. */
-  readonly change: (make: (now: TableConfig) => ConfigChange) => void;
+  /** Every change is saved at once, and is one step to undo. Done once the view shows it. */
+  readonly change: (make: (now: TableConfig) => ConfigChange) => Promise<void>;
   readonly choose: (id: Id) => void;
   /** With everything the current one has. */
   readonly create: (name: string) => Promise<string | undefined>;
@@ -102,21 +102,29 @@ export function useTableView(type: string, start: TableConfig): TableView | unde
     [session, type],
   );
 
+  // The view stays the same object as long as nobody changes it. What is made
+  // from it does so too, and the rows are not sorted anew with every command.
+  const { schema } = graph;
+  const isChosen = viewsOf(graph, type).some(({ id }) => id === chosen);
+  const currentId = isChosen && chosen !== null ? chosen : firstViewId(graph.project.id, type);
+  const saved = graph.object(currentId);
+  const config = useMemo(
+    () => (saved ? configOf(saved, fixedColumns({ schema }, type)) : start),
+    [saved, schema, type, start],
+  );
+
   return useMemo(() => {
     if (!isReady) return undefined;
-    const { views, saved, firstId } = look(graph, type);
-    const current = views.find(({ id }) => id === chosen) ?? views[0];
+    const { views, firstId } = look(graph, type);
+    const current = views.find(({ id }) => id === currentId) ?? views[0];
     if (!current) return undefined;
-    const config = shownConfig(graph, type, current.id, start);
     const tell = tellerOf(session, type, start);
     return {
       views,
       current,
       config,
       choose,
-      change: (make) => {
-        leave(tell((now) => propsFor(make(now)), current.id));
-      },
+      change: (make) => tell((now) => propsFor(make(now)), current.id),
       create: async (name) => {
         const props = { kind: 'table', target: type, ...propsFor(config) };
         const outcome = await session.execute('object.create', { type: VIEW, title: name, props }, [
@@ -128,7 +136,7 @@ export function useTableView(type: string, start: TableConfig): TableView | unde
         return undefined;
       },
       rename: async (name) => {
-        if (current.id === firstId && !saved.some(({ id }) => id === firstId)) {
+        if (current.id === firstId && !saved) {
           return refusalOf(await saveFirst(session, type, start, name));
         }
         const input = { id: current.id, patch: { title: name } };
@@ -139,7 +147,7 @@ export function useTableView(type: string, start: TableConfig): TableView | unde
         leave(session.execute('object.delete', { ids: [current.id] }).then(() => undefined));
       },
     };
-  }, [isReady, chosen, graph, type, start, session, choose]);
+  }, [isReady, currentId, saved, config, graph, type, start, session, choose]);
 }
 
 type Outcome = Awaited<ReturnType<Session['execute']>>;
@@ -159,7 +167,7 @@ function look(graph: GraphReader, type: string) {
       .filter((view) => view !== first)
       .map((view) => ({ id: view.id, name: nameOf(view), isFirst: false })),
   ];
-  return { firstId, saved, views };
+  return { firstId, views };
 }
 
 function shownConfig(graph: GraphReader, type: string, id: Id, start: TableConfig): TableConfig {

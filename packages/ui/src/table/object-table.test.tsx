@@ -480,6 +480,24 @@ describe('order, filter, groups and search', () => {
     });
   });
 
+  it('says that nothing meets the filter in a table with groups as well', async () => {
+    const { app, user } = await start({ page: 'Requirements' });
+    await run(app, 'object.create', {
+      type: 'view',
+      title: 'Odd',
+      props: {
+        kind: 'table',
+        target: 'requirement',
+        columns: [{ field: 'key' }],
+        filter: [{ field: 'title', op: 'contains', value: 'gyroscope' }],
+        group: 'props.priority',
+      },
+    });
+    await pickFromMenu(user, 'All requirements', 'Odd');
+    expect(await screen.findByText('No requirement meets the condition.')).toBeTruthy();
+    expect(groups()).toEqual([]);
+  });
+
   it('groups by several values and puts what has none at the end', async () => {
     const { app, user } = await start();
     await run(app, 'object.update', {

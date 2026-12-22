@@ -13,6 +13,7 @@ import {
   useSession,
   useSessionState,
 } from '../state/context.ts';
+import { leave } from '../state/session.ts';
 import { TableGrid, type Created, type TableHandle } from './table-grid.tsx';
 import { groupKeyOf, useTableRows } from './table-rows.ts';
 import { firstViewName, useTableView } from './use-table-view.ts';
@@ -179,7 +180,7 @@ export function ObjectTable({ type, sort = byKey, create, newAction }: ObjectTab
             conditions={config.filter.length}
             search={(search ?? '').trim()}
             onClear={() => {
-              view.change(() => ({ filter: [] }));
+              leave(view.change(() => ({ filter: [] })));
             }}
           />
         }

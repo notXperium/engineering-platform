@@ -358,6 +358,10 @@ const colorOf = (name: string) =>
     probe.remove();
     return backgroundColor;
   }, name);
+const zoneOfFocus = () =>
+  showcase.page.evaluate(
+    () => document.activeElement?.closest<HTMLElement>('[data-zone]')?.dataset['zone'],
+  );
 const focusedName = () => showcase.page.evaluate(() => document.activeElement?.textContent);
 
 describe('the head of a table with the pointer (10.3)', () => {
@@ -391,6 +395,20 @@ describe('the head of a table with the pointer (10.3)', () => {
     await expect
       .poll(() => showcase.page.getByRole('columnheader').allTextContents())
       .toEqual(['Key', 'Title', 'Label', 'Disciplines', 'Qty', 'Mass', 'Manufacturer']);
+  });
+
+  it('shows the whole text of a cell that is too narrow for it', async () => {
+    await open('Functions');
+    await cell('FN-002', 'title').hover();
+    // A hand never moves in a single jump.
+    const { x, y } = await middle(cell('FN-002', 'title'));
+    await showcase.page.mouse.move(x + 3, y + 1, { steps: 3 });
+    const tooltip = showcase.page.locator('.tooltip');
+    await tooltip.waitFor();
+    expect(await tooltip.textContent()).toContain('Navigate by touchwheel and buttons');
+    // What has room needs none.
+    await cell('FN-002', 'key').hover();
+    await tooltip.waitFor({ state: 'detached' });
   });
 
   it('stays while the rows move, and only rows in sight are there', async () => {
@@ -464,11 +482,7 @@ describe('a table with real keys (point 4)', () => {
     await expect.poll(focusedName).toBe('New element');
     await press('Tab');
     await press('F6');
-    expect(
-      await showcase.page.evaluate(
-        () => document.activeElement?.closest<HTMLElement>('[data-zone]')?.dataset['zone'],
-      ),
-    ).toBe('inspector');
+    expect(await zoneOfFocus()).toBe('inspector');
   });
 
   it('keeps F2 for the cell, and shows no ring after a click', async () => {
@@ -629,13 +643,11 @@ describe('the structure tree (10.8)', () => {
     await press('Enter');
     await expect.poll(() => look('EL-023')).toMatchObject({ title: 'Antenna' });
     await expect.poll(() => place('EL-023').getAttribute('aria-selected')).toBe('true');
-    // "Open" goes on in the inspector.
+    // "Open" goes on in the inspector, even if it was closed.
+    await press('Meta+Shift+b');
+    await view().focus();
     await press('Enter');
-    expect(
-      await showcase.page.evaluate(
-        () => document.activeElement?.closest<HTMLElement>('[data-zone]')?.dataset['zone'],
-      ),
-    ).toBe('inspector');
+    await expect.poll(zoneOfFocus).toBe('inspector');
   });
 });
 

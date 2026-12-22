@@ -480,7 +480,7 @@ function OpenList({ start, isMultiple = false, onCancel, onDone, children }: Ope
       isOver.current = true;
       done.current(lastKey.current === 'Enter' ? 'enter' : 'leave');
     });
-    closed.observe(trigger, { attributes: true });
+    closed.observe(trigger, { attributeFilter: ['aria-expanded'] });
     return () => {
       window.clearTimeout(typed);
       closed.disconnect();

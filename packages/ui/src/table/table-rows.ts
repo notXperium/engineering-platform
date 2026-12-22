@@ -136,9 +136,11 @@ export function useTableRows(options: TableRowsOptions): TableRows {
     const isDescending = config.sort.some(
       ({ field, dir }) => field === config.group && dir === 'desc',
     );
-    const lines = groupField
-      ? groupedLines(rows, groupField, closed, isDescending, source)
-      : rows.map(({ original }) => lineOf(original));
+    // Without any row, the groups say nothing; the table then says why it is empty.
+    const lines =
+      groupField && rows.length > 0
+        ? groupedLines(rows, groupField, closed, isDescending, source)
+        : rows.map(({ original }) => lineOf(original));
     const leaves = groupField ? rows.flatMap(({ subRows }) => subRows) : rows;
     return { lines, shown: new Set(leaves.map(({ original }) => original.id)) };
   }, [rows, fields, config, closed, source]);

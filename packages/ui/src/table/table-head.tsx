@@ -1,6 +1,7 @@
 import { tableTexts } from '@platform/texts';
 import { useRef, useState, type PointerEvent } from 'react';
 import { classes } from '../components/classes.ts';
+import { Shortened } from '../components/tooltip.tsx';
 import { Icon } from '../icons/icon.tsx';
 import { tokens } from '../tokens/values.ts';
 import type { Field } from '../fields/field.ts';
@@ -110,7 +111,7 @@ export function TableHead(props: TableHeadProps) {
             }}
             onPointerCancel={end}
           >
-            <span className="shortened">{field.shortName}</span>
+            <Shortened text={field.shortName} />
             {dir !== undefined && <Icon name={dir === 'asc' ? 'sort-up' : 'sort-down'} />}
             <Edge field={field} width={width} onResize={onResize} onFit={onFit} />
           </div>

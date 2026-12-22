@@ -18,6 +18,7 @@ import { conditionValueText, needsValue, type Condition } from '../fields/value-
 import { Icon } from '../icons/icon.tsx';
 import { refText } from '../messages/message-text.ts';
 import type { IconName } from '../icons/icon-table.ts';
+import { leave } from '../state/session.ts';
 import { tokens } from '../tokens/values.ts';
 import { ColumnList } from './column-list.tsx';
 import { conditionTexts, FilterPopover } from './filter-form.tsx';
@@ -46,13 +47,13 @@ export function ViewBar(props: ViewBarProps) {
   const [open, setOpen] = useState<'columns' | 'filter' | number>();
   const more = useRef<HTMLButtonElement>(null);
   const change = (next: ConfigChange) => {
-    view.change(() => next);
+    leave(view.change(() => next));
   };
   const setColumns = (make: (now: typeof config.columns) => typeof config.columns) => {
-    view.change((now) => ({ columns: make(now.columns) }));
+    leave(view.change((now) => ({ columns: make(now.columns) })));
   };
   const setFilter = (make: (now: readonly Condition[]) => readonly Condition[]) => {
-    view.change((now) => ({ filter: make(now.filter) }));
+    leave(view.change((now) => ({ filter: make(now.filter) })));
   };
 
   const groupItems: readonly MenuItem[] = [

@@ -120,7 +120,7 @@
   background: var(--color-state-selected);
   box-shadow: inset var(--border-width-thick) 0 0 var(--color-accent-default);
 }
-.table:not(:focus-within) .table__row--selected {
+.table:not(:focus-within, .table--editing) .table__row--selected {
   background: var(--color-state-selected-inactive);
   box-shadow: none;
 }
@@ -505,4 +505,18 @@
 }
 .tree__field--error {
   outline-color: var(--color-tone-negative-border);
+}
+
+@media (forced-colors: active) {
+  .table__row--selected,
+  .tree__row--selected,
+  .picker__item--active {
+    outline: var(--border-width-thin) solid Highlight;
+    outline-offset: calc(-1 * var(--border-width-thin));
+  }
+  .table__cell--drop,
+  .column-list__row--drop {
+    outline: var(--border-width-thick) solid Highlight;
+    outline-offset: calc(-1 * var(--border-width-thick));
+  }
 }

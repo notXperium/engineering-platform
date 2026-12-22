@@ -150,7 +150,10 @@ function References({ ids }: { readonly ids: readonly Id[] }) {
           }}
           onOpen={() => {
             session.frame.setState({ inspector: true });
-            zones.focus('inspector');
+            // It may only now come onto the screen.
+            window.setTimeout(() => {
+              zones.focus('inspector');
+            });
           }}
         />
       )}

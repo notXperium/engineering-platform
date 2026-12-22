@@ -59,7 +59,7 @@ export interface TableGridProps {
   readonly fields: readonly Field[];
   readonly config: TableConfig;
   readonly lines: readonly Line[];
-  readonly onChange: (make: (now: TableConfig) => ConfigChange) => void;
+  readonly onChange: (make: (now: TableConfig) => ConfigChange) => Promise<void>;
   readonly onToggle: (group: string, isOpen: boolean) => void;
   /** An object was selected elsewhere that lies in a closed group. */
   readonly onReveal: (id: Id) => void;
@@ -95,8 +95,12 @@ export function TableGrid(props: TableGridProps) {
   const [cursor, setCursor] = useState<Cursor>();
   const [editing, setEditing] = useState<Editing>();
   const [creating, setCreating] = useState<NewRowProps['creating']>();
-  /** The width of a column while its edge is moved. */
-  const [draft, setDraft] = useState<{ readonly field: string; readonly width: number }>();
+  /** The width of a column while its edge is moved, and until the view has it. */
+  const [draft, setDraft] = useState<{
+    readonly field: string;
+    readonly width: number;
+    readonly isSent: boolean;
+  }>();
   /** The ring appears only for whoever uses the keyboard (docs/design.md, 14.1). */
   const [hasKeys, setHasKeys] = useState(false);
   /** Where a range began that Shift extends. */
@@ -338,14 +342,17 @@ export function TableGrid(props: TableGridProps) {
   // ---------------------------------------------------------------- the columns
 
   const resize = (path: string, width: number, isDone: boolean) => {
-    if (!isDone) {
-      setDraft({ field: path, width });
-      return;
-    }
-    onChange((now) => ({
+    const next = { field: path, width, isSent: isDone };
+    setDraft(next);
+    if (!isDone) return;
+    const sent = onChange((now) => ({
       columns: now.columns.map((one) => (one.field === path ? { ...one, width } : one)),
     }));
-    setDraft(undefined);
+    leave(
+      sent.then(() => {
+        setDraft((now) => (now === next ? undefined : now));
+      }),
+    );
   };
   const fit = (path: string) => {
     const target = columns.find((one) => one.field.path === path);
@@ -353,16 +360,17 @@ export function TableGrid(props: TableGridProps) {
     if (target && table) resize(path, contentWidth(table, target.field, columns, lines), true);
   };
   const move = (path: string, to: number) => {
-    onChange((now) => {
+    const sent = onChange((now) => {
       const from = now.columns.findIndex((one) => one.field === path);
       const moved = now.columns[from];
       if (!moved) return {};
       const others = now.columns.filter((one) => one !== moved);
       return { columns: others.toSpliced(to > from ? to - 1 : to, 0, moved) };
     });
+    leave(sent);
   };
   const sort = (path: string) => {
-    onChange((now) => ({ sort: nextSort(now.sort, path) }));
+    leave(onChange((now) => ({ sort: nextSort(now.sort, path) })));
   };
 
   // ---------------------------------------------------------------- the keyboard
@@ -391,7 +399,7 @@ export function TableGrid(props: TableGridProps) {
       take();
       const by = key === 'ArrowRight' ? STEP : -STEP;
       const width = Math.max(tokens['size.table.column-min-width'], (field?.width ?? 0) + by);
-      setDraft({ field: path, width });
+      setDraft({ field: path, width, isSent: false });
       return;
     }
     if (isPlain && (key === 'ArrowDown' || key === 'ArrowUp')) {
@@ -438,7 +446,7 @@ export function TableGrid(props: TableGridProps) {
   };
   /** Many key presses in a row are one change of the width. */
   const endResize = () => {
-    if (draft && row === IN_HEAD) resize(draft.field, draft.width, true);
+    if (draft && !draft.isSent && row === IN_HEAD) resize(draft.field, draft.width, true);
   };
 
   // ----------------------------------------------------------------- the pointer
@@ -485,6 +493,8 @@ export function TableGrid(props: TableGridProps) {
       className={classes(
         'table',
         hasKeys && 'table--keys',
+        // The list of a choice has the focus, but it belongs to the cell.
+        editing && 'table--editing',
         (row === undefined || place === undefined) && 'table--without-cursor',
       )}
       role="grid"

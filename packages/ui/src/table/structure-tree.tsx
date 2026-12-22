@@ -162,7 +162,10 @@ export function StructureTree({ unplaced, move, create, newAction }: StructureTr
   const show = (id: Id) => {
     goTo(id);
     session.frame.setState({ inspector: true });
-    app.zones.focus('inspector');
+    // It may only now come onto the screen.
+    window.setTimeout(() => {
+      app.zones.focus('inspector');
+    });
   };
 
   const put = async (id: Id, parent: Id) => {
