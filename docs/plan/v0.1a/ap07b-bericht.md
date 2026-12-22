@@ -3,8 +3,8 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/07b-projekte` |
-| Geprüfter Commit | `bfd0170`; danach nur die zwei Testdateien `e2e/projects-service.test.ts` und `e2e/projects.test.ts` (Wartezeiten) und dieser Bericht |
-| Basis | `stufe-v0.1a` bei `7de0494`; für Runde 1 `stufe-v0.1a` bei `0bc5884` (nur Dokumente) und bei `422f581` (mit AP10) hereingeholt, für Runde 2 bei `79caebd`, ohne Konflikt |
+| Geprüfter Commit | `8f18d96` (danach nur noch dieser Bericht) |
+| Basis | `stufe-v0.1a` bei `7de0494`; für Runde 1 `stufe-v0.1a` bei `0bc5884` (nur Dokumente) und bei `422f581` (mit AP10) hereingeholt, für Runde 2 bei `79caebd` und bei `3d466d0` (mit AP8), ohne Konflikt |
 | Runde | 2 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
 
@@ -23,6 +23,8 @@ Anlass: N1 bis N3 aus dem Nachtrag des Prüf-Agenten. Alle drei sind behoben; je
 - Am echten Mac, nur im Lauf bei GitHub: `projects-service.test.ts`, „the red button asks nothing, and a new window has the project with everything“. Er schließt das Fenster, während nichts geschrieben werden kann, öffnet es über `activate` und beendet. Diesen Test habe ich selbst nicht laufen sehen. Das Schließen löst er über `window.close()` aus, nicht mit einem Klick auf den Knopf, und `activate` löst er selbst aus.
 - Auf allen Systemen an der gebauten Anwendung: die neu geladene Seite statt eines neuen Fensters. Für den Dienst ist das dasselbe.
 - Nur mit nachgestelltem Electron: Das Fenster bleibt unter einer offenen Rückfrage stehen, ein hängendes Fenster schließt nach 5 Sekunden.
+
+**Mit AP8 dazugekommen:** Eine begonnene, nicht hinzugefügte Notiz ist nach dem Schließen des Fensters im neuen Fenster wieder da: `projects-service.test.ts`, „a note that was only begun is there again in a new window“. Er schickt auf allen Systemen die Frage, die sonst der rote Knopf auslöst. Am Code war nichts zu ändern. Zu sehen ist die Notiz erst, wenn man „Notes“ aufklappt: Ein Abschnitt ohne Einträge beginnt immer zugeklappt (AP8).
 
 **Entscheidungen:**
 
@@ -95,7 +97,9 @@ Kürzel der Testdateien: **UI** `packages/ui/src/projects/projects.test.tsx` (js
 
 ## 3. Prüfbefehle
 
-**Runde 2,** alles auf `bfd0170`, im ersten Versuch. Last zwischen 4 und 17 bei 4 Kernen.
+**Runde 2, mit AP8,** auf `8f18d96`: `pnpm check` und `pnpm app:self-test` sauber, `pnpm test:app` 19 Dateien, 221 Tests bestanden. `pnpm test`: 4904 von 4906 bestanden; die zwei Fälle von `tools/checks/check.test.ts` liefen bei Last 14 über ihre Grenze von 180 Sekunden. Allein wiederholt bei Last 5 sind beide grün (72 und 67 Sekunden).
+
+**Runde 2, vor AP8,** alles auf `bfd0170`, im ersten Versuch. Last zwischen 4 und 17 bei 4 Kernen.
 
     $ pnpm check                    (alle acht Schritte ok)
 
@@ -258,3 +262,5 @@ Nur am Schaufenster und in jsdom geprüft: alle Bilder und Maße, die Einstellun
 - 16:40 Lauf 51103841244 auf `9bd1f40`: Windows grün, Mac ohne Rechner, Linux rot an einem Wettlauf in meinem Test („a project that does not open gets its backup back…“). Er öffnete das Menü einer Zeile noch im Reiter „Projects“ des Projekts, das gerade zuging. Am Schaufenster nachgestellt, indem `projects.close` aufgehalten wird; der Test wartet jetzt, bis das Projekt zu ist. An der Anwendung ist nichts geändert.
 - 16:50 Beim Wiederholen unter Last war einmal von sechs Runden „a project is created, closed, found again…“ rot. Die Ausgabe habe ich dabei nicht aufgehoben, und in 36 weiteren Runden kam es nicht wieder; **die Ursache ist also nicht belegt.** Meine Vermutung ist `expect.poll`, das von Haus aus nur eine Sekunde wartet. In meinen zwei Dateien wartet es jetzt 20 Sekunden wie die übrigen Schritte; danach acht Runden unter Last grün.
 - Lauf 51109003943 auf `4bdea63`: Linux grün, Mac ohne Rechner, Windows rot an `e2e/showcase.test.ts`, „has the menu of the application behind a button…“ (AP7a), mit derselben Grenze von einer Sekunde. Die Datei gehört nicht zu diesem Paket; Vorschlag: dort dieselbe Wartezeit, oder einmal für alle in `tools/checks/app-tests.config.ts` (geschützt).
+- Lauf 51114734362 auf `a0fc48f`: Linux und Windows grün, Mac ohne Rechner.
+- 17:35 `8f18d96` Stufen-Zweig mit AP8 geholt, Test zur begonnenen Notiz. Als Nächstes: der volle Lauf darauf.
