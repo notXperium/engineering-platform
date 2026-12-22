@@ -118,3 +118,13 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 04:52 Stufen-Zweig mit AP5 geprüft (3.266 Tests, sauber); Messwerte und `ap05-leitung.md`; Verbrauch bei GitHub: 136 Läufe, 13,59 US-Dollar zu Privatpreisen, berechnet 0
 - 22.12. 04:54 AP6b: zwei Rückfragen entschieden (L-28: `fflate` als Zugang aus `apps/desktop`; L-29: Schließen bei gescheitertem Schreiben); Pull Request Nr. 10 mit `voll`
 - 22.12. 05:09 AP6b: darf den Aufbau des Lizenz-Tests berichtigen (L-30); Etikett `regeln`
+- 22.12. 05:49 AP7a fertig gemeldet (`21254ec`; Bau-Agent 800.086 Tokens, 78,7 Minuten)
+- 22.12. 05:51 AP7a: Etikett `voll`, Eingangskontrolle gestartet, Prüf-Agent gestartet (`aae54a66aebeda628`)
+- 22.12. 05:57 AP7a: Eingangskontrolle bestanden (3.689 Tests, 47 an der gebauten Anwendung; `pnpm test` 258,6 s unter Last); Bilder mit Skizze 1 verglichen: gleiche Anordnung
+- 22.12. 06:01 Entwürfe `ap09-auftrag.md` und `ap10-auftrag.md`; Reihenfolge nach AP7a und Ausweichweg für AP10 festgelegt (L-31)
+- 22.12. 06:05 AP6b fertig gemeldet (`663e794`; Bau-Agent 618.462 Tokens, 75,8 Minuten); voller Lauf grün
+- 22.12. 06:06 AP6b: Eingangskontrolle gestartet, Prüf-Agent gestartet (`aca99d312906c5d17`)
+- 22.12. 06:07 AP7a: voller Lauf auf dem Mac rot (Kontextmenü per `Shift+F10` öffnet am Mac nicht); Runde 1, Bau-Agent fortgesetzt
+- 22.12. 06:11 AP6b: Eingangskontrolle bestanden (3.628 Tests, 13 an der gebauten Anwendung; `pnpm test` 272,1 s unter Last)
+- 22.12. 06:17 AP7a: Prüfbericht da, „nicht bestanden“ (5 „muss“, 6 „sollte“); Korrektur-Auftrag Runde 1 an den Bau-Agenten
+- 22.12. 06:39 AP6b: Prüfbericht da, „bestanden mit Auflagen“ (2 „muss“, 11 „sollte“; Prüf-Agent 361.125 Tokens, 31,3 Minuten); Korrektur-Auftrag Runde 1; B16 für v0.1a hingenommen (L-32)

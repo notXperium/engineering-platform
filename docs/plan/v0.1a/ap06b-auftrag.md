@@ -7,7 +7,7 @@
 | Basis | Zweig `stufe-v0.1a`, mit den zusammengeführten AP4 (`89c6a12`), AP6a (`340709c`) und AP5 (`b3abc11`). Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1a/ap06b-bericht.md` in deinem Zweig |
-| Runde | 0 (erster Auftrag) |
+| Runde | 1 (Korrektur nach der Prüfung, siehe „Korrektur, Runde 1“ am Ende) |
 
 ## 1. Ziel
 
@@ -121,3 +121,38 @@ Die Punkte 1 bis 9 aus `docs/plan/v0.1a.md`, AP6, Teil b, wörtlich. Dazu:
 ## 10. Fertig
 
 Wie in deiner Agenten-Datei beschrieben. Zusätzlich im Bericht: jede Abweichung, die du im Ersatz-Dienst behoben hast; was die Pakete der Oberfläche wissen müssen; die gemessenen Zeiten. Deine Abschlussmeldung: höchstens 15 Zeilen.
+
+## Korrektur, Runde 1
+
+Stand: 22.12.2026, nach dem Prüfbericht `docs/plan/v0.1a/ap06b-pruefung.md` (Urteil „bestanden mit Auflagen“: 2 „muss“, 11 „sollte“). Der Dienst hält die Architektur ein, alle Abnahmepunkte sind belegt, der volle Lauf auf `663e794` ist auf Linux, Mac und Windows grün.
+
+**Zuerst:** Führe `origin/stufe-v0.1a` in deinen Zweig zusammen (`git merge`, kein `rebase`); dort haben sich nur Dokumente geändert. Lies den Prüfbericht ganz, auch Abschnitt 7.
+
+**Regeln für diese Runde:** Jede Behebung beginnt mit einem Test, der die Lücke zeigt und vorher scheitert. Je Befund die kleinste Änderung. Die Nummern sind die des Prüfberichts.
+
+| Befund | Stufe | Verlangt |
+| --- | --- | --- |
+| 1 | muss | Ein Test hält die 250 ms aus `06-speicher.md`, Abschnitt 3, mit der Zahl fest, nicht mit der Konstanten. Die Gegenprobe des Prüf-Agenten (5000 ms) scheitert danach |
+| 2 | muss | Regel 7 in `docs/architecture/02-befehle.md`, Abschnitt 8, bekommt diesen Wortlaut (du änderst die Zeile in deinem Zweig, weil du den Abschnitt schon änderst): „7. Ereignisse, die das Modell ändern (`session.changed`, `session.reloaded`), gehen vor der Antwort auf den Aufruf hinaus. Kommt die Antwort an, ist die Kopie der Oberfläche schon nachgeführt. `session.findingsChanged` und das von selbst gesendete `session.saved` und `session.saveFailed` können danach kommen; bei `session.save` und `projects.close` kommen sie davor (festgelegt am 22.12.2026 nach AP6a, genauer gefasst nach AP6b).“ Ein Test hält genau das fest. Der Bericht nennt es unter „Abweichungen“ |
+| 3 | sollte, wird behoben | Die Abfrage `session.findings` überschreibt nicht mehr, was zuletzt gemeldet wurde: Ein zweites Fenster bekommt `session.findingsChanged` auch dann, wenn ein anderes zwischen Befehl und Nachprüfung fragt |
+| 4 | sollte, wird behoben | Ersatz-Dienst und echter Dienst verhalten sich gleich: (a) `projects.list` hat in beiden dieselbe, festgelegte Reihenfolge (nach `id`), und `02-befehle.md` sagt in der Zeile dazu: „Die Reihenfolge trägt keine Bedeutung; die Oberfläche ordnet selbst.“; (b) ein beschädigtes Projekt zeigt nach einem Befehl in beiden die neuen Zeilennummern und sendet `session.findingsChanged`; (c) die Suche liefert in beiden dieselben Fundstellen, auch bei Buchstaben, deren Kleinform länger ist; (d) `projects.reveal` lehnt im Ersatz-Dienst Namen wie `constructor`, `toString`, `__proto__` ab. Die gemeinsame Testreihe bekommt je einen Fall dazu |
+| 5 | sollte, wird behoben | Nach einem Schreibfehler löst eine neue Änderung wieder einen Versuch aus, spätestens 250 ms nach ihr; der längere Abstand gilt nur für die selbsttätigen Wiederholungen ohne neue Änderung. Der Test, der das alte Verhalten festschreibt, wird berichtigt und im Bericht unter „Geänderte Tests“ genannt |
+| 6 | sollte, wird behoben | In `packages/host/src` verbietet eine Regel in `eslint.config.mjs` für den Produktcode `Date`, `Math.random`, `crypto` und `performance`, wie im Kern. Das ist eine geschützte Datei; erlaubt ist genau diese strengere Regel (der Pull Request trägt `regeln`). Ausgabe vorher und nachher in den Bericht |
+| 7 | sollte, wird behoben, soweit klein | Fachlogik steht nur einmal: Die Suche mit ihrer Rangfolge und das Zusammenstellen der Dateien eines neuen Projekts werden reine Funktionen in `packages/core/src/model` (neue Dateien, mit Tests; `index.ts` nur ergänzen), und `host` und der Ersatz-Dienst nutzen dieselbe. Für Abzug und Ereignis gilt dasselbe, wenn es ohne großen Umbau geht (ein Ort, den beide einbinden dürfen); sonst nenne im Bericht, warum nicht |
+| 8 | sollte, wird behoben | Ein Test für eine Änderung von außen in einem Projekt mit beiseitegelegten Zeilen; die Gegenprobe M4d scheitert danach |
+| 9 | sollte, wird behoben | Die Kennung des Systems steht nicht mehr in den Angaben der Meldung: Der Speicher gibt bei `disk-failed` `system` nur als eigenes Feld mit, nicht in `message.params` (eine Stelle in `packages/store/src/problems.ts` mit ihrem Test); `host` reicht aus `message` nur Angaben weiter, die der Text braucht. Die Protokolldatei darf die Kennung nennen |
+| 10 | – | Nicht in dieser Stufe (ein Fenster). Die Leitung merkt es für die Stufe mit mehreren Fenstern vor |
+| 11 | sollte, wird behoben | Zahlen ohne Rohdaten im Bericht streichen oder die Rohdaten in den Zweig legen |
+| 12 | sollte, wird behoben | In `02-befehle.md`, Abschnitt 8, nachziehen: `file` bei `projects.reveal` ist jeder Dateiname direkt in `.platform/` oder in `data/`; `session.reloaded` erhöht die Revision um 1 |
+| 13 | sollte, wird behoben | Die vier abgeleiteten Texte bekommen die Form aus `docs/design.md`, 15.3 („Can’t ‹Aktion›: ‹Grund›.“), und sagen, wo es etwas zu tun gibt, was der Nutzer tun kann (17.1) |
+
+### Zusätzlich, von der Leitung
+
+1. **`session.reloaded` nennt den Grund.** Neues Pflichtfeld `reason`: `'outside'` (Dateien wurden von außen geändert) oder `'damaged-lines'` (nach einem Befehl gilt in einem Projekt mit beiseitegelegten Zeilen das Gelesene). In `protocol`, `host` und im Ersatz-Dienst (der beide Fälle senden kann); die Zeile in `02-befehle.md`, Abschnitt 8, änderst du mit. Die Oberfläche zeigt „changed outside“ dann nur bei `'outside'` (das baut AP7b).
+2. **B16 bleibt, wie es ist.** Die Dauer eines Befehls in einem großen Projekt mit beiseitegelegten Zeilen nimmt die Leitung für v0.1a hin; die Abkürzung über berührte Kennungen ist laut Prüfung nicht sicher. Miss und nenne im Bericht weiter beide Fälle. `05-teststrategie.md` trägt die Leitung nach.
+3. **Datenverzeichnis:** AP7a stellt in seiner Korrekturrunde auf `dataFolder` aus `@platform/store` um, mit einer dünnen Hülle in `apps/desktop/src/main/data-folder.ts` für Tests. Ist AP7a vor dir zusammengeführt, holst du den Stufen-Zweig und nutzt diese Datei; sonst hältst du deine Fassung so klein, dass sie sich leicht ersetzen lässt.
+
+### Bericht und Abschluss
+
+- Kopfzeile „Runde 1“, neuer geprüfter Commit; oben ein Abschnitt „Runde 1“ mit einer Zeile je Befund und Zusatz; „Für die Nachbarn“ um die fünf Punkte aus Abschnitt 7 des Prüfberichts ergänzen.
+- Fertig bist du, wenn `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test` und `pnpm test:app` sauber sind und der volle Lauf auf deinem allerletzten Commit auf Linux, Mac und Windows grün ist. Abschlussmeldung: höchstens 12 Zeilen, mit dem letzten Commit und der Nummer des Laufs.
