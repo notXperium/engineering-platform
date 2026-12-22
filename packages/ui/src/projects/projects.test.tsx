@@ -799,6 +799,19 @@ describe('a window that is opened again (a Mac)', () => {
     expect(all.ok && all.result.map(({ isOpen: held }) => held)).toEqual([true, true]);
   });
 
+  it('has one session, also if the user opens the project while the window takes it up', async () => {
+    const { app, calls } = await start();
+    const sessions = new Set<unknown>();
+    app.store.subscribe(({ session: now }) => sessions.add(now));
+    // Both begin before either of them is done.
+    await act(async () => {
+      const id = idOf(tangara.files);
+      await Promise.all([app.openProject(id), app.openProject(id)]);
+    });
+    expect(sessions.size).toBe(1);
+    expect(calls('projects.open')).toHaveLength(1);
+  });
+
   it('shows the list if no project is open', async () => {
     const first = await start({ open: 'Tangara' });
     run(first.app, 'project.close');
