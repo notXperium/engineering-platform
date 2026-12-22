@@ -346,3 +346,44 @@ describe('with the keyboard alone (P13)', () => {
     await button('Keys only').waitFor();
   });
 });
+
+describe('what is typed in a table while the project is closed (point 12)', () => {
+  /** Opens the first requirement in its cell and types. */
+  const type = async (text: string) => {
+    const { page } = showcase;
+    await page.getByRole('navigation').getByRole('button', { name: 'Engineering' }).click();
+    const cell = page.locator('[data-row]').first().getByRole('gridcell').nth(1);
+    await cell.dblclick();
+    await page.getByRole('textbox', { name: 'Title' }).fill(text);
+  };
+  const close = async () => {
+    await button('Tangara').click();
+    await showcase.page.getByRole('menuitem', { name: 'Close project' }).click();
+  };
+
+  it('is saved, with the menu and with the keys', async () => {
+    const page = await open({ projects: [tangara] });
+    await type('Typed before closing');
+    await close();
+    await row('Tangara').dblclick();
+    await page.locator('[data-row]').filter({ hasText: 'Typed before closing' }).waitFor();
+    // Without leaving the field at all: the action comes from the menu of the system.
+    await type('Typed at the last moment');
+    await run('project.close');
+    await row('Tangara').dblclick();
+    await page.locator('[data-row]').filter({ hasText: 'Typed at the last moment' }).waitFor();
+  });
+
+  it('keeps the project open if it is refused, and says why at the field', async () => {
+    const page = await open({ projects: [tangara] });
+    await type('x'.repeat(201));
+    await close();
+    await page.getByText('Use 200 characters or fewer.').first().waitFor();
+    const field = page.getByRole('textbox', { name: 'Title' });
+    await expect.poll(() => field.evaluate((one) => one === document.activeElement)).toBe(true);
+    await showcase.picture('projects-refused-on-closing');
+    await page.keyboard.press('Escape');
+    await close();
+    await row('Tangara').waitFor();
+  });
+});

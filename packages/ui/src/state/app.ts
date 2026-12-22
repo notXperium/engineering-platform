@@ -227,7 +227,14 @@ export function createApp(options: AppOptions): App {
     }
     isEnding = true;
     const { session } = store.getState();
-    const outcome = session ? await leaving.prepareEnd(session) : 'saved';
+    const outcome = await (
+      session ? leaving.prepareEnd(session) : Promise.resolve('saved' as const)
+    ).catch((cause: unknown) => {
+      // A mistake in here must not keep the application from ever ending. The
+      // service still writes what it has.
+      console.error(cause);
+      return 'saved' as const;
+    });
     isEnding = false;
     if (outcome === 'discarded') setSession(undefined);
     shell.end?.answer(outcome !== 'stays');

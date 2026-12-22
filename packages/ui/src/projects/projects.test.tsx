@@ -14,7 +14,7 @@ import {
   referenceContributions,
   type StandInProject,
 } from '@platform/testing';
-import type { System } from '@platform/texts';
+import { appName, type System } from '@platform/texts';
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent, type UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -277,7 +277,7 @@ describe('the list of projects (docs/design.md, 7.7)', () => {
     const { user, service, app } = await start();
     service.failNext('projects.open', refusal('error.store.project-in-use', 'conflict'));
     await user.click(button('Open', await rowOf('Tangara')));
-    await screen.findByText('This project is already open in another window of Platform.');
+    await screen.findByText(`This project is already open in another window of ${appName}.`);
     const row = await rowOf('Tangara');
     expect(within(row).queryByRole('button', { name: 'Restore backup' })).toBeNull();
     // The next try can work.
@@ -290,7 +290,7 @@ describe('the list of projects (docs/design.md, 7.7)', () => {
     await user.dblClick(await rowOf('Broken sample'));
     const notice = await dialog('This project needs a newer version');
     expect(notice.textContent).toContain(
-      '“Broken sample” was saved with a newer version of Platform. Update Platform to open it. Nothing was changed.',
+      `“Broken sample” was saved with a newer version of ${appName}. Update ${appName} to open it. Nothing was changed.`,
     );
     const [foot] = within(notice).getAllByRole('button', { name: 'Close' }).slice(-1);
     await user.click(foot as HTMLElement);
@@ -681,7 +681,7 @@ describe('writing fails (15.3)', () => {
     act(() => {
       service.send('session.reloaded', { sessionId, reason: 'outside', snapshot: reloaded });
     });
-    await screen.findByText(/changed outside Platform/);
+    await screen.findByText(/This project was changed outside/);
     watch.disconnect();
     expect(screen.getByText(failed).closest('.banner')).toBe(banner);
   });
@@ -710,7 +710,7 @@ describe('the project is loaded anew', () => {
     });
     return { ...all, before };
   };
-  const outside = 'This project was changed outside Platform. The newer state is loaded.';
+  const outside = `This project was changed outside ${appName}. The newer state is loaded.`;
   const back =
     'A damaged line is valid again and part of the project. Earlier steps can’t be undone.';
 

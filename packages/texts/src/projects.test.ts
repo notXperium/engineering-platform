@@ -3,6 +3,7 @@
 
 import { describe, expect, it } from 'vitest';
 import {
+  appName,
   createProjectTexts,
   diagnosticsTexts,
   newerVersionTexts,
@@ -85,7 +86,7 @@ describe('approved texts about projects', () => {
   it('a project from a newer version (15.3)', () => {
     expect(newerVersionTexts.title).toBe('This project needs a newer version');
     expect(newerVersionTexts.text('Tangara')).toBe(
-      '“Tangara” was saved with a newer version of Platform. Update Platform to open it. Nothing was changed.',
+      `“Tangara” was saved with a newer version of ${appName}. Update ${appName} to open it. Nothing was changed.`,
     );
   });
 
