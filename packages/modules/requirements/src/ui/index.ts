@@ -4,6 +4,7 @@ import type { ModuleUi } from '@platform/extension-api/ui';
 import { requirementsLayer } from './requirements-layer.ts';
 import { tables } from './requirements-table.tsx';
 import { requirementsPage } from './requirements-page.ts';
+import { links, satisfiedRequirements } from './satisfied-requirements.tsx';
 
 export const requirementsUi: ModuleUi = {
   id: 'requirements',
@@ -19,4 +20,6 @@ export const requirementsUi: ModuleUi = {
   pages: [requirementsPage],
   graphLayers: [requirementsLayer],
   tables,
+  inspector: [satisfiedRequirements],
+  links,
 };

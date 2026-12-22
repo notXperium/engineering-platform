@@ -193,3 +193,15 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 14:42 AP7b: Runde 1 fertig gemeldet (`844dca4`; Bau-Agent insgesamt 723.085 Tokens); Mac-Auftrag ohne Rechner, von der Leitung neu gestartet; Eingangskontrolle gestartet
 - 22.12. 14:54 AP7b: Eingangskontrolle Runde 1 bestanden (4.744 Tests, 190 an der Anwendung); Nachprüfung angefordert; der Mac-Auftrag wartet auf einen Rechner
 - 22.12. 15:13 AP7b: Nachprüfung „bestanden mit einer Auflage“ (grüner Mac-Lauf; Prüf-Agent insgesamt 343.651 Tokens); der Mac-Auftrag bekam zweimal keinen Rechner; die Leitung lässt ihn neu starten und wartet (15:14)
+- 22.12. 15:30 AP7b: Mac grün im dritten Versuch (Lauf 51081703607)
+- 22.12. 15:31 AP7b zusammengeführt (`79caebd`); 11 von 14 Paketen fertig; Runde 2 für drei Punkte am Mac gestartet; AP8 und AP11 holen den Stufen-Zweig
+- 22.12. 15:50 Stufen-Zweig mit AP7b geprüft (`79caebd`: 4.744 Tests sauber; an der Anwendung 188 von 190, der Messtest des Graphen scheitert bei Last 26); Besetzung wieder höchstens zwei Bau-Agenten; der Messtest läuft allein nach, sobald der Rechner ruhig ist
+- 22.12. 16:01 Messtest des Graphen allein auf dem Stufen-Zweig `79caebd`: bestanden (Last unter 3)
+- 22.12. 16:02 AP7b Runde 2 hochgeladen; Pull Request Nr. 17 mit `voll`
+- 22.12. 16:19 L-43: Zeitgrenze der Läufe bei GitHub von 20 auf 40 Minuten (der Auftrag erreichte 20 Minuten); AP8 und AP11 ändern die eine Zeile, Etikett `regeln`
+- 22.12. 16:20 AP8: Runde 1 fertig gemeldet (`4c12341`; Lauf 51103111781 auf allen drei Systemen grün, abgefragt; Bau-Agent insgesamt 883.164 Tokens); Eingangskontrolle gestartet
+- 22.12. 16:45 AP8: Eingangskontrolle Runde 1 bei Last 16 bis 18: nur Zeitgrenzen gerissen (drei Tests, zwei Messungen); die Dateien laufen allein nach, sobald der Rechner ruhig ist; Nachprüfung angefordert
+- 22.12. 16:55 AP8: die drei Dateien, die unter Last an Zeitgrenzen scheiterten, allein auf `4c12341` bestanden (62 und 4 Tests); Eingangskontrolle damit bestanden
+- 22.12. 16:59 AP8: Nachprüfung „bestanden mit Auflagen“ (kein „muss“; Prüf-Agent insgesamt 425.753 Tokens); L-44
+- 22.12. 17:01 AP8 zusammengeführt (`3d466d0`); 12 von 14 Paketen fertig; AP11 holt den Stufen-Zweig
+- 22.12. 17:07 AP7b: Runde 2 gemeldet (`a0fc48f`; Mac ohne Rechner); holt den Stufen-Zweig mit AP8, dann der volle Lauf auf dem neuen Stand

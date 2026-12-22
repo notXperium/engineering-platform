@@ -1,4 +1,4 @@
-import type { GraphReader, Id, ModelObject } from '@platform/core/model';
+import { titleOf, type GraphReader, type Id, type ModelObject } from '@platform/core/model';
 import { newText, tableTexts } from '@platform/texts';
 import { memo, useId, useState, type ReactNode } from 'react';
 import { classes } from '../components/classes.ts';
@@ -105,6 +105,7 @@ export const ObjectRow = memo(function ObjectRow(props: ObjectRowProps) {
             {isEdited ? (
               <CellInput
                 field={field}
+                objectName={titleOf(object)}
                 value={value}
                 fault={fault}
                 editing={editing}
@@ -130,13 +131,14 @@ const PADDING = tokens['space.4'];
 
 interface CellInputProps {
   readonly field: Field;
+  readonly objectName?: string | undefined;
   readonly value: JsonValue | undefined;
   readonly fault?: Fault | undefined;
   readonly editing: Omit<Editing, 'row' | 'field'>;
   readonly actions: EditingActions;
 }
 
-function CellInput({ field, value, fault, editing, actions }: CellInputProps) {
+function CellInput({ field, objectName, value, fault, editing, actions }: CellInputProps) {
   const errorId = useId();
   // A faulty value says why from the start, until something else is typed.
   const [isTouched, setIsTouched] = useState(false);
@@ -145,6 +147,7 @@ function CellInput({ field, value, fault, editing, actions }: CellInputProps) {
     <>
       <FieldInput
         field={field}
+        objectName={objectName}
         value={value}
         fault={fault}
         start={editing.start}

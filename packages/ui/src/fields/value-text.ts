@@ -166,9 +166,12 @@ function readNumber(text: string): number | undefined {
   return /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(plain) ? Number(plain) : undefined;
 }
 
-/** "5,000": exactly as thousands are shown. Read as a fraction, it would silently become 5. */
+/**
+ * "5,000": exactly as thousands are shown. Read as a fraction, it would silently
+ * become 5. Thousands never begin with a zero, so "0,500" is a fraction.
+ */
 function thousandsIn(text: string, canBeFraction: boolean): string | undefined {
-  const [, sign = '', digits] = /^([+−-]?)(\d{1,3}(?:,\d{3})+)$/.exec(text) ?? [];
+  const [, sign = '', digits] = /^([+−-]?)([1-9]\d{0,2}(?:,\d{3})+)$/.exec(text) ?? [];
   if (digits === undefined) return undefined;
   return valueTexts.thousands(sign.replace('-', '−'), digits.split(','), canBeFraction);
 }

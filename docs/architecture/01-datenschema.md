@@ -449,7 +449,7 @@ Eigene Objekttypen, Statuslisten und Textfelder kommen erst mit dem Schema-Edito
 
 ## 10. Was nur auf dem Rechner liegt
 
-`.platform/local/` wird nie gesichert und nie übertragen. Der Ordner darf gelöscht werden, ohne dass Projektinhalt verloren geht. Die Schreibvormerkung liegt deshalb bewusst nicht hier, sondern als `.platform/pending.json` daneben (siehe `06-speicher.md`, Abschnitt 4).
+`.platform/local/` wird nie gesichert und nie übertragen. Der Ordner darf gelöscht werden, ohne dass Projektinhalt verloren geht. Seit AP8 (22.12.2026) liegt dort auch Text des Nutzers, der noch kein Projektinhalt ist: begonnene, noch nicht angelegte Notizen (Schlüssel `inspector-drafts`, je Kennung des Objekts; Einträge gelöschter Objekte fallen beim Laden weg). Wer den Ordner löscht, verliert solche Entwürfe; die Diagnosedatei lässt den Ordner aus. Die Schreibvormerkung liegt deshalb bewusst nicht hier, sondern als `.platform/pending.json` daneben (siehe `06-speicher.md`, Abschnitt 4).
 
 | Datei | Inhalt | Ab |
 | --- | --- | --- |
