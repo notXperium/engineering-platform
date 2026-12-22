@@ -6,6 +6,7 @@
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
+import { paletteTexts } from '@platform/texts';
 import type { App } from '@platform/ui';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { GraphBench, likeThePattern, sampleWithView } from './graph-bench.ts';
@@ -729,7 +730,7 @@ const rows: Readonly<Record<string, () => Promise<void>>> = {
     if (system === 'mac') {
       await press('Mod+k');
       await write('Quit');
-      const quit = page().locator('[role="option"]').filter({ hasText: 'Quit Platform' });
+      const quit = page().locator('[role="option"]').filter({ hasText: paletteTexts.quitOnMac });
       did = [keyOf(await quit.locator('.kbd').innerText(), system)];
       await press('Escape');
     } else {
