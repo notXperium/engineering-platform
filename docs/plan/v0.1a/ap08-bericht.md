@@ -3,8 +3,8 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/08-inspector` |
-| Geprüfter Commit | `d3d5d4a`; danach nur dieser Bericht |
-| Basis | `stufe-v0.1a` bei `7de0494` |
+| Geprüfter Commit | `ff84634`; danach nur dieser Bericht |
+| Basis | `stufe-v0.1a` bei `7de0494`; hereingeholt bei `422f581` (AP10) und `79caebd` (AP7b) |
 | Runde | 1 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
 
@@ -96,6 +96,19 @@ Dateien ohne Pfad liegen in `packages/ui/src/inspector/`, `e2e/` ist `apps/deskt
 | N4 | Meldung nennt das Objekt | `field-input.test.tsx`: „gives the reason along if the text does not fit“; `object-table.test.tsx`: „and what does not fit is told“; `inspector.test.tsx`: „and if it does not fit, a message names the field and the object“ | erfüllt |
 
 ## 3. Prüfbefehle
+
+**Runde 1,** auf Commit `ff84634`:
+
+| Befehl | Ergebnis |
+| --- | --- |
+| `pnpm check` | alle acht Schritte ok |
+| `pnpm test` | 4.886 von 4.887 Tests bestanden, Last 12 bis 17. Rot: „fails for every single broken rule“ in `tools/checks/check.test.ts`, Zeitgrenze von 180 s. Danach allein: beide Tests der Datei grün (78 s) |
+| Prüfwerkzeug für das Beispielprojekt, Schutzvorrichtungen | in diesem Lauf nicht gelaufen, weil `pnpm test` vorher endete; auf `3d6710e` sauber (4.796 Tests, dazu 52), auf `ff84634` über den Lauf bei GitHub |
+| `pnpm app:build`, `pnpm app:self-test` | SELF-TEST-OK |
+| `pnpm test:app` | 217 von 219 bestanden, Last bis 17. Rot: zwei Messungen in `graph-speed.test.ts`. Danach allein, bei Last 6: alle vier grün |
+| GitHub, Lauf 51098065199 | Linux und Windows grün; der Mac-Auftrag wurde ohne Rechner abgebrochen. Der Lauf auf dem letzten Commit steht in der Abschlussmeldung |
+
+**Runde 0:**
 
 Ausgeführt auf Commit `d3d5d4a`. `pnpm test:app` lief kurz vor dem Commit auf demselben Stand des Programms; danach änderte sich nur noch ein Suchausdruck in `object-table.test.tsx`.
 
@@ -222,3 +235,7 @@ Die Fragen 1 bis 3 der Runde 0 („Part of“, Vorschläge, Undo) sind entschied
 - 12:02 `1888093` Tests in jsdom, am Schaufenster und mit echtem Neustart.
 - 12:19 `d3d5d4a` voller Lauf am Schaufenster sauber (90 Tests), Bilder angesehen.
 - 12:26 voller Testlauf sauber, Gegenproben, Bericht vollständig.
+- 13:35 `39d643b` Runde 1, alles ohne AP10 und AP7b.
+- 14:05 `6ebedc4`, `3d6710e` AP10 hereingeholt, Punkte „Nach AP10“.
+- 14:38 `6db14c1` Befund von AP11 zu `⇥`; `1e8b901` Höhe eines Felds mit Etiketten hing am Zeiger, aufgefallen im Lauf bei GitHub.
+- 15:37 `ff84634` AP7b hereingeholt, Punkte „Nach AP7b“; danach der volle Durchlauf.
