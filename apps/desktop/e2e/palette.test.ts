@@ -232,6 +232,21 @@ describe('without a mouse', () => {
     await bench.box('Charger').waitFor();
   });
 
+  it('gives it back as well when the field in the top bar opens and closes it', async () => {
+    await open();
+    await bench.box('EL-005').focus();
+    const field = page()
+      .getByRole('banner')
+      .getByRole('button', { name: /Search or run a command/ });
+    await field.click();
+    await palette().waitFor();
+    await field.click();
+    await isClosed();
+    expect(
+      await page().evaluate(() => document.activeElement?.getAttribute('aria-label')),
+    ).toContain('EL-005');
+  });
+
   it('zooms to fit with the focus in the graph, also after a click on the field', async () => {
     await open();
     await bench.press('Meta+0');

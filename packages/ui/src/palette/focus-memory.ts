@@ -12,6 +12,8 @@ export interface FocusBefore {
 
 /** The button in the top bar that looks like a field. */
 const FIELD = '.command-field';
+export const isOnField = (target: EventTarget | null): boolean =>
+  target instanceof Element && target.closest(FIELD) !== null;
 const TOP_BAR = '[data-zone="top-bar"]';
 
 /** From the element outwards: what it lies in can still be there when it has gone. */
@@ -42,8 +44,7 @@ export function useFocusMemory(): () => FocusBefore {
 
   useEffect(() => {
     const onPointerDown = ({ target }: Event) => {
-      const isOnField = target instanceof Element && target.closest(FIELD) !== null;
-      pressedFrom.current = isOnField ? (document.activeElement ?? undefined) : undefined;
+      pressedFrom.current = isOnField(target) ? (document.activeElement ?? undefined) : undefined;
     };
     const onKeyDown = () => {
       pressedFrom.current = undefined;

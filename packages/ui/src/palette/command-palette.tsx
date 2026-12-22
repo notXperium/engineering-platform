@@ -25,7 +25,7 @@ import type { App } from '../state/app.ts';
 import { useAction, useApp, useAppState } from '../state/context.ts';
 import type { Session } from '../state/session.ts';
 import { CommandList, type ListGroup } from './command-list.tsx';
-import { useFocusMemory, type FocusBefore } from './focus-memory.ts';
+import { isOnField, useFocusMemory, type FocusBefore } from './focus-memory.ts';
 import {
   commandEntries,
   createEntries,
@@ -48,6 +48,8 @@ export function CommandPalette() {
   useAction('go.search', {
     run: () => {
       if (!isOpen) setBefore(focusNow());
+      // It was opened again before what was picked could run.
+      picked.current = undefined;
       setIsOpen(!isOpen);
     },
   });
@@ -71,26 +73,22 @@ export function CommandPalette() {
             }}
             onCloseAutoFocus={(event) => {
               event.preventDefault();
-              // A click elsewhere, or a shortcut, has already moved the focus.
+              // A click elsewhere, or a shortcut, has already moved the focus. The
+              // field in the top bar only took it to close the palette.
               const { activeElement } = document;
               const isFree = !activeElement || activeElement === document.body;
-              if (isFree || content.current?.contains(activeElement)) before?.giveBack();
+              const isHere = content.current?.contains(activeElement) ?? false;
+              if (isFree || isHere || isOnField(activeElement)) before?.giveBack();
               const run = picked.current;
               picked.current = undefined;
               if (run) window.setTimeout(run);
             }}
             onPointerDownOutside={(event) => {
-              const { target } = event;
               // The field in the top bar closes it by itself.
-              if (target instanceof Element && target.closest('.command-field')) {
-                event.preventDefault();
-              }
+              if (isOnField(event.target)) event.preventDefault();
             }}
             onFocusOutside={(event) => {
-              const { target } = event;
-              if (target instanceof Element && target.closest('.command-field')) {
-                event.preventDefault();
-              }
+              if (isOnField(event.target)) event.preventDefault();
             }}
           >
             <Radix.Title hidden>{actionTexts['go.search']}</Radix.Title>
