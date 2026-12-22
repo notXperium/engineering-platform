@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 22.12.2026, 23:08 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 22.12.2026, 23:09 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -377,4 +377,6 @@ Sitzung: Modell Fable 5.2 (`claude-fable-5-2`), Denkstufe `xhigh`, Modus „Auto
 | Electron 46 nachziehen; die Kennung der Anwendung (`appId`) ist noch der Platzhalter `com.example.platform` (L-45) | Electron 46 ist noch Beta (geplant für den 05.01.2027); die Kennung hängt am endgültigen Namen. Wichtig vor der ersten Version, die Nutzer dauerhaft behalten: Ändert sich die Kennung später, behandeln Mac und Windows die Anwendung als eine andere | Electron: v0.1b; Kennung: sobald der Nutzer den Namen festlegt, spätestens vor dem automatischen Update |
 | Suche: Liegt die Fundstelle spät in einem langen Titel (über rund 55 Zeichen), ist im Treffer nichts Hervorgehobenes zu sehen; der Titel wird gekürzt (8.8). Bei einer Fundstelle in der Beschreibung ist sie immer zu sehen (Nachprüfung AP11) | Das Design sagt nur „der Titel wird gekürzt“ | Prüfliste: dem Nutzer zeigen; sonst v0.1b |
 | Der Grenztest „`ui` nennt kein Modul, keinen Typ, kein Feld beim Namen“ (`packages/ui/src/inspector/boundaries.test.ts`) arbeitet am Text der Dateien: Einen Feldnamen als Konstante oder über `Object.entries` sieht er nicht (Nachprüfung AP11, Runde 2) | Dicht wäre nur eine Regel am Syntaxbaum in `pnpm check` (geschützte Stelle) | v0.1b: mit dem ersten Paket, das an `tools/checks` arbeitet, entscheiden |
+| Steht „Close without saving?“ da und gelingt das Speichern doch noch, verschwindet die Rückfrage, und die Anwendung endet von selbst, mit allem gespeichert (AP7b, Runde 3) | Steht in keinem Muster; nach dem Speichern hat der Dienst die Projekte geschlossen | Prüfliste: dem Nutzer nennen |
+| Abgeleitet in AP11, der Nutzer sieht es: Liegt die Fundstelle nur in der Beschreibung, steht hinter dem Titel ein Ausschnitt daraus (als roher Text samt Markdown-Zeichen); passende Befehle stehen über den Objekten; „Derive requirement“ legt „New requirement“ an und öffnet den Titel; `⌘N`, „New requirement“ und „New note“ gelten überall und öffnen notfalls die Tabelle des Typs; im Kontextmenü steht „Delete“ immer zuletzt (L-46); Einträge aus Untermenüs heißen in der Palette „Theme: Dark“ (L-47); in der Objektauswahl mit „None“ ist anfangs nichts markiert (L-44) | Das Design sagt dazu nichts Genaues oder zweierlei | Prüfliste: dem Nutzer zeigen |
 | Punkte späterer Stufen | Stehen in `docs/plan/stufe-0/abschluss.md`, „Offen geblieben“ | v0.1b, v0.1c |
