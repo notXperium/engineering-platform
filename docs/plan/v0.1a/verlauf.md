@@ -202,3 +202,13 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 16:20 AP8: Runde 1 fertig gemeldet (`4c12341`; Lauf 51103111781 auf allen drei Systemen grün, abgefragt; Bau-Agent insgesamt 883.164 Tokens); Eingangskontrolle gestartet
 - 22.12. 16:45 AP8: Eingangskontrolle Runde 1 bei Last 16 bis 18: nur Zeitgrenzen gerissen (drei Tests, zwei Messungen); die Dateien laufen allein nach, sobald der Rechner ruhig ist; Nachprüfung angefordert
 - 22.12. 16:55 AP8: die drei Dateien, die unter Last an Zeitgrenzen scheiterten, allein auf `4c12341` bestanden (62 und 4 Tests); Eingangskontrolle damit bestanden
+- 22.12. 16:59 AP8: Nachprüfung „bestanden mit Auflagen“ (kein „muss“; Prüf-Agent insgesamt 425.753 Tokens); L-44
+- 22.12. 17:01 AP8 zusammengeführt (`3d466d0`); 12 von 14 Paketen fertig; AP11 holt den Stufen-Zweig
+- 22.12. 17:07 AP7b: Runde 2 gemeldet (`a0fc48f`; Mac ohne Rechner); holt den Stufen-Zweig mit AP8, dann der volle Lauf auf dem neuen Stand
+- 22.12. 17:11 Verbrauch bei GitHub: 302 Läufe, 70,07 US-Dollar zu Privatpreisen, berechnet 0; Messwerte für AP8 eingetragen; vierte Zusammenfassung des Gesprächs vermerkt
+- 22.12. 17:22 Stufen-Zweig mit AP8 geprüft (`3d466d0`: 4.887 Tests sauber; an der Anwendung 217 von 219, der Messtest des Graphen scheitert bei Last 11 und läuft allein nach)
+- 22.12. 17:26 Messtest des Graphen allein auf dem Stufen-Zweig `3d466d0`: bestanden; Stufen-Zweig mit AP8 ganz geprüft
+- 22.12. 18:12 AP11 fertig gemeldet (`c870206`; Lauf 51125710479 auf allen drei Systemen grün, abgefragt; Bau-Agent insgesamt 802.862 Tokens); Eingangskontrolle gestartet; Prüf-Agent gestartet (18:13)
+- 22.12. 18:21 AP7b Runde 2: unter Windows zweimal rot an einem Test von AP7a (Farbschema binnen 1 s); der Bau-Agent sucht die Ursache
+- 22.12. 18:32 AP11: Eingangskontrolle bestanden (4.958 Tests, 337 an der Anwendung); Gegenprobe zu „Copy key“ bemerkt
+- 22.12. 18:40 AP11: Prüfbericht „nicht bestanden“ (2 muss, 7 sollte; Prüf-Agent 315.273 Tokens, 24,2 Minuten); Runde 1 beauftragt; L-46, L-47; `03-module.md` nachgetragen
