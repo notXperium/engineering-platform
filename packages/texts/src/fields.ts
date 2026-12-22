@@ -30,6 +30,8 @@ export const fieldTexts = {
     'props.metrics.mass': 'Mass',
     'props.metrics.power': 'Power',
     'props.metrics.cost': 'Cost',
+    /** The switch below the field of a metric */
+    'props.metrics.basis': 'Total value',
   },
   function: {},
   interface: {
@@ -101,7 +103,11 @@ const disciplines = {
 
 /** The values of each field that offers a choice, by type and path. */
 export const choiceTexts = {
-  element: { 'props.disciplines': disciplines },
+  element: {
+    'props.disciplines': disciplines,
+    /** The label behind the value */
+    'props.metrics.basis': { total: 'Total' },
+  },
   interface: {
     'props.kind': {
       data: 'Data',

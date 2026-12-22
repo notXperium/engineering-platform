@@ -53,6 +53,8 @@ const whatFits = (params: TextParams): string => {
 const invalidId = 'The ID is not valid.';
 const rootStays = 'The root element can’t be deleted.';
 const noSuchObject = 'The object does not exist.';
+const notOpen = 'The project is no longer open. Open it again.';
+const unexpected = `${appName} ran into an unexpected error.`;
 
 export const errorTexts = {
   'error.open-project.missing-file': ({ file }) =>
@@ -150,5 +152,27 @@ export const errorTexts = {
   'error.conflict.record-exists': ({ link }) =>
     `The ${link === undefined ? 'object' : 'link'} exists already.`,
 
-  'error.internal': `${appName} ran into an unexpected error.`,
+  'error.internal': unexpected,
+
+  // The service and its protocol
+  'error.not-found.method': ({ method }) => `The request ${quoted(method)} does not exist.`,
+  'error.not-found.session': notOpen,
+  'error.conflict.outdated': 'The project was changed in the meantime. Try again.',
+  'error.internal.connection-closed': `The background service has stopped. Start ${appName} again.`,
+
+  // The files of the project
+  'error.store.disk-failed':
+    'The project files could not be read or written. Check that the disk is not full and that no other program uses them.',
+  'error.store.migration-failed':
+    'The update to the new format version failed. Nothing was changed.',
+  'error.store.duplicate-project':
+    'Another folder holds the same project. Only the project in that folder can be opened.',
+  'error.store.unknown-project': 'The project was not found on this computer.',
+  'error.store.unknown-backup': 'The backup was not found. Choose another one.',
+  'error.store.project-in-use': `This project is already open in another window of ${appName}.`,
+  'error.store.project-not-open': notOpen,
+  'error.store.changed-outside': `This project was changed outside ${appName}. Nothing was written.`,
+  'error.store.invalid-name': 'The name of a file or a setting is not valid.',
+  'error.store.project-exists': 'This project already exists on this computer.',
+  'error.store.unexpected': unexpected,
 } as const satisfies Texts;

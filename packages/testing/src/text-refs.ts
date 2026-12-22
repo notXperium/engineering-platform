@@ -1,4 +1,4 @@
-// Every reference to a text that the core and the modules can give, each with
+// Every reference to a text that the core, the modules and the service can give, each with
 // parameters as they occur. The tests of "texts" hold the collection against
 // it, those of "host" the modules. The lists of the core are complete, or this
 // file does not compile.
@@ -123,6 +123,25 @@ export const textRefs: readonly TextRef[] = [
   }),
   ...group('error.conflict', conflict),
   { key: 'error.internal' },
+  // The service and its protocol (AP6), and the store (AP5). Nothing compares
+  // these with the code yet; AP6b does, where all of them come together.
+  { key: 'error.not-found.method', params: { method: 'gadgets.list' } },
+  { key: 'error.not-found.session' },
+  { key: 'error.conflict.outdated' },
+  { key: 'error.internal.connection-closed' },
+  ...group('error.store', {
+    'disk-failed': { system: 'ENOSPC' },
+    'migration-failed': { backup: '2026-12-22T080000Z-migration' },
+    'duplicate-project': {},
+    'unknown-project': {},
+    'unknown-backup': {},
+    'project-in-use': {},
+    'project-not-open': {},
+    'changed-outside': {},
+    'invalid-name': {},
+    'project-exists': {},
+    unexpected: {},
+  }),
   ...group('command.project', { rename: {}, update: {}, 'set-modules': {} }),
   ...group('command.object', {
     create: { type: 'requirement' },

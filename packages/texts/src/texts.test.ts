@@ -21,11 +21,24 @@ import {
 const { types, relations, metrics } = referenceSchema;
 type PropDef = (typeof types)[number]['props'][string];
 
+/** What a value with a unit consists of (01-datenschema.md, section 7.8). */
+const partsOfQuantity: Readonly<Record<string, PropDef>> = {
+  unit: { type: 'string', required: true },
+  value: { type: 'number', required: true },
+  basis: { type: 'enum', values: ['total'] },
+};
+
 /** All fields below this one, with the texts of a list or a map at its own path. */
 function pathsOf(path: string, def: PropDef): readonly (readonly [string, PropDef])[] {
   if (def.type === 'list') return [[path, def], ...pathsOf(path, def.of).slice(1), [path, def.of]];
   if (def.type === 'map' && def.keys === 'metric') {
-    return [[path, def], ...metrics.map(({ id }) => [`${path}.${id}`, def.of] as const)];
+    // The parts are the same for all metrics, so the path leaves the metric out.
+    const parts = def.of.type === 'quantity' ? Object.entries(partsOfQuantity) : [];
+    return [
+      [path, def],
+      ...metrics.map(({ id }) => [`${path}.${id}`, def.of] as const),
+      ...parts.map(([name, part]) => [`${path}.${name}`, part] as const),
+    ];
   }
   if (def.type === 'map') return [[path, def], ...pathsOf(path, def.of).slice(1)];
   const fields = def.type === 'object' ? Object.entries(def.fields) : [];
@@ -41,6 +54,9 @@ const sorted = (names: Iterable<string>): readonly string[] => [...new Set(names
 const withoutOwnName = [
   'props.columns.field',
   'props.columns.width',
+  // The number and its unit stand in the field of the metric.
+  'props.metrics.unit',
+  'props.metrics.value',
   'props.nodes.collapsed',
   'props.nodes.h',
   'props.nodes.w',
@@ -153,7 +169,7 @@ describe('texts that the service refers to', () => {
   });
 });
 
-// Word for word from docs/design.md, sections 15.3, 15.4 and 17.6.
+// Word for word from docs/design.md, sections 15.3 and 15.4; the names and the commands stand in approved-names.test.ts.
 describe('approved texts', () => {
   it.each([
     [
@@ -220,14 +236,11 @@ describe('approved texts', () => {
       { file: 'project.json' },
       'The project file is not valid JSON.',
     ],
-    ['command.object.create', { type: 'function' }, 'Create function'],
-    ['command.object.rename', { type: 'element' }, 'Rename element'],
-    ['command.object.delete', { type: 'element', count: 1 }, 'Delete element'],
-    ['command.object.delete', { type: 'requirement', count: 3 }, 'Delete 3 requirements'],
-    ['command.object.delete', { type: 'object', count: 3 }, 'Delete 3 objects'],
-    ['command.link.delete', { count: 1 }, 'Delete link'],
-    ['command.link.delete', { count: 3 }, 'Delete 3 links'],
-    ['command.batch', { count: 3 }, 'Several changes'],
+    [
+      'error.store.project-in-use',
+      {},
+      `This project is already open in another window of ${appName}.`,
+    ],
   ])('%s %j', (key, params, text) => {
     expect(messageText({ key, params })).toBe(text);
   });
@@ -242,6 +255,13 @@ describe('approved texts', () => {
 });
 
 describe('texts that depend on what they are about', () => {
+  it('does not show the answer of the system or the name of a backup', () => {
+    const disk = { key: 'error.store.disk-failed', params: { system: 'ENOSPC' } };
+    expect(messageText(disk)).not.toContain('ENOSPC');
+    const migration = { key: 'error.store.migration-failed', params: { backup: '20261222' } };
+    expect(messageText(migration)).not.toContain('20261222');
+  });
+
   it('does not ask to replace what no command can change', () => {
     const ref = { key: 'finding.faulty-field', params: { field: 'key' } };
     const text = 'The field “Key” has a value that does not fit. It is kept unchanged.';

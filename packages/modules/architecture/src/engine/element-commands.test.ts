@@ -301,6 +301,15 @@ describe('element.delete', () => {
     expect(() => id('IF-012')).toThrow();
   });
 
+  it('lifts to the parent of the deleted element, also further down', () => {
+    // Device, mainboard, ESP32 module, faceplate, display: one inside the other.
+    bench.run('element.move', { id: id('EL-013'), parent: id('EL-003') });
+    bench.run('element.delete', { id: id('EL-013'), children: 'lift' });
+    expect(parentOf('EL-014')).toBe('EL-003');
+    expect(parentOf('EL-015')).toBe('EL-003');
+    expect(parentOf('EL-003')).toBe('EL-002');
+  });
+
   it('leaves the elements inside unplaced if there is no level above', () => {
     bench.run('element.move', { id: id('EL-013'), parent: null });
     const { result } = bench.run('element.delete', { id: id('EL-013'), children: 'lift' });
