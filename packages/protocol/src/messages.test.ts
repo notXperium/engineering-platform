@@ -141,6 +141,24 @@ describe('a request', () => {
     });
   });
 
+  it('names the phase that the core would not take', () => {
+    const phases = [
+      { id: 'concept', title: 'Concept' },
+      { id: 'Not valid', title: 'X' },
+      { id: 'concept', title: 'Again' },
+    ];
+    const params = { title: 'Lamp', viewTitle: 'Graph', phases };
+    expect(checkRequest(request('projects.create', params))).toMatchObject({
+      error: {
+        code: 'invalid-input',
+        issues: [
+          { path: 'phases.1.id', code: 'wrong-value' },
+          { path: 'phases.2.id', code: 'wrong-value' },
+        ],
+      },
+    });
+  });
+
   it('names the place of something that is no JSON', () => {
     const input = { patch: { props: [{ size: Number.NaN }] } };
     const command = { name: 'object.update', input };

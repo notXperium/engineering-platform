@@ -8,6 +8,8 @@ import {
   FORMAT_VERSION,
   formatKey,
   LINKS_FILE,
+  objectViolations,
+  projectViolations,
   readFormatVersion,
   readProject,
   ROOT_TYPE,
@@ -110,12 +112,16 @@ function countObjects(files: ProjectFiles): number {
     .reduce((sum, [, text]) => sum + text.split('\n').filter((line) => line.trim()).length, 0);
 }
 
-/** A new project: the root element with the title of the project, and a first graph view. */
+/**
+ * A new project: the root element with the title of the project, and a first
+ * graph view. If the core would have something to say about it from the start,
+ * this gives the field of the input that is to blame instead.
+ */
 export function newProject(
   { title, description, modules, viewTitle, phases }: MethodMap['projects.create']['params'],
   schema: Schema,
   ids: IdSource,
-): StandInProject {
+): StandInProject | { readonly wrongField: string } {
   const root = ids.next();
   const prefix = schemaIndex(schema).types.get(ROOT_TYPE)?.keyPrefix;
   const graph = createGraph({
@@ -140,5 +146,9 @@ export function newProject(
       { id: ids.next(), type: 'view', title: viewTitle, props: { kind: 'graph' } },
     ],
   });
+  const [inProject] = projectViolations(graph.project);
+  if (inProject) return { wrongField: inProject.path.join('.') };
+  const wrong = graph.objects().find((object) => objectViolations(graph, object).length > 0);
+  if (wrong) return { wrongField: wrong.id === root ? 'title' : 'viewTitle' };
   return { files: writeProject(graph) };
 }

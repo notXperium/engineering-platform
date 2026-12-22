@@ -1,6 +1,6 @@
 import type { CommandError, TopicMap } from '@platform/protocol';
 import { createChannelPair, createStandInService } from '@platform/testing';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createServiceClient } from './service-client.ts';
 
 const info = {
@@ -161,6 +161,45 @@ describe('a listener that throws', () => {
     throw new Error('listener broke');
   };
   const cause = new Error('listener broke');
+  /** From now on, collects what would be thrown in a step of its own, where the window reports it. */
+  const catchLeftovers = () => {
+    const tasks: (() => void)[] = [];
+    vi.spyOn(globalThis, 'queueMicrotask').mockImplementation((task) => tasks.push(task));
+    return tasks;
+  };
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('is never overlooked: without anybody to report to, the cause goes to the window', async () => {
+    const { client: channel, service } = createChannelPair();
+    const client = createServiceClient(channel);
+    const seen: unknown[] = [];
+    client.on('session.saved', broken);
+    client.on('session.saved', (payload) => seen.push(payload));
+    const payload = { sessionId: 's', rev: 1 };
+    service.send({ v: 1, kind: 'event', topic: 'session.saved', payload });
+    const leftovers = catchLeftovers();
+    await Promise.resolve();
+    expect(seen).toEqual([payload]);
+    expect(leftovers).toHaveLength(1);
+    expect(leftovers[0]).toThrow(cause);
+  });
+
+  it('is not overlooked either if it was to report the errors of others', async () => {
+    const { client: channel, service } = createChannelPair();
+    const client = createServiceClient(channel);
+    const causes: unknown[] = [];
+    client.onUnreadable(broken);
+    client.onListenerError(broken);
+    client.onListenerError((thrown) => causes.push(thrown));
+    service.send('x');
+    const leftovers = catchLeftovers();
+    await Promise.resolve();
+    expect(causes).toEqual([cause]);
+    expect(leftovers).toHaveLength(1);
+    expect(leftovers[0]).toThrow(cause);
+  });
 
   it('keeps no event from the others, and is reported', async () => {
     const { client: channel, service } = createChannelPair();
@@ -169,8 +208,9 @@ describe('a listener that throws', () => {
     const causes: unknown[] = [];
     client.on('session.saved', broken);
     client.on('session.saved', (payload) => seen.push(payload));
-    client.onListenerError(broken);
+    const others: unknown[] = [];
     const stop = client.onListenerError((thrown) => causes.push(thrown));
+    client.onListenerError((thrown) => others.push(thrown));
     const payload = { sessionId: 's', rev: 1 };
     const event = { v: 1, kind: 'event', topic: 'session.saved', payload };
     service.send(event);
@@ -182,6 +222,7 @@ describe('a listener that throws', () => {
     await Promise.resolve();
     expect(seen).toEqual([payload, payload]);
     expect(causes).toEqual([cause]);
+    expect(others).toEqual([cause, cause]);
   });
 
   it('does the same when it listens for what cannot be read', async () => {

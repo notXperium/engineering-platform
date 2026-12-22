@@ -1,7 +1,8 @@
 // All calls from the user interface to the service (02-befehle.md, section 8).
 // This list is the only place that describes a call; the types follow from it.
 
-import { z } from '@platform/core/model';
+import { projectViolations, z } from '@platform/core/model';
+import { ABOUT_VALUE } from './check.ts';
 import { change, commandIssues, finding, id, json, rev, snapshot, textRef } from './forms.ts';
 
 /** A call without input or without result carries null. */
@@ -83,8 +84,24 @@ const command = z.strictObject({ name: z.string().min(1), input: json });
 /** A plain name, never a path: the setting becomes a file in the folder "local". */
 const settingKey = z.string().regex(/^[a-z0-9-]{1,64}$/i);
 
+/** At least one, each with an identifier of its own, and as the core wants them in a project. */
+const phases = z
+  .array(z.strictObject({ id: z.string().min(1), title: z.string().min(1) }))
+  .min(1)
+  .superRefine((given, context) => {
+    const wrong = projectViolations({ formatVersion: 1, id: '', root: '', phases: given })
+      .filter(({ path }) => path[0] === 'phases')
+      .map(({ path }) => path.slice(1));
+    const ids = given.map((phase) => phase.id);
+    const repeated = ids.flatMap((id, index) => (ids.indexOf(id) < index ? [[index, 'id']] : []));
+    for (const path of [...wrong, ...repeated]) {
+      context.addIssue({ code: 'custom', path, params: ABOUT_VALUE });
+    }
+  })
+  .readonly();
+
 /** Name of a data file as in a finding, "elements.jsonl", never a path. */
-const dataFile = z.string().regex(/^[^/\\:]+\.jsonl$/);
+const dataFile = z.string().regex(/^[^/\\:\u0000-\u001f]+\.jsonl$/);
 
 /** The rules for input and result of every call. Both ends use them. */
 export const methods = {
@@ -109,10 +126,7 @@ export const methods = {
       /** Title of the first view. The service makes up no texts. */
       viewTitle: z.string().min(1),
       /** In their order, with their names. */
-      phases: z
-        .array(z.strictObject({ id: z.string().min(1), title: z.string().min(1) }))
-        .min(1)
-        .readonly(),
+      phases,
     }),
     result: z.strictObject({ projectId }),
   },

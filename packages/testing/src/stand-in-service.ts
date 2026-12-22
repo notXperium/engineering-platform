@@ -184,7 +184,9 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
     'projects.list': () =>
       ok([...projects.values()].map((project) => describeProject(project, schema))),
     'projects.create': (init) => {
-      const project = keepProject(newProject(init, schema, ids), projects.size + 1);
+      const made = newProject(init, schema, ids);
+      if ('wrongField' in made) return wrongInput(made.wrongField);
+      const project = keepProject(made, projects.size + 1);
       projects.set(project.id, project);
       return ok({ projectId: project.id });
     },
@@ -328,6 +330,16 @@ function ok<Result>(result: Result): { readonly ok: true; readonly result: Resul
 
 function refuse(code: CommandError['code'], message: CommandError['message']): Refusal {
   return { ok: false, error: { code, message } };
+}
+
+/** The form that "protocol" gives to a wrong input. */
+function wrongInput(path: string): Refusal {
+  const code = 'wrong-value';
+  const message = { key: `error.invalid-input.${code}`, params: { field: path } };
+  return {
+    ok: false,
+    error: { code: 'invalid-input', message, issues: [{ path, code, message }] },
+  };
 }
 
 function snapshotOf(state: ModelState): Snapshot {

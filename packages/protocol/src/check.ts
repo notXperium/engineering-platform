@@ -34,6 +34,9 @@ function inputIssue(code: InputCode, path: FieldPath): CommandIssue {
 /** Marks the rule for an identifier, so that a wrong one can be named as such. */
 export const EXPECTS_ID = { expected: 'id' } as const;
 
+/** Marks a rule about what a value says. Its type is right already. */
+export const ABOUT_VALUE = { expected: 'value' } as const;
+
 function issuesOf(issue: z.core.$ZodIssue, value: unknown): CommandIssue[] {
   const path = issue.path.map((step) => (typeof step === 'number' ? step : String(step)));
   if (issue.code === 'unrecognized_keys') {
@@ -43,7 +46,9 @@ function issuesOf(issue: z.core.$ZodIssue, value: unknown): CommandIssue[] {
   if (issue.code === 'custom' && issue.params?.['expected'] === EXPECTS_ID.expected) {
     return [inputIssue('invalid-id', path)];
   }
-  const isWrongType = issue.code === 'invalid_type' || issue.code === 'custom';
+  const isAboutValue =
+    issue.code === 'custom' && issue.params?.['expected'] === ABOUT_VALUE.expected;
+  const isWrongType = issue.code === 'invalid_type' || (issue.code === 'custom' && !isAboutValue);
   return [inputIssue(isWrongType ? 'wrong-type' : 'wrong-value', path)];
 }
 

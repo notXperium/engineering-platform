@@ -25,6 +25,7 @@ export interface ServiceClient {
   /**
    * A listener has thrown this. The others got the event all the same, but
    * whatever the listener keeps, such as the copy of the model, may be old.
+   * Without anybody here, the window reports it like any uncaught error.
    */
   onListenerError(listener: (cause: unknown) => void): () => void;
 }
@@ -65,16 +66,12 @@ export function createServiceClient(channel: Channel): ServiceClient {
     return call !== undefined;
   };
 
-  /** Tells every listener, whatever the others do. Nothing gets out into the channel. */
   const tell = <Value>(those: Iterable<Listener<Value>>, value: Value): void => {
-    for (const listener of [...those]) {
-      try {
-        listener(value);
-      } catch (cause) {
-        // One that listens for errors and throws itself would be told without end.
-        if (those !== listenerErrors) tell(listenerErrors, cause);
-      }
-    }
+    tellAll(those, value, (cause) => {
+      if (listenerErrors.size === 0) leaveToWindow(cause);
+      // One that listens for errors and throws itself would be told without end.
+      else tellAll(listenerErrors, cause, leaveToWindow);
+    });
   };
 
   channel.onMessage((received) => {
@@ -141,6 +138,28 @@ export function createServiceClient(channel: Channel): ServiceClient {
     onUnreadable: (listener) => listen(unreadable, listener),
     onListenerError: (listener) => listen(listenerErrors, listener),
   };
+}
+
+/** Tells every listener, whatever the others do. Nothing gets out into the channel. */
+function tellAll<Value>(
+  those: Iterable<Listener<Value>>,
+  value: Value,
+  onError: Listener<unknown>,
+): void {
+  for (const listener of [...those]) {
+    try {
+      listener(value);
+    } catch (cause) {
+      onError(cause);
+    }
+  }
+}
+
+/** Throws in a step of its own: nobody overlooks it, and nothing here is disturbed. */
+function leaveToWindow(cause: unknown): void {
+  queueMicrotask(() => {
+    throw cause;
+  });
 }
 
 function listen<Value>(those: Set<Listener<Value>>, listener: Listener<Value>): () => void {

@@ -527,6 +527,22 @@ describe('the projects', () => {
     expect(result).toMatchObject({ key: 'EL-002' });
   });
 
+  it.each([
+    ['title', { title: ' Lamp' }],
+    ['title', { title: 'L'.repeat(201) }],
+    ['viewTitle', { viewTitle: 'two\nlines' }],
+    ['phases.0.id', { phases: [{ id: 'Not valid', title: 'A' }] }],
+  ])('do not start with a mistake: %s', async (path, wrong) => {
+    const client = new Client();
+    const init = { title: 'Lamp', viewTitle: 'Graph', phases: [{ id: 'a', title: 'A' }] };
+    expect(await client.refusal('projects.create', { ...init, ...wrong })).toMatchObject({
+      code: 'invalid-input',
+      message: { key: 'error.invalid-input.wrong-value', params: { field: path } },
+      issues: [{ path, code: 'wrong-value' }],
+    });
+    expect(await client.get('projects.list', null)).toEqual([]);
+  });
+
   it('are in the list with their backups, also those that cannot be opened', async () => {
     const files = loadSampleProject();
     const client = new Client({

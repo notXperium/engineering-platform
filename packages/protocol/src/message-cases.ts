@@ -388,9 +388,22 @@ export const methodCases: Readonly<Record<Method, { params: Cases; result: Cases
           form({}, { hidden: ['a'], enabled: [] }),
         ),
         'phases',
-        { ...listOf(phase), valid: [phase.valid] },
+        { ...listOf(phase), valid: [[phase.valid[0], { id: 'phase-2', title: 'Ä & B' }]] },
       ),
       ['no phases', { phases: [] }],
+      ...['Concept', 'not valid', 'a--b', '-a', 'ä'].map(
+        (id) => [`the phase "${id}"`, { phases: [{ id, title: 'Concept' }] }] as const,
+      ),
+      ['a phase with a title of two lines', { phases: [{ id: 'a', title: 'A\nB' }] }],
+      [
+        'the same phase twice',
+        {
+          phases: [
+            { id: 'a', title: 'A' },
+            { id: 'a', title: 'B' },
+          ],
+        },
+      ],
       ['no title', { title: '' }],
       ['no title for the view', { viewTitle: '' }],
     ),
@@ -413,9 +426,17 @@ export const methodCases: Readonly<Record<Method, { params: Cases; result: Cases
   'projects.reveal': {
     params: refusing(
       form({ projectId: a }, { file: 'elements.jsonl' }),
-      ...['', 'project', '../x.jsonl', 'data/elements.jsonl', 'C:\\x.jsonl', 'C:x.jsonl'].map(
-        (file) => [`the file "${file}"`, { file }] as const,
-      ),
+      ...[
+        '',
+        'project',
+        '../x.jsonl',
+        'data/elements.jsonl',
+        'C:\\x.jsonl',
+        'C:x.jsonl',
+        'a\u0000.jsonl',
+        'a\nb.jsonl',
+        'a\u001f.jsonl',
+      ].map((file) => [`the file ${JSON.stringify(file)}`, { file }] as const),
     ),
     result: nothing,
   },
