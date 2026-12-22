@@ -224,3 +224,78 @@ Die vollen Läufe habe ich nicht wiederholt. Ausgeführt habe ich die gebaute An
 - `pnpm check`, `pnpm test` und der volle `pnpm test:app` auf `844dca4` nicht wiederholt (die Leitung hat sie).
 - Ob das Fenster nach einem gescheiterten Beenden wirklich nach vorn kommt, wenn es minimiert ist: nur der Test mit nachgestelltem Fenster.
 - Windows nur über das Protokoll des Laufs.
+
+---
+
+# Nachtrag zur Prüfung AP7b, Runde 2
+
+Abgelegt von der leitenden Sitzung am 22.12.2026, im Wortlaut des Prüf-Agenten (insgesamt 397.786 Tokens). Entscheidung der Leitung: Runde 3 mit M4 (beide Fälle) und der Schwäche im Test der Zuordnung (`ap07b-auftrag.md`, „Korrektur, Runde 3“). Die zwei Testfälle in `packages/protocol/src/message-cases.ts` sind bestätigt. Runde 3 ist die dritte und letzte Korrekturrunde an AP7b; besteht sie nicht, fragt die Leitung den Nutzer.
+
+| | |
+| --- | --- |
+| Geprüfter Commit | `21c887e` im Zweig `ap/v0.1a/07b-projekte` |
+| Verglichen mit | Stufen-Zweig bei `02439d0` (gemeinsamer Vorfahr; `3d466d0` ist es nicht, siehe Punkt 6) |
+| Modell | Fable 5.2 (`claude-fable-5-2`) |
+| Rohdaten | `/tmp/claude-0/s/369326977726/scratchpad/pruef-ap07b/` (`r2-mac-scratch.log`, `r2-ci-mac.log`, `r2-ci-linux.log`, `r2-zz-open.log`, `gp-r2-*.log`) |
+
+## Urteil
+
+**Nicht bestanden.** N2, N3 und der Fehler mit den zwei Sitzungen sind sauber behoben, aber N1 hat am Mac einen neuen Fehler eingebaut: Ein hängendes Fenster verhindert dort wieder das Beenden, und auf einem zweiten Weg kann die Anwendung enden, ohne zu schreiben und ohne zu fragen. Der Mac-Auftrag im Lauf 51138688759 ist inzwischen fertig und **rot**, genau an dieser Stelle.
+
+Volle Läufe und einen Neubau habe ich nicht gemacht (Last klein gehalten). Ausgeführt: einzelne Testdateien, 12 Gegenproben, 6 eigene Probetests. Das Arbeitsverzeichnis ist sauber.
+
+## Befund M4, muss: `isAnswerOpen` hält am Mac das Fenster auch dann, wenn die Anwendung fertig geschrieben hat
+
+`/home/user/engineering-platform/.claude/worktrees/agent-a5008c3eb463bca92/apps/desktop/src/main/end-of-work.ts`, Zeilen 115 bis 120: Die Prüfung `if (isAnswerOpen) preventDefault` steht vor `state !== 'working'`. Am Mac bricht ein aufgehaltenes Fenster das ganze Beenden ab.
+
+- **A, am echten Mac belegt.** Die Seite hängt, der Nutzer beendet. Nach 5 Sekunden wird geschrieben, `app.quit()` folgt, das Fenster hält sich selbst fest, weil die Antwort nie kam. Die Anwendung endet nie, auch bei weiteren Versuchen nicht.
+  - Mac-Protokoll (`r2-ci-mac.log`): „× does not wait for a window that hangs, and has everything written", `ended` läuft nach 30 Sekunden ab; 226 von 227 Tests bestanden.
+  - Mein Probetest mit dem nachgestellten Electron aus `end-of-work.test.ts`: `hasEnded false`.
+  - Linux und Windows sind nicht betroffen.
+- **B, mit nachgestelltem Electron belegt (`r2-mac-scratch.log`).** Der Nutzer beendet, während das Schreiben scheitert, und liest „Close without saving?". Nach 5 Sekunden versucht der Hauptprozess zu schreiben; die Platte geht wieder, also `state = 'finished'`. Das Fenster hält das Beenden auf, der Zustand bleibt aber `finished`. Wählt der Nutzer „Cancel", arbeitet weiter und beendet später, endet die Anwendung sofort: Fenster nicht gefragt (0 Fragen), `finish()` nicht aufgerufen (0 Aufrufe). Getipptes und noch nicht Geschriebenes geht ohne Rückfrage verloren.
+- **Kleinste Behebung:** im `close` des Mac-Fensters zuerst `if (state === 'finished') return;`. Dann endet A, und B verhält sich wie unter Windows und Linux (Ende mit allem gespeichert).
+- **Tests dazu:** „but not for ever…" auch für den Mac (läuft bisher nur mit `beginAsking(false)`), und Fall B.
+
+## Je Punkt
+
+| Punkt | Urteil | Beleg |
+| --- | --- | --- |
+| 1 N1, roter Knopf | Verhalten wie verlangt, aber M4 | Siehe unten |
+| 2 N2, `isOpen` | behoben | Siehe unten |
+| 3 zwei Sitzungen | behoben, dicht | Siehe unten |
+| 4 N3 | behoben | Zwei Sätze, kein „Review"; ein geänderter Wortlaut scheitert in `packages/texts/src/projects.test.ts` |
+| 5 mit AP8 | erfüllt | Siehe unten |
+| 6 Tests, geschützte Dateien | sauber | Siehe unten |
+
+**Zu Punkt 1.**
+- `target` ist ein `enum` in `strictObject`, in beide Richtungen und auf beiden Seiten geprüft (ein freier Wert scheitert an „takes nothing else").
+- Die Oberfläche schreibt und fragt bei `window` nicht und schließt nicht unter einer offenen Rückfrage: drei Gegenproben bemerkt (`projects.test.tsx`, `end-of-work.test.ts`).
+- Der Mac-Test „the red button asks nothing, and a new window has the project with everything" lief zum ersten Mal und ist grün (3,4 s).
+- „Nicht bereit hält das Fenster jedes Mal" ist tragbar: Es kommt nur von einer abgelehnten Eingabe (`Esc` löst es), ein hängendes Fenster schließt nach 5 Sekunden, und Beenden bleibt möglich, sobald M4 behoben ist.
+- Kleine Schwäche im Test „hands each answer on to the question it belongs to" (`shell.test.ts`): Die Antworten kommen in der Reihenfolge der Fragen. Eine falsche Zuordnung „die älteste offene Frage" bleibt grün, „die jüngste" scheitert. Sollte: die Antworten in umgekehrter Reihenfolge geben.
+
+**Zu Punkt 2.**
+- Dokument und Code stimmen überein: `z.literal(true).exactOptional()`, das Feld fehlt sonst.
+- Geändert sind je eine Zeile in `host.ts` und `stand-in-projects.ts`, ein Fall in `service-contract.ts` und der eine Satz in `02-befehle.md`. Ohne die Zeile im Dienst scheitern der Fall und die Vergleiche mit dem Ersatz-Dienst.
+- **Außerhalb der Liste aus L-42:** `packages/protocol/src/message-cases.ts`, zwei Zeilen Testfälle (`isOpen: true` angenommen, `isOpen: false` abgelehnt). Harmlos und sinnvoll, aber nicht genannt; bitte bestätigen.
+- Das Fenster fragt den Dienst (`findOpen` in `packages/ui/src/state/app.ts`) und merkt sich nichts selbst. „Das zuletzt geöffnete" und das Aufnehmen sind gegengeprobt.
+
+**Zu Punkt 3.**
+- Ohne die Reihe scheitert „has one session, also if the user opens the project while the window takes it up".
+- Eigene Proben am Ersatz-Dienst (`r2-zz-open.log`): zwei verschiedene Projekte zugleich; ein Öffnen, das scheitert, gefolgt von einem zweiten; Schließen und Öffnen zugleich in beiden Reihenfolgen. Am Ende ist jedes Mal genau ein Projekt offen, im Fenster und im Dienst.
+- Am Code gelesen, nicht ausgeführt: `takeUp` prüft „kein Projekt offen" vor dem Einreihen. Öffnet der Nutzer in diesen Millisekunden ein anderes Projekt, wechselt das Fenster danach zu dem, das der Dienst hielt. Sehr selten, kein Verlust.
+
+**Zu Punkt 5.**
+- „a note that was only begun is there again in a new window" ist auf Linux grün (Protokoll des Laufs); auf dem Mac ist außer dem Hänge-Test alles grün.
+- Die Felder des Inspectors nutzen `FieldInput` und tragen das Merkmal dadurch von selbst; `notes-section.tsx` setzt es eigens. `inspector.test.tsx`, „stops at the end of an interface and at a long text as well", prüft, dass Schließen aufgehalten wird (AP8, gelesen).
+
+**Zu Punkt 6.**
+- Geschützte Dateien gegen `02439d0`: Unterschied leer.
+- In `docs/architecture/` stammt vom Bau-Agenten nur der Satz in `02-befehle.md`. `git diff 3d466d0 21c887e` zeigt zusätzlich den Absatz in `04-code-aufbau.md`, weil der erst mit `02439d0` (Leitung) in den Zweig kam.
+- Geänderte Tests: nur eigene aus AP7b. Die Erwartungen folgen dem neuen `target` und dem kürzeren Satz. `expect.poll` wartet jetzt 20 statt 1 Sekunde; das ist eine längere Wartezeit, keine schwächere Erwartung. Nichts entfernt.
+
+## Nicht geprüft
+
+- Fall B am echten Mac (nur nachgestellt; A ist am Mac belegt).
+- Die gebaute Anwendung auf `21c887e` habe ich hier nicht gebaut; für Linux und Windows stütze ich mich auf die Protokolle des Laufs.
+- Den Wortlaut von `04-code-aufbau.md` (Leitung) habe ich nicht gegen den Code geprüft.

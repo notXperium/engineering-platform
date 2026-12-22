@@ -148,3 +148,22 @@ Stand: 22.12.2026, nach der Nachprüfung der Runde 1 (`docs/plan/v0.1a/ap07b-pru
 | N3 | sollte | Der Satz nach `session.reloaded` mit `damaged-lines` hat höchstens zwei Sätze (`docs/design.md`, 17.1, Regel 7): „A damaged line is valid again and part of the project. Earlier steps can’t be undone.“ Der Verweis auf die Prüfleiste entfällt |
 
 Tests: N1 und N2 mit nachgestelltem Electron für den Mac und, soweit es sich nachstellen lässt, an der gebauten Anwendung (auf dem Mac-Rechner bei GitHub läuft `pnpm test:app` mit). Nenne im Bericht, was nur nachgestellt geprüft ist. Im Bericht oben ein Abschnitt „Runde 2“. Fertig bist du, wenn alles lokal sauber ist und der volle Lauf auf deinem letzten Commit auf Linux, Mac und Windows grün ist. Abschlussmeldung: höchstens 8 Zeilen.
+
+---
+
+## Korrektur, Runde 3 (22.12.2026)
+
+Anlass: der Nachtrag „Runde 2“ in `docs/plan/v0.1a/ap07b-pruefung.md` (Urteil „nicht bestanden“) und der rote Mac-Auftrag im Lauf 51138688759 auf `21c887e`. N2, N3 und der Fehler mit den zwei Sitzungen sind behoben. Das ist die dritte und letzte Korrekturrunde an diesem Arbeitspaket.
+
+| Befund | Was zu tun ist |
+| --- | --- |
+| M4 (muss), Fall A, am echten Mac belegt | Die Seite hängt, der Nutzer beendet: Nach der festen Wartezeit wird geschrieben, `app.quit()` folgt, aber das Fenster hält sich am Mac selbst fest, weil die Antwort nie kam (`apps/desktop/src/main/end-of-work.ts`, die Prüfung `isAnswerOpen` steht vor dem Zustand). Die Anwendung endet nie. Regel aus Runde 1: Ein hängendes Fenster verhindert das Beenden nie |
+| M4, Fall B, mit nachgestelltem Electron belegt | Der Nutzer beendet, während das Schreiben scheitert, und liest „Close without saving?“. Nach der Wartezeit gelingt das Schreiben doch (`finished`); das Fenster hält das Beenden auf, der Zustand bleibt `finished`. Wählt der Nutzer „Cancel“, arbeitet weiter und beendet später, endet die Anwendung sofort, ohne das Fenster zu fragen und ohne zu schreiben: Getipptes und noch nicht Geschriebenes geht ohne Rückfrage verloren. Regel: Jedes Beenden fragt das Fenster neu und schreibt neu; ein Zustand aus einem früheren Versuch gilt nie für den nächsten |
+| Tests | Für beide Fälle je ein Test mit dem nachgestellten Electron für den Mac, der vorher scheitert; „but not for ever…“ läuft auch für den Mac. Der Test an der gebauten Anwendung („does not wait for a window that hangs, and has everything written“) bleibt unverändert und muss am Mac bestehen |
+| Sollte | `apps/desktop/src/main/shell.test.ts`, „hands each answer on to the question it belongs to“: Die Antworten kommen in umgekehrter Reihenfolge der Fragen, damit eine falsche Zuordnung („die älteste offene Frage“) scheitert |
+
+Der Prüf-Agent nennt als kleinste Behebung für Fall A: im `close` des Mac-Fensters zuerst den Zustand prüfen. Nimm das nicht ungeprüft: Fall B zeigt, dass der Zustand selbst über einen Versuch hinaus stehen bleibt. Gehe die Zustände einmal ganz durch (Beenden bei hängendem Fenster; Beenden mit offener Rückfrage und „Cancel“; roter Knopf; roter Knopf, dann Beenden; Beenden, dann roter Knopf; zweimal Beenden kurz nacheinander) und schreibe im Bericht je Fall eine Zeile, was geschieht und welcher Test es zeigt.
+
+Die zwei Testfälle in `packages/protocol/src/message-cases.ts` sind bestätigt.
+
+Danach: `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` sauber; der volle Lauf bei GitHub auf deinem letzten Commit auf Linux, Mac und Windows grün (bekommt der Mac keinen Rechner, startet die Leitung den Auftrag neu). Im Bericht ein Abschnitt „Runde 3“. Abschlussmeldung: höchstens 10 Zeilen.

@@ -1,0 +1,107 @@
+# Prüfung AP11 Suche, Befehlspalette, Kontextmenü
+
+Abgelegt von der leitenden Sitzung am 22.12.2026, im Wortlaut des Prüf-Agenten (Kennung `aecda269e5d813a71`; 315.273 Tokens, 24,2 Minuten). Entscheidung der Leitung: Runde 1 mit den Befunden 1 bis 6, 8 und 9 (`ap11-auftrag.md`, „Korrektur, Runde 1“); Befund 7 trägt die Leitung in `03-module.md` nach; Befund 8 ist als L-46 entschieden („Delete“ bleibt der letzte Eintrag).
+
+| | |
+| --- | --- |
+| Geprüfter Commit | `c870206` im Zweig `ap/v0.1a/11-suche` (Code zuletzt in `c54a592`) |
+| Verglichen mit | `stufe-v0.1a` bei `3d466d0` |
+| Modell | Fable 5.2 (`claude-fable-5-2`); Denkstufe mir nicht bekannt |
+| Arbeitsverzeichnis | `/home/user/engineering-platform/.claude/worktrees/agent-aecda269e5d813a71` (am Ende `git status` leer, auf `c870206`) |
+| Belege | `/tmp/claude-0/s/369326977726/scratchpad/pruef-ap11/` |
+
+## 1. Urteil
+
+**Nicht bestanden.** Alles läuft, die Bilder gleichen dem Muster, und 20 von 22 Gegenproben werden bemerkt; „Copy key" lässt nur die Kennung durch. Zwei „muss", beide klein: `ui` nennt bei „Create" und „New …" Typen einzelner Module beim Namen (Architektur, 04, Abschnitt 3), und der Grenztest dazu bemerkt weder das noch eine zweite Schreibweise des alten Fehlers aus Umfang 7b.
+
+## 2. Abnahmepunkte
+
+| Nr. | Urteil | Test, der es belegt | Bemerkung |
+| --- | --- | --- | --- |
+| 1 Suche | erfüllt | `packages/ui/src/palette/command-palette.test.tsx`, Gruppe „the search"; `apps/desktop/e2e/search-real.test.ts` | Fundstellen unverändert genutzt. Eigene Probe am Fenster: Umlaute, Emoji, „e 😀 ü" stimmen. Befunde 4 und 5 |
+| 2 Palette ohne Maus | erfüllt | `apps/desktop/e2e/palette.test.ts`, „without a mouse" | selbst ausgeführt, 13 von 13 |
+| 3 Kontextmenü | erfüllt | `apps/desktop/e2e/context-menu.test.ts` (19 Tests) | Graph, Tabelle, Baum, Inspector, Prüfleiste, Treffer; Zeiger, `⇧F10`, Menü-Taste |
+| S4 Bilder, Maße | erfüllt | `palette.test.ts` „looks like the pattern", „in its measures and colors" | 5 von 10 Bildern angesehen (hell und dunkel, Palette und Menü): gleichen dem Muster |
+| S5 gleich je Typ | erfüllt | `context-menu.test.ts`, „has the same entries everywhere" | vergleicht Text, Reihenfolge und an/aus |
+| S6 Menü in der Palette | erfüllt | `command-palette.test.tsx`, „the menu of the application (S6)" | aus `appMenus`; die sieben Einträge des Mac stehen wörtlich im Test; „nichts nur hier" geprüft |
+| S7 Richtlinie, Tokens, Kapselung | erfüllt | `complaints` nach jedem Test leer (auch bei meinen Proben); `palette.css` nur Tokens | Dass nur `command-list.tsx` `cmdk` einbindet, stimmt (Suche), sichert aber kein Test: Befund 9 |
+| S8 echter Dienst | erfüllt | `search-real.test.ts`, 9 von 9 selbst ausgeführt | |
+| S9 „Copy key" | erfüllt | `search-real.test.ts`; `src/shared/shell-messages.test.ts`; `src/main/shell.test.ts` | Eigene Gegenproben: 27 Formen, siehe Befund 3 |
+| S10 Kürzel | erfüllt | `apps/desktop/e2e/shortcuts.test.ts`, 77 von 77 selbst ausgeführt | Jede Zeile prüft eine Wirkung, kein festes Warten mehr. Befund 6 |
+| Umfang 6 `scope` | erfüllt | `packages/ui/src/graph/steps.test.ts`, „leaves it in the part that the view shows" | |
+| Umfang 7a „None" | erfüllt | `packages/ui/src/fields/object-picker.test.tsx`; `e2e/graph.test.ts` (50 von 50) | |
+| Umfang 7b `date` | Code erfüllt, Test nicht | `packages/ui/src/inspector/boundaries.test.ts` | Befund 2 |
+
+## 3. Gegenproben
+
+Alle im Arbeitsverzeichnis, danach zurückgesetzt. Die vier unteren mit neu gebauter Anwendung.
+
+| Abnahmepunkt | Was ich verändert habe | Ergebnis |
+| --- | --- | --- |
+| S9 | `shell-messages.ts`: jede Zeichenkette als Kennung | 12 Tests in `shell-messages.test.ts` und „puts nothing else into the clipboard" scheitern |
+| S9 | `object-actions.tsx`: „Copy key" auch bei mehreren | „has no key to copy for a note, and none for several objects" scheitert |
+| 1 | `search.ts`: ältere Antwort nicht verworfen | „keeps the newer answer when an older one comes late" scheitert |
+| 1 | `command-palette.tsx`: `↵` wartet nicht | „opens what was typed, also if Enter comes before the answer" scheitert |
+| 1 | `search.ts`: ohne `limit` | „groups by type …, five at most" scheitert |
+| S6 | `palette-entries.ts`: Untermenüs weggelassen | 4 Tests scheitern |
+| 2 | Fokus nicht zurückgegeben; Maßstab „Fokus davor" entfernt; „Undo" samt Zusatz durchsucht | je der passende Test in „the focus" und „does not mistake Undo…" scheitert |
+| 3 | `object-menu.tsx`: Einträge der Ansicht auch in der Prüfleiste; „Open" wechselt immer die Ansicht; Menü auch über einem Eingabefeld | je ein Test in `object-menu.test.tsx` scheitert |
+| 3 | `review.tsx`: Rechtsklick wählt nicht aus | „is the same at a finding…" scheitert |
+| Umfang 6 | `link-options.ts`: Filter für `scope` entfernt | `steps.test.ts` scheitert |
+| Umfang 7a | `object-picker.tsx`: erster Eintrag immer markiert | 3 Tests scheitern |
+| Umfang 7b | `notes-section.tsx`: Datum ignoriert | „stand with date and first line…" scheitert |
+| **Umfang 7b** | `notes-section.tsx`: wieder fest `const { date } = propsOf(other)`; ebenso über eine Typumwandlung | **kein Test scheitert** (beide Fassungen) |
+| S10 | `app-actions.ts`: `⌘J` entfernt | „Prüfleiste auf und zu" scheitert in beiden Fassungen |
+| S5 | `object-menu.tsx`: „Copy key" fehlt in der Tabelle | 6 Tests in „has the same entries everywhere" scheitern |
+| 3 | `reference-menu.tsx`: Verweis wählt das Objekt nicht aus | 3 Tests in „at a reference to an object" scheitern |
+| S4 | `palette.css`: andere Breite | „in its measures and colors" (280 statt 560) scheitert |
+
+## 4. Befunde
+
+| Nr. | Stufe | Ort | Befund | Beleg |
+| --- | --- | --- | --- | --- |
+| 1 | muss (Architektur) | `packages/ui/src/palette/palette-entries.ts:129`; `packages/ui/src/actions/new-object.tsx:17-21` | `ui` nennt Typen einzelner Module: `canBeMade = ['element', 'function', 'requirement', 'note']` und die Zuordnung `element/requirement/note` zu den Aktionen „New …". 04, Abschnitt 3: „Das Paket `ui` kennt kein einzelnes Modul." Vor AP11 nannte nur das Modul seine Aktion (`newAction="object.new-requirement"` an `ObjectTable`). Der Bericht sagt „Abweichungen: Keine" und in Abschnitt 9 selbst: ein neuer Typ „kommt in `canBeMade` dazu". Bei AP8 war dieselbe Art Befund „sollte" und wurde behoben; `docs/STATUS.md` sagt seither „`ui` nennt kein Modul mehr beim Namen". Weg: Das Modul meldet an seiner Seite, was sich anlegen lässt und mit welcher Aktion (kleine Ergänzung an `PageDef` in `packages/extension-api`, Einstieg `ui`; braucht die Freigabe der Leitung); `createEntries` und `NewObjectActions` lesen es von dort | Dateien gelesen; `git grep` auf `3d466d0` und `c870206` |
+| 2 | muss (grüne Gegenprobe) | `packages/ui/src/inspector/boundaries.test.ts:42-84` | Antwort auf die Frage der Leitung: „names no module…" prüft nur `inspector/` (Zeile 52). „reads no field…" prüft `inspector/` und `palette/` (Zeile 77), aber nur die eine Schreibweise `propsOf(x).name` oder `['name']`. `context-menu/` und `actions/` prüft keiner. Befund 1 fällt deshalb nicht auf, und der alte Fehler aus 7b lässt sich anders geschrieben wieder einbauen. Weg: beide Tests auf `palette/`, `context-menu/` und die neuen Dateien in `actions/` ausdehnen; auch Schlüssel ohne Anführungszeichen und das Zerlegen von `propsOf(…)` erfassen. Achtung: `app-actions.ts` und `app-menu.ts` enthalten Kennungen wie `view.navigation`, die ein einfacher Wortvergleich fälschlich meldet | Gegenprobe oben; eigener Durchlauf des Wortvergleichs über ganz `ui` (`names.test.ts` im Belegordner) |
+| 3 | sollte | `apps/desktop/src/shared/shell-messages.ts:41-44` (`parseKey` in `packages/core/src/model/identifiers.ts:24`) | Die Form hat keine Obergrenze: `'EL-' + 1.000.000 Nullen` und `1.000.000 × 'A' + '-000'` gehen durch bis in die Zwischenablage. Der Zeichenvorrat bleibt Großbuchstaben, Bindestrich, Ziffern; Schaden gering. Eine Längengrenze in der Nachricht genügt. Abgewiesen wurden: Zeilenumbruch vorn und hinten, `\r\n`, Tabulator, NUL, U+2028, BOM, Breite null, volle Breite und arabische Ziffern, Kleinbuchstaben, „ÄL", kyrillisches „Е", andere Striche, Anhang, zwei Kennungen, `String`-Objekt, zusätzliches Feld | eigener Test, 27 Formen, 3 angenommen (die echte und die zwei langen) |
+| 4 | sollte | `packages/ui/src/palette/command-palette.tsx:338-344` mit `.shortened` (`components/labels.css:67`) | Liegt die Fundstelle nur in der Beschreibung und ist der Titel lang, wird der Ausschnitt samt Hervorhebung abgeschnitten: Der Treffer zeigt nichts Hervorgehobenes (8.19). Probe: Titel mit 80 Zeichen, Marke bei x = 1022, die Palette endet bei 1000 | `/tmp/claude-0/s/369326977726/scratchpad/pruef-ap11/probe-a-long.png`, `probe-1.log` |
+| 5 | sollte | `packages/ui/src/palette/search.ts:103` | `excerptOf` schneidet ohne Leerzeichen davor mitten in ein Zeichenpaar: Der Ausschnitt beginnt mit „…" und einem Ersatzzeichen. Probe: elf Emoji, dann `abcxyzzy` | `/tmp/claude-0/s/369326977726/scratchpad/pruef-ap11/probe-a-emoji.png`; Text im Fenster `…\ude00😀…` |
+| 6 | sollte | `apps/desktop/e2e/shortcuts.test.ts:722-735` | Aus 14.4 werden nur die Namen der Zeilen gelesen; die Tasten stehen fest im Test. Kommt eine Zeile dazu oder fällt eine weg, scheitert er; ändert sich eine Taste in der Tabelle, merkt er nichts. „Beenden" und „Fenster schließen" werden nicht gedrückt (steht im Bericht) | Datei gelesen |
+| 7 | sollte (Dokument, Leitung) | `docs/architecture/03-module.md`, Abschnitt 3; `packages/ui/src/context-menu/own-entries.ts` | `useObjectMenu` ist mit den Importgrenzen vereinbar (ein Modul meldet aus seiner Seite über `@platform/ui` an, ändert das Modell nur per Befehl) und kein zweiter Weg neben den Aktionen: Der Graph reicht darüber seine Aktionen `graph.collapse` und `graph.expand` durch; ein Modul kann keine eigene Aktion anmelden, weil die Liste der Aktionen in `ui` geschlossen ist. Das Dokument nennt aber weiter nur `ModuleUi.actions` „für Befehlspalette und Kontextmenü", das niemand nutzt. Ins Dokument gehört: Einträge einer Ansicht kommen über `useObjectMenu`, gelten nur im Menü dieser Ansicht, solange sie zu sehen ist, und stehen weder in der Palette noch im Menü der Anwendung; `actions` ist gestrichen oder ausdrücklich späteren Stufen vorbehalten | Dateien gelesen |
+| 8 | sollte (Design, Leitung) | `packages/ui/src/context-menu/object-menu.tsx:42-47` | 8.10 sagt zweierlei: Ein gefährlicher Eintrag „steht als letzter Eintrag", und eine Ansicht ergänzt ihre Gruppen „darunter". Gebaut ist das Zweite: „Delete" steht vor „Derive requirement" und vor „Collapse", „Expand". Im Muster endet das Menü mit „Delete". Der Nutzer sieht den Unterschied | `apps/desktop/dist/pictures/context-menu-table.png`, `context-menu-graph-dark.png` |
+| 9 | sollte | `packages/ui/src/inspector/boundaries.test.ts:27-38` | Für CodeMirror sichert ein Test „nur an einer Stelle"; für `cmdk` (S7, 07-pakete, Hinweis 4) nicht | Suche nach `cmdk` in Tests und Prüfregeln: nichts |
+
+## 5. Aussagen des Berichts, nachgeprüft
+
+| Aussage | Stimmt? | Wie geprüft |
+| --- | --- | --- |
+| „16 abgewiesene Formen" | ja | im Test gezählt |
+| „`pnpm test:app shortcuts`: 77 passed" | ja | selbst ausgeführt: 77 von 77, 97 s bei Last 3 bis 4 |
+| „Test Files 151" | ja | `vitest list --filesOnly`: 151. Die 4.958 Tests habe ich nicht neu laufen lassen |
+| Laufzeiten der Läufe 51099991705, 51108048466, 51119021133 | ja, alle acht Zahlen | `gh api …/jobs`, Beginn und Ende je Auftrag |
+| „statt 246 noch rund 85 Sekunden" | 246 nicht belegbar | keine Rohdaten im Zweig |
+| „`cmdk` bringt dieselben Fassungen von Radix mit" | ja | `pnpm-lock.yaml`: nur der Eintrag `cmdk`, kein neues Radix-Paket |
+| „Zehn Bilder" | ja | 6 `palette*.png`, 4 `context-menu-*.png` |
+| „`ui` nennt dafür keinen Typ" (Suche) | für die Suche ja, für „Create" nein | Befund 1 |
+| „Abweichungen von `docs/architecture/`: Keine" | nein | Befunde 1 und 7 |
+| „`preload` brauchte keine Änderung"; Sicherheit des Fensters unverändert | ja | `git diff` über `apps/desktop/src`: nur sechs Dateien, nichts an Brücke, Fenster, Inhaltsrichtlinie |
+
+Weitere Antworten auf die Fragen der Leitung:
+
+- **Geschützte Dateien:** nur die eine Zeile in `.github/workflows/checks.yml`. `cmdk 1.1.1 (MIT)` steht in `apps/desktop/dist/THIRD-PARTY-NOTICES.txt`. Lauf 51125710479 auf `c870206`: alle drei grün, Linux 18:55, Windows 24:05, Mac 27:26. Ohne die neue Grenze von 40 Minuten wären Windows und Mac abgebrochen.
+- **Geänderte Tests:** nur ergänzt (`copyKey` in der nachgebauten Schale, `go.search` ohne Projekt, Feld `date`). In `e2e/graph.test.ts` geht der Helfer mit `↓` zu „None", und der Test prüft zusätzlich `↵` ohne Wahl. Nichts gelockert, nichts gelöscht.
+- **„Copy key":** Die Oberfläche prüft mit `parseKey` (`object-actions.tsx:95`), der Hauptprozess prüft Absender, Herkunft und Form (`main/shell.ts:83-85`). In `renderer/shell.ts` und `state/shell.ts` steht je nur der eine Eintrag.
+- **Aufrufe je Tastendruck:** fünf, je Typ mit Tabelle einer, mit `limit: 5`, ohne Verzögerung; ein Leerzeichen am Ende löst keinen aus (am Fenster gezählt). Überholte Antworten werden verworfen, nicht abgebrochen. Großes Projekt: `packages/host/src/measure.test.ts` bei mir 5 bis 10 ms für die erste, 2 ms für jede weitere Frage, ohne Typ und Grenze.
+- **Suche und Modell:** Wird ein gefundenes Objekt gelöscht, während die Palette offen ist, verschwindet der Treffer; `↵` tut dann nichts. Die Suche läuft nach einer Änderung am Modell nicht neu.
+- **Palette über einem Dialog:** `⌘K` bei offenem Lösch-Dialog tut nichts (Probe).
+- **`⌘N` von überall:** In einer Zelle der Anforderungen getippt, dann `⌘N`: Die Eingabe wird übernommen, dann öffnet „Elements"; ebenso bei `⌘2`. Die Regel mit `data-refused-input` gilt nur für Schließen und Beenden (`state/leaving.ts`); `startNewObject` wechselt die Ansicht wie die Navigation.
+- **„Link to" bei zugeklapptem Inspector:** Die Aktion ist an, wenn nur Objekte ausgewählt sind, wie die des Inspectors; am Baum getestet („Create link" ist ein Schritt). Ins Leere geht sie nicht.
+- **Was der Nutzer sieht und nirgends stand,** über die Liste im Bericht hinaus: „Delete" nicht zuletzt (Befund 8); der Ausschnitt zeigt die Beschreibung als rohen Text samt Markdown-Zeichen; `⌘N` aus einer Ansicht ohne Elemente wechselt die Ansicht; ein Rechtsklick auf einen Treffer ändert die Auswahl, auch wenn man danach abbricht; in Untermenüs heißt es „Theme: Dark" (2.7, Regel 4, verlangt „denselben Namen"); `⌘↵` auf einer Notiz tut nichts, die Fußzeile nennt es trotzdem.
+
+## 6. Nicht geprüft
+
+- `pnpm check`, `pnpm test`, `pnpm app:self-test` und `pnpm test:app` als Ganzes: auf Anweisung nicht wiederholt. Ausgeführt habe ich zehn Testdateien der berührten Stellen (141 Tests, alle grün), `pnpm app:build` und fünf Dateien an der gebauten Anwendung (`palette`, `context-menu`, `search-real`, `shortcuts`, `graph`: 168 Tests, alle grün).
+- Mac und Windows mit eigenen Augen; nur die Ergebnisse der Läufe.
+- Fünf der zehn Bilder; Kontrastmodus; Vorleseprogramm (nur Rollen und Namen im Code und in den Tests gelesen).
+- Tippen im großen Projekt am Bildschirm; nur die Zeiten des Dienstes.
+- „Cut", „Copy", „Paste", „About", „Exit" aus der Palette bis ins System; die echte Menüleiste des Mac.
+- Das Kontextmenü mit der Menü-Taste in Prüfleiste und Inspector habe ich nur gelesen, nicht gedrückt.
