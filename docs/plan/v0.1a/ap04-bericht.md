@@ -4,7 +4,7 @@
 | --- | --- |
 | Zweig | `ap/v0.1a/04-module` |
 | Geprüfter Commit | `d8470cb` (danach nur dieser Bericht) |
-| Basis | `stufe-v0.1a` bei `8d24360`; zusammengeführt bis `74828cc` (nur Dokumente) |
+| Basis | `stufe-v0.1a` bei `8d24360`; zusammengeführt bis `363b56f` (nur Dokumente) |
 | Runde | 1 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`), Denkstufe laut Auftrag `high` |
 
