@@ -95,7 +95,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | 4 | **zusammengeführt** am 22.12., 03:59 UTC (im Bau ab 02:34; eine Korrekturrunde) | `ap/v0.1a/04-module` | `e4606ac` | Nr. 7, zusammengeführt | Bau: `a95a628ef2f7c0bde`; Prüfung: `a12b4bbc36158ac59` | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 1 | alle sieben erfüllt | `89c6a12` |
 | 6a | **zusammengeführt** am 22.12., 04:29 UTC (im Bau ab 02:34; zwei Korrekturrunden) | `ap/v0.1a/06a-protokoll` | `3b34b26` | Nr. 8, zusammengeführt | Bau: `ab20544cfbe8d7d70`; Prüfung: `a7378dbf1a0db1188` | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 2 | A1 bis A3 erfüllt | `340709c` |
 | 5 | Nachprüfung der Runde 2 bestanden am 22.12., 04:28 UTC; holt den Stufen-Zweig mit AP6a (Runde 2: 04:00 bis 04:25 UTC; Runde 1: 01:41 bis 03:30 UTC; im Bau 00:26 bis 01:36 UTC) | `ap/v0.1a/05-speicher` | `a4dbd3a` (Code: `a4e62f3`) | Nr. 6, Etiketten `voll` und `regeln` | Bau: `abead08a72ca7ee5f`; Prüfung: `aeeef29ee9cfb7df8` | Bau: Opus 5.6, `xhigh`; Prüfung: Fable 5.2, `high` | 2 | alle zwölf erfüllt | – |
-| 7a | im Bau seit 22.12., 04:31 UTC | `ap/v0.1a/07a-rahmen` | – | wird angelegt, sobald der Zweig hochgeladen ist (Etikett `regeln`) | Bau: `a244b85ed74da8496` | Bau: Opus, `high` | 0 | – | – |
+| 7a | im Bau seit 22.12., 04:31 UTC | `ap/v0.1a/07a-rahmen` | – | Nr. 9, Etikett `regeln` (angelegt am 22.12., 04:42 UTC) | Bau: `a244b85ed74da8496` | Bau: Opus, `high` | 0 | – | – |
 | 6b, 7b, 8 bis 12 | geplant | – | – | – | – | – | – | – | – |
 
 ## Skizzen
