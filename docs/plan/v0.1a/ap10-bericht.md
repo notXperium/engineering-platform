@@ -3,8 +3,8 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/10-systemgraph` |
-| Geprüfter Commit | `4860a76` (mit AP6b); danach nur noch dieser Bericht |
-| Basis | `stufe-v0.1a` bei `315f242`; zusammengeführt mit `818046a` (AP6b) |
+| Geprüfter Commit | `a79d41c`; danach nur noch dieser Bericht und die Messwerte |
+| Basis | `stufe-v0.1a` bei `315f242`; zusammengeführt mit `818046a` (AP6b) und `7b52342` (AP9) |
 | Runde | 1 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag sehr hoch, von mir nicht nachprüfbar |
 
@@ -20,7 +20,7 @@ Zusammengeführt mit `7b52342` (AP9). Jede Zeile nennt den Test, der vor der Än
 | 4 | `graph-actions.test.ts` „asks nothing, although it is linked with two objects“ | Verknüpfungen einer Notiz zählen nicht als Folge |
 | 5 | kein Test nötig, eine Fassung entfällt | Der Graph nimmt `ObjectPicker`; `components/picker.tsx` und `picker.css` sind weg. Bis AP8 „zuletzt benutzt“ ergänzt, fehlt das im Graph |
 | 6 | `graph-look.test.ts` „puts every label where no box covers it …“, „shows a shortened label as a whole in its tooltip“, „have none, and say in their tooltip what would stand there“ | `labels.ts`, neu: die freie Strecke um die Mitte, sonst die breiteste freie; unter 48 Breite entfällt die Beschriftung, außer der Text ist kürzer. Auch den Namen eines Knotenpunkts deckt sie nicht mehr zu. Die Zahl der Doppellinie weicht ebenso aus, fällt aber nie weg |
-| 7 | `graph-look.test.ts` „looks like the pattern: below half the size“, misst jetzt beide Linien auf dem Bildschirm | Unter 50 % behalten beide Pfade ihre Breite auf dem Bildschirm (7 bis 8,3 und 5 bis 6). Meine Aussage, das Muster zeige die Linie dort ganz dunkel, war falsch |
+| 7 | `graph-look.test.ts` „looks like the pattern: below half the size“, misst jetzt beide Linien auf dem Bildschirm | Unter 50 % behalten beide Pfade ihre Breite auf dem Bildschirm (7 bis 9,9 und 5 bis 7,1). Meine Aussage, das Muster zeige die Linie dort ganz dunkel, war falsch |
 | 8 | `graph-actions.test.ts` „can be kept although some of it was deleted or put elsewhere in the meantime“ | „Keep arrangement“ schickt nur, was es noch gibt und noch im selben Kasten liegt; Größe und „zugeklappt“ kommen vom jetzigen Stand |
 | 9 | `graph.test.ts` „keeps size and "collapsed" when a box is put into another one …“ | `putStep` in `steps.ts`, ein `batch` wie mit der Maus |
 | 10 | `structure-any.test.ts`, neu, fand keinen Fehler. Gegenproben (Knotenpunkt auf der Fläche, Ebenen ohne Auswahl der Beziehungen, doppelte Linien, `scope` übergangen) fallen auf | Ebenen, Filter, `scope`, Knotenpunkte und die Anzahl hinter jeder gehobenen Linie, gegen eine eigene Rechnung im Test. Ein Test prüft, dass der Erzeuger wirklich Ansichten jeder Art liefert |
@@ -33,11 +33,11 @@ Zusammengeführt mit `7b52342` (AP9). Jede Zeile nennt den Test, der vor der Än
 
 Bei Befund 10 war mein erster Erzeuger falsch: Er lieferte nie eine Ansicht mit `scope`. Aufgefallen ist es an einer Gegenprobe, die durchging.
 
-Meine Tests vom ersten Mal, die etwas anderes verlangten und deshalb geändert sind: `graph.test.ts` „brings into view what is selected somewhere else, even inside of a collapsed box“ (verlangte das Aufklappen, Befund 1). Vorhandene Tests anderer Pakete sind nicht geändert; in `window.test.tsx` sind zwei dazugekommen.
+Meine Tests vom ersten Mal, die etwas anderes verlangten und deshalb geändert sind: `graph.test.ts` „brings into view what is selected somewhere else, even inside of a collapsed box“ (verlangte das Aufklappen, Befund 1). Von den Tests anderer Pakete ist nur der Helfer in `table.test.ts` geändert (Abschnitt 4, „Geänderte Tests“); in `window.test.tsx` sind zwei dazugekommen.
 
 ## 1. Ergebnis
 
-Der Systemgraph ist ein Editor: anlegen, benennen, verschieben, umhängen, verbinden, Größe ändern, zuklappen, löschen, dazu Ebenen, Filter, mehrere Ansichten, Suche und automatische Anordnung. Jede Geste ist ein Befehl und ein Undo-Schritt und jede hat einen Weg mit der Tastatur. Belegt ist alles gegen den Ersatz-Dienst und am Schaufenster.
+Der Systemgraph ist ein Editor: anlegen, benennen, verschieben, umhängen, verbinden, Größe ändern, zuklappen, löschen, dazu Ebenen, Filter, mehrere Ansichten, Suche und automatische Anordnung. Jede Geste ist ein Befehl und ein Undo-Schritt, und jede hat einen Weg mit der Tastatur. Belegt ist alles gegen den Ersatz-Dienst und am Schaufenster.
 
 ## 2. Abnahmepunkte
 
@@ -61,53 +61,50 @@ Tests ohne Ordner liegen in `apps/desktop/e2e/` und laufen mit `pnpm test:app`: 
 
 ## 3. Prüfbefehle
 
-Auf `4860a76`, hier im Arbeitsverzeichnis:
+Auf `a79d41c`, hier im Arbeitsverzeichnis:
 
     $ pnpm check                                  Ende 0
-    ok     format (36.1 s)
-    ok     types (test) (53.6 s)
-    ok     lint (100.1 s)
-
     $ pnpm test                                   Ende 0
-     Test Files  128 passed (128)
-          Tests  4389 passed (4389)
+     Test Files  137 passed (137)
+          Tests  4660 passed (4660)
     passed: 52, failed: 0
 
     $ pnpm app:build                              Ende 0
+    $ pnpm test:app                               Ende 0
+     Test Files  14 passed (14)
+          Tests  168 passed (168)
 
-    $ pnpm test:app                               Ende 1
-     Test Files  1 failed | 8 passed (9)
-          Tests  1 failed | 122 passed (123)
+`pnpm app:self-test`: SELF-TEST-OK, zuletzt auf `866c5a3`.
 
-Gescheitert ist eine Zeitgrenze: Anordnen in 2.128 statt 2.000 ms, bei Last 4 bis 5 durch andere Agenten auf demselben Rechner. **Ganz sauber war `pnpm test:app` hier zuletzt auf `c108c75`** mit einem Test mehr, der noch nicht eingecheckt war (119 Tests, geringe Last). `pnpm app:self-test`: Ende 0.
-
-Bei GitHub auf `4860a76`, Lauf 51033172129: Linux, Mac und Windows bestanden, mit Bau und `pnpm test:app` (123 Tests, auf dem Mac 128).
+Bei GitHub auf `a79d41c`, Lauf 51062126939: Linux, Mac und Windows bestanden, mit Bau und `pnpm test:app` (168 Tests, auf dem Mac 173).
 
 ### Messwerte
 
 Bildzeiten in ms, Median / 95 % der Bilder. 500 Kästen: 792 Linien, alles aufgeklappt, Gesamtansicht. 150: 141 sichtbare Kästen mit 609 Linien in einem Projekt mit 5.000 Elementen. Das Projekt dazu ist neu (`packages/testing/src/graph-project.ts`), weil `createLargeProject` von überall nach überall verknüpft; so entstünden Hunderte Knotenpunkte, wie sie kein Gerät hat. Dichte und Verteilung der Verknüpfungen sind die aus Versuch 1.
 
-Lauf 51033172129 bei GitHub auf `4860a76`:
+Lauf 51062126939 bei GitHub auf `a79d41c`; die Zeilen dazu stehen in `ap10-messwerte.md`:
 
 | Messung | Grenze | Linux | Mac (Apple-Chip) | Windows |
 | --- | --- | --- | --- | --- |
-| 500: Ansicht verschieben | 33,4 / 50,5 | 16,7 / 16,8 | 16,7 / 34,0 | 31,2 / 31,3 |
-| 500: zoomen | 33,4 / 50,5 | 16,7 / 16,8 | 16,9 / 32,8 | 15,6 / 15,7 |
-| 500: Kasten ziehen | 33,4 / 50,5 | 16,7 / 16,8 | 17,6 / 35,7 | 15,7 / 46,8 |
-| 500: Subsystem ziehen | 33,4 / 50,5 | 16,7 / 16,7 | 16,6 / 18,4 | 15,6 / 15,7 |
-| 500: erste Darstellung | 1.500 | 240 | 262 | 309 |
-| 500: Anordnen im Arbeiter | 2.000 | 881 | 1.063 | 1.261 |
-| Bilder während des Anordnens | bedienbar | 16,7 / 16,7 | 16,7 / 17,7 | 15,6 / 15,7 |
-| 150: Ansicht verschieben | 20 / – | 16,7 / 16,7 | 16,7 / 33,1 | 15,6 / 15,7 |
-| 150: zoomen | 20 / – | 16,7 / 16,7 | 16,9 / 33,8 | 15,6 / 15,7 |
-| 150: Kasten ziehen | 20 / – | 16,7 / 16,8 | 16,7 / 18,3 | 15,6 / 15,7 |
-| 150: Subsystem ziehen | 20 / – | 16,7 / 33,3 | 16,8 / 48,9 | 15,7 / 46,8 |
+| 500: Ansicht verschieben | 33,4 / 50,5 | 16,7 / 33,3 | 16,6 / 17,9 | 15,6 / 15,7 |
+| 500: zoomen | 33,4 / 50,5 | 16,7 / 16,8 | 16,7 / 33,3 | 15,6 / 15,7 |
+| 500: Kasten ziehen | 33,4 / 50,5 | 16,7 / 33,4 | 16,7 / 34,3 | 15,6 / 31,2 |
+| 500: Subsystem ziehen | 33,4 / 50,5 | 16,7 / 16,7 | 16,6 / 18,5 | 15,6 / 15,7 |
+| 500: erste Darstellung | 1.500 | 287 | 296 | 224 |
+| 500: Anordnen im Arbeiter | 2.000 | 974 | 1.118 | 752 |
+| Bilder während des Anordnens | bedienbar | 16,7 / 16,7 | 16,6 / 19,9 | 15,6 / 15,7 |
+| 150: Ansicht verschieben | 20 / – | 16,7 / 16,7 | 16,8 / 33,4 | 15,6 / 15,7 |
+| 150: zoomen | 20 / – | 16,7 / 16,7 | 17,7 / 34,4 | 15,6 / 15,7 |
+| 150: Kasten ziehen | 20 / – | 16,7 / 16,8 | 16,7 / 28,1 | 15,6 / 15,7 |
+| 150: Subsystem ziehen | 20 / – | 16,7 / 33,4 | 16,9 / 49,5 | 15,6 / 31,3 |
 
-Kommt das fertige Ergebnis der Anordnung ins Bild, dauert ein einzelnes Bild bis zu 172 ms.
+Kommt das fertige Ergebnis der Anordnung ins Bild, dauert ein einzelnes Bild bis zu 150 ms.
 
-**Wie knapp es ist.** Am knappsten ist Windows: Kasten ziehen 46,8 von 50,5, Verschieben 31,2 von 33,4. Bildzeiten springen dort in Schritten von 15,6 ms; ein Schritt mehr reißt die Grenze. In den Läufen bei GitHub, die alle Werte lieferten (einer auf `05300e3`, einer auf `c108c75`, drei auf `c537fca`, zwei auf `46907b1`, drei auf `4860a76`), ist keine Grenze gerissen. In den übrigen brach der Test für 500 Kästen vor der Ausgabe ab, weil er den Griff eines Subsystems nicht fand; dort fehlen diese Werte.
+**Wie knapp es ist.** In diesem Lauf liegt der größte 95-%-Wert bei 34,3 von 50,5. Über alle Läufe waren am knappsten der Mac auf `866c5a3` (Zoomen 50,1, siehe unten) und Windows (Kasten ziehen bis 46,9, Verschieben im Median bis 31,2 von 33,4). Bildzeiten springen in Schritten von rund 16 ms; ein Schritt mehr reißt die Grenze. In keinem Lauf bei GitHub, der die Werte ausgab, ist eine Grenze gerissen. In einigen Läufen vor `c537fca` brach der Test für 500 Kästen vor der Ausgabe ab; dort fehlen sie.
 
-**Der Messtest braucht einen Rechner für sich.** Auf dem Rechner der Sitzung ist er auf den Ständen ab `c537fca` fünfmal gescheitert, davon viermal, während die Last durch andere Agenten zwischen 4 und 16 lag: Verschieben bis 50 / 83 ms, Anordnen bis 2,8 s. Einmal riss er bei gemeldeter Last 2 (Kasten ziehen 95 % 66,7 ms, Anordnen 2.090 ms); warum, weiß ich nicht sicher. Bei Last unter 2 hielt er sonst alle Grenzen, in acht Läufen hintereinander. Die Grenzen habe ich nicht angefasst.
+**In Runde 1 kurz schlechter geworden:** Meine erste Lösung für Befund 7 gab der ganzen Fläche einen Wert mit, den alles darin erbt. Jede Änderung beim Zoomen kostete rund 50 ms. Die Grenze hielt, aber nur knapp. Jetzt steht der Wert nur an den Doppellinien (`a79d41c`).
+
+**Der Messtest braucht einen Rechner für sich.** Auf dem Rechner der Sitzung scheitert er, sobald andere Agenten arbeiten (Last 4 bis 16). Bei Last unter 2 hielt er alle Grenzen, in acht Läufen hintereinander, mit einer Ausnahme davor, die ich nicht sicher erklären kann. Die Grenzen habe ich nicht angefasst.
 
 Was dafür nötig war:
 
@@ -156,6 +153,11 @@ Zuerst hatte ich gemeldet, `elkjs` fehle der Text. Das war falsch: Ich hatte nur
 
     vorher:  Error: locator.click: Error: strict mode violation: locator('[data-object-actions]') resolved to 2 elements
     nachher: der Test besteht
+
+`apps/desktop/e2e/table.test.ts`, der Helfer `go`, erlaubt am 22.12.2026 (Runde 1): Er sucht die Einträge jetzt in der Navigation statt im ganzen Fenster. Er nahm an, dass es nur eine Schaltfläche „Functions“ gibt; der Graph hat seit AP10 auch eine, die Ebene (9.11). Es gibt genau eine Navigation mit dieser Rolle (`navigation.tsx`). Keine Erwartung ist geändert. In `table-restart`, `list-table`, `service` und `showcase` habe ich dieselbe Annahme nicht gefunden.
+
+    vorher:  Error: locator.click: Error: strict mode violation: getByRole('button', { name: 'Functions', exact: true }) resolved to 2 elements (vier Tests)
+    nachher: alle vier bestehen
 
 ## 5. Entscheidungen
 
@@ -264,3 +266,6 @@ Die Pakete `@types/…` sind nur Typen; `@xyflow/system` führt sie unter `depen
 - 09:26 Fehler aus den Läufen auf Mac und Linux behoben (`c537fca`). 09:39 Lauf auf allen drei Systemen bestanden.
 - 10:02 Weniger Layout je Bild (`46907b1`). Der Mac-Lauf dazu fand keinen Rechner bei GitHub.
 - 10:23 Stufen-Zweig mit AP6b geholt (`4860a76`). 10:39 Lauf auf allen drei Systemen bestanden.
+- 11:32 Runde 1: Stufen-Zweig mit AP9 geholt. 12:01 alle Befunde gebaut (`3b648f8`). Der Lauf darauf scheiterte an vier Tests der Tabellen und einem eigenen, die mehr annahmen, als stimmt.
+- 12:30 Beides berichtigt (`866c5a3`), Lauf auf allen drei Systemen bestanden.
+- 12:55 Zoomen wieder schnell (`a79d41c`). 13:07 Lauf auf allen drei Systemen bestanden, `pnpm test:app` auch hier ganz sauber.
