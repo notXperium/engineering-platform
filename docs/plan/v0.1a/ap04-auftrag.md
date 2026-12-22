@@ -1,0 +1,102 @@
+# Auftrag AP4 Kern-Seiten der Module
+
+**Entwurf der leitenden Sitzung vom 22.12.2026.** Er gilt erst, wenn AP3 zusammengeführt ist und Abschnitt 5 und die Basis ausgefüllt sind. Bis dahin startet kein Agent damit.
+
+| | |
+| --- | --- |
+| Stufe | v0.1a |
+| Zweig, den du anlegst | `ap/v0.1a/04-module` |
+| Basis | Zweig `stufe-v0.1a`, mit dem zusammengeführten AP3. Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
+| Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
+| Dein Bericht | `docs/plan/v0.1a/ap04-bericht.md` in deinem Zweig |
+| Runde | 0 (erster Auftrag) |
+
+## 1. Ziel
+
+Die drei Module der Stufe liefern ihre Typen, Beziehungen, Befehle und Regeln. Am Ende gibt es in `packages/extension-api` den Vertrag für die Kern-Seite eines Moduls (Einstiege `model` und `engine`) und in `packages/modules/kernel`, `architecture` und `requirements` je die Einstiege `model` und `engine`. Das wirksame Schema aus den drei Modulen ist gleich dem Vergleichsschema, und das ganze Beispielprojekt lässt sich nur mit Befehlen aufbauen. Dazu alle Texte für Typen, Felder, Auswahlwerte, Beziehungen, Befehle, Befunde und Fehler. Auf diesem Paket bauen der Dienst (AP6) und alle Pakete der Oberfläche auf.
+
+## 2. Zuerst lesen
+
+Pflicht, in dieser Reihenfolge:
+
+1. `CLAUDE.md`
+2. `docs/plan/v0.1a.md`, Abschnitt AP4 (Inhalt und Abnahmepunkte 1 bis 7)
+3. `docs/architecture/03-module.md`, Abschnitte 1, 2, 4 und 5: zwei Seiten je Modul, Kern-Seite mit den Einstiegen `model` und `engine`, wirksames Schema, Regeln und Befunde mit der Tabelle der Befunde der Stufe, die Module der Stufe, Ausblenden
+4. `docs/architecture/02-befehle.md`, Abschnitte 2 bis 7: Form eines Befehls, Körnung, Prüfung, Änderungssatz, Undo, die Befehle der Stufe mit ihren Eingaben und Ablehnungen (`note.create`, `element.create`, `element.move`, `element.delete`, `interface.connect`, `requirement.derive`)
+5. `docs/architecture/01-datenschema.md`, Abschnitte 5 bis 9 und 12: Objekt- und Verknüpfungszeile, die Typen und Beziehungen der Stufe mit ihren Eigenschaften, `project.json`, Datentypen
+6. `docs/design.md`, Abschnitt 17 (Texte: Schreibregeln, Bezeichnungen der Typen, Felder, Auswahlwerte, 17.5 Lesarten der Beziehungen) und Abschnitt 15.4 (Sätze der Befunde): Die englischen Bezeichnungen sind dort freigegeben; du erfindest keine eigenen
+7. `docs/architecture/04-code-aufbau.md`, Abschnitt 3 (wer wen importieren darf, samt „Wie die Tabelle zu lesen ist“) und Abschnitt 7 (Regeln für den Code, vor allem „Texte, die gespeichert werden“)
+8. `docs/plan/v0.1a/ap03-bericht.md`, Abschnitte „Was gebaut wurde“ und „Für die Nachbarn“: wie ein Modul Befehle und Regeln anmeldet, die Liste der Text-Schlüssel von AP3
+9. `docs/plan/v0.1a/ap02-bericht.md`, Abschnitt 4 (Liste „Schlüssel der Texte, die AP4 anlegt“) und Abschnitt 9, Teil AP4
+
+Bei Bedarf:
+
+- `tools/handmodell-check/src/schema.ts`: das Vergleichsschema. Nur lesen
+- `docs/handmodell/README.md`, Abschnitt 3: was im Beispielprojekt liegt
+- `docs/architecture/05-teststrategie.md`, Abschnitt 2 (T1, T9) und Abschnitt 8
+
+## 3. Umfang
+
+Enthalten: der Inhalt von AP4 im Plan, wörtlich. Dazu:
+
+- **Liste der Module für den Dienst.** Module importieren einander nie. Wer alle drei kennt, ist der Dienst: Lege in `packages/host/src/` eine Datei an, die die Kern-Seiten der drei Module aufzählt (Einstiege `model` und `engine`), und daneben die Tests, die mehr als ein Modul brauchen: das wirksame Schema gegen das Vergleichsschema (Abnahmepunkt 7), doppelte Kennungen (Punkt 5), der Aufbau des Beispielprojekts nur mit Befehlen (Punkt 1). Mehr baust du in `host` nicht; der Dienst selbst gehört AP6.
+- **Einstiege von `extension-api`.** Die Einstiege `model` und `ui` von `extension-api` dürfen nur `core/model` einbinden, damit die Oberfläche `core/engine` auch mittelbar nie lädt (Entscheidung der Leitung, `04-code-aufbau.md`, Abschnitt 3). Dafür änderst du die Regel in `.dependency-cruiser.mjs` und ergänzt ein Beispiel in den Wächter-Tests unter `tools/checks/`; der Pull Request bekommt dafür das Etikett `regeln`. Sonst änderst du an den Prüfregeln nichts.
+- **Texte.** Jeder Typ, jedes Feld, jeder Auswahlwert, jede Beziehung (mit beiden Lesarten nach `docs/design.md`, 17.5) und jeder Befehl hat einen Text in `packages/texts`, eine Datei je Bereich. Dazu die Texte zu allen Schlüsseln, die AP2 und AP3 in ihren Berichten nennen (Befunde und Fehler). Für Befunde gilt der Wortlaut aus `docs/design.md`, 15.4; wo dort kein eigener Satz steht, bildest du ihn nach dem Muster der Nachbarzeilen und den Schreibregeln in 17.1 und listest diese Sätze im Bericht auf. Ein Test belegt, dass kein Schlüssel ohne Text ist und kein Text ohne Schlüssel.
+- **Vorgabetexte.** Der Kern erfindet keine Texte der Oberfläche (`04-code-aufbau.md`, Abschnitt 7). Braucht ein Befehl einen Vorgabetext, kommt er in der Eingabe mit; fehlt er, lehnt der Befehl ab (`02-befehle.md`, etwa `interface.connect`).
+
+Nicht enthalten, auch wenn es naheliegt:
+
+- AP3 (fertig): die allgemeinen Befehle, Transaktion, Undo. Du meldest die Befehle der Module dort an, wo AP3 es vorsieht
+- AP6: der Dienst, Sitzungen, das Protokoll. In `host` legst du nur die Liste der Module und die genannten Tests an
+- AP7 bis AP11: die Oberflächen-Seiten der Module (Einstieg `ui`). Die Hüllen dafür bleiben, wie sie sind
+- Migrationsschritte: Es gibt in dieser Stufe keine
+
+## 4. Dateien
+
+| Du darfst anlegen und ändern | Du darfst nur lesen | Gemeinsame Dateien |
+| --- | --- | --- |
+| `packages/extension-api/src/model/**`, `packages/extension-api/src/engine/**`, dazu `package.json` des Pakets | alles andere, vor allem `packages/core/**`, `packages/store/**`, `packages/protocol/**` (gehört in dieser Welle AP6a) | `.dependency-cruiser.mjs`: nur die eine Regel für die Einstiege von `extension-api` |
+| `packages/modules/kernel/src/{model,engine}/**`, `packages/modules/architecture/src/{model,engine}/**`, `packages/modules/requirements/src/{model,engine}/**`, dazu die `package.json` der drei Pakete | `packages/modules/*/src/ui/**`, `packages/ui/**`, `apps/desktop/**` | `tools/checks/`: nur das Beispiel und der Test zu dieser Regel |
+| `packages/texts/**` | `tools/handmodell-check/**`, `docs/handmodell/**`, `docs/design/**` | `packages/testing/**`: nur ergänzen, wenn ein Test eine Hilfe braucht, die mehrere Pakete nutzen |
+| `packages/host/src/`: nur die Liste der Module und die Tests aus Abschnitt 3, dazu `packages/host/package.json` | | |
+| `docs/plan/v0.1a/ap04-bericht.md` | | |
+
+Brauchst du etwas in `core`, das fehlt: nicht selbst ergänzen, sondern melden.
+
+## 5. Was schon da ist
+
+Wird nach dem Zusammenführen von AP3 aus dessen Bericht ergänzt: wie ein Modul Befehle und Regeln anmeldet, die Form eines Befehls im Code, die Testhilfen.
+
+## 6. Abnahmepunkte
+
+Maßgeblich ist der Wortlaut in `docs/plan/v0.1a.md`, AP4, Punkte 1 bis 7. Dazu gilt für jedes Arbeitspaket: `pnpm check` und `pnpm test` sind sauber, neue Texte stehen in `packages/texts`.
+
+Hinweise der leitenden Sitzung zu einzelnen Punkten:
+
+- **Punkt 1:** Das Skript ist ein Test. Es beginnt mit einem leeren Projekt und benutzt nur Befehle, mit fester Uhr und festen Kennungen. Verglichen wird mit `docs/handmodell/projekt/` nach Kürzel, Titel, Eigenschaften und Verknüpfungen, nicht nach `id`. Nenne im Bericht, was sich nicht mit den Befehlen der Stufe aufbauen ließ, falls es so etwas gibt; baue dafür keinen Befehl dazu, sondern melde es.
+- **Punkt 2:** Für jeden Befehl der Module gilt, was für die allgemeinen gilt: Tests für Erfolg, jede Ablehnung, Undo und Redo; Befehl und Undo ergeben bytegleich den Ausgangszustand, bis auf die Zähler der Kürzel.
+- **Punkt 4 und 5:** `pnpm check` belegt die Importgrenzen. Dass die Regeln greifen, belegen die Wächter-Tests aus AP1; für die neue Regel zu `extension-api` kommt dein Beispiel dazu.
+- **Punkt 7:** Verglichen wird mit `referenceSchema` aus `@platform/testing`, Feld für Feld, nicht nur die Namen der Typen. Weicht etwas ab, das in `01-datenschema.md` anders steht als im Vergleichsschema: nicht anpassen, sondern melden.
+- **Regeln:** „Nicht eingeordnet“ ist die Abfrage `architecture.unplacedElements` im Einstieg `model`; die Regel für die Prüfliste nutzt diese Abfrage (`03-module.md`, Abschnitt 1). Die Befunde, die schon das Lesen kennt (`modelFindings` aus AP2), werden zu Regeln von `kernel`.
+
+## 7. Festlegungen seit dem Plan
+
+- Befunde der Stufe mit Stufe und Bezug: `docs/architecture/03-module.md`, Abschnitt 2, Stand 22.12.2026. Befunde zu beiseitegelegten Zeilen verweisen auf die Datei, nicht auf Objekte.
+- Lesarten der Beziehungen sind Texte der Oberfläche und stehen in `docs/design.md`, 17.5 (`01-datenschema.md`, Abschnitt 8).
+- AP6a (Protokoll) läuft gleichzeitig. `packages/protocol/**` gehört AP6a.
+
+## 8. Erlaubte neue Abhängigkeiten
+
+Keine. Zod ist in `core` schon da; die Module binden es nur über das ein, was `core` und `extension-api` herausgeben, außer `04-code-aufbau.md` erlaubt es ihnen ausdrücklich.
+
+## 9. Wann du anhältst und meldest
+
+- Die Architektur passt nicht zu dem, was du bauen sollst.
+- Du brauchst eine Datei außerhalb von Abschnitt 4 oder irgendeine neue Abhängigkeit.
+- Ein Abnahmepunkt ist so nicht erfüllbar.
+- Das wirksame Schema lässt sich nur dann gleich dem Vergleichsschema machen, wenn `01-datenschema.md` anders gelesen wird, als es dasteht.
+- Eine Bezeichnung, die du brauchst, steht nicht in `docs/design.md`, und sie lässt sich nicht aus den Schreibregeln dort ableiten.
+
+## 10. Fertig
+
+Wie in deiner Agenten-Datei beschrieben. Deine Abschlussmeldung: höchstens 15 Zeilen.

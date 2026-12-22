@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 22.12.2026, 00:34 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 22.12.2026, 00:36 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -39,7 +39,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 ## Nächster Schritt
 
 1. AP3 „Kern: Befehle“ und AP5 „Speicher“ laufen zugleich (zwei Bau-Agenten, Opus, `xhigh`), beide auf der Basis des Stufen-Zweigs mit AP2. Aufträge: `ap03-auftrag.md`, `ap05-auftrag.md`. In dieser Welle gehören `packages/core/src/engine/**` AP3 und `packages/core/src/ports/**`, `packages/testing/**`, `packages/store/**` AP5. Sobald ein Zweig hochgeladen ist: Pull Request in `stufe-v0.1a` anlegen und die Benachrichtigung einschalten; AP5 bekommt gleich das Etikett `voll` (Speichertests auf allen drei Systemen), AP3 erst vor dem Zusammenführen. Meldet einer fertig: Eingangskontrolle, je ein neuer Prüf-Agent, Prüfbericht ablegen, Stichprobe, Korrektur, voller Lauf, zusammenführen. Die Pakete gehen einzeln durch den vollen Lauf und das Zusammenführen; das zweite holt vorher den Stufen-Zweig mit dem ersten in seinen Zweig (Konflikte löst sein Bau-Agent).
-2. Währenddessen: die Aufträge für AP4 (Kern-Seiten der Module) und AP6a (Protokoll) schreiben; sie starten nach AP3, AP6a braucht dazu die Antwort des Nutzers zu Zod in `protocol`.
+2. Der Auftrag für AP4 liegt als Entwurf vor (`ap04-auftrag.md`, 22.12., 00:36 UTC); nach dem Zusammenführen von AP3 Abschnitt 5 ergänzen, „Entwurf“ streichen, Basis nennen. Dabei klären, womit die Module die Eingaben ihrer Befehle beschreiben: Die Tabelle erlaubt `modules/*/engine` kein Zod; entweder gibt `core` (über `extension-api`) dafür etwas heraus, oder die Frage wird mit der Antwort des Nutzers zu Zod in `protocol` gleich mit entschieden (sieh im Bericht von AP3 nach, wie `CommandDef` die Eingabe erwartet). AP4 bekommt das Etikett `regeln` (eine Regel zu `extension-api`). Noch zu schreiben: der Auftrag für AP6a (Protokoll); er braucht die Antwort des Nutzers.
 3. Die Hochrechnung der Dauer hat der Nutzer am 22.12. mit der Meldung zu AP2 bekommen: bei diesem Tempo rund 14 bis 17 Stunden reine Arbeitszeit für die übrigen elf Pakete; mit Pausen durch die Nutzungsgrenze eher zwei bis vier Tage. Grundlage: AP1 brauchte 2 Stunden 2 Minuten, AP2 1 Stunde 19 Minuten, jeweils vom Start bis zum Zusammenführen.
 4. Die Frage zu Zod in `protocol` ist dem Nutzer am 22.12. um 00:27 UTC gestellt (siehe „Offene Fragen“). Nach der Antwort: `04-code-aufbau.md`, Abschnitt 3, anpassen (bei A die Zeile `protocol` erweitern; die Regel in `.dependency-cruiser.mjs` ändert dann AP6a, mit Etikett `regeln` und einem Beispiel), Entscheidung in die Tabelle „Entscheidungen“ des Konzept-Dokuments eintragen.
 5. Skizzen: Es gilt Entscheidung Nr. 87. Die Skizzen 1 bis 3 liegen in `docs/skizzen/v0.1a/` und sind die Vorlage für AP7 und AP8. Beim Schreiben der Aufträge für AP9, AP10 und AP11 den Bildschirm gegen `docs/design.md` und die Musterseiten prüfen; nur wenn etwas fehlt, eine Skizze anfertigen lassen und dem Nutzer das Neue zeigen.
