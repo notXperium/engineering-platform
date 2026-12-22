@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 22.12.2026, 04:31 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 22.12.2026, 04:36 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -29,17 +29,17 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 **Wartet auf dich:** Die Testversion (noch leer, „Test version 3“) liegt bereit. Bitte einmal am Mac öffnen, wenn du magst auch am PC, und kurz Bescheid sagen. Das hält nichts auf.
 
-**Geld bei GitHub im Dezember:** 0 US-Dollar. Das Repository ist öffentlich; dann kosten die automatischen Läufe nichts (deine Entscheidung Nr. 72). In einem privaten Repository hätten die bisherigen 124 Läufe 11,29 US-Dollar gekostet (Stand 22.12., 04:03 UTC); das liegt über der Schwelle von 9 US-Dollar, ab der du Bescheid bekommen wolltest. Gemeldet am 22.12. mit der Meldung zu AP4.
+**Geld bei GitHub im Dezember:** 0 US-Dollar. Das Repository ist öffentlich; dann kosten die automatischen Läufe nichts (deine Entscheidung Nr. 72). In einem privaten Repository hätten die bisherigen 130 Läufe 13,16 US-Dollar gekostet (Stand 22.12., 04:35 UTC); das liegt über der Schwelle von 9 US-Dollar, ab der du Bescheid bekommen wolltest. Gemeldet am 22.12. mit der Meldung zu AP4.
 
 **Unterbrechungen:** eine. Am 22.12. gegen 03:16 UTC wurde der Rechner der Sitzung neu gestartet; nichts ging verloren, die zwei laufenden Agenten arbeiteten von selbst weiter. Das Gespräch wurde zweimal zusammengefasst; der Stand stand danach jeweils wieder vor der Sitzung.
 
-**Auswertung der Arbeitsweise:** Messwerte laufen mit (4 von 14 Zeilen). Auswertung fällig vor der Abnahme.
+**Auswertung der Arbeitsweise:** Messwerte laufen mit (5 von 14 Zeilen). Auswertung fällig vor der Abnahme.
 
 <!-- ENDE KURZTEIL -->
 
 ## Nächster Schritt
 
-1. **AP6a zusammengeführt (22.12., 04:29 UTC):** Merge-Commit `340709c`, hochgeladen. Prüfung des Stufen-Zweigs (`pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app`) läuft im Prüfstand; danach Messwerte, `ap06a-leitung.md`, Verbrauch. Dem Nutzer mit der Meldung nennen: L-20, L-22.
+1. **AP6a zusammengeführt (22.12., 04:29 UTC):** Merge-Commit `340709c`, hochgeladen. Der Stufen-Zweig ist geprüft (04:35 UTC): `pnpm check` sauber, `pnpm test` sauber (2.915 Tests, dazu 24 und 52; 115,1 s unter Last), `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` sauber (10 Tests). Messwerte eingetragen, Aufzeichnungen in `ap06a-leitung.md`. Verbrauch bei GitHub im Dezember: 130 Läufe, Linux 200, Windows 142, macOS 170 Minuten, 13,16 US-Dollar zu Privatpreisen, berechnet 0. Dem Nutzer mit der Meldung nennen: L-20, L-22.
    **AP7a startet (22.12., 04:31 UTC):** Auftrag `ap07a-auftrag.md` (fertig, Basis der Stufen-Zweig mit AP4 und AP6a), ein Bau-Agent (Opus, `high`), Zweig `ap/v0.1a/07a-rahmen`. Sobald der Zweig hochgeladen ist: Pull Request in `stufe-v0.1a` mit dem Etikett `regeln` anlegen (ESLint-Regeln für React Hooks, Stilregeln und Schrift als Dateien, Test gegen feste Farben). Zugleich arbeitet der Bau-Agent von AP5 (holt den Stufen-Zweig mit AP6a). Besetzung: zwei Bau-Agenten.
    **AP5 (22.12., 04:30 UTC):** Nachprüfung der Runde 2 bestanden; Eingangskontrolle der Leitung auf `a4dbd3a` bestanden: `pnpm check` sauber (38,6 s), `pnpm test` sauber (1.594 Tests, dazu 24 und 52; 150,1 s unter Last). Der Bau-Agent holt den Stufen-Zweig mit AP6a (Nachricht um 04:29 UTC), dann voller Lauf, dann zusammenführen; danach den Auftrag für AP6b schreiben (Sammlung unten) und AP6b starten, und `06-speicher.md` und `01-datenschema.md` nachtragen.
    **Beide Nachprüfungen der Runde 2 bestanden (22.12., 04:29 UTC).** AP6a: Nachtrag in `ap06a-pruefung.md` (N1 bis N3 behoben; der Zusammenschluss mit AP4 hat keine Regel und keinen Fall verloren; kein Test gelockert; zwei Hinweise für AP7a und AP6b). Eingangskontrolle der Leitung auf `3b34b26` bestanden (04:27 UTC): `pnpm check` sauber (40,5 s), `pnpm test` sauber (2.915 Tests, dazu 24 und 52; 69,6 s), `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` sauber (10 Tests); gegen den Stufen-Zweig ändern sich an geschützten Dateien nur die eine Regel `protocol-uses-only-types-of-the-engine` und ihre Fälle; Dateien von AP4 unberührt. Lauf 50969347077 auf `3b34b26`: Linux und Windows grün im ersten Versuch, Mac grün im zweiten (von der Leitung abgefragt), „Protected files“ grün. Alle Bedingungen erfüllt: **AP6a wird jetzt zusammengeführt.** AP5: Nachtrag in `ap05-pruefung.md` (N1 bis N3 geschlossen, 4.707 Zustände geprüft, nichts Neues); Eingangskontrolle der Leitung auf `a4dbd3a` läuft. Danach holt der Bau-Agent von AP5 den Stufen-Zweig mit AP6a, voller Lauf, zusammenführen.
@@ -94,7 +94,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | 4 | **zusammengeführt** am 22.12., 03:59 UTC (im Bau ab 02:34; eine Korrekturrunde) | `ap/v0.1a/04-module` | `e4606ac` | Nr. 7, zusammengeführt | Bau: `a95a628ef2f7c0bde`; Prüfung: `a12b4bbc36158ac59` | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 1 | alle sieben erfüllt | `89c6a12` |
 | 6a | **zusammengeführt** am 22.12., 04:29 UTC (im Bau ab 02:34; zwei Korrekturrunden) | `ap/v0.1a/06a-protokoll` | `3b34b26` | Nr. 8, zusammengeführt | Bau: `ab20544cfbe8d7d70`; Prüfung: `a7378dbf1a0db1188` | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 2 | A1 bis A3 erfüllt | `340709c` |
 | 5 | Nachprüfung der Runde 2 bestanden am 22.12., 04:28 UTC; holt den Stufen-Zweig mit AP6a (Runde 2: 04:00 bis 04:25 UTC; Runde 1: 01:41 bis 03:30 UTC; im Bau 00:26 bis 01:36 UTC) | `ap/v0.1a/05-speicher` | `a4dbd3a` (Code: `a4e62f3`) | Nr. 6, Etiketten `voll` und `regeln` | Bau: `abead08a72ca7ee5f`; Prüfung: `aeeef29ee9cfb7df8` | Bau: Opus 5.6, `xhigh`; Prüfung: Fable 5.2, `high` | 2 | alle zwölf erfüllt | – |
-| 7a | im Bau seit 22.12., 04:31 UTC | `ap/v0.1a/07a-rahmen` | – | wird angelegt, sobald der Zweig hochgeladen ist (Etikett `regeln`) | Bau: wird nachgetragen | Bau: Opus, `high` | 0 | – | – |
+| 7a | im Bau seit 22.12., 04:31 UTC | `ap/v0.1a/07a-rahmen` | – | wird angelegt, sobald der Zweig hochgeladen ist (Etikett `regeln`) | Bau: `a244b85ed74da8496` | Bau: Opus, `high` | 0 | – | – |
 | 6b, 7b, 8 bis 12 | geplant | – | – | – | – | – | – | – | – |
 
 ## Skizzen
@@ -160,6 +160,7 @@ Erledigt die Leitung in `docs/architecture/`, bevor das betroffene Arbeitspaket 
 | L-20 | 22.12. | Das Protokoll (`02-befehle.md`, Abschnitt 8) bekommt fünf Ergänzungen und zwei Regeln: der Abzug nennt, was sich zurücknehmen und wiederholen lässt; `session.reloaded` nennt die Schritte, die sich nicht übernehmen ließen; `projects.open` meldet eine misslungene Tageskopie; `projects.create` bekommt die Namen der neun Phasen von der Oberfläche; neuer Aufruf `projects.reveal` („Show in Finder“, im freigegebenen Design vorgesehen). Regeln: Ereignisse kommen vor der Antwort; jede geprüfte Anfrage wird beantwortet. Dazu eine strengere Importregel: `protocol` nutzt von `core/engine` nur Typen | Bericht und Prüfbericht von AP6a: Die Lücken hätte AP6b sonst je für sich schließen müssen. Leicht umkehrbar, nichts Verbindliches | noch nicht; mit der Meldung zu AP6a |
 | L-21 | 22.12. | Vorgabetexte: Die Kennungen der neun Phasen der Vorgabe stehen im Einstieg `model` von `kernel`, ihre Namen und die Vorgabenamen aus `docs/design.md`, 17.2 („Overview“, „All elements“ …, „New view“, „New interface“) in `packages/texts`. AP4 schreibt die Texte zu den Fehlern des Speichers schon jetzt nach der Liste im Bericht von AP5; den Abgleich mit dem echten Speicher baut AP6b | Prüfbericht von AP4: Die Namen hatten keinen Ort im Code, drei spätere Pakete brauchen sie. So wartet AP4 nicht auf AP5 | nein (reine Technik) |
 | L-22 | 22.12. | AP7 läuft als zwei Aufträge: Teil a „Rahmen“ und Teil b „Projekte“ (`docs/plan/v0.1a.md`, AP7). Teil a baut auch die Schale im Hauptprozess: eigene Titelleiste, Menü der Anwendung, Hell und Dunkel, Größe der Oberfläche, gemerkte Größe und Lage des Fensters. Dafür gibt die Brücke dem Fenster einen zweiten, schmalen Kanal zum Hauptprozess mit fester, geprüfter Liste von Nachrichten (`04-code-aufbau.md`, Abschnitt 4), und der Hauptprozess hält diese Einstellungen in `window.json` (`06-speicher.md`, Abschnitt 1) | Das freigegebene Design verlangt Menü, Titelleiste und Umschaltung (2.3 bis 2.7); das kann nur der Hauptprozess. Der Plan nannte dafür keine Dateien, und die Architektur gab der Brücke nur eine Funktion. Mit der Schale ist das Paket zu groß für einen Auftrag; AP8 bis AP10 brauchen nur Teil a. Leicht umkehrbar, nichts Verbindliches | noch nicht; mit der nächsten Meldung |
+| L-23 | 22.12. | AP7a baut den Rollbalken als eigenen Baustein statt mit Radix `ScrollArea`, die Auswahl aus Popover und Liste statt Radix `Select`, den Dialog mit eigener Abdunklung. Aussehen und Verhalten bleiben wie im Design (8.4, 8.12, 8.16); eingetragen in `docs/design.md`, „Änderungen seit der Design-Runde“ | Diese Bausteine von Radix setzen zur Laufzeit einen `<style>`-Block; die Inhaltsrichtlinie des Fensters sperrt das. Die Richtlinie zu lockern wäre der schlechtere Weg. Am Bildschirm kein Unterschied | noch nicht; mit der nächsten Meldung |
 
 ## Fähigkeiten der Sitzung (Schritt 0)
 
@@ -187,7 +188,7 @@ Sitzung: Modell Fable 5.2 (`claude-fable-5-2`), Denkstufe `xhigh`, Modus „Auto
 
 | Was | Wert | Woher |
 | --- | --- | --- |
-| GitHub, Dezember | 0 US-Dollar berechnet (Repository öffentlich). 124 Läufe: Linux 187, Windows 124, macOS 144 Minuten; zu den Preisen eines privaten Repositorys 11,29 US-Dollar (Stand 22.12., 04:03 UTC; über der Schwelle von 9 US-Dollar, dem Nutzer mit der Meldung zu AP4 genannt). Der Mac macht davon den größten Teil; AP5 läuft bei jedem Hochladen auf allen drei Systemen | `tools/dev/ci-cost 2026-12` am 22.12., 02:33 UTC |
+| GitHub, Dezember | 0 US-Dollar berechnet (Repository öffentlich). 130 Läufe: Linux 200, Windows 142, macOS 170 Minuten; zu den Preisen eines privaten Repositorys 13,16 US-Dollar (Stand 22.12., 04:35 UTC; über der Schwelle von 9 US-Dollar, dem Nutzer mit der Meldung zu AP4 genannt). Der Mac macht davon den größten Teil; AP5 läuft bei jedem Hochladen auf allen drei Systemen | `tools/dev/ci-cost 2026-12` am 22.12., 02:33 UTC |
 | Nutzungsgrenze | nicht erreicht; kein Zusatz-Guthaben in Gebrauch (Abfrage der Sitzung am 22.12., 00:25 UTC) | Sitzung |
 
 ## Unterbrechungen und Zusammenfassungen
