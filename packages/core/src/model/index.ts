@@ -40,7 +40,7 @@ export {
   SCHEMA_FILE,
   type ProjectFiles,
 } from './project-files.ts';
-export { readBack, type ReadBack } from './read-back.ts';
+export { readBack, type ReadBackResult } from './read-back.ts';
 export {
   readFormatVersion,
   readProject,

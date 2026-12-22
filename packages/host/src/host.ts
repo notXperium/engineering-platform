@@ -385,14 +385,6 @@ export function createHost(options: HostOptions): Host {
     return { queue: queueOf(projectId), session: () => sessionOf(projectId) };
   };
 
-  const reviewFindings = (session: ProjectSession | undefined) => {
-    try {
-      session?.reviewFindings();
-    } catch (cause) {
-      journal.crash('findings', cause);
-    }
-  };
-
   const work = async (channel: Channel, request: Request): Promise<void> => {
     const project = projectOf(request);
     const run = async () => {
@@ -413,7 +405,7 @@ export function createHost(options: HostOptions): Host {
     await project.queue.run(run);
     // Not before the answer, see ProjectSession.reviewFindings.
     await project.queue.run(() => {
-      reviewFindings(project.session());
+      project.session()?.reviewFindings();
     });
   };
 
@@ -436,7 +428,7 @@ export function createHost(options: HostOptions): Host {
     async checkForChanges() {
       await forEachSession(async (session) => {
         await session.checkForChanges();
-        reviewFindings(session);
+        session.reviewFindings();
         return true;
       });
     },

@@ -112,6 +112,24 @@ describe('files that were changed from outside', () => {
     ]);
   });
 
+  it('tell that the findings are others, also if nobody asks for anything', async () => {
+    const { computer, client, rename, editElement } = await begin();
+    await rename(root, 'Player');
+    await editElement(second.id, { legacyNote: 'From outside' });
+    // The window stays where it is: only the writing in the background notices.
+    computer.timer.pass(SAVE_AFTER_MS);
+    await client.event('session.findingsChanged');
+    expect(client.arrivals.slice(-3)).toEqual([
+      'session.reloaded',
+      'session.saved',
+      'session.findingsChanged',
+    ]);
+    const { sessionId } = client;
+    expect(await client.get('session.findings', { sessionId })).toMatchObject([
+      { severity: 'info', objects: [second.id] },
+    ]);
+  });
+
   it('keep an undo and a redo that were not saved yet', async () => {
     const { computer, client, rename, editElement, expectOneState } = await begin();
     const { sessionId } = client;

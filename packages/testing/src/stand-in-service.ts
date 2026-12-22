@@ -164,16 +164,19 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
     project: KeptProject,
     state: ModelState,
     changeSet: ChangeSet | undefined,
-  ) => {
-    if (!changeSet) return;
+  ): Refusal | undefined => {
+    if (!changeSet) return undefined;
     const before = session.state.graph;
     const sessionId = session.id;
     const { files } = project;
     const filesOf = (graph: Graph) => withFiles(files, filesToWrite(graph, changeSet.changes));
     const back = readBack(state.graph, filesOf);
-    session.state = back && !back.isOther ? { ...state, graph: back.graph } : state;
+    if (!back.ok) {
+      return { ...refuse('internal', { key: 'error.internal' }), cause: back.problem };
+    }
+    session.state = { ...state, graph: back.graph };
     send('session.changed', changedEvent(sessionId, state, changeSet));
-    if (back?.isOther) {
+    if (back.isOther) {
       session.state = createModelState(back.graph, state.rev + 1);
       const snapshot = snapshotOf(session.state);
       send('session.reloaded', { sessionId, reason: 'damaged-lines', snapshot });
@@ -185,13 +188,14 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
       if (old !== now) send('session.findingsChanged', { sessionId });
       send('session.saved', { sessionId, rev });
     });
+    return undefined;
   };
   const step = (sessionId: string, take: (state: ModelState) => StepResult) =>
     withSession(sessionId, (session, project) => {
       const done = take(session.state);
       if (!done.ok) return done;
-      advance(session, project, done.state, done.changeSet);
-      return ok({ rev: session.state.rev });
+      const refusal = advance(session, project, done.state, done.changeSet);
+      return refusal ?? ok({ rev: session.state.rev });
     });
 
   const handlers: Handlers = {
@@ -291,8 +295,8 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
         }
         const done = engine.execute(session.state, command);
         if (!done.ok) return done;
-        advance(session, project, done.state, done.changeSet);
-        return ok({ rev: session.state.rev, result: asJson(done.result) });
+        const refusal = advance(session, project, done.state, done.changeSet);
+        return refusal ?? ok({ rev: session.state.rev, result: asJson(done.result) });
       }),
     'session.preview': ({ sessionId, commands: calls }) =>
       withSession(sessionId, ({ state }) => {

@@ -32,7 +32,7 @@ import {
   type TopicMap,
 } from '@platform/protocol';
 import type { Journal } from './journal.ts';
-import { publicError } from './problems.ts';
+import { hostTexts, publicError } from './problems.ts';
 import type { Queue } from './queue.ts';
 import type { Timer } from './surroundings.ts';
 import { carryOver } from './unsaved-steps.ts';
@@ -124,8 +124,8 @@ export class ProjectSession {
   execute(call: CommandCall): { readonly ok: true; readonly result: unknown } | Refusal {
     const done = this.#tools.engine.execute(this.#state, call);
     if (!done.ok) return done;
-    if (done.changeSet) this.#advance(done.state, done.changeSet);
-    return { ok: true, result: done.result };
+    const refusal = done.changeSet && this.#advance(done.state, done.changeSet);
+    return refusal ?? { ok: true, result: done.result };
   }
 
   preview(calls: readonly CommandCall[]): ReturnType<Engine['preview']> {
@@ -142,26 +142,29 @@ export class ProjectSession {
 
   #step(take: (state: ModelState) => StepResult): StepResult {
     const done = take(this.#state);
-    if (done.ok) this.#advance(done.state, done.changeSet);
-    return done;
+    if (!done.ok) return done;
+    return this.#advance(done.state, done.changeSet) ?? done;
   }
 
-  /** Puts the new state in place and tells everybody, before the call is answered. */
-  #advance(state: ModelState, changeSet: ChangeSet): void {
+  /**
+   * Puts the new state in place and tells everybody, before the call is
+   * answered. Refuses, and changes nothing, if the files could not be read then.
+   */
+  #advance(state: ModelState, changeSet: ChangeSet): Refusal | undefined {
     const unsaved = [...this.#unsaved, changeSet];
-    const back = readBack(state.graph, (graph) => this.#filesWith(graph, unsaved));
+    const back = readBack(state.graph, (graph) => withFiles(this.#files, filesOf(graph, unsaved)));
+    if (!back.ok) {
+      const error = { code: 'internal', message: { key: hostTexts.internal } } as const;
+      return { ok: false, error, cause: back.problem };
+    }
     this.#state = state;
     this.#unsaved = unsaved;
     this.#tools.send('session.changed', changedEvent(this.id, state, changeSet));
-    // Only the numbers of damaged lines differ, or a line counts again (reading-back.ts).
-    if (back && !back.isOther) this.#state = { ...state, graph: back.graph };
-    if (back?.isOther) this.#replace('damaged-lines', back.graph);
+    // Damaged lines have other numbers at most, or one of them counts again (read-back.ts).
+    if (back.isOther) this.#replace('damaged-lines', back.graph);
+    else this.#state = { ...state, graph: back.graph };
     this.#saveSoon(SAVE_AFTER_MS);
-  }
-
-  /** The files as they are once these steps are written. */
-  #filesWith(graph: Graph, steps: readonly ChangeSet[]): ProjectFiles {
-    return withFiles(this.#files, filesOf(graph, steps));
+    return undefined;
   }
 
   /** Another model than the one that the last change gave. Nothing can be undone after it. */
@@ -197,9 +200,15 @@ export class ProjectSession {
   reviewFindings(): void {
     const { graph } = this.#state;
     if (this.#isClosed || this.#told === graph) return;
-    const [before, now] = [this.#told, graph].map((each) => JSON.stringify(this.#findingsOf(each)));
-    this.#told = graph;
-    if (before !== now) this.#tools.send('session.findingsChanged', { sessionId: this.id });
+    try {
+      const [before, now] = [this.#told, graph].map((each) =>
+        JSON.stringify(this.#findingsOf(each)),
+      );
+      this.#told = graph;
+      if (before !== now) this.#tools.send('session.findingsChanged', { sessionId: this.id });
+    } catch (cause) {
+      this.#tools.journal.crash('findings', cause);
+    }
   }
 
   // The way to the disk
@@ -239,7 +248,10 @@ export class ProjectSession {
       }
     }
     await this.queue.run(async () => {
-      if (!this.#isClosed) await this.save();
+      if (this.#isClosed) return;
+      await this.save();
+      // Nobody has asked for anything, so no answer comes after which this is done.
+      this.reviewFindings();
     });
   }
 
@@ -331,14 +343,19 @@ export class ProjectSession {
       journal.reloaded(0, loaded.problem);
       return loaded.problem;
     }
-    this.#isOutdated = false;
-    this.#files = loaded.value.files;
+    const { files } = loaded.value;
     const { graph, steps, skipped } = carryOver(loaded.value.graph, this.#unsaved, this.#attempted);
+    const back = readBack(graph, (each) => withFiles(files, filesOf(each, steps)));
+    if (!back.ok) {
+      journal.reloaded(0, back.problem);
+      return back.problem;
+    }
+    this.#isOutdated = false;
+    this.#files = files;
     this.#unsaved = steps;
     this.#attempted = 0;
     journal.reloaded(skipped.length);
-    const back = readBack(graph, (each) => this.#filesWith(each, steps));
-    this.#replace('outside', back?.graph ?? graph, skipped);
+    this.#replace('outside', back.graph, skipped);
     if (steps.length === 0) {
       this.#failures = 0;
       this.confirmSaved();

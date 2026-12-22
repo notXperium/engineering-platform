@@ -6,36 +6,39 @@
 
 import type { Graph } from './graph.ts';
 import type { ProjectFiles } from './project-files.ts';
-import { readProject } from './read-project.ts';
+import { readProject, type ReadResult } from './read-project.ts';
 
-export interface ReadBack {
-  /** What the files say. */
-  readonly graph: Graph;
-  /** Lines have come back, or others were set aside. Otherwise only their numbers differ. */
-  readonly isOther: boolean;
-}
+export type ReadBackResult =
+  | {
+      readonly ok: true;
+      /** What the files say. */
+      readonly graph: Graph;
+      /** Lines have come back, or others were set aside. Otherwise only their numbers differ. */
+      readonly isOther: boolean;
+    }
+  /** What was written cannot be read. That is a mistake in the program. */
+  | Extract<ReadResult, { ok: false }>;
 
 /**
- * `filesOf` gives the files as they are once a graph is saved. undefined if
- * nothing was set aside: then writing and reading gives the same.
+ * `filesOf` gives the files as they are once a graph is saved. If nothing was
+ * set aside, writing and reading gives the same, and nobody reads anything.
  */
-export function readBack(
-  graph: Graph,
-  filesOf: (graph: Graph) => ProjectFiles,
-): ReadBack | undefined {
-  if (graph.notes.setAside.length === 0) return undefined;
+export function readBack(graph: Graph, filesOf: (graph: Graph) => ProjectFiles): ReadBackResult {
+  if (graph.notes.setAside.length === 0) return { ok: true, graph, isOther: false };
   const again = read(graph, filesOf);
-  const isOther = setAsideIn(again) !== setAsideIn(graph);
+  if (!again.ok || setAsideIn(again.graph) === setAsideIn(graph)) return again;
   // A line that has come back is written at another place, and the others move.
-  return { graph: isOther ? read(again, filesOf) : again, isOther };
+  const settled = read(again.graph, filesOf);
+  return settled.ok ? { ...settled, isOther: true } : settled;
 }
 
-function read(graph: Graph, filesOf: (graph: Graph) => ProjectFiles): Graph {
+function read(graph: Graph, filesOf: (graph: Graph) => ProjectFiles): ReadBackResult {
   const result = readProject(filesOf(graph), graph.schema);
-  if (!result.ok) throw new Error(`The project could not be read back: ${result.problem.code}`);
+  if (!result.ok) return result;
   // The files hold the replacement by now. That it is one stays known until the project closes.
   const { rootReplaced } = graph.notes;
-  return result.graph.with({ notes: { ...result.graph.notes, rootReplaced } });
+  const notes = { ...result.graph.notes, rootReplaced };
+  return { ok: true, graph: result.graph.with({ notes }), isOther: false };
 }
 
 /**
