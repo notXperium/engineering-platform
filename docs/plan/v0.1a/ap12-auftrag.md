@@ -58,7 +58,18 @@ Geschützte Dateien fasst du nicht an. Brauchst du eine, hältst du an. Findest 
 
 ## 5. Was schon da ist
 
-Wird ergänzt, sobald alle anderen Arbeitspakete zusammengeführt sind.
+Stand 22.12.2026, mit AP11 (lies die Dateien selbst; die Liste ist ein Wegweiser, kein Ersatz):
+
+| Was | Wo |
+| --- | --- |
+| Das Beispielprojekt über das Protokoll anlegen, Vergleich zweier Projekte | `packages/testing/src/sample-over-protocol.ts`, `sample-projects.ts`, `comparison-schema.ts`, `protocol-client.ts`, `service-contract.ts` (AP6b). Prüfe zuerst, wie weit T6 damit schon steht; ergänze, was nach `05-teststrategie.md`, Abschnitt 5, fehlt (Varianten, Varianten-Vermerke, `view.setNodes`) |
+| Tests an der gebauten Anwendung mit dem echten Dienst und eigenem Datenordner | `apps/desktop/e2e/app.test.ts`, `service.test.ts`, `projects-service.test.ts` (anlegen, schließen, neu starten, öffnen; AP7b), `search-real.test.ts` (AP11), `table-restart.test.ts`, `inspector-restart.test.ts`. Nimm deren Art, die Anwendung zu starten und neu zu starten; baue keine zweite |
+| Das Schaufenster mit nachgebautem Dienst, die Sammlung der Verstöße gegen die Inhaltsrichtlinie (`complaints`) | `apps/desktop/e2e/showcase/`, `showcase.test.ts` |
+| Helfer für den Graph (Kästen ziehen, verbinden, Lagen lesen) | `apps/desktop/e2e/graph-bench.ts` (`GraphBench`), `graph-build.test.ts` |
+| Messungen | `packages/testing/src/measure-core.ts`, `measure-commands.ts`, `measure-store.ts`, `measure-protocol.ts`, `large-project.ts`; `packages/host/src/measure.test.ts`, `packages/store/src/measure.test.ts`; Bildzeiten: `apps/desktop/e2e/table-speed.test.ts`, `graph-speed.test.ts`; frühere Werte: `docs/plan/v0.1a/ap10-messwerte.md` und die Berichte von AP3, AP5, AP6b, AP9 |
+| Das Prüfwerkzeug für das Beispielprojekt | `tools/handmodell-check` (geschützt; nur benutzen) |
+| Die Tabelle der Kürzel als Test | `apps/desktop/e2e/shortcuts.test.ts` (AP11) |
+| Bilder der Anwendung für die Prüfliste | `apps/desktop/dist/pictures/` nach `pnpm test:app` |
 
 ## 6. Abnahmepunkte
 
