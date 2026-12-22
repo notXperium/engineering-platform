@@ -229,3 +229,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 21:59 AP11: der Mac ist grün (Lauf 51171750770, zweiter Versuch)
 - 22.12. 22:00 AP11 zusammengeführt (`e4e1f68`); 13 von 14 Paketen fertig; AP7b holt den Stufen-Zweig
 - 22.12. 22:05 Verbrauch bei GitHub: 326 Läufe, 98,72 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 22:20 Stufen-Zweig mit AP11 geprüft (`e4e1f68`: 5.017 Tests, 354 an der Anwendung): sauber im ersten Versuch
