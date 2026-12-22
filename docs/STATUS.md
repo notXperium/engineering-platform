@@ -29,7 +29,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 **Wartet auf dich:** Die Testversion (noch leer, „Test version 3“) liegt bereit. Bitte einmal am Mac öffnen, wenn du magst auch am PC, und kurz Bescheid sagen. Das hält nichts auf.
 
-**Geld bei GitHub im Dezember:** 0 US-Dollar. Das Repository ist öffentlich; dann kosten die automatischen Läufe nichts (deine Entscheidung Nr. 72). In einem privaten Repository hätten die bisherigen 222 Läufe 34,60 US-Dollar gekostet (Stand 22.12., 11:28 UTC); das liegt über der Schwelle von 9 US-Dollar, ab der du Bescheid bekommen wolltest. Gemeldet am 22.12. mit der Meldung zu AP4.
+**Geld bei GitHub im Dezember:** 0 US-Dollar. Das Repository ist öffentlich; dann kosten die automatischen Läufe nichts (deine Entscheidung Nr. 72). In einem privaten Repository hätten die bisherigen 258 Läufe 46,37 US-Dollar gekostet (Stand 22.12., 13:59 UTC); das liegt über der Schwelle von 9 US-Dollar, ab der du Bescheid bekommen wolltest. Gemeldet am 22.12. mit der Meldung zu AP4.
 
 **Unterbrechungen:** eine. Am 22.12. gegen 03:16 UTC wurde der Rechner der Sitzung neu gestartet; nichts ging verloren, die zwei laufenden Agenten arbeiteten von selbst weiter. Das Gespräch wurde dreimal zusammengefasst; der Stand stand danach jeweils wieder vor der Sitzung. Nach dem dritten Mal schlägt die Leitung dir am nächsten ruhigen Punkt (kein Agent läuft) einen Wechsel der Sitzung vor.
 
@@ -284,7 +284,7 @@ Sitzung: Modell Fable 5.2 (`claude-fable-5-2`), Denkstufe `xhigh`, Modus „Auto
 
 | Was | Wert | Woher |
 | --- | --- | --- |
-| GitHub, Dezember | 0 US-Dollar berechnet (Repository öffentlich). 222 Läufe: Linux 469, Windows 395, macOS 449 Minuten; zu den Preisen eines privaten Repositorys 34,60 US-Dollar (Stand 22.12., 11:28 UTC; über der Schwelle von 9 US-Dollar, dem Nutzer mit der Meldung zu AP4 genannt). Der Mac macht davon den größten Teil; AP5 läuft bei jedem Hochladen auf allen drei Systemen | `tools/dev/ci-cost 2026-12` am 22.12., 10:17 UTC |
+| GitHub, Dezember | 0 US-Dollar berechnet (Repository öffentlich). 258 Läufe: Linux 619, Windows 539, macOS 601 Minuten; zu den Preisen eines privaten Repositorys 46,37 US-Dollar (Stand 22.12., 13:59 UTC; über der Schwelle von 9 US-Dollar, dem Nutzer mit der Meldung zu AP4 genannt). Der Mac macht davon den größten Teil; AP5 läuft bei jedem Hochladen auf allen drei Systemen | `tools/dev/ci-cost 2026-12` am 22.12., 10:17 UTC |
 | Nutzungsgrenze | nicht erreicht; kein Zusatz-Guthaben in Gebrauch (Abfrage der Sitzung am 22.12., 00:25 UTC) | Sitzung |
 
 ## Unterbrechungen und Zusammenfassungen
