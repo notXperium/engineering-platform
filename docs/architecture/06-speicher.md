@@ -51,7 +51,7 @@ Die Anwendung speichert von selbst (Festlegung des Konzepts: jede Änderung sofo
 - Spätestens 250 ms nach der letzten Änderung, und sofort beim Schließen, schreibt er sie.
 - Geschrieben wird immer die ganze Datei in strenger Schreibweise. Bei 5.000 Objekten sind das wenige Megabyte.
 - Der Dienst meldet `session.saved` mit der Revision, bis zu der alles auf der Platte liegt. Die Oberfläche zeigt den Zustand „gespeichert“ erst danach.
-- Schlägt das Schreiben fehl (Platte voll, Datei gesperrt), bleibt das Modell im Arbeitsspeicher erhalten. Der Dienst meldet `session.saveFailed`, versucht es erneut und lässt das Schließen des Projekts erst nach einer Rückfrage zu.
+- Schlägt das Schreiben fehl (Platte voll, Datei gesperrt), bleibt das Modell im Arbeitsspeicher erhalten. Der Dienst meldet `session.saveFailed`, versucht es erneut und lässt das Schließen des Projekts erst nach einer Rückfrage zu. Genauer seit AP6b (22.12.2026): `projects.close` antwortet dann mit einem Fehler, und das Projekt bleibt offen; erst mit der Angabe `discardUnsaved` schließt der Dienst und verwirft, was nicht auf der Platte liegt. Beim Beenden wartet die Anwendung, bis alles geschrieben ist; gelingt das nicht, beendet sie sich nicht von selbst. Die Rückfrage dazu zeigt die Oberfläche.
 
 ## 4. Atomar über mehrere Dateien
 
@@ -134,6 +134,62 @@ interface ProjectStore {
 - Neu: Änderungen von außen prüfen, wenn das Fenster nach vorn kommt (`checkForChanges`); das offene Projekt neu laden, ohne die Sperre loszulassen (`reload`); eine Sicherungskopie einspielen (`restoreBackup`); ein Projekt aus der Liste nehmen und wieder aufnehmen (`setListed`); den Ordner eines Projekts für den Papierkorb nennen (`locate`; der Pfad steht nie in einer Meldung oder einem Protokoll); Einstellungen dieses Rechners unter `local/` lesen und schreiben (`readLocal`, `writeLocal`; nur einfache Namen, nie Pfade, nie Sperre oder `state.json`).
 - Das wirksame Schema gibt der Aufrufer hinein. `store` kennt keine Module.
 - Nicht Teil dieses Ports: die Protokolldatei des Dienstes und die Diagnosedatei (AP6b).
+
+### Endgültige Form nach AP5 (22.12.2026)
+
+Maßgeblich ist der Code in `packages/core/src/ports`. `StoreResult<T>` ist `{ ok: true, value: T }` oder `{ ok: false, problem: StoreProblem }`. **Keine Funktion wirft oder gibt eine abgelehnte Zusage zurück.**
+
+| Funktion | Ergebnis | Mögliche Fehler neben `disk-failed` und `unexpected` |
+| --- | --- | --- |
+| `list()` | `ProjectEntry[]`, scheitert nie, schreibt nichts | – |
+| `create(init)` | `StoreResult<ProjectHandle>`. Das Projekt ist danach offen | `invalid-name`, `project-exists`, alle `OpenProblem` |
+| `open(projectId)` | `StoreResult<OpenedProject>` | `unknown-project`, `project-in-use`, `duplicate-project`, `migration-failed`, alle `OpenProblem` |
+| `write(handle, changed)` | `StoreResult` | `changed-outside`, `invalid-name`, `project-not-open` |
+| `checkpoint(handle, reason)` | `StoreResult` | `project-not-open` |
+| `onExternalChange(handle, listener)` | `Unsubscribe`. Der Melder wird bis zum nächsten `reload` höchstens einmal gerufen | – |
+| `checkForChanges(handle)` | `StoreResult<boolean>` | `project-not-open` |
+| `reload(handle)` | `StoreResult<OpenedProject>`. Scheitert es, bleibt das Projekt offen | wie `open`, dazu `project-not-open` |
+| `close(handle)` | `void`, scheitert nie | – |
+| `restoreBackup(projectId, backupId)` | `StoreResult` | `unknown-project`, `unknown-backup`, `project-in-use` |
+| `setListed(projectId, isListed)` | `StoreResult` | `unknown-project`, `project-in-use` |
+| `locate(projectId)` | `StoreResult<{ folder }>` | `unknown-project`, `project-in-use` |
+| `readLocal(handle, name)` | `StoreResult<string \| undefined>` | `invalid-name`, `project-not-open` |
+| `writeLocal(handle, name, text)` | `StoreResult` | `invalid-name`, `project-not-open` |
+
+| Typ | Felder |
+| --- | --- |
+| `ProjectInit` | `files`: alle Dateien des neuen Projekts, auch `project.json` mit seiner `id` |
+| `ProjectHandle` | `projectId`. Gilt nur für den Speicher, der es ausgegeben hat |
+| `ChangedFiles` | Name und Text; `undefined` oder leerer Text löscht eine Datendatei |
+| `OpenedProject` | `handle`, `files`, `graph`, `findings`, `rootReplacement?`, `backupProblem?` (offen, aber die Tageskopie gelang nicht) |
+| `ProjectEntry` | `id`, `name`, `formatVersion?`, `problem?`, `lastOpened?` (nur ein gültiger Zeitpunkt), `objectCount?`, `backups` (neueste zuerst). `id` ist ein Text; verrät `project.json` die Kennung nicht, steht hier der Name des Ordners, und alle Aufrufe nehmen ihn an |
+| `BackupEntry` | `id`, `time`, `reason` (`migration`, `daily`, `restore`), `objectCount` |
+| `StoreProblem` | `code` und `message` (Verweis auf den Text). Dazu bei `disk-failed` `system` (die Kennung des Systems, etwa `ENOSPC`), bei `unexpected` `cause`, bei `migration-failed` `cause` und `backupId`, bei den Gründen aus dem Lesen `file` |
+
+Regeln dazu:
+
+- `cause`, `system`, `file` und Pfade werden nie gezeigt und nie in eine Nachricht des Protokolls übernommen; der Dienst gibt nur `code` und `message` weiter (AP6b, mit Test).
+- Erlaubte Dateinamen beim Schreiben und Anlegen: `project.json`, `schema.json`, `data/<Buchstaben, Ziffern, _ und ->.jsonl`. Kein Name führt aus dem Ordner hinaus.
+- Namen für `readLocal` und `writeLocal`: 1 bis 64 Buchstaben, Ziffern und Bindestriche; nicht `lock`, `state`, `files-index`, `device`.
+- Die Uhr, die der Aufrufer gibt, darf jede Genauigkeit haben; der Speicher bringt jeden Zeitpunkt auf Sekunden in Weltzeit.
+- Der Speicher im Arbeitsspeicher für Tests ist derselbe Speicher auf einer Platte im Arbeitsspeicher; beide Platten bestehen dieselbe Testreihe.
+
+### Nachträge aus AP5 zu den Abschnitten 1 bis 6
+
+Alles Genauere, nichts Widersprechendes. Grundsatz für das atomare Schreiben: **Was eine abgestürzte Anwendung hinterlassen hat, gilt als noch nicht auf der Platte; wer darauf aufbaut, zwingt es zuerst.**
+
+| Abschnitt | Was gilt |
+| --- | --- |
+| 1 | `settings.json` führt die aus der Liste genommenen Projekte unter `unlistedProjects`; ist sie unlesbar, wird sie beim nächsten `setListed` neu angelegt. Zwei Ordner mit derselben Projekt-Kennung: Der mit dem vom Speicher vergebenen Namen gilt, der andere steht als `duplicate-project` in der Liste |
+| 2, Schritt 1 | Nach dem Setzen der Sperre werden `projects/` und das Datenverzeichnis auf die Platte gezwungen, ebenso beim Anlegen. Ein Projekt und eine Sicherungskopie entstehen unter einem Namen, der mit `.unfinished-` beginnt, und werden am Ende umbenannt; Reste räumt der nächste Vorgang weg |
+| 4, Schritt 1 | Nach den `.next`-Dateien werden auch ihre Ordner auf die Platte gezwungen, vor der Vormerkung |
+| 4, Schritt 2 | Form von `pending.json`: `{"files":{"<Name>":"<SHA-256 des neuen Inhalts>"},"removed":{"<Name>":"<SHA-256 des alten Inhalts>"}}`. Gelöscht wird nur, was noch den alten Inhalt hat |
+| 4, Schritt 3 | Gezwungen werden die Ordner, in denen etwas getauscht oder gelöscht wurde; `.platform/` also nur, wenn `project.json` oder `schema.json` dabei sind |
+| 4, „Beim Öffnen“, Vormerkung vorhanden | Vor dem Tauschen `.platform/` auf die Platte zwingen; vor dem Löschen der Vormerkung alle Ordner des Projekts. Erkennt der Speicher eine neuere Formatversion in einem unterbrochenen Schreibvorgang, führt er ihn nicht zu Ende und ändert nichts |
+| 4 | Schreibfehler: Der nächste Aufruf bringt zuerst in Ordnung, was der gescheiterte hinterlassen hat; der Dienst kann denselben Aufruf wiederholen. Unverändertes wird nicht geschrieben |
+| 5 | Verglichen werden Größe, Änderungszeit, `ctime` und die Nummer der Datei, erst dann der Hash. Es zählen alle Dateien unter `.platform/` außer `local/`, `pending.json`, `*.next` und dem, was Systeme und Editoren hinterlassen (Namen mit Punkt am Anfang, `Thumbs.db`, `desktop.ini`, `*.bak`, `*.tmp`, `*.swp`, `*~`). Eine Lücke bleibt: Ändert jemand eine Datei, nachdem der Speicher sie geprüft hat und bevor er seine Fassung an ihre Stelle setzt, geht die fremde Änderung verloren; kein System bietet einen bedingten Tausch. Ab dem Umbenennen bemerkt der Speicher jede Änderung |
+| 6 | Der Tag gilt in Weltzeit; die Tageskopie entsteht nach dem gelungenen Öffnen, und misslingt sie, öffnet das Projekt trotzdem (`backupProblem`). Ordnername einer Kopie: `2026-03-01T08-00-00Z-daily`, bei mehreren in derselben Sekunde mit `-2`, `-3`; der Inhalt von `.platform/` liegt direkt darin. Nach dem Anlegen einer Kopie werden auch die Ordner darüber gezwungen. Scheitert eine Migration wiederholt, gibt es je Stand nur eine Kopie |
+| Sperre | Inhalt in `01-datenschema.md`, Abschnitt 10. Ob der Prozess aus der Sperre noch läuft, fragt der Speicher das System (Linux: `/proc`; macOS: `ps`; Windows: PowerShell, mit 20 s Frist); ohne Antwort gilt das Projekt als geöffnet. Der Dienst setzt dafür keine kürzere Frist |
 
 ## 8. Dateien (Grundriss für v0.1b)
 

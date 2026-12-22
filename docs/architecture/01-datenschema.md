@@ -80,6 +80,8 @@ Gilt für alle `.jsonl`-Dateien:
 
 **Lesen** ist nachsichtiger: BOM, CRLF, Leerzeilen, beliebige Feld- und Zeilenreihenfolge werden angenommen. Als Leerzeile gilt nur eine Zeile, die leer ist oder nur aus Leerzeichen, Tabulatoren und CR besteht; ein BOM wird nur am Anfang der Datei entfernt. Eine Zeile reicht bis zum LF; alle CR unmittelbar davor gehören zum Zeilenende. Beginnt eine beiseitegelegte Zeile selbst mit einem BOM und steht sie beim Schreiben am Anfang der Datei, schreibt der Kern einen BOM davor, damit ihr Wortlaut beim nächsten Lesen erhalten bleibt. Das ist der einzige Fall, in dem eine geschriebene Datei mit einem BOM beginnt (ergänzt am 22.12.2026 nach AP2). Beim nächsten Schreiben der Datei entsteht die strenge Form. Eine Datei wird nur neu geschrieben, wenn sich ihr Inhalt fachlich ändert.
 
+**Beiseitegelegte Zeilen und spätere Befehle** (festgelegt am 22.12.2026 vor AP6b). Eine beiseitegelegte Zeile bleibt unverändert in ihrer Datei. Ob sie gilt, entscheidet jedes Lesen neu. Ein Befehl kann den Grund wegnehmen, aus dem sie beiseitegelegt wurde: Das Objekt mit derselben Kennung wird gelöscht, oder das Element verliert sein erstes übergeordnetes Element. Dann würde die Anwendung die Zeile beim nächsten Öffnen als gültig lesen, und der Stand im Arbeitsspeicher wiche von dem auf der Platte ab. Deshalb gilt: Hat ein Projekt beiseitegelegte Zeilen, vergleicht der Dienst nach jedem Befehl den Stand im Arbeitsspeicher mit dem, was sich aus den Dateien lesen lässt, die er daraus schreibt. Weichen beide ab, gilt das Gelesene: Der Dienst übernimmt es, meldet `session.reloaded` und leert Undo und Redo, wie nach einer Änderung von außen (`06-speicher.md`, Abschnitt 5). So zeigt die Anwendung nie etwas anderes, als auf der Platte steht. In einem Projekt ohne beiseitegelegte Zeilen entfällt der Vergleich; dort sichern die Eigenschaftstests, dass Schreiben und Lesen denselben Stand ergeben.
+
 **Probe:** Lesen und sofort wieder Schreiben einer streng geschriebenen Datei ergibt dieselben Bytes. Das ist ein Pflichttest (siehe Teststrategie).
 
 ### Beschädigte Zeilen
@@ -449,7 +451,7 @@ Eigene Objekttypen, Statuslisten und Textfelder kommen erst mit dem Schema-Edito
 | Datei | Inhalt | Ab |
 | --- | --- | --- |
 | `ui.json` | Geöffnete Reiter, Breiten der Leisten, Ausschnitt und Zoom je Ansicht, zuletzt gewähltes Objekt | v0.1a |
-| `lock` | Sperre, damit nicht zwei Fenster dasselbe Projekt gleichzeitig beschreiben | v0.1a |
+| `lock` | Sperre, damit nicht zwei Fenster dasselbe Projekt gleichzeitig beschreiben. Inhalt (festgelegt mit AP5, 22.12.2026): `{"process":…,"started":…,"number":…}`, unter Linux dazu `"boot"`, die Kennung des Hochfahrens; `started` zählt dort ab dem Hochfahren, sonst ab 1970, in Millisekunden. Die Sperre gilt nur dann wegen des Hochfahrens als verwaist, wenn beide Seiten eines nennen und es verschieden ist | v0.1a |
 | `state.json` | Wann das Projekt auf diesem Rechner zuletzt geöffnet wurde: `{"lastOpened":"2026-12-21T20:15:00Z"}`. Der Speicher schreibt die Datei beim Öffnen; die Liste der Projekte liest sie (`02-befehle.md`, Abschnitt 8, `projects.list`) | v0.1a |
 | `files-index.json` | Größe, Änderungszeit und Hash je Arbeitsdatei für den schnellen Abgleich beim Start | v0.1b |
 | `device.json` | Einstellungen dieses Rechners, etwa „Alles auf diesem Rechner bereithalten“ | v0.1c |

@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { cpSync } from 'node:fs';
+import { cpSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { copyRepository } from './repository-copy.ts';
@@ -55,12 +55,21 @@ const allowed = [
   ['tool-of-the-package.ts', 'packages/ui/src/tools/select.ts'],
   ['uses-tool-of-the-package.ts', 'packages/ui/src/uses-tool-of-the-package.ts'],
   // The service uses "store", and "store" uses Node.
-  ['store-uses-node.ts', 'packages/store/src/index.ts'],
+  ['store-uses-node.ts', 'packages/store/src/uses-node.ts'],
   ['host-uses-store.ts', 'packages/host/src/uses-store.ts'],
   ['testing-uses-reference-schema.ts', 'packages/testing/src/reference-schema.ts'],
 ] as const;
 
 let copy: RepositoryCopy;
+
+/** Never in place of a file the repository has: the others would miss what it exports. */
+function addToCopy(fixture: string, place: string): void {
+  const target = path.join(copy.folder, place);
+  if (existsSync(target)) {
+    throw new Error(`${place} exists in the repository. Give the sample another name in the copy.`);
+  }
+  cpSync(path.join(fixtures, fixture), target);
+}
 
 function check(): { status: number | null; output: string } {
   const { status, stdout } = spawnSync(process.execPath, ['tools/checks/check.ts'], {
@@ -80,7 +89,7 @@ afterAll(() => {
 describe('pnpm check', { timeout: 180_000 }, () => {
   it('passes on the repository, also with everything that is allowed', () => {
     for (const [file, place] of allowed) {
-      cpSync(path.join(fixtures, 'allowed', file), path.join(copy.folder, place));
+      addToCopy(path.join('allowed', file), place);
     }
     const { status, output } = check();
     expect(output).not.toContain('FAILED');
@@ -89,7 +98,7 @@ describe('pnpm check', { timeout: 180_000 }, () => {
 
   it('fails for every single broken rule', () => {
     for (const [file, place] of violations) {
-      cpSync(path.join(fixtures, 'violations', file), path.join(copy.folder, place, file));
+      addToCopy(path.join('violations', file), path.join(place, file));
     }
     const { status, output } = check();
     expect(status).toBe(1);

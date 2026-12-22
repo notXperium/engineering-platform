@@ -31,6 +31,7 @@ Alle vorgeschlagenen Bausteine sind brauchbar. Zwei brauchen einen Ausweg (STEP-
 | Arbeitsbereich, später | `dockview` | 8.11.1 | 03.12.2026 | MIT | ok |
 | Zustand der Oberfläche | `zustand` | 5.1.0 | 06.11.2026 | MIT | ok |
 | Validierung | `zod` | 4.6.7 | 12.10.2026 | MIT | ok |
+| Diagnosedatei (Ergänzung vor AP6b) | `fflate` | 0.8.4 | 07.12.2026 | MIT | ok. Reines JavaScript ohne Abhängigkeiten und ohne Node; packt die Diagnosedatei als ZIP (`04-code-aufbau.md`, Abschnitt 8). In der npm-Registry geprüft am 22.12.2026. Sitzt im Einstieg des Dienstes in `apps/desktop` und wird `host` als Zugang übergeben; `host` selbst bindet kein npm-Paket ein |
 | Texteditor | CodeMirror 6 (`@codemirror/view` 6.44.3) | | 10.12.2026 | MIT | ok |
 | Git | `dugite` | 3.3.4 | 14.12.2026 | MIT, Git selbst GPL-2.0 | ok mit Hinweis 5 |
 | GitHub | `@octokit/rest` | 22.0.1 | 31.10.2025 | MIT | ok mit Hinweis 6 |

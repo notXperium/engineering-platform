@@ -15,6 +15,20 @@ export {
   loadSampleProject,
   sampleProjectFolder,
 } from './sample-projects.ts';
+export {
+  Interrupted,
+  interruptDisk,
+  type InterruptedDisk,
+  type Interruption,
+} from './interrupted-disk.ts';
+export { MemoryDisk, systemError } from './memory-disk.ts';
+export {
+  createMemoryStore,
+  fixedProcesses,
+  memoryFolder,
+  type MemoryStoreOptions,
+} from './memory-store.ts';
+export { sampleFormat, sampleMigration } from './sample-migration.ts';
 export { createStandInService } from './stand-in-service.ts';
 export type { StandInService, StandInServiceOptions } from './stand-in-service.ts';
 export type { StandInBackup, StandInProject } from './stand-in-projects.ts';

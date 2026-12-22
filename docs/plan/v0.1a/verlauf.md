@@ -105,3 +105,16 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 04:29 AP6a zusammengeführt (`340709c`)
 - 22.12. 04:30 AP5: Eingangskontrolle Runde 2 bestanden (1.594 Tests; 150,1 s unter Last); Bau-Agent holt den Stufen-Zweig mit AP6a
 - 22.12. 04:31 AP7a: Auftrag fertig, Bau-Agent startet
+- 22.12. 04:32 AP7a: Bau-Agent gestartet (`a244b85ed74da8496`)
+- 22.12. 04:34 AP7a: Rückfrage zum Rollbalken (Radix setzt einen `<style>`-Block); entschieden: eigener Baustein (L-23)
+- 22.12. 04:36 Stufen-Zweig mit AP6a geprüft (2.915 Tests, sauber); Messwerte und `ap06a-leitung.md`; Verbrauch bei GitHub: 130 Läufe, 13,16 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 04:38 AP7a: zwei Rückfragen entschieden: Aufruf `session.save` für „Try again“ (L-24, baut AP6b); Kürzel mit Buchstaben nach der Aufschrift der Taste (L-25)
+- 22.12. 04:41 Entwurf `ap06b-auftrag.md`; Architektur: Regel für beiseitegelegte Zeilen (L-26), Diagnosedatei ohne Pfad und `fflate` (L-27)
+- 22.12. 04:43 AP5: Stufen-Zweig mit AP6a geholt, voller Lauf grün (`263139b`; Bau-Agent insgesamt 844.072 Tokens)
+- 22.12. 04:47 AP5: Eingangskontrolle bestanden (3.266 Tests; 185,6 s unter Last); der Commit nach der Nachprüfung eigens geprüft, bestanden; Architektur zum Speicher nachgetragen
+- 22.12. 04:47 AP5 zusammengeführt (`b3abc11`)
+- 22.12. 04:48 AP6b: Auftrag fertig, Bau-Agent startet
+- 22.12. 04:49 AP6b: Bau-Agent gestartet (`ab173f6a712c8a2f9`)
+- 22.12. 04:52 Stufen-Zweig mit AP5 geprüft (3.266 Tests, sauber); Messwerte und `ap05-leitung.md`; Verbrauch bei GitHub: 136 Läufe, 13,59 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 04:54 AP6b: zwei Rückfragen entschieden (L-28: `fflate` als Zugang aus `apps/desktop`; L-29: Schließen bei gescheitertem Schreiben); Pull Request Nr. 10 mit `voll`
+- 22.12. 05:09 AP6b: darf den Aufbau des Lizenz-Tests berichtigen (L-30); Etikett `regeln`

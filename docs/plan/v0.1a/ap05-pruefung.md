@@ -229,3 +229,21 @@ Beide stimmen: `packages/testing/src/text-refs.ts:134` nennt als Beispiel `2026-
 - `pnpm check` und `pnpm test` als Ganzes, wie abgesprochen; meine Gegenproben liefen mit den betroffenen Testdateien auf Linux.
 - Windows und macOS nur an den Protokollen des Laufs 50970432340 gelesen (Linux 1594, macOS 1588, Windows 1588 bestanden).
 - Der Code von AP4 außerhalb der zwei genannten Stellen.
+
+---
+
+# Nachtrag: Nachprüfung AP5 Speicher, Commit e2ce8f0
+
+Abgelegt von der leitenden Sitzung am 22.12.2026, im Wortlaut des Prüf-Agenten (413.642 Tokens insgesamt, vier Durchgänge). Der Commit kam nach der Nachprüfung der Runde 2 dazu, mit Erlaubnis der Leitung.
+
+**Bestanden.** Die Änderung stimmt, sie kann weder `list()` noch `open` stören, und die Uhr des Speichers ist unverändert. Geprüft auf `263139b` mit Fable 5.2 (`claude-fable-5-2`); Arbeitsverzeichnis `/home/user/engineering-platform/.claude/worktrees/agent-aeeef29ee9cfb7df8`, ohne Änderungen.
+
+1. **Wo gefangen wird:** `#lastOpened` wird nur an einer Stelle gerufen, `packages/store/src/project-store.ts:103`, und dort in `ifPossible`, das seit Runde 1 jeden Fehler fängt. Wirft `inSeconds` (bei `"yesterday"` und der leeren Zeichenkette), fehlt `lastOpened` im Eintrag, mehr nicht. Ein gültiger Zeitpunkt in anderer Form (Millisekunden, Abstand zur Weltzeit, 30. Februar) wirft nicht; er fällt durch den Vergleich `inSeconds(time) === time` heraus.
+2. **Probe auf beiden Platten** mit `{"lastOpened":"yesterday"}`, `"2026-12-22T08:00:00.123Z"`, `42`, `""`, dazu `"2026-12-22T09:00:00+01:00"`, `null` und `[]`: jedes Mal steht das Projekt ohne `problem` und mit 18 Objekten in der Liste, `lastOpened` fehlt, `open` gelingt und schreibt danach wieder einen gültigen Zeitpunkt. `open` liest die Datei gar nicht, es schreibt sie nur.
+3. **Gegenproben**, jede einzeln und zurückgesetzt: `lastOpened` wieder ungeprüft weitergegeben: 8 Tests scheitern (4 Werte auf beiden Platten). Das Fangen an Zeile 103 entfernt: 4 Tests scheitern. Die Uhr unverändert übernommen: die 4 Tests `understands a clock that tells the time …` scheitern.
+4. **Uhr:** `{ now: () => inSeconds(options.clock.now()) }` tut dasselbe wie vorher; die 4 Tests dazu bestehen unverändert auf beiden Platten.
+5. **`packages/testing/src/index.ts`:** Nach dem Zusammenschluss mit AP6a fehlt kein Name; 29 Namen vorher im Zweig, 23 im Stufen-Zweig, 33 jetzt, alle beider Seiten enthalten.
+
+Ein Hinweis, kein Mangel: Ein gültiger Zeitpunkt in anderer Genauigkeit wird weggelassen, nicht auf Sekunden gebracht. Das trifft nur Dateien, die jemand von Hand geändert hat; der Speicher schreibt selbst immer Sekunden.
+
+Nicht geprüft: `pnpm check` und `pnpm test` als Ganzes (laufen im Prüfstand), Windows und macOS (nur der grüne Lauf 50973628560 laut Leitung), der Code von AP6a.
