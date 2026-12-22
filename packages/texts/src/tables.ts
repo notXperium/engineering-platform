@@ -2,6 +2,7 @@
 // (docs/design.md, sections 8.24, 10, 11.4, 13, 15.2 and 17).
 
 import { typeTexts } from './object-types.ts';
+import { refused } from './notices.ts';
 import { quoted } from './text.ts';
 
 const formsOf = (type: string): { readonly one: string; readonly other: string } => {
@@ -63,6 +64,9 @@ export const tableTexts = {
   notFoundText: (type: string, text: string) =>
     `No ${formsOf(type).one.toLowerCase()} contains ${quoted(text)} in the columns shown.`,
   created: (title: string) => `Created ${quoted(title)}.`,
+  /** The title of a new object was refused after its row had gone. */
+  notCreated: (type: string, reason: string) =>
+    refused(`create the ${formsOf(type).one.toLowerCase()}`)(reason),
 } as const;
 
 /** What stands in and at a field, by its data type (11.4). */
@@ -73,8 +77,20 @@ export const valueTexts = {
   yes: 'Yes',
   no: 'No',
   unit: 'Unit',
-  /** Why the text that was typed is no date (8.3) */
-  notADate: 'Enter a date like 2026-12-19 14:05.',
+  /**
+   * "5,000" looks like the way thousands are shown, but a comma counts as a
+   * decimal point. `parts` are the digits between the commas.
+   */
+  thousands: (sign: string, parts: readonly string[], canBeFraction: boolean) => {
+    const [whole = '', fraction = ''] = parts;
+    const other = `${whole}.${fraction.replace(/0+$/, '') || '0'}`;
+    const isOneComma = canBeFraction && parts.length === 2;
+    return `Enter ${sign}${parts.join('')}${
+      isOneComma ? ` or ${sign}${other}` : ''
+    }. A comma counts as a decimal point.`;
+  },
+  /** An input was lost with its field, because its value was refused. */
+  notChanged: (field: string, reason: string) => refused(`change ${quoted(field)}`)(reason),
   notANumber: 'Enter a number.',
   /** "Choose priority" (17.4) */
   choose: (field: string) => `Choose ${field.toLowerCase()}`,

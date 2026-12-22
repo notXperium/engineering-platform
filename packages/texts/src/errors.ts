@@ -40,8 +40,8 @@ const hints: Texts = {
   integer: ({ min }) =>
     `Enter a whole number${min === undefined ? '' : ` of ${String(min)} or more`}.`,
   number: 'Enter a number.',
-  date: 'Enter a date such as 2026-12-19.',
-  datetime: 'Enter a date and time such as 2026-12-19 14:05.',
+  date: 'Enter a date like 2026-12-19.',
+  datetime: 'Enter a date like 2026-12-19 14:05.',
 };
 
 const whatFits = (params: TextParams): string => {

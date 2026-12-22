@@ -50,6 +50,37 @@ describe('a number (17.1)', () => {
     },
   );
 
+  it.each([
+    ['5,000', 'Enter 5000 or 5.0. A comma counts as a decimal point.'],
+    ['12,345', 'Enter 12345 or 12.345. A comma counts as a decimal point.'],
+    ['−1,500', 'Enter −1500 or −1.5. A comma counts as a decimal point.'],
+    ['1,000,000', 'Enter 1000000. A comma counts as a decimal point.'],
+  ])('is not guessed from %j, which looks like thousands', (text, sentence) => {
+    expect(readText(any('number'), text)).toEqual({ ok: false, sentence });
+    expect(readText(mass, `${text} g`)).toEqual({ ok: false, sentence });
+  });
+
+  it.each([
+    ['1,5', 1.5],
+    ['0,25', 0.25],
+    ['5,00', 5],
+    ['1234,567', 1234.567],
+    ['5.000', 5],
+  ])('has a comma for the fraction in %j', (text, value) => {
+    expect(readText(any('number'), text)).toEqual({ ok: true, value });
+  });
+
+  it('that is whole has no sign for a fraction at all', () => {
+    const sentence = 'Enter a whole number of 1 or more.';
+    for (const text of ['2.0', '2,0', '2.', '5.000']) {
+      expect(readText(quantity, text), text).toEqual({ ok: false, sentence });
+    }
+    expect(readText(quantity, '5,000')).toEqual({
+      ok: false,
+      sentence: 'Enter 5000. A comma counts as a decimal point.',
+    });
+  });
+
   it('is whole where the schema says so', () => {
     expect(readText(quantity, '2')).toEqual({ ok: true, value: 2 });
     const sentence = 'Enter a whole number of 1 or more.';
@@ -67,10 +98,30 @@ describe('a quantity', () => {
   it.each([
     ['150', 'g', { unit: 'g', value: 150 }],
     ['1.5 kg', 'g', { unit: 'kg', value: 1.5 }],
-    ['1,5KG', 'g', { unit: 'kg', value: 1.5 }],
+    ['1,5kg', 'g', { unit: 'kg', value: 1.5 }],
     ['150', undefined, { unit: 'g', value: 150 }],
   ])('%j with %j chosen', (text, unit, value) => {
     expect(readText(mass, text, unit)).toEqual({ ok: true, value });
+  });
+
+  it('takes a unit only as it is written, or all in small letters if that is clear', () => {
+    const power = element('props.metrics.power');
+    const unknown = (of: string) => ({
+      ok: false,
+      sentence: `The unit does not belong to “${of}”. Choose another one.`,
+    });
+    for (const text of ['5 MW', '5 Mw'])
+      expect(readText(power, text), text).toEqual(unknown('Power'));
+    for (const text of ['1.5 KG', '5 Mg', '5 MG', '5 G']) {
+      expect(readText(mass, text), text).toEqual(unknown('Mass'));
+    }
+    expect(readText(power, '5 w')).toEqual({ ok: true, value: { unit: 'W', value: 5 } });
+    expect(readText(power, '5 mw')).toEqual({ ok: true, value: { unit: 'mW', value: 5 } });
+    // Two units that differ only in this: small letters say which one only if it is written so.
+    const both: Field = { ...power, units: ['MW', 'mW', 'kHz'], factors: {} };
+    expect(readText(both, '5 mw')).toEqual(unknown('Power'));
+    expect(readText(both, '5 mW')).toEqual({ ok: true, value: { unit: 'mW', value: 5 } });
+    expect(readText(both, '5 khz')).toEqual({ ok: true, value: { unit: 'kHz', value: 5 } });
   });
 
   it('refuses a unit of another metric, and a unit without a number', () => {
@@ -105,7 +156,9 @@ describe('a moment', () => {
 
   it('without a time is a date', () => {
     expect(readText(any('date'), '2026-2-3')).toEqual({ ok: true, value: '2026-02-03' });
-    expect(readText(any('date'), '2026-02-03 10:00').ok).toBe(false);
+    const sentence = 'Enter a date like 2026-12-19.';
+    expect(readText(any('date'), '2026-02-03 10:00')).toEqual({ ok: false, sentence });
+    expect(readText(any('date'), 'soon')).toEqual({ ok: false, sentence });
   });
 });
 
@@ -249,6 +302,32 @@ describe('a condition of a filter (10.4)', () => {
     expect(holds(disciplines, 'eq', 'mechanical')).toBe(false);
     expect(holds(disciplines, 'ne', 'mechanical')).toBe(true);
     expect(holds(disciplines, 'contains', 'electr')).toBe(true);
+  });
+
+  it('with a day means that day alone', () => {
+    const moment: Field = { ...element('title'), kind: 'datetime', path: 'props.at' };
+    const day: Field = { ...moment, kind: 'date', path: 'props.day' };
+    const at = (month: number, date: number): ModelObject => ({
+      id: fixedId(2),
+      type: 'element',
+      props: {
+        at: new Date(2026, month, date, 14, 5).toISOString().replace('.000', ''),
+        day: `2026-12-${String(date).padStart(2, '0')}`,
+      },
+    });
+    const is = (field: Field, value: string, date: number) =>
+      meets(field, { field: field.path, op: 'eq', value }, at(11, date), graph);
+    for (const field of [moment, day]) {
+      expect(is(field, '2026-12-19', 19)).toBe(true);
+      expect(is(field, '2026-12-1', 1)).toBe(true);
+      expect(is(field, '2026-12-1', 10)).toBe(false);
+      expect(is(field, '2026-12-1', 19)).toBe(false);
+      expect(is(field, '2026-12', 19)).toBe(false);
+      expect(is(field, '2026', 19)).toBe(false);
+    }
+    expect(is(moment, '2026-12-19 14:05', 19)).toBe(true);
+    expect(is(moment, '2026-12-19 14:0', 19)).toBe(false);
+    expect(is(moment, '2026-12-19 14:06', 19)).toBe(false);
   });
 
   it('knows empty fields', () => {

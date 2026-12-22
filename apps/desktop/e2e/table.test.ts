@@ -496,6 +496,62 @@ describe('a table with real keys (point 4)', () => {
     expect(await look('EL-002')).toMatchObject({ title: 'Mainboard' });
   });
 
+  it('keeps what was typed when the view goes away (8.3)', async () => {
+    await open('Elements');
+    const board = cell('EL-002', 'title');
+    const typeInto = async (text: string) => {
+      await go('Elements');
+      await board.dblclick();
+      await type(text);
+    };
+    const title = async () => (await look('EL-002'))?.title;
+    await typeInto('Closed');
+    await press('Meta+w');
+    await expect.poll(title).toBe('Closed');
+    await typeInto('Left');
+    await press('Meta+3');
+    await expect.poll(title).toBe('Left');
+    // A click with no time between pressing and releasing, as a trackpad makes it.
+    await typeInto('Clicked');
+    const { x, y } = await middle(button('Functions'));
+    await showcase.page.mouse.click(x, y);
+    await expect.poll(title).toBe('Clicked');
+    await typeInto('Given up');
+    await press('Escape');
+    await press('Meta+w');
+    await go('Functions');
+    expect(await title()).toBe('Clicked');
+
+    await go('Elements');
+    await button('New element').click();
+    await type('Antenna');
+    await press('Meta+w');
+    await expect.poll(() => look('EL-023')).toMatchObject({ title: 'Antenna' });
+
+    // The tree has the same field.
+    await go('Structure');
+    await showcase.page.getByRole('treeitem', { name: 'EL-003' }).click();
+    await press('F2');
+    await type('Controller');
+    await press('Meta+w');
+    await expect.poll(() => look('EL-003')).toMatchObject({ title: 'Controller' });
+  });
+
+  it('shows the whole text of a cell for the keys as well (8.11)', async () => {
+    await open('Functions');
+    await press('ArrowDown');
+    await press('ArrowDown');
+    await press('ArrowRight');
+    const tooltip = showcase.page.locator('.tooltip');
+    await tooltip.waitFor();
+    expect(await tooltip.textContent()).toContain('Navigate by touchwheel and buttons');
+    await press('ArrowLeft');
+    await tooltip.waitFor({ state: 'detached' });
+    // The key has room.
+    await showcase.page.waitForTimeout(2 * tokens['motion.delay.tooltip']);
+    expect(await tooltip.count()).toBe(0);
+  });
+
   it('edits a long text in a field of its own', async () => {
     await open('Functions');
     await cell('FN-004', 'description').dblclick();

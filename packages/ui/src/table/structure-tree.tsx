@@ -6,7 +6,7 @@ import {
   type JsonValue,
   type ModelObject,
 } from '@platform/core/model';
-import { newText, pageTexts, tableTexts } from '@platform/texts';
+import { newText, pageTexts, tableTexts, valueTexts } from '@platform/texts';
 import {
   useEffect,
   useId,
@@ -25,13 +25,14 @@ import { ObjectRef } from '../components/object-ref.tsx';
 import { ScrollArea } from '../components/scroll-area.tsx';
 import { Shortened } from '../components/tooltip.tsx';
 import { fieldsOf } from '../fields/field.ts';
-import { FieldInput } from '../fields/field-input.tsx';
+import { FieldInput, type FieldEndedBy } from '../fields/field-input.tsx';
 import { useVisibleRows } from '../fields/visible-rows.ts';
 import { Icon } from '../icons/icon.tsx';
 import { useAction, useApp, useGraph, useSelection, useSession } from '../state/context.ts';
 import { leave, type Session } from '../state/session.ts';
 import { tokens } from '../tokens/values.ts';
 import { objectArea } from '../window/reach.ts';
+import { CursorTooltip } from './cursor-tooltip.tsx';
 import { canMove, NOT_PLACED, parentsOf, treeLines, type TreeLine } from './tree-rows.ts';
 
 interface Command {
@@ -194,7 +195,7 @@ export function StructureTree({ unplaced, move, create, newAction }: StructureTr
     },
   });
   const isBusy = useRef(false);
-  const save = async (now: string, value: JsonValue | null | undefined, isLeft: boolean) => {
+  const save = async (now: string, value: JsonValue | null | undefined, by: FieldEndedBy) => {
     if (isBusy.current) return;
     if (value !== undefined) {
       const command =
@@ -206,6 +207,13 @@ export function StructureTree({ unplaced, move, create, newAction }: StructureTr
       isBusy.current = false;
       if (!outcome.ok) {
         const sentence = outcome.atFields['title'];
+        if (by === 'gone' && sentence !== undefined) {
+          const text =
+            now === NEW
+              ? tableTexts.notCreated(ROOT_TYPE, sentence)
+              : valueTexts.notChanged(titleField?.name ?? '', sentence);
+          app.messages.toast({ kind: 'refusal', text });
+        }
         setEditing((one) =>
           one?.row === now ? { row: now, ...(sentence !== undefined && { sentence }) } : one,
         );
@@ -218,7 +226,7 @@ export function StructureTree({ unplaced, move, create, newAction }: StructureTr
       }
     }
     setEditing((one) => (one?.row === now ? undefined : one));
-    if (!isLeft) focus();
+    if (by !== 'leave' && by !== 'gone') focus();
   };
   const input = (value: JsonValue | undefined) =>
     titleField &&
@@ -231,7 +239,7 @@ export function StructureTree({ unplaced, move, create, newAction }: StructureTr
           value={value}
           errorId={editing.sentence === undefined ? undefined : `${treeId}-why`}
           onFinish={(by, next) => {
-            leave(save(editing.row, next, by === 'leave'));
+            leave(save(editing.row, next, by));
           }}
           onCancel={() => {
             setEditing(undefined);
@@ -352,6 +360,7 @@ export function StructureTree({ unplaced, move, create, newAction }: StructureTr
     } else setCarried(undefined);
   };
 
+  const activeRow = row !== undefined && place !== undefined ? `${treeId}-${row}` : undefined;
   const isTarget = (id: Id): boolean => carried?.target === id && canMove(graph, carried.id, id);
 
   return (
@@ -372,9 +381,7 @@ export function StructureTree({ unplaced, move, create, newAction }: StructureTr
         tabIndex={0}
         aria-label={pageTexts['page.structure']}
         aria-multiselectable="true"
-        aria-activedescendant={
-          row !== undefined && place !== undefined ? `${treeId}-${row}` : undefined
-        }
+        aria-activedescendant={activeRow}
         onKeyDown={onKeyDown}
         onPointerDown={(event) => {
           wasPulled.current = false;
@@ -455,6 +462,7 @@ export function StructureTree({ unplaced, move, create, newAction }: StructureTr
           })}
         </div>
       </ScrollArea>
+      <CursorTooltip target={activeRow} isOn={hasKeys && !editing} />
     </>
   );
 }

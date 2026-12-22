@@ -13,7 +13,8 @@ import {
   useSession,
   useSessionState,
 } from '../state/context.ts';
-import { leave } from '../state/session.ts';
+import type { ObjectSource } from '../fields/value-text.ts';
+import { leave, type Session } from '../state/session.ts';
 import { TableGrid, type Created, type TableHandle } from './table-grid.tsx';
 import { groupKeyOf, useTableRows } from './table-rows.ts';
 import { firstViewName, useTableView } from './use-table-view.ts';
@@ -33,6 +34,30 @@ export interface ObjectTableProps {
 
 const byKey: SortConfig = { field: 'key', dir: 'asc' };
 const nothingClosed: ReadonlySet<string> = new Set();
+
+/**
+ * Which groups are closed belongs to this window, not to the saved view. It is
+ * remembered for each view and field while the project is open, as in the tree.
+ */
+const closedGroups = new WeakMap<Session, Map<string, ReadonlySet<string>>>();
+
+function useClosedGroups(view: Id | undefined, field: string | undefined) {
+  const session = useSession();
+  const [, setChanges] = useState(0);
+  const name = `${view ?? ''} ${field ?? ''}`;
+  const setClosed = useCallback(
+    (make: (now: ReadonlySet<string>) => ReadonlySet<string>) => {
+      const all = closedGroups.get(session) ?? new Map<string, ReadonlySet<string>>();
+      const now = all.get(name) ?? nothingClosed;
+      const next = make(now);
+      if (next === now) return;
+      closedGroups.set(session, all.set(name, next));
+      setChanges((count) => count + 1);
+    },
+    [session, name],
+  );
+  return [closedGroups.get(session)?.get(name) ?? nothingClosed, setClosed] as const;
+}
 
 /** The table of all objects of a type (docs/design.md, 10), as the content of a page. */
 export function ObjectTable({ type, sort = byKey, create, newAction }: ObjectTableProps) {
@@ -66,18 +91,25 @@ export function ObjectTable({ type, sort = byKey, create, newAction }: ObjectTab
     return [...known, ...unknown.map((one) => fieldAt([], one, type))];
   }, [known, shownConfig, type]);
 
+  // What the rows are searched, ordered and grouped by is what their cells show.
+  const source = useMemo(
+    (): ObjectSource => ({
+      object: (id) => graph.object(id),
+      isHidden: (id) => whole.object(id) !== undefined && graph.object(id) === undefined,
+    }),
+    [graph, whole],
+  );
   const grid = useRef<TableHandle>(null);
   const searchField = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   const [search, setSearch] = useState<string>();
-  /** Which groups are closed belongs to this window, not to the view. */
-  const [closed, setClosed] = useState(nothingClosed);
+  const [closed, setClosed] = useClosedGroups(view?.current.id, shownConfig.group);
   const { lines, shown } = useTableRows({
     objects,
     fields,
     config: shownConfig,
     search: search ?? '',
     closed,
-    graph: whole,
+    source,
   });
 
   const isSearching = search !== undefined;
@@ -131,10 +163,10 @@ export function ObjectTable({ type, sort = byKey, create, newAction }: ObjectTab
       const field = fields.find(({ path }) => path === group);
       const object = session.store.getState().graph.object(id);
       if (!field || object?.type !== type) return;
-      const key = groupKeyOf(field, object);
+      const key = groupKeyOf(field, object, source);
       setClosed((now) => (now.has(key) ? new Set([...now].filter((one) => one !== key)) : now));
     },
-    [fields, group, session, type],
+    [fields, group, session, type, source, setClosed],
   );
 
   if (!view) return <div className="view-bar" />;

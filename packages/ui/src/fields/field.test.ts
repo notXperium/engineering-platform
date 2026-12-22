@@ -8,9 +8,11 @@ import {
   type Graph,
   type JsonObject,
   type ModelObject,
+  type PropDef,
 } from '@platform/core/model';
 import { fixedId, loadSampleProject, referenceContributions } from '@platform/testing';
 import { describe, expect, it } from 'vitest';
+import { compareSortValues, meets, sortValueOf, textOfValue } from './value-text.ts';
 import {
   fieldAt,
   faultOf,
@@ -47,6 +49,8 @@ const composed = composeSchema([
           objects: { type: 'list', of: { type: 'ref', to: ['element'] }, set: true },
           sizes: { type: 'map', keys: 'metric', of: { type: 'quantity' } },
           place: { type: 'object', fields: { x: { type: 'integer' } } },
+          // As a later version of the application may bring it along.
+          color: { type: 'color' } as unknown as PropDef,
         },
       },
     ],
@@ -120,6 +124,7 @@ describe('the fields of a type', () => {
       'props.sizes.power': 'quantity',
       'props.sizes.cost': 'quantity',
       'props.place': 'other',
+      'props.color': 'other',
       description: 'text',
     });
     expect(field('props.moment').required).toBe(true);
@@ -157,6 +162,20 @@ describe('the fields of a type', () => {
   });
 });
 
+it('a data type that nobody knows can be read, searched and ordered, not changed', () => {
+  const color = field('props.color');
+  expect(color).toMatchObject({ kind: 'other', readOnly: true });
+  expect(textOfValue(color, { r: 1 }, graph)).toBe('{"r":1}');
+  expect(textOfValue(color, 'red', graph)).toBe('red');
+  const [red, blue] = ['red', 'blue'].map((one) =>
+    sortValueOf(color, probe({ color: one }), graph),
+  );
+  expect(compareSortValues(red ?? '', blue ?? '')).toBeGreaterThan(0);
+  const condition = { field: color.path, op: 'contains', value: 're' } as const;
+  expect(meets(color, condition, probe({ color: 'red' }), graph)).toBe(true);
+  expect(faultIn({ color: 'red' }, 'color')).toBeUndefined();
+});
+
 describe('a value that does not fit', () => {
   it.each([
     ['line', 7, '7', 'This value is not text.'],
@@ -168,7 +187,7 @@ describe('a value that does not fit', () => {
     ['number', 'two', 'two', 'This value is not a number.'],
     ['yes', 'ja', 'ja', 'This value is neither yes nor no.'],
     ['day', 5, '5', 'This value is not a date.'],
-    ['day', '2026-13-01', '2026-13-01', 'Enter a date such as 2026-12-19.'],
+    ['day', '2026-13-01', '2026-13-01', 'Enter a date like 2026-12-19.'],
     ['moment', 5, '5', 'This value is not a date.'],
     ['one', 'c', 'c', 'Choose one of the values in the list.'],
     ['one', 5, '5', 'This value is not text.'],

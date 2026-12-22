@@ -480,6 +480,52 @@ describe('order, filter, groups and search', () => {
     });
   });
 
+  it('remembers closed groups for each view while the project is open', async () => {
+    const { app, user, go } = await start({ page: 'Requirements' });
+    await pickFromMenu(user, 'Group', 'Priority');
+    await waitFor(() => {
+      expect(groups()).toHaveLength(3);
+    });
+    const all = rows().length;
+    await user.click(screen.getByText('Priority: Must'));
+    const less = rows().length;
+    expect(less).toBeLessThan(all);
+    act(() => {
+      app.openPage('element');
+    });
+    await go('Engineering').catch(() => go('Requirements'));
+    await waitFor(() => {
+      expect(rows()).toHaveLength(less);
+    });
+    // Another view has its own.
+    await pickFromMenu(user, 'All requirements', 'Requirements by priority');
+    await waitFor(() => {
+      expect(column('Key')).toContain('REQ-001');
+    });
+    await pickFromMenu(user, 'Requirements by priority', 'All requirements');
+    await waitFor(() => {
+      expect(rows()).toHaveLength(less);
+    });
+  });
+
+  it('refuses a number and a date in a filter that could mean something else', async () => {
+    const { user } = await start();
+    await user.click(button('Add filter'));
+    const form = await screen.findByRole('dialog', { name: 'Filter' });
+    await user.click(within(form).getByRole('combobox', { name: 'Field' }));
+    await user.click(screen.getByRole('option', { name: 'Mass' }));
+    const value = () => within(form).getByRole('textbox', { name: 'Value' });
+    await user.type(value(), '5,000 g{Enter}');
+    expect(within(form).getByRole('alert').textContent).toBe(
+      'Enter 5000 or 5.0. A comma counts as a decimal point.',
+    );
+    await user.clear(value());
+    await user.type(value(), '150 g{Enter}');
+    await waitFor(() => {
+      expect(column('Key')).toEqual(['EL-001']);
+    });
+  });
+
   it('says that nothing meets the filter in a table with groups as well', async () => {
     const { app, user } = await start({ page: 'Requirements' });
     await run(app, 'object.create', {
@@ -867,6 +913,105 @@ describe('a cell', () => {
   });
 });
 
+describe('what was typed is not lost when its field goes away', () => {
+  type Started = Awaited<ReturnType<typeof start>>;
+  const ways: Readonly<Record<string, (started: Started) => unknown>> = {
+    'the tab is closed': ({ app }) => act(() => app.actions.run('tab.close')),
+    'another view is opened': ({ app }) =>
+      act(() => {
+        app.openPage('function');
+      }),
+    'another area is opened with the keys': ({ user }) =>
+      user.keyboard('{Control>}{Shift>}{Tab}{/Shift}{/Control}'),
+    'the column is taken away': ({ app }) =>
+      run(app, 'object.create', {
+        id: firstViewId(state(app).graph.project.id, 'element'),
+        type: 'view',
+        title: 'All elements',
+        props: { kind: 'table', target: 'element', columns: [{ field: 'key' }] },
+      }),
+  };
+  const last = 'the column is taken away';
+
+  it.each(Object.keys(ways))('in a cell: %s', async (way) => {
+    const started = await start();
+    const { app, user } = started;
+    await user.dblClick(cell('EL-002', 'Quantity'));
+    await user.keyboard('4');
+    await ways[way]?.(started);
+    await waitFor(() => {
+      expect(propsOf(byKey(app, 'EL-002'))['quantity']).toBe(4);
+    });
+    expect(state(app).undo.can).toBe(true);
+  });
+
+  it.each(Object.keys(ways).filter((way) => way !== last))('in a list: %s', async (way) => {
+    const started = await start();
+    const { app, user } = started;
+    await user.dblClick(cell('EL-002', 'Disciplines'));
+    await user.keyboard('{ArrowDown}[Space]');
+    await ways[way]?.(started);
+    await waitFor(() => {
+      expect(propsOf(byKey(app, 'EL-002'))['disciplines']).toEqual(['electronics', 'mechanical']);
+    });
+  });
+
+  it.each(Object.keys(ways).filter((way) => way !== last))('in the last row: %s', async (way) => {
+    const started = await start();
+    const { app, user } = started;
+    await user.click(button('New element'));
+    await user.keyboard('Motor');
+    await ways[way]?.(started);
+    await waitFor(() => {
+      expect(objects(app, 'element').filter(({ title }) => title === 'Motor')).toHaveLength(1);
+    });
+  });
+
+  it('but Escape gives it up, and nothing is saved twice', async () => {
+    const { app, user } = await start();
+    const { rev } = state(app);
+    await user.dblClick(cell('EL-002', 'Title'));
+    await user.keyboard('Board{Escape}');
+    await user.dblClick(cell('EL-003', 'Title'));
+    act(() => void app.actions.run('tab.close'));
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(state(app).rev).toBe(rev);
+  });
+
+  it('and what does not fit is told', async () => {
+    const { app, user } = await start();
+    await user.dblClick(cell('EL-002', 'Quantity'));
+    await user.keyboard('two');
+    act(() => void app.actions.run('tab.close'));
+    expect(
+      await screen.findByText('Can’t change “Quantity”: enter a whole number of 1 or more.'),
+    ).toBeTruthy();
+    // The same if only the service finds it out, also for a new object.
+    act(() => {
+      app.openPage('element');
+    });
+    await screen.findByRole('grid');
+    await user.dblClick(cell('EL-002', 'Quantity'));
+    await user.keyboard('0');
+    act(() => void app.actions.run('tab.close'));
+    await waitFor(() => {
+      expect(screen.getAllByText(/^Can’t change “Quantity”: enter a whole/).length).toBeGreaterThan(
+        0,
+      );
+    });
+    act(() => {
+      app.openPage('element');
+    });
+    await screen.findByRole('grid');
+    await user.click(button('New element'));
+    await user.paste('x'.repeat(201));
+    act(() => void app.actions.run('tab.close'));
+    expect(
+      await screen.findByText('Can’t create the element: use 200 characters or fewer.'),
+    ).toBeTruthy();
+  });
+});
+
 describe('a new object', () => {
   it('is typed in the last row, and the next one follows at once', async () => {
     const { app, user } = await start({ page: 'Requirements' });
@@ -995,6 +1140,25 @@ describe('the selection', () => {
     await user.keyboard('{Control>}{End}{/Control}{ArrowDown}{Delete}');
     expect(remove).not.toHaveBeenCalled();
     await user.keyboard('{ArrowUp}{Delete}');
+    expect(remove).toHaveBeenCalledOnce();
+  });
+
+  it('means no object in the row of a group either', async () => {
+    const { app, user } = await start({ page: 'Requirements' });
+    const remove = vi.fn();
+    app.actions.register('object.delete', { run: remove });
+    await pickFromMenu(user, 'Group', 'Priority');
+    await waitFor(() => {
+      expect(groups()).toHaveLength(3);
+    });
+    await user.click(cell('REQ-001', 'Title'));
+    await user.keyboard('{ArrowUp}');
+    expect(current()?.textContent).toMatch(/^Priority: Must/);
+    // The requirement is still selected, and stays where it is.
+    expect(state(app).selection).toEqual([byKey(app, 'REQ-001').id]);
+    await user.keyboard('{Delete}');
+    expect(remove).not.toHaveBeenCalled();
+    await user.keyboard('{ArrowDown}{Delete}');
     expect(remove).toHaveBeenCalledOnce();
   });
 });
@@ -1140,5 +1304,66 @@ describe('a hidden module (T9)', () => {
     await waitFor(() => {
       expect(column('source')[0]).toContain('REQ-001');
     });
+  });
+
+  it('never names its objects: not in groups, not in the search, a condition or the order', async () => {
+    const { app, user } = await start({ page: 'Functions' });
+    const point = (key: string, to: string) =>
+      run(app, 'object.update', {
+        id: byKey(app, key).id,
+        patch: { props: { source: byKey(app, to).id } },
+      });
+    // By title, REQ-001 "Playback …" stands behind REQ-002 "Battery …".
+    await point('FN-001', 'REQ-001');
+    await point('FN-002', 'REQ-002');
+    const view = (title: string, more: JsonObject) =>
+      run(app, 'object.create', {
+        type: 'view',
+        title,
+        props: {
+          kind: 'table',
+          target: 'function',
+          columns: [{ field: 'key' }, { field: 'title' }, { field: 'props.source' }],
+          ...more,
+        },
+      });
+    await view('Grouped', { group: 'props.source' });
+    const filter = (value: string) => ({
+      filter: [{ field: 'props.source', op: 'contains', value }],
+    });
+    await view('Named', filter('Playback'));
+    await view('Counted', filter('hidden'));
+    await view('Ordered', { sort: [{ field: 'props.source', dir: 'desc' }] });
+    await run(app, 'project.setModules', { hidden: ['requirements'] });
+
+    await pickFromMenu(user, 'All functions', 'Grouped');
+    await waitFor(() => {
+      // Both are the same for the user, so they stand together.
+      expect(groups()).toEqual(['source: 1 hidden2', 'source: None5']);
+    });
+    await user.keyboard('{Control>}f{/Control}');
+    const field = await screen.findByRole('textbox', { name: 'Find in this table' });
+    for (const text of ['Playback', 'REQ-00']) {
+      await user.clear(field);
+      await user.type(field, text);
+      expect(screen.getByText('Nothing found')).toBeTruthy();
+    }
+    await user.clear(field);
+    await user.type(field, '1 hidden');
+    expect(column('Key')).toEqual(['FN-001', 'FN-002']);
+    await user.keyboard('{Escape}');
+
+    await pickFromMenu(user, 'Grouped', 'Named');
+    expect(await screen.findByText('Nothing matches the filter')).toBeTruthy();
+    await pickFromMenu(user, 'Named', 'Counted');
+    await waitFor(() => {
+      expect(column('Key')).toEqual(['FN-001', 'FN-002']);
+    });
+    await pickFromMenu(user, 'Counted', 'Ordered');
+    await waitFor(() => {
+      // Nothing tells the two apart: they keep the order in which they were made.
+      expect(column('Key').slice(0, 2)).toEqual(['FN-001', 'FN-002']);
+    });
+    expect(grid().textContent).not.toMatch(/REQ-|Playback time/);
   });
 });

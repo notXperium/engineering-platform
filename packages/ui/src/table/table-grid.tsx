@@ -1,4 +1,5 @@
 import type { Id, JsonValue, ModelObject } from '@platform/core/model';
+import { tableTexts, valueTexts } from '@platform/texts';
 import {
   useEffect,
   useId,
@@ -24,6 +25,7 @@ import { useApp, useSelection, useSession, useSessionState } from '../state/cont
 import { leave } from '../state/session.ts';
 import { tokens } from '../tokens/values.ts';
 import { objectArea } from '../window/reach.ts';
+import { CursorTooltip } from './cursor-tooltip.tsx';
 import { nextSort, TableHead, type ShownColumn } from './table-head.tsx';
 import {
   GroupRow,
@@ -85,7 +87,7 @@ interface Cursor {
 export function TableGrid(props: TableGridProps) {
   const { ref, type, label, fields, config, lines, empty } = props;
   const { onChange, onToggle, onReveal, onCreate } = props;
-  const { system } = useApp();
+  const { system, messages } = useApp();
   const session = useSession();
   const selection = useSelection();
   const graph = useSessionState((state) => state.graph);
@@ -160,9 +162,9 @@ export function TableGrid(props: TableGridProps) {
       current.scrollTo({ left: right - current.clientWidth });
     }
   };
-  const latest = useRef({ place, column, reveal, onReveal });
+  const latest = useRef({ place, column, reveal, onReveal, editing });
   useLayoutEffect(() => {
-    latest.current = { place, column, reveal, onReveal };
+    latest.current = { place, column, reveal, onReveal, editing };
     if (place !== undefined && place >= 0) lastPlace.current = place;
   });
   // Wherever the cursor comes from, its cell can be seen.
@@ -229,28 +231,49 @@ export function TableGrid(props: TableGridProps) {
     setEditing({ row: key, field: path, start, isAbove: isAbove(at, TALL) });
   };
 
+  /** The table can go away while the service still thinks about a value. */
+  const isGone = useRef(false);
+  useEffect(() => {
+    isGone.current = false;
+    return () => {
+      isGone.current = true;
+    };
+  }, []);
   const isSameCell = (one: Editing | undefined, other: Editing) =>
     one?.row === other.row && one.field === other.field;
   const save = async (now: Editing, value: JsonValue | null): Promise<boolean> => {
     const object = session.store.getState().graph.object(now.row);
     if (!object) return true;
-    isBusy.current = true;
     const patch = patchOf(object, now.field, value);
     const outcome = await session.execute('object.update', { id: now.row, patch }, [now.field]);
-    isBusy.current = false;
     if (outcome.ok) return true;
     const sentence = outcome.atFields[now.field];
+    // Its field is no longer there to say it.
+    if (sentence !== undefined && (isGone.current || !isSameCell(latest.current.editing, now))) {
+      const name = fields.find(({ path }) => path === now.field)?.name ?? now.field;
+      messages.toast({ kind: 'refusal', text: valueTexts.notChanged(name, sentence) });
+    }
     setEditing((one) => (one && isSameCell(one, now) ? { ...one, sentence } : one));
     return false;
   };
   const finish = async (now: Editing, by: FieldEndedBy, value: JsonValue | null | undefined) => {
+    if (by === 'gone') {
+      setEditing((one) => (isSameCell(one, now) ? undefined : one));
+      if (value !== undefined) await save(now, value);
+      return;
+    }
     if (isBusy.current) return;
     // Where to go is decided before the value moves the row to another place.
     const at = places.get(now.row) ?? 0;
     const below = lines.slice(at + 1).find((one) => one.kind === 'object')?.key ?? now.row;
     const step = by === 'tab' ? 1 : by === 'back-tab' ? -1 : 0;
     const beside = columns[columns.findIndex((one) => one.field.path === now.field) + step];
-    if (value !== undefined && !(await save(now, value))) return;
+    if (value !== undefined) {
+      isBusy.current = true;
+      const isSaved = await save(now, value);
+      isBusy.current = false;
+      if (!isSaved) return;
+    }
     setEditing((one) => (isSameCell(one, now) ? undefined : one));
     if (by === 'leave') return;
     focus();
@@ -283,13 +306,24 @@ export function TableGrid(props: TableGridProps) {
       isAbove: isAbove(newPlace, 1),
     }));
   };
+  const tellNotCreated = (sentence: string | undefined) => {
+    if (sentence === undefined) return;
+    messages.toast({ kind: 'refusal', text: tableTexts.notCreated(type, sentence) });
+  };
   const add = async (by: FieldEndedBy, title: string) => {
+    if (by === 'gone') {
+      const created = await onCreate(title);
+      if (!created.ok) tellNotCreated(created.sentence);
+      return;
+    }
     // The next one can be typed at once; if this one is refused, it comes back.
     const count = (creating?.count ?? 0) + 1;
     if (by === 'enter') {
       setCreating({ count, isAbove: creating?.isAbove ?? false });
     } else setCreating(undefined);
     const created = await onCreate(title);
+    if (!created.ok && isGone.current) tellNotCreated(created.sentence);
+    if (isGone.current) return;
     if (!created.ok) {
       const refused = { start: title, sentence: created.sentence };
       setCreating({ count: count + 1, ...refused, isAbove: isAbove(newPlace, 1) });
@@ -307,7 +341,7 @@ export function TableGrid(props: TableGridProps) {
   const newActions: EditingActions = {
     finish: (by, value) => {
       if (typeof value === 'string') leave(add(by, value));
-      else {
+      else if (by !== 'gone') {
         setCreating(undefined);
         if (by !== 'leave') focus();
       }
@@ -485,113 +519,117 @@ export function TableGrid(props: TableGridProps) {
   const ringAt = (key: string): boolean => row === key;
   const onObject = line?.kind === 'object';
 
+  const activeCell =
+    place === undefined ? undefined : cellId(place, onObject || row === IN_HEAD ? column : 0);
+
   return (
-    <ScrollArea
-      // Its keys mean the object of the row; in the head and in the last row there is none.
-      {...objectArea(...(onObject ? ['object.delete'] : []))}
-      viewportRef={viewport}
-      className={classes(
-        'table',
-        hasKeys && 'table--keys',
-        // The list of a choice has the focus, but it belongs to the cell.
-        editing && 'table--editing',
-        (row === undefined || place === undefined) && 'table--without-cursor',
-      )}
-      role="grid"
-      tabIndex={0}
-      aria-label={label}
-      aria-multiselectable="true"
-      aria-rowcount={lines.length + 2}
-      aria-colcount={columns.length}
-      aria-activedescendant={
-        place === undefined ? undefined : cellId(place, onObject || row === IN_HEAD ? column : 0)
-      }
-      onKeyDown={onKeyDown}
-      onKeyUp={endResize}
-      onBlur={endResize}
-      onClick={onClick}
-      onDoubleClick={(event) => {
-        const hit = hitOf(event);
-        if (hit?.path !== undefined && hit.key !== NEW) edit(hit.key, hit.path);
-      }}
-      onContextMenu={(event) => {
-        // The menu is about what lies under the pointer.
-        const hit = hitOf(event);
-        const target = hit && lines[places.get(hit.key) ?? -1];
-        if (hit && target?.kind === 'object' && !selected.has(hit.key)) {
-          goTo(hit.key, hit.path ?? 'title');
-        }
-      }}
-    >
-      <div
-        className="table__content"
-        style={
-          {
-            '--table-columns': columns.map(({ width }) => `${String(width)}px`).join(' '),
-            '--table-width': `${String(total)}px`,
-          } as CSSProperties
-        }
+    <>
+      <ScrollArea
+        // Its keys mean the object of the row; in the head and in the last row there is none.
+        {...objectArea(...(onObject ? ['object.delete'] : []))}
+        viewportRef={viewport}
+        className={classes(
+          'table',
+          hasKeys && 'table--keys',
+          // The list of a choice has the focus, but it belongs to the cell.
+          editing && 'table--editing',
+          (row === undefined || place === undefined) && 'table--without-cursor',
+        )}
+        role="grid"
+        tabIndex={0}
+        aria-label={label}
+        aria-multiselectable="true"
+        aria-rowcount={lines.length + 2}
+        aria-colcount={columns.length}
+        aria-activedescendant={activeCell}
+        onKeyDown={onKeyDown}
+        onKeyUp={endResize}
+        onBlur={endResize}
+        onClick={onClick}
+        onDoubleClick={(event) => {
+          const hit = hitOf(event);
+          if (hit?.path !== undefined && hit.key !== NEW) edit(hit.key, hit.path);
+        }}
+        onContextMenu={(event) => {
+          // The menu is about what lies under the pointer.
+          const hit = hitOf(event);
+          const target = hit && lines[places.get(hit.key) ?? -1];
+          if (hit && target?.kind === 'object' && !selected.has(hit.key)) {
+            goTo(hit.key, hit.path ?? 'title');
+          }
+        }}
       >
-        <TableHead
-          columns={columns}
-          sort={config.sort}
-          cursor={row === IN_HEAD ? cursorField : undefined}
-          cellId={(inColumn) => cellId(-1, inColumn)}
-          onSort={(path) => {
-            setPlace(IN_HEAD, path);
-            sort(path);
-          }}
-          onResize={resize}
-          onFit={fit}
-          onMove={move}
-        />
-        <div className="table__rows" role="rowgroup" style={{ height: visible.height }}>
-          {shownRows.map((index) => {
-            const one = lines[index];
-            const placed = { index, top: index * ROW, cellId };
-            if (!one) {
+        <div
+          className="table__content"
+          style={
+            {
+              '--table-columns': columns.map(({ width }) => `${String(width)}px`).join(' '),
+              '--table-width': `${String(total)}px`,
+            } as CSSProperties
+          }
+        >
+          <TableHead
+            columns={columns}
+            sort={config.sort}
+            cursor={row === IN_HEAD ? cursorField : undefined}
+            cellId={(inColumn) => cellId(-1, inColumn)}
+            onSort={(path) => {
+              setPlace(IN_HEAD, path);
+              sort(path);
+            }}
+            onResize={resize}
+            onFit={fit}
+            onMove={move}
+          />
+          <div className="table__rows" role="rowgroup" style={{ height: visible.height }}>
+            {shownRows.map((index) => {
+              const one = lines[index];
+              const placed = { index, top: index * ROW, cellId };
+              if (!one) {
+                return (
+                  <NewRow
+                    key={NEW}
+                    {...placed}
+                    type={type}
+                    columns={columns}
+                    isCursor={ringAt(NEW)}
+                    creating={creating}
+                    actions={newActions}
+                  />
+                );
+              }
+              if (one.kind === 'group') {
+                return (
+                  <GroupRow
+                    key={one.key}
+                    {...placed}
+                    group={one}
+                    columnCount={columns.length}
+                    isCursor={ringAt(one.key)}
+                  />
+                );
+              }
               return (
-                <NewRow
-                  key={NEW}
-                  {...placed}
-                  type={type}
-                  columns={columns}
-                  isCursor={ringAt(NEW)}
-                  creating={creating}
-                  actions={newActions}
-                />
-              );
-            }
-            if (one.kind === 'group') {
-              return (
-                <GroupRow
+                <ObjectRow
                   key={one.key}
                   {...placed}
-                  group={one}
-                  columnCount={columns.length}
-                  isCursor={ringAt(one.key)}
+                  object={one.object}
+                  columns={columns}
+                  isSelected={selected.has(one.key)}
+                  isIndented={config.group !== undefined}
+                  cursor={ringAt(one.key) ? cursorField : undefined}
+                  editing={editing?.row === one.key ? editing : undefined}
+                  actions={editing?.row === one.key ? cellActions : noActions}
+                  graph={graph}
                 />
               );
-            }
-            return (
-              <ObjectRow
-                key={one.key}
-                {...placed}
-                object={one.object}
-                columns={columns}
-                isSelected={selected.has(one.key)}
-                isIndented={config.group !== undefined}
-                cursor={ringAt(one.key) ? cursorField : undefined}
-                editing={editing?.row === one.key ? editing : undefined}
-                actions={editing?.row === one.key ? cellActions : noActions}
-                graph={graph}
-              />
-            );
-          })}
+            })}
+          </div>
+          {isEmpty && <div className="table__empty">{empty}</div>}
         </div>
-        {isEmpty && <div className="table__empty">{empty}</div>}
-      </div>
-    </ScrollArea>
+      </ScrollArea>
+      <CursorTooltip target={activeCell} isOn={hasKeys && !editing} />
+    </>
   );
 }
 

@@ -420,6 +420,17 @@
   cursor: default;
 }
 
+/* Actions of a row in a list (7.7): only under the pointer and in the selected row */
+.table__row:not(:hover, .table__row--selected) > .table__cell--only-active {
+  visibility: hidden;
+}
+
+/* Lies over the cell with the cursor, so that a tooltip can hang on it. */
+.cursor-place {
+  position: fixed;
+  pointer-events: none;
+}
+
 /* The structure tree (10.8). The indent of each level stands in --tree-level. */
 .tree {
   flex: 1 1 0;

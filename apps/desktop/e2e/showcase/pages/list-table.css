@@ -1,0 +1,7 @@
+.list-page {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: var(--space-6);
+  background: var(--color-surface-content);
+}

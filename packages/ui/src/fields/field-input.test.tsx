@@ -273,7 +273,8 @@ describe('a value in one line is edited as text', () => {
     ['integer', 'two', 'Enter a whole number.'],
     ['number', 'two', 'Enter a number.'],
     ['quantity', 'two', 'Enter a number.'],
-    ['date', 'soon', 'Enter a date like 2026-12-19 14:05.'],
+    ['date', 'soon', 'Enter a date like 2026-12-19.'],
+    ['integer', '5,000', 'Enter 5000. A comma counts as a decimal point.'],
     ['datetime', 'soon', 'Enter a date like 2026-12-19 14:05.'],
   ])('%s: %j is refused at the field, and the text stays', async (kind, typed, sentence) => {
     const { user, onFinish, problem } = edit(fieldOf(kind));
@@ -309,6 +310,46 @@ describe('a value in one line is edited as text', () => {
     const { user, onFinish } = edit(fieldOf('string'), 42, { fault });
     await user.keyboard('{Enter}');
     expect(onFinish).toHaveBeenCalledExactlyOnceWith('enter', '42');
+  });
+});
+
+describe('a field that is taken away while it is edited', () => {
+  it.each<[FieldKind, JsonValue, string, JsonValue]>([
+    ['string', 'a', 'b', 'b'],
+    ['integer', 1, '2', 2],
+    ['quantity', { unit: 'g', value: 1 }, '2 kg', { unit: 'kg', value: 2 }],
+    ['choices', ['must'], '{ArrowDown}[Space]', ['must', 'should']],
+  ])('hands over what was typed: %s', async (kind, value, keys, after) => {
+    const { user, onFinish } = edit(fieldOf(kind), value);
+    await user.keyboard(keys);
+    cleanup();
+    expect(onFinish).toHaveBeenCalledExactlyOnceWith('gone', after);
+  });
+
+  it('hands a text in Markdown over as well', async () => {
+    const { user, onFinish } = edit(fieldOf('text'), 'a');
+    await user.keyboard('b');
+    cleanup();
+    expect(onFinish).toHaveBeenCalledExactlyOnceWith('gone', 'ab');
+  });
+
+  it('says nothing if nothing was typed, after Escape, and after it was handed over', async () => {
+    for (const keys of ['', 'b{Escape}', 'b{Enter}']) {
+      const { user, onFinish } = edit(fieldOf('string'), 'a');
+      if (keys !== '') await user.keyboard(keys);
+      cleanup();
+      expect(onFinish.mock.calls.filter(([by]) => by === 'gone')).toEqual([]);
+    }
+  });
+
+  it('gives the reason along if the text does not fit', async () => {
+    const { user, onFinish } = edit(fieldOf('integer'));
+    await user.keyboard('two');
+    cleanup();
+    expect(onFinish).not.toHaveBeenCalled();
+    expect(app.messages.store.getState().toasts).toMatchObject([
+      { kind: 'refusal', text: 'Can’t change “Sample”: enter a whole number.' },
+    ]);
   });
 });
 

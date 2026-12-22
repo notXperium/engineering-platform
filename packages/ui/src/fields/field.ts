@@ -186,6 +186,8 @@ function describe(
     case 'quantity':
     case 'map':
     case 'object':
+    // A later version can bring data types along that this one does not know.
+    default:
       return { kind: 'other', readOnly: true };
   }
 }

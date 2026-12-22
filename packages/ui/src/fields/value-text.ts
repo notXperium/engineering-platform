@@ -7,10 +7,11 @@ import {
   parseKey,
   titleOf,
   type GraphReader,
+  type Id,
   type JsonValue,
   type ModelObject,
 } from '@platform/core/model';
-import { valueTexts } from '@platform/texts';
+import { componentTexts, valueTexts } from '@platform/texts';
 import { refText } from '../messages/message-text.ts';
 import { isObject, limitsOf, valueAt, type Field } from './field.ts';
 
@@ -21,7 +22,20 @@ const words = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 export const numberText = (value: number): string => numbers.format(value).replace('-', '−');
 
 /** Where the titles of other objects come from. Only references need them. */
-export type ObjectSource = Pick<GraphReader, 'object'>;
+export interface ObjectSource extends Pick<GraphReader, 'object'> {
+  /** Objects of hidden modules are not named, only counted (03-module.md, section 5). */
+  readonly isHidden?: (id: Id) => boolean;
+}
+
+/** References as their cell shows them: the names, and the number of hidden ones. */
+function textOfReferences(ids: readonly Id[], source: ObjectSource): string {
+  const hidden = ids.filter((id) => source.isHidden?.(id)).length;
+  const names = ids
+    .map((id) => source.object(id))
+    .filter((object) => object !== undefined)
+    .map((object) => [keyOf(object), titleOf(object)].filter((part) => part).join(' '));
+  return [...names, ...(hidden > 0 ? [componentTexts.hidden(hidden)] : [])].join(', ');
+}
 
 export interface Quantity {
   readonly value: number;
@@ -92,10 +106,6 @@ export function textOfValue(
   graph: ObjectSource,
 ): string {
   if (value === undefined) return '';
-  const nameOf = (id: string): string => {
-    const object = graph.object(id);
-    return object ? [keyOf(object), titleOf(object)].filter((part) => part).join(' ') : '';
-  };
   switch (field.kind) {
     case 'choice':
     case 'state':
@@ -117,9 +127,9 @@ export function textOfValue(
     case 'boolean':
       return value === true ? valueTexts.yes : valueTexts.no;
     case 'object':
-      return typeof value === 'string' ? nameOf(value) : '';
+      return typeof value === 'string' ? textOfReferences([value], graph) : '';
     case 'objects':
-      return listOf(value).map(nameOf).join(', ');
+      return textOfReferences(listOf(value), graph);
     case 'key':
     case 'string':
     case 'text':
@@ -156,6 +166,13 @@ function readNumber(text: string): number | undefined {
   return /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(plain) ? Number(plain) : undefined;
 }
 
+/** "5,000": exactly as thousands are shown. Read as a fraction, it would silently become 5. */
+function thousandsIn(text: string, canBeFraction: boolean): string | undefined {
+  const [, sign = '', digits] = /^([+−-]?)(\d{1,3}(?:,\d{3})+)$/.exec(text) ?? [];
+  if (digits === undefined) return undefined;
+  return valueTexts.thousands(sign.replace('-', '−'), digits.split(','), canBeFraction);
+}
+
 /** What the user has typed, as the value to store. Never guesses: what does not fit is refused. */
 export function readText(field: Field, typed: string, unit?: string): Reading {
   const text = field.kind === 'text' ? typed : typed.trim();
@@ -163,10 +180,11 @@ export function readText(field: Field, typed: string, unit?: string): Reading {
   switch (field.kind) {
     case 'integer':
     case 'number': {
-      const number = readNumber(text);
-      if (number !== undefined && (field.kind === 'number' || Number.isSafeInteger(number))) {
-        return read(number);
-      }
+      const isWhole = field.kind === 'integer';
+      const thousands = thousandsIn(text, !isWhole);
+      if (thousands !== undefined) return refused(thousands);
+      const number = isWhole && /[.,]/.test(text) ? undefined : readNumber(text);
+      if (number !== undefined && (!isWhole || Number.isSafeInteger(number))) return read(number);
       return refused(refText({ key: 'error.constraint.wrong-type', params: limitsOf(field) }));
     }
     case 'quantity':
@@ -192,14 +210,12 @@ export function readText(field: Field, typed: string, unit?: string): Reading {
 /** A unit behind the number counts: "1.5 kg" in a field that stood at "g". */
 function readQuantity(field: Field, text: string, chosen: string | undefined): Reading {
   const [, digits = '', letters = ''] = /^([^\p{L}%°]*)(.*)$/u.exec(text) ?? [];
+  const thousands = thousandsIn(digits.trim(), true);
+  if (thousands !== undefined) return refused(thousands);
   const number = readNumber(digits.trim());
   if (number === undefined) return refused(valueTexts.notANumber);
   const typedUnit = letters.trim();
-  const unit =
-    typedUnit === ''
-      ? (chosen ?? field.units[0] ?? '')
-      : (field.units.find((one) => one === typedUnit) ??
-        field.units.find((one) => one.toLowerCase() === typedUnit.toLowerCase()));
+  const unit = typedUnit === '' ? (chosen ?? field.units[0] ?? '') : unitOf(field, typedUnit);
   if (unit === undefined) {
     return refused(
       refText(
@@ -209,6 +225,16 @@ function readQuantity(field: Field, text: string, chosen: string | undefined): R
     );
   }
   return read({ unit, value: number });
+}
+
+/**
+ * The unit as it is written: "MW" is not "mW". All in small letters it counts
+ * only if no other unit of the field looks the same then.
+ */
+function unitOf({ units }: Field, typed: string): string | undefined {
+  if (units.includes(typed)) return typed;
+  const alike = units.filter((unit) => unit.toLowerCase() === typed);
+  return alike.length === 1 ? alike[0] : undefined;
 }
 
 function readMoment(text: string, hasTime: boolean): Reading {
@@ -224,7 +250,10 @@ function readMoment(text: string, hasTime: boolean): Reading {
     moment.getDate() === d &&
     h < 24 &&
     min < 60;
-  if (!isReal || (!hasTime && text.includes(':'))) return refused(valueTexts.notADate);
+  if (!isReal || (!hasTime && text.includes(':'))) {
+    const expected = hasTime ? 'datetime' : 'date';
+    return refused(refText({ key: 'error.constraint.wrong-type', params: { expected } }));
+  }
   if (!hasTime) return read(`${String(y)}-${two(m)}-${two(d)}`);
   return read(`${moment.toISOString().slice(0, 19)}Z`);
 }
@@ -350,14 +379,21 @@ function isValue(
     }
     case 'date':
     case 'datetime':
-      // A day alone means all of it.
-      return textOfValue(field, stored, graph).startsWith(wanted.trim()) && wanted.trim() !== '';
+      return isMoment(textOfValue(field, stored, graph), wanted.trim());
     case 'key':
     case 'string':
     case 'text':
     case 'other':
       return loose(textOfValue(field, stored, graph)) === loose(wanted.trim());
   }
+}
+
+/** A day alone means all of it, but no other day. */
+function isMoment(shown: string, wanted: string): boolean {
+  const read = readMoment(wanted, true);
+  if (!read.ok || typeof read.value !== 'string') return false;
+  const moment = momentText(read.value);
+  return wanted.includes(':') ? shown === moment : shown.slice(0, 10) === moment.slice(0, 10);
 }
 
 /** The text of a condition's value, as its mark shows it. */

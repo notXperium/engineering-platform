@@ -8,6 +8,7 @@ import type { Field } from '../fields/field.ts';
 import {
   conditionKinds,
   needsValue,
+  readText,
   type Condition,
   type ConditionKind,
 } from '../fields/value-text.ts';
@@ -66,10 +67,16 @@ function FilterForm({ fields, condition, onCancel, onApply }: FilterFormProps) {
   const allowed = conditionsFor(field);
   const op = allowed.includes(chosenOp) ? chosenOp : (allowed[0] ?? 'contains');
   const canApply = field !== undefined && (!needsValue(op) || value.trim() !== '');
-  const apply = () => {
-    if (canApply) onApply(conditionOf(field.path, op, value.trim()));
-  };
   const options = optionsOf(field);
+  const [error, setError] = useState<string>();
+  const apply = () => {
+    if (!canApply) return;
+    // A typed number or date has to be one, as in a cell. "contains" looks for any text.
+    const isCompared = (op === 'eq' || op === 'ne') && !options;
+    const reading = isCompared ? readText(field, value) : undefined;
+    if (reading?.ok === false) setError(reading.sentence);
+    else onApply(conditionOf(field.path, op, value.trim()));
+  };
 
   return (
     <div
@@ -90,6 +97,7 @@ function FilterForm({ fields, condition, onCancel, onApply }: FilterFormProps) {
           onChange={(next) => {
             setPath(next);
             setValue('');
+            setError(undefined);
           }}
         />
         <Select
@@ -98,6 +106,7 @@ function FilterForm({ fields, condition, onCancel, onApply }: FilterFormProps) {
           value={op}
           onChange={(next) => {
             setOp(allowed.find((one) => one === next) ?? op);
+            setError(undefined);
           }}
         />
       </div>
@@ -111,7 +120,16 @@ function FilterForm({ fields, condition, onCancel, onApply }: FilterFormProps) {
             onChange={setValue}
           />
         ) : (
-          <TextField label={tableTexts.value} value={value} onEdit={setValue} onCommit={setValue} />
+          <TextField
+            label={tableTexts.value}
+            value={value}
+            onEdit={(next) => {
+              setValue(next);
+              setError(undefined);
+            }}
+            onCommit={setValue}
+            {...(error !== undefined && { error })}
+          />
         ))}
       <div className="popover__actions">
         <Button label={componentTexts.cancel} onClick={onCancel} />

@@ -2,7 +2,7 @@
 // filters, sorts and groups; what a condition, an order and a group mean for
 // each data type stands in "fields" (docs/design.md, 10.3 to 10.5).
 
-import type { GraphReader, Id, ModelObject } from '@platform/core/model';
+import type { Id, ModelObject } from '@platform/core/model';
 import { tableTexts, valueTexts } from '@platform/texts';
 import {
   columnFilteringFeature,
@@ -48,7 +48,8 @@ export interface TableRowsOptions {
   readonly search: string;
   /** Keys of the groups that are closed. */
   readonly closed: ReadonlySet<string>;
-  readonly graph: GraphReader;
+  /** Where the titles of objects come from that a field leads to. */
+  readonly source: ObjectSource;
 }
 
 const features = tableFeatures({
@@ -63,12 +64,18 @@ type Features = typeof features;
 const noObjects: ObjectSource = { object: () => undefined };
 
 /** Several values are one group: every object stands in the table once. */
-export const groupKeyOf = (field: Field, object: ModelObject): string =>
-  `group ${groupValueOf(field, object)}`;
+export const groupKeyOf = (field: Field, object: ModelObject, source: ObjectSource): string =>
+  `group ${groupValueOf(field, object, source)}`;
 
-const groupValueOf = (field: Field, object: ModelObject): string => {
+const groupValueOf = (field: Field, object: ModelObject, source: ObjectSource): string => {
   const value = valueAt(object, field.path) ?? field.default;
   if (value === undefined) return '';
+  // Hidden objects cannot be told apart, so what differs only in them is one group.
+  const ids = Array.isArray(value) ? (value as readonly unknown[]) : [value];
+  const isReference = field.kind === 'object' || field.kind === 'objects';
+  if (isReference && ids.some((id) => typeof id === 'string' && source.isHidden?.(id))) {
+    return textOfValue(field, value, source);
+  }
   if (field.kind === 'choices') return chosenOf(field, value).join(' ');
   return typeof value === 'string' ? value : JSON.stringify(value);
 };
@@ -82,7 +89,7 @@ function columnOf(field: Field, graph: ObjectSource): ColumnDef<Features, ModelO
       compareSortValues(a.getValue<string | number>(id), b.getValue<string | number>(id)),
     filterFn: (row, _id, conditions: readonly Condition[]) =>
       conditions.every((condition) => meets(field, condition, row.original, graph)),
-    getGroupingValue: (object) => groupValueOf(field, object),
+    getGroupingValue: (object) => groupValueOf(field, object, graph),
   };
 }
 
@@ -93,11 +100,11 @@ export interface TableRows {
 }
 
 export function useTableRows(options: TableRowsOptions): TableRows {
-  const { objects, fields, config, search, closed, graph } = options;
+  const { objects, fields, config, search, closed } = options;
   // Only a reference shows something of another object. Without one, a change
   // elsewhere leaves the rows as they are.
   const needsGraph = fields.some(({ kind }) => kind === 'object' || kind === 'objects');
-  const source = needsGraph ? graph : noObjects;
+  const source = needsGraph ? options.source : noObjects;
   const columns = useMemo(() => fields.map((field) => columnOf(field, source)), [fields, source]);
   const found = useMemo(() => {
     const wanted = search.trim().toLocaleLowerCase('en');

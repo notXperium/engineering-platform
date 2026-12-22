@@ -1,12 +1,19 @@
 import type { JsonValue } from '@platform/core/model';
 import { valueTexts } from '@platform/texts';
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type KeyboardEvent,
+  type ReactNode,
+} from 'react';
 import { classes } from '../components/classes.ts';
 import { Menu } from '../components/menu.tsx';
 import { MultiSelect, Select } from '../components/select.tsx';
 import { Checkbox } from '../components/toggles.tsx';
 import { Icon } from '../icons/icon.tsx';
-import { useVisibleModel } from '../state/context.ts';
+import { useApp, useVisibleModel } from '../state/context.ts';
 import { targetsOf, type Fault, type Field } from './field.ts';
 import { FieldValue } from './field-value.tsx';
 import { MarkdownEditor } from './markdown-editor.tsx';
@@ -20,6 +27,11 @@ export type FieldEndedBy =
   | 'back-tab'
   /** The focus went elsewhere. */
   | 'leave'
+  /**
+   * The field itself went away, with its tab or its view, while something new
+   * stood in it. The value has to be saved all the same (docs/design.md, 8.3).
+   */
+  | 'gone'
   /** A click on an entry of a list. */
   | 'pick';
 
@@ -81,12 +93,19 @@ export function FieldInput(props: FieldInputProps) {
 
 /** The text that is typed, and what becomes of it. */
 function useTyping(props: FieldInputProps, unit?: string) {
-  const { field, value, fault, start, errorId, onFinish, onProblem } = props;
+  const { field, value, fault, start, errorId, onProblem } = props;
+  const { messages } = useApp();
+  /** Given up or handed over: what stands in the field needs nobody any more. */
+  const isSettled = useRef(false);
+  const onFinish: FieldInputProps['onFinish'] = (...end) => {
+    isSettled.current = true;
+    props.onFinish(...end);
+  };
   const before = fault ? (fault.raw ?? '') : editText(field, value);
   const [text, setText] = useState(start ?? before);
   const quantity = quantityOf(value);
+  const isTouched = text !== before || (unit !== undefined && unit !== quantity?.unit);
   const finish = (by: FieldEndedBy) => {
-    const isTouched = text !== before || (unit !== undefined && unit !== quantity?.unit);
     // Enter also confirms a value that does not fit as it stands there.
     if (!isTouched && (!fault || by !== 'enter')) {
       onFinish(by);
@@ -96,7 +115,11 @@ function useTyping(props: FieldInputProps, unit?: string) {
     if (by === 'leave' && errorId !== undefined) return;
     const reading = readText(field, text, unit);
     if (!reading.ok) {
-      onProblem(reading.sentence);
+      // Without the field, there is no other place to say it.
+      if (by === 'gone') {
+        const text = valueTexts.notChanged(field.name, reading.sentence);
+        messages.toast({ kind: 'refusal', text });
+      } else onProblem(reading.sentence);
       return;
     }
     // Whether it is a total stays as it was.
@@ -107,14 +130,38 @@ function useTyping(props: FieldInputProps, unit?: string) {
     if (isSame(next, value)) onFinish(by);
     else onFinish(by, next);
   };
+  // A reason that is shown has been read; the text it is about was not lost silently.
+  useWhenGone(() => {
+    if (isTouched && !isSettled.current && errorId === undefined) finish('gone');
+  });
   return {
     text,
     edit: (next: string) => {
+      // Corrected after the service had refused it.
+      if (errorId !== undefined) isSettled.current = false;
       setText(next);
       onProblem(undefined);
     },
     finish,
+    cancel: () => {
+      isSettled.current = true;
+      props.onCancel();
+    },
   };
+}
+
+/** Calls the function once the component is taken away, with what it knew last. */
+function useWhenGone(act: () => void): void {
+  const latest = useRef(act);
+  useLayoutEffect(() => {
+    latest.current = act;
+  });
+  useEffect(
+    () => () => {
+      latest.current();
+    },
+    [],
+  );
 }
 
 /** Whether both are the same value, in whichever order their parts stand. */
@@ -144,8 +191,8 @@ function onKeyOf(finish: (by: FieldEndedBy) => void, onCancel: () => void) {
 }
 
 function TextInput(props: FieldInputProps) {
-  const { field, start, errorId, onCancel } = props;
-  const { text, edit, finish } = useTyping(props);
+  const { field, start, errorId } = props;
+  const { text, edit, finish, cancel } = useTyping(props);
   const input = useStart(start);
   const isNumber = field.kind === 'integer' || field.kind === 'number';
   const isMoment = field.kind === 'date' || field.kind === 'datetime';
@@ -164,7 +211,7 @@ function TextInput(props: FieldInputProps) {
         onChange={(event) => {
           edit(event.target.value);
         }}
-        onKeyDown={onKeyOf(finish, onCancel)}
+        onKeyDown={onKeyOf(finish, cancel)}
       />
       {isMoment && <Icon name="calendar" />}
     </Around>
@@ -172,8 +219,8 @@ function TextInput(props: FieldInputProps) {
 }
 
 function MarkdownInput(props: FieldInputProps) {
-  const { field, errorId, onCancel } = props;
-  const { text, edit, finish } = useTyping(props);
+  const { field, errorId } = props;
+  const { text, edit, finish, cancel } = useTyping(props);
   return (
     <Around
       onLeave={() => finish('leave')}
@@ -188,7 +235,7 @@ function MarkdownInput(props: FieldInputProps) {
         onCommit={() => {
           finish('enter');
         }}
-        onCancel={onCancel}
+        onCancel={cancel}
         errorId={errorId}
       />
     </Around>
@@ -197,12 +244,12 @@ function MarkdownInput(props: FieldInputProps) {
 
 /** The number, and its unit at the right end. The unit can be typed behind the number as well. */
 function QuantityInput(props: FieldInputProps) {
-  const { field, value, start, errorId, onCancel } = props;
+  const { field, value, start, errorId } = props;
   const [unit, setUnit] = useState(quantityOf(value)?.unit ?? field.units[0] ?? '');
   const [isOpen, setIsOpen] = useState(false);
-  const { text, edit, finish } = useTyping(props, unit);
+  const { text, edit, finish, cancel } = useTyping(props, unit);
   const input = useStart(start);
-  const onKey = onKeyOf(finish, onCancel);
+  const onKey = onKeyOf(finish, cancel);
   return (
     <Around onLeave={() => finish('leave')}>
       <input
@@ -273,8 +320,8 @@ function ChoiceInput(props: FieldInputProps) {
       onDone={(by) => {
         const next = picked.current;
         picked.current = undefined;
-        if (next === undefined) onFinish(by);
-        else onFinish(by === 'leave' ? 'pick' : by, next === NONE ? null : next);
+        if (next !== undefined) onFinish(by === 'leave' ? 'pick' : by, next === NONE ? null : next);
+        else if (by !== 'gone') onFinish(by);
       }}
     >
       <Select
@@ -306,6 +353,7 @@ function ChoicesInput(props: FieldInputProps) {
         const next = latest.current;
         const isSameList =
           next.length === before.length && next.every((one) => before.includes(one));
+        if (isSameList && by === 'gone') return;
         if (isSameList && !(fault && by === 'enter')) onFinish(by);
         else onFinish(by, next.length === 0 ? null : next);
       }}
@@ -486,6 +534,10 @@ function OpenList({ start, isMultiple = false, onCancel, onDone, children }: Ope
       closed.disconnect();
     };
   }, [start]);
+
+  useWhenGone(() => {
+    if (!isOver.current) onDone('gone');
+  });
 
   const end = (by: FieldEndedBy) => {
     if (isOver.current) return;
