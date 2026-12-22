@@ -226,3 +226,5 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 21:44 AP11: Nachprüfung der Runde 2 „bestanden mit Auflagen“ (kein „muss“); zwei kleine Reste an AP12; wartet auf Eingangskontrolle und Mac
 - 22.12. 21:45 Mac-Rechner knapp: AP11 holt den geprüften Stand von AP7b in seinen Zweig; ein gemeinsamer Lauf prüft beide
 - 22.12. 21:56 AP11 Runde 2: Eingangskontrolle bestanden (5.017 Tests, 354 an der Anwendung, ruhiger Rechner); Gegenprobe bemerkt
+- 22.12. 21:59 AP11: der Mac ist grün (Lauf 51171750770, zweiter Versuch)
+- 22.12. 22:00 AP11 zusammengeführt (`e4e1f68`); 13 von 14 Paketen fertig; AP7b holt den Stufen-Zweig
