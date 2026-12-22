@@ -39,7 +39,13 @@ Anlass: `ap08-pruefung.md`. Jeder Test unten scheiterte vor der Änderung; wo ni
 | d | „Delete“ (mit Rückfrage) und „Show in graph“ unter „More actions“ gegen die echten Aktionen | derselbe Test und „show the object in the graph“ |
 | 3 | Zuletzt Gewähltes aus dem Inspector steht im Graph oben, ohne Angabe von AP10. „None“ heißt und wirkt gleich. „Part of“ nutzt jetzt `graphCommands.move` von AP10 statt eines zweiten `element.move` | „share with the graph what was chosen last and what "None" means“ |
 
-Geändert ist dafür eine Erwartung in `e2e/graph-actions.test.ts`: alt „Deleted the link.“, neu „Deleted the link between “ESP32 firmware” and “SAMD21 firmware”.“
+Dafür geänderte Tests von AP10:
+
+| Datei | Alt | Neu | Grund |
+| --- | --- | --- | --- |
+| `e2e/graph-actions.test.ts`, „takes a single link with one key …“ | „Deleted the link.“ | „Deleted the link between “ESP32 firmware” and “SAMD21 firmware”.“ | Punkt b |
+| dort, „takes back nothing when something newer …“ | eine Verknüpfung kommt nicht zurück | Verknüpfung: „brings a link back alone …“; die Ablehnung prüft jetzt ein gelöschtes Objekt („takes back nothing of an object …“) | Punkt b |
+| `e2e/graph.test.ts`, „takes an element out of the structure with "None" …“ | nach dem Lösen steht EL-001 oben | zuletzt Gewähltes steht oben, „None“ fehlt | 8.9 |
 
 **Nach AP7b:** offen, bis AP7b im Stufen-Zweig ist.
 
@@ -187,7 +193,7 @@ Code verändert, Test scheitert, Code zurück:
 
 Die Fragen 1 bis 3 der Runde 0 („Part of“, Vorschläge, Undo) sind entschieden und gebaut, siehe „Runde 1“.
 
-5. Ein abgelehnter Wert, dessen Grund schon am Feld steht, ist nach dem Wechsel des Objekts ohne weitere Meldung weg. So hat es AP9 festgelegt; der Inspector hält es ebenso.
+1. Ein abgelehnter Wert, dessen Grund schon am Feld steht, ist nach dem Wechsel des Objekts ohne weitere Meldung weg. So hat es AP9 festgelegt; der Inspector hält es ebenso.
 
 ## 9. Nicht geprüft
 
