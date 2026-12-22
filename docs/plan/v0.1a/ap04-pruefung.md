@@ -96,3 +96,66 @@ Für die Nachbarn fehlt oder ist zu wissen:
 - **Unterbrechung:** Der Rechner der Sitzung startete während der Gegenproben neu. Die Ergebnisse lagen vollständig vor; die Probe zu Befund 1 habe ich danach wiederholt.
 
 Mein Arbeitsverzeichnis ist zurückgesetzt (`git status` leer auf `82cf1f0`); nichts wurde committet oder hochgeladen.
+
+---
+
+# Nachtrag: Nachprüfung AP4 Module, Runde 1
+
+Abgelegt von der leitenden Sitzung am 22.12.2026, im Wortlaut des Prüf-Agenten (derselbe Agent wie oben; insgesamt 2 Durchgänge). Zu N1 und N2 hat die Leitung entschieden: N1 baut AP6b (der Speicher gibt die Zielversion mit, der Text folgt dann wörtlich dem Design); N2 gehört zu AP7a (Hinweisband beim gescheiterten Schreiben) und AP6b.
+
+Geprüft: `e4606ac` im Zweig `ap/v0.1a/04-module` (Code zuletzt in `d8470cb`), verglichen mit meinem Stand `82cf1f0`. Modell: Fable 5.2 (`claude-fable-5-2`).
+
+## 1. Urteil
+
+**Bestanden.** Die Befunde 1, 2, 3 und 5 sind behoben, die vier Zusätze sind gebaut und geprüft; alle 24 Gegenproben dieser Runde scheitern an einem Test. Offen bleiben zwei neue Befunde der Stufe „sollte“ zum Wortlaut zweier Speicher-Fehler; keiner hält das Zusammenführen auf.
+
+Selbst ausgeführt auf `e4606ac`: `pnpm check` 8 Teile ok; `pnpm test` 62 Dateien, 1255 Tests bestanden, dazu 24 bestanden, „gueltig, in deterministischer Schreibweise“, `passed: 52, failed: 0`. Das deckt sich mit dem Bericht.
+
+## 2. Befunde und Zusätze
+
+| Punkt | Urteil | Beleg |
+| --- | --- | --- |
+| Befund 1, `lift` zwei Ebenen tief | behoben | Neuer Test `element-commands.test.ts` › `lifts to the parent of the deleted element, also further down`. Meine Gegenprobe scheitert jetzt genau daran |
+| Befund 2, Wortlaut 17.4 bis 17.6 | behoben | `packages/texts/src/approved-names.test.ts`. Alle Zeilen gegen `docs/design.md` gelesen, nicht nur zwanzig: 9 Typen, 44 Namen von Feldern, 30 Auswahlwerte, 18 Lesarten, 8 Vorgabenamen, 26 Befehlstexte. Kein Unterschied zum Dokument |
+| Befund 3, „Total value“ und „Total“ | behoben | Beide Texte unter `props.metrics.basis`. Der Test zerlegt eine Größe in `unit`, `value`, `basis` |
+| Befund 5, Zahl ohne Rohdaten | behoben | Zahl gestrichen |
+| Zusatz 1, elf Schlüssel `error.store.*` | erfüllt, zwei Anmerkungen | Die elf Schlüssel sind die aus `packages/store/src/problems.ts` und `packages/core/src/ports/project-store.ts` im Zweig von AP5. Kein Pfad, keine Systemmeldung, kein Name einer Sicherungskopie im Satz. Neue Befunde N1 und N2 |
+| Zusatz 2, vier Texte des Protokolls | erfüllt | Verständlich, nach 17.1. Zwei der vier Schlüssel (`error.not-found.session`, `error.conflict.outdated`) fand ich im Code von AP6a noch nicht; den Abgleich baut AP6b |
+| Zusatz 3, Vorgabenamen | erfüllt | `defaultNameTexts`, acht Namen wörtlich wie 17.2 |
+| Zusatz 4, neun Phasen | erfüllt | `defaultPhaseIds` im Einstieg `model` von `kernel`, `phaseTexts` in `texts`. Kennungen, Namen und Reihenfolge gleichen `project.json` des Beispielprojekts und 17.4. Der Einstieg erreicht weiter nur `core/model` (28 Dateien verfolgt, `phases.ts` bindet nichts ein, kein Verstoß) |
+| Bestehende Tests | nichts fehlt, nichts gelockert | Die acht umgezogenen Beispiele stehen alle in `approved-names.test.ts`. Die zwei neuen Einträge `unit` und `value` betreffen Pfade, die es vorher im Test gar nicht gab |
+| Geschützte Dateien | nicht angefasst | `git diff --name-only 82cf1f0..e4606ac` für `.dependency-cruiser.mjs`, `tools`, `.github`, Konfigurationen, `package.json`, `pnpm-lock.yaml`, `packages/core`, `store`, `protocol`, `host`, `apps`: leer. Die vier eigenen Commits berühren nur `packages/modules`, `packages/testing/src/text-refs.ts`, `packages/texts` und den Bericht |
+
+**Übertragen oder kopiert?** Übertragen. Die Felder der Ansicht stehen im Test in der Reihenfolge des Dokuments (Layers vor Scope, Columns vor Object type), nicht in der des Codes. Die Namen ohne Zeile im Dokument sind im Test als solche markiert (Phase, Phases, Currency, Counters; Properties aus 11.2; Review flag aus 17.7). Die Phasen sind nicht aus 17.4 abgeschrieben, sondern werden mit `project.json` verglichen, wie der Auftrag es verlangt; alle drei Stellen sind gleich.
+
+## 3. Gegenproben
+
+| Punkt | Was ich im Code verändert habe | Ergebnis |
+| --- | --- | --- |
+| Befund 1 | `lift` hängt immer an das Wurzelelement | `lifts to the parent of the deleted element, also further down` scheitert |
+| Befund 2 | „Part of“, „Part number“, „Connect elements“ geändert | je ein Test in `approved-names.test.ts` scheitert |
+| Befund 2, eigene | „Ascending“, „is not“ (17.4), „Derived from“ (17.5), „Notes“ (17.3), „Move in graph“ (17.6) geändert | je ein Test scheitert |
+| Befund 3 | Text „Total value“ entfernt; Text „Total“ entfernt; „Total value“ umbenannt | je zwei Tests scheitern, beim Umbenennen einer |
+| Zusatz 3 | „Overview“ geändert; „All notes“ entfernt | `that the application gives itself (17.2)` scheitert |
+| Zusatz 4 | Name einer Phase geändert; zwei Namen vertauscht; eine Kennung umbenannt; zwei Kennungen vertauscht; eine Kennung entfernt | je der Test in `texts` oder in `kernel` scheitert |
+| Zusätze 1 und 2 | Text zu `error.store.unknown-backup` und zu `error.conflict.outdated` entfernt; ein Schlüssel nur aus `text-refs.ts` entfernt | `has one for every key, and no key is without use` scheitert |
+| Zusatz 1 | `disk-failed` zeigt die Antwort des Systems; Wortlaut von `project-in-use` geändert | `does not show the answer of the system …` und `approved texts` scheitern |
+
+## 4. Neue Befunde
+
+| Nr. | Stufe | Ort | Befund | Beleg |
+| --- | --- | --- | --- | --- |
+| N1 | sollte | `/home/user/engineering-platform/.claude/worktrees/agent-a12b4bbc36158ac59/packages/texts/src/errors.ts:166` | „the new format version“ weicht vom freigegebenen Satz „The update to format version 2 failed. Nothing was changed.“ ab. Für v0.1a ist das hinnehmbar, weil es keine Migration gibt. Besser liefert der Speicher die Nummer: Er hat sie an der Stelle zur Hand, es ist eine Zeile. Bleibt die Abweichung, muss sie nach `CLAUDE.md`, Abschnitt 3, in `docs/design.md` eingetragen und dem Nutzer gemeldet werden | Zweig von AP5, `packages/store/src/session.ts:122`: `params: { backup: backupId }`; vier Zeilen darunter steht `target: format.version` |
+| N2 | sollte, an die Leitung | `/home/user/engineering-platform/.claude/worktrees/agent-a12b4bbc36158ac59/packages/texts/src/errors.ts:164` | Für das gescheiterte Schreiben gibt `docs/design.md`, 15.3, einen Satz vor: „The project file could not be written. Your changes are kept in memory.“ Er steht nicht in der Sammlung. `error.store.disk-failed` gilt für Lesen und Schreiben und hat einen eigenen, allgemeinen Satz. Der Bericht nennt das nicht als Abweichung. Zu entscheiden: Wer zeigt beim Schreibfehler welchen Satz (das Hinweisband aus AP7 oder der Text zum Schlüssel), und stimmt „kept in memory“ für den Dienst aus AP6b | `docs/design.md:1532`; Liste der Sätze im Bericht |
+
+Zu N1, die Frage der Leitung: Ich empfehle, dass der Speicher die Nummer mitgibt (Angabe `version`), und der Text dann wörtlich dem Design folgt.
+
+## 5. Nicht geprüft
+
+- **Mac und Windows, „Protected files“:** nicht wiederholt, von der Leitung geprüft (Lauf 50964460154).
+- **Abgleich der Schlüssel mit dem echten Speicher und dem echten Protokoll:** Es gibt ihn noch nicht; `text-refs.ts` führt diese 15 Schlüssel von Hand. Ändert AP5 oder AP6a einen Schlüssel, merkt es bis AP6b kein Test.
+- **Teile einer Größe:** Die Liste `unit`, `value`, `basis` steht im Test, nicht im Schema. Ein neuer Teil im Kern fiele dort nicht auf.
+- **Befund 4 der ersten Prüfung** (beiseitegelegte Zeile lebt auf): unverändert offen, nicht dieses Paket.
+- **Texte am Bildschirm:** Das Paket hat keine Oberfläche.
+
+Mein Arbeitsverzeichnis ist zurückgesetzt (`git status` leer auf `e4606ac`); nichts wurde committet oder hochgeladen.

@@ -19,6 +19,7 @@ const allowed = {
   'protocol/src/x.ts': ['core/src/model', 'type:core/src/engine'],
   'extension-api/src/model/x.ts': ['core/src/model'],
   'extension-api/src/ui/x.ts': ['core/src/model', 'type:npm:react'],
+  'extension-api/src/engine/x.ts': ['core/src/engine', 'extension-api/src/model'],
   'store/src/x.ts': ['core/src/ports', 'node:fs'],
   'vcs/src/x.ts': ['core/src/ports', 'node:child_process'],
   'artifacts/src/x.ts': ['core/src/ports', 'node:crypto'],
@@ -27,6 +28,7 @@ const allowed = {
   [`${kernel}/ui/x.ts`]: [
     'core/src/model',
     'extension-api/src/ui',
+    'extension-api/src/model',
     'ui/src',
     'texts/src',
     `${kernel}/model`,
@@ -97,8 +99,17 @@ const forbidden = {
     'ui/src',
     'core/src/engine',
   ],
-  'extension-api/src/model/x.ts': ['node:fs', 'npm:electron', 'type:npm:react', 'host/src'],
-  'extension-api/src/ui/x.ts': ['npm:react', 'ui/src'],
+  'extension-api/src/model/x.ts': [
+    'node:fs',
+    'npm:electron',
+    'type:npm:react',
+    'host/src',
+    // The window loads this entry; a type is refused as well.
+    'core/src/engine',
+    'type:core/src/engine',
+    'extension-api/src/engine',
+  ],
+  'extension-api/src/ui/x.ts': ['npm:react', 'ui/src', 'core/src/engine', 'core/src/ports'],
   'store/src/x.ts': [
     'npm:electron',
     'npm:react',
@@ -119,6 +130,8 @@ const forbidden = {
     'npm:react',
     `${architecture}/model`,
     'texts/src',
+    'extension-api/src/engine',
+    'extension-api/src/host',
   ],
   [`${kernel}/engine/x.ts`]: [
     'node:fs',
@@ -138,6 +151,8 @@ const forbidden = {
     'npm:electron',
     `${architecture}/ui`,
     `${architecture}/model`,
+    'extension-api/src/engine',
+    'extension-api/src/host',
   ],
   [`${kernel}/x.ts`]: ['core/src/model'],
   [`${git}/host/x.ts`]: ['node:fs', 'npm:electron', 'npm:react', 'store/src', `${kernel}/engine`],
@@ -161,6 +176,8 @@ const forbidden = {
     'testing/src',
     'npm:vitest',
     'ui/src/service-client.test.ts',
+    'extension-api/src/engine',
+    'extension-api/src/host',
     '../apps/desktop/src/shared/bridge.ts',
   ],
   'texts/src/x.ts': ['core/src/model', 'node:fs', 'npm:react'],
@@ -180,12 +197,14 @@ const forbidden = {
     'artifacts/src',
     `${kernel}/engine`,
     `${desktop}/main/page-address.ts`,
+    'extension-api/src/engine',
+    'extension-api/src/host',
     'node:fs',
     'npm:electron',
     'npm:react',
   ],
   // The window imports these files, so they are under the same rule.
-  [`${desktop}/shared/x.ts`]: ['core/src/engine', 'host/src'],
+  [`${desktop}/shared/x.ts`]: ['core/src/engine', 'host/src', 'extension-api/src/engine'],
   // "playwright" is a devDependency: it would ship without its licence.
   [`${desktop}/main/x.ts`]: ['npm:playwright', referenceSchema],
   // Beyond that, the limits of the package hold for its tests, too.
@@ -325,6 +344,7 @@ describe('import boundaries', () => {
         "core-imports-only-what-it-may",
         "core-model-never-imports-engine",
         "core-tests-import-only-what-they-may",
+        "extension-api-for-the-window-uses-only-core-model",
         "extension-api-imports-only-what-it-may",
         "extension-api-names-react-only-in-ui",
         "extension-api-uses-only-types-of-react",
@@ -347,6 +367,7 @@ describe('import boundaries', () => {
         "ui-imports-only-what-it-may",
         "vcs-imports-only-what-it-may",
         "window-imports-only-what-it-may",
+        "window-loads-only-its-entries-of-extension-api",
       ]
     `);
   });

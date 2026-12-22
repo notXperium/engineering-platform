@@ -88,3 +88,8 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 03:32 AP7 in zwei Aufträge geschnitten (L-22); Entwurf `ap07a-auftrag.md`; Architektur: Kanal für die Schale, `window.json`; `eslint-plugin-react-hooks` in `07-pakete.md`
 - 22.12. 03:32 AP5: Runde 1 fertig gemeldet (`efb1b80`; Bau-Agent insgesamt 761.643 Tokens); Eingangskontrolle gestartet
 - 22.12. 03:36 AP5: Eingangskontrolle Runde 1 bestanden (1.245 Tests; `pnpm test` 132,1 s mit zwei Bau-Agenten daneben); zwei volle Läufe grün; Prüf-Agent für die Nachprüfung fortgesetzt
+- 22.12. 03:47 AP4: Runde 1 fertig gemeldet (`e4606ac`; Bau-Agent insgesamt 471.091 Tokens)
+- 22.12. 03:50 AP6a: Runde 1 fertig gemeldet (`cc3c600`; Bau-Agent insgesamt 447.789 Tokens)
+- 22.12. 03:52 AP4: Eingangskontrolle Runde 1 bestanden (1.255 Tests; `pnpm test` 82,9 s); eigene Gegenprobe zu Befund 1 schlägt an; Prüf-Agent für die Nachprüfung fortgesetzt. AP6a: Eingangskontrolle gestartet
+- 22.12. 03:57 AP6a: Eingangskontrolle Runde 1 bestanden (2.556 Tests; `pnpm test` 174,2 s neben drei Prüf-Agenten); eigene Gegenprobe zur neuen Importregel schlägt an; Prüf-Agent für die Nachprüfung fortgesetzt
+- 22.12. 03:59 AP4: Nachprüfung bestanden (zwei neue „sollte“ gehen an AP6b und AP7a)
