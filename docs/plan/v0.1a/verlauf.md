@@ -201,3 +201,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 16:19 L-43: Zeitgrenze der Läufe bei GitHub von 20 auf 40 Minuten (der Auftrag erreichte 20 Minuten); AP8 und AP11 ändern die eine Zeile, Etikett `regeln`
 - 22.12. 16:20 AP8: Runde 1 fertig gemeldet (`4c12341`; Lauf 51103111781 auf allen drei Systemen grün, abgefragt; Bau-Agent insgesamt 883.164 Tokens); Eingangskontrolle gestartet
 - 22.12. 16:45 AP8: Eingangskontrolle Runde 1 bei Last 16 bis 18: nur Zeitgrenzen gerissen (drei Tests, zwei Messungen); die Dateien laufen allein nach, sobald der Rechner ruhig ist; Nachprüfung angefordert
+- 22.12. 16:55 AP8: die drei Dateien, die unter Last an Zeitgrenzen scheiterten, allein auf `4c12341` bestanden (62 und 4 Tests); Eingangskontrolle damit bestanden
