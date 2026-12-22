@@ -292,6 +292,51 @@ describe('the search', () => {
     await expect.poll(zoneOfFocus).toBe('inspector');
   });
 
+  it('has the context menu of a hit, with the pointer and with the keys', async () => {
+    await open();
+    const menu = page().getByRole('menu');
+    const pickIn = async (name: string) => {
+      await menu.getByRole('menuitem', { name }).click();
+      await isClosed();
+      await bench.settled();
+    };
+    await openPalette();
+    await type('batt');
+    const hit = options().filter({ hasText: 'EL-017' });
+    await hit.click({ button: 'right' });
+    await menu.waitFor();
+    expect(await bench.selection()).toEqual([await bench.idOf('EL-017')]);
+    // It can be seen as a whole, above the palette.
+    const { x, y, width, height } = await bench.rect(menu);
+    const isOnTop = await page().evaluate(
+      ([left, top]) => document.elementFromPoint(left, top)?.closest('[role="menu"]') !== null,
+      [x + width / 2, y + height - 12] as const,
+    );
+    expect(isOnTop).toBe(true);
+    // Escape closes the menu alone.
+    await page().keyboard.press('Escape');
+    await menu.waitFor({ state: 'detached' });
+    expect(await palette().count()).toBe(1);
+    await hit.click({ button: 'right' });
+    await pickIn('Open');
+    expect(await zoneOfFocus()).toBe('inspector');
+    expect(await bench.selection()).toEqual([await bench.idOf('EL-017')]);
+
+    await openPalette();
+    await type('REQ-002');
+    await expect.poll(() => marked().innerText()).toContain('REQ-002');
+    await page().keyboard.press('Shift+F10');
+    await menu.waitFor();
+    await pickIn('Show in graph');
+    expect(await bench.selection()).toEqual([await bench.idOf('REQ-002')]);
+    expect(await activeTab()).toBe('System graph');
+    // A command is no object.
+    await openPalette();
+    await options().first().click({ button: 'right' });
+    await bench.settled();
+    expect(await menu.count()).toBe(0);
+  });
+
   it('closes with a click elsewhere, which then has the focus', async () => {
     await open();
     await openPalette();

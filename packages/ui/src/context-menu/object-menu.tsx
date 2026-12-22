@@ -24,10 +24,12 @@ export interface ObjectMenuProps {
   readonly isObject: (target: Element) => boolean;
   /** "table": a view in which Enter edits. "panel": beside the views, as the review. */
   readonly kind?: 'view' | 'table' | 'panel';
+  /** Carries out what was picked, if something has to happen before. */
+  readonly carryOut?: ((run: () => void) => void) | undefined;
   readonly children: ReactNode;
 }
 
-export function ObjectMenu({ isObject, kind = 'view', children }: ObjectMenuProps) {
+export function ObjectMenu({ isObject, kind = 'view', carryOut, children }: ObjectMenuProps) {
   const app = useApp();
   const session = useSession();
   const selection = useSelection();
@@ -44,8 +46,17 @@ export function ObjectMenu({ isObject, kind = 'view', children }: ObjectMenuProp
     ),
   ];
   const place = useMenuPlace();
+  const carried = (item: MenuItem): MenuItem =>
+    carryOut && item.kind === 'action'
+      ? {
+          ...item,
+          run: () => {
+            carryOut(item.run);
+          },
+        }
+      : item;
   return (
-    <ContextMenu items={items}>
+    <ContextMenu items={items.map(carried)}>
       <div
         className="object-menu"
         {...place}

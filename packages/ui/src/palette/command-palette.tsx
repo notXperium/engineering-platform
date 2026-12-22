@@ -19,7 +19,9 @@ import {
 } from '../actions/object-actions.tsx';
 import { shortcutText } from '../actions/shortcuts.ts';
 import { Kbd } from '../components/kbd.tsx';
+import { OverlayRootProvider } from '../components/overlay-root.ts';
 import { objectIcon } from '../components/object-ref.tsx';
+import { ReferenceMenu } from '../context-menu/reference-menu.tsx';
 import { Icon } from '../icons/icon.tsx';
 import type { App } from '../state/app.ts';
 import { useAction, useApp, useAppState } from '../state/context.ts';
@@ -43,7 +45,7 @@ export function CommandPalette() {
   const [before, setBefore] = useState<FocusBefore>();
   /** What was picked. It runs once the focus is back. */
   const picked = useRef<() => void>(undefined);
-  const content = useRef<HTMLDivElement>(null);
+  const [root, setRoot] = useState<HTMLElement | null>(null);
 
   useAction('go.search', {
     run: () => {
@@ -64,12 +66,12 @@ export function CommandPalette() {
       <Radix.Root open={isOpen} onOpenChange={setIsOpen} modal={false}>
         <Radix.Portal>
           <Radix.Content
-            ref={content}
+            ref={setRoot}
             className="palette"
             aria-describedby={undefined}
             onOpenAutoFocus={(event) => {
               event.preventDefault();
-              content.current?.querySelector('input')?.focus();
+              root?.querySelector('input')?.focus();
             }}
             onCloseAutoFocus={(event) => {
               event.preventDefault();
@@ -77,7 +79,7 @@ export function CommandPalette() {
               // field in the top bar only took it to close the palette.
               const { activeElement } = document;
               const isFree = !activeElement || activeElement === document.body;
-              const isHere = content.current?.contains(activeElement) ?? false;
+              const isHere = root?.contains(activeElement) ?? false;
               if (isFree || isHere || isOnField(activeElement)) before?.giveBack();
               const run = picked.current;
               picked.current = undefined;
@@ -92,14 +94,17 @@ export function CommandPalette() {
             }}
           >
             <Radix.Title hidden>{actionTexts['go.search']}</Radix.Title>
-            <Palette
-              session={session}
-              reach={before?.reach ?? null}
-              onRun={(run) => {
-                picked.current = run;
-                setIsOpen(false);
-              }}
-            />
+            {/* The context menu of a hit lies above the palette, so it hangs in it. */}
+            <OverlayRootProvider value={root}>
+              <Palette
+                session={session}
+                reach={before?.reach ?? null}
+                onRun={(run) => {
+                  picked.current = run;
+                  setIsOpen(false);
+                }}
+              />
+            </OverlayRootProvider>
           </Radix.Content>
         </Radix.Portal>
       </Radix.Root>
@@ -182,6 +187,7 @@ function Palette({ session, reach, onRun }: PaletteProps) {
           title: foundTitle(type),
           entries: there.map(({ hit, object }) => ({
             id: object.id,
+            object: object.id,
             content: <HitContent graph={graph} hit={hit} object={object} />,
           })),
         });
@@ -217,7 +223,7 @@ function Palette({ session, reach, onRun }: PaletteProps) {
   const hasHits = groups.some(({ entries }) =>
     entries.some(({ id }) => behaviors.get(id)?.isFound),
   );
-  return (
+  const commandList = (
     <CommandList
       label={paletteTexts.title}
       placeholder={actionTexts['go.search']}
@@ -254,6 +260,9 @@ function Palette({ session, reach, onRun }: PaletteProps) {
       }
     />
   );
+  // Without a project, there is no object either.
+  if (!session) return commandList;
+  return <ReferenceMenu carryOut={onRun}>{commandList}</ReferenceMenu>;
 }
 
 function foundBehavior(app: App, session: Session, object: ModelObject): Behavior {

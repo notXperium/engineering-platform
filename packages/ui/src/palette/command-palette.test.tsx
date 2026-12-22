@@ -380,6 +380,25 @@ describe('the focus', () => {
 });
 
 describe('the search', () => {
+  it('names what is marked to screen readers, also after the list has changed', async () => {
+    const { user, open } = await start();
+    await open();
+    const named = () =>
+      document.getElementById(input().getAttribute('aria-activedescendant') ?? '');
+    expect(named()).toBe(marked()[0]);
+    await user.keyboard('batt');
+    await waitFor(() => {
+      expect(named()?.textContent).toContain('EL-005');
+    });
+    await user.keyboard('{ArrowDown}');
+    expect(named()?.textContent).toContain('EL-016');
+    await user.keyboard('xyz');
+    await waitFor(() => {
+      expect(screen.queryAllByRole('option')).toEqual([]);
+    });
+    expect(named()).toBeNull();
+  });
+
   it.each([
     ['its key', 'el-005', 'EL-005'],
     ['its title', 'battery charger', 'EL-005'],
