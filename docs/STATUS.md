@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 22.12.2026, 12:28 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 22.12.2026, 12:29 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -23,7 +23,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | AP9 Tabellen | Tabellen und Strukturbaum | **fertig** (22.12.) |
 | AP8 Inspector | Angaben zum gewählten Objekt | wird gebaut |
 | AP11 Suche | Suche, Befehlspalette, Kontextmenü | Auftrag vorbereitet, startet nach „Systemgraph“ |
-| AP12 Abnahme | Tests der ganzen Anwendung, Testversion, Prüfliste für dich | wartet |
+| AP12 Abnahme | Tests der ganzen Anwendung, Testversion, Prüfliste für dich | Auftrag vorbereitet, startet als Letztes |
 
 **Skizzen:** Du hast am 21.12.2026 entschieden: Du bekommst eine Skizze nur noch, wenn etwas Neues darin steht, das du noch nicht freigegeben hast (Entscheidung Nr. 87). Für Fenster, Projektliste und Inspector gibt es nichts Neues zu entscheiden; drei Kleinigkeiten hat die Sitzung festgelegt und dir genannt.
 
@@ -39,7 +39,8 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 ## Nächster Schritt
 
-1. **AP8 kurz vor dem Ende (22.12., 12:28 UTC):** Laut Bau-Agent ist der Zweig hochgeladen und der Bericht vollständig; auf `d3d5d4a` bei ihm `pnpm check`, `pnpm test` (4.621 Tests), `pnpm app:build`, `pnpm test:app` (90 Tests) sauber, Linux bei GitHub grün (Lauf 51055729481). Etikett `voll` am Pull Request Nr. 14 gesetzt (12:28 UTC); er liest Mac und Windows selbst und meldet dann fertig. Danach: Eingangskontrolle (Bilder neben Muster 05 und Skizze 3, CodeMirror und Inhaltsrichtlinie, die freigegebenen Dateien für N4), neuer Prüf-Agent.
+1. **Auftrag für AP12 vorbereitet (22.12., 12:29 UTC):** `ap12-auftrag.md` als Entwurf (Abnahme-Test über die Oberfläche und über das Protokoll, Fehler im Fenster lassen Tests scheitern, alle Zeitgrenzen je System in `zeitgrenzen.md`, die Prüfliste für den Nutzer in `pruefliste.md`, Liste der Abweichungen zur Architektur). Basis und Abschnitt 5 ergänzen, sobald AP8, AP7b, AP10 und AP11 zusammengeführt sind. In die Startnachricht: die kleinen Reste aus „Was offen bleibt“ und „Vorgemerkt“, die für AP12 vermerkt sind (Electron 46 prüfen; `appId`; Tooltip N5).
+   **AP8 kurz vor dem Ende (22.12., 12:28 UTC):** Laut Bau-Agent ist der Zweig hochgeladen und der Bericht vollständig; auf `d3d5d4a` bei ihm `pnpm check`, `pnpm test` (4.621 Tests), `pnpm app:build`, `pnpm test:app` (90 Tests) sauber, Linux bei GitHub grün (Lauf 51055729481). Etikett `voll` am Pull Request Nr. 14 gesetzt (12:28 UTC); er liest Mac und Windows selbst und meldet dann fertig. Danach: Eingangskontrolle (Bilder neben Muster 05 und Skizze 3, CodeMirror und Inhaltsrichtlinie, die freigegebenen Dateien für N4), neuer Prüf-Agent.
    **AP10, Zwischenstand der Runde 1 und eine erlaubte Zeile (22.12., 12:27 UTC):** Laut Bau-Agent sind alle Befunde gebaut und hochgeladen (`3b648f8`, mit AP9 zusammengeführt); im Lauf 51054026525 sind `pnpm check`, `pnpm test` (4.654 bis 4.660 Tests) und die Messwerte auf allen drei Systemen in Ordnung; es scheitern vier Tests von AP9 in `apps/desktop/e2e/table.test.ts` (der Helfer `go` sucht die Schaltfläche „Functions“ im ganzen Fenster; der Graph hat in seiner Kopfzeile jetzt auch eine) und ein eigener. AP10 darf genau die eine Stelle im Helfer ändern (nur in der Navigation suchen; keine Erwartung ändert sich). Bei der Eingangskontrolle den Unterschied lesen.
    **AP10, Rückfrage entschieden (22.12., 11:34 UTC):** Für Befund 1 darf AP10 in `packages/ui/src/state/app.ts` (Datei von AP7a) einen Zusatz einbauen: `onShow` in `App` und in `createApp` Zuhörer, die `show` nach `session.select(ids)` ruft, damit der Graph ein ausdrückliches „Show“ von einer bloßen Auswahl unterscheiden kann; nur ergänzen, mit Test. AP7b weiß Bescheid (arbeitet in `state/**`; wer als Zweiter kommt, behält beide Seiten). Bei der Eingangskontrolle den Unterschied an `app.ts` lesen.
    **AP8, Rückfrage entschieden (22.12., 11:32 UTC):** Für N4 (die Meldung nennt das Objekt) darf AP8 zusätzlich `fields/field-input.tsx` (eine freiwillige Angabe), `table/table-grid.tsx`, `table-row.tsx`, `structure-tree.tsx` (je wenige Zeilen: der Name wird mitgegeben) ändern; drei Erwartungen in `field-input.test.tsx` und `object-table.test.tsx` ändern sich mit dem Wortlaut (neu „Can’t change “Quantity” of “Mainboard”: …“; Grund: `docs/design.md`, 17.1, Regel 7). Abstimmung zur Objektauswahl: `object-picker.tsx` gehört in dieser Welle AP8; „zuletzt benutzt“ so, dass jeder Nutzer des Bausteins es bekommt; vorhandene Angaben nur ergänzen (AP10 nutzt `onClear` für „None“). Laut AP8 kommt CodeMirror ohne `<style>`-Block aus (Probe am Schaufenster folgt).
