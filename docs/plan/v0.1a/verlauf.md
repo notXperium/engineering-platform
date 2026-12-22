@@ -102,3 +102,9 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 04:25 Beide Prüf-Agenten für die kurze Nachprüfung fortgesetzt; Reihenfolge festgelegt: erst AP6a, dann AP5
 - 22.12. 04:27 AP6a: Eingangskontrolle Runde 2 bestanden (2.915 Tests); Mac-Lauf im zweiten Versuch grün
 - 22.12. 04:29 AP6a und AP5: kurze Nachprüfung der Runde 2 bestanden (Prüf-Agenten insgesamt 361.300 und 404.819 Tokens)
+- 22.12. 04:29 AP6a zusammengeführt (`340709c`)
+- 22.12. 04:30 AP5: Eingangskontrolle Runde 2 bestanden (1.594 Tests; 150,1 s unter Last); Bau-Agent holt den Stufen-Zweig mit AP6a
+- 22.12. 04:31 AP7a: Auftrag fertig, Bau-Agent startet
+- 22.12. 04:32 AP7a: Bau-Agent gestartet (`a244b85ed74da8496`)
+- 22.12. 04:34 AP7a: Rückfrage zum Rollbalken (Radix setzt einen `<style>`-Block); entschieden: eigener Baustein (L-23)
+- 22.12. 04:36 Stufen-Zweig mit AP6a geprüft (2.915 Tests, sauber); Messwerte und `ap06a-leitung.md`; Verbrauch bei GitHub: 130 Läufe, 13,16 US-Dollar zu Privatpreisen, berechnet 0

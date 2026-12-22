@@ -26,7 +26,11 @@ Regeln für den Umgang:
 
 ## Änderungen seit der Design-Runde
 
-Noch keine.
+Kein benannter Wert ist geändert. Geändert ist nur, womit gebaut wird; am Bildschirm ist kein Unterschied:
+
+| Datum | Stelle | Änderung | Grund |
+| --- | --- | --- | --- |
+| 22.12.2026 | 8.16 und „Hinweise für den Bau“, Zeile 13 | Der Rollbalken ist ein eigener kleiner Baustein, nicht Radix `ScrollArea`. Aussehen und Verhalten bleiben wie in 8.16. Ebenso: die Auswahl (8.4) aus Popover und Liste statt Radix `Select`; der Dialog (8.12) mit eigener Abdunklung; Menü und Popover ohne die Sperre des Rollens von Radix | Diese Bausteine von Radix setzen zur Laufzeit einen `<style>`-Block ins Dokument. Die Inhaltsrichtlinie des Fensters sperrt das, und sie wird nicht gelockert (Entscheidung L-23 der leitenden Sitzung, AP7a) |
 
 ## 1. Leitlinie
 
