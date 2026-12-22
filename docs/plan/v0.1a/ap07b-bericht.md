@@ -3,8 +3,8 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/07b-projekte` |
-| Geprüfter Commit | `17d0ec2` (danach nur noch dieser Bericht) |
-| Basis | `stufe-v0.1a` bei `7de0494`; für Runde 1 `stufe-v0.1a` bei `0bc5884` (nur Dokumente) und bei `422f581` (mit AP10) hereingeholt, für Runde 2 bei `79caebd` und bei `3d466d0` (mit AP8), ohne Konflikt |
+| Geprüfter Commit | `c642800` (danach nur noch dieser Bericht) |
+| Basis | `stufe-v0.1a` bei `7de0494`; für Runde 1 `stufe-v0.1a` bei `0bc5884` (nur Dokumente) und bei `422f581` (mit AP10) hereingeholt, für Runde 2 bei `79caebd` und bei `3d466d0` (mit AP8), ohne Konflikt; für Runde 3 bei `e4e1f68` (mit AP11), zwei Konflikte |
 | Runde | 3 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
 
@@ -38,6 +38,8 @@ Alle Fälle, einmal ganz durchgegangen. Die Tests stehen in `apps/desktop/src/ma
 **Gegenproben:** acht, jede scheitert jetzt an mindestens einem Test: Fenster hält sich beim Enden fest; alter Zustand zählt; schließt unter der Rückfrage; schließt während des Schreibens; zweiter Versuch wartet länger; niemand erfährt vom gescheiterten Schreiben; späte Antwort geht verloren; Antwort geht an die älteste Frage. Die vierte blieb zuerst grün; der Test ist seither schärfer.
 
 **Eine Grenze:** Hängt das Fenster **und** scheitert das Schreiben, lässt sich am Mac nur dieses Fenster mit dem roten Knopf nicht schließen, weil eine Rückfrage offen sein könnte. Ein weiteres Beenden versucht es neu.
+
+**Zusammengeführt mit `stufe-v0.1a` bei `e4e1f68` (AP11),** Commit `c642800`. Zwei Konflikte: In `shell-messages.ts` bleiben `LONGEST_KEY` (AP11) und `endTarget` (AP7b) nebeneinander; in `shell-messages.test.ts` bleiben alle Fälle von `copy-key`, bei `end` gelten die Fälle mit `target`. Neu geprüft, ohne Änderung an der Anwendung: Eine offene Befehlspalette oder ein offenes Kontextmenü hält weder das Fenster noch die Anwendung auf, und die Rückfrage zu verlorenen Änderungen löst die Palette ab (`projects.test.tsx`, zwei Fälle „an open … holds neither the window nor the application back“; an der gebauten Anwendung mit dem echten Dienst „is not held back by an open palette, and takes along what was typed before“, nur Beenden und nur mit der Palette). Diese Tests waren von Anfang an grün; eine Gegenprobe dazu habe ich nicht gemacht. `⌘N` beim Schließen habe ich nicht eigens geprüft.
 
 ## Runde 2
 
@@ -143,7 +145,23 @@ Kürzel der Testdateien: **UI** `packages/ui/src/projects/projects.test.tsx` (js
 
 ## 3. Prüfbefehle
 
-**Runde 3,** alles auf `17d0ec2`, im ersten Versuch, Last 2 bis 6 bei 4 Kernen.
+**Runde 3, mit AP11,** alles auf `c642800`, im ersten Versuch, Last 2 bis 13 bei 4 Kernen.
+
+    $ pnpm check                    (alle acht Schritte ok)
+
+    $ pnpm test
+     Test Files  151 passed (151)
+          Tests  5050 passed (5050)
+    passed: 52, failed: 0
+
+    $ pnpm app:build                (ohne Fehler)
+    $ pnpm app:self-test            SELF-TEST-OK electron=45.8.2 platform=linux arch=x64 picture=yes
+
+    $ pnpm test:app
+     Test Files  23 passed (23)
+          Tests  357 passed (357)
+
+**Runde 3, vor AP11,** alles auf `17d0ec2`, im ersten Versuch, Last 2 bis 6 bei 4 Kernen.
 
     $ pnpm check                    (alle acht Schritte ok)
 
@@ -331,4 +349,6 @@ Nur am Schaufenster und in jsdom geprüft: alle Bilder und Maße, die Einstellun
 - Lauf 51123986807 auf `cbb8d0b`: Linux grün, Mac ohne Rechner, Windows wieder rot an `showcase.test.ts`.
 - 18:45 `0254e90` nie mehr zwei Sitzungen desselben Projekts in einem Fenster.
 - Lauf 51138688759 auf `21c887e`: Linux und Windows grün, Mac rot („does not wait for a window that hangs…“); der Test, der nur am Mac läuft, ist dort zum ersten Mal gelaufen und grün.
-- `17d0ec2` Runde 3: Zustände des Beendens neu geordnet. Als Nächstes: der volle Lauf darauf.
+- `17d0ec2` Runde 3: Zustände des Beendens neu geordnet.
+- Lauf 51151489967 auf `a502858`: Linux und Windows grün; Mac laut Leitung nach dem Neustart nur an `inspector-restart.test.ts` (AP8) rot.
+- 22:05 `c642800` Stufen-Zweig mit AP11 geholt, voller Lauf darauf grün. Als Nächstes: der Lauf bei GitHub.
