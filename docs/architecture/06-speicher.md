@@ -124,6 +124,15 @@ interface ProjectStore {
 
 `ProjectEntry` trägt, was `projects.list` nennt (`02-befehle.md`, Abschnitt 8): Kennung, Name, Formatversion, ob sich das Projekt öffnen lässt und sonst den Grund, den Zeitpunkt des letzten Öffnens, die Zahl der Objekte und die Sicherungskopien mit Kennung, Zeitpunkt, Anlass und Zahl der Objekte. `ProjectFiles` und `ChangedFiles` sind Dateiinhalte als Text. Das Lesen und Schreiben der Zeilen selbst (Schreibweise, Prüfung) liegt im Kern. Für Tests gibt es denselben Port im Arbeitsspeicher; beide bestehen dieselbe Vertragstestreihe.
 
+**Erweitert am 22.12.2026 (AP5 von v0.1a).** Der Port oben reicht nicht für alles, was `02-befehle.md`, Abschnitt 8, und Abschnitt 5 hier vom Dienst verlangen. Die leitende Sitzung hat deshalb festgelegt; die endgültige Form mit allen Typen wird nach dem Zusammenführen von AP5 hier eingetragen:
+
+- Jede Funktion, die scheitern kann, gibt den Fehler als Wert zurück: eine Kennung und einen Verweis auf den Text, nie einen Satz und nie einen Pfad (`04-code-aufbau.md`, Abschnitt 7). `list` scheitert nie als Ganzes; ein Projekt, das sich nicht lesen lässt, steht darin als „nicht zu öffnen“ mit der Kennung des Grundes.
+- `open` gibt zusätzlich den gelesenen Graphen und, falls das Wurzelelement ersetzt wurde, den Ersatz zurück. So liest der Dienst das Projekt nicht ein zweites Mal.
+- `checkpoint` nimmt nur die drei festen Anlässe `migration`, `daily`, `restore`.
+- Neu: Änderungen von außen prüfen, wenn das Fenster nach vorn kommt (`checkForChanges`); das offene Projekt neu laden, ohne die Sperre loszulassen (`reload`); eine Sicherungskopie einspielen (`restoreBackup`); ein Projekt aus der Liste nehmen und wieder aufnehmen (`setListed`); den Ordner eines Projekts für den Papierkorb nennen (`locate`; der Pfad steht nie in einer Meldung oder einem Protokoll); Einstellungen dieses Rechners unter `local/` lesen und schreiben (`readLocal`, `writeLocal`; nur einfache Namen, nie Pfade, nie Sperre oder `state.json`).
+- Das wirksame Schema gibt der Aufrufer hinein. `store` kennt keine Module.
+- Nicht Teil dieses Ports: die Protokolldatei des Dienstes und die Diagnosedatei (AP6b).
+
 ## 8. Dateien (Grundriss für v0.1b)
 
 Einzelheiten und Messwerte: Versuch 3 in `docs/spikes/`.

@@ -53,3 +53,9 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 00:20 AP2: Nachprüfung der Runde 1 bestanden (Prüf-Agent bisher 372.407 Tokens, diese Runde 6,6 Minuten)
 - 22.12. 00:22 AP2: voller Lauf auf `c35ece3` grün
 - 22.12. 00:23 AP2 zusammengeführt (`eeb16eb`); `pnpm check` und `pnpm test` auf dem Stufen-Zweig sauber; GitHub im Dezember: 46 Läufe, 2,75 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 00:26 AP3 und AP5 gestartet (zwei Bau-Agenten, `xhigh`, Basis `bb56c22`). AP2 dem Nutzer fertig gemeldet, mit Hochrechnung und L-14
+- 22.12. 00:27 Frage an den Nutzer gestellt: Zod in `protocol` (A ja, B nein; Empfehlung A)
+- 22.12. 00:31 AP5: Rückfrage zum Port `ProjectStore`; 00:34 beantwortet (ja, mit vier Anmerkungen; L-15), `06-speicher.md` ergänzt
+- 22.12. 00:34 Pull Requests Nr. 5 (AP3) und Nr. 6 (AP5, Etikett `voll`) angelegt, Benachrichtigungen eingeschaltet
+- 22.12. 00:47 AP5: Rückfrage zum Wächter-Test beantwortet (L-16), Etikett `regeln` am Pull Request Nr. 6 gesetzt
+- 22.12. 01:06 Frage zu Zod in `protocol` zurückgezogen: `core/model` gibt den Baustein heraus (L-17), Auftrag dazu an den Bau-Agenten von AP3; `04-code-aufbau.md` angepasst
