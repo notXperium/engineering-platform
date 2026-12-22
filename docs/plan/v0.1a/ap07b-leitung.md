@@ -39,3 +39,28 @@ Zusammengeführt am 22.12.2026, 15:31 UTC, Merge-Commit `79caebd`. Auftrag `ap07
 - Vorgemerkt: „Before the update to format version N“ nennt die neueste Version (fällt erst ab Formatversion 2 auf); Steuerzeichen in Projektnamen nimmt der Dienst an.
 - Nicht geprüft: alles am echten Mac außer dem Lauf bei GitHub (roter Knopf, Fenster ohne Projekt, Dock); Papierkorb, Dateiverwalter und der Speichern-Dialog des Systems. Das prüft der Nutzer mit der Testversion.
 - Für die Auswertung: Mac-Rechner bei GitHub waren am 22.12. ab etwa 09:30 UTC knapp; allein dieses Paket wartete dreimal rund 15 Minuten auf einen abgebrochenen Mac-Auftrag.
+
+## Runden 2 und 3 (Nachtrag vom 22.12.2026, 23:25 UTC)
+
+Zusammengeführt am 22.12.2026, 23:21 UTC, Merge-Commit `0d17bac` (Pull Request Nr. 17).
+
+| Wann (UTC) | Was |
+| --- | --- |
+| 15:32 | Runde 2 beauftragt: N1 (roter Knopf am Mac), N2 (wieder geöffnetes Fenster), N3 (ein Satz); L-42 (`isOpen` in `projects.list`) |
+| 17:07 | Runde 2 gemeldet; holt den Stufen-Zweig mit AP8 |
+| 18:21 | Windows zweimal rot an einem Test von AP7a (Farbschema binnen 1 Sekunde); die Leitung verlangt die Suche nach der Ursache statt einer längeren Wartezeit |
+| 18:55 | Ursache gefunden: zwei Sitzungen desselben Projekts, ein Fehler aus Runde 2; behoben |
+| 19:19 | der Mac ist rot: Die Anwendung endet bei hängendem Fenster nicht |
+| 19:21 | Nachprüfung: „nicht bestanden“ (M4, zwei Fälle); Runde 3, die letzte |
+| 19:56 | Runde 3 gemeldet: die Zustände des Beendens neu geordnet |
+| 20:11 | Nachprüfung: „bestanden“; am Mac alle Tests von AP7b grün, rot nur ein zeitabhängiger Test von AP8 |
+| 20:17 | Eingangskontrolle bestanden |
+| 20:11 bis 21:59 | der Mac-Auftrag bekommt siebenmal keinen Rechner |
+| 22:00 | AP11 zuerst zusammengeführt; AP7b holt den Stufen-Zweig |
+| 22:51 | auf dem Stand mit AP11 (`702ac68`); Produktänderungen vor und nach dem Zusammenführen gleich (von der Leitung nachgerechnet) |
+| 23:08 | Eingangskontrolle auf `702ac68` bestanden (5.050 Tests, 358 an der gebauten Anwendung) |
+| 23:21 | der Mac ist grün (Lauf 51187190956, zweiter Versuch); zusammengeführt |
+
+Selbst geprüft: die vollen Läufe im Prüfstand auf `21c887e`, `a502858` und `702ac68`; die Läufe bei GitHub abgefragt und das Protokoll des Mac gelesen (roter Knopf, hängendes Fenster); eine Gegenprobe (der Zustand `leaving` bleibt stehen: zwei Tests scheitern); der Vergleich der Produktänderungen vor und nach dem Zusammenführen.
+
+Für die Auswertung: Runde 2 hat zwei neue Fehler eingebaut, die erst der Lauf bei GitHub zeigte (Windows: zwei Sitzungen; Mac: die Anwendung endet nicht); der Bau-Agent hielt den ersten zunächst für die knappe Grenze eines fremden Tests. Ohne den Lauf am echten Mac wäre M4 zusammengeführt worden. Die drei Runden sind ausgeschöpft; der Nutzer musste nicht gefragt werden.

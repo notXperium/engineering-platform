@@ -1,6 +1,6 @@
 # Auftrag AP12 Abnahme der Stufe (Teil des Bau-Agenten)
 
-**Entwurf vom 22.12.2026.** Die Basis und Abschnitt 5 werden ergänzt, sobald AP8, AP7b, AP10 und AP11 zusammengeführt sind. Erst dann startet der Bau-Agent.
+**Stand 22.12.2026, 23:25 UTC: fertig zum Start.** Alle anderen Arbeitspakete der Stufe sind zusammengeführt (Stufen-Zweig ab `0d17bac`).
 
 | | |
 | --- | --- |
