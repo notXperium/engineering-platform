@@ -1,17 +1,17 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 21.12.2026, 23:59 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 22.12.2026, 00:13 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
 ## Kurz
 
-**1 von 13 Arbeitspaketen ist fertig.** Du hast dem Plan am 21.12.2026 zugestimmt. Das Fundament steht. Das zweite Arbeitspaket ist gebaut und geprüft („bestanden mit Auflagen“); der Bau-Agent erledigt gerade die Auflagen (Korrekturrunde 1).
+**1 von 13 Arbeitspaketen ist fertig.** Du hast dem Plan am 21.12.2026 zugestimmt. Das Fundament steht. Das zweite Arbeitspaket ist gebaut und geprüft („bestanden mit Auflagen“); die Auflagen sind erledigt (Korrekturrunde 1) und werden nachgeprüft.
 
 | Arbeitspaket | In einem Satz | Stand |
 | --- | --- | --- |
 | AP1 Fundament | Das leere Gerüst, die automatischen Tests, der Bau der Testversion | **fertig** (21.12.) |
-| AP2 Kern: Modell | Das Datenmodell als Code | in Korrektur (Runde 1) |
+| AP2 Kern: Modell | Das Datenmodell als Code | Korrektur gebaut, wird nachgeprüft |
 | AP3 Kern: Befehle | Jede Änderung als Befehl, mit Rückgängig | wartet |
 | AP5 Speicher | Das Projekt sicher auf der Platte | wartet |
 | AP4 Module | Elemente, Schnittstellen, Anforderungen, Notizen als Befehle | wartet |
@@ -38,7 +38,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 ## Nächster Schritt
 
-1. AP2 ist in Korrektur, Runde 1 (seit 21.12., 23:59 UTC). Prüfbericht: `docs/plan/v0.1a/ap02-pruefung.md`, Urteil „bestanden mit Auflagen“ (3 „muss“, 6 „sollte“, kein Verstoß gegen die Architektur; Prüf-Agent 283.940 Tokens, 14,4 Minuten). Was behoben wird, steht in `ap02-auftrag.md`, „Korrektur, Runde 1“: alle neun Befunde und ein Messskript. Der volle Lauf auf `a7f463c` war auf Linux, Mac und Windows grün (Etikett `voll` seit 23:43 UTC gesetzt). Der Bau-Agent `a98d4d1ad98af0847` wurde fortgesetzt. Wenn er fertig meldet: Eingangskontrolle; den Prüf-Agenten `a55ad96e3f62186b2` fortsetzen (nur die Befunde nachprüfen); voller Lauf grün auf dem letzten Commit; zusammenführen; Messwerte; in `ap03-auftrag.md` und `ap05-auftrag.md` Abschnitt 5 an den Bericht anpassen (neue Lesefunktion für Verweise), „Entwurf“ streichen, Basis nennen, beide starten; Meldung an den Nutzer mit Hochrechnung und L-14.
+1. **Stand 22.12., 00:13 UTC:** Runde 1 von AP2 ist fertig gemeldet (00:11 UTC, Commit `95643f0`, Code `b8067fc`, enthält `stufe-v0.1a` bei `ecf3198`; Bau-Agent bisher 461.614 Tokens, diese Runde 12,5 Minuten). Eingangskontrolle bestanden: `pnpm check` sauber (12,5 s), `pnpm test` sauber (579 Tests, dazu 24 und 52; 33,5 s); 67 Dateien geändert, davon die meisten neue Proben; sieben bestehende Testdateien erweitert, in dreien kam nur eine Zeitgrenze dazu, keine Erwartung geändert. Voller Lauf auf `95643f0` laut Bau-Agent grün (noch bei GitHub abfragen). Es laufen zugleich: die Nachprüfung durch den Prüf-Agenten `a55ad96e3f62186b2` (fortgesetzt) und ein letzter kleiner Schritt des Bau-Agenten (ein Zufallstest zählt Leerzeilen noch nach der alten Regel; er wird berichtigt, weil er nachweislich ungenau ist). Danach: voller Lauf grün auf dem letzten Commit, zusammenführen, Messwerte, AP3 und AP5 starten, Meldung an den Nutzer mit Hochrechnung und L-14. Zwischendurch (00:05 UTC): Rückfrage des Bau-Agenten beantwortet, ein Satz der Leitung in `03-module.md` war falsch und ist berichtigt (`ecf3198`): Befunde zu beiseitegelegten Zeilen verweisen auf die Datei, nicht auf Objekte, wie im freigegebenen Design. Vorgeschichte: AP2 ist in Korrektur, Runde 1 (seit 21.12., 23:59 UTC). Prüfbericht: `docs/plan/v0.1a/ap02-pruefung.md`, Urteil „bestanden mit Auflagen“ (3 „muss“, 6 „sollte“, kein Verstoß gegen die Architektur; Prüf-Agent 283.940 Tokens, 14,4 Minuten). Was behoben wird, steht in `ap02-auftrag.md`, „Korrektur, Runde 1“: alle neun Befunde und ein Messskript. Der volle Lauf auf `a7f463c` war auf Linux, Mac und Windows grün (Etikett `voll` seit 23:43 UTC gesetzt). Der Bau-Agent `a98d4d1ad98af0847` wurde fortgesetzt. Wenn er fertig meldet: Eingangskontrolle; den Prüf-Agenten `a55ad96e3f62186b2` fortsetzen (nur die Befunde nachprüfen); voller Lauf grün auf dem letzten Commit; zusammenführen; Messwerte; in `ap03-auftrag.md` und `ap05-auftrag.md` Abschnitt 5 an den Bericht anpassen (neue Lesefunktion für Verweise), „Entwurf“ streichen, Basis nennen, beide starten; Meldung an den Nutzer mit Hochrechnung und L-14.
    Stichprobe der Leitung zu AP2 (23:57 UTC): Befund 2 und 8 in `packages/core/src/model/json.ts` nachgelesen (`JSON.parse` behält bei doppeltem Schlüssel den letzten; `isKept` lässt eine Zahl mit `.0` jenseits des genauen Bereichs durch), stimmen. Zahl aus dem Bericht nachgeschlagen: 60 Objekte und 110 Verknüpfungen, im Beispielprojekt gezählt (170 Zeilen, davon 110 in `links.jsonl`), stimmt. Läufe bei GitHub abgefragt: `a7f463c` auf allen drei Systemen grün. Öffentliche Einstiege: `core/model`, `core/ports`, `core/engine` wie im Bericht, Abschnitt 4; der Kern bindet kein Paket ein.
 2. Die Aufträge für AP3 (`ap03-auftrag.md`) und AP5 (`ap05-auftrag.md`) liegen als Entwurf vor (21.12., 23:08 UTC). Nach dem Zusammenführen von AP2 in beiden Abschnitt 5 aus dem Bericht von AP2 ergänzen, den Hinweis „Entwurf“ streichen, die Basis nennen; dann starten beide zugleich, beide mit Denkstufe `xhigh`. Der Pull Request von AP5 bekommt früh das Etikett `voll` (Speichertests auf allen drei Systemen).
 3. Nach AP2: dem Nutzer eine Hochrechnung der Dauer nennen (`docs/arbeitsweise/README.md`, „Wie lange es dauert“). Grundlage bisher: AP1 brauchte 2 Stunden 2 Minuten vom Start bis zum Zusammenführen, mit zwei Korrekturrunden.
@@ -60,7 +60,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | AP | Zustand | Zweig | Letzter Commit | Pull Request | Agent (Kennung) | Modell | Runde | Abnahmepunkte | Zusammengeführt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | **zusammengeführt** am 21.12., 23:01 UTC (im Bau ab 20:59; zwei Korrekturrunden). Einzelheiten: `docs/plan/v0.1a/ap01-leitung.md` | `ap/v0.1a/01-fundament` | `05a38b1` (Code: `cac2822`) | Nr. 2, zusammengeführt | Bau: `a47ecdced74bc0803`; Prüfung: `a86ffd0c123d2a5fa` | Bau: Opus 5.6 (`claude-opus-5-6`), `high`; Prüfung: Fable 5.2, `high` | 2 | alle zehn erfüllt; 4, 6, 8 und 10 von der Leitung selbst gesehen | `1d348d3` |
-| 2 | in Korrektur (Runde 1) seit 21.12., 23:59 UTC; in Prüfung seit 23:41 UTC (im Bau 23:04 bis 23:39 UTC) | `ap/v0.1a/02-kern-modell` (Basis `941c044`) | `a7f463c` (Code: `a1cb1d9`) | Nr. 4, Etikett `voll` (Benachrichtigung eingeschaltet) | Bau: `a98d4d1ad98af0847`; Prüfung: `a55ad96e3f62186b2` | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 1 | alle sieben in der Sache erfüllt (Prüf-Agent); 3 Befunde „muss“, 6 „sollte“ | – |
+| 2 | in Korrektur (Runde 1) seit 21.12., 23:59 UTC; in Prüfung seit 23:41 UTC (im Bau 23:04 bis 23:39 UTC) | `ap/v0.1a/02-kern-modell` (Basis `941c044`) | `95643f0` (Code: `b8067fc`) | Nr. 4, Etikett `voll` (Benachrichtigung eingeschaltet) | Bau: `a98d4d1ad98af0847`; Prüfung: `a55ad96e3f62186b2` | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 1 | alle sieben in der Sache erfüllt (Prüf-Agent); 3 Befunde „muss“, 6 „sollte“ | – |
 | 3 bis 12 (6a und 6b getrennt) | geplant | – | – | – | – | – | – | – | – |
 
 ## Skizzen

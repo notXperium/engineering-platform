@@ -78,7 +78,7 @@ Gilt für alle `.jsonl`-Dateien:
 
 **Hinweis für die Schreibfunktion:** Sie setzt die Zeichenkette selbst in der verlangten Reihenfolge zusammen. Sie verlässt sich nicht auf die Reihenfolge der Schlüssel in einem JavaScript-Objekt: Die ordnet Schlüssel, die wie ganze Zahlen aussehen (etwa `"9"` und `"10"`), von selbst nach vorn und nach Zahlenwert. `JSON.stringify` eines solchen Objekts ergibt deshalb nicht die Reihenfolge aus der Tabelle.
 
-**Lesen** ist nachsichtiger: BOM, CRLF, Leerzeilen, beliebige Feld- und Zeilenreihenfolge werden angenommen. Als Leerzeile gilt nur eine Zeile, die leer ist oder nur aus Leerzeichen, Tabulatoren und CR besteht; ein BOM wird nur am Anfang der Datei entfernt. Beim nächsten Schreiben der Datei entsteht die strenge Form. Eine Datei wird nur neu geschrieben, wenn sich ihr Inhalt fachlich ändert.
+**Lesen** ist nachsichtiger: BOM, CRLF, Leerzeilen, beliebige Feld- und Zeilenreihenfolge werden angenommen. Als Leerzeile gilt nur eine Zeile, die leer ist oder nur aus Leerzeichen, Tabulatoren und CR besteht; ein BOM wird nur am Anfang der Datei entfernt. Eine Zeile reicht bis zum LF; alle CR unmittelbar davor gehören zum Zeilenende. Beginnt eine beiseitegelegte Zeile selbst mit einem BOM und steht sie beim Schreiben am Anfang der Datei, schreibt der Kern einen BOM davor, damit ihr Wortlaut beim nächsten Lesen erhalten bleibt. Das ist der einzige Fall, in dem eine geschriebene Datei mit einem BOM beginnt (ergänzt am 22.12.2026 nach AP2). Beim nächsten Schreiben der Datei entsteht die strenge Form. Eine Datei wird nur neu geschrieben, wenn sich ihr Inhalt fachlich ändert.
 
 **Probe:** Lesen und sofort wieder Schreiben einer streng geschriebenen Datei ergibt dieselben Bytes. Das ist ein Pflichttest (siehe Teststrategie).
 
