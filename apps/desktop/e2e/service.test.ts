@@ -27,8 +27,9 @@ async function start(): Promise<ProtocolClient> {
   return connect(await app.firstWindow());
 }
 
-type PortInPage = typeof globalThis & {
-  testPort: MessagePort;
+type PortsInPage = typeof globalThis & {
+  /** All that have arrived since the page was loaded. The first one is that of the page. */
+  ports: MessagePort[];
   fromService(message: unknown): Promise<void>;
   appBridge: { requestServicePort(): void };
 };
@@ -39,24 +40,36 @@ async function connect(page: Page): Promise<ProtocolClient> {
   await page.exposeFunction('fromService', (message: unknown) => {
     receiver(message);
   });
-  await page.evaluate(async (portMessage) => {
-    const here = globalThis as PortInPage;
-    here.testPort = await new Promise<MessagePort>((resolve) => {
-      window.addEventListener('message', (event) => {
-        const [port] = event.ports;
-        if (event.data === portMessage && port) resolve(port);
-      });
-      here.appBridge.requestServicePort();
+  await page.addInitScript((portMessage) => {
+    const ports: MessagePort[] = [];
+    (globalThis as PortsInPage).ports = ports;
+    window.addEventListener('message', ({ data, ports: [port] }) => {
+      if (data === portMessage && port) ports.push(port);
     });
-    here.testPort.onmessage = ({ data }) => {
-      here.fromService(data).catch(console.error);
-    };
   }, servicePortMessage);
+  await page.waitForLoadState();
+  await page.reload();
+  await page.evaluate(async () => {
+    const here = globalThis as PortsInPage;
+    const until = async (count: number) => {
+      while (here.ports.length < count) await new Promise((resolve) => setTimeout(resolve, 10));
+    };
+    // Whoever asks before the page has its port cannot tell whose the next one is.
+    await until(1);
+    here.appBridge.requestServicePort();
+    await until(2);
+    const [, port] = here.ports;
+    if (port) {
+      port.onmessage = ({ data }) => {
+        here.fromService(data).catch(console.error);
+      };
+    }
+  });
   return new ProtocolClient({
     send: (message) => {
       page
         .evaluate((sent) => {
-          (globalThis as PortInPage).testPort.postMessage(sent);
+          (globalThis as PortsInPage).ports[1]?.postMessage(sent);
         }, message)
         .catch(console.error);
     },
