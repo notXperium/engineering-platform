@@ -13,33 +13,27 @@ import {
   type StepResult,
 } from '@platform/core/engine';
 import {
-  dataFileName,
-  dataFilePath,
   evaluateRules,
-  LINKS_FILE,
-  PROJECT_FILE,
-  ROOT_TYPE,
-  schemaIndex,
-  writeDataFile,
-  writeProjectFile,
+  filesToWrite,
+  readBack,
+  withFiles,
+  type FilesToWrite,
   type Finding,
   type Graph,
   type ProjectFiles,
   type RuleDef,
 } from '@platform/core/model';
-import type {
-  ChangedFiles,
-  OpenedProject,
-  ProjectStore,
-  StoreProblem,
-  StoreResult,
-} from '@platform/core/ports';
-import type { Snapshot } from '@platform/protocol';
+import type { OpenedProject, ProjectStore, StoreProblem, StoreResult } from '@platform/core/ports';
+import {
+  changedEvent,
+  snapshotOf,
+  type Snapshot,
+  type Topic,
+  type TopicMap,
+} from '@platform/protocol';
 import type { Journal } from './journal.ts';
-import { changedEvent, snapshotOf, type SendEvent } from './messages.ts';
 import { publicError } from './problems.ts';
 import type { Queue } from './queue.ts';
-import { readBack } from './reading-back.ts';
 import type { Timer } from './surroundings.ts';
 import { carryOver } from './unsaved-steps.ts';
 
@@ -49,6 +43,8 @@ export const SAVE_AFTER_MS = 250;
 export const RETRY_AFTER_MS = [1_000, 2_000, 5_000, 10_000, 30_000] as const;
 /** Somebody who changes the files all the time must not keep the service busy for ever. */
 const MAX_RELOADS = 5;
+
+export type SendEvent = <T extends Topic>(topic: T, payload: TopicMap[T]) => void;
 
 export interface SessionTools {
   readonly store: ProjectStore;
@@ -77,11 +73,14 @@ export class ProjectSession {
   /** Files were changed from outside, and the model does not know them yet. */
   #isOutdated = false;
   #writing: Promise<StoreProblem | undefined> | undefined;
-  #cancelTimer: (() => void) | undefined;
+  /** The next try, and when it comes. */
+  #timer: { readonly at: number; readonly cancel: () => void } | undefined;
   #failures = 0;
   #isClosed = false;
-  /** What the user interface was told last about the findings, and for which model. */
+  /** The findings that were looked for last. */
   #findings: { readonly graph: Graph; readonly list: readonly Finding[] } | undefined;
+  /** The model whose findings all windows know. Whoever only asks does not change it. */
+  #told: Graph;
 
   constructor(
     id: string,
@@ -96,6 +95,7 @@ export class ProjectSession {
     this.#tools = tools;
     this.#handle = project.handle;
     this.#state = createModelState(project.graph);
+    this.#told = project.graph;
     this.#files = project.files;
   }
 
@@ -155,27 +155,35 @@ export class ProjectSession {
     this.#tools.send('session.changed', changedEvent(this.id, state, changeSet));
     // Only the numbers of damaged lines differ, or a line counts again (reading-back.ts).
     if (back && !back.isOther) this.#state = { ...state, graph: back.graph };
-    if (back?.isOther) this.#replace(back.graph);
+    if (back?.isOther) this.#replace('damaged-lines', back.graph);
     this.#saveSoon(SAVE_AFTER_MS);
   }
 
   /** The files as they are once these steps are written. */
   #filesWith(graph: Graph, steps: readonly ChangeSet[]): ProjectFiles {
-    return withChanges(this.#files, changedFiles(graph, steps));
+    return withFiles(this.#files, filesOf(graph, steps));
   }
 
   /** Another model than the one that the last change gave. Nothing can be undone after it. */
-  #replace(graph: Graph, skipped: readonly { readonly label: ChangeSet['label'] }[] = []): void {
+  #replace(
+    reason: TopicMap['session.reloaded']['reason'],
+    graph: Graph,
+    skipped: readonly { readonly label: ChangeSet['label'] }[] = [],
+  ): void {
     this.#state = createModelState(graph, this.#state.rev + 1);
     this.#tools.send('session.reloaded', {
       sessionId: this.id,
+      reason,
       snapshot: this.snapshot(),
       ...(skipped.length > 0 && { skipped }),
     });
   }
 
   findings(): readonly Finding[] {
-    const { graph } = this.#state;
+    return this.#findingsOf(this.#state.graph);
+  }
+
+  #findingsOf(graph: Graph): readonly Finding[] {
     if (this.#findings?.graph !== graph) {
       this.#findings = { graph, list: evaluateRules(graph, this.#tools.rules) };
     }
@@ -187,29 +195,33 @@ export class ProjectSession {
    * the rules take longer than a command, so this comes after the answer.
    */
   reviewFindings(): void {
-    const before = this.#findings;
-    if (this.#isClosed || before?.graph === this.#state.graph) return;
-    const now = this.findings();
-    if (before && JSON.stringify(before.list) !== JSON.stringify(now)) {
-      this.#tools.send('session.findingsChanged', { sessionId: this.id });
-    }
+    const { graph } = this.#state;
+    if (this.#isClosed || this.#told === graph) return;
+    const [before, now] = [this.#told, graph].map((each) => JSON.stringify(this.#findingsOf(each)));
+    this.#told = graph;
+    if (before !== now) this.#tools.send('session.findingsChanged', { sessionId: this.id });
   }
 
   // The way to the disk
 
+  /** Tries within this time. A try that would come later anyway is brought forward. */
   #saveSoon(milliseconds: number): void {
-    if (this.#isClosed || this.#cancelTimer) return;
-    this.#cancelTimer = this.#tools.timer.after(milliseconds, () => {
-      this.#cancelTimer = undefined;
+    const { timer, journal } = this.#tools;
+    const at = timer.elapsed() + milliseconds;
+    if (this.#isClosed || (this.#timer && this.#timer.at <= at)) return;
+    this.#stopTimer();
+    const cancel = timer.after(milliseconds, () => {
+      this.#timer = undefined;
       this.#saveInBackground().catch((cause: unknown) => {
-        this.#tools.journal.crash('save', cause);
+        journal.crash('save', cause);
       });
     });
+    this.#timer = { at, cancel };
   }
 
   #stopTimer(): void {
-    this.#cancelTimer?.();
-    this.#cancelTimer = undefined;
+    this.#timer?.cancel();
+    this.#timer = undefined;
   }
 
   /** Commands go on while the files are written; loading them again takes the place of one. */
@@ -263,7 +275,7 @@ export class ProjectSession {
     const steps = this.#unsaved;
     if (steps.length === 0) return undefined;
     const { store, journal } = this.#tools;
-    const changed = changedFiles(graph, steps);
+    const changed = filesOf(graph, steps);
     const result = await store.write(this.#handle, changed);
     if (!result.ok) {
       if (result.problem.code === 'changed-outside') this.#isOutdated = true;
@@ -271,7 +283,7 @@ export class ProjectSession {
       journal.saved(result.problem);
       return result.problem;
     }
-    this.#files = withChanges(this.#files, changed);
+    this.#files = withFiles(this.#files, changed);
     this.#unsaved = this.#unsaved.slice(steps.length);
     this.#attempted = 0;
     this.#failures = 0;
@@ -280,13 +292,13 @@ export class ProjectSession {
     return undefined;
   }
 
-  /** Nothing is lost: the steps stay, and after a while there is another try. */
+  /** Nothing is lost: the steps stay, and after a while there is another try by itself. */
   #failed(problem: StoreProblem): void {
     const error = publicError(problem);
     this.#tools.send('session.saveFailed', { sessionId: this.id, error });
     const pause = RETRY_AFTER_MS[Math.min(this.#failures, RETRY_AFTER_MS.length - 1)];
     this.#failures++;
-    this.#stopTimer();
+    // A change that was made meanwhile still has its own try, which comes sooner.
     this.#saveSoon(pause ?? SAVE_AFTER_MS);
   }
 
@@ -326,7 +338,7 @@ export class ProjectSession {
     this.#attempted = 0;
     journal.reloaded(skipped.length);
     const back = readBack(graph, (each) => this.#filesWith(each, steps));
-    this.#replace(back?.graph ?? graph, skipped);
+    this.#replace('outside', back?.graph ?? graph, skipped);
     if (steps.length === 0) {
       this.#failures = 0;
       this.confirmSaved();
@@ -354,37 +366,9 @@ export class ProjectSession {
 }
 
 /** The files in which these steps have changed something, as they are to be now. */
-function changedFiles(graph: Graph, steps: readonly ChangeSet[]): ChangedFiles {
-  if (steps.length === 0) return {};
-  const { types } = schemaIndex(graph.schema);
-  const fileOf = (type: string | undefined): string[] => {
-    const file = type === undefined ? undefined : types.get(type)?.file;
-    return file === undefined ? [] : [dataFilePath(file)];
-  };
-  const names = steps.flatMap(({ changes }) =>
-    changes.flatMap((change) => {
-      if (change.kind === 'project') return [PROJECT_FILE];
-      if (change.kind === 'link') return [dataFilePath(LINKS_FILE)];
-      return [change.before, change.after].flatMap((object) => fileOf(object?.type));
-    }),
-  );
-  // The replacement of the root element is written with whatever comes first. The store skips
-  // what is there already.
-  if (graph.notes.rootReplaced) names.push(PROJECT_FILE, ...fileOf(ROOT_TYPE));
-  return Object.fromEntries(
-    [...new Set(names)].map((name) => {
-      const dataFile = dataFileName(name);
-      return [
-        name,
-        dataFile === undefined ? writeProjectFile(graph) : writeDataFile(graph, dataFile),
-      ];
-    }),
-  );
-}
-
-function withChanges(files: ProjectFiles, changed: ChangedFiles): ProjectFiles {
-  const all = Object.entries({ ...files, ...changed });
-  return Object.fromEntries(
-    all.flatMap(([name, text]) => (text === undefined ? [] : [[name, text] as const])),
+function filesOf(graph: Graph, steps: readonly ChangeSet[]): FilesToWrite {
+  return filesToWrite(
+    graph,
+    steps.flatMap(({ changes }) => changes),
   );
 }

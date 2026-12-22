@@ -1,15 +1,23 @@
 // Finds objects by short name, title and description (docs/design.md, section
 // 15.2, "No results"). Notes keep their text in title and description.
 
-import {
-  descriptionOf,
-  keyOf,
-  schemaIndex,
-  titleOf,
-  type Graph,
-  type ModelObject,
-} from '@platform/core/model';
-import type { SearchHit } from '@platform/protocol';
+import type { Graph } from './graph.ts';
+import type { Id } from './identifiers.ts';
+import { isJsonList, isJsonObject } from './json.ts';
+import { descriptionOf, keyOf, titleOf, type ModelObject } from './record.ts';
+import { schemaIndex } from './schema.ts';
+
+export interface FoundObject {
+  readonly id: Id;
+  readonly type: string;
+  readonly title: string;
+  /** Where the text was found, counted in the text of the field as it is. */
+  readonly matches: readonly {
+    readonly field: 'key' | 'title' | 'description';
+    readonly start: number;
+    readonly length: number;
+  }[];
+}
 
 interface SearchField {
   readonly name: 'key' | 'title' | 'description';
@@ -57,11 +65,11 @@ export interface SearchOptions {
 }
 
 /** The best one first; objects of hidden modules are left out (03-module.md, section 5). */
-export function search(
+export function searchObjects(
   graph: Graph,
   text: string,
   { types, limit }: SearchOptions = {},
-): readonly SearchHit[] {
+): readonly FoundObject[] {
   const wanted = fold(text.trim().normalize('NFC'));
   if (wanted === '') return [];
   const hidden = hiddenTypes(graph);
@@ -93,7 +101,7 @@ interface Match {
   readonly folded: string;
 }
 
-/** The smaller, the better. The same order stands in the service for tests. */
+/** The smaller, the better. */
 function rankOf({ field, start, length, folded }: Match): number {
   if (field === 'description') return 6;
   const isKey = field === 'key';
@@ -104,11 +112,8 @@ function rankOf({ field, start, length, folded }: Match): number {
 
 function hiddenTypes(graph: Graph): ReadonlySet<string> {
   const { modules } = graph.project;
-  const hidden: unknown =
-    typeof modules === 'object' && modules !== null && 'hidden' in modules
-      ? modules['hidden']
-      : undefined;
-  if (!Array.isArray(hidden)) return new Set();
+  const hidden = isJsonObject(modules) ? modules['hidden'] : undefined;
+  if (!isJsonList(hidden)) return new Set();
   const { types } = schemaIndex(graph.schema);
   return new Set(
     [...types.values()].filter(({ module }) => hidden.includes(module)).map(({ id }) => id),

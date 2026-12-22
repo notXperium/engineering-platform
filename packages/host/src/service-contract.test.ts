@@ -5,6 +5,7 @@ import {
   brokenProjectNames,
   createChannelPair,
   createStandInService,
+  fixedId,
   loadBrokenProject,
   loadEdgeCases,
   loadSampleProject,
@@ -90,6 +91,40 @@ async function lookAt(start: StartService, project: StandInProject & { folder: s
   };
 }
 
+/** The same commands in both: what they answer, send and leave behind. */
+async function workOn(start: StartService, project: StandInProject & { folder: string }) {
+  const place = await start([project]);
+  const client = new ProtocolClient(place.connect());
+  const [entry] = await client.get('projects.list', null);
+  const projectId = entry?.id ?? '';
+  if (await client.refusal('projects.open', { projectId })) return undefined;
+  await client.open(projectId);
+  const { sessionId } = client;
+  const second = client.copy?.objects('element')[1]?.id ?? '';
+  const commands = [
+    { name: 'object.create', input: { id: fixedId(900_000), type: 'element', title: 'New' } },
+    { name: 'element.move', input: { id: second, parent: null } },
+    { name: 'object.update', input: { id: second, patch: { title: 'Other' } } },
+    { name: 'element.delete', input: { id: second, children: 'lift' } },
+  ];
+  const seen: unknown[] = [];
+  const look = async () => {
+    seen.push(await client.get('session.findings', { sessionId }), await client.snapshot());
+    // The list counts lines of the files; the real service writes them for it.
+    seen.push(await client.get('projects.list', null));
+  };
+  for (const command of commands) {
+    seen.push(await client.ask('session.execute', { sessionId, command }));
+    await look();
+  }
+  for (const method of ['session.undo', 'session.redo'] as const) {
+    seen.push(await client.ask(method, { sessionId }));
+    await look();
+  }
+  // When it is saved, the real one says later and for several changes at once.
+  return { seen, arrivals: client.arrivals.filter((what) => what !== 'session.saved') };
+}
+
 describe('the service for tests', () => {
   const projects = [
     ['the sample project', loadSampleProject()],
@@ -101,5 +136,10 @@ describe('the service for tests', () => {
   it.each(projects)('shows the same as the real one: %s', async (_, files) => {
     const project = { files, folder: 'some-folder' };
     expect(await lookAt(standIn, project)).toEqual(await lookAt(inMemory, project));
+  });
+
+  it.each(projects)('does the same as the real one: %s', async (_, files) => {
+    const project = { files, folder: 'some-folder' };
+    expect(await workOn(standIn, project)).toEqual(await workOn(inMemory, project));
   });
 });

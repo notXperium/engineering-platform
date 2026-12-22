@@ -1,7 +1,8 @@
-import { createGraph, FORMAT_VERSION } from '@platform/core/model';
 import { fixedId, referenceSchema } from '@platform/testing';
 import { describe, expect, it } from 'vitest';
-import { fold, search } from './search.ts';
+import { FORMAT_VERSION } from './format-version.ts';
+import { createGraph } from './graph.ts';
+import { fold, searchObjects } from './search.ts';
 
 const root = fixedId(1);
 const texts = [
@@ -22,7 +23,7 @@ const graph = createGraph({
     ...object,
   })),
 });
-const titles = (text: string) => search(graph, text).map(({ title }) => title);
+const titles = (text: string) => searchObjects(graph, text).map(({ title }) => title);
 
 describe('the search', () => {
   it('gives the whole title first, then its start, a word in it, its middle, the description', () => {
@@ -39,7 +40,7 @@ describe('the search', () => {
   it('names the place in the text as it is, whatever happens to a letter when it gets small', () => {
     // The small form of this letter has two places instead of one.
     expect('İ'.toLowerCase()).toHaveLength(2);
-    const [hit] = search(graph, 'ZMIR');
+    const [hit] = searchObjects(graph, 'ZMIR');
     expect(hit?.matches).toEqual([{ field: 'title', start: 9, length: 4 }]);
     expect(fold('AİB')).toBe('aİb');
   });

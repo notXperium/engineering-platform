@@ -3,25 +3,14 @@
 
 import type { ModelState } from '@platform/core/engine';
 import {
-  createGraph,
   dataFileName,
-  dataFilePath,
-  FORMAT_VERSION,
-  formatKey,
   LINKS_FILE,
-  objectViolations,
-  projectViolations,
   readFormatVersion,
   isId,
   readProject,
-  ROOT_TYPE,
-  schemaIndex,
-  writeProject,
-  type Graph,
   type ProjectFiles,
   type Schema,
 } from '@platform/core/model';
-import type { IdSource } from '@platform/core/ports';
 import type { BackupEntry, MethodMap, ProjectEntry } from '@platform/protocol';
 
 export interface StandInBackup extends Pick<BackupEntry, 'id' | 'time' | 'reason'> {
@@ -46,6 +35,7 @@ type BackupProblem = NonNullable<MethodMap['projects.open']['result']['backupPro
 export interface KeptProject {
   readonly id: string;
   readonly folder: string;
+  /** What would stand on the disk. Every change is in here at once. */
   files: ProjectFiles;
   lastOpened: string | undefined;
   backups: readonly StandInBackup[];
@@ -107,7 +97,7 @@ function contentOf(files: ProjectFiles): Readonly<Record<string, unknown>> {
 }
 
 export function describeProject(project: KeptProject, schema: Schema): ProjectEntry {
-  const files = currentFiles(project);
+  const { files } = project;
   const { title, formatVersion } = contentOf(files);
   const read = readProject(files, schema);
   return {
@@ -127,16 +117,6 @@ export function describeProject(project: KeptProject, schema: Schema): ProjectEn
   };
 }
 
-export function currentFiles({ session, files }: KeptProject): ProjectFiles {
-  // Opening alone writes nothing.
-  if (!session || session.state.rev === 0) return files;
-  const { graph } = session.state;
-  // Nobody touches a file that belongs to no type.
-  const unknown = graph.notes.unknownFiles.map(dataFilePath);
-  const untouched = Object.entries(files).filter(([name]) => unknown.includes(name));
-  return { ...Object.fromEntries(untouched), ...writeProject(graph) };
-}
-
 /** The lines of all data files except the one with the links (02-befehle.md, section 8). */
 function countObjects(files: ProjectFiles): number {
   return Object.entries(files)
@@ -148,44 +128,4 @@ function countObjects(files: ProjectFiles): number {
 function linesIn(text: string): number {
   const content = text.startsWith('\uFEFF') ? text.slice(1) : text;
   return content.split('\n').filter((line) => !/^[ \t\r]*$/.test(line)).length;
-}
-
-/**
- * A new project: the root element with the title of the project, and a first
- * graph view. If the core would have something to say about it from the start,
- * this gives the field of the input that is to blame instead.
- */
-export function newProject(
-  { title, description, viewTitle, phases }: MethodMap['projects.create']['params'],
-  schema: Schema,
-  ids: IdSource,
-): { readonly graph: Graph } | { readonly wrongField: string } {
-  const root = ids.next();
-  const prefix = schemaIndex(schema).types.get(ROOT_TYPE)?.keyPrefix;
-  const graph = createGraph({
-    schema,
-    project: {
-      formatVersion: FORMAT_VERSION,
-      id: ids.next(),
-      title,
-      ...(description !== undefined && { description }),
-      root,
-      phases: phases.map((phase) => ({ ...phase })),
-      ...(prefix !== undefined && { counters: { [prefix]: 1 } }),
-    },
-    objects: [
-      {
-        id: root,
-        type: ROOT_TYPE,
-        ...(prefix !== undefined && { key: formatKey(prefix, 1) }),
-        title,
-      },
-      { id: ids.next(), type: 'view', title: viewTitle, props: { kind: 'graph' } },
-    ],
-  });
-  const [inProject] = projectViolations(graph.project);
-  if (inProject) return { wrongField: inProject.path.join('.') };
-  const wrong = graph.objects().find((object) => objectViolations(graph, object).length > 0);
-  if (wrong) return { wrongField: wrong.id === root ? 'title' : 'viewTitle' };
-  return { graph };
 }

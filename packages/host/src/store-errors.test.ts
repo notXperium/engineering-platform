@@ -26,7 +26,11 @@ const ofFile = (code: string) => ({
   file: `${secret}/project.json`,
   message: text(`error.open-project.${code}`, { file: 'project.json' }),
 });
-const plain = <Code extends string>(code: Code) => ({ code, message: text(`error.store.${code}`) });
+/** With more than the text needs: none of it may go on. */
+const plain = <Code extends string>(code: Code) => ({
+  code,
+  message: text(`error.store.${code}`, { system: 'EACCES', folder: secret }),
+});
 
 /** All of them; the compiler complains when one is missing. */
 const problems: Record<StoreProblem['code'], StoreProblem> = {
@@ -37,7 +41,6 @@ const problems: Record<StoreProblem['code'], StoreProblem> = {
   'older-format': { code: 'older-format', ...ofFile('older-format') },
   'disk-failed': {
     ...plain('disk-failed'),
-    message: text('error.store.disk-failed', { system: 'EACCES' }),
     system: secret,
   },
   unexpected: { ...plain('unexpected'), cause: cause() },
@@ -131,8 +134,10 @@ describe.each(Object.values(problems).map((problem) => [problem.code, problem] a
   'the problem "%s" of the store',
   (code, problem) => {
     const bad = () => Promise.resolve({ ok: false, problem } as const);
-    const { key, params } = problem.message;
-    const error = { code: codes[code], message: { key, ...(params && { params }) } };
+    const { key } = problem.message;
+    const params = 'file' in problem ? { params: { file: 'project.json' } } : {};
+    const message = { key, ...params };
+    const error = { code: codes[code], message };
     const { projectId } = handle;
     const init = { title: 'Lamp', viewTitle: 'Graph', phases: [{ id: 'a', title: 'A' }] };
 
@@ -196,6 +201,7 @@ describe.each(Object.values(problems).map((problem) => [problem.code, problem] a
         },
       );
       expect(everythingIn(seen)).not.toMatch(/somebody|Secret|permission denied/);
+      expect(everythingIn(seen.filter((_, index) => index % 2 === 0))).not.toContain('EACCES');
     });
 
     it('stands in the events and in the list with nothing but code and message', async () => {
@@ -210,7 +216,6 @@ describe.each(Object.values(problems).map((problem) => [problem.code, problem] a
         reload: bad,
         checkForChanges: bad,
       });
-      const message = { key, ...(params && { params }) };
       const [entry] = await client.get('projects.list', null);
       expect(entry?.problem).toEqual({ code, message });
       const { sessionId, backupProblem } = await client.get('projects.open', { projectId });

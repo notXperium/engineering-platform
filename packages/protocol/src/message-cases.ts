@@ -529,7 +529,10 @@ export const topicCases: Readonly<Record<Topic, Cases>> = {
   'session.findingsChanged': form(session),
   'session.reloaded': inside(
     inside(
-      form({ ...session, snapshot: snapshot.valid[0] }, { skipped: [] }),
+      refusing(
+        form({ ...session, reason: 'outside', snapshot: snapshot.valid[0] }, { skipped: [] }),
+        ['an unknown reason', { reason: 'weather' }],
+      ),
       'snapshot',
       snapshot,
     ),

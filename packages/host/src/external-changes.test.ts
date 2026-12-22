@@ -72,7 +72,7 @@ describe('files that were changed from outside', () => {
     await editElement(second.id, { title: 'From outside' });
     await host.checkForChanges();
     const { snapshot, ...event } = await client.event('session.reloaded');
-    expect(event).toEqual({ sessionId: client.sessionId });
+    expect(event).toEqual({ sessionId: client.sessionId, reason: 'outside' });
     expect(snapshot).toMatchObject({ rev: 2, undo: none, redo: none });
     expect(titleIn(client, second.id)).toBe('From outside');
     expect(titleIn(client, root)).toBe('Player');

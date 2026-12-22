@@ -39,10 +39,7 @@ async function begin() {
   return { computer, failing, host, client, sessionId, rename, isSaved };
 }
 
-const full = {
-  code: 'internal',
-  message: { key: 'error.store.disk-failed', params: { system: 'ENOSPC' } },
-} as const;
+const full = { code: 'internal', message: { key: 'error.store.disk-failed' } } as const;
 
 describe('a change', () => {
   it('is written at the latest 250 ms later, together with all the others until then', async () => {
@@ -61,6 +58,17 @@ describe('a change', () => {
     expect(await isSaved()).toBe(true);
     // Nothing waits any more, and nothing is written twice.
     expect(computer.timer.waiting).toEqual([]);
+  });
+
+  it('is written 250 ms after it was made, as 06-speicher.md, section 3, demands', async () => {
+    const { computer, failing, client, rename } = await begin();
+    await rename('A');
+    expect(computer.timer.waiting).toEqual([250]);
+    computer.timer.pass(249);
+    await client.snapshot();
+    expect(failing.steps).toEqual([]);
+    computer.timer.pass(1);
+    expect(await client.event('session.saved')).toMatchObject({ rev: 1 });
   });
 
   it('that comes while others are written is written after them', async () => {
@@ -92,11 +100,17 @@ describe('if the disk refuses', () => {
     await rename('A');
     computer.timer.pass(SAVE_AFTER_MS);
     expect(await client.event('session.saveFailed')).toEqual({ sessionId, error: full });
-    for (const [index, pause] of [...RETRY_AFTER_MS, 30_000].entries()) {
+    await client.get('session.undo', { sessionId });
+    await client.get('session.redo', { sessionId });
+    computer.timer.pass(250);
+    await client.event('session.saveFailed', 2);
+    for (const [index, pause] of [...RETRY_AFTER_MS.slice(1), 30_000].entries()) {
       expect(computer.timer.waiting).toEqual([pause]);
-      await rename(`B${String(index)}`);
-      computer.timer.pass(pause);
-      await client.event('session.saveFailed', index + 2);
+      computer.timer.pass(pause - 1);
+      await client.snapshot();
+      expect(client.eventsAbout('session.saveFailed')).toHaveLength(index + 2);
+      computer.timer.pass(1);
+      await client.event('session.saveFailed', index + 3);
     }
     expect(client.eventsAbout('session.saved')).toEqual([]);
     expect(await isSaved()).toBe(false);
@@ -111,6 +125,40 @@ describe('if the disk refuses', () => {
     computer.timer.pass(SAVE_AFTER_MS);
     await client.event('session.saveFailed', 8);
     expect(computer.timer.waiting).toEqual([RETRY_AFTER_MS[0]]);
+  });
+
+  it('a new change is tried within 250 ms, however long the service would wait by itself', async () => {
+    const { computer, failing, client, rename, isSaved } = await begin();
+    failing.failWith(() => systemError('ENOSPC'));
+    await rename('A');
+    computer.timer.pass(250);
+    await client.event('session.saveFailed');
+    for (const [index, pause] of RETRY_AFTER_MS.entries()) {
+      computer.timer.pass(pause);
+      await client.event('session.saveFailed', index + 2);
+    }
+    expect(computer.timer.waiting).toEqual([30_000]);
+    failing.repair();
+    await rename('B');
+    expect(computer.timer.waiting).toEqual([250]);
+    computer.timer.pass(250);
+    await client.event('session.saved');
+    expect(await isSaved()).toBe(true);
+    expect(computer.timer.waiting).toEqual([]);
+  });
+
+  it('the short wait before a retry does not get longer by a new change', async () => {
+    const { computer, failing, client, rename } = await begin();
+    await rename('A');
+    computer.timer.pass(200);
+    await rename('B');
+    expect(computer.timer.waiting).toEqual([50]);
+    failing.failWith(() => systemError('ENOSPC'));
+    computer.timer.pass(50);
+    await client.event('session.saveFailed');
+    computer.timer.pass(900);
+    await rename('C');
+    expect(computer.timer.waiting).toEqual([100]);
   });
 
   it('"session.save" tries at once and says why it did not work', async () => {

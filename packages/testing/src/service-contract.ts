@@ -162,6 +162,34 @@ export function describeServiceContract(
         });
       });
 
+      // 02-befehle.md, section 8, rule 7.
+      it('has told all changes of the model when it answers, but not that they are saved', async () => {
+        const { place, client, sessionId } = await beginWithSample();
+        const { arrivals } = client;
+        const since = async (action: () => Promise<unknown>) => {
+          const start = arrivals.length;
+          await action();
+          // What the service still has to say about the call comes before the next answer.
+          await client.snapshot();
+          return arrivals.slice(start, -1);
+        };
+        const create = () => client.run('element.create', { title: 'Loose' });
+        const told = await since(create);
+        expect(told.slice(0, 2)).toEqual(['session.changed', 'answer to session.execute']);
+        for (const way of ['undo', 'redo'] as const) {
+          const [first, second] = await since(() => client.get(`session.${way}`, { sessionId }));
+          expect([first, second]).toEqual(['session.changed', `answer to session.${way}`]);
+        }
+        // When somebody asks for it, the answer waits until everything is written.
+        const saving = await since(() => client.get('session.save', { sessionId }));
+        expect(saving.slice(-2)).toEqual(['session.saved', 'answer to session.save']);
+        await create();
+        place.passTime();
+        await client.close();
+        expect(arrivals.at(-1)).toBe('answer to projects.close');
+        expect(client.eventsAbout('session.saved').at(-1)?.rev).toBe(client.rev);
+      });
+
       it('says in every snapshot what can be undone and redone', async () => {
         const { client, sessionId } = await beginWithSample();
         await client.run('project.update', { title: 'A' });
@@ -277,6 +305,18 @@ export function describeServiceContract(
         expect(client.eventsAbout('session.findingsChanged')).toHaveLength(2);
       });
 
+      it('tells every window that the findings are others, also if one has asked at once', async () => {
+        const { place, client, sessionId } = await beginWithSample();
+        const other = new ProtocolClient(place.connect());
+        await other.open(sampleId);
+        await Promise.all([
+          client.run('element.create', { title: 'Loose' }),
+          client.get('session.findings', { sessionId }),
+        ]);
+        await other.event('session.findingsChanged');
+        expect(await other.get('session.findings', { sessionId })).toHaveLength(1);
+      });
+
       it('saves at once when it is asked to, and says so before it answers', async () => {
         const { client, sessionId } = await beginWithSample();
         await client.run('project.update', { title: 'New' });
@@ -378,6 +418,15 @@ export function describeServiceContract(
         expect(some.map(({ type }) => type)).toEqual(['requirement']);
         expect(await search({ text: ' ' })).toEqual([]);
         expect(await search({ text: 'gyroscope' })).toEqual([]);
+      });
+
+      it('names the place in the text as it is, also behind a letter that gets longer', async () => {
+        const { client, sessionId } = await beginWithSample();
+        await client.run('object.update', { id: root, patch: { title: 'İİ Zebra' } });
+        const hits = await client.get('session.search', { sessionId, text: 'zebra' });
+        expect(hits.map(({ matches }) => matches)).toEqual([
+          [{ field: 'title', start: 3, length: 5 }],
+        ]);
       });
 
       it('leaves out what belongs to a hidden module', async () => {
@@ -500,6 +549,19 @@ export function describeServiceContract(
         });
       });
 
+      it('are in the list in the order of their ids', async () => {
+        const { client } = await begin([
+          { files: loadBrokenProject('project-not-json'), folder: 'b' },
+          { files: loadBrokenProject('project-not-json'), folder: 'c' },
+          { ...sampleProject, folder: 'z' },
+          { files: loadBrokenProject('project-not-json'), folder: '0' },
+        ]);
+        await client.get('projects.create', init);
+        const ids = (await client.get('projects.list', null)).map(({ id }) => id);
+        expect(ids).toHaveLength(5);
+        expect(ids).toEqual([...ids].sort());
+      });
+
       it('go back to a backup, after a copy of what is there now', async () => {
         const { client } = await begin([{ ...damaged, backups: [backup] }]);
         const restore = (backupId: string) => ({ projectId: sampleId, backupId });
@@ -555,14 +617,60 @@ export function describeServiceContract(
           for (const file of [undefined, 'elements.jsonl', 'project.json', 'schema.json']) {
             expect(await reveal(file)).toEqual(good);
           }
-          expect(await reveal('gadgets.jsonl')).toEqual({
-            ok: false,
-            error: { code: 'not-found', message: { key: 'error.not-found.file' } },
-          });
+          for (const file of ['gadgets.jsonl', 'constructor', 'toString', '__proto__']) {
+            expect(await reveal(file)).toEqual({
+              ok: false,
+              error: { code: 'not-found', message: { key: 'error.not-found.file' } },
+            });
+          }
         };
         await lookAround();
         await client.open(sampleId);
         await lookAround();
+      });
+    });
+
+    describe('a project with damaged lines', () => {
+      const openBroken = async (broken: string) => {
+        const begun = await begin([{ files: loadBrokenProject(broken), folder: 'broken' }]);
+        const [entry] = await begun.client.get('projects.list', null);
+        await begun.client.open(entry?.id ?? '');
+        return { ...begun, sessionId: begun.client.sessionId };
+      };
+
+      it('names the lines where they stand after a command, and tells that they moved', async () => {
+        const { client, sessionId } = await openBroken('line-not-json');
+        const lines = async () =>
+          (await client.get('session.findings', { sessionId })).map(({ source }) => source?.line);
+        const before = await lines();
+        const parent = client.copy?.project.root ?? '';
+        await client.run('element.create', { title: 'New', parent });
+        await client.event('session.findingsChanged');
+        expect(await lines()).toEqual([6]);
+        expect(before).not.toEqual([6]);
+        expect(client.eventsAbout('session.reloaded')).toEqual([]);
+        expect(await client.snapshot()).toMatchObject({ undo: { can: true } });
+      });
+
+      it('is loaded again when a command brings a line back, and says why', async () => {
+        const { client, sessionId } = await openBroken('two-parents');
+        const [child] = client.copy?.objectsWithKey('EL-003') ?? [];
+        const [other] = client.copy?.objectsWithKey('EL-004') ?? [];
+        const { rev } = await client.run('element.move', { id: child?.id ?? '', parent: null });
+        expect(client.arrivals.slice(2, 5)).toEqual([
+          'session.changed',
+          'session.reloaded',
+          'answer to session.execute',
+        ]);
+        const { snapshot, ...event } = await client.event('session.reloaded');
+        expect(event).toEqual({ sessionId, reason: 'damaged-lines' });
+        expect(snapshot).toMatchObject({ rev, undo: none, redo: none });
+        const parents = client.copy?.linksOf(child?.id ?? '', {
+          type: 'contains',
+          direction: 'in',
+        });
+        expect(parents?.map(({ source }) => source)).toEqual([other?.id]);
+        await compare(client);
       });
     });
 

@@ -19,10 +19,11 @@ const folder = 'broken';
 async function open(files: ProjectFiles) {
   const computer = new TestComputer();
   await computer.addProject({ files, folder });
-  const client = ProtocolClient.of(createHost(computer.application()));
+  const host = createHost(computer.application());
+  const client = ProtocolClient.of(host);
   const [entry] = await client.get('projects.list', null);
   await client.open(entry?.id ?? '');
-  return { computer, client };
+  return { computer, host, client };
 }
 
 /** The model and the findings. That the root element was replaced, only the first opening says. */
@@ -93,6 +94,25 @@ describe('a project with damaged lines', () => {
     expect(await client.get('session.findings', { sessionId })).not.toContainEqual(
       expect.objectContaining({ source: expect.anything() as unknown }),
     );
+  });
+
+  it('shows it also after a change from outside, while the command is not saved yet', async () => {
+    const { computer, host, client } = await open(loadBrokenProject('two-parents'));
+    const { sessionId } = client;
+    const [child] = client.copy?.objectsWithKey('EL-003') ?? [];
+    const [other] = client.copy?.objectsWithKey('EL-004') ?? [];
+    await client.run('element.move', { id: child?.id ?? '', parent: null });
+    await computer.edit(folder, 'data/functions.jsonl', (text) => `\n${text}`);
+    await host.checkForChanges();
+    expect(client.eventsAbout('session.reloaded').map(({ reason }) => reason)).toEqual([
+      'damaged-lines',
+      'outside',
+    ]);
+    const parents = client.copy?.linksOf(child?.id ?? '', { type: 'contains', direction: 'in' });
+    expect(parents?.map(({ source }) => source)).toEqual([other?.id]);
+    const shown = await stateOf(client);
+    await client.get('session.save', { sessionId });
+    expect(shown).toEqual(await stateOfFiles(await computer.projectFiles(folder)));
   });
 
   it('shows the second line with an ID as soon as the first one is gone', async () => {

@@ -96,7 +96,7 @@ const input: Record<InputCode, Params> = {
 };
 
 const store: Record<Exclude<StoreProblem['code'], OpenProblemCode>, Params> = {
-  'disk-failed': { system: 'ENOSPC' },
+  'disk-failed': {},
   'migration-failed': { version: 2, backup: '2026-12-22T08-00-00Z-migration' },
   'duplicate-project': {},
   'unknown-project': {},

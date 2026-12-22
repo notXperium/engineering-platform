@@ -4,7 +4,9 @@
 // project with such lines is read back after every command (01-datenschema.md,
 // section 3, "Beiseitegelegte Zeilen und spätere Befehle").
 
-import { readProject, type Graph, type ProjectFiles } from '@platform/core/model';
+import type { Graph } from './graph.ts';
+import type { ProjectFiles } from './project-files.ts';
+import { readProject } from './read-project.ts';
 
 export interface ReadBack {
   /** What the files say. */

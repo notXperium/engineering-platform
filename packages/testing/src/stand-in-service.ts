@@ -17,18 +17,28 @@ import {
   type StepResult,
 } from '@platform/core/engine';
 import {
+  compareText,
   evaluateRules,
+  filesToWrite,
   FORMAT_VERSION,
+  newProject,
+  readBack,
   readProject,
+  searchObjects,
+  withFiles,
   writeProject,
+  type Graph,
   type RuleDef,
   type Schema,
 } from '@platform/core/model';
 import type { Clock, IdSource } from '@platform/core/ports';
 import {
+  asJson,
+  changedEvent,
   checkRequest,
   failure,
   PROTOCOL_VERSION,
+  snapshotOf,
   success,
   type Channel,
   type Event,
@@ -36,7 +46,6 @@ import {
   type MethodMap,
   type Request,
   type Response,
-  type Snapshot,
   type Topic,
   type TopicMap,
 } from '@platform/protocol';
@@ -44,14 +53,11 @@ import { referenceContributions, referenceSchema } from './comparison-schema.ts'
 import { createFixedClock, createFixedIds } from './fixed-ports.ts';
 import {
   backUp,
-  currentFiles,
   describeProject,
   keepProject,
-  newProject,
   type KeptProject,
   type StandInProject,
 } from './stand-in-projects.ts';
-import { search } from './stand-in-search.ts';
 
 export interface StandInServiceOptions {
   /** Default: the reference schema with the commands of the kernel, and no rules. */
@@ -153,26 +159,39 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
    * Puts the new state in place and tells everybody, before the call is
    * answered. That the findings are others and that all is saved comes later.
    */
-  const advance = (session: OpenSession, state: ModelState, changeSet: ChangeSet | undefined) => {
-    const before = session.state.graph;
-    session.state = state;
+  const advance = (
+    session: OpenSession,
+    project: KeptProject,
+    state: ModelState,
+    changeSet: ChangeSet | undefined,
+  ) => {
     if (!changeSet) return;
+    const before = session.state.graph;
     const sessionId = session.id;
-    send('session.changed', changed(sessionId, state, changeSet));
+    const { files } = project;
+    const filesOf = (graph: Graph) => withFiles(files, filesToWrite(graph, changeSet.changes));
+    const back = readBack(state.graph, filesOf);
+    session.state = back && !back.isOther ? { ...state, graph: back.graph } : state;
+    send('session.changed', changedEvent(sessionId, state, changeSet));
+    if (back?.isOther) {
+      session.state = createModelState(back.graph, state.rev + 1);
+      const snapshot = snapshotOf(session.state);
+      send('session.reloaded', { sessionId, reason: 'damaged-lines', snapshot });
+    }
+    const { graph, rev } = session.state;
+    project.files = filesOf(graph);
     afterAnswer.push(() => {
-      const [old, now] = [before, state.graph].map((graph) =>
-        JSON.stringify(evaluateRules(graph, rules)),
-      );
+      const [old, now] = [before, graph].map((each) => JSON.stringify(evaluateRules(each, rules)));
       if (old !== now) send('session.findingsChanged', { sessionId });
-      send('session.saved', { sessionId, rev: state.rev });
+      send('session.saved', { sessionId, rev });
     });
   };
   const step = (sessionId: string, take: (state: ModelState) => StepResult) =>
-    withSession(sessionId, (session) => {
+    withSession(sessionId, (session, project) => {
       const done = take(session.state);
       if (!done.ok) return done;
-      advance(session, done.state, done.changeSet);
-      return ok({ rev: done.state.rev });
+      advance(session, project, done.state, done.changeSet);
+      return ok({ rev: session.state.rev });
     });
 
   const handlers: Handlers = {
@@ -193,14 +212,16 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
       ok(
         [...projects.values()]
           .filter(({ isListed }) => isListed)
-          .map((project) => describeProject(project, schema)),
+          .map((project) => describeProject(project, schema))
+          .sort((a, b) => compareText(a.id, b.id)),
       ),
-    'projects.create': (init) => {
-      const made = newProject(init, schema, ids);
-      if ('wrongField' in made) return wrongInput(made.wrongField);
+    'projects.create': ({ modules: chosen, ...content }) => {
+      const newIds = { root: ids.next(), project: ids.next(), view: ids.next() };
+      const made = newProject({ ...content, ids: newIds }, schema);
+      if (!made.ok) return wrongInput(made.field);
       let { graph } = made;
-      if (init.modules) {
-        const call = { name: 'project.setModules', input: init.modules };
+      if (chosen) {
+        const call = { name: 'project.setModules', input: chosen };
         const done = engine.execute(createModelState(graph), call);
         if (!done.ok) return done;
         ({ graph } = done.state);
@@ -247,8 +268,8 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
     'projects.reveal': (what) =>
       withProject(what.projectId, (project) => {
         const { file } = what;
-        const files = currentFiles(project);
-        if (file !== undefined && !(file in files) && !(`data/${file}` in files)) {
+        const isThere = (name: string) => Object.hasOwn(project.files, name);
+        if (file !== undefined && !isThere(file) && !isThere(`data/${file}`)) {
           return refuse('not-found', { key: 'error.not-found.file' });
         }
         revealed.push(what);
@@ -257,7 +278,6 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
     // Everything is always saved here. A test that needs the refusal uses failNext.
     'projects.close': ({ sessionId }) =>
       withSession(sessionId, (_, project) => {
-        project.files = currentFiles(project);
         project.session = undefined;
         return ok(null);
       }),
@@ -265,14 +285,14 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
     'session.snapshot': ({ sessionId }) =>
       withSession(sessionId, ({ state }) => ok(snapshotOf(state))),
     'session.execute': ({ sessionId, command, baseRev }) =>
-      withSession(sessionId, (session) => {
+      withSession(sessionId, (session, project) => {
         if (baseRev !== undefined && baseRev !== session.state.rev) {
           return refuse('conflict', { key: 'error.conflict.outdated' });
         }
         const done = engine.execute(session.state, command);
         if (!done.ok) return done;
-        advance(session, done.state, done.changeSet);
-        return ok({ rev: done.state.rev, result: asJson(done.result) });
+        advance(session, project, done.state, done.changeSet);
+        return ok({ rev: session.state.rev, result: asJson(done.result) });
       }),
     'session.preview': ({ sessionId, commands: calls }) =>
       withSession(sessionId, ({ state }) => {
@@ -288,8 +308,8 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
         send('session.saved', { sessionId, rev: state.rev });
         return ok(null);
       }),
-    'session.search': ({ sessionId, ...what }) =>
-      withSession(sessionId, ({ state }) => ok(search(state.graph, what))),
+    'session.search': ({ sessionId, text, ...limits }) =>
+      withSession(sessionId, ({ state }) => ok(searchObjects(state.graph, text, limits))),
     'session.findings': ({ sessionId }) =>
       withSession(sessionId, ({ state }) => ok(evaluateRules(state.graph, rules))),
 
@@ -387,47 +407,4 @@ function isOwnName(key: string): boolean {
 
 function refuseName(): Refusal {
   return refuse('invalid-input', { key: 'error.store.invalid-name' });
-}
-
-function snapshotOf(state: ModelState): Snapshot {
-  const { graph, rev } = state;
-  const { project, schema } = graph;
-  return { rev, project, schema, objects: graph.objects(), links: graph.links(), ...steps(state) };
-}
-
-/** What can be undone and redone. */
-function steps({ undoStack, redoStack }: ModelState): Pick<Snapshot, 'undo' | 'redo'> {
-  const top = (stack: readonly ChangeSet[]) => {
-    const next = stack.at(-1);
-    return next ? { can: true, label: next.label } : { can: false };
-  };
-  return { undo: top(undoStack), redo: top(redoStack) };
-}
-
-function changed(
-  sessionId: string,
-  state: ModelState,
-  { rev, origin, label, changes }: ChangeSet,
-): TopicMap['session.changed'] {
-  return {
-    sessionId,
-    rev,
-    origin,
-    label,
-    changes: changes.map((change) => {
-      if (change.kind === 'project') return { kind: change.kind, after: change.after };
-      const { kind, id } = change;
-      return kind === 'object'
-        ? { kind, id, after: change.after }
-        : { kind, id, after: change.after };
-    }),
-    ...steps(state),
-  };
-}
-
-/** Commands without a result give undefined, and a batch gives a list of such. */
-function asJson(result: unknown): MethodMap['local.get']['result'] {
-  return result === undefined
-    ? null
-    : (JSON.parse(JSON.stringify(result)) as MethodMap['local.get']['result']);
 }

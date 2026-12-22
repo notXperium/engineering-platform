@@ -48,9 +48,13 @@ export function refusalOf(problem: StoreProblem): Refusal {
   return { ok: false, error: publicError(problem) };
 }
 
+/** What the texts of the store need: a name such as "project.json", a version, a backup. */
+const neededParams = ['file', 'version', 'backup'];
+
 /** Field by field, so that nothing comes along that somebody adds one day. */
-function publicText({ key, params }: TextRef): TextRef {
-  return { key, ...(params && { params: { ...params } }) };
+function publicText({ key, params = {} }: TextRef): TextRef {
+  const needed = Object.entries(params).filter(([name]) => neededParams.includes(name));
+  return { key, ...(needed.length > 0 && { params: Object.fromEntries(needed) }) };
 }
 
 export function refuse(code: CommandErrorCode, message: TextRef): Refusal {

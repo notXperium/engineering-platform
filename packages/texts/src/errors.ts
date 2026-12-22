@@ -157,14 +157,16 @@ export const errorTexts = {
   // The service and its protocol
   'error.not-found.method': ({ method }) => `The request ${quoted(method)} does not exist.`,
   'error.not-found.session': notOpen,
-  'error.not-found.file': 'The file was not found in the project.',
+  'error.not-found.file':
+    'Can’t show the file: it is no longer in the project folder. Show the folder instead.',
   'error.conflict.outdated': 'The project was changed in the meantime. Try again.',
   'error.conflict.unsaved-changes':
-    'The last changes could not be written. The project is still open, and they are kept in memory.',
+    'Can’t close the project: the last changes could not be written. Check that the disk is not full and that no other program uses the project files.',
   'error.internal.trash-failed': 'Can’t move the project files to the trash. Nothing was changed.',
-  'error.internal.reveal-failed': 'The project files could not be shown.',
+  'error.internal.reveal-failed':
+    'Can’t show the project files: the system did not open the folder. Try again.',
   'error.internal.diagnostics-failed':
-    'The diagnostics file could not be written. Choose another place.',
+    'Can’t save the diagnostics file: it could not be written there. Choose another place.',
   'error.internal.connection-closed': `The background service has stopped. Start ${appName} again.`,
 
   // The files of the project

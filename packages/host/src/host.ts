@@ -2,10 +2,22 @@
 // the protocol (02-befehle.md, section 8). It knows neither Electron nor the
 // kind of channel.
 
-import { createEngine, type CommandCall, type Refusal } from '@platform/core/engine';
-import { composeSchema, writeProject } from '@platform/core/model';
+import {
+  createEngine,
+  createModelState,
+  type CommandCall,
+  type Refusal,
+} from '@platform/core/engine';
+import {
+  compareText,
+  composeSchema,
+  newProject,
+  searchObjects,
+  writeProject,
+} from '@platform/core/model';
 import type { StoreResult } from '@platform/core/ports';
 import {
+  asJson,
   checkRequest,
   failure,
   PROTOCOL_VERSION,
@@ -20,9 +32,7 @@ import {
 import { currentFormat } from '@platform/store';
 import { appInfo, collectDiagnostics } from './diagnostics.ts';
 import { Journal } from './journal.ts';
-import { asJson, type SendEvent } from './messages.ts';
 import { moduleEngines, moduleModels } from './modules.ts';
-import { newProject } from './new-project.ts';
 import {
   hostTexts,
   publicError,
@@ -31,9 +41,8 @@ import {
   refuse,
   wrongInput,
 } from './problems.ts';
-import { ProjectSession } from './project-session.ts';
+import { ProjectSession, type SendEvent } from './project-session.ts';
 import { Queue } from './queue.ts';
-import { search } from './search.ts';
 import type { HostOptions } from './surroundings.ts';
 
 /** The service. It knows neither Electron nor the kind of channel. */
@@ -160,7 +169,8 @@ export function createHost(options: HostOptions): Host {
     'projects.list': async () => {
       // The list counts what is on the disk. So the open projects go there first.
       await forEachSession(async (session) => session.isSaved || !(await session.save()));
-      const entries = await store.list();
+      // The store goes by the names of the folders, which nobody sees.
+      const entries = [...(await store.list())].sort((a, b) => compareText(a.id, b.id));
       return ok(
         entries.map((entry) => {
           const { problem, id, name, formatVersion, lastOpened, objectCount, backups } = entry;
@@ -183,9 +193,18 @@ export function createHost(options: HostOptions): Host {
       );
     },
     'projects.create': async (init) => {
-      const made = newProject(init, schema, ids, engine);
-      if (!made.ok) return made;
-      const created = await store.create({ files: writeProject(made.graph) });
+      const { modules, ...content } = init;
+      const newIds = { root: ids.next(), project: ids.next(), view: ids.next() };
+      const made = newProject({ ...content, ids: newIds }, schema);
+      if (!made.ok) return wrongInput(made.field);
+      let state = createModelState(made.graph);
+      if (modules) {
+        // The command knows which modules there are and which of them can be hidden.
+        const done = engine.execute(state, { name: 'project.setModules', input: modules });
+        if (!done.ok) return done;
+        ({ state } = done);
+      }
+      const created = await store.create({ files: writeProject(state.graph) });
       if (!created.ok) return refuseFor('projects.create', created);
       await store.close(created.value);
       return ok({ projectId: created.value.projectId });
@@ -301,7 +320,7 @@ export function createHost(options: HostOptions): Host {
       }),
     'session.search': ({ sessionId, text, types, limit }) =>
       inSession<'session.search'>(sessionId, ({ graph }) =>
-        ok(search(graph, text, { ...(types && { types }), ...(limit && { limit }) })),
+        ok(searchObjects(graph, text, { ...(types && { types }), ...(limit && { limit }) })),
       ),
     'session.findings': ({ sessionId }) =>
       inSession<'session.findings'>(sessionId, (session) => ok(session.findings())),

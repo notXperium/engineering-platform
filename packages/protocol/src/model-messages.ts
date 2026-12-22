@@ -1,9 +1,9 @@
-// What the user interface gets to see of a model, as plain JSON.
+// What the user interface gets to see of a model, as plain JSON. The service
+// and the one for tests both say it with these functions.
 
 import type { ChangeSet, ModelState } from '@platform/core/engine';
-import type { MethodMap, Snapshot, Topic, TopicMap } from '@platform/protocol';
-
-export type SendEvent = <T extends Topic>(topic: T, payload: TopicMap[T]) => void;
+import type { MethodMap, Snapshot } from './methods.ts';
+import type { TopicMap } from './topics.ts';
 
 export function snapshotOf(state: ModelState): Snapshot {
   const { graph, rev } = state;
