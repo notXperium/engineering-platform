@@ -9,6 +9,7 @@ import {
   commonFieldTexts,
   defaultNameTexts,
   fieldTexts,
+  quantityTexts,
   messageText,
   moduleTexts,
   phaseTexts,
@@ -102,6 +103,10 @@ describe('approved names', () => {
       // "Review flag": section 17.7
       link: { source: 'From', target: 'To', review: 'Review flag' },
     });
+  });
+
+  it('of the parts of a number with a unit (17.4)', () => {
+    expect(quantityTexts).toEqual({ basis: 'Total value' });
   });
 
   it('of the values to choose from (17.4)', () => {

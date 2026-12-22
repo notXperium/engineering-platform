@@ -106,6 +106,7 @@ function createShell() {
     setAppearance: vi.fn(),
     reportMenu: vi.fn<(state: MenuState) => void>(),
     run: vi.fn(),
+    copyKey: vi.fn(),
     onAppearance: (listener) => {
       tellAppearance = listener;
     },
@@ -223,6 +224,7 @@ describe('without a project', () => {
     expect(on.map(([id]) => id).sort()).toEqual([
       'app.settings',
       'go.projects',
+      'go.search',
       'help.save-diagnostics',
       'interface-size.100',
       'interface-size.110',

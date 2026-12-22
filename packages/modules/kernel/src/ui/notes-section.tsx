@@ -8,7 +8,7 @@ const writeNote = (text: string, about: Id) => ({
 });
 
 function Notes({ object }: { readonly object: ModelObject }) {
-  return <NotesSection object={object} relation="concerns" create={writeNote} />;
+  return <NotesSection object={object} relation="concerns" date="props.date" create={writeNote} />;
 }
 
 /** What can link anything with anything comes last (docs/design.md, 11.5). */

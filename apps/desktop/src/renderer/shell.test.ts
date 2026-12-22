@@ -1,4 +1,4 @@
-import { interfaceSizes, themes } from '@platform/ui';
+import { interfaceSizes, LONGEST_KEY, themes } from '@platform/ui';
 import { expect, it, vi } from 'vitest';
 import { readFromWindow } from '../shared/shell-messages.ts';
 import { openShell } from './shell.ts';
@@ -66,7 +66,9 @@ it('sends only what the main process takes, with every value the window can choo
   }
   shell.reportMenu({ 'edit.undo': { enabled: true, detail: 'Move element' } });
   shell.run('fullScreen');
-  expect(sendToShell).toHaveBeenCalledTimes(17);
+  shell.copyKey('EL-007');
+  expect(sendToShell).toHaveBeenLastCalledWith({ kind: 'copy-key', key: 'EL-007' });
+  expect(sendToShell).toHaveBeenCalledTimes(18);
   for (const [message] of sendToShell.mock.calls) expect(readFromWindow(message)).toEqual(message);
 });
 
@@ -76,4 +78,10 @@ it.each([
   ['Linux x86_64', 'windows'],
 ])('on %s it looks as on %s', (platform, system) => {
   expect(currentSystem(platform)).toBe(system);
+});
+
+it('offers exactly the keys for the clipboard that the main process takes', () => {
+  const ofLength = (length: number) => ({ kind: 'copy-key', key: 'REQ-'.padEnd(length, '9') });
+  expect(readFromWindow(ofLength(LONGEST_KEY))).toEqual(ofLength(LONGEST_KEY));
+  expect(readFromWindow(ofLength(LONGEST_KEY + 1))).toBeUndefined();
 });

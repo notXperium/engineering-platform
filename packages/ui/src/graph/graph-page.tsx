@@ -23,6 +23,7 @@ import { createGraphEditor } from './editor.ts';
 import { createFlow } from './flow.ts';
 import { GraphActions } from './graph-actions.tsx';
 import { GraphHeader } from './graph-header.tsx';
+import { GraphMenu } from './graph-menu.tsx';
 import { markGraphPage, type StructureOwner } from './graph-pages.ts';
 import { graphLayers, layerTitleKey } from './layers.ts';
 import { requestsOf } from './requests.ts';
@@ -144,16 +145,18 @@ function OpenGraph({ label, memory }: { readonly label: string; readonly memory:
       <GraphActions />
       <GraphHeader layerTitle={(layer) => pageText({ key: layerTitleKey(app, session, layer) })} />
       <ArrangementBanner />
-      <Surface
-        label={label}
-        viewport={view === undefined ? undefined : memory.now.viewports[view]}
-        onViewport={(viewport) => {
-          const id = viewNow();
-          if (id === undefined) return;
-          const viewports = { ...memory.now.viewports, [id]: viewport };
-          remember(session, memory, { ...memory.now, viewports });
-        }}
-      />
+      <GraphMenu>
+        <Surface
+          label={label}
+          viewport={view === undefined ? undefined : memory.now.viewports[view]}
+          onViewport={(viewport) => {
+            const id = viewNow();
+            if (id === undefined) return;
+            const viewports = { ...memory.now.viewports, [id]: viewport };
+            remember(session, memory, { ...memory.now, viewports });
+          }}
+        />
+      </GraphMenu>
       <Arrival />
     </ReactFlowProvider>
   );

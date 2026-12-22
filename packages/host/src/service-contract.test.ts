@@ -15,7 +15,7 @@ import {
   type StandInServiceOptions,
 } from '@platform/testing';
 import { describeServiceContract, type StartService } from '@platform/testing/service-contract';
-import { ON_REAL_DISK, temporaryFolders } from '@platform/testing/temporary-folder';
+import { temporaryFolders } from '@platform/testing/temporary-folder';
 import { describe, expect, it } from 'vitest';
 import { composeSchema } from '@platform/core/model';
 import { createHost } from './host.ts';
@@ -69,7 +69,8 @@ const standIn: StartService = (projects) => {
 };
 
 describeServiceContract('in memory', inMemory, { timeout: 60_000 });
-describeServiceContract('on the disk', onDisk, ON_REAL_DISK);
+// Its test for any sequence of commands took 51 seconds and more on Windows.
+describeServiceContract('on the disk', onDisk, { timeout: 180_000 });
 describeServiceContract('for tests of the user interface', standIn, { timeout: 60_000 });
 
 /** Everything that can be asked without changing anything. The id of the session is its own. */

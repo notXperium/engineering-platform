@@ -1,4 +1,4 @@
-import { propsOf, titleOf, type Id, type JsonValue, type ModelObject } from '@platform/core/model';
+import { titleOf, type Id, type JsonValue, type ModelObject } from '@platform/core/model';
 import { inspectorTexts } from '@platform/texts';
 import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../components/button.tsx';
@@ -7,6 +7,7 @@ import { FieldError } from '../components/field.tsx';
 import { HiddenObjects } from '../components/object-ref.tsx';
 import { Shortened } from '../components/tooltip.tsx';
 import { MarkdownEditor } from '../fields/markdown-editor.tsx';
+import { valueAt } from '../fields/field.ts';
 import { firstLine, momentText } from '../fields/value-text.ts';
 import { useGraph, useSession, useVisibleModel } from '../state/context.ts';
 import { leave } from '../state/session.ts';
@@ -20,6 +21,8 @@ export interface NotesSectionProps {
   readonly object: ModelObject;
   /** The relation that leads from a note to what it is about. */
   readonly relation: string;
+  /** Path of the field with the moment of a note: they stand in its order. */
+  readonly date: string;
   /** The command that writes a note about this object. Its input has the text as "text". */
   readonly create: (
     text: string,
@@ -31,7 +34,7 @@ export interface NotesSectionProps {
  * For the module that knows notes: those about an object, the latest first
  * (docs/design.md, 11.6). Whether an object can have some, says the schema.
  */
-export function NotesSection({ object, relation, create }: NotesSectionProps) {
+export function NotesSection({ object, relation, date: path, create }: NotesSectionProps) {
   useClaim(sideName(relation, 'in'));
   const graph = useGraph();
   const { hiddenLinks } = useVisibleModel();
@@ -39,7 +42,7 @@ export function NotesSection({ object, relation, create }: NotesSectionProps) {
   const side = useLinkSides(object.type).find((one) => nameOfSide(one) === `${relation}.in`);
   if (!side) return null;
   const notes = linkedObjects(graph, object.id, side)
-    .map(({ other }) => ({ note: other, date: propsOf(other)['date'] }))
+    .map(({ other }) => ({ note: other, date: valueAt(other, path) }))
     .toSorted((a, b) => orderOf(b.date).localeCompare(orderOf(a.date), 'en'));
   const hidden = hiddenLinks(object.id, filterOf(side));
   return (
@@ -49,6 +52,7 @@ export function NotesSection({ object, relation, create }: NotesSectionProps) {
           key={note.id}
           type="button"
           className="note-row focus-inside"
+          data-object={note.id}
           onClick={() => {
             goTo(note.id);
           }}

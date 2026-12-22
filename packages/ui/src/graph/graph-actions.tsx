@@ -24,8 +24,11 @@ export function GraphActions() {
   const [first, ...others] = selection;
   const only = others.length === 0 ? first : undefined;
   const object = only === undefined ? undefined : graph.object(only);
-  const isWhole = useEditorState(({ settings }) => settings.scope === undefined);
-  const canLink = only !== undefined && !isLocked && choicesFor(graph, only, isWhole).length > 0;
+  const scope = useEditorState(({ settings }) => settings.scope);
+  const canLink =
+    only !== undefined &&
+    !isLocked &&
+    choicesFor(graph, only, scope === undefined, scope).length > 0;
   const chosen = [...selection].flatMap((id) => boxes.get(id) ?? []);
 
   useAction('object.new-element', {
@@ -40,12 +43,18 @@ export function GraphActions() {
       if (object) editor.startNaming(object.id);
     },
   });
-  useAction('object.link-to', {
-    enabled: canLink,
-    run: () => {
-      if (only !== undefined) editor.startLinking(only, placeOnScreen(only));
-    },
-  });
+  // Several at once are linked by the inspector, as in every other view.
+  useAction(
+    'object.link-to',
+    others.length > 0 && !isLocked
+      ? undefined
+      : {
+          enabled: canLink,
+          run: () => {
+            if (only !== undefined) editor.startLinking(only, placeOnScreen(only));
+          },
+        },
+  );
   useAction('edit.find', {
     run: () => {
       const { search } = editor.store.getState();

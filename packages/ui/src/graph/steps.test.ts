@@ -212,6 +212,26 @@ describe('creating and linking', () => {
     );
   });
 
+  it('leaves it in the part that the view shows', () => {
+    const scope = idOf('EL-002');
+    const partOf = { kind: 'part-of' } as const;
+    const everywhere = targetsOf(graph, idOf('EL-003'), partOf).map(({ id }) => id);
+    const targets = targetsOf(graph, idOf('EL-003'), partOf, scope).map(({ id }) => id);
+    expect(everywhere).toContain(idOf('EL-001'));
+    expect(everywhere).toContain(idOf('EL-013'));
+    expect(targets).toEqual(
+      everywhere.filter((id) =>
+        graph.reachable(scope, 'contains', 'out').some((one) => one.id === id),
+      ),
+    );
+    expect(targets.length).toBeGreaterThan(0);
+    // An element from outside can still come in, also right below the outermost box.
+    expect(targetsOf(graph, idOf('EL-016'), partOf, scope).map(({ id }) => id)).toContain(scope);
+    // The part itself has nowhere to go.
+    const kinds = choicesFor(graph, scope, false, scope).map(({ kind }) => kind);
+    expect(kinds).not.toContain('part-of');
+  });
+
   it('moves an element for "part of", because it has one parent', () => {
     const option = {
       kind: 'link',

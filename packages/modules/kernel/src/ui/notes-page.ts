@@ -7,5 +7,6 @@ export const notesPage: PageDef = {
   icon: 'view-table',
   shows: ['note'],
   tableOf: 'note',
+  creates: { action: 'object.new-note' },
   content: NotesTable,
 };

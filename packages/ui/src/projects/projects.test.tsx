@@ -127,6 +127,7 @@ async function start({ projects = [tangara], system = 'mac', open }: Options = {
     setAppearance: vi.fn(),
     reportMenu: vi.fn(),
     run: vi.fn(),
+    copyKey: vi.fn(),
     onAppearance: vi.fn(),
     onAction: vi.fn(),
     end: {

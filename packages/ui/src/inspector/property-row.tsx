@@ -1,5 +1,5 @@
 import type { JsonValue } from '@platform/core/model';
-import { fieldName, inspectorTexts } from '@platform/texts';
+import { inspectorTexts, quantityTexts } from '@platform/texts';
 import { useId, useRef, type ReactNode } from 'react';
 import { Button } from '../components/button.tsx';
 import { classes } from '../components/classes.ts';
@@ -131,11 +131,7 @@ export function PropertyRow(props: PropertyRowProps) {
             </>
           )}
           {total && (
-            <Switch
-              label={fieldName('props.metrics.basis', field.type)}
-              checked={total.isOn}
-              onChange={total.change}
-            />
+            <Switch label={quantityTexts.basis} checked={total.isOn} onChange={total.change} />
           )}
         </div>
       )}
