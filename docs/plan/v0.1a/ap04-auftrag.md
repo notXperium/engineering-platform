@@ -7,7 +7,7 @@
 | Basis | Zweig `stufe-v0.1a`, mit dem zusammengeführten AP3 (`766c753`). Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1a/ap04-bericht.md` in deinem Zweig |
-| Runde | 0 (erster Auftrag) |
+| Runde | 1 (Korrektur nach der Prüfung, siehe Abschnitt „Korrektur, Runde 1“ am Ende) |
 
 ## 1. Ziel
 
@@ -120,3 +120,33 @@ Keine. Zod bindet nur `core` ein. Die Module beschreiben die Eingaben ihrer Befe
 ## 10. Fertig
 
 Wie in deiner Agenten-Datei beschrieben. Deine Abschlussmeldung: höchstens 15 Zeilen.
+
+## Korrektur, Runde 1
+
+Stand: 22.12.2026, nach dem Prüfbericht `docs/plan/v0.1a/ap04-pruefung.md` (Urteil „bestanden mit Auflagen“). Code, Architektur und alle sieben Abnahmepunkte stimmen; der volle Lauf auf `82cf1f0` ist auf Linux, Mac und Windows grün.
+
+**Zuerst:** Führe `origin/stufe-v0.1a` in deinen Zweig zusammen (`git merge`, kein `rebase`). Dort haben sich nur Dokumente geändert: In `docs/architecture/02-befehle.md`, Abschnitt 7, stehen jetzt deine Entscheidungen 1 und 3 (`id` bei `note.create`; was `links` bei `element.delete` zählt); Abschnitt 8 hat Ergänzungen aus AP6a. Lies den Prüfbericht ganz.
+
+**Regeln für diese Runde:** Jede Behebung beginnt mit einem Test, der die Lücke zeigt und vorher scheitert (bei Befund 1: am absichtlich veränderten Code). Je Befund die kleinste Änderung. Die Nummern sind die des Prüfberichts.
+
+| Befund | Stufe | Verlangt |
+| --- | --- | --- |
+| 1 | muss | Ein Test zu `element.delete` mit `lift` an einem Element, das zwei Ebenen tief liegt: Die Unterelemente hängen danach am übergeordneten Element des gelöschten, nicht am Wurzelelement. Die Gegenprobe des Prüf-Agenten („hängt immer an das Wurzelelement“) muss danach scheitern; nenne im Bericht, dass du sie gemacht hast |
+| 2 | sollte, wird behoben | Der Wortlaut ist auch für die Namen der Felder und Auswahlwerte (`docs/design.md`, 17.4), beide Lesarten jeder Beziehung (17.5) und alle Befehlstexte (17.6) durch einen Test gesichert, so wie heute für 15.3 und 15.4. Die drei Gegenproben des Prüf-Agenten („Part of“, „Part number“, „Connect elements“) müssen danach scheitern |
+| 3 | sollte, wird behoben | Die Texte „Total value“ und das Etikett „Total“ für `basis: total` (17.4) kommen in die Sammlung. Der Test zerlegt eine Größe (`quantity`) so weit, dass ein fehlender Text für einen ihrer Teile auffällt |
+| 4 | – | Nicht dein Paket. Die Leitung entscheidet das vor AP6b |
+| 5 | sollte, wird behoben | Die Zahl der Gegenproben ohne Rohdaten im Bericht streichen oder die Liste in den Zweig legen |
+
+### Zusätzlich, von der Leitung
+
+1. **Texte zu den Fehlern des Speichers.** Du wartest dafür nicht auf AP5. Schreibe die Texte zu den zehn Schlüsseln, die der Bericht von AP5 nennt (Stand 22.12.): `error.store.disk-failed` (Angabe `system`), `error.store.migration-failed` (Angabe `backup`), `error.store.duplicate-project`, `error.store.unknown-project`, `error.store.unknown-backup`, `error.store.project-in-use`, `error.store.project-not-open`, `error.store.changed-outside`, `error.store.invalid-name`, `error.store.project-exists`. Was sie bedeuten, steht in `docs/plan/v0.1a/ap05-bericht.md` im Zweig `origin/ap/v0.1a/05-speicher` und in `docs/architecture/06-speicher.md`. Wo `docs/design.md` (15.3, 7.7) einen Wortlaut vorgibt, gilt er; sonst nach 17.1, und der Satz kommt in die Liste im Bericht. Keine Pfade und keine Systemmeldungen in einem Text, der ohne Angabe auskommt. Nimm die Schlüssel in deine Liste der Schlüssel auf, auf die der Dienst verweist; den Abgleich mit dem echten Speicher baut AP6b.
+2. **Texte zu den Fehlern des Protokolls** (aus AP6a): `error.not-found.method` (Angabe `method`), `error.not-found.session`, `error.conflict.outdated`, `error.internal.connection-closed`. Die drei Schlüssel aus `host.ts` (AP1) bekommen keinen Text; AP6a entfernt sie.
+3. **Vorgabenamen** (`docs/design.md`, 17.2, letzter Absatz): „Overview“, „All elements“, „All functions“, „All interfaces“, „All requirements“, „All notes“, „New view“, „New interface“ kommen als Texte in die Sammlung. Die Oberfläche gibt sie bei `projects.create`, `interface.connect` und beim Anlegen von Ansichten mit (`04-code-aufbau.md`, Abschnitt 7).
+4. **Die neun Phasen der Vorgabe.** `projects.create` verlangt jetzt `phases: [{ id, title }]` von der Oberfläche (`02-befehle.md`, Abschnitt 8). Die Kennungen der neun Phasen in ihrer Reihenfolge stehen als Liste im Einstieg `model` von `kernel` (das Fenster darf ihn laden), die Namen in `packages/texts`, ein Text je Kennung (`docs/design.md`, 17.4, Zeile `props.phase`). Ein Test belegt, dass jede Kennung einen Namen hat und dass Kennungen und Namen in dieser Reihenfolge denen in `docs/handmodell/projekt/.platform/project.json` gleichen. Lege den Test dorthin, wo die Importregeln es erlauben.
+
+### Bericht und Abschluss
+
+- Kopfzeile „Runde 1“, neuer geprüfter Commit; oben ein Abschnitt „Runde 1“ mit einer Zeile je Befund und je Zusatz; die Liste der Sätze, die nicht im Design stehen, um die neuen ergänzen.
+- Unter „Für die Nachbarn“ aufnehmen, was der Prüf-Agent nennt: `element.move` mit `position` im selben übergeordneten Element ersetzt nur `x` und `y`, `view.setNodes` den ganzen Eintrag (für AP10); `host` gibt `moduleModels` und `moduleEngines` nicht heraus, das Fenster braucht seine eigene Liste der Einstiege `model` (für AP7).
+- AP6a ändert in seiner Korrekturrunde dieselben zwei geschützten Dateien wie du (`.dependency-cruiser.mjs`, `tools/checks/imports.test.ts`), an anderer Stelle. Wird AP6a vor dir zusammengeführt, meldet sich die Leitung, und du holst den Stufen-Zweig noch einmal in deinen Zweig.
+- Fertig bist du, wenn `pnpm check` und `pnpm test` sauber sind, der volle Lauf auf deinem allerletzten Commit auf Linux, Mac und Windows grün ist (der Pull Request trägt `voll`) und dein Zweig `origin/stufe-v0.1a` enthält. Abschlussmeldung: höchstens 12 Zeilen, mit dem letzten Commit.

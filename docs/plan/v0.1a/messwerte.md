@@ -10,7 +10,7 @@ Eine Zeile je Arbeitspaket, eingetragen beim Zusammenführen, ergänzt, wenn sp�
 
 ## Änderungen der Besetzung
 
-Noch keine.
+- 22.12., 03:05 UTC: höchstens drei Bau-Agenten zugleich statt vier. Grund: Zeichen 2 (`docs/arbeitsweise/README.md`, Abschnitt 7.1): `pnpm test` dauerte bei der Eingangskontrolle von AP4 128,6 s, der letzte Lauf mit einem Bau-Agenten daneben 52,5 s. Einschränkung: Die beiden Läufe haben verschieden viele Tests (1.210 und 913), und neben dem langsamen Lauf liefen auch ein Prüf-Agent und eine zweite Kontrolle der Leitung.
 
 Hinweis zu den Tokens: Die Sitzung nennt zu jedem Agenten eine Zahl, die bei einer Fortsetzung weiterzählt. Eingetragen ist der letzte Stand; die Zwischenstände stehen in Klammern.
 
@@ -26,3 +26,5 @@ Dauer eines vollen `pnpm test` auf dem Prüfstand, allein und in einer Besetzung
 | 22.12. | `b8d8d9b` (883 Tests, AP3) | ein Bau-Agent (AP5, `xhigh`) arbeitete daneben | 55,0 s |
 | 22.12. | `13a6f91` (832 Tests, AP5) | ein Prüf-Agent (AP3) arbeitete daneben | 60,4 s |
 | 22.12. | `766c753` (913 Tests, Stufen-Zweig) | ein Bau-Agent (AP5, `xhigh`) arbeitete daneben | 52,5 s |
+| 22.12. | `9418383` (2.313 Tests, AP6a) | zwei Bau-Agenten (AP4, AP5) arbeiteten daneben | 68,9 s |
+| 22.12. | `82cf1f0` (1.210 Tests, AP4) | ein Bau-Agent (AP5), ein Prüf-Agent (AP6a) und die Kontrolle der Leitung für AP6a liefen daneben | 128,6 s |
