@@ -3,10 +3,50 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/11-suche` |
-| Geprüfter Commit | `8c766a5` (danach nur noch dieser Bericht) |
-| Basis | `stufe-v0.1a` bei `72fb963`; am 22.12.2026 `stufe-v0.1a` bei `79caebd` (mit AP7b) und bei `3d466d0` (mit AP8), für Runde 1 bei `13710dc` hereingeholt |
-| Runde | 1 |
+| Geprüfter Commit | `470e45f`; danach nur noch zwei Zeilen in `apps/desktop/e2e/inspector-restart.test.ts` und dieser Bericht |
+| Basis | `stufe-v0.1a` bei `72fb963`; am 22.12.2026 `stufe-v0.1a` bei `79caebd` (mit AP7b) und bei `3d466d0` (mit AP8), für Runde 1 bei `13710dc`, für Runde 2 am 22.12.2026 um 19:54 UTC noch einmal hereingeholt (Merge `a284530`, nur Dokumente) |
+| Runde | 2 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
+
+## Runde 2
+
+Anlass: der Nachtrag „Nachprüfung Runde 1“ in `ap11-pruefung.md`. Drei Punkte, dazu ein vierter, den die Leitung während der Runde ergänzt hat (`inspector-restart.test.ts`). Alle erledigt. Dabei ein Fehler der Anwendung gefunden, der nicht behoben ist (unten).
+
+| Punkt | Behoben durch | Test |
+| --- | --- | --- |
+| Rest an Befund 2 (muss) | Der Grenztest erkennt `.props` und `['props']` hinter allem, was davor stehen kann (Name, `)`, `]`, `!`, auch auf einer eigenen Zeile), und findet den Anfang des ganzen Ausdrucks, also auch `const { date } = graph.object(id)!.props`. Verfolgt wird `const { props } = x`, auch umbenannt, verschachtelt, in `for … of` und als Parameter einer Pfeilfunktion | `packages/ui/src/inspector/boundaries.test.ts`: die fünf Schreibweisen des Nachtrags und sieben verwandte unter „is found as a field in“; alle zwölf scheiterten am alten Stand. Dazu zwei Proben, die nicht gefunden werden dürfen |
+| Ausnahme im Grenztest (sollte) | Der Text des Schalters „Total value“ steht als `quantityTexts.basis` am Datentyp in `packages/texts/src/fields.ts`; `property-row.tsx` liest ihn dort. Der Eintrag `props.metrics.basis` bei den Feldern bleibt, weil Meldungen über dieses Feld ihn brauchen, und verweist auf denselben Text. Wortlaut unverändert | „name no module, none of its relations, rules, types and fields“ verlangt jetzt eine leere Liste und scheiterte vor der Änderung an `property-row.tsx`; `approved-names.test.ts`: „of the parts of a number with a unit (17.4)“ |
+| `LONGEST_KEY` zweimal (sollte) | `@platform/ui` gibt seinen Wert heraus | `apps/desktop/src/renderer/shell.test.ts`: „offers exactly the keys for the clipboard that the main process takes“; `object-menu.test.tsx`: „offers a key of 32 / 33 characters only if the main process takes it“ (ersetzt den Test mit 43 Zeichen) |
+
+**Gegenproben, selbst ausgeführt:** Jede der fünf Schreibweisen, einzeln in `notes-section.tsx` eingebaut, lässt „read no field of a module by its name“ mit `./notes-section.tsx: date` scheitern; die Typumwandlung dabei einmal auf einer Zeile und einmal umbrochen. Die Grenze der Oberfläche auf 33 lässt zwei Tests scheitern, die Grenze des Hauptprozesses auf 33 ebenfalls zwei. Danach alles zurückgesetzt.
+
+**Was der Grenztest nicht kann:** Er liest Text, nicht den Syntaxbaum. Wer einen Feldnamen erst zusammensetzt oder die Eigenschaften an eine Hilfsfunktion in einer anderen Datei weitergibt, wird nicht bemerkt.
+
+**Dateien:** Außer den drei im Auftrag genannten Stellen nur zwei Ausfuhren: `packages/texts/src/index.ts` (`quantityTexts`) und `packages/ui/src/index.ts` (`LONGEST_KEY`).
+
+**Vierter Punkt: `apps/desktop/e2e/inspector-restart.test.ts` (AP8), „every field of every type is the same after a new start“.** Der Test wartete auf die neue Revision und las dann ab. Die Revision kommt aber mit dem Ereignis des Dienstes, und erst seine Antwort danach schließt den Editor. Dazwischen steht dort noch das rohe Markdown. Das ist ein Fehler des Tests: Die Anwendung hält den Editor mit Absicht offen, bis die Antwort da ist, weil sie auch eine Ablehnung sein kann. Ohne Last war bei allen 23 Feldern der Editor schon beim ersten Blick zu, bei zwanzigfach gebremstem Fenster stand er bei 14 gemessenen Feldern höchstens rund 0,2 Sekunden.
+
+Alt:
+
+```ts
+    await expect.poll(() => page.locator('.insp .prop__value--empty').count()).toBe(0);
+    before[type] = await look();
+```
+
+Neu:
+
+```ts
+    // The revision comes before the answer, and only the answer closes the editor.
+    await expect.poll(() => page.locator('.insp .prop__value--editing').count()).toBe(0);
+    await expect.poll(() => page.locator('.insp .prop__value--empty').count()).toBe(0);
+    before[type] = await look();
+```
+
+Die Erwartungen sind unverändert. Nachweis: Kommt die Antwort auf die Texte 400 Millisekunden später an als das Ereignis (nur für die Probe eingebaut), scheitert der alte Wortlaut mit „**Description** of it- one“ statt „Description of itone“, also mit demselben Bild wie gemeldet; der neue besteht zweimal. Ungebremst besteht der neue dreimal.
+
+**Dabei gefunden, nicht behoben (Fehler der Anwendung, AP8):** Wer ein Feld speichert und sofort ein Auswahlfeld öffnet, dem schließt sich dessen Liste wieder, sobald die Antwort zum ersten Feld eintrifft. Nachgestellt mit 400 Millisekunden verspäteter Antwort: „Label“ mit `↵` speichern, „Phase“ anklicken; die Liste geht auf, dann ist sie weg, und der Fokus steht wieder auf „Label“. Ebenso von „Phase“ zu „Disciplines“. Ohne Verzögerung trat es in derselben Probe nicht auf. Ursache in `packages/ui/src/inspector/use-editing.ts`: `isElsewhere` hält jede offene Liste für die eigene (`closest('[data-radix-popper-content-wrapper]')`), auch die eines anderen Felds, und holt den Fokus zurück. Vorschlag: nur die Liste des eigenen Felds ausnehmen, zum Beispiel über `aria-controls` in der eigenen Zeile, mit einem Test mit verspäteter Antwort. Die Datei gehört nicht zu diesem Auftrag.
+
+**Was das für den Test heißt:** Unter sehr hoher Last kann er deshalb weiter scheitern, dann aber an einer anderen Stelle, in der Schleife über die Felder. Bei zwanzigfach gebremstem Fenster blieb er dort in beiden Versuchen hängen (Warten auf die Revision, Zeile 211 der Probe); ob das dieselbe Ursache hat, habe ich nicht geklärt. Mit verspäteter Antwort auf alle Befehle fand er die Liste von „Phase“ nicht.
 
 ## Runde 1
 
@@ -15,7 +55,7 @@ Anlass: `ap11-pruefung.md`, zwei „muss“ und sieben „sollte“. Behoben sin
 | Befund | Behoben durch | Test |
 | --- | --- | --- |
 | 1 | `canBeMade` und die feste Zuordnung sind weg. Das Modul sagt an seiner Seite, was sich anlegen lässt; Reihenfolge und Symbol unter „Create“ folgen daraus | `packages/ui/src/inspector/boundaries.test.ts`: „name no module, none of its relations, rules, types and fields“ fand am alten Stand 10 Stellen in `new-object.tsx` und `palette-entries.ts`. `apps/desktop/src/renderer/module-uis.test.ts`: „says what can be made, in the order of the navigation…“ |
-| 2 | Der Grenztest gilt für `inspector/`, `palette/`, `context-menu/` und die zwei neuen Dateien in `actions/`. Er kennt Namen in jeder Art Anführungszeichen, Schlüssel ohne Anführungszeichen, das Zerlegen von `propsOf(…)`, Typumwandlungen, Zwischenvariablen und `x.props` | ebenda, 30 Proben in „a name of a module“. Beide Gegenproben des Prüf-Agenten zu 7b, wieder eingebaut, lassen „read no field of a module by its name“ scheitern |
+| 2 | Der Grenztest gilt für `inspector/`, `palette/`, `context-menu/` und die zwei neuen Dateien in `actions/`. Er kennt Namen in jeder Art Anführungszeichen, Schlüssel ohne Anführungszeichen, das Zerlegen von `propsOf(…)`, Typumwandlungen, Zwischenvariablen und `x.props` | ebenda, 30 Proben in „a name of a module“. Von den zwei Gegenproben des Prüf-Agenten zu 7b scheiterte die mit `const { date } = propsOf(other)`. Berichtigt in Runde 2: Hier stand, beide scheiterten. Die mit der Typumwandlung hatte ich in einer eigenen Fassung geprüft; seine Fassung, `(other as …).props['date']`, blieb grün. Behoben in Runde 2 |
 | 3 | `copy-key` nimmt höchstens 32 Zeichen. Die Oberfläche bietet „Copy key“ darüber nicht an, sonst sagte sie „Key copied.“ zu Unrecht | `shell-messages.test.ts`: „takes no key with a million digits / letters“, dazu 32 und 33 Zeichen; `object-menu.test.tsx`: „has no key to copy that the main process would not take“ |
 | 4 | Titel, Fundstelle und Rest sind getrennte Teile der Zeile. Zuerst weicht, was hinter der Fundstelle steht, dann der Titel | `palette.test.ts`: „always shows what was found, however long the title is“, Bild `palette-found-long.png` |
 | 5 | Der Ausschnitt beginnt an einem Wort, sonst an einem ganzen Zeichen (`Intl.Segmenter`), höchstens 24 Stellen vor der Fundstelle | `search.test.ts`: „never begins inside of a character, and marks what was found“ (Emoji, zusammengesetzte Emoji, Buchstaben mit eigenem Akzent) |
@@ -38,8 +78,6 @@ Anlass: `ap11-pruefung.md`, zwei „muss“ und sieben „sollte“. Behoben sin
 ```
 
 Gesetzt an den Seiten Elements, Functions (ohne `action`, weil das Menü keinen solchen Eintrag hat), Requirements und Notes.
-
-**Eine Stelle nennt der Grenztest ausdrücklich:** `inspector/property-row.tsx` (AP8) benutzt `props.metrics.basis`, den Namen des Schalters „Total value“ in der Textsammlung. `basis` gehört zum Datentyp „Größe“ des Kerns (`01-datenschema.md`, 7.8), nicht zu einem Modul; der alte Test sah die Stelle nicht. Der Test verlangt genau diese eine: Fällt sie weg oder kommt eine dazu, scheitert er.
 
 **Dabei entschieden:** Eine Fundstelle spät in einem langen *Titel* kann weiter abgeschnitten sein; der Befund betraf nur die Beschreibung.
 
@@ -68,6 +106,26 @@ Fertig. Die Palette führt zu jeder Ansicht, legt jeden Typ an, führt jeden Bef
 **S6, ausgenommen am Mac** (mit der Leitung am 22.12.2026 geklärt): Services, Hide, Hide Others, Show All, Minimize, Zoom, Bring All to Front. Diese sieben Einträge führt nur das Betriebssystem aus (`docs/design.md`, 2.7); das Fenster hat keinen Weg dorthin, und der Kanal der Schale bekommt dafür keinen. Der Test zählt genau diese sieben auf. Unter Windows fehlt nichts.
 
 ## 3. Prüfbefehle
+
+Runde 2, auf `470e45f`, Linux:
+
+    $ pnpm check                                       (alle acht Schritte ok)
+
+    $ pnpm test
+    Test Files  151 passed (151)
+         Tests  5014 passed (5014)
+    passed: 52, failed: 0
+
+    $ pnpm app:build                                   (ohne Fehler)
+
+    $ pnpm app:self-test
+    SELF-TEST-OK electron=45.8.2 platform=linux arch=x64 picture=yes …
+
+    $ pnpm test:app
+    Test Files  23 passed (23)
+         Tests  354 passed (354)
+
+Danach kam nur noch die Änderung an `apps/desktop/e2e/inspector-restart.test.ts` dazu. Mit ihr noch einmal gelaufen: `pnpm check` (sauber) und diese Datei allein (dreimal bestanden); `pnpm test` und `pnpm test:app` als Ganzes nicht noch einmal. Bei GitHub ist Lauf 51155335896 auf `470e45f` auf allen drei Systemen bestanden; die Nummer des Laufs bei GitHub auf dem letzten Commit steht in der Abschlussmeldung.
 
 Runde 1, auf `8c766a5`, Linux:
 
@@ -130,6 +188,7 @@ Runde 0: Lauf 51125710479 bei GitHub auf `c870206` auf allen drei Systemen besta
 
 ### Geänderte Tests
 
+- Runde 2: `apps/desktop/e2e/inspector-restart.test.ts` wartet vor dem Ablesen, bis kein Editor mehr offen ist (Wortlaut unter „Runde 2“).
 - `packages/ui/src/window/window.test.tsx`, „switches off everything in the menu that needs one“: Die Liste der ohne Projekt eingeschalteten Einträge nennt jetzt auch `go.search`. Bis AP11 hatte es niemand angemeldet; nach 14.4 gilt `⌘K` überall.
 - `window.test.tsx`, `object-table.test.tsx`, `field-input.test.tsx`, `projects.test.tsx`, `inspector.test.tsx`, `delete-links.test.ts`: Die nachgebaute Schale hat `copyKey`. Keine Erwartung geändert. In `inspector.test.tsx` nennt die Probe der Notizen zusätzlich das Feld `date`, das `NotesSection` jetzt verlangt.
 - `apps/desktop/e2e/graph.test.ts`, „takes an element out of the structure with "None", which comes first“ (im Auftrag erlaubt): Der Helfer geht mit `↓` zu „None“, statt sich darauf zu verlassen, dass es schon markiert ist. Dazu prüft der Test jetzt, dass `↵` ohne Wahl schließt und nichts ändert.
@@ -202,6 +261,7 @@ Keine mehr. In Runde 0 nannte `ui` Typen einzelner Module (Befund 1), und dieser
 - 16:20 Test der Kürzel schneller, Zeitgrenze des Laufs (`0bf3ea4`). 16:50 Lauf 51108048466 darauf auf allen drei Systemen bestanden.
 - 17:03 Stufen-Zweig mit AP8 geholt (`af49e2c`), „Link to“ in allen Ansichten, Menü im Inspector. 17:20 Reste aus der Nachprüfung von AP8 (`3b5c4b1`), danach alle Prüfungen; Lauf 51119021133 auf allen drei Systemen bestanden. Als Nächstes: Prüfung durch einen anderen Agenten.
 - 18:40 Runde 1: Stufen-Zweig bei `13710dc` geholt. 18:48 Befunde 1 bis 5, 8, 9 (`eb91d6c`), 18:52 Befund 6 (`68376d0`), danach alle Prüfungen. Als Nächstes: Nachprüfung.
+- 19:57 Runde 2: Stufen-Zweig geholt (`a284530`), Grenztest und Textschlüssel (`c9f6e8d`), `LONGEST_KEY` (`470e45f`), danach alle Prüfungen. 20:24 Lauf 51155335896 auf `470e45f` auf allen drei Systemen bestanden; `inspector-restart.test.ts` wartet auf die Lese-Ansicht. Als Nächstes: Abschluss durch die Leitung.
 
 
 ## 11. Kürzel der Stufe, Zeile für Zeile (S10)
@@ -261,4 +321,3 @@ Keine mehr. In Runde 0 nannte `ui` Typen einzelner Module (Befund 1), und dieser
 | Ausführende Schaltfläche des Dialogs | AP7a | gedrückt, Mac und Windows |
 | Beenden; Fenster schließen; Vollbild | AP7a | gedrückt, Mac und Windows |
 | Menü öffnen | AP7a | gedrückt, Mac und Windows |
-
