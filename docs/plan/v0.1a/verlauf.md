@@ -160,3 +160,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 09:42 AP9: Eingangskontrolle bestanden (4.036 Tests, 69 an der Anwendung); Prüf-Agent gestartet
 - 22.12. 09:46 Entwurf `ap11-auftrag.md`; L-36 („Copy key“ über eine Nachricht der Schale); eigene Gegenprobe zu AP9 (Kreis im Baum) scheitert wie erwartet
 - 22.12. 10:02 AP6b: Runde 2 fertig gemeldet (`676973e`; Lauf 51026063989 auf allen drei Systemen grün, abgefragt); Eingangskontrolle gestartet
+- 22.12. 10:06 AP9: Prüfbericht „nicht bestanden“ (2 muss, 11 sollte; Prüf-Agent 373.359 Tokens, 23,0 Minuten); Runde 1 beauftragt (10:09); L-37, L-38

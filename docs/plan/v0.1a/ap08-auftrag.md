@@ -38,7 +38,7 @@ Enthalten: der Inhalt von AP8 im Plan, wörtlich. Dazu:
 1. **Kopf** (11.1): Symbol, Kennung, Titel; er bleibt beim Rollen stehen. Der Titel ist dort änderbar. „More actions“ bietet die Aktionen des Objekts aus der Liste der Aktionen an (etwa „Delete“, „Show in graph“); ist eine davon noch nicht angemeldet, ist ihr Eintrag deaktiviert.
 2. **Properties** (11.2 bis 11.4): die Felder aus dem Schema in der Reihenfolge aus 17.4, mit den Bausteinen je Datentyp aus AP9. Du baust den Schalter „Total value“ an einer Kenngröße und den Zeitpunkt einer Notiz. Ein neues Feld im Schema erscheint ohne Änderung am Code der Oberfläche (Abnahmepunkt 4).
 3. **Der Texteditor für Markdown** (11.4, 4.3): Du ersetzst den einen Baustein, den AP9 dafür angelegt hat, durch einen Editor mit CodeMirror: zurückgenommene Zeichen der Auszeichnung, übernehmen mit `⌘↵` oder beim Verlassen. Seine Schnittstelle bleibt, damit die Tabelle nichts ändern muss. Farben und Schrift kommen aus den Tokens. Die Inhaltsrichtlinie wird nicht gelockert: Prüfe am Schaufenster, dass der Editor keinen `<style>`-Block zur Laufzeit anlegt (`showcase.complaints`); legt er einen an und gibt es keinen Weg ohne Lockerung, hältst du an und meldest es, und das gewöhnliche Feld aus AP9 bleibt.
-4. **Links** (11.5, 11.7): gruppiert nach Beziehung und Richtung, mit den Lesarten aus 17.5; Anlegen über die Objektauswahl (8.9, neuer Baustein), die nur erlaubte Ziele anbietet; Entfernen; die Angaben am Ende einer Schnittstelle; was gilt, wenn eine Verknüpfung selbst ausgewählt ist. Verknüpfungen zu Objekten ausgeblendeter Module stehen als Zahl „hidden“ da.
+4. **Links** (11.5, 11.7): gruppiert nach Beziehung und Richtung, mit den Lesarten aus 17.5; Anlegen über die Objektauswahl (8.9; es gibt sie seit AP9 als `ObjectPicker`), die nur erlaubte Ziele anbietet und, von dir ergänzt, zuletzt Benutztes zuerst nennt (das merkt sich das Fenster); Entfernen; die Angaben am Ende einer Schnittstelle; was gilt, wenn eine Verknüpfung selbst ausgewählt ist. Verknüpfungen zu Objekten ausgeblendeter Module stehen als Zahl „hidden“ da.
 5. **Abschnitte der Module** (11.2, Punkt 3): am Element der Abschnitt „Requirements“ aus der Oberflächen-Seite von `requirements`; er fehlt, wenn das Modul ausgeblendet ist. Der Titel einer Anforderung wird dort gekürzt, weil rechts der Stand als Wort steht.
 6. **Notes** (11.6): die Notizen zu diesem Objekt, das Feld zum Anlegen, „nichts gewählt“, „mehreres gewählt“ („Mixed values“).
 7. **Fehler am Feld:** Lehnt der Dienst einen Befehl ab, steht der Grund am Feld (15.3); ein fehlerhaftes Feld aus der Datei wird mit seinem Wortlaut gezeigt und lässt sich ersetzen oder leeren.
@@ -51,7 +51,8 @@ Nicht enthalten: Tabellen und Felder je Datentyp (AP9; du änderst dort nur den 
 | --- | --- |
 | `packages/ui/src/inspector/**` | der Inspector |
 | `packages/ui/src/fields/` | nur der eine Baustein für Markdown (Editor statt Feld), mit seinem Test. Sonst änderst du dort nichts; steckt ein Fehler in einem Feld, meldest du ihn |
-| `packages/ui/src/components/` | nur neue Dateien für Bausteine, die noch fehlen (Objektauswahl 8.9). Vorhandene änderst du nicht |
+| `packages/ui/src/components/` | nur neue Dateien für Bausteine, die noch fehlen. Vorhandene änderst du nicht |
+| `packages/ui/src/fields/object-picker.tsx` | nur die Ordnung „zuletzt benutzt“ (8.9), mit Test |
 | `packages/modules/*/src/ui/**` | neue Dateien für die Abschnitte der Module; in vorhandenen Dateien nur die Zeile, die sie anmeldet |
 | `packages/texts/src/**` | eine neue Datei für die Texte des Inspectors; vorhandene Dateien nur ergänzen |
 | `apps/desktop/e2e/` | neue Testdateien für das Schaufenster; vorhandene Dateien nicht ändern |
