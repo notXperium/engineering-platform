@@ -82,6 +82,14 @@ const fieldOf = (kind: FieldKind, more: Partial<Field> = {}): Field => ({
   ...more,
 });
 
+const unfinished = (field: Field) => ({
+  field,
+  value: undefined,
+  onFinish: vi.fn(),
+  onCancel: vi.fn(),
+  onProblem: vi.fn(),
+});
+
 /** Shows the input until it is over, as a cell does it, with a button to go to. */
 function edit(field: Field, value?: JsonValue, more: Partial<FieldInputProps> = {}) {
   const onFinish = vi.fn<FieldInputProps['onFinish']>();
@@ -286,9 +294,19 @@ describe('a value in one line is edited as text', () => {
     // Leaving with the same text says nothing new.
     await user.click(elsewhere());
     expect(onFinish).not.toHaveBeenCalled();
+    // The text would be lost with the field (state/leaving.ts).
+    expect(input().closest('[data-refused-input]')).not.toBeNull();
     // The reason goes with the next letter.
     await user.type(input(), 'x');
     expect(problem()).toBeUndefined();
+    expect(input().closest('[data-refused-input]')).toBeNull();
+  });
+
+  it('marks a long text that was refused as well', () => {
+    const input = () => screen.getByRole('textbox', { name: 'Sample' });
+    const field = <FieldInput {...unfinished(fieldOf('text'))} errorId="why" />;
+    show(field);
+    expect(input().closest('[data-refused-input]')).not.toBeNull();
   });
 
   it('repairs or empties a faulty value', async () => {

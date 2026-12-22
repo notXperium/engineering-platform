@@ -1,18 +1,20 @@
 // The window as a whole: connection, project, actions, messages. The parts on
 // the screen read from the stores in here and call its functions.
 
-import type { Id } from '@platform/core/model';
+import { titleOf, type Id } from '@platform/core/model';
 import type { ModuleModel } from '@platform/extension-api/model';
 import type { ModuleUi, NavArea, NavEntry, PageDef } from '@platform/extension-api/ui';
 import { PROTOCOL_VERSION, type AppInfo, type Channel } from '@platform/protocol';
-import type { System } from '@platform/texts';
+import { noticeTexts, type System } from '@platform/texts';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import { createActionRegistry, type ActionRegistry } from '../actions/registry.ts';
 import { createMessages, type Messages } from '../messages/messages.ts';
 import { createServiceClient, type ServiceClient } from '../service-client.ts';
 import { framePages } from '../projects/frame-pages.ts';
+import { createProjects, type Projects } from '../projects/projects.ts';
 import { isWithinReach } from '../window/reach.ts';
 import { createZones, type Zones } from '../window/zones.ts';
+import { createLeaving } from './leaving.ts';
 import { leave, openSession, type OpenedSession, type Session } from './session.ts';
 import { defaultAppearance, type Appearance, type Shell } from './shell.ts';
 import { visibleContributions } from './visibility.ts';
@@ -35,8 +37,8 @@ export interface AppState {
   readonly session: Session | undefined;
   readonly appearance: Appearance;
   /**
-   * Saves the diagnostics file, for the dialog about an unexpected error.
-   * Missing until AP7b puts it here with `store.setState`.
+   * Saves the diagnostics file, for the dialog about an unexpected error. The
+   * user says in a dialog of the system where it goes.
    */
   readonly saveDiagnostics: ((options: { readonly includeProject: boolean }) => void) | undefined;
 }
@@ -56,9 +58,16 @@ export interface App {
   readonly zones: Zones;
   readonly moduleUis: readonly ModuleUi[];
   readonly moduleModels: readonly ModuleModel[];
-  /** Opens the project and closes the one before. If it fails, nothing changes; the caller tells why. */
+  /** The list of projects and everything that is done to one of them from there. */
+  readonly projects: Projects;
+  /**
+   * Opens the project and closes the one before. If it fails, nothing changes;
+   * the caller tells why. Gives the project that is open now: still the one
+   * before, if that could not be closed or the user did not want it.
+   */
   readonly openProject: (projectId: string) => Promise<OpenedSession>;
-  readonly closeProject: () => Promise<void>;
+  /** false if the project stays open; the user then knows why. */
+  readonly closeProject: () => Promise<boolean>;
   readonly setAppearance: (change: Partial<Appearance>) => void;
   /** Pages of the visible modules and of the window itself. */
   readonly page: (id: string) => PageDef | undefined;
@@ -132,6 +141,9 @@ export function createApp(options: AppOptions): App {
     actions.setProjectOpen(session !== undefined);
   };
 
+  const projects = createProjects({ client, messages, system, app: () => app });
+  const leaving = createLeaving({ client, messages, askToDiscard: projects.askToDiscard });
+
   const app: App = {
     system,
     client,
@@ -142,6 +154,7 @@ export function createApp(options: AppOptions): App {
     zones: createZones(document),
     moduleUis,
     moduleModels,
+    projects,
     openProject: async (projectId) => {
       const before = store.getState().session;
       if (before?.projectId === projectId) return { ok: true, session: before };
@@ -163,19 +176,28 @@ export function createApp(options: AppOptions): App {
         },
       });
       if (!opened.ok) return opened;
+      if (before && !(await leaving.close(before))) {
+        opened.session.dispose();
+        const { sessionId, store: other } = opened.session;
+        const closed = await client.call('projects.close', { sessionId });
+        if (!closed.ok) {
+          const sentence = noticeTexts.cannotClose(titleOf(other.getState().graph.project) ?? '');
+          messages.refused(closed.error, { sentence });
+        }
+        return { ok: true, session: before };
+      }
       setSession(opened.session);
       // The first time, the window would be empty.
       const { tabs, lastPages } = opened.session.frame.getState();
       if (tabs.length === 0 && Object.keys(lastPages).length === 0) app.openArea('system');
-      if (before) await client.call('projects.close', { sessionId: before.sessionId });
       return opened;
     },
     closeProject: async () => {
       const { session } = store.getState();
-      if (!session) return;
-      const answer = await client.call('projects.close', { sessionId: session.sessionId });
-      if (answer.ok) setSession(undefined);
-      else messages.refused(answer.error);
+      if (!session) return true;
+      if (!(await leaving.close(session))) return false;
+      setSession(undefined);
+      return true;
     },
     setAppearance: (change) => {
       const appearance = { ...store.getState().appearance, ...change };
@@ -223,6 +245,53 @@ export function createApp(options: AppOptions): App {
   });
   shell.onAction((id) => {
     if (isWithinReach(actions, id)) actions.run(id);
+  });
+  /**
+   * The service still holds a project that this window does not know, such as one
+   * whose window was closed on a Mac, and cannot write it. Only here the user can
+   * see that and do something about it.
+   */
+  let isTakingUp = false;
+  const takeUp = async (sessionId: string) => {
+    const isBusy = isTakingUp || projects.store.getState().opening !== undefined;
+    if (isBusy || store.getState().session) return;
+    isTakingUp = true;
+    const held = await client.call('session.snapshot', { sessionId });
+    if (held.ok && !store.getState().session) {
+      const opened = await app.openProject(held.result.project.id);
+      // Says at once how it stands; otherwise the banner would come only with the next try.
+      if (opened.ok) await client.call('session.save', { sessionId });
+    }
+    isTakingUp = false;
+  };
+  client.on('session.saveFailed', ({ sessionId }) => {
+    leave(takeUp(sessionId));
+  });
+  /** While the user is asked, a second time changes nothing. */
+  let isEnding = false;
+  const prepareEnd = async () => {
+    if (isEnding) return;
+    if (projects.isAsking()) {
+      // About closing the project; that comes first.
+      shell.end?.answer(false);
+      return;
+    }
+    isEnding = true;
+    const { session } = store.getState();
+    const outcome = await (
+      session ? leaving.prepareEnd(session) : Promise.resolve('saved' as const)
+    ).catch((cause: unknown) => {
+      // A mistake in here must not keep the application from ever ending. The
+      // service still writes what it has.
+      console.error(cause);
+      return 'saved' as const;
+    });
+    isEnding = false;
+    if (outcome === 'discarded') setSession(undefined);
+    shell.end?.answer(outcome !== 'stays');
+  };
+  shell.end?.onAsked(() => {
+    leave(prepareEnd());
   });
   // A listener that fails leaves the copy of the model behind (service-client.ts).
   client.onListenerError((cause) => {

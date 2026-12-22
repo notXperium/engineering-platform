@@ -43,6 +43,22 @@ it('hands on the action that was picked, and nothing that is no message', () => 
   expect(onAction).toHaveBeenCalledExactlyOnceWith('edit.undo');
 });
 
+it('hands on that the application is about to end, and answers', () => {
+  const { shell, sendToShell, arrive } = connect();
+  const onAsked = vi.fn();
+  shell.end?.onAsked(onAsked);
+  arrive({ kind: 'end', more: true });
+  expect(onAsked).not.toHaveBeenCalled();
+  arrive({ kind: 'end' });
+  expect(onAsked).toHaveBeenCalledOnce();
+  for (const isReady of [false, true]) {
+    shell.end?.answer(isReady);
+    const message = { kind: 'end', isReady };
+    expect(sendToShell).toHaveBeenLastCalledWith(message);
+    expect(readFromWindow(message)).toEqual(message);
+  }
+});
+
 it('sends only what the main process takes, with every value the window can choose', () => {
   const { shell, sendToShell } = connect();
   for (const theme of themes) {

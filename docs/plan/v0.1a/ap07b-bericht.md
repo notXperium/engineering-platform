@@ -1,0 +1,217 @@
+# Bericht AP7b Projekte und Einstellungen
+
+| | |
+| --- | --- |
+| Zweig | `ap/v0.1a/07b-projekte` |
+| Geprüfter Commit | `8a70f59` (danach nur noch dieser Bericht) |
+| Basis | `stufe-v0.1a` bei `7de0494`; für Runde 1 `stufe-v0.1a` bei `0bc5884` (nur Dokumente) und bei `422f581` (mit AP10) hereingeholt, ohne Konflikt |
+| Runde | 1 |
+| Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
+
+## Runde 1
+
+Anlass: der Prüfbericht `ap07b-pruefung.md`. Alle verlangten Befunde sind behoben. Jeder genannte Test scheiterte vorher; Ausnahmen stehen dabei.
+
+**Mein Fehler bei M1:** Der Bericht sagte, der Hauptprozess warte nicht auf ein hängendes Fenster. Das belegte nur ein Test, der das Ereignis `unresponsive` selbst auslöste. Das echte Electron meldet es so nicht. Diese Prüfung und ihr Test sind weg, an ihrer Stelle steht eine Zeitgrenze.
+
+| Befund | Was geändert ist | Test |
+| --- | --- | --- |
+| M1 | Der Hauptprozess wartet höchstens 5 Sekunden auf die Antwort, dann lässt er schreiben. Scheitert das, bleibt die Anwendung offen, und eine spätere Antwort zählt noch. Regel zum zweiten Versuch unten | `projects-service.test.ts`: „does not wait for a window that hangs, and has everything written“ (gebaute Anwendung, Seite in einer Endlosschleife); `end-of-work.test.ts`, Gruppe „the window is asked first“ |
+| M2 | nur Tests; der Code stimmte. Beide Gegenproben des Prüf-Agenten scheitern jetzt | `projects.test.tsx`: „opens it, with the first view, the phases…“ mit den neun Paaren; `projects-service.test.ts`: erster Test, auch die Namen |
+| S1 | Auch am Mac wird das Schließen des Fensters aufgehalten und das Fenster gefragt. Bei „bereit“ oder nach 5 Sekunden schließt es, die Anwendung läuft weiter | `end-of-work.test.ts`: „on a Mac, when only the window is closed“ (drei Fälle, nachgestelltes Electron) |
+| S2 | Scheitert das Schreiben beim Beenden, kommt das Fenster nach vorn oder wird geöffnet (`show-window.ts`). Ein Fenster ohne Projekt nimmt ein Projekt wieder auf, das der Dienst noch hält und nicht schreiben kann; Band und Rückfrage sind dann da. Beim abgebrochenen Wechsel wird die Antwort geprüft: „Can’t close “…”: ‹Grund›.“ | `show-window.test.ts`; `projects.test.tsx`: „a window without a project takes up…“, „tells if the other project could not be closed again…“ |
+| S3 | `leaving.ts` fragt nach `data-refused-input`. `TextField` (`components/field.tsx`) und `FieldInput` setzen es, solange der abgelehnte Text dasteht. Regel in Abschnitt 9 | `controls.test.tsx`: „shows why a value does not fit…“; `field-input.test.tsx`: „… is refused at the field…“, „marks a long text…“; `projects.test.tsx`: „a value that is only marked as wrong for screen readers holds nothing back“ |
+| S4 | Ursache: Das Menü von Radix öffnet, bevor der Knopf den Fokus vom Zeiger bekommt. War vorher noch nichts angeklickt, hält Chromium jeden Fokus aus dem Code für Bedienung mit der Tastatur. Behoben, wo die Ansicht den Fokus bekommt (`window/workspace.tsx`, AP7a), nicht im Menü: Dort wirkt es nicht weiter. Bilder neu | `e2e/projects.test.ts`: „of the project look like the sketch…“ |
+| S5 a | Zahlen in Abschnitt 2 und 3 als „nicht belegt“ gekennzeichnet, Zeile zum Mac berichtigt | – |
+| S5 b | `connect` wartet, bis der Hauptprozess fertig geladen hat. Keine Erwartung geändert | ohne eigenen Test: Der Wettlauf trifft nur wenige Starts. `service.test.ts` läuft damit grün |
+| S5 c | Stimmte: `activate` rief bei einem Fehler `stop`, also `app.exit(2)` ohne Schreiben. Jetzt wird der Fehler nur protokolliert, das leere Fenster entfernt, und der nächste Klick öffnet neu | `show-window.test.ts`: „or it is opened, and the application goes on even if that fails“. Die Verdrahtung in `index.ts` hat keinen Test |
+| S6 | „A damaged line is valid again and part of the project. Earlier steps can’t be undone. Review lists the lines that are still damaged.“ | `packages/texts/src/projects.test.ts`, `projects.test.tsx` |
+
+**Mit AP10 dazugekommen** (Nachricht der Leitung):
+
+- Punkt 7 im Graph: `e2e/projects.test.ts`, „has neither the layer nor the objects of a hidden module, until it is back“. War ohne Änderung grün.
+- Der Titel eines Kastens oder einer Linie (`graph/name-field.tsx`) und der Name einer Graph-Ansicht (`graph/graph-header.tsx`) tragen jetzt `data-refused-input`, je eine Zeile. Tests ebenda: „keeps the project open if the title of a box is refused…“, „does the same for the name of a view“; beide scheiterten vorher. Wer einen abgelehnten Titel im Kasten stehen lässt und das Feld noch einmal verlässt, gibt ihn auf; so hat AP10 es gebaut.
+
+**Regel zum zweiten Versuch (M1).** Sagt das Fenster „nicht bereit“, bleibt die Anwendung offen, und der Nutzer sieht den Grund. Sagt es innerhalb von 10 Sekunden noch einmal „nicht bereit“, lässt der Hauptprozess trotzdem schreiben:
+
+- Gelingt es, endet die Anwendung. Verloren geht höchstens ein abgelehnter Text.
+- Scheitert es, bleibt sie offen. Ungespeicherte Änderungen gehen also nie ohne die Rückfrage verloren.
+- Nach mehr als 10 Sekunden zählt ein „nicht bereit“ wieder als erstes, weil es dann um eine neue Eingabe gehen kann.
+- Zwei Ränder: Wer innerhalb der 10 Sekunden etwas anderes Unzulässiges tippt und wieder beendet, verliert diesen Text ohne eigenen Hinweis. Und wer zweimal kurz nacheinander „Cancel“ wählt, während die Platte gerade wieder geht, dessen Anwendung endet, mit allem gespeichert.
+
+**S6 weicht vom Vorschlag ab.** „Review shows what changed“ wäre falsch: Gilt die Zeile wieder, verschwindet ihr Befund (`packages/host/src/set-aside-lines.test.ts`, „shows a second parent as soon as the first one is gone“). Abgeleitet, bitte ansehen.
+
+**S3 weicht in einem Punkt ab.** Beim mehrzeiligen Text steht das Merkmal am Rahmen um das Feld, nicht am Feld selbst: Den Editor ersetzt AP8, so bleibt dessen Datei unberührt. `leaving.ts` kennt beides.
+
+## 1. Ergebnis
+
+Fertig. Projekte lassen sich über die Oberfläche anlegen, öffnen, wechseln, schließen, aus der Liste nehmen und aus einer Sicherungskopie zurückholen, auch in der gebauten Anwendung mit dem echten Dienst und nach einem Neustart. Beim Schließen, Wechseln und Beenden geht nichts Getipptes verloren, und ungespeicherte Änderungen gehen nur nach der Rückfrage verloren.
+
+## 2. Abnahmepunkte
+
+Kürzel der Testdateien: **UI** `packages/ui/src/projects/projects.test.tsx` (jsdom, Ersatz-Dienst); **SF** `apps/desktop/e2e/projects.test.ts` (Schaufenster, Ersatz-Dienst); **ECHT** `apps/desktop/e2e/projects-service.test.ts` (gebaute Anwendung, echter Dienst, echte Dateien).
+
+| Nr. | Punkt, in Stichworten | Test | Stand |
+| --- | --- | --- | --- |
+| 1 | Aufbau wie die Skizzen 2a bis 2c | SF: „looks like the sketch, and keeps to the sizes…“, „look like the sketch 2b and the pattern“, „of the project look like the sketch…“ | erfüllt, Bilder selbst verglichen |
+| 2 | Anlegen und öffnen aus der Oberfläche | UI: Gruppe „creating a project“; ECHT: „a project is created, closed, found again…“ | erfüllt |
+| 5 | Gegen den echten Dienst | ECHT, alle fünf Tests | erfüllt |
+| 6 | Diagnosedatei ohne Inhalt, außer angekreuzt | ECHT: „the diagnostics file has no content of the project unless the box is ticked“; UI: Gruppe „the diagnostics file“ | erfüllt |
+| 7 | Ausgeblendetes Modul fehlt und kommt wieder | UI: „hide a module and bring everything back“; SF: „hide a module everywhere and bring it back“; ECHT: erster Test | erfüllt für Navigation, Reiter, Tabellen und Graph (Runde 1). Die Suche kommt mit AP11 |
+| 8 | Sicherungskopie anbieten, Projekt entfernen | UI: Gruppen „a backup“, „removing a project“; ECHT: „a project that does not open gets its backup back, and can go to the trash“ | erfüllt |
+| P9 | Bilder hell und dunkel, Maße | SF: 23 Bilder in `apps/desktop/dist/pictures/` (`projects-…`, `project-settings-…`, `settings-…`) | erfüllt |
+| P10 | Der ganze Weg an der gebauten Anwendung | ECHT: erster Test, mit eigenem Datenordner und zwei Neustarts | erfüllt |
+| P11 | Texte wörtlich nach 15.3 | `packages/texts/src/projects.test.ts` | erfüllt |
+| P12 | „Close without saving?“ | UI: Gruppe „leaving a project“; ECHT: „asks before changes are lost that cannot be written“; `apps/desktop/src/main/end-of-work.test.ts`, `shell.test.ts` | erfüllt, Beenden auch mit dem echten Dienst |
+| P13 | Tastatur und Fokus | SF: „a project is created, left, found and opened again“; UI: „works with the keyboard alone“ | erfüllt |
+| Punkt 12 | Nichts Getipptes geht verloren | UI: Gruppe „nothing typed is lost…“; SF: Gruppe „what is typed in a table while the project is closed“; ECHT: „takes along what is still being typed“ (Beenden, und Schließen des letzten Fensters unter Windows und Linux) | erfüllt |
+| Host | Befunde nach `projects.list` | `packages/host/src/external-changes.test.ts`: „tell that the findings are others, also if the list of projects had them written“ (vorher gescheitert) | erfüllt |
+
+**Gegenproben in Runde 0** (die Zahlen sind nicht belegt: Ausgaben habe ich nicht im Zweig abgelegt; der Prüf-Agent hat die meisten wiederholt; Code verändert, Test scheitert, Code zurück): ohne das Übernehmen vor dem Schließen scheitern 6 Tests; mit bloßem `blur` statt eines neuen Fokus 1 (Liste mit mehreren Werten); ohne Rückfrage 4; Band beim Neuladen gelöscht 1; Befunde nicht neu geholt 2.
+
+## 3. Prüfbefehle
+
+**Runde 1,** `pnpm test:app` und `pnpm check` auf `8a70f59`, die übrigen auf `ae8d774` (dazwischen nur eine Zeile in `projects-service.test.ts`). Last um 9 bei 4 Kernen.
+
+    $ pnpm check                    (alle acht Schritte ok)
+
+    $ pnpm test
+     Test Files  140 passed (140)
+          Tests  4744 passed (4744)
+    passed: 52, failed: 0
+
+    $ pnpm app:build                (ohne Fehler)
+    $ pnpm app:self-test            SELF-TEST-OK electron=45.8.2 platform=linux arch=x64 picture=yes
+
+    $ pnpm test:app
+     Test Files  16 passed (16)
+          Tests  190 passed (190)
+
+`pnpm test:app` war auf `ae8d774` einmal rot, mit einem Fehler in meinem Test zur Diagnosedatei: Er drückte `F10`, während der Dialog davor noch ausblendete; solange erreicht keine Taste das Fenster. Er wartet jetzt darauf; danach fünfmal grün mit acht rechnenden Prozessen daneben.
+
+**Runde 0,** ausgeführt auf Commit `812a239`. Auf dem Rechner arbeiteten andere Agenten mit (Last um 10 bei 4 Kernen).
+
+    $ pnpm check
+    ok     types (test) (33.0 s)
+    ok     lint (73.5 s)      (alle acht Schritte ok)
+
+    $ pnpm test
+     Test Files  128 passed (128)
+          Tests  4588 passed (4588)
+       Duration  239.21s
+    passed: 52, failed: 0
+
+    $ pnpm app:build                (ohne Fehler)
+
+    $ pnpm app:self-test
+    SELF-TEST-OK electron=45.8.2 platform=linux arch=x64 picture=yes window="… Projects Projects No projects yet …"
+
+    $ pnpm test:app                 (dritter Versuch, siehe unten)
+     Test Files  10 passed (10)
+          Tests  94 passed (94)
+
+**`pnpm test:app` war auf demselben Commit vorher zweimal rot,** beide Male nur `service.test.ts` („page.reload: net::ERR_ABORTED“ und „page.reload: Timeout“, danach ist die Anwendung weg). Das ist ein älterer Wettlauf, nicht dieses Paket: `connect` in dem Test lädt die Seite neu, während der Hauptprozess noch auf `loadURL` wartet; das bricht ab, und `start().catch(stop)` in `src/main/index.ts` beendet die Anwendung mit Code 2. Gemessen mit denselben Schritten, je 60 Starts unter Last: Basis `7de0494` 4 betroffen, `812a239` 3 betroffen; bei sofortigem Neuladen auf der Basis 8 von 8 (**nicht belegt**, Ausgaben nicht im Zweig; das sofortige Neuladen hat der Prüf-Agent mit 6 von 6 bestätigt). Der Test startet die Anwendung mehrmals, ein Lauf unter Last wird also öfter rot. Behoben in Runde 1 (S5 b).
+
+Ein voller `pnpm test` auf `4818446` war bei Last 18 rot, fünf Tests an ihrer Zeitgrenze oder als deren Folge. Zwei davon waren meine: Einer tippte 201 Zeichen einzeln und lief in den nächsten hinein. `812a239` behebt das; Zeitgrenzen vorhandener Tests habe ich nicht geändert.
+
+| Lauf bei GitHub | Commit | Linux | Windows | Mac |
+| --- | --- | --- | --- | --- |
+| 51050248674 | `7a68064` | rot | rot | rot |
+| 51052242143 | `4818446` | grün | grün | grün |
+| 51061070203 | `1a5c668` | grün | grün | kein Rechner |
+
+Rot war nur `app-name.test.ts`: Meine Tests schrieben den Namen der Anwendung aus. Der Lauf auf dem letzten Commit steht in der Abschlussmeldung.
+
+## 4. Was gebaut wurde
+
+| Ort | Inhalt |
+| --- | --- |
+| `packages/ui/src/projects/projects.ts` | `app.projects`: Liste, Öffnen, Anlegen, Einspielen, Entfernen, Diagnosedatei, und welcher Dialog offen ist (immer höchstens einer) |
+| `projects-page.tsx`, `project-settings-page.tsx`, `settings-page.tsx`, `start-page.tsx`, `dialogs.tsx`, `projects-root.tsx` | die Seiten, die Reiter ohne Projekt, die Dialoge, die Aktionen |
+| `packages/ui/src/state/leaving.ts` | der eine Weg aus einem Projekt: Eingabe übernehmen, auf Befehle warten, schreiben, wenn nötig fragen |
+| `packages/ui/src/state/session.ts` | `save`, `unanswered`, Grund von `session.reloaded`, Text beim gescheiterten Neuladen |
+| `packages/texts/src/projects.ts` | Texte der Liste, der Dialoge und der Einstellungen |
+| `apps/desktop/src/main/shell.ts`, `end-of-work.ts`, `src/shared/shell-messages.ts`, `src/renderer/shell.ts` | die Nachricht `end` |
+| `packages/host/src/host.ts` | die eine Stelle |
+
+**So endet die Anwendung.** Der Hauptprozess schickt `{ kind: 'end' }`. Das Fenster übernimmt, was getippt ist, lässt mit `session.save` schreiben und fragt, wenn das scheitert. Dann antwortet es `{ kind: 'end', isReady }`. Erst nach `true` lässt der Hauptprozess den Dienst schreiben und schließen wie bisher. Ein Hinweis, eine Antwort, kein Inhalt. Gibt es kein Fenster, hört die Seite noch nicht zu oder ist sie abgestürzt, fragt der Hauptprozess nicht. Hängt sie, wartet er höchstens 5 Sekunden (Runde 1, M1).
+
+## 5. Entscheidungen und Abgeleitetes
+
+**Anders als im Auftrag beschrieben:** Der Auftrag nennt `onStay`: erst schreiben, dann bei einem Fehler das Fenster fragen. Punkt 12 verlangt aber, dass das Fenster vor dem Schreiben gefragt wird. Deshalb fragt der Hauptprozess jetzt immer zuerst; `onStay` holt seit Runde 1 das Fenster nach vorn. Es bleibt bei einem Hinweis und einer Antwort.
+
+**Außerhalb der Dateiliste:** `apps/desktop/src/renderer/shell.ts` mit seinem Test. Abschnitt 4 nennt `main`, `shared` und `preload`; geprüft und weitergegeben wird die Nachricht auf der Seite des Fensters aber dort. Geändert ist nur das. `preload` blieb unverändert.
+
+**Texte, die in keinem Muster stehen** (nach 17.1):
+
+- „A damaged line is valid again and part of the project. Earlier steps can’t be undone. Review lists the lines that are still damaged.“ (Band nach `damaged-lines`; Runde 1)
+- „Can’t close “…”: ‹Grund›.“ (das neue Projekt ließ sich nach „Cancel“ beim Wechseln nicht wieder schließen; Runde 1)
+- „Can’t save the project: ‹Grund›.“ (nach „Try again“, wenn es wieder scheitert; das Band allein ändert sich ja nicht)
+- „Diagnostics file saved.“, „Loading…“, „Can’t restore the backup: there is no backup of this project yet.“
+- Nur vorgelesen: „Backups“, „What happens to the files“.
+
+**Was der Nutzer sieht und nirgends stand:**
+
+- In der Zeile eines Projekts, das nicht aufgeht, steht der Menü-Knopf links von „Restore backup“ und nur unter dem Zeiger oder in der gewählten Zeile. So sieht die Zeile in Ruhe aus wie die Skizze, und nichts verrutscht.
+- Ist die Liste leer, steht „Create project“ nur im leeren Zustand, nicht zusätzlich oben.
+- Doppelklick und `↵` versuchen auch ein Projekt noch einmal, das nicht aufging. Bei einem Projekt aus einer neueren Version erscheint dann der Dialog.
+- Das Kontextmenü einer Zeile hat dieselben Einträge wie der Menü-Knopf, darüber „Open“. „Restore backup“ ist aus, wenn es keine Sicherungskopie gibt.
+- „Open“ beim schon offenen Projekt führt in dessen Ansicht.
+- „Restore backup“ am Befund zum Wurzelelement schließt das Projekt, spielt ein und öffnet es wieder. In der Liste bleibt es bei der Ablehnung „the project is open“, wie 15.3 es sagt.
+- Leerzeichen vor und nach einem Projektnamen fallen weg, wie bei den Titeln in der Tabelle.
+- Steht irgendwo noch eine abgelehnte Eingabe, lässt sich das Projekt nicht schließen und die Anwendung nicht beenden, bis sie berichtigt oder mit `Esc` verworfen ist, oder bis er zweimal kurz nacheinander beendet (Runde 1). Das Feld bekommt den Fokus.
+- Bricht der Nutzer beim Wechseln ab, bleibt das alte Projekt offen, und das neue wird wieder geschlossen.
+
+**Technik:** Die Oberfläche darf `kernel` nicht einbinden (Importgrenzen). Die neun Phasen kommen deshalb aus der Reihenfolge von `phaseTexts`; ECHT vergleicht das Ergebnis mit `defaultPhaseIds`. `Shell.end` ist freiwillig, damit vorhandene Tests mit einer kleinen Schale weiter übersetzen.
+
+**Geänderte vorhandene Tests.** Sie hielten fest, dass etwas „bis AP7b“ fehlt oder aus ist:
+
+| Datei | Änderung |
+| --- | --- |
+| `packages/ui/src/window/window.test.tsx` | Sechs Tests: unter der oberen Leiste steht jetzt ein Reiter; fünf Aktionen gehen auch ohne Projekt; „Restore backup“, „Try again“, „Save diagnostics file“ und die drei Einträge am Projektnamen sind an. Dass `↵` bei ausgeschalteter Aktion das Objekt zeigt, wird weiter geprüft |
+| `apps/desktop/src/main/shell.test.ts`, `end-of-work.test.ts`, `src/shared/shell-messages.test.ts`, `src/renderer/shell.test.ts` | nur ergänzt; das nachgestellte Fenster kann jetzt Ereignisse auslösen |
+
+## 6. Abweichungen von docs/architecture/
+
+Keine. Die Nachricht `end` hat die Leitung in `04-code-aufbau.md`, Abschnitt 4, nachgetragen.
+
+## 7. Neue Abhängigkeiten
+
+Keine.
+
+## 8. Nicht geprüft
+
+- **Der Mac selbst.** Das Aufhalten des roten Knopfs und das Öffnen des Fensters nach einem gescheiterten Beenden sind nur mit nachgestelltem Electron geprüft. Am echten Mac sieht man nur den Lauf bei GitHub, und dort schließt kein Test nur das Fenster.
+- Das Hervorholen eines minimierten Fensters ebenfalls nur nachgestellt.
+- Wird das Fenster erst nach dem gescheiterten Beenden geöffnet, erscheint das Band mit dem nächsten Versuch des Dienstes, also nach höchstens 30 Sekunden; bis dahin steht die Liste der Projekte da.
+- **Der Anlass „Before the update to format version …“** nennt die neueste Version, weil `projects.list` die Version nicht liefert. Ab Formatversion 3 stimmt das für ältere Kopien nicht mehr; dann braucht der Aufruf die Angabe.
+- Papierkorb, Dateiverwalter und der Dialog für den Ort der Diagnosedatei sind in den Tests ersetzt; ihre Wirkung auf dem Rechner habe ich nicht gesehen.
+- „Already open in another window“ und der gescheiterte Papierkorb nur mit dem Ersatz-Dienst.
+- „Restore backup“ am Befund nur mit dem Ersatz-Dienst, über die Aktion.
+- Ein abgestürztes Fenster beim Beenden nur mit nachgestelltem Electron; der Prüf-Agent hat es an der gebauten Anwendung gesehen.
+- Mac und Windows nur über die Läufe bei GitHub; Bilder von dort habe ich nicht gesehen.
+- Vorleseprogramme mit eigenen Ohren.
+
+Nur am Schaufenster und in jsdom geprüft: alle Bilder und Maße, die Einstellungen der Anwendung, das Band nach `session.reloaded`, der Dialog zur neueren Version, das Wechseln mit Rückfrage. Alles andere aus Abschnitt 2 auch mit dem echten Dienst.
+
+## 9. Für die Nachbarn
+
+- **AP8, AP10: Regel für abgelehnte Eingaben (neu in Runde 1).** Solange ein abgelehnter Text dasteht und mit dem Feld verloren ginge, trägt das Eingabeelement oder ein Element darum `data-refused-input`. Nur daran erkennt der Rahmen beim Schließen und Beenden, dass er anhalten muss. `TextField` und `FieldInput` tun es von selbst, auch um einen anderen Editor für Markdown. Ein eigener Baustein, der ablehnt, setzt es selbst. `aria-invalid` hat damit nichts zu tun und darf auch an einem fehlerhaften gespeicherten Wert stehen. In Dialogen und Popovers wirkt das Merkmal nicht.
+- **Tests am Schaufenster:** `showcase.close()` beendet die Anwendung. Steht dann noch eine abgelehnte Eingabe oder die Rückfrage da, endet sie erst beim zweiten Mal; `close()` wartet dann bis zur Zeitgrenze. Vorher `Esc` oder „Cancel“.
+- **AP10:** `app.closeProject()` gibt jetzt `boolean` zurück. An `show` in `app.ts` ist nichts geändert.
+- **AP11:** Alle Aktionen des Menüs zu Projekten sind angemeldet, auch ohne Projekt: `project.new`, `project.switch`, `app.settings`, `help.save-diagnostics`, `go.projects`. Ein Dialog über Projekte öffnet mit `app.projects.show(…)`.
+- `session.save()` und `session.unanswered()` stehen allen Ansichten offen.
+- `apps/desktop/e2e/showcase/pages/real-window.ts` gibt es, „because no list to open a project from exists yet“. Die Liste gibt es jetzt; wer den Test zum Neustart der Tabelle anfasst, kann die Seite sparen.
+
+## 10. Stand
+
+- 11:30 `9d7eb89` Zweig angelegt, Bericht begonnen.
+- 11:43 `5ff2053` Liste, Dialoge, Einstellungen, Weg aus dem Projekt, Nachricht der Schale, Stelle im Dienst, mit Tests.
+- 11:51 `7a68064` Tests am Schaufenster und mit dem echten Dienst.
+- 12:01 `4818446` Name der Anwendung aus den Tests; Tests am Schaufenster zu Punkt 12. Lauf auf allen drei Systemen grün.
+- 12:13 `812a239` eigene Tests unabhängig von der Last.
+- 12:45 alle Prüfungen auf `812a239` sauber, Wettlauf in `service.test.ts` eingegrenzt. Als Nächstes: Prüfung durch einen anderen Agenten.
+- 13:50 `b265809` Runde 1: alle Befunde, jeder zuerst mit seinem Test; alle Prüfungen sauber (4599 und 95 Tests).
+- 13:58 `a3ec58d` Stufen-Zweig mit AP10 geholt.
+- 14:00 `ae8d774` Graph: Punkt 7 und abgelehnte Titel.
+- 14:16 `8a70f59` Test zur Diagnosedatei berichtigt; alle Prüfungen sauber. Als Nächstes: Nachprüfung.

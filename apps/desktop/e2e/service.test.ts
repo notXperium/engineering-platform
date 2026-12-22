@@ -57,6 +57,11 @@ async function connect(page: Page): Promise<ProtocolClient> {
     });
   }, servicePortMessage);
   await page.waitForLoadState();
+  // The page has loaded a moment before the main process knows. Loading it again
+  // in between would break off the start, and the application ends.
+  const isLoading = () =>
+    app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]?.webContents.isLoading());
+  while (await isLoading()) await new Promise((resolve) => setTimeout(resolve, 10));
   await page.reload();
   await page.evaluate(async () => {
     const here = globalThis as PortsInPage;

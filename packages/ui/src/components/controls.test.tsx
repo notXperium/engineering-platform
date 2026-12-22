@@ -163,8 +163,11 @@ describe('TextField (8.3)', () => {
     await user.keyboard('{Enter}');
     expect(onCommit).toHaveBeenCalledWith('');
     expect(input().value).toBe('');
+    // What stands there would be lost with the field (state/leaving.ts).
+    expect(input().dataset).toHaveProperty('refusedInput');
     await user.keyboard('{Escape}');
     expect(input().value).toBe('old');
+    expect(input().dataset).not.toHaveProperty('refusedInput');
   });
 
   it('cannot be changed while it is read-only or off, but read-only text can be reached', async () => {

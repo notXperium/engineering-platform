@@ -89,6 +89,8 @@ export function TextField(props: TextFieldProps) {
     disabled,
     'aria-label': hideLabel ? label : undefined,
     'aria-invalid': error !== undefined,
+    // It would be lost with the field (state/leaving.ts).
+    'data-refused-input': error !== undefined && shown !== value ? '' : undefined,
     'aria-describedby': error === undefined ? undefined : errorId,
     onChange: (event: { readonly target: { readonly value: string } }) => {
       isDiscarded.current = false;

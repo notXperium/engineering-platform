@@ -11,6 +11,8 @@ describe('from the window', () => {
     { kind: 'menu', items: { 'edit.undo': { enabled: true, detail: 'Rename element' } } },
     { kind: 'menu', items: { 'view.review': { enabled: true, checked: false } } },
     { kind: 'run', task: 'about' },
+    { kind: 'end', isReady: true },
+    { kind: 'end', isReady: false },
   ])('takes %j', (message) => {
     expect(readFromWindow(message)).toEqual(message);
   });
@@ -32,6 +34,9 @@ describe('from the window', () => {
     { kind: 'menu', items: { 'edit.undo': { enabled: 'yes' } } },
     { kind: 'menu', items: { '../x': { enabled: true } } },
     { kind: 'run', task: 'openFile' },
+    { kind: 'end' },
+    { kind: 'end', isReady: 'yes' },
+    { kind: 'end', isReady: true, project: 'Tangara' },
   ])('takes nothing else: %j', (message) => {
     expect(readFromWindow(message)).toBeUndefined();
   });
@@ -41,14 +46,18 @@ describe('to the window', () => {
   it.each([
     { kind: 'appearance', appearance },
     { kind: 'action', id: 'go.system' },
+    { kind: 'end' },
   ])('takes %j', (message) => {
     expect(readToWindow(message)).toEqual(message);
   });
 
-  it.each([undefined, { kind: 'action' }, { kind: 'action', id: 7 }, { kind: 'menu', items: {} }])(
-    'takes nothing else: %j',
-    (message) => {
-      expect(readToWindow(message)).toBeUndefined();
-    },
-  );
+  it.each([
+    undefined,
+    { kind: 'action' },
+    { kind: 'action', id: 7 },
+    { kind: 'menu', items: {} },
+    { kind: 'end', isReady: true },
+  ])('takes nothing else: %j', (message) => {
+    expect(readToWindow(message)).toBeUndefined();
+  });
 });
