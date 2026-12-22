@@ -153,3 +153,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 07:54 Entwürfe `ap08-auftrag.md` und `ap07b-auftrag.md`; Pakete für den Editor in `07-pakete.md`; Stufen-Zweig mit AP7a Runde 2 geprüft, sauber
 - 22.12. 08:19 AP10: Zwischenstand (`4817eae`, 3.912 Tests); darf eine Zeile in einem vorhandenen Test am Schaufenster ändern (Suche nicht mehr eindeutig)
 - 22.12. 08:21 AP9: Messtest steht (Linux laut Bau-Agent: Median 16,7 ms); Pull Request Nr. 13 mit `voll`
+- 22.12. 08:48 AP10: Messtest steht (Linux laut Bau-Agent: Median 16,7 ms bei 500 Kästen); Etikett `voll`
