@@ -1,12 +1,10 @@
 # Auftrag AP6b Dienst
 
-**Entwurf vom 22.12.2026.** Abschnitt 5 und die Basis werden ergänzt, sobald AP5 zusammengeführt ist. Erst dann startet der Bau-Agent.
-
 | | |
 | --- | --- |
 | Stufe | v0.1a |
 | Zweig, den du anlegst | `ap/v0.1a/06b-dienst` |
-| Basis | Zweig `stufe-v0.1a`, mit den zusammengeführten AP4, AP6a und AP5. Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
+| Basis | Zweig `stufe-v0.1a`, mit den zusammengeführten AP4 (`89c6a12`), AP6a (`340709c`) und AP5 (`b3abc11`). Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1a/ap06b-bericht.md` in deinem Zweig |
 | Runde | 0 (erster Auftrag) |
@@ -71,7 +69,22 @@ AP7a arbeitet zur selben Zeit in `packages/ui`, `packages/extension-api/src/ui`,
 
 ## 5. Was schon da ist
 
-Wird ergänzt, sobald AP5 zusammengeführt ist: der Port `ProjectStore` mit seinen Funktionen und Fehlerkennungen, `createProjectStore`, der Ersatz im Arbeitsspeicher, `createEngine` und die Liste der Module, `host.ts` aus AP1 und AP6a (beantwortet bisher nur `app.info`), `port-channel.ts` und `service-process.ts` in `apps/desktop`.
+Lies die Dateien selbst; hier steht, wo du anfängst.
+
+| Ort | Was |
+| --- | --- |
+| `packages/host/src/host.ts` | `createHost({ appVersion, os })` mit `serve(channel)`: prüft Anfragen mit `checkRequest` aus `protocol` und beantwortet bisher nur `app.info`. `HostOptions` wächst um den Speicher und die Zugänge |
+| `packages/host/src/modules.ts` | `moduleModels` und `moduleEngines`: die drei Module der Stufe in fester Reihenfolge, mit Tests (`modules.test.ts`, `sample-project.test.ts` baut das Beispielprojekt mit Befehlen auf) |
+| `@platform/core/engine` | `createEngine`, `kernelCommands`, die Typen `Change`, `ChangeSet`, `Origin`, `EnginePorts`; Undo und Redo je Schritt; `preview`. Einzelheiten im Bericht von AP3 |
+| `@platform/core/model` | Lesen und Schreiben der Dateien (`read-project.ts`, `write-project.ts`), Befunde, `projectViolations`, das wirksame Schema |
+| `@platform/core/ports` und `06-speicher.md`, Abschnitt 7 | der Port `ProjectStore` in seiner endgültigen Form: 14 Funktionen, keine wirft; `StoreResult`, `StoreProblem`, `OpenedProject`, `ProjectEntry`, `BackupEntry` |
+| `@platform/store` | `createProjectStore({ folder, format, clock })`, `currentFormat(schema, migrations?)` (das wirksame Schema kommt einmal beim Anlegen des Speichers herein), `dataFolder({ platform, env, home }, appName)` |
+| `@platform/testing` | `createMemoryStore({ disk?, clock?, format?, processes? })`: der echte Speicher auf einer Platte im Arbeitsspeicher; `MemoryDisk`, `interruptDisk`, `systemError` für Schreibfehler, Abbrüche und Änderungen von außen (Vorbild: `packages/store/src/write-failures.test.ts`); `fixedProcesses`; `loadSampleProject()`, `loadBrokenProject(name)`, `brokenProjectNames`; `createStandInService` mit `hold`, `failNext`, `revealed`; `CommandBench`; `textRefs` |
+| `@platform/protocol` | `methods`, `topics`, `checkRequest`, `checkServiceMessage`, `success`, `failure`, `unknownMethod`, die Formen. Die Regeln sind streng: Ein Feld zu viel lässt die ganze Nachricht scheitern |
+| `apps/desktop/src/service/index.ts`, `port-channel.ts` | der Einstieg des Hintergrundprozesses: bekommt je Fenster einen Port vom Hauptprozess und ruft `host.serve`. Hier dürfen `node:*` stehen |
+| `apps/desktop/src/main/service-process.ts` | startet den Hintergrundprozess und reicht Ports weiter. `apps/desktop/src/shared/connect-message.ts` (die erste Nachricht an den Dienst) darfst du ergänzen; die übrigen Dateien in `src/shared` gehören AP7a |
+
+Aus dem Vergleich von Speicher und Ersatz-Dienst (`ap05-bericht.md`, „Vergleich mit AP6a“): `problem` und `backupProblem` tragen im Speicher zusätzliche Felder (`file`, `system`, `cause`), die das Protokoll ablehnt; 31 von 35 Probeprojekten ergeben in beiden denselben Eintrag der Liste, die übrigen vier weichen im Ersatz-Dienst ab (Zählen beschädigter Zeilen, leere Titel). Gleiche den Ersatz-Dienst dort an den echten Speicher an.
 
 ## 6. Abnahmepunkte
 

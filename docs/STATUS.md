@@ -1,24 +1,24 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 22.12.2026, 04:47 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 22.12.2026, 04:48 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
 ## Kurz
 
-**5 von 14 Arbeitspaketen sind fertig.** Das Paket „Fenster“ ist seit dem 22.12. in zwei Teile geschnitten (Rahmen, Projekte), deshalb 14 statt 13. Du hast dem Plan am 21.12.2026 zugestimmt. Fundament, Datenmodell, Befehle, Module und Protokoll stehen. „Speicher“ ist geprüft und bestanden und holt nur noch den neuen Stand. Das Fenster (Teil a) wird gebaut.
+**6 von 14 Arbeitspaketen sind fertig.** Das Paket „Fenster“ ist seit dem 22.12. in zwei Teile geschnitten (Rahmen, Projekte), deshalb 14 statt 13. Du hast dem Plan am 21.12.2026 zugestimmt. Fundament, Datenmodell, Befehle, Module, Protokoll und Speicher stehen. Das Fenster (Teil a) und der Hintergrund-Dienst werden gebaut.
 
 | Arbeitspaket | In einem Satz | Stand |
 | --- | --- | --- |
 | AP1 Fundament | Das leere Gerüst, die automatischen Tests, der Bau der Testversion | **fertig** (21.12.) |
 | AP2 Kern: Modell | Das Datenmodell als Code | **fertig** (22.12.) |
 | AP3 Kern: Befehle | Jede Änderung als Befehl, mit Rückgängig | **fertig** (22.12.) |
-| AP5 Speicher | Das Projekt sicher auf der Platte | geprüft und bestanden, wird zusammengeführt |
+| AP5 Speicher | Das Projekt sicher auf der Platte | **fertig** (22.12.) |
 | AP4 Module | Elemente, Schnittstellen, Anforderungen, Notizen als Befehle | **fertig** (22.12.) |
 | AP6a Protokoll | Der Vertrag zwischen Fenster und Hintergrund | **fertig** (22.12.) |
 | AP7a Rahmen | Das Fenster mit seinen festen Zonen, Menü, Hell und Dunkel | wird gebaut |
 | AP7b Projekte | Die Liste der Projekte, „Projekt anlegen“, Einstellungen | wartet |
-| AP6b Dienst | Die Anwendung läuft ohne Fenster | Auftrag vorbereitet, wartet auf „Speicher“ |
+| AP6b Dienst | Die Anwendung läuft ohne Fenster | wird gebaut |
 | AP10 Systemgraph | Der Graph als Editor | wartet |
 | AP9 Tabellen | Tabellen und Strukturbaum | wartet |
 | AP8 Inspector | Angaben zum gewählten Objekt | wartet |
@@ -39,7 +39,10 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 ## Nächster Schritt
 
-1. **AP5 bereit zum Zusammenführen (22.12., 04:47 UTC):** letzter Commit `263139b` (Code `e2ce8f0`; enthält den Stufen-Zweig bis `dfc7117` mit AP4 und AP6a; seitdem im Stufen-Zweig nur Dokumente). Lauf 50973628560 von der Leitung abgefragt: Linux, Mac, Windows grün. Eingangskontrolle der Leitung auf `263139b`: `pnpm check` sauber (39,7 s), `pnpm test` sauber (3.266 Tests, dazu 24 und 52; 185,6 s unter Last), `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` sauber (10 Tests); gegen den Stufen-Zweig kommen nur Dateien des eigenen Bereichs, `packages/testing`, das Lockfile und die zwei Dateien unter `tools/checks/` aus L-16; Dateien von AP4 und AP6a unberührt. Der eine Commit nach der Nachprüfung (`e2ce8f0`, `lastOpened` nur als gültiger Zeitpunkt; von der Leitung erlaubt) ist vom Prüf-Agenten eigens geprüft: bestanden (Nachtrag in `ap05-pruefung.md`). Bau-Agent insgesamt 844.072 Tokens, Prüf-Agent 413.642. `06-speicher.md` (Abschnitt 7: endgültiger Port; Nachträge zu den Abschnitten 1 bis 6) und `01-datenschema.md`, Abschnitt 10 (Inhalt von `lock`), sind nachgetragen. **Jetzt zusammenführen;** danach Abschnitt 5 von `ap06b-auftrag.md` ergänzen und AP6b starten. Für AP6b aus dem letzten Bericht: `problem` und `backupProblem` tragen im Speicher zusätzliche Felder (`file`, `system`, `cause`); nur `code` und `message` weitergeben. Kleine Abweichungen des Ersatz-Dienstes (Zählen beschädigter Zeilen, leere Titel) stehen in `ap05-bericht.md`, „Vergleich mit AP6a“.
+1. **AP5 zusammengeführt (22.12., 04:47 UTC):** Merge-Commit `b3abc11`, hochgeladen. Prüfung des Stufen-Zweigs läuft im Prüfstand; danach Messwerte, `ap05-leitung.md`, Verbrauch. Dem Nutzer mit der Meldung nennen: L-15, L-16, L-26, L-27.
+   **AP6b startet (22.12., 04:48 UTC):** Auftrag `ap06b-auftrag.md` (fertig), ein Bau-Agent (Opus, `high`), Zweig `ap/v0.1a/06b-dienst`. Sobald der Zweig hochgeladen ist: Pull Request in `stufe-v0.1a` mit dem Etikett `voll` anlegen (der Dienst nutzt den Speicher auf echter Platte: von Anfang an auf allen drei Systemen). Besetzung: zwei Bau-Agenten (AP7a, AP6b). Die Dateien der beiden sind getrennt; gemeinsam berührt werden nur `apps/desktop/src/main/index.ts`, `packages/testing/src/index.ts` und das Lockfile. Wer als Zweiter fertig ist, holt den Stufen-Zweig.
+   **Als Nächstes für die Leitung:** Aufträge für AP8 (Inspector), AP9 (Tabellen) und AP7b (Projekte) vorbereiten; sie starten, sobald AP7a zusammengeführt ist. Für AP10 (Systemgraph) den Ausweichweg festlegen (L-4) und melden. Vor jedem dieser Aufträge den Bildschirm gegen `docs/design.md` prüfen (Entscheidung Nr. 87).
+   **AP5 bereit zum Zusammenführen (22.12., 04:47 UTC):** letzter Commit `263139b` (Code `e2ce8f0`; enthält den Stufen-Zweig bis `dfc7117` mit AP4 und AP6a; seitdem im Stufen-Zweig nur Dokumente). Lauf 50973628560 von der Leitung abgefragt: Linux, Mac, Windows grün. Eingangskontrolle der Leitung auf `263139b`: `pnpm check` sauber (39,7 s), `pnpm test` sauber (3.266 Tests, dazu 24 und 52; 185,6 s unter Last), `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` sauber (10 Tests); gegen den Stufen-Zweig kommen nur Dateien des eigenen Bereichs, `packages/testing`, das Lockfile und die zwei Dateien unter `tools/checks/` aus L-16; Dateien von AP4 und AP6a unberührt. Der eine Commit nach der Nachprüfung (`e2ce8f0`, `lastOpened` nur als gültiger Zeitpunkt; von der Leitung erlaubt) ist vom Prüf-Agenten eigens geprüft: bestanden (Nachtrag in `ap05-pruefung.md`). Bau-Agent insgesamt 844.072 Tokens, Prüf-Agent 413.642. `06-speicher.md` (Abschnitt 7: endgültiger Port; Nachträge zu den Abschnitten 1 bis 6) und `01-datenschema.md`, Abschnitt 10 (Inhalt von `lock`), sind nachgetragen. **Jetzt zusammenführen;** danach Abschnitt 5 von `ap06b-auftrag.md` ergänzen und AP6b starten. Für AP6b aus dem letzten Bericht: `problem` und `backupProblem` tragen im Speicher zusätzliche Felder (`file`, `system`, `cause`); nur `code` und `message` weitergeben. Kleine Abweichungen des Ersatz-Dienstes (Zählen beschädigter Zeilen, leere Titel) stehen in `ap05-bericht.md`, „Vergleich mit AP6a“.
    **Auftrag für AP6b liegt als Entwurf vor (22.12., 04:41 UTC):** `ap06b-auftrag.md`. Abschnitt 5 und die Basis ergänzen, sobald AP5 zusammengeführt ist; dann starten (Opus, `high`). Darin aus der Sammlung unten alle elf Punkte. Neu in der Architektur dafür: die Regel für beiseitegelegte Zeilen, die nach einem Befehl wieder gelten (`01-datenschema.md`, Abschnitt 3; L-26); `fflate` 0.8.4 für die Diagnosedatei (`07-pakete.md`); `app.saveDiagnostics` ohne Pfad (der Ort kommt aus einem Dialog des Systems, den `apps/desktop` für den Dienst öffnet; L-27). AP6b darf zwei Zeilen in `02-befehle.md`, Abschnitt 8, selbst ändern, weil ein Test Dokument und Code vergleicht.
    **AP6a zusammengeführt (22.12., 04:29 UTC):** Merge-Commit `340709c`, hochgeladen. Der Stufen-Zweig ist geprüft (04:35 UTC): `pnpm check` sauber, `pnpm test` sauber (2.915 Tests, dazu 24 und 52; 115,1 s unter Last), `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` sauber (10 Tests). Messwerte eingetragen, Aufzeichnungen in `ap06a-leitung.md`. Verbrauch bei GitHub im Dezember: 130 Läufe, Linux 200, Windows 142, macOS 170 Minuten, 13,16 US-Dollar zu Privatpreisen, berechnet 0. Dem Nutzer mit der Meldung nennen: L-20, L-22.
    **AP7a startet (22.12., 04:31 UTC):** Auftrag `ap07a-auftrag.md` (fertig, Basis der Stufen-Zweig mit AP4 und AP6a), ein Bau-Agent (Opus, `high`), Zweig `ap/v0.1a/07a-rahmen`. Sobald der Zweig hochgeladen ist: Pull Request in `stufe-v0.1a` mit dem Etikett `regeln` anlegen (ESLint-Regeln für React Hooks, Stilregeln und Schrift als Dateien, Test gegen feste Farben). Zugleich arbeitet der Bau-Agent von AP5 (holt den Stufen-Zweig mit AP6a). Besetzung: zwei Bau-Agenten.
@@ -95,9 +98,10 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | 3 | **zusammengeführt** am 22.12., 02:30 UTC (im Bau ab 00:26; eine Korrekturrunde). Einzelheiten: `docs/plan/v0.1a/ap03-leitung.md` | `ap/v0.1a/03-kern-befehle` | `941ab82` | Nr. 5, zusammengeführt | Bau: `afd71253241b95152`; Prüfung: `ae14bfaa282705554` | Bau: Opus 5.6, `xhigh`; Prüfung: Fable 5.2, `high` | 1 | 1 bis 7 und 9 erfüllt (8 entfällt) | `766c753` |
 | 4 | **zusammengeführt** am 22.12., 03:59 UTC (im Bau ab 02:34; eine Korrekturrunde) | `ap/v0.1a/04-module` | `e4606ac` | Nr. 7, zusammengeführt | Bau: `a95a628ef2f7c0bde`; Prüfung: `a12b4bbc36158ac59` | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 1 | alle sieben erfüllt | `89c6a12` |
 | 6a | **zusammengeführt** am 22.12., 04:29 UTC (im Bau ab 02:34; zwei Korrekturrunden) | `ap/v0.1a/06a-protokoll` | `3b34b26` | Nr. 8, zusammengeführt | Bau: `ab20544cfbe8d7d70`; Prüfung: `a7378dbf1a0db1188` | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 2 | A1 bis A3 erfüllt | `340709c` |
-| 5 | Nachprüfung der Runde 2 bestanden am 22.12., 04:28 UTC; holt den Stufen-Zweig mit AP6a (Runde 2: 04:00 bis 04:25 UTC; Runde 1: 01:41 bis 03:30 UTC; im Bau 00:26 bis 01:36 UTC) | `ap/v0.1a/05-speicher` | `a4dbd3a` (Code: `a4e62f3`) | Nr. 6, Etiketten `voll` und `regeln` | Bau: `abead08a72ca7ee5f`; Prüfung: `aeeef29ee9cfb7df8` | Bau: Opus 5.6, `xhigh`; Prüfung: Fable 5.2, `high` | 2 | alle zwölf erfüllt | – |
+| 5 | **zusammengeführt** am 22.12., 04:47 UTC (im Bau ab 00:26; zwei Korrekturrunden) | `ap/v0.1a/05-speicher` | `263139b` | Nr. 6, zusammengeführt | Bau: `abead08a72ca7ee5f`; Prüfung: `aeeef29ee9cfb7df8` | Bau: Opus 5.6, `xhigh`; Prüfung: Fable 5.2, `high` | 2 | alle zwölf erfüllt | `b3abc11` |
 | 7a | im Bau seit 22.12., 04:31 UTC | `ap/v0.1a/07a-rahmen` | – | Nr. 9, Etikett `regeln` (angelegt am 22.12., 04:42 UTC) | Bau: `a244b85ed74da8496` | Bau: Opus, `high` | 0 | – | – |
-| 6b, 7b, 8 bis 12 | geplant | – | – | – | – | – | – | – | – |
+| 6b | im Bau seit 22.12., 04:48 UTC | `ap/v0.1a/06b-dienst` | – | wird angelegt, sobald der Zweig hochgeladen ist (Etikett `voll`) | Bau: wird nachgetragen | Bau: Opus, `high` | 0 | – | – |
+| 7b, 8 bis 12 | geplant | – | – | – | – | – | – | – | – |
 
 ## Skizzen
 
