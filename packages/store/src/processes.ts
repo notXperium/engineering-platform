@@ -38,6 +38,9 @@ export const systemProcesses: Processes = {
   },
 };
 
+/** The state of a process that has ended while the one that started it takes no notice. */
+const ENDED = 'Z';
+
 const run = promisify(execFile);
 /** PowerShell can take seconds the first time after the computer was started. */
 const limits = { timeout: 20_000, windowsHide: true };
@@ -45,8 +48,9 @@ const limits = { timeout: 20_000, windowsHide: true };
 async function askSystem(number: number): Promise<number | 'unknown' | undefined> {
   if (process.platform === 'linux') return askLinux(number);
   if (process.platform !== 'win32') {
-    const { stdout } = await run('/bin/ps', ['-o', 'etime=', '-p', String(number)], limits);
-    return startFromAge(stdout.trim());
+    const { stdout } = await run('/bin/ps', ['-o', 'stat=,etime=', '-p', String(number)], limits);
+    const [state = '', age = ''] = stdout.trim().split(/\s+/);
+    return state.startsWith(ENDED) ? undefined : startFromAge(age);
   }
   const powerShell = path.join(
     process.env['SystemRoot'] ?? 'C:\\Windows',
@@ -64,7 +68,7 @@ async function askLinux(number: number): Promise<number | 'unknown' | undefined>
   const uptime = Number.parseFloat(await readFile('/proc/uptime', 'utf8'));
   // The name in brackets can hold spaces and brackets; the state follows it.
   const fields = stat.slice(stat.lastIndexOf(')') + 2).split(' ');
-  if (fields[0] === 'Z') return undefined; // It has ended, but nobody has taken notice.
+  if (fields[0] === ENDED) return undefined;
   const secondsAfterBoot = Number(fields[19]) / 100;
   return known(Date.now() - (uptime - secondsAfterBoot) * 1000);
 }

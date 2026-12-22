@@ -3,7 +3,7 @@
 // whose process has ended is taken over.
 
 import path from 'node:path';
-import { makeFolders, type Disk, type Pause } from './disk.ts';
+import { makeFolders, systemCode, type Disk, type Pause } from './disk.ts';
 import { jsonFile, parseRecord } from './json.ts';
 import type { Processes } from './processes.ts';
 
@@ -92,7 +92,12 @@ async function removeAbandoned(
   if (await isHeld(context, found)) return false;
   // Another process can find the same abandoned lock at the same moment and
   // have its own in place by now. Moving the file shows which one it was.
-  await disk.rename(file, aside);
+  try {
+    await disk.rename(file, aside);
+  } catch (error) {
+    if (systemCode(error) === 'ENOENT') return true;
+    throw error;
+  }
   const moved = await disk.read(aside);
   if (moved && isSame(moved, found)) {
     await disk.remove(aside);

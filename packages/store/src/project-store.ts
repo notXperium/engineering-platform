@@ -15,7 +15,14 @@ import type {
   Unsubscribe,
 } from '@platform/core/ports';
 import { findState, settle, writeFiles } from './atomic-write.ts';
-import { listBackups, makeBackup, readBackup, UNFINISHED, writeNewFolder } from './backups.ts';
+import {
+  findBackups,
+  listBackups,
+  makeBackup,
+  readBackup,
+  UNFINISHED,
+  writeNewFolder,
+} from './backups.ts';
 import { contentOf, type Content } from './content.ts';
 import { patientDisk, replaceFile, type Disk, type Pause } from './disk.ts';
 import type { ProjectFormat } from './format.ts';
@@ -219,7 +226,10 @@ class DiskStore implements ProjectStore {
   ): Promise<StoreResult<T>> {
     return asResult(async () => {
       const session = this.#sessions.get(handle) ?? refuse('project-not-open');
-      return session.queue.run(() => action(session));
+      return session.queue.run(() =>
+        // By now it can have been closed.
+        this.#sessions.has(handle) ? action(session) : refuse('project-not-open'),
+      );
     });
   }
 
@@ -254,7 +264,7 @@ class DiskStore implements ProjectStore {
     return asResult(async () => {
       const { root } = await this.#find(projectId);
       const backups = this.#backupsOf(projectId);
-      const known = await listBackups(this.#disk, backups);
+      const known = await findBackups(this.#disk, backups);
       if (!known.some(({ id }) => id === backupId)) refuse('unknown-backup');
       const lock = await this.#lock(root);
       try {

@@ -1,12 +1,15 @@
 // The disk refuses a step, and the application goes on.
 
 import path from 'node:path';
-import { dataFilePath } from '@platform/core/model';
+import { dataFilePath, type ProjectFiles } from '@platform/core/model';
 import type { ProjectHandle, ProjectStore } from '@platform/core/ports';
 import {
   createFixedClock,
+  fixedId,
   fixedProcesses,
+  interruptDisk,
   loadEdgeCases,
+  loadSampleProject,
   MemoryDisk,
   memoryFolder,
   referenceSchema,
@@ -62,13 +65,17 @@ let store: ProjectStore;
 let handle: ProjectHandle;
 let pauses: number[];
 
-function startStore(from: Disk, process: number): ProjectStore {
+function startStore(
+  from: Disk,
+  process: number,
+  others: Readonly<Record<number, number>> = {},
+): ProjectStore {
   return createProjectStore({
     folder: memoryFolder,
     format: currentFormat(referenceSchema),
     clock: createFixedClock(),
     disk: from,
-    processes: fixedProcesses(process),
+    processes: fixedProcesses(process, others),
     pause: (milliseconds) => {
       pauses.push(milliseconds);
       return Promise.resolve();
@@ -172,6 +179,40 @@ describe('a file that another program holds', () => {
     disk.refuse = (step) => (step === 'rename links.jsonl.next' ? 'EIO' : undefined);
     expect(problemOf(await store.write(handle, changed))).toBe('disk-failed');
     expect(pauses).toEqual([]);
+  });
+});
+
+describe('a project that could not be created', () => {
+  const unfinished = async (): Promise<string[]> => {
+    const folders = await disk.list(path.join(memoryFolder, 'projects'));
+    return folders.map(({ name }) => name).filter((name) => name.startsWith('.unfinished'));
+  };
+  const sample = loadSampleProject();
+  const withId = (number: number): ProjectFiles => ({
+    ...sample,
+    'project.json':
+      sample['project.json']?.replace('01MA81NE40G4WXZ92EXJWH1MN5', fixedId(number)) ?? '',
+  });
+
+  it('leaves nothing behind, and can be created later', async () => {
+    disk.refuse = (step) => (step === 'force links.jsonl' ? 'ENOSPC' : undefined);
+    expect(problemOf(await store.create({ files: sample }))).toBe('disk-failed');
+    expect(await unfinished()).toEqual([]);
+    expect(await store.list()).toHaveLength(1);
+    disk.refuse = () => undefined;
+    valueOf(await store.create({ files: sample }));
+  });
+
+  it('is cleared away with the next one if the application has ended', async () => {
+    const interrupted = interruptDisk(disk, { step: 12, when: 'after' });
+    await expect(startStore(interrupted, 3).create({ files: sample })).rejects.toThrow();
+    expect(await unfinished()).toHaveLength(1);
+    // While the other application is still at it, nobody touches its folder.
+    const whileRunning = startStore(disk, 4, { 3: 0 });
+    valueOf(await whileRunning.create({ files: withId(500) }));
+    expect(await unfinished()).toHaveLength(1);
+    valueOf(await startStore(disk, 5).create({ files: withId(501) }));
+    expect(await unfinished()).toEqual([]);
   });
 });
 

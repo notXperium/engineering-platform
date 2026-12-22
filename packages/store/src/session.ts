@@ -78,7 +78,6 @@ export class Session {
   /** Reads all files. An older format is brought up to date first. */
   async load(): Promise<LoadedProject> {
     const { disk, root, format } = this.#options;
-    await this.#settle();
     await settle(disk, root);
     const { files, known } = await this.#readFiles();
     let current: ProjectFiles = files;
@@ -90,6 +89,7 @@ export class Session {
     const { graph, findings, rootReplacement } = result;
     this.#known = known;
     this.#unknownFiles = new Set(graph.notes.unknownFiles.map(dataFilePath));
+    this.#unfinished = undefined;
     this.#isChangeReported = false;
     return { files: current, graph, findings, ...(rootReplacement && { rootReplacement }) };
   }

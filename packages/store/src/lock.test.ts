@@ -11,6 +11,7 @@ import {
   referenceSchema,
 } from '@platform/testing';
 import { problemOf, valueOf } from '@platform/testing/store-contract';
+import { describeOn } from '@platform/testing/systems';
 import { temporaryFolders } from '@platform/testing/temporary-folder';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createProjectStore, currentFormat } from './index.ts';
@@ -74,6 +75,21 @@ describe('the processes of the system', LONG, () => {
   it('tell the start of this process like the process itself', async () => {
     const start = Number(await systemProcesses.startOf(systemProcesses.own));
     expect(Math.abs(start - systemProcesses.ownStart)).toBeLessThan(10_000);
+  });
+});
+
+describeOn(['linux', 'darwin'], 'a process that nobody has taken notice of', () => {
+  it('counts as ended', async () => {
+    // The shell starts a process that ends at once, and becomes a program that never asks for it.
+    const shell = spawn('/bin/sh', ['-c', '/bin/sleep 0 & echo $!; exec /bin/sleep 60'], {
+      stdio: ['ignore', 'pipe', 'inherit'],
+    });
+    children.push(shell);
+    const [output] = (await once(shell.stdout, 'data')) as [Buffer];
+    const ended = Number(output.toString());
+    await expect.poll(() => systemProcesses.startOf(ended)).toBeUndefined();
+    // It still has its number, so asking for that alone would not do.
+    expect(process.kill(ended, 0)).toBe(true);
   });
 });
 
@@ -165,6 +181,18 @@ describe('the lock of a project, with every kind of process', () => {
     expect(held).toMatchObject({ process: 79 });
     const beside = await disk.list(path.dirname(lockFile));
     expect(beside.map(({ name }) => name).sort()).toEqual(['lock', 'state.json']);
+  });
+
+  it('is taken if somebody else has just cleared the abandoned one away', async () => {
+    await putLock({ process: 77, started: 0, number: 1 });
+    const slow: Processes = {
+      ...fixedProcesses(78),
+      startOf: async () => {
+        await disk.remove(lockFile);
+        return undefined;
+      },
+    };
+    expect(await openAs(slow)).toBe('open');
   });
 
   it('leaves the lock of somebody else alone when a project is closed', async () => {

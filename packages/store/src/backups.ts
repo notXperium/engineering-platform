@@ -27,7 +27,7 @@ interface Backup extends Omit<BackupEntry, 'objectCount'> {
 }
 
 /** The newest one first. "folder" holds the backups of one project. */
-async function findBackups(disk: Disk, folder: string): Promise<Backup[]> {
+export async function findBackups(disk: Disk, folder: string): Promise<Backup[]> {
   const entries = await disk.list(folder);
   return entries
     .flatMap(({ name, isFolder }) => (isFolder ? (parseName(name) ?? []) : []))
@@ -64,8 +64,8 @@ export async function makeBackup(
   folder: string,
   { reason, now }: { readonly reason: BackupReason; readonly now: string },
 ): Promise<string> {
-  const [newest] = await findBackups(disk, folder);
-  const number = newest?.time === now ? newest.number + 1 : 1;
+  const sameSecond = (await findBackups(disk, folder)).filter(({ time }) => time === now);
+  const number = (sameSecond[0]?.number ?? 0) + 1;
   const id = `${now.replaceAll(':', '-')}-${reason}${number > 1 ? `-${number}` : ''}`;
 
   const contents = await readBackup(disk, root);

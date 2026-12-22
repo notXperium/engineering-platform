@@ -390,6 +390,15 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
           '2026-03-01T08-00-00Z-migration-2',
           '2026-03-01T08-00-00Z-daily',
         ]);
+        // Also if the clock has been set back in between.
+        clock.set('2026-03-02T08:00:00Z');
+        valueOf(await store.checkpoint(handle, 'migration'));
+        clock.set('2026-03-01T08:00:00Z');
+        valueOf(await store.checkpoint(handle, 'daily'));
+        expect((await onlyEntry()).backups.map(({ id }) => id).slice(0, 2)).toEqual([
+          '2026-03-02T08-00-00Z-migration',
+          '2026-03-01T08-00-00Z-daily-4',
+        ]);
       });
 
       it('makes a daily copy the first time on a day, and keeps the last 14', async () => {
@@ -543,6 +552,19 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
         const blocked = await place.start({ clock, processes: while4711Runs }).open(id);
         expect(problemOf(blocked)).toBe('project-in-use');
         valueOf(await place.start({ clock, processes: fixedProcesses(4712) }).open(id));
+      });
+
+      it('is not written to any more once it is being closed', async () => {
+        const { handle } = await addAndOpen();
+        const before = store.write(handle, { [notes]: undefined });
+        const closing = store.close(handle);
+        const after = store.write(handle, { [links]: undefined });
+        valueOf(await before);
+        await closing;
+        expect(problemOf(await after)).toBe('project-not-open');
+        const { files } = valueOf(await store.open(handle.projectId));
+        expect(files).not.toHaveProperty([notes]);
+        expect(files).toHaveProperty([links]);
       });
 
       it('cannot be used any more after it was closed', async () => {

@@ -2,8 +2,14 @@
 
 import * as fs from 'node:fs/promises';
 import { systemCode, type Disk } from './disk.ts';
+import { limitTo } from './limit.ts';
 
 const missingCodes: ReadonlySet<string | undefined> = new Set(['ENOENT', 'ENOTDIR']);
+
+/** The list of projects reads thousands of files, and a Mac lets a program open only 256. */
+const limited = limitTo(32);
+/** Some file systems, such as those of memory sticks, cannot force a folder to the disk. */
+const cannotForceCodes: ReadonlySet<string | undefined> = new Set(['EINVAL', 'ENOTSUP', 'EISDIR']);
 
 async function unlessMissing<T>(action: Promise<T>): Promise<T | undefined> {
   try {
@@ -34,7 +40,7 @@ async function sync(path: string, flags: string): Promise<void> {
 }
 
 export const nodeDisk: Disk = {
-  read: (file) => unlessMissing(fs.readFile(file)),
+  read: (file) => limited(() => unlessMissing(fs.readFile(file))),
 
   async stamp(file) {
     const stat = await unlessMissing(fs.stat(file, { bigint: true }));
@@ -60,7 +66,14 @@ export const nodeDisk: Disk = {
 
   // On a Mac, Node asks for F_FULLFSYNC here, which also empties the memory of the drive.
   syncFile: (file) => sync(file, 'r+'),
-  // Windows forces a folder to the disk only for those who may write to it.
-  // Linux and macOS open a folder only for reading.
-  syncFolder: (folder) => sync(folder, process.platform === 'win32' ? 'r+' : 'r'),
+  async syncFolder(folder) {
+    try {
+      // Windows forces a folder to the disk only for those who may write to it.
+      // Linux and macOS open a folder only for reading.
+      await sync(folder, process.platform === 'win32' ? 'r+' : 'r');
+    } catch (error) {
+      // Nothing better can be done there, and the files themselves are safe.
+      if (!cannotForceCodes.has(systemCode(error))) throw error;
+    }
+  },
 };

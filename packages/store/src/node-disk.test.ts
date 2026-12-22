@@ -68,6 +68,15 @@ describe('the disk of this computer', () => {
   });
 });
 
+describeOn(['linux'], 'a file system that cannot force a folder to the disk', () => {
+  it('is used all the same', async () => {
+    const folder = await open('/proc', 'r');
+    await expect(folder.sync()).rejects.toThrow('EINVAL');
+    await folder.close();
+    await nodeDisk.syncFolder('/proc');
+  });
+});
+
 // Elsewhere a program cannot keep others from renaming a file.
 describeOn(['win32'], 'a file that another program holds for itself', () => {
   /** What libuv calls UV_FS_O_EXLOCK: nobody else may open, rename or delete the file. */
