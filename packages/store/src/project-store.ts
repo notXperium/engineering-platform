@@ -64,8 +64,8 @@ const realPause: Pause = (milliseconds) =>
   });
 
 /** The names of the backups hold the time to the second, in UTC. Not every clock tells it so. */
-function inSeconds(clock: Clock): Clock {
-  return { now: () => new Date(clock.now()).toISOString().replace(/\.\d+Z$/, 'Z') };
+function inSeconds(time: string): string {
+  return new Date(time).toISOString().replace(/\.\d+Z$/, 'Z');
 }
 
 class DiskStore implements ProjectStore {
@@ -80,7 +80,7 @@ class DiskStore implements ProjectStore {
 
   constructor(options: StoreOptions) {
     const { disk = nodeDisk, processes = systemProcesses, pause = realPause } = options;
-    this.#options = { ...options, clock: inSeconds(options.clock) };
+    this.#options = { ...options, clock: { now: () => inSeconds(options.clock.now()) } };
     this.#disk = patientDisk(disk, pause);
     this.#folder = path.resolve(options.folder);
     this.#folders = {
@@ -125,7 +125,9 @@ class DiskStore implements ProjectStore {
   async #lastOpened(root: string): Promise<string | undefined> {
     const state = parseRecord(await this.#disk.read(path.join(root, LOCAL_FOLDER, STATE_FILE)));
     const time = state['lastOpened'];
-    return typeof time === 'string' ? time : undefined;
+    // Anybody can change the file, and whoever gets the list relies on a time. For what is no
+    // time at all, inSeconds throws, and the list leaves it out as well.
+    return typeof time === 'string' && inSeconds(time) === time ? time : undefined;
   }
 
   #findProjects(): Promise<FoundProject[]> {

@@ -170,6 +170,23 @@ export function describeStoreContract(
         ]);
       });
 
+      it.each([
+        '{"lastOpened":"yesterday"}',
+        '{"lastOpened":"2026-02-30T08:00:00Z"}',
+        '{"lastOpened":"2026-03-01"}',
+        '{"lastOpened":""}',
+        '{"lastOpened":5}',
+        '{"lastOpened":',
+      ])('leaves out when a project was opened if state.json says: %s', async (text) => {
+        const { store, addAndOpen, onlyEntry, change } = await begin();
+        const { handle } = await addAndOpen();
+        await store.close(handle);
+        const { lastOpened, ...others } = await onlyEntry();
+        expect(lastOpened).toBe('2026-03-01T08:00:00Z');
+        await change('local/state.json', text);
+        expect(await onlyEntry()).toEqual(others);
+      });
+
       it('writes nothing for the list', async () => {
         const { place, store, add } = await begin();
         await add();
