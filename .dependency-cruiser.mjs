@@ -34,6 +34,8 @@ const modules = '^packages/(modules|integrations)/([^/]+)/src/';
 const own = '^packages/$1/$2/src/';
 
 const extensionApi = '^packages/extension-api/src/';
+/** The entries of extension-api that run in the window. */
+const windowEntries = `${extensionApi}(model|ui)/`;
 const protocol = '^packages/protocol/src/';
 const store = '^packages/store/src/';
 const texts = '^packages/texts/src/';
@@ -157,6 +159,20 @@ forbidden.push(
     severity: 'error',
     from: { path: extensionApi, pathNot: `${extensionApi}ui/` },
     to: { path: react },
+  },
+  {
+    name: 'extension-api-for-the-window-uses-only-core-model',
+    comment: 'The window loads these two entries, so nothing in them may lead to "core/engine".',
+    severity: 'error',
+    from: { path: windowEntries, pathNot: testFile },
+    to: { pathNot: [windowEntries, coreModel, react] },
+  },
+  {
+    name: 'window-loads-only-its-entries-of-extension-api',
+    comment: 'The entry "engine" would bring "core/engine" along.',
+    severity: 'error',
+    from: { path: [`${modules}(model|ui)/`, ui, '^apps/desktop/src/(renderer|shared)/'] },
+    to: { path: extensionApi, pathNot: windowEntries },
   },
   {
     name: 'packages-have-no-files-outside-their-areas',

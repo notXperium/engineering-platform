@@ -332,6 +332,10 @@ importers:
       '@platform/ui':
         specifier: workspace:*
         version: link:../../ui
+    devDependencies:
+      '@platform/testing':
+        specifier: workspace:*
+        version: link:../../testing
 
   packages/modules/kernel:
     dependencies:
@@ -347,6 +351,10 @@ importers:
       '@platform/ui':
         specifier: workspace:*
         version: link:../../ui
+    devDependencies:
+      '@platform/testing':
+        specifier: workspace:*
+        version: link:../../testing
 
   packages/modules/requirements:
     dependencies:
@@ -362,6 +370,10 @@ importers:
       '@platform/ui':
         specifier: workspace:*
         version: link:../../ui
+    devDependencies:
+      '@platform/testing':
+        specifier: workspace:*
+        version: link:../../testing
 
   packages/protocol:
     dependencies:
@@ -390,7 +402,11 @@ importers:
         specifier: workspace:*
         version: link:../../tools/handmodell-check
 
-  packages/texts: {}
+  packages/texts:
+    devDependencies:
+      '@platform/testing':
+        specifier: workspace:*
+        version: link:../testing
 
   packages/ui:
     dependencies:
