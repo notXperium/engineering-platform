@@ -31,3 +31,4 @@ Alle Testdateien liegen in `packages/core/src/engine/`. Die Spalte „Test“ ne
 ## 10. Stand
 
 - 22.12., 00:35 Berichtsdatei angelegt, Gelesenes ausgewertet; als Nächstes Transaktion, Prüfung in Stufe 3, Änderungssatz
+- 00:48 Transaktion, drei Prüfstufen, Änderungssatz, Undo und Redo je Feld, `batch`, `preview`, alle zehn Befehle, mit Tests je Befehl und Undo/Redo bytegleich. Als Nächstes: Tests zu Stufe 3, zu fremden Änderungen, Eigenschaftstests, Messung
