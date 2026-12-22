@@ -22,6 +22,10 @@ import { _electron, type ElectronApplication, type Page } from 'playwright';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { launchArguments, packagedApp } from '../scripts/packaged-app.ts';
 
+/** Waits like the other steps do. By itself, `expect.poll` gives up after one second. */
+const poll = <T>(read: () => T, options?: { readonly timeout: number }) =>
+  expect.poll(read, { timeout: 20_000, ...options });
+
 let userData: string;
 let app: ElectronApplication | undefined;
 let page: Page;
@@ -52,7 +56,7 @@ const quit = () =>
   });
 const ended = async () => {
   const child = running().process();
-  await expect.poll(() => child.exitCode ?? child.signalCode, { timeout: 30_000 }).not.toBeNull();
+  await poll(() => child.exitCode ?? child.signalCode, { timeout: 30_000 }).not.toBeNull();
   app = undefined;
 };
 
@@ -127,9 +131,9 @@ it('a project is created, closed, found again after a new start, renamed, and a 
   await page.keyboard.press('Enter');
   await button('Music player').waitFor();
   await page.getByRole('switch', { name: 'Requirements' }).click();
-  await expect
-    .poll(() => page.getByRole('navigation').getByRole('button', { name: 'Engineering' }).count())
-    .toBe(0);
+  await poll(() =>
+    page.getByRole('navigation').getByRole('button', { name: 'Engineering' }).count(),
+  ).toBe(0);
   await quit();
   await ended();
   expect(readProject()).toMatchObject({
@@ -192,9 +196,10 @@ it('a project that does not open gets its backup back, and can go to the trash',
   await question.getByRole('button', { name: 'Remove project' }).click();
   await question.waitFor({ state: 'hidden' });
   const folder = path.dirname(projectFolder());
-  await expect
-    .poll(() => running().evaluate(() => (globalThis as { places?: string[] }).places))
-    .toEqual([folder, folder]);
+  await poll(() => running().evaluate(() => (globalThis as { places?: string[] }).places)).toEqual([
+    folder,
+    folder,
+  ]);
 
   // Only taken off the list, the files stay.
   await fromRow('Player', 'Remove project');
@@ -232,7 +237,7 @@ it('the diagnostics file has no content of the project unless the box is ticked'
     await form.getByRole('button', { name: 'Save diagnostics file' }).click();
     const saved = toast('Diagnostics file saved.');
     await saved.waitFor();
-    await expect.poll(() => existsSync(place)).toBe(true);
+    await poll(() => existsSync(place)).toBe(true);
     await saved.getByRole('button').click();
     await saved.waitFor({ state: 'hidden' });
     const files = unzipSync(readFileSync(place));
@@ -384,8 +389,8 @@ describe('the end of the application', () => {
     // "Try again", once the file is whole.
     writeFileSync(projectFile(), whole);
     await banner.getByRole('button', { name: 'Try again' }).click();
-    await expect.poll(() => banner.filter({ hasText: 'JSON' }).count()).toBe(0);
-    await expect.poll(() => readProject().title).toBe('Not on the disk');
+    await poll(() => banner.filter({ hasText: 'JSON' }).count()).toBe(0);
+    await poll(() => readProject().title).toBe('Not on the disk');
 
     // Given up: the application ends, and the file is as the other program left it.
     writeFileSync(projectFile(), '{ damaged once more');

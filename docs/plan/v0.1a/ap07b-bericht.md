@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/07b-projekte` |
-| Geprüfter Commit | `bfd0170`; danach nur eine Zeile in `projects-service.test.ts` und dieser Bericht |
+| Geprüfter Commit | `bfd0170`; danach nur die zwei Testdateien `e2e/projects-service.test.ts` und `e2e/projects.test.ts` (Wartezeiten) und dieser Bericht |
 | Basis | `stufe-v0.1a` bei `7de0494`; für Runde 1 `stufe-v0.1a` bei `0bc5884` (nur Dokumente) und bei `422f581` (mit AP10) hereingeholt, für Runde 2 bei `79caebd`, ohne Konflikt |
 | Runde | 2 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
@@ -256,3 +256,5 @@ Nur am Schaufenster und in jsdom geprüft: alle Bilder und Maße, die Einstellun
 - 14:16 `8a70f59` Test zur Diagnosedatei berichtigt; alle Prüfungen sauber. Als Nächstes: Nachprüfung.
 - 15:43 `bfd0170` Runde 2: N1 bis N3, jeder zuerst mit seinem Test. Als Nächstes: Nachprüfung.
 - 16:40 Lauf 51103841244 auf `9bd1f40`: Windows grün, Mac ohne Rechner, Linux rot an einem Wettlauf in meinem Test („a project that does not open gets its backup back…“). Er öffnete das Menü einer Zeile noch im Reiter „Projects“ des Projekts, das gerade zuging. Am Schaufenster nachgestellt, indem `projects.close` aufgehalten wird; der Test wartet jetzt, bis das Projekt zu ist. An der Anwendung ist nichts geändert.
+- 16:50 Beim Wiederholen unter Last war einmal von sechs Runden „a project is created, closed, found again…“ rot. Die Ausgabe habe ich dabei nicht aufgehoben, und in 36 weiteren Runden kam es nicht wieder; **die Ursache ist also nicht belegt.** Meine Vermutung ist `expect.poll`, das von Haus aus nur eine Sekunde wartet. In meinen zwei Dateien wartet es jetzt 20 Sekunden wie die übrigen Schritte; danach acht Runden unter Last grün.
+- Lauf 51109003943 auf `4bdea63`: Linux grün, Mac ohne Rechner, Windows rot an `e2e/showcase.test.ts`, „has the menu of the application behind a button…“ (AP7a), mit derselben Grenze von einer Sekunde. Die Datei gehört nicht zu diesem Paket; Vorschlag: dort dieselbe Wartezeit, oder einmal für alle in `tools/checks/app-tests.config.ts` (geschützt).
