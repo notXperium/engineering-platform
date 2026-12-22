@@ -3,10 +3,24 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/06b-dienst` |
-| Geprüfter Commit | `3829bfa`, mit AP7a zusammengeführt (danach nur dieser Bericht). Runde 0: `bd26b77` |
-| Basis | `stufe-v0.1a` bei `2672a86`; zusammengeführt bis `10238e6`, mit AP7a |
-| Runde | 1 |
+| Geprüfter Commit | `c98cb89` (danach nur dieser Bericht). Runde 1: `3829bfa`, Runde 0: `bd26b77` |
+| Basis | `stufe-v0.1a` bei `2672a86`; zusammengeführt mit AP7a samt dessen Runde 2 (`49c5886`), zuletzt in `c98cb89` |
+| Runde | 2 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`), Denkstufe laut Auftrag `high` |
+
+## Runde 2
+
+Grundlage: Nachtrag in `ap06b-pruefung.md` und `ap06b-auftrag.md`, „Korrektur, Runde 2“. Das Holen des Stufen-Zweigs ergab keinen Konflikt.
+
+| Befund | Geändert | Beleg |
+| --- | --- | --- |
+| N1 `readBack` wirft | gibt `{ ok: false, problem }` zurück. Nach einem Befehl antwortet der Dienst dann wie bisher mit `internal`, und nichts ändert sich. Beim Neuladen bleibt der Stand unberührt; `session.saveFailed` nennt den Grund, und der Dienst versucht es wieder | `packages/core/src/model/read-back.test.ts` (6 Tests, vorher alle rot) |
+| N1 Tests im eigenen Paket | `snapshotOf`, `changedEvent`, `asJson` | `packages/protocol/src/model-messages.test.ts`. K5 und P1 des Prüf-Agenten scheitern jetzt in `core` und `protocol` |
+| N2 Befunde nach dem Neuladen im Hintergrund | werden gleich danach geprüft | `external-changes.test.ts` › `tell that the findings are others, also if nobody asks for anything` (vorher rot, ebenso ohne die Behebung) |
+
+Dass sich ein Projekt nicht zurücklesen lässt, kann ich im Dienst nicht hervorrufen; geprüft ist es nur in `core`.
+
+**Geänderter Test:** `keep every step that concerns something else, …` in `external-changes.test.ts` hat jetzt 60 s statt 5 s. Unter Last (meine Prüfung lief versehentlich gleichzeitig) brauchte er 7,6 s. Er prüft dasselbe wie vorher.
 
 ## Runde 1
 
@@ -79,22 +93,22 @@ Fertig. Der echte Dienst beantwortet alle 19 Aufrufe und sendet alle 5 Ereigniss
 
 ## 3. Prüfbefehle
 
-Ausgeführt auf dem Stand von Commit `3829bfa`, mit AP7a:
+`pnpm check` lief auf `70944f9` (danach nur Dokumente der Stufe), alles andere auf `c98cb89`:
 
     $ pnpm check
-    ok     types (preload) (9.9 s)
-    ok     imports (13.2 s)
-    ok     types (pure) (27.6 s)
-    ok     types (web) (37.6 s)
-    ok     types (node) (41.0 s)
-    ok     format (45.4 s)
-    ok     types (test) (55.5 s)
-    ok     lint (93.4 s)
+    ok     types (preload) (3.8 s)
+    ok     imports (6.1 s)
+    ok     types (pure) (11.1 s)
+    ok     types (web) (15.6 s)
+    ok     types (node) (17.7 s)
+    ok     format (18.1 s)
+    ok     types (test) (23.6 s)
+    ok     lint (53.0 s)
 
     $ pnpm test
-     Test Files  117 passed (117)
-          Tests  4186 passed (4186)
-       Duration  261.84s
+     Test Files  119 passed (119)
+          Tests  4264 passed (4264)
+       Duration  214.18s
     24 bestanden, 0 fehlgeschlagen.
     Ergebnis: gueltig, in deterministischer Schreibweise.
     passed: 52, failed: 0
@@ -102,9 +116,9 @@ Ausgeführt auf dem Stand von Commit `3829bfa`, mit AP7a:
     $ pnpm app:build && pnpm app:self-test && pnpm test:app
     SELF-TEST-OK electron=45.8.2 platform=linux arch=x64 picture=yes window="Search or run a command Ctrl+K"
      Test Files  4 passed (4)
-          Tests  52 passed (52)
+          Tests  53 passed (53)
 
-Lauf 50995724780 auf `776eac1`, vor AP7a: Linux (3.691 Tests), macOS und Windows (je 3.685) und je 13 Tests an der gebauten Anwendung bestanden. Der Lauf auf dem letzten Commit steht in der Abschlussmeldung.
+Läufe bei GitHub, auf Linux, macOS und Windows bestanden: 50995724780 (`776eac1`) und 50999270046 (`fbc6599`, mit AP7a). Der Lauf auf dem letzten Commit steht in der Abschlussmeldung.
 
 **Zeiten,** Median in Millisekunden aus je 7 Durchgängen, Lauf 50995724780, auf der echten Platte, während die übrigen Tests liefen. Großes Projekt: 5.000 Objekte, 15.000 Verknüpfungen. Gemessen bis zu dem Augenblick, in dem die Antwort zum Fenster unterwegs ist; das Prüfen des Abzugs im Fenster kommt dazu (AP6a: rund 40 ms).
 
@@ -351,3 +365,5 @@ Am Produktcode von `host` war dafür nichts zu ändern.
 - 06:39 Runde 1 begonnen, Stufen-Zweig geholt (`7681059`), Tests zu allen Befunden zuerst
 - 06:49 `776eac1` alle Befunde und Zusätze fertig; Lauf 50995724780 auf Linux, macOS und Windows bestanden
 - 07:14 `3829bfa` Stufen-Zweig mit AP7a geholt (`10238e6`), alle Prüfungen darauf sauber
+- 09:30 `e2be008` Runde 2 begonnen, Stufen-Zweig mit Runde 2 von AP7a geholt
+- 09:42 `c98cb89` N1 und N2 behoben, alle Prüfungen sauber
