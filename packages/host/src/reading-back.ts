@@ -4,7 +4,7 @@
 // project with such lines is read back after every command (01-datenschema.md,
 // section 3, "Beiseitegelegte Zeilen und spätere Befehle").
 
-import { readProject, writeProject, type Graph, type ProjectFiles } from '@platform/core/model';
+import { readProject, type Graph, type ProjectFiles } from '@platform/core/model';
 
 export interface ReadBack {
   /** What the files say. */
@@ -23,7 +23,7 @@ export function readBack(
 ): ReadBack | undefined {
   if (graph.notes.setAside.length === 0) return undefined;
   const again = read(graph, filesOf);
-  const isOther = contentOf(again) !== contentOf(graph);
+  const isOther = setAsideIn(again) !== setAsideIn(graph);
   // A line that has come back is written at another place, and the others move.
   return { graph: isOther ? read(again, filesOf) : again, isOther };
 }
@@ -36,10 +36,12 @@ function read(graph: Graph, filesOf: (graph: Graph) => ProjectFiles): Graph {
   return result.graph.with({ notes: { ...result.graph.notes, rootReplaced } });
 }
 
-/** The model and the lines set aside, wherever these stand. */
-function contentOf(graph: Graph): string {
-  const setAside = graph.notes.setAside.map(({ file, text }) => JSON.stringify([file, text]));
-  const { notes } = graph;
-  const model = writeProject(graph.with({ notes: { ...notes, setAside: [] } }));
-  return JSON.stringify([model, setAside.sort()]);
+/**
+ * The files hold the rows of the graph and the lines set aside, and nothing
+ * else. So if the same lines are set aside again, the model is the same, too.
+ */
+function setAsideIn({ notes }: Graph): string {
+  return JSON.stringify(
+    notes.setAside.map(({ file, text }) => JSON.stringify([file, text])).sort(),
+  );
 }
