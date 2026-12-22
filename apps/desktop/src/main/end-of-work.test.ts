@@ -114,9 +114,22 @@ describe('the window is asked first', () => {
   /** `isMac`: the application goes on without a window. */
   const beginAsking = (isMac: boolean) => {
     const answers: ((isReady: boolean) => void)[] = [];
-    const all = begin(isMac, (answer) => answers.push(answer) > 0);
+    /** What the window was asked about, and its answers to the question about itself. */
+    const asked: string[] = [];
+    const ofWindow: ((isReady: boolean) => void)[] = [];
+    const all = begin(isMac, (target, answer) => {
+      asked.push(target);
+      return (target === 'window' ? ofWindow : answers).push(answer) > 0;
+    });
     const window = all.app.openWindow();
-    return { ...all, window, answers, answer: (isReady: boolean) => answers.at(-1)?.(isReady) };
+    return {
+      ...all,
+      window,
+      asked,
+      answers,
+      answer: (isReady: boolean) => answers.at(-1)?.(isReady),
+      answerOfWindow: (isReady: boolean) => ofWindow.at(-1)?.(isReady),
+    };
   };
 
   it.each([true, false])('and nothing is written before it is ready (Mac: %s)', async (isMac) => {
@@ -184,14 +197,11 @@ describe('the window is asked first', () => {
   });
 
   describe('on a Mac, when only the window is closed', () => {
-    it('it closes once it is ready, and the application goes on', () => {
-      const { app, window, finishing, answer } = beginAsking(true);
+    it('it is asked about itself, closes once it is ready, and the application goes on', () => {
+      const { app, window, finishing, asked, answerOfWindow } = beginAsking(true);
       expect(app.closeWindow(window)).toBe(false);
-      answer(false);
-      expect(app.windows).toHaveLength(1);
-      vi.advanceTimersByTime(AGAIN_MS);
-      expect(app.closeWindow(window)).toBe(false);
-      answer(true);
+      expect(asked).toEqual(['window']);
+      answerOfWindow(true);
       expect([app.windows.length, finishing.length, app.hasEnded]).toEqual([0, 0, false]);
     });
 
@@ -202,14 +212,39 @@ describe('the window is asked first', () => {
       expect(app.windows).toHaveLength(0);
     });
 
-    it('it does not matter any more once the whole application is to end', async () => {
-      const { app, window, finish, finishing, answer } = beginAsking(true);
+    it('it stays with every "no", also with a second one: a question may be open', () => {
+      const { app, window, answerOfWindow } = beginAsking(true);
+      for (let count = 0; count < 3; count++) {
+        expect(app.closeWindow(window)).toBe(false);
+        answerOfWindow(false);
+        vi.advanceTimersByTime(PATIENCE_MS);
+      }
+      expect(app.windows).toHaveLength(1);
+    });
+
+    it('it is not closed under the question whether the application ends', async () => {
+      const { app, window, asked, answer, finish, stays } = beginAsking(true);
+      app.quit();
+      vi.advanceTimersByTime(PATIENCE_MS);
+      await finish(false);
+      expect(stays()).toBe(1);
+      // The user still reads "Close without saving?".
+      expect(app.closeWindow(window)).toBe(false);
+      vi.advanceTimersByTime(10 * PATIENCE_MS);
+      expect([app.windows.length, asked]).toEqual([1, ['application']]);
+      // After "Cancel", the window can be closed like any other.
+      answer(false);
+      app.closeWindow(window);
+      expect(asked).toEqual(['application', 'window']);
+    });
+
+    it('it is not closed either if that question comes just after the click', () => {
+      const { app, window, answerOfWindow } = beginAsking(true);
       app.closeWindow(window);
       app.quit();
-      answer(true);
-      expect([app.windows.length, finishing.length]).toEqual([1, 1]);
-      await finish(true);
-      expect(app.hasEnded).toBe(true);
+      answerOfWindow(true);
+      vi.advanceTimersByTime(PATIENCE_MS);
+      expect(app.windows).toHaveLength(1);
     });
   });
 });

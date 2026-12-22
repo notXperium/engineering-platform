@@ -55,6 +55,8 @@ const projectEntry = z.strictObject({
   lastOpened: time.exactOptional(),
   /** Without links. Missing if the project cannot be opened. */
   objectCount: count.exactOptional(),
+  /** The service has it open right now. Missing if it has not. */
+  isOpen: z.literal(true).exactOptional(),
   /** The newest one first. */
   backups: z.array(backupEntry).readonly(),
 });

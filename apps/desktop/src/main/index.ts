@@ -55,7 +55,7 @@ async function start(): Promise<void> {
     app,
     goesOnWithoutWindow: process.platform === 'darwin',
     windows: () => BrowserWindow.getAllWindows(),
-    askWindow: (answer) => shell.askToEnd(answer),
+    askWindow: (target, answer) => shell.askToEnd(target, answer),
     finish: () => service.finish(),
     onStay: show,
   });

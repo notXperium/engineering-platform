@@ -103,35 +103,51 @@ describe('before the end of the application', () => {
   it('asks a window that listens, and hands its answer on once', () => {
     const { shell, say, webContents } = connect();
     const answer = vi.fn();
-    expect(shell.askToEnd(answer)).toBe(false);
+    expect(shell.askToEnd('application', answer)).toBe(false);
     say({ kind: 'ready' });
     webContents.send.mockClear();
-    expect(shell.askToEnd(answer)).toBe(true);
-    expect(webContents.send).toHaveBeenCalledExactlyOnceWith(shellMessage, { kind: 'end' });
-    say({ kind: 'end', isReady: false });
-    say({ kind: 'end', isReady: true });
+    expect(shell.askToEnd('application', answer)).toBe(true);
+    expect(webContents.send).toHaveBeenCalledExactlyOnceWith(shellMessage, {
+      kind: 'end',
+      target: 'application',
+    });
+    say({ kind: 'end', target: 'application', isReady: false });
+    say({ kind: 'end', target: 'application', isReady: true });
     expect(answer).toHaveBeenCalledExactlyOnceWith(false);
-    shell.askToEnd(answer);
-    say({ kind: 'end', isReady: true });
+    shell.askToEnd('application', answer);
+    say({ kind: 'end', target: 'application', isReady: true });
     expect(answer).toHaveBeenLastCalledWith(true);
+  });
+
+  it('hands each answer on to the question it belongs to', () => {
+    const { shell, say } = connect();
+    say({ kind: 'ready' });
+    const [ofWindow, ofApplication] = [vi.fn(), vi.fn()];
+    shell.askToEnd('window', ofWindow);
+    shell.askToEnd('application', ofApplication);
+    say({ kind: 'end', target: 'window', isReady: true });
+    expect(ofWindow).toHaveBeenCalledExactlyOnceWith(true);
+    expect(ofApplication).not.toHaveBeenCalled();
+    say({ kind: 'end', target: 'application', isReady: false });
+    expect(ofApplication).toHaveBeenCalledExactlyOnceWith(false);
   });
 
   it('does not ask a page that has gone, or one that does not listen yet', () => {
     const { shell, say, webContents } = connect();
     say({ kind: 'ready' });
     webContents.emit('did-start-navigation', { isMainFrame: true, isSameDocument: true });
-    expect(shell.askToEnd(vi.fn())).toBe(true);
+    expect(shell.askToEnd('application', vi.fn())).toBe(true);
     webContents.emit('did-start-navigation', { isMainFrame: true, isSameDocument: false });
-    expect(shell.askToEnd(vi.fn())).toBe(false);
+    expect(shell.askToEnd('application', vi.fn())).toBe(false);
   });
 
   it('takes a page that crashes before it has answered as ready', () => {
     const { shell, say, webContents } = connect();
     say({ kind: 'ready' });
     const answer = vi.fn();
-    shell.askToEnd(answer);
+    shell.askToEnd('application', answer);
     webContents.emit('render-process-gone');
     expect(answer).toHaveBeenCalledExactlyOnceWith(true);
-    expect(shell.askToEnd(answer)).toBe(false);
+    expect(shell.askToEnd('application', answer)).toBe(false);
   });
 });

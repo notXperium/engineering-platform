@@ -7,6 +7,7 @@ import { shellMessage } from '../shared/bridge.ts';
 import {
   readFromWindow,
   type Appearance,
+  type EndTarget,
   type MenuItems,
   type ShellTask,
   type ToWindow,
@@ -24,7 +25,7 @@ export interface Shell {
    * If not, the window has said why. A page that hangs never answers. false:
    * there is no window that could.
    */
-  askToEnd(answer: (isReady: boolean) => void): boolean;
+  askToEnd(target: EndTarget, answer: (isReady: boolean) => void): boolean;
 }
 
 /** `isTrusted` says whether a message comes from the page of the application. */
@@ -35,16 +36,16 @@ export function startShell(
   let window: BrowserWindow | undefined;
   /** The page in the window has said that it listens. */
   let isListening = false;
-  let onAnswer: ((isReady: boolean) => void) | undefined;
+  const awaited = new Map<EndTarget, (isReady: boolean) => void>();
   nativeTheme.themeSource = settings.current.theme;
   app.setAboutPanelOptions({ applicationName: appName, applicationVersion: app.getVersion() });
 
   const send = (message: ToWindow) => {
     if (window && !window.isDestroyed()) window.webContents.send(shellMessage, message);
   };
-  const answerEnd = (isReady: boolean) => {
-    const answer = onAnswer;
-    onAnswer = undefined;
+  const answerEnd = (target: EndTarget, isReady: boolean) => {
+    const answer = awaited.get(target);
+    awaited.delete(target);
     answer?.(isReady);
   };
   const showMenu = (items: MenuItems) => {
@@ -99,7 +100,7 @@ export function startShell(
         run(message.task, window);
         break;
       case 'end':
-        answerEnd(message.isReady);
+        answerEnd(message.target, message.isReady);
         break;
       case undefined:
         console.error('The window has sent something that is no message of the shell');
@@ -116,7 +117,7 @@ export function startShell(
       // From a page that has crashed, no answer comes any more.
       next.webContents.on('render-process-gone', () => {
         isListening = false;
-        answerEnd(true);
+        for (const target of [...awaited.keys()]) answerEnd(target, true);
       });
       if (settings.current.isMaximized) next.maximize();
       // Chromium keeps a zoom of its own for each page, which would win after a reload.
@@ -129,15 +130,15 @@ export function startShell(
         if (window === next) {
           window = undefined;
           isListening = false;
-          onAnswer = undefined;
+          awaited.clear();
         }
         showMenu({});
       });
     },
-    askToEnd: (answer) => {
+    askToEnd: (target, answer) => {
       if (!window || window.isDestroyed() || !isListening) return false;
-      onAnswer = answer;
-      send({ kind: 'end' });
+      awaited.set(target, answer);
+      send({ kind: 'end', target });
       return true;
     },
   };

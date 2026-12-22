@@ -252,20 +252,35 @@ export function createApp(options: AppOptions): App {
    * see that and do something about it.
    */
   let isTakingUp = false;
-  const takeUp = async (sessionId: string) => {
+  const takeUp = async (find: () => Promise<string | undefined>) => {
     const isBusy = isTakingUp || projects.store.getState().opening !== undefined;
     if (isBusy || store.getState().session) return;
     isTakingUp = true;
-    const held = await client.call('session.snapshot', { sessionId });
-    if (held.ok && !store.getState().session) {
-      const opened = await app.openProject(held.result.project.id);
+    const projectId = await find();
+    if (projectId !== undefined && !store.getState().session) {
+      const opened = await app.openProject(projectId);
       // Says at once how it stands; otherwise the banner would come only with the next try.
-      if (opened.ok) await client.call('session.save', { sessionId });
+      if (opened.ok) {
+        await client.call('session.save', { sessionId: opened.session.sessionId });
+      }
     }
     isTakingUp = false;
   };
+  /** A window that is opened again on a Mac goes on where the one before was closed. */
+  const findOpen = async () => {
+    const answer = await client.call('projects.list', null);
+    const open = answer.ok ? answer.result.filter(({ isOpen }) => isOpen) : [];
+    const [last] = open.toSorted((a, b) =>
+      (b.lastOpened ?? '').localeCompare(a.lastOpened ?? '', 'en'),
+    );
+    return last?.id;
+  };
   client.on('session.saveFailed', ({ sessionId }) => {
-    leave(takeUp(sessionId));
+    const find = async () => {
+      const held = await client.call('session.snapshot', { sessionId });
+      return held.ok ? held.result.project.id : undefined;
+    };
+    leave(takeUp(find));
   });
   /** While the user is asked, a second time changes nothing. */
   let isEnding = false;
@@ -273,7 +288,7 @@ export function createApp(options: AppOptions): App {
     if (isEnding) return;
     if (projects.isAsking()) {
       // About closing the project; that comes first.
-      shell.end?.answer(false);
+      shell.end?.answer('application', false);
       return;
     }
     isEnding = true;
@@ -288,10 +303,21 @@ export function createApp(options: AppOptions): App {
     });
     isEnding = false;
     if (outcome === 'discarded') setSession(undefined);
-    shell.end?.answer(outcome !== 'stays');
+    shell.end?.answer('application', outcome !== 'stays');
   };
-  shell.end?.onAsked(() => {
-    leave(prepareEnd());
+  const prepareClose = async () => {
+    const { session } = store.getState();
+    const isHandedOver = await (session ? leaving.takeOver(session) : Promise.resolve(true)).catch(
+      (cause: unknown) => {
+        console.error(cause);
+        return true;
+      },
+    );
+    // Never under a question that the user has not answered yet.
+    shell.end?.answer('window', isHandedOver && !projects.isAsking());
+  };
+  shell.end?.onAsked((target) => {
+    leave(target === 'window' ? prepareClose() : prepareEnd());
   });
   // A listener that fails leaves the copy of the model behind (service-client.ts).
   client.onListenerError((cause) => {
@@ -310,6 +336,7 @@ export function createApp(options: AppOptions): App {
       store.setState({ connection: 'ready', info: answer.result });
       // Window and service come from the same build (02-befehle.md, section 8, rule 6).
       if (answer.result.protocolVersion !== PROTOCOL_VERSION) messages.unexpected();
+      leave(takeUp(findOpen));
     }),
   );
 

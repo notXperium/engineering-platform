@@ -19,6 +19,9 @@ export const defaultAppearance: Appearance = { theme: 'system', interfaceSize: 1
 export type ShellTask =
   Extract<SystemRole, 'about' | 'quit' | 'cut' | 'copy' | 'paste' | 'selectAll'> | 'fullScreen';
 
+/** What is about to go. */
+export type EndTarget = 'application' | 'window';
+
 export interface Shell {
   readonly setAppearance: (appearance: Appearance) => void;
   /** Tells how the entries of the menu stand, for the menu of the system. */
@@ -31,10 +34,11 @@ export interface Shell {
   /** Missing where nothing ends, as in the test of a part. */
   readonly end?: {
     /**
-     * The application is about to end and waits for the answer. After `false` it
-     * goes on; the user has then been told why.
+     * The application is about to end, or on a Mac only its window is about to
+     * close, and waits for the answer. After `false` it stays; the user has then
+     * been told why.
      */
-    readonly onAsked: (listener: () => void) => void;
-    readonly answer: (isReady: boolean) => void;
+    readonly onAsked: (listener: (target: EndTarget) => void) => void;
+    readonly answer: (target: EndTarget, isReady: boolean) => void;
   };
 }

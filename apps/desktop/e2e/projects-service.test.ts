@@ -15,6 +15,7 @@ import {
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { defaultPhaseIds } from '@platform/module-kernel/model';
+import { describeOn } from '@platform/testing/systems';
 import { phaseTexts } from '@platform/texts';
 import { unzipSync } from 'fflate';
 import { _electron, type ElectronApplication, type Page } from 'playwright';
@@ -295,6 +296,59 @@ describe('the end of the application', () => {
     await quit();
     await ended();
     expect(readProject().title).toBe('Before it hung');
+  });
+
+  it('a new window goes on with the project that is still open', async () => {
+    await start();
+    await create('Player');
+    await projectMenu('Player', 'Project settings');
+    await page.getByRole('switch', { name: 'Requirements' }).waitFor();
+    // On a Mac this is what a window does that is opened again; elsewhere the
+    // application ends with its window, and a page that is loaded anew has to do.
+    await page.reload();
+    await button('Player').waitFor();
+    expect(await page.getByRole('tab', { selected: true }).textContent()).toBe('Project settings');
+    await quit();
+    await ended();
+    // After a new start nothing is open, and the list stands there.
+    await start();
+    await row('Player').waitFor();
+    expect(await button('Player').count()).toBe(0);
+  });
+
+  describeOn(['darwin'], 'on a Mac, where the application goes on without a window', () => {
+    it('the red button asks nothing, and a new window has the project with everything', async () => {
+      await start();
+      await create('Player');
+      await projectMenu('Player', 'Project settings');
+      const whole = readFileSync(projectFile(), 'utf8');
+      // Nothing can be written until the file is whole again.
+      writeFileSync(projectFile(), '{ damaged');
+      const name = () => page.getByRole('textbox', { name: 'Name' });
+      await name().fill('Not on the disk');
+      await page.keyboard.press('Enter');
+      await page.locator('.banner').filter({ hasText: 'JSON' }).waitFor();
+      await name().fill('Typed at the end');
+      const closed = page.waitForEvent('close');
+      await running().evaluate(({ BrowserWindow }) => {
+        setTimeout(() => {
+          BrowserWindow.getAllWindows()[0]?.close();
+        });
+      });
+      await closed;
+      const next = running().waitForEvent('window');
+      await running().evaluate(({ app: electron }) => {
+        electron.emit('activate', {}, false);
+      });
+      page = await next;
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await button('Typed at the end').waitFor();
+      await page.locator('.banner').filter({ hasText: 'JSON' }).waitFor();
+      writeFileSync(projectFile(), whole);
+      await quit();
+      await ended();
+      expect(readProject().title).toBe('Typed at the end');
+    });
   });
 
   it('asks before changes are lost that cannot be written (P12)', async () => {

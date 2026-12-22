@@ -24,6 +24,8 @@ export interface Leaving {
    * closed then.
    */
   readonly prepareEnd: (session: Session) => Promise<'saved' | 'discarded' | 'stays'>;
+  /** Has only that handed over which is being edited. false if it was refused. */
+  readonly takeOver: (session: Session) => Promise<boolean>;
 }
 
 export function createLeaving({ client, messages, askToDiscard }: LeavingOptions): Leaving {
@@ -56,6 +58,7 @@ export function createLeaving({ client, messages, askToDiscard }: LeavingOptions
       if (answer.ok || isOver(answer.error) || isServiceGone(answer.error)) return 'saved';
       return (await discard(session)) ? 'discarded' : 'stays';
     },
+    takeOver,
   };
 }
 
