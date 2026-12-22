@@ -5,8 +5,42 @@
 | Zweig | `ap/v0.1a/08-inspector` |
 | Geprüfter Commit | `d3d5d4a`; danach nur dieser Bericht |
 | Basis | `stufe-v0.1a` bei `7de0494` |
-| Runde | 0 |
+| Runde | 1 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
+
+## Runde 1
+
+Anlass: `ap08-pruefung.md`. Jeder Test unten scheiterte vor der Änderung; wo nicht, steht es dabei. Dateien wie in Abschnitt 2.
+
+| Befund | Was geändert ist | Test |
+| --- | --- | --- |
+| 1 | Bei mehreren Objekten wird zusätzlich der ganze Schritt geprüft: die letzte Verknüpfung mit allen anderen zusammen. Die Regeln bleiben die des Kerns | `link-choices.test.ts`: „is offered to two objects exactly if the service accepts the step“ (sieben Paare, alle gemeinsamen Beziehungen, gegen den Stapel beim Dienst; vorher zwei rot) |
+| 2 | Hat eine Auswahl einen Wert, der kein Eintrag ist, ist keiner markiert; `↵` schließt ohne Änderung. Das gilt auch für einen fehlerhaften Wert. Die Stelle ist `components/select.tsx` | `inspector.test.tsx`: „are not changed by opening a field and closing it with Enter“ (alle elf Felder des Elements und der Fall des Prüf-Agenten) |
+| 3 | nur Test; der Code stimmte | `inspector.test.tsx`: „are offered neither by the plus nor by "Link to"“. Die Gegenproben 3 und 4 des Prüf-Agenten scheitern jetzt |
+| 4 | `extension-api`, Einstieg `ui`: drei freiwillige Beiträge `links`, `states`, `suggestions`. Reihenfolge, Gruppen ohne Verknüpfung, Rolle, „Not placed“ und „Incomplete“ stehen jetzt bei `architecture`, `requirements`, `kernel` | `boundaries.test.ts`: „names no module, none of its relations, rules, types and fields“ (vorher 20 Fundstellen) |
+| 5 | Je Suche wird jede Abfrage nur einmal gestellt | `link-choices-speed.test.ts`; Werte unten |
+| 6 | Der Fokus geht zur nächsten Zeile, sonst zum Kopf der Gruppe, sonst des Abschnitts | „leave the focus at the next row when one is deleted, then at the head“ |
+| 7 | Trägt die Zeile etwas, das `link.create` nicht schreiben kann, wird nach späteren Schritten abgelehnt: „Can’t undo: there are newer changes. Undo them first.“ | „with something in the file that nobody could write again are not brought back halfway“ |
+| 8 | Auch das Lesen von Markdown geht jetzt über `markdown-editor.tsx` | `boundaries.test.ts`: „is made in one place only, and only there CodeMirror is used“ |
+| 9 | `types` eines Abschnitts ist freiwillig; `kernel` nennt keine, `NotesSection` fragt das Schema | „are there for a type that nobody has thought of yet“ |
+| 11 | Der Text wird je Tastendruck einmal zur Zeichenkette. Einmal bleibt nötig, weil die Schnittstelle den Text weitergibt | kein eigener Test; Verhalten wie zuvor |
+| 12 | `fields.css` steht in Abschnitt 6; der Test prüft wieder die Art `refusal` | `field-input.test.tsx`: „gives the reason along …“ |
+| Frage 1 | „Part of“ hängt um, „None“ löst; der Befehl kommt von `architecture` | Gruppe „"Part of" (11.5)“; mit echtem Befehl `e2e/inspector.test.ts`: „puts elements somewhere else …“ |
+| Frage 2 | Textfeld mit Vorschlägen (`fields/suggestion-list.tsx`) | `field-input.test.tsx`: Gruppe „a free text with suggestions“; `e2e/inspector.test.ts`: „suggests words for the label and the role, also in the table“ |
+| Frage 3 | eine Bedingung in `state/app.ts` | `window.test.tsx`: „leave the selection alone if what is selected was changed as well“ |
+
+**Suche nach Zielen**, 5.000 Objekte, 15.000 Verknüpfungen, Last 1,8, langsamste Beziehung je Zeile, Ausgabe des Tests:
+
+    1 objects: slowest depends-on.in 13 ms, the menu of all relations 9 ms
+    50 objects: slowest relates-to.out 158 ms, the menu of all relations 14 ms
+    100 objects: slowest depends-on.in 318 ms, the menu of all relations 12 ms
+    1000 objects: slowest relates-to.out 2805 ms, the menu of all relations 52 ms
+
+Die Grenze steigt deshalb von 50 auf 100 Objekte. Die Zeile mit 1.000 habe ich einmal gemessen; im Test stehen 1, 50 und 100.
+
+**Was sich dadurch mit ändert:** Ein Abschnitt, der seinen letzten Eintrag verliert, bleibt offen, solange der Nutzer das Objekt ansieht. Eine Änderung von „Part of“ an mehreren Objekten heißt im Undo „Edit 2 elements“. Für `docs/architecture/03-module.md`, Abschnitt 3: `ModuleUi` hat drei Einträge mehr, und `types` ist an `InspectorSection` freiwillig.
+
+**Zur Kenntnis:** In der Objektauswahl ist beim Öffnen der erste Eintrag markiert, bei „Part of“ also „None“. `↵` ohne Tippen löst das Element aus der Einordnung. So ist der Baustein aus AP9 gebaut; ein Undo holt es zurück.
 
 ## 1. Ergebnis
 
@@ -102,7 +136,7 @@ Titel, Zahl, Auf- und Zuklappen kommen von selbst. Die Verknüpfungen, die ein s
 - Eine begonnene Notiz bleibt am Objekt, bis der Nutzer sie anlegt oder verwirft; das Feld zeigt dann ihre erste Zeile. Angelegt wird sie nie von selbst, weil es dafür „Add note“ gibt.
 - Verweise in Markdown öffnen im Browser, nur `http` und `https`. HTML wird als Text gezeigt.
 - „Link to“ lässt Beziehungen ausgeblendeter Module weg; was gerade kein Ziel hat, ist aus.
-- „Link to“ für mehr als 50 Objekte zugleich ist aus. Die Regeln werden je Paar gefragt; gemessen mit 5.000 Objekten dauerte „Relates to“ für 100 Objekte 3,3 Sekunden.
+- „Link to“ für mehr als 100 Objekte zugleich ist aus; Messwerte unter „Runde 1“.
 - „Open“ fehlt unter „More actions“, weil das Objekt schon offen ist.
 - Das Menü zeigt bei „Rename“ `F2`. Im Inspector wirkt die Taste nach L-35 nicht.
 
@@ -113,6 +147,7 @@ Titel, Zahl, Auf- und Zuklappen kommen von selbst. Die Verknüpfungen, die ein s
 | `fields/field-input.tsx`, `table/table-grid.tsx`, `table-row.tsx`, `structure-tree.tsx` | N4, von der Leitung am 22.12.2026 freigegeben: der Name des Objekts wird mitgegeben |
 | `fields/field-input.test.tsx` | N4: alt „Can’t change “Sample”: enter a whole number.“, neu „Can’t change “Sample” of “Mainboard”: enter a whole number.“; ohne Namen gilt der alte Satz, auch geprüft. Der Test zum Markdown-Feld verlangte ein `TEXTAREA`; jetzt fragt er nach einem mehrzeiligen Textfeld (`aria-multiline`), weil der Baustein nach Auftrag ein Editor ist |
 | `table/object-table.test.tsx` | N4: alt „Can’t change “Quantity”: enter a whole number of 1 or more.“, neu „Can’t change “Quantity” of “Mainboard”: …“ (zwei Stellen). „shows a faulty value …“ sucht Satz und „Clear“ jetzt in der Tabelle: Der Test nahm an, dass der Inspector leer ist; jetzt steht beides auch dort |
+| `fields/fields.css` | die Regeln des Editors; `field-sizing` entfiel mit dem alten Feld |
 | `texts/src/commands.ts` | zwei vorhandene Texte kennen zusätzlich eine Anzahl |
 | `packages/ui/package.json`, `pnpm-lock.yaml` | die fünf erlaubten Pakete |
 
@@ -136,9 +171,8 @@ Code verändert, Test scheitert, Code zurück:
 
 ## 8. Offen und Fragen an die Leitung
 
-1. **„Part of“ an einem eingeordneten Element.** Das Pluszeichen (es steht in Skizze 3) öffnet eine leere Auswahl, weil das Schema nur ein übergeordnetes Element erlaubt und I7 „genau die erlaubten Ziele“ verlangt. AP10 hängt unter „Part of“ um (`element.move`). Vorschlag: im Inspector ebenso.
-2. **Vorschläge für „Label“ und „Role“** (17.4: „frei; Vorschläge: …“) baut bisher niemand; der Baustein dafür gehört zu den Feldern.
-3. **Undo wechselt das Objekt.** Zeigt die aktive Ansicht das Betroffene nicht, wählt der Rahmen es aus (15.5, Regel 3), auch wenn der Inspector es gerade zeigt. Nimmt man an einer Schnittstelle „Role“ zurück, während „Notes“ offen ist, springt er zum Element am Ende. Betrifft `state/app.ts`; Vorschlag: nicht wechseln, wenn das ausgewählte Objekt zu den betroffenen gehört.
+Die Fragen 1 bis 3 der Runde 0 („Part of“, Vorschläge, Undo) sind entschieden und gebaut, siehe „Runde 1“.
+
 4. Nach dem Zusammenführen von AP10: `use-fallback-action.ts` tut dasselbe wie dort `use-standing-action.ts`; eines genügt.
 5. Ein abgelehnter Wert, dessen Grund schon am Feld steht, ist nach dem Wechsel des Objekts ohne weitere Meldung weg. So hat es AP9 festgelegt; der Inspector hält es ebenso.
 
