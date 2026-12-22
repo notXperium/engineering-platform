@@ -231,3 +231,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 22:05 Verbrauch bei GitHub: 326 Läufe, 98,72 US-Dollar zu Privatpreisen, berechnet 0
 - 22.12. 22:20 Stufen-Zweig mit AP11 geprüft (`e4e1f68`: 5.017 Tests, 354 an der Anwendung): sauber im ersten Versuch
 - 22.12. 22:51 AP7b: auf dem Stand mit AP11 (`702ac68`); Produktänderungen vor und nach dem Zusammenführen gleich (nachgerechnet); Linux und Windows grün, Mac ohne Rechner, wird neu gestartet; Eingangskontrolle läuft
+- 22.12. 23:08 AP7b auf dem Stand mit AP11: Eingangskontrolle bestanden (5.050 Tests, 358 an der Anwendung); wartet auf den Mac
