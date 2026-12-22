@@ -97,3 +97,6 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 04:00 AP5: Nachprüfung „bestanden mit Auflagen“ (4 neue „sollte“); Runde 2 für N1 bis N3, zusammen mit dem Holen des Stufen-Zweigs
 - 22.12. 04:01 AP6a: Nachprüfung bestanden (3 neue „sollte“, klein); Runde 2 zusammen mit dem Holen des Stufen-Zweigs
 - 22.12. 04:03 Stufen-Zweig mit AP4 geprüft (1.255 Tests, sauber); Messwerte und `ap04-leitung.md`; Verbrauch bei GitHub: 124 Läufe, 11,29 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 04:24 AP6a: Runde 2 fertig gemeldet (`3b34b26`; Bau-Agent insgesamt 491.250 Tokens); Mac-Auftrag des Laufs bekam keinen Rechner, von der Leitung um 04:25 neu gestartet
+- 22.12. 04:27 AP5: Runde 2 fertig gemeldet (`a4dbd3a`; Bau-Agent insgesamt 818.551 Tokens); voller Lauf grün
+- 22.12. 04:25 Beide Prüf-Agenten für die kurze Nachprüfung fortgesetzt; Reihenfolge festgelegt: erst AP6a, dann AP5
