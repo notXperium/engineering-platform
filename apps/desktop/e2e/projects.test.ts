@@ -6,6 +6,7 @@ import type { ProjectFiles } from '@platform/core/model';
 import { loadBrokenProject, loadSampleProject, type StandInProject } from '@platform/testing';
 import { tokens } from '@platform/ui/tokens';
 import { afterEach, describe, expect, it } from 'vitest';
+import { GraphBench } from './graph-bench.ts';
 import { openShowcase, type Showcase, type ShowcaseOptions } from './showcase/open-showcase.ts';
 
 /** The sample project under another name, as another project with this many elements. */
@@ -287,6 +288,82 @@ describe('the settings (sketch 2c)', () => {
     await page.getByRole('switch', { name: 'Requirements' }).click();
     await area.click();
     await expect.poll(() => page.getByRole('row').count()).toBe(count);
+  });
+});
+
+describe('the system graph (AP10) and a project that is changed or left', () => {
+  const start = async () => {
+    await open({ projects: [tangara] });
+    const bench = new GraphBench(showcase);
+    await bench.box('EL-001').waitFor();
+    await bench.settled();
+    return bench;
+  };
+  const closeWithMenu = async () => {
+    await button('Tangara').click();
+    await showcase.page.getByRole('menuitem', { name: 'Close project' }).click();
+  };
+
+  it('has neither the layer nor the objects of a hidden module, until it is back (point 7)', async () => {
+    const bench = await start();
+    const { page } = bench;
+    const layer = page.locator('.g-header').getByRole('button', { name: 'Requirements' });
+    const requirements = page.locator('.react-flow__node[aria-label^="REQ-"]');
+    await layer.click();
+    await requirements.first().waitFor();
+    await bench.settled();
+    const count = await requirements.count();
+    const all = await page.locator('.react-flow__node').count();
+    const turn = async () => {
+      await run('project.settings');
+      await page.getByRole('switch', { name: 'Requirements' }).click();
+      await page.getByRole('tab', { name: 'System graph' }).click();
+      await bench.box('EL-001').waitFor();
+      await bench.settled();
+    };
+    await turn();
+    expect([await layer.count(), await requirements.count()]).toEqual([0, 0]);
+    // Only they are gone.
+    expect(await page.locator('.react-flow__node').count()).toBe(all - count);
+    await turn();
+    await expect.poll(() => requirements.count()).toBe(count);
+    expect(await page.locator('.react-flow__node').count()).toBe(all);
+  });
+
+  it('keeps the project open if the title of a box is refused, and saves one that fits', async () => {
+    const bench = await start();
+    const { page } = bench;
+    const edit = async (title: string) => {
+      await bench.box('EL-002').focus();
+      await page.keyboard.press('Space');
+      await page.keyboard.press('F2');
+      await page.locator('.g-name__input').fill(title);
+    };
+    await edit('x'.repeat(201));
+    await closeWithMenu();
+    await page.locator('.g-name__error').waitFor();
+    const input = page.locator('.g-name__input');
+    await expect.poll(() => input.evaluate((one) => one === document.activeElement)).toBe(true);
+    expect(await input.getAttribute('data-refused-input')).toBe('');
+    await page.keyboard.press('Escape');
+    await edit('Main circuit board');
+    await run('project.close');
+    await row('Tangara').dblclick();
+    await page.locator('.react-flow__node[aria-label="EL-002 Main circuit board"]').waitFor();
+  });
+
+  it('does the same for the name of a view', async () => {
+    const { page } = await start();
+    await page.locator('button.g-header__view').click();
+    await page.getByRole('menuitem', { name: 'Rename' }).click();
+    const input = page.locator('.g-header__view input');
+    await input.fill('x'.repeat(201));
+    await run('project.close');
+    await expect.poll(() => input.getAttribute('data-refused-input')).toBe('');
+    await expect.poll(() => input.evaluate((one) => one === document.activeElement)).toBe(true);
+    await page.keyboard.press('Escape');
+    await closeWithMenu();
+    await row('Tangara').waitFor();
   });
 });
 
