@@ -530,4 +530,24 @@ describe('for a test, the service', () => {
     await client.get('projects.create', init);
     expect(await client.get('projects.list', null)).toHaveLength(1);
   });
+
+  it('refuses to close or to save when a test wants it, and closes without what is unsaved', async () => {
+    const client = new Client({ projects: [{ files: loadSampleProject() }] });
+    await client.open(sample.project.id);
+    const { sessionId } = client;
+    const unsaved = {
+      code: 'conflict',
+      message: { key: 'error.conflict.unsaved-changes' },
+    } as const;
+    client.service.failNext('projects.close', unsaved);
+    expect(await client.refusal('projects.close', { sessionId })).toEqual(unsaved);
+    const failed = { code: 'internal', message: { key: 'error.store.disk-failed' } } as const;
+    client.service.failNext('session.save', failed);
+    expect(await client.refusal('session.save', { sessionId })).toEqual(failed);
+    expect(await client.snapshot()).toMatchObject({ rev: 0 });
+    await client.get('projects.close', { sessionId, discardUnsaved: true });
+    expect(await client.refusal('session.snapshot', { sessionId })).toMatchObject({
+      code: 'not-found',
+    });
+  });
 });
