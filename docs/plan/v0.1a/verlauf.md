@@ -55,3 +55,5 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 00:23 AP2 zusammengeführt (`eeb16eb`); `pnpm check` und `pnpm test` auf dem Stufen-Zweig sauber; GitHub im Dezember: 46 Läufe, 2,75 US-Dollar zu Privatpreisen, berechnet 0
 - 22.12. 00:26 AP3 und AP5 gestartet (zwei Bau-Agenten, `xhigh`, Basis `bb56c22`). AP2 dem Nutzer fertig gemeldet, mit Hochrechnung und L-14
 - 22.12. 00:27 Frage an den Nutzer gestellt: Zod in `protocol` (A ja, B nein; Empfehlung A)
+- 22.12. 00:31 AP5: Rückfrage zum Port `ProjectStore`; 00:34 beantwortet (ja, mit vier Anmerkungen; L-15), `06-speicher.md` ergänzt
+- 22.12. 00:34 Pull Requests Nr. 5 (AP3) und Nr. 6 (AP5, Etikett `voll`) angelegt, Benachrichtigungen eingeschaltet

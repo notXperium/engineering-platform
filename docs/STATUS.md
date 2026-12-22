@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 22.12.2026, 00:27 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 22.12.2026, 00:34 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -60,8 +60,8 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | **zusammengeführt** am 21.12., 23:01 UTC (im Bau ab 20:59; zwei Korrekturrunden). Einzelheiten: `docs/plan/v0.1a/ap01-leitung.md` | `ap/v0.1a/01-fundament` | `05a38b1` (Code: `cac2822`) | Nr. 2, zusammengeführt | Bau: `a47ecdced74bc0803`; Prüfung: `a86ffd0c123d2a5fa` | Bau: Opus 5.6 (`claude-opus-5-6`), `high`; Prüfung: Fable 5.2, `high` | 2 | alle zehn erfüllt; 4, 6, 8 und 10 von der Leitung selbst gesehen | `1d348d3` |
 | 2 | **zusammengeführt** am 22.12., 00:23 UTC (im Bau ab 21.12., 23:04; eine Korrekturrunde). Einzelheiten: `docs/plan/v0.1a/ap02-leitung.md` | `ap/v0.1a/02-kern-modell` | `c35ece3` | Nr. 4, zusammengeführt | Bau: `a98d4d1ad98af0847`; Prüfung: `a55ad96e3f62186b2` | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 1 | alle sieben erfüllt | `eeb16eb` |
-| 3 | im Bau seit 22.12., 00:25 UTC | `ap/v0.1a/03-kern-befehle` (Basis `bb56c22`) | – | wird angelegt, sobald der Zweig hochgeladen ist | Bau: `afd71253241b95152` | Opus, `xhigh` | 0 | – | – |
-| 5 | im Bau seit 22.12., 00:25 UTC | `ap/v0.1a/05-speicher` (Basis `bb56c22`) | – | wird angelegt, sobald der Zweig hochgeladen ist; dann Etikett `voll` | Bau: `abead08a72ca7ee5f` | Opus, `xhigh` | 0 | – | – |
+| 3 | im Bau seit 22.12., 00:25 UTC | `ap/v0.1a/03-kern-befehle` (Basis `bb56c22`) | – | Nr. 5 (Benachrichtigung eingeschaltet) | Bau: `afd71253241b95152` | Opus, `xhigh` | 0 | – | – |
+| 5 | im Bau seit 22.12., 00:25 UTC | `ap/v0.1a/05-speicher` (Basis `bb56c22`) | – | Nr. 6, Etikett `voll` (Benachrichtigung eingeschaltet) | Bau: `abead08a72ca7ee5f` | Opus, `xhigh` | 0 | – | – |
 | 4, 6a, 6b, 7 bis 12 | geplant | – | – | – | – | – | – | – | – |
 
 ## Skizzen
@@ -124,6 +124,7 @@ Erledigt die Leitung in `docs/architecture/`, bevor das betroffene Arbeitspaket 
 | L-12 | 21.12. | TypeScript 6.0.3 statt 7.1.2, weil das Stil-Werkzeug (`typescript-eslint`) mit Version 7 abbricht. Node 22.23.5 für Entwicklung und Läufe. Beides in `07-pakete.md` und `04-code-aufbau.md` eingetragen. Neue Befehle in `CLAUDE.md`, Abschnitt 5 | Bericht AP1, Abschnitt 5; in `07-pakete.md`, Hinweis 1, so vorgesehen | ja, am 21.12. mit der Meldung zu AP1 |
 | L-13 | 21.12. | Die Importregeln werden an drei Stellen strenger, nach der Prüfung von AP1: Der Code des Fensters in `apps/desktop/src/renderer` darf nur einbinden, was im Fenster laufen soll (eigene Zeile in der Tabelle); ein relativer Import über Paketgrenzen ist verboten; `testing` darf keine beliebigen npm-Bibliotheken, dafür das Vergleichsschema aus `tools/handmodell-check` (Plan, AP2). Die Schutzliste wächst um `tools/handmodell-check/`, `apps/desktop/scripts/`, jede `CLAUDE.md` und `.mcp.json` | Prüfbericht AP1, Befunde 7, 8 und 15. Hält nur fest, was `04-code-aufbau.md`, Abschnitte 3 und 4, schon meint; nichts wird gelockert | ja, am 21.12. mit der Meldung zu AP1 |
 | L-14 | 21.12. | Regel beim Lesen genauer gefasst: Trägt außer dem Wurzelelement noch etwas anderes dessen `id`, gilt die erste Elementzeile in `elements.jsonl`; alles andere mit dieser `id` wird beiseitegelegt. Dazu werden beiseitegelegt: Zeilen mit doppeltem Schlüssel, mit Zahlen, die sich nicht unverändert halten lassen, Verknüpfungen mit sich selbst. Neu als Befund: eine Datendatei, die das Schema nicht kennt. Eingetragen in `01-datenschema.md` (Abschnitte 3 und 12), `03-module.md` (Abschnitt 2), `05-teststrategie.md` (Abschnitt 4). Das Dateiformat ändert sich nicht | Bericht und Prüfbericht von AP2. Ohne die Regel zum Wurzelelement kam mit jedem Öffnen und Speichern eine Ersatzzeile dazu; ohne die anderen ging ein Wert still verloren | ja, am 22.12. mit der Meldung zu AP2 |
+| L-15 | 22.12. | Der Port `ProjectStore` wird erweitert (Vorschlag des Bau-Agenten von AP5, angenommen): Fehler als Wert, `open` gibt Graph und Ersatz des Wurzelelements mit, feste Anlässe für Sicherungskopien, sieben neue Funktionen für das, was der Dienst später braucht (Änderungen von außen prüfen, neu laden, Sicherungskopie einspielen, aus der Liste nehmen, Ordner für den Papierkorb, Einstellungen des Rechners). Eingetragen in `06-speicher.md`, Abschnitt 7; die endgültige Form folgt nach AP5 | Rückfrage von AP5 am 22.12., 00:31 UTC: Der Port aus Stufe 0 reichte nicht für die Aufrufe aus `02-befehle.md`, Abschnitt 8. Leicht umkehrbar, nichts Verbindliches | noch nicht; mit der Meldung zu AP5 |
 
 ## Fähigkeiten der Sitzung (Schritt 0)
 
