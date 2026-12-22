@@ -28,4 +28,13 @@ export interface Shell {
   readonly onAppearance: (listener: (appearance: Appearance) => void) => void;
   /** The user has picked this action in the menu of the system. */
   readonly onAction: (listener: (id: string) => void) => void;
+  /** Missing where nothing ends, as in the test of a part. */
+  readonly end?: {
+    /**
+     * The application is about to end and waits for the answer. After `false` it
+     * goes on; the user has then been told why.
+     */
+    readonly onAsked: (listener: () => void) => void;
+    readonly answer: (isReady: boolean) => void;
+  };
 }

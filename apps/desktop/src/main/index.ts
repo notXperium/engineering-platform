@@ -32,12 +32,6 @@ async function start(): Promise<void> {
 
   const dataFolder = currentDataFolder(app, testFolder !== undefined);
   const service = startService(dataFolder);
-  endOnlyWhenSaved({
-    app,
-    goesOnWithoutWindow: process.platform === 'darwin',
-    windows: () => BrowserWindow.getAllWindows(),
-    finish: () => service.finish(),
-  });
   app.on('browser-window-focus', () => {
     service.windowFocused();
   });
@@ -48,6 +42,13 @@ async function start(): Promise<void> {
 
   const settings = openWindowSettings(dataFolder, console.error);
   const shell = startShell(settings, (origin) => origin === trustedOrigin);
+  endOnlyWhenSaved({
+    app,
+    goesOnWithoutWindow: process.platform === 'darwin',
+    windows: () => BrowserWindow.getAllWindows(),
+    askWindow: (then) => shell.askToEnd(then),
+    finish: () => service.finish(),
+  });
   const windowOptions = { settings, shell, developmentServer };
   const window = await openMainWindow(windowOptions);
   if (testFolder) {

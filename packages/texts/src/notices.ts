@@ -19,9 +19,13 @@ export const noticeTexts = {
   cannotUndo: refused('undo'),
   cannotRedo: refused('redo'),
   cannotBackUp: refused('make the daily backup'),
+  /** The user wanted to have it written now ("Try again"). */
+  cannotSave: refused('save the project'),
 
   saveFailed: 'The project file could not be written. Your changes are kept in memory.',
   reloaded: `This project was changed outside ${appName}. The newer state is loaded.`,
+  /** A line that was set aside as damaged counts again after a change (17.1). */
+  lineBack: 'A damaged line is valid again and part of the project. Earlier steps can’t be undone.',
   skipped: (skipped: number, total: number) =>
     `${String(skipped)} of your last ${String(total)} changes could not be applied to the newer state.`,
   showDetails: 'Show details',

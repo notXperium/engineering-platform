@@ -15,7 +15,9 @@ import {
 export function ProjectBanners() {
   const session = useSession();
   const saveFailed = useSessionState((state) => state.saveFailed);
+  const saveProblem = useSessionState((state) => state.saveProblem);
   const reloaded = useSessionState((state) => state.reloaded);
+  const hasLineBack = useSessionState((state) => state.hasLineBack);
   const dismiss = (
     <Button kind="subtle" label={componentTexts.dismiss} onClick={session.dismissReloaded} />
   );
@@ -23,7 +25,7 @@ export function ProjectBanners() {
     <>
       <ConnectionBanner />
       {saveFailed && (
-        <Banner kind="problem" text={noticeTexts.saveFailed}>
+        <Banner kind="problem" text={saveProblem ?? noticeTexts.saveFailed}>
           <ActionButton id="session.save" />
           <ActionButton id="help.save-diagnostics" subtle />
         </Banner>
@@ -50,6 +52,11 @@ export function ProjectBanners() {
             </ul>
           </Popover>
           {dismiss}
+        </Banner>
+      )}
+      {hasLineBack && (
+        <Banner kind="info" text={noticeTexts.lineBack}>
+          <Button kind="subtle" label={componentTexts.dismiss} onClick={session.dismissLineBack} />
         </Banner>
       )}
     </>

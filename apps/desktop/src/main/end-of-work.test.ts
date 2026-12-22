@@ -33,7 +33,7 @@ class TestApplication extends EventEmitter {
   }
 }
 
-function begin(goesOnWithoutWindow: boolean) {
+function begin(goesOnWithoutWindow: boolean, askWindow?: EndOfWork['askWindow']) {
   const app = new TestApplication();
   const finishing: ((isSaved: boolean) => void)[] = [];
   let stays = 0;
@@ -41,6 +41,7 @@ function begin(goesOnWithoutWindow: boolean) {
     app: app as unknown as EndOfWork['app'],
     goesOnWithoutWindow,
     windows: () => app.windows,
+    ...(askWindow && { askWindow }),
     finish: () => new Promise((resolve) => finishing.push(resolve)),
     onStay: () => stays++,
   });
@@ -84,6 +85,33 @@ describe('the application', () => {
     expect(app.closeWindow(last)).toBe(false);
     await finish(true);
     expect([app.hasEnded, app.windows.length]).toEqual([true, 0]);
+  });
+
+  it.each([true, false])(
+    'writes only after the window has handed over what was typed (goes on without it: %s)',
+    async (goesOnWithoutWindow) => {
+      const ready: (() => void)[] = [];
+      const { app, finishing, finish } = begin(goesOnWithoutWindow, (then) => ready.push(then) > 0);
+      const window = app.openWindow();
+      if (goesOnWithoutWindow) app.quit();
+      else expect(app.closeWindow(window)).toBe(false);
+      expect([ready.length, finishing.length]).toEqual([1, 0]);
+      // The window does not answer: something was refused, or the user said "Cancel".
+      app.quit();
+      expect([ready.length, finishing.length, app.hasEnded]).toEqual([2, 0, false]);
+      // Every answer counts once.
+      for (const then of ready) then();
+      expect(finishing).toHaveLength(1);
+      await finish(true);
+      expect([app.hasEnded, app.windows.length]).toEqual([true, 0]);
+    },
+  );
+
+  it('ends without an answer if there is no window to ask', async () => {
+    const { app, finish } = begin(true, () => false);
+    app.quit();
+    await finish(true);
+    expect(app.hasEnded).toBe(true);
   });
 
   it('lets the window go where it goes on without one, as on a Mac', () => {

@@ -18,6 +18,12 @@ import type { WindowSettingsFile } from './window-settings.ts';
 export interface Shell {
   /** Connects a new window: its appearance, its size and place, its menu. */
   attach(window: BrowserWindow): void;
+  /**
+   * Tells the window that the application is about to end, and calls `then` once
+   * everything typed there is handed over. If that does not work, the window says
+   * why, and `then` is never called. false: there is no window that could answer.
+   */
+  askToEnd(then: () => void): boolean;
 }
 
 /** `isTrusted` says whether a message comes from the page of the application. */
@@ -26,11 +32,19 @@ export function startShell(
   isTrusted: (origin: string | undefined) => boolean,
 ): Shell {
   let window: BrowserWindow | undefined;
+  /** The page in the window has said that it listens. */
+  let isListening = false;
+  let whenReady: (() => void) | undefined;
   nativeTheme.themeSource = settings.current.theme;
   app.setAboutPanelOptions({ applicationName: appName, applicationVersion: app.getVersion() });
 
   const send = (message: ToWindow) => {
     if (window && !window.isDestroyed()) window.webContents.send(shellMessage, message);
+  };
+  const answerEnd = (isReady: boolean) => {
+    const then = whenReady;
+    whenReady = undefined;
+    if (isReady) then?.();
   };
   const showMenu = (items: MenuItems) => {
     // Elsewhere the window draws the menu itself, and carries out all shortcuts.
@@ -69,6 +83,7 @@ export function startShell(
     const message = readFromWindow(received);
     switch (message?.kind) {
       case 'ready': {
+        isListening = true;
         const { theme, interfaceSize } = settings.current;
         send({ kind: 'appearance', appearance: { theme, interfaceSize } });
         break;
@@ -82,6 +97,9 @@ export function startShell(
       case 'run':
         run(message.task, window);
         break;
+      case 'end':
+        answerEnd(message.isReady);
+        break;
       case undefined:
         console.error('The window has sent something that is no message of the shell');
     }
@@ -90,6 +108,19 @@ export function startShell(
   return {
     attach: (next) => {
       window = next;
+      isListening = false;
+      next.webContents.on('did-start-navigation', ({ isMainFrame, isSameDocument }) => {
+        if (isMainFrame && !isSameDocument) isListening = false;
+      });
+      // From a page that has crashed or hangs, no answer comes any more.
+      const giveUp = () => {
+        isListening = false;
+        answerEnd(true);
+      };
+      next.webContents.on('render-process-gone', giveUp);
+      next.on('unresponsive', () => {
+        if (whenReady) giveUp();
+      });
       if (settings.current.isMaximized) next.maximize();
       // Chromium keeps a zoom of its own for each page, which would win after a reload.
       next.webContents.on('did-finish-load', () => {
@@ -98,9 +129,19 @@ export function startShell(
       rememberPlace(next, settings);
       dress();
       next.on('closed', () => {
-        if (window === next) window = undefined;
+        if (window === next) {
+          window = undefined;
+          isListening = false;
+          whenReady = undefined;
+        }
         showMenu({});
       });
+    },
+    askToEnd: (then) => {
+      if (!window || window.isDestroyed() || !isListening) return false;
+      whenReady = then;
+      send({ kind: 'end' });
+      return true;
     },
   };
 }
