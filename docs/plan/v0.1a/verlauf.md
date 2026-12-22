@@ -109,3 +109,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 04:34 AP7a: Rückfrage zum Rollbalken (Radix setzt einen `<style>`-Block); entschieden: eigener Baustein (L-23)
 - 22.12. 04:36 Stufen-Zweig mit AP6a geprüft (2.915 Tests, sauber); Messwerte und `ap06a-leitung.md`; Verbrauch bei GitHub: 130 Läufe, 13,16 US-Dollar zu Privatpreisen, berechnet 0
 - 22.12. 04:38 AP7a: zwei Rückfragen entschieden: Aufruf `session.save` für „Try again“ (L-24, baut AP6b); Kürzel mit Buchstaben nach der Aufschrift der Taste (L-25)
+- 22.12. 04:41 Entwurf `ap06b-auftrag.md`; Architektur: Regel für beiseitegelegte Zeilen (L-26), Diagnosedatei ohne Pfad und `fflate` (L-27)

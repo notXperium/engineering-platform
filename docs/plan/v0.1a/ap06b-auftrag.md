@@ -1,0 +1,109 @@
+# Auftrag AP6b Dienst
+
+**Entwurf vom 22.12.2026.** Abschnitt 5 und die Basis werden ergänzt, sobald AP5 zusammengeführt ist. Erst dann startet der Bau-Agent.
+
+| | |
+| --- | --- |
+| Stufe | v0.1a |
+| Zweig, den du anlegst | `ap/v0.1a/06b-dienst` |
+| Basis | Zweig `stufe-v0.1a`, mit den zusammengeführten AP4, AP6a und AP5. Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
+| Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
+| Dein Bericht | `docs/plan/v0.1a/ap06b-bericht.md` in deinem Zweig |
+| Runde | 0 (erster Auftrag) |
+
+## 1. Ziel
+
+Die ganze Anwendung läuft ohne Fenster. Am Ende beantwortet der echte Dienst in `packages/host` jeden Aufruf aus `02-befehle.md`, Abschnitt 8, und sendet jedes Ereignis: Er öffnet Projekte über den Speicher (AP5), führt Befehle mit dem Fachkern und den Modulen aus (AP3, AP4), schreibt atomar, hält Undo und Redo, sucht, liefert Befunde und merkt sich Einstellungen des Rechners je Projekt. In der gebauten Anwendung hängt er am echten Nachrichtenkanal. Die Oberfläche (AP7a bis AP11) wird gegen den Ersatz-Dienst gebaut; dein Dienst muss sich für sie genauso verhalten.
+
+## 2. Zuerst lesen
+
+Pflicht, in dieser Reihenfolge:
+
+1. `CLAUDE.md`
+2. `docs/plan/v0.1a.md`, Abschnitt AP6: der Inhalt von Teil b und die Abnahmepunkte 1 bis 9. Teil a ist fertig
+3. `docs/architecture/02-befehle.md` ganz, vor allem Abschnitt 6 (Undo und Redo) und Abschnitt 8 (Aufrufe, Ereignisse, die acht Regeln)
+4. `docs/architecture/04-code-aufbau.md`, Abschnitte 3 (mit „Wie die Tabelle zu lesen ist“: `host` ohne `node:*`), 4, 5, 7 und 8
+5. `docs/architecture/06-speicher.md` ganz: Öffnen, Schreiben, Änderungen von außen (Abschnitt 5), Sicherungskopien, der Port (Abschnitt 7)
+6. `docs/architecture/01-datenschema.md`, Abschnitt 3 (Leseregeln, auch „Beiseitegelegte Zeilen und spätere Befehle“) und Abschnitt 10 (`local/`)
+7. `docs/architecture/03-module.md`, Abschnitte 2 und 5
+8. `docs/architecture/05-teststrategie.md`, Abschnitt 2 (T5, T6, T8), Abschnitt 3 und Abschnitt 8
+9. `docs/plan/v0.1a/ap05-bericht.md`: der Port mit allen Funktionen, Fehlerkennungen und Typen, und „Für die Nachbarn“, Teil AP6b
+10. `docs/plan/v0.1a/ap06a-bericht.md`, Abschnitte 4, 5, 6 und 9 (Teil AP6b); `docs/plan/v0.1a/ap04-bericht.md`, „Für die Nachbarn“; `docs/plan/v0.1a/ap03-bericht.md`, „Für die Nachbarn“
+11. Die Nachträge der Prüfberichte, soweit sie dich nennen: `ap05-pruefung.md` (N4), `ap04-pruefung.md` (N1, N2 der Nachprüfung), `ap06a-pruefung.md` (Hinweise für AP6b)
+
+## 3. Umfang
+
+Enthalten: der Inhalt von AP6 Teil b im Plan, wörtlich. Dazu, aus den Paketen davor gesammelt:
+
+1. **Muster.** Der Ersatz-Dienst (`packages/testing/src/stand-in-service.ts`) zeigt, wie die Aufrufe typsicher verteilt werden (`answer`) und wie Ergebnisse in reines JSON gewandelt werden (`asJson`). Dein Dienst und der Ersatz-Dienst bestehen dieselbe Testreihe über das Protokoll (T5): Lege sie so an, dass sie gegen beide läuft, und behebe im Ersatz-Dienst, was dabei abweicht.
+2. **Regeln des Protokolls.** Jede geprüfte Anfrage wird beantwortet, auch nach einem Fehler in einem Befehl oder einer Regel (dann `internal`); Ereignisse gehen vor der Antwort hinaus; die Revision steigt je `session.changed` um genau 1; kein Ereignis ohne Änderung. Ist ein Projekt schon offen, gibt `projects.open` dieselbe Sitzung heraus; `projects.close` schließt sie für alle.
+3. **Fehler des Speichers umsetzen.** Jede Fehlerkennung des Ports wird ausdrücklich in einen Fehler des Protokolls umgesetzt (`unknown-…` ist `not-found`, `project-in-use` und `changed-outside` sind `conflict`, `invalid-name` ist `invalid-input`, der Rest `internal`). `cause`, Pfade und Systemmeldungen gelangen nie in eine Nachricht, auch nicht über `problem` in `projects.list`: nur `code` und `message`. Ein Test schickt jeden Fehler des Ports durch den Dienst und prüft die Nachricht nach dem Weg über `structuredClone` (so reist sie in Electron), nicht nur über JSON.
+4. **Änderungen von außen** (`06-speicher.md`, Abschnitt 5; Abnahmepunkt 7): prüfen, wenn das Fenster nach vorn kommt und vor jedem Schreiben; neu laden; die gemerkten Änderungssätze der noch nicht gespeicherten Schritte anwenden; `session.reloaded` mit `skipped` für jeden Schritt, der sich nicht anwenden ließ; Undo und Redo danach leer, auch im Abzug.
+5. **Beiseitegelegte Zeilen** (`01-datenschema.md`, Abschnitt 3, neu): Hat ein Projekt beiseitegelegte Zeilen, vergleicht der Dienst nach jedem Befehl den Stand im Arbeitsspeicher mit dem, was sich aus den Dateien lesen lässt, die er daraus schreibt. Weichen beide ab, gilt das Gelesene, mit `session.reloaded`. Tests mit den beschädigten Probeprojekten `two-parents` und `duplicate-id` (die Proben stehen in `ap04-pruefung.md`, Befund 4).
+6. **Speichern.** Schlägt das Schreiben fehl, bleiben die Änderungen im Arbeitsspeicher, der Dienst sendet `session.saveFailed` und versucht es von selbst wieder; nichts geht still verloren. Neuer Aufruf `session.save { sessionId }`, ohne Ergebnis: versucht sofort zu schreiben; gelingt es, folgt `session.saved`; scheitert es, kommt der Fehler als Antwort. Du baust ihn in `packages/protocol` (Typ, Prüfregel, Fälle), im Ersatz-Dienst und in `host`, und trägst im selben Zweig in `docs/architecture/02-befehle.md`, Abschnitt 8, diese Zeile nach `session.undo`, `session.redo` ein: `| \`session.save\` | \`{ sessionId }\` | –. Versucht sofort, alles noch nicht Gespeicherte zu schreiben. Gelingt es, folgt \`session.saved\`; scheitert es, antwortet der Aufruf mit dem Fehler. Für „Try again“ im Hinweisband (\`docs/design.md\`, 15.3; ergänzt am 22.12.2026 mit AP6b) |`
+7. **`projects.reveal`.** `file` darf jeder Dateiname sein, der direkt in `.platform/` oder in `.platform/data/` des Projekts liegt (`project.json`, `schema.json`, jede Datendatei, auch eine unbekannte). Erweitere die Regel in `packages/protocol` entsprechend und schließe alle Steuerzeichen aus (auch `\u007f` bis `\u009f`). Der Dienst nimmt nur Namen an, die im Ordner wirklich liegen, hängt den Namen an den Ordner an und übergibt ihn als Pfad, nie als Adresse. Gezeigt wird über eine Schnittstelle, die `apps/desktop` bereitstellt.
+8. **Schnittstellen von `apps/desktop` für den Dienst** (`host` bleibt ohne `node:*` und ohne Electron): der Papierkorb (`projects.remove` mit `deleteFiles`), das Zeigen im Dateiverwalter, der Ort zum Speichern der Diagnosedatei, die Protokolldatei des Dienstes, die Uhr und die Kennungen. Im Test gibt es für jede einen Ersatz. Zeit, Zufall, Platte und Netz nutzt `host` nur über solche Zugänge oder über `store`.
+9. **Diagnosedatei.** `app.saveDiagnostics` bekommt keinen Pfad mehr von der Oberfläche: Der Aufruf ist `{ sessionId?, includeProject? }` und liefert `{ saved: boolean }`. Den Ort wählt der Nutzer in einem Dialog des Systems, den `apps/desktop` für den Dienst öffnet; bricht er ab, ist `saved` `false`. So steht kein Pfad in einer Nachricht. Passe `packages/protocol`, den Ersatz-Dienst und die Zeile in `02-befehle.md`, Abschnitt 8, an. Das Archiv ist ein ZIP mit dem Protokoll des Dienstes, den Versionen und, nur mit `includeProject`, dem Ordner `.platform/` ohne `local/` (`04-code-aufbau.md`, Abschnitt 8). Nie darin: Zugangsdaten, `local/`, Pfade des Rechners im Protokoll.
+10. **Protokolldatei des Dienstes** nach `04-code-aufbau.md`, Abschnitt 8: höchstens 5 Dateien zu je 1 MB; Namen der Befehle, Fehler und Zeiten; keine Inhalte von Projekten, keine Zugangsdaten.
+11. **Texte.** Ersetze die von Hand geführte Liste der Schlüssel des Speichers und des Protokolls in `packages/testing/src/text-refs.ts` durch einen Abgleich mit dem, was `store`, `protocol` und `host` wirklich herausgeben: kein Schlüssel ohne Text, kein Text ohne Schlüssel. Der Speicher gibt bei `migration-failed` die Zielversion als Angabe `version` mit (eine Zeile in `packages/store/src/session.ts`); der Text lautet dann wörtlich wie in `docs/design.md`, 15.3, und nennt die Sicherungskopie, wie `06-speicher.md`, Abschnitt 6, es verlangt. Das Beispiel für `backup` bekommt die Form, die der Speicher schreibt (`2026-12-22T08-00-00Z-migration`).
+12. **Fristen.** Die Sperre braucht unter Windows bis zu 20 s (`ap05-bericht.md`). Der Dienst setzt für `projects.open`, `projects.create` und verwandte Aufrufe keine kürzere Frist.
+
+Nicht enthalten: alles an der Oberfläche (`packages/ui`, `apps/desktop/src/renderer`, der Kanal für die Schale: AP7a). Git, Dateiüberwachung, Zusammenführen (ab v0.1b und v0.1c).
+
+## 4. Dateien
+
+| Ort | Was |
+| --- | --- |
+| `packages/host/**` | alles. Die Liste der Module (`modules.ts`, aus AP4) nutzt du und ergänzt sie nur |
+| `apps/desktop/src/service/**` | der Einstieg des Dienstes und sein Anschluss an den Nachrichtenkanal |
+| `apps/desktop/src/main/service-process.ts` und neue Dateien in `apps/desktop/src/main/` für die Schnittstellen aus Punkt 8 | In `index.ts` nur das Nötige zum Anschließen. Fenster, Menü, Brücke und `window.json` gehören AP7a |
+| `apps/desktop/e2e/` | eine neue Testdatei für den Ablauf über den echten Kanal (Abnahmepunkt 5). `app.test.ts` ändert AP7a; fasse sie nicht an |
+| `packages/protocol/**`, `packages/testing/src/stand-in-*.ts`, `packages/testing/src/protocol-document.test.ts` | nur die Punkte 6, 7 und 9 und was der gemeinsame Test verlangt |
+| `packages/testing/src/**` | neue Dateien für die gemeinsame Testreihe und die Ersatz-Schnittstellen; `text-refs.ts` nach Punkt 11; `index.ts` nur ergänzen |
+| `packages/texts/src/errors.ts` mit seinem Test | nur Punkt 11 |
+| `packages/store/src/session.ts` mit seinem Test | nur die Angabe `version` aus Punkt 11 |
+| `docs/architecture/02-befehle.md`, Abschnitt 8 | nur die zwei Zeilen aus den Punkten 6 und 9 |
+| `pnpm-lock.yaml`, die `package.json` von `host` und `apps/desktop` | durch das Paket aus Abschnitt 8 |
+
+Braucht der Dienst einen Ordner, den Hauptprozess und Dienst teilen und der Node oder Electron braucht, hältst du an: `apps/desktop/src/shared` lädt auch das Fenster, und ein neuer Ordner bräuchte einen Platz in `tsconfig/` (geschützt).
+
+AP7a arbeitet zur selben Zeit in `packages/ui`, `packages/extension-api/src/ui`, `apps/desktop/src/renderer`, `src/preload`, `src/shared` und an Fenster und Menü im Hauptprozess. Fasse diese Dateien nicht an.
+
+## 5. Was schon da ist
+
+Wird ergänzt, sobald AP5 zusammengeführt ist: der Port `ProjectStore` mit seinen Funktionen und Fehlerkennungen, `createProjectStore`, der Ersatz im Arbeitsspeicher, `createEngine` und die Liste der Module, `host.ts` aus AP1 und AP6a (beantwortet bisher nur `app.info`), `port-channel.ts` und `service-process.ts` in `apps/desktop`.
+
+## 6. Abnahmepunkte
+
+Die Punkte 1 bis 9 aus `docs/plan/v0.1a.md`, AP6, Teil b, wörtlich. Dazu:
+
+- **B10.** Dieselbe Testreihe über das Protokoll läuft gegen den echten Dienst (mit dem Speicher im Arbeitsspeicher und mit dem Speicher auf echter Platte) und gegen den Ersatz-Dienst.
+- **B11.** Kein Fehler des Speichers, kein `cause`, kein Pfad und keine Systemmeldung gelangen in eine Nachricht (Punkt 3 des Umfangs), auch nicht nach `structuredClone`.
+- **B12.** Schlägt das Schreiben fehl, geht nichts verloren: `session.saveFailed`, weiterarbeiten, `session.save` oder der nächste eigene Versuch schreibt alles; die Platte zeigt danach den Stand des Arbeitsspeichers (Test mit einer Platte, die Schritte verweigert).
+- **B13.** In einem Projekt mit beiseitegelegten Zeilen zeigt der Dienst nach jedem Befehl denselben Stand wie ein frisches Öffnen (Punkt 5 des Umfangs; als Eigenschaftstest über die beschädigten Probeprojekte und Folgen von Befehlen).
+- **B14.** `app.saveDiagnostics` schreibt ein ZIP mit Protokoll und Versionen; ohne `includeProject` enthält es keinen Projektinhalt, mit `includeProject` den Ordner `.platform/` ohne `local/`; bricht der Nutzer ab, entsteht nichts.
+- **B15.** `host` bindet kein `node:*`, kein Electron und kein React ein (`pnpm check`). Uhr, Zufall und Platte kommen nur über Zugänge: Ein Test fährt den Dienst mit fester Uhr und festen Kennungen zweimal und erhält dieselben Bytes.
+- **B16.** Öffnen des Beispielprojekts bis zum ersten Abzug und ein Befehl samt Schreiben bleiben unter den Grenzen aus `05-teststrategie.md`, Abschnitt 6; miss es und nenne die Zahlen.
+
+## 7. Festlegungen seit dem Plan
+
+- `host` ohne `node:*` (L-11); was der Dienst auf die Platte schreibt, geht über `store` oder einen Zugang von `apps/desktop`.
+- Die Formen der Nachrichten stehen in `packages/protocol`; `02-befehle.md`, Abschnitt 8, nennt sie. Änderst du eine Form, ändert sich beides im selben Commit, und der Test `protocol-document.test.ts` bleibt grün.
+- `projects.create` bekommt `phases` und `viewTitle` von der Oberfläche; der Dienst erfindet keine Texte.
+- Eine ungültige Zeit in `lastOpened` lässt der Speicher seit AP5 weg; verlass dich nicht darauf, dass sie da ist.
+
+## 8. Erlaubte neue Abhängigkeiten
+
+`fflate` in der Version aus `docs/architecture/07-pakete.md`, in `host` hinter einer eigenen Funktion. Sonst keine.
+
+## 9. Wann du anhältst und meldest
+
+- Die Architektur passt nicht zu dem, was du bauen sollst, oder zwei Unterlagen widersprechen sich.
+- Du brauchst eine Datei außerhalb von Abschnitt 4, eine geschützte Datei oder ein weiteres Paket.
+- Ein Abnahmepunkt ist so nicht erfüllbar.
+- Der Port des Speichers reicht für einen Aufruf nicht.
+- Ersatz-Dienst und echter Dienst lassen sich in einem Punkt nicht gleich verhalten.
+
+## 10. Fertig
+
+Wie in deiner Agenten-Datei beschrieben. Zusätzlich im Bericht: jede Abweichung, die du im Ersatz-Dienst behoben hast; was die Pakete der Oberfläche wissen müssen; die gemessenen Zeiten. Deine Abschlussmeldung: höchstens 15 Zeilen.
