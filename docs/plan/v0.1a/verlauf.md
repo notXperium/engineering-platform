@@ -47,3 +47,6 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 21.12. 23:45 AP2: voller Lauf auf `a7f463c` grün auf Linux, Mac und Windows (Etikett `voll` gesetzt um 23:43)
 - 21.12. 23:56 AP2: Prüfbericht da, „bestanden mit Auflagen“ (3 „muss“, 6 „sollte“; Prüf-Agent 283.940 Tokens, 14,4 Minuten)
 - 21.12. 23:59 AP2: Stichprobe der Leitung, Architektur nachgetragen (L-14), Korrektur-Auftrag Runde 1, Bau-Agent fortgesetzt
+- 22.12. 00:05 AP2: Rückfrage des Bau-Agenten beantwortet; Satz in `03-module.md` berichtigt (`ecf3198`)
+- 22.12. 00:11 AP2: Runde 1 fertig gemeldet (`95643f0`; Bau-Agent bisher 461.614 Tokens, diese Runde 12,5 Minuten)
+- 22.12. 00:13 AP2: Eingangskontrolle der Runde 1 bestanden (579 Tests). Prüf-Agent prüft nach; Bau-Agent berichtigt einen Zufallstest
