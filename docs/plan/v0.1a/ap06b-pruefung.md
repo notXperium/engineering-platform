@@ -217,3 +217,42 @@ Selbst ausgeführt auf `fbc6599`:
 - Die neu gemessenen Zeiten im Bericht gegen ein Protokoll.
 - Papierkorb, Dateiverwalter und Dialog des Systems; das Scheitern beim Beenden in der gebauten Anwendung. Wie in Runde 0.
 - Meine Probe-Testdateien sind gelöscht; ihre Ausgaben liegen in `probe1.txt`, `probe2.log`, `probe2b.log`, `probe3.txt`, `probe4.log`.
+
+---
+
+# Nachtrag: Nachprüfung AP6b Dienst, Runde 2
+
+Abgelegt von der leitenden Sitzung am 22.12.2026, im Wortlaut des Prüf-Agenten (insgesamt 495.126 Tokens). Entscheidung der Leitung: zusammenführen. R2-1 (Befunde nach `projects.list`) baut AP7b mit ein (eine Zeile in `packages/host/src/host.ts` mit Test), R2-2 bleibt als Hinweis stehen, R2-3 steht im Auftrag von AP7b.
+
+Geprüft: `676973e` (Code und Tests zuletzt `c98cb89`), nur was seit `fbc6599` dazukam. Modell: Fable 5.2 (`claude-fable-5-2`). Arbeitsverzeichnis am Ende sauber. Rohdaten: `/tmp/claude-0/s/369326977726/scratchpad/pruef-ap06b/r2/`.
+
+**Urteil: bestanden.** N1 und N2 sind geschlossen, die Zusammenführung hat nichts von AP7a verändert, kein Test ist gelockert. Ein kleiner Rest zu N2 und zwei Hinweise stehen unten; keiner hindert das Zusammenführen.
+
+Ausgeführt habe ich sieben Testdateien (345 Tests, grün) und 10 Gegenproben. Die vollen Läufe habe ich nicht wiederholt.
+
+| Punkt | Stand | Beleg |
+| --- | --- | --- |
+| 1 N1, `readBack` wirft nicht mehr | geschlossen | `packages/core/src/model/read-back.ts` gibt das Scheitern als Wert zurück (`ok: false` mit `problem`). Kein `throw` mehr im Produktcode von `core/model`. Test `read-back.test.ts` › `says why if it cannot be read, and throws nothing`; die Gegenprobe „wirft wieder“ scheitert dort |
+| 1 N1, Verhalten in `host` | richtig | Eigene Probe mit künstlich scheiterndem Zurücklesen: `session.execute` und `session.undo` antworten mit `internal` und `error.internal`; kein Ereignis; Abzug unverändert; im Protokoll steht `crash` mit Art und Kennung (`unreadable-file`), sonst nichts; kein Pfad und kein `cause` in einer Nachricht; danach geht die Arbeit weiter. Beim Neuladen von außen: `session.saveFailed`, Stand unverändert, der nächste Versuch lädt |
+| 1 N1, Ersatz-Dienst | richtig | gleiche Antwort, kein Ereignis, Stand unverändert. Die Ursache geht nur an `onCrash` des Tests |
+| 1 Tests im eigenen Paket | geschlossen | `read-back.test.ts` (6 Tests), `packages/protocol/src/model-messages.test.ts` (4 Tests). K5 und P1 scheitern jetzt dort, dazu sechs weitere Änderungen an `readBack`, `snapshotOf`, `changedEvent`, `asJson` |
+| 2 N2, Befunde nach Neuladen im Hintergrund | geschlossen, mit Rest | `external-changes.test.ts` › `tell that the findings are others, also if nobody asks for anything`: `session.reloaded`, `session.saved`, `session.findingsChanged`. Das passt zu Regel 7, weil kein Aufruf beteiligt ist. Gegenprobe (Zeile entfernt) scheitert |
+| 2 N2 im Ersatz-Dienst | entfällt | Der Ersatz-Dienst lädt nie von selbst neu; `outside` sendet nur ein Test mit `send`. Der neue Test steht deshalb in `host`, nicht in der gemeinsamen Reihe |
+| 3 Test mit 60 s | nur Spielraum | `external-changes.test.ts` › `keep every step that concerns something else, …`: gleicher Startwert, 25 Läufe, dieselben Erwartungen Zeile für Zeile; neu ist nur `{ timeout: 60_000 }`. Bei mir brauchte er 1,0 s |
+| 3 Andere Tests | nichts geändert, nichts entfernt | Die eigenen Commits berühren genau drei Testdateien: zwei neue und `external-changes.test.ts` (ein neuer Test, die Zeitgrenze). Gegen den Stufen-Zweig kommen nur die zwei neuen Testdateien dazu |
+| 4 Zusammenführung | sauber | Der Zweig enthält den Stufen-Zweig bis `1b101c5`, also über `49c5886` hinaus. Gegen den Stufen-Zweig weichen dieselben Dateien ab wie in Runde 1, plus die zwei neuen Tests. In `packages/ui` nur die drei Stellen mit `reason`; in `apps/desktop/src/main` nur die eigenen Dateien und der Anschluss in `index.ts` |
+| 4 Geschützte Dateien | in Ordnung | gegen den Stufen-Zweig nur die strengere Regel für `host` in `eslint.config.mjs` (8 Zeilen) und der Aufbau von `tools/checks/licences.test.ts` |
+
+## Neu
+
+| Nr. | Stufe | Ort | Befund | Beleg |
+| --- | --- | --- | --- | --- |
+| R2-1 | sollte | `packages/host/src/host.ts`, Aufruf `projects.list` | Rest von N2: Auch `projects.list` schreibt offene Projekte vorher und kann dabei neu laden. Danach prüft niemand die Befunde; `session.findingsChanged` kommt erst beim nächsten Aufruf an die Sitzung. Abhilfe: nach dem Schreiben dort `reviewFindings()` rufen, wie im Hintergrund | Probe: Änderung von außen, dann `projects.list`: gehört wird `session.reloaded`, `session.saved`, kein `session.findingsChanged`, obwohl ein Befund dazukam (`probe5.log`) |
+| R2-2 | Hinweis | `packages/host/src/project-session.ts`, `#advance` | Der Zweig „Zurücklesen scheitert“ hat in `host` keinen Test. Er kann nur durch einen Programmfehler eintreten und lässt sich über echte Dateien nicht auslösen; mein Beleg ist die Probe oben | Gegenprobe (Scheitern wird ignoriert): alle Tests von `host` bleiben grün |
+| R2-3 | Hinweis für AP7b | – | Scheitert das Zurücklesen beim Neuladen, kommt `session.saveFailed` mit einem Schlüssel `error.open-project.*`. Der Text „could not be written“ passt dann nicht | Probe |
+
+## Nicht geprüft
+
+- `pnpm check`, der volle `pnpm test`, Bau und Tests an der gebauten Anwendung, der Lauf 51026063989: laut Auftrag bei der Leitung.
+- Der Inhalt der zweiten Runde von AP7a selbst.
+- Die Probe-Testdatei ist gelöscht; ihre Ausgabe liegt in `probe5.log`.

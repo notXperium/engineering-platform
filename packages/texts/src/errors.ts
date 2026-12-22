@@ -157,14 +157,23 @@ export const errorTexts = {
   // The service and its protocol
   'error.not-found.method': ({ method }) => `The request ${quoted(method)} does not exist.`,
   'error.not-found.session': notOpen,
+  'error.not-found.file':
+    'Can’t show the file: it is no longer in the project folder. Show the folder instead.',
   'error.conflict.outdated': 'The project was changed in the meantime. Try again.',
+  'error.conflict.unsaved-changes':
+    'Can’t close the project: the last changes could not be written. Check that the disk is not full and that no other program uses the project files.',
+  'error.internal.trash-failed': 'Can’t move the project files to the trash. Nothing was changed.',
+  'error.internal.reveal-failed':
+    'Can’t show the project files: the system did not open the folder. Try again.',
+  'error.internal.diagnostics-failed':
+    'Can’t save the diagnostics file: it could not be written there. Choose another place.',
   'error.internal.connection-closed': `The background service has stopped. Start ${appName} again.`,
 
   // The files of the project
   'error.store.disk-failed':
     'The project files could not be read or written. Check that the disk is not full and that no other program uses them.',
-  'error.store.migration-failed':
-    'The update to the new format version failed. Nothing was changed.',
+  'error.store.migration-failed': ({ version, backup }) =>
+    `The update to format version ${String(version)} failed. Nothing was changed. The files from before are in the backup ${quoted(backup)}.`,
   'error.store.duplicate-project':
     'Another folder holds the same project. Only the project in that folder can be opened.',
   'error.store.unknown-project': 'The project was not found on this computer.',

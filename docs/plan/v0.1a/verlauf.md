@@ -154,3 +154,11 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 08:19 AP10: Zwischenstand (`4817eae`, 3.912 Tests); darf eine Zeile in einem vorhandenen Test am Schaufenster ändern (Suche nicht mehr eindeutig)
 - 22.12. 08:21 AP9: Messtest steht (Linux laut Bau-Agent: Median 16,7 ms); Pull Request Nr. 13 mit `voll`
 - 22.12. 08:48 AP10: Messtest steht (Linux laut Bau-Agent: Median 16,7 ms bei 500 Kästen); Etikett `voll`
+- 22.12. 09:30 AP9 fertig gemeldet (`1ff205b`; Bau-Agent 767.293 Tokens, 119,3 Minuten); Mac-Auftrag ohne Rechner, von der Leitung neu gestartet; Eingangskontrolle gestartet
+- 22.12. 09:30 AP6b: Runde 2 gestartet (Stufen-Zweig holen, N1, N2)
+- 22.12. 09:38 Gespräch zum dritten Mal zusammengefasst; Wechsel der Sitzung am nächsten ruhigen Punkt vorschlagen
+- 22.12. 09:42 AP9: Eingangskontrolle bestanden (4.036 Tests, 69 an der Anwendung); Prüf-Agent gestartet
+- 22.12. 09:46 Entwurf `ap11-auftrag.md`; L-36 („Copy key“ über eine Nachricht der Schale); eigene Gegenprobe zu AP9 (Kreis im Baum) scheitert wie erwartet
+- 22.12. 10:02 AP6b: Runde 2 fertig gemeldet (`676973e`; Lauf 51026063989 auf allen drei Systemen grün, abgefragt); Eingangskontrolle gestartet
+- 22.12. 10:06 AP9: Prüfbericht „nicht bestanden“ (2 muss, 11 sollte; Prüf-Agent 373.359 Tokens, 23,0 Minuten); Runde 1 beauftragt (10:09); L-37, L-38
+- 22.12. 10:10 AP6b: Eingangskontrolle Runde 2 bestanden (4.264 Tests, 53 an der Anwendung; kein Zeichen 2); eigene Gegenprobe zu N2 scheitert wie erwartet; kurze Nachprüfung angefordert

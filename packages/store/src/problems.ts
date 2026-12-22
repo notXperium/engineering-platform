@@ -40,8 +40,7 @@ export function refuse(problem: StoreProblem | PlainCode): never {
 export function diskProblem(error: unknown): DiskProblem | undefined {
   const system = systemCode(error);
   if (system === undefined) return undefined;
-  const message = { key: 'error.store.disk-failed', params: { system } };
-  return { code: 'disk-failed', system, message };
+  return { ...plainText('disk-failed'), system };
 }
 
 export function failureProblem(error: unknown): DiskProblem | UnexpectedProblem {

@@ -1,228 +1,41 @@
 import { defineCommand, kernelCommands } from '@platform/core/engine';
-import {
-  compareText,
-  createGraph,
-  isId,
-  keyOf,
-  propsOf,
-  readProject,
-  STRUCTURE_RELATION,
-  writeProject,
-  z,
-  type Graph,
-  type Id,
-  type JsonObject,
-  type JsonValue,
-  type Link,
-  type ModelObject,
-} from '@platform/core/model';
-import {
-  checkServiceMessage,
-  type CommandError,
-  type Event,
-  type Method,
-  type MethodMap,
-  type Snapshot,
-  type TopicMap,
-} from '@platform/protocol';
+import { createGraph, isId, writeProject, z, type Graph } from '@platform/core/model';
+import type { Method, MethodMap, Snapshot } from '@platform/protocol';
 import { describe, expect, it } from 'vitest';
 import { createChannelPair } from './channel-pair.ts';
 import { referenceSchema } from './comparison-schema.ts';
 import { createLargeProject } from './large-project.ts';
+import { ProtocolClient } from './protocol-client.ts';
+import { buildSampleProject, sampleWith } from './sample-over-protocol.ts';
 import { loadBrokenProject, loadSampleProject } from './sample-projects.ts';
-import { createStandInService, type StandInServiceOptions } from './stand-in-service.ts';
+import {
+  createStandInService,
+  type StandInService,
+  type StandInServiceOptions,
+} from './stand-in-service.ts';
 
-type Answer<M extends Method> =
-  | { readonly ok: true; readonly result: MethodMap[M]['result'] }
-  | { readonly ok: false; readonly error: CommandError };
-
-/**
- * The other end, the way a user interface does it: it only sends and receives
- * messages, and keeps a copy of the model that follows "session.changed".
- */
-class Client {
-  readonly events: Event[] = [];
-  /** The topics of the events and the methods of the answers, as they came in. */
-  readonly arrivals: string[] = [];
-  readonly service;
-  readonly #channel;
-  readonly #waiting = new Map<number, { method: Method; settle: (answer: never) => void }>();
-  #nextId = 1;
-  sessionId = '';
-  copy: Graph | undefined;
-  rev = -1;
+/** A window with a service of its own. */
+class Client extends ProtocolClient {
+  readonly service: StandInService;
 
   constructor(options: StandInServiceOptions = {}) {
     const pair = createChannelPair();
-    this.service = createStandInService(options);
-    this.service.serve(pair.service);
-    this.#channel = pair.client;
-    this.#channel.onMessage((received) => {
-      const checked = checkServiceMessage(received, (id) => this.#waiting.get(id)?.method);
-      if (!checked.ok) throw new Error(JSON.stringify([received, checked.error]));
-      const { message } = checked;
-      if (message.kind === 'response') {
-        const { id } = message;
-        this.arrivals.push(`answer to ${this.#waiting.get(id)?.method ?? 'nothing'}`);
-        const answer = message.ok
-          ? { ok: true, result: message.result }
-          : { ok: false, error: message.error };
-        this.#waiting.get(id)?.settle(answer as never);
-        this.#waiting.delete(id);
-        return;
-      }
-      this.events.push(message);
-      this.arrivals.push(message.topic);
-      if (message.topic === 'session.changed') this.#follow(message.payload);
-    });
-  }
-
-  ask<M extends Method>(method: M, params: MethodMap[M]['params']): Promise<Answer<M>> {
-    return this.askAnything(method, params) as Promise<Answer<M>>;
-  }
-
-  askAnything(method: Method, params: unknown): Promise<Answer<Method>> {
-    const id = this.#nextId++;
-    return new Promise((settle) => {
-      this.#waiting.set(id, { method, settle });
-      this.#channel.send({ v: 1, kind: 'request', id, method, params });
-    });
-  }
-
-  async get<M extends Method>(
-    method: M,
-    params: MethodMap[M]['params'],
-  ): Promise<MethodMap[M]['result']> {
-    const answer = await this.ask(method, params);
-    if (!answer.ok) throw new Error(`${method}: ${JSON.stringify(answer.error)}`);
-    return answer.result;
-  }
-
-  async refusal<M extends Method>(method: M, params: MethodMap[M]['params']) {
-    const answer = await this.ask(method, params);
-    return answer.ok ? undefined : answer.error;
-  }
-
-  async open(projectId: string): Promise<Snapshot> {
-    const { sessionId, snapshot } = await this.get('projects.open', { projectId });
-    this.sessionId = sessionId;
-    this.copy = graphOf(snapshot);
-    this.rev = snapshot.rev;
-    return snapshot;
-  }
-
-  async run(name: string, input: JsonValue): Promise<MethodMap['session.execute']['result']> {
-    return this.get('session.execute', { sessionId: this.sessionId, command: { name, input } });
-  }
-
-  async snapshot(): Promise<Snapshot> {
-    return this.get('session.snapshot', { sessionId: this.sessionId });
-  }
-
-  topics(): string[] {
-    return this.events.map(({ topic }) => topic);
-  }
-
-  #follow({ sessionId, rev, changes }: TopicMap['session.changed']): void {
-    expect(sessionId).toBe(this.sessionId);
-    expect(rev).toBe(this.rev + 1);
-    this.rev = rev;
-    for (const change of changes) {
-      const { copy } = this;
-      if (change.kind === 'project') this.copy = copy?.with({ project: change.after });
-      else if (change.kind === 'object') {
-        const { id, after } = change;
-        this.copy = copy?.with(after ? { putObjects: [after] } : { deleteObjects: [id] });
-      } else {
-        const { id, after } = change;
-        this.copy = copy?.with(after ? { putLinks: [after] } : { deleteLinks: [id] });
-      }
-    }
+    const service = createStandInService(options);
+    service.serve(pair.service);
+    super(pair.client);
+    this.service = service;
   }
 }
-
-type Phases = MethodMap['projects.create']['params']['phases'];
 
 const graphOf = (snapshot: Snapshot): Graph => createGraph(snapshot);
 const filesOf = (graph: Graph | undefined) => graph && writeProject(graph);
 
-/** The fields that a command takes: everything but what the service gives by itself. */
-function fieldsOf({ title, status, variants, props, description }: ModelObject): JsonObject {
-  const fields = { title, status, variants, props, description };
-  return Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== undefined));
-}
-
-/** The sample project as a graph, with these identifiers in the place of others. */
-function sampleWith(replaced: ReadonlyMap<Id, Id>): Graph {
-  const files = Object.fromEntries(
-    Object.entries(loadSampleProject()).map(([path, text]) => [
-      path,
-      [...replaced].reduce((all, [from, to]) => all.replaceAll(from, to), text),
-    ]),
-  );
-  const read = readProject(files, referenceSchema);
-  if (!read.ok) throw new Error(read.problem.code);
-  return read.graph;
-}
-
-const sample = sampleWith(new Map());
-const [firstView] = sample.objects('view');
-if (!firstView) throw new Error('The sample project has no view.');
+const sample = sampleWith();
 
 describe('the sample project, built through the channel', () => {
-  /** Follows docs/handmodell: only messages, only general commands. */
-  async function build(client: Client): Promise<Graph> {
-    const { projectId } = await client.get('projects.create', {
-      title: sample.project.title as string,
-      description: sample.project.description as string,
-      viewTitle: firstView?.title as string,
-      phases: sample.project.phases as unknown as Phases,
-    });
-    const { project, objects } = await client.open(projectId);
-    const view = objects.find(({ type }) => type === 'view');
-    // Three things exist already, with identifiers of their own.
-    const graph = sampleWith(
-      new Map([
-        [sample.project.id, projectId],
-        [sample.project.root, project.root],
-        [firstView?.id ?? '', view?.id ?? ''],
-      ]),
-    );
-    const isThere = (id: Id) => id === project.root || id === view?.id;
-    // Variants first, because others refer to them; the rest in the order of the short names.
-    const order = (object: ModelObject) =>
-      `${object.type === 'variant' ? 0 : 1}${keyOf(object) ?? ''}${object.id}`;
-    const views = graph.objects('view');
-    for (const object of [...graph.objects()].sort((a, b) => compareText(order(a), order(b)))) {
-      if (views.includes(object)) continue;
-      const { id, type } = object;
-      const fields = fieldsOf(object);
-      if (isThere(id)) await client.run('object.update', { id, patch: fields });
-      else await client.run('object.create', { id, type, ...fields });
-    }
-    // The links in one step, the structure first, because positions depend on it.
-    const links = [...graph.links()].sort(
-      (a, b) =>
-        Number(b.type === STRUCTURE_RELATION) - Number(a.type === STRUCTURE_RELATION) ||
-        compareText(a.id, b.id),
-    );
-    await client.run('batch', {
-      commands: links.map((link) => ({ name: 'link.create', input: { ...link } satisfies Link })),
-    });
-    for (const object of views) {
-      const { nodes, ...props } = propsOf(object);
-      const { id, type } = object;
-      const fields = { ...fieldsOf(object), props };
-      if (isThere(id)) await client.run('object.update', { id, patch: fields });
-      else await client.run('object.create', { id, type, ...fields });
-      if (nodes) await client.run('view.setNodes', { view: id, nodes });
-    }
-    return graph;
-  }
-
   it('is the sample project afterwards, also when it is opened again', async () => {
     const client = new Client();
-    const expected = await build(client);
+    const expected = await buildSampleProject(client);
     expect(client.rev).toBeGreaterThan(60);
     const built = await client.snapshot();
     expect(built.rev).toBe(client.rev);
@@ -238,7 +51,15 @@ describe('the sample project, built through the channel', () => {
         formatVersion: 1,
         lastOpened: '2026-01-01T00:00:00Z',
         objectCount: sample.objects().length,
-        backups: [],
+        // Opening makes a copy the first time on a day, like the store.
+        backups: [
+          {
+            id: '2026-01-01T00-00-00Z-daily',
+            time: '2026-01-01T00:00:00Z',
+            reason: 'daily',
+            objectCount: 2,
+          },
+        ],
       },
     ]);
     const past = { undo: { can: false }, redo: { can: false } };
@@ -247,7 +68,7 @@ describe('the sample project, built through the channel', () => {
 
   it('gives a copy that equals the model after every step, also of undo and redo', async () => {
     const client = new Client();
-    await build(client);
+    await buildSampleProject(client);
     const { sessionId } = client;
     const compare = async () => {
       const snapshot = await client.snapshot();
@@ -282,8 +103,8 @@ describe('a session', () => {
     expect(client.arrivals).toEqual([
       'answer to projects.open',
       'session.changed',
-      'session.saved',
       'answer to session.execute',
+      'session.saved',
     ]);
     const label = { key: 'command.object.rename', params: { type: 'element' } };
     const changed = {
@@ -299,8 +120,8 @@ describe('a session', () => {
     expect(await client.get('session.undo', { sessionId })).toEqual({ rev: 2 });
     expect(client.arrivals.slice(4)).toEqual([
       'session.changed',
-      'session.saved',
       'answer to session.undo',
+      'session.saved',
     ]);
     expect(client.events[2]?.payload).toEqual({
       ...changed,
@@ -464,8 +285,8 @@ describe('a session', () => {
     });
     expect(client.topics()).toEqual([
       'session.changed',
-      'session.saved',
       'session.findingsChanged',
+      'session.saved',
     ]);
     expect(await client.get('session.findings', { sessionId })).toMatchObject([
       { rule: 'probe.short-title' },
@@ -641,7 +462,7 @@ describe('every call', () => {
     ['projects.reveal', { projectId: 'unknown' }],
     ['projects.restoreBackup', { projectId: 'unknown', backupId: 'b' }],
     ['projects.close', { sessionId }],
-    ['app.saveDiagnostics', { path: '/tmp/x', sessionId }],
+    ['app.saveDiagnostics', { sessionId }],
     ['session.snapshot', { sessionId }],
     ['session.execute', { sessionId, command: { name: 'x', input: null } }],
     ['session.preview', { sessionId, commands: [] }],
@@ -677,7 +498,7 @@ describe('every call', () => {
   it('that needs no project is answered', async () => {
     const client = new Client();
     expect(await client.get('app.info', null)).toMatchObject({ protocolVersion: 1 });
-    expect(await client.get('app.saveDiagnostics', { path: '/tmp/x' })).toBeNull();
+    expect(await client.get('app.saveDiagnostics', {})).toEqual({ saved: true });
     expect(await client.get('projects.list', null)).toEqual([]);
   });
 });
@@ -708,5 +529,25 @@ describe('for a test, the service', () => {
     expect(await client.get('projects.list', null)).toEqual([]);
     await client.get('projects.create', init);
     expect(await client.get('projects.list', null)).toHaveLength(1);
+  });
+
+  it('refuses to close or to save when a test wants it, and closes without what is unsaved', async () => {
+    const client = new Client({ projects: [{ files: loadSampleProject() }] });
+    await client.open(sample.project.id);
+    const { sessionId } = client;
+    const unsaved = {
+      code: 'conflict',
+      message: { key: 'error.conflict.unsaved-changes' },
+    } as const;
+    client.service.failNext('projects.close', unsaved);
+    expect(await client.refusal('projects.close', { sessionId })).toEqual(unsaved);
+    const failed = { code: 'internal', message: { key: 'error.store.disk-failed' } } as const;
+    client.service.failNext('session.save', failed);
+    expect(await client.refusal('session.save', { sessionId })).toEqual(failed);
+    expect(await client.snapshot()).toMatchObject({ rev: 0 });
+    await client.get('projects.close', { sessionId, discardUnsaved: true });
+    expect(await client.refusal('session.snapshot', { sessionId })).toMatchObject({
+      code: 'not-found',
+    });
   });
 });

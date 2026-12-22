@@ -22,6 +22,7 @@ export {
   type InterruptedDisk,
   type Interruption,
 } from './interrupted-disk.ts';
+export { createFailingDisk, type FailingDisk } from './failing-disk.ts';
 export { MemoryDisk, systemError } from './memory-disk.ts';
 export {
   createMemoryStore,
@@ -33,4 +34,12 @@ export { sampleFormat, sampleMigration } from './sample-migration.ts';
 export { createStandInService } from './stand-in-service.ts';
 export type { StandInService, StandInServiceOptions } from './stand-in-service.ts';
 export type { StandInBackup, StandInProject } from './stand-in-projects.ts';
-export { textRefs } from './text-refs.ts';
+export { ProtocolClient, type Answer } from './protocol-client.ts';
+export { buildSampleProject, sampleWith } from './sample-over-protocol.ts';
+export {
+  ManualTimer,
+  TestComputer,
+  type PackedTestFile,
+  type TestComputerOptions,
+} from './test-computer.ts';
+export { serviceTextRefs, textRefs } from './text-refs.ts';

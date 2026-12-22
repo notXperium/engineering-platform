@@ -15,6 +15,9 @@
     "installer-test": "node scripts/installer-test.ts",
     "test:app": "node scripts/with-display.ts vitest run --config ../../tools/checks/app-tests.config.ts"
   },
+  "dependencies": {
+    "fflate": "0.8.4"
+  },
   "devDependencies": {
     "@platform/core": "workspace:*",
     "@platform/extension-api": "workspace:*",

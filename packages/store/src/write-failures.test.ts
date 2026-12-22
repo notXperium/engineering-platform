@@ -154,7 +154,7 @@ describe('a write the disk refuses', () => {
         problem: {
           code: 'disk-failed',
           system: 'ENOSPC',
-          message: { key: 'error.store.disk-failed', params: { system: 'ENOSPC' } },
+          message: { key: 'error.store.disk-failed' },
         },
       });
       expect([files, newFiles], name).toContainEqual(await filesOnDisk());

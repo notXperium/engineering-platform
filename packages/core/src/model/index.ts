@@ -1,6 +1,7 @@
 // Schema description, graph, reading functions, deterministic notation (AP2).
 // May run in the user interface: it only reads.
 export { boxOf } from './boxes.ts';
+export { filesToWrite, withFiles, type ChangedRecord, type FilesToWrite } from './changed-files.ts';
 export { FORMAT_VERSION } from './format-version.ts';
 export type { Finding, TextRef } from './finding.ts';
 export {
@@ -29,6 +30,7 @@ export {
   rootReplacedFindings,
   unknownFieldFindings,
 } from './model-findings.ts';
+export { newProject, type NewProject, type NewProjectResult } from './new-project.ts';
 export { normalizeLink, normalizeObject, normalizeProject } from './normal-form.ts';
 export { compactJson, prettyJson } from './notation.ts';
 export {
@@ -38,6 +40,7 @@ export {
   SCHEMA_FILE,
   type ProjectFiles,
 } from './project-files.ts';
+export { readBack, type ReadBackResult } from './read-back.ts';
 export {
   readFormatVersion,
   readProject,
@@ -65,6 +68,7 @@ export {
   type ModelObject,
   type Project,
 } from './record.ts';
+export { searchObjects, type FoundObject, type SearchOptions } from './search.ts';
 export { evaluateRules, type RuleDef } from './rules.ts';
 export {
   allowsType,

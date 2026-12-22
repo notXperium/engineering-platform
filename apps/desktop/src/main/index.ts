@@ -4,6 +4,7 @@ import { app, BrowserWindow, ipcMain, session } from 'electron';
 import { servicePortMessage } from '../shared/bridge.ts';
 import { pageOrigin, registerPageScheme, servePages } from './app-pages.ts';
 import { currentDataFolder } from './data-folder.ts';
+import { endOnlyWhenSaved } from './end-of-work.ts';
 import { openMainWindow } from './main-window.ts';
 import { runSelfTest, selfTestFolder } from './self-test.ts';
 import { restrictSession } from './session-rules.ts';
@@ -29,16 +30,23 @@ async function start(): Promise<void> {
   servePages(session.defaultSession);
   restrictSession(session.defaultSession);
 
-  const service = startService();
+  const dataFolder = currentDataFolder(app, testFolder !== undefined);
+  const service = startService(dataFolder);
+  endOnlyWhenSaved({
+    app,
+    goesOnWithoutWindow: process.platform === 'darwin',
+    windows: () => BrowserWindow.getAllWindows(),
+    finish: () => service.finish(),
+  });
+  app.on('browser-window-focus', () => {
+    service.windowFocused();
+  });
   ipcMain.on(servicePortMessage, (event) => {
     if (event.senderFrame?.origin !== trustedOrigin) return;
     event.sender.postMessage(servicePortMessage, null, [service.connect()]);
   });
 
-  const settings = openWindowSettings(
-    currentDataFolder(app, testFolder !== undefined),
-    console.error,
-  );
+  const settings = openWindowSettings(dataFolder, console.error);
   const shell = startShell(settings, (origin) => origin === trustedOrigin);
   const windowOptions = { settings, shell, developmentServer };
   const window = await openMainWindow(windowOptions);

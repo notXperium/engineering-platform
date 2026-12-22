@@ -113,6 +113,7 @@ Jeder Fall erzeugt einen Befund für die Prüfliste. Nichts wird stillschweigend
 - Die `id` ändert sich nie und wird nie wiederverwendet.
 - Objekte, Verknüpfungen und das Projekt selbst haben Kennungen aus demselben Raum.
 - Der Zeitpunkt des Anlegens lässt sich aus der `id` lesen. Ein eigenes Feld dafür gibt es nicht.
+- **Eine Ausnahme: die Vorgabe-Ansicht einer Tabelle** (Abschnitt 7.6; festgehalten am 22.12.2026 nach der Prüfung von AP9). Ihre Kennung wird nicht erzeugt, sondern folgt aus dem Projekt und dem Typ: die ersten 10 Zeichen der Kennung des Projekts, dann 16 Zeichen, die aus dem Text „‹Kennung des Projekts› table ‹Typ›“ berechnet werden (`firstViewId` in `packages/ui/src/table/view-config.ts`; ohne Uhr und Zufall). Sie hat dieselbe Form wie jede Kennung. Ihr vorderer Teil nennt deshalb den Zeitpunkt, an dem das Projekt angelegt wurde, nicht den der Ansicht; so steht sie vor allen anderen Ansichten.
 
 ### Kürzel `key`
 
@@ -266,7 +267,7 @@ Der Bezug zu Objekten entsteht über Verknüpfungen `concerns`, beliebig viele o
 
 ### 7.6 `view`
 
-**Vorgabe-Ansicht einer Tabelle** (festgelegt am 22.12.2026 mit AP9): Die erste Ansicht einer Tabelle („All elements“ und die anderen) steht in keinem neuen Projekt in den Dateien. Die Oberfläche zeigt sie aus den Vorgaben, ohne etwas zu schreiben, und legt sie erst mit der ersten Änderung daran als Objekt `view` an, als ein Undo-Schritt. Wer nur schaut, ändert das Projekt nicht.
+**Vorgabe-Ansicht einer Tabelle** (festgelegt am 22.12.2026 mit AP9): Die erste Ansicht einer Tabelle („All elements“ und die anderen) steht in keinem neuen Projekt in den Dateien. Die Oberfläche zeigt sie aus den Vorgaben, ohne etwas zu schreiben, und legt sie erst mit der ersten Änderung daran als Objekt `view` an, als ein Undo-Schritt. Wer nur schaut, ändert das Projekt nicht. Ihre Kennung folgt aus Projekt und Typ (Abschnitt 4, „Eine Ausnahme“): Zwei Fenster oder zwei Rechner, die die erste Änderung zugleich machen, legen deshalb dasselbe Objekt an und nie zwei; beim Abgleich zweier Rechner gilt für dieses Objekt die gewöhnliche Regel je Feld (`06-speicher.md`). Dass diese Ansicht die erste ist und nicht gelöscht bleibt (nach dem Löschen oder nach Undo zeigt die Tabelle wieder die Vorgabe, die nächste Änderung legt sie mit derselben Kennung neu an), hängt allein an dieser Kennung. **Folge für spätere Stufen:** Wer ein Projekt kopiert und ihm eine neue Kennung gibt, muss die Kennungen der Vorgabe-Ansichten neu ableiten; sonst stehen die alten als zweite Ansicht „All …“ da.
 
 Eine gespeicherte Ansicht. Sie hält Darstellung getrennt vom Modell (verbindliche Regel 7).
 

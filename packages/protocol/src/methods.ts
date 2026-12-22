@@ -100,19 +100,23 @@ const phases = z
   })
   .readonly();
 
-/** Name of a data file as in a finding, "elements.jsonl", never a path. */
-const dataFile = z.string().regex(/^[^/\\:\u0000-\u001f]+\.jsonl$/);
+/**
+ * Name of a file that stands in ".platform" or in "data" there, as in a finding:
+ * "elements.jsonl", "project.json". Never a path.
+ */
+const fileName = z.string().regex(/^(?!\.{1,2}$)[^/\\:\u0000-\u001f\u007f-\u009f]+$/);
 
 /** The rules for input and result of every call. Both ends use them. */
 export const methods = {
   'app.info': { params: nothing, result: appInfo },
+  /** Where the file goes, the user says in a dialog of the system; no path is in a message. */
   'app.saveDiagnostics': {
     params: z.strictObject({
-      path: z.string().min(1),
       sessionId: sessionId.exactOptional(),
       includeProject: z.boolean().exactOptional(),
     }),
-    result: nothing,
+    /** false if the user has cancelled. */
+    result: z.strictObject({ saved: z.boolean() }),
   },
   'projects.list': { params: nothing, result: z.array(projectEntry).readonly() },
   'projects.create': {
@@ -143,12 +147,19 @@ export const methods = {
     /** The project is open, also if its daily backup could not be made. */
     result: z.strictObject({ sessionId, snapshot, backupProblem: problem.exactOptional() }),
   },
-  /** Shows the folder of the project, or this data file in it, outside of the application. */
+  /** Shows the folder of the project, or this file in it, outside of the application. */
   'projects.reveal': {
-    params: z.strictObject({ projectId, file: dataFile.exactOptional() }),
+    params: z.strictObject({ projectId, file: fileName.exactOptional() }),
     result: nothing,
   },
-  'projects.close': { params: ofSession, result: nothing },
+  /**
+   * Refused with "conflict" if the last changes cannot be written; the project
+   * then stays open. With `discardUnsaved` it closes, and they are lost.
+   */
+  'projects.close': {
+    params: z.strictObject({ sessionId, discardUnsaved: z.boolean().exactOptional() }),
+    result: nothing,
+  },
   'session.snapshot': { params: ofSession, result: snapshot },
   'session.execute': {
     params: z.strictObject({ sessionId, command, baseRev: rev.exactOptional() }),
@@ -162,6 +173,8 @@ export const methods = {
   },
   'session.undo': { params: ofSession, result: z.strictObject({ rev }) },
   'session.redo': { params: ofSession, result: z.strictObject({ rev }) },
+  /** Writes at once what is not on the disk yet. "session.saved" says that it is there. */
+  'session.save': { params: ofSession, result: nothing },
   'session.search': {
     params: z.strictObject({
       sessionId,

@@ -226,7 +226,12 @@ describe('the copy of the model', () => {
     };
     const { sessionId } = session;
     const label = { key: 'command.object.rename', params: { type: 'element' } };
-    service.send('session.reloaded', { sessionId, snapshot, skipped: [{ label }] });
+    service.send('session.reloaded', {
+      reason: 'outside',
+      sessionId,
+      snapshot,
+      skipped: [{ label }],
+    });
     await vi.waitFor(() => {
       expect(session.store.getState().rev).toBe(9);
     });
