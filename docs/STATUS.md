@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 22.12.2026, 01:06 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 22.12.2026, 01:21 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -12,7 +12,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | --- | --- | --- |
 | AP1 Fundament | Das leere Gerüst, die automatischen Tests, der Bau der Testversion | **fertig** (21.12.) |
 | AP2 Kern: Modell | Das Datenmodell als Code | **fertig** (22.12.) |
-| AP3 Kern: Befehle | Jede Änderung als Befehl, mit Rückgängig | wird gebaut |
+| AP3 Kern: Befehle | Jede Änderung als Befehl, mit Rückgängig | gebaut, wird geprüft |
 | AP5 Speicher | Das Projekt sicher auf der Platte | wird gebaut |
 | AP4 Module | Elemente, Schnittstellen, Anforderungen, Notizen als Befehle | wartet |
 | AP6a Protokoll | Der Vertrag zwischen Fenster und Hintergrund | wartet |
@@ -38,7 +38,9 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 ## Nächster Schritt
 
-1. AP3 „Kern: Befehle“ und AP5 „Speicher“ laufen zugleich (zwei Bau-Agenten, Opus, `xhigh`), beide auf der Basis des Stufen-Zweigs mit AP2. Aufträge: `ap03-auftrag.md`, `ap05-auftrag.md`. In dieser Welle gehören `packages/core/src/engine/**` AP3 und `packages/core/src/ports/**`, `packages/testing/**`, `packages/store/**` AP5. Sobald ein Zweig hochgeladen ist: Pull Request in `stufe-v0.1a` anlegen und die Benachrichtigung einschalten; AP5 bekommt gleich das Etikett `voll` (Speichertests auf allen drei Systemen), AP3 erst vor dem Zusammenführen. Meldet einer fertig: Eingangskontrolle, je ein neuer Prüf-Agent, Prüfbericht ablegen, Stichprobe, Korrektur, voller Lauf, zusammenführen. Die Pakete gehen einzeln durch den vollen Lauf und das Zusammenführen; das zweite holt vorher den Stufen-Zweig mit dem ersten in seinen Zweig (Konflikte löst sein Bau-Agent).
+1. **AP3, Stand 22.12., 01:21 UTC:** fertig gemeldet um 01:18 UTC (Commit `b8d8d9b`, Code `95b1d97`; Bau-Agent 604.918 Tokens, 52,7 Minuten). Eingangskontrolle bestanden: `pnpm check` sauber (23,1 s, während der Bau-Agent von AP5 auf demselben Rechner arbeitet), `pnpm test` sauber (883 Tests, dazu 24 und 52; 55,0 s); 42 Dateien, alle unter `packages/core/src/engine/`, dazu wie erlaubt `packages/core/src/model/values.ts` und eine Zeile in `model/index.ts` (Baustein `z`, L-17); kein bestehender Test geändert; Bericht vollständig. Etikett `voll` gesetzt, Prüf-Agent gestartet. Aus dem Bericht zu entscheiden oder nachzutragen: (a) Zeit: Befehle, die eine Ansicht mit 3.398 gespeicherten Lagen ändern, brauchen 11 bis 24 ms statt höchstens 10 ms; mit 500 Lagen höchstens 8,3 ms; sonst höchstens 2,3 ms. Die Ursache liegt in `core/model` (ganze Zeile wird neu in die Schreibweise gebracht und geprüft). Für AP12 vorgemerkt: Grenze bestätigen oder begründet ändern, oder `core/model` beschleunigen. (b) `02-befehle.md`: vier Stellen nachtragen (Bericht, Abschnitt 6). (c) `RuleDef` und `boxOf` nach `core/model` verschieben (AP4 und AP10 brauchen sie ohne `core/engine`): in die Korrekturrunde. (d) Kein Befehl legt ein Feld an, das das Schema nicht kennt: angenommen, in `02-befehle.md` nachtragen. (e) Ein fehlerhaftes Kürzel lässt sich mit keinem Befehl reparieren: Urteil des Prüf-Agenten abwarten.
+   **AP5** läuft weiter (ein Windows-Test der Sperre war um 01:14 UTC rot; der Bau-Agent liest die Läufe selbst).
+   Davor: AP3 „Kern: Befehle“ und AP5 „Speicher“ laufen zugleich (zwei Bau-Agenten, Opus, `xhigh`), beide auf der Basis des Stufen-Zweigs mit AP2. Aufträge: `ap03-auftrag.md`, `ap05-auftrag.md`. In dieser Welle gehören `packages/core/src/engine/**` AP3 und `packages/core/src/ports/**`, `packages/testing/**`, `packages/store/**` AP5. Sobald ein Zweig hochgeladen ist: Pull Request in `stufe-v0.1a` anlegen und die Benachrichtigung einschalten; AP5 bekommt gleich das Etikett `voll` (Speichertests auf allen drei Systemen), AP3 erst vor dem Zusammenführen. Meldet einer fertig: Eingangskontrolle, je ein neuer Prüf-Agent, Prüfbericht ablegen, Stichprobe, Korrektur, voller Lauf, zusammenführen. Die Pakete gehen einzeln durch den vollen Lauf und das Zusammenführen; das zweite holt vorher den Stufen-Zweig mit dem ersten in seinen Zweig (Konflikte löst sein Bau-Agent).
 2. Der Auftrag für AP4 liegt als Entwurf vor (`ap04-auftrag.md`, 22.12., 00:36 UTC); nach dem Zusammenführen von AP3 Abschnitt 5 ergänzen, „Entwurf“ streichen, Basis nennen. AP4 bekommt das Etikett `regeln` (eine Regel zu `extension-api`).
 3. Die Hochrechnung der Dauer hat der Nutzer am 22.12. mit der Meldung zu AP2 bekommen: bei diesem Tempo rund 14 bis 17 Stunden reine Arbeitszeit für die übrigen elf Pakete; mit Pausen durch die Nutzungsgrenze eher zwei bis vier Tage. Grundlage: AP1 brauchte 2 Stunden 2 Minuten, AP2 1 Stunde 19 Minuten, jeweils vom Start bis zum Zusammenführen.
 4. Zod: `core/model` gibt den Baustein `z` heraus (L-17); der Bau-Agent von AP3 hat den Auftrag dazu am 22.12. um 01:06 UTC bekommen. Die Aufträge für AP4 und AP6a nennen ihn. Noch zu schreiben: der Auftrag für AP6a (Protokoll und Ersatz-Dienst).
@@ -60,7 +62,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | **zusammengeführt** am 21.12., 23:01 UTC (im Bau ab 20:59; zwei Korrekturrunden). Einzelheiten: `docs/plan/v0.1a/ap01-leitung.md` | `ap/v0.1a/01-fundament` | `05a38b1` (Code: `cac2822`) | Nr. 2, zusammengeführt | Bau: `a47ecdced74bc0803`; Prüfung: `a86ffd0c123d2a5fa` | Bau: Opus 5.6 (`claude-opus-5-6`), `high`; Prüfung: Fable 5.2, `high` | 2 | alle zehn erfüllt; 4, 6, 8 und 10 von der Leitung selbst gesehen | `1d348d3` |
 | 2 | **zusammengeführt** am 22.12., 00:23 UTC (im Bau ab 21.12., 23:04; eine Korrekturrunde). Einzelheiten: `docs/plan/v0.1a/ap02-leitung.md` | `ap/v0.1a/02-kern-modell` | `c35ece3` | Nr. 4, zusammengeführt | Bau: `a98d4d1ad98af0847`; Prüfung: `a55ad96e3f62186b2` | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 1 | alle sieben erfüllt | `eeb16eb` |
-| 3 | im Bau seit 22.12., 00:25 UTC | `ap/v0.1a/03-kern-befehle` (Basis `bb56c22`) | – | Nr. 5 (Benachrichtigung eingeschaltet) | Bau: `afd71253241b95152` | Opus, `xhigh` | 0 | – | – |
+| 3 | in Prüfung seit 22.12., 01:21 UTC (im Bau 00:26 bis 01:18 UTC) | `ap/v0.1a/03-kern-befehle` (Basis `bb56c22`) | `b8d8d9b` (Code: `95b1d97`) | Nr. 5, Etikett `voll` seit 01:21 UTC (Benachrichtigung eingeschaltet) | Bau: `afd71253241b95152`; Prüfung: wird nachgetragen | Bau: Opus 5.6, `xhigh`; Prüfung: Fable, `high` | 0 | laut Bericht 1 bis 7 und 9 erfüllt (8 entfällt) | – |
 | 5 | im Bau seit 22.12., 00:25 UTC | `ap/v0.1a/05-speicher` (Basis `bb56c22`) | – | Nr. 6, Etiketten `voll` und `regeln` (Benachrichtigung eingeschaltet) | Bau: `abead08a72ca7ee5f` | Opus, `xhigh` | 0 | – | – |
 | 4, 6a, 6b, 7 bis 12 | geplant | – | – | – | – | – | – | – | – |
 

@@ -59,3 +59,6 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 00:34 Pull Requests Nr. 5 (AP3) und Nr. 6 (AP5, Etikett `voll`) angelegt, Benachrichtigungen eingeschaltet
 - 22.12. 00:47 AP5: Rückfrage zum Wächter-Test beantwortet (L-16), Etikett `regeln` am Pull Request Nr. 6 gesetzt
 - 22.12. 01:06 Frage zu Zod in `protocol` zurückgezogen: `core/model` gibt den Baustein heraus (L-17), Auftrag dazu an den Bau-Agenten von AP3; `04-code-aufbau.md` angepasst
+- 22.12. 01:14 AP5: Windows-Lauf rot (Test der Sperre), Zwischenstand des Bau-Agenten
+- 22.12. 01:18 AP3 fertig gemeldet (`b8d8d9b`; Bau-Agent 604.918 Tokens, 52,7 Minuten)
+- 22.12. 01:21 AP3: Eingangskontrolle bestanden (883 Tests; `pnpm check` 23,1 s und `pnpm test` 55,0 s, mit einem Bau-Agenten daneben). Etikett `voll`, Prüf-Agent gestartet
