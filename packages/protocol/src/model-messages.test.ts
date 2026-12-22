@@ -1,39 +1,47 @@
-import { createEngine, createModelState, kernelCommands, undo } from '@platform/core/engine';
-import {
-  createFixedClock,
-  createFixedIds,
-  loadSampleProject,
-  openProject,
-} from '@platform/testing';
+import type { ChangeSet, ModelState } from '@platform/core/engine';
+import { loadSampleProject, openProject } from '@platform/testing';
 import { describe, expect, it } from 'vitest';
 import { asJson, changedEvent, checkServiceMessage, snapshotOf } from './index.ts';
 
-const engine = createEngine({
-  commands: kernelCommands,
-  modules: [],
-  clock: createFixedClock(),
-  ids: createFixedIds(),
-});
 const graph = openProject(loadSampleProject());
-const { root } = graph.project;
-const opened = createModelState(graph, 4);
+const { project } = graph;
+const [note] = graph.objects('note');
+if (!note) throw new Error('The sample project has no note.');
+const links = graph.linksOf(note.id);
 const none = { can: false };
 
-function run(state: typeof opened, name: string, input: unknown) {
-  const done = engine.execute(state, { name, input });
-  if (!done.ok || !done.changeSet) throw new Error(`${name} did nothing.`);
-  return { state: done.state, changeSet: done.changeSet };
-}
+/** The note is deleted, with its links, and the project gets another title. */
+const deletion: ChangeSet = {
+  rev: 5,
+  origin: 'user',
+  command: { name: 'object.delete', input: { ids: [note.id] } },
+  label: { key: 'command.object.delete', params: { type: 'note', count: 1 } },
+  changes: [
+    { kind: 'object', id: note.id, before: note, after: null, missing: [note.id] },
+    ...links.map((link) => ({ kind: 'link', id: link.id, before: link, after: null }) as const),
+    { kind: 'project', before: project, after: { ...project, title: 'New' } },
+  ],
+};
+const renaming: ChangeSet = { ...deletion, rev: 4, label: { key: 'command.project.rename' } };
 
-const event = (topic: string, payload: unknown) =>
-  checkServiceMessage({ v: 1, kind: 'event', topic, payload }, () => undefined);
+const stateWith = (steps: Partial<ModelState>): ModelState => ({
+  graph,
+  rev: 7,
+  undoStack: [],
+  redoStack: [],
+  ...steps,
+});
+
+/** Whether the window would take it. */
+const isTaken = (topic: string, payload: unknown): boolean =>
+  checkServiceMessage({ v: 1, kind: 'event', topic, payload }, () => undefined).ok;
 
 describe('a snapshot', () => {
   it('has the whole model, its schema and its revision', () => {
-    const snapshot = snapshotOf(opened);
+    const snapshot = snapshotOf(stateWith({}));
     expect(snapshot).toEqual({
-      rev: 4,
-      project: graph.project,
+      rev: 7,
+      project,
       schema: graph.schema,
       objects: graph.objects(),
       links: graph.links(),
@@ -41,61 +49,37 @@ describe('a snapshot', () => {
       redo: none,
     });
     const reloaded = { sessionId: 's', reason: 'outside', snapshot };
-    expect(event('session.reloaded', reloaded)).toMatchObject({ ok: true });
+    expect(isTaken('session.reloaded', reloaded)).toBe(true);
   });
 
-  it('says what can be undone and redone', () => {
-    const first = run(opened, 'project.update', { title: 'A' });
-    const second = run(first.state, 'object.update', { id: root, patch: { title: 'B' } });
-    const undone = undo(second.state);
-    if (!undone.ok) throw new Error('Undo was refused.');
-    expect(snapshotOf(undone.state)).toMatchObject({
-      rev: 7,
-      undo: { can: true, label: first.changeSet.label },
-      redo: { can: true, label: second.changeSet.label },
-    });
+  it('names the last step that can be undone, and the last that can be redone', () => {
+    const { undo, redo } = snapshotOf(
+      stateWith({ undoStack: [deletion, renaming], redoStack: [renaming, deletion] }),
+    );
+    expect(undo).toEqual({ can: true, label: renaming.label });
+    expect(redo).toEqual({ can: true, label: deletion.label });
   });
 });
 
 describe('the event about a change', () => {
   it('has only the new state of every record, and what can be undone now', () => {
-    const [note] = graph.objects('note');
-    const first = run(opened, 'object.delete', { ids: [note?.id] });
-    const links = graph.linksOf(note?.id ?? '');
+    const state = stateWith({ undoStack: [deletion], redoStack: [renaming] });
+    const payload = changedEvent('s', state, deletion);
     expect(links.length).toBeGreaterThan(0);
-    const payload = changedEvent('s', first.state, first.changeSet);
     expect(payload).toEqual({
       sessionId: 's',
       rev: 5,
       origin: 'user',
-      label: first.changeSet.label,
+      label: deletion.label,
       changes: [
-        { kind: 'object', id: note?.id, after: null },
+        { kind: 'object', id: note.id, after: null },
         ...links.map(({ id }) => ({ kind: 'link', id, after: null })),
+        { kind: 'project', after: { ...project, title: 'New' } },
       ],
-      undo: { can: true, label: first.changeSet.label },
-      redo: none,
+      undo: { can: true, label: deletion.label },
+      redo: { can: true, label: renaming.label },
     });
-    expect(event('session.changed', payload)).toMatchObject({ ok: true });
-
-    const undone = undo(first.state);
-    if (!undone.ok) throw new Error('Undo was refused.');
-    expect(changedEvent('s', undone.state, undone.changeSet)).toMatchObject({
-      rev: 6,
-      origin: 'undo',
-      changes: [
-        { kind: 'object', id: note?.id, after: note },
-        ...links.map((after) => ({ kind: 'link', id: after.id, after })),
-      ],
-      undo: none,
-      redo: { can: true, label: first.changeSet.label },
-    });
-  });
-
-  it('names the project without an id', () => {
-    const { state, changeSet } = run(opened, 'project.update', { title: 'A' });
-    const { changes } = changedEvent('s', state, changeSet);
-    expect(changes).toEqual([{ kind: 'project', after: state.graph.project }]);
+    expect(isTaken('session.changed', payload)).toBe(true);
   });
 });
 

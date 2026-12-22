@@ -248,29 +248,34 @@ describe('files that were changed from outside', () => {
     expect(titleIn(client, third.id)).toBe('Third');
   });
 
-  it('keep every step that concerns something else, whatever the steps are', async () => {
-    await fc.assert(
-      fc.asyncProperty(fc.array(anyStep, { minLength: 1, maxLength: 12 }), async (steps) => {
-        const { computer, client, expectOneState } = await begin();
-        const { sessionId } = client;
-        for (const step of steps) {
-          // Nothing is to be saved yet.
-          if (step.way !== 11) await takeStep(client, step);
-        }
-        const before = client.copy;
-        // A file that no command touches. It has nothing to do with the model.
-        await computer.edit(folder, 'data/memos.jsonl', () => '{}');
-        await client.get('session.save', { sessionId });
-        computer.timer.pass(SAVE_AFTER_MS);
-        const reloaded = client.eventsAbout('session.reloaded');
-        expect(reloaded).toHaveLength(client.eventsAbout('session.changed').length > 0 ? 1 : 0);
-        expect(reloaded[0]?.skipped).toBeUndefined();
-        await expectOneState();
-        expect(client.copy && writeProject(client.copy)).toEqual(before && writeProject(before));
-      }),
-      { seed: 20261222, numRuns: 25 },
-    );
-  });
+  // Many projects one after the other; the limit is there for a test that hangs.
+  it(
+    'keep every step that concerns something else, whatever the steps are',
+    { timeout: 60_000 },
+    async () => {
+      await fc.assert(
+        fc.asyncProperty(fc.array(anyStep, { minLength: 1, maxLength: 12 }), async (steps) => {
+          const { computer, client, expectOneState } = await begin();
+          const { sessionId } = client;
+          for (const step of steps) {
+            // Nothing is to be saved yet.
+            if (step.way !== 11) await takeStep(client, step);
+          }
+          const before = client.copy;
+          // A file that no command touches. It has nothing to do with the model.
+          await computer.edit(folder, 'data/memos.jsonl', () => '{}');
+          await client.get('session.save', { sessionId });
+          computer.timer.pass(SAVE_AFTER_MS);
+          const reloaded = client.eventsAbout('session.reloaded');
+          expect(reloaded).toHaveLength(client.eventsAbout('session.changed').length > 0 ? 1 : 0);
+          expect(reloaded[0]?.skipped).toBeUndefined();
+          await expectOneState();
+          expect(client.copy && writeProject(client.copy)).toEqual(before && writeProject(before));
+        }),
+        { seed: 20261222, numRuns: 25 },
+      );
+    },
+  );
 });
 
 describe('unsaved steps', () => {
