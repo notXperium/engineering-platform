@@ -17,13 +17,10 @@ import {
   type StepResult,
 } from '@platform/core/engine';
 import {
-  descriptionOf,
   evaluateRules,
   FORMAT_VERSION,
-  keyOf,
   readProject,
-  titleOf,
-  type Graph,
+  writeProject,
   type RuleDef,
   type Schema,
 } from '@platform/core/model';
@@ -39,7 +36,6 @@ import {
   type MethodMap,
   type Request,
   type Response,
-  type SearchHit,
   type Snapshot,
   type Topic,
   type TopicMap,
@@ -47,6 +43,7 @@ import {
 import { referenceContributions, referenceSchema } from './comparison-schema.ts';
 import { createFixedClock, createFixedIds } from './fixed-ports.ts';
 import {
+  backUp,
   currentFiles,
   describeProject,
   keepProject,
@@ -54,6 +51,7 @@ import {
   type KeptProject,
   type StandInProject,
 } from './stand-in-projects.ts';
+import { search } from './stand-in-search.ts';
 
 export interface StandInServiceOptions {
   /** Default: the reference schema with the commands of the kernel, and no rules. */
@@ -123,6 +121,8 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
   const revealed: MethodMap['projects.reveal']['params'][] = [];
   const holds = new Set<{ readonly method: Method }>();
   const failures: { readonly method: Method; readonly error: CommandError }[] = [];
+  /** What comes after the answer, as with the real service, which writes and checks later. */
+  const afterAnswer: (() => void)[] = [];
   /** Requests in the order in which they came. */
   const queue: { readonly request: Request; readonly channel: Channel }[] = [];
 
@@ -149,18 +149,23 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
       : refuse('not-found', { key: 'error.not-found.session' });
   };
 
-  /** Puts the new state in place and tells everybody, before the call is answered. */
+  /**
+   * Puts the new state in place and tells everybody, before the call is
+   * answered. That the findings are others and that all is saved comes later.
+   */
   const advance = (session: OpenSession, state: ModelState, changeSet: ChangeSet | undefined) => {
     const before = session.state.graph;
     session.state = state;
     if (!changeSet) return;
     const sessionId = session.id;
     send('session.changed', changed(sessionId, state, changeSet));
-    send('session.saved', { sessionId, rev: state.rev });
-    const [old, now] = [before, state.graph].map((graph) =>
-      JSON.stringify(evaluateRules(graph, rules)),
-    );
-    if (old !== now) send('session.findingsChanged', { sessionId });
+    afterAnswer.push(() => {
+      const [old, now] = [before, state.graph].map((graph) =>
+        JSON.stringify(evaluateRules(graph, rules)),
+      );
+      if (old !== now) send('session.findingsChanged', { sessionId });
+      send('session.saved', { sessionId, rev: state.rev });
+    });
   };
   const step = (sessionId: string, take: (state: ModelState) => StepResult) =>
     withSession(sessionId, (session) => {
@@ -178,15 +183,29 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
         protocolVersion: PROTOCOL_VERSION,
         os: { platform: 'linux', version: '6.0', arch: 'x64' },
       }),
-    'app.saveDiagnostics': ({ sessionId }) =>
-      sessionId === undefined ? ok(null) : withSession(sessionId, () => ok(null)),
+    // As if the user had chosen a place.
+    'app.saveDiagnostics': ({ sessionId, includeProject }) => {
+      if (sessionId !== undefined) return withSession(sessionId, () => ok({ saved: true }));
+      return includeProject ? wrongInput('sessionId', 'missing') : ok({ saved: true });
+    },
 
     'projects.list': () =>
-      ok([...projects.values()].map((project) => describeProject(project, schema))),
+      ok(
+        [...projects.values()]
+          .filter(({ isListed }) => isListed)
+          .map((project) => describeProject(project, schema)),
+      ),
     'projects.create': (init) => {
       const made = newProject(init, schema, ids);
       if ('wrongField' in made) return wrongInput(made.wrongField);
-      const project = keepProject(made, projects.size + 1);
+      let { graph } = made;
+      if (init.modules) {
+        const call = { name: 'project.setModules', input: init.modules };
+        const done = engine.execute(createModelState(graph), call);
+        if (!done.ok) return done;
+        ({ graph } = done.state);
+      }
+      const project = keepProject({ files: writeProject(graph) }, projects.size + 1);
       projects.set(project.id, project);
       return ok({ projectId: project.id });
     },
@@ -194,15 +213,14 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
       withClosedProject(projectId, (project) => {
         const backup = project.backups.find(({ id }) => id === backupId);
         if (!backup) return refuse('not-found', { key: 'error.store.unknown-backup' });
-        const { files } = project;
-        const copy = { id: ids.next(), time: clock.now(), reason: 'restore', files } as const;
-        project.backups = [copy, ...project.backups];
+        backUp(project, 'restore', clock.now());
         project.files = backup.files;
         return ok(null);
       }),
-    'projects.remove': ({ projectId }) =>
-      withClosedProject(projectId, () => {
-        projects.delete(projectId);
+    'projects.remove': ({ projectId, deleteFiles }) =>
+      withClosedProject(projectId, (project) => {
+        if (deleteFiles) projects.delete(projectId);
+        else project.isListed = false;
         return ok(null);
       }),
     // There is one session for each open project, however many windows show it.
@@ -212,19 +230,31 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
         const isNew = !project.session;
         if (!project.session) {
           const read = readProject(project.files, schema);
-          if (!read.ok) return refuse('constraint', read.problem.message);
+          if (!read.ok) return refuse('internal', read.problem.message);
           project.session = { id: ids.next(), state: createModelState(read.graph) };
-          project.lastOpened = clock.now();
+          const now = clock.now();
+          const day = now.slice(0, 'yyyy-mm-dd'.length);
+          const isCopied = project.backups.some(
+            ({ time, reason }) => reason === 'daily' && time.startsWith(day),
+          );
+          if (!isCopied && !backupProblem) backUp(project, 'daily', now);
+          project.lastOpened = now;
         }
         const { id: sessionId, state } = project.session;
         const snapshot = snapshotOf(state);
         return ok({ sessionId, snapshot, ...(isNew && backupProblem && { backupProblem }) });
       }),
     'projects.reveal': (what) =>
-      withProject(what.projectId, () => {
+      withProject(what.projectId, (project) => {
+        const { file } = what;
+        const files = currentFiles(project);
+        if (file !== undefined && !(file in files) && !(`data/${file}` in files)) {
+          return refuse('not-found', { key: 'error.not-found.file' });
+        }
         revealed.push(what);
         return ok(null);
       }),
+    // Everything is always saved here. A test that needs the refusal uses failNext.
     'projects.close': ({ sessionId }) =>
       withSession(sessionId, (_, project) => {
         project.files = currentFiles(project);
@@ -253,15 +283,23 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
       }),
     'session.undo': ({ sessionId }) => step(sessionId, undo),
     'session.redo': ({ sessionId }) => step(sessionId, redo),
-    'session.search': ({ sessionId, text, types, limit }) =>
-      withSession(sessionId, ({ state }) => ok(search(state.graph, text, types).slice(0, limit))),
+    'session.save': ({ sessionId }) =>
+      withSession(sessionId, ({ state }) => {
+        send('session.saved', { sessionId, rev: state.rev });
+        return ok(null);
+      }),
+    'session.search': ({ sessionId, ...what }) =>
+      withSession(sessionId, ({ state }) => ok(search(state.graph, what))),
     'session.findings': ({ sessionId }) =>
       withSession(sessionId, ({ state }) => ok(evaluateRules(state.graph, rules))),
 
     'local.get': ({ sessionId, key }) =>
-      withSession(sessionId, (_, { settings }) => ok(settings.get(key) ?? null)),
+      withSession(sessionId, (_, { settings }) =>
+        isOwnName(key) ? refuseName() : ok(settings.get(key) ?? null),
+      ),
     'local.set': ({ sessionId, key, value }) =>
       withSession(sessionId, (_, { settings }) => {
+        if (isOwnName(key)) return refuseName();
         if (value === null) settings.delete(key);
         else settings.set(key, value);
         return ok(null);
@@ -289,6 +327,7 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
       if (!next || [...holds].some(({ method }) => method === next.request.method)) return;
       queue.shift();
       next.channel.send(answer(next.request));
+      for (const action of afterAnswer.splice(0)) action();
     }
   };
 
@@ -333,13 +372,21 @@ function refuse(code: CommandError['code'], message: CommandError['message']): R
 }
 
 /** The form that "protocol" gives to a wrong input. */
-function wrongInput(path: string): Refusal {
-  const code = 'wrong-value';
+function wrongInput(path: string, code: 'wrong-value' | 'missing' = 'wrong-value'): Refusal {
   const message = { key: `error.invalid-input.${code}`, params: { field: path } };
   return {
     ok: false,
     error: { code: 'invalid-input', message, issues: [{ path, code, message }] },
   };
+}
+
+/** The store keeps files with these names itself, or the system cannot have them. */
+function isOwnName(key: string): boolean {
+  return /^(lock|state|files-index|device|con|prn|aux|nul|com\d|lpt\d)$/i.test(key);
+}
+
+function refuseName(): Refusal {
+  return refuse('invalid-input', { key: 'error.store.invalid-name' });
 }
 
 function snapshotOf(state: ModelState): Snapshot {
@@ -383,24 +430,4 @@ function asJson(result: unknown): MethodMap['local.get']['result'] {
   return result === undefined
     ? null
     : (JSON.parse(JSON.stringify(result)) as MethodMap['local.get']['result']);
-}
-
-/** Finds the text as it stands, in the fields that the search covers. No ranking. */
-function search(graph: Graph, text: string, types?: readonly string[]): readonly SearchHit[] {
-  const wanted = text.trim().toLowerCase();
-  if (wanted === '') return [];
-  return graph.objects().flatMap((object) => {
-    if (types && !types.includes(object.type)) return [];
-    const fields = {
-      key: keyOf(object),
-      title: titleOf(object),
-      description: descriptionOf(object),
-    };
-    const matches = Object.entries(fields).flatMap(([field, value]) => {
-      const start = value?.toLowerCase().indexOf(wanted) ?? -1;
-      return start < 0 ? [] : [{ field, start, length: wanted.length }];
-    });
-    const { id, type } = object;
-    return matches.length > 0 ? [{ id, type, title: titleOf(object) ?? '', matches }] : [];
-  });
 }

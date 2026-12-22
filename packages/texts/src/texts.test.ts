@@ -241,6 +241,11 @@ describe('approved texts', () => {
       {},
       `This project is already open in another window of ${appName}.`,
     ],
+    [
+      'error.internal.trash-failed',
+      {},
+      'Can’t move the project files to the trash. Nothing was changed.',
+    ],
   ])('%s %j', (key, params, text) => {
     expect(messageText({ key, params })).toBe(text);
   });
@@ -255,11 +260,18 @@ describe('approved texts', () => {
 });
 
 describe('texts that depend on what they are about', () => {
-  it('does not show the answer of the system or the name of a backup', () => {
+  it('does not show the answer of the system', () => {
     const disk = { key: 'error.store.disk-failed', params: { system: 'ENOSPC' } };
     expect(messageText(disk)).not.toContain('ENOSPC');
-    const migration = { key: 'error.store.migration-failed', params: { backup: '20261222' } };
-    expect(messageText(migration)).not.toContain('20261222');
+  });
+
+  // The first two sentences are the approved ones; 06-speicher.md, section 6, asks for the third.
+  it('names the version that an update was for, and the backup', () => {
+    const backup = '2026-12-22T08-00-00Z-migration';
+    const key = 'error.store.migration-failed';
+    expect(messageText({ key, params: { version: 2, backup } })).toBe(
+      `The update to format version 2 failed. Nothing was changed. The files from before are in the backup “${backup}”.`,
+    );
   });
 
   it('does not ask to replace what no command can change', () => {

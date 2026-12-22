@@ -53,6 +53,15 @@ const nothing: Cases = {
   ],
 };
 
+/** More that is allowed: the complete content with other values in some fields. */
+function allowing(cases: Cases, ...changes: readonly Fields[]): Cases {
+  const complete = cases.valid[1] as Fields;
+  return {
+    ...cases,
+    valid: [...cases.valid, ...changes.map((more) => ({ ...complete, ...more }))],
+  };
+}
+
 /** More that is refused: the complete content with other values in some fields. */
 function refusing(cases: Cases, ...changes: readonly (readonly [string, Fields])[]): Cases {
   const complete = cases.valid[1] as Fields;
@@ -368,11 +377,11 @@ export const methodCases: Readonly<Record<Method, { params: Cases; result: Cases
     ),
   },
   'app.saveDiagnostics': {
-    params: refusing(form({ path: '/tmp/x.zip' }, { ...session, includeProject: true }), [
-      'an empty path',
-      { path: '' },
+    params: refusing(form({}, { ...session, includeProject: true }), [
+      'a path',
+      { path: '/tmp/x.zip' },
     ]),
-    result: nothing,
+    result: form({ saved: true }),
   },
   'projects.list': { params: nothing, result: listOf(entry) },
   'projects.create': {
@@ -424,23 +433,30 @@ export const methodCases: Readonly<Record<Method, { params: Cases; result: Cases
     ),
   },
   'projects.reveal': {
-    params: refusing(
-      form({ projectId: a }, { file: 'elements.jsonl' }),
-      ...[
-        '',
-        'project',
-        '../x.jsonl',
-        'data/elements.jsonl',
-        'C:\\x.jsonl',
-        'C:x.jsonl',
-        'a\u0000.jsonl',
-        'a\nb.jsonl',
-        'a\u001f.jsonl',
-      ].map((file) => [`the file ${JSON.stringify(file)}`, { file }] as const),
+    params: allowing(
+      refusing(
+        form({ projectId: a }, { file: 'elements.jsonl' }),
+        ...[
+          '',
+          '.',
+          '..',
+          '../x.jsonl',
+          'data/elements.jsonl',
+          'C:\\x.jsonl',
+          'C:x.jsonl',
+          'a\u0000.jsonl',
+          'a\nb.jsonl',
+          'a\u001f.jsonl',
+          'a\u007f.jsonl',
+          'a\u0085.jsonl',
+          'a\u009f.jsonl',
+        ].map((file) => [`the file ${JSON.stringify(file)}`, { file }] as const),
+      ),
+      ...['project.json', 'schema.json', 'Grüße 1.txt', '..x'].map((file) => ({ file })),
     ),
     result: nothing,
   },
-  'projects.close': { params: form(session), result: nothing },
+  'projects.close': { params: form(session, { discardUnsaved: true }), result: nothing },
   'session.snapshot': {
     params: refusing(form(session), ['no session', { sessionId: '' }]),
     result: snapshot,
@@ -470,6 +486,7 @@ export const methodCases: Readonly<Record<Method, { params: Cases; result: Cases
   },
   'session.undo': { params: form(session), result: revision },
   'session.redo': { params: form(session), result: revision },
+  'session.save': { params: form(session), result: nothing },
   'session.search': {
     params: refusing(form({ ...session, text: '' }, { types: ['note'], limit: 20 }), [
       'no hits wanted',

@@ -5,6 +5,8 @@
 
 import type { ConflictCode, ConstraintCode, InputCode } from '@platform/core/engine';
 import type { OpenProblemCode, SetAsideReason, TextRef } from '@platform/core/model';
+import type { StoreProblem } from '@platform/core/ports';
+import { unknownMethod } from '@platform/protocol';
 
 type Params = NonNullable<TextRef['params']>;
 
@@ -93,6 +95,35 @@ const input: Record<InputCode, Params> = {
   'unknown-command': { command: 'gadget.create' },
 };
 
+const store: Record<Exclude<StoreProblem['code'], OpenProblemCode>, Params> = {
+  'disk-failed': { system: 'ENOSPC' },
+  'migration-failed': { version: 2, backup: '2026-12-22T08-00-00Z-migration' },
+  'duplicate-project': {},
+  'unknown-project': {},
+  'unknown-backup': {},
+  'project-in-use': {},
+  'project-not-open': {},
+  'changed-outside': {},
+  'invalid-name': {},
+  'project-exists': {},
+  unexpected: {},
+};
+
+/**
+ * What the service says itself, in packages/host/src/problems.ts. This package
+ * cannot look there; a test in "host" compares the two.
+ */
+export const serviceTextRefs: readonly TextRef[] = [
+  { key: 'error.internal' },
+  { key: 'error.not-found.session' },
+  { key: 'error.not-found.file' },
+  { key: 'error.conflict.outdated' },
+  { key: 'error.conflict.unsaved-changes' },
+  { key: 'error.internal.trash-failed' },
+  { key: 'error.internal.reveal-failed' },
+  { key: 'error.internal.diagnostics-failed' },
+];
+
 const group = (prefix: string, texts: Readonly<Record<string, Params>>): readonly TextRef[] =>
   Object.entries(texts).map(([name, params]) => ({ key: `${prefix}.${name}`, params }));
 
@@ -122,26 +153,11 @@ export const textRefs: readonly TextRef[] = [
     'into-own-child': { field: 'parent' },
   }),
   ...group('error.conflict', conflict),
-  { key: 'error.internal' },
-  // The service and its protocol (AP6), and the store (AP5). Nothing compares
-  // these with the code yet; AP6b does, where all of them come together.
-  { key: 'error.not-found.method', params: { method: 'gadgets.list' } },
-  { key: 'error.not-found.session' },
-  { key: 'error.conflict.outdated' },
+  ...serviceTextRefs,
+  unknownMethod('gadgets.list').message,
+  // Said by the user interface itself, when there is no service any more.
   { key: 'error.internal.connection-closed' },
-  ...group('error.store', {
-    'disk-failed': { system: 'ENOSPC' },
-    'migration-failed': { backup: '2026-12-22T080000Z-migration' },
-    'duplicate-project': {},
-    'unknown-project': {},
-    'unknown-backup': {},
-    'project-in-use': {},
-    'project-not-open': {},
-    'changed-outside': {},
-    'invalid-name': {},
-    'project-exists': {},
-    unexpected: {},
-  }),
+  ...group('error.store', store),
   ...group('command.project', { rename: {}, update: {}, 'set-modules': {} }),
   ...group('command.object', {
     create: { type: 'requirement' },
