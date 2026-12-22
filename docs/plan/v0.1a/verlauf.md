@@ -211,3 +211,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 18:12 AP11 fertig gemeldet (`c870206`; Lauf 51125710479 auf allen drei Systemen grün, abgefragt; Bau-Agent insgesamt 802.862 Tokens); Eingangskontrolle gestartet; Prüf-Agent gestartet (18:13)
 - 22.12. 18:21 AP7b Runde 2: unter Windows zweimal rot an einem Test von AP7a (Farbschema binnen 1 s); der Bau-Agent sucht die Ursache
 - 22.12. 18:32 AP11: Eingangskontrolle bestanden (4.958 Tests, 337 an der Anwendung); Gegenprobe zu „Copy key“ bemerkt
+- 22.12. 18:40 AP11: Prüfbericht „nicht bestanden“ (2 muss, 7 sollte; Prüf-Agent 315.273 Tokens, 24,2 Minuten); Runde 1 beauftragt; L-46, L-47; `03-module.md` nachgetragen

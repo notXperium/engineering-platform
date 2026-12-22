@@ -115,3 +115,25 @@ Dazu wie immer: `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test
 ## 10. Fertig
 
 Wie in deiner Agenten-Datei beschrieben. Führe im Bericht von Anfang an eine kurze Liste „Stand“. Zusätzlich im Bericht: die Tabelle der Kürzel mit Beleg je Zeile; alles Abgeleitete. Deine Abschlussmeldung: höchstens 15 Zeilen.
+
+---
+
+## Korrektur, Runde 1 (22.12.2026)
+
+Prüfbericht: `docs/plan/v0.1a/ap11-pruefung.md` (Urteil „nicht bestanden“: zwei „muss“, sieben „sollte“). Lies ihn ganz, auch Abschnitt 5 („Weitere Antworten“). Du behebst die Befunde 1 bis 6, 8 und 9; jede Behebung beginnt mit einem Test, der den Fehler zeigt. Befund 7 trägt die Leitung nach.
+
+| Befund | Entscheidung der Leitung |
+| --- | --- |
+| 1 (muss) | `packages/ui` nennt keinen Typ eines Moduls. Was sich anlegen lässt, meldet das Modul an seiner Oberflächen-Seite: eine kleine, freiwillige Ergänzung am Einstieg `ui` von `packages/extension-api` (an `PageDef` oder daneben; du wählst die kleinste Form), die je Typ die Aktion „New …“ und die Tabelle nennt, in der er angelegt wird. `palette/palette-entries.ts` („Create“) und `actions/new-object.tsx` lesen es von dort; `canBeMade` und die feste Zuordnung fallen weg. Die Reihenfolge unter „Create“ bleibt die des Designs (8.18): Sie folgt aus der Reihenfolge der Module und ihrer Seiten, nicht aus einer Liste in `ui`. Erlaubt dafür: `packages/extension-api/src/ui/index.ts` (nur ergänzen), die Oberflächen-Seiten von `architecture`, `requirements`, `kernel`. Nenne die Ergänzung im Bericht wörtlich; die Leitung trägt sie in `03-module.md`, Abschnitt 3, nach |
+| 2 (muss) | Der Grenztest gilt für `inspector/`, `palette/`, `context-menu/` und die neuen Dateien in `actions/`: kein Typ, keine Beziehung, keine Regel und kein Feld eines Moduls beim Namen, in jeder Schreibweise, die der Prüf-Agent nennt (Schlüssel ohne Anführungszeichen, Zerlegen von `propsOf(…)`, Typumwandlung). Seine zwei Gegenproben zu 7b und Befund 1 am alten Stand müssen scheitern. Kennungen von Aktionen und Ansichten der Schale (`view.navigation` und Ähnliches) sind keine Namen eines Moduls; grenze sie sauber ab, nicht mit einer Ausnahmeliste, die alles durchlässt |
+| 3 | Die Nachricht `copy-key` nimmt höchstens 32 Zeichen an (in `apps/desktop/src/shared/shell-messages.ts`, nicht im Kern). Test mit den zwei langen Formen des Prüf-Agenten und mit der längsten Kennung, die noch geht |
+| 4 | Liegt die Fundstelle nur in der Beschreibung, ist die hervorgehobene Stelle immer zu sehen: Der Titel wird gekürzt, bevor der Ausschnitt seine Hervorhebung verliert. Test an der Probe des Prüf-Agenten (Titel mit 80 Zeichen) |
+| 5 | Der Ausschnitt schneidet nie durch ein Zeichen (Zeichenpaar, zusammengesetztes Zeichen); die Fundstellen des Dienstes bleiben richtig. Test mit Emoji vor der Fundstelle |
+| 6 | Der Test der Kürzel liest aus 14.4 auch die Tasten (Spalten für Mac und Windows) und vergleicht sie mit dem, was er drückt: Ändert sich eine Taste in der Tabelle, scheitert er. „Beenden“ und „Fenster schließen“ bleiben ohne Tastendruck, aber ihre Tasten werden mit dem verglichen, was im Menü angemeldet ist |
+| 7 | Leitung: `03-module.md`, Abschnitt 3 (`useObjectMenu`; `ModuleUi.actions` späteren Stufen vorbehalten) |
+| 8 | **L-46:** „Delete“ bleibt der letzte Eintrag des Kontextmenüs, nach einer Trennlinie (8.10, Tabelle der Zustände). Die Gruppen einer Ansicht stehen zwischen den gemeinsamen Einträgen und „Delete“: Open, Link to, Show in graph – Rename, Copy key – Einträge der Ansicht („Derive requirement“; „Collapse“, „Expand“) – Delete. Passe die Tests (S5) und die Bilder an |
+| 9 | Ein Test sichert, dass nur `palette/command-list.tsx` `cmdk` einbindet, wie der für CodeMirror |
+
+Keine Änderung: der Ausschnitt zeigt die Beschreibung als rohen Text (die Fundstellen zählen darin); „Theme: Dark“ für Einträge aus Untermenüs (L-47: gilt als derselbe Name); die Fußzeile nennt `⌘↵` auch an einer Notiz (8.19).
+
+Danach wie immer: `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` sauber; der volle Lauf bei GitHub auf deinem letzten Commit auf Linux, Mac und Windows grün. Du arbeitest gerade mit einem weiteren Bau-Agenten auf dem Rechner; scheitern lokal nur Zeitgrenzen (`tools/checks/check.test.ts`, die Messtests), fahre diese Dateien allein nach. Ergänze im Bericht einen Abschnitt „Runde 1“ mit einer Zeile je Befund (Test, der vorher scheiterte). Abschlussmeldung: höchstens 12 Zeilen.
