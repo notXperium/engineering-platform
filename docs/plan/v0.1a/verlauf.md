@@ -93,3 +93,6 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 03:52 AP4: Eingangskontrolle Runde 1 bestanden (1.255 Tests; `pnpm test` 82,9 s); eigene Gegenprobe zu Befund 1 schlägt an; Prüf-Agent für die Nachprüfung fortgesetzt. AP6a: Eingangskontrolle gestartet
 - 22.12. 03:57 AP6a: Eingangskontrolle Runde 1 bestanden (2.556 Tests; `pnpm test` 174,2 s neben drei Prüf-Agenten); eigene Gegenprobe zur neuen Importregel schlägt an; Prüf-Agent für die Nachprüfung fortgesetzt
 - 22.12. 03:59 AP4: Nachprüfung bestanden (zwei neue „sollte“ gehen an AP6b und AP7a)
+- 22.12. 03:59 AP4 zusammengeführt (`89c6a12`)
+- 22.12. 04:00 AP5: Nachprüfung „bestanden mit Auflagen“ (4 neue „sollte“); Runde 2 für N1 bis N3, zusammen mit dem Holen des Stufen-Zweigs
+- 22.12. 04:01 AP6a: Nachprüfung bestanden (3 neue „sollte“, klein); Runde 2 zusammen mit dem Holen des Stufen-Zweigs

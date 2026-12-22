@@ -101,3 +101,84 @@ Selbst ausgeführt: `pnpm check` sauber (8 Schritte). `pnpm test`: 52 Dateien, 2
 - Die Dauer der Prüfung großer Abzüge im Fenster.
 - Ob die Leitung die Änderung an `mount-app.tsx` erlaubt hat.
 - Die Gegenprobe „JSON-Prüfung entfernt“ des Bau-Agenten.
+
+---
+
+# Nachtrag: Nachprüfung AP6a Protokoll, Runde 1
+
+Abgelegt von der leitenden Sitzung am 22.12.2026, im Wortlaut des Prüf-Agenten (derselbe Agent wie oben; 332.266 Tokens insgesamt). Entscheidung der Leitung: N1, N2 und N3 behebt der Bau-Agent gleich mit, während er den Stufen-Zweig holt (`ap06a-auftrag.md`, „Korrektur, Runde 2“).
+
+| | |
+| --- | --- |
+| Geprüfter Commit | `cc3c600` im Zweig `ap/v0.1a/06a-protokoll` (Code zuletzt in `a728639`); mein voriger Stand war `9418383` |
+| Modell | Fable 5.2 (`claude-fable-5-2`); die Denkstufe wird mir nicht angezeigt |
+| Arbeitsverzeichnis | `/home/user/engineering-platform/.claude/worktrees/agent-a7378dbf1a0db1188` (Pfade unten relativ dazu; am Ende `git status` leer) |
+
+## 1. Urteil
+
+**Bestanden.** Alle acht Befunde sind behoben, jede wiederholte Gegenprobe scheitert jetzt, und die fünf Ergänzungen stimmen mit `02-befehle.md`, Abschnitt 8, überein. Drei neue Befunde der Stufe „sollte“ unten; keiner verhindert das Zusammenführen.
+
+Selbst ausgeführt auf `cc3c600`: `pnpm check` sauber (8 Schritte); 8 Testdateien mit 1.854 Tests grün (`protocol`, `ui`, `host`, Ersatz-Dienst, `protocol-document`, `tools/checks/imports.test.ts`); `pnpm app:build` und `pnpm test:app` 10 von 10. Den ganzen `pnpm test` habe ich nicht wiederholt.
+
+## 2. Befunde aus Runde 0
+
+| Nr. | Stand | Wie geprüft |
+| --- | --- | --- |
+| 1 Importregel | behoben | `git diff 9418383 cc3c600 -- .dependency-cruiser.mjs tools/`: genau eine neue Regel `protocol-uses-only-types-of-the-engine`, nichts gelockert; im Test ein erlaubter Fall (Typ-Import), ein verbotener (Laufzeit-Import) und der Regelname in der Liste. Gegenproben siehe 4 |
+| 2 Reihenfolge | behoben | Der Test-Client schreibt Antworten und Ereignisse in einer Liste mit. Meine Gegenprobe scheitert jetzt |
+| 3 `call` lehnt ab | behoben | Probe mit Proxy: `{ ok: false, error: internal }`; der nächste Aufruf läuft normal, nichts bleibt in `waiting` |
+| 4 Zuhörer wirft | behoben, mit neuem Befund N1 | Probe: Der zweite Zuhörer bekommt das Ereignis, nichts entweicht, ein Aufruf danach wird beantwortet. `onListenerError` ist sauber getrennt von `onUnreadable`. Ein werfender Melder macht nichts kaputt: Er wird verschluckt, die übrigen Melder bekommen die Ursache, eine Schleife ist ausgeschlossen (`packages/ui/src/service-client.ts:75`) |
+| 5 Hülle | behoben | Probe: Hülle mit geerbten Feldern wird bei Anfrage, Antwort und Ereignis mit `not-json` abgelehnt, eine Klasseninstanz ebenso. Eine Hülle ohne Prototyp geht durch; das ist richtig, sie übersteht JSON |
+| 6 Aufzählungen | behoben | Sechs Gegenproben in `core`, jede lässt `types (pure)` in `packages/protocol/src/forms.ts` scheitern, siehe 4 |
+| 7 Rohdaten | erledigt | `packages/testing/src/measure-protocol.ts` liegt im Zweig, die Messreihe steht im Bericht, Abschnitt 3. Mein Lauf: Median 34 ms (Bericht: 40 ms) |
+| 8 Alte Fälle | erledigt | `messages.test.ts` › `is refused without one of the fields of its envelope` lässt je Nachricht jedes Feld der Hülle einmal weg, darunter `params`, `error`, `topic` |
+
+## 3. Die fünf Ergänzungen und die zwei Hilfen
+
+| Ergänzung | Urteil | Bemerkung |
+| --- | --- | --- |
+| `snapshot` mit `undo`, `redo` | stimmt | Pflicht und streng: ohne `undo` oder `redo`, mit Feld zu viel, mit `can` als Text abgelehnt (Probe). Der Ersatz-Dienst füllt beides aus den Stapeln, auch beim zweiten `projects.open`. Abzüge des Beispielprojekts und aller öffenbaren beschädigten Projekte werden weiter angenommen |
+| `session.reloaded` mit `skipped` | stimmt | Freiwillig; `null`, Eintrag ohne `label` und Feld zu viel abgelehnt. Dass `undo` und `redo` dort leer sind, prüft die Regel nicht (steht so im Bericht); ein `snapshot` mit `undo: { can: true }` geht durch |
+| `projects.open` mit `backupProblem` | stimmt | Freiwillig, nur `code` und `message`; `system` als Feld, `null` und leerer `code` abgelehnt. Der Ersatz-Dienst nennt es nur beim ersten Öffnen |
+| `projects.create` mit `phases` | stimmt mit dem Dokument; neuer Befund N2 | Pflicht, mindestens eine Phase, Felder streng. Der Ersatz-Dienst nimmt genau die gegebenen Phasen in ihrer Reihenfolge |
+| `projects.reveal` | stimmt; kleiner Befund N3 | 18 Aufrufe, der Abgleich mit dem Dokument ist grün. Ergebnis nur `null`; ein Feld `path` in der Eingabe wird abgelehnt. **Kein Pfad kommt durch `file`:** `/`, `\` und `:` sind ausgeschlossen, also auch `../x.jsonl`, `..\x.jsonl`, `/x.jsonl`, `C:x.jsonl`, `data/elements.jsonl`; das Zeilenende hinter dem Namen ebenfalls |
+| `hold` | tut, was der Bericht sagt | Hält den Aufruf und alle danach. Zwei Halte auf derselben Art müssen beide gelöst sein; doppeltes Lösen schadet nicht; Lösen nach geschlossenem Kanal wirft nicht (Probe) |
+| `failNext` | tut, was der Bericht sagt | Trifft genau den nächsten gültigen Aufruf dieser Art, der Befehl läuft nicht; eine ungültige Anfrage davor verbraucht ihn nicht (Probe) |
+
+**Kann ein Test einen Aufruf für immer offen lassen, ohne es zu merken?** Ja, in einem Fall: Der Test löst den Halt nie und wartet auf keinen Aufruf mehr. Dann beschwert sich niemand; der Ersatz-Dienst prüft am Ende nichts. Wartet der Test auf irgendeinen späteren Aufruf, läuft er in die Zeitgrenze von 5 Sekunden und fällt auf, weil der Halt alle späteren Aufrufe mit anhält. Das reicht für den Zweck; kein Befund.
+
+## 4. Gegenproben
+
+| Zu | Was ich verändert habe | Ergebnis |
+| --- | --- | --- |
+| Befund 1 | Laufzeit-Import aus `core/engine` in `protocol`, vier Fassungen: einfacher Import, gemischt mit `type`, Weiterreichen aus `index.ts`, `import()` | `imports` scheitert jedes Mal mit der neuen Regel |
+| Befund 1 | ein weiterer reiner Typ-Import aus `core/engine` | bleibt erlaubt |
+| Befund 2 | Ereignisse erst nach der Antwort | `tells what changed before it answers…` scheitert |
+| Befund 6 | in `core`: neuer Wert in `Origin`; neues freiwilliges Feld am einfachen Typ `number`; neue `severity`; neue Fehlerkennung; neues Feld in `Finding.source`; neues Feld in `CommandError` | `protocol` übersetzt sechsmal nicht |
+| `snapshot` | `undo` und `redo` vertauscht; immer „nichts“ | `says in every snapshot…` scheitert beide Male |
+| `backupProblem` | bei jedem Öffnen genannt | `open although their daily backup failed, and say so once` scheitert |
+| `phases` | Ersatz-Dienst ersetzt die erste Phase | 2 Tests scheitern |
+| `projects.reveal` | `file` wird nicht gemerkt | `are shown outside of the application…` scheitert |
+| `hold` | hält nichts; lässt spätere Aufrufe anderer Art vorbei | `holds back a call…` scheitert beide Male |
+| `failNext` | gilt für immer; führt den Aufruf trotzdem aus | `lets the next call of a method fail…` scheitert beide Male |
+
+## 5. Neue Befunde
+
+| Nr. | Stufe | Ort | Befund | Beleg |
+| --- | --- | --- | --- | --- |
+| N1 | sollte | `packages/ui/src/service-client.ts:69-78` | Ist kein Melder über `onListenerError` angemeldet, verschwindet der Fehler eines Zuhörers spurlos. Vor der Runde ließ er wenigstens den Testlauf scheitern („Unhandled Error“). Ein Fehler in der Kopie des Modells bliebe in den Tests von AP7 bis AP11 unsichtbar. Der Bericht nennt es selbst (Abschnitt 9: „immer anmelden“), verlässt sich aber auf eine Absprache. Behebung: ohne Melder die Ursache an die Umgebung geben, ohne den Kanal zu stören (`reportError(cause)` oder ein eigener Mikroschritt, der wirft); oder `mountApp` meldet einen an, mit Test | Probe: Zuhörer wirft, kein Melder, Lauf grün ohne jede Meldung |
+| N2 | sollte | `packages/protocol/src/methods.ts`, Regel `phases` in `projects.create`; `packages/testing/src/stand-in-projects.ts`, `newProject` | Die Regel nimmt jede nicht leere `id` einer Phase an, der Fachkern verlangt aber die Form `^[a-z0-9]+(-[a-z0-9]+)*$` (`packages/core/src/model/violation.ts:106`). So entsteht ein neues Projekt, das vom ersten Augenblick an einen Befund trägt. Doppelte `id` gehen ebenfalls durch. Behebung: dieselbe Form in der Regel und doppelte Kennungen ablehnen; oder der Dienst prüft das neue Projekt mit `projectViolations` und lehnt mit `invalid-input` ab, dann auch im Ersatz-Dienst | Probe über den Kanal: `phases: [{ id: 'Not Valid!' }, { id: 'dup' }, { id: 'dup' }]` wird angelegt; `projectViolations` meldet `wrong-form` an `phases.0.id` |
+| N3 | sollte, klein | `packages/protocol/src/methods.ts`, Regel `dataFile` | Steuerzeichen gehen durch `file`: `"a\u0000.jsonl"`, `"a\nb.jsonl"`. Aus dem Ordner führt das nicht hinaus, aber ein Dateiname ist es nicht. Behebung: `\u0000-\u001f` ausschließen. Für AP6b, wenn die Regel auf alle Dateinamen in `.platform/` erweitert wird: den Namen nur an den Ordner anhängen und als Pfad übergeben, nie als Adresse (`file://`), sonst würde `%2e%2e%2fx.jsonl` entschlüsselt; am sichersten nur Namen annehmen, die im Ordner wirklich liegen | Probe: beide Namen ACCEPTED; `%2e%2e%2fx.jsonl`, `..jsonl`, `CON.jsonl` ebenfalls (als Namen harmlos) |
+
+## 6. Neue Fehler durch die Runde
+
+- **Tests:** keiner gelockert oder entfernt. Zahl der `it` je Datei vorher und nachher: `messages.test.ts` 14 und 16, `stand-in-service.test.ts` 19 und 24, `service-client.test.ts` 8 und 11, `host.test.ts`, `app.test.ts`, `protocol-document.test.ts` unverändert. Geändert sind nur Erwartungen, die die Ergänzungen verlangen (`phases`, `undo` und `redo` im Abzug, der Test zur Reihenfolge).
+- **Prüfwerkzeug:** außer `.dependency-cruiser.mjs` und `tools/checks/imports.test.ts` ist nichts unter `tools/`, `tsconfig/`, an ESLint oder Vitest geändert.
+- **Fensterbündel:** neu gebaut und durchsucht. Keine Zeichenkette aus `core/engine` (`nothing-to-undo`, `object.create`, `link.create`, `view.setNodes`, `error.constraint`, `root-element`, `kernelCommands` je 0 Treffer); aus `core` stehen nur `model/identifiers.ts` und `model/values.ts` darin. Die neuen Nachrichten sind enthalten (`projects.reveal`, `backupProblem`, `skipped`).
+
+## 7. Nicht geprüft
+
+- Der ganze `pnpm test` und Mac und Windows: laut Auftrag bei der Leitung.
+- Von den neun Gegenproben des Bau-Agenten zu Befund 6 habe ich sechs eigene gemacht, nicht seine neun wiederholt.
+- Das Zusammenspiel mit AP4 und AP5 ist weiter nicht zusammen gebaut.
+- Ob doppelte Kennungen von Phasen im Fachkern ein Befund sein sollten: Das ist eine Frage an `core`, nicht an diesen Zweig.
