@@ -737,7 +737,7 @@ it('has a test for every row of the design, and none without a row', () => {
 
 /** Enter, Shift+F10 or the arrows are the same everywhere; "⌘" and "Ctrl" are not. */
 const isOther = ({ mac, windows }: (typeof lines)[number]) =>
-  /⌘|–/.test(mac) || /Ctrl/.test(windows);
+  /⌘|⌫|–/.test(mac) || /Ctrl/.test(windows);
 
 describe.each([
   ['mac', lines],
