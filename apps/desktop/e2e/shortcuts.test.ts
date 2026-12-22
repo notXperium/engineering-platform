@@ -200,8 +200,18 @@ const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: st
     expect((await frame()).tabs).toBe(tabs - 1);
     expect(await activeTab()).not.toBe('Interfaces');
   },
-  Einstellungen: elsewhere('AP7b'),
-  'Projekt wechseln (öffnet „Projects“)': elsewhere('AP7b'),
+  Einstellungen: async () => {
+    await press('Mod+Comma');
+    expect(await activeTab()).toBe('Settings');
+  },
+  'Projekt wechseln (öffnet „Projects“)': async () => {
+    await press('Mod+o');
+    expect(await activeTab()).toBe('Projects');
+    // There, Enter opens the project that has the focus.
+    await page().getByRole('grid').locator('[data-row]').first().click();
+    await press('Enter');
+    expect(await page().getByRole('banner').innerText()).toContain('Tangara');
+  },
   'Öffnen (im Inspector zeigen)': async () => {
     await box('EL-005');
     await press('Enter');

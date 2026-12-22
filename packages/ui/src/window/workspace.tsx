@@ -22,16 +22,21 @@ export function Workspace() {
   const view = useRef<HTMLDivElement>(null);
   const activeId = active?.id;
   const shown = useRef<string>(undefined);
+  const lastInput = useLastInput();
 
   // The focus goes along into the view of a tab that becomes active, but not
   // when the window opens. A view with objects gets it where their keys work.
   useEffect(() => {
     if (shown.current !== undefined && activeId !== undefined && shown.current !== activeId) {
       const area = view.current?.querySelector<HTMLElement>('[data-object-actions]');
-      (area ?? view.current)?.focus({ preventScroll: true });
+      const isByPointer = lastInput.current === 'pointerdown';
+      (area ?? view.current)?.focus({
+        preventScroll: true,
+        ...(isByPointer && { focusVisible: false }),
+      });
     }
     shown.current = activeId;
-  }, [activeId]);
+  }, [activeId, lastInput]);
 
   const Content = active?.content;
   return (
@@ -62,6 +67,27 @@ export function Workspace() {
       </div>
     </main>
   );
+}
+
+/**
+ * What the user has touched last. The ring belongs to work with the keys
+ * (docs/design.md, 14.1), and the browser only guesses that when code moves the
+ * focus: a menu opened with the pointer counts as keys for it, as long as
+ * nothing else was clicked before.
+ */
+function useLastInput() {
+  const last = useRef<string>(undefined);
+  useEffect(() => {
+    const types = ['pointerdown', 'keydown'] as const;
+    const remember = ({ type }: Event) => {
+      last.current = type;
+    };
+    for (const type of types) document.addEventListener(type, remember, true);
+    return () => {
+      for (const type of types) document.removeEventListener(type, remember, true);
+    };
+  }, []);
+  return last;
 }
 
 function TabBar() {

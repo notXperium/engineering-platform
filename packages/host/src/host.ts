@@ -168,7 +168,13 @@ export function createHost(options: HostOptions): Host {
 
     'projects.list': async () => {
       // The list counts what is on the disk. So the open projects go there first.
-      await forEachSession(async (session) => session.isSaved || !(await session.save()));
+      await forEachSession(async (session) => {
+        if (session.isSaved) return true;
+        const isSaved = !(await session.save());
+        // Writing can load the project anew, and no call about it follows after which this is done.
+        session.reviewFindings();
+        return isSaved;
+      });
       // The store goes by the names of the folders, which nobody sees.
       const entries = [...(await store.list())].sort((a, b) => compareText(a.id, b.id));
       return ok(

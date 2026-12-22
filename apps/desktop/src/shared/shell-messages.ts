@@ -42,12 +42,16 @@ const fromWindow = z.discriminatedUnion('kind', [
     kind: z.literal('copy-key'),
     key: z.string().refine((key) => parseKey(key) !== undefined),
   }),
+  /** The answer to "end": everything is handed over, or the user has been told why not. */
+  z.strictObject({ kind: z.literal('end'), isReady: z.boolean() }),
 ]);
 
 const toWindow = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.literal('appearance'), appearance }),
   /** The user has picked this action in the menu of the system. */
   z.strictObject({ kind: z.literal('action'), id: actionId }),
+  /** The application is about to end: is everything handed over? */
+  z.strictObject({ kind: z.literal('end') }),
 ]);
 
 export type Appearance = z.infer<typeof appearance>;

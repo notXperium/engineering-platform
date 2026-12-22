@@ -138,3 +138,89 @@ Nebenbei, nicht AP7b und ungeprüft: Derselbe Weg `catch(stop)` mit `app.exit(2)
 - Papierkorb, Dateiverwalter und der Speichern-Dialog des Systems: in allen Tests ersetzt.
 - Vorleseprogramme; Bilder von Mac und Windows.
 - Von den 23 Bildern habe ich 9 angesehen, nicht `projects-empty`, `projects-newer`, `projects-diagnostics`, `projects-smallest` und die übrigen dunklen Fassungen.
+
+---
+
+# Nachtrag zur Prüfung AP7b, Runde 1
+
+Abgelegt von der leitenden Sitzung am 22.12.2026, im Wortlaut des Prüf-Agenten (insgesamt 343.651 Tokens). Entscheidung der Leitung: zusammenführen, sobald der Mac auf `844dca4` grün ist (N5). N1, N2 und N3 behebt der Bau-Agent danach in einer kleinen Runde 2 auf demselben Zweig (wie bei AP7a); N4 ist hingenommen und in `docs/STATUS.md` festgehalten.
+
+| | |
+| --- | --- |
+| Geprüfter Commit | `844dca4` im Zweig `ap/v0.1a/07b-projekte` (Code zuletzt `8a70f59`) |
+| Verglichen mit | Runde 0 (`1a5c668`) und Stufen-Zweig `422f581` |
+| Modell | Fable 5.2 (`claude-fable-5-2`) |
+| Rohdaten | `/tmp/claude-0/s/369326977726/scratchpad/pruef-ap07b/` (`r1-zz1.log`, `r1-race.log`, `r1-sf.log`, `gp-r1-*.log`, `r1-gp-graph.log`, `r1-gp-ring.log`) |
+
+## Urteil
+
+**Bestanden mit einer Auflage.** Alle Befunde der Runde 0 sind behoben, und jede meiner Gegenproben wird jetzt bemerkt. Offen ist der Mac: Der Mac-Auftrag im Lauf 51081703607 ist in beiden Versuchen `cancelled`, und Runde 1 ändert gerade das Verhalten am Mac (roter Knopf, Fenster öffnen). Vor dem Zusammenführen braucht es einen grünen Mac-Lauf auf dem Stand, der zusammengeführt wird.
+
+Die vollen Läufe habe ich nicht wiederholt. Ausgeführt habe ich die gebaute Anwendung (`pnpm app:build` auf `844dca4`), einzelne Testdateien und 14 Gegenproben. Das Arbeitsverzeichnis ist am Ende sauber.
+
+## Je Befund
+
+| Befund | Urteil | Beleg |
+| --- | --- | --- |
+| M1 hängendes Fenster | behoben | Proben an der gebauten Anwendung, siehe unten |
+| M2 Phasen | behoben | Falsche Namen und umgekehrte Reihenfolge scheitern jetzt beide in `projects.test.tsx` („opens it, with the first view, the phases…"). `projects-service.test.ts` vergleicht auch `title` |
+| S1 roter Knopf am Mac | am Code richtig, am Mac ungeprüft | `apps/desktop/src/main/end-of-work.ts`, Zeilen 90 bis 103. Der Zweig für Windows und Linux (Zeilen 93 bis 96) ist im Verhalten unverändert. Ohne `preventDefault` scheitern 2 Tests in `end-of-work.test.ts` |
+| S2 stummes Offenbleiben | behoben, am Mac ungeprüft | `show-window.ts`, `index.ts` (`onStay: show`). Der abgebrochene Wechsel prüft `projects.close` (`packages/ui/src/state/app.ts`, Zeilen 181 bis 186). Gegenprobe an `show-window.ts` bemerkt |
+| S3 `data-refused-input` | behoben | An allen fünf Stellen gesetzt und je einzeln gegengeprobt, siehe unten |
+| S4 Fokusring | behoben | Ursache und Behebung in `packages/ui/src/window/workspace.tsx` (AP7a), kein Baustein in `components/`. Ohne die Zeile scheitert der Test am Schaufenster mit `[true, true]` statt `[true, false]`. Bild neu angesehen: kein Ring |
+| S5 a Zahlen | behoben | „nicht belegt" in Abschnitt 2 und 3; Zeile zum Mac für `7a68064` berichtigt |
+| S5 b Wettlauf | behoben | `service.test.ts` 16-mal hintereinander, jedes Mal 9 von 9 bestanden; 10 davon unter Last (bis 8,5, von mir erzeugt). Nur die eine Stelle geändert, keine Erwartung |
+| S5 c `activate` | behoben am Code | `index.ts` ruft `show()` statt `catch(stop)`; `main-window.ts` entfernt das leere Fenster. Die Verdrahtung hat keinen Test (sagt der Bericht selbst) |
+| S6 Satz | Begründung stimmt | siehe N3 |
+
+**M1 im Einzelnen** (`r1-zz1.log`, Linux, echter Dienst):
+
+- Seite in Endlosschleife, eine Umbenennung noch nicht auf der Platte, dann `app.quit()`: Ende mit Code 0 nach 5,6 Sekunden, die Datei trägt den neuen Namen.
+- Dasselbe mit `window.close()`: Ende nach 5,6 Sekunden, geschrieben.
+- Fenster sagt „nicht bereit" (abgelehnter Name steht da): Das erste Beenden bleibt offen, der Grund steht am Feld. Ein zweites nach 12 Sekunden bleibt ebenfalls offen. Ein drittes kurz danach beendet, mit allem gespeichert.
+- Schreiben scheitert, niemand wählt „Close without saving": drei Beenden-Versuche, 16 Sekunden ohne Antwort auf die Rückfrage, zweimal „Cancel" kurz nacheinander, zweimal Beenden mit abgelehnter Eingabe. Die Anwendung läuft jedes Mal weiter, die Datei bleibt unberührt. Erst „Close without saving" beendet.
+- Am Code bestätigt: `app.quit()` folgt nur auf `finish() === true` (`end-of-work.ts`, Zeilen 76 bis 81).
+- Der neue Test „does not wait for a window that hangs, and has everything written" nutzt eine echte Endlosschleife an der gebauten Anwendung, kein nachgestelltes Ereignis.
+- Gegenproben in `end-of-work.test.ts`: ohne Zeitgrenze scheitern 3 Tests; Beenden trotz gescheitertem Schreiben scheitert an 1 Test.
+
+**S3 im Einzelnen:**
+
+- Gesetzt in `components/field.tsx`, `fields/field-input.tsx` (zwei Eingaben und der Rahmen um den mehrzeiligen Text), `graph/name-field.tsx`, `graph/graph-header.tsx`. Jede Stelle einzeln entfernt: jedes Mal scheitert ein Test.
+- Stelle ich `aria-invalid` in `leaving.ts` wieder dazu, scheitert „a value that is only marked as wrong for screen readers holds nothing back". `aria-invalid` selbst ist unverändert.
+- `TextField` trägt das Merkmal nur, solange der abgelehnte Text dasteht und vom gespeicherten Wert abweicht; mit `Esc` und mit dem nächsten Buchstaben ist es weg. Die anderen Felder gibt es nur während der Bearbeitung. Ein Feld, das niemand bearbeitet, kann es also nicht behalten.
+- Eine Lücke im Test, kein Fehler: Dass ein abgelehnter Name in „Project settings" das Projekt offen hält, zeigt kein automatischer Test im Ganzen, nur meine Probe an der gebauten Anwendung.
+
+**Zu Punkt 8 und 9:**
+
+- `app.ts` trägt `onShow` (AP10) und `closeProject(): Promise<boolean>`.
+- Der Test zum ausgeblendeten Modul im Graph läuft grün (am Schaufenster ausgeführt, 16 von 16 in `projects.test.ts`).
+- Geschützte Dateien gegen `422f581`: Unterschied leer.
+- Geänderte Tests gegen den Stufen-Zweig: `service.test.ts`, `renderer/shell.test.ts`, `external-changes.test.ts`, `controls.test.tsx`, `field-input.test.tsx` nur ergänzt. In `end-of-work.test.ts` sind die vier alten Tests unverändert, nur die Hilfen sind an die nachgestellte Uhr angepasst. `window.test.tsx` hat gegenüber Runde 0 nur die Tests von AP10 dazu.
+- In `shell.test.ts` hat Runde 1 zwei eigene Tests aus Runde 0 entfernt („hangs", „a page that hangs is no reason…"). Sie gehörten zu dem Verhalten, das M1 ersetzt. Kein Test der Stufe wurde entfernt oder gelockert.
+
+## Neues
+
+**N1, sollte, Mac, nur am Code gelesen.** Roter Knopf, während das Schreiben scheitert (`end-of-work.ts`, Zeilen 54 bis 58 und 97 bis 102):
+
+- Das Fenster zeigt „Close without saving?". Antwortet der Nutzer 5 Sekunden nicht, schließt der Hauptprozess das Fenster unter der Rückfrage weg.
+- Verloren geht dabei nichts: Der Dienst hält die Änderungen, und beim Beenden kommt das Fenster wieder.
+- Die Rückfrage bietet am Mac aber das Verwerfen an, obwohl das bloße Schließen des Fensters nichts verlöre. Wer „Close without saving" wählt, verwirft wirklich.
+- Das folgt aus „mit derselben Nachricht fragen". Die Leitung entscheidet, ob das so bleiben soll.
+
+**N2, sollte, Mac, nur am Code gelesen.** Nach rotem Knopf und Wiederöffnen hält der Dienst das Projekt weiter offen, das neue Fenster zeigt aber die Liste. Solange das Schreiben gelingt, nimmt das Fenster es nicht wieder auf (`app.ts`, `takeUp` hört nur auf `session.saveFailed`). „Remove project" und „Restore backup" für dieses Projekt würden dann mit „the project is open" abgelehnt, ohne dass der Nutzer ein offenes Projekt sieht. Öffnen aus der Liste heilt es.
+
+**N3, Hinweis an die Leitung (der Nutzer sieht es).** Der Satz nach `damaged-lines` hat jetzt drei Sätze; 17.1, Regel 7, sagt „ein oder zwei" (der Vorschlag der Leitung hatte auch drei). Die Begründung des Bau-Agenten stimmt: `packages/host/src/set-aside-lines.test.ts`, Zeilen 76 bis 97, zeigt, dass der Befund der Zeile verschwindet, sobald sie wieder gilt. „Review shows what changed" wäre also falsch. Bleibt keine beschädigte Zeile übrig, verweist der dritte Satz auf eine leere Liste.
+
+**N4, Hinweis.** Zwei Dinge sieht der Nutzer jetzt, die nirgends im Design stehen; beide nennt der Bericht:
+
+- Zweimal Beenden innerhalb von 10 Sekunden gibt einen abgelehnten Text auf. Wer langsamer wiederholt, bleibt bei „nicht bereit" jedes Mal stehen (so gemessen).
+- Ein Fenster ohne Projekt öffnet von selbst ein Projekt, das der Dienst nicht schreiben kann.
+
+**N5, Auflage.** Der Mac-Auftrag im Lauf 51081703607 auf `844dca4`: `cancelled` in Versuch 1 und 2. Linux und Windows sind in beiden Versuchen grün. Der letzte grüne Mac-Lauf ist `4818446`, also vor Runde 1.
+
+## Nicht geprüft
+
+- Alles am Mac: S1, S2, S5 c, N1 und N2 nur am Code und mit nachgestelltem Electron.
+- `pnpm check`, `pnpm test` und der volle `pnpm test:app` auf `844dca4` nicht wiederholt (die Leitung hat sie).
+- Ob das Fenster nach einem gescheiterten Beenden wirklich nach vorn kommt, wenn es minimiert ist: nur der Test mit nachgestelltem Fenster.
+- Windows nur über das Protokoll des Laufs.

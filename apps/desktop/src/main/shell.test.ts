@@ -1,8 +1,9 @@
 // Who may talk to the main process, and what it does then. Electron itself is
 // replaced; the real one is tested at the built application (e2e/app.test.ts).
 
+import { EventEmitter } from 'node:events';
 import type { BrowserWindow } from 'electron';
-import { beforeEach, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { shellMessage } from '../shared/bridge.ts';
 import { startShell } from './shell.ts';
 import type { WindowSettings } from './window-settings.ts';
@@ -34,22 +35,28 @@ function connect() {
     isMaximized: false,
   };
   const createWindow = () => {
-    const webContents = { on: vi.fn(), send: vi.fn(), setZoomFactor: vi.fn() };
-    const window = {
+    const webContents = Object.assign(new EventEmitter(), {
+      send: vi.fn(),
+      setZoomFactor: vi.fn(),
+    });
+    const window = Object.assign(new EventEmitter(), {
       webContents,
-      on: vi.fn(),
       isDestroyed: () => false,
       setBackgroundColor: vi.fn(),
       setTitleBarOverlay: vi.fn(),
       setWindowButtonPosition: vi.fn(),
-    };
-    return { webContents, window: window as unknown as BrowserWindow };
+    });
+    return { webContents, window: window as unknown as BrowserWindow & EventEmitter };
   };
   const { window, webContents } = createWindow();
   const shell = startShell({ current: settings, change }, (origin) => origin === own);
   shell.attach(window);
   const receive = electron.listeners.get(shellMessage) as Receive;
-  return { change, receive, webContents, other: createWindow().webContents };
+  /** A message from the page of the application in its own window. */
+  const say = (message: unknown) => {
+    receive({ sender: webContents, senderFrame: { origin: own } }, message);
+  };
+  return { change, receive, say, shell, window, webContents, other: createWindow().webContents };
 }
 
 beforeEach(() => {
@@ -113,4 +120,41 @@ it('does nothing for something that is no message', () => {
   expect(change).not.toHaveBeenCalled();
   expect(log).toHaveBeenCalledOnce();
   log.mockRestore();
+});
+
+describe('before the end of the application', () => {
+  it('asks a window that listens, and hands its answer on once', () => {
+    const { shell, say, webContents } = connect();
+    const answer = vi.fn();
+    expect(shell.askToEnd(answer)).toBe(false);
+    say({ kind: 'ready' });
+    webContents.send.mockClear();
+    expect(shell.askToEnd(answer)).toBe(true);
+    expect(webContents.send).toHaveBeenCalledExactlyOnceWith(shellMessage, { kind: 'end' });
+    say({ kind: 'end', isReady: false });
+    say({ kind: 'end', isReady: true });
+    expect(answer).toHaveBeenCalledExactlyOnceWith(false);
+    shell.askToEnd(answer);
+    say({ kind: 'end', isReady: true });
+    expect(answer).toHaveBeenLastCalledWith(true);
+  });
+
+  it('does not ask a page that has gone, or one that does not listen yet', () => {
+    const { shell, say, webContents } = connect();
+    say({ kind: 'ready' });
+    webContents.emit('did-start-navigation', { isMainFrame: true, isSameDocument: true });
+    expect(shell.askToEnd(vi.fn())).toBe(true);
+    webContents.emit('did-start-navigation', { isMainFrame: true, isSameDocument: false });
+    expect(shell.askToEnd(vi.fn())).toBe(false);
+  });
+
+  it('takes a page that crashes before it has answered as ready', () => {
+    const { shell, say, webContents } = connect();
+    say({ kind: 'ready' });
+    const answer = vi.fn();
+    shell.askToEnd(answer);
+    webContents.emit('render-process-gone');
+    expect(answer).toHaveBeenCalledExactlyOnceWith(true);
+    expect(shell.askToEnd(answer)).toBe(false);
+  });
 });
