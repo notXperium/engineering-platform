@@ -145,6 +145,14 @@ async function gestures(what: string, box: string, frame: string) {
   return { boxes, measured };
 }
 
+/** Where the canvas is, and whether the worker still has the graph. */
+const canvasNow = () =>
+  bench.page.evaluate(() => {
+    const viewport = document.querySelector('.react-flow__viewport');
+    const { m41: x } = new DOMMatrix(viewport ? getComputedStyle(viewport).transform : '');
+    return { x, isArranging: document.querySelector('.g-header [role="status"]') !== null };
+  });
+
 describe('500 boxes', () => {
   beforeAll(() => open({ elements: 500 }));
   afterAll(close);
@@ -198,12 +206,14 @@ describe('500 boxes', () => {
         while (isRunning()) await new Promise((resolve) => requestAnimationFrame(resolve));
         return Math.round(performance.now() - start);
       });
-      // Meanwhile the user goes on working.
-      const pan = async () => {
-        await bench.page.mouse.move(middle.x, middle.y);
-        for (let step = 0; step < 20; step++) await bench.page.mouse.wheel(step < 10 ? 20 : -20, 0);
-      };
-      await pan();
+      // Meanwhile the user goes on working, and sees that it works.
+      await bench.page.mouse.move(middle.x, middle.y);
+      const before = await canvasNow();
+      for (let step = 0; step < 10; step++) await bench.page.mouse.wheel(20, 0);
+      const during = await canvasNow();
+      expect(during.isArranging).toBe(true);
+      expect(during.x).toBeLessThan(before.x - 50);
+      for (let step = 0; step < 10; step++) await bench.page.mouse.wheel(-20, 0);
       time = await done;
     });
     report('500 boxes: arrange', { ms: time, ...frames });
