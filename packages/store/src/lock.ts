@@ -1,0 +1,119 @@
+// Keeps a project from being open twice, here or in another running
+// application. The lock is a file that names the process holding it. A lock
+// whose process has ended is taken over.
+
+import path from 'node:path';
+import { makeFolders, type Disk, type Pause } from './disk.ts';
+import { jsonFile, parseRecord } from './json.ts';
+import type { Processes } from './processes.ts';
+
+export interface Lock {
+  /** The folder "local" can have moved with its project since the lock was taken. */
+  release(localFolder: string): Promise<void>;
+}
+
+export interface LockContext {
+  readonly disk: Disk;
+  readonly processes: Processes;
+  readonly pause: Pause;
+}
+
+const LOCK_FILE = 'lock';
+/** Two sources tell when a process started, and they differ a little. */
+const TOLERANCE = 10_000;
+
+/** The numbers of the locks this process holds. */
+const heldHere = new Set<number>();
+let lastNumber = 0;
+
+/** undefined if somebody else holds the lock. */
+export async function takeLock(
+  context: LockContext,
+  localFolder: string,
+): Promise<Lock | undefined> {
+  const { disk, processes } = context;
+  const file = path.join(localFolder, LOCK_FILE);
+  const number = ++lastNumber;
+  const content = jsonFile({ process: processes.own, started: processes.ownStart, number });
+  await makeFolders(disk, localFolder);
+  // Before the file is there: whoever finds it must not take it for an abandoned one.
+  heldHere.add(number);
+  let isTaken = false;
+  try {
+    isTaken = await putLock(context, file, content, `${file}-${processes.own}-${number}`);
+  } finally {
+    if (!isTaken) heldHere.delete(number);
+  }
+  if (!isTaken) return undefined;
+  return {
+    async release(folder) {
+      heldHere.delete(number);
+      const place = path.join(folder, LOCK_FILE);
+      const found = await disk.read(place);
+      if (found && isSame(found, content)) await disk.remove(place);
+    },
+  };
+}
+
+async function putLock(
+  context: LockContext,
+  file: string,
+  content: Uint8Array,
+  aside: string,
+): Promise<boolean> {
+  while (!(await context.disk.create(file, content))) {
+    if (!(await removeAbandoned(context, file, aside))) return false;
+  }
+  return true;
+}
+
+function isSame(a: Uint8Array, b: Uint8Array): boolean {
+  return Buffer.compare(a, b) === 0;
+}
+
+export async function isLocked(context: LockContext, localFolder: string): Promise<boolean> {
+  return isHeld(context, await context.disk.read(path.join(localFolder, LOCK_FILE)));
+}
+
+/** true if the lock is gone. */
+async function removeAbandoned(
+  context: LockContext,
+  file: string,
+  aside: string,
+): Promise<boolean> {
+  const { disk, pause } = context;
+  let found = await disk.read(file);
+  if (found && parseRecord(found)['number'] === undefined) {
+    // Perhaps the other process is just writing it.
+    await pause(100);
+    found = await disk.read(file);
+  }
+  if (!found) return true;
+  if (await isHeld(context, found)) return false;
+  // Another process can find the same abandoned lock at the same moment and
+  // have its own in place by now. Moving the file shows which one it was.
+  await disk.rename(file, aside);
+  const moved = await disk.read(aside);
+  if (moved && isSame(moved, found)) {
+    await disk.remove(aside);
+    return true;
+  }
+  await disk.rename(aside, file);
+  return false;
+}
+
+async function isHeld(
+  { processes }: LockContext,
+  content: Uint8Array | undefined,
+): Promise<boolean> {
+  const { process, started, number } = parseRecord(content);
+  if (typeof process !== 'number' || typeof started !== 'number') return false;
+  if (process === processes.own) {
+    // Otherwise the lock is from an earlier process that had the same number.
+    return started === processes.ownStart && typeof number === 'number' && heldHere.has(number);
+  }
+  const start = await processes.startOf(process);
+  if (start === undefined || start === 'unknown') return start === 'unknown';
+  // A process that started later has only been given the same number.
+  return start <= started + TOLERANCE;
+}

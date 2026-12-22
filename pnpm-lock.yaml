@@ -374,6 +374,10 @@ importers:
       '@platform/core':
         specifier: workspace:*
         version: link:../core
+    devDependencies:
+      '@platform/testing':
+        specifier: workspace:*
+        version: link:../testing
 
   packages/testing:
     dependencies:

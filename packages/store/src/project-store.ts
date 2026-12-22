@@ -1,0 +1,318 @@
+// The projects on the disk (06-speicher.md, sections 1 to 7).
+
+import path from 'node:path';
+import { titleOf } from '@platform/core/model';
+import type {
+  BackupReason,
+  ChangedFiles,
+  Clock,
+  OpenedProject,
+  ProjectEntry,
+  ProjectHandle,
+  ProjectInit,
+  ProjectStore,
+  StoreResult,
+  Unsubscribe,
+} from '@platform/core/ports';
+import { findState, settle, writeFiles } from './atomic-write.ts';
+import { listBackups, makeBackup, readBackup, UNFINISHED, writeNewFolder } from './backups.ts';
+import { contentOf, type Content } from './content.ts';
+import { patientDisk, replaceFile, type Disk, type Pause } from './disk.ts';
+import type { ProjectFormat } from './format.ts';
+import { jsonFile, parseRecord } from './json.ts';
+import { isLocked, takeLock, type Lock, type LockContext } from './lock.ts';
+import { LOCAL_FOLDER, MODEL_FOLDER } from './model-files.ts';
+import { nodeDisk } from './node-disk.ts';
+import { countObjects } from './object-count.ts';
+import { asResult, diskProblem, ifPossible, refuse } from './problems.ts';
+import { systemProcesses, type Processes } from './processes.ts';
+import { findProjects, folderNameFor, type FoundProject, type ProjectFolders } from './projects.ts';
+import { Queue } from './queue.ts';
+import { Session } from './session.ts';
+import { readUnlisted, writeUnlisted } from './settings.ts';
+import { decodeText, encodeText } from './utf8.ts';
+
+export interface StoreOptions {
+  /** Everything lies in here; dataFolder() gives the usual place. */
+  readonly folder: string;
+  readonly format: ProjectFormat;
+  readonly clock: Clock;
+  /** The real ones. Only tests put something else in their place. */
+  readonly disk?: Disk;
+  readonly processes?: Processes;
+  readonly pause?: Pause;
+}
+
+export function createProjectStore(options: StoreOptions): ProjectStore {
+  return new DiskStore(options);
+}
+
+const STATE_FILE = 'state.json';
+/** What the store and later stages keep in "local" themselves, and names Windows reserves. */
+const reservedNames = /^(lock|state|files-index|device|con|prn|aux|nul|com\d|lpt\d)$/i;
+
+const realPause: Pause = (milliseconds) =>
+  new Promise((resolve) => {
+    setTimeout(resolve, milliseconds);
+  });
+
+class DiskStore implements ProjectStore {
+  readonly #options: StoreOptions;
+  readonly #disk: Disk;
+  readonly #folder: string;
+  readonly #folders: ProjectFolders;
+  readonly #lockContext: LockContext;
+  readonly #sessions = new Map<ProjectHandle, Session>();
+  /** For what concerns more than one project: new folders and the settings. */
+  readonly #queue = new Queue();
+
+  constructor(options: StoreOptions) {
+    const { disk = nodeDisk, processes = systemProcesses, pause = realPause } = options;
+    this.#options = options;
+    this.#disk = patientDisk(disk, pause);
+    this.#folder = path.resolve(options.folder);
+    this.#folders = {
+      projects: path.join(this.#folder, 'projects'),
+      backups: path.join(this.#folder, 'backups'),
+    };
+    this.#lockContext = { disk: this.#disk, processes, pause };
+  }
+
+  async list(): Promise<readonly ProjectEntry[]> {
+    const unlisted = await ifPossible(() => readUnlisted(this.#disk, this.#folder));
+    const projects = await this.#findProjects();
+    return Promise.all(
+      projects.filter(({ id }) => !unlisted?.has(id)).map((project) => this.#describe(project)),
+    );
+  }
+
+  async #describe(project: FoundProject): Promise<ProjectEntry> {
+    const { id, name, formatVersion, root } = project;
+    const lastOpened = await ifPossible(() => this.#lastOpened(root));
+    const backups = await ifPossible(() => listBackups(this.#disk, this.#backupsOf(id)));
+    const details = project.problem ? { problem: project.problem } : await this.#count(root);
+    return {
+      id,
+      name,
+      ...(formatVersion !== undefined && { formatVersion }),
+      ...(lastOpened !== undefined && { lastOpened }),
+      ...details,
+      backups: backups ?? [],
+    };
+  }
+
+  async #count(root: string): Promise<Pick<ProjectEntry, 'objectCount' | 'problem'>> {
+    try {
+      const { places } = await findState(this.#disk, root);
+      return { objectCount: await countObjects(this.#disk, places) };
+    } catch (error) {
+      const problem = diskProblem(error);
+      if (!problem) throw error;
+      return { problem };
+    }
+  }
+
+  async #lastOpened(root: string): Promise<string | undefined> {
+    const state = parseRecord(await this.#disk.read(path.join(root, LOCAL_FOLDER, STATE_FILE)));
+    const time = state['lastOpened'];
+    return typeof time === 'string' ? time : undefined;
+  }
+
+  #findProjects(): Promise<FoundProject[]> {
+    return findProjects(this.#disk, this.#folders, this.#options.format);
+  }
+
+  async #find(projectId: string): Promise<FoundProject> {
+    const projects = await this.#findProjects();
+    return projects.find(({ id }) => id === projectId) ?? refuse('unknown-project');
+  }
+
+  #backupsOf(projectId: string): string {
+    return path.join(this.#folders.backups, projectId);
+  }
+
+  async #lock(root: string): Promise<Lock> {
+    const lock = await takeLock(this.#lockContext, path.join(root, LOCAL_FOLDER));
+    return lock ?? refuse('project-in-use');
+  }
+
+  #startSession(projectId: string, root: string, lock: Lock): Session {
+    const { format, clock } = this.#options;
+    const backups = this.#backupsOf(projectId);
+    return new Session({ disk: this.#disk, format, clock, projectId, root, backups, lock });
+  }
+
+  create({ files }: ProjectInit): Promise<StoreResult<ProjectHandle>> {
+    return this.#queue.run(() =>
+      asResult(async () => {
+        const read = this.#options.format.read(files);
+        if (!read.ok) refuse(read.problem);
+        const { project } = read.graph;
+        const folderName = folderNameFor(titleOf(project) ?? '', project.id);
+        for (const { id, folder } of await this.#findProjects()) {
+          if (id === project.id || path.basename(folder) === folderName) refuse('project-exists');
+        }
+        await this.#clearUnfinishedProjects();
+
+        // It gets its real name only when everything is in it.
+        const unfinished = path.join(this.#folders.projects, UNFINISHED + folderName);
+        const finished = path.join(this.#folders.projects, folderName);
+        const contents = Object.entries(files).filter(([, text]) => text !== '');
+        const lock = await this.#lock(path.join(unfinished, MODEL_FOLDER));
+        const session = this.#startSession(project.id, path.join(finished, MODEL_FOLDER), lock);
+        try {
+          await writeNewFolder(
+            this.#disk,
+            path.join(unfinished, MODEL_FOLDER),
+            new Map(contents.map(([name, text]) => [name, encodeText(text)])),
+          );
+          await this.#disk.rename(unfinished, finished);
+          await this.#disk.syncFolder(this.#folders.projects);
+          await session.load();
+        } catch (error) {
+          await ifPossible(() => session.close());
+          await ifPossible(() => this.#disk.remove(unfinished));
+          throw error;
+        }
+        this.#sessions.set(session.handle, session);
+        return session.handle;
+      }),
+    );
+  }
+
+  /** What an interrupted "create" has left behind, unless somebody is still at it. */
+  async #clearUnfinishedProjects(): Promise<void> {
+    const { projects } = this.#folders;
+    for (const { name } of await this.#disk.list(projects)) {
+      const local = path.join(projects, name, MODEL_FOLDER, LOCAL_FOLDER);
+      if (name.startsWith(UNFINISHED) && !(await isLocked(this.#lockContext, local))) {
+        await ifPossible(() => this.#disk.remove(path.join(projects, name)));
+      }
+    }
+  }
+
+  open(projectId: string): Promise<StoreResult<OpenedProject>> {
+    return asResult(async () => {
+      const { problem, root } = await this.#find(projectId);
+      // Not even a lock is written into a project that cannot be opened.
+      if (problem) refuse(problem);
+      const session = this.#startSession(projectId, root, await this.#lock(root));
+      try {
+        const loaded = await session.load();
+        const backupProblem = await session.makeDailyBackup();
+        const state = jsonFile({ lastOpened: this.#options.clock.now() });
+        const stateFile = path.join(session.localFolder, STATE_FILE);
+        await ifPossible(() => replaceFile(this.#disk, stateFile, state));
+        this.#sessions.set(session.handle, session);
+        return { handle: session.handle, ...loaded, ...(backupProblem && { backupProblem }) };
+      } catch (error) {
+        await ifPossible(() => session.close());
+        throw error;
+      }
+    });
+  }
+
+  /** Runs an action on a project that is open, after all the others asked for before. */
+  #inSession<T>(
+    handle: ProjectHandle,
+    action: (session: Session) => Promise<T>,
+  ): Promise<StoreResult<T>> {
+    return asResult(async () => {
+      const session = this.#sessions.get(handle) ?? refuse('project-not-open');
+      return session.queue.run(() => action(session));
+    });
+  }
+
+  write(handle: ProjectHandle, changed: ChangedFiles): Promise<StoreResult> {
+    return this.#inSession(handle, (session) => session.write(changed));
+  }
+
+  checkpoint(handle: ProjectHandle, reason: BackupReason): Promise<StoreResult> {
+    return this.#inSession(handle, (session) => session.checkpoint(reason));
+  }
+
+  onExternalChange(handle: ProjectHandle, listener: () => void): Unsubscribe {
+    return this.#sessions.get(handle)?.onExternalChange(listener) ?? (() => undefined);
+  }
+
+  checkForChanges(handle: ProjectHandle): Promise<StoreResult<boolean>> {
+    return this.#inSession(handle, (session) => session.checkForChanges());
+  }
+
+  reload(handle: ProjectHandle): Promise<StoreResult<OpenedProject>> {
+    return this.#inSession(handle, async (session) => ({ handle, ...(await session.load()) }));
+  }
+
+  async close(handle: ProjectHandle): Promise<void> {
+    await this.#inSession(handle, (session) => {
+      this.#sessions.delete(handle);
+      return session.close();
+    });
+  }
+
+  restoreBackup(projectId: string, backupId: string): Promise<StoreResult> {
+    return asResult(async () => {
+      const { root } = await this.#find(projectId);
+      const backups = this.#backupsOf(projectId);
+      const known = await listBackups(this.#disk, backups);
+      if (!known.some(({ id }) => id === backupId)) refuse('unknown-backup');
+      const lock = await this.#lock(root);
+      try {
+        await settle(this.#disk, root);
+        const backup = await readBackup(this.#disk, path.join(backups, backupId));
+        const now = this.#options.clock.now();
+        await makeBackup(this.#disk, root, backups, { reason: 'restore', now });
+        const changes = new Map<string, Content | undefined>();
+        for (const name of (await findState(this.#disk, root)).places.keys()) {
+          changes.set(name, undefined);
+        }
+        for (const [name, bytes] of backup) changes.set(name, contentOf(bytes));
+        await writeFiles(this.#disk, root, changes);
+      } finally {
+        await lock.release(path.join(root, LOCAL_FOLDER));
+      }
+    });
+  }
+
+  async #findClosed(projectId: string): Promise<FoundProject> {
+    const project = await this.#find(projectId);
+    const isOpen = await isLocked(this.#lockContext, path.join(project.root, LOCAL_FOLDER));
+    return isOpen ? refuse('project-in-use') : project;
+  }
+
+  setListed(projectId: string, isListed: boolean): Promise<StoreResult> {
+    return this.#queue.run(() =>
+      asResult(async () => {
+        await this.#findClosed(projectId);
+        const unlisted = new Set(await readUnlisted(this.#disk, this.#folder));
+        if (unlisted.has(projectId) === !isListed) return;
+        if (isListed) unlisted.delete(projectId);
+        else unlisted.add(projectId);
+        await writeUnlisted(this.#disk, this.#folder, unlisted);
+      }),
+    );
+  }
+
+  locate(projectId: string): Promise<StoreResult<{ readonly folder: string }>> {
+    return asResult(async () => ({ folder: (await this.#findClosed(projectId)).folder }));
+  }
+
+  readLocal(handle: ProjectHandle, name: string): Promise<StoreResult<string | undefined>> {
+    return this.#inSession(handle, async (session) => {
+      const bytes = await this.#disk.read(localFile(session, name));
+      return bytes && decodeText(bytes);
+    });
+  }
+
+  writeLocal(handle: ProjectHandle, name: string, text: string): Promise<StoreResult> {
+    return this.#inSession(handle, (session) =>
+      replaceFile(this.#disk, localFile(session, name), encodeText(text)),
+    );
+  }
+}
+
+/** The name comes from outside: it must never lead out of the folder "local". */
+function localFile(session: Session, name: string): string {
+  if (!/^[a-z0-9-]{1,64}$/i.test(name) || reservedNames.test(name)) refuse('invalid-name');
+  return path.join(session.localFolder, `${name}.json`);
+}
