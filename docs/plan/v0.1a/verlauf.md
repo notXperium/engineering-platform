@@ -179,3 +179,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 11:33 Pull Requests Nr. 14 (AP8) und Nr. 15 (AP7b, mit `voll`) angelegt; Rückfrage von AP8 zu N4 entschieden
 - 22.12. 12:37 AP8 fertig gemeldet (`9459846`; Lauf 51057406101 auf allen drei Systemen grün, abgefragt; Bau-Agent 691.734 Tokens, 71,6 Minuten); Eingangskontrolle gestartet
 - 22.12. 12:48 AP8: Eingangskontrolle bestanden (4.621 Tests, 90 an der Anwendung); Prüf-Agent gestartet. Nutzer fragt nach dem Schriftzug und dem Stand: Bild geschickt
+- 22.12. 13:02 AP7b fertig gemeldet (`1a5c668`; Bau-Agent 625.902 Tokens, 97,0 Minuten); Mac-Auftrag ohne Rechner, von der Leitung neu gestartet; Eingangskontrolle gestartet
