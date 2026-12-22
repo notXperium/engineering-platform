@@ -117,7 +117,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | 7a | **zusammengeführt** am 22.12., 07:11 UTC (im Bau ab 04:32; eine Korrekturrunde); Runde 2 für N1 bis N3 läuft seit 07:11 UTC auf demselben Zweig | `ap/v0.1a/07a-rahmen` | `d43a7b3` | Nr. 9, zusammengeführt; für Runde 2: Nr. 12 (`regeln`, `voll`) | Bau: `a244b85ed74da8496`; Prüfung: `aae54a66aebeda628` | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 2 | R1 bis R11 erfüllt; N1 bis N3 in Arbeit | `10238e6` |
 | 6b | in Nachprüfung seit 22.12., 07:29 UTC; Runde 1 seit 06:39 UTC; in Prüfung seit 06:06 UTC (im Bau 04:49 bis 06:05 UTC) | `ap/v0.1a/06b-dienst` | `fbc6599` (Code: `3829bfa`) | Nr. 10, Etiketten `voll` und `regeln` | Bau: `ab173f6a712c8a2f9`; Prüfung: `aca99d312906c5d17` | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 1 | 1 bis 9 und B10 bis B15 erfüllt (Prüf-Agent), B16 mit hingenommener Ausnahme; 2 Befunde „muss“, 11 „sollte“ | – |
 | 10 | im Bau seit 22.12., 07:12 UTC | `ap/v0.1a/10-systemgraph` | – | Nr. 11 (angelegt am 22.12., 07:20 UTC; `voll` folgt für die Messung) | Bau: `a2345f36d5bf127aa` | Bau: Opus, `xhigh` | 0 | – | – |
-| 9 | im Bau seit 22.12., 07:29 UTC | `ap/v0.1a/09-tabellen` | – | wird angelegt, sobald der Zweig hochgeladen ist | Bau: wird nachgetragen | Bau: Opus, `high` | 0 | – | – |
+| 9 | im Bau seit 22.12., 07:29 UTC | `ap/v0.1a/09-tabellen` | – | wird angelegt, sobald der Zweig hochgeladen ist | Bau: `a558fc1dd38fa6c9a` | Bau: Opus, `high` | 0 | – | – |
 | 7b, 8, 11, 12 | geplant | – | – | – | – | – | – | – | – |
 
 ## Skizzen
