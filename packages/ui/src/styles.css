@@ -16,3 +16,8 @@
 @import './components/waiting.css';
 @import './window/window.css';
 @import './window/panels.css';
+@import './projects/projects.css';
+@import './inspector/inspector.css';
+@import './table/table.css';
+@import './graph/graph.css';
+@import './palette/palette.css';

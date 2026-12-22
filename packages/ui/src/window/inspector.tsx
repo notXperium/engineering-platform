@@ -1,9 +1,10 @@
 import { frameTexts } from '@platform/texts';
 import { EmptyState } from '../components/empty-state.tsx';
+import { InspectorContent } from '../inspector/inspector-content.tsx';
 import { useSelection } from '../state/context.ts';
 import { zone } from './zones.ts';
 
-/** The right panel (docs/design.md, 7.4). AP8 fills it for a selected object. */
+/** The right panel (docs/design.md, 7.4). */
 export function Inspector() {
   const selection = useSelection();
   return (
@@ -16,8 +17,10 @@ export function Inspector() {
       <div className="inspector__head">
         <h2 className="inspector__title">{frameTexts.inspector}</h2>
       </div>
-      {selection.length === 0 && (
+      {selection.length === 0 ? (
         <EmptyState title={frameTexts.nothingSelected} text={frameTexts.nothingSelectedHint} />
+      ) : (
+        <InspectorContent />
       )}
     </aside>
   );

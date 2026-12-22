@@ -15,11 +15,11 @@ import { leave } from '../state/session.ts';
 import { interfaceSizes, themes } from '../state/shell.ts';
 import { textStep } from './text-field-undo.ts';
 import { useTabs } from './use-tabs.ts';
-import type { Zones } from './zones.ts';
 
 /** Work with and without a project. */
-export function WindowActions({ zones }: { readonly zones: Zones }) {
+export function WindowActions() {
   const app = useApp();
+  const { zones } = app;
   useAction('window.full-screen', {
     run: () => {
       app.shell.run('fullScreen');

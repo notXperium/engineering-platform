@@ -9,6 +9,7 @@ import { useApp, useSession } from '../state/context.ts';
 import { tokens } from '../tokens/values.ts';
 import { ProjectBanners } from './project-banners.tsx';
 import { useRoving } from './roving.ts';
+import { ErrorBoundary } from './unexpected-error.tsx';
 import { useTabs } from './use-tabs.ts';
 import { zone } from './zones.ts';
 
@@ -16,6 +17,7 @@ const VIEW = 'active-view';
 
 /** Tabs and the view of the active one (docs/design.md, 7.3). */
 export function Workspace() {
+  const app = useApp();
   const { active } = useTabs();
   const view = useRef<HTMLDivElement>(null);
   const activeId = active?.id;
@@ -47,7 +49,15 @@ export function Workspace() {
           'data-page': active.id,
         })}
       >
-        {active && (Content ? <Content key={active.id} /> : <div className="view-bar" />)}
+        {active &&
+          (Content ? (
+            // A mistake in one view leaves the others and the window alone.
+            <ErrorBoundary key={active.id} onError={app.messages.unexpected}>
+              <Content />
+            </ErrorBoundary>
+          ) : (
+            <div className="view-bar" />
+          ))}
       </div>
     </main>
   );

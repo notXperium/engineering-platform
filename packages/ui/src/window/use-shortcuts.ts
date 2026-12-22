@@ -3,10 +3,9 @@ import { worksInFields } from '../actions/shortcuts.ts';
 import { MODAL } from '../components/dialog.tsx';
 import { useApp } from '../state/context.ts';
 import { isTextField, textStep } from './text-field-undo.ts';
-import type { Zones } from './zones.ts';
 
 /** Carries out the shortcuts of all registered actions (docs/design.md, 14). */
-export function useShortcuts(zones: Zones, openMenu: () => void): void {
+export function useShortcuts(openMenu: () => void): void {
   const app = useApp();
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -14,10 +13,10 @@ export function useShortcuts(zones: Zones, openMenu: () => void): void {
       if (event.defaultPrevented || document.querySelector(`[${MODAL}]`)) return;
 
       if (event.key === 'Escape') {
-        const zone = zones.current();
+        const zone = app.zones.current();
         if (zone === 'inspector' || zone === 'review') {
           event.preventDefault();
-          zones.focus('workspace');
+          app.zones.focus('workspace');
         }
         return;
       }
@@ -45,5 +44,5 @@ export function useShortcuts(zones: Zones, openMenu: () => void): void {
     return () => {
       window.removeEventListener('keydown', onKeyDown);
     };
-  }, [app, zones, openMenu]);
+  }, [app, openMenu]);
 }

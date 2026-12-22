@@ -97,3 +97,8 @@ export { Progress, Waiting, type ProgressProps, type WaitingProps } from './comp
 export { Icon, isIconName, type IconProps } from './icons/icon.tsx';
 export type { IconName } from './icons/icon-table.ts';
 export { tokens } from './tokens/values.ts';
+
+// Filled by the packages that build them
+export * from './inspector/index.ts';
+export * from './table/index.ts';
+export * from './graph/index.ts';

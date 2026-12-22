@@ -61,7 +61,17 @@ const moduleUis: readonly ModuleUi[] = [
   {
     id: 'kernel',
     navigation: [{ id: 'n4', area: 'history', title: { key: 'page.notes' }, page: 'notes' }],
-    pages: [{ id: 'notes', title: { key: 'page.notes' }, icon: 'view-table', tableOf: 'note' }],
+    pages: [
+      { id: 'notes', title: { key: 'page.notes' }, icon: 'view-table', tableOf: 'note' },
+      {
+        id: 'broken',
+        title: { key: 'page.structure' },
+        icon: 'view-tree',
+        content: () => {
+          throw new Error('A mistake');
+        },
+      },
+    ],
   },
 ];
 const moduleModels = referenceContributions.map((module) => ({
@@ -815,6 +825,23 @@ describe('errors (docs/design.md, 15.1 and 15.3)', () => {
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 
+  it('a view that fails opens the dialog and leaves the rest of the window alone', async () => {
+    const { app } = await start();
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    act(() => {
+      app.openPage('broken');
+    });
+    expect(await screen.findByRole('dialog', { name: 'Something went wrong' })).toBeTruthy();
+    act(() => {
+      app.messages.closeUnexpected();
+      app.openPage('notes');
+    });
+    expect(activeTab()).toBe('Notes');
+    expect(tabs()).toEqual(['System graph', 'Structure', 'Notes']);
+    expect(rows()).toContain('History');
+    log.mockRestore();
+  });
+
   it('no shortcut reaches what lies behind a dialog', async () => {
     const { app, user } = await start();
     await rename(app, 'New name');
@@ -898,10 +925,12 @@ describe('appearance', () => {
     act(() => {
       tellAppearance({ theme: 'dark', interfaceSize: 110 });
     });
-    expect(shell.reportMenu.mock.lastCall?.[0]).toMatchObject({
-      'theme.dark': { enabled: true, checked: true },
-      'theme.system': { enabled: true, checked: false },
-      'interface-size.110': { enabled: true, checked: true },
+    await waitFor(() => {
+      expect(shell.reportMenu.mock.lastCall?.[0]).toMatchObject({
+        'theme.dark': { enabled: true, checked: true },
+        'theme.system': { enabled: true, checked: false },
+        'interface-size.110': { enabled: true, checked: true },
+      });
     });
     expect(shell.setAppearance).not.toHaveBeenCalled();
     act(() => {

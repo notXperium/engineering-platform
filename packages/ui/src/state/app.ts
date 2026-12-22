@@ -10,7 +10,8 @@ import { createStore, type StoreApi } from 'zustand/vanilla';
 import { createActionRegistry, type ActionRegistry } from '../actions/registry.ts';
 import { createMessages, type Messages } from '../messages/messages.ts';
 import { createServiceClient, type ServiceClient } from '../service-client.ts';
-import { framePages } from '../window/frame-pages.ts';
+import { framePages } from '../projects/frame-pages.ts';
+import { createZones, type Zones } from '../window/zones.ts';
 import { leave, openSession, type OpenedSession, type Session } from './session.ts';
 import { defaultAppearance, type Appearance, type Shell } from './shell.ts';
 import { visibleContributions } from './visibility.ts';
@@ -50,6 +51,8 @@ export interface App {
   readonly store: StoreApi<AppState>;
   readonly actions: ActionRegistry;
   readonly messages: Messages;
+  /** Moves the focus between the zones: after "Open", for example, to "inspector". */
+  readonly zones: Zones;
   readonly moduleUis: readonly ModuleUi[];
   readonly moduleModels: readonly ModuleModel[];
   /** Opens the project and closes the one before. If it fails, nothing changes; the caller tells why. */
@@ -119,6 +122,7 @@ export function createApp(options: AppOptions): App {
     store,
     actions,
     messages,
+    zones: createZones(document),
     moduleUis,
     moduleModels,
     openProject: async (projectId) => {
