@@ -65,3 +65,5 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 01:36 AP5 fertig gemeldet (`13a6f91`; Bau-Agent 526.766 Tokens, 70,8 Minuten)
 - 22.12. 01:39 AP5: Eingangskontrolle bestanden (832 Tests; `pnpm test` 60,4 s mit einem Prüf-Agenten daneben). Prüf-Agent gestartet
 - 22.12. 01:39 AP5: voller Lauf auf `13a6f91` auf Windows rot (zwei Tests; Zeitgrenze von 5 s). 01:41 zurück an den Bau-Agenten: Runde 1
+- 22.12. 01:42 AP3: Prüfbericht da, „bestanden mit Auflagen“ (1 „muss“: Mac-Lauf abgebrochen; 6 „sollte“; Prüf-Agent 274.003 Tokens, 20,8 Minuten)
+- 22.12. 01:45 AP3: `02-befehle.md` nachgetragen (L-18), Korrektur-Auftrag Runde 1, Bau-Agent fortgesetzt
