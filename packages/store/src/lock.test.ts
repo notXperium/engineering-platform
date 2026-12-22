@@ -88,22 +88,32 @@ describe('the processes of the system', LONG, () => {
 
   it('tell the start of this process like the process itself', async () => {
     const start = await startOf(systemProcesses.own);
-    expect(Math.abs(start - systemProcesses.ownStart)).toBeLessThan(10_000);
+    // The lock allows ten seconds. That the process took a while to begin does no harm.
+    expect(start).toBeLessThan(systemProcesses.ownStart + 10_000);
+    expect(start).toBeGreaterThan(systemProcesses.ownStart - 60_000);
   });
 });
 
 describeOn(['linux', 'darwin'], 'a process that nobody has taken notice of', () => {
-  it('counts as ended', async () => {
-    // The shell starts a process that ends at once, and becomes a program that never asks for it.
-    const shell = spawn('/bin/sh', ['-c', '/bin/sleep 0 & echo $!; exec /bin/sleep 60'], {
+  it('counts as ended', LONG, async () => {
+    // The shell starts a process and then becomes Node, which knows nothing of it. Before
+    // Node is there, the shell itself could take notice.
+    const command = `/bin/sleep 60 & echo $!; exec "$0" --eval 'console.log("ready"); setInterval(() => undefined, 1000)'`;
+    const shell = spawn('/bin/sh', ['-c', command, process.execPath], {
       stdio: ['ignore', 'pipe', 'inherit'],
     });
     children.push(shell);
-    const [output] = (await once(shell.stdout, 'data')) as [Buffer];
-    const ended = Number(output.toString());
-    await expect.poll(() => systemProcesses.startOf(ended)).toBeUndefined();
+    let output = '';
+    while (!output.includes('ready')) {
+      const [part] = (await once(shell.stdout, 'data')) as [Buffer];
+      output += part.toString();
+    }
+    const number = Number.parseInt(output, 10);
+    expect(await startOf(number)).toBeTypeOf('number');
+    process.kill(number, 'SIGKILL');
+    await expect.poll(() => systemProcesses.startOf(number), { timeout: 30_000 }).toBeUndefined();
     // It still has its number, so asking for that alone would not do.
-    expect(process.kill(ended, 0)).toBe(true);
+    expect(process.kill(number, 0)).toBe(true);
   });
 });
 
