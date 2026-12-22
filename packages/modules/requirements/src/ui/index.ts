@@ -1,2 +1,18 @@
-// Pages, inspector sections and tables of the module "requirements" (AP8 to AP11).
-export {};
+// What the module "requirements" adds to the window. Every page has a file of its own.
+
+import type { ModuleUi } from '@platform/extension-api/ui';
+import { requirementsPage } from './requirements-page.ts';
+
+export const requirementsUi: ModuleUi = {
+  id: 'requirements',
+  navigation: [
+    {
+      id: 'requirements.nav.table',
+      area: 'engineering',
+      title: { key: 'page.requirements' },
+      page: 'requirements.table',
+      order: 1,
+    },
+  ],
+  pages: [requirementsPage],
+};

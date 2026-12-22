@@ -12,9 +12,11 @@
     "@platform/core": "workspace:*",
     "@platform/extension-api": "workspace:*",
     "@platform/texts": "workspace:*",
-    "@platform/ui": "workspace:*"
+    "@platform/ui": "workspace:*",
+    "react": "19.3.1"
   },
   "devDependencies": {
-    "@platform/testing": "workspace:*"
+    "@platform/testing": "workspace:*",
+    "@types/react": "19.3.4"
   }
 }

@@ -1,30 +1,37 @@
-import { mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { appInfoTexts, appName } from '@platform/texts';
+import { appName } from '@platform/texts';
+import { windowColors } from '@platform/ui/tokens';
 import { _electron } from 'playwright';
 import type { ElectronApplication, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import desktop from '../package.json' with { type: 'json' };
-import { bridgeName } from '../src/shared/bridge.ts';
+import { bridgeName, type AppBridge } from '../src/shared/bridge.ts';
 import { launchArguments, packagedApp } from '../scripts/packaged-app.ts';
 
 const pictures = path.resolve(import.meta.dirname, '../dist/pictures');
 const userData = mkdtempSync(path.join(tmpdir(), 'app-test-'));
 let app: ElectronApplication;
 let page: Page;
-let violations: string[];
+/** What the window has complained about, in the console or by an error nobody caught. */
+let complaints: string[];
 
-beforeAll(async () => {
+async function start(folder = userData): Promise<void> {
   app = await _electron.launch({
     executablePath: packagedApp(),
-    args: [...launchArguments, `--user-data-dir=${userData}`],
+    // Otherwise the page would be told "light", whatever the window says.
+    colorScheme: null,
+    args: [...launchArguments, `--user-data-dir=${folder}`],
   });
   page = await app.firstWindow();
-  violations = [];
-  page.on('console', (message) => violations.push(message.text()));
+  complaints = [];
+  page.on('console', (message) => complaints.push(message.text()));
+  page.on('pageerror', (error) => complaints.push(error.stack ?? error.message));
   await page.locator('[data-state="ready"]').waitFor();
-});
+}
+
+beforeAll(() => start());
 
 afterAll(async () => {
   await app.close();
@@ -32,14 +39,30 @@ afterAll(async () => {
 });
 
 describe('the built application', () => {
-  it('shows app.info, which came through the real message channel', async () => {
-    const values = await page.locator('dd').allInnerTexts();
-    expect(values.slice(0, 3)).toEqual([desktop.version, '1', '1']);
-    expect(values[3]).toMatch(new RegExp(`^${process.platform} .+ \\(${process.arch}\\)$`));
-    expect(await page.locator('dt').allInnerTexts()).toContain(appInfoTexts.operatingSystem);
+  it('shows the window once the service has answered through the real message channel', async () => {
     expect(await page.title()).toBe(appName);
+    const topBar = page.locator('[data-zone="top-bar"]');
+    expect(await topBar.boundingBox()).toMatchObject({ x: 0, y: 0, height: 40 });
+    await page.getByRole('button', { name: 'Search or run a command' }).waitFor();
+    // Without a project there is nothing else yet; the list of projects comes with AP7b.
+    expect(await page.getByRole('navigation').count()).toBe(0);
+    expect(await page.getByRole('button', { name: /undo|inspector/i }).count()).toBe(0);
     mkdirSync(pictures, { recursive: true });
-    await page.screenshot({ path: path.join(pictures, 'app-info.png') });
+    await page.screenshot({ path: path.join(pictures, 'app-without-project.png') });
+    expect(complaints).toEqual([]);
+  });
+
+  it('has the menu bar of a Mac there, and none of the system elsewhere', async () => {
+    const menus = await app.evaluate(({ Menu }) =>
+      (Menu.getApplicationMenu()?.items ?? []).map(({ label }) => label),
+    );
+    const onMac = [appName, 'File', 'Edit', 'View', 'Go', 'Window', 'Help'];
+    expect(menus).toEqual(process.platform === 'darwin' ? onMac : []);
+  });
+
+  it('names its version in the panel of the system', async () => {
+    const version = await app.evaluate(({ app: electron }) => electron.getVersion());
+    expect(version).toBe(desktop.version);
   });
 
   it('runs the service in a process of its own', async () => {
@@ -71,7 +94,7 @@ describe('security of the window (04-code-aufbau.md, section 4)', () => {
     });
   });
 
-  it('gives the window no Node and exactly one function', async () => {
+  it('gives the window no Node and exactly three functions', async () => {
     const found = await page.evaluate(
       (bridge) => ({
         node: ['require', 'process', 'module', 'Buffer'].filter((name) => name in globalThis),
@@ -79,7 +102,10 @@ describe('security of the window (04-code-aufbau.md, section 4)', () => {
       }),
       bridgeName,
     );
-    expect(found).toEqual({ node: [], bridge: ['requestServicePort'] });
+    expect(found).toEqual({
+      node: [],
+      bridge: ['requestServicePort', 'sendToShell', 'onShellMessage'],
+    });
   });
 
   it('checks the answers of the service without a violation of the content policy', async () => {
@@ -96,7 +122,7 @@ describe('security of the window (04-code-aufbau.md, section 4)', () => {
     await page.locator('[data-state="ready"]').waitFor();
     const blocked = await page.evaluate(() => (globalThis as { blocked?: string[] }).blocked);
     expect(blocked).toEqual([]);
-    expect(violations).toEqual([]);
+    expect(complaints).toEqual([]);
   });
 
   it('runs no inline script, loads nothing foreign and connects to nothing', async () => {
@@ -156,6 +182,104 @@ describe('security of the window (04-code-aufbau.md, section 4)', () => {
   });
 });
 
+describe('font and icons', () => {
+  it('come from the application and never from the network', async () => {
+    // The tests above have provoked some on purpose.
+    complaints.length = 0;
+    const requests: string[] = [];
+    page.on('request', (request) => requests.push(request.url()));
+    await page.reload();
+    await page.locator('[data-state="ready"]').waitFor();
+    const fonts = await page.evaluate(async () => {
+      await document.fonts.ready;
+      const loaded = [...document.fonts].filter(({ status }) => status === 'loaded');
+      return { loaded: loaded.map(({ family }) => family), all: document.fonts.size };
+    });
+    expect(fonts.all).toBe(6);
+    expect(fonts.loaded).toContain('IBM Plex Sans');
+    expect(requests.filter((url) => url.endsWith('.woff2'))).not.toEqual([]);
+    expect(requests.filter((url) => !url.startsWith('app://window/'))).toEqual([]);
+    // Drawings in the document, not files.
+    expect(await page.locator('[data-icon="search"] path').count()).toBeGreaterThan(0);
+    expect(complaints).toEqual([]);
+  });
+});
+
+describe('appearance of the window', () => {
+  const look = () =>
+    page.evaluate(() => ({
+      background: getComputedStyle(document.body).backgroundColor,
+      isDark: matchMedia('(prefers-color-scheme: dark)').matches,
+      zoom: window.outerWidth / window.innerWidth,
+    }));
+  const rgb = (hex: string) =>
+    `rgb(${[1, 3, 5].map((at) => String(parseInt(hex.slice(at, at + 2), 16))).join(', ')})`;
+  const saved = () =>
+    JSON.parse(readFileSync(path.join(userData, 'window.json'), 'utf8')) as Record<string, unknown>;
+  /** What the window sends when the user picks it in its menu. */
+  const choose = (theme: string, interfaceSize: number) =>
+    page.evaluate(
+      ({ bridge, message }) => {
+        const all = globalThis as unknown as Record<string, AppBridge>;
+        all[bridge]?.sendToShell(message);
+      },
+      { bridge: bridgeName, message: { kind: 'appearance', appearance: { theme, interfaceSize } } },
+    );
+
+  it('changes at once', async () => {
+    await choose('dark', 125);
+    await page.waitForFunction(() => matchMedia('(prefers-color-scheme: dark)').matches);
+    await page.waitForFunction(() => Math.abs(window.devicePixelRatio - 1.25) < 0.01);
+    expect((await look()).background).toBe(rgb(windowColors.dark.background));
+    expect(saved()).toMatchObject({ theme: 'dark', interfaceSize: 125 });
+  });
+
+  it('is there with the first picture after a restart, and so are size and place', async () => {
+    // Small enough for the screen of every test computer
+    await choose('dark', 90);
+    const bounds = { x: 40, y: 45, width: 960, height: 620 };
+    await app.evaluate(({ BrowserWindow }, next) => {
+      BrowserWindow.getAllWindows()[0]?.setBounds(next);
+    }, bounds);
+    await app.close();
+    expect(saved()).toMatchObject({ theme: 'dark', interfaceSize: 90 });
+    const { bounds: kept } = saved();
+    await start();
+    // Before anything in the page has run, the window has the color of the dark look.
+    const first = await app.evaluate(({ BrowserWindow, nativeTheme }) => {
+      const [window] = BrowserWindow.getAllWindows();
+      return {
+        background: window?.getBackgroundColor().toLowerCase(),
+        source: nativeTheme.themeSource,
+        bounds: window?.getNormalBounds(),
+        zoom: window?.webContents.getZoomFactor(),
+      };
+    });
+    expect(first.background).toBe(windowColors.dark.background);
+    expect(first).toMatchObject({ source: 'dark', bounds: kept });
+    expect(first.bounds).toMatchObject({ width: bounds.width, height: bounds.height });
+    expect(first.zoom).toBeCloseTo(0.9);
+    expect((await look()).background).toBe(rgb(windowColors.dark.background));
+  });
+
+  it('falls back to the defaults if the file is damaged', async () => {
+    await app.close();
+    writeFileSync(path.join(userData, 'window.json'), '{"theme": "da');
+    await start();
+    const source = await app.evaluate(({ nativeTheme }) => nativeTheme.themeSource);
+    expect(source).toBe('system');
+    expect(await page.evaluate(() => window.devicePixelRatio)).toBeCloseTo(1);
+    expect(complaints).toEqual([]);
+  });
+
+  it('ignores what is no message of the shell', async () => {
+    const before = await app.evaluate(({ nativeTheme }) => nativeTheme.themeSource);
+    await choose('pink', 1000);
+    await page.waitForTimeout(200);
+    expect(await app.evaluate(({ nativeTheme }) => nativeTheme.themeSource)).toBe(before);
+  });
+});
+
 it('tells the window when the service is gone', async () => {
   await app.evaluate(async ({ app: electron }) => {
     const find = () => electron.getAppMetrics().find(({ name }) => name === 'service');
@@ -165,4 +289,5 @@ it('tells the window when the service is gone', async () => {
   });
   await page.reload();
   await page.locator('[data-state="failed"]').waitFor();
+  await page.getByText('The background service has stopped.').waitFor();
 });

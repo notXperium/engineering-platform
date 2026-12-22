@@ -1,18 +1,17 @@
 import { homedir } from 'node:os';
-import path from 'node:path';
-import { dataFolder as usualFolder } from '@platform/store';
 import { appName } from '@platform/texts';
-import { app } from 'electron';
+import { dataFolder } from '@platform/store';
+import type { App } from 'electron';
 
 /**
- * Where the projects of this computer are (06-speicher.md, section 1). A test
- * starts the application with a folder of its own for the data of the user;
- * then they are in there, and never beside the real ones.
+ * Where this start of the application keeps its data. Tests and the self-test
+ * give it a folder of their own; otherwise they would write into the data of
+ * the user. The main process and the service ask here.
  */
-export function dataFolder(isTest: boolean): string {
-  if (isTest || app.commandLine.hasSwitch('user-data-dir')) {
-    return path.join(app.getPath('userData'), 'data');
-  }
-  const { platform, env } = process;
-  return usualFolder({ platform, env, home: homedir() }, appName);
+export function currentDataFolder(
+  app: Pick<App, 'getPath' | 'commandLine'>,
+  isSelfTest: boolean,
+): string {
+  if (isSelfTest || app.commandLine.hasSwitch('user-data-dir')) return app.getPath('userData');
+  return dataFolder({ platform: process.platform, env: process.env, home: homedir() }, appName);
 }

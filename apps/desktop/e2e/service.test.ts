@@ -24,7 +24,7 @@ import { servicePortMessage } from '../src/shared/bridge.ts';
 
 // On a Mac the folder for temporary files goes by two names; the application tells the real one.
 const userData = mkdtempSync(path.join(realpathSync(tmpdir()), 'service-test-'));
-const projects = path.join(userData, 'data', 'projects');
+const projects = path.join(userData, 'projects');
 let app: ElectronApplication;
 
 /** Starts the application with the same data as before. */

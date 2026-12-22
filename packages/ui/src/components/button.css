@@ -1,0 +1,162 @@
+/* docs/design.md, 8.1 and 8.2 */
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-3);
+  flex: none;
+  height: var(--size-control-md);
+  padding: 0 var(--space-5);
+  border: var(--border-width-thin) solid var(--color-border-control);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-content);
+  color: var(--color-text-default);
+  white-space: nowrap;
+  transition:
+    background-color var(--motion-duration-fast),
+    border-color var(--motion-duration-fast),
+    color var(--motion-duration-fast);
+}
+.button > .icon {
+  color: var(--color-text-muted);
+}
+.button:hover {
+  background: var(--color-state-hover);
+  border-color: var(--color-border-strong);
+}
+.button:active {
+  background: var(--color-state-pressed);
+  border-color: var(--color-border-strong);
+}
+.button--sm {
+  height: var(--size-control-sm);
+  padding: 0 var(--space-4);
+}
+.button--primary {
+  background: var(--color-accent-default);
+  border-color: var(--color-accent-default);
+  color: var(--color-text-on-accent);
+  font-weight: var(--font-weight-medium);
+}
+.button--primary:hover {
+  background: var(--color-accent-hover);
+  border-color: var(--color-accent-hover);
+}
+.button--primary:active {
+  background: var(--color-accent-pressed);
+  border-color: var(--color-accent-pressed);
+}
+.button--danger {
+  background: var(--color-danger-default);
+  border-color: var(--color-danger-default);
+  color: var(--color-text-on-danger);
+  font-weight: var(--font-weight-medium);
+}
+.button--danger:hover,
+.button--danger:active {
+  background: var(--color-danger-hover);
+  border-color: var(--color-danger-hover);
+}
+.button--primary > .icon,
+.button--danger > .icon {
+  color: inherit;
+}
+.button--subtle {
+  background: none;
+  border-color: transparent;
+}
+.button--subtle:hover {
+  background: var(--color-state-hover);
+  border-color: transparent;
+}
+.button--subtle:active {
+  background: var(--color-state-pressed);
+  border-color: transparent;
+}
+.button[aria-pressed='true'],
+.button[aria-pressed='true']:hover {
+  background: var(--color-accent-soft);
+  border-color: var(--color-accent-default);
+  color: var(--color-text-link);
+}
+.button[aria-pressed='true'] > .icon {
+  color: inherit;
+}
+.button:disabled,
+.button:disabled:hover {
+  background: var(--color-surface-disabled);
+  border-color: var(--color-border-subtle);
+  color: var(--color-text-disabled);
+  font-weight: var(--font-weight-regular);
+}
+.button--subtle:disabled,
+.button--subtle:disabled:hover {
+  background: none;
+  border-color: transparent;
+}
+.button:disabled > .icon {
+  color: inherit;
+}
+
+.icon-button {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: var(--size-control-md);
+  height: var(--size-control-md);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  transition:
+    background-color var(--motion-duration-fast),
+    color var(--motion-duration-fast);
+}
+.icon-button--sm {
+  width: var(--size-control-sm);
+  height: var(--size-control-sm);
+}
+/* Drawn smaller, but as easy to hit as everything else (5.2, rule 2). */
+.icon-button--sm::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--size-control-sm) - var(--size-hit-target-min)) / 2);
+}
+.icon-button:hover {
+  background: var(--color-state-hover);
+  color: var(--color-text-default);
+}
+.icon-button:active {
+  background: var(--color-state-pressed);
+  color: var(--color-text-default);
+}
+.icon-button[aria-pressed='true'] {
+  background: var(--color-accent-soft);
+  color: var(--color-text-link);
+}
+.icon-button:disabled {
+  background: none;
+  color: var(--color-text-disabled);
+}
+
+/* An action that looks like text. */
+.link-button {
+  color: var(--color-text-link);
+  white-space: nowrap;
+}
+.link-button--strong {
+  font-weight: var(--font-weight-medium);
+}
+.link-button:hover {
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+.link-button:disabled {
+  color: var(--color-text-disabled);
+  text-decoration: none;
+}
+@media (forced-colors: active) {
+  .button[aria-pressed='true'],
+  .icon-button[aria-pressed='true'] {
+    outline: var(--border-width-thin) solid Highlight;
+  }
+}

@@ -1,0 +1,107 @@
+/* The window and its top bar (docs/design.md, 7 and 7.1) */
+.app-window {
+  display: grid;
+  grid-template-rows: var(--size-topbar-height) minmax(0, 1fr);
+  height: 100%;
+  background: var(--color-surface-content);
+}
+.app-window__empty {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--color-surface-content);
+}
+
+.top-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--size-topbar-command-width)) minmax(0, 1fr);
+  align-items: center;
+  column-gap: var(--space-5);
+  height: var(--size-topbar-height);
+  padding: 0 var(--space-4);
+  border-bottom: var(--border-width-thin) solid var(--color-border-default);
+  background: var(--color-surface-window);
+  -webkit-app-region: drag;
+}
+/* Room for the buttons that the system draws. */
+.top-bar--mac {
+  padding-left: var(--size-topbar-inset-mac);
+}
+.top-bar--windows {
+  padding-right: var(--size-topbar-inset-windows);
+}
+.top-bar button {
+  -webkit-app-region: no-drag;
+}
+.top-bar__start,
+.top-bar__end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+.top-bar__end {
+  justify-content: flex-end;
+}
+.top-bar__divider {
+  flex: none;
+  width: var(--border-width-thin);
+  height: var(--space-6);
+  margin: 0 var(--space-2);
+  background: var(--color-border-default);
+}
+.top-bar__project {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  height: var(--size-control-md);
+  padding: 0 var(--space-3) 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  font: var(--text-body-strong);
+  transition: background-color var(--motion-duration-fast);
+}
+.top-bar__project > .icon {
+  color: var(--color-text-muted);
+}
+.top-bar__project:hover,
+.top-bar__project[data-state='open'] {
+  background: var(--color-state-hover);
+}
+.top-bar__project:active {
+  background: var(--color-state-pressed);
+}
+.command-field {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  height: var(--size-control-md);
+  padding: 0 var(--space-3) 0 var(--space-4);
+  border: var(--border-width-thin) solid var(--color-border-control);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-content);
+  color: var(--color-text-placeholder);
+  white-space: nowrap;
+  transition: border-color var(--motion-duration-fast);
+}
+.command-field > .icon {
+  color: var(--color-text-muted);
+}
+.command-field:hover {
+  border-color: var(--color-border-strong);
+}
+.command-field__text {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.plain-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

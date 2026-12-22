@@ -1,0 +1,31 @@
+// What the window needs from the program around it. apps/desktop connects this
+// to the main process; tests put something simple in its place.
+
+import type { MenuState, SystemRole } from '../actions/index.ts';
+
+export const themes = ['system', 'light', 'dark'] as const;
+/** In percent (docs/design.md, section 2.3). */
+export const interfaceSizes = [90, 100, 110, 125, 150] as const;
+
+/** Holds for this computer, not for a project. */
+export interface Appearance {
+  readonly theme: (typeof themes)[number];
+  readonly interfaceSize: (typeof interfaceSizes)[number];
+}
+
+export const defaultAppearance: Appearance = { theme: 'system', interfaceSize: 100 };
+
+/** What only the program around the window can do. */
+export type ShellTask =
+  Extract<SystemRole, 'about' | 'quit' | 'cut' | 'copy' | 'paste' | 'selectAll'> | 'fullScreen';
+
+export interface Shell {
+  readonly setAppearance: (appearance: Appearance) => void;
+  /** Tells how the entries of the menu stand, for the menu of the system. */
+  readonly reportMenu: (state: MenuState) => void;
+  readonly run: (task: ShellTask) => void;
+  /** The appearance that holds now, and every later one. */
+  readonly onAppearance: (listener: (appearance: Appearance) => void) => void;
+  /** The user has picked this action in the menu of the system. */
+  readonly onAction: (listener: (id: string) => void) => void;
+}

@@ -99,3 +99,83 @@ Zu den übrigen Fragen der Leitung, ohne Befund:
 - Ein Projekt gegen den echten Dienst (kommt mit AP6b).
 
 Rohdaten: `/tmp/claude-0/s/369326977726/scratchpad/pruef-ap07a/` (`check.log`, `test.log`, `app.log`, `mutate.out`, `gpA-app.log`, `gpB.log`, `gpC2.log`, `gpD.log`, `fv.log`, `ci-mac.log`). Hinweis: Anfangs habe ich `check.log` und `test.log` direkt in den gemeinsamen Ordner `/tmp/claude-0/s/369326977726/scratchpad/` geschrieben; gleichnamige Dateien anderer Sitzungen dort sind überschrieben. Mein Arbeitsverzeichnis `/home/user/engineering-platform/.claude/worktrees/agent-aae54a66aebeda628` steht sauber auf `21254ec`; nichts ist committet oder hochgeladen.
+
+---
+
+# Nachtrag: Nachprüfung AP7a Rahmen, Runde 1
+
+Abgelegt von der leitenden Sitzung am 22.12.2026, im Wortlaut des Prüf-Agenten. Entscheidung der Leitung: Das Paket wird mit diesem Stand zusammengeführt; N1 bis N3 behebt der Bau-Agent gleich danach in Runde 2 (`ap07a-auftrag.md`, „Korrektur, Runde 2“), bevor ein anderes Paket `object.delete` oder `object.rename` anmeldet.
+
+Geprüft: `d43a7b3` im Zweig `ap/v0.1a/07a-rahmen` (Code zuletzt in `77f0a04`), gegen meinen Stand `21254ec`. Modell: Fable 5.2 (`claude-fable-5-2`).
+
+## 1. Urteil
+
+**Bestanden mit Auflagen.** Alle elf Befunde sind geschlossen, und jede Gegenprobe scheitert jetzt. Es gibt einen neuen Fall am Mac (N1), der heute noch nicht wirkt, aber mit dem Inspector zum Fehler wird, und der Wächter-Test ist an einigen Stellen strenger, als die nächsten Pakete es vertragen (N2).
+
+Eigene Läufe auf Linux: `pnpm check` sauber, `pnpm test` 100 Dateien / 3761 Tests und Prüfwerkzeug 52/0, `pnpm app:build` sauber, `pnpm test:app` 49/49. Lauf 50992826470 auf `d43a7b3`, lesend abgefragt: Linux, Mac und Windows grün (Mac 53 Tests an der Anwendung, Windows 49).
+
+## 2. Befunde aus dem Prüfbericht
+
+| Nr. | Stand | Test, der es belegt | Bemerkung |
+| --- | --- | --- | --- |
+| 1 | geschlossen | `e2e/components.test.ts` „menus, popovers and lists…“, am Mac grün; `overlays.test.tsx` (Mac, Windows, Linux) | `menu.tsx` löst am Mac bei `⇧F10` selbst das Ereignis aus. Dazu am Mac ein Test für den Klick mit `⌃` |
+| 2 | geschlossen, siehe N1 | `window.test.tsx`, Gruppe „the menu bar of a Mac…“; `showcase.test.ts` „lets the menu of the system reach neither…“ (drei Systeme) und „real keys…“ (Mac) | Lösung unten |
+| 3 | geschlossen, siehe N2 und N3 | `tools/checks/fixed-values.test.ts` | Alle meine 29 Proben werden gefunden |
+| 4 | geschlossen | `src/main/shell.test.ts` (5 Fälle) | Gegenprobe scheitert |
+| 5 | geschlossen | `window-settings.test.ts` „leaves the old file whole…“ | Gegenprobe scheitert |
+| 6 | geschlossen | `showcase.test.ts` „keeps to the limits…“ | Bild `window-smallest.png` angesehen: Satz gekürzt, Aktion mit Rand. Der Bericht ist berichtigt |
+| 7 | geschlossen | `model-copy.test.ts` „notices from the answer…“ (drei Aufrufe), „notices from a gap…“ | Antwort unten |
+| 8 | geschlossen | `data-folder.test.ts` | Eine Stelle: `dataFolder` aus `@platform/store`; `currentDataFolder` ist nur die Hülle für Tests und Selbsttest |
+| 9 | geschlossen | `window.test.tsx` „offers the backup for a replaced root element…“ | `↵` führt die Aktion der Zeile aus; ist sie aus, zeigt es das Objekt |
+| 10 | geschlossen | `showcase.test.ts`, Zeile der Reiter und aktiver Reiter genau | |
+| 11 | geschlossen | `module-uis.test.ts` | Sieben Seiten, je eine Datei; `react` steht in den drei `package.json`. AP9 und AP10 ändern keine gemeinsame Datei mehr |
+
+**Zu 1 und 2 am Mac.** Im Protokoll des Mac-Auftrags laufen die vier Tests der Gruppe „real keys, which pass the menu bar of the system“ wirklich (Zeile „only on darwin, ran on darwin“), und alle sind grün. Sie tippen über `osascript` und System Events, also auf dem Weg der Tastatur:
+- `⌘J` wirkt einmal, nicht zweimal.
+- `⌫` außerhalb eines Felds führt `object.delete` genau einmal aus.
+- Im Feld kommt „ab!“ an, `⌫` löscht ein Zeichen, `F2` und `⇧1` lösen nichts aus.
+- Hinter dem Dialog wirken `⌘J` und `⌫` nicht.
+
+**Wie es gelöst ist:** beides. `window/reach.ts` entscheidet an einer Stelle. Der gemeldete Zustand des Menüs folgt Fokus und Dialog (`app-window.tsx:113`): Ein Eintrag außer Reichweite ist deaktiviert, und dann lässt der Mac die Taste der Seite. Zusätzlich verwirft das Fenster die Aktion (`state/app.ts:200`), falls das Menü dem Fokus noch nicht gefolgt ist; in dieser kurzen Spanne geht höchstens ein Tastendruck verloren, es wird nichts gelöscht.
+
+**Unter Windows** gilt das für den Menü-Knopf nicht: Seine Einträge laufen ohne diese Prüfung (`window/app-menu-items.ts:60`). Bei offenem Dialog ist er nicht erreichbar. Steht der Fokus in einem Feld, bleiben „Rename“ und „Delete“ dort an und laufen beim Klick; am Mac sind sie dann aus. Das ist ein Unterschied, aber kein Fehler.
+
+**Zu 7.** Die Änderung am Test „stays right if the answer came before the event“ ist begründet: Früher blieb die Kopie bis zum Ereignis alt, jetzt holt sie den Stand bei der Antwort. Der Test prüft das und danach, dass das verspätete Ereignis nichts verdirbt. Eine Schleife sehe ich nicht: Nach dem Neuholen ist die Kopie mindestens so neu wie die Antwort. Ohne Verlust fragt niemand neu; der Test hält fest, dass nur `session.execute` gerufen wird. Kommt eine Antwort an, während schon neu geholt wird, gibt es einen zusätzlichen Abruf, mehr nicht. Kommt die Antwort vor dem Ereignis, fehlt in diesem Fall die Meldung „Undid: …“, weil das Ereignis dann nichts mehr ändert.
+
+**Geschützte Dateien.** `git diff 21254ec d43a7b3` über `tools/`, `eslint.config.mjs`, `.dependency-cruiser.mjs`, `tsconfig/`, `.github/` und `package.json` zeigt nur `tools/checks/fixed-values.test.ts`. Die vier Ausnahmen stehen einzeln mit Datei, genauem Wert und Grund da, keine nach Muster; ein eigener Test scheitert, wenn eine nicht mehr gebraucht wird.
+
+**Tests der Runde.** Kein Test ist gelockert. Ersetzt sind „fetches the whole state after an event was lost“ (durch zwei schärfere) und die Fälle in `data-folder.test.ts` (die Pfade je System prüft `packages/store`).
+
+## 3. Gegenproben
+
+| Zu | Was ich verändert habe | Ergebnis |
+| --- | --- | --- |
+| 4 | `shell.ts`: beide Prüfungen entfernt; nur Herkunft; nur Absender | `shell.test.ts` scheitert mit 3, 2 und 1 Fall |
+| 5 | `window-settings.ts`: direkt schreiben | „leaves the old file whole…“ scheitert |
+| 3 | meine 29 Proben gegen die neue Suche | 29 von 29 gefunden |
+| 7 | Vergleich mit der Antwort abgeschaltet; Lücke zwischen Ereignissen nicht erkannt | `model-copy.test.ts` scheitert (5 Tests; 1 Test) |
+| 2 | `reach.ts` ohne Dialog; ohne Feld; `app.ts` ohne Prüfung; Menü folgt nicht; Zähler der Dialoge steigt nie | `window.test.tsx` scheitert in jedem der fünf Fälle |
+| 2 | `reach.ts` ohne Dialog, am Schaufenster | „lets the menu of the system reach neither…“ scheitert |
+| 1 | `menu.tsx` ohne die eigene Behandlung | `overlays.test.tsx`, Fall „MacIntel“, scheitert |
+| 6 | `panels.css`: Spalten wie in Runde 0 | „keeps to the limits…“ scheitert |
+| 9 | `review.tsx`: `↵` wie in Runde 0 | „offers the backup…“ scheitert |
+| 10 | Zeile der Reiter 2 niedriger | „has its five zones…“ scheitert; die alte Prüfung mit ±5 hätte es durchgelassen |
+
+Damit prüfen auch die Tests zu 6, 9, 10 und zum Menü hinter einem Dialog, die der Bau-Agent am alten Stand nicht scheitern sah, das Richtige.
+
+## 4. Neue Befunde
+
+| Nr. | Stufe | Ort | Befund | Beleg |
+| --- | --- | --- | --- | --- |
+| N1 | muss, spätestens bevor ein Paket `object.delete` oder `object.rename` anmeldet (AP8, AP9, AP11) | `packages/ui/src/window/reach.ts:17`; `components/select.tsx:141-143` | `reach.ts` kennt nur Textfelder und Dialoge. Ein Baustein, der `⌫` selbst braucht und kein Textfeld ist, verliert die Taste am Mac an die Menüleiste. Das betrifft die Mehrfachauswahl (8.4: `⌫` entfernt den letzten Wert) und Einträge einer offenen Liste. Im Inspector hieße das: Objekt ausgewählt, Fokus in „Disciplines“, `⌫` löscht das Objekt statt des Etiketts. Heute wirkt es nicht, weil niemand `object.delete` anmeldet. Dieselbe Lücke gilt bei offenem Menü oder Popover ohne Feld, dort auf beiden Wegen. Vorschlag: Der Baustein meldet die Tasten an, die er selbst braucht, oder Einträge mit Kürzel ohne Haupttaste gelten nur in Zonen, die Objekte zeigen | Eigene Probe in `window.test.tsx` (nicht im Zweig): Fokus auf einem Element wie in `select.tsx`, das `⌫` selbst behandelt; gemeldeter Zustand `object.delete` ist an, `pick('object.delete')` läuft (`objectDeleted: 1`). Dass die Menüleiste Tasten ohne `⌘` vor der Seite bekommt, sagt der Kommentar in `reach.ts` und zeigt der Mac-Test im Feld. Am Mac selbst habe ich es nicht ausprobiert |
+| N2 | sollte | `tools/checks/fixed-values.test.ts:96`, `:149`, `:178`, `:185-187`, `:221` | Der Wächter lässt `var(--…)`, `0`, `100%`, `1fr`, `calc()` mit Tokens und berechnete Werte ohne Zahl durch. Er schlägt aber an bei: berechneten Werten mit einer Zahl (`left: x - width / 2`, `cx={w / 2}`, `Math.round(h * 0.5)`); `z-index: 0`; Objekten außerhalb von Stilen, deren Schlüssel wie Stileigenschaften heißen (`{ left: 1, right: -1 }`, `{ width: z.int().min(1) }`, `fitView({ padding: 0.1 })`); Texten wie `'5s timeout'`; `list-style: disc`, `image-rendering: pixelated`, `--align: start`. Jede Ausnahme steht in einer geschützten Datei, also braucht jedes spätere Paket dafür das Etikett `regeln`. Am meisten trifft es AP10. Zu entscheiden: ob Teilen und Malnehmen als „berechnet“ gilt, und wo Ausnahmen stehen dürfen | 43 eigene Proben mit Erlaubtem; 13 davon gemeldet |
+| N3 | sollte | `tools/checks/fixed-values.test.ts:149`, `:185-187` | Lücken, eine davon neu gegenüber Runde 0: `fontFamily: 'Arial'` in einer Komponente wird nicht mehr gefunden (der alte Test fand es). Außerdem nicht gefunden: `const width = 240; style={{ width }}` (Kurzschreibweise), `const c = 'red'; style={{ color: c }}`, `const W = 120 * 2` | 21 weitere Proben; 7 nicht gefunden, davon 2 ohne Belang (`canvas`, ungültiges CSS) und eine, die die Inhaltsrichtlinie ohnehin sperrt |
+
+## 5. Nicht geprüft
+
+- Mac und Windows von Hand; ich stütze mich auf die Protokolle des Laufs. Aus dem Windows-Protokoll habe ich nur die Namen und Ergebnisse der neuen Tests gelesen.
+- Eine echte Eingabemethode (IME): Der Fokus steht dabei in einem Textfeld, also greift die Prüfung; ausprobiert habe ich es nicht.
+- Die 65 Proben des Bau-Agenten einzeln; sie liefen im Test mit.
+- Bausteine, die die Runde nicht angefasst hat, habe ich nicht erneut gelesen.
+
+Rohdaten: `/tmp/claude-0/s/369326977726/scratchpad/pruef-ap07a/r1/` (`check.log`, `test.log`, `app.log`, `mutate.out`, `fv-probe.ts`, `fv-probe.out`, `G6.log`, `G10.log`, `G2a-e2e.log`, `ci-mac.log`, `ci-win.log`). Mein Arbeitsverzeichnis steht sauber auf `d43a7b3`; nichts ist committet oder hochgeladen.
