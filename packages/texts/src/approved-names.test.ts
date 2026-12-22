@@ -212,6 +212,7 @@ describe('approved texts of the commands (17.6)', () => {
     ['command.object.update', { type: 'view' }, 'Edit view'],
     ['command.object.rename', { type: 'element' }, 'Rename element'],
     ['command.object.change-status', { type: 'requirement' }, 'Change status'],
+    ['command.object.delete', { type: 'element', count: 1 }, 'Delete element'],
     ['command.object.delete', { type: 'requirement', count: 1 }, 'Delete requirement'],
     ['command.object.delete', { type: 'requirement', count: 3 }, 'Delete 3 requirements'],
     ['command.object.delete', { type: 'object', count: 3 }, 'Delete 3 objects'],
