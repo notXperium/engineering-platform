@@ -3,10 +3,45 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/11-suche` |
-| Geprüfter Commit | `c54a592` (danach nur noch dieser Bericht) |
-| Basis | `stufe-v0.1a` bei `72fb963`; am 22.12.2026 `stufe-v0.1a` bei `79caebd` (mit AP7b) und bei `3d466d0` (mit AP8) hereingeholt |
-| Runde | 0 |
+| Geprüfter Commit | `8c766a5` (danach nur noch dieser Bericht) |
+| Basis | `stufe-v0.1a` bei `72fb963`; am 22.12.2026 `stufe-v0.1a` bei `79caebd` (mit AP7b) und bei `3d466d0` (mit AP8), für Runde 1 bei `13710dc` hereingeholt |
+| Runde | 1 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
+
+## Runde 1
+
+Anlass: `ap11-pruefung.md`, zwei „muss“ und sieben „sollte“. Behoben sind 1 bis 6, 8 und 9; Befund 7 hat die Leitung in `03-module.md` nachgetragen. Jeder Test unten ist am alten Stand gescheitert, außer denen zu 6 und 9: Dort stimmte der Code, es fehlte nur die Prüfung. Dass sie anschlägt, zeigen bei 6 die Proben im Test selbst.
+
+| Befund | Behoben durch | Test |
+| --- | --- | --- |
+| 1 | `canBeMade` und die feste Zuordnung sind weg. Das Modul sagt an seiner Seite, was sich anlegen lässt; Reihenfolge und Symbol unter „Create“ folgen daraus | `packages/ui/src/inspector/boundaries.test.ts`: „name no module, none of its relations, rules, types and fields“ fand am alten Stand 10 Stellen in `new-object.tsx` und `palette-entries.ts`. `apps/desktop/src/renderer/module-uis.test.ts`: „says what can be made, in the order of the navigation…“ |
+| 2 | Der Grenztest gilt für `inspector/`, `palette/`, `context-menu/` und die zwei neuen Dateien in `actions/`. Er kennt Namen in jeder Art Anführungszeichen, Schlüssel ohne Anführungszeichen, das Zerlegen von `propsOf(…)`, Typumwandlungen, Zwischenvariablen und `x.props` | ebenda, 30 Proben in „a name of a module“. Beide Gegenproben des Prüf-Agenten zu 7b, wieder eingebaut, lassen „read no field of a module by its name“ scheitern |
+| 3 | `copy-key` nimmt höchstens 32 Zeichen. Die Oberfläche bietet „Copy key“ darüber nicht an, sonst sagte sie „Key copied.“ zu Unrecht | `shell-messages.test.ts`: „takes no key with a million digits / letters“, dazu 32 und 33 Zeichen; `object-menu.test.tsx`: „has no key to copy that the main process would not take“ |
+| 4 | Titel, Fundstelle und Rest sind getrennte Teile der Zeile. Zuerst weicht, was hinter der Fundstelle steht, dann der Titel | `palette.test.ts`: „always shows what was found, however long the title is“, Bild `palette-found-long.png` |
+| 5 | Der Ausschnitt beginnt an einem Wort, sonst an einem ganzen Zeichen (`Intl.Segmenter`), höchstens 24 Stellen vor der Fundstelle | `search.test.ts`: „never begins inside of a character, and marks what was found“ (Emoji, zusammengesetzte Emoji, Buchstaben mit eigenem Akzent) |
+| 6 | Der Test liest auch die Tasten beider Spalten und vergleicht sie mit dem, was er gedrückt hat. Ein Wort in der Tabelle, das er nicht kennt, lässt ihn scheitern. „Beenden“ und „Fenster schließen“ vergleicht er mit dem, was Menü und Palette zeigen | `shortcuts.test.ts` mit `shortcut-table.ts`. Jede Zeile prüft auch, dass eine vertauschte Taste auffiele; dazu 16 Proben in „the keys of the table“ |
+| 8 | „Delete“ steht zuletzt, die Einträge der Ansicht davor (L-46) | `object-menu.test.tsx`: „has the entries of the design in its order, those of the view, and "Delete" last“; `context-menu.test.ts` angepasst, Bilder neu |
+| 9 | – | `boundaries.test.ts`: „is the only one who knows the library "cmdk"…“ |
+
+**Die Ergänzung an `packages/extension-api/src/ui/index.ts`, wörtlich** (in `PageDef`, hinter `tableOf`):
+
+```ts
+  /**
+   * On the page with the table of a type: its objects can be made from anywhere.
+   * "New ‹type›" then stands in the command palette, in the order of the pages;
+   * it opens this page with the cursor in a new row.
+   */
+  readonly creates?: {
+    /** The entry in the menu of the application that does the same: "object.new-note". */
+    readonly action?: string;
+  };
+```
+
+Gesetzt an den Seiten Elements, Functions (ohne `action`, weil das Menü keinen solchen Eintrag hat), Requirements und Notes.
+
+**Eine Stelle nennt der Grenztest ausdrücklich:** `inspector/property-row.tsx` (AP8) benutzt `props.metrics.basis`, den Namen des Schalters „Total value“ in der Textsammlung. `basis` gehört zum Datentyp „Größe“ des Kerns (`01-datenschema.md`, 7.8), nicht zu einem Modul; der alte Test sah die Stelle nicht. Der Test verlangt genau diese eine: Fällt sie weg oder kommt eine dazu, scheitert er.
+
+**Dabei entschieden:** Eine Fundstelle spät in einem langen *Titel* kann weiter abgeschnitten sein; der Befund betraf nur die Beschreibung.
 
 ## 1. Ergebnis
 
@@ -19,35 +54,32 @@ Fertig. Die Palette führt zu jeder Ansicht, legt jeden Typ an, führt jeden Bef
 | 1 | Suche nach Kürzel, Titel, Beschreibung, Notiztext; führt zum Objekt | `packages/ui/src/palette/command-palette.test.tsx`: „finds an object by its key / title / description and opens it“, „finds a note by its text“; echter Dienst: siehe S8 | erfüllt |
 | 2 | Jeder Bereich, das Anlegen jedes Typs, Undo und Redo ohne Maus | `apps/desktop/e2e/palette.test.ts`, Gruppe „without a mouse“ | erfüllt |
 | 3 | Kontextmenü in Graph, Tabelle und Baum mit denselben Aktionen | `apps/desktop/e2e/context-menu.test.ts`, Gruppen „has the same entries everywhere“ und „does the same everywhere“; an einem Objekt-Verweis und in der Prüfleiste: „at a reference to an object“; an einem Treffer: `palette.test.ts`, „has the context menu of a hit…“ | erfüllt |
-| S4 | Bilder und Maße | `palette.test.ts`: „looks like the pattern“ (Bilder, Maße, Farben); `context-menu.test.ts`: „looks like the pattern, in a table and in the graph, light and dark“. Zehn Bilder `palette*.png` und `context-menu-*.png` in `dist/pictures/`, von mir angesehen und mit dem Muster verglichen | erfüllt |
+| S4 | Bilder und Maße | `palette.test.ts`: „looks like the pattern“ (Bilder, Maße, Farben); `context-menu.test.ts`: „looks like the pattern, in a table and in the graph, light and dark“. Elf Bilder `palette*.png` und `context-menu-*.png` in `dist/pictures/`, von mir angesehen und mit dem Muster verglichen | erfüllt |
 | S5 | Je Typ dieselben Einträge, Reihenfolge, Zustand | `context-menu.test.ts`: „for a element / function / interface / requirement“, „for a note…“, „for several objects…“ | erfüllt |
 | S6 | Jeder Eintrag des Menüs in der Palette, tut dasselbe, keiner nur dort | `command-palette.test.tsx`, Gruppe „the menu of the application (S6)“ | erfüllt, sieben Einträge des Betriebssystems ausgenommen (siehe unten) |
-| S7 | Inhaltsrichtlinie, Tokens, Kapselung | `palette.test.ts` und `context-menu.test.ts` prüfen nach jedem Test `complaints`; `tools/checks/fixed-values.test.ts`; nur `palette/command-list.tsx` bindet `cmdk` ein | erfüllt |
+| S7 | Inhaltsrichtlinie, Tokens, Kapselung | `palette.test.ts` und `context-menu.test.ts` prüfen nach jedem Test `complaints`; `tools/checks/fixed-values.test.ts`; nur `palette/command-list.tsx` bindet `cmdk` ein (`boundaries.test.ts`) | erfüllt |
 | S8 | Suche am echten Dienst | `apps/desktop/e2e/search-real.test.ts`: „finds by a key / a title / a description / the text of a note, and Enter leads to the object“, „leaves out the objects of a hidden module…“ | erfüllt |
-| S9 | „Copy key“ | `search-real.test.ts`: „"Copy key" puts exactly the key into the clipboard, and nothing else gets there“; Gegenproben: `src/shared/shell-messages.test.ts` (16 abgewiesene Formen), `src/main/shell.test.ts` | erfüllt |
+| S9 | „Copy key“ | `search-real.test.ts`: „"Copy key" puts exactly the key into the clipboard, and nothing else gets there“; Gegenproben: `src/shared/shell-messages.test.ts` (19 abgewiesene Formen), `src/main/shell.test.ts` | erfüllt |
 | S10 | Tabelle der Kürzel | `apps/desktop/e2e/shortcuts.test.ts`, Abschnitt 11 | erfüllt, alle Zeilen |
 | Umfang 6 | „Part of“ in einer Ansicht mit `scope` | `packages/ui/src/graph/steps.test.ts`: „leaves it in the part that the view shows“ | erfüllt |
 | Umfang 7a | „None“ in der Objektauswahl: anfangs nichts markiert | `packages/ui/src/fields/object-picker.test.tsx` (drei der vier Tests scheitern am alten Stand); `graph.test.ts`: „takes an element out of the structure with "None"…“ | erfüllt |
-| Umfang 7b | Das Feld `date` kommt vom Modul | `packages/ui/src/inspector/boundaries.test.ts`: „reads no field of a module by its name“ | erfüllt |
+| Umfang 7b | Das Feld `date` kommt vom Modul | `packages/ui/src/inspector/boundaries.test.ts`: „read no field of a module by its name“ | erfüllt |
 
 **S6, ausgenommen am Mac** (mit der Leitung am 22.12.2026 geklärt): Services, Hide, Hide Others, Show All, Minimize, Zoom, Bring All to Front. Diese sieben Einträge führt nur das Betriebssystem aus (`docs/design.md`, 2.7); das Fenster hat keinen Weg dorthin, und der Kanal der Schale bekommt dafür keinen. Der Test zählt genau diese sieben auf. Unter Windows fehlt nichts.
 
 ## 3. Prüfbefehle
 
-Auf `c54a592`, Linux:
+Runde 1, auf `8c766a5`, Linux:
 
     $ pnpm check
-    ok     types (preload) … ok     lint (56.8 s)      (alle acht Schritte ok)
+    ok     types (preload) … ok     lint               (alle acht Schritte ok)
 
     $ pnpm test
     Test Files  151 passed (151)
-         Tests  4958 passed (4958)
+         Tests  4997 passed (4997)
     passed: 52, failed: 0
 
-    $ pnpm test:app shortcuts
-         Tests  77 passed (77)
-
-Auf `3b5c4b1` (danach nur eine Zeile in `shortcuts.test.ts`):
+Auf `68376d0` (danach nur eine Zeile in `shortcuts.test.ts`: der Name der Anwendung kommt aus den Texten, das hatte `app-name.test.ts` bemängelt):
 
     $ pnpm app:build                                   (ohne Fehler)
 
@@ -55,11 +87,11 @@ Auf `3b5c4b1` (danach nur eine Zeile in `shortcuts.test.ts`):
     SELF-TEST-OK electron=45.8.2 platform=linux arch=x64 picture=yes window="Search or run a command Ctrl+K Projects … Create project"
 
     $ pnpm test:app
-         Tests  336 passed (336)
+         Tests  1 failed | 353 passed (354)
 
-Auf demselben Stand scheiterte `pnpm test` zuerst unter hoher Last (11 bis 14, drei Agenten auf dem Rechner) an fünf Zeitgrenzen: zwei Tests in `tools/checks/check.test.ts` (180 s) und drei in `window.test.tsx`, „stay with …“ (5 s). Bei ruhigem Rechner danach, der Lauf oben, bestehen alle.
+Gescheitert ist unter Last (4 bis 11, ein zweiter Bau-Agent auf dem Rechner) nur der Messtest `graph-speed.test.ts`, „500 boxes, follow the pointer at 30 frames a second or more“: 95 % der Bilder in 66,6 statt höchstens rund 33 ms beim Ziehen eines Kastens. Allein danach (Last 3,6): 33,4 ms, alle vier Tests der Datei bestanden.
 
-Läufe bei GitHub auf Linux, Mac und Windows: 51108048466 auf `0bf3ea4` (mit AP7b) und 51119021133 auf `3b5c4b1` (mit AP8) bestanden. Die Nummer des Laufs auf dem letzten Commit steht in der Abschlussmeldung.
+Runde 0: Lauf 51125710479 bei GitHub auf `c870206` auf allen drei Systemen bestanden. Die Nummer des Laufs auf dem letzten Commit von Runde 1 steht in der Abschlussmeldung.
 
 ## 4. Was gebaut wurde
 
@@ -92,6 +124,7 @@ Läufe bei GitHub auf Linux, Mac und Windows: 51108048466 auf `0bf3ea4` (mit AP7
 | `packages/ui/src/components/object-ref.tsx`, `packages/ui/src/inspector/notes-section.tsx` | erlaubt am 22.12.2026: je das Attribut `data-object`. Test: `context-menu.test.ts`, Gruppe „at a reference to an object“ |
 | `packages/ui/src/fields/object-picker.tsx`, `packages/ui/src/inspector/notes-section.tsx`, `packages/modules/kernel/src/ui/notes-section.tsx` | Umfang, Punkt 7. `NotesSection` bekommt den Pfad des Felds als Angabe `date`, wie schon die Beziehung; der Kern nennt `props.date` |
 | `packages/ui/src/graph/graph-actions.tsx` | erlaubt am 22.12.2026: Bei mehreren ausgewählten Objekten meldet der Graph „Link to“ nicht an; dann gilt das des Inspectors. Tests: `context-menu.test.ts`, „for several objects…“ und „"Link to" links several at once…“ |
+| `packages/extension-api/src/ui/index.ts`, `elements-page.ts`, `functions-page.ts`, `requirements-page.ts`, `notes-page.ts` | erlaubt in Runde 1: `creates` |
 | `packages/ui/src/state/shell.ts`, `apps/desktop/src/renderer/shell.ts` | je ein Eintrag für „Copy key“. Die Tabelle nennt nur `main`, `shared` und `preload`; ohne diese zwei Stellen erreicht die Nachricht den Kanal nicht. `preload` brauchte keine Änderung |
 | `packages/ui/src/styles.css`, `index.ts`, `packages/texts/src/index.ts` | je eine Zeile zum Einbinden |
 
@@ -131,11 +164,11 @@ Läufe bei GitHub auf Linux, Mac und Windows: 51108048466 auf `0bf3ea4` (mit AP7
 - Je Typ eine eigene Frage an den Dienst, mit `limit: 5`. So ist keine Antwort länger als das, was zu sehen ist, auch bei 5.000 Objekten und einem Buchstaben.
 - Die Angabe rechts am Treffer folgt aus der Art des Felds (Zustand, Zeitpunkt), nicht aus seinem Namen. So nennt auch die Suche kein Feld eines Moduls.
 - Durchsucht werden die Typen, die eine Tabelle haben, in der Reihenfolge der Navigation. `ui` nennt dafür keinen Typ; Ansichten (`view`) fehlen.
-- `ModuleUi.actions` (`03-module.md`, Abschnitt 3) nutzt weiter niemand. Eine Ansicht meldet ihre Einträge mit `useObjectMenu` an, weil sie nach dem Befehl noch etwas tun muss (auswählen, umbenennen); das kann `ActionContext.execute` nicht, es gibt kein Ergebnis zurück. Vorschlag für die Leitung: den Eintrag `actions` in `03-module.md` bei der Abnahme streichen oder auf spätere Stufen verweisen.
+- Eine Ansicht meldet ihre Einträge mit `useObjectMenu` an, nicht über `ModuleUi.actions`, weil sie nach dem Befehl noch etwas tun muss (auswählen, umbenennen). `03-module.md` hält es seit Runde 1 so fest.
 
 ## 6. Abweichungen von docs/architecture/
 
-Keine. Eine Lücke steht oben: `ModuleUi.actions` ist beschrieben, aber von niemandem benutzt.
+Keine mehr. In Runde 0 nannte `ui` Typen einzelner Module (Befund 1), und dieser Abschnitt sagte trotzdem „Keine“. Nachzutragen in `03-module.md`, Abschnitt 3: `creates` an `PageDef`, Wortlaut unter „Runde 1“.
 
 ## 7. Neue Abhängigkeiten
 
@@ -149,14 +182,14 @@ Keine. Eine Lücke steht oben: `ModuleUi.actions` ist beschrieben, aber von niem
 - Ein Vorleseprogramm mit eigenen Ohren; geprüft sind Rollen, Namen und Zustände.
 - Die Suche beim Tippen im großen Projekt (5.000 Objekte) am Bildschirm. Der Dienst braucht dort nach `measure.test.ts` wenige Millisekunden je Frage.
 - Der Kontrastmodus: Die Regel für den markierten Eintrag ist da, ein Bild habe ich nicht gemacht.
-- Beenden und Fenster schließen (14.4) habe ich nicht gedrückt; die Kürzel stellt das Betriebssystem (`app-menu.test.ts`). Vollbild ist bis zum Aufruf im Hauptprozess geprüft.
+- Beenden und Fenster schließen (14.4) habe ich nicht gedrückt; verglichen ist, was Menü und Palette dafür zeigen. Vollbild ist bis zum Aufruf im Hauptprozess geprüft.
 
 ## 9. Für die Nachbarn
 
 - **Eigene Einträge im Kontextmenü:** `useObjectMenu((ids) => [...])` in der Komponente der Seite, solange sie gezeigt wird; eine leere Liste ergänzt nichts. Beispiel: `requirements-table.tsx`. Die Einträge stehen nur im Menü dieser Ansicht, nicht in Prüfleiste und Inspector.
 - **Eine neue Ansicht mit Objekten** bekommt das Menü mit `<ObjectMenu isObject={…}>` um sich herum. Bis es aufgeht, muss sie ausgewählt haben, was unter dem Zeiger liegt. Tabelle und Baum aus `@platform/ui` haben es schon.
 - **Ein neuer Eintrag im Menü der Anwendung** steht von selbst in der Palette. Ein Symbol bekommt er in `icons` in `palette-entries.ts`.
-- **Ein neuer Typ mit Tabelle** wird von selbst durchsucht. Soll er unter „Create“ stehen, kommt er in `canBeMade` dazu.
+- **Ein neuer Typ mit Tabelle** wird von selbst durchsucht. Soll er unter „Create“ stehen, bekommt seine Seite `creates`.
 - **Fehler außerhalb meiner Dateien, gemeldet:** `⇥` in einer Zelle mit unverändertem Wert verließ die Tabelle (`fields/field-input.tsx`); AP8 hat ihn behoben; der Test der Kürzel hält beide Fälle fest.
 - **Beobachtet:** `object-table.test.tsx`, „shows what fits of a view that was changed from outside“, scheiterte einmal unter hoher Last (19) und bestand danach dreimal. Er prüft die Zeilen, ohne auf sie zu warten; die Leitung hat es für AP12 vorgemerkt.
 
@@ -168,11 +201,12 @@ Keine. Eine Lücke steht oben: `ModuleUi.actions` ist beschrieben, aber von niem
 - 15:45 Stufen-Zweig mit AP7b geholt (`1041bd1`), Kontextmenü an einem Treffer.
 - 16:20 Test der Kürzel schneller, Zeitgrenze des Laufs (`0bf3ea4`). 16:50 Lauf 51108048466 darauf auf allen drei Systemen bestanden.
 - 17:03 Stufen-Zweig mit AP8 geholt (`af49e2c`), „Link to“ in allen Ansichten, Menü im Inspector. 17:20 Reste aus der Nachprüfung von AP8 (`3b5c4b1`), danach alle Prüfungen; Lauf 51119021133 auf allen drei Systemen bestanden. Als Nächstes: Prüfung durch einen anderen Agenten.
+- 18:40 Runde 1: Stufen-Zweig bei `13710dc` geholt. 18:48 Befunde 1 bis 5, 8, 9 (`eb91d6c`), 18:52 Befund 6 (`68376d0`), danach alle Prüfungen. Als Nächstes: Nachprüfung.
 
 
 ## 11. Kürzel der Stufe, Zeile für Zeile (S10)
 
-`apps/desktop/e2e/shortcuts.test.ts` liest die Zeilen aus `docs/design.md`, 14.4: Kommt eine dazu oder fällt eine weg, scheitert er. Jede Taste wird im echten Fenster gedrückt, in der Fassung für den Mac und, wo Windows andere Tasten hat, noch einmal in dieser; der Name des Tests ist der Name der Zeile.
+`apps/desktop/e2e/shortcuts.test.ts` liest die Zeilen aus `docs/design.md`, 14.4: Kommt eine dazu oder fällt eine weg, scheitert er. Seit Runde 1 vergleicht er auch die Tasten beider Spalten. Jede Taste wird im echten Fenster gedrückt, in der Fassung für den Mac und, wo Windows andere Tasten hat, noch einmal in dieser; der Name des Tests ist der Name der Zeile.
 
 | Zeile in 14.4 | gebaut von | Beleg |
 | --- | --- | --- |
