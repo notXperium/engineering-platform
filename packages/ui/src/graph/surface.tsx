@@ -16,15 +16,7 @@ import {
   type OnNodeDrag,
   type Viewport,
 } from '@xyflow/react';
-import {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  type CSSProperties,
-  type MouseEvent,
-  type RefObject,
-} from 'react';
+import { useCallback, useEffect, useMemo, useRef, type MouseEvent, type RefObject } from 'react';
 import { useStore } from 'zustand';
 import { classes } from '../components/classes.ts';
 import { leave } from '../state/session.ts';
@@ -36,7 +28,7 @@ import type { FlowEdge, FlowNode } from './flow.ts';
 import { plus, type Point } from './geometry.ts';
 import { Arrows, edgeTypes, LineLabels } from './line-views.tsx';
 import { LinkMenu } from './link-menu.tsx';
-import { FARTHEST, NEAREST, useIsFar, useLineScale, useStage } from './stage.ts';
+import { FARTHEST, NEAREST, useIsFar, useFarStep, useStage } from './stage.ts';
 import { standsFor } from './structure.ts';
 import { useGraphKeys } from './use-graph-keys.ts';
 import { useKeptFocus } from './use-kept-focus.ts';
@@ -61,7 +53,7 @@ export function Surface({ label, viewport, onViewport }: SurfaceProps) {
   const isSearching = useEditorState(({ search }) => (search?.text.trim() ?? '') !== '');
   // Below this zoom only the class changes, and no box is drawn anew (AP10, rule 2).
   const isFar = useIsFar();
-  const lineScale = useLineScale();
+  const farStep = useFarStep();
   // While the space bar is down, the pointer pulls the canvas, also above a box.
   const isPulling = useKeyPress('Space', { target: window });
   const canvas = useRef<HTMLDivElement>(null);
@@ -147,7 +139,7 @@ export function Surface({ label, viewport, onViewport }: SurfaceProps) {
         'graph.collapse',
         'graph.expand',
       )}
-      style={{ '--g-line-scale': lineScale } as CSSProperties}
+      data-far={farStep}
       onDoubleClick={(event) => {
         if (isOnCanvas(event)) editor.startCreatingAt(pointOf(event));
       }}

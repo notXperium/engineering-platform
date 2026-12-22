@@ -589,11 +589,28 @@
   padding-left: var(--space-4);
 }
 /* Two lines at every size, never to be mistaken for a single one (9.5): both keep
-   their width on the screen. */
-.g-canvas--far .g-line > .g-edge.g-edge--merged {
+   at least their width on the screen. The number says how many times wider they are
+   drawn for that. It stands at these lines and not at the canvas, because
+   everything in the canvas would inherit it, and that takes 50 ms. */
+.g-canvas[data-far='1'] .g-line--merged {
+  --g-line-scale: 2.83;
+}
+.g-canvas[data-far='2'] .g-line--merged {
+  --g-line-scale: 4;
+}
+.g-canvas[data-far='3'] .g-line--merged {
+  --g-line-scale: 5.66;
+}
+.g-canvas[data-far='4'] .g-line--merged {
+  --g-line-scale: 8;
+}
+.g-canvas[data-far='5'] .g-line--merged {
+  --g-line-scale: 11.32;
+}
+.g-canvas--far .g-line--merged > .g-edge.g-edge--merged {
   stroke-width: calc(var(--g-line-scale) * var(--graph-edge-width-merged));
 }
-.g-canvas--far .react-flow__edge .g-line > .g-edge.g-edge--merged-core {
+.g-canvas--far .react-flow__edge .g-line--merged > .g-edge.g-edge--merged-core {
   stroke-width: calc(var(--g-line-scale) * var(--graph-edge-width-merged-inner));
 }
 .g-canvas--far .g-node__row--second,

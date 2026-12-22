@@ -15,19 +15,17 @@ export const NEAREST = 2;
 export const useIsFar = (): boolean =>
   useViewportStore(({ transform }) => transform[2] < tokens['graph.lod.zoom-threshold']);
 
-/** It changes this many times while the zoom doubles, so that zooming stays cheap. */
-const STEPS = 4;
-
 /**
- * How many times wider a line has to be drawn so that it is as wide on the
- * screen as at full size, or a little wider.
+ * How far everything is away: 0 from half the size on, then 1 more for each time
+ * that the zoom gets smaller by a factor of 1.41. "graph.css" keeps lines
+ * recognizable with it. It is a step and not the zoom itself, because each new
+ * value costs time.
  */
-export const useLineScale = (): number =>
-  useViewportStore(({ transform }) =>
-    transform[2] < tokens['graph.lod.zoom-threshold']
-      ? 2 ** (Math.ceil(-Math.log2(transform[2]) * STEPS) / STEPS)
-      : 1,
-  );
+export const useFarStep = (): number =>
+  useViewportStore(({ transform }) => {
+    const threshold = tokens['graph.lod.zoom-threshold'];
+    return transform[2] < threshold ? Math.ceil(2 * Math.log2(threshold / transform[2])) : 0;
+  });
 
 /** The canvas glides to an object, unless the system asks for less motion. */
 function glide(): { readonly duration: number } {

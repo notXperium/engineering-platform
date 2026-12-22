@@ -111,7 +111,9 @@ const Merged = memo(function Merged({ id, data, selected }: EdgeProps<MergedEdge
   if (!data) return null;
   const { path } = data.route;
   return (
-    <g className={classes('g-line', (selected || isOpen) && 'g-line--selected', look)}>
+    <g
+      className={classes('g-line g-line--merged', (selected || isOpen) && 'g-line--selected', look)}
+    >
       <path className="g-edge g-edge--merged" d={path} />
       <path className="g-edge g-edge--merged-core" d={path} />
       <path className="g-edge-hit" d={path} />
