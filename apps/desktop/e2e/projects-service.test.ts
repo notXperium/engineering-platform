@@ -323,6 +323,39 @@ describe('the end of the application', () => {
     expect(await button('Player').count()).toBe(0);
   });
 
+  it('a note that was only begun is there again in a new window', async () => {
+    await start();
+    await create('Player');
+    const navigation = page.getByRole('navigation');
+    const chooseDevice = async () => {
+      // Opens the area, whichever view was used last in it.
+      await navigation.getByRole('button', { name: 'System', exact: true }).click();
+      await navigation.getByRole('button', { name: 'Elements' }).click();
+      await page.locator('[data-row]').getByText('EL-001').click();
+    };
+    const note = page.getByRole('textbox', { name: 'Write a note' });
+    await chooseDevice();
+    await page.getByRole('button', { name: /^Notes/ }).click();
+    await button('Write a note').click();
+    await note.click();
+    await page.keyboard.type('Begun and not added');
+    // What the red button of a Mac asks before it closes the window, on every system.
+    await running().evaluate(({ BrowserWindow }) => {
+      const [window] = BrowserWindow.getAllWindows();
+      window?.webContents.send('shell', { kind: 'end', target: 'window' });
+    });
+    await poll(() => existsSync(path.join(projectFolder(), 'local', 'inspector-drafts.json'))).toBe(
+      true,
+    );
+    await page.reload();
+    await button('Player').waitFor();
+    await chooseDevice();
+    // A section without any entry always starts closed. The text stands in the field.
+    await page.getByRole('button', { name: /^Notes/ }).click();
+    await button('Begun and not added').click();
+    expect(await note.textContent()).toContain('Begun and not added');
+  });
+
   describeOn(['darwin'], 'on a Mac, where the application goes on without a window', () => {
     it('the red button asks nothing, and a new window has the project with everything', async () => {
       await start();
