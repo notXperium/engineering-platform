@@ -4,40 +4,42 @@
 // project with such lines is read back after every command (01-datenschema.md,
 // section 3, "Beiseitegelegte Zeilen und spätere Befehle").
 
-import { readProject, writeProject, type Graph } from '@platform/core/model';
+import { readProject, writeProject, type Graph, type ProjectFiles } from '@platform/core/model';
 
 export interface ReadBack {
-  /** What the files that this graph gives will say. */
+  /** What the files say. */
   readonly graph: Graph;
   /** Lines have come back, or others were set aside. Otherwise only their numbers differ. */
   readonly isOther: boolean;
 }
 
-/** undefined if nothing was set aside: then writing and reading gives the same. */
-export function readBack(graph: Graph): ReadBack | undefined {
-  const { setAside, unknownFiles, rootReplaced } = graph.notes;
-  if (setAside.length === 0) return undefined;
-  const files = writeProject(graph);
-  const read = readProject(files, graph.schema);
-  if (!read.ok) throw new Error(`The project could not be read back: ${read.problem.code}`);
-  // These two come from the files as they were found, not from what is written now.
-  const notes = { ...read.graph.notes, unknownFiles, rootReplaced };
-  const again = read.graph.with({ notes });
-  return { graph: again, isOther: !isSame(graph, again, files) };
+/**
+ * `filesOf` gives the files as they are once a graph is saved. undefined if
+ * nothing was set aside: then writing and reading gives the same.
+ */
+export function readBack(
+  graph: Graph,
+  filesOf: (graph: Graph) => ProjectFiles,
+): ReadBack | undefined {
+  if (graph.notes.setAside.length === 0) return undefined;
+  const again = read(graph, filesOf);
+  const isOther = contentOf(again) !== contentOf(graph);
+  // A line that has come back is written at another place, and the others move.
+  return { graph: isOther ? read(again, filesOf) : again, isOther };
 }
 
-function isSame(before: Graph, after: Graph, files: Readonly<Record<string, string>>): boolean {
-  if (linesSetAside(before) !== linesSetAside(after)) return false;
-  const filesAfter = writeProject(after);
-  const names = Object.keys(files);
-  return (
-    names.length === Object.keys(filesAfter).length &&
-    names.every((name) => files[name] === filesAfter[name])
-  );
+function read(graph: Graph, filesOf: (graph: Graph) => ProjectFiles): Graph {
+  const result = readProject(filesOf(graph), graph.schema);
+  if (!result.ok) throw new Error(`The project could not be read back: ${result.problem.code}`);
+  // The files hold the replacement by now. That it is one stays known until the project closes.
+  const { rootReplaced } = graph.notes;
+  return result.graph.with({ notes: { ...result.graph.notes, rootReplaced } });
 }
 
-function linesSetAside({ notes }: Graph): string {
-  return JSON.stringify(
-    notes.setAside.map(({ file, text }) => JSON.stringify([file, text])).sort(),
-  );
+/** The model and the lines set aside, wherever these stand. */
+function contentOf(graph: Graph): string {
+  const setAside = graph.notes.setAside.map(({ file, text }) => JSON.stringify([file, text]));
+  const { notes } = graph;
+  const model = writeProject(graph.with({ notes: { ...notes, setAside: [] } }));
+  return JSON.stringify([model, setAside.sort()]);
 }

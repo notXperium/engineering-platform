@@ -213,6 +213,12 @@ export class TestComputer {
     return path.join(this.#projects, folder, '.platform');
   }
 
+  /** Changes a file of a project the way another program does it. */
+  async edit(folder: string, name: string, change: (text: string) => string): Promise<void> {
+    const file = path.join(this.modelFolder(folder), ...name.split('/'));
+    await this.write(file, change(new TextDecoder().decode(await this.files.read(file))));
+  }
+
   /** The names of the folders of all projects. */
   async projectFolders(): Promise<string[]> {
     return (await this.files.list(this.#projects)).map(({ name }) => name).sort();

@@ -13,6 +13,7 @@ import {
   type Topic,
   type TopicMap,
 } from '@platform/protocol';
+import { createChannelPair } from './channel-pair.ts';
 
 export type Answer<M extends Method> =
   | { readonly ok: true; readonly result: MethodMap[M]['result'] }
@@ -32,6 +33,13 @@ export class ProtocolClient {
   sessionId = '';
   copy: Graph | undefined;
   rev = -1;
+
+  /** A new window of this service. */
+  static of(service: { serve(channel: Channel): void }): ProtocolClient {
+    const { client, service: end } = createChannelPair();
+    service.serve(end);
+    return new ProtocolClient(client);
+  }
 
   constructor(channel: Channel) {
     this.#channel = channel;

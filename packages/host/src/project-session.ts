@@ -24,9 +24,16 @@ import {
   writeProjectFile,
   type Finding,
   type Graph,
+  type ProjectFiles,
   type RuleDef,
 } from '@platform/core/model';
-import type { OpenedProject, ProjectStore, StoreProblem, StoreResult } from '@platform/core/ports';
+import type {
+  ChangedFiles,
+  OpenedProject,
+  ProjectStore,
+  StoreProblem,
+  StoreResult,
+} from '@platform/core/ports';
 import type { Snapshot } from '@platform/protocol';
 import type { Journal } from './journal.ts';
 import { changedEvent, snapshotOf, type SendEvent } from './messages.ts';
@@ -61,6 +68,8 @@ export class ProjectSession {
   readonly #tools: SessionTools;
   readonly #handle: OpenedProject['handle'];
   #state: ModelState;
+  /** What stands on the disk. */
+  #files: ProjectFiles;
   /** In their order. Empty: everything is on the disk. */
   #unsaved: readonly ChangeSet[] = [];
   /** How many of them a failed write may have brought to the disk all the same. */
@@ -87,6 +96,7 @@ export class ProjectSession {
     this.#tools = tools;
     this.#handle = project.handle;
     this.#state = createModelState(project.graph);
+    this.#files = project.files;
   }
 
   get projectId(): string {
@@ -138,14 +148,20 @@ export class ProjectSession {
 
   /** Puts the new state in place and tells everybody, before the call is answered. */
   #advance(state: ModelState, changeSet: ChangeSet): void {
-    const back = readBack(state.graph);
+    const unsaved = [...this.#unsaved, changeSet];
+    const back = readBack(state.graph, (graph) => this.#filesWith(graph, unsaved));
     this.#state = state;
-    this.#unsaved = [...this.#unsaved, changeSet];
+    this.#unsaved = unsaved;
     this.#tools.send('session.changed', changedEvent(this.id, state, changeSet));
     // Only the numbers of damaged lines differ, or a line counts again (reading-back.ts).
     if (back && !back.isOther) this.#state = { ...state, graph: back.graph };
     if (back?.isOther) this.#replace(back.graph);
     this.#saveSoon(SAVE_AFTER_MS);
+  }
+
+  /** The files as they are once these steps are written. */
+  #filesWith(graph: Graph, steps: readonly ChangeSet[]): ProjectFiles {
+    return withChanges(this.#files, changedFiles(graph, steps));
   }
 
   /** Another model than the one that the last change gave. Nothing can be undone after it. */
@@ -247,13 +263,15 @@ export class ProjectSession {
     const steps = this.#unsaved;
     if (steps.length === 0) return undefined;
     const { store, journal } = this.#tools;
-    const result = await store.write(this.#handle, changedFiles(graph, steps));
+    const changed = changedFiles(graph, steps);
+    const result = await store.write(this.#handle, changed);
     if (!result.ok) {
       if (result.problem.code === 'changed-outside') this.#isOutdated = true;
       else this.#attempted = Math.max(this.#attempted, steps.length);
       journal.saved(result.problem);
       return result.problem;
     }
+    this.#files = withChanges(this.#files, changed);
     this.#unsaved = this.#unsaved.slice(steps.length);
     this.#attempted = 0;
     this.#failures = 0;
@@ -302,11 +320,13 @@ export class ProjectSession {
       return loaded.problem;
     }
     this.#isOutdated = false;
+    this.#files = loaded.value.files;
     const { graph, steps, skipped } = carryOver(loaded.value.graph, this.#unsaved, this.#attempted);
     this.#unsaved = steps;
     this.#attempted = 0;
     journal.reloaded(skipped.length);
-    this.#replace(readBack(graph)?.graph ?? graph, skipped);
+    const back = readBack(graph, (each) => this.#filesWith(each, steps));
+    this.#replace(back?.graph ?? graph, skipped);
     if (steps.length === 0) {
       this.#failures = 0;
       this.confirmSaved();
@@ -334,10 +354,8 @@ export class ProjectSession {
 }
 
 /** The files in which these steps have changed something, as they are to be now. */
-function changedFiles(
-  graph: Graph,
-  steps: readonly ChangeSet[],
-): Readonly<Record<string, string | undefined>> {
+function changedFiles(graph: Graph, steps: readonly ChangeSet[]): ChangedFiles {
+  if (steps.length === 0) return {};
   const { types } = schemaIndex(graph.schema);
   const fileOf = (type: string | undefined): string[] => {
     const file = type === undefined ? undefined : types.get(type)?.file;
@@ -361,5 +379,12 @@ function changedFiles(
         dataFile === undefined ? writeProjectFile(graph) : writeDataFile(graph, dataFile),
       ];
     }),
+  );
+}
+
+function withChanges(files: ProjectFiles, changed: ChangedFiles): ProjectFiles {
+  const all = Object.entries({ ...files, ...changed });
+  return Object.fromEntries(
+    all.flatMap(([name, text]) => (text === undefined ? [] : [[name, text] as const])),
   );
 }

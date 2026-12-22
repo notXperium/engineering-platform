@@ -21,6 +21,7 @@ export {
   type InterruptedDisk,
   type Interruption,
 } from './interrupted-disk.ts';
+export { createFailingDisk, type FailingDisk } from './failing-disk.ts';
 export { MemoryDisk, systemError } from './memory-disk.ts';
 export {
   createMemoryStore,

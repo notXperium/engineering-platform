@@ -107,12 +107,7 @@ export function describeServiceContract(
         await fc.assert(
           fc.asyncProperty(fc.array(anyStep, { minLength: 1, maxLength: 25 }), async (steps) => {
             const { client } = await beginWithSample();
-            const { sessionId } = client;
-            for (const step of steps) {
-              const call = step(client.copy);
-              if (typeof call === 'string') await client.ask(call, { sessionId });
-              else await client.ask('session.execute', { sessionId, command: call });
-            }
+            for (const step of steps) await takeStep(client, step);
             await compare(client);
             const last = filesOf(client.copy);
             await client.close();
@@ -638,52 +633,68 @@ export function describeServiceContract(
 }
 
 /** What to do next, chosen by numbers, because it depends on what is there. */
-type Step = (
-  graph: Graph | undefined,
-) => 'session.undo' | 'session.redo' | 'session.save' | { name: string; input: JsonValue };
-
-const pick = fc.nat(10_000);
-const title = fc.string({ minLength: 1, maxLength: 8 });
+export interface Step {
+  readonly way: number;
+  readonly one: number;
+  readonly two: number;
+  readonly title: string;
+}
 
 /** Some of the commands are refused. That must do no harm either. */
-export const anyStep: fc.Arbitrary<Step> = fc
-  .record({ way: fc.nat(11), one: pick, two: pick, title })
-  .map(({ way, one, two, title }) => (graph) => {
-    const nth = (number: number, type?: string): Id => {
-      const objects = graph?.objects(type) ?? [];
-      return objects[number % Math.max(objects.length, 1)]?.id ?? '';
-    };
-    const link = graph?.links()[one % Math.max(graph.links().length, 1)]?.id ?? '';
-    const element = nth(one, 'element');
-    switch (way) {
-      case 0:
-      case 1:
-        return 'session.undo';
-      case 2:
-        return 'session.redo';
-      case 3:
-        return { name: 'element.create', input: { title, parent: element } };
-      case 4:
-        return { name: 'element.move', input: { id: element, parent: nth(two, 'element') } };
-      case 5:
-        return { name: 'element.move', input: { id: element, parent: null } };
-      case 6:
-        return {
-          name: 'element.delete',
-          input: { id: element, children: two % 2 === 0 ? 'lift' : 'delete' },
-        };
-      case 7:
-        return { name: 'object.update', input: { id: nth(one), patch: { title } } };
-      case 8:
-        return { name: 'link.delete', input: { ids: [link] } };
-      case 9:
-        return {
-          name: 'link.create',
-          input: { type: 'relates-to', source: nth(one), target: nth(two) },
-        };
-      case 10:
-        return { name: 'project.update', input: { title } };
-      default:
-        return 'session.save';
-    }
-  });
+export const anyStep: fc.Arbitrary<Step> = fc.record({
+  way: fc.nat(11),
+  one: fc.nat(10_000),
+  two: fc.nat(10_000),
+  title: fc.string({ minLength: 1, maxLength: 8 }),
+});
+
+function callFor(
+  { way, one, two, title }: Step,
+  graph: Graph | undefined,
+): 'session.undo' | 'session.redo' | 'session.save' | { name: string; input: JsonValue } {
+  const nth = (number: number, type?: string): Id => {
+    const objects = graph?.objects(type) ?? [];
+    return objects[number % Math.max(objects.length, 1)]?.id ?? '';
+  };
+  const link = graph?.links()[one % Math.max(graph.links().length, 1)]?.id ?? '';
+  const element = nth(one, 'element');
+  switch (way) {
+    case 0:
+    case 1:
+      return 'session.undo';
+    case 2:
+      return 'session.redo';
+    case 3:
+      return { name: 'element.create', input: { title, parent: element } };
+    case 4:
+      return { name: 'element.move', input: { id: element, parent: nth(two, 'element') } };
+    case 5:
+      return { name: 'element.move', input: { id: element, parent: null } };
+    case 6:
+      return {
+        name: 'element.delete',
+        input: { id: element, children: two % 2 === 0 ? 'lift' : 'delete' },
+      };
+    case 7:
+      return { name: 'object.update', input: { id: nth(one), patch: { title } } };
+    case 8:
+      return { name: 'link.delete', input: { ids: [link] } };
+    case 9:
+      return {
+        name: 'link.create',
+        input: { type: 'relates-to', source: nth(one), target: nth(two) },
+      };
+    case 10:
+      return { name: 'project.update', input: { title } };
+    default:
+      return 'session.save';
+  }
+}
+
+/** Does it in the project that is open there. */
+export async function takeStep(client: ProtocolClient, step: Step): Promise<void> {
+  const { sessionId } = client;
+  const call = callFor(step, client.copy);
+  if (typeof call === 'string') await client.ask(call, { sessionId });
+  else await client.ask('session.execute', { sessionId, command: call });
+}
