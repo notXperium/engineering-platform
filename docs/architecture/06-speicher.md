@@ -51,7 +51,7 @@ Die Anwendung speichert von selbst (Festlegung des Konzepts: jede Änderung sofo
 - Spätestens 250 ms nach der letzten Änderung, und sofort beim Schließen, schreibt er sie.
 - Geschrieben wird immer die ganze Datei in strenger Schreibweise. Bei 5.000 Objekten sind das wenige Megabyte.
 - Der Dienst meldet `session.saved` mit der Revision, bis zu der alles auf der Platte liegt. Die Oberfläche zeigt den Zustand „gespeichert“ erst danach.
-- Schlägt das Schreiben fehl (Platte voll, Datei gesperrt), bleibt das Modell im Arbeitsspeicher erhalten. Der Dienst meldet `session.saveFailed`, versucht es erneut und lässt das Schließen des Projekts erst nach einer Rückfrage zu.
+- Schlägt das Schreiben fehl (Platte voll, Datei gesperrt), bleibt das Modell im Arbeitsspeicher erhalten. Der Dienst meldet `session.saveFailed`, versucht es erneut und lässt das Schließen des Projekts erst nach einer Rückfrage zu. Genauer seit AP6b (22.12.2026): `projects.close` antwortet dann mit einem Fehler, und das Projekt bleibt offen; erst mit der Angabe `discardUnsaved` schließt der Dienst und verwirft, was nicht auf der Platte liegt. Beim Beenden wartet die Anwendung, bis alles geschrieben ist; gelingt das nicht, beendet sie sich nicht von selbst. Die Rückfrage dazu zeigt die Oberfläche.
 
 ## 4. Atomar über mehrere Dateien
 
