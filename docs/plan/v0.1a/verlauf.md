@@ -168,3 +168,5 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 10:53 AP10 fertig gemeldet (`af0dc69`; Lauf 51036664606 auf allen drei Systemen grün, abgefragt; Bau-Agent 220,8 Minuten); Eingangskontrolle gestartet
 - 22.12. 10:57 Frage an den Nutzer: Herkunftshinweis von React Flow im Graph (sichtbar, Abo oder ausgeblendet); Wortlaut des Herstellers in `07-pakete.md`
 - 22.12. 11:03 AP10: Eingangskontrolle bestanden (4.389 Tests, 123 an der Anwendung); Bilder mit dem Muster verglichen; Prüf-Agent gestartet
+- 22.12. 11:03 AP10: Prüf-Agent gestartet
+- 22.12. 11:04 AP9: Runde 1 fertig gemeldet (`200321c`; Bau-Agent insgesamt 872.177 Tokens); Mac-Auftrag ohne Rechner, von der Leitung neu gestartet; Eingangskontrolle gestartet
