@@ -181,6 +181,8 @@ it('a project that does not open gets its backup back, and can go to the trash',
     };
   });
   await projectMenu('Player', 'Close project');
+  // The list in the tab of the project has the same row, and goes away with it.
+  await page.getByRole('navigation').waitFor({ state: 'detached' });
   await fromRow(
     'Player',
     process.platform === 'darwin' ? 'Show in Finder' : 'Show in File Explorer',
