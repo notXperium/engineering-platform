@@ -3,10 +3,22 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/06a-protokoll` |
-| Geprüfter Commit | `a728639` (danach nur Dokumente: der Stufen-Zweig und dieser Bericht) |
-| Basis | `stufe-v0.1a` bei `8d24360`; zusammengeführt bis `74828cc` |
-| Runde | 1 |
+| Geprüfter Commit | `50f84e9` (danach nur dieser Bericht) |
+| Basis | `stufe-v0.1a` bei `8d24360`; zusammengeführt bis `6d75cac`, mit AP4 |
+| Runde | 2 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`), Denkstufe laut Auftrag `high` |
+
+**Stufen-Zweig mit AP4 geholt:** `5652966` (Stufe bei `89c6a12`). Konflikte in `.dependency-cruiser.mjs`, `tools/checks/imports.test.ts` und `packages/testing/src/index.ts`; überall blieben beide Seiten vollständig. An den Dateien von AP4 ist nichts geändert. Der Test von AP4 `has one for every key, and no key is without use` besteht. Danach noch einmal bis `6d75cac` (nur Dokumente).
+
+## Runde 2
+
+Grundlage: `ap06a-auftrag.md`, „Korrektur, Runde 2“. Zu jedem Punkt stand zuerst ein Test, der vorher scheiterte.
+
+| Befund | Geändert | Beleg |
+| --- | --- | --- |
+| N1 Fehler eines Zuhörers | Ohne Melder wird die Ursache in einem eigenen Mikroschritt geworfen: Das Fenster meldet sie wie jeden nicht gefangenen Fehler, ein Testlauf scheitert. `reportError` gibt es in Node nicht, deshalb dieser Weg. Dasselbe gilt, wenn ein Melder selbst wirft | `service-client.test.ts` › `is never overlooked: …` und `is not overlooked either if it was to report the errors of others` |
+| N2 Phasen | Die Regel fragt `projectViolations` aus `core/model`; die Form ist nicht abgeschrieben. Doppelte Kennungen werden abgelehnt, die Stelle steht im Fehler (`phases.2.id`). Der Ersatz-Dienst prüft das ganze neue Projekt mit den Regeln des Kerns und lehnt sonst mit `invalid-input` ab, auch bei Titel und `viewTitle` | `messages.test.ts` › `names the phase that the core would not take`; `stand-in-service.test.ts` › `do not start with a mistake: …` |
+| N3 Steuerzeichen | `\u0000` bis `\u001f` in `file` werden abgelehnt | `messages.test.ts`, `the call projects.reveal` |
 
 ## Runde 1
 
@@ -63,29 +75,29 @@ Gegenproben von Hand aus Runde 0, danach zurückgenommen. Jede ließ die genannt
 
 ## 3. Prüfbefehle
 
-Ausgeführt auf Commit `a728639`:
+Ausgeführt auf Commit `50f84e9`:
 
     $ pnpm check
-    ok     types (preload) (3.9 s)
-    ok     imports (4.1 s)
-    ok     types (pure) (11.0 s)
-    ok     types (web) (11.6 s)
-    ok     format (12.6 s)
-    ok     types (node) (14.4 s)
-    ok     types (test) (16.5 s)
-    ok     lint (29.1 s)
+    ok     types (preload) (3.8 s)
+    ok     imports (5.6 s)
+    ok     types (web) (11.7 s)
+    ok     types (pure) (12.7 s)
+    ok     format (13.1 s)
+    ok     types (node) (14.5 s)
+    ok     types (test) (17.7 s)
+    ok     lint (32.7 s)
 
     $ pnpm test
-     Test Files  53 passed (53)
-          Tests  2556 passed (2556)
-       Duration  88.06s (tests 92%, import 5%, transform 2%, setup 1%)
+     Test Files  64 passed (64)
+          Tests  2915 passed (2915)
+       Duration  94.68s (tests 90%, import 6%, transform 2%, setup 1%)
     Ergebnis: gueltig, in deterministischer Schreibweise.
     passed: 52, failed: 0
 
     $ pnpm app:build && pnpm test:app
      Test Files  1 passed (1)
           Tests  10 passed (10)
-       Duration  5.34s (tests 90%, import 9%, transform 1%)
+       Duration  4.58s (tests 72%, import 27%, transform 1%)
 
 Dauer der Prüfung eines ganzen Abzugs (5.000 Objekte, 15.000 Verknüpfungen, Node 22.23.5, `node packages/testing/src/measure-protocol.ts`, 15 Läufe): Median 40 ms; roh 88, 61, 48, 42, 43, 40, 32, 38, 30, 41, 34, 35, 53, 31, 28. Die Grenze für das Übertragen des Abzugs ist 300 ms (`05-teststrategie.md`, Abschnitt 6); im Fenster ist nicht gemessen.
 
@@ -135,7 +147,7 @@ Keine. Die Formen aus Runde 0 stehen in `02-befehle.md`, Abschnitt 8 („Festgel
 
 - `projects.list`: `id` ist eine beliebige Zeichenkette, keine ULID, weil AP5 bei beschädigter `project.json` den Namen des Ordners nennt.
 - `projects.reveal`: `file` endet auf `.jsonl`. `project.json` und `schema.json` lassen sich so nicht zeigen, obwohl Befunde des Kerns auch diese Dateien als `source` nennen. Soll „Show in Finder“ dort erscheinen, muss die Regel sie zulassen.
-- `projects.create`: `phases` ist nie leer (`01-datenschema.md`, Abschnitt 9.1, verlangt Phasen).
+- `projects.create`: `phases` ist nie leer (`01-datenschema.md`, Abschnitt 9.1, verlangt Phasen), jede Kennung hat die Form aus dem Kern und kommt nur einmal vor.
 
 ## 7. Neue Abhängigkeiten
 
@@ -146,11 +158,11 @@ Keine.
 - Mac und Windows nur über die Läufe bei GitHub, nicht von Hand.
 - Der volle Lauf bei GitHub auf dem letzten Commit gehört nicht in diese Datei, weil jeder Eintrag einen neuen Commit ergäbe; das Ergebnis steht in der Abschlussmeldung.
 - Die Dauer der Prüfung großer Abzüge im Fenster selbst.
-- Das Zusammenspiel mit AP4 und AP5: Die Formen für `projects.list` sind am Zweig `ap/v0.1a/05-speicher` nur abgelesen, nicht zusammen gebaut.
+- Das Zusammenspiel mit AP5: Die Formen für `projects.list` sind am Zweig `ap/v0.1a/05-speicher` nur abgelesen, nicht zusammen gebaut.
 
 ## 9. Für die Nachbarn
 
-**AP4, neue Schlüssel für Texte, vollständige Liste.** Runde 1 hat keine dazugebracht.
+**AP4, neue Schlüssel für Texte, vollständige Liste.** Runde 1 und 2 haben keine dazugebracht. AP4 hat die Texte angelegt.
 
 | Schlüssel | Angaben | Wann |
 | --- | --- | --- |
@@ -176,13 +188,15 @@ Die drei Schlüssel aus AP1 (`error.invalid-message`, `error.unknown-method`, `e
 - `lastOpened` und die Zeiten der Sicherungskopien müssen die Form `2026-12-21T20:15:00Z` haben. AP5 reicht aus `local/state.json` jede Zeichenkette durch. Eine ungültige Zeit weglassen, sonst lehnt die Oberfläche die ganze Projektliste ab.
 - Bei `session.reloaded` sind `undo` und `redo` im `snapshot` leer (`{ can: false }`).
 - Jede geprüfte Anfrage beantworten, auch nach einem Absturz im Befehl (Regel 8). Die Oberfläche hat keine Zeitgrenze.
+- `projects.reveal` hängt den Namen nur an den Ordner an und übergibt ihn als Pfad, nie als Adresse (`file://`). Am sichersten nimmt der Dienst nur Namen an, die im Ordner wirklich liegen.
+- `projects.create`: Die Regel prüft nur die Phasen gegen den Kern. Titel und `viewTitle` mit Leerzeichen am Rand, Zeilenumbruch oder mehr als 200 Zeichen lehnt der Dienst selbst mit `invalid-input` ab. Vorlage: `newProject` in `packages/testing/src/stand-in-projects.ts`.
 - `projects.close` schließt die Sitzung für alle Fenster, die sie halten.
 
 **AP7 bis AP11**
 
 - `client.call` lehnt nie ab, auch nicht beim Senden. ESLint verlangt trotzdem `await` oder einen zweiten Zweig bei `then`.
 - Nach `onUnreadable` den Stand mit `session.snapshot` neu holen: Es kann ein Ereignis verloren sein.
-- `onListenerError` immer anmelden. Sonst bleibt ein Fehler in einem Zuhörer unsichtbar. Betrifft er die Kopie des Modells, ist sie veraltet: ebenfalls neu holen.
+- `onListenerError` anmelden, um Fehler in Zuhörern dem Nutzer zu zeigen; ohne Anmeldung meldet sie nur das Fenster. Betrifft er die Kopie des Modells, ist sie veraltet: ebenfalls neu holen.
 - Wartezustände mit `hold`, Fehlermeldungen mit `failNext` prüfen.
 - Felder mit dem Wert `undefined` vor dem Senden weglassen.
 - Ein Fehler in einem Befehl oder einer Regel kommt als `internal` an; der Ersatz-Dienst druckt die Ursache oder gibt sie an `onCrash`.
@@ -193,3 +207,4 @@ Die drei Schlüssel aus AP1 (`error.invalid-message`, `error.unknown-method`, `e
 - 02:49 `9573bc0` Prüfregeln, Ersatz-Dienst, Aufruf-Teil und Test zur Inhaltsrichtlinie fertig; `pnpm check` sauber
 - 02:56 `b0e8954` Stand der Stufe (`4ddc68b`) geholt, alle Prüfungen darauf sauber. Fertig; als Nächstes die Prüfung
 - 03:29 `a728639` Runde 1: acht Befunde und fünf Ergänzungen fertig, alle Prüfungen sauber; Stand der Stufe (`74828cc`) geholt
+- 04:08 `50f84e9` Stufen-Zweig mit AP4 geholt, Runde 2 fertig, alle Prüfungen sauber
