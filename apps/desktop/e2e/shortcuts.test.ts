@@ -1,6 +1,6 @@
 // The table "Kürzel der Stufe v0.1a" of docs/design.md, section 14.4, row by row
-// (AP11, S10). The rows are read from the document: a new one without a test, or
-// a test without a row, fails. Every key is pressed in the real window with the
+// (AP11, S10). Rows and keys are read from the document: a new row without a test,
+// a test without a row, or a key there that is not the one pressed here, fails. Every key is pressed in the real window with the
 // keys of a Mac, and where Windows has other ones, once more with those. How a
 // feature behaves in its details is tested where it was built.
 
@@ -9,6 +9,13 @@ import path from 'node:path';
 import type { App } from '@platform/ui';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { GraphBench, likeThePattern, sampleWithView } from './graph-bench.ts';
+import {
+  keyOf,
+  missingFrom,
+  pressedKey,
+  readShortcutTable,
+  type ShortcutRow,
+} from './shortcut-table.ts';
 import { openShowcase } from './showcase/open-showcase.ts';
 
 let bench: GraphBench;
@@ -17,7 +24,23 @@ type InPage = typeof globalThis & { readonly app: App };
 
 const page = () => bench.page;
 /** "Mod" is Command on a Mac and Ctrl elsewhere. */
-const keysHere = (keys: string) => keys.replace('Mod', system === 'mac' ? 'Meta' : 'Control');
+/** Everything that was pressed and done since the row began, to compare it with the table. */
+let did: string[] = [];
+const keysHere = (keys: string) => {
+  const here = keys.replace('Mod', system === 'mac' ? 'Meta' : 'Control');
+  did.push(pressedKey(here));
+  return here;
+};
+/** Types a text, and thereby begins to edit where that is possible. */
+const write = async (text: string) => {
+  did.push('type');
+  await page().keyboard.type(text);
+};
+const hold = async (key: 'Shift' | 'Space', during: () => Promise<void>) => {
+  await page().keyboard.down(key);
+  await during();
+  await page().keyboard.up(key);
+};
 /** Waits until the window has drawn what follows; the tests then wait for what they expect. */
 const press = async (keys: string) => {
   await page().keyboard.press(keysHere(keys));
@@ -440,7 +463,7 @@ const rows: Readonly<Record<string, () => Promise<void>>> = {
     await press('Mod+z');
   },
   'Ansicht verschieben': async () => {
-    const { mouse, keyboard } = page();
+    const { mouse } = page();
     const { x, y } = await bench.rect(bench.canvas);
     const pull = async (button: 'left' | 'middle') => {
       await mouse.move(x + 30, y + 30);
@@ -450,13 +473,18 @@ const rows: Readonly<Record<string, () => Promise<void>>> = {
       await bench.settled();
     };
     const ways = [
-      () => pull('middle'),
       async () => {
-        await keyboard.down('Space');
-        await pull('left');
-        await keyboard.up('Space');
+        await pull('middle');
+        did.push('middle button');
       },
-      () => mouse.wheel(0, 40),
+      async () => {
+        await hold('Space', () => pull('left'));
+        did.push('Space', 'drag');
+      },
+      async () => {
+        await mouse.wheel(0, 40);
+        did.push('wheel');
+      },
     ];
     await box('EL-005');
     for (const way of ways) {
@@ -473,15 +501,15 @@ const rows: Readonly<Record<string, () => Promise<void>>> = {
       await page().mouse.click(place.x, place.y);
     };
     await clickOn('EL-005');
-    await page().keyboard.down('Shift');
-    await clickOn('EL-006');
-    await page().keyboard.up('Shift');
+    await hold('Shift', () => clickOn('EL-006'));
+    did.push('Shift+click');
     await bench.settled();
     await expect.poll(async () => bench.selection()).toHaveLength(2);
     const { x, y, width, height } = await bench.rect(bench.canvas);
-    await page().keyboard.down('Shift');
-    await bench.pull({ x: x + 10, y: y + 10 }, { x: x + width - 10, y: y + height - 10 });
-    await page().keyboard.up('Shift');
+    await hold('Shift', () =>
+      bench.pull({ x: x + 10, y: y + 10 }, { x: x + width - 10, y: y + height - 10 }),
+    );
+    did.push('Shift+drag');
     await expect.poll(async () => (await bench.selection()).length).toBeGreaterThan(2);
   },
 
@@ -531,13 +559,14 @@ const rows: Readonly<Record<string, () => Promise<void>>> = {
     }
   },
   'Zelle bearbeiten': async () => {
-    for (const keys of ['Enter', 'F2', 'x']) {
+    for (const begin of [() => press('Enter'), () => press('F2'), () => write('x')]) {
       await inCell('EL-010', 'title');
-      await press(keys);
+      await begin();
       await expect.poll(inField).toBe(true);
       await press('Escape');
     }
     await row('EL-010').locator('[data-field="title"]').dblclick();
+    did.push('double click');
     await expect.poll(inField).toBe(true);
     await press('Escape');
   },
@@ -695,7 +724,23 @@ const rows: Readonly<Record<string, () => Promise<void>>> = {
   },
 
   'Beenden; Fenster schließen; Vollbild': async () => {
-    // Quitting and closing are up to the system: src/main/app-menu.test.ts.
+    // Nobody quits here: what the table says is compared with what the menu shows. On
+    // a Mac that is the entry of the palette; the system draws the menu itself.
+    if (system === 'mac') {
+      await press('Mod+k');
+      await write('Quit');
+      const quit = page().locator('[role="option"]').filter({ hasText: 'Quit Platform' });
+      did = [keyOf(await quit.locator('.kbd').innerText(), system)];
+      await press('Escape');
+    } else {
+      await press('F10');
+      await page().getByRole('menuitem', { name: 'File' }).click();
+      const exit = page().getByRole('menuitem', { name: 'Exit' });
+      did = [keyOf(await exit.locator('.menu__shortcut').innerText(), system)];
+      await press('Escape');
+      await press('Escape');
+    }
+    expect(did[0]).toBeDefined();
     await bench.showcase.app.evaluate(({ BrowserWindow }) => {
       const [window] = BrowserWindow.getAllWindows();
       const asked: boolean[] = [];
@@ -719,15 +764,8 @@ const rows: Readonly<Record<string, () => Promise<void>>> = {
   },
 };
 
-/** The rows of the table, without the headings between them. */
 const design = readFileSync(path.resolve(import.meta.dirname, '../../../docs/design.md'), 'utf8');
-const table = /### 14\.4 [^\n]*\s+((?:\|[^\n]*\n)+)/.exec(design)?.[1] ?? '';
-const lines = table
-  .split('\n')
-  .slice(2)
-  .map((line) => line.split('|').map((cell) => cell.trim()))
-  .map(([, name = '', mac = '', windows = '']) => ({ name, mac, windows }))
-  .filter(({ name }) => name !== '' && !name.startsWith('**'));
+const lines = readShortcutTable(design);
 const names = lines.map(({ name }) => name);
 
 it('has a test for every row of the design, and none without a row', () => {
@@ -735,9 +773,39 @@ it('has a test for every row of the design, and none without a row', () => {
   expect(Object.keys(rows).toSorted()).toEqual(names.toSorted());
 });
 
+describe('the keys of the table', () => {
+  it.each([
+    ['`⇧⌘Z`', 'mac', ['Meta+Shift+z']],
+    ['`Ctrl+Y`, `Ctrl+Shift+Z`', 'windows', ['Control+y', 'Control+Shift+z']],
+    ['`⌘+`, `⌘−`', 'mac', ['Meta+NumpadAdd', 'Meta+Minus']],
+    ['`Ctrl++`, `Ctrl+−`', 'windows', ['Control+Equal', 'Control+NumpadSubtract']],
+    ['`⌘1` … `⌘9`', 'mac', ['Meta+Digit1', 'Meta+Digit4']],
+    ['Pfeiltasten: ein Rasterschritt; mit `⇧` vier', 'mac', ['ArrowRight', 'Shift+ArrowRight']],
+    ['`Home`, `End` (Mac: `Fn←`, `Fn→`)', 'mac', ['Home', 'End']],
+    ['`Alt+Right`', 'windows', ['Alt+ArrowRight']],
+    ['`⇧` plus Klick', 'mac', ['Shift+click']],
+  ] as const)('%s are the ones that were pressed', (cell, on, pressed) => {
+    expect(missingFrom(cell, on, pressed.map(pressedKey))).toEqual([]);
+  });
+
+  it.each([
+    ['another key', '`⌘K`', ['Meta+j'], ['Meta+K']],
+    ['another modifier', '`⇧⌘B`', ['Meta+b'], ['Shift+Meta+B']],
+    ['one key more', '`⌫`, `⌦`', ['Backspace'], ['Delete']],
+    ['a shorter range', '`⌘1` … `⌘3`', ['Meta+Digit1', 'Meta+Digit4'], ['Meta+3']],
+    ['another gesture', 'mittlere Maustaste, Rollen', ['wheel'], ['middle button']],
+    ['a modifier that nobody held', 'Pfeiltasten: mit `⇧` vier', ['ArrowUp'], ['Shift+']],
+  ] as const)('are missed: %s', (_what, cell, pressed, missing) => {
+    expect(missingFrom(cell, 'mac', pressed.map(pressedKey))).toEqual(missing);
+  });
+
+  it('are never passed over: a word that nobody knows fails', () => {
+    expect(() => missingFrom('`⌘K` oder Maustaste 5', 'mac', ['Meta+K'])).toThrow('Maustaste 5');
+  });
+});
+
 /** Enter, Shift+F10 or the arrows are the same everywhere; "⌘" and "Ctrl" are not. */
-const isOther = ({ mac, windows }: (typeof lines)[number]) =>
-  /⌘|⌫|–/.test(mac) || /Ctrl/.test(windows);
+const isOther = ({ mac, windows }: ShortcutRow) => /⌘|⌫|–/.test(mac) || /Ctrl/.test(windows);
 
 describe.each([
   ['mac', lines],
@@ -761,9 +829,18 @@ describe.each([
     await page().keyboard.press('Escape');
     await graph();
     await bench.selectIds();
+    did = [];
   });
 
-  it.each(pressed)('$name', async ({ name }) => {
-    await rows[name]?.();
+  it.each(pressed)('$name', async (line) => {
+    await rows[line.name]?.();
+    expect(missingFrom(line[which], which, did)).toEqual([]);
+    // Where Windows has the same keys, this was the test for both.
+    if (!isOther(line)) expect(missingFrom(line.windows, 'windows', did)).toEqual([]);
+    // Another key in the table would be noticed: each one, put in the place of another.
+    for (const [token] of line[which].matchAll(/`[^`]+`/g)) {
+      const changed = line[which].replace(token, '`F8`');
+      expect(missingFrom(changed, which, did)).toContain('F8');
+    }
   });
 });
