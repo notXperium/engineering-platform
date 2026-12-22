@@ -1,1 +1,668 @@
-/* Styles of AP10. */
+/* The system graph (docs/design.md, section 9). React Flow brings the layout of
+   its own elements; everything the user sees comes from here. */
+@import '@xyflow/react/dist/base.css';
+@import '../components/picker.css';
+
+.g-canvas {
+  position: relative;
+  /* Its boxes lie above each other, but never above a menu. */
+  isolation: isolate;
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--color-surface-canvas);
+}
+.g-canvas:focus-visible {
+  outline-offset: calc(-1 * var(--border-width-thick));
+}
+.g-canvas .react-flow {
+  --xy-background-color: var(--color-surface-canvas);
+  --xy-background-pattern-color: var(--color-graph-grid-dot);
+  --xy-selection-background-color: var(--color-graph-marquee-fill);
+  --xy-selection-border: var(--border-width-thin) solid var(--color-accent-default);
+}
+/* After a marquee the library would lay one more frame around what is selected. */
+.g-canvas .react-flow__nodesselection {
+  display: none;
+}
+.g-canvas .react-flow__node,
+.g-canvas .react-flow__pane::before {
+  cursor: default;
+}
+.g-canvas .react-flow__pane.dragging::before {
+  cursor: grabbing;
+}
+
+/* The box of an element (9.2) */
+.g-node {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-1);
+  width: 100%;
+  height: 100%;
+  padding: 0 var(--space-4) 0 var(--space-5);
+  border: var(--border-width-thin) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-canvas);
+}
+.g-node__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  white-space: nowrap;
+}
+.g-node__row > .icon {
+  color: var(--color-text-muted);
+}
+.g-node__title {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--font-weight-medium);
+  text-overflow: ellipsis;
+}
+.g-node__quantity {
+  color: var(--color-text-muted);
+}
+.g-node__label {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font: var(--text-small);
+  text-overflow: ellipsis;
+}
+.g-node .icon-button {
+  margin-left: calc(-1 * var(--space-2));
+}
+.react-flow__node:hover > .g-node {
+  border-color: var(--color-text-default);
+}
+.react-flow__node > .g-node--selected {
+  border-color: var(--color-accent-default);
+  background: var(--color-state-selected);
+  box-shadow: 0 0 0 var(--border-width-thin) var(--color-accent-default);
+}
+.react-flow__node > .g-node.is-target {
+  border-style: dashed;
+  border-color: var(--color-accent-default);
+  background: var(--color-state-drop-target);
+  box-shadow: 0 0 0 var(--border-width-thin) var(--color-accent-default);
+}
+.g-node--unplaced {
+  border-style: dashed;
+}
+/* A second outline behind it: there is more inside. */
+.g-node--collapsed {
+  box-shadow:
+    var(--graph-node-stack-offset) var(--graph-node-stack-offset) 0
+      calc(-1 * var(--border-width-thin)) var(--color-surface-canvas),
+    var(--graph-node-stack-offset) var(--graph-node-stack-offset) 0 0 var(--color-border-strong);
+}
+.react-flow__node > .g-node--collapsed.g-node--selected {
+  box-shadow:
+    0 0 0 var(--border-width-thin) var(--color-accent-default),
+    var(--graph-node-stack-offset) var(--graph-node-stack-offset) 0 0 var(--color-surface-canvas),
+    var(--graph-node-stack-offset) var(--graph-node-stack-offset) 0 var(--border-width-thin)
+      var(--color-accent-default);
+}
+
+/* An element that shows what is inside of it (9.3) */
+.g-sub {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border: var(--border-width-thin) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+}
+.g-sub__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--graph-subsystem-header-height);
+  padding: 0 var(--space-4) 0 var(--space-2);
+  border-bottom: var(--border-width-thin) solid var(--color-border-default);
+  background: var(--color-surface-header);
+  white-space: nowrap;
+  cursor: grab;
+  pointer-events: all;
+}
+.g-sub__title {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: var(--font-weight-semibold);
+  text-overflow: ellipsis;
+}
+.g-sub__count {
+  margin-left: auto;
+  padding-left: var(--space-4);
+  color: var(--color-text-muted);
+  font: var(--text-small);
+}
+.g-sub--root > .g-sub__head {
+  border-bottom-color: var(--color-border-subtle);
+  background: none;
+}
+.g-sub--unplaced {
+  border-style: dashed;
+}
+.g-sub--selected {
+  border-color: var(--color-accent-default);
+  box-shadow: 0 0 0 var(--border-width-thin) var(--color-accent-default);
+}
+.g-sub--selected > .g-sub__head {
+  background: var(--color-state-selected);
+}
+.g-sub.is-target {
+  border-style: dashed;
+  border-color: var(--color-accent-default);
+  background: var(--color-state-drop-target);
+}
+.g-sub__empty {
+  position: absolute;
+  inset: var(--graph-subsystem-header-height) 0 0;
+  display: grid;
+  place-items: center;
+}
+/* What is selected stays selected when the focus is somewhere else (14.2, rule 4). */
+[data-zone]:not(:focus-within) .g-node--selected,
+[data-zone]:not(:focus-within) .g-layer-node--selected,
+[data-zone]:not(:focus-within) .g-sub--selected > .g-sub__head {
+  background: var(--color-state-selected-inactive);
+}
+
+/* Edges and corners that change the size of a frame */
+.g-resize {
+  position: absolute;
+  pointer-events: all;
+}
+.g-resize--left,
+.g-resize--right {
+  top: 0;
+  bottom: 0;
+  width: var(--size-handle-width);
+  cursor: ew-resize;
+}
+.g-resize--top,
+.g-resize--bottom {
+  right: 0;
+  left: 0;
+  height: var(--size-handle-width);
+  cursor: ns-resize;
+}
+.g-resize--left {
+  left: calc(var(--size-handle-width) / -2);
+}
+.g-resize--right {
+  right: calc(var(--size-handle-width) / -2);
+}
+.g-resize--top {
+  top: calc(var(--size-handle-width) / -2);
+}
+.g-resize--bottom {
+  bottom: calc(var(--size-handle-width) / -2);
+}
+.g-resize--top-left,
+.g-resize--top-right,
+.g-resize--bottom-left,
+.g-resize--bottom-right,
+.g-resize-corner {
+  width: var(--space-5);
+  height: var(--space-5);
+}
+.g-resize--top-left,
+.g-resize--bottom-right {
+  cursor: nwse-resize;
+}
+.g-resize--top-right,
+.g-resize--bottom-left {
+  cursor: nesw-resize;
+}
+.g-resize--top-left,
+.g-resize--top-right {
+  top: calc(var(--space-5) / -2);
+}
+.g-resize--bottom-left,
+.g-resize--bottom-right,
+.g-resize-corner {
+  bottom: calc(var(--space-5) / -2);
+}
+.g-resize--top-left,
+.g-resize--bottom-left {
+  left: calc(var(--space-5) / -2);
+}
+.g-resize--top-right,
+.g-resize--bottom-right,
+.g-resize-corner {
+  right: calc(var(--space-5) / -2);
+}
+.g-resize-corner {
+  position: absolute;
+}
+
+/* Objects of the layers (9.9) */
+.g-layer-node {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  width: 100%;
+  height: 100%;
+  padding: 0 var(--space-4);
+  border: var(--border-width-thin) solid var(--color-border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--color-graph-layer-node);
+  white-space: nowrap;
+}
+.g-layer-node > .icon {
+  color: var(--color-text-muted);
+}
+.g-layer-node__title {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.react-flow__node:hover > .g-layer-node {
+  border-color: var(--color-text-default);
+}
+.react-flow__node > .g-layer-node--selected {
+  border-color: var(--color-accent-default);
+  background: var(--color-state-selected);
+  box-shadow: 0 0 0 var(--border-width-thin) var(--color-accent-default);
+}
+.react-flow__node > .g-layer-node.is-target {
+  border-style: dashed;
+  border-color: var(--color-accent-default);
+  background: var(--color-state-drop-target);
+}
+
+/* An interface with three ends or more, and one with a single end (9.6 and 9.4) */
+.g-junction {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+/* Easier to hit than it is big. */
+.g-junction::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--graph-junction-size) - var(--size-hit-target-min)) / 2);
+}
+.g-junction__point {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: var(--color-graph-edge);
+}
+.react-flow__node:hover .g-junction__point {
+  background: var(--color-text-default);
+}
+.g-junction--selected > .g-junction__point,
+.g-junction.is-target > .g-junction__point {
+  background: var(--color-accent-default);
+  outline: var(--border-width-thick) solid var(--color-accent-default);
+  outline-offset: var(--border-width-thick);
+}
+.g-junction__label {
+  position: absolute;
+  top: var(--graph-junction-size);
+  left: calc(var(--graph-junction-size) + var(--space-2));
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+  padding: 0 var(--space-2);
+  background: var(--color-surface-canvas);
+  font: var(--text-small);
+  white-space: nowrap;
+}
+.g-junction__title {
+  max-width: var(--graph-edge-label-max-width);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.g-open-end {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: var(--border-width-thin) solid var(--color-tone-attention-fg);
+  border-radius: 50%;
+  background: var(--color-surface-canvas);
+}
+.g-open-end.is-target {
+  border-color: var(--color-accent-default);
+}
+
+/* Where a line can be pulled from (9.7). Never "display: none": the library
+   measures them to see where the lines begin. */
+.g-canvas .g-handle {
+  width: var(--graph-handle-size);
+  height: var(--graph-handle-size);
+  min-width: 0;
+  min-height: 0;
+  border: var(--border-width-thin) solid var(--color-border-strong);
+  background: var(--color-surface-canvas);
+  visibility: hidden;
+}
+.g-canvas .g-handle::before {
+  content: '';
+  position: absolute;
+  inset: calc((var(--graph-handle-size) - var(--size-hit-target-min)) / 2);
+}
+.react-flow__node:hover > .g-handle.connectable,
+.react-flow__node:has(> .connectingfrom) > .g-handle {
+  visibility: visible;
+}
+.react-flow__node-junction > .g-handle,
+.react-flow__node-open-end > .g-handle,
+.react-flow__node-draft > .g-handle {
+  visibility: hidden;
+}
+.g-canvas .g-handle:hover,
+.g-canvas .g-handle.connectingfrom {
+  border-color: var(--color-accent-default);
+  background: var(--color-accent-default);
+}
+
+/* Lines (9.4 and 9.5) */
+.g-arrows {
+  position: absolute;
+  width: 0;
+  height: 0;
+}
+.g-arrow {
+  fill: var(--color-graph-edge);
+}
+.g-arrow-selected {
+  fill: var(--color-accent-default);
+}
+.g-edge {
+  fill: none;
+  stroke: var(--color-graph-edge);
+  stroke-width: var(--graph-edge-width);
+  shape-rendering: crispEdges;
+}
+.g-edge--electrical {
+  stroke-dasharray: var(--graph-edge-style-electrical);
+}
+.g-edge--power {
+  stroke-width: var(--graph-edge-width-power);
+}
+.g-edge--mechanical {
+  stroke-dasharray: var(--graph-edge-style-mechanical);
+}
+.g-edge--relation {
+  stroke-dasharray: var(--graph-edge-style-relation);
+}
+.g-edge--merged {
+  stroke-width: var(--graph-edge-width-merged);
+}
+.g-edge--connecting {
+  stroke: var(--color-accent-default);
+  stroke-width: var(--graph-edge-width-selected);
+  stroke-dasharray: var(--graph-edge-style-connecting);
+}
+/* Wider than the line, so that it can be hit. */
+.g-edge-hit {
+  fill: none;
+  stroke: transparent;
+  stroke-width: var(--space-5);
+  pointer-events: stroke;
+}
+.react-flow__edge:hover .g-edge,
+.g-line.is-target > .g-edge {
+  stroke: var(--color-text-default);
+}
+.g-line--selected > .g-edge,
+.react-flow__edge:hover .g-line--selected > .g-edge {
+  stroke: var(--color-accent-default);
+  stroke-width: var(--graph-edge-width-selected);
+}
+.g-line--selected > .g-edge--power {
+  stroke-width: var(--graph-edge-width-power);
+}
+.g-line--selected > .g-edge--merged {
+  stroke-width: var(--graph-edge-width-merged);
+}
+/* The bright middle of a merged line keeps its color, whatever happens to the line. */
+.react-flow__edge .g-line > .g-edge.g-edge--merged-core {
+  stroke: var(--color-surface-canvas);
+  stroke-width: var(--graph-edge-width-merged-inner);
+}
+
+/* What stands on a line */
+.g-on-line {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+}
+.g-on-line > * {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: all;
+}
+.g-edge-label {
+  max-width: var(--graph-edge-label-max-width);
+  width: max-content;
+  padding: 0 var(--space-2);
+  overflow: hidden;
+  background: var(--color-surface-canvas);
+  color: var(--color-text-muted);
+  font: var(--text-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.g-edge-label--selected {
+  color: var(--color-text-link);
+}
+.g-edge-label--naming {
+  width: var(--graph-edge-label-max-width);
+  overflow: visible;
+}
+.g-count {
+  display: grid;
+  place-items: center;
+  min-width: var(--size-control-sm);
+  height: var(--size-tag-height);
+  padding: 0 var(--space-2);
+  border: var(--border-width-thin) solid var(--color-graph-edge);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-canvas);
+  color: var(--color-text-default);
+  font: var(--text-key);
+  font-weight: var(--font-weight-medium);
+}
+.g-count:hover {
+  border-color: var(--color-text-default);
+  background: var(--color-state-hover);
+}
+.g-count--selected,
+.g-count--selected:hover {
+  border-color: var(--color-accent-default);
+  background: var(--color-accent-soft);
+  color: var(--color-text-link);
+}
+/* Two objects and what lies between them want more room than a form. */
+.popover:has(> .g-links) {
+  width: var(--size-menu-max-width);
+}
+.g-links {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.g-links__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  height: var(--size-row-md);
+  padding: 0 var(--space-2);
+}
+.g-links__row:hover {
+  background: var(--color-state-hover);
+}
+.g-links__row > .objref {
+  flex: 0 1 auto;
+}
+.g-links__ends {
+  flex: 1 1 0;
+  color: var(--color-text-muted);
+}
+
+/* A title that is being changed */
+.g-name {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  pointer-events: all;
+}
+.g-name__input {
+  display: block;
+  width: 100%;
+  height: var(--size-control-sm);
+  margin: 0;
+  padding: 0 var(--space-2);
+  border: var(--border-width-thin) solid var(--color-state-focus);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-content);
+  color: var(--color-text-default);
+  font: var(--text-body);
+  user-select: text;
+}
+.g-name__input:focus {
+  outline: var(--border-width-thick) solid var(--color-state-focus);
+  outline-offset: calc(-1 * var(--border-width-thin));
+}
+.g-name__input[aria-invalid='true'] {
+  border-color: var(--color-tone-negative-border);
+}
+.g-name__error {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  width: max-content;
+  max-width: var(--size-popover-width);
+  padding: var(--space-2);
+  background: var(--color-surface-canvas);
+  white-space: normal;
+}
+/* Its message lies above the boxes next to it. */
+.react-flow__node:has(.g-name__error) {
+  overflow: visible;
+}
+
+/* Search (9.11) */
+.is-dimmed {
+  opacity: var(--graph-search-dim-opacity);
+}
+.is-match {
+  outline: var(--border-width-thick) solid var(--color-accent-default);
+  outline-offset: var(--border-width-thick);
+}
+
+/* Below half the size (9.10): only the frame, the title and the state are left. */
+.g-canvas--far .g-node {
+  padding-left: calc(var(--graph-lod-status-bar) + var(--space-4));
+}
+.g-canvas--far .g-node__row--second,
+.g-canvas--far .g-node__quantity,
+.g-canvas--far .g-node .icon-button,
+.g-canvas--far .g-sub__head > .icon-button,
+.g-canvas--far .g-sub__head > .key,
+.g-canvas--far .g-sub__count,
+.g-canvas--far .g-layer-node > .key,
+.g-canvas--far .g-junction__label,
+.g-canvas--far .g-edge-label:not(.g-edge-label--naming) {
+  display: none;
+}
+.g-canvas--far .g-node__title {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font: var(--text-graph-lod-title);
+  white-space: normal;
+}
+.g-canvas--far .g-sub__title,
+.g-canvas--far .g-layer-node__title {
+  font: var(--text-graph-lod-title);
+}
+.g-canvas--far .react-flow__node > .g-handle {
+  visibility: hidden;
+}
+
+/* The head of the view (9.11) */
+.g-header__divider {
+  flex: none;
+  width: var(--border-width-thin);
+  height: var(--space-6);
+  background: var(--color-border-default);
+}
+.g-header__word {
+  color: var(--color-text-muted);
+}
+.g-header__space {
+  flex: 1 1 0;
+}
+.g-header__view {
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: var(--size-tab-max-width);
+}
+.field.g-header__view {
+  width: var(--size-table-column-width);
+}
+.field.g-header__view[data-invalid] {
+  border-color: var(--color-tone-negative-border);
+}
+.field.g-search {
+  flex: none;
+  /* 200 wide (8.19) */
+  width: calc(var(--size-menu-min-width));
+  padding-right: var(--space-1);
+}
+.g-search__count {
+  color: var(--color-text-muted);
+  font: var(--text-small);
+}
+.g-zoom {
+  display: flex;
+  align-items: center;
+  flex: none;
+}
+.g-zoom__value {
+  min-width: calc(var(--size-control-md) + var(--space-6));
+  text-align: center;
+}
+.g-check-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+.g-check-list__title {
+  color: var(--color-text-muted);
+  font: var(--text-label);
+}
+.g-anchor {
+  position: fixed;
+  width: 0;
+  height: 0;
+}
+.delete-hint {
+  color: var(--color-text-muted);
+}
+
+@media (forced-colors: active) {
+  .g-node--selected,
+  .g-sub--selected,
+  .g-layer-node--selected {
+    outline: var(--border-width-thick) solid Highlight;
+  }
+}

@@ -19,11 +19,15 @@ export type LinkOption =
   /** A new interface between two elements. */
   | { readonly kind: 'interface'; readonly source: Id; readonly target: Id };
 
-/** From the first object to the second one, in the order of the schema. A new interface comes last. */
+/** What is meant for elements first, then what links anything with anything. */
+const relationsOf = ({ schema }: GraphReader) =>
+  schema.relations.toSorted((a, b) => Number(a.from === 'any') - Number(b.from === 'any'));
+
+/** From the first object to the second one. A new interface comes last. */
 export function optionsBetween(graph: GraphReader, from: Id, to: Id): readonly LinkOption[] {
   const [start, goal] = [graph.object(from), graph.object(to)];
   if (!start || !goal || from === to) return [];
-  const links = graph.schema.relations.flatMap(({ id }): LinkOption[] => {
+  const links = relationsOf(graph).flatMap(({ id }): LinkOption[] => {
     if (isPossible(graph, id, from, to)) {
       return [{ kind: 'link', relation: id, source: from, target: to }];
     }
@@ -49,7 +53,7 @@ export function choicesFor(graph: GraphReader, id: Id): readonly LinkChoice[] {
   if (!object) return [];
   const isElement = object.type === ROOT_TYPE;
   const choices: LinkChoice[] = [
-    ...graph.schema.relations
+    ...relationsOf(graph)
       .filter(({ from }) => allowsType(graph.schema, from, object.type))
       .map((relation) => ({ kind: 'link', relation: relation.id }) as const),
     ...(isElement ? [{ kind: 'part-of' } as const, { kind: 'interface' } as const] : []),

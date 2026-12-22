@@ -13,16 +13,16 @@ import {
   useReactFlowStoreApi,
   useViewportStore,
   type ConnectionLineComponentProps,
-  type EdgeChange,
   type NodeChange,
   type OnNodeDrag,
   type Viewport,
 } from '@xyflow/react';
-import { useCallback, useEffect, useMemo, useRef, type MouseEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, type MouseEvent, type RefObject } from 'react';
 import { useStore } from 'zustand';
 import { classes } from '../components/classes.ts';
 import { leave } from '../state/session.ts';
 import { tokens } from '../tokens/values.ts';
+import { objectArea } from '../window/reach.ts';
 import { nodeTypes } from './box-views.tsx';
 import { useDesk, useEditorState } from './editor-context.ts';
 import type { FlowEdge, FlowNode } from './flow.ts';
@@ -60,6 +60,7 @@ export function Surface({ label, viewport, onViewport }: SurfaceProps) {
   const { screenToFlowPosition } = useReactFlow();
   const stores = useReactFlowStoreApi();
   useStage(canvas);
+  useFocusAfterwards(canvas, nodes);
   useGraphKeys(canvas);
 
   const pointOf = useCallback(
@@ -129,6 +130,14 @@ export function Surface({ label, viewport, onViewport }: SurfaceProps) {
         isFar && 'g-canvas--far',
         isSearching && 'g-canvas--searching',
       )}
+      {...objectArea(
+        'object.delete',
+        'object.rename',
+        'graph.zoom-to-fit',
+        'graph.zoom-to-selection',
+        'graph.collapse',
+        'graph.expand',
+      )}
       onDoubleClick={(event) => {
         if (isOnCanvas(event)) editor.startCreatingAt(pointOf(event));
       }}
@@ -167,6 +176,8 @@ export function Surface({ label, viewport, onViewport }: SurfaceProps) {
         }}
         onPaneClick={() => {
           editor.select([]);
+          // From here on the keys mean the graph.
+          canvas.current?.focus({ preventScroll: true });
         }}
         onNodeDrag={onNodeDrag}
         onNodeDragStop={() => {
@@ -220,8 +231,37 @@ export function Surface({ label, viewport, onViewport }: SurfaceProps) {
   );
 }
 
+/**
+ * A box with the focus can go away: deleted, or inside of something that is
+ * collapsed now. Then the canvas has the focus, so that the next key arrives.
+ */
+function useFocusAfterwards(
+  canvas: RefObject<HTMLElement | null>,
+  nodes: readonly FlowNode[],
+): void {
+  const wasInside = useRef(false);
+  useEffect(() => {
+    const area = canvas.current;
+    if (wasInside.current && document.activeElement === document.body) {
+      area?.focus({ preventScroll: true });
+    }
+    const remember = () => {
+      const { activeElement } = document;
+      // While something goes away, the page has the focus for a moment.
+      if (activeElement !== document.body) {
+        wasInside.current = area?.contains(activeElement) === true;
+      }
+    };
+    remember();
+    document.addEventListener('focusin', remember);
+    return () => {
+      document.removeEventListener('focusin', remember);
+    };
+  }, [canvas, nodes]);
+}
+
 /** Lines are selected by the editor, not by the library. */
-function ignore(_changes: Iterable<EdgeChange<FlowEdge>>): void {
+function ignore(): void {
   // Nothing to do.
 }
 
@@ -231,11 +271,15 @@ function useConnecting(pointOf: (event: globalThis.MouseEvent) => Point) {
   const stop = useRef<() => void>(undefined);
   useEffect(() => () => stop.current?.(), []);
 
-  const lineAt = (x: number, y: number) =>
-    document
-      .elementsFromPoint(x, y)
-      .map((element) => element.closest<HTMLElement>('.react-flow__edge')?.dataset['id'])
-      .find((id) => id !== undefined);
+  /** The line at this place on the screen, by its label or by itself. */
+  const lineAt = (x: number, y: number) => {
+    const there = document.elementsFromPoint(x, y);
+    const find = (selector: string, name: string) =>
+      there
+        .map((element) => element.closest<HTMLElement>(selector)?.dataset[name])
+        .find((id) => id !== undefined);
+    return find('[data-line]', 'line') ?? find('.react-flow__edge', 'id');
+  };
 
   return {
     onConnectStart: (_event: unknown, { nodeId }: { readonly nodeId: string | null }) => {

@@ -140,12 +140,32 @@ describe('a stored place', () => {
     expectOrder(shown);
   });
 
-  it('cannot be read as a size: a frame is never too small for what is in it', () => {
-    const { placement } = place({ [mainboard]: { x: 16, y: 48, w: 300, h: 100 } });
+  it('with a size makes the frame bigger, but never too small for what is in it', () => {
     const natural = place().placement.inFrame.get(mainboard) as Rect;
-    expect(placement.inFrame.get(mainboard)).toMatchObject({ w: natural.w, h: natural.h });
     const bigger = { x: 16, y: 48, w: natural.w + 400, h: natural.h + 300 };
-    expect(place({ [mainboard]: bigger }).placement.inFrame.get(mainboard)).toEqual(bigger);
+    const wide = place({ [mainboard]: bigger }).placement;
+    expect(wide.inFrame.get(mainboard)).toEqual(bigger);
+    // Pulling the edge moves nothing inside.
+    const inside = idOf('EL-012');
+    expect(wide.inFrame.get(inside)).toEqual(place().placement.inFrame.get(inside));
+    const narrow = place({ [mainboard]: { x: 16, y: 48, w: 520, h: 100 } });
+    expectOrder(narrow);
+    expect(narrow.placement.inFrame.get(mainboard)?.w).toBe(520);
+  });
+
+  it('gives way to a frame that has grown, and is as before when it is small again', () => {
+    // The enclosure lies right below the mainboard, the battery to its right.
+    const [enclosure, battery] = [idOf('EL-018'), idOf('EL-016')];
+    const stored = {
+      [mainboard]: { x: 16, y: 48 },
+      [battery]: { x: 216, y: 48 },
+      [enclosure]: { x: 16, y: 120 },
+    };
+    const open = place(stored);
+    expectOrder(open);
+    const closed = place({ ...stored, [mainboard]: { x: 16, y: 48, collapsed: true } });
+    expect(closed.placement.inFrame.get(battery)).toMatchObject(stored[battery] as Place);
+    expect(closed.placement.inFrame.get(enclosure)).toMatchObject(stored[enclosure] as Place);
   });
 
   it('of a collapsed box leaves out its size', () => {

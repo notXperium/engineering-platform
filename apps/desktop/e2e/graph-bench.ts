@@ -1,0 +1,237 @@
+// What the tests of the system graph have in common: finding boxes and lines,
+// and doing with the pointer what a user does.
+
+import type { Id } from '@platform/core/model';
+import { loadSampleProject } from '@platform/testing';
+import type { App } from '@platform/ui';
+import type { Locator } from 'playwright';
+import { expect } from 'vitest';
+import type { Showcase } from './showcase/open-showcase.ts';
+
+export interface Place {
+  readonly x: number;
+  readonly y: number;
+}
+
+/** In the page: what window.ts lays there for the tests. */
+type Page = typeof globalThis & { readonly app: App };
+
+export class GraphBench {
+  readonly showcase: Showcase;
+
+  constructor(showcase: Showcase) {
+    this.showcase = showcase;
+  }
+
+  get page() {
+    return this.showcase.page;
+  }
+
+  get canvas(): Locator {
+    return this.page.locator('.g-canvas');
+  }
+
+  /** The box of the object with this key or title. */
+  box(name: string): Locator {
+    const isKey = /^[A-Z]+-\d+$/.test(name);
+    const attribute = isKey ? `[aria-label^="${name} "]` : `[aria-label$="${name}"]`;
+    return this.page.locator(`.react-flow__node${attribute}`);
+  }
+
+  /** The line with this text in its name: "UART: ESP32 module – …" */
+  line(name: string): Locator {
+    return this.page.locator(`.react-flow__edge[aria-label*="${name}"]`);
+  }
+
+  async rect(place: Locator) {
+    const found = await place.boundingBox();
+    if (!found) throw new Error('Nothing to measure');
+    return found;
+  }
+
+  async middle(place: Locator): Promise<Place> {
+    const { x, y, width, height } = await this.rect(place);
+    return { x: x + width / 2, y: y + height / 2 };
+  }
+
+  /** A place on the header of a frame that is neither its arrow nor its title. */
+  async header(name: string): Promise<Place> {
+    const { x, y, width } = await this.rect(this.box(name).locator('.g-sub__head'));
+    return { x: x + width - 120, y: y + 12 };
+  }
+
+  /** Waits until nothing moves any more and the last command is answered. */
+  async settled(): Promise<void> {
+    await this.page.evaluate(async () => {
+      const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+      await frame();
+      await frame();
+      await Promise.all(document.getAnimations().map(({ finished }) => finished.catch(() => null)));
+      await frame();
+    });
+    // The canvas glides for 220 ms.
+    await this.page.waitForTimeout(260);
+  }
+
+  /** Presses, moves in small steps, and lets go. */
+  async pull(from: Place, to: Place, atEnd?: () => Promise<void>): Promise<void> {
+    const { mouse } = this.page;
+    await mouse.move(from.x, from.y);
+    await mouse.down();
+    const steps = 8;
+    for (let step = 1; step <= steps; step++) {
+      await mouse.move(
+        from.x + ((to.x - from.x) * step) / steps,
+        from.y + ((to.y - from.y) * step) / steps,
+      );
+    }
+    await atEnd?.();
+    await mouse.up();
+    await this.settled();
+  }
+
+  async press(keys: string): Promise<void> {
+    await this.page.keyboard.press(keys);
+    await this.settled();
+  }
+
+  /** The revision of the model, and what "Undo" would take back. */
+  history(): Promise<{ readonly rev: number; readonly undo: string | undefined }> {
+    return this.page.evaluate(() => {
+      const state = (globalThis as Page).app.store.getState().session?.store.getState();
+      const label = document.querySelector('.top-bar [aria-label^="Undo"]');
+      return {
+        rev: state?.rev ?? 0,
+        undo: label?.getAttribute('aria-label')?.replace(/^Undo(: )?/, ''),
+      };
+    });
+  }
+
+  /** Everything the project holds, as its files have it: to compare before and after. */
+  content(): Promise<string> {
+    return this.page.evaluate(() => {
+      const state = (globalThis as Page).app.store.getState().session?.store.getState();
+      return JSON.stringify([state?.graph.objects(), state?.graph.links()]);
+    });
+  }
+
+  idOf(key: string): Promise<Id> {
+    return this.page.evaluate((name) => {
+      const state = (globalThis as Page).app.store.getState().session?.store.getState();
+      const [object] = state?.graph.objectsWithKey(name) ?? [];
+      if (!object) throw new Error(`Nothing is called ${name}`);
+      return object.id;
+    }, key);
+  }
+
+  /** The key of the element that contains this one. */
+  parentOf(key: string): Promise<string | undefined> {
+    return this.page.evaluate((name) => {
+      const graph = (globalThis as Page).app.store.getState().session?.store.getState().graph;
+      const [object] = graph?.objectsWithKey(name) ?? [];
+      const [parent] =
+        graph?.neighbors(object?.id ?? '', { type: 'contains', direction: 'in' }) ?? [];
+      return parent && String(parent.key as string);
+    }, key);
+  }
+
+  /** Runs a command as another part of the window would. */
+  execute(name: string, input: unknown): Promise<void> {
+    return this.page.evaluate(
+      async ([command, content]) => {
+        const { session } = (globalThis as Page).app.store.getState();
+        const outcome = await session?.execute(command, JSON.parse(content) as never);
+        if (outcome?.ok !== true) throw new Error(`${command} was refused`);
+      },
+      [name, JSON.stringify(input)] as const,
+    );
+  }
+
+  /**
+   * A gesture is one command and one entry for "Undo", called like this; and
+   * "Undo" brings back what was there before. Leaves the gesture done.
+   */
+  async isOneStep(label: string, gesture: () => Promise<void>): Promise<void> {
+    const before = { ...(await this.history()), content: await this.content() };
+    await gesture();
+    await this.settled();
+    const after = { ...(await this.history()), content: await this.content() };
+    expect(after).toMatchObject({ rev: before.rev + 1, undo: label });
+    expect(after.content).not.toBe(before.content);
+    await this.step('undo');
+    expect(await this.content()).toBe(before.content);
+    await this.step('redo');
+    expect(await this.content()).toBe(after.content);
+  }
+
+  async step(kind: 'undo' | 'redo'): Promise<void> {
+    await this.page.evaluate(
+      (which) => (globalThis as Page).app.store.getState().session?.[which](),
+      kind,
+    );
+    await this.settled();
+  }
+}
+
+type Row = Readonly<Record<string, unknown>> & { readonly id: Id; readonly key?: string };
+
+/**
+ * The sample project with other places in its graph view, by the keys of the
+ * objects, and with other properties of that view.
+ */
+export function sampleWithView(
+  places: Readonly<Record<string, object>>,
+  props: Readonly<Record<string, unknown>> = {},
+) {
+  const files = { ...loadSampleProject() };
+  const rows = (name: string) =>
+    (files[`data/${name}.jsonl`] ?? '')
+      .trimEnd()
+      .split('\n')
+      .map((line) => JSON.parse(line) as Row);
+  const ids = new Map(
+    ['elements', 'interfaces', 'functions', 'requirements']
+      .flatMap(rows)
+      .map(({ key, id }) => [key, id]),
+  );
+  const nodes = Object.fromEntries(
+    Object.entries(places)
+      .map(([key, place]) => [ids.get(key) ?? key, place] as const)
+      .toSorted(([a], [b]) => (a < b ? -1 : 1)),
+  );
+  const views = rows('views').map((view) => {
+    const { kind } = view['props'] as { readonly kind: string };
+    return kind === 'graph' ? { ...view, props: { kind, nodes, ...props } } : view;
+  });
+  files['data/views.jsonl'] = `${views.map((view) => JSON.stringify(view)).join('\n')}\n`;
+  return { files };
+}
+
+/** An arrangement like the one of the pattern (docs/design/muster/03-systemgraph.html). */
+export const likeThePattern: Readonly<Record<string, object>> = {
+  'EL-001': { x: 0, y: 0 },
+  'EL-021': { x: 336, y: 48 },
+  'EL-022': { x: 640, y: 48 },
+  'EL-002': { x: 16, y: 136 },
+  'EL-007': { x: 16, y: 48 },
+  'EL-003': { x: 320, y: 48 },
+  'EL-008': { x: 16, y: 152 },
+  'EL-004': { x: 320, y: 152 },
+  'EL-009': { x: 16, y: 256 },
+  'EL-006': { x: 320, y: 256 },
+  'EL-011': { x: 16, y: 360 },
+  'EL-005': { x: 320, y: 360 },
+  'EL-010': { x: 16, y: 464 },
+  'EL-012': { x: 320, y: 464 },
+  'EL-013': { x: 736, y: 136 },
+  'EL-014': { x: 16, y: 48 },
+  'EL-015': { x: 16, y: 152 },
+  'EL-018': { x: 736, y: 416, collapsed: true },
+  'EL-016': { x: 736, y: 528 },
+  'EL-017': { x: 736, y: 616 },
+  'IF-001': { x: 640, y: 320 },
+  'IF-002': { x: 640, y: 368 },
+  'IF-011': { x: 640, y: 416 },
+  'IF-009': { x: 640, y: 584 },
+  'IF-013': { x: 688, y: 480 },
+};

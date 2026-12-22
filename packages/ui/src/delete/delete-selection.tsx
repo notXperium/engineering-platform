@@ -8,7 +8,7 @@ import { useState } from 'react';
 import { Dialog, FactList } from '../components/dialog.tsx';
 import { RadioGroup } from '../components/toggles.tsx';
 import type { App } from '../state/app.ts';
-import { useAction, useApp, useSelection, useSession } from '../state/context.ts';
+import { useApp, useSelection, useSession } from '../state/context.ts';
 import { leave, type Session } from '../state/session.ts';
 import {
   commandsOf,
@@ -22,6 +22,7 @@ import {
   type Consequences,
   type DeletePlan,
 } from './plan.ts';
+import { useStandingAction } from './use-standing-action.ts';
 
 interface Question {
   readonly plan: DeletePlan;
@@ -36,7 +37,7 @@ export function DeleteSelection() {
   const selection = useSelection();
   const [question, setQuestion] = useState<Question>();
 
-  useAction('object.delete', {
+  useStandingAction('object.delete', {
     enabled: selection.length > 0 && question === undefined,
     run: () => {
       leave(

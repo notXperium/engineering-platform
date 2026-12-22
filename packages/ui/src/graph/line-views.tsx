@@ -120,7 +120,7 @@ const LineLabel = memo(function LineLabel({
 });
 
 function SingleLabel({ line, at }: { readonly line: SingleLine; readonly at: Point }) {
-  const { hovered } = useDesk();
+  const { editor, hovered } = useDesk();
   const look = useLineLook(line.id);
   const isHovered = useIsHovered(line.id);
   const isSelected = useEditorState(({ selection }) => selection.has(line.stands));
@@ -151,11 +151,18 @@ function SingleLabel({ line, at }: { readonly line: SingleLine; readonly at: Poi
           isMatch && 'is-match',
           look,
         )}
-        // The line below it is what the user means.
+        data-line={line.id}
+        // It belongs to the line: the pointer means the same on both.
         onPointerEnter={() => {
           hovered.setState({ id: line.id });
         }}
-        data-line={line.id}
+        onPointerLeave={() => {
+          hovered.setState({ id: undefined });
+        }}
+        onClick={(event) => {
+          if (event.shiftKey) editor.toggleSelected(line.stands);
+          else editor.select([line.stands]);
+        }}
       >
         {text}
       </span>

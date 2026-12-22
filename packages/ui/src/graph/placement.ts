@@ -30,8 +30,8 @@ export interface Placement {
   readonly onCanvas: ReadonlyMap<string, Rect>;
 }
 
-/** Between two boxes in a row: a line with its label fits in. */
-const COLUMN_GAP = tokens['graph.edge.label-max-width'];
+/** Between two boxes in a row and in a column, as in the pattern (03-systemgraph.html). */
+const COLUMN_GAP = 7.5 * PADDING;
 const ROW_GAP = 3 * PADDING;
 const COLUMN = snapUp(boxSize.w + COLUMN_GAP);
 const ROW = snapUp(boxSize.h + ROW_GAP);
@@ -45,8 +45,8 @@ const LAYER_GAP = snapUp(boxSize.w);
 const LAYER_ROW = snapUp(layerNodeSize.h + tokens['space.5']);
 
 const JUNCTION = tokens['graph.junction.size'];
-/** Room that a junction and the beginning of its label want for themselves. */
-const JUNCTION_CELL: Size = { w: 8 * GRID, h: 4 * GRID };
+/** Room that a junction and its name want for themselves. */
+const JUNCTION_CELL: Size = { w: 16 * GRID, h: 4 * GRID };
 
 export const smallestFrame: Size = {
   w: boxSize.w + 2 * PADDING,
@@ -78,11 +78,12 @@ export function placeBoxes(
 
   const fillFrame = ({ id, isRoot }: SceneBox): Size => {
     const content = inside.get(id) ?? [];
+    const { w = 0, h = 0 } = places.get(id) ?? {};
     const rects = [
-      ...placeElements(content.filter(isElement), FIRST, 0),
+      // Rows as wide as the user has made the frame
+      ...placeElements(content.filter(isElement), FIRST, w - 2 * PADDING),
       ...placeRest(content, inFrame),
     ];
-    const { w = 0, h = 0 } = places.get(id) ?? {};
     const smallest = isRoot ? smallestRoot : smallestFrame;
     return {
       w: Math.max(smallest.w, w, ...rects.map((rect) => Math.ceil(rect.x + rect.w) + PADDING)),
@@ -90,9 +91,19 @@ export function placeBoxes(
     };
   };
 
-  const placeElements = (content: readonly SceneBox[], start: Point, width: number) => {
+  const placeElements = (
+    content: readonly SceneBox[],
+    start: Point,
+    width: number,
+    around: readonly Item[] = [],
+  ) => {
     const items = content.map((box) => ({ id: box.id, size: sizeOf(box), at: places.get(box.id) }));
-    const found = inRows(items, start, width);
+    const room = makeRoom([...around, ...items], places);
+    const found = inRows(
+      items.map((item) => ({ ...item, at: item.at && (room.get(item.id) ?? item.at) })),
+      start,
+      width,
+    );
     for (const [id, rect] of found) inFrame.set(id, rect);
     return [...found.values()];
   };
@@ -139,6 +150,7 @@ export function placeBoxes(
     top.filter((box) => isElement(box) && box !== device),
     { x: deviceRect.x, y: snapUp(deviceRect.y + deviceRect.h + 2 * PADDING) },
     deviceRect.w,
+    device ? [{ id: device.id, size: deviceRect, at: deviceRect }] : [],
   );
   for (const side of ['left', 'right'] as const) {
     const layer = top.filter((box) => box.side === side);
@@ -217,6 +229,52 @@ interface Item {
 }
 
 /**
+ * A frame can be bigger than it was when the boxes next to it got their places:
+ * it was expanded, or something came into it. Then those to its right and below
+ * make room, all by the same distance. Only the drawing changes; when the frame
+ * is small again, everything lies where it was.
+ */
+function makeRoom(
+  items: readonly Item[],
+  places: ReadonlyMap<string, Place>,
+): ReadonlyMap<string, Rect> {
+  const rects = new Map<string, Rect>(
+    items.flatMap(({ id, size, at }) => (at ? [[id, { x: at.x, y: at.y, ...size }] as const] : [])),
+  );
+  if (rects.size < 2) return rects;
+  const inOrder = [...rects].toSorted(([, a], [, b]) => a.y - b.y || a.x - b.x);
+  for (const [id] of inOrder) {
+    const { w = boxSize.w, h = boxSize.h } = places.get(id) ?? {};
+    for (const axis of ['x', 'y'] as const) {
+      const frame = rects.get(id);
+      if (!frame || (axis === 'x' ? frame.w <= w : frame.h <= h)) continue;
+      const edge = axis === 'x' ? frame.x + w : frame.y + h;
+      const end = axis === 'x' ? frame.x + frame.w : frame.y + frame.h;
+      const isInTheWay = ([other, rect]: readonly [string, Rect]) =>
+        other !== id && rect[axis] >= edge && areClose(frame, rect, PADDING);
+      const first = [...rects].filter(isInTheWay);
+      if (first.length === 0) continue;
+      const by = snapUp(Math.max(...first.map(([, rect]) => end + PADDING - rect[axis])));
+      const queue = first.map(([other]) => other);
+      const moved = new Set(queue);
+      for (const other of queue) {
+        const rect = rects.get(other);
+        if (!rect) continue;
+        const now = { ...rect, [axis]: rect[axis] + by };
+        rects.set(other, now);
+        for (const [next, there] of rects) {
+          if (next === id || moved.has(next) || there[axis] < rect[axis]) continue;
+          if (!areClose(now, there, PADDING)) continue;
+          moved.add(next);
+          queue.push(next);
+        }
+      }
+    }
+  }
+  return rects;
+}
+
+/**
  * One row after the other. A box with a stored place keeps the gap it would
  * have in its row, so that moving one box leaves the others where they are.
  */
@@ -231,10 +289,10 @@ function inRows(items: readonly Item[], start: Point, width: number): ReadonlyMa
     found.set(id, rect);
     fixed.push(rect);
   }
-  const columns = Math.max(
-    FEWEST_COLUMNS,
-    Math.ceil(Math.max(width, Math.sqrt(area * PROPORTION)) / COLUMN),
-  );
+  const natural = Math.max(FEWEST_COLUMNS, Math.ceil(Math.sqrt(area * PROPORTION) / COLUMN));
+  // A narrow frame has fewer; in a wider one the boxes stay where they are.
+  const fitting = Math.max(1, Math.floor((width + COLUMN_GAP) / COLUMN));
+  const columns = width > 0 ? Math.min(natural, fitting) : natural;
   const rows = createRows(start, columns * COLUMN);
 
   const late: Item[] = [];
@@ -332,7 +390,10 @@ function freePoint(
       point.x >= corner.x &&
       point.y >= corner.y &&
       !taken.has(name) &&
-      !boxes.some((box) => areClose(junctionRect(point), box, GRID));
+      // The name stands to the right of the point.
+      !boxes.some((box) =>
+        areClose({ x: point.x - GRID, y: point.y - GRID, ...JUNCTION_CELL }, box, 0),
+      );
     if (isFree) taken.add(name);
     return isFree;
   };
@@ -341,8 +402,8 @@ function freePoint(
   for (let distance = 0; distance < MOST_RINGS; distance++) {
     for (const [right, down] of ring(distance)) {
       const point = {
-        x: (column + right) * JUNCTION_CELL.w + JUNCTION_CELL.w / 2,
-        y: (row + down) * JUNCTION_CELL.h + JUNCTION_CELL.h / 2,
+        x: (column + right) * JUNCTION_CELL.w + 2 * GRID,
+        y: (row + down) * JUNCTION_CELL.h + 2 * GRID,
       };
       if (take(point)) return point;
     }
