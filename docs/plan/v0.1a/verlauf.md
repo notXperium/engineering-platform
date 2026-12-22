@@ -207,3 +207,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 17:07 AP7b: Runde 2 gemeldet (`a0fc48f`; Mac ohne Rechner); holt den Stufen-Zweig mit AP8, dann der volle Lauf auf dem neuen Stand
 - 22.12. 17:11 Verbrauch bei GitHub: 302 Läufe, 70,07 US-Dollar zu Privatpreisen, berechnet 0; Messwerte für AP8 eingetragen; vierte Zusammenfassung des Gesprächs vermerkt
 - 22.12. 17:22 Stufen-Zweig mit AP8 geprüft (`3d466d0`: 4.887 Tests sauber; an der Anwendung 217 von 219, der Messtest des Graphen scheitert bei Last 11 und läuft allein nach)
+- 22.12. 17:26 Messtest des Graphen allein auf dem Stufen-Zweig `3d466d0`: bestanden; Stufen-Zweig mit AP8 ganz geprüft
