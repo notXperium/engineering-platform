@@ -462,7 +462,6 @@ describeOn(['darwin'], 'real keys, which pass the menu bar of the system', () =>
       BrowserWindow.getAllWindows()[0]?.focus();
     });
     await countRuns();
-    await expect.poll(() => isOn('object.delete')).toBe(true);
   });
   afterAll(() => showcase.close());
 
@@ -475,6 +474,7 @@ describeOn(['darwin'], 'real keys, which pass the menu bar of the system', () =>
   });
 
   it('without Command work once as well', async () => {
+    await expect.poll(() => isOn('object.delete')).toBe(true);
     await button('Hide navigation').focus();
     type(f6);
     await expect.poll(zoneOfFocus).toBe('navigation');
