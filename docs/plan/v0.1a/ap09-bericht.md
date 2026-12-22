@@ -11,6 +11,7 @@
 ## Stand
 
 - 07:45 Zweig angelegt, Bericht begonnen, Pakete aufgenommen. Fünf Rückfragen zum Design an die Leitung. Als Nächstes: die Felder je Datentyp.
+- 08:05 Felder je Datentyp mit ihren Tests (`packages/ui/src/fields`). Als Nächstes: die Tabelle.
 
 ## Abnahmepunkte
 
