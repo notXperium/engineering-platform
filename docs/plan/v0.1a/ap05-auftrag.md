@@ -171,3 +171,19 @@ Stand: 22.12.2026. Zwei Dinge kommen in dieser Runde zusammen: der rote Lauf unt
 - **Texte:** Die Schlüssel `error.store.*` legt AP4 an. Liste sie im Bericht in einer Tabelle auf (Schlüssel, Angaben), wie AP2 und AP3 es getan haben.
 - **Bericht.** Kopfzeile „Runde 1“, neuer geprüfter Commit; oben ein Abschnitt „Runde 1“ mit einer Zeile je Befund (was geändert, welcher Test es belegt), dazu die Ursache der beiden Fehler unter Windows mit Beleg; Abschnitte 4, 6 und 9 nachführen.
 - **Fertig** bist du, wenn `pnpm check` und `pnpm test` sauber sind, der volle Lauf auf deinem allerletzten Commit auf Linux, Mac und Windows grün ist (und der Lauf davor auf demselben Stand der Tests ebenfalls), und dein Zweig `origin/stufe-v0.1a` enthält. Abschlussmeldung: höchstens 12 Zeilen, mit dem letzten Commit und den Nummern der zwei grünen Läufe.
+
+## Korrektur, Runde 2
+
+Stand: 22.12.2026, nach der Nachprüfung (`docs/plan/v0.1a/ap05-pruefung.md`, Nachtrag „Nachprüfung AP5 Speicher, Runde 1“; Urteil „bestanden mit Auflagen“). Alle neun Befunde aus Runde 0 sind geschlossen. Drei neue Befunde werden vor dem Zusammenführen behoben, weil zwei davon im schlimmsten Fall Daten kosten. Diese Runde läuft zusammen mit dem Holen des Stufen-Zweigs (AP4), mit einem gemeinsamen vollen Lauf am Ende.
+
+**Regeln:** Jede Behebung beginnt mit einem Test, der die Lücke zeigt und vorher scheitert. Je Befund die kleinste Änderung.
+
+| Befund | Verlangt |
+| --- | --- |
+| N1 | Vierter Fall „erst Absturz, dann Stromausfall“: Stürzt die Anwendung beim Anlegen zwischen dem Umbenennen des Projektordners und dem Zwingen von `projects/` ab und fällt später der Strom aus, darf kein Projekt verschwinden, in dem schon gearbeitet wurde. Behebung nach dem Grundsatz „Was eine abgestürzte Anwendung hinterlassen hat, gilt als noch nicht auf der Platte; wer darauf aufbaut, zwingt es zuerst“: beim Öffnen `projects/` zwingen (und, wo nötig, den Namen des Datenverzeichnisses beim ersten Start). Der Test in `interruption.test.ts`, der diesen Fall heute überspringt (`if (!again.ok) continue`), prüft ihn danach. Prüfe mit der Probe des Prüf-Agenten: Abbruch nach dem Umbenennen, dann öffnen, schreiben, Kopie, schließen, Stromausfall; das Projekt steht in jedem Zustand in der Liste, mit seinen Dateien. Miss, was das Zwingen beim Öffnen kostet (Öffnen bleibt unter 1 s) |
+| N2 | Die Sperre gilt nur dann wegen des Hochfahrens als verwaist, wenn beide Seiten ein Hochfahren nennen und es verschieden ist. Nennt nur eine Seite eines, entscheidet weiter die Frage nach dem Prozess. Tests für beide Mischfälle mit laufendem Prozess (Ergebnis `project-in-use`) und ein Test für „die Prozesstabelle ist ausgeblendet“ |
+| N3 | Die gelockerte Erwartung in `lock.test.ts` (`tell the start of this process like the process itself`: 60 s nach unten statt 10 s) entweder zurück auf 10 s oder im Bericht unter „Geänderte Tests“ mit Grund nennen. Der Satz „keine Erwartung wurde geändert“ im Bericht wird berichtigt |
+
+Nicht in dieser Runde: N4 (`cause` nie weiterreichen) baut AP6b. Die Angabe der Zielversion bei `migration-failed` baut ebenfalls AP6b.
+
+**Bericht und Abschluss:** oben ein Abschnitt „Runde 2“ mit einer Zeile je Befund; in Abschnitt 6 den Grundsatz und den vierten Fall für `06-speicher.md`, Abschnitt 4, ergänzen. Fertig bist du, wenn `pnpm check` und `pnpm test` sauber sind, dein Zweig `origin/stufe-v0.1a` mit AP4 enthält und der volle Lauf auf deinem allerletzten Commit auf Linux, Mac und Windows grün ist. Abschlussmeldung: höchstens 10 Zeilen, mit dem letzten Commit und der Nummer des Laufs.
