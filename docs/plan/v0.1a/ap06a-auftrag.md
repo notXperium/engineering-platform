@@ -7,7 +7,7 @@
 | Basis | Zweig `stufe-v0.1a`, mit dem zusammengeführten AP3 (`766c753`). Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1a/ap06a-bericht.md` in deinem Zweig |
-| Runde | 0 (erster Auftrag) |
+| Runde | 1 (Korrektur nach der Prüfung, siehe Abschnitt „Korrektur, Runde 1“ am Ende) |
 
 ## 1. Ziel
 
@@ -126,3 +126,40 @@ Keine.
 ## 10. Fertig
 
 Wie in deiner Agenten-Datei beschrieben. Deine Abschlussmeldung: höchstens 15 Zeilen.
+
+## Korrektur, Runde 1
+
+Stand: 22.12.2026, nach dem Prüfbericht `docs/plan/v0.1a/ap06a-pruefung.md` (Urteil „bestanden mit Auflagen“). Die Architektur ist eingehalten, A1 bis A3 sind erfüllt, der volle Lauf auf `9418383` ist auf Linux, Mac und Windows grün. Der Pull Request trägt jetzt die Etiketten `voll` und `regeln`.
+
+**Zuerst:** Führe `origin/stufe-v0.1a` in deinen Zweig zusammen (`git merge`, kein `rebase`). Dort haben sich nur Dokumente geändert, darunter `docs/architecture/02-befehle.md`, Abschnitt 8: Deine festgelegten Formen stehen jetzt dort, dazu fünf Ergänzungen des Protokolls und zwei neue Regeln (7 und 8). Lies diesen Abschnitt und den Prüfbericht ganz.
+
+**Regeln für diese Runde:** Jede Behebung beginnt mit einem Test, der die Lücke zeigt und vorher scheitert. Je Befund die kleinste Änderung. Die Nummern sind die des Prüfberichts.
+
+| Befund | Stufe | Verlangt |
+| --- | --- | --- |
+| 1 | muss | Neue Regel in `.dependency-cruiser.mjs`: `protocol` nutzt von `core/engine` nur Typen, nach dem Muster von `extension-api-uses-only-types-of-react`, mit einem Fall in `tools/checks/imports.test.ts`, der scheitert. Das ist eine geschützte Datei; die Leitung erlaubt genau diese eine Regel und ihren Test (Etikett `regeln`). Nichts wird gelockert. AP4 ändert dieselben zwei Dateien an anderer Stelle (zwei Regeln zu `extension-api`); halte deine Änderung so klein, dass sie sich leicht zusammenführen lässt |
+| 2 | sollte, wird behoben | Der Test zur Reihenfolge belegt sie wirklich: Antworten und Ereignisse werden in der Folge mitgeschrieben, in der sie ankommen. Die Gegenprobe des Prüf-Agenten (Ereignisse erst nach der Antwort) muss danach scheitern. Die Reihenfolge ist jetzt Regel 7 in `02-befehle.md`, Abschnitt 8 |
+| 3 | sollte, wird behoben | `call` lehnt nie ab, auch nicht, wenn das Senden wirft: Fehler als Wert, der Eintrag des wartenden Aufrufs wird entfernt; Test mit der Probe des Prüf-Agenten |
+| 4 | sollte, wird behoben | Wirft ein Zuhörer, bekommen die übrigen Zuhörer das Ereignis trotzdem, und nichts entweicht in den Kanal; der Fehler wird gemeldet (über `onUnreadable` oder einen eigenen Melder; entscheide und nenne es im Bericht) |
+| 5 | sollte, wird behoben | Die Hülle wird wie ihr Inhalt auf reines JSON geprüft (keine geerbten Felder) |
+| 6 | sollte, wird behoben, wenn klein | Die Aufzählungen in `forms.ts` (`Origin`, Fehlerkennungen, `severity`, die Arten von `Change`) sind so an die Typen aus `core` gebunden, dass ein neuer Wert dort das Übersetzen scheitern lässt. Geht das für eine davon nicht klein, nenne im Bericht, welche und warum |
+| 7 | sollte, wird behoben | Die Dauer ohne Rohdaten im Bericht streichen oder das Skript in den Zweig legen |
+| 8 | sollte, wird behoben | Die drei alten Fälle ohne Nachfolger kommen als Tests zurück: Anfrage ohne `params`, Fehlschlag ohne `error`, Ereignis ohne `topic` |
+
+### Zusätzlich, von der Leitung: das Protokoll wird um fünf Stellen ergänzt
+
+Maßgeblich ist `docs/architecture/02-befehle.md`, Abschnitt 8, Stand 22.12.2026. Baue Typen, Prüfregeln und Tests dazu, und führe den Ersatz-Dienst nach:
+
+1. `snapshot` trägt `undo` und `redo` in der Form aus `session.changed`.
+2. `session.reloaded` trägt freiwillig `skipped: [{ label }]`.
+3. `projects.open` liefert freiwillig `backupProblem: { code, message }`; ist das Projekt schon offen, gibt der Dienst dieselbe Sitzung heraus (deine Entscheidung 2, jetzt im Dokument).
+4. `projects.create` verlangt `phases: [{ id, title }]`, wie `viewTitle`; der Ersatz-Dienst nimmt die Namen nicht mehr aus dem Beispielprojekt.
+5. Neuer Aufruf `projects.reveal { projectId, file? }`, ohne Ergebnis. Der Ersatz-Dienst merkt sich nur, was verlangt wurde, damit ein Test es prüfen kann.
+
+Dazu, als Hilfe für AP7 bis AP11 (Hinweis des Prüf-Agenten): Der Ersatz-Dienst kann auf Wunsch eines Tests eine Antwort verzögern und einen Aufruf gezielt scheitern lassen, damit sich Wartezustände und Fehlermeldungen der Oberfläche prüfen lassen. Halte das klein: eine Angabe beim Anlegen oder eine Funktion am Ersatz-Dienst, mit je einem Test.
+
+### Bericht und Abschluss
+
+- Kopfzeile „Runde 1“, neuer geprüfter Commit; oben ein Abschnitt „Runde 1“ mit einer Zeile je Befund und je Ergänzung; Abschnitte 4, 6 und 9 nachführen (auch der Hinweis für AP6b zu `lastOpened`: eine ungültige Zeit aus `local/state.json` lässt AP6b weg, sonst scheitert die Projektliste in der Oberfläche).
+- Die neuen Schlüssel für Texte, die AP4 anlegt, als vollständige Liste im Bericht (die vier aus Runde 0 und was in dieser Runde dazukommt).
+- Fertig bist du, wenn `pnpm check`, `pnpm test` und `pnpm test:app` sauber sind, der volle Lauf auf deinem allerletzten Commit auf Linux, Mac und Windows grün ist und dein Zweig `origin/stufe-v0.1a` enthält. Abschlussmeldung: höchstens 12 Zeilen, mit dem letzten Commit.

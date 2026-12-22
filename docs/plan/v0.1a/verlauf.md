@@ -80,3 +80,16 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 03:01 AP6a: Eingangskontrolle bestanden (2.313 Tests; `pnpm test` 68,9 s mit zwei Bau-Agenten daneben). Etikett `voll`, Prüf-Agent gestartet
 - 22.12. 03:01 AP4 fertig gemeldet (`82cf1f0`; Bau-Agent 400.800 Tokens, 27,2 Minuten)
 - 22.12. 03:05 AP4: Eingangskontrolle bestanden (1.210 Tests; `pnpm test` 128,6 s unter Last). Etikett `voll`, Prüf-Agent gestartet. Besetzung: höchstens drei Bau-Agenten zugleich (Zeichen 2, Testlauf mehr als doppelt so lang)
+- 22.12. 03:14 AP6a: Prüfbericht da, „bestanden mit Auflagen“ (1 „muss“ in einer geschützten Datei, 7 „sollte“; Prüf-Agent 247.199 Tokens, 13,9 Minuten); voller Lauf auf `9418383` grün
+- 22.12. 03:16 Rechner der Sitzung neu gestartet; Dateien erhalten, zwei Agenten von selbst fortgesetzt
+- 22.12. 03:18 AP6a: Protokoll in `02-befehle.md` ergänzt (L-20), Korrektur-Auftrag Runde 1, Etikett `regeln`, Bau-Agent fortgesetzt
+- 22.12. 03:21 AP4: Prüfbericht da, „bestanden mit Auflagen“ (1 „muss“: fehlender Test, 4 „sollte“; Prüf-Agent 298.045 Tokens, 16,5 Minuten); voller Lauf auf `82cf1f0` grün
+- 22.12. 03:24 AP4: Korrektur-Auftrag Runde 1 (mit Texten zu Speicher und Protokoll, Vorgabenamen, Phasen; L-21), Bau-Agent fortgesetzt
+- 22.12. 03:32 AP7 in zwei Aufträge geschnitten (L-22); Entwurf `ap07a-auftrag.md`; Architektur: Kanal für die Schale, `window.json`; `eslint-plugin-react-hooks` in `07-pakete.md`
+- 22.12. 03:32 AP5: Runde 1 fertig gemeldet (`efb1b80`; Bau-Agent insgesamt 761.643 Tokens); Eingangskontrolle gestartet
+- 22.12. 03:36 AP5: Eingangskontrolle Runde 1 bestanden (1.245 Tests; `pnpm test` 132,1 s mit zwei Bau-Agenten daneben); zwei volle Läufe grün; Prüf-Agent für die Nachprüfung fortgesetzt
+- 22.12. 03:47 AP4: Runde 1 fertig gemeldet (`e4606ac`; Bau-Agent insgesamt 471.091 Tokens)
+- 22.12. 03:50 AP6a: Runde 1 fertig gemeldet (`cc3c600`; Bau-Agent insgesamt 447.789 Tokens)
+- 22.12. 03:52 AP4: Eingangskontrolle Runde 1 bestanden (1.255 Tests; `pnpm test` 82,9 s); eigene Gegenprobe zu Befund 1 schlägt an; Prüf-Agent für die Nachprüfung fortgesetzt. AP6a: Eingangskontrolle gestartet
+- 22.12. 03:57 AP6a: Eingangskontrolle Runde 1 bestanden (2.556 Tests; `pnpm test` 174,2 s neben drei Prüf-Agenten); eigene Gegenprobe zur neuen Importregel schlägt an; Prüf-Agent für die Nachprüfung fortgesetzt
+- 22.12. 03:59 AP4: Nachprüfung bestanden (zwei neue „sollte“ gehen an AP6b und AP7a)
