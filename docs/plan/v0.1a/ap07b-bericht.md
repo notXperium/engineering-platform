@@ -3,8 +3,8 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/07b-projekte` |
-| Geprüfter Commit | `b265809` (danach nur noch dieser Bericht) |
-| Basis | `stufe-v0.1a` bei `7de0494`; für Runde 1 `stufe-v0.1a` bei `0bc5884` hereingeholt (nur Dokumente) |
+| Geprüfter Commit | `8a70f59` (danach nur noch dieser Bericht) |
+| Basis | `stufe-v0.1a` bei `7de0494`; für Runde 1 `stufe-v0.1a` bei `0bc5884` (nur Dokumente) und bei `422f581` (mit AP10) hereingeholt, ohne Konflikt |
 | Runde | 1 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
 
@@ -26,6 +26,11 @@ Anlass: der Prüfbericht `ap07b-pruefung.md`. Alle verlangten Befunde sind behob
 | S5 b | `connect` wartet, bis der Hauptprozess fertig geladen hat. Keine Erwartung geändert | ohne eigenen Test: Der Wettlauf trifft nur wenige Starts. `service.test.ts` läuft damit grün |
 | S5 c | Stimmte: `activate` rief bei einem Fehler `stop`, also `app.exit(2)` ohne Schreiben. Jetzt wird der Fehler nur protokolliert, das leere Fenster entfernt, und der nächste Klick öffnet neu | `show-window.test.ts`: „or it is opened, and the application goes on even if that fails“. Die Verdrahtung in `index.ts` hat keinen Test |
 | S6 | „A damaged line is valid again and part of the project. Earlier steps can’t be undone. Review lists the lines that are still damaged.“ | `packages/texts/src/projects.test.ts`, `projects.test.tsx` |
+
+**Mit AP10 dazugekommen** (Nachricht der Leitung):
+
+- Punkt 7 im Graph: `e2e/projects.test.ts`, „has neither the layer nor the objects of a hidden module, until it is back“. War ohne Änderung grün.
+- Der Titel eines Kastens oder einer Linie (`graph/name-field.tsx`) und der Name einer Graph-Ansicht (`graph/graph-header.tsx`) tragen jetzt `data-refused-input`, je eine Zeile. Tests ebenda: „keeps the project open if the title of a box is refused…“, „does the same for the name of a view“; beide scheiterten vorher. Wer einen abgelehnten Titel im Kasten stehen lässt und das Feld noch einmal verlässt, gibt ihn auf; so hat AP10 es gebaut.
 
 **Regel zum zweiten Versuch (M1).** Sagt das Fenster „nicht bereit“, bleibt die Anwendung offen, und der Nutzer sieht den Grund. Sagt es innerhalb von 10 Sekunden noch einmal „nicht bereit“, lässt der Hauptprozess trotzdem schreiben:
 
@@ -52,7 +57,7 @@ Kürzel der Testdateien: **UI** `packages/ui/src/projects/projects.test.tsx` (js
 | 2 | Anlegen und öffnen aus der Oberfläche | UI: Gruppe „creating a project“; ECHT: „a project is created, closed, found again…“ | erfüllt |
 | 5 | Gegen den echten Dienst | ECHT, alle fünf Tests | erfüllt |
 | 6 | Diagnosedatei ohne Inhalt, außer angekreuzt | ECHT: „the diagnostics file has no content of the project unless the box is ticked“; UI: Gruppe „the diagnostics file“ | erfüllt |
-| 7 | Ausgeblendetes Modul fehlt und kommt wieder | UI: „hide a module and bring everything back“; SF: „hide a module everywhere and bring it back“; ECHT: erster Test | erfüllt für Navigation, Reiter, Tabellen. Graph und Suche gibt es in diesem Stand noch nicht; beide lesen dieselbe Stelle (AP7a) |
+| 7 | Ausgeblendetes Modul fehlt und kommt wieder | UI: „hide a module and bring everything back“; SF: „hide a module everywhere and bring it back“; ECHT: erster Test | erfüllt für Navigation, Reiter, Tabellen und Graph (Runde 1). Die Suche kommt mit AP11 |
 | 8 | Sicherungskopie anbieten, Projekt entfernen | UI: Gruppen „a backup“, „removing a project“; ECHT: „a project that does not open gets its backup back, and can go to the trash“ | erfüllt |
 | P9 | Bilder hell und dunkel, Maße | SF: 23 Bilder in `apps/desktop/dist/pictures/` (`projects-…`, `project-settings-…`, `settings-…`) | erfüllt |
 | P10 | Der ganze Weg an der gebauten Anwendung | ECHT: erster Test, mit eigenem Datenordner und zwei Neustarts | erfüllt |
@@ -66,7 +71,23 @@ Kürzel der Testdateien: **UI** `packages/ui/src/projects/projects.test.tsx` (js
 
 ## 3. Prüfbefehle
 
-ERGEBNISSE1
+**Runde 1,** `pnpm test:app` und `pnpm check` auf `8a70f59`, die übrigen auf `ae8d774` (dazwischen nur eine Zeile in `projects-service.test.ts`). Last um 9 bei 4 Kernen.
+
+    $ pnpm check                    (alle acht Schritte ok)
+
+    $ pnpm test
+     Test Files  140 passed (140)
+          Tests  4744 passed (4744)
+    passed: 52, failed: 0
+
+    $ pnpm app:build                (ohne Fehler)
+    $ pnpm app:self-test            SELF-TEST-OK electron=45.8.2 platform=linux arch=x64 picture=yes
+
+    $ pnpm test:app
+     Test Files  16 passed (16)
+          Tests  190 passed (190)
+
+`pnpm test:app` war auf `ae8d774` einmal rot, mit einem Fehler in meinem Test zur Diagnosedatei: Er drückte `F10`, während der Dialog davor noch ausblendete; solange erreicht keine Taste das Fenster. Er wartet jetzt darauf; danach fünfmal grün mit acht rechnenden Prozessen daneben.
 
 **Runde 0,** ausgeführt auf Commit `812a239`. Auf dem Rechner arbeiteten andere Agenten mit (Last um 10 bei 4 Kernen).
 
@@ -190,4 +211,7 @@ Nur am Schaufenster und in jsdom geprüft: alle Bilder und Maße, die Einstellun
 - 12:01 `4818446` Name der Anwendung aus den Tests; Tests am Schaufenster zu Punkt 12. Lauf auf allen drei Systemen grün.
 - 12:13 `812a239` eigene Tests unabhängig von der Last.
 - 12:45 alle Prüfungen auf `812a239` sauber, Wettlauf in `service.test.ts` eingegrenzt. Als Nächstes: Prüfung durch einen anderen Agenten.
-- 13:55 `b265809` Runde 1: alle Befunde, jeder zuerst mit seinem Test. Als Nächstes: Nachprüfung.
+- 13:50 `b265809` Runde 1: alle Befunde, jeder zuerst mit seinem Test; alle Prüfungen sauber (4599 und 95 Tests).
+- 13:58 `a3ec58d` Stufen-Zweig mit AP10 geholt.
+- 14:00 `ae8d774` Graph: Punkt 7 und abgelehnte Titel.
+- 14:16 `8a70f59` Test zur Diagnosedatei berichtigt; alle Prüfungen sauber. Als Nächstes: Nachprüfung.
