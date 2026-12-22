@@ -170,3 +170,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 11:03 AP10: Eingangskontrolle bestanden (4.389 Tests, 123 an der Anwendung); Bilder mit dem Muster verglichen; Prüf-Agent gestartet
 - 22.12. 11:03 AP10: Prüf-Agent gestartet
 - 22.12. 11:04 AP9: Runde 1 fertig gemeldet (`200321c`; Bau-Agent insgesamt 872.177 Tokens); Mac-Auftrag ohne Rechner, von der Leitung neu gestartet; Eingangskontrolle gestartet
+- 22.12. 11:13 AP9: Eingangskontrolle Runde 1 bestanden (4.515 Tests, 76 an der Anwendung); Nachprüfung angefordert
