@@ -98,7 +98,7 @@ describe.each(directions)('$name', ({ cases, wrap, check, refusal }) => {
     const message = wrap(cases.valid[0]);
     // Without a kind, or without "ok", nobody can say what else is missing.
     for (const field of Object.keys(message).filter((name) => name !== 'kind' && name !== 'ok')) {
-      const { [field]: _, ...rest } = message;
+      const rest = Object.fromEntries(Object.entries(message).filter(([name]) => name !== field));
       expect(check(rest)).toMatchObject({
         ok: false,
         error: { ...(refusal.error as object), issues: [{ path: field, code: 'missing' }] },
