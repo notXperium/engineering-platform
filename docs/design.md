@@ -26,13 +26,17 @@ Regeln für den Umgang:
 
 ## Änderungen seit der Design-Runde
 
-Kein benannter Wert ist geändert. Die ersten beiden Zeilen ändern nur, womit gebaut wird und wie eine Regel zu lesen ist; die dritte ergänzt einen Dialog, den der Nutzer freigegeben hat:
+Kein benannter Wert ist geändert. Die Zeilen ändern, womit gebaut wird, stellen Regeln klar, ergänzen einen Dialog, den der Nutzer freigegeben hat, und füllen Kleinigkeiten, die das Design offen ließ (Entscheidung Nr. 87: Solche entscheidet die leitende Sitzung und meldet sie):
 
 | Datum | Stelle | Änderung | Grund |
 | --- | --- | --- | --- |
 | 22.12.2026 | 8.16 und „Hinweise für den Bau“, Zeile 13 | Der Rollbalken ist ein eigener kleiner Baustein, nicht Radix `ScrollArea`. Aussehen und Verhalten bleiben wie in 8.16. Ebenso: die Auswahl (8.4) aus Popover und Liste statt Radix `Select`; der Dialog (8.12) mit eigener Abdunklung; Menü und Popover ohne die Sperre des Rollens von Radix | Diese Bausteine von Radix setzen zur Laufzeit einen `<style>`-Block ins Dokument. Die Inhaltsrichtlinie des Fensters sperrt das, und sie wird nicht gelockert (Entscheidung L-23 der leitenden Sitzung, AP7a) |
 | 22.12.2026 | 14.3, Regel 3 | Klargestellt: Ein Kürzel mit einem Buchstaben gilt für die Taste mit dieser Aufschrift in der Tastaturbelegung des Nutzers. Undo liegt auf einer deutschen Tastatur also auf der Taste Z. Nur wo die Belegung keine lateinischen Buchstaben hat, gilt die Lage der Taste. Ziffern gelten nach der Lage: `⇧1` ist die Taste 1 der oberen Reihe, auch wenn sie mit `⇧` ein anderes Zeichen gibt | Nach der Lage der Taste gelesen läge Undo auf einer deutschen Tastatur auf der Taste Y. Das widerspräche 14.5 und der Anzeige im Menü (Entscheidung L-25, AP7a) |
 | 22.12.2026 | 15.3 | Neue Zeile „Schließen oder Beenden, während das Schreiben scheitert“: eine Rückfrage nach dem Muster der vorhandenen Rückfragen (8.12), mit dem Titel „Close without saving?“, einem Satz und den Schaltflächen „Cancel“ und „Close without saving“ (rot). Neu sind nur die Texte | Die Architektur verlangt vor dem Schließen eine Rückfrage, wenn das Speichern scheitert; das Design hatte dafür keinen Dialog. Vom Nutzer am 22.12.2026 freigegeben (Entscheidung Nr. 88) |
+| 22.12.2026 | 10.8 und 14.4 | Ergänzt, weil kein Weg per Tastatur genannt war: Umhängen im Strukturbaum mit `⌘X` (aufnehmen), Pfeiltasten (Ziel wählen), `⌘V` (einsetzen), `Esc` (abbrechen); die Zeilen sehen dabei aus wie beim Ziehen. Nichts geht in die Zwischenablage des Systems | 7.9, Regel 15, verlangt für jede Aktion einen Weg per Tastatur (Entscheidung L-33, AP9) |
+| 22.12.2026 | 10.3 und 14.4 | Ergänzt: Mit `↑` gelangt man aus der ersten Zeile in den Kopf der Tabelle; dort sortiert `↵`, `⇧←` und `⇧→` ändern die Breite der Spalte; die Reihenfolge ändert man im Popover „Columns“ am Ziehgriff mit `↑` und `↓` | wie oben (L-33) |
+| 22.12.2026 | 10.1 und 7.9 | Ergänzt: „Find in view“ in der Tabelle ist eine Lupe rechts in der Kopfzeile; sie öffnet dort das Suchfeld aus dem Muster. Es zeigt nur Zeilen, deren sichtbare Spalten den Text enthalten; `Esc` leert und schließt; die Suche gehört nicht zur gespeicherten Ansicht | Das Muster hatte nur den Platzhalter „Find in this table“, keinen Ort und kein Verhalten (L-33) |
+| 22.12.2026 | 11.4 und 4.3 | Reihenfolge des Baus: Das Feld „Markdown“ ist zuerst ein gewöhnliches mehrzeiliges Feld (AP9); der Editor mit zurückgenommenen Zeichen kommt mit dem Inspector (AP8) an dieselbe Stelle. Am Ende der Stufe gilt 11.4 unverändert | Der Editor braucht ein eigenes Paket und eine Prüfung gegen die Inhaltsrichtlinie; das gehört zum Inspector (L-33) |
 
 ## 1. Leitlinie
 
