@@ -988,6 +988,7 @@ describe('the links (11.5)', () => {
     await execute(app, 'project.setModules', { hidden: ['requirements'] });
     expect(heads()).toEqual(['- Properties', '- Links 4', '- Notes 1']);
     expect(linkRows(group('Satisfies'))).toEqual(['1 hidden']);
+    expect(within(group('Satisfies')).queryByRole('button')).toBeNull();
     expect(document.body.textContent).not.toContain('Outer dimensions');
     go('EL-001');
     expect(linkRows(group('Satisfies'))).toEqual(['3 hidden']);

@@ -900,13 +900,13 @@ describe('a cell', () => {
     const { app, user } = await start({ files });
     expect(cell('EL-002', 'Quantity').querySelector('.field-raw--faulty')?.textContent).toBe('two');
     await user.dblClick(cell('EL-002', 'Quantity'));
-    expect(screen.getByText('This value is not a whole number.')).toBeTruthy();
+    expect(within(grid()).getByText('This value is not a whole number.')).toBeTruthy();
     await user.keyboard('2{Enter}');
     await waitFor(() => {
       expect(propsOf(byKey(app, 'EL-002'))['quantity']).toBe(2);
     });
     await user.dblClick(cell('EL-003', 'Quantity'));
-    await user.click(button('Clear'));
+    await user.click(within(grid()).getByRole('button', { name: 'Clear' }));
     await waitFor(() => {
       expect(propsOf(byKey(app, 'EL-003'))['quantity']).toBeUndefined();
     });

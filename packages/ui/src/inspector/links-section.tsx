@@ -48,6 +48,7 @@ function useLinkCount({ id }: ModelObject): (side: LinkSide) => number {
 }
 
 function LinkGroup({ object, side }: { readonly object: ModelObject; readonly side: LinkSide }) {
+  const { isModuleVisible } = useVisibleModel();
   const [showAll, setShowAll] = useState(false);
   const show = () => {
     setShowAll(true);
@@ -57,7 +58,10 @@ function LinkGroup({ object, side }: { readonly object: ModelObject; readonly si
     <div className="link-group" role="group" aria-label={reading}>
       <div className="link-group__head">
         {reading}
-        <AddLink object={object.id} type={object.type} side={side} onAdded={show} />
+        {/* What a hidden module links can only be counted (muster/05-inspector.html). */}
+        {isModuleVisible(side.relation.module) && (
+          <AddLink object={object.id} type={object.type} side={side} onAdded={show} />
+        )}
       </div>
       <LinkRows object={object.id} side={side} showAll={showAll} onShowAll={show} />
     </div>
