@@ -235,7 +235,7 @@ Die Fragen 1 bis 3 der Runde 0 („Part of“, Vorschläge, Undo) sind entschied
 - 12:02 `1888093` Tests in jsdom, am Schaufenster und mit echtem Neustart.
 - 12:19 `d3d5d4a` voller Lauf am Schaufenster sauber (90 Tests), Bilder angesehen.
 - 12:26 voller Testlauf sauber, Gegenproben, Bericht vollständig.
-- 13:35 `39d643b` Runde 1, alles ohne AP10 und AP7b.
-- 14:05 `6ebedc4`, `3d6710e` AP10 hereingeholt, Punkte „Nach AP10“.
-- 14:38 `6db14c1` Befund von AP11 zu `⇥`; `1e8b901` Höhe eines Felds mit Etiketten hing am Zeiger, aufgefallen im Lauf bei GitHub.
+- 13:30 `39d643b` Runde 1, alles ohne AP10 und AP7b.
+- 14:04 `6ebedc4`, 14:25 `3d6710e` AP10 hereingeholt, Punkte „Nach AP10“.
+- 14:37 `6db14c1` Befund von AP11 zu `⇥`; 14:52 `1e8b901` Höhe eines Felds mit Etiketten hing am Zeiger, aufgefallen im Lauf bei GitHub.
 - 15:37 `ff84634` AP7b hereingeholt, Punkte „Nach AP7b“; danach der volle Durchlauf.
