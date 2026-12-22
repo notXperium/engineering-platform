@@ -26,3 +26,4 @@ Dauer eines vollen `pnpm test` auf dem Prüfstand, allein und in einer Besetzung
 | 22.12. | `b8d8d9b` (883 Tests, AP3) | ein Bau-Agent (AP5, `xhigh`) arbeitete daneben | 55,0 s |
 | 22.12. | `13a6f91` (832 Tests, AP5) | ein Prüf-Agent (AP3) arbeitete daneben | 60,4 s |
 | 22.12. | `766c753` (913 Tests, Stufen-Zweig) | ein Bau-Agent (AP5, `xhigh`) arbeitete daneben | 52,5 s |
+| 22.12. | `9418383` (2.313 Tests, AP6a) | zwei Bau-Agenten (AP4, AP5) arbeiteten daneben | 68,9 s |
