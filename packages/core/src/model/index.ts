@@ -1,5 +1,6 @@
 // Schema description, graph, reading functions, deterministic notation (AP2).
 // May run in the user interface: it only reads.
+export { boxOf } from './boxes.ts';
 export { FORMAT_VERSION } from './format-version.ts';
 export type { Finding, TextRef } from './finding.ts';
 export {
@@ -64,6 +65,7 @@ export {
   type ModelObject,
   type Project,
 } from './record.ts';
+export { evaluateRules, type RuleDef } from './rules.ts';
 export {
   allowsType,
   composeSchema,
@@ -83,6 +85,7 @@ export {
   type TypeDef,
 } from './schema.ts';
 export { referencesTo, type Reference } from './references.ts';
+export { z } from './values.ts';
 export {
   fieldOf,
   linkViolations,
