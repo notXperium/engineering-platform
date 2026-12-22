@@ -22,6 +22,7 @@ Alle vorgeschlagenen Bausteine sind brauchbar. Zwei brauchen einen Ausweg (STEP-
 | Oberfläche | `react`, `react-dom` | 19.3.1 | 14.10.2026 | MIT | ok |
 | Oberfläche | `vite` | 8.4.4 | 15.12.2026 | MIT | ok |
 | Graph-Editor | `@xyflow/react` | 13.1.0 | 10.12.2026 | MIT | ok |
+| Graph-Editor, mittelbar (Ergänzung mit AP10) | `react-compiler-runtime` | 1.0.0 | 07.10.2025 | MIT | ok. Abhängigkeit von `@xyflow/react`, aus dem Repository facebook/react. Das Paket bringt auf npm keine Lizenzdatei mit; der Text liegt deshalb unter `apps/desktop/resources/licences/` und kommt von dort in die Lizenzliste (in der npm-Registry geprüft am 22.12.2026) |
 | Automatische Anordnung | `elkjs` | 0.12.2 | 25.11.2026 | EPL-2.0 | ok mit Hinweis 3 |
 | Tabellen | `@tanstack/react-table` | 9.3.1 | 12.10.2026 | MIT | ok |
 | Tabellen | `@tanstack/react-virtual` | 3.15.4 | 18.12.2026 | MIT | ok |
@@ -33,6 +34,7 @@ Alle vorgeschlagenen Bausteine sind brauchbar. Zwei brauchen einen Ausweg (STEP-
 | Validierung | `zod` | 4.6.7 | 12.10.2026 | MIT | ok |
 | Diagnosedatei (Ergänzung vor AP6b) | `fflate` | 0.8.4 | 07.12.2026 | MIT | ok. Reines JavaScript ohne Abhängigkeiten und ohne Node; packt die Diagnosedatei als ZIP (`04-code-aufbau.md`, Abschnitt 8). In der npm-Registry geprüft am 22.12.2026. Sitzt im Einstieg des Dienstes in `apps/desktop` und wird `host` als Zugang übergeben; `host` selbst bindet kein npm-Paket ein |
 | Texteditor | CodeMirror 6 (`@codemirror/view` 6.44.3) | | 10.12.2026 | MIT | ok |
+| Texteditor (Ergänzung vor AP8) | `@codemirror/state` 6.7.6, `@codemirror/commands` 6.11.2, `@codemirror/language` 6.13.1, `@codemirror/lang-markdown` 6.5.3 | | 22.09. bis 28.11.2026 | MIT | ok. Dazu mittelbar `@lezer/markdown`, `@lezer/highlight`, `@lezer/common`, `style-mod`, `w3c-keyname`, `crelt` (alle MIT). In der npm-Registry geprüft am 22.12.2026. Der Editor sitzt hinter dem einen Baustein für Markdown in `packages/ui`; er darf zur Laufzeit keinen `<style>`-Block anlegen (Inhaltsrichtlinie), das prüft AP8 am Schaufenster |
 | Git | `dugite` | 3.3.4 | 14.12.2026 | MIT, Git selbst GPL-2.0 | ok mit Hinweis 5 |
 | GitHub | `@octokit/rest` | 22.0.1 | 31.10.2025 | MIT | ok mit Hinweis 6 |
 | GitHub-Anmeldung | `@octokit/auth-oauth-device` | 8.0.5 | 30.08.2026 | MIT | ok mit Hinweis 6 |

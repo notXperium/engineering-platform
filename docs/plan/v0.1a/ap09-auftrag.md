@@ -1,12 +1,10 @@
 # Auftrag AP9 Tabellen und Strukturbaum
 
-**Entwurf vom 22.12.2026.** Die Basis wird ergänzt, sobald AP7a zusammengeführt ist. Erst dann startet der Bau-Agent.
-
 | | |
 | --- | --- |
 | Stufe | v0.1a |
 | Zweig, den du anlegst | `ap/v0.1a/09-tabellen` |
-| Basis | Zweig `stufe-v0.1a`, mit dem zusammengeführten AP7a. Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
+| Basis | Zweig `stufe-v0.1a`, mit dem zusammengeführten AP7a (`10238e6`). Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1a/ap09-bericht.md` in deinem Zweig |
 | Runde | 0 (erster Auftrag) |
@@ -65,6 +63,12 @@ Geschützte Dateien fasst du nicht an. Brauchst du eine, hältst du an.
 
 Steht im Bericht von AP7a, Abschnitte 4 und 9: die Bausteine, `useGraph()`, `useVisibleModel()`, `useSelection()`, `useSession().execute(name, input, fields)` mit den Gründen je Feld in `atFields`, `useAction`, das Schaufenster (`openShowcase`, `showcase.picture`, `showcase.service`), `completeBrowser()` für Tests in jsdom. Tests, die Maße brauchen, gehören ans Schaufenster. Ein `<style>`-Block einer Bibliothek scheitert an der Inhaltsrichtlinie; `showcase.complaints` zeigt es.
 
+**Stand von AP7a beim Start (22.12.2026).** Das Paket ist zusammengeführt; drei Punkte aus seiner Nachprüfung werden gerade in einer zweiten Runde behoben und kommen in den Stufen-Zweig, während du baust. Die Leitung meldet sich dann, und du holst den Stufen-Zweig in deinen Zweig:
+
+- Der Wächter-Test `tools/checks/fixed-values.test.ts` schlägt bisher auch bei Erlaubtem an, etwa bei einer Zahl als Faktor (`width / 2`) oder bei `z-index: 0`. Triffst du das, ändere die geschützte Datei nicht und verbiege deinen Code nicht: Baue weiter, nenne die Stelle im Bericht unter „Stand“, und prüfe nach dem Holen des Stufen-Zweigs noch einmal. Feste Farben, Schriftgrößen und Längen bleiben verboten.
+- Tasten ohne Haupttaste (`⌫`, `F2`, `⇧1`): Welche Aktion eine solche Taste bekommt, entscheidet `packages/ui/src/window/reach.ts`. Bis die zweite Runde da ist, kennt es nur Textfelder und Dialoge. Melde Aktionen wie „Delete“ und „Rename“ ganz normal an; ob ein Bedienelement die Taste behält, regelt danach diese eine Stelle.
+- Jede Seite hat ihre eigene Datei für den Inhalt (`docs/plan/v0.1a/ap07a-bericht.md`, Abschnitt 9, nennt sie je Seite); `react` steht in den `package.json` der Module.
+
 ## 6. Abnahmepunkte
 
 Die Punkte 1 bis 4 aus `docs/plan/v0.1a.md`, AP9, wörtlich. Was an Punkt 1 einen Neustart braucht, wird gegen den Ersatz-Dienst als „schließen und wieder öffnen“ geprüft und mit AP6b geschlossen. Dazu:
@@ -102,3 +106,14 @@ Dazu wie immer: `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm test:app` sin
 ## 10. Fertig
 
 Wie in deiner Agenten-Datei beschrieben. Zusätzlich im Bericht: wie der Inspector (AP8) die Felder je Datentyp einbindet; wie der Graph (AP10) und das Kontextmenü (AP11) die Auswahl und deine Aktionen nutzen; die gemessenen Bildzeiten; alles Abgeleitete. Deine Abschlussmeldung: höchstens 15 Zeilen.
+
+## Nachtrag vom 22.12.2026: zwei Punkte am Rahmen, die du mit einbaust
+
+Die zweite Runde von AP7a ist im Stufen-Zweig. Hole ihn in deinen Zweig (`git merge origin/stufe-v0.1a`). Aus ihrer Nachprüfung (`docs/plan/v0.1a/ap07a-pruefung.md`, letzter Nachtrag) bleiben zwei kleine Punkte am Rahmen. Damit kein weiterer Bau-Agent läuft, baust du sie mit ein; sie gehören zu deinem Abnahmepunkt 4 (Bedienung per Tastatur). Erlaubt sind dafür genau diese zwei Dateien von AP7a mit ihren Tests:
+
+| Punkt | Datei | Verlangt |
+| --- | --- | --- |
+| R2-1 | `packages/ui/src/window/workspace.tsx` | Wird ein Reiter aktiv, gibt der Rahmen den Fokus an die Fläche der Ansicht weiter, wenn sie eine mit `objectArea(…)` hat; sonst bleibt es wie bisher. Danach wirken `⇧1`, `F2` und `⌫` ohne weiteren Klick, und ihre Menüeinträge sind an (`docs/design.md`, 14.2, Regel 7, und 14.4). Zuerst der Test im Fenster, der vorher scheitert (Seite mit `objectArea`, Reiter über die Navigation geöffnet) |
+| R2-3 | `packages/ui/src/window/reach.ts` (nur ein Test dazu) | Ein Test hält fest, dass ein Textfeld innerhalb einer Ansicht mit Objekten seine Tasten behält, auch wenn es eine der fünf Rollen trägt (`group`, `row`, `rowheader`, `gridcell`, `treeitem`); die Gegenprobe des Prüf-Agenten (Prüfung entfernt) scheitert danach |
+
+Dazu gilt jetzt, wie angekündigt: Deine Ansichten setzen `{...objectArea(…)}` aus `@platform/ui` auf ihr Element; in der Tabelle ohne `object.rename`, weil `F2` dort die Zelle bearbeitet. Gib keinem Bedienelement, das `⌫` selbst braucht, eine der fünf Rollen. Einzelheiten: `docs/plan/v0.1a/ap07a-bericht.md`, Abschnitt 9. Nenne beide Punkte im Bericht unter „Dateien außerhalb der Tabelle“.

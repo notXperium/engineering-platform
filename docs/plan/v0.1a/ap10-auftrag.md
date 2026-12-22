@@ -1,12 +1,10 @@
 # Auftrag AP10 Systemgraph
 
-**Entwurf vom 22.12.2026.** Die Basis wird ergänzt, sobald AP7a zusammengeführt ist. Erst dann startet der Bau-Agent.
-
 | | |
 | --- | --- |
 | Stufe | v0.1a |
 | Zweig, den du anlegst | `ap/v0.1a/10-systemgraph` |
-| Basis | Zweig `stufe-v0.1a`, mit dem zusammengeführten AP7a. Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
+| Basis | Zweig `stufe-v0.1a`, mit dem zusammengeführten AP7a (`10238e6`). Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe sehr hoch (`xhigh`) |
 | Dein Bericht | `docs/plan/v0.1a/ap10-bericht.md` in deinem Zweig |
 | Runde | 0 (erster Auftrag) |
@@ -68,6 +66,12 @@ Geschützte Dateien fasst du nicht an. Brauchst du eine, hältst du an.
 ## 5. Was schon da ist
 
 Steht im Bericht von AP7a, Abschnitte 4 und 9: die Bausteine (Dialog, Menü, Popover, Meldung, Hinweisband, eigener Rollbalken), `useGraph()`, `useVisibleModel()`, `useSelection()`, `useSession().execute(name, input, fields)`, `useAction`, das Schaufenster (`openShowcase`, `showcase.picture`, `showcase.service`). Tests, die Maße brauchen, gehören ans Schaufenster. Die Inhaltsrichtlinie erlaubt Arbeiter aus der eigenen Anwendung (`worker-src 'self'`), aber keinen `<style>`-Block zur Laufzeit: Von React Flow ist nur `@xyflow/react/dist/base.css` als Datei nötig (Hinweis 10); legt die Bibliothek trotzdem Stilregeln zur Laufzeit an, suchst du den Weg, den sie dafür vorsieht, und hältst an, wenn es keinen gibt.
+
+**Stand von AP7a beim Start (22.12.2026).** Das Paket ist zusammengeführt; drei Punkte aus seiner Nachprüfung werden gerade in einer zweiten Runde behoben und kommen in den Stufen-Zweig, während du baust. Die Leitung meldet sich dann, und du holst den Stufen-Zweig in deinen Zweig:
+
+- Der Wächter-Test `tools/checks/fixed-values.test.ts` schlägt bisher auch bei Erlaubtem an, etwa bei einer Zahl als Faktor (`width / 2`) oder bei `z-index: 0`. Triffst du das, ändere die geschützte Datei nicht und verbiege deinen Code nicht: Baue weiter, nenne die Stelle im Bericht unter „Stand“, und prüfe nach dem Holen des Stufen-Zweigs noch einmal. Feste Farben, Schriftgrößen und Längen bleiben verboten.
+- Tasten ohne Haupttaste (`⌫`, `F2`, `⇧1`): Welche Aktion eine solche Taste bekommt, entscheidet `packages/ui/src/window/reach.ts`. Bis die zweite Runde da ist, kennt es nur Textfelder und Dialoge. Melde Aktionen wie „Delete“ und „Rename“ ganz normal an; ob ein Bedienelement die Taste behält, regelt danach diese eine Stelle.
+- Jede Seite hat ihre eigene Datei für den Inhalt (`docs/plan/v0.1a/ap07a-bericht.md`, Abschnitt 9, nennt sie je Seite); `react` steht in den `package.json` der Module.
 
 ## 6. Abnahmepunkte
 

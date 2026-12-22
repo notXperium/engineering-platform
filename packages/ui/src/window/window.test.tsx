@@ -18,12 +18,17 @@ import { frameTexts, messageTexts, type System } from '@platform/texts';
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { useState } from 'react';
 import { mountApp } from '../mount-app.tsx';
 import type { MenuState } from '../actions/index.ts';
+import { Menu } from '../components/menu.tsx';
+import { Popover } from '../components/popover.tsx';
+import { MultiSelect } from '../components/select.tsx';
 import { createApp, type App } from '../state/app.ts';
 import type { Appearance, Shell } from '../state/shell.ts';
 import { completeBrowser } from '../test-browser.ts';
 import { AppWindow } from './app-window.tsx';
+import { objectArea } from './reach.ts';
 
 const moduleUis: readonly ModuleUi[] = [
   {
@@ -167,6 +172,8 @@ const rename = (app: App, title: string, place = 3) =>
   act(() =>
     session(app).execute('object.update', { id: element(app, place).id, patch: { title } }, []),
   );
+const hide = (app: App, ...hidden: string[]) =>
+  act(() => session(app).execute('project.setModules', { hidden }));
 const button = (name: string | RegExp) => screen.getByRole<HTMLButtonElement>('button', { name });
 const tabs = () => screen.queryAllByRole('tab').map(({ textContent }) => textContent);
 const activeTab = () => screen.queryByRole('tab', { selected: true })?.textContent;
@@ -522,9 +529,6 @@ describe('navigation and tabs', () => {
 });
 
 describe('a hidden module', () => {
-  const hide = (app: App, ...hidden: string[]) =>
-    act(() => session(app).execute('project.setModules', { hidden }));
-
   it('takes its area, its tabs and its shortcut along, and brings them back', async () => {
     const { app, shell } = await start();
     act(() => {
@@ -558,6 +562,40 @@ describe('a hidden module', () => {
     });
     await hide(app, 'requirements');
     expect(session(app).store.getState().selection).toEqual([kept]);
+  });
+});
+
+describe('a selected link (docs/design.md, 11.7)', () => {
+  const startWithLinks = async () => {
+    const { app } = await start();
+    const { graph } = session(app).store.getState();
+    const [link] = graph.links('connects');
+    const [toRequirement] = graph.links('satisfies');
+    if (!link || !toRequirement) throw new Error('No such link');
+    act(() => {
+      session(app).select([link.id, toRequirement.id]);
+    });
+    const selection = () => session(app).store.getState().selection;
+    return { app, link, toRequirement, selection };
+  };
+
+  it('stays selected while the model changes', async () => {
+    const { app, link, toRequirement, selection } = await startWithLinks();
+    await rename(app, 'Another name');
+    expect(selection()).toEqual([link.id, toRequirement.id]);
+  });
+
+  it('is not selected any more once it is deleted', async () => {
+    const { app, link, toRequirement, selection } = await startWithLinks();
+    await act(() => session(app).execute('link.delete', { ids: [link.id] }));
+    expect(session(app).store.getState().graph.link(link.id)).toBeUndefined();
+    expect(selection()).toEqual([toRequirement.id]);
+  });
+
+  it('is not selected any more once one of its ends is hidden', async () => {
+    const { app, link, selection } = await startWithLinks();
+    await hide(app, 'requirements');
+    expect(selection()).toEqual([link.id]);
   });
 });
 
@@ -617,10 +655,17 @@ describe('the menu bar of a Mac, which gets some keys before the page', () => {
       app.actions.register('object.delete', { run });
       app.actions.register('graph.zoom-to-fit', { run });
     });
+    const view = document.body.appendChild(document.createElement('div'));
+    for (const [name, value] of Object.entries(objectArea('object.delete', 'graph.zoom-to-fit'))) {
+      view.setAttribute(name, String(value));
+    }
+    act(() => {
+      view.focus();
+    });
     await waitFor(() => {
       expect(report(shell)?.['object.delete']?.enabled).toBe(true);
     });
-    const field = document.body.appendChild(document.createElement('input'));
+    const field = view.appendChild(document.createElement('input'));
     field.focus();
     // Also if the menu has not followed the focus yet.
     act(() => {
@@ -637,11 +682,11 @@ describe('the menu bar of a Mac, which gets some keys before the page', () => {
         'view.review': { enabled: true, checked: false },
       });
     });
-    field.blur();
+    view.focus();
     await waitFor(() => {
       expect(report(shell)?.['object.delete']?.enabled).toBe(true);
     });
-    field.remove();
+    view.remove();
   });
 
   it('does not reach behind a dialog', async () => {
@@ -663,6 +708,161 @@ describe('the menu bar of a Mac, which gets some keys before the page', () => {
     await waitFor(() => {
       expect(report(shell)?.['view.review']?.enabled).toBe(true);
     });
+  });
+});
+
+describe('keys without a main key', () => {
+  const run = vi.fn();
+  const options = ['A', 'B'].map((value) => ({ value, label: `Value ${value}` }));
+  /** What later packages build into a view with objects. */
+  function View({ taken = [] }: { readonly taken?: readonly string[] }) {
+    const [values, setValues] = useState<readonly string[]>(['A', 'B']);
+    const left = ['object.delete', 'object.rename', 'graph.zoom-to-fit'];
+    const area = objectArea(...left.filter((id) => !taken.includes(id)));
+    return (
+      <>
+        <div aria-label="View" role="region" {...area}>
+          <div role="group" aria-label="Object" tabIndex={0} />
+          <input aria-label="Title" />
+          <div role="listbox" aria-label="Unknown" tabIndex={0} />
+          <MultiSelect label="Several" options={options} values={values} onChange={setValues} />
+          <Menu items={[{ kind: 'action', label: 'Entry', run: vi.fn() }]}>
+            <button type="button">Menu here</button>
+          </Menu>
+          <Popover trigger={<button type="button">Popover here</button>} label="Surface">
+            <button type="button">Inside</button>
+          </Popover>
+        </div>
+        <div aria-label="Elsewhere" role="group" tabIndex={0} />
+      </>
+    );
+  }
+  type User = Awaited<ReturnType<typeof start>>['user'];
+  const focus = (role: string, name: string) => () => {
+    screen.getByRole(role, { name }).focus();
+  };
+  const places: Readonly<Record<string, (user: User) => unknown>> = {
+    'a select with several values': focus('combobox', 'Several'),
+    'an open list': async (user) => {
+      focus('combobox', 'Several')();
+      await user.keyboard('{ArrowDown}');
+      await screen.findByRole('listbox', { name: 'Several' });
+    },
+    'an open menu': async (user) => {
+      focus('button', 'Menu here')();
+      await user.keyboard('{Enter}');
+      await screen.findByRole('menuitem', { name: 'Entry' });
+    },
+    'an open popover': async (user) => {
+      focus('button', 'Popover here')();
+      await user.keyboard('{Enter}');
+      await screen.findByRole('button', { name: 'Inside' });
+    },
+    'a field': focus('textbox', 'Title'),
+    'a control that has told nobody about its keys': focus('listbox', 'Unknown'),
+    'something outside of the view': focus('group', 'Elsewhere'),
+    'a button of the window': focus('button', 'Elements'),
+  };
+  const actions = ['object.delete', 'object.rename', 'graph.zoom-to-fit'] as const;
+  const register = (app: App) => {
+    run.mockClear();
+    act(() => {
+      session(app).select([element(app).id]);
+      for (const id of actions) app.actions.register(id, { run });
+    });
+  };
+  const stands = ({ shell }: Awaited<ReturnType<typeof start>>) => {
+    const state = shell.reportMenu.mock.lastCall?.[0];
+    return actions.map((id) => state?.[id]?.enabled);
+  };
+  /** The entries of the menu behind the button on Windows. */
+  const inMenu = async (user: User) => {
+    await user.keyboard('{F10}');
+    const isOn = async (menu: string, name: RegExp) => {
+      screen.getByRole('menuitem', { name: menu }).focus();
+      await user.keyboard('{ArrowRight}');
+      const entry = await screen.findByRole('menuitem', { name });
+      const isEntryOn = entry.getAttribute('aria-disabled') !== 'true';
+      await user.keyboard('{ArrowLeft}');
+      return isEntryOn;
+    };
+    const found = [
+      await isOn('Edit', /^Delete/),
+      await isOn('Edit', /^Rename/),
+      await isOn('View', /^Zoom to fit/),
+    ];
+    await user.keyboard('{Escape}');
+    return found;
+  };
+
+  it.each(Object.keys(places))('stay with %s, on every way', async (name) => {
+    for (const system of ['mac', 'windows'] as const) {
+      const started = await start({ system });
+      const { app, user, pick } = started;
+      render(<View />);
+      register(app);
+      await act(async () => {
+        await places[name]?.(user);
+      });
+      await waitFor(() => {
+        expect(stands(started)).toEqual([false, false, false]);
+      });
+      act(() => {
+        for (const id of actions) pick(id);
+      });
+      await user.keyboard(system === 'mac' ? '{Backspace}' : '{Delete}');
+      await user.keyboard('{F2}{Shift>}[Digit1]{/Shift}');
+      if (system === 'windows' && !name.startsWith('an open')) {
+        expect(await inMenu(user)).toEqual([false, false, false]);
+      }
+      expect(run).not.toHaveBeenCalled();
+      cleanup();
+      cut?.();
+    }
+  });
+
+  it('take the last value out of a select, not the object out of the project', async () => {
+    const { app, user } = await start();
+    render(<View />);
+    register(app);
+    act(focus('combobox', 'Several'));
+    await user.keyboard('{Backspace}');
+    expect(screen.queryByText('Value B')).toBeNull();
+    expect(screen.getByText('Value A')).toBeTruthy();
+    expect(run).not.toHaveBeenCalled();
+  });
+
+  it.each(['Object', 'View'])('mean the object while the focus is on: %s', async (name) => {
+    const started = await start({ system: 'windows' });
+    const { app, user, pick } = started;
+    render(<View />);
+    register(app);
+    act(focus(name === 'View' ? 'region' : 'group', name));
+    await waitFor(() => {
+      expect(stands(started)).toEqual([true, true, true]);
+    });
+    await user.keyboard('{Delete}{F2}{Shift>}[Digit1]{/Shift}');
+    expect(run).toHaveBeenCalledTimes(3);
+    act(() => {
+      pick('object.delete');
+    });
+    expect(run).toHaveBeenCalledTimes(4);
+    expect(await inMenu(user)).toEqual([true, true, true]);
+  });
+
+  it('stay with a view that needs one of them itself, such as F2 in a table', async () => {
+    const started = await start({ system: 'windows' });
+    const { app, user } = started;
+    render(<View taken={['object.rename']} />);
+    register(app);
+    act(focus('group', 'Object'));
+    await waitFor(() => {
+      expect(stands(started)).toEqual([true, false, true]);
+    });
+    await user.keyboard('{F2}');
+    expect(run).not.toHaveBeenCalled();
+    await user.keyboard('{Delete}');
+    expect(run).toHaveBeenCalledOnce();
   });
 });
 

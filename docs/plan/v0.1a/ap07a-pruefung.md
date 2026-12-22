@@ -179,3 +179,62 @@ Damit prüfen auch die Tests zu 6, 9, 10 und zum Menü hinter einem Dialog, die 
 - Bausteine, die die Runde nicht angefasst hat, habe ich nicht erneut gelesen.
 
 Rohdaten: `/tmp/claude-0/s/369326977726/scratchpad/pruef-ap07a/r1/` (`check.log`, `test.log`, `app.log`, `mutate.out`, `fv-probe.ts`, `fv-probe.out`, `G6.log`, `G10.log`, `G2a-e2e.log`, `ci-mac.log`, `ci-win.log`). Mein Arbeitsverzeichnis steht sauber auf `d43a7b3`; nichts ist committet oder hochgeladen.
+
+---
+
+# Nachtrag: Nachprüfung AP7a Rahmen, Runde 2
+
+Abgelegt von der leitenden Sitzung am 22.12.2026, im Wortlaut des Prüf-Agenten (482.447 Tokens insgesamt, drei Durchgänge). Entscheidung der Leitung: Runde 2 wird zusammengeführt. R2-1 und R2-3 baut der Bau-Agent von AP9 mit ein (`ap09-auftrag.md`, „Nachtrag vom 22.12.“), damit kein dritter Bau-Agent läuft; R2-2 hat die Leitung in `docs/design.md` eingetragen.
+
+Geprüft: `512351b` im Zweig `ap/v0.1a/07a-rahmen` (Code zuletzt in `b36248b`), gegen meinen Stand `d43a7b3`. Modell: Fable 5.2 (`claude-fable-5-2`).
+
+## 1. Urteil
+
+**Bestanden mit Auflagen.** N1 bis N4 sind geschlossen, und die Gegenproben scheitern. Neu ist eine Lücke, die erst mit AP9 und AP10 sichtbar wird: Nach dem Wechsel des Reiters steht der Fokus außerhalb der Ansicht mit Objekten, und dann wirken `⇧1`, `F2` und `⌫` nicht (R2-1).
+
+Ausgeführt habe ich nur das Nötige: `fixed-values.test.ts`, `window.test.tsx` und `packages/ui/src/state` (5 Dateien, 251 Tests, grün), dazu meine Proben. Lauf 51000633871 auf `512351b`, lesend abgefragt: Linux, Mac und Windows grün.
+
+## 2. Je Punkt
+
+| Punkt | Stand | Beleg |
+| --- | --- | --- |
+| N1 | geschlossen | `window.test.tsx`, Gruppe „keys without a main key“: acht Lagen, Mac und Windows, alle drei Wege. Am Mac lief „belong to a control that needs them itself“ mit echten Tasten und ist grün (Protokoll, Zeile „only on darwin, ran on darwin“): `⌫` in der Mehrfachauswahl entfernt das Etikett, auch bei offener Liste, die Aktion läuft nicht. „offers in its menu what the object with the focus allows…“ (Menü-Knopf) ist auf dem Mac-Auftrag ebenfalls grün |
+| N2 | geschlossen | Meine 43 erlaubten Proben: 0 gemeldet (vorher 13). Die Zahl des Berichts stimmt |
+| N3 | geschlossen | Meine 29 verbotenen: 29 gefunden. Die 21 weiteren: 20 gefunden, die letzte ist ungültiges CSS (`margin: 4`). `fontFamily` wird wieder gefunden. Stimmt mit dem Bericht |
+| N4 | geschlossen | `window.test.tsx`, Gruppe „a selected link“: bleibt bei einer Änderung, fällt beim Löschen und beim Ausblenden eines Endes heraus |
+
+**Zu N1, wie es wirkt.** `window/reach.ts` ist die eine Stelle für Tasten, Menüleiste und Menü-Knopf. Eine Taste ohne Haupttaste meint nur dann ein Objekt, wenn der Fokus auf der Fläche einer Ansicht mit `objectArea(…)` steht oder dort auf einem Element mit der Rolle `group`, `row`, `rowheader`, `gridcell` oder `treeitem`. Innerhalb einer solchen Ansicht:
+- Eine Zelle im Bearbeiten ist ein Textfeld und behält die Taste.
+- Eine Auswahl in einer Zeile hat die Rolle `combobox` und behält sie.
+- Ein offenes Menü oder Popover hängt am Ende der Seite, also außerhalb der Ansicht, und behält sie.
+
+Vergisst ein Paket `objectArea`, wirkt die Taste nicht; das schadet nicht und fällt auf. Falsch machen kann es ein Paket nur so: Es gibt einem Bedienelement, das `⌫` selbst braucht, eine der fünf Rollen. Das merkt kein Test; der Bericht nennt die Rollen den Nachbarn.
+
+**Zu Punkt 2, Vereinbarkeit mit dem Design.** Einen versprochenen Weg verliert der Nutzer nicht: Mit Fokus im Inspector bleibt „Delete“ über „More actions“ im Kopf (11.1, das Kontextmenü des Objekts läuft nicht über diese Prüfung), dazu das Kontextmenü am Objekt. Es weicht aber von 14.4 ab: Dort gilt „Löschen“ für „ausgewählte Objekte und Verknüpfungen“, jetzt nur mit Fokus in der Ansicht. Der Nutzer sieht das an grauen Einträgen. Das gehört nach `CLAUDE.md`, Abschnitt 3, in `docs/design.md` unter „Änderungen seit der Design-Runde“ und dem Nutzer gesagt. Für AP11: Die Befehlspalette nimmt den Fokus weg; sie muss wie der Menü-Knopf nach dem Fokus davor fragen, sonst sind diese Einträge dort immer grau (2.7, Regel 4).
+
+**Zu Punkt 3.** `git diff d43a7b3 512351b` über die geschützten Orte zeigt nur `tools/checks/fixed-values.test.ts`. Es bleibt eine Ausnahme (`44ch`). Durchgerutscht ist nichts Verbotenes: Von 41 neuen Proben (feste Länge als Summand, in `Math.max`, hinter `??`, über eine Konstante oder ein Objekt derselben Datei, feste Farbe, feste Schriftgröße, `1 * 240`) werden 38 gefunden. Die drei übrigen sind genau die Grenzen, die im Kopf des Tests stehen: Zahl als Faktor (`n * 24`), spätere Zuweisung, Wert aus einer Funktion.
+
+**Zu Punkt 5.** Die zwei angepassten Tests sind begründet: Beide erwarteten `⌫` ohne Ansicht und prüfen dasselbe jetzt in einer Ansicht mit Objekten. Sonst ist kein Test gelockert; im Wächter ist keine frühere Probe entfallen.
+
+## 3. Gegenproben
+
+| Zu | Was ich verändert habe | Ergebnis |
+| --- | --- | --- |
+| N1 | jedes Element in der Ansicht zählt als Objekt; Rolle zählt auch außerhalb; Menü-Knopf fragt nicht; Tasten fragen nicht | `window.test.tsx` scheitert in allen vier Fällen |
+| N1 | `reach.ts:31` ohne die Prüfung auf ein Textfeld | **kein Test scheitert** (R2-3) |
+| N4 | Verknüpfung zählt nie als sichtbar; bleibt trotz ausgeblendetem Ende | „a selected link“ scheitert (3 Tests; 1 Test) |
+
+## 4. Neue Befunde
+
+| Nr. | Stufe | Ort | Befund | Beleg |
+| --- | --- | --- | --- | --- |
+| R2-1 | sollte, bevor AP9 und AP10 zusammengeführt werden | `packages/ui/src/window/workspace.tsx:30` | Wird ein Reiter aktiv, setzt der Rahmen den Fokus auf die Hülle `.workspace__view`. Sie liegt über der Fläche mit `objectArea`, nicht darin. Bis der Nutzer in die Ansicht klickt oder `⇥` drückt, wirken `⇧1`, `F2` und `⌫` nicht, und ihre Einträge im Menü sind grau. Das widerspricht 14.2, Regel 7, zusammen mit 14.4 („Alles zeigen `⇧1`, Graph“). Vorschlag: Der Rahmen gibt den Fokus an die Fläche der Ansicht weiter, wenn sie eine hat. Der Bericht sagt den Nachbarn dazu nichts | Eigene Probe in `window.test.tsx` (nicht im Zweig): Seite mit `objectArea('graph.zoom-to-fit')`, Reiter über die Navigation geöffnet; Fokus auf `workspace__view`, Eintrag im Menü aus, `⇧1` läuft nicht (`ran: 0`) |
+| R2-2 | sollte, für die Leitung | `docs/design.md`, 14.4 | Die Abweichung „Löschen nur mit Fokus in der Ansicht“ steht nur im Bericht, nicht im Design (siehe oben) | Bericht, „Entscheidung zu N1“ |
+| R2-3 | sollte, klein | `packages/ui/src/window/reach.ts:31` | Die Prüfung auf ein Textfeld in der Ansicht hat keinen eigenen Test. Sie zählt nur, wenn ein Textfeld selbst eine der fünf Rollen trägt, etwa eine Zelle, die als Ganzes bearbeitbar ist | Gegenprobe oben |
+
+## 5. Nicht geprüft
+
+- `pnpm check`, `pnpm test` und `pnpm test:app` als Ganzes (fährt die Leitung); die Tests am Schaufenster habe ich nicht selbst laufen lassen, sondern im Mac-Protokoll gelesen. Das Windows-Protokoll habe ich nicht gelesen, nur das Ergebnis.
+- Mac von Hand. Ob React Flow den Klick neben die Objekte zur Fläche durchlässt, klärt AP10.
+
+Rohdaten: `/tmp/claude-0/s/369326977726/scratchpad/pruef-ap07a/r2/` (`unit.log`, `fv-probe.ts`, `fv-probe.out`, `mutate.out`, `ci-mac.log`). Mein Arbeitsverzeichnis steht sauber auf `512351b`; nichts ist committet oder hochgeladen.
