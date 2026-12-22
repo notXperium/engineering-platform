@@ -136,3 +136,6 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 07:12 AP10: Auftrag fertig, Bau-Agent startet (`xhigh`); AP9 wartet auf einen freien Bau-Agenten
 - 22.12. 07:13 AP10: Bau-Agent gestartet (`a2345f36d5bf127aa`)
 - 22.12. 07:22 Stufen-Zweig mit AP7a geprüft (3.761 Tests, 49 an der gebauten Anwendung, sauber); Messwerte, `ap07a-leitung.md`, Bilder an den Nutzer; Pull Request Nr. 11 für AP10; N4 an AP7a; Verbrauch bei GitHub: 174 Läufe, 18,61 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 07:26 AP6b: Runde 1 fertig gemeldet (`fbc6599`; Bau-Agent insgesamt 715.626 Tokens); voller Lauf grün; Eingangskontrolle und Nachprüfung gestartet
+- 22.12. 07:29 AP7a: Runde 2 hochgeladen (`512351b`); Pull Request Nr. 12 mit `regeln` und `voll`
+- 22.12. 07:29 AP9: Bau-Agent startet
