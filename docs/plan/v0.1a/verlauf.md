@@ -143,3 +143,5 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 07:35 AP9: fünf Rückfragen zum Design entschieden (L-33); `docs/design.md` und `01-datenschema.md`, 7.6, ergänzt
 - 22.12. 07:36 AP10: darf den Lizenztext von `elkjs` beilegen und das Skript für die Lizenzliste ergänzen (L-34); Etikett `regeln`
 - 22.12. 07:37 AP10: Berichtigung: der Lizenztext fehlt bei `react-compiler-runtime`, nicht bei `elkjs`; Erlaubnis entsprechend (L-34), Paket in `07-pakete.md` eingetragen
+- 22.12. 07:38 AP7a: Runde 2 fertig gemeldet (`512351b`); voller Lauf grün
+- 22.12. 07:38 AP6b: Eingangskontrolle Runde 1: 4.185 von 4.186 Tests; ein Wächter-Test lief unter Last in die Zeitgrenze (180 s). Besetzung: höchstens zwei Bau-Agenten (Zeichen 2)
