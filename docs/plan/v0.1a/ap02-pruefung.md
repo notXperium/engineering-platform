@@ -105,3 +105,64 @@ Weitere Hinweise ohne Auftrag an den Bau-Agenten:
 - **Speicherbedarf** des Graphen und die Zeitgrenzen aus `05-teststrategie.md`, Abschnitt 6: nicht gemessen; das ist Sache von AP12.
 - **Oberfläche:** AP2 hat keine.
 - **Stand des Arbeitsverzeichnisses:** Alle Gegenproben sind zurückgesetzt, `git status` ist leer, nichts wurde committet oder hochgeladen.
+
+---
+
+# Nachtrag zur Prüfung AP2 Kern: Modell, Runde 1
+
+Abgelegt von der leitenden Sitzung am 22.12.2026, im Wortlaut des Prüf-Agenten (derselbe Agent, fortgesetzt; zusammen mit der ersten Prüfung 372.407 Tokens, diese Runde 6,6 Minuten). Zu N1 hat die Leitung entschieden: bleibt, wie es ist, und steht im Auftrag von AP3. Den späteren Commit `c35ece3` (eine Zeile in einem Zufallstest) hat die Leitung selbst gelesen und geprüft.
+
+| | |
+| --- | --- |
+| Geprüfter Commit | `95643f0` im Zweig `ap/v0.1a/02-kern-modell` (Code zuletzt `b8067fc`) |
+| Verglichen mit | meinem ersten Stand `a7f463c`; Architektur auf `origin/stufe-v0.1a` bei `f5fc936` |
+| Modell | Fable 5.2 (`claude-fable-5-2`), Denkstufe laut `.claude/agents/reviewer.md`: `high` |
+
+## 1. Urteil
+
+**Bestanden.** Alle neun Befunde sind zu, auch mit abgewandelten Eingaben, und die Korrektur hat nichts aufgerissen, was das Zusammenführen hindert. Offen ist ein neuer Hinweis der Stufe „sollte“ zu `newViolations`, den AP3 kennen muss.
+
+`pnpm check` und `pnpm test` selbst ausgeführt auf `95643f0`: sauber, 33 Dateien, 579 Tests, wie im Bericht. Der Lauf 50932154475 auf diesem Commit ist auf Linux, Mac und Windows grün (nur gelesen).
+
+## 2. Befunde der ersten Prüfung
+
+| Befund | Stand | Wie geprüft |
+| --- | --- | --- |
+| 1 Wortlaut am Zeilenrand | zu | Gegenproben 1 und 2 wiederholt, nur mit den festen Tests: beide scheitern an `kept-to-the-letter: …`. Der Bericht nennt für Gegenprobe 2 `line-of-foreign-type`; bei mir war es `kept-to-the-letter` |
+| 2 Doppelte Schlüssel | zu | 10 Abwandlungen, alle beiseitegelegt und im Wortlaut erhalten: `"a"` neben `"\u0061"`, Ersatzpaar neben `😀`, `"a/b"` neben `"a\/b"`, tief in Listen, leerer Schlüssel, `__proto__`, die `id` selbst. Drei Gegenfälle werden zu Recht gelesen: Text, der wie Schlüssel aussieht; gleicher Schlüssel in Nachbarobjekten; Schlüssel mit `\` am Ende. `project.json` und `schema.json`: `unreadable-file` |
+| 3 `id` des Wurzelelements | zu | Lagen A, B, E und sieben Mischungen, je vier Runden Öffnen und Schreiben: ab Runde 2 kein Ersatz, kein Kürzel, dieselben Bytes. Eine gewöhnliche `id` in zwei Dateien legt weiter beide Zeilen beiseite |
+| 4 Unveränderlicher Graph | zu | `reverse`, `push`, `sort` auf den Listen und auf `notes.setAside` werfen `TypeError`; Bytes unverändert |
+| 5 Verstoß wechselt den Platz | zu | Mein Beispiel `disciplines` gilt nicht mehr als neu. Neuer Hinweis N1 |
+| 6 Verweise auf eine `id` | zu | `referencesTo` findet `ref` (`scope`), Schlüssel der `map` mit `id` (Lage in Ansichten) und `variants` an Objekten und Verknüpfungen. Gegenrechnung über 76 Objekte in zwei Projekten gegen die Verstöße nach dem Löschen: 0 Abweichungen |
+| 7 Zeitgrenze | zu | Alle 10 Stellen mit `fc.assert` haben 120 s. In meinem Lauf brauchte der langsamste Test 5,2 s, also mehr als die alte Grenze |
+| 8 Zahlen in jeder Schreibweise | zu | 37 Schreibweisen. Abgelehnt unter anderem `9.007199254740993e15`, `9007199254740993000e-3`, `9007199254740992.5`, `1e-400`, `4.9e-324`. Gelesen `1E+21`, `5e-324`, `18014398509481984`, `0e9999` |
+| 9 Leerzeile und BOM | zu | Zeilen nur aus geschütztem Leerzeichen, U+2028, U+3000, VT, FF oder BOM bleiben jetzt als beiseitegelegte Zeilen erhalten. Leer sind nur Leerzeichen, Tabulator, CR |
+
+## 3. Antworten auf die Fragen der Leitung
+
+- **Reihenfolge beim Wurzelelement:** Nichts wird beiseitegelegt, das vorher zu Recht galt. Betroffen sind nur Zeilen mit der `id` aus `root`. Steht eine zweite Elementzeile vor der bisherigen, gilt die erste in der Datei, wie die Architektur es sagt.
+- **Einfrieren:** Kein Preis. Messskript zweimal ausgeführt: Lesen 196 und 199 ms, 500 Änderungen 16 und 17 ms, Schreiben 45 und 44 ms; das deckt sich mit dem Bericht. Der Kern schreibt nur in Kopien (`packages/core/src/model/graph.ts:359` bis `:365` arbeiten auf dem Entwurf einer Liste).
+- **Sieben geänderte Testdateien:** Die Aussage stimmt. Im ganzen Vergleich ist eine einzige Zeile entfernt: die Kopfzeile eines Tests in `graph.test.ts`, die eine Zeitgrenze bekam. `notation-properties`, `persistent-map`, `unknown-fields` haben nur Zeitgrenzen; `broken-projects`, `json`, `violation` nur neue Tests.
+- **Zweiter BOM:** Richtig gebaut. Sieben Lagen geprüft, darunter eine Datei, deren einzige Zeile ein BOM ist, und drei BOM vor einer Zeile: Lesen, Schreiben, Lesen ergibt jedes Mal dieselben Bytes. Ohne den zweiten BOM scheitert der feste Test `a kept line that begins with a mark …`.
+- **AP3 und AP5:** Es reicht. Der Bericht, Abschnitt 9, nennt für AP5 auch die Falle mit `TextDecoder`, der einen BOM ungefragt entfernt. Für AP3 fehlt nur N1.
+
+Fünf neue Gegenproben an den neuen Stellen, alle fielen an festen Tests auf: kein zweiter BOM; alte Reihenfolge beim Wurzelelement; `newViolations` zählt nicht mehr; `referencesTo` ohne Schlüssel der `map`; `referencesTo` ohne Verknüpfungen.
+
+## 4. Neue Befunde
+
+| Nr. | Stufe | Ort | Befund | Beleg |
+| --- | --- | --- | --- | --- |
+| N1 | sollte | `packages/core/src/model/violation.ts:121` | Ein wirklich neuer Verstoß kann als alt durchgehen, wenn im selben Befehl ein gleicher Verstoß (gleiche Art, gleicher Wert) an anderer Stelle derselben Liste verschwindet. Die Zahl der Verstöße steigt nie, und das Feld war vorher schon fehlerhaft. Mein Rat: so lassen und im Bericht, Abschnitt 9, für AP3 nennen | Spalte 0 mit `width: "bad"` geheilt, Spalte 1 bekommt `width: "bad"`: nichts neu. Spalte 0 ohne `field` geheilt, neue Spalte ohne `field`: nichts neu |
+
+Drei Folgen der neuen Regeln, kein Auftrag an den Bau-Agenten:
+
+- Beginnt `elements.jsonl` mit zwei BOM, gilt die erste Zeile als beschädigt. Ist das die Wurzelzeile, entsteht ein Ersatz. Ein BOM mitten in der Datei vor einer gültigen Zeile legt diese Zeile beiseite. Beides folgt aus „nur einer, nur am Anfang“ und wird gemeldet; nichts geht verloren.
+- `9007199254740990.5` wird zu `9007199254740990`. Das ist die erlaubte Kürzung einer Kommazahl, aber die Nachkommastelle ist weg.
+- `referencesTo` geht nur durch `variants` und `props`. `review.seen` an Verknüpfungen (v0.2) und `origin.ref` (v0.1b) liegen außerhalb; wer sie einführt, muss die Funktion erweitern. `graph.schema` ist weiter das Objekt des Aufrufers und nicht eingefroren; das war nicht verlangt.
+
+## 5. Nicht geprüft
+
+- **Commit `c35ece3`:** Der Zweig steht inzwischen dort (der bekannte Punkt im Zufallstest). Ich habe `95643f0` geprüft, den neueren Stand nicht.
+- **Mac und Windows:** nur über das Ergebnis des Laufs, nicht selbst.
+- **Aussagen des Berichts ohne Rohdaten:** 16 Gegenproben des Bau-Agenten und der Lauf mit 6.000 Fällen.
+- **Arbeitsweise:** Mein altes Arbeitsverzeichnis gab es nicht mehr, und das Hauptverzeichnis gehört der Leitung. Ich habe deshalb ein eigenes, vorübergehendes Arbeitsverzeichnis im Scratchpad angelegt und am Ende wieder entfernt. Am Zweig ist nichts geändert, nichts committet, nichts hochgeladen. Probeskripte: `/tmp/claude-0/s/369326977726/scratchpad/x2/` (`p1.ts`, `p3.ts`, `p4.ts`, `p6.ts`, `p9.ts`).
