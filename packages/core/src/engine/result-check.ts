@@ -10,6 +10,7 @@ import {
   newViolations,
   objectViolations,
   projectViolations,
+  propsOf,
   referencesTo,
   ROOT_TYPE,
   type Graph,
@@ -20,9 +21,10 @@ import {
   type Violation,
   type ViolationCode,
 } from '../model/index.ts';
+import { linkFields, objectFields } from '../model/record.ts';
 import { aboutRecord, idOf, type Change } from './change-set.ts';
 import { issue, type CommandIssue, type IssueDetails, type TextParams } from './command-error.ts';
-import { defAt, linkDef, objectDef, projectDef } from './record-defs.ts';
+import { defAt, innerDef, linkDef, objectDef, projectDef } from './record-defs.ts';
 import { isSameJson } from './same-json.ts';
 
 export type ConstraintCode =
@@ -33,6 +35,7 @@ export type ConstraintCode =
   /** The identifier belongs, or once belonged, to something else. */
   | 'id-taken'
   | 'type-changed'
+  | 'unknown-field'
   | 'duplicate-key'
   | 'missing-root'
   /** So deep that the line could not be read again. */
@@ -51,6 +54,7 @@ export function resultIssues(
 ): readonly CommandIssue[] {
   return [
     ...changes.flatMap((change) => recordIssues(before, after, change)),
+    ...changes.flatMap((change) => unknownFieldIssues(after, change)),
     ...identifierIssues(before, after, changes, issuedIds),
     ...keyIssues(before, after, changes),
     ...danglingIssues(before, after, changes),
@@ -128,6 +132,31 @@ function defOf({ schema }: Graph, change: Change): PropDef {
   if (change.kind === 'project') return projectDef;
   const type = (change.after ?? change.before)?.type ?? '';
   return change.kind === 'object' ? objectDef(schema, type) : linkDef(schema, type);
+}
+
+/**
+ * Reading keeps fields that the schema does not know, and so does every command.
+ * But writing is strict (01-datenschema.md, section 1): no command adds one.
+ */
+function unknownFieldIssues(graph: Graph, change: Change): CommandIssue[] {
+  if (change.kind === 'project' || !change.after) return [];
+  const { before, after } = change;
+  const topLevel: readonly string[] = change.kind === 'object' ? objectFields : linkFields;
+  const props = innerDef(defOf(graph, change), 'props');
+  const isKnown = (name: string): boolean => innerDef(props, name) !== undefined;
+  const paths = [
+    ...added(before ?? {}, after)
+      .filter((name) => !topLevel.includes(name))
+      .map((name) => [name]),
+    ...added(before ? propsOf(before) : {}, propsOf(after))
+      .filter((name) => !isKnown(name))
+      .map((name) => ['props', name]),
+  ];
+  return paths.map((path) => broken(change, 'unknown-field', { path }));
+}
+
+function added(before: object, after: object): readonly string[] {
+  return Object.keys(after).filter((name) => !Object.hasOwn(before, name));
 }
 
 /** Reading sets a line aside if it is nested more deeply (model/json.ts). */

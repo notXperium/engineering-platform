@@ -171,7 +171,8 @@ describe('undo and redo', () => {
 
   it('restore the bytes of the edge cases, unknown fields included', () => {
     const graph = open(loadEdgeCases());
-    const patch = { title: 'New', props: { '10': null, new: { '9': 1, '10': [2] } } };
+    // One of the objects has unknown fields with these names.
+    const patch = { title: 'New', props: { '10': null, custom: null } };
     for (const { id } of graph.objects()) {
       expectUndoAndRedo(createBench(graph), { name: 'object.update', input: { id, patch } });
     }

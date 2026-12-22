@@ -68,7 +68,7 @@ export class GraphTransaction implements Transaction {
   }
 
   patchObject(id: Id, patch: ObjectPatch): void {
-    const object = this.graph.object(id);
+    const object = this.#objects.has(id) ? this.#objects.get(id) : this.#graph.object(id);
     if (!object) return;
     const resolved = this.#resolved({ ...patch }, objectDef(this.#graph.schema, object.type));
     this.#writeObject(id, mergePatch(object, resolved) as unknown as ModelObject);
@@ -84,7 +84,7 @@ export class GraphTransaction implements Transaction {
   }
 
   patchLink(id: Id, patch: LinkPatch): void {
-    const link = this.graph.link(id);
+    const link = this.#links.has(id) ? this.#links.get(id) : this.#graph.link(id);
     if (!link) return;
     const resolved = this.#resolved({ ...patch }, linkDef(this.#graph.schema, link.type));
     this.#writeLink(id, mergePatch(link, resolved) as unknown as Link);

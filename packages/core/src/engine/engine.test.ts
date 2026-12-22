@@ -117,17 +117,20 @@ describe('execute', () => {
 
   it('keeps the input as it was given, whatever the caller does with it later', () => {
     const bench = createBench();
-    const props = { label: 'A', extra: undefined, list: [1] };
+    const props = { label: 'A', extra: undefined, disciplines: ['software'] };
     const input = { type: 'element', title: 'X', props };
     const { changeSet } = bench.run('object.create', input);
     props.label = 'B';
-    props.list.push(2);
+    props.disciplines.push('mechanical');
     expect(changeSet?.command?.input).toEqual({
       type: 'element',
       title: 'X',
-      props: { label: 'A', list: [1] },
+      props: { label: 'A', disciplines: ['software'] },
     });
-    expect(bench.graph.object(fixedId(1))?.props).toEqual({ label: 'A', list: [1] });
+    expect(bench.graph.object(fixedId(1))?.props).toEqual({
+      label: 'A',
+      disciplines: ['software'],
+    });
   });
 
   it('refuses unknown commands', () => {

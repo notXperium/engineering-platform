@@ -16,7 +16,7 @@ import {
 import { isJsonList, isJsonObject } from '../model/json.ts';
 import { issue, refuse } from './command-error.ts';
 import type { Transaction } from './command.ts';
-import { changeLinks } from './positions.ts';
+import { changeLinks, dropPositions, stalePositions } from './positions.ts';
 
 const VARIANT_TYPE = 'variant';
 
@@ -148,14 +148,20 @@ export function deleteObjects(tx: Transaction, ids: Iterable<Id>): { readonly li
     refuse('constraint', [issue('constraint', 'variant-in-use', { objectId: target, params })]);
   }
 
-  deleteLinks(tx, [...links.values()]);
+  const stale = stalePositions(tx, [...links.values()], () => {
+    for (const id of links.keys()) tx.deleteLink(id);
+  });
+  // Every record is written after this and read before: that saves a view with many positions
+  // from being brought into normal form twice.
+  const { graph } = tx;
   for (const [id, found] of Map.groupBy(references, ({ id }) => id)) {
     const paths = found.map(({ path }) => path);
-    const object = tx.graph.object(id);
-    const link = tx.graph.link(id);
+    const object = graph.object(id);
+    const link = graph.link(id);
     if (object) tx.putObject(without(object, paths) as unknown as ModelObject);
     if (link) tx.putLink(without(link, paths) as unknown as Link);
   }
+  dropPositions(tx, graph, stale);
   for (const id of objects) tx.deleteObject(id);
   return { links: links.size };
 }

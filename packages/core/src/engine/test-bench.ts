@@ -30,7 +30,7 @@ export const at = {
   blue: benchId(2),
   /** The root. It holds board and housing. */
   device: benchId(10),
-  /** Holds sensor and chip. */
+  /** Holds sensor and chip. Has two fields the schema does not know. */
   board: benchId(11),
   housing: benchId(12),
   sensor: benchId(13),
@@ -93,7 +93,10 @@ export function benchProject(schema: Schema): Graph {
       { id: at.green, type: 'variant', title: 'Green' },
       { id: at.blue, type: 'variant', title: 'Blue' },
       element(at.device, 1, 'Device'),
-      element(at.board, 2, 'Board', { props: { label: 'Assembly', quantity: 2 } }),
+      element(at.board, 2, 'Board', {
+        props: { label: 'Assembly', quantity: 2, legacy: { a: 1, b: [2] } },
+        legacyNote: 'Unknown to the schema, like "legacy".',
+      }),
       element(at.housing, 3, 'Housing'),
       element(at.sensor, 4, 'Sensor', {
         description: 'Measures.\nTwice a second.',

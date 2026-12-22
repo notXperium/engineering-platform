@@ -140,7 +140,14 @@ describe('batch', () => {
             type: 'requirement',
             title: '$new:a',
             description: '$new:a',
-            props: { rationale: '$new:a', own: ['$new:a', { '$new:a': '$new:a' }] },
+            props: { rationale: '$new:a' },
+          },
+        },
+        {
+          name: 'object.update',
+          input: {
+            id: at.board,
+            patch: { props: { legacy: ['$new:a', { '$new:a': '$new:a' }] } },
           },
         },
       ],
@@ -149,7 +156,11 @@ describe('batch', () => {
     expect(bench.graph.object(ids['a'] ?? '')).toMatchObject({
       title: '$new:a',
       description: '$new:a',
-      props: { rationale: '$new:a', own: ['$new:a', { '$new:a': '$new:a' }] },
+      props: { rationale: '$new:a' },
+    });
+    // The schema knows nothing about this field, so nobody can say what it holds.
+    expect(bench.graph.object(at.board)).toMatchObject({
+      props: { legacy: ['$new:a', { '$new:a': '$new:a' }] },
     });
   });
 
