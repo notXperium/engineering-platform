@@ -163,3 +163,15 @@ Dazu, als Hilfe für AP7 bis AP11 (Hinweis des Prüf-Agenten): Der Ersatz-Dienst
 - Kopfzeile „Runde 1“, neuer geprüfter Commit; oben ein Abschnitt „Runde 1“ mit einer Zeile je Befund und je Ergänzung; Abschnitte 4, 6 und 9 nachführen (auch der Hinweis für AP6b zu `lastOpened`: eine ungültige Zeit aus `local/state.json` lässt AP6b weg, sonst scheitert die Projektliste in der Oberfläche).
 - Die neuen Schlüssel für Texte, die AP4 anlegt, als vollständige Liste im Bericht (die vier aus Runde 0 und was in dieser Runde dazukommt).
 - Fertig bist du, wenn `pnpm check`, `pnpm test` und `pnpm test:app` sauber sind, der volle Lauf auf deinem allerletzten Commit auf Linux, Mac und Windows grün ist und dein Zweig `origin/stufe-v0.1a` enthält. Abschlussmeldung: höchstens 12 Zeilen, mit dem letzten Commit.
+
+## Korrektur, Runde 2
+
+Stand: 22.12.2026, nach der Nachprüfung (`docs/plan/v0.1a/ap06a-pruefung.md`, Nachtrag „Nachprüfung AP6a Protokoll, Runde 1“; Urteil „bestanden“). Drei neue, kleine Befunde werden gleich mit behoben, während du den Stufen-Zweig mit AP4 holst, mit einem gemeinsamen vollen Lauf am Ende. Jede Behebung beginnt mit einem Test, der vorher scheitert.
+
+| Befund | Verlangt |
+| --- | --- |
+| N1 | Der Fehler eines Zuhörers verschwindet nie spurlos: Ist kein Melder über `onListenerError` angemeldet, geht die Ursache an die Umgebung (etwa `reportError(cause)`), ohne den Kanal zu stören. Ein Test belegt, dass ein werfender Zuhörer ohne Melder auffällt |
+| N2 | `projects.create`: Die Kennung einer Phase hat die Form, die der Fachkern verlangt (dieselbe Regel wie in `core/model`, nicht abgeschrieben, wenn sie sich einbinden lässt), und doppelte Kennungen werden abgelehnt. Der Ersatz-Dienst legt kein Projekt an, das sofort einen Befund trägt |
+| N3 | `projects.reveal`: Steuerzeichen (`\u0000` bis `\u001f`) in `file` werden abgelehnt |
+
+Im Bericht oben ein Abschnitt „Runde 2“ mit einer Zeile je Befund. Für AP6b in Abschnitt 9 ergänzen: `projects.reveal` hängt den Namen nur an den Ordner an und übergibt ihn als Pfad, nie als Adresse; am sichersten nimmt der Dienst nur Namen an, die im Ordner wirklich liegen.

@@ -96,3 +96,88 @@ Jede Änderung einzeln, danach `git checkout -- .`.
 - **Oberfläche:** dieses Paket hat keine.
 
 Rohdaten meiner Läufe: `/tmp/claude-0/s/369326977726/scratchpad/check.log`, `/tmp/claude-0/s/369326977726/scratchpad/test.log`, und die Protokolle der Jobs als `/tmp/claude-0/s/369326977726/scratchpad/job-157274138422.log` (Windows, rot), `/tmp/claude-0/s/369326977726/scratchpad/job-157270567625.log`, `/tmp/claude-0/s/369326977726/scratchpad/job-157270567207.log`, `/tmp/claude-0/s/369326977726/scratchpad/job-157270567697.log`. Die Proben zu den Befunden 3, 4, 5 und 7 waren vorübergehende Testdateien und sind gelöscht.
+
+---
+
+# Nachtrag: Nachprüfung AP5 Speicher, Runde 1
+
+Abgelegt von der leitenden Sitzung am 22.12.2026, im Wortlaut des Prüf-Agenten (derselbe Agent wie oben; 378.648 Tokens insgesamt). Entscheidung der Leitung: N1, N2 und N3 behebt der Bau-Agent in Runde 2 (`ap05-auftrag.md`, „Korrektur, Runde 2“); N4 geht in den Auftrag von AP6b.
+
+| | |
+| --- | --- |
+| Geprüfter Commit | `efb1b80` im Zweig `ap/v0.1a/05-speicher` (Code zuletzt in `b90fe0f`); mein Stand davor war `13a6f91` |
+| Modell | Fable 5.2 (`claude-fable-5-2`); die Denkstufe kann ich nicht ablesen |
+| Arbeitsverzeichnis | `/home/user/engineering-platform/.claude/worktrees/agent-aeeef29ee9cfb7df8`, steht auf `efb1b80`, ohne Änderungen |
+
+## 1. Urteil
+
+**Bestanden mit Auflagen.** Alle neun Befunde sind geschlossen, jeder mit einem Test, der bei meiner Gegenprobe scheitert; 23 Gegenproben, keine blieb grün. Es bleiben vier neue Befunde der Stufe „sollte“: ein vierter Fall „erst Absturz, dann Stromausfall“ beim Anlegen eines Projekts, eine Lücke der neuen Sperre, eine nicht gemeldete gelockerte Erwartung und ein Hinweis für AP6 zu `unexpected`.
+
+## 2. Befunde aus Runde 0
+
+| Nr. | Stand | Test, der es belegt | Bemerkung |
+| --- | --- | --- | --- |
+| 1 | geschlossen | Lauf 50962994039 auf `efb1b80`: Linux 1245, macOS 1241, Windows 1241 bestanden (Protokolle gelesen) | Kein Test teilt mehr veränderlichen Zustand; in den acht Testdateien gibt es kein `beforeEach` und keine gemeinsame Variable mehr, nur unveränderte Vorlagen in `interruption.test.ts` |
+| 2 | geschlossen | `node-disk.test.ts:52` `has the system force exactly the file or folder that is meant, and that succeeds` | Der Test führt das echte `sync()` aus und vergleicht die Nummer der Datei und des Ordners. Er ist auf kein System beschränkt, lief also auf allen drei; gelingt `sync()` unter Windows für den Ordner nicht, scheitert er, weil `EISDIR` und `EPERM` nicht mehr geduldet werden. Das Protokoll nennt ihn nicht einzeln (nur langsame Tests), der Lauf hat keinen gescheiterten Test |
+| 3 | geschlossen | `write-failures.test.ts:291` `is never taken for the own one, from the moment it has its place` | Die eine Lücke, die der Bericht nennt, stimmt, siehe Abschnitt 4 |
+| 4 | geschlossen | `files-on-disk.test.ts` › `makes its project impossible to open, and no other`; `write-failures.test.ts` › `no function of the port throws` (3 Arten von Fehlern, jeder Zugriff einmal) und `the other projects stay in the list` | |
+| 5 | geschlossen | Vertrag › `neither creates nor writes a file with the name …` (14 Namen, beide Platten); `migration.test.ts` › `never leaves its folder, whatever names a step makes up` | Zusätzlich lehnt `placeOf` jeden Namen ab, der hinausführt |
+| 6 | geschlossen | `packages/testing/src/systems.test.ts`, geprüft durch die Typprüfung | |
+| 7 | geschlossen | `packages/testing/src/disk-contract.ts`, 10 Tests gegen beide Platten; `lock.test.ts` › `never waits for ever, whatever stands in its place` | |
+| 8 | geschlossen | `lock.test.ts` › `is respected, also after the clock was set forward` und `… back` (mit wirklichem zweitem Prozess, nur Linux, im Protokoll gelaufen), `is taken over after the computer was started again …` | Neuer Befund N2 |
+| 9 | geschlossen | `migration.test.ts` › `gets one copy, however often it is tried` | |
+
+## 3. Gegenproben
+
+Jede einzeln, danach `git checkout -- .`. Rohdaten: `/tmp/claude-0/s/369326977726/scratchpad/probes-2.log` und `/tmp/claude-0/s/369326977726/scratchpad/probes-3.log`.
+
+| Befund | Was ich verändert habe | Ergebnis |
+| --- | --- | --- |
+| 2 | Ordner immer mit `'r+'` geöffnet; `syncFile` tut nichts; `syncFolder` zwingt nie und klagt nie; `syncFolder` zwingt den Ordner darüber | 4, 1, 1 und 1 Test scheitern, jedes Mal der neue Test |
+| 3 | Stempel wieder nach dem Schreiben genommen | der neue Test und `reads no file again that looks as it was left` scheitern |
+| 4 | Kennungen mit `ERR_` wieder kein Fehler der Platte; unerwarteter Fehler wird wieder geworfen; das Zählen für die Liste wirft | 1, 2 und 8 Tests scheitern |
+| 5 | `create` prüft nicht; `placeOf` lässt hinaus; Backslash, Doppelpunkt und Gerätenamen wieder erlaubt | die Namenstests auf beiden Platten; `never leaves its folder …`; 6 Tests |
+| 7 | Ordner lesen gibt im Arbeitsspeicher wieder „nicht da“ | 2 Tests scheitern |
+| 8 | Sperre beachtet das Hochfahren nicht; Linux rechnet die Startzeit wieder aus der Uhr | je 1 Test scheitert |
+| 9, Uhr | Kopie bei jedem Versuch; Uhr unverändert übernommen | 1 und 4 Tests scheitern |
+| Absturz, dann Stromausfall | Jede der drei Behebungen zurückgenommen (4 Proben) | 2, 5, 1 und 2 Tests scheitern |
+| `.platform/` zwingen | Nach dem Umbenennen `.platform/` nie gezwungen; `data/` nie gezwungen | je über 9 Tests scheitern |
+
+## 4. Zu den Fragen der Leitung
+
+**Lücke bei Befund 3.** Sie stimmt: Verloren geht nur, was jemand zwischen der Prüfung und dem Umbenennen ändert; das gilt auch für eine Datei, die gelöscht werden soll. Hinnehmbar, weil kein System einen bedingten Tausch anbietet. Sie ließe sich verkleinern: die Prüfung (1 bis 2 ms) unmittelbar vor dem Benennen der Vormerkung wiederholen. Nebenwirkung der Behebung: Jedes Speichern liest und prüft die Dateien des vorigen Speicherns einmal; das steckt in den gemessenen 133 und 146 ms unter Windows.
+
+**Die drei geänderten Erwartungen** in `write-failures.test.ts` sind alle begründet, keine gelockert: `unexpected` statt Werfen folgt aus Befund 4; 13 statt 14 Schritte folgt aus dem einen weggefallenen Zwingen; die dritte ist schärfer als vorher (sie nennt genau die eine gelesene Datei). In den zwölf geänderten Testdateien habe ich alte und neue Fassung verglichen: Kein Test ist weggefallen, die Zahl der Erwartungen ist in keiner Datei gesunken. Eine Ausnahme steht als N3 unten.
+
+**Absturz, dann Stromausfall.** Die Analyse ist richtig, und die drei Behebungen sind für Schreiben, Migration, Einspielen und Kopien vollständig. Es gibt einen vierten Fall derselben Art, N1. Die Tabelle in Abschnitt 6 des Berichts nennt für `06-speicher.md`, Abschnitt 4, alles Nötige. Ich würde einen Satz als Grundsatz ergänzen: „Was eine abgestürzte Anwendung hinterlassen hat, gilt als noch nicht auf der Platte; wer darauf aufbaut, zwingt es zuerst.“
+
+**„Keine Funktion wirft“** trifft für alle 14 Funktionen zu (gelesen und Gegenprobe). `list` hat keinen Kanal für einen Fehler als Ganzes, fängt aber jeden Zugriff einzeln ab. Ein Pfad kann nur über `cause` nach außen gelangen, siehe N4. `system` trägt nur eine Kennung.
+
+**Neue Fehler durch die Behebungen.** Das seltenere Zwingen von `.platform/` ist sicher: Die Vormerkung ist auf der Platte, bevor getauscht wird, und `data/` ist gezwungen, bevor sie verschwindet. Die Frist von 20 s für PowerShell ist unverändert: `open`, `locate`, `setListed` und `create` können so lange dauern und dann `project-in-use` antworten; AP6 und AP7 dürfen dafür keine kürzere Frist setzen. Der Fall „Prozesstabelle ausgeblendet“ ist für sich sicher (ohne Antwort gilt das Projekt als geöffnet), hat aber keinen Test, und er führt zu N2.
+
+**Für `06-speicher.md`, Abschnitt 7.**
+
+| Thema | Nachzutragen |
+| --- | --- |
+| Grundsatz | Keine Funktion wirft. Jedes Scheitern ist `{ ok: false, problem }` mit `code` und `message` (`TextRef`) |
+| Funktionen | Die 14 aus dem Bericht, Abschnitt 4, erste Tabelle, mit ihren Fehlerkennungen. `projectId` ist ein Text; er kann der Ordnername sein, wenn `project.json` die Kennung nicht verrät |
+| Kennungen | `disk-failed` (mit `system`), `unexpected` (mit `cause`), `migration-failed` (mit `cause`, `backupId`), `duplicate-project`, `unknown-project`, `unknown-backup`, `project-in-use`, `project-not-open`, `changed-outside`, `invalid-name`, `project-exists`, dazu die `OpenProblem` des Kerns (mit `file`) |
+| Typen | Zweite Tabelle des Berichts: `OpenedProject`, `ProjectEntry`, `BackupEntry`, `BackupReason`, `ProjectInit`, `ChangedFiles` |
+| Regeln | `cause` wird nie gezeigt und nie übertragen. Erlaubte Dateinamen: `project.json`, `schema.json`, `data/<Buchstaben, Ziffern, _ und ->.jsonl`. Namen für `readLocal` und `writeLocal`: 1 bis 64 Buchstaben, Ziffern, Bindestrich, nicht `lock`, `state`, `files-index`, `device`, keine Gerätenamen. Die Uhr darf jede Genauigkeit haben. Der Melder wird bis zum `reload` einmal gerufen |
+
+## 5. Neue Befunde
+
+| Nr. | Stufe | Ort | Befund | Beleg |
+| --- | --- | --- | --- | --- |
+| N1 | sollte | `packages/store/src/project-store.ts:180-181`, `:195-199`; `interruption.test.ts:576` | Vierter Fall: Stürzt die Anwendung beim Anlegen zwischen dem Umbenennen des Projektordners und dem Zwingen von `projects/` ab, sieht die nächste das Projekt. Der Nutzer arbeitet, alles meldet Erfolg. Fällt dann der Strom aus, heißt der Ordner wieder `.unfinished-…`, das Projekt fehlt in der Liste, und das nächste `create` löscht seine Dateien. Der Test überspringt genau diesen Fall (`if (!again.ok) continue`). Behebung: beim Öffnen `projects/` zwingen. Ebenso offen: der Name des Datenverzeichnisses selbst beim allerersten Start. Auf den drei üblichen Dateisystemen kaum erreichbar, wie die drei behobenen Fälle | Probe mit `MemoryDisk`: Abbruch nach `rename .unfinished-grenzfalle-000000`, dann öffnen, schreiben, Kopie, schließen. In 20 von 49 Zuständen nach dem Stromausfall steht das Projekt nicht in der Liste; nach dem nächsten `create` sind 0 seiner Dateien übrig |
+| N2 | sollte | `packages/store/src/lock.ts:121` | Nennt nur eine Seite das Hochfahren (Sperre mit `boot`, Öffnender ohne, oder umgekehrt), gilt die Sperre eines laufenden Prozesses als verwaist. Das trifft zu, wenn zwei Anwendungen die Prozesstabelle verschieden sehen. Behebung: nur dann verwaist, wenn beide ein Hochfahren nennen und es verschieden ist; sonst weiter mit der Frage nach dem Prozess | Probe: beide Mischfälle mit laufendem Prozess 77 geben `OPENED`, mit gleichem `boot` `project-in-use` |
+| N3 | sollte | `packages/store/src/lock.test.ts:92-93` | Eine Erwartung aus Runde 0 ist gelockert und steht nicht im Bericht: `tell the start of this process like the process itself` verlangte weniger als 10 s Abstand in beide Richtungen, jetzt 10 s nach oben und 60 s nach unten. In der Sache vertretbar (die Sperre prüft nur nach oben), aber der Bericht sagt „keine Erwartung wurde geändert“. In den Bericht aufnehmen mit Grund, oder zurück auf 10 s | Vergleich alt gegen neu |
+| N4 | sollte, für AP6 | `packages/core/src/ports/project-store.ts:100`, `packages/store/src/problems.ts:48` | `unexpected` trägt den rohen Fehler, auch in `ProjectEntry.problem` der Liste; ebenso `migration-failed` bei `failed-step`. Als JSON ist er leer, aber über den Nachrichtenkanal von Electron wandern Meldung und Aufrufliste mit, und die nennt den Ort der Anwendung samt Benutzernamen. AP6 muss Fehler ausdrücklich umsetzen und `cause` nie weiterreichen; ein Test dort | Probe: `JSON.stringify` gibt `"cause":{}`, nach `structuredClone` stehen die Meldung und der Pfad dieses Arbeitsverzeichnisses darin |
+
+## 6. Nicht geprüft
+
+- **Windows und macOS:** nur an Code und Protokollen gelesen, auch die Frist für PowerShell.
+- **`pnpm check` und `pnpm test` als Ganzes:** nicht wiederholt, wie abgesprochen. Meine Gegenproben liefen mit den betroffenen Testdateien auf Linux.
+- **Linux mit ausgeblendeter Prozesstabelle:** nur gelesen; es gibt keinen Test dafür.
+- **Zahlen des Berichts aus Runde 1** (18 Gegenproben, 25 Wiederholungen, die Zeittabellen): nicht nachgeprüft; Rohdaten dazu liegen nicht im Zweig.
+- **Der mit zusammengeführte Code von AP3** und ein echter Stromausfall.
