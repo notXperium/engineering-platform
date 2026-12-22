@@ -52,6 +52,14 @@ describe('the built application', () => {
     expect(complaints).toEqual([]);
   });
 
+  it('has the menu bar of a Mac there, and none of the system elsewhere', async () => {
+    const menus = await app.evaluate(({ Menu }) =>
+      (Menu.getApplicationMenu()?.items ?? []).map(({ label }) => label),
+    );
+    const onMac = [appName, 'File', 'Edit', 'View', 'Go', 'Window', 'Help'];
+    expect(menus).toEqual(process.platform === 'darwin' ? onMac : []);
+  });
+
   it('names its version in the panel of the system', async () => {
     const version = await app.evaluate(({ app: electron }) => electron.getVersion());
     expect(version).toBe(desktop.version);
@@ -227,12 +235,14 @@ describe('appearance of the window', () => {
   });
 
   it('is there with the first picture after a restart, and so are size and place', async () => {
-    const bounds = { x: 60, y: 50, width: 1300, height: 820 };
+    // Small enough for the screen of every test computer
+    await choose('dark', 90);
+    const bounds = { x: 40, y: 45, width: 960, height: 620 };
     await app.evaluate(({ BrowserWindow }, next) => {
       BrowserWindow.getAllWindows()[0]?.setBounds(next);
     }, bounds);
     await app.close();
-    expect(saved()).toMatchObject({ theme: 'dark', interfaceSize: 125 });
+    expect(saved()).toMatchObject({ theme: 'dark', interfaceSize: 90 });
     const { bounds: kept } = saved();
     await start();
     // Before anything in the page has run, the window has the color of the dark look.
@@ -248,7 +258,7 @@ describe('appearance of the window', () => {
     expect(first.background).toBe(windowColors.dark.background);
     expect(first).toMatchObject({ source: 'dark', bounds: kept });
     expect(first.bounds).toMatchObject({ width: bounds.width, height: bounds.height });
-    expect(first.zoom).toBeCloseTo(1.25);
+    expect(first.zoom).toBeCloseTo(0.9);
     expect((await look()).background).toBe(rgb(windowColors.dark.background));
   });
 

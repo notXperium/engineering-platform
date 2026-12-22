@@ -61,11 +61,11 @@ export interface Showcase {
    * violations of the content policy, requests to the network. Belongs empty.
    */
   readonly complaints: readonly string[];
-  setTheme(theme: Theme): Promise<void>;
-  setSize(size: { readonly width: number; readonly height: number }): Promise<void>;
+  readonly setTheme: (theme: Theme) => Promise<void>;
+  readonly setSize: (size: { readonly width: number; readonly height: number }) => Promise<void>;
   /** Lays "<name>.png" into dist/pictures. */
-  picture(name: string): Promise<void>;
-  close(): Promise<void>;
+  readonly picture: (name: string) => Promise<void>;
+  readonly close: () => Promise<void>;
 }
 
 let building: Promise<unknown> | undefined;
@@ -148,18 +148,9 @@ export async function openShowcase(options: ShowcaseOptions = {}): Promise<Showc
     app.evaluate(({ nativeTheme }, source) => {
       nativeTheme.themeSource = source;
     }, next);
-  const setSize = async ({ width, height }: { width: number; height: number }) => {
-    await app.evaluate(
-      ({ BrowserWindow }, [w, h]) => {
-        BrowserWindow.getAllWindows()[0]?.setContentSize(w, h);
-      },
-      [width, height] as const,
-    );
-    await page.waitForFunction(([w, h]) => window.innerWidth === w && window.innerHeight === h, [
-      width,
-      height,
-    ] as const);
-  };
+  // Given to the page, not to the window: the screen of a test computer can be
+  // smaller than the window of the sketches.
+  const setSize = (next: { width: number; height: number }) => page.setViewportSize(next);
   await setTheme(theme);
   await setSize(size);
   const file = view === 'components' ? 'components.html' : 'window.html';

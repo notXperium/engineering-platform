@@ -209,6 +209,38 @@ describe('without a project', () => {
   });
 });
 
+describe('opening another project', () => {
+  const list = async (app: App) => {
+    const answer = await app.client.call('projects.list', null);
+    return answer.ok ? answer.result : [];
+  };
+  const projects = [{ files: loadSampleProject() }, { files: loadBrokenProject('line-not-json') }];
+
+  it('closes the one before', async () => {
+    const { app } = await start({ projects });
+    const [first, second] = await list(app);
+    const before = session(app).sessionId;
+    await act(() => app.openProject(second?.id ?? ''));
+    expect(session(app).projectId).toBe(second?.id);
+    const old = await app.client.call('session.snapshot', { sessionId: before });
+    expect(old).toMatchObject({ ok: false, error: { code: 'not-found' } });
+    expect(first?.id).not.toBe(second?.id);
+  });
+
+  it('leaves the one before alone if it does not work, and tells the caller why', async () => {
+    const { app } = await start({ projects });
+    const before = session(app);
+    const opened = await act(() => app.openProject('unknown'));
+    expect(opened).toMatchObject({
+      ok: false,
+      error: { message: { key: 'error.store.unknown-project' } },
+    });
+    expect(session(app)).toBe(before);
+    await rename(app, 'Still here');
+    expect(titleOf(element(app))).toBe('Still here');
+  });
+});
+
 describe('Undo and Redo', () => {
   it('stand there without a step while there is none', async () => {
     const { shell } = await start();

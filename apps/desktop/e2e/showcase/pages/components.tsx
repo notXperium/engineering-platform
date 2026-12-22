@@ -2,6 +2,7 @@
 // layout, real focus and the real content policy. The texts are examples.
 
 import type { ModelObject } from '@platform/core/model';
+import { noticeTexts } from '@platform/texts';
 import {
   Banner,
   Button,
@@ -325,23 +326,14 @@ function Components() {
             action={<Button label="Create project" kind="primary" />}
           />
         </Group>
-        <Banner
-          kind="info"
-          text="This project was changed outside Platform. The newer state is loaded."
-        >
+        <Banner kind="info" text={noticeTexts.reloaded}>
           <Button label="Dismiss" kind="subtle" />
         </Banner>
-        <Banner
-          kind="warning"
-          text="1 of your last 3 changes could not be applied to the newer state."
-        >
+        <Banner kind="warning" text={noticeTexts.skipped(1, 3)}>
           <Button label="Show details" />
           <Button label="Dismiss" kind="subtle" />
         </Banner>
-        <Banner
-          kind="problem"
-          text="The project file could not be written. Your changes are kept in memory."
-        >
+        <Banner kind="problem" text={noticeTexts.saveFailed}>
           <Button label="Try again" />
           <Button label="Save diagnostics file" kind="subtle" />
         </Banner>

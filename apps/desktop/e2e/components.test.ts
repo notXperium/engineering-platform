@@ -266,6 +266,64 @@ it('a shortened title shows all of it in its tooltip, a title that fits does not
   await expect.poll(() => page.locator('.tooltip').count()).toBe(0);
 });
 
+describe('settings of the system', () => {
+  const value = (name: string) =>
+    showcase.page.evaluate(
+      (variable) => getComputedStyle(document.documentElement).getPropertyValue(variable),
+      name,
+    );
+
+  it('more contrast: stronger lines, and no text is held back (3.5)', async () => {
+    const [strong, text] = [
+      await value('--color-border-strong'),
+      await value('--color-text-default'),
+    ];
+    expect(await value('--color-border-default')).not.toBe(strong);
+    for (const colorScheme of ['light', 'dark'] as const) {
+      await showcase.page.emulateMedia({ contrast: 'more', colorScheme });
+      const wanted = await value('--color-border-strong');
+      expect(await value('--color-border-default')).toBe(wanted);
+      expect(await value('--color-border-subtle')).toBe(wanted);
+      expect(await value('--color-text-muted')).toBe(await value('--color-text-default'));
+    }
+    await showcase.page.emulateMedia({ contrast: null, colorScheme: 'light' });
+    expect(await value('--color-text-muted')).not.toBe(text);
+  });
+
+  it('colors of the system: what was only a surface gets a line (3.5)', async () => {
+    const { page } = showcase;
+    await page.emulateMedia({ forcedColors: 'active' });
+    const pressed = await button('Functions').evaluate(
+      (element) => getComputedStyle(element).outlineStyle,
+    );
+    expect(pressed).toBe('solid');
+    await button('Menu').focus();
+    await page.keyboard.press('Enter');
+    const marked = page.getByRole('menuitem', { name: /Open/ });
+    await marked.waitFor();
+    expect(await marked.evaluate((element) => getComputedStyle(element).outlineStyle)).toBe(
+      'solid',
+    );
+    await settled();
+    await showcase.picture('component-menu-forced-colors');
+    await page.keyboard.press('Escape');
+    await page.emulateMedia({ forcedColors: null });
+  });
+
+  it('less motion: what appears is there at once, and the waiting sign stands still (16)', async () => {
+    const { page } = showcase;
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    expect(await value('--motion-duration-normal')).toBe('0s');
+    expect(await value('--motion-duration-slow')).toBe('0s');
+    expect(await value('--motion-duration-fast')).toBe('80ms');
+    const spinner = page.locator('.waiting .spinner');
+    expect(await spinner.evaluate((element) => getComputedStyle(element).animationName)).toBe(
+      'none',
+    );
+    await page.emulateMedia({ reducedMotion: null });
+  });
+});
+
 it('has complained about nothing', () => {
   expect(showcase.complaints).toEqual([]);
 });
