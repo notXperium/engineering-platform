@@ -29,7 +29,11 @@ const moduleModels = referenceContributions.map((module) => ({
 
 let app: App;
 let session: Session;
-beforeAll(completeBrowser);
+beforeAll(() => {
+  completeBrowser();
+  // The editor for Markdown measures its letters; without a layout there are none.
+  Range.prototype.getClientRects = () => [] as unknown as DOMRectList;
+});
 beforeEach(async () => {
   const pair = createChannelPair();
   createStandInService({ projects: [{ files: loadSampleProject() }] }).serve(pair.service);
@@ -43,7 +47,14 @@ beforeEach(async () => {
       onAction: vi.fn(),
     },
     system: 'mac',
-    moduleUis: [],
+    moduleUis: [
+      {
+        id: 'probe',
+        suggestions: [
+          { type: 'element', path: 'props.free', values: ['System', 'Assembly', 'Component'] },
+        ],
+      },
+    ],
     moduleModels,
   });
   const list = await app.client.call('projects.list', null);
@@ -361,13 +372,19 @@ describe('a field that is taken away while it is edited', () => {
   });
 
   it('gives the reason along if the text does not fit', async () => {
-    const { user, onFinish } = edit(fieldOf('integer'));
+    const texts = () => app.messages.store.getState().toasts.map(({ kind, text }) => [kind, text]);
+    const { user, onFinish } = edit(fieldOf('integer'), undefined, { objectName: 'Mainboard' });
     await user.keyboard('two');
     cleanup();
     expect(onFinish).not.toHaveBeenCalled();
-    expect(app.messages.store.getState().toasts).toMatchObject([
-      { kind: 'refusal', text: 'Can’t change “Sample”: enter a whole number.' },
+    expect(texts()).toEqual([
+      ['refusal', 'Can’t change “Sample” of “Mainboard”: enter a whole number.'],
     ]);
+    // An object that has no name yet.
+    const second = edit(fieldOf('integer'));
+    await second.user.keyboard('two');
+    cleanup();
+    expect(texts()).toEqual([['refusal', 'Can’t change “Sample”: enter a whole number.']]);
   });
 });
 
@@ -400,11 +417,74 @@ describe('a quantity', () => {
   });
 });
 
+describe('a free text with suggestions (17.4)', () => {
+  const free = fieldOf('string', { path: 'props.free' });
+  const box = () => screen.getByRole<HTMLInputElement>('combobox', { name: 'Sample' });
+  const marked = () => document.querySelector('[data-highlighted]')?.textContent;
+
+  it('offers them all at first, and those that fit while something is typed', async () => {
+    const { user, onFinish } = edit(free, 'Component');
+    expect(document.activeElement).toBe(box());
+    expect(optionNames()).toEqual(['System', 'Assembly', 'Component']);
+    expect(screen.getByRole('option', { selected: true }).textContent).toBe('Component');
+    expect(marked()).toBeUndefined();
+    await user.keyboard('ass');
+    expect(optionNames()).toEqual(['Assembly']);
+    await user.keyboard('ume');
+    expect(screen.queryByRole('listbox')).toBeNull();
+    // Whatever is typed counts, also if it is no suggestion.
+    await user.keyboard('{Enter}');
+    expect(onFinish).toHaveBeenCalledExactlyOnceWith('enter', 'assume');
+  });
+
+  it('takes the typed text with Enter, unless one is chosen with the arrows', async () => {
+    const first = edit(free);
+    await first.user.keyboard('s{Enter}');
+    expect(first.onFinish).toHaveBeenCalledExactlyOnceWith('enter', 's');
+    cleanup();
+    const second = edit(free);
+    await second.user.keyboard('s{ArrowDown}');
+    expect(marked()).toBe('System');
+    expect(document.getElementById(box().getAttribute('aria-activedescendant') ?? '')).toBe(
+      document.querySelector('[data-highlighted]'),
+    );
+    await second.user.keyboard('{Enter}');
+    expect(second.onFinish).toHaveBeenCalledExactlyOnceWith('enter', 'System');
+    cleanup();
+    const third = edit(free);
+    await third.user.keyboard('{ArrowUp}{Tab}');
+    expect(third.onFinish).toHaveBeenNthCalledWith(1, 'tab', 'Component');
+  });
+
+  it('takes one with a click, and is given up with Escape', async () => {
+    const { user, onFinish } = edit(free);
+    await user.click(screen.getByRole('option', { name: 'Assembly' }));
+    expect(onFinish).toHaveBeenCalledExactlyOnceWith('pick', 'Assembly');
+    cleanup();
+    const second = edit(free, 'Mine');
+    await second.user.keyboard('{ArrowDown}{Escape}');
+    expect(second.onCancel).toHaveBeenCalledOnce();
+    expect(second.onFinish).not.toHaveBeenCalled();
+  });
+
+  it('changes nothing if it is only opened', async () => {
+    const { user, onFinish } = edit(free, 'Mine');
+    await user.keyboard('{Enter}');
+    expect(onFinish).toHaveBeenCalledExactlyOnceWith('enter');
+  });
+
+  it('is a plain field where nobody suggests anything', () => {
+    edit(fieldOf('string'), 'Mine');
+    expect(input()).toBeTruthy();
+    expect(screen.queryByRole('listbox')).toBeNull();
+  });
+});
+
 describe('a text in Markdown', () => {
   const area = input;
   it.each(['Control', 'Meta'])('has lines, and is taken over with Enter and %s', async (key) => {
     const { user, onFinish } = edit(fieldOf('text'), 'a');
-    expect(area().tagName).toBe('TEXTAREA');
+    expect(area().getAttribute('aria-multiline')).toBe('true');
     await user.keyboard(`{Enter}b{${key}>}{Enter}{/${key}}`);
     expect(onFinish).toHaveBeenCalledExactlyOnceWith('enter', 'a\nb');
   });
@@ -419,6 +499,26 @@ describe('a text in Markdown', () => {
     await user.click(area());
     await user.keyboard('{Escape}');
     expect(onCancel).toHaveBeenCalledOnce();
+  });
+
+  it('is what "Undo" and "Redo" in the menu mean while it has the focus (14.3)', async () => {
+    const { user } = edit(fieldOf('text'), 'a');
+    const run = (id: string) => {
+      act(() => void app.actions.run(id));
+    };
+    await waitFor(() => {
+      expect(app.actions.state('edit.undo').enabled).toBe(true);
+    });
+    await user.paste('b');
+    expect(area().textContent).toBe('ab');
+    run('edit.undo');
+    expect(area().textContent).toBe('a');
+    run('edit.redo');
+    expect(area().textContent).toBe('ab');
+    await user.click(elsewhere());
+    await waitFor(() => {
+      expect(app.actions.state('edit.undo').enabled).toBe(false);
+    });
   });
 });
 
@@ -557,6 +657,23 @@ describe('a reference to an object', () => {
       expect(onCancel).toHaveBeenCalledOnce();
     });
     expect(onFinish).not.toHaveBeenCalled();
+  });
+
+  it('is offered first if it was chosen last, until something is typed (8.9)', async () => {
+    const keys = () => optionNames().map((name) => name?.slice(0, 6));
+    for (const key of ['el-005', 'el-003']) {
+      const { user } = edit(fieldOf('object', { required: true }));
+      await user.keyboard(`${key}{Enter}`);
+      cleanup();
+    }
+    const { user } = edit(fieldOf('object', { required: true }));
+    expect(keys().slice(0, 4)).toEqual(['EL-003', 'EL-005', 'EL-001', 'EL-002']);
+    await user.keyboard('el-00');
+    expect(keys().slice(0, 3)).toEqual(['EL-001', 'EL-002', 'EL-003']);
+    cleanup();
+    // Only what may be chosen here.
+    edit(fieldOf('object', { required: true, targets: ['function'] }));
+    expect(keys()[0]).toBe('FN-001');
   });
 
   it('is emptied with "None", and shows one that is gone as faulty', async () => {

@@ -7,6 +7,8 @@ import { ObjectRef } from '../components/object-ref.tsx';
 import { useOverlayRoot } from '../components/overlay-root.ts';
 import { ScrollArea } from '../components/scroll-area.tsx';
 import { Icon } from '../icons/icon.tsx';
+import { useSession } from '../state/context.ts';
+import type { Session } from '../state/session.ts';
 import { tokens } from '../tokens/values.ts';
 import { useVisibleRows } from './visible-rows.ts';
 
@@ -15,7 +17,10 @@ export interface ObjectPickerProps {
   readonly onOpenChange: (open: boolean) => void;
   /** Says what is looked for: "Elements that can satisfy this requirement". */
   readonly placeholder: string;
-  /** Only what may be chosen, in the order in which it is shown. */
+  /**
+   * Only what may be chosen, in the order in which it is shown. What was chosen
+   * last, here or in another picker, stands above until something is typed.
+   */
   readonly objects: readonly ModelObject[];
   readonly onPick: (id: Id) => void;
   /** An entry above all others that means no object. */
@@ -45,15 +50,34 @@ export function ObjectPicker({ children, open, onOpenChange, ...list }: ObjectPi
   );
 }
 
+/** The last one first. It belongs to this window and lasts as long as the project is open. */
+const chosenLast = new WeakMap<Session, readonly Id[]>();
+/** As many as can be seen at once. */
+const MOST_REMEMBERED = 10;
+
+function rememberChoice(session: Session, id: Id): void {
+  const others = (chosenLast.get(session) ?? []).filter((other) => other !== id);
+  chosenLast.set(session, [id, ...others].slice(0, MOST_REMEMBERED));
+}
+
+function lastChosenFirst(session: Session, objects: readonly ModelObject[]) {
+  const last = (chosenLast.get(session) ?? []).flatMap(
+    (id) => objects.find((object) => object.id === id) ?? [],
+  );
+  return last.length === 0 ? objects : [...last, ...objects.filter((one) => !last.includes(one))];
+}
+
 type CandidatesProps = Omit<ObjectPickerProps, 'open' | 'onOpenChange' | 'children'>;
 
 function Candidates({ placeholder, objects, onPick, onClear }: CandidatesProps) {
+  const session = useSession();
   const id = useId();
   const [search, setSearch] = useState('');
   const [marked, setMarked] = useState(0);
   const viewport = useRef<HTMLDivElement>(null);
   const wanted = search.trim().toLowerCase();
-  const found = objects.filter((object) =>
+  const inOrder = wanted === '' ? lastChosenFirst(session, objects) : objects;
+  const found = inOrder.filter((object) =>
     `${keyOf(object) ?? ''} ${titleOf(object) ?? ''}`.toLowerCase().includes(wanted),
   );
   const entries: readonly (ModelObject | undefined)[] =
@@ -65,8 +89,10 @@ function Candidates({ placeholder, objects, onPick, onClear }: CandidatesProps) 
   });
   const pick = (index: number) => {
     const entry = entries[index];
-    if (entry) onPick(entry.id);
-    else if (index < entries.length) onClear?.();
+    if (entry) {
+      rememberChoice(session, entry.id);
+      onPick(entry.id);
+    } else if (index < entries.length) onClear?.();
   };
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {

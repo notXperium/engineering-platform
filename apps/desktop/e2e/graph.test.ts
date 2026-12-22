@@ -580,7 +580,13 @@ describe('the keyboard', () => {
     await bench.press('Space');
     await bench.press('Meta+l');
     await bench.page.getByRole('menuitem', { name: 'Part of' }).press('Enter');
-    expect(await bench.page.getByRole('option').first().innerText()).toContain('EL-001');
+    // Without "None", the one that was chosen last stands first (8.9).
+    await bench.page.getByRole('option').first().waitFor();
+    const offered = await bench.page.getByRole('option').allInnerTexts();
+    const keys = offered.map((text) => text.slice(0, 6));
+    expect(keys[0]).toBe('EL-013');
+    expect(keys).toContain('EL-001');
+    expect(offered).not.toContain('None');
     await bench.press('Escape');
     await bench.step('undo');
   });

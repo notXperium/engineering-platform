@@ -102,8 +102,11 @@ export const deleteTexts = {
   deletedWithChildren: (name: string, count: number) =>
     `Deleted ${quoted(name)} and ${String(count)} ${some(count, 'child element', 'child elements')}.`,
   deletedMany: (type: string, count: number) => `Deleted ${countOf(type, count)}.`,
-  deletedLinks: (count: number) =>
-    some(count, 'Deleted the link.', `Deleted ${String(count)} links.`),
+  /** Seen from one of its ends, in the inspector. */
+  deletedLinkTo: (name: string) => `Deleted the link to ${quoted(name)}.`,
+  deletedLinkBetween: (from: string, to: string) =>
+    `Deleted the link between ${quoted(from)} and ${quoted(to)}.`,
+  deletedLinks: (count: number) => `Deleted ${String(count)} links.`,
   undo: 'Undo',
   /** The reason why the "Undo" of an older message does nothing. */
   newerChanges: 'There are newer changes. Undo them first.',

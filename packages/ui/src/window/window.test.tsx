@@ -404,6 +404,23 @@ describe('Undo and Redo', () => {
     expect(button('Undo: Rename element').disabled).toBe(false);
   });
 
+  it('leave the selection alone if what is selected was changed as well', async () => {
+    const { app, user } = await start();
+    // The ends of an interface: the step touches both, and the element would be selected first.
+    const [link] = session(app).store.getState().graph.links('connects');
+    if (!link) throw new Error('No end');
+    await act(async () => {
+      await session(app).execute('link.update', { id: link.id, patch: { props: { port: 'P1' } } });
+    });
+    act(() => {
+      app.openPage('requirements');
+      session(app).select([link.source]);
+    });
+    await user.click(button(/^Undo/));
+    await screen.findByText('Undid: Edit link');
+    expect(session(app).store.getState().selection).toEqual([link.source]);
+  });
+
   it('select what they have changed if the active view does not show it', async () => {
     const { app, user } = await start();
     await rename(app, 'New name');

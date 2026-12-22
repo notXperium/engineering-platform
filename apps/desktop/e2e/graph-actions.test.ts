@@ -121,14 +121,34 @@ describe('the "Undo" of the message after deleting', () => {
     expect(await bench.canRedo()).toBe(true);
   });
 
-  it('takes back nothing when something newer lies above it, and says so', async () => {
-    await bench.line('depends on: ESP32 firmware – SAMD21 firmware').focus();
+  it('brings a link back alone when something newer lies above it (15.5, rule 5)', async () => {
+    const line = bench.line('depends on: ESP32 firmware – SAMD21 firmware');
+    await line.focus();
     await bench.press('Space');
     await bench.press('Backspace');
     await undo().waitFor();
     await bench.execute('object.update', {
       id: await bench.idOf('EL-016'),
       patch: { title: 'Newer' },
+    });
+    await bench.settled();
+    expect(await line.count()).toBe(0);
+    const { rev } = await bench.history();
+    await undo().click();
+    await expect.poll(() => line.count()).toBe(1);
+    await bench.settled();
+    expect((await bench.history()).rev).toBe(rev + 1);
+    expect(await bench.box('Newer').count()).toBe(1);
+  });
+
+  it('takes back nothing of an object when something newer lies above it, and says so', async () => {
+    await bench.execute('object.create', { type: 'function', title: 'Probe function' });
+    await bench.selectIds(await bench.idOf('FN-008'));
+    await bench.run('object.delete');
+    await bench.page.locator('.toast', { hasText: 'Deleted “Probe function”.' }).waitFor();
+    await bench.execute('object.update', {
+      id: await bench.idOf('EL-016'),
+      patch: { title: 'Newest' },
     });
     await bench.settled();
     const { rev } = await bench.history();
@@ -140,7 +160,7 @@ describe('the "Undo" of the message after deleting', () => {
     await bench.settled();
     expect((await bench.history()).rev).toBe(rev);
     expect(await bench.content()).toBe(before);
-    expect(await bench.box('Newer').count()).toBe(1);
+    expect(await bench.box('Newest').count()).toBe(1);
   });
 });
 
@@ -180,7 +200,8 @@ describe('"Delete" in the graph', () => {
     await bench.line('depends on: ESP32 firmware – SAMD21 firmware').focus();
     await bench.press('Space');
     await bench.isOneStep('Delete link', () => bench.press('Backspace'));
-    await bench.page.locator('.toast', { hasText: 'Deleted the link.' }).waitFor();
+    const text = 'Deleted the link between “ESP32 firmware” and “SAMD21 firmware”.';
+    await bench.page.locator('.toast', { hasText: text }).waitFor();
     // The next key arrives in the graph.
     const isInside = await bench.canvas.evaluate((area) => area.contains(document.activeElement));
     expect(isInside).toBe(true);

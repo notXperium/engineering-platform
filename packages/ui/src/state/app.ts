@@ -170,6 +170,8 @@ export function createApp(options: AppOptions): App {
           const { graph } = session.store.getState();
           const types = objects.map((id) => graph.object(id)?.type ?? '');
           const [first] = objects;
+          // It is on the screen already, in the inspector.
+          if (session.store.getState().selection.some((id) => objects.includes(id))) return;
           if (first !== undefined && !types.some((type) => shows.includes(type))) {
             session.select([first]);
           }

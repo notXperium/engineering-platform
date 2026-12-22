@@ -1,4 +1,4 @@
-import type { Id, JsonValue, ModelObject } from '@platform/core/model';
+import { titleOf, type Id, type JsonValue, type ModelObject } from '@platform/core/model';
 import { tableTexts, valueTexts } from '@platform/texts';
 import {
   useEffect,
@@ -251,7 +251,8 @@ export function TableGrid(props: TableGridProps) {
     // Its field is no longer there to say it.
     if (sentence !== undefined && (isGone.current || !isSameCell(latest.current.editing, now))) {
       const name = fields.find(({ path }) => path === now.field)?.name ?? now.field;
-      messages.toast({ kind: 'refusal', text: valueTexts.notChanged(name, sentence) });
+      const text = valueTexts.notChanged(name, sentence, titleOf(object));
+      messages.toast({ kind: 'refusal', text });
     }
     setEditing((one) => (one && isSameCell(one, now) ? { ...one, sentence } : one));
     return false;

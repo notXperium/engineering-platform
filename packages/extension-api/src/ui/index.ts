@@ -40,8 +40,57 @@ export interface PageDef extends Contribution {
 
 /** A section in the inspector, for objects of these types. */
 export interface InspectorSection extends Contribution {
-  readonly types: readonly string[];
+  /** Without them, for every type; the content then says itself where it does not belong. */
+  readonly types?: readonly string[];
   readonly content: ComponentType<{ readonly object: ModelObject }>;
+}
+
+/** A command, as a module writes it for a gesture of the user interface. */
+export interface CommandCall {
+  readonly name: string;
+  readonly input: JsonValue;
+}
+
+/**
+ * How the links of a relation stand in the inspector, seen from one end. "out":
+ * at the object where the link starts. Everything is optional: links that no
+ * module says anything about come last and look like all others.
+ */
+export interface LinkLook {
+  readonly relation: string;
+  readonly direction: 'out' | 'in';
+  /** Place among the other groups of links, small numbers first. */
+  readonly order?: number;
+  /** Types at which a missing link means something: the group is there without one. */
+  readonly wantedBy?: readonly string[];
+  /** Path of the field of the link that stands at the end of its row: "props.role". */
+  readonly detail?: string;
+  /**
+   * For a relation that an object can have only once: puts it to another one
+   * instead of adding a link. null takes it away from where it is.
+   */
+  readonly move?: (object: Id, other: Id | null) => CommandCall;
+}
+
+/** How the finding of a rule looks at its object, below the title (docs/design.md, section 13). */
+export interface StateLook {
+  /** The rule of the module: "architecture.interface-ends". */
+  readonly rule: string;
+  readonly tone: 'positive' | 'attention' | 'negative' | 'neutral';
+  /** What the icon stands for, as in docs/design/muster/symbole.json. */
+  readonly icon: string;
+  /** From the collection of texts. */
+  readonly word: string;
+}
+
+/** Words that are offered for a field with free text (docs/design.md, section 17.4). */
+export interface Suggestions {
+  /** Type of the object, or the relation whose link has the field. */
+  readonly type: string;
+  /** "props.label" */
+  readonly path: string;
+  /** From the collection of texts. */
+  readonly values: readonly string[];
 }
 
 /** The columns that a table of this type starts with. */
@@ -80,6 +129,9 @@ export interface ModuleUi {
   readonly navigation?: readonly NavEntry[];
   readonly pages?: readonly PageDef[];
   readonly inspector?: readonly InspectorSection[];
+  readonly links?: readonly LinkLook[];
+  readonly states?: readonly StateLook[];
+  readonly suggestions?: readonly Suggestions[];
   readonly tables?: readonly TableDef[];
   readonly graphLayers?: readonly GraphLayerDef[];
   readonly actions?: readonly ActionDef[];
