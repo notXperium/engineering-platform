@@ -3,10 +3,41 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/07a-rahmen` |
-| Geprüfter Commit | `77f0a04` (danach nur noch dieser Bericht) |
-| Basis | `stufe-v0.1a` bei `83072ce`; am 22.12.2026 `stufe-v0.1a` bei `4faa3a8` (mit AP5) hereingeholt, für Runde 1 bei `ae7a10d` |
-| Runde | 1 |
+| Geprüfter Commit | `b36248b` (danach nur noch dieser Bericht) |
+| Basis | `stufe-v0.1a` bei `83072ce`; am 22.12.2026 `stufe-v0.1a` bei `4faa3a8` (mit AP5) hereingeholt, für Runde 1 bei `ae7a10d`, für Runde 2 bei `10238e6` |
+| Runde | 2 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
+
+## Runde 2
+
+Anlass: drei Befunde der Nachprüfung und N4 vom Bau-Agenten von AP10. Alle vier sind behoben. Die Tests zu N1 bis N4 im Fenster und im Wächter sind am alten Stand gescheitert; die Tests am Schaufenster zu N1 habe ich dort nicht laufen lassen.
+
+| Befund | Behoben durch | Test |
+| --- | --- | --- |
+| N1 | Eine Taste ohne Haupttaste gehört dem, was den Fokus hat. Sie meint nur dort ein Objekt, wo eine Ansicht es sagt (`objectArea` in `window/reach.ts`). Tasten, Menüleiste am Mac und Menü-Knopf fragen dieselbe Stelle | `window.test.tsx`, Gruppe „keys without a main key“: acht Lagen, je Mac und Windows, alle drei Wege. `showcase.test.ts`: „lets the menu of the system reach neither…“ (drei Systeme), „belong to a control that needs them itself“ (Mac, echte Tasten), „offers in its menu what the object with the focus allows…“ (Menü-Knopf) |
+| N2 | Der Wächter prüft, was als Stil an ein Element geht, und lässt Faktoren, `0`, Sätze und Schlüsselwörter durch | `fixed-values.test.ts`, „the search leaves alone“ |
+| N3 | `fontFamily` und Konstanten derselben Datei werden gefunden | ebenda, „the search finds“ |
+| N4 | Die Auswahl behält Verknüpfungen, solange es sie gibt und beide Enden sichtbar sind (`isVisible` in `state/visibility.ts`) | `window.test.tsx`, Gruppe „a selected link“ |
+
+**Entscheidung zu N1.** Gewählt ist der zweite Weg aus dem Auftrag, mit der Ansicht als Ort statt der ganzen Zone. Meldete ein Baustein seine Tasten selbst an, könnte ein späterer das vergessen, und dann löscht `⌫` ein Objekt. So ist es umgekehrt: Wer nichts sagt, behält seine Tasten. Vergisst eine Ansicht `objectArea`, wirkt dort `⌫` nicht; das fällt sofort auf und schadet nicht. Innerhalb der Ansicht zählen nur die Fläche selbst und Elemente mit der Rolle `group`, `row`, `rowheader`, `gridcell` oder `treeitem`. Folgen:
+
+- Steht der Fokus in der Navigation, in der oberen Leiste, im Inspector oder nirgends, sind „Rename“, „Delete“ und „Zoom to fit“ in Menüleiste und Menü-Knopf grau, auch wenn ein Objekt ausgewählt ist. **Das sieht der Nutzer**, zum Beispiel bei „Zoom to fit“ gleich nach dem Klick auf „System graph“ in der Navigation. Am Mac geht es nicht anders, solange das Kürzel im Menü steht: Ein eingeschalteter Eintrag nimmt die Taste.
+- Der Menü-Knopf richtet sich nach dem, was vor dem Öffnen den Fokus hatte.
+- Kontextmenüs sind nicht betroffen: Sie gehören zu ihrem Objekt (`actionItem`).
+
+**Geänderte Tests.** „leaves the keys of a text field alone…“ und „without Command work once as well“ erwarteten, dass `⌫` auch ohne Ansicht wirkt, im zweiten Fall mit Fokus in der Navigation. Beide prüfen dasselbe jetzt in einer Ansicht mit Objekten.
+
+**Proben zu N2 und N3**, alter Wächter (Runde 1) gegen neuen:
+
+| Proben | vorher | nachher |
+| --- | --- | --- |
+| 29 verbotene des Prüf-Agenten | 29 gefunden | 29 gefunden |
+| seine 21 weiteren | 14 gefunden | 20 gefunden; die letzte (`margin: 4`) ist ungültiges CSS |
+| seine 43 erlaubten | 13 zu Unrecht gemeldet | 0 gemeldet |
+| meine 65 aus Runde 1 | 65 gefunden | 65 gefunden |
+| meine neuen in Runde 2 (verboten und erlaubt) | 25 falsch | 0 falsch |
+
+Bekannte Grenzen, sie stehen auch im Kopf des Tests: Werte aus einer anderen Datei oder als Zahl aus einer Funktion; was eine Variable nach ihrer Deklaration bekommt; eine Zahl als Faktor (`count * 24`), weil der Auftrag sie erlaubt; Zahlen in den Optionen einer Bibliothek (`fitView({ duration: 200 })`), weil sie kein Stil sind. Die letzte hatte der Wächter vorher gefunden; für die Dauer gilt `docs/design.md`, 16, also bitte `tokens['motion.duration.…']` nehmen. Von den vier Ausnahmen bleibt eine (`44ch`); `0s` und der berechnete Balken brauchen keine mehr.
 
 ## Runde 1
 
@@ -50,24 +81,25 @@ Fertig. Das Fenster steht mit fünf Zonen, Menü, Kopie des Modells, Undo und Re
 
 ## 3. Prüfbefehle
 
-Ausgeführt auf Commit `09f57d1`. `77f0a04` ändert danach nur zwei Zeilen in `apps/desktop/e2e/showcase.test.ts`; dazu liefen Typen, Stil und diese Datei noch einmal.
+Ausgeführt auf Commit `b36248b`.
 
     $ pnpm check
-    ok     types (preload) … ok     lint (45.3 s)      (alle acht Schritte ok)
+    ok     types (preload) … ok     lint (40.4 s)      (alle acht Schritte ok)
 
-    $ pnpm test
-    Test Files  100 passed (100)
-         Tests  3761 passed (3761)
-      Duration  199.37s
-    passed: 52, failed: 0
+    $ pnpm app:build                                   (ohne Fehler)
 
     $ pnpm app:self-test
     SELF-TEST-OK electron=45.8.2 platform=linux arch=x64 picture=yes window="Search or run a command Ctrl+K"
 
     $ pnpm test:app
-         Tests  49 passed (49)
+         Tests  50 passed (50)
 
-Läufe bei GitHub: 50990912469 auf `09f57d1` war am Mac rot, weil mein neuer Test eine Prüfung an der falschen Stelle hatte (`expect.poll` außerhalb eines Tests). Im Lauf 50992027256 auf `77f0a04` ist der Mac grün: 3755 Tests, an der Anwendung 53, darunter die vier mit echten Tastendrücken. Die Nummer des Laufs auf dem letzten Commit steht in der Abschlussmeldung.
+    $ pnpm test
+    Test Files  100 passed (100)
+         Tests  3828 passed (3828)
+    passed: 52, failed: 0
+
+Die Nummer des Laufs auf dem letzten Commit steht in der Abschlussmeldung.
 
 ## 4. Was gebaut wurde
 
@@ -107,6 +139,8 @@ Läufe bei GitHub: 50990912469 auf `09f57d1` war am Mac rot, weil mein neuer Tes
 | `tools/checks/fixed-values.test.ts` | neu: findet Farben, Schrift, Längen, Dauer, Ebene, Deckkraft und Grundwerte der Palette, in Stilregeln und Komponenten |
 
 Probe mit einem Hook hinter einer Bedingung: vorher keine Meldung (Ende 0), nachher `error React Hook "useState" is called conditionally … react-hooks/rules-of-hooks` (Ende 1). Probe mit `style={{ color: '#ff0000' }}` in einer Komponente: Der neue Test scheitert mit `packages/ui/src/window/probe.tsx: #ff0000`. Runde 1, dieselben 65 Proben am alten und am neuen Wächter: vorher `Tests  39 failed | 26 passed (65)` (nicht gefunden etwa `coral`, `borderTopColor: 'red'`, `width: 240`, `<svg width={24}>`, `4dvh`, `200ms`, `z-index: 7`), nachher alle gefunden. Die wörtliche Liste der 29 Proben des Prüf-Agenten lag mir nicht vor; ich habe jede in seinem Bericht genannte Art aufgenommen. Ausnahmen, einzeln im Test:
+
+(Stand Runde 1; seit Runde 2 nur noch die erste.)
 
 | Datei | Wert | Grund |
 | --- | --- | --- |
@@ -198,6 +232,25 @@ Nur die aus Abschnitt 8 des Auftrags, in den Versionen aus `07-pakete.md`: `zust
 
 Sie gilt, solange die Komponente da ist; die zuletzt angemeldete gewinnt. Menü, Kürzel und Knöpfe folgen von selbst. Eine Aktion außerhalb des Menüs bringt Namen und Kürzel mit: `useApp().actions.registerOwn(id, { title, shortcuts, run })`. Ein neuer Menüeintrag braucht drei Stellen: `actionTexts` in `packages/texts`, `appActions`, `appMenus`.
 
+**Tasten ohne Haupttaste** (`F2`, `⌫`, `⇧1`, `⇧2`, `⌥→`). Eine Ansicht mit Objekten sagt auf ihrem Element, welche Aktionen dort ihre Taste bekommen:
+
+    <div className="graph" {...objectArea('object.delete', 'object.rename', 'graph.zoom-to-fit')}>
+
+- Auch eigene Aktionen aus `registerOwn` mit solchen Kürzeln gehören in die Liste. Ohne sie wirken weder Taste noch Menüeintrag.
+- Die Fläche bekommt `tabIndex: -1`, damit ein Klick neben die Objekte ihr den Fokus gibt. AP10: bitte prüfen, ob React Flow diesen Klick durchlässt.
+- Den Fokus tragen Objekte mit der Rolle `group` (so setzt sie nach meiner Kenntnis React Flow), `row`, `rowheader`, `gridcell` oder `treeitem`.
+- AP9: In der Tabelle bearbeitet `F2` die Zelle. Dort `object.rename` weglassen; dann bleibt `F2` auch am Mac bei der Tabelle.
+- Verschwindet das Element mit Fokus, etwa nach dem Löschen, den Fokus auf die Fläche setzen. Sonst wirkt die nächste Taste nicht.
+
+**Eine Verknüpfung auswählen.** Die Auswahl enthält Kennungen von Objekten und Verknüpfungen:
+
+    useSession().select([link.id]);
+    const [id] = useSelection();
+    const graph = useGraph();
+    const link = id === undefined ? undefined : graph.link(id);   // ein Objekt: graph.object(id)
+
+Sie fällt heraus, wenn sie gelöscht wird oder ein Ende ausgeblendet ist. `useVisibleModel().isVisible(id)` gilt für beides. AP8: `inspector-content.tsx` erscheint auch, wenn nur eine Verknüpfung ausgewählt ist (11.7).
+
 **AP7b**
 
 - `session.save` ist angelegt und noch nicht angemeldet: „Try again“ ist so lange aus. Der Test „the banner about a failed write…“ zeigt, dass der Knopf danach geht.
@@ -228,7 +281,7 @@ Starten mit `pnpm test:app` oder nur eine Datei mit `pnpm test:app showcase`. `s
 
 ### Tasten am Mac
 
-- **Die Menüleiste bekommt manche Tasten vor dem Fenster.** Nach meiner Kenntnis von Chromium gehen Kürzel mit `⌘` zuerst an das Fenster, Kürzel ohne `⌘` (`⌫`, `⇧1`, `F2`, `F6`, `⌃⇥`) zuerst an die Menüleiste. Ein Kürzel nur anzeigen, ohne die Taste zu nehmen (`registerAccelerator`), kann Electron laut seiner Beschreibung nur unter Windows und Linux. Deshalb folgt der Zustand der Einträge dem Fokus: Im Textfeld und hinter einem Dialog sind sie deaktiviert, dann bleibt die Taste beim Text.
+- **Die Menüleiste bekommt manche Tasten vor dem Fenster.** Nach meiner Kenntnis von Chromium gehen Kürzel mit `⌘` zuerst an das Fenster, Kürzel ohne `⌘` (`⌫`, `⇧1`, `F2`, `F6`, `⌃⇥`) zuerst an die Menüleiste. Ein Kürzel nur anzeigen, ohne die Taste zu nehmen (`registerAccelerator`), kann Electron laut seiner Beschreibung nur unter Windows und Linux. Deshalb folgt der Zustand der Einträge dem Fokus: Wo die Taste nicht dem Objekt gilt (Runde 2, N1), sind sie deaktiviert, dann bleibt die Taste im Fenster.
 - **Sonst nachgesehen:** `F10` öffnet nur den Menü-Knopf, den es am Mac nicht gibt; `Alt` kommt nur als Text „Alt+F4“ vor; `⌃⇥` ist auch am Mac die Taste `Ctrl` (14.4); `⌘↵` und `Ctrl+Enter` gelten in Feld und Dialog beide.
 - Tests, die es nur auf einem System gibt (`describeOn`): „on a Mac“ (Klick mit `⌃`), „elsewhere“ (Menü-Taste), „real keys, which pass the menu bar of the system“ (Mac). Zeile im Lauf auf Linux: `only on linux and win32, ran on linux: elsewhere`.
 
@@ -241,3 +294,5 @@ Starten mit `pnpm test:app` oder nur eine Datei mit `pnpm test:app showcase`. `s
 - 06:12 Runde 1, erster Teil: Kontextmenü am Mac, Tasten der Menüleiste, Einträge hinter einem Dialog.
 - 06:29 `09f57d1` Runde 1, zweiter Teil: die Befunde 2 bis 11.
 - 06:37 `77f0a04` Test mit echten Tasten am Mac berichtigt, Mac grün. Als Nächstes: Nachprüfung.
+- 07:19 `c9c8eb4` Runde 2: N1 und N4, früh hochgeladen.
+- 07:24 `b36248b` Runde 2: N2 und N3. Als Nächstes: Nachprüfung.
