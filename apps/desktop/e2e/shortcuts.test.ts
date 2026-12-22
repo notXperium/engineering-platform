@@ -1,8 +1,8 @@
 // The table "Kürzel der Stufe v0.1a" of docs/design.md, section 14.4, row by row
 // (AP11, S10). The rows are read from the document: a new one without a test, or
-// a test without a row, fails. Every key is pressed in the real window, once with
-// the keys of a Mac and once with those of Windows. How a feature behaves in its
-// details is tested where it was built.
+// a test without a row, fails. Every key is pressed in the real window with the
+// keys of a Mac, and where Windows has other ones, once more with those. How a
+// feature behaves in its details is tested where it was built.
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -20,10 +20,13 @@ const page = () => bench.page;
 const press = (keys: string) =>
   bench.press(keys.replace('Mod', system === 'mac' ? 'Meta' : 'Control'));
 const go = async (id: string) => {
-  await page().evaluate((view) => {
+  await page().evaluate(async (view) => {
     (globalThis as InPage).app.openPage(view);
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    await frame();
+    await frame();
   }, id);
-  await bench.settled();
+  await page().locator(`[data-page="${id}"]`).waitFor();
 };
 const elements = () => go('architecture.elements');
 const structure = () => go('architecture.structure');
@@ -648,23 +651,31 @@ const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: st
   },
 };
 
-/** The names in the first column, without the headings between the rows. */
+/** The rows of the table, without the headings between them. */
 const design = readFileSync(path.resolve(import.meta.dirname, '../../../docs/design.md'), 'utf8');
 const table = /### 14\.4 [^\n]*\s+((?:\|[^\n]*\n)+)/.exec(design)?.[1] ?? '';
-const names = table
+const lines = table
   .split('\n')
   .slice(2)
-  .map((line) => line.split('|')[1]?.trim() ?? '')
-  .filter((name) => name !== '' && !name.startsWith('**'));
+  .map((line) => line.split('|').map((cell) => cell.trim()))
+  .map(([, name = '', mac = '', windows = '']) => ({ name, mac, windows }))
+  .filter(({ name }) => name !== '' && !name.startsWith('**'));
+const names = lines.map(({ name }) => name);
 
 it('has a test for every row of the design, and none without a row', () => {
   expect(names.length).toBeGreaterThan(40);
   expect(Object.keys(rows).toSorted()).toEqual(names.toSorted());
 });
 
-const pressed = names.filter((name) => typeof rows[name] === 'function');
+const isTested = ({ name }: { readonly name: string }) => typeof rows[name] === 'function';
+/** Enter, Shift+F10 or the arrows are the same everywhere; "⌘" and "Ctrl" are not. */
+const isOther = ({ mac, windows }: (typeof lines)[number]) =>
+  /⌘|–/.test(mac) || /Ctrl/.test(windows);
 
-describe.each(['mac', 'windows'] as const)('with the keys of %s', (which) => {
+describe.each([
+  ['mac', lines.filter(isTested)],
+  ['windows', lines.filter(isTested).filter(isOther)],
+] as const)('with the keys of %s', (which, pressed) => {
   beforeAll(async () => {
     system = which;
     bench = new GraphBench(
@@ -685,7 +696,7 @@ describe.each(['mac', 'windows'] as const)('with the keys of %s', (which) => {
     await bench.selectIds();
   });
 
-  it.each(pressed)('%s', async (name) => {
+  it.each(pressed)('$name', async ({ name }) => {
     const test = rows[name];
     if (typeof test === 'function') await test();
   });
