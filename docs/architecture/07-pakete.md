@@ -103,6 +103,7 @@ Die Liste der Lizenzen aus dem Bau erzeugt `pnpm licenses list`; dafür ist kein
 | Übersetzbarkeit | Eigene kleine Funktion `t(key, params)` mit den Texten aus `packages/texts`. Eine Bibliothek ist für eine Sprache nicht nötig und lässt sich später ergänzen |
 | Bedienelemente | Radix bleibt. Die Pflege wurde 2026 angezweifelt, das Paket hatte aber 17 Veröffentlichungen. Ausweg: Base UI (MIT) |
 | Altes Paket `reactflow` | Nicht verwenden. Der aktuelle Name ist `@xyflow/react`. React Flow Pro ist ein Abo für Beispiele und Support und wird nicht gebraucht |
+| Herkunftshinweis von React Flow (ergänzt am 22.12.2026 mit AP10) | Die Bibliothek zeigt von Haus aus unten rechts im Graph einen kleinen Hinweis „React Flow“. Er lässt sich mit `hideAttribution` ausblenden; die Lizenz (MIT) erlaubt das. Der Hersteller schreibt dazu (reactflow.dev, „Remove Attribution“, gelesen am 22.12.2026): „we ask you to subscribe if you want to remove the attribution“ und „Only remove this attribution, if you are subscribed to React Flow Pro.“ Ein Abo kostet Geld. Ob der Hinweis sichtbar bleibt, ausgeblendet wird oder ein Abo dazukommt, entscheidet der Nutzer (Frage gestellt am 22.12.2026). Bis dahin bleibt der Stand des Versuchs aus Stufe 0 und des freigegebenen Musters: ausgeblendet |
 
 ## 6. Lizenzpflichten beim Verteilen
 
