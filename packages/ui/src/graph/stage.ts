@@ -1,7 +1,7 @@
 // The part of the canvas that is on the screen: showing something, fitting
 // everything, zooming (docs/design.md, sections 9.1, 9.11 and 9.12).
 
-import { useReactFlow, useReactFlowStoreApi } from '@xyflow/react';
+import { useReactFlow, useReactFlowStoreApi, useViewportStore } from '@xyflow/react';
 import { useEffect, useMemo, type RefObject } from 'react';
 import { tokens } from '../tokens/values.ts';
 import { useEditor } from './editor-context.ts';
@@ -10,6 +10,24 @@ import { centerOf, contains, PADDING, type Rect } from './geometry.ts';
 /** From 10 % to 200 % */
 export const FARTHEST = 0.1;
 export const NEAREST = 2;
+
+/** Whether everything is so small that boxes show only their title (9.10). */
+export const useIsFar = (): boolean =>
+  useViewportStore(({ transform }) => transform[2] < tokens['graph.lod.zoom-threshold']);
+
+/** It changes this many times while the zoom doubles, so that zooming stays cheap. */
+const STEPS = 4;
+
+/**
+ * How many times wider a line has to be drawn so that it is as wide on the
+ * screen as at full size, or a little wider.
+ */
+export const useLineScale = (): number =>
+  useViewportStore(({ transform }) =>
+    transform[2] < tokens['graph.lod.zoom-threshold']
+      ? 2 ** (Math.ceil(-Math.log2(transform[2]) * STEPS) / STEPS)
+      : 1,
+  );
 
 /** The canvas glides to an object, unless the system asks for less motion. */
 function glide(): { readonly duration: number } {

@@ -17,6 +17,7 @@ import { createStore, type StoreApi } from 'zustand/vanilla';
 import type { Outcome, Session } from '../state/session.ts';
 import { graphForElk, placesFromElk } from './arrange.ts';
 import type { Arranger } from './arranger.ts';
+import { createLabels, type Labels } from './labels.ts';
 import {
   around,
   boxSize,
@@ -88,6 +89,8 @@ export interface EditorState {
   /** Where everything is right now, also in the middle of a gesture. */
   readonly placement: Placement;
   readonly routes: ReadonlyMap<string, Route>;
+  /** Where the texts on the lines stand. */
+  readonly labels: Labels;
   /** Objects and links. */
   readonly selection: ReadonlySet<Id>;
   /** The box or line that something would be dropped on. */
@@ -283,7 +286,7 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
 
   type Own = Omit<
     EditorState,
-    'structure' | 'placement' | 'routes' | 'views' | 'settings' | 'layers'
+    'structure' | 'placement' | 'routes' | 'labels' | 'views' | 'settings' | 'layers'
   >;
   let inputs: readonly unknown[] = [];
 
@@ -319,11 +322,15 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
       before?.placement === placement && before.structure === structure
         ? before.routes
         : routeLines(structure, placement, before?.routes);
+    const labels =
+      before?.routes === routes && before.placement === placement
+        ? before.labels
+        : createLabels(structure, placement, before?.labels.known);
     const search =
       own.search && (own.search !== before?.search || structure !== before.structure)
         ? findMatches(structure, graph, own.search)
         : own.search;
-    return { ...own, search, views, settings, layers, structure, placement, routes };
+    return { ...own, search, views, settings, layers, structure, placement, routes, labels };
   };
 
   const store = createStore<EditorState>(() =>

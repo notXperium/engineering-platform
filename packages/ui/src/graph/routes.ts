@@ -24,6 +24,8 @@ export interface Route {
    * of a frame.
    */
   readonly stretches: readonly Stretch[];
+  /** Its corners, with both ends. */
+  readonly points: readonly Point[];
   readonly middle: Point;
   /** What it was made from, to see whether it still fits. */
   readonly from: Rect;
@@ -86,9 +88,11 @@ export function routeBetween(
   const a = isFromPoint ? { ...start, ...centerOf(from) } : start;
   const b = isToPoint ? { ...goal, ...centerOf(to) } : goal;
   const { path, middle } = stepPath(a, b, STUB + Math.floor(lane / 3) * LANE);
+  const points = pointsOf(path);
   return {
     path,
-    stretches: stretchesOf(path),
+    points,
+    stretches: stretchesOf(points),
     middle,
     from,
     to,
@@ -96,16 +100,27 @@ export function routeBetween(
   };
 }
 
-function stretchesOf(path: string): readonly Stretch[] {
+/** The corners of a path that consists of straight lines only. */
+function pointsOf(path: string): readonly Point[] {
   const numbers = (path.match(/-?[\d.]+/g) ?? []).map(Number);
+  const points: Point[] = [];
+  for (let index = 0; index + 1 < numbers.length; index += 2) {
+    const [x = 0, y = 0] = numbers.slice(index, index + 2);
+    const last = points.at(-1);
+    if (last?.x !== x || last.y !== y) points.push({ x, y });
+  }
+  return points;
+}
+
+function stretchesOf(points: readonly Point[]): readonly Stretch[] {
   const stretches: Stretch[] = [];
   let length = 0;
-  for (let index = 2; index + 1 < numbers.length; index += 2) {
-    const [x = 0, y = 0, toX = 0, toY = 0] = numbers.slice(index - 2, index + 2);
-    if (x === toX && y === toY) continue;
-    const path = `M${String(x)},${String(y)}L${String(toX)},${String(toY)}`;
+  for (const [index, to] of points.entries()) {
+    const from = points[index - 1];
+    if (!from) continue;
+    const path = `M${String(from.x)},${String(from.y)}L${String(to.x)},${String(to.y)}`;
     stretches.push({ path, at: length });
-    length += Math.abs(toX - x) + Math.abs(toY - y);
+    length += Math.abs(to.x - from.x) + Math.abs(to.y - from.y);
   }
   return stretches;
 }

@@ -451,7 +451,7 @@
   pointer-events: all;
 }
 .g-edge-label {
-  max-width: var(--graph-edge-label-max-width);
+  /* How wide it may be stands at each one: as much as is free (9.4). */
   width: max-content;
   padding: 0 var(--space-2);
   overflow: hidden;
@@ -588,8 +588,14 @@
 .g-canvas--far .g-sub__head {
   padding-left: var(--space-4);
 }
-/* Too small for two lines: what is left is thick and dark. */
-.g-canvas--far .g-edge--merged-core,
+/* Two lines at every size, never to be mistaken for a single one (9.5): both keep
+   their width on the screen. */
+.g-canvas--far .g-line > .g-edge.g-edge--merged {
+  stroke-width: calc(var(--g-line-scale) * var(--graph-edge-width-merged));
+}
+.g-canvas--far .react-flow__edge .g-line > .g-edge.g-edge--merged-core {
+  stroke-width: calc(var(--g-line-scale) * var(--graph-edge-width-merged-inner));
+}
 .g-canvas--far .g-node__row--second,
 .g-canvas--far .g-node__quantity,
 .g-canvas--far .g-node .icon-button,

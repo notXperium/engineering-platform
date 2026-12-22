@@ -110,6 +110,51 @@ describe('the graph at full size', () => {
     expect(junction.width).toBe(tokens['graph.junction.size']);
   });
 
+  it('puts every label where no box covers it, at most as wide as the free line', async () => {
+    const found = await bench.page.evaluate(() => {
+      const rectOf = (element: Element) => {
+        const { left, right, top, bottom, width } = element.getBoundingClientRect();
+        return { left, right, top, bottom, width, text: element.textContent };
+      };
+      const boxes = [
+        ...document.querySelectorAll('.g-node, .g-layer-node, .g-junction__label'),
+      ].map(rectOf);
+      const labels = [...document.querySelectorAll('.g-edge-label')].map(rectOf);
+      return {
+        texts: labels.map(({ text }) => text),
+        widest: Math.max(...labels.map(({ width }) => width)),
+        covered: labels.flatMap((label) =>
+          boxes
+            .filter(
+              (box) =>
+                box.left < label.right &&
+                label.left < box.right &&
+                box.top < label.bottom &&
+                label.top < box.bottom,
+            )
+            .map((box) => `${label.text ?? ''} / ${box.text ?? ''}`),
+        ),
+      };
+    });
+    expect(found.covered).toEqual([]);
+    expect(found.texts.length).toBeGreaterThan(4);
+    expect(found.widest).toBeLessThanOrEqual(tokens['graph.edge.label-max-width']);
+  });
+
+  it('shows a shortened label as a whole in its tooltip', async () => {
+    const label = bench.page.locator('.g-edge-label', { hasText: 'MCLK' });
+    const [scroll, client] = await label.evaluate(({ scrollWidth, clientWidth }) => [
+      scrollWidth,
+      clientWidth,
+    ]);
+    expect(scroll).toBeGreaterThan(client ?? 0);
+    await label.hover();
+    const tooltip = bench.page.locator('.tooltip');
+    await tooltip.waitFor();
+    expect(await tooltip.innerText()).toContain(await label.innerText());
+    await bench.page.mouse.move(210, 120);
+  });
+
   it('names a relation only under the pointer and when it is selected', async () => {
     const name = bench.page.locator('.g-edge-label', { hasText: 'runs on' });
     expect(await name.count()).toBe(0);
@@ -147,6 +192,26 @@ describe('the graph at full size', () => {
     await bench.canvas.focus();
     await bench.press('Shift+Digit1');
     await pictures('graph-layers');
+  });
+});
+
+describe('lines without room for a label', () => {
+  // Two boxes, one below the other, with hardly anything between them.
+  beforeAll(() => open({ ...likeThePattern, 'EL-009': { x: 16, y: 224 } }));
+  afterAll(close);
+
+  it('have none, and say in their tooltip what would stand there', async () => {
+    const line = bench.line('Stereo, amplifier gain 2');
+    expect(await line.count()).toBe(1);
+    const text = bench.page.locator('.g-edge-label', { hasText: 'Stereo' });
+    expect(await text.count()).toBe(0);
+    const { x, y } = await bench.middle(line.locator('.g-edge-hit').first());
+    await bench.page.mouse.move(x, y);
+    await bench.page.mouse.move(x + 1, y);
+    const tooltip = bench.page.locator('.tooltip');
+    await tooltip.waitFor();
+    expect(await tooltip.innerText()).toContain('Stereo, amplifier gain 2');
+    await bench.page.mouse.move(210, 120);
   });
 });
 
@@ -188,6 +253,19 @@ describe('the graph with collapsed boxes', () => {
       (await named('text-graph-lod-title')).split('/')[0]?.trim(),
     );
     expect(await bench.page.locator('.g-node__row--second:visible').count()).toBe(0);
+    // A merged line is two lines at every size (9.5), on the screen as well.
+    const lines = await bench.page.evaluate(() =>
+      ['.g-edge--merged', '.g-edge--merged-core'].map((selector) => {
+        const path = document.querySelector<SVGPathElement>(selector);
+        if (!path) return 0;
+        const zoom = path.getScreenCTM()?.a ?? 0;
+        const { strokeWidth, display } = getComputedStyle(path);
+        return display === 'none' ? 0 : Number.parseFloat(strokeWidth) * zoom;
+      }),
+    );
+    const [outer = 0, inner = 0] = lines;
+    expect(inner).toBeGreaterThan(1);
+    expect((outer - inner) / 2).toBeGreaterThanOrEqual(1);
     await pictures('graph-far');
   });
 });

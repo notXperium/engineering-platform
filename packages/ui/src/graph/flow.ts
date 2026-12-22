@@ -21,8 +21,8 @@ export interface Flow {
   readonly edges: FlowEdge[];
 }
 
-/** What lies above what. A line never runs below the surface of a frame. */
-const stack = ['frame', 'line', 'label', 'box'] as const;
+/** What lies above what. A line never runs below the surface of a frame; a name is being typed. */
+const stack = ['frame', 'line', 'label', 'box', 'name'] as const;
 export const levelOf = (what: (typeof stack)[number]): number => stack.indexOf(what);
 
 export interface FlowStore extends StoreApi<Flow> {
