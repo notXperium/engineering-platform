@@ -299,3 +299,71 @@ Volle Läufe und einen Neubau habe ich nicht gemacht (Last klein gehalten). Ausg
 - Fall B am echten Mac (nur nachgestellt; A ist am Mac belegt).
 - Die gebaute Anwendung auf `21c887e` habe ich hier nicht gebaut; für Linux und Windows stütze ich mich auf die Protokolle des Laufs.
 - Den Wortlaut von `04-code-aufbau.md` (Leitung) habe ich nicht gegen den Code geprüft.
+
+---
+
+# Nachtrag zur Prüfung AP7b, Runde 3
+
+Abgelegt von der leitenden Sitzung am 22.12.2026, im Wortlaut des Prüf-Agenten (insgesamt 439.106 Tokens). Entscheidung der Leitung: zusammenführen, sobald der Mac auf `a502858` grün ist (der Auftrag ist neu gestartet; gescheitert war dort nur der zeitabhängige Test von AP8, den AP11 in seiner Runde 2 berichtigt). Der kleine Rest (ein Test, dass während des Schreibens nicht neu gefragt wird) geht an AP12. In die Prüfliste: Steht „Close without saving?“ da und gelingt das Speichern doch, endet die Anwendung von selbst, mit allem gespeichert.
+
+| | |
+| --- | --- |
+| Geprüfter Commit | `a502858` im Zweig `ap/v0.1a/07b-projekte` |
+| Verglichen mit | Runde 2 (`21c887e`): nur `end-of-work.ts`, `end-of-work.test.ts`, `shell.test.ts` in `apps/desktop/src/main/` |
+| Modell | Fable 5.2 (`claude-fable-5-2`) |
+| Rohdaten | `/tmp/claude-0/s/369326977726/scratchpad/pruef-ap07b/` (`r3-mac-scratch.log`, `r3-newtests-oldcode.log`, `r3-ci-mac.log`, `gp-r3-*.log`) |
+
+## Urteil
+
+**Bestanden.** M4 ist in beiden Fällen behoben, Fall A auch am echten Mac belegt. Die neue Ordnung der Zustände hat in meinen Proben keine Lücke gezeigt. Aus meiner Sicht kann zusammengeführt werden, sobald die Regel „Mac grün" erfüllt ist; dazu der nächste Absatz.
+
+**Der Mac-Auftrag im Lauf 51151489967 ist fertig und rot, aber nicht wegen AP7b** (`r3-ci-mac.log`):
+- `projects-service.test.ts`: 9 von 9 bestanden, darunter „does not wait for a window that hangs, and has everything written" (7,0 s) und „the red button asks nothing, and a new window has the project with everything" (2,2 s).
+- Gescheitert ist allein `inspector-restart.test.ts`, „every field of every type is the same after a new start" (AP8), mit „**Text** of it- one" statt „Text of itone". Das ist der zeitabhängige Test, den `docs/plan/v0.1a/ap12-auftrag.md`, Zeile 43, schon für AP12 vormerkt. Die Erwartung scheitert vor dem Neustart (Zeile 224), berührt also das Beenden nicht.
+- Insgesamt 226 von 227 Tests. Für einen grünen Mac braucht es einen neuen Versuch.
+
+Keine vollen Läufe, kein Neubau. Ausgeführt: zwei Testdateien, 8 Gegenproben, 13 eigene Probetests am nachgestellten Electron. Das Arbeitsverzeichnis ist sauber.
+
+## Je Punkt
+
+| Punkt | Urteil | Beleg |
+| --- | --- | --- |
+| 1 Fall A und B | behoben | Meine Probetests aus Runde 2 gegen den neuen Stand: A endet, B endet mit allem gespeichert. Die neuen Tests gegen den alten Code: 6 scheitern, darunter beide Fälle am Mac und „also after an end that something else has stopped" auf beiden Systemen |
+| 2 Zustandsmaschine | keine Lücke gefunden | Siehe unten |
+| 3 Ende unter offener Rückfrage | Begründung stimmt | Siehe unten |
+| 4 Grenze am Mac | tragbar | Siehe unten |
+| 5 `shell.test.ts` | behoben | Die Zuordnung „älteste offene Frage" scheitert jetzt an „hands each answer on to the question it belongs to" |
+| 6 Tests, geschützte Dateien | sauber | Die vier alten Fälle ohne Mac laufen jetzt für beide Systeme. Ein Fall („…if that question comes just after the click") ist durch zwei schärfere ersetzt. Nichts gelockert. Geschützte Dateien gegen `21c887e`: Unterschied leer |
+
+**Zu Punkt 2.**
+- Am Code gelesen (`apps/desktop/src/main/end-of-work.ts`, Zeilen 79 bis 115): `app.quit()` folgt nur auf `finish() === true`. Jedes `before-quit`, das nicht das eigene ist, wird aufgehalten und beginnt von vorn. Die Anwendung kann also nicht enden, ohne dass geschrieben wurde.
+- Kein Zustand bleibt über einen Versuch hinaus stehen: `leaving` wird beim nächsten fremden `before-quit` zurückgesetzt, `isOwnQuit` gilt für genau ein Ereignis.
+- Ein Fenster, das nie antwortet, hält 5 Sekunden auf. Eines, das immer „nicht bereit" sagt, hält bis zum zweiten Versuch innerhalb von 10 Sekunden.
+- Durchgespielt (`r3-mac-scratch.log`), je für Mac und für Windows und Linux, wo es beide betrifft:
+  - zwei weitere Beenden-Versuche während des Schreibens: keine zweite Frage, kein zweites Schreiben; nach gescheitertem Schreiben fragt der nächste Versuch neu;
+  - „Cancel" und viel später wieder Beenden: neu gefragt, neu geschrieben;
+  - Mac ohne Fenster, Schreiben scheitert, dann ein Fenster und Beenden: das Fenster wird gefragt;
+  - roter Knopf, neues Fenster, dessen „nicht bereit", dann Beenden: endet;
+  - doppelte und späte Antworten: genau ein Schreiben, kein hängender Rest.
+- Gegenproben: sechs von acht bemerkt (Zustand nicht zurückgesetzt, eigenes Beenden bleibt gemerkt, Fenster hält sich in `leaving` fest auf beiden Systemen, Fenster geht während des Schreibens, älteste Frage).
+- Zwei blieben grün, beide ohne Folgen für Daten:
+  - `isOwnClose` wird nicht zurückgesetzt: gleichwertig, das Fenster ist danach zerstört.
+  - Ein Beenden während `writing` fragt das Fenster noch einmal (Zeile 103 ohne `phase === 'working'`): Das führt zu einer überzähligen Frage und höchstens einem weiteren Schreibversuch. Sollte, klein: ein Test, der festhält, dass währenddessen nicht neu gefragt wird.
+- Ein Rest, harmlos: Bricht etwas anderes das eigene Beenden ab, schließt danach das Fenster, ohne gefragt zu werden (Probe S7). Der Dienst hat die Projekte dann schon geschlossen, es gibt nichts mehr zu verlieren, und in der Anwendung bricht nichts ein Beenden ab.
+
+**Zu Punkt 3.**
+- `packages/host/src/host.ts`, Zeilen 442 bis 451: `closeProjects` schreibt erst alle Projekte und schließt sie dann; scheitert eines, bleibt alles offen. Nach gelungenem `finish()` hätte ein stehen gebliebenes Fenster also eine tote Sitzung.
+- Getipptes geht dabei nicht verloren: Das Fenster übernimmt die Eingabe, bevor es schreiben lässt und fragt, und unter der Rückfrage lässt sich nicht tippen.
+- Der Nutzer sieht die Rückfrage verschwinden und die Anwendung enden, mit allem gespeichert. Das steht in keinem Muster; bitte in die Liste für den Nutzer.
+
+**Zu Punkt 4.**
+- Probe S3: Hängt das Fenster und scheitert das Schreiben, bleibt das Fenster beim roten Knopf stehen, auch nach langer Zeit. Geht die Platte wieder, endet die Anwendung beim nächsten Beenden nach 5 Sekunden.
+- Ohne vorheriges Beenden schließt ein hängendes Fenster nach 5 Sekunden.
+- In dem Grenzfall ließe sich ohnehin nichts mehr schreiben; es bleibt nur das erzwungene Beenden.
+
+## Nicht geprüft
+
+- Fall B am echten Mac: nur mit nachgestelltem Electron. A ist am Mac belegt.
+- Die gebaute Anwendung auf `a502858` habe ich nicht gebaut; für Linux und Windows stütze ich mich auf die Angabe der Leitung (grün), für den Mac auf das Protokoll.
+- Ob Electron ein eigenes `app.quit()` je ohne `before-quit` lässt, habe ich nur durchdacht, nicht ausgeführt. Im Test ist es synchron, und der Mac-Lauf zeigt den Hauptweg.
+- Den Text des Berichts zu Runde 3 habe ich gelesen, die elf Fälle aber an Code und Tests geprüft, nicht an der Tabelle.

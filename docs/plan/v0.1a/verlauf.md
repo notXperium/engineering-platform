@@ -218,3 +218,7 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 19:21 AP7b: Nachprüfung der Runde 2 „nicht bestanden“ (M4: am Mac endet die Anwendung bei hängendem Fenster nie; ein zweiter Weg endet ohne zu schreiben); Runde 3 beauftragt, die letzte
 - 22.12. 19:41 AP11: Runde 1 fertig gemeldet (`bc0da28`; Linux und Windows grün, Mac ohne Rechner, wird neu gestartet; Bau-Agent insgesamt 897.629 Tokens); Eingangskontrolle und Nachprüfung gestartet; `03-module.md` um `PageDef.creates` ergänzt
 - 22.12. 19:52 AP11: Nachprüfung der Runde 1 „nicht bestanden, wegen eines kleinen Rests“ (der Grenztest bemerkt fünf Schreibweisen nicht); Runde 2 beauftragt
+- 22.12. 19:56 AP7b: Runde 3 fertig gemeldet (`a502858`; Linux und Windows grün, Mac ohne Rechner, wird neu gestartet; Bau-Agent insgesamt 894.159 Tokens); Nachprüfung gestartet
+- 22.12. 20:11 AP7b: Nachprüfung der Runde 3 „bestanden“; Mac-Lauf rot nur an einem zeitabhängigen Test von AP8 (die Tests von AP7b am Mac grün), Mac-Auftrag neu gestartet; der Test geht an AP11 Runde 2
+- 22.12. 20:17 AP7b Runde 3: Eingangskontrolle bestanden (4.918 Tests, 221 an der Anwendung); Gegenprobe bemerkt; wartet auf den Mac
+- 22.12. 20:45 AP11: Runde 2 gemeldet (`d7f98cc`); Windows rot an der Zeitgrenze eines Tests von AP6b (L-48: 180 s); ein Fehler aus AP8 gefunden (`use-editing.ts`), AP11 behebt ihn in dieser Runde
