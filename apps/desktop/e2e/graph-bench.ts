@@ -168,7 +168,11 @@ export class GraphBench {
 
   /** As a finding or a table does it, with nothing of the graph involved. */
   async select(...keys: readonly string[]): Promise<void> {
-    const ids = await Promise.all(keys.map((key) => this.idOf(key)));
+    await this.selectIds(...(await Promise.all(keys.map((key) => this.idOf(key)))));
+  }
+
+  /** For what has no key, such as a note. */
+  async selectIds(...ids: readonly Id[]): Promise<void> {
     await this.page.evaluate((all) => {
       (globalThis as Page).app.store.getState().session?.select(all);
     }, ids);
@@ -205,6 +209,20 @@ export class GraphBench {
         ?.objects('view')
         .find((view) => JSON.stringify(view['props']).includes('"graph"'))?.id;
     });
+  }
+
+  /** What the first graph view stores for the object with this key. */
+  async placeOf(key: string): Promise<object | undefined> {
+    const [view, id] = [await this.viewId(), await this.idOf(key)];
+    return this.page.evaluate(
+      ([viewId, objectId]) => {
+        const graph = (globalThis as Page).app.store.getState().session?.store.getState().graph;
+        const props = graph?.object(viewId)?.['props'] as
+          { readonly nodes?: Readonly<Record<string, object>> } | undefined;
+        return props?.nodes?.[objectId];
+      },
+      [view ?? '', id] as const,
+    );
   }
 
   /** Closes the project and opens it again, as after a new start. */

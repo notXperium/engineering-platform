@@ -32,6 +32,7 @@ import {
 } from './structure.ts';
 import { settingsOf, type GraphViewSettings } from './view-settings.ts';
 
+const interfaces = { type: 'interface', ends: 'connects' };
 const layers: readonly Layer[] = [
   { id: 'functions', types: ['function'], relations: ['realizes', 'depends-on'], side: 'left' },
   {
@@ -74,7 +75,7 @@ function read(
   more: Partial<StructureInput> = {},
   before?: Structure,
 ): Structure {
-  return readStructure({ graph: all, settings: view(props), layers, ...more }, before);
+  return readStructure({ interfaces, graph: all, settings: view(props), layers, ...more }, before);
 }
 const lineOf = ({ lines }: Structure, id: string) => lines.find((line) => line.id === id);
 const mergedLines = ({ lines }: Structure) =>
@@ -454,7 +455,12 @@ describe('for any model and whatever is collapsed', () => {
   it('shows exactly the elements around which nothing is collapsed', async () => {
     await fc.assert(
       fc.property(model, (one) => {
-        const { boxes } = readStructure({ graph: one.graph, settings: settings(one), layers });
+        const { boxes } = readStructure({
+          interfaces,
+          graph: one.graph,
+          settings: settings(one),
+          layers,
+        });
         const shut = new Set(one.closed);
         for (const { id } of one.graph.objects('element')) {
           expect(boxes.has(id)).toBe(canBeSeen(one.graph, shut, id));
@@ -467,6 +473,7 @@ describe('for any model and whatever is collapsed', () => {
     await fc.assert(
       fc.property(model, (one) => {
         const { boxes, lines } = readStructure({
+          interfaces,
           graph: one.graph,
           settings: settings(one),
           layers,
@@ -486,7 +493,7 @@ describe('for any model and whatever is collapsed', () => {
     await fc.assert(
       fc.property(model, (one) => {
         const { graph } = one;
-        const structure = readStructure({ graph, settings: settings(one), layers });
+        const structure = readStructure({ interfaces, graph, settings: settings(one), layers });
         const shut = new Set(one.closed);
         const pairs = [
           ...[...graph.links('depends-on'), ...graph.links('relates-to')].map((link) => ({
@@ -516,7 +523,7 @@ describe('for any model and whatever is collapsed', () => {
     await fc.assert(
       fc.property(model, (one) => {
         const { graph } = one;
-        const structure = readStructure({ graph, settings: settings(one), layers });
+        const structure = readStructure({ interfaces, graph, settings: settings(one), layers });
         for (const { from, to, links, collapsed } of mergedLines(structure)) {
           const [a, b] = [from, to].map((id) => structure.boxes.get(id));
           const isAround = (outer: string, inner: string) =>

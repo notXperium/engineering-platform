@@ -1,19 +1,20 @@
 // Runs ELK in a worker, with a limit for the time (AP10, rule 3 from trial 1).
 
-import ELK, { type ElkNode } from 'elkjs/lib/elk-api.js';
+import ELK from 'elkjs/lib/elk-api.js';
+import type { ArrangedBox } from './arrange.ts';
 
 /** After this long, arranging is given up (docs/design.md, section 9.11). */
 export const LONGEST_MS = 5000;
 
 export type Arranged =
-  | { readonly kind: 'done'; readonly graph: ElkNode }
+  | { readonly kind: 'done'; readonly graph: ArrangedBox }
   /** It took too long. */
   | { readonly kind: 'stopped' }
   | { readonly kind: 'canceled' };
 
 export interface Arranger {
   /** One at a time: a new one cancels the one before. */
-  readonly arrange: (graph: ElkNode) => Promise<Arranged>;
+  readonly arrange: (graph: ArrangedBox) => Promise<Arranged>;
   readonly cancel: () => void;
 }
 

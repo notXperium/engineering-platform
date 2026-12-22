@@ -259,6 +259,25 @@ describe('a gesture with the pointer', () => {
     expect(await bench.page.getByRole('menu').count()).toBe(0);
   });
 
+  it('selects what lies under the pointer with a right click, before a menu opens', async () => {
+    const right = async (place: { x: number; y: number }) => {
+      await bench.page.mouse.click(place.x, place.y, { button: 'right' });
+      await bench.settled();
+    };
+    await bench.press('Escape');
+    await right(await bench.middle(bench.box('EL-004')));
+    expect(await bench.selection()).toEqual([await bench.idOf('EL-004')]);
+    await right(await bench.header('EL-013'));
+    expect(await bench.selection()).toEqual([await bench.idOf('EL-013')]);
+    await right(await bench.middle(bench.page.locator('.g-edge-label', { hasText: 'UART' })));
+    expect(await bench.selection()).toEqual([await bench.idOf('IF-006')]);
+    // Several stay selected if the pointer is above one of them: the menu is for all.
+    await bench.select('EL-004', 'EL-005');
+    await right(await bench.middle(bench.box('EL-005')));
+    expect(await bench.selection()).toHaveLength(2);
+    await bench.press('Escape');
+  });
+
   it('gives up a pull with Escape, and puts the box back', async () => {
     const { rev } = await bench.history();
     const before = await bench.rect(bench.box('EL-016'));
@@ -516,6 +535,69 @@ describe('the keyboard', () => {
     await bench.step('undo');
   });
 
+  const partOf = async (name: string) => {
+    await bench.press('Meta+l');
+    await bench.page.getByRole('menuitem', { name: 'Part of' }).press('Enter');
+    const field = bench.page.getByRole('combobox', { name: 'Search' });
+    await field.waitFor();
+    if (name !== 'None') await field.fill(name);
+    await bench.press('Enter');
+  };
+
+  it('keeps size and "collapsed" when a box is put into another one, as the pointer does', async () => {
+    await bench.press('Escape');
+    expect(await bench.placeOf('EL-018')).toMatchObject({ collapsed: true });
+    await focus('EL-018');
+    await bench.press('Space');
+    await bench.isOneStep('Move element', () => partOf('Faceplate'));
+    expect(await bench.parentOf('EL-018')).toBe('EL-013');
+    expect(await bench.placeOf('EL-018')).toMatchObject({ collapsed: true });
+    // Below what lies there already.
+    const [box, last] = [
+      await bench.rect(bench.box('EL-018')),
+      await bench.rect(bench.box('EL-015')),
+    ];
+    expect(box.y).toBeGreaterThanOrEqual(last.y + last.height);
+    await bench.step('undo');
+  });
+
+  it('takes an element out of the structure with "None", which comes first', async () => {
+    await bench.press('Escape');
+    await focus('EL-018');
+    await bench.press('Space');
+    await bench.press('Meta+l');
+    await bench.page.getByRole('menuitem', { name: 'Part of' }).press('Enter');
+    expect(await bench.page.getByRole('option').first().innerText()).toBe('None');
+    await bench.press('Escape');
+    await bench.isOneStep('Move element', () => partOf('None'));
+    expect(await bench.parentOf('EL-018')).toBeUndefined();
+    expect(await bench.box('EL-018').locator('.g-node--unplaced').count()).toBe(1);
+    expect(await bench.placeOf('EL-018')).toMatchObject({ collapsed: true });
+    expect(await focused()).toBe('EL-018 Enclosure');
+    // It is out already.
+    await bench.press('Escape');
+    await focus('EL-018');
+    await bench.press('Space');
+    await bench.press('Meta+l');
+    await bench.page.getByRole('menuitem', { name: 'Part of' }).press('Enter');
+    expect(await bench.page.getByRole('option').first().innerText()).toContain('EL-001');
+    await bench.press('Escape');
+    await bench.step('undo');
+  });
+
+  it('creates an element that is not placed when no box is selected', async () => {
+    await bench.canvas.focus();
+    await bench.press('Escape');
+    await bench.isOneStep('Create element', async () => {
+      await bench.press('Meta+n');
+      await bench.page.keyboard.type('Vibration motor');
+      await bench.press('Enter');
+    });
+    expect(await bench.parentOf('EL-023')).toBeUndefined();
+    expect(await bench.box('EL-023').innerText()).toContain('Not placed');
+    await bench.step('undo');
+  });
+
   it('makes a frame bigger at its corner', async () => {
     await bench.press('Escape');
     await focus('EL-013');
@@ -752,6 +834,29 @@ describe('the rest of the window', () => {
     await bench.press('Meta+Shift+z');
     expect((await bench.history()).undo).toBe('Rename requirement');
     await bench.step('undo');
+  });
+
+  it('keeps the selection when "Undo" took back something in another view', async () => {
+    const id = await bench.idOf('EL-016');
+    const table = await bench.page.evaluate(() => {
+      const { app } = globalThis as unknown as {
+        app: {
+          store: { getState(): { session?: { store: { getState(): { graph: Graph } } } } };
+        };
+      };
+      interface Graph {
+        objects(type: string): readonly { id: string; props?: { kind?: string } }[];
+      }
+      const graph = app.store.getState().session?.store.getState().graph;
+      return graph?.objects('view').find(({ props }) => props?.kind === 'table')?.id;
+    });
+    expect(table).toBeDefined();
+    await bench.execute('object.update', { id: table, patch: { title: 'Another table' } });
+    await bench.canvas.focus();
+    await bench.select('EL-016');
+    await bench.press('Meta+z');
+    expect(await bench.selection()).toEqual([id]);
+    await bench.press('Escape');
   });
 
   it('opens the graph for "Show in graph", and centers the object', async () => {

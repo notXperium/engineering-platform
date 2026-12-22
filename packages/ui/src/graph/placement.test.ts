@@ -10,6 +10,7 @@ import { moveBoxes, placeBoxes, placeOf, smallestFrame, type Placement } from '.
 import { readStructure, type Layer, type Structure } from './structure.ts';
 import { settingsOf, type Place } from './view-settings.ts';
 
+const interfaces = { type: 'interface', ends: 'connects' };
 const layers: readonly Layer[] = [
   { id: 'functions', types: ['function'], relations: ['realizes'], side: 'left' },
   { id: 'requirements', types: ['requirement'], relations: ['satisfies'], side: 'right' },
@@ -33,7 +34,7 @@ function place(places: Places = {}, graph = all, before?: Placement) {
     type: 'view',
     props: { kind: 'graph', nodes, layers: ['functions', 'requirements'] },
   });
-  const structure = readStructure({ graph, settings, layers });
+  const structure = readStructure({ interfaces, graph, settings, layers });
   return { structure, placement: placeBoxes(structure, settings.places, before) };
 }
 const rect = ({ onCanvas }: Placement, id: string): Rect => {
@@ -232,7 +233,7 @@ it('keeps order in any tree, whatever is collapsed', async () => {
         type: 'view',
         props: { kind: 'graph', nodes: places as never },
       });
-      const structure = readStructure({ graph, settings, layers });
+      const structure = readStructure({ interfaces, graph, settings, layers });
       // Only "collapsed" is meant here, not the place.
       expectOrder({ structure, placement: placeBoxes(structure, new Map()) });
       for (const { id: frame, kind } of structure.boxes.values()) {

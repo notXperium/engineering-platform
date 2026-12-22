@@ -30,6 +30,7 @@ import { plus, type Point } from './geometry.ts';
 import { Arrows, edgeTypes, LineLabels } from './line-views.tsx';
 import { LinkMenu } from './link-menu.tsx';
 import { FARTHEST, NEAREST, useStage } from './stage.ts';
+import { standsFor } from './structure.ts';
 import { useGraphKeys } from './use-graph-keys.ts';
 import { useKeptFocus } from './use-kept-focus.ts';
 
@@ -206,6 +207,10 @@ function useHandlers(canvas: RefObject<HTMLElement | null>) {
     const leaveIt = () => {
       hovered.setState({ id: undefined });
     };
+    const choose = (ids: readonly Id[]) => {
+      const { selection } = editor.store.getState();
+      if (!ids.every((id) => selection.has(id))) editor.select(ids);
+    };
     return {
       onNodeClick: (event: MouseEvent, { id, data }: FlowNode) => {
         const { kind, object } = data.box;
@@ -216,6 +221,14 @@ function useHandlers(canvas: RefObject<HTMLElement | null>) {
         else if (!event.shiftKey && !(selection.size === 1 && selection.has(id))) {
           editor.select([id]);
         }
+      },
+      // The menu that opens is about what lies under the pointer.
+      onNodeContextMenu: (_event: MouseEvent, { data }: FlowNode) => {
+        const { object } = data.box;
+        if (object) choose([object.id]);
+      },
+      onEdgeContextMenu: (_event: MouseEvent, { data }: FlowEdge) => {
+        if (data) choose(standsFor(data.line));
       },
       onNodeDoubleClick: (event: MouseEvent, { data }: FlowNode) => {
         const { object } = data.box;

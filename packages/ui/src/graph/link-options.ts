@@ -3,6 +3,7 @@
 
 import {
   allowsType,
+  keyOf,
   linkProblem,
   ROOT_TYPE,
   schemaIndex,
@@ -11,7 +12,7 @@ import {
   type Id,
   type ModelObject,
 } from '@platform/core/model';
-import { END_RELATION } from './structure.ts';
+import type { Interfaces } from './structure.ts';
 
 export type LinkOption =
   /** A link that goes from `source` to `target`. */
@@ -24,7 +25,12 @@ const relationsOf = ({ schema }: GraphReader) =>
   schema.relations.toSorted((a, b) => Number(a.from === 'any') - Number(b.from === 'any'));
 
 /** From the first object to the second one. A new interface comes last. */
-export function optionsBetween(graph: GraphReader, from: Id, to: Id): readonly LinkOption[] {
+export function optionsBetween(
+  graph: GraphReader,
+  { ends }: Interfaces,
+  from: Id,
+  to: Id,
+): readonly LinkOption[] {
   const [start, goal] = [graph.object(from), graph.object(to)];
   if (!start || !goal || from === to) return [];
   const links = relationsOf(graph).flatMap(({ id }): LinkOption[] => {
@@ -32,7 +38,7 @@ export function optionsBetween(graph: GraphReader, from: Id, to: Id): readonly L
       return [{ kind: 'link', relation: id, source: from, target: to }];
     }
     // An element pulled to an interface becomes one more end of it.
-    if (id === END_RELATION && isPossible(graph, id, to, from)) {
+    if (id === ends && isPossible(graph, id, to, from)) {
       return [{ kind: 'link', relation: id, source: to, target: from }];
     }
     return [];
@@ -48,7 +54,8 @@ export type LinkChoice =
   | { readonly kind: 'part-of' }
   | { readonly kind: 'interface' };
 
-export function choicesFor(graph: GraphReader, id: Id): readonly LinkChoice[] {
+/** `canLeave`: whether something can lie outside of everything in this view. */
+export function choicesFor(graph: GraphReader, id: Id, canLeave: boolean): readonly LinkChoice[] {
   const object = graph.object(id);
   if (!object) return [];
   const isElement = object.type === ROOT_TYPE;
@@ -58,11 +65,27 @@ export function choicesFor(graph: GraphReader, id: Id): readonly LinkChoice[] {
       .map((relation) => ({ kind: 'link', relation: relation.id }) as const),
     ...(isElement ? [{ kind: 'part-of' } as const, { kind: 'interface' } as const] : []),
   ];
-  return choices.filter((choice) => targetsOf(graph, id, choice).length > 0);
+  return choices.filter(
+    (choice) =>
+      targetsOf(graph, id, choice).length > 0 ||
+      (choice.kind === 'part-of' && canLeave && isPlaced(graph, id)),
+  );
 }
 
-/** The objects that this choice allows at the other end, by their key. */
+/** Whether the element lies in another one, so that it can be taken out. */
+export const isPlaced = (graph: GraphReader, id: Id): boolean =>
+  graph.linksOf(id, { type: STRUCTURE_RELATION, direction: 'in' }).length > 0;
+
+const byKey = new Intl.Collator('en', { numeric: true });
+
+/** The objects that this choice allows at the other end, by type and key. */
 export function targetsOf(graph: GraphReader, id: Id, choice: LinkChoice): readonly ModelObject[] {
+  return allowedFor(graph, id, choice).toSorted(
+    (a, b) => byKey.compare(a.type, b.type) || byKey.compare(keyOf(a) ?? '', keyOf(b) ?? ''),
+  );
+}
+
+function allowedFor(graph: GraphReader, id: Id, choice: LinkChoice): readonly ModelObject[] {
   switch (choice.kind) {
     case 'interface':
       return graph.objects(ROOT_TYPE).filter((other) => other.id !== id);

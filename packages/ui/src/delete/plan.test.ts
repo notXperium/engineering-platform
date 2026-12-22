@@ -1,6 +1,7 @@
 import { readProject, type Id } from '@platform/core/model';
 import { loadSampleProject, referenceSchema } from '@platform/testing';
 import { describe, expect, it } from 'vitest';
+import type { StructureCommands } from '../graph/steps.ts';
 import {
   commandsOf,
   consequencesOf,
@@ -12,6 +13,8 @@ import {
   type Changes,
 } from './plan.ts';
 
+const interfaces = { type: 'interface', ends: 'connects' };
+const remove: StructureCommands['remove'] = (input) => ({ name: 'element.delete', input });
 const read = readProject(loadSampleProject(), referenceSchema);
 if (!read.ok) throw new Error('The sample project cannot be read');
 const { graph } = read;
@@ -39,11 +42,11 @@ describe('what "Delete" does with a selection', () => {
   it('deletes elements with their own command, inner ones only when they are kept', () => {
     const both = plan('EL-002', 'EL-003');
     expect(both).toMatchObject({ elements: [idOf('EL-002')], inner: [idOf('EL-003')] });
-    expect(commandsOf(both, 'delete')).toEqual([
+    expect(commandsOf(both, 'delete', remove)).toEqual([
       { name: 'element.delete', input: { id: idOf('EL-002'), children: 'delete' } },
     ]);
     // Kept are the others, not the one that was selected as well.
-    expect(commandsOf(both, 'lift').map(({ input }) => input['id'])).toEqual([
+    expect(commandsOf(both, 'lift', remove).map(({ input }) => input['id'])).toEqual([
       idOf('EL-002'),
       idOf('EL-003'),
     ]);
@@ -51,7 +54,7 @@ describe('what "Delete" does with a selection', () => {
 
   it('takes links first, then the rest, then the elements', () => {
     const mixed = planOf(graph, [idOf('EL-016'), someLink.id, idOf('REQ-001')]);
-    expect(commandsOf(mixed, 'delete').map(({ name }) => name)).toEqual([
+    expect(commandsOf(mixed, 'delete', remove).map(({ name }) => name)).toEqual([
       'link.delete',
       'object.delete',
       'element.delete',
@@ -81,11 +84,13 @@ describe('what goes along', () => {
   it('is counted without what was selected', () => {
     const inside = graph.reachable(idOf('EL-013'), 'contains', 'out').map(({ id }) => id);
     const changes = without(idOf('EL-013'), ...inside);
-    const found = consequencesOf(plan('EL-013'), changes);
+    const found = consequencesOf(plan('EL-013'), changes, interfaces);
     expect(found.childElements).toBe(2);
     expect(found.links).toBe(changes.filter(({ kind }) => kind === 'link').length);
     expect(needsQuestion(graph, plan('EL-013'), found)).toBe(true);
-    expect(consequencesOf(plan('EL-013', 'EL-014', 'EL-015'), changes).childElements).toBe(0);
+    expect(
+      consequencesOf(plan('EL-013', 'EL-014', 'EL-015'), changes, interfaces).childElements,
+    ).toBe(0);
   });
 
   it('is no reason to ask when it is only the place in the structure', () => {
@@ -95,7 +100,7 @@ describe('what goes along', () => {
     const changes = without(lonely.id).filter(
       ({ kind, before }) => kind === 'object' || before?.id === place?.id,
     );
-    const found = consequencesOf(plan('EL-016'), changes);
+    const found = consequencesOf(plan('EL-016'), changes, interfaces);
     expect(found).toEqual({ childElements: 0, links: 1, interfaces: 0 });
     expect(needsQuestion(graph, plan('EL-016'), found)).toBe(false);
     expect(needsQuestion(graph, plan('EL-016'), { ...found, links: 2 })).toBe(true);
@@ -103,17 +108,34 @@ describe('what goes along', () => {
   });
 
   it('are not the own ends of an interface, but whatever else is linked with it', () => {
-    const own = consequencesOf(plan('IF-009'), without(idOf('IF-009')));
+    const own = consequencesOf(plan('IF-009'), without(idOf('IF-009')), interfaces);
     expect(own).toEqual({ childElements: 0, links: 0, interfaces: 0 });
     const used = graph
       .links('depends-on')
       .find(({ target }) => graph.object(target)?.type === 'interface');
     const id = used?.target ?? '';
-    expect(consequencesOf(planOf(graph, [id]), without(id)).links).toBeGreaterThan(0);
+    expect(consequencesOf(planOf(graph, [id]), without(id), interfaces).links).toBeGreaterThan(0);
+  });
+
+  it('is nothing for a note, whatever it is about', () => {
+    const note = graph.objects('note').find(({ id }) => graph.linksOf(id).length > 0)?.id ?? '';
+    const found = consequencesOf(planOf(graph, [note]), without(note), interfaces);
+    expect(found).toEqual({ childElements: 0, links: 0, interfaces: 0 });
+    expect(needsQuestion(graph, planOf(graph, [note]), found)).toBe(false);
+    // The same link does count for the element at its other end.
+    const [about] = graph.linksOf(note, { direction: 'out' });
+    const both = planOf(graph, [note, about?.target ?? '']);
+    const changes = without(note, about?.target ?? '');
+    expect(consequencesOf(both, changes, interfaces).links).toBe(
+      changes.filter(({ kind, before }) => {
+        if (kind !== 'link' || !before) return false;
+        return before.source === about?.target || before.target === about?.target;
+      }).length,
+    );
   });
 
   it('is never the link that was selected itself', () => {
     const one = planOf(graph, [someLink.id]);
-    expect(consequencesOf(one, without(someLink.id)).links).toBe(0);
+    expect(consequencesOf(one, without(someLink.id), interfaces).links).toBe(0);
   });
 });

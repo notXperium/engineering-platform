@@ -10,7 +10,7 @@ import { leave } from '../state/session.ts';
 import { useGraph } from '../state/context.ts';
 import { useEditor, useEditorState } from './editor-context.ts';
 import { readingOf, titleIn } from './flow.ts';
-import { END_RELATION, type HiddenLink, type MergedLine } from './structure.ts';
+import { standsFor, type HiddenLink, type MergedLine } from './structure.ts';
 
 /** The number on a merged line, and the list behind it (docs/design.md, 9.5). */
 export function MergedCount({ line }: { readonly line: MergedLine }) {
@@ -46,6 +46,9 @@ export function MergedCount({ line }: { readonly line: MergedLine }) {
           )}
           tabIndex={-1}
           aria-label={title}
+          onContextMenu={() => {
+            if (!isSelected) editor.select(standsFor(line));
+          }}
         >
           {line.links.length}
         </button>
@@ -72,6 +75,7 @@ export function MergedCount({ line }: { readonly line: MergedLine }) {
 function LinkRow({ link: { stands, relation, from, to } }: { readonly link: HiddenLink }) {
   const editor = useEditor();
   const graph = useGraph();
+  const ends = useEditorState(({ structure }) => structure.interfaces.ends);
   const object = graph.object(stands);
   const nameOf = (id: string) => {
     const end = graph.object(id);
@@ -87,7 +91,7 @@ function LinkRow({ link: { stands, relation, from, to } }: { readonly link: Hidd
           editor.select([stands]);
         }}
       >
-        {relation === END_RELATION && object ? (
+        {relation === ends && object ? (
           <ObjectRef object={object} />
         ) : (
           <span className="objref">

@@ -1,6 +1,6 @@
 // The head of the graph view (docs/design.md, section 9.11).
 
-import { titleOf } from '@platform/core/model';
+import { ROOT_TYPE, STRUCTURE_RELATION, titleOf } from '@platform/core/model';
 import {
   actionTexts,
   choiceTexts,
@@ -26,7 +26,7 @@ import type { IconName } from '../icons/icon-table.ts';
 import { useActionState, useApp, useGraph } from '../state/context.ts';
 import { leave } from '../state/session.ts';
 import { useEditor, useEditorState } from './editor-context.ts';
-import { END_RELATION, type Layer } from './structure.ts';
+import type { Layer } from './structure.ts';
 
 export interface GraphHeaderProps {
   /** Names of the layers, by their id. */
@@ -260,15 +260,16 @@ function FilterButton() {
   const graph = useGraph();
   const settings = useEditorState((state) => state.settings);
   const layers = useEditorState((state) => state.layers);
+  const ends = useEditorState(({ structure }) => structure.interfaces.ends);
   const { relations, disciplines } = settings;
   const isOn = relations !== undefined || disciplines !== undefined;
   /** Those that a graph can draw, in the order of the schema. */
   const drawn = graph.schema.relations
     .map(({ id }) => id)
-    .filter((id) => id !== 'contains' && id !== 'concerns')
+    .filter((id) => id !== STRUCTURE_RELATION)
     .filter(
       (id) =>
-        id === END_RELATION ||
+        id === ends ||
         graph.schema.relations.some(
           (relation) => relation.id === id && isBetweenBoxes(relation, layers),
         ),
@@ -302,7 +303,7 @@ function FilterButton() {
       />
       <CheckList
         title={graphTexts.relations}
-        names={Object.fromEntries(drawn.map((id) => [id, nameOfRelation(id)]))}
+        names={Object.fromEntries(drawn.map((id) => [id, nameOfRelation(id, ends)]))}
         values={relations}
         onToggle={(id) => {
           leave(editor.setFilter({ relations: toggle(relations, drawn, id) }));
@@ -313,18 +314,18 @@ function FilterButton() {
 }
 
 /** An interface is a line of its own; every other relation has the name of its reading. */
-function nameOfRelation(id: string): string {
+function nameOfRelation(id: string, ends: string): string {
   const texts: Readonly<Record<string, { readonly forward: string; readonly backward: string }>> =
     relationTexts;
   const text = Object.hasOwn(texts, id) ? texts[id] : undefined;
-  return (id === END_RELATION ? text?.backward : text?.forward) ?? id;
+  return (id === ends ? text?.backward : text?.forward) ?? id;
 }
 
 function isBetweenBoxes(
   { from, to }: { readonly from: unknown; readonly to: unknown },
   layers: readonly Layer[],
 ): boolean {
-  const types = new Set(['element', ...layers.flatMap((layer) => layer.types)]);
+  const types = new Set([ROOT_TYPE, ...layers.flatMap((layer) => layer.types)]);
   const has = (end: unknown) =>
     !Array.isArray(end) || (end as readonly string[]).some((type) => types.has(type));
   return has(from) && has(to);

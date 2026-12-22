@@ -105,6 +105,73 @@ describe('"Delete" without a graph on the screen', () => {
   });
 });
 
+describe('the "Undo" of the message after deleting', () => {
+  beforeAll(() => open());
+  afterAll(close);
+  const undo = () => bench.page.locator('.toast').getByRole('button', { name: 'Undo' }).last();
+
+  it('takes back the deletion as long as nothing came after it', async () => {
+    const before = await bench.content();
+    await bench.line('depends on: ESP32 firmware – SAMD21 firmware').focus();
+    await bench.press('Space');
+    await bench.press('Backspace');
+    await undo().click();
+    await bench.settled();
+    expect(await bench.content()).toBe(before);
+    expect(await bench.canRedo()).toBe(true);
+  });
+
+  it('takes back nothing when something newer lies above it, and says so', async () => {
+    await bench.line('depends on: ESP32 firmware – SAMD21 firmware').focus();
+    await bench.press('Space');
+    await bench.press('Backspace');
+    await undo().waitFor();
+    await bench.execute('object.update', {
+      id: await bench.idOf('EL-016'),
+      patch: { title: 'Newer' },
+    });
+    await bench.settled();
+    const { rev } = await bench.history();
+    const before = await bench.content();
+    await undo().click();
+    await bench.page
+      .locator('.toast', { hasText: 'Can’t undo: there are newer changes. Undo them first.' })
+      .waitFor();
+    await bench.settled();
+    expect((await bench.history()).rev).toBe(rev);
+    expect(await bench.content()).toBe(before);
+    expect(await bench.box('Newer').count()).toBe(1);
+  });
+});
+
+describe('deleting a note', () => {
+  beforeAll(() => open());
+  afterAll(close);
+
+  it('asks nothing, although it is linked with two objects', async () => {
+    await bench.execute('note.create', {
+      text: 'Probe note',
+      about: [await bench.idOf('EL-016'), await bench.idOf('EL-017')],
+    });
+    const id = await bench.page.evaluate(() => {
+      const { app } = globalThis as unknown as {
+        app: {
+          store: { getState(): { session?: { store: { getState(): { graph: Graph } } } } };
+        };
+      };
+      interface Graph {
+        objects(type: string): readonly { id: string; title?: string }[];
+      }
+      const graph = app.store.getState().session?.store.getState().graph;
+      return graph?.objects('note').find(({ title }) => title === 'Probe note')?.id ?? '';
+    });
+    await bench.selectIds(id);
+    await bench.isOneStep('Delete note', () => bench.run('object.delete'));
+    expect(await dialog().count()).toBe(0);
+    await bench.page.locator('.toast', { hasText: 'Deleted “Probe note”.' }).waitFor();
+  });
+});
+
 describe('"Delete" in the graph', () => {
   beforeAll(() => open());
   afterAll(close);
@@ -175,6 +242,36 @@ describe('arranging', () => {
     });
     expect(overlaps).toEqual([]);
     await bench.step('undo');
+  });
+});
+
+describe('an arrangement that is not kept yet', () => {
+  beforeAll(() => open());
+  afterAll(close);
+
+  it('can be kept although some of it was deleted or put elsewhere in the meantime', async () => {
+    await bench.page.getByRole('button', { name: 'Arrange', exact: true }).click();
+    const band = bench.page.locator('.banner', { hasText: 'not saved yet' });
+    await band.waitFor();
+    await bench.settled();
+    // From the menu, another view or another program.
+    await bench.execute('element.delete', {
+      id: await bench.idOf('EL-016'),
+      children: 'delete',
+    });
+    await bench.execute('element.move', {
+      id: await bench.idOf('EL-017'),
+      parent: await bench.idOf('EL-013'),
+    });
+    await bench.settled();
+    await bench.isOneStep('Arrange graph', () =>
+      band.getByRole('button', { name: 'Keep arrangement' }).click(),
+    );
+    expect(await band.count()).toBe(0);
+    // Its place counted from the box where it was. In the new one it gets a free one.
+    expect(await bench.parentOf('EL-017')).toBe('EL-013');
+    expect(await bench.placeOf('EL-017')).toBeUndefined();
+    expect(await bench.placeOf('EL-007')).toBeDefined();
   });
 });
 

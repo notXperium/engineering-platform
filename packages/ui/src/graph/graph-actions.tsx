@@ -24,7 +24,8 @@ export function GraphActions() {
   const [first, ...others] = selection;
   const only = others.length === 0 ? first : undefined;
   const object = only === undefined ? undefined : graph.object(only);
-  const canLink = only !== undefined && !isLocked && choicesFor(graph, only).length > 0;
+  const isWhole = useEditorState(({ settings }) => settings.scope === undefined);
+  const canLink = only !== undefined && !isLocked && choicesFor(graph, only, isWhole).length > 0;
   const chosen = [...selection].flatMap((id) => boxes.get(id) ?? []);
 
   useAction('object.new-element', {

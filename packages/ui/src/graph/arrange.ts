@@ -2,12 +2,32 @@
 // in a worker, so that the window stays usable; this file says what it gets and
 // what becomes of its answer.
 
-import type { ElkExtendedEdge, ElkNode } from 'elkjs/lib/elk-api.js';
 import { tokens } from '../tokens/values.ts';
 import { boxSize, GRID, PADDING, snap, type Size } from './geometry.ts';
 import { FIRST, placeBoxes, placeOf } from './placement.ts';
 import type { SceneBox, Structure } from './structure.ts';
 import type { Place } from './view-settings.ts';
+
+/**
+ * What is arranged, and the answer. It has the form that ELK reads and writes;
+ * only "arranger.ts" knows the library.
+ */
+export interface ArrangedBox {
+  id: string;
+  width?: number;
+  height?: number;
+  /** From the corner of the box around it; only in the answer. */
+  x?: number;
+  y?: number;
+  layoutOptions?: Record<string, string>;
+  children?: ArrangedBox[];
+  edges?: ArrangedLine[];
+}
+export interface ArrangedLine {
+  id: string;
+  sources: string[];
+  targets: string[];
+}
 
 const CANVAS = 'canvas';
 /** Room for a junction and its name. */
@@ -18,7 +38,7 @@ const JUNCTION: Size = { w: tokens['graph.edge.label-max-width'], h: 4 * GRID };
  * the inside to the outside: that is many times faster than all in one, and
  * keeps the boxes compact.
  */
-const options: Readonly<Record<string, string>> = {
+const options: Record<string, string> = {
   'elk.algorithm': 'layered',
   'elk.edgeRouting': 'ORTHOGONAL',
   'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
@@ -27,10 +47,7 @@ const options: Readonly<Record<string, string>> = {
   'elk.layered.spacing.nodeNodeBetweenLayers': String(tokens['graph.edge.label-max-width']),
   'elk.layered.spacing.edgeNodeBetweenLayers': String(PADDING),
 };
-const frameOptions = (
-  { w, h }: Partial<Size>,
-  depth: number,
-): Readonly<Record<string, string>> => ({
+const frameOptions = ({ w, h }: Partial<Size>, depth: number): Record<string, string> => ({
   ...options,
   // One level to the right, the next one down. All in one direction, a big
   // project becomes a strip twelve times wider than high.
@@ -49,8 +66,8 @@ const isArranged = ({ kind }: SceneBox): boolean =>
 export function graphForElk(
   { boxes, lines }: Structure,
   places: ReadonlyMap<string, Place>,
-): ElkNode {
-  const nodes = new Map<string, ElkNode>();
+): ArrangedBox {
+  const nodes = new Map<string, ArrangedBox>();
   /** The box itself and all around it, from the inside to the outside. */
   const chainOf = (id: string): readonly string[] => {
     const chain: string[] = [];
@@ -59,10 +76,10 @@ export function graphForElk(
     }
     return chain;
   };
-  const canvas: ElkNode = { id: CANVAS, layoutOptions: options, children: [], edges: [] };
+  const canvas: ArrangedBox = { id: CANVAS, layoutOptions: options, children: [], edges: [] };
   for (const box of boxes.values()) {
     if (!isArranged(box)) continue;
-    const node: ElkNode =
+    const node: ArrangedBox =
       box.kind === 'frame'
         ? {
             id: box.id,
@@ -92,7 +109,7 @@ export function graphForElk(
     const isTurned = boxes.get(source)?.kind === 'junction' && turnedLast.get(source) !== true;
     turnedLast.set(source, isTurned);
     const [first, second] = isTurned ? [target, source] : [source, target];
-    const edge: ElkExtendedEdge = { id: `line ${pair}`, sources: [first], targets: [second] };
+    const edge: ArrangedLine = { id: `line ${pair}`, sources: [first], targets: [second] };
     nodes.get(home)?.edges?.push(edge);
   }
   return canvas;
@@ -108,12 +125,12 @@ const sizeForElk = ({ kind }: SceneBox) => {
  * where it is; what lies around it lines up anew.
  */
 export function placesFromElk(
-  answer: ElkNode,
+  answer: ArrangedBox,
   structure: Structure,
   before: ReadonlyMap<string, Place>,
 ): ReadonlyMap<string, Place> {
   const places = new Map<string, Place>();
-  const read = (node: ElkNode) => {
+  const read = (node: ArrangedBox) => {
     for (const child of node.children ?? []) {
       const box = structure.boxes.get(child.id);
       if (!box) continue;

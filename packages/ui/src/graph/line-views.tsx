@@ -175,6 +175,9 @@ function SingleLabel({ line, at }: { readonly line: SingleLine; readonly at: Poi
           if (event.shiftKey) editor.toggleSelected(line.stands);
           else editor.select([line.stands]);
         }}
+        onContextMenu={() => {
+          if (!isSelected) editor.select([line.stands]);
+        }}
       >
         {text}
       </span>

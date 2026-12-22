@@ -32,6 +32,7 @@ import {
 } from './geometry.ts';
 import {
   choicesFor,
+  isPlaced,
   optionsBetween,
   targetsOf,
   type LinkChoice,
@@ -55,6 +56,7 @@ import {
   linkStep,
   listStep,
   moveStep,
+  putStep,
   outermost,
   renameStep,
   resizeStep,
@@ -66,7 +68,7 @@ import {
 } from './steps.ts';
 import {
   DRAFT,
-  INTERFACE_TYPE,
+  type Interfaces,
   readStructure,
   type Layer,
   type MergedLine,
@@ -110,7 +112,12 @@ export interface Naming {
 export type Arrangement =
   | { readonly kind: 'running' }
   /** To look at only, until the user keeps it. */
-  | { readonly kind: 'shown'; readonly places: ReadonlyMap<string, Place> }
+  | {
+      readonly kind: 'shown';
+      readonly places: ReadonlyMap<string, Place>;
+      /** What was arranged; a place counts from the corner of the box around it then. */
+      readonly boxes: ReadonlyMap<string, SceneBox>;
+    }
   | { readonly kind: 'stopped' };
 
 export interface Search {
@@ -125,7 +132,13 @@ export interface Search {
 export type Choice = { readonly at: Point; readonly from: Id } & (
   | { readonly kind: 'between'; readonly to: Id; readonly options: readonly LinkOption[] }
   | { readonly kind: 'relation'; readonly choices: readonly LinkChoice[] }
-  | { readonly kind: 'object'; readonly link: LinkChoice; readonly objects: readonly ModelObject[] }
+  | {
+      readonly kind: 'object';
+      readonly link: LinkChoice;
+      readonly objects: readonly ModelObject[];
+      /** "None" stands above them: the element lies in no other one afterwards. */
+      readonly canClear: boolean;
+    }
 );
 
 /** Which edges of a frame are pulled. */
@@ -188,6 +201,8 @@ export interface GraphEditor {
   readonly pickOption: (option: LinkOption) => Promise<void>;
   readonly pickChoice: (from: Id, at: Point, link: LinkChoice) => void;
   readonly pickObject: (id: Id) => Promise<void>;
+  /** "None" instead of an object. */
+  readonly pickNone: () => Promise<void>;
   readonly endChoice: () => void;
 
   readonly toggleLayer: (id: string) => Promise<void>;
@@ -218,6 +233,7 @@ export interface GraphEditor {
 export interface GraphEditorOptions {
   readonly session: Session;
   readonly commands: StructureCommands;
+  readonly interfaces: Interfaces;
   /** The layers of the visible modules. Asked again whenever the model changes. */
   readonly layers: () => readonly Layer[];
   readonly arranger: Arranger;
@@ -229,7 +245,7 @@ export interface GraphEditorOptions {
 const nowhere = { target: undefined, isMoving: false } as const;
 
 export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
-  const { session, commands, arranger, onView } = options;
+  const { session, commands, interfaces, arranger, onView } = options;
   let stage: Stage | undefined;
   let wantedView = options.view;
   let ownSelection: readonly Id[] | undefined;
@@ -285,7 +301,7 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     const now = [graph, settings, draft, ...layers.map(({ id }) => id)];
     let structure = before?.structure;
     if (!structure || !isSameList(inputs, now)) {
-      structure = readStructure({ graph, settings, layers, draft }, structure);
+      structure = readStructure({ graph, settings, interfaces, layers, draft }, structure);
       inputs = now;
     }
     const places = placesNow(settings, own.arrangement);
@@ -611,13 +627,13 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
         ? ((under?.kind === 'interface' ? under.stands : undefined) ?? hit?.id)
         : hit.id;
     if (to === undefined) return undefined;
-    const found = optionsBetween(graphNow(), from, to);
+    const found = optionsBetween(graphNow(), structure.interfaces, from, to);
     return found.length > 0 ? { to, options: found, mark: hit?.id === to ? to : line } : undefined;
   };
 
   const pickOption: GraphEditor['pickOption'] = async (option) => {
     update({ choice: undefined, target: undefined });
-    const outcome = await send(linkStep({ commands }, option));
+    const outcome = await send(linkStep(scene(), option));
     const id = outcome.ok ? createdId(outcome) : undefined;
     if (id === undefined) return;
     select([id]);
@@ -625,9 +641,14 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     if (option.kind === 'interface') update({ naming: { id } });
   };
 
+  /** Outside of the outermost box of a part, nothing could be seen. */
+  const canLeave = () => store.getState().settings.scope === undefined;
+
   const choose = (from: Id, at: Point, link: LinkChoice) => {
-    const objects = targetsOf(graphNow(), from, link);
-    update({ choice: { kind: 'object', at, from, link, objects } });
+    const graph = graphNow();
+    const canClear = link.kind === 'part-of' && canLeave() && isPlaced(graph, from);
+    const objects = targetsOf(graph, from, link);
+    update({ choice: { kind: 'object', at, from, link, objects, canClear } });
   };
 
   // ---------------------------------------------------------------- the rest
@@ -730,7 +751,9 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     },
 
     startCreating: (parent) => {
-      startCreating(parent ?? store.getState().structure.root);
+      const { settings, structure } = store.getState();
+      // Without a box it is not placed; in the view of a part, nobody could see it then.
+      startCreating(parent ?? (settings.scope === undefined ? undefined : structure.root));
     },
     startCreatingAt: (pointer) => {
       const { settings, structure } = store.getState();
@@ -769,7 +792,7 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
       else update({ choice: { kind: 'between', at, from, to: found.to, options: found.options } });
     },
     startLinking: (from, at) => {
-      const choices = isLocked() ? [] : choicesFor(graphNow(), from);
+      const choices = isLocked() ? [] : choicesFor(graphNow(), from, canLeave());
       const [only, ...others] = choices;
       if (!only) return;
       if (others.length === 0) choose(from, at, only);
@@ -782,6 +805,12 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
       if (choice?.kind !== 'object') return;
       const { from, link } = choice;
       await pickOption(optionOf(from, id, link));
+    },
+    pickNone: async () => {
+      const { choice } = store.getState();
+      if (choice?.kind !== 'object') return;
+      update({ choice: undefined });
+      await send(putStep(scene(), choice.from, null));
     },
     endChoice: () => {
       const { choice } = store.getState();
@@ -823,13 +852,22 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
       }
       const now = store.getState();
       const places = placesFromElk(done.graph, now.structure, now.settings.places);
-      update({ arrangement: { kind: 'shown', places } });
+      const { boxes } = now.structure;
+      update({ arrangement: { kind: 'shown', places, boxes } });
       stage?.fit();
     },
     keepArrangement: async () => {
       const { arrangement } = store.getState();
       if (arrangement?.kind !== 'shown') return;
-      if (!(await sendIf(arrangeStep(scene(), arrangement.places)))) return;
+      // Some of it may be gone by now, or lie in another box: its place counts from there.
+      const { structure, settings } = store.getState();
+      const places = [...arrangement.places].flatMap(([id, { x, y }]) => {
+        const box = structure.boxes.get(id);
+        const isThere = box !== undefined && box.parent === arrangement.boxes.get(id)?.parent;
+        return isThere ? [[id, { ...settings.places.get(id), x, y }] as const] : [];
+      });
+      const step = arrangeStep(scene(), new Map(places));
+      if (step && !(await send(step)).ok) return;
       update({ arrangement: undefined });
       stage?.focus();
     },
@@ -934,7 +972,7 @@ function findMatches(structure: Structure, graph: GraphReader, search: Search): 
   if (wanted === '') return { ...search, matches: [], current: 0 };
   const hits = new Set<string>();
   for (const object of graph.objects()) {
-    const { spec } = object.type === INTERFACE_TYPE ? propsOf(object) : {};
+    const { spec } = object.type === structure.interfaces.type ? propsOf(object) : {};
     const texts = [keyOf(object), titleOf(object), typeof spec === 'string' ? spec : undefined];
     if (!texts.some((text) => text?.toLowerCase().includes(wanted))) continue;
     hits.add(object.type === ROOT_TYPE ? (structure.standIn(object.id) ?? '') : object.id);

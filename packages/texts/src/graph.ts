@@ -62,7 +62,6 @@ export const graphTexts = {
 export const pickerTexts = {
   /** `type`: what can be chosen; "object" if there is more than one type. */
   allowed: (type: string) => `${typesOf(type)} that this link allows`,
-  noMatch: 'No matching objects. Only objects that this link allows are listed.',
 } as const;
 
 function typesOf(type: string): string {

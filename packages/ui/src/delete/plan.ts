@@ -10,6 +10,11 @@ import {
   type TextRef,
 } from '@platform/core/model';
 import type { MethodMap } from '@platform/protocol';
+import type { StructureCommands } from '../graph/steps.ts';
+import type { Interfaces } from '../graph/structure.ts';
+
+/** Every project has notes, whatever modules it uses. */
+const NOTE_TYPE = 'note';
 
 export type Changes = MethodMap['session.preview']['result']['changes'];
 /** What becomes of the elements inside of a deleted one. */
@@ -62,15 +67,19 @@ export interface Command {
   readonly input: JsonObject;
 }
 
-/** Elements only ever go through "element.delete" (02-befehle.md, section 7). */
-export function commandsOf(plan: DeletePlan, children: Children): readonly Command[] {
+/** Elements only ever go through the command of their module (02-befehle.md, section 7). */
+export function commandsOf(
+  plan: DeletePlan,
+  children: Children,
+  remove: StructureCommands['remove'],
+): readonly Command[] {
   const { elements, inner, others, links } = plan;
   const all = children === 'lift' ? [...elements, ...inner] : elements;
   return [
     ...(links.length > 0 ? [{ name: 'link.delete', input: { ids: links } }] : []),
     // Before the elements, which could take an interface along.
     ...(others.length > 0 ? [{ name: 'object.delete', input: { ids: others } }] : []),
-    ...all.map((id) => ({ name: 'element.delete', input: { id, children } })),
+    ...all.map((id) => remove({ id, children })),
   ];
 }
 
@@ -91,20 +100,29 @@ export interface Consequences {
 }
 
 /** What goes besides the selection itself, read from the changes that a preview gives. */
-export function consequencesOf(plan: DeletePlan, changes: Changes): Consequences {
+export function consequencesOf(
+  plan: DeletePlan,
+  changes: Changes,
+  { ends }: Interfaces,
+): Consequences {
   const chosen = new Set([...plan.elements, ...plan.inner, ...plan.others]);
   const gone = changes.flatMap((change) =>
     change.kind === 'object' && change.after === null && change.before ? [change.before] : [],
   );
   const elements = new Set(gone.filter(({ type }) => type === ROOT_TYPE).map(({ id }) => id));
-  const own = new Set(plan.others);
+  // A note is only about things; nothing depends on it (docs/design.md, 15.3).
+  const own = new Set(
+    gone
+      .filter(({ id, type }) => type !== NOTE_TYPE && plan.others.includes(id))
+      .map(({ id }) => id),
+  );
   const links = changes.filter((change) => {
     if (change.kind !== 'link' || change.after !== null || !change.before) return false;
     const { id, source, target, type } = change.before;
     if (plan.links.includes(id)) return false;
     if (elements.has(source) || elements.has(target)) return true;
     // The ends are what an interface consists of.
-    return (own.has(source) || own.has(target)) && !(type === 'connects' && own.has(source));
+    return (own.has(source) || own.has(target)) && !(type === ends && own.has(source));
   });
   return {
     childElements: [...elements].filter((id) => !chosen.has(id)).length,

@@ -23,21 +23,19 @@ import { createGraphEditor } from './editor.ts';
 import { createFlow } from './flow.ts';
 import { GraphActions } from './graph-actions.tsx';
 import { GraphHeader } from './graph-header.tsx';
-import { markGraphPage } from './graph-pages.ts';
+import { markGraphPage, type StructureOwner } from './graph-pages.ts';
 import { graphLayers, layerTitleKey } from './layers.ts';
 import { requestsOf } from './requests.ts';
-import type { StructureCommands } from './steps.ts';
 import { Surface } from './surface.tsx';
 
-export interface GraphPageOptions {
-  readonly commands: StructureCommands;
+export interface GraphPageOptions extends StructureOwner {
   /** Read aloud for the canvas; the key of a page. */
   readonly title: { readonly key: string };
 }
 
 /** The `content` of a page with a graph. */
 export function graphPage(options: GraphPageOptions): ComponentType {
-  return markGraphPage(() => <GraphPage {...options} />);
+  return markGraphPage(() => <GraphPage {...options} />, options);
 }
 
 /** What this computer keeps: the view on the screen, and which part of each one. */
@@ -88,7 +86,7 @@ interface Opened {
   readonly memory: Memory;
 }
 
-function GraphPage({ commands, title }: GraphPageOptions) {
+function GraphPage({ commands, interfaces, title }: GraphPageOptions) {
   const app = useApp();
   const session = useSession();
   const [opened, setOpened] = useState<Opened>();
@@ -103,6 +101,7 @@ function GraphPage({ commands, title }: GraphPageOptions) {
         const editor = createGraphEditor({
           session,
           commands,
+          interfaces,
           layers: () => graphLayers(app, session),
           arranger: createArranger(),
           view: memory.now.view,
@@ -122,7 +121,7 @@ function GraphPage({ commands, title }: GraphPageOptions) {
       isGone = true;
       close?.();
     };
-  }, [app, session, commands]);
+  }, [app, session, commands, interfaces]);
 
   if (!opened) return <div className="view-bar" />;
   return (

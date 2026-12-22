@@ -19,9 +19,17 @@ import {
 import { reuse } from './reuse.ts';
 import type { GraphViewSettings } from './view-settings.ts';
 
-export const INTERFACE_TYPE = 'interface';
-/** From an interface to the element at one of its ends. */
-export const END_RELATION = 'connects';
+/**
+ * How the model stores an interface. The module that owns interfaces says it;
+ * nothing in here knows its names.
+ */
+export interface Interfaces {
+  /** The type of the objects. */
+  readonly type: string;
+  /** The relation from an interface to the element at one of its ends. */
+  readonly ends: string;
+}
+
 /** From this number of ends on, an interface is a point with one line for each end. */
 const JUNCTION_ENDS = 3;
 
@@ -99,6 +107,10 @@ export interface HiddenLink {
 
 export type SceneLine = SingleLine | MergedLine;
 
+/** What a line stands for: one interface or link, or all those behind it. */
+export const standsFor = (line: SceneLine): readonly Id[] =>
+  line.kind === 'merged' ? line.links.map(({ stands }) => stands) : [line.stands];
+
 export interface Layer {
   /** As the view stores it: "functions". */
   readonly id: string;
@@ -110,6 +122,7 @@ export interface Layer {
 export interface StructureInput {
   readonly graph: GraphReader;
   readonly settings: GraphViewSettings;
+  readonly interfaces: Interfaces;
   /** Only those of visible modules, whether they are on or not. */
   readonly layers: readonly Layer[];
   /** A new element that is being named. The box around it is open meanwhile. */
@@ -120,6 +133,7 @@ export interface Structure {
   /** By id. A frame comes before everything inside of it. */
   readonly boxes: ReadonlyMap<string, SceneBox>;
   readonly lines: readonly SceneLine[];
+  readonly interfaces: Interfaces;
   readonly root: Id | undefined;
   /** For every element its parent, also for those that cannot be seen. */
   readonly parents: ReadonlyMap<Id, Id>;
@@ -200,6 +214,7 @@ export function readStructure(input: StructureInput, before?: Structure): Struct
   return {
     boxes: isSameMap(known, boxes) ? known : boxes,
     lines: lines.result(),
+    interfaces: input.interfaces,
     root: boxes.has(root) ? root : undefined,
     parents,
     standIn: (id) => (boxes.has(id) ? id : standInOfElement(id)),
@@ -324,10 +339,10 @@ function chainTo(parents: ReadonlyMap<Id, Id>, element: Id): readonly Id[] {
 }
 
 function addInterfaces(context: Context, lines: LineCollector): void {
-  const { graph, settings, boxes, standInOfElement, add } = context;
-  if (settings.relations && !settings.relations.has(END_RELATION)) return;
-  for (const object of graph.objects(INTERFACE_TYPE)) {
-    const ends = graph.linksOf(object.id, { type: END_RELATION, direction: 'out' });
+  const { graph, settings, interfaces, boxes, standInOfElement, add } = context;
+  if (settings.relations && !settings.relations.has(interfaces.ends)) return;
+  for (const object of graph.objects(interfaces.type)) {
+    const ends = graph.linksOf(object.id, { type: interfaces.ends, direction: 'out' });
     const [first, second] = ends;
     if (!first) continue;
     const line = {
@@ -354,7 +369,7 @@ function addInterfaces(context: Context, lines: LineCollector): void {
         lines.add({ ...line, id: object.id, from, to, label: labelOf(object) });
       } else {
         const hidden = { from: first.target, to: second.target };
-        lines.merge({ stands: object.id, relation: END_RELATION, ...hidden }, from, to);
+        lines.merge({ stands: object.id, relation: interfaces.ends, ...hidden }, from, to);
       }
       continue;
     }
@@ -378,7 +393,7 @@ function addInterfaces(context: Context, lines: LineCollector): void {
 
 /** Every link but the structure and the ends of interfaces. */
 function addRelations(context: Context, lines: LineCollector): void {
-  const { graph, settings, layers, boxes, standInOfElement } = context;
+  const { graph, settings, interfaces, layers, boxes, standInOfElement } = context;
   const relations = schemaIndex(graph.schema).relations;
   /** A layer says which links to its objects are drawn; one of two layers is enough. */
   const drawnAt = new Map(
@@ -392,7 +407,7 @@ function addRelations(context: Context, lines: LineCollector): void {
   };
 
   for (const { id, type, source, target } of graph.links()) {
-    if (type === STRUCTURE_RELATION || type === END_RELATION) continue;
+    if (type === STRUCTURE_RELATION || type === interfaces.ends) continue;
     if (settings.relations && !settings.relations.has(type)) continue;
     const [start, goal] = [graph.object(source), graph.object(target)];
     if (!isDrawn(type, start, goal)) continue;

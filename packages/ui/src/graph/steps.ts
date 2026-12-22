@@ -13,10 +13,10 @@ import {
   type TextRef,
 } from '@platform/core/model';
 import { defaultNameTexts } from '@platform/texts';
-import { minus, PADDING, type Point, type Rect } from './geometry.ts';
+import { boxSize, minus, PADDING, snapUp, type Point, type Rect } from './geometry.ts';
 import type { LinkOption } from './link-options.ts';
 import { FIRST, placeOf, type Placement } from './placement.ts';
-import { END_RELATION, type Layer, type SceneBox, type Structure } from './structure.ts';
+import type { Layer, SceneBox, Structure } from './structure.ts';
 import { VIEW_TYPE, type GraphViewSettings, type Place } from './view-settings.ts';
 
 export interface Command {
@@ -51,6 +51,8 @@ export interface StructureCommands {
     readonly parent: Id | null;
     readonly position?: PlaceInView;
   }) => Command;
+  /** What is inside of it goes too, or moves up one level. */
+  readonly remove: (input: { readonly id: Id; readonly children: 'delete' | 'lift' }) => Command;
   readonly connect: (input: {
     readonly from: Id;
     readonly to: Id;
@@ -211,13 +213,42 @@ function insideFrame(box: SceneBox, rect: Rect, frame: Rect | undefined): Point 
   return { x: Math.max(x, FIRST.x), y: Math.max(y, FIRST.y) };
 }
 
-/** Below everything that has a stored place in there. */
-function nextInside({ graph, settings }: Scene, id: Id): Point {
+/** Below everything that is in there already. null: below everything on the canvas. */
+function nextInside({ graph, settings, structure, placement }: Scene, parent: Id | null): Point {
+  const gap = 3 * PADDING;
+  if (parent === null) {
+    const outside = [...structure.boxes.values()].filter(
+      ({ parent: frame, kind }) => frame === undefined && kind !== 'layer',
+    );
+    const rects = outside.flatMap(({ id }) => placement.onCanvas.get(id) ?? []);
+    const [first = { x: 0 }] = rects;
+    return { x: first.x, y: snapUp(Math.max(0, ...rects.map(({ y, h }) => y + h)) + gap) };
+  }
   const bottoms = graph
-    .linksOf(id, { type: STRUCTURE_RELATION, direction: 'out' })
-    .flatMap(({ target }) => settings.places.get(target) ?? [])
-    .map(({ y, h = FIRST.y }) => y + h + 3 * PADDING);
-  return { x: FIRST.x, y: Math.max(FIRST.y, ...bottoms) };
+    .linksOf(parent, { type: STRUCTURE_RELATION, direction: 'out' })
+    // Where it is drawn, or where it will be as soon as it can be seen.
+    .flatMap(({ target }) => placement.inFrame.get(target) ?? settings.places.get(target) ?? [])
+    .map(({ y, h = boxSize.h }) => y + h + gap);
+  return { x: FIRST.x, y: snapUp(Math.max(FIRST.y, ...bottoms)) };
+}
+
+/** Puts an element into another one, or takes it out of the structure, without the pointer. */
+export function putStep(scene: Scene, id: Id, parent: Id | null): Step {
+  const { settings, commands } = scene;
+  const old = settings.places.get(id);
+  // Without a size and expanded, nothing gets lost; then it takes the next free place.
+  if (!old || (old.w === undefined && old.h === undefined && !old.collapsed)) {
+    return { commands: [commands.move({ id, parent })] };
+  }
+  const at = nextInside(scene, parent);
+  return inView(
+    settings,
+    (view) => [
+      commands.move({ id, parent, position: { view, ...at } }),
+      setNodes(view, { [id]: { ...old, ...at } }),
+    ],
+    { key: 'command.element.move' },
+  );
 }
 
 // ------------------------------------------------------------ size, collapsed
@@ -310,7 +341,8 @@ export function createStep(
   );
 }
 
-export function linkStep({ commands }: Pick<Scene, 'commands'>, option: LinkOption): Step {
+export function linkStep(scene: Scene, option: LinkOption): Step {
+  const { commands } = scene;
   const { source, target } = option;
   if (option.kind === 'interface') {
     const title = defaultNameTexts.interface;
@@ -318,7 +350,7 @@ export function linkStep({ commands }: Pick<Scene, 'commands'>, option: LinkOpti
   }
   // An element has one parent, so putting it into another one moves it.
   if (option.relation === STRUCTURE_RELATION) {
-    return { commands: [commands.move({ id: target, parent: source })] };
+    return putStep(scene, target, source);
   }
   const input = { type: option.relation, source, target };
   return { commands: [{ name: 'link.create', input }] };
@@ -357,6 +389,7 @@ export function revealStep(
 ): Step | undefined {
   const places: Record<string, Place> = {};
   const wanted = new Set(settings.layers);
+  const { ends } = structure.interfaces;
   let { disciplines, relations } = settings;
   for (const id of ids) {
     const type = graph.object(id)?.type;
@@ -367,8 +400,9 @@ export function revealStep(
     if (link && link.type !== STRUCTURE_RELATION && relations?.has(link.type) === false) {
       relations = undefined;
     }
-    if (relations && isEnded(graph, id) && !relations.has(END_RELATION)) relations = undefined;
-    for (const element of elementsOf(graph, id)) {
+    if (relations && !relations.has(ends) && endsOf(graph, id, ends).length > 0)
+      relations = undefined;
+    for (const element of elementsOf(graph, id, ends)) {
       if (disciplines && structure.standIn(element) === undefined) disciplines = undefined;
       let box = structure.parents.get(element);
       for (; box !== undefined; box = structure.parents.get(box)) {
@@ -394,17 +428,15 @@ export function revealStep(
   );
 }
 
-const isEnded = (graph: GraphReader, id: Id): boolean =>
-  graph.linksOf(id, { type: END_RELATION, direction: 'out' }).length > 0;
+const endsOf = (graph: GraphReader, id: Id, ends: string): readonly Id[] =>
+  graph.linksOf(id, { type: ends, direction: 'out' }).map(({ target }) => target);
 
 /** The elements that have to be there: the object itself, or the ends of an interface or a link. */
-function elementsOf(graph: GraphReader, id: Id): readonly Id[] {
+function elementsOf(graph: GraphReader, id: Id, relation: string): readonly Id[] {
   const object = graph.object(id);
   if (object?.type === ROOT_TYPE) return [id];
   const link = graph.link(id);
-  const ends = link
-    ? [link.source, link.target]
-    : graph.linksOf(id, { type: END_RELATION, direction: 'out' }).map(({ target }) => target);
+  const ends = link ? [link.source, link.target] : endsOf(graph, id, relation);
   return ends.filter((end) => graph.object(end)?.type === ROOT_TYPE);
 }
 

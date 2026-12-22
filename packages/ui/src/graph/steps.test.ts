@@ -13,6 +13,7 @@ import {
   listStep,
   moveStep,
   outermost,
+  putStep,
   resizeStep,
   revealStep,
   type Scene,
@@ -21,6 +22,7 @@ import {
 import { readStructure, type Layer } from './structure.ts';
 import { settingsOf, type GraphViewSettings, type Place } from './view-settings.ts';
 
+const interfaces = { type: 'interface', ends: 'connects' };
 const read = readProject(loadSampleProject(), referenceSchema);
 if (!read.ok) throw new Error('The sample project cannot be read');
 const { graph } = read;
@@ -36,6 +38,7 @@ const commands: StructureCommands = {
     name: 'move',
     input: { id, parent, position: position ? { ...position } : null },
   }),
+  remove: (input) => ({ name: 'remove', input }),
   connect: (input) => ({ name: 'connect', input }),
 };
 const layers: readonly Layer[] = [
@@ -53,7 +56,7 @@ function scene(
     places: new Map(Object.entries(places).map(([key, place]) => [idOf(key), place])),
     ...more,
   };
-  const structure = readStructure({ graph, settings, layers });
+  const structure = readStructure({ interfaces, graph, settings, layers });
   const placement = placeBoxes(structure, settings.places);
   return { graph, settings, structure, placement, commands };
 }
@@ -179,7 +182,7 @@ describe('creating and linking', () => {
 
   it('offers what is allowed between two objects, and nothing else', () => {
     const between = (from: string, to: string) =>
-      optionsBetween(graph, idOf(from), idOf(to)).map((option) =>
+      optionsBetween(graph, interfaces, idOf(from), idOf(to)).map((option) =>
         option.kind === 'link' ? option.relation : option.kind,
       );
     expect(between('EL-021', 'EL-006')).toEqual([
@@ -192,7 +195,7 @@ describe('creating and linking', () => {
     expect(between('EL-010', 'FN-003')).toContain('realizes');
     expect(between('EL-010', 'FN-003')).not.toContain('interface');
     // One more end for an interface, also when it is pulled from the element.
-    const [option] = optionsBetween(graph, idOf('EL-010'), idOf('IF-006'));
+    const [option] = optionsBetween(graph, interfaces, idOf('EL-010'), idOf('IF-006'));
     expect(option).toMatchObject({ relation: 'connects', source: idOf('IF-006') });
   });
 
@@ -204,7 +207,9 @@ describe('creating and linking', () => {
     // It is in there already.
     expect(targets).not.toContain(idOf('EL-001'));
     expect(targetsOf(graph, idOf('EL-001'), { kind: 'part-of' })).toEqual([]);
-    expect(choicesFor(graph, idOf('EL-001')).some(({ kind }) => kind === 'part-of')).toBe(false);
+    expect(choicesFor(graph, idOf('EL-001'), true).some(({ kind }) => kind === 'part-of')).toBe(
+      false,
+    );
   });
 
   it('moves an element for "part of", because it has one parent', () => {
@@ -214,9 +219,67 @@ describe('creating and linking', () => {
       source: idOf('EL-013'),
       target: idOf('EL-016'),
     } as const;
-    expect(linkStep({ commands }, option).commands).toEqual([
+    expect(linkStep(scene(), option).commands).toEqual([
       { name: 'move', input: { id: idOf('EL-016'), parent: idOf('EL-013'), position: null } },
     ]);
+  });
+});
+
+describe('putting an element somewhere without the pointer', () => {
+  const kept = { x: 16, y: 900, w: 480, h: 400, collapsed: true } as const;
+
+  it('keeps its size and its state, below what is there already', () => {
+    const now = scene({ 'EL-018': kept });
+    const step = putStep(now, idOf('EL-018'), idOf('EL-013'));
+    const last = now.placement.inFrame.get(idOf('EL-015'));
+    const y = (last?.y ?? 0) + (last?.h ?? 0) + 48;
+    expect(step.label).toEqual({ key: 'command.element.move' });
+    expect(step.commands[0]?.input).toMatchObject({
+      parent: idOf('EL-013'),
+      position: { view: 'view', x: 16, y },
+    });
+    expect(nodesOf(step)).toEqual({ [idOf('EL-018')]: { ...kept, x: 16, y } });
+  });
+
+  it('is one command when there is nothing to keep', () => {
+    for (const now of [scene(), scene({ 'EL-018': { x: 16, y: 900 } })]) {
+      expect(putStep(now, idOf('EL-018'), null)).toEqual({
+        commands: [{ name: 'move', input: { id: idOf('EL-018'), parent: null, position: null } }],
+      });
+    }
+  });
+
+  it('puts it below the device when it is taken out of the structure', () => {
+    const now = scene({ 'EL-018': kept });
+    const device = now.placement.onCanvas.get(idOf('EL-001'));
+    const [move] = putStep(now, idOf('EL-018'), null).commands;
+    const position = move?.input['position'] as { x: number; y: number };
+    expect(position.x).toBe(device?.x);
+    expect(position.y).toBeGreaterThanOrEqual((device?.y ?? 0) + (device?.h ?? 0) + 48);
+  });
+
+  it('is offered as long as there is somewhere to go', () => {
+    const kinds = (id: Id, canLeave: boolean) =>
+      choicesFor(graph, id, canLeave).map(({ kind }) => kind);
+    expect(kinds(idOf('EL-016'), true)).toContain('part-of');
+    // A project with nothing but the device and one part of it.
+    const parts = readProject(
+      {
+        ...loadSampleProject(),
+        'data/elements.jsonl': (loadSampleProject()['data/elements.jsonl'] ?? '')
+          .split('\n')
+          .filter((line) => /"EL-00[12]"/.test(line))
+          .map((line) => `${line}\n`)
+          .join(''),
+      },
+      referenceSchema,
+    );
+    if (!parts.ok) throw new Error('The project cannot be read');
+    const part = parts.graph.objectsWithKey('EL-002')[0]?.id ?? '';
+    const only = (canLeave: boolean) =>
+      choicesFor(parts.graph, part, canLeave).map(({ kind }) => kind);
+    expect(only(true)).toContain('part-of');
+    expect(only(false)).not.toContain('part-of');
   });
 });
 

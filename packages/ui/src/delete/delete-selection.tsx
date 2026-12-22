@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { Dialog, FactList } from '../components/dialog.tsx';
 import { RadioGroup } from '../components/toggles.tsx';
 import type { App } from '../state/app.ts';
+import { findGraphPage, type StructureOwner } from '../graph/graph-pages.ts';
 import { useApp, useSelection, useSession } from '../state/context.ts';
 import { leave, type Session } from '../state/session.ts';
 import {
@@ -27,6 +28,7 @@ import { useStandingAction } from './use-standing-action.ts';
 interface Question {
   readonly plan: DeletePlan;
   readonly graph: GraphReader;
+  readonly owner: StructureOwner;
   /** For each answer what goes with it. */
   readonly consequences: Readonly<Record<Children, Consequences>>;
 }
@@ -36,12 +38,15 @@ export function DeleteSelection() {
   const session = useSession();
   const selection = useSelection();
   const [question, setQuestion] = useState<Question>();
+  // The module that owns the structure says how an element is deleted.
+  const owner = findGraphPage(app);
 
   useStandingAction('object.delete', {
-    enabled: selection.length > 0 && question === undefined,
+    enabled: owner !== undefined && selection.length > 0 && question === undefined,
     run: () => {
+      if (!owner) return;
       leave(
-        ask(app, session, selection).then((asked) => {
+        ask(app, session, owner, selection).then((asked) => {
           if (asked) setQuestion(asked);
         }),
       );
@@ -56,7 +61,7 @@ export function DeleteSelection() {
       }}
       onDelete={(children) => {
         setQuestion(undefined);
-        leave(carryOut(app, session, question.plan, children));
+        leave(carryOut(app, session, question.owner, question.plan, children));
       }}
     />
   );
@@ -66,6 +71,7 @@ export function DeleteSelection() {
 async function ask(
   app: App,
   session: Session,
+  owner: StructureOwner,
   selection: readonly Id[],
 ): Promise<Question | undefined> {
   const { graph } = session.store.getState();
@@ -74,14 +80,17 @@ async function ask(
   const preview = async (children: Children): Promise<Consequences | CommandError> => {
     const answer = await app.client.call('session.preview', {
       sessionId: session.sessionId,
-      commands: commandsOf(plan, children).map(({ name, input }) => ({ name, input })),
+      commands: commandsOf(plan, children, owner.commands.remove).map(({ name, input }) => ({
+        name,
+        input,
+      })),
     });
     if (!answer.ok) return answer.error;
     const { changes, issues } = answer.result;
     const [issue] = issues;
     return issue
       ? { code: 'constraint', message: issue.message, issues }
-      : consequencesOf(plan, changes);
+      : consequencesOf(plan, changes, owner.interfaces);
   };
   const withChildren = await preview('delete');
   const without = plan.hasChildren ? await preview('lift') : withChildren;
@@ -92,20 +101,21 @@ async function ask(
   }
   if ('code' in withChildren || 'code' in without) return undefined;
   if (needsQuestion(graph, plan, withChildren)) {
-    return { plan, graph, consequences: { delete: withChildren, lift: without } };
+    return { plan, graph, owner, consequences: { delete: withChildren, lift: without } };
   }
-  await carryOut(app, session, plan, 'delete');
+  await carryOut(app, session, owner, plan, 'delete');
   return undefined;
 }
 
 async function carryOut(
   app: App,
   session: Session,
+  { commands: { remove } }: StructureOwner,
   plan: DeletePlan,
   children: Children,
 ): Promise<void> {
   const before = session.store.getState().graph;
-  const commands = commandsOf(plan, children).map(({ name, input }) => ({ name, input }));
+  const commands = commandsOf(plan, children, remove).map(({ name, input }) => ({ name, input }));
   const [only, ...others] = commands;
   if (!only) return;
   const label = labelOf(before, plan);

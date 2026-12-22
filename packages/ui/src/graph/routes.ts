@@ -1,10 +1,10 @@
 // The way of every line: at right angles, from the middle of one side to the
 // middle of another (docs/design.md, section 9.4).
 
-import { getSmoothStepPath, Position } from '@xyflow/react';
 import { tokens } from '../tokens/values.ts';
 import { centerOf, contains, GRID, type Point, type Rect } from './geometry.ts';
 import type { Placement } from './placement.ts';
+import { stepPath, type LineStart } from './step-path.ts';
 import type { Structure } from './structure.ts';
 
 /** One straight stretch of a route. */
@@ -29,11 +29,6 @@ export interface Route {
   readonly from: Rect;
   readonly to: Rect;
   readonly lane: number;
-}
-
-/** An end of a line, and in which direction the line leaves the box there. */
-interface Start extends Point {
-  readonly side: Position;
 }
 
 /** How far a line runs straight before it turns. */
@@ -90,22 +85,11 @@ export function routeBetween(
   const [start, goal] = sidesOf(from, to, lane);
   const a = isFromPoint ? { ...start, ...centerOf(from) } : start;
   const b = isToPoint ? { ...goal, ...centerOf(to) } : goal;
-  const [path, x, y] = getSmoothStepPath({
-    sourceX: Math.round(a.x),
-    sourceY: Math.round(a.y),
-    sourcePosition: a.side,
-    targetX: Math.round(b.x),
-    targetY: Math.round(b.y),
-    targetPosition: b.side,
-    borderRadius: 0,
-    offset: STUB + Math.floor(lane / 3) * LANE,
-  });
-  // Without a radius the library still writes a curve at each corner, of no length.
-  const straight = path.replaceAll(/Q[^LMQ]*/g, '');
+  const { path, middle } = stepPath(a, b, STUB + Math.floor(lane / 3) * LANE);
   return {
-    path: straight,
-    stretches: stretchesOf(straight),
-    middle: { x: Math.round(x), y: Math.round(y) },
+    path,
+    stretches: stretchesOf(path),
+    middle,
     from,
     to,
     lane,
@@ -130,7 +114,7 @@ function stretchesOf(path: string): readonly Stretch[] {
  * The sides that face each other. A second and a third line between the same
  * boxes go around them, so that none lies on top of another.
  */
-function sidesOf(from: Rect, to: Rect, lane: number): readonly [Start, Start] {
+function sidesOf(from: Rect, to: Rect, lane: number): readonly [LineStart, LineStart] {
   if (isInside(to, from)) return throughFrame(from, to);
   if (isInside(from, to)) {
     const [outer, inner] = throughFrame(to, from);
@@ -142,14 +126,12 @@ function sidesOf(from: Rect, to: Rect, lane: number): readonly [Start, Start] {
   const around = lane % 3;
   if (around > 0) {
     const side = isAcross
-      ? [Position.Top, Position.Bottom][around - 1]
-      : [Position.Right, Position.Left][around - 1];
+      ? (['top', 'bottom'] as const)[around - 1]
+      : (['right', 'left'] as const)[around - 1];
     if (side) return [at(from, side), at(to, side)];
   }
   const isForward = isAcross ? to.x >= from.x : to.y >= from.y;
-  const [first, second] = isAcross
-    ? [Position.Right, Position.Left]
-    : [Position.Bottom, Position.Top];
+  const [first, second] = isAcross ? (['right', 'left'] as const) : (['bottom', 'top'] as const);
   return isForward ? [at(from, first), at(to, second)] : [at(from, second), at(to, first)];
 }
 
@@ -157,23 +139,23 @@ const isInside = (inner: Rect, outer: Rect): boolean =>
   contains(outer, inner) && contains(outer, { x: inner.x + inner.w, y: inner.y + inner.h });
 
 /** From the inner edge of a frame to a box in it, on the shorter way. */
-function throughFrame(frame: Rect, box: Rect): readonly [Start, Start] {
+function throughFrame(frame: Rect, box: Rect): readonly [LineStart, LineStart] {
   const toTheRight = frame.x + frame.w - box.x - box.w;
   const isLeft = box.x - frame.x <= toTheRight;
-  const side = isLeft ? Position.Left : Position.Right;
-  return [{ ...at(frame, side), side: isLeft ? Position.Right : Position.Left }, at(box, side)];
+  const side = isLeft ? 'left' : 'right';
+  return [{ ...at(frame, side), side: isLeft ? 'right' : 'left' }, at(box, side)];
 }
 
-function at(rect: Rect, side: Position): Start {
+function at(rect: Rect, side: LineStart['side']): LineStart {
   const { x, y } = centerOf(rect);
   switch (side) {
-    case Position.Top:
+    case 'top':
       return { x, y: rect.y, side };
-    case Position.Bottom:
+    case 'bottom':
       return { x, y: rect.y + rect.h, side };
-    case Position.Left:
+    case 'left':
       return { x: rect.x, y, side };
-    case Position.Right:
+    case 'right':
       return { x: rect.x + rect.w, y, side };
   }
 }

@@ -1,10 +1,9 @@
 // What the user is asked before a link can be made (docs/design.md, 9.7 and 8.9).
 
-import { titleOf, type Id, type ModelObject } from '@platform/core/model';
+import { ROOT_TYPE, titleOf, type Id, type ModelObject } from '@platform/core/model';
 import { graphTexts, pickerTexts, relationTexts } from '@platform/texts';
-import { useState } from 'react';
 import { Menu, type MenuItem } from '../components/menu.tsx';
-import { Picker } from '../components/picker.tsx';
+import { ObjectPicker } from '../fields/object-picker.tsx';
 import { useGraph } from '../state/context.ts';
 import { leave } from '../state/session.ts';
 import { useEditor, useEditorState } from './editor-context.ts';
@@ -13,21 +12,11 @@ import type { LinkChoice, LinkOption } from './link-options.ts';
 
 export function LinkMenu() {
   const choice = useEditorState((state) => state.choice);
-  const [recent, setRecent] = useState<readonly Id[]>([]);
   if (!choice) return null;
   // Another question is another menu, not the same one with other entries.
   const key = `${choice.kind} ${choice.from}`;
   if (choice.kind !== 'object') return <Question key={key} choice={choice} />;
-  return (
-    <ObjectChoice
-      key={key}
-      choice={choice}
-      recent={recent}
-      onPicked={(id) => {
-        setRecent([id, ...recent.filter((one) => one !== id)]);
-      }}
-    />
-  );
+  return <ObjectChoice key={key} choice={choice} />;
 }
 
 /** Nothing to see: the place on the screen where the menu opens. */
@@ -117,27 +106,28 @@ function labelOfChoice(link: LinkChoice): string {
   return link.kind === 'part-of' ? relationTexts.contains.backward : labelOfRelation(link.relation);
 }
 
-interface ObjectChoiceProps {
-  readonly choice: Extract<Choice, { kind: 'object' }>;
-  readonly recent: readonly Id[];
-  readonly onPicked: (id: Id) => void;
-}
-
-function ObjectChoice({ choice, recent, onPicked }: ObjectChoiceProps) {
+function ObjectChoice({ choice }: { readonly choice: Extract<Choice, { kind: 'object' }> }) {
   const editor = useEditor();
+  const { at, link, objects, canClear } = choice;
   return (
-    <Picker
-      objects={choice.objects}
-      placeholder={pickerTexts.allowed(typeOf(choice.objects))}
-      recent={recent}
-      onClose={editor.endChoice}
+    <ObjectPicker
+      open
+      onOpenChange={(open) => {
+        if (!open) editor.endChoice();
+      }}
+      objects={objects}
+      placeholder={pickerTexts.allowed(link.kind === 'part-of' ? ROOT_TYPE : typeOf(objects))}
       onPick={(id) => {
-        onPicked(id);
         leave(editor.pickObject(id));
       }}
+      {...(canClear && {
+        onClear: () => {
+          leave(editor.pickNone());
+        },
+      })}
     >
-      <Anchor at={choice.at} />
-    </Picker>
+      <Anchor at={at} />
+    </ObjectPicker>
   );
 }
 

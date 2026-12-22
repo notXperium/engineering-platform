@@ -1,12 +1,12 @@
 import { loadSampleProject, referenceSchema } from '@platform/testing';
 import { readProject } from '@platform/core/model';
-import type { ElkNode } from 'elkjs/lib/elk-api.js';
 import { describe, expect, it } from 'vitest';
-import { graphForElk, placesFromElk } from './arrange.ts';
+import { graphForElk, placesFromElk, type ArrangedBox } from './arrange.ts';
 import { HEADER, PADDING } from './geometry.ts';
 import { readStructure } from './structure.ts';
 import { settingsOf, type Place } from './view-settings.ts';
 
+const interfaces = { type: 'interface', ends: 'connects' };
 const read = readProject(loadSampleProject(), referenceSchema);
 if (!read.ok) throw new Error('The sample project cannot be read');
 const { graph } = read;
@@ -18,11 +18,14 @@ function start(places: Readonly<Record<string, Place>> = {}) {
     ...nothing,
     places: new Map(Object.entries(places).map(([key, place]) => [idOf(key), place])),
   };
-  const structure = readStructure({ graph, settings, layers: [] });
+  const structure = readStructure({ interfaces, graph, settings, layers: [] });
   return { structure, places: settings.places, input: graphForElk(structure, settings.places) };
 }
-const all = (node: ElkNode): readonly ElkNode[] => [node, ...(node.children ?? []).flatMap(all)];
-const find = (node: ElkNode, key: string) => all(node).find(({ id }) => id === idOf(key));
+const all = (node: ArrangedBox): readonly ArrangedBox[] => [
+  node,
+  ...(node.children ?? []).flatMap(all),
+];
+const find = (node: ArrangedBox, key: string) => all(node).find(({ id }) => id === idOf(key));
 
 describe('what ELK gets', () => {
   it('has every box in the box around it', () => {
@@ -68,7 +71,7 @@ describe('what ELK gets', () => {
 
 describe('what becomes of the answer', () => {
   /** As if ELK had put everything into one row. */
-  const inARow = (node: ElkNode): ElkNode => ({
+  const inARow = (node: ArrangedBox): ArrangedBox => ({
     ...node,
     ...(node.children && {
       children: node.children.map((child, index) => ({

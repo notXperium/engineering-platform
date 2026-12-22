@@ -1,8 +1,7 @@
 import { ROOT_TYPE, type GraphReader, type Id } from '@platform/core/model';
-import type { PageDef } from '@platform/extension-api/ui';
 import { useStandingAction } from '../delete/use-standing-action.ts';
 import { useApp, useGraph, useSelection, useSession } from '../state/context.ts';
-import { isGraphPage } from './graph-pages.ts';
+import { findGraphPage } from './graph-pages.ts';
 import { graphLayers } from './layers.ts';
 import { requestsOf } from './requests.ts';
 import { VIEW_TYPE } from './view-settings.ts';
@@ -13,9 +12,7 @@ export function ShowInGraph() {
   const session = useSession();
   const selection = useSelection();
   const graph = useGraph();
-  const page = app.moduleUis
-    .flatMap(({ pages = [] }): readonly PageDef[] => pages)
-    .find(({ content }) => content !== undefined && isGraphPage(content));
+  const page = findGraphPage(app)?.page;
   const layered = graphLayers(app, session).flatMap(({ types }) => types);
   const types = [...(page?.shows ?? []), ...layered].filter((type) => type !== VIEW_TYPE);
 

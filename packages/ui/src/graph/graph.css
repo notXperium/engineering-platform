@@ -1,7 +1,6 @@
 /* The system graph (docs/design.md, section 9). React Flow brings the layout of
    its own elements; everything the user sees comes from here. */
 @import '@xyflow/react/dist/base.css';
-@import '../components/picker.css';
 
 .g-canvas {
   position: relative;
