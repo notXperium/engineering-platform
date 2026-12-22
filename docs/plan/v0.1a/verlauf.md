@@ -199,3 +199,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 16:01 Messtest des Graphen allein auf dem Stufen-Zweig `79caebd`: bestanden (Last unter 3)
 - 22.12. 16:02 AP7b Runde 2 hochgeladen; Pull Request Nr. 17 mit `voll`
 - 22.12. 16:19 L-43: Zeitgrenze der Läufe bei GitHub von 20 auf 40 Minuten (der Auftrag erreichte 20 Minuten); AP8 und AP11 ändern die eine Zeile, Etikett `regeln`
+- 22.12. 16:20 AP8: Runde 1 fertig gemeldet (`4c12341`; Lauf 51103111781 auf allen drei Systemen grün, abgefragt; Bau-Agent insgesamt 883.164 Tokens); Eingangskontrolle gestartet
