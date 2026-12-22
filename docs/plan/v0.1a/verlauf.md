@@ -149,3 +149,7 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 07:41 AP7a: Eingangskontrolle Runde 2 gestartet; kurze Nachprüfung läuft
 - 22.12. 07:48 AP7a: Eingangskontrolle Runde 2 bestanden (3.828 Tests, 50 an der gebauten Anwendung); Nachprüfung „bestanden mit Auflagen“ (R2-1, R2-3 gehen an AP9; R2-2 im Design eingetragen, L-35); Runde 2 wird zusammengeführt
 - 22.12. 07:48 AP7a: Runde 2 zusammengeführt (`49c5886`); AP9 und AP10 holen den Stufen-Zweig
+- 22.12. 07:51 AP6b: Nachprüfung bestanden (N1, N2 neu, klein); Runde 2 (Stufen-Zweig holen, N1, N2) wartet auf einen freien Bau-Agenten
+- 22.12. 07:54 Entwürfe `ap08-auftrag.md` und `ap07b-auftrag.md`; Pakete für den Editor in `07-pakete.md`; Stufen-Zweig mit AP7a Runde 2 geprüft, sauber
+- 22.12. 08:19 AP10: Zwischenstand (`4817eae`, 3.912 Tests); darf eine Zeile in einem vorhandenen Test am Schaufenster ändern (Suche nicht mehr eindeutig)
+- 22.12. 08:21 AP9: Messtest steht (Linux laut Bau-Agent: Median 16,7 ms); Pull Request Nr. 13 mit `voll`
