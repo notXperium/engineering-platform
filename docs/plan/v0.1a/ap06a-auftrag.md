@@ -62,7 +62,21 @@ Nicht enthalten, auch wenn es naheliegt:
 
 ## 5. Was schon da ist
 
-Wird nach dem Zusammenführen von AP3 aus dessen Bericht ergänzt: die Exporte von `core/engine` (Befehle ausführen, `ModelState`, `undo`, `redo`, `ChangeSet`, `CommandError`), der Baustein `z`, die Testhilfen.
+Aus AP3 (Bericht `docs/plan/v0.1a/ap03-bericht.md`, Abschnitte 4 und 9; dort stehen die genauen Formen):
+
+| Paket und Einstieg | Was es bietet |
+| --- | --- |
+| `@platform/core/engine` | `createEngine({ commands, clock, ids, modules })` mit `execute(state, { name, input }, origin?)` und `preview(state, calls)`; `ModelState`, `createModelState(graph, rev?)`, `undo(state)`, `redo(state)`; `ChangeSet`, `Change`, `Origin`; `CommandError`, `CommandIssue` und die Kennungen aller Ablehnungen; `kernelCommands` |
+| `@platform/core/model` | `z` (der Baustein für Prüfregeln; Typ eines Schemas `z.ZodType<T>`, abgeleiteter Typ `z.infer<typeof schema>`), `Graph`, `ModelObject`, `Link`, `Project`, `Schema`, `Finding`, `TextRef`, `writeProject`, `readProject` |
+| `@platform/testing` | feste Uhr, feste Kennungen, Probeprojekte (`loadSampleProject`), `referenceSchema`, `createChannelPair` |
+
+Für dich besonders (aus dem Bericht von AP3, Abschnitt 9, Teil AP6a und AP6b):
+
+- `CommandError` aus `core/engine` ist die endgültige Form von `ServiceError`: dazu gehört `issues` mit `path`, `code`, `message`, `objectId?`. `cause` eines Fehlers `internal` gehört nie in eine Nachricht.
+- `changeSet` kann `undefined` sein (der Befehl hat nichts geändert); dann gibt es kein Ereignis, und `session.execute` antwortet mit der alten Revision.
+- `error.issues` ist, was `session.preview` als `issues` liefert.
+- `preview` verbraucht Kennungen aus der Quelle; ein späteres Ausführen bekommt andere, wenn der Aufrufer sie nicht vorgibt.
+- `createEngine` verlangt die Liste der Module (`id`, `hideable`); der Ersatz-Dienst bekommt sie mit Schema, Befehlen und Regeln hinein.
 
 Aus AP1 gilt (Einzelheiten in `docs/plan/v0.1a/ap01-bericht.md`, Abschnitte 4 und 9):
 
