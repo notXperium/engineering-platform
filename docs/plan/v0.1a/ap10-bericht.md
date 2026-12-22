@@ -5,12 +5,39 @@
 | Zweig | `ap/v0.1a/10-systemgraph` |
 | Geprüfter Commit | `4860a76` (mit AP6b); danach nur noch dieser Bericht |
 | Basis | `stufe-v0.1a` bei `315f242`; zusammengeführt mit `818046a` (AP6b) |
-| Runde | 0 |
+| Runde | 1 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag sehr hoch, von mir nicht nachprüfbar |
+
+## Runde 1
+
+Zusammengeführt mit `7b52342` (AP9). Jede Zeile nennt den Test, der vor der Änderung scheiterte. Tests ohne Ordner liegen in `apps/desktop/e2e/`.
+
+| Befund | Test, der vorher scheiterte | Was geändert ist |
+| --- | --- | --- |
+| 1 | `graph.test.ts` „brings a selection from elsewhere into view, and changes nothing for it“, „leaves "Redo" alone when "Undo" took back something …“; `steps.test.ts` „clears a filter for relations only for a link that it hides“; `window.test.tsx` „tells the view on the screen when "Show" means it …“ | Eine Auswahl von außen rückt nur ins Bild, was zu sehen ist, oder den zugeklappten Kasten darum. Aufklappen, Einschalten und Filter aufheben tun nur „Show in graph“ und „Show“. Dafür sagt `app.show` der Ansicht jetzt Bescheid (`app.onShow`). Der Filter nach Beziehungen bleibt bei unbekannter Kennung und bei „contains“ |
+| 2 | `graph-focus.test.ts`, neu, sieben Fälle; sechs scheiterten, auch nach dem Verknüpfen | `use-kept-focus.ts` ersetzt den alten Versuch. Der Fokus geht auf den Kasten selbst, sonst auf den nächsten sichtbaren darum, sonst auf die Fläche. Beobachtet wird die Seite, weil React Flow Elemente erst später entfernt. Der Satz in Abschnitt 5 ist berichtigt |
+| 3 | `graph-actions.test.ts` „takes back nothing when something newer lies above it, and says so“. Er besteht mit dem Schutz; ohne ihn (Gegenprobe) scheitert er | nur der Test |
+| 4 | `graph-actions.test.ts` „asks nothing, although it is linked with two objects“ | Verknüpfungen einer Notiz zählen nicht als Folge |
+| 5 | kein Test nötig, eine Fassung entfällt | Der Graph nimmt `ObjectPicker`; `components/picker.tsx` und `picker.css` sind weg. Bis AP8 „zuletzt benutzt“ ergänzt, fehlt das im Graph |
+| 6 | `graph-look.test.ts` „puts every label where no box covers it …“, „shows a shortened label as a whole in its tooltip“, „have none, and say in their tooltip what would stand there“ | `labels.ts`, neu: die freie Strecke um die Mitte, sonst die breiteste freie; unter 48 Breite entfällt die Beschriftung, außer der Text ist kürzer. Auch den Namen eines Knotenpunkts deckt sie nicht mehr zu. Die Zahl der Doppellinie weicht ebenso aus, fällt aber nie weg |
+| 7 | `graph-look.test.ts` „looks like the pattern: below half the size“, misst jetzt beide Linien auf dem Bildschirm | Unter 50 % behalten beide Pfade ihre Breite auf dem Bildschirm (7 bis 8,3 und 5 bis 6). Meine Aussage, das Muster zeige die Linie dort ganz dunkel, war falsch |
+| 8 | `graph-actions.test.ts` „can be kept although some of it was deleted or put elsewhere in the meantime“ | „Keep arrangement“ schickt nur, was es noch gibt und noch im selben Kasten liegt; Größe und „zugeklappt“ kommen vom jetzigen Stand |
+| 9 | `graph.test.ts` „keeps size and "collapsed" when a box is put into another one …“ | `putStep` in `steps.ts`, ein `batch` wie mit der Maus |
+| 10 | `structure-any.test.ts`, neu, fand keinen Fehler. Gegenproben (Knotenpunkt auf der Fläche, Ebenen ohne Auswahl der Beziehungen, doppelte Linien, `scope` übergangen) fallen auf | Ebenen, Filter, `scope`, Knotenpunkte und die Anzahl hinter jeder gehobenen Linie, gegen eine eigene Rechnung im Test. Ein Test prüft, dass der Erzeuger wirklich Ansichten jeder Art liefert |
+| 11 | `graph-speed.test.ts` verlangt jetzt, dass sich die Fläche bewegt hat, während der Arbeiter noch rechnet; das galt schon | Messwerte aller Systeme in `ap10-messwerte.md` |
+| 12 | kein Verhalten geändert | `routes.ts` und `arrange.ts` kennen keine Bibliothek mehr; Zugang nur über `step-path.ts` und `arranger.ts`. Das Modul gibt `remove` und `interfaces` hinein; „Delete“ findet beides über die Seite mit dem Graph |
+| 13a | `graph.test.ts` „keeps the selection when "Undo" took back something in another view“. Er besteht; ohne `view` unter `shows` scheitert er | nur der Test. Ohne `view` wählte Undo die Tabellen-Ansicht selbst aus und die Auswahl war weg |
+| 13b | `graph.test.ts` „selects what lies under the pointer with a right click …“ | Rechtsklick auf Kasten, Kopfzeile, Linie, Beschriftung und Zahl; Anschluss für AP11 in Abschnitt 9 |
+| G11 | `graph.test.ts` „takes an element out of the structure with "None", which comes first“; `steps.test.ts` „is offered as long as there is somewhere to go“ | „None“ unter „Part of“, nicht bei `scope` und nicht, wenn das Element schon draußen liegt |
+| 14.4 | `graph.test.ts` „creates an element that is not placed when no box is selected“ | `⌘N` ohne ausgewählten Kasten legt nicht eingeordnet an, bei `scope` in den Teil |
+
+Bei Befund 10 war mein erster Erzeuger falsch: Er lieferte nie eine Ansicht mit `scope`. Aufgefallen ist es an einer Gegenprobe, die durchging.
+
+Meine Tests vom ersten Mal, die etwas anderes verlangten und deshalb geändert sind: `graph.test.ts` „brings into view what is selected somewhere else, even inside of a collapsed box“ (verlangte das Aufklappen, Befund 1). Vorhandene Tests anderer Pakete sind nicht geändert; in `window.test.tsx` sind zwei dazugekommen.
 
 ## 1. Ergebnis
 
-Der Systemgraph ist ein Editor: anlegen, benennen, verschieben, umhängen, verbinden, Größe ändern, zuklappen, löschen, dazu Ebenen, Filter, mehrere Ansichten, Suche und automatische Anordnung. Jede Geste ist ein Befehl und ein Undo-Schritt, und jede hat einen Weg mit der Tastatur, mit einer Ausnahme: Ein Element ganz aus der Einordnung lösen geht nur mit der Maus (G11). Belegt ist alles gegen den Ersatz-Dienst und am Schaufenster.
+Der Systemgraph ist ein Editor: anlegen, benennen, verschieben, umhängen, verbinden, Größe ändern, zuklappen, löschen, dazu Ebenen, Filter, mehrere Ansichten, Suche und automatische Anordnung. Jede Geste ist ein Befehl und ein Undo-Schritt und jede hat einen Weg mit der Tastatur. Belegt ist alles gegen den Ersatz-Dienst und am Schaufenster.
 
 ## 2. Abnahmepunkte
 
@@ -27,8 +54,8 @@ Tests ohne Ordner liegen in `apps/desktop/e2e/` und laufen mit `pnpm test:app`: 
 | 7 | Fenster bedienbar während der Anordnung | `graph-speed.test.ts` „are arranged within 2 seconds, while the window stays usable“: verschiebt die Ansicht, während der Arbeiter rechnet | erfüllt |
 | 8 | Vorschau beim Löschen, ein Undo holt alles zurück | `graph-actions.test.ts` „says what the mainboard would take along …“ | erfüllt |
 | G9 | Bilder in Hell und Dunkel, Maße gegen die benannten Werte | `graph-look.test.ts`; Bilder `graph*.png` und `delete-dialog*.png` in `apps/desktop/dist/pictures/`. Kasten, Kopfzeile, Raster, Stricharten, Knotenpunkt und Zahl sind gemessen. Neben das Muster gelegt und angesehen | erfüllt |
-| G10 | Ableitung als reine Funktion | `packages/ui/src/graph/{structure,placement,routes,steps,arrange}.test.ts` | erfüllt |
-| G11 | Jede Geste per Tastatur, Fokus sichtbar | `graph.test.ts` „the keyboard“; `graph-build.test.ts` läuft ganz ohne Maus | erfüllt bis auf eine Lücke: „nicht eingeordnet“, siehe Abschnitt 8 |
+| G10 | Ableitung als reine Funktion | `packages/ui/src/graph/{structure,structure-any,placement,routes,labels,steps,arrange}.test.ts` | erfüllt |
+| G11 | Jede Geste per Tastatur, Fokus sichtbar | `graph.test.ts` „the keyboard“; `graph-build.test.ts` läuft ganz ohne Maus | erfüllt seit Runde 1; dazu `graph-focus.test.ts` |
 | G12 | „Delete“ ohne Graph im Bild | `graph-actions.test.ts` „"Delete" without a graph on the screen“: „10 child elements“, „64 links“, „11 interfaces that would have fewer than two ends“ | erfüllt |
 | G13 | Kein Verstoß gegen die Inhaltsrichtlinie, kein Fehler, auch mit Arbeiter | `showcase.complaints` ist am Ende jeder Gruppe leer, auch nach dem Anordnen | erfüllt |
 
@@ -96,7 +123,6 @@ Der Rückfall aus `docs/design.md`, 9.12, wurde nicht gebraucht.
 
 - `packages/ui/src/graph/`: die Ableitung (`structure`, `placement`, `routes`, `flow`), die Gesten als Befehle (`steps`, `editor`), die Anordnung im Arbeiter (`arrange`, `arranger`, `arrange-worker`), Fläche, Kopfzeile, Tastatur und Menüs. Nach außen: `graphPage({ commands, title })`.
 - `packages/ui/src/delete/`: die Aktion „Delete“ mit Rückfrage. `selection-actions.tsx` hängt sie und „Show in graph“ immer ein, sobald ein Projekt offen ist.
-- `packages/ui/src/components/picker.tsx`: die Objektauswahl aus 8.9.
 - Module: `architecture` sagt, mit welchen Befehlen der Graph die Struktur ändert, und bringt die Ebene „Functions“; `requirements` bringt die Ebene „Requirements“.
 - `packages/texts/src/graph.ts`, `packages/testing/src/graph-project.ts`.
 
@@ -120,6 +146,8 @@ Zuerst hatte ich gemeldet, `elkjs` fehle der Text. Das war falsch: Ich hatte nur
 
 ### Dateien außerhalb der Tabelle
 
+`packages/ui/src/state/app.ts` (erlaubt am 22.12.2026, Runde 1): `onShow` und der Aufruf der Zuhörer in `show`, wenn die aktive Seite den Typ zeigt. Dazu zwei Tests in `packages/ui/src/window/window.test.tsx`.
+
 `packages/ui/src/window/app-window.tsx` (erlaubt am 22.12.2026): ein Import und die Zeile, die den immer vorhandenen Baustein `<SelectionActions />` neben `<ProjectActions />` einhängt.
 
 ### Geänderte Tests
@@ -139,10 +167,12 @@ Zuerst hatte ich gemeldet, `elkjs` fehle der Text. Das war falsch: Ich hatte nur
 - Ein drittes Ende bekommt eine Schnittstelle, wenn man ein Element auf ihre Linie oder ihren Knotenpunkt zieht.
 - Ohne gespeicherte Lage liegen Kästen in Reihen; gespeichert wird das nicht. Wird ein Kasten größer, weil er aufgeklappt wird, machen seine Nachbarn in der Anzeige Platz; ihre gespeicherte Lage bleibt.
 - „New view“ beginnt als Kopie der gezeigten Ansicht. Die erste lässt sich nicht löschen.
-- Eine Auswahl von außen klappt auf, schaltet die Ebene ein und hebt einen Filter auf, soweit nötig. Das ist ein eigener Undo-Schritt.
+- „Show in graph“ und „Show“ klappen auf, schalten die Ebene ein und heben einen Filter auf, soweit nötig. Das ist ein eigener Undo-Schritt.
 - Gelöscht wird ohne Rückfrage, wenn nur die Lage in der Struktur mitgeht. Die eigenen Enden einer Schnittstelle zählen nicht als Folge.
 - Wird es in der Kopfzeile eng, wandern Zoom und „Arrange“, dann die Suche, dann die Ebenen in das Menü „More“.
-- Unter 50 % ist die Doppellinie ganz dunkel; ihr heller Kern hätte sie sonst verschwinden lassen. Im Muster sieht sie dort ebenso aus.
+- Unter 50 % behält die Doppellinie ihre Breite auf dem Bildschirm; sonst wären ihre zwei Linien nicht mehr zu trennen.
+- Eine Beschriftung ohne Platz in der Mitte steht auf dem breitesten freien Stück der Linie.
+- Der Name einer neuen Schnittstelle wird über den Kästen getippt, nicht darunter.
 - Während die neue Anordnung zur Ansicht da liegt, lässt sich nichts ändern.
 - Texte ohne wörtliche Vorgabe, abgeleitet nach 17.1: `Clear filter` im Graph, `More`, `… that this link allows`, die Einzahlformen beim Löschen, `They are no longer placed in the structure.`, `They move up one level.`, `Deleted the link.`, `Deleted 3 objects.`, `There are newer changes. Undo them first.`
 
@@ -158,8 +188,9 @@ Zuerst hatte ich gemeldet, `elkjs` fehle der Text. Das war falsch: Ich hatte nur
 - Die Objektauswahl nach „Link to“ schloss sich sofort wieder, wenn ein Bild spät kam: Der Kasten bekam den Fokus erst danach zurück.
 - Ein Titel, der gerade getippt wurde, war weg, sobald eine andere Anwendung nach vorn kam. Ob das die Ursache des Abbruchs auf dem Mac war, ist eine Vermutung; seit der Änderung ist dieser Test dort in beiden Läufen bestanden.
 - „Redo“ fragte nach dem Namen einer neuen Ansicht ein zweites Mal.
-- Nach dem Löschen einer Linie ging die nächste Taste ins Leere.
 - Ein ausgewählter Kasten verlor unter dem Zeiger die Farbe der Auswahl.
+
+Berichtigt: Hier stand auch der Fokus nach dem Löschen einer Linie. Der Test dazu belegte es nicht, weil er vor der Prüfung Undo und Redo ausführte, und der Fokus ging wirklich verloren. Behoben in Runde 1, Befund 2.
 
 ## 6. Abweichungen von docs/architecture/
 
@@ -203,11 +234,9 @@ Die Pakete `@types/…` sind nur Typen; `@xyflow/system` führt sie unter `depen
 - Bildschirmleser. Rollen und Namen sind gesetzt, mit einem echten Programm hat es niemand gehört.
 - Hoher Kontrast des Systems im Graph.
 
-**Ein Element aus der Einordnung lösen** (`element.move` mit `parent: null`), Frage der Leitung: Im Graph geht das mit der Maus. Man zieht das Element aus dem äußersten Kasten auf die freie Fläche und lässt los; es heißt dann „Not placed“, und alles darin kommt mit (Test „pulls a whole subsystem out of the device …“). In einer Ansicht, die auf ein Teil beschränkt ist (`scope`), geht es nicht. **Mit der Tastatur gibt es keinen Weg:** „Part of“ bietet nur andere Elemente an. Damit ist G11 an dieser Stelle nicht erfüllt. Gebaut habe ich dafür nichts.
-
 **Bekannte Grenzen:**
 
-- Linien weichen Kästen nicht aus. Sie laufen dahinter durch, und Beschriftungen können sich treffen.
+- Linien weichen Kästen nicht aus und laufen dahinter durch. Zwei Beschriftungen können sich treffen; unter einem Kasten liegt keine.
 - Gepunktete Linien zeigen in kleinen Zoomstufen Lücken, weil die Striche dann schmaler sind als ein Bildpunkt. Im Muster ist es ebenso. Vorschlag: ein eigener benannter Wert mit längeren Strichen unter 50 %. Das wäre eine Änderung am Design; ich habe es nicht getan.
 - Eine Beziehung zu einer Schnittstelle, die als Linie gezeichnet ist, sieht man nicht. Anlegen lässt sie sich.
 - Eine Schnittstelle ohne jedes Ende wird nicht gezeichnet.
@@ -217,7 +246,10 @@ Die Pakete `@types/…` sind nur Typen; `@xyflow/system` führt sie unter `depen
 - **„Delete“ (AP9, AP11):** nur die gemeinsame Auswahl setzen und `app.actions.run('object.delete')` aufrufen, oder die Taste wirken lassen (`objectArea('object.delete', …)`). Rückfrage, Befehl und Meldung kommen von selbst.
 - **„Show in graph“ (AP9, AP11):** ebenso `app.actions.run('object.show-in-graph')`. Es ist aus, wenn der Graph das ausgewählte Objekt nicht zeigen kann.
 - **Eigene Aktion einer Ansicht unter demselben Namen:** geht vor, egal wer sich zuerst anmeldet (`use-standing-action.ts`).
-- **Objektauswahl (AP8):** `components/picker.tsx`. Ihr CSS hängt an `graph.css`; wer sie ohne den Graph braucht, bindet `picker.css` selbst ein.
+- **Kontextmenü (AP11):** Es gehört um `<div className="g-canvas">` in `graph/surface.tsx`. Bis es aufgeht, ist ausgewählt, was unter dem Zeiger liegt; auf der freien Fläche bleibt die Auswahl, wie sie ist. „Collapse“ und „Expand“ sind als eigene Aktionen `graph.collapse` und `graph.expand` angemeldet.
+- **„Show“ an einem Befund:** `app.show(ids)`. Eine Ansicht, die mehr tun muss als auswählen, meldet sich mit `app.onShow`.
+- **Objektauswahl (AP8):** Der Graph nutzt `ObjectPicker` und gibt die Objekte nach Typ und Kennung sortiert hinein (`targetsOf` in `link-options.ts`).
+- **Ein anderes Modul, dem die Struktur gehört:** gibt `graphPage` seine Befehle (`StructureCommands`, auch das Löschen) und wie es Schnittstellen speichert (`Interfaces`).
 - **Weitere Ebenen:** ein Modul gibt `graphLayers` an; der Graph braucht dafür keine Änderung.
 - **Messtests:** vor `openShowcase` `vi.stubEnv('NODE_ENV', 'production')`.
 

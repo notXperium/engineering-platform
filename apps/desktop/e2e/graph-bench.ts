@@ -279,7 +279,7 @@ type Row = Readonly<Record<string, unknown>> & { readonly id: Id; readonly key?:
 
 /**
  * The sample project with other places in its graph view, by the keys of the
- * objects, and with other properties of that view.
+ * objects, and with other properties of that view; `scope` is a key as well.
  */
 export function sampleWithView(
   places: Readonly<Record<string, object>>,
@@ -301,10 +301,14 @@ export function sampleWithView(
       .map(([key, place]) => [ids.get(key) ?? key, place] as const)
       .toSorted(([a], [b]) => (a < b ? -1 : 1)),
   );
+  const part = ids.get(props['scope'] as string);
+  const scope = part === undefined ? {} : { scope: part };
   const views = rows('views').map((view) => {
     const { kind } = view['props'] as { readonly kind: string };
     // Older than what the showcase creates, as in a real project.
-    return kind === 'graph' ? { ...view, id: fixedId(0), props: { kind, nodes, ...props } } : view;
+    return kind === 'graph'
+      ? { ...view, id: fixedId(0), props: { kind, nodes, ...props, ...scope } }
+      : view;
   });
   files['data/views.jsonl'] = `${views.map((view) => JSON.stringify(view)).join('\n')}\n`;
   return { files };

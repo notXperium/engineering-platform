@@ -18,7 +18,7 @@ async function open(
   bench = new GraphBench(
     await openShowcase({ projects: [sampleWithView(places, props)], size, system: 'mac' }),
   );
-  await bench.box('EL-001').waitFor();
+  await bench.page.locator('.react-flow__node').first().waitFor();
   await bench.settled();
   await bench.canvas.click({ position: { x: 8, y: 8 } });
   await bench.press('Meta+0');
@@ -703,6 +703,31 @@ describe('what lies behind a merged line', () => {
     );
     expect(await bench.box('EL-003').count()).toBe(1);
     expect(await bench.page.locator('.g-count').count()).toBe(0);
+  });
+});
+
+describe('a view of one part of the device', () => {
+  beforeAll(() => open({}, { scope: 'EL-002' }));
+  afterAll(close);
+
+  it('keeps everything in the part: no "None", and a new element lies in it', async () => {
+    expect(await bench.box('EL-001').count()).toBe(0);
+    await bench.press('Escape');
+    await bench.box('EL-003').focus();
+    await bench.press('Space');
+    await bench.press('Meta+l');
+    await bench.page.getByRole('menuitem', { name: 'Part of' }).press('Enter');
+    const first = bench.page.getByRole('option').first();
+    await first.waitFor();
+    expect(await first.innerText()).not.toBe('None');
+    await bench.press('Escape');
+    await bench.press('Escape');
+    await bench.isOneStep('Create element', async () => {
+      await bench.press('Meta+n');
+      await bench.page.keyboard.type('Light sensor');
+      await bench.press('Enter');
+    });
+    expect(await bench.parentOf('EL-023')).toBe('EL-002');
   });
 });
 
