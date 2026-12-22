@@ -7,6 +7,7 @@ import { moduleUis } from '../../../src/renderer/module-uis.ts';
 // Says that the page has the bridge.
 import type {} from '../../../src/renderer/service-channel.ts';
 import { openShell } from '../../../src/renderer/shell.ts';
+import { showObjectView } from './object-view.tsx';
 import { openServiceChannel } from './service-channel.ts';
 
 const root = document.getElementById('root');
@@ -31,5 +32,5 @@ if (!wanted.has('start')) {
   }
 }
 // Tests change the project through it, as another part of the window would.
-Object.assign(globalThis, { app });
+Object.assign(globalThis, { app, showObjectView });
 document.documentElement.dataset['ready'] = '';

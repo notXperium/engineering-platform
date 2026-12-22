@@ -266,6 +266,8 @@ Der Bezug zu Objekten entsteht über Verknüpfungen `concerns`, beliebig viele o
 
 ### 7.6 `view`
 
+**Vorgabe-Ansicht einer Tabelle** (festgelegt am 22.12.2026 mit AP9): Die erste Ansicht einer Tabelle („All elements“ und die anderen) steht in keinem neuen Projekt in den Dateien. Die Oberfläche zeigt sie aus den Vorgaben, ohne etwas zu schreiben, und legt sie erst mit der ersten Änderung daran als Objekt `view` an, als ein Undo-Schritt. Wer nur schaut, ändert das Projekt nicht.
+
 Eine gespeicherte Ansicht. Sie hält Darstellung getrennt vom Modell (verbindliche Regel 7).
 
 Gemeinsam: `props.kind` ist `graph` oder `table`.

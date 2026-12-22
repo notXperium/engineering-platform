@@ -31,6 +31,7 @@ export type { VisibleModel } from './state/visibility.ts';
 export type { AppActionId } from './actions/app-actions.ts';
 export type { ActionHandler, ActionRegistry, ActionState, OwnAction } from './actions/registry.ts';
 export { shortcutText, type Shortcut, type ShortcutSet } from './actions/shortcuts.ts';
+export { objectArea } from './window/reach.ts';
 
 // Messages
 export { errorText, objectContext, refText } from './messages/message-text.ts';

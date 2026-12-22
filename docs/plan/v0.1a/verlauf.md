@@ -139,3 +139,13 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 07:26 AP6b: Runde 1 fertig gemeldet (`fbc6599`; Bau-Agent insgesamt 715.626 Tokens); voller Lauf grün; Eingangskontrolle und Nachprüfung gestartet
 - 22.12. 07:29 AP7a: Runde 2 hochgeladen (`512351b`); Pull Request Nr. 12 mit `regeln` und `voll`
 - 22.12. 07:29 AP9: Bau-Agent startet
+- 22.12. 07:30 AP9: Bau-Agent gestartet (`a558fc1dd38fa6c9a`)
+- 22.12. 07:35 AP9: fünf Rückfragen zum Design entschieden (L-33); `docs/design.md` und `01-datenschema.md`, 7.6, ergänzt
+- 22.12. 07:36 AP10: darf den Lizenztext von `elkjs` beilegen und das Skript für die Lizenzliste ergänzen (L-34); Etikett `regeln`
+- 22.12. 07:37 AP10: Berichtigung: der Lizenztext fehlt bei `react-compiler-runtime`, nicht bei `elkjs`; Erlaubnis entsprechend (L-34), Paket in `07-pakete.md` eingetragen
+- 22.12. 07:38 AP7a: Runde 2 fertig gemeldet (`512351b`); voller Lauf grün
+- 22.12. 07:38 AP6b: Eingangskontrolle Runde 1: 4.185 von 4.186 Tests; ein Wächter-Test lief unter Last in die Zeitgrenze (180 s). Besetzung: höchstens zwei Bau-Agenten (Zeichen 2)
+- 22.12. 07:41 AP6b: der Wächter-Test läuft allein durch (57,1 s); Eingangskontrolle Runde 1 bestanden
+- 22.12. 07:41 AP7a: Eingangskontrolle Runde 2 gestartet; kurze Nachprüfung läuft
+- 22.12. 07:48 AP7a: Eingangskontrolle Runde 2 bestanden (3.828 Tests, 50 an der gebauten Anwendung); Nachprüfung „bestanden mit Auflagen“ (R2-1, R2-3 gehen an AP9; R2-2 im Design eingetragen, L-35); Runde 2 wird zusammengeführt
+- 22.12. 07:48 AP7a: Runde 2 zusammengeführt (`49c5886`); AP9 und AP10 holen den Stufen-Zweig
