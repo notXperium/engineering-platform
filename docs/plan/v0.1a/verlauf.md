@@ -142,3 +142,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 07:30 AP9: Bau-Agent gestartet (`a558fc1dd38fa6c9a`)
 - 22.12. 07:35 AP9: fünf Rückfragen zum Design entschieden (L-33); `docs/design.md` und `01-datenschema.md`, 7.6, ergänzt
 - 22.12. 07:36 AP10: darf den Lizenztext von `elkjs` beilegen und das Skript für die Lizenzliste ergänzen (L-34); Etikett `regeln`
+- 22.12. 07:37 AP10: Berichtigung: der Lizenztext fehlt bei `react-compiler-runtime`, nicht bei `elkjs`; Erlaubnis entsprechend (L-34), Paket in `07-pakete.md` eingetragen

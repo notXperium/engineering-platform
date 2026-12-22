@@ -22,6 +22,7 @@ Alle vorgeschlagenen Bausteine sind brauchbar. Zwei brauchen einen Ausweg (STEP-
 | Oberfläche | `react`, `react-dom` | 19.3.1 | 14.10.2026 | MIT | ok |
 | Oberfläche | `vite` | 8.4.4 | 15.12.2026 | MIT | ok |
 | Graph-Editor | `@xyflow/react` | 13.1.0 | 10.12.2026 | MIT | ok |
+| Graph-Editor, mittelbar (Ergänzung mit AP10) | `react-compiler-runtime` | 1.0.0 | 07.10.2025 | MIT | ok. Abhängigkeit von `@xyflow/react`, aus dem Repository facebook/react. Das Paket bringt auf npm keine Lizenzdatei mit; der Text liegt deshalb unter `apps/desktop/resources/licences/` und kommt von dort in die Lizenzliste (in der npm-Registry geprüft am 22.12.2026) |
 | Automatische Anordnung | `elkjs` | 0.12.2 | 25.11.2026 | EPL-2.0 | ok mit Hinweis 3 |
 | Tabellen | `@tanstack/react-table` | 9.3.1 | 12.10.2026 | MIT | ok |
 | Tabellen | `@tanstack/react-virtual` | 3.15.4 | 18.12.2026 | MIT | ok |
