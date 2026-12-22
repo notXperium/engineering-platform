@@ -26,12 +26,13 @@ Regeln für den Umgang:
 
 ## Änderungen seit der Design-Runde
 
-Kein benannter Wert ist geändert. Geändert ist nur, womit gebaut wird; am Bildschirm ist kein Unterschied:
+Kein benannter Wert ist geändert. Die ersten beiden Zeilen ändern nur, womit gebaut wird und wie eine Regel zu lesen ist; die dritte ergänzt einen Dialog, den der Nutzer freigegeben hat:
 
 | Datum | Stelle | Änderung | Grund |
 | --- | --- | --- | --- |
 | 22.12.2026 | 8.16 und „Hinweise für den Bau“, Zeile 13 | Der Rollbalken ist ein eigener kleiner Baustein, nicht Radix `ScrollArea`. Aussehen und Verhalten bleiben wie in 8.16. Ebenso: die Auswahl (8.4) aus Popover und Liste statt Radix `Select`; der Dialog (8.12) mit eigener Abdunklung; Menü und Popover ohne die Sperre des Rollens von Radix | Diese Bausteine von Radix setzen zur Laufzeit einen `<style>`-Block ins Dokument. Die Inhaltsrichtlinie des Fensters sperrt das, und sie wird nicht gelockert (Entscheidung L-23 der leitenden Sitzung, AP7a) |
 | 22.12.2026 | 14.3, Regel 3 | Klargestellt: Ein Kürzel mit einem Buchstaben gilt für die Taste mit dieser Aufschrift in der Tastaturbelegung des Nutzers. Undo liegt auf einer deutschen Tastatur also auf der Taste Z. Nur wo die Belegung keine lateinischen Buchstaben hat, gilt die Lage der Taste. Ziffern gelten nach der Lage: `⇧1` ist die Taste 1 der oberen Reihe, auch wenn sie mit `⇧` ein anderes Zeichen gibt | Nach der Lage der Taste gelesen läge Undo auf einer deutschen Tastatur auf der Taste Y. Das widerspräche 14.5 und der Anzeige im Menü (Entscheidung L-25, AP7a) |
+| 22.12.2026 | 15.3 | Neue Zeile „Schließen oder Beenden, während das Schreiben scheitert“: eine Rückfrage nach dem Muster der vorhandenen Rückfragen (8.12), mit dem Titel „Close without saving?“, einem Satz und den Schaltflächen „Cancel“ und „Close without saving“ (rot). Neu sind nur die Texte | Die Architektur verlangt vor dem Schließen eine Rückfrage, wenn das Speichern scheitert; das Design hatte dafür keinen Dialog. Vom Nutzer am 22.12.2026 freigegeben (Entscheidung Nr. 88) |
 
 ## 1. Leitlinie
 
@@ -1535,6 +1536,7 @@ Die Namen in Anführungszeichen sind Beispiele; an ihrer Stelle steht der echte 
 | Änderung von außen erkannt | Hinweisband, Art Hinweis | „This project was changed outside Platform. The newer state is loaded.“ | Dismiss |
 | Ein Schritt wurde nach einer Änderung von außen nicht übernommen | Hinweisband, Art Warnung | „1 of your last 3 changes could not be applied to the newer state.“ | Show details; Dismiss |
 | Schreiben fehlgeschlagen | Hinweisband, Art Problem | „The project file could not be written. Your changes are kept in memory.“ | Try again; Save diagnostics file |
+| Schließen oder Beenden, während das Schreiben scheitert (ergänzt am 22.12.2026, Entscheidung Nr. 88) | Dialog, Rückfrage | Titel „Close without saving?“; „The last changes to “Tangara” could not be written to disk. If you close now, they are lost.“ | Cancel; Close without saving (rot) |
 | Unerwarteter Fehler | Dialog | Titel „Something went wrong“; „Platform ran into an unexpected error. Your project is saved up to your last change.“; „A diagnostics file helps to find the cause. It contains no project content unless you tick the box.“; Kästchen „Include the project content“ | Save diagnostics file; Close |
 | „Save diagnostics file“ aus dem Menü oder einem Hinweisband | Dialog, Formular klein | Titel „Save diagnostics file“; „A diagnostics file helps to find the cause of a problem. It contains no project content unless you tick the box.“; Kästchen „Include the project content“ (nur mit offenem Projekt). Danach fragt das Betriebssystem nach dem Ort | Cancel; Save diagnostics file |
 | Entfernen oder Einspielen scheitert | Meldung, Art Ablehnung | „Can’t remove “Tangara”: the project is open.“, „Can’t move the project files to the trash. Nothing was changed.“, „Can’t restore the backup: the project is open.“ | – |
