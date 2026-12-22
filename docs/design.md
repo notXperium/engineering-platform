@@ -31,6 +31,7 @@ Kein benannter Wert ist geändert. Geändert ist nur, womit gebaut wird; am Bild
 | Datum | Stelle | Änderung | Grund |
 | --- | --- | --- | --- |
 | 22.12.2026 | 8.16 und „Hinweise für den Bau“, Zeile 13 | Der Rollbalken ist ein eigener kleiner Baustein, nicht Radix `ScrollArea`. Aussehen und Verhalten bleiben wie in 8.16. Ebenso: die Auswahl (8.4) aus Popover und Liste statt Radix `Select`; der Dialog (8.12) mit eigener Abdunklung; Menü und Popover ohne die Sperre des Rollens von Radix | Diese Bausteine von Radix setzen zur Laufzeit einen `<style>`-Block ins Dokument. Die Inhaltsrichtlinie des Fensters sperrt das, und sie wird nicht gelockert (Entscheidung L-23 der leitenden Sitzung, AP7a) |
+| 22.12.2026 | 14.3, Regel 3 | Klargestellt: Ein Kürzel mit einem Buchstaben gilt für die Taste mit dieser Aufschrift in der Tastaturbelegung des Nutzers. Undo liegt auf einer deutschen Tastatur also auf der Taste Z. Nur wo die Belegung keine lateinischen Buchstaben hat, gilt die Lage der Taste. Ziffern gelten nach der Lage: `⇧1` ist die Taste 1 der oberen Reihe, auch wenn sie mit `⇧` ein anderes Zeichen gibt | Nach der Lage der Taste gelesen läge Undo auf einer deutschen Tastatur auf der Taste Y. Das widerspräche 14.5 und der Anzeige im Menü (Entscheidung L-25, AP7a) |
 
 ## 1. Leitlinie
 
