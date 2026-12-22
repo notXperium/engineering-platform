@@ -1,8 +1,7 @@
 // What a command is (02-befehle.md, section 2). Modules register their
 // commands in this form; the engine runs them.
 
-import type { ZodType } from 'zod';
-import type { GraphReader, Id, JsonValue, Link, ModelObject, TextRef } from '../model/index.ts';
+import type { GraphReader, Id, JsonValue, Link, ModelObject, TextRef, z } from '../model/index.ts';
 
 /**
  * A change to some fields, as JSON Merge Patch (RFC 7386): null removes a
@@ -46,7 +45,7 @@ export interface CommandDef<Input = unknown, Result = unknown> {
   /** The module it belongs to: "kernel", "architecture", ... */
   readonly module: string;
   /** Form of the input. Use idInput wherever an identifier stands, then placeholders work. */
-  readonly input: ZodType<Input>;
+  readonly input: z.ZodType<Input>;
   /** Changes the model through `tx`. Refuses by throwing, see `refuse`. The result is JSON. */
   run(tx: Transaction, input: Input): Result;
   /** What the user reads after "Undo:". `before` is the model as the command found it. */

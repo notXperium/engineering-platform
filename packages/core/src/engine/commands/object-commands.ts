@@ -1,5 +1,4 @@
-import * as z from 'zod';
-import { STRUCTURE_RELATION, type GraphReader, type Id } from '../../model/index.ts';
+import { STRUCTURE_RELATION, z, type GraphReader, type Id } from '../../model/index.ts';
 import { idInput, propsInput } from '../command-input.ts';
 import { issue, refuse } from '../command-error.ts';
 import { defineCommand } from '../command.ts';

@@ -83,6 +83,7 @@ export {
   type TypeDef,
 } from './schema.ts';
 export { referencesTo, type Reference } from './references.ts';
+export { z } from './values.ts';
 export {
   fieldOf,
   linkViolations,

@@ -8,11 +8,11 @@ import {
   referenceSchema,
 } from '@platform/testing';
 import { describe, expect, it } from 'vitest';
-import * as z from 'zod';
 import {
   isId,
   readProject,
   writeProject,
+  z,
   type Graph,
   type GraphReader,
   type JsonValue,

@@ -1,5 +1,4 @@
-import * as z from 'zod';
-import { propsOf } from '../../model/index.ts';
+import { propsOf, z } from '../../model/index.ts';
 import { idInput } from '../command-input.ts';
 import { issue, refuse } from '../command-error.ts';
 import { defineCommand } from '../command.ts';

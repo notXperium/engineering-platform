@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import * as z from 'zod';
+import { z } from '../model/index.ts';
 import type { CommandError } from './command-error.ts';
 import { CommandFailure } from './command-error.ts';
 import { copyJson, idInput, parseInput } from './command-input.ts';
@@ -60,7 +60,14 @@ describe('parseInput', () => {
     id: idInput,
     size: z.number().min(1).max(5).optional(),
     kind: z.enum(['a', 'b']).optional(),
-    target: z.union([idInput, z.strictObject({ view: idInput })]).optional(),
+    target: z
+      .union([
+        idInput,
+        // Two forms that both fit, but for the identifier.
+        z.strictObject({ view: idInput }),
+        z.strictObject({ view: idInput, x: z.number().optional() }),
+      ])
+      .optional(),
     places: z.record(idInput, z.strictObject({ next: idInput })).optional(),
   });
 

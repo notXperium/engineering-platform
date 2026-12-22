@@ -60,7 +60,10 @@ export function aboutRecord(change: Change): { readonly objectId?: Id; readonly 
   return change.kind === 'object' ? { objectId: change.id } : { link: change.id };
 }
 
-/** The difference between two states, looking only at the records with these ids. */
+/**
+ * The difference between two states, looking only at the records with these
+ * ids. The undo stack keeps it, so nobody can change it.
+ */
 export function changesBetween(
   before: Graph,
   after: Graph,
@@ -68,16 +71,19 @@ export function changesBetween(
   links: Iterable<Id>,
 ): readonly Change[] {
   const changes: Change[] = [];
+  const add = (change: Change): void => {
+    changes.push(Object.freeze(change));
+  };
   for (const id of [...objects].sort(compareText)) {
     const change = { before: before.object(id) ?? null, after: after.object(id) ?? null };
-    if (!isSameJson(change.before, change.after)) changes.push({ kind: 'object', id, ...change });
+    if (!isSameJson(change.before, change.after)) add({ kind: 'object', id, ...change });
   }
   for (const id of [...links].sort(compareText)) {
     const change = { before: before.link(id) ?? null, after: after.link(id) ?? null };
-    if (!isSameJson(change.before, change.after)) changes.push({ kind: 'link', id, ...change });
+    if (!isSameJson(change.before, change.after)) add({ kind: 'link', id, ...change });
   }
   if (!isSameJson(before.project, after.project)) {
-    changes.push({ kind: 'project', before: before.project, after: after.project });
+    add({ kind: 'project', before: before.project, after: after.project });
   }
-  return changes;
+  return Object.freeze(changes);
 }

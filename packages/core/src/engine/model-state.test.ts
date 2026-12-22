@@ -84,6 +84,19 @@ describe('the undo stack', () => {
     expect(createModelState(graph, 17).rev).toBe(17);
   });
 
+  it('is out of reach for everybody who gets a state or a change set', () => {
+    const bench = createBench();
+    rename(bench, 'X');
+    const { state } = bench;
+    const step = state.undoStack[0];
+    for (const kept of [state, state.undoStack, state.redoStack, step, step?.changes]) {
+      expect(Object.isFrozen(kept)).toBe(true);
+    }
+    expect(step?.changes.every((change) => Object.isFrozen(change))).toBe(true);
+    expect(Object.isFrozen(bench.undo())).toBe(true);
+    expect(Object.isFrozen(bench.state.redoStack)).toBe(true);
+  });
+
   it('never changes a state that is given', () => {
     const bench = createBench();
     const states = [bench.state];

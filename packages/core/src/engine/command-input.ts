@@ -1,7 +1,6 @@
 // The first check of a command: the form of its input (02-befehle.md, section 4).
 
-import * as z from 'zod';
-import { isId, type FieldPath, type JsonObject, type JsonValue } from '../model/index.ts';
+import { isId, z, type FieldPath, type JsonObject, type JsonValue } from '../model/index.ts';
 import { isJsonList, isJsonObject, ownValue } from '../model/json.ts';
 import { hasIssues, issue, refuse, type CommandIssue } from './command-error.ts';
 import type { IdPlace, Placeholders } from './placeholders.ts';

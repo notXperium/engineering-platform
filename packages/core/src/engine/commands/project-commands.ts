@@ -1,4 +1,4 @@
-import * as z from 'zod';
+import { z } from '../../model/index.ts';
 import { defineCommand } from '../command.ts';
 
 /** An empty description clears it. */

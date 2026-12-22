@@ -31,7 +31,7 @@ export const UNDO_LIMIT = 200;
 
 /** A state without a past: for a project that was just opened or loaded again. */
 export function createModelState(graph: Graph, rev = 0): ModelState {
-  return { graph, rev, undoStack: [], redoStack: [] };
+  return stateOf(graph, rev, [], []);
 }
 
 /** Entries of the application itself, because something changed outside, are never undone. */
@@ -40,13 +40,24 @@ const notForUndo: ReadonlySet<Origin> = new Set<Origin>(['external', 'sync', 'mi
 /** The state after a change set of a command. */
 export function afterCommand(state: ModelState, graph: Graph, changeSet: ChangeSet): ModelState {
   const { rev, origin, changes } = changeSet;
-  if (notForUndo.has(origin) || !changes.some(canBeTakenBack)) return { ...state, graph, rev };
-  return {
+  if (notForUndo.has(origin) || !changes.some(canBeTakenBack))
+    return Object.freeze({ ...state, graph, rev });
+  return stateOf(graph, rev, [...state.undoStack, changeSet].slice(-UNDO_LIMIT), []);
+}
+
+/** Frozen: whoever gets a state cannot change what will be undone. */
+function stateOf(
+  graph: Graph,
+  rev: number,
+  undoStack: ChangeSet[],
+  redoStack: ChangeSet[],
+): ModelState {
+  return Object.freeze({
     graph,
     rev,
-    undoStack: [...state.undoStack, changeSet].slice(-UNDO_LIMIT),
-    redoStack: [],
-  };
+    undoStack: Object.freeze(undoStack),
+    redoStack: Object.freeze(redoStack),
+  });
 }
 
 /** Counters never go back, so a change of nothing else leaves nothing to undo. */
@@ -82,13 +93,10 @@ function replay(state: ModelState, origin: 'undo' | 'redo'): StepResult {
   const applied = applyChanges(graph, step.changes, origin === 'undo' ? 'backward' : 'forward');
   if (!applied.ok) return applied;
   const rev = state.rev + 1;
-  const stacks =
+  const next =
     origin === 'undo'
-      ? { undoStack: undoStack.slice(0, -1), redoStack: [...redoStack, step] }
-      : { undoStack: [...undoStack, step], redoStack: redoStack.slice(0, -1) };
-  return {
-    ok: true,
-    state: { graph: applied.graph, rev, ...stacks },
-    changeSet: { ...step, rev, origin, changes: applied.changes },
-  };
+      ? stateOf(applied.graph, rev, undoStack.slice(0, -1), [...redoStack, step])
+      : stateOf(applied.graph, rev, [...undoStack, step], redoStack.slice(0, -1));
+  const changeSet = Object.freeze({ ...step, rev, origin, changes: applied.changes });
+  return { ok: true, state: next, changeSet };
 }

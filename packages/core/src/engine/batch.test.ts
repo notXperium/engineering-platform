@@ -1,6 +1,6 @@
 import { createFixedClock, createFixedIds, fixedId, referenceSchema } from '@platform/testing';
 import { describe, expect, it } from 'vitest';
-import * as z from 'zod';
+import { z } from '../model/index.ts';
 import { idInput } from './command-input.ts';
 import { defineCommand } from './command.ts';
 import { createLink, createObject } from './objects.ts';

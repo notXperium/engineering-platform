@@ -1,7 +1,6 @@
 import { createFixedClock, createFixedIds, fixedId, referenceSchema } from '@platform/testing';
 import { describe, expect, it } from 'vitest';
-import * as z from 'zod';
-import type { GraphReader } from '../model/index.ts';
+import { z, type GraphReader } from '../model/index.ts';
 import { issue, refuse } from './command-error.ts';
 import { defineCommand } from './command.ts';
 import { kernelCommands } from './commands/index.ts';
@@ -77,6 +76,21 @@ describe('execute', () => {
         },
       ],
     });
+  });
+
+  it('has one time for everything a command does, however long it takes', () => {
+    let seconds = 10;
+    const clock = { now: () => `2026-12-22T10:00:${seconds++}Z` };
+    const graph = benchProject(referenceSchema);
+    const bench = new Bench(graph, { clock, ids: createFixedIds() }, [stampAll]);
+    bench.run('probe.stamp-all', { type: 'element' });
+    const elements = bench.graph.objects('element');
+    expect(new Set(elements.map(({ description }) => description))).toEqual(
+      new Set(['Seen at 2026-12-22T10:00:10Z']),
+    );
+    const notes = bench.graph.objects('note').filter(({ id }) => id !== at.note);
+    expect(notes).toHaveLength(elements.length);
+    expect(new Set(notes.map(({ props }) => JSON.stringify(props))).size).toBe(1);
   });
 
   it('gives each command a revision of its own', () => {

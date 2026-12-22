@@ -1,4 +1,4 @@
-import * as z from 'zod';
+import { z } from '../../model/index.ts';
 import { idInput, propsInput } from '../command-input.ts';
 import { defineCommand } from '../command.ts';
 import { createLink, deleteLinks, requireLink } from '../objects.ts';

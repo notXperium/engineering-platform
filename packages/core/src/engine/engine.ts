@@ -1,8 +1,7 @@
 // Runs commands: input, command, result, each with its check
 // (02-befehle.md, sections 2 to 5).
 
-import * as z from 'zod';
-import type { FieldPath, Id, JsonValue, TextRef } from '../model/index.ts';
+import { z, type FieldPath, type Id, type JsonValue, type TextRef } from '../model/index.ts';
 import { changesBetween, type ChangeSet, type Origin } from './change-set.ts';
 import { CommandFailure, hasIssues, issue, refuse, type CommandIssue } from './command-error.ts';
 import { copyJson, inputIssue, parseInput } from './command-input.ts';
@@ -113,13 +112,13 @@ export function createEngine({ commands, ...ports }: EngineOptions): Engine {
     if (hasIssues(issues)) refuse('constraint', issues);
     if (changes.length === 0) return { ok: true, state, changeSet: undefined, result };
     const isOwnEntry = origin === 'external' || origin === 'sync';
-    const changeSet: ChangeSet = {
+    const changeSet: ChangeSet = Object.freeze({
       rev: state.rev + 1,
       origin,
       ...(!isOwnEntry && { command: { name: call.name, input } }),
       label: label(),
       changes,
-    };
+    });
     return { ok: true, state: afterCommand(state, graph, changeSet), changeSet, result };
   };
 
