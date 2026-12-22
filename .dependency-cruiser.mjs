@@ -159,6 +159,13 @@ forbidden.push(
     to: { path: react },
   },
   {
+    name: 'protocol-uses-only-types-of-the-engine',
+    comment: 'The window loads "protocol"; it must not get anything that changes the model.',
+    severity: 'error',
+    from: { path: protocol },
+    to: { path: '^packages/core/src/engine/', dependencyTypesNot: ['type-only'] },
+  },
+  {
     name: 'packages-have-no-files-outside-their-areas',
     comment: 'A file that belongs to no area has no rule, so it may import nothing.',
     severity: 'error',
