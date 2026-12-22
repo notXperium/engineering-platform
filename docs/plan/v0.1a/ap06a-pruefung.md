@@ -182,3 +182,43 @@ Selbst ausgeführt auf `cc3c600`: `pnpm check` sauber (8 Schritte); 8 Testdateie
 - Von den neun Gegenproben des Bau-Agenten zu Befund 6 habe ich sechs eigene gemacht, nicht seine neun wiederholt.
 - Das Zusammenspiel mit AP4 und AP5 ist weiter nicht zusammen gebaut.
 - Ob doppelte Kennungen von Phasen im Fachkern ein Befund sein sollten: Das ist eine Frage an `core`, nicht an diesen Zweig.
+
+---
+
+# Nachtrag: Nachprüfung AP6a Protokoll, Runde 2
+
+Abgelegt von der leitenden Sitzung am 22.12.2026, im Wortlaut des Prüf-Agenten (361.300 Tokens insgesamt, drei Durchgänge). Die zwei Hinweise gehen in die Aufträge von AP7a (nicht gefangene Fehler im Fenster in den Tests der gebauten Anwendung bemerken) und AP6b (weitere Steuerzeichen in `file`).
+
+**Bestanden.** N1 bis N3 sind behoben, der Zusammenschluss mit AP4 hat keine Regel und keinen Fall verloren, und in Runde 2 ist kein Test gelockert. Neue Befunde gibt es nicht, nur zwei Hinweise für spätere Aufträge.
+
+Geprüft: `3b34b26` (Code zuletzt in `50f84e9`), mein voriger Stand `cc3c600`. Der Zweig enthält den Stufen-Zweig bis `805867f`, also einen Commit weiter als genannt (nur Dokumente der Leitung). Modell: Fable 5.2 (`claude-fable-5-2`). Arbeitsverzeichnis `/home/user/engineering-platform/.claude/worktrees/agent-a7378dbf1a0db1188`, am Ende `git status` leer.
+
+Selbst ausgeführt: Importprüfung sauber (215 Module); 10 Testdateien mit 1.901 Tests grün (`protocol`, `ui`, `host`, Ersatz-Dienst, `protocol-document`, `tools/checks/imports.test.ts`); `pnpm app:build` und `pnpm test:app` 10 von 10. `pnpm check` und den ganzen `pnpm test` habe ich nicht wiederholt.
+
+| Punkt | Urteil | Beleg |
+| --- | --- | --- |
+| N1 ohne Melder | behoben | Eigene Probe: Zuhörer wirft, kein Melder angemeldet. Vitest meldet „Unhandled Errors“ und endet mit Fehler; der zweite Zuhörer bekommt beide Ereignisse, ein Aufruf danach wird beantwortet |
+| N1 mit Melder | behoben | Zwei Melder angemeldet: jeder wird genau einmal gerufen, nichts geht an die Umgebung |
+| N1 in der gebauten Anwendung | unschädlich | Eigene Probe am gebauten Fenster: Fehler in einem eigenen Schritt geworfen. Es entsteht ein `pageerror`, sonst nichts: Seite bleibt bereit, ein Fenster, Dienst läuft, Neuladen geht |
+| N2 Regel | behoben | Falsche Form (`Not Valid!`, `Concept`, `a-`, `a_b`) und doppelte Kennung abgelehnt, mit Stelle (`phases.2.id`). Fehlgeformte Eingaben (`[null]`, `[{}]`, Text statt Liste) werden abgelehnt, die Regel wirft dabei nicht |
+| N2 Form aus dem Fachkern | eingebunden, nicht abgeschrieben | `packages/protocol/src/methods.ts` ruft `projectViolations` aus `core/model` |
+| N2 Ersatz-Dienst | behoben | Roh am Kanal, an der Oberfläche vorbei: beide Fälle `invalid-input`, danach kein Projekt in der Liste |
+| N2 neun Phasen aus AP4 | angenommen | `defaultPhaseIds` aus `packages/modules/kernel/src/model` eingelesen und durch Regel und Ersatz-Dienst geschickt |
+| N3 | behoben | `\u0000`, `\n`, `\t`, `\u001f` in `file` abgelehnt; `Kopie von elements.jsonl` geht weiter durch |
+
+**Zusammenschluss mit AP4:**
+
+- `git diff` gegen den Stufen-Zweig für `.dependency-cruiser.mjs` und `tools/` zeigt nur die eine Regel von AP6a (`protocol-uses-only-types-of-the-engine`) und ihre drei Stellen im Test. Die zwei Regeln von AP4 zu `extension-api` stehen in Datei und Test.
+- Der Konflikt im Merge-Commit `5652966` ist so gelöst, dass beide Seiten ganz erhalten sind (kombinierten Diff gelesen). Nichts gelockert.
+- Dateien von AP4 sind inhaltlich unverändert: `packages/texts`, `packages/modules`, `packages/extension-api`, `packages/host/src/modules*`, `packages/testing/src/text-refs.ts` und `packages/core` sind gleich dem Stufen-Zweig. Vom Stufen-Zweig weichen nur die eigenen Dateien von AP6a ab, auch unter `docs/` nur der Bericht.
+
+**Tests in Runde 2:** keiner entfernt. Zahl der `it`: `messages.test.ts` 16 auf 17, `stand-in-service.test.ts` 24 auf 25, `service-client.test.ts` 11 auf 13. Ein bestehender Test ist geändert: In `keeps no event from the others, and is reported` ist der werfende Melder durch einen sammelnden ersetzt. Der Fall ist nicht verloren; er steht jetzt im neuen Test `is not overlooked either if it was to report the errors of others`, weil ein werfender Melder seit dieser Runde an die Umgebung geht.
+
+**Fensterbündel:** weiter ohne `core/engine`. Darin liegen 6 Dateien aus `core/model` (neu `violation.ts` und was sie braucht), 4 aus `protocol`, 10 aus `texts`, 3 aus `ui`. Zeichenketten wie `object.create` und `error.constraint` kommen jetzt vor, aber aus `packages/texts` (AP4); `createEngine`, `defineCommand`, `applyChangeSet` je 0 Treffer.
+
+**Hinweise, keine Befunde:**
+
+- Für AP7 und AP12: Ein nicht gefangener Fehler im Fenster erscheint in den Tests der gebauten Anwendung nur als `pageerror`. `apps/desktop/e2e/app.test.ts` sammelt bisher nur Konsolenzeilen und würde ihn nicht bemerken.
+- Für AP6b: `\u007f` und `\u0085` gehen in `file` noch durch. Verlangt waren nur `\u0000` bis `\u001f`.
+
+**Nicht geprüft:** Mac und Windows, `pnpm check` und der ganze `pnpm test` (bei der Leitung).
