@@ -219,6 +219,8 @@ function ViewName({ id, value }: { readonly id: string; readonly value: string }
           setText(event.target.value);
         }}
         onBlur={() => {
+          // Another application came to the front; the user comes back to it.
+          if (!document.hasFocus()) return;
           leave(editor.submitName(text === '' ? value : text));
         }}
         onKeyDown={(event) => {

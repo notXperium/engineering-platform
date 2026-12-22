@@ -48,6 +48,8 @@ export function NameField({ id, value }: NameFieldProps) {
           setText(event.target.value);
         }}
         onBlur={() => {
+          // Another application came to the front; the user comes back to it.
+          if (!document.hasFocus()) return;
           // Who leaves a refused text as it is gives it up.
           if (error !== undefined && refused.current === text) editor.cancelNaming();
           else leave(submit());

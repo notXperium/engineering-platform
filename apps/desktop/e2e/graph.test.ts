@@ -128,6 +128,23 @@ describe('a gesture with the pointer', () => {
     await bench.step('undo');
   });
 
+  it('says at the title why it is refused, and keeps what was typed', async () => {
+    const { rev } = await bench.history();
+    await bench.box('EL-007').locator('.g-title').dblclick();
+    const field = bench.page.getByRole('textbox', { name: 'Title' });
+    await field.fill('x'.repeat(300));
+    await field.press('Enter');
+    await bench.page.locator('.g-name__error').waitFor();
+    await bench.settled();
+    expect(await field.getAttribute('aria-invalid')).toBe('true');
+    expect(await field.inputValue()).toHaveLength(300);
+    await bench.showcase.picture('graph-title-refused');
+    await field.press('Escape');
+    await bench.settled();
+    expect((await bench.history()).rev).toBe(rev);
+    expect(await bench.box('Audio DAC').count()).toBe(1);
+  });
+
   it('moves several boxes at once, chosen with a frame around them', async () => {
     const [first, last] = [
       await bench.rect(bench.box('EL-007')),
@@ -413,6 +430,25 @@ describe('the keyboard', () => {
     expect(await bench.box('EL-023').count()).toBe(1);
     await bench.step('undo');
     await bench.step('undo');
+  });
+
+  it('keeps a name that is being typed while another window has the focus', async () => {
+    await focus('EL-013');
+    await bench.press('Meta+n');
+    const field = bench.page.locator('.g-name__input');
+    await field.fill('Light');
+    const { rev } = await bench.history();
+    // What the page is told when the user goes to another application.
+    await field.evaluate((element) => {
+      document.hasFocus = () => false;
+      element.dispatchEvent(new FocusEvent('focusout', { bubbles: true }));
+      Reflect.deleteProperty(document, 'hasFocus');
+    });
+    await bench.settled();
+    expect(await field.inputValue()).toBe('Light');
+    expect((await bench.history()).rev).toBe(rev);
+    await field.press('Escape');
+    await bench.settled();
   });
 
   it('gives up a new element with Escape', async () => {

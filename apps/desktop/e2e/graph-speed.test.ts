@@ -131,6 +131,8 @@ async function gestures(what: string, box: string, frame: string) {
   measured['box'] = await framesDuring(() => pullAround(leaf, 'left', 140, 60));
   expect(await bench.box(box).getAttribute('class')).toContain('dragging');
   await letGo();
+  // Near the edge the canvas moves along, the farther the faster the computer is.
+  await bench.press('Shift+Digit1');
   const grip = await bench.free(bench.box(frame).locator('.g-sub__head'));
   measured['subsystem'] = await framesDuring(() => pullAround(grip, 'left', 140, 60));
   expect(await bench.box(frame).getAttribute('class')).toContain('dragging');

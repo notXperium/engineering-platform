@@ -78,7 +78,7 @@
 .g-node .icon-button {
   margin-left: calc(-1 * var(--space-2));
 }
-.react-flow__node:hover > .g-node {
+.react-flow__node:hover > .g-node:not(.g-node--selected, .is-target) {
   border-color: var(--color-text-default);
 }
 .react-flow__node > .g-node--selected {
@@ -266,7 +266,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.react-flow__node:hover > .g-layer-node {
+.react-flow__node:hover > .g-layer-node:not(.g-layer-node--selected, .is-target) {
   border-color: var(--color-text-default);
 }
 .react-flow__node > .g-layer-node--selected {
@@ -298,7 +298,7 @@
   border-radius: 50%;
   background: var(--color-graph-edge);
 }
-.react-flow__node:hover .g-junction__point {
+.react-flow__node:hover > .g-junction:not(.g-junction--selected, .is-target) > .g-junction__point {
   background: var(--color-text-default);
 }
 .g-junction--selected > .g-junction__point,
@@ -562,6 +562,13 @@
 }
 
 /* Search (9.11) */
+/* A box that steps back still covers the lines behind it. */
+.react-flow__node-box,
+.react-flow__node-collapsed,
+.react-flow__node-layer {
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-canvas);
+}
 .is-dimmed {
   opacity: var(--graph-search-dim-opacity);
 }

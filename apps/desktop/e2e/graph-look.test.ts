@@ -124,6 +124,17 @@ describe('the graph at full size', () => {
   it('looks like the pattern: a selected box, and one under the pointer', async () => {
     const { x, y } = await bench.middle(bench.box('EL-003'));
     await bench.page.mouse.click(x, y);
+    // It keeps the color of the selection while the pointer is above it.
+    const [border] = await style('.g-node--selected', 'border-top-color');
+    const accent = await bench.page.evaluate(() => {
+      const probe = document.querySelector('.g-canvas')?.appendChild(document.createElement('i'));
+      if (!probe) return undefined;
+      probe.style.color = 'var(--color-accent-default)';
+      const { color } = getComputedStyle(probe);
+      probe.remove();
+      return color;
+    });
+    expect(border).toBe(accent);
     await bench.box('EL-008').hover();
     await pictures('graph-selected');
     await bench.press('Escape');

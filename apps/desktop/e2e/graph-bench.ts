@@ -62,19 +62,26 @@ export class GraphBench {
 
   /** A place where nothing else lies above this element, such as a line that crosses it. */
   async free(place: Locator): Promise<Place> {
-    const found = await place.evaluate((element) => {
+    const { found, above } = await place.evaluate((element) => {
       const { left, top, width, height } = element.getBoundingClientRect();
+      const names = new Set<string>();
       // The middle first; a line can run along all of it.
       for (const down of [0.5, 0.2, 0.8]) {
         for (let across = 0.5; across < 0.95; across += 0.02) {
           const [x, y] = [left + width * across, top + height * down];
-          const above = document.elementFromPoint(x, y);
-          if (above && element.contains(above) && !above.closest('button')) return { x, y };
+          const there = document.elementFromPoint(x, y);
+          if (there && element.contains(there) && !there.closest('button')) {
+            return { found: { x, y }, above: '' };
+          }
+          names.add(there?.getAttribute('class') ?? 'nothing');
         }
       }
-      return undefined;
+      return {
+        found: undefined,
+        above: `${[...names].join(', ')} at ${[left, top, width, height].join(' ')}`,
+      };
     });
-    if (!found) throw new Error('Something lies above it everywhere');
+    if (!found) throw new Error(`Something lies above it everywhere: ${above}`);
     return found;
   }
 
