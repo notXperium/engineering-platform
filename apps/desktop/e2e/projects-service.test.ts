@@ -288,6 +288,19 @@ describe('the end of the application', () => {
     expect(requirements).toContain('Plays for ten hours');
   });
 
+  it('is not held back by an open palette, and takes along what was typed before', async () => {
+    await start();
+    await create('Player');
+    await projectMenu('Player', 'Project settings');
+    await page.getByRole('textbox', { name: 'Name' }).fill('Typed before the palette');
+    // The field in the top bar opens it on every system.
+    await page.locator('.command-field').click();
+    await dialog('Search or run a command').getByRole('combobox').fill('Elements');
+    await quit();
+    await ended();
+    expect(readProject().title).toBe('Typed before the palette');
+  });
+
   it('does not wait for a window that hangs, and has everything written', async () => {
     await start();
     await create('Player');

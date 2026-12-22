@@ -5,6 +5,7 @@ export type { App, AppOptions, AppState, Area } from './state/app.ts';
 export {
   defaultAppearance,
   interfaceSizes,
+  LONGEST_KEY,
   themes,
   type Appearance,
   type Shell,
@@ -104,3 +105,4 @@ export * from './fields/index.ts';
 export * from './inspector/index.ts';
 export * from './table/index.ts';
 export * from './graph/index.ts';
+export { useObjectMenu, type OwnEntries } from './context-menu/own-entries.ts';

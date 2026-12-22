@@ -11,6 +11,10 @@ describe('from the window', () => {
     { kind: 'menu', items: { 'edit.undo': { enabled: true, detail: 'Rename element' } } },
     { kind: 'menu', items: { 'view.review': { enabled: true, checked: false } } },
     { kind: 'run', task: 'about' },
+    { kind: 'copy-key', key: 'EL-007' },
+    { kind: 'copy-key', key: 'REQ-1024' },
+    // The longest one: 32 characters
+    { kind: 'copy-key', key: `REQ-${'9'.repeat(28)}` },
     { kind: 'end', target: 'application', isReady: true },
     { kind: 'end', target: 'window', isReady: false },
   ])('takes %j', (message) => {
@@ -34,6 +38,24 @@ describe('from the window', () => {
     { kind: 'menu', items: { 'edit.undo': { enabled: 'yes' } } },
     { kind: 'menu', items: { '../x': { enabled: true } } },
     { kind: 'run', task: 'openFile' },
+    // "Copy key" lets nothing through but one key in its fixed form.
+    { kind: 'copy-key' },
+    { kind: 'copy-key', key: 7 },
+    { kind: 'copy-key', key: '' },
+    { kind: 'copy-key', key: 'EL-07' },
+    { kind: 'copy-key', key: 'el-007' },
+    { kind: 'copy-key', key: 'EL007' },
+    { kind: 'copy-key', key: '-007' },
+    { kind: 'copy-key', key: 'E1-007' },
+    { kind: 'copy-key', key: ' EL-007' },
+    { kind: 'copy-key', key: 'EL-007\n' },
+    { kind: 'copy-key', key: 'EL-007 EL-008' },
+    { kind: 'copy-key', key: 'EL-007 Battery charger' },
+    { kind: 'copy-key', key: 'https://example.com/EL-007' },
+    { kind: 'copy-key', key: 'EL-٠٠٧' },
+    { kind: 'copy-key', key: ['EL-007'] },
+    { kind: 'copy-key', key: 'EL-007', text: 'more' },
+    { kind: 'copy-key', key: `REQ-${'9'.repeat(29)}` },
     { kind: 'end', target: 'application' },
     { kind: 'end', isReady: true },
     { kind: 'end', target: 'project', isReady: true },
@@ -42,6 +64,13 @@ describe('from the window', () => {
   ])('takes nothing else: %j', (message) => {
     expect(readFromWindow(message)).toBeUndefined();
   });
+});
+
+it.each([
+  ['a million digits', `EL-${'0'.repeat(1_000_000)}`],
+  ['a million letters', `${'A'.repeat(1_000_000)}-000`],
+])('takes no key with %s', (_what, key) => {
+  expect(readFromWindow({ kind: 'copy-key', key })).toBeUndefined();
 });
 
 describe('to the window', () => {

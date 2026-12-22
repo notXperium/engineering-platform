@@ -1,6 +1,7 @@
 import { schemaIndex, composeSchema } from '@platform/core/model';
 import { pageText } from '@platform/texts';
 import { isIconName } from '@platform/ui';
+import { isAppAction } from '@platform/ui/menu';
 import { describe, expect, it } from 'vitest';
 import { moduleModels } from './module-models.ts';
 import { moduleUis } from './module-uis.ts';
@@ -50,6 +51,28 @@ describe('what the modules add to the window', () => {
     const tables = pages.flatMap(({ tableOf }) => tableOf ?? []);
     expect(tables.toSorted()).toEqual(['element', 'function', 'interface', 'note', 'requirement']);
     for (const type of tables) expect(types.has(type)).toBe(true);
+  });
+
+  // docs/design.md, 8.18: "Create". An interface is made by connecting two elements.
+  it('says what can be made, in the order of the navigation, with actions that exist', () => {
+    const areas = ['system', 'engineering', 'history'];
+    const made = areas
+      .flatMap((area) =>
+        navigation
+          .filter((entry) => entry.area === area)
+          .toSorted((a, b) => (a.order ?? 0) - (b.order ?? 0)),
+      )
+      .map((entry) => pages.find(({ id }) => id === entry.page))
+      .filter((page) => page?.creates !== undefined);
+    expect(made.map((page) => page?.tableOf)).toEqual([
+      'element',
+      'function',
+      'requirement',
+      'note',
+    ]);
+    const actions = made.flatMap((page) => page?.creates?.action ?? []);
+    expect(actions).toHaveLength(3);
+    expect(actions.every(isAppAction)).toBe(true);
   });
 
   it('comes from the same modules as the models', () => {

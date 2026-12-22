@@ -2,7 +2,7 @@
 // section 4): menu, appearance, window. It knows nothing of projects.
 
 import { appName } from '@platform/texts';
-import { app, ipcMain, Menu, nativeTheme, screen, type BrowserWindow } from 'electron';
+import { app, clipboard, ipcMain, Menu, nativeTheme, screen, type BrowserWindow } from 'electron';
 import { shellMessage } from '../shared/bridge.ts';
 import {
   readFromWindow,
@@ -98,6 +98,9 @@ export function startShell(
         break;
       case 'run':
         run(message.task, window);
+        break;
+      case 'copy-key':
+        clipboard.writeText(message.key).catch(console.error);
         break;
       case 'end':
         answerEnd(message.target, message.isReady);

@@ -1,9 +1,9 @@
 // The narrow channel between the window and the main process for the shell
 // (04-code-aufbau.md, section 4): menu, appearance, window. A fixed list, and
-// both ends check what arrives. Nothing of the model, no path and no secret
-// passes through here.
+// both ends check what arrives. No path and no secret passes through here, and of
+// the model nothing but the key of an object for the clipboard.
 
-import { z } from '@platform/core/model';
+import { parseKey, z } from '@platform/core/model';
 
 export const appearance = z.strictObject({
   theme: z.enum(['system', 'light', 'dark']),
@@ -29,6 +29,9 @@ const menuItem = z.strictObject({
 /** What is about to go: the whole application, or on a Mac only its window. */
 const endTarget = z.enum(['application', 'window']);
 
+/** Far more than any key has: nobody can lay a whole text into the clipboard with it. */
+const LONGEST_KEY = 32;
+
 const fromWindow = z.discriminatedUnion('kind', [
   /** The window listens now and wants to know the appearance. */
   z.strictObject({ kind: z.literal('ready') }),
@@ -39,6 +42,14 @@ const fromWindow = z.discriminatedUnion('kind', [
   z.strictObject({
     kind: z.literal('run'),
     task: z.enum(['about', 'quit', 'cut', 'copy', 'paste', 'selectAll', 'fullScreen']),
+  }),
+  /** "Copy key": exactly one key in its fixed form (01-datenschema.md, section 4). */
+  z.strictObject({
+    kind: z.literal('copy-key'),
+    key: z
+      .string()
+      .max(LONGEST_KEY)
+      .refine((key) => parseKey(key) !== undefined),
   }),
   /** The answer to "end": everything is handed over, or the user has been told why not. */
   z.strictObject({ kind: z.literal('end'), target: endTarget, isReady: z.boolean() }),

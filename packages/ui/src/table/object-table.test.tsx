@@ -131,6 +131,7 @@ async function start(options: Options = {}) {
       setAppearance: vi.fn(),
       reportMenu: vi.fn(),
       run: vi.fn(),
+      copyKey: vi.fn(),
       onAppearance: vi.fn(),
       onAction: vi.fn(),
     },

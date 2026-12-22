@@ -654,7 +654,7 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
   const choose = (from: Id, at: Point, link: LinkChoice) => {
     const graph = graphNow();
     const canClear = link.kind === 'part-of' && canLeave() && isPlaced(graph, from);
-    const objects = targetsOf(graph, from, link);
+    const objects = targetsOf(graph, from, link, store.getState().settings.scope);
     update({ choice: { kind: 'object', at, from, link, objects, canClear } });
   };
 
@@ -799,7 +799,9 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
       else update({ choice: { kind: 'between', at, from, to: found.to, options: found.options } });
     },
     startLinking: (from, at) => {
-      const choices = isLocked() ? [] : choicesFor(graphNow(), from, canLeave());
+      const choices = isLocked()
+        ? []
+        : choicesFor(graphNow(), from, canLeave(), store.getState().settings.scope);
       const [only, ...others] = choices;
       if (!only) return;
       if (others.length === 0) choose(from, at, only);

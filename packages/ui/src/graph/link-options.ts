@@ -54,8 +54,16 @@ export type LinkChoice =
   | { readonly kind: 'part-of' }
   | { readonly kind: 'interface' };
 
-/** `canLeave`: whether something can lie outside of everything in this view. */
-export function choicesFor(graph: GraphReader, id: Id, canLeave: boolean): readonly LinkChoice[] {
+/**
+ * `canLeave`: whether something can lie outside of everything in this view.
+ * `scope`: the outermost element of a view of one part.
+ */
+export function choicesFor(
+  graph: GraphReader,
+  id: Id,
+  canLeave: boolean,
+  scope?: Id,
+): readonly LinkChoice[] {
   const object = graph.object(id);
   if (!object) return [];
   const isElement = object.type === ROOT_TYPE;
@@ -67,7 +75,7 @@ export function choicesFor(graph: GraphReader, id: Id, canLeave: boolean): reado
   ];
   return choices.filter(
     (choice) =>
-      targetsOf(graph, id, choice).length > 0 ||
+      targetsOf(graph, id, choice, scope).length > 0 ||
       (choice.kind === 'part-of' && canLeave && isPlaced(graph, id)),
   );
 }
@@ -78,24 +86,41 @@ export const isPlaced = (graph: GraphReader, id: Id): boolean =>
 
 const byKey = new Intl.Collator('en', { numeric: true });
 
-/** The objects that this choice allows at the other end, by type and key. */
-export function targetsOf(graph: GraphReader, id: Id, choice: LinkChoice): readonly ModelObject[] {
-  return allowedFor(graph, id, choice).toSorted(
+/**
+ * The objects that this choice allows at the other end, by type and key. In a
+ * view of one part, an element is not put outside of it: it would leave the view.
+ */
+export function targetsOf(
+  graph: GraphReader,
+  id: Id,
+  choice: LinkChoice,
+  scope?: Id,
+): readonly ModelObject[] {
+  return allowedFor(graph, id, choice, scope).toSorted(
     (a, b) => byKey.compare(a.type, b.type) || byKey.compare(keyOf(a) ?? '', keyOf(b) ?? ''),
   );
 }
 
-function allowedFor(graph: GraphReader, id: Id, choice: LinkChoice): readonly ModelObject[] {
+function allowedFor(
+  graph: GraphReader,
+  id: Id,
+  choice: LinkChoice,
+  scope: Id | undefined,
+): readonly ModelObject[] {
   switch (choice.kind) {
     case 'interface':
       return graph.objects(ROOT_TYPE).filter((other) => other.id !== id);
     case 'part-of': {
       if (id === graph.project.root) return [];
       const [link] = graph.linksOf(id, { type: STRUCTURE_RELATION, direction: 'in' });
-      const inside = new Set(graph.reachable(id, STRUCTURE_RELATION, 'out').map((one) => one.id));
+      const below = (element: Id) =>
+        new Set(graph.reachable(element, STRUCTURE_RELATION, 'out').map((one) => one.id));
+      const inside = below(id);
+      const inView = scope === undefined ? undefined : below(scope).add(scope);
       return graph
         .objects(ROOT_TYPE)
-        .filter((one) => one.id !== id && one.id !== link?.source && !inside.has(one.id));
+        .filter((one) => one.id !== id && one.id !== link?.source && !inside.has(one.id))
+        .filter((one) => inView?.has(one.id) ?? true);
     }
     case 'link': {
       const relation = schemaIndex(graph.schema).relations.get(choice.relation);

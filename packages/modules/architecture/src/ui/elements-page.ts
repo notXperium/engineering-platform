@@ -7,5 +7,6 @@ export const elementsPage: PageDef = {
   icon: 'view-table',
   shows: ['element'],
   tableOf: 'element',
+  creates: { action: 'object.new-element' },
   content: ElementsTable,
 };

@@ -7,5 +7,6 @@ export const functionsPage: PageDef = {
   icon: 'view-table',
   shows: ['function'],
   tableOf: 'function',
+  creates: {},
   content: FunctionsTable,
 };

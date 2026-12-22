@@ -89,7 +89,7 @@ const moduleUis: readonly ModuleUi[] = [
         title: { key: 'page.notes' },
         order: 1000,
         content: ({ object }) => (
-          <NotesSection object={object} relation="concerns" create={writeNote} />
+          <NotesSection object={object} relation="concerns" date="props.date" create={writeNote} />
         ),
       },
     ],
@@ -208,6 +208,7 @@ async function start(select: string, change?: Changes) {
       setAppearance: vi.fn(),
       reportMenu: vi.fn(),
       run: vi.fn(),
+      copyKey: vi.fn(),
       onAppearance: vi.fn(),
       onAction: vi.fn(),
     },
@@ -1020,6 +1021,77 @@ describe('a change from elsewhere (I9)', () => {
       expect(title()).toBe('From outside');
     });
     expect(screen.getByRole<HTMLInputElement>('combobox', { name: 'Label' }).value).toBe('Mine');
+  });
+});
+
+describe('an answer that comes late', () => {
+  /** The change is there at once, as its event is; the answer waits until it is let through. */
+  function holdAnswers(app: App) {
+    const { client } = app;
+    const call = client.call.bind(client);
+    let letThrough: () => void = () => undefined;
+    const isLetThrough = new Promise<void>((resolve) => {
+      letThrough = resolve;
+    });
+    vi.spyOn(client, 'call').mockImplementation(async (method, params) => {
+      const answer = await call(method, params);
+      if (method === 'session.execute') await isLetThrough;
+      return answer;
+    });
+    return async () => {
+      await act(async () => {
+        letThrough();
+        // The list of the field before fades out, and what closes it takes a moment.
+        await new Promise((resolve) => setTimeout(resolve, 50));
+      });
+    };
+  }
+  const isEdited = (name: string) => value(name).classList.contains('prop__value--editing');
+  const list = (name: string) => screen.getByRole('listbox', { name });
+
+  it('leaves the list of another field open, and the focus in it', async () => {
+    const { app, user } = await start('EL-018');
+    const answer = holdAnswers(app);
+    await user.click(value('Label'));
+    await user.keyboard('Box{Enter}');
+    await waitFor(() => {
+      expect(valueAt(byKey(app, 'EL-018'), 'props.label')).toBe('Box');
+    });
+    expect(isEdited('Label')).toBe(true);
+    await user.click(value('Phase'));
+    expect(list('Phase')).toBe(document.activeElement);
+    await answer();
+    expect(isEdited('Label')).toBe(false);
+    expect(list('Phase')).toBe(document.activeElement);
+  });
+
+  it('does so between two lists as well, and the second one still takes a value', async () => {
+    const { app, user } = await start('EL-018');
+    const answer = holdAnswers(app);
+    await user.click(value('Phase'));
+    await user.keyboard('{Home}{Enter}');
+    await waitFor(() => {
+      expect(valueAt(byKey(app, 'EL-018'), 'props.phase')).toBeUndefined();
+    });
+    expect(isEdited('Phase')).toBe(true);
+    await user.click(value('Disciplines'));
+    expect(list('Disciplines')).toBe(document.activeElement);
+    await answer();
+    expect(isEdited('Phase')).toBe(false);
+    expect(list('Disciplines')).toBe(document.activeElement);
+    await user.keyboard('{Home}[Space]{Tab}');
+    await waitFor(() => {
+      expect(value('Disciplines').textContent).toBe('ElectronicsMechanical');
+    });
+  });
+
+  it('brings the focus back to the field when the user has stayed', async () => {
+    const { app, user } = await start('EL-018');
+    const answer = holdAnswers(app);
+    await user.click(value('Phase'));
+    await user.keyboard('{Home}{Enter}');
+    await answer();
+    expect(document.activeElement).toBe(value('Phase'));
   });
 });
 

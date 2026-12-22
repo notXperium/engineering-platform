@@ -132,6 +132,7 @@ async function start({ projects = [tangara], system = 'mac', open, goesOn }: Opt
     setAppearance: vi.fn(),
     reportMenu: vi.fn(),
     run: vi.fn(),
+    copyKey: vi.fn(),
     onAppearance: vi.fn(),
     onAction: vi.fn(),
     end: {
@@ -989,6 +990,68 @@ describe('leaving a project (15.3, decision 88)', () => {
     });
     // That answer was not the one about the application.
     expect(endAnswers).toEqual([]);
+  });
+
+  it('an open palette holds neither the window nor the application back', async () => {
+    const { app, service, user, calls, ...window } = await start({ open: 'Tangara' });
+    const palette = () => screen.queryByRole('dialog', { name: 'Search or run a command' });
+    const openPalette = async () => {
+      run(app, 'go.search');
+      await waitFor(() => {
+        expect(document.activeElement).toBe(palette()?.querySelector('input'));
+      });
+    };
+    await openPalette();
+    window.askWindow();
+    await waitFor(() => {
+      expect(window.windowAnswers).toEqual([true]);
+    });
+
+    if (!palette()) await openPalette();
+    window.askEnd();
+    await waitFor(() => {
+      expect(window.endAnswers).toEqual([true]);
+    });
+    expect(calls('session.save')).toHaveLength(1);
+
+    // The question about lost changes takes the place of the palette.
+    if (!palette()) await openPalette();
+    service.failNext('session.save', refusal('error.store.disk-failed'));
+    window.askEnd();
+    const asked = await question();
+    await waitFor(() => {
+      expect(palette()).toBeNull();
+    });
+    expect(asked.contains(document.activeElement)).toBe(true);
+    await user.keyboard('{Enter}');
+    await waitFor(() => {
+      expect(window.endAnswers).toEqual([true, false]);
+    });
+    await noDialog();
+    expect(projectName(app)).toBe('Tangara');
+  });
+
+  it('an open context menu holds neither the window nor the application back', async () => {
+    const { app, user, ...window } = await start({ open: 'Tangara' });
+    const openMenu = async () => {
+      if (screen.queryByRole('menu')) return;
+      const [cell] = await screen.findAllByText('EL-001');
+      await user.pointer({ keys: '[MouseRight]', target: cell as HTMLElement });
+      await screen.findByRole('menu');
+    };
+    act(() => {
+      app.openPage('elements');
+    });
+    await openMenu();
+    window.askWindow();
+    await waitFor(() => {
+      expect(window.windowAnswers).toEqual([true]);
+    });
+    await openMenu();
+    window.askEnd();
+    await waitFor(() => {
+      expect(window.endAnswers).toEqual([true]);
+    });
   });
 
   it('does not hold the application back when the service is gone', async () => {

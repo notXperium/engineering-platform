@@ -137,3 +137,19 @@ Prüfbericht: `docs/plan/v0.1a/ap11-pruefung.md` (Urteil „nicht bestanden“: 
 Keine Änderung: der Ausschnitt zeigt die Beschreibung als rohen Text (die Fundstellen zählen darin); „Theme: Dark“ für Einträge aus Untermenüs (L-47: gilt als derselbe Name); die Fußzeile nennt `⌘↵` auch an einer Notiz (8.19).
 
 Danach wie immer: `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` sauber; der volle Lauf bei GitHub auf deinem letzten Commit auf Linux, Mac und Windows grün. Du arbeitest gerade mit einem weiteren Bau-Agenten auf dem Rechner; scheitern lokal nur Zeitgrenzen (`tools/checks/check.test.ts`, die Messtests), fahre diese Dateien allein nach. Ergänze im Bericht einen Abschnitt „Runde 1“ mit einer Zeile je Befund (Test, der vorher scheiterte). Abschlussmeldung: höchstens 12 Zeilen.
+
+---
+
+## Korrektur, Runde 2 (22.12.2026)
+
+Anlass: der Nachtrag „Nachprüfung Runde 1“ in `docs/plan/v0.1a/ap11-pruefung.md` (Urteil „nicht bestanden, wegen eines kleinen Rests an Befund 2“). Der Produktcode ist in Ordnung; Befund 1 und 3 bis 9 sind behoben. Drei kleine Punkte:
+
+| Punkt | Was zu tun ist |
+| --- | --- |
+| Rest an Befund 2 (muss) | `packages/ui/src/inspector/boundaries.test.ts`: Der Zugriff `.props` und `['props']` wird auch nach `)`, `]` und `!` erkannt, und `const { props } = x` wird wie eine Variable aus `propsOf(…)` verfolgt. Die fünf Schreibweisen aus dem Nachtrag stehen als Proben im Test („is found as a field in“): `(other as unknown as { props: … }).props['date']`, `graph.object(other.id)?.props['date']`, `other!.props['date']`, `[other][0]?.props['date']`, `const { props } = other; props['date']`. Jede scheitert, wenn man sie in `notes-section.tsx` einbaut |
+| Ausnahme im Grenztest (sollte) | `inspector/property-row.tsx` (AP8) holt den Text des Schalters „Total value“ über `props.metrics.basis`, also über den Pfad eines Felds von `architecture`. Der Text gehört zum Datentyp „Größe“ des Kerns (`01-datenschema.md`, 7.8): Lege den Textschlüssel an den Datentyp (in `packages/texts/src/fields.ts`, ohne den Wortlaut zu ändern) und lies ihn dort; die Ausnahme im Grenztest fällt weg. Erlaubt dafür: `inspector/property-row.tsx`, `packages/texts/src/fields.ts` und deren Tests, nur diese Stelle |
+| `LONGEST_KEY` zweimal (sollte) | Der Wert steht in `packages/ui/src/state/shell.ts` und in `apps/desktop/src/shared/shell-messages.ts`. Ein Test in `apps/desktop` bindet beide aneinander (gleich, oder die Oberfläche nie größer als der Hauptprozess); der Test der Oberfläche nimmt die Grenze selbst (32 geht, 33 nicht), keine Kennung mit 43 Zeichen |
+
+Nicht zu ändern: Eine Fundstelle spät in einem langen Titel kann abgeschnitten sein (kommt in die offenen Punkte der Stufe).
+
+Danach wie immer der volle Durchlauf lokal und der volle Lauf bei GitHub auf deinem letzten Commit auf Linux, Mac und Windows. Im Bericht ein Abschnitt „Runde 2“. Abschlussmeldung: höchstens 8 Zeilen.
