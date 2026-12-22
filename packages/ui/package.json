@@ -23,6 +23,8 @@
     "@platform/extension-api": "workspace:*",
     "@platform/protocol": "workspace:*",
     "@platform/texts": "workspace:*",
+    "@xyflow/react": "13.1.0",
+    "elkjs": "0.12.2",
     "radix-ui": "1.9.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
