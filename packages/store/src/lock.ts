@@ -117,8 +117,9 @@ async function isHeld(
 ): Promise<boolean> {
   const { process, started, boot, number } = parseRecord(content);
   if (typeof process !== 'number' || typeof started !== 'number') return false;
-  // No process outlives the computer it runs on.
-  if (boot !== processes.boot) return false;
+  // No process outlives the computer it runs on. If one side does not know this start of the
+  // computer, it says nothing, and the process is asked about.
+  if (boot !== undefined && processes.boot !== undefined && boot !== processes.boot) return false;
   if (process === processes.own) {
     // Otherwise the lock is from an earlier process that had the same number.
     return started === processes.ownStart && typeof number === 'number' && heldHere.has(number);

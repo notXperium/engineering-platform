@@ -9,13 +9,14 @@ import {
   MemoryDisk,
   memoryFolder,
   referenceSchema,
+  systemError,
 } from '@platform/testing';
 import { problemOf, valueOf } from '@platform/testing/store-contract';
 import { describeOn } from '@platform/testing/systems';
 import { temporaryFolders } from '@platform/testing/temporary-folder';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createProjectStore, currentFormat } from './index.ts';
-import { systemProcesses, type Processes } from './processes.ts';
+import { createSystemProcesses, systemProcesses, type Processes } from './processes.ts';
 
 /** Other processes are started here, and on Windows PowerShell is asked about them. */
 const LONG = { timeout: 180_000 };
@@ -88,9 +89,7 @@ describe('the processes of the system', LONG, () => {
 
   it('tell the start of this process like the process itself', async () => {
     const start = await startOf(systemProcesses.own);
-    // The lock allows ten seconds. That the process took a while to begin does no harm.
-    expect(start).toBeLessThan(systemProcesses.ownStart + 10_000);
-    expect(start).toBeGreaterThan(systemProcesses.ownStart - 60_000);
+    expect(Math.abs(start - systemProcesses.ownStart)).toBeLessThan(10_000);
   });
 });
 
@@ -167,6 +166,35 @@ describeOn(['linux'], 'the lock of a project whose computer is set to another ti
   });
 });
 
+// An application in a container or with fewer rights can see less than another one.
+describeOn(['linux'], 'a Linux that hides the table of processes', () => {
+  const hidden = createSystemProcesses(() => {
+    throw systemError('ENOENT');
+  });
+
+  it('tells no start, but still whether a process runs', LONG, async () => {
+    expect(hidden).not.toHaveProperty('boot');
+    expect(hidden.ownStart).toBe(performance.timeOrigin);
+    expect(await hidden.startOf(process.pid)).toBe('unknown');
+    const child = spawn(process.execPath, ['--eval', ''], { stdio: 'ignore' });
+    const number = child.pid ?? 0;
+    await once(child, 'exit');
+    expect(await hidden.startOf(number)).toBeUndefined();
+  });
+
+  it('respects the lock of an application that sees it', LONG, async () => {
+    const folder = await newFolder();
+    const format = currentFormat(referenceSchema);
+    const clock = createFixedClock();
+    const store = createProjectStore({ folder, format, clock, processes: hidden });
+    await store.close(valueOf(await store.create({ files })));
+    const other = await openElsewhere(folder);
+    expect(problemOf(await store.open(id))).toBe('project-in-use');
+    await end(other);
+    valueOf(await store.open(id));
+  });
+});
+
 describe('the lock of a project, with every kind of process', () => {
   const lockFile = path.join(
     memoryFolder,
@@ -214,6 +242,19 @@ describe('the lock of a project, with every kind of process', () => {
     await putLock({ process: 77, started: 5 * HOUR, number: 1 });
     const others = start === undefined ? {} : { 77: start };
     expect(await openAs(fixedProcesses(78, others))).toBe(expected);
+  });
+
+  it.each([
+    ['the lock', 'one', undefined, 'project-in-use'],
+    ['the application', undefined, 'one', 'project-in-use'],
+    ['both, and it is the same', 'one', 'one', 'project-in-use'],
+    ['both, and it is another one', 'one', 'two', 'open'],
+    ['neither', undefined, undefined, 'project-in-use'],
+  ])('whose start of the computer is named by %s', async (_, inLock, own, expected) => {
+    const { openAs, putLock } = await begin();
+    await putLock({ process: 77, started: 5 * HOUR, boot: inLock, number: 1 });
+    const running = fixedProcesses(78, { 77: 5 * HOUR });
+    expect(await openAs({ ...running, ...(own !== undefined && { boot: own }) })).toBe(expected);
   });
 
   it('is taken over if this process has the number of the one that ended', async () => {

@@ -560,24 +560,34 @@ describe('creating a project', LONG, () => {
   });
 
   it('is safe from a power failure as well if an earlier application has crashed at it', async () => {
-    // The data folder itself is made once, when the application is started for the first time.
-    const withDataFolder = async (): Promise<MemoryDisk> => {
-      const disk = new MemoryDisk();
-      await disk.makeFolder(memoryFolder);
-      disk.syncAll();
-      return disk;
-    };
-    const all = await stepsOf(create, await withDataFolder(), memoryFolder, {});
+    const all = await stepsOf(create, new MemoryDisk(), memoryFolder, {});
+    const met = new Set<string>();
     for (const interruption of interruptionsOf(all)) {
-      const disk = await withDataFolder();
+      const disk = new MemoryDisk();
       await stepsOf(create, disk, memoryFolder, { interruption });
-      const again = await startStore(disk, memoryFolder, 4).create({ files: oldFiles });
-      // Otherwise the first application was done already, and never said so.
-      if (!again.ok) continue;
+      const store = startStore(disk, memoryFolder, 4);
+      const again = await store.create({ files: oldFiles });
+      if (again.ok) await store.close(again.value);
+      // The first application was nearly done, and the user finds the project in the list.
+      else expect(again.problem.code).toBe('project-exists');
+      met.add(again.ok ? 'created again' : 'found');
+
+      // Everything reports success, and only then the power fails.
+      const { handle } = valueOf(await store.open(projectId));
+      valueOf(await store.write(handle, changed));
+      valueOf(await store.checkpoint(handle, 'migration'));
+      await store.close(handle);
+      const where = `${interruption.when} ${all.steps[interruption.step]}`;
       for (const state of disk.afterPowerFailure()) {
-        expect(await filesAfter(state, memoryFolder)).toEqual(oldFiles);
+        const entries = await startStore(state, memoryFolder, 3).list();
+        expect(
+          entries.map(({ id }) => id),
+          where,
+        ).toEqual([projectId]);
+        expect(await filesAfter(state, memoryFolder), where).toEqual(newFiles);
       }
     }
+    expect([...met].sort()).toEqual(['created again', 'found']);
   });
 
   it('gives a whole project or none, also after a power failure', async () => {

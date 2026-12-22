@@ -178,7 +178,7 @@ class DiskStore implements ProjectStore {
             new Map(contents.map(([name, text]) => [name, encodeText(text)])),
           );
           await this.#disk.rename(unfinished, finished);
-          await forceNames(this.#disk, this.#folders.projects, 1);
+          await this.#forceNames();
           await session.load();
         } catch (error) {
           await ifPossible(() => session.close());
@@ -189,6 +189,16 @@ class DiskStore implements ProjectStore {
         return session.handle;
       }),
     );
+  }
+
+  /**
+   * Forces the names of the projects to the disk. The application that gave
+   * them can have crashed before it did so, and nobody can tell.
+   */
+  async #forceNames(): Promise<void> {
+    await forceNames(this.#disk, this.#folders.projects, 1);
+    // The name of the data folder stands in a folder that need not belong to the user.
+    await ifPossible(() => this.#disk.syncFolder(path.dirname(this.#folder)));
   }
 
   /** What an interrupted "create" has left behind, unless somebody is still at it. */
@@ -209,6 +219,8 @@ class DiskStore implements ProjectStore {
       if (problem) refuse(problem);
       const session = this.#startSession(projectId, root, await this.#lock(root));
       try {
+        // From here on the user works in it.
+        await this.#forceNames();
         const loaded = await session.load();
         const backupProblem = await session.makeDailyBackup();
         const state = jsonFile({ lastOpened: this.#options.clock.now() });

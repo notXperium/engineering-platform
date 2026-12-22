@@ -4,7 +4,6 @@
 
 import { execFile } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
 import { systemCode } from './disk.ts';
@@ -26,32 +25,39 @@ export interface Processes {
 /** The state of a process that has ended while the one that started it takes no notice. */
 const ENDED = 'Z';
 
-export const systemProcesses: Processes = {
-  own: process.pid,
-  ...ownStart(),
-  async startOf(number) {
-    try {
-      process.kill(number, 0); // Sends nothing, only looks.
-    } catch (error) {
-      // EPERM: it runs and belongs to somebody else.
-      if (systemCode(error) !== 'EPERM') return undefined;
-    }
-    try {
-      return await askSystem(number);
-    } catch {
-      return 'unknown';
-    }
-  },
-};
+/** Reads a file in "/proc", where Linux shows its processes. Throws if it is not shown. */
+type Table = (file: string) => string;
+
+const systemTable: Table = (file) => readFileSync(`/proc/${file}`, 'utf8');
+
+export function createSystemProcesses(table: Table = systemTable): Processes {
+  return {
+    own: process.pid,
+    ...ownStart(table),
+    async startOf(number) {
+      try {
+        process.kill(number, 0); // Sends nothing, only looks.
+      } catch (error) {
+        // EPERM: it runs and belongs to somebody else.
+        if (systemCode(error) !== 'EPERM') return undefined;
+      }
+      try {
+        return await askSystem(number, table);
+      } catch {
+        return 'unknown';
+      }
+    },
+  };
+}
+
+export const systemProcesses = createSystemProcesses();
 
 const run = promisify(execFile);
 /** PowerShell can take seconds the first time after the computer was started. */
 const limits = { timeout: 20_000, windowsHide: true };
 
-async function askSystem(number: number): Promise<number | 'unknown' | undefined> {
-  if (process.platform === 'linux') {
-    return startFromTable(await readFile(`/proc/${number}/stat`, 'utf8'));
-  }
+async function askSystem(number: number, table: Table): Promise<number | 'unknown' | undefined> {
+  if (process.platform === 'linux') return startFromTable(table(`${number}/stat`));
   if (process.platform !== 'win32') {
     const { stdout } = await run('/bin/ps', ['-o', 'stat=,etime=', '-p', String(number)], limits);
     const [state = '', age = ''] = stdout.trim().split(/\s+/);
@@ -72,10 +78,10 @@ async function askSystem(number: number): Promise<number | 'unknown' | undefined
  * would take the clock, and a clock that was set in the meantime would make a
  * running process look like another one.
  */
-function ownStart(): Pick<Processes, 'ownStart' | 'boot'> {
+function ownStart(table: Table): Pick<Processes, 'ownStart' | 'boot'> {
   try {
-    const start = startFromTable(readFileSync('/proc/self/stat', 'utf8'));
-    const boot = readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').trim();
+    const start = startFromTable(table('self/stat'));
+    const boot = table('sys/kernel/random/boot_id').trim();
     if (typeof start === 'number') return { ownStart: start, boot };
   } catch {
     // Another system, or a Linux that hides the table.
