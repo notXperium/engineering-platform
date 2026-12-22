@@ -100,6 +100,7 @@ export type { IconName } from './icons/icon-table.ts';
 export { tokens } from './tokens/values.ts';
 
 // Filled by the packages that build them
+export * from './fields/index.ts';
 export * from './inspector/index.ts';
 export * from './table/index.ts';
 export * from './graph/index.ts';

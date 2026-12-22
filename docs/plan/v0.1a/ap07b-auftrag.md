@@ -1,12 +1,10 @@
 # Auftrag AP7b Projekte und Einstellungen
 
-**Entwurf vom 22.12.2026.** Die Basis und Abschnitt 5 werden ergänzt, sobald AP6b und AP9 zusammengeführt sind. Erst dann startet der Bau-Agent.
-
 | | |
 | --- | --- |
 | Stufe | v0.1a |
 | Zweig, den du anlegst | `ap/v0.1a/07b-projekte` |
-| Basis | Zweig `stufe-v0.1a`, mit den zusammengeführten AP7a, AP6b und AP9. Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
+| Basis | Zweig `stufe-v0.1a`, mit den zusammengeführten AP7a, AP6b und AP9 (Merge-Commit `a285819`). Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1a/ap07b-bericht.md` in deinem Zweig |
 | Runde | 0 (erster Auftrag) |
@@ -42,6 +40,7 @@ Enthalten: der Inhalt von AP7 im Plan, soweit er zu Teil b gehört. Im Einzelnen
 9. **Schließen oder Beenden, während das Schreiben scheitert** (15.3, Entscheidung Nr. 88 des Nutzers): die Rückfrage „Close without saving?“. Beim Schließen eines Projekts: Antwortet `projects.close` mit dem Fehler, erscheint sie; bei Ja folgt `projects.close` mit `discardUnsaved: true`. Beim Beenden der Anwendung: Der Hauptprozess bleibt offen und gibt dem Fenster Bescheid (`end-of-work.ts`, `onStay`; `ap06b-bericht.md`, Abschnitt 9); bei Ja schließt die Oberfläche mit `discardUnsaved` und beendet noch einmal. Gefragt wird vor dem Beenden, nicht danach.
 10. **`session.reloaded` mit Grund:** „This project was changed outside Platform“ nur bei `reason: 'outside'`; bei `'damaged-lines'` ein eigener Satz nach 17.1, der sagt, dass eine beschädigte Zeile wieder gilt und Rückgängig für frühere Schritte nicht mehr geht (im Bericht als abgeleitet nennen). Nach `session.reloaded` holt die Oberfläche die Befunde neu.
 11. **Aktionen des Menüs,** die zu Projekten gehören: „New project“, „Switch project“, „Project settings“, „Close project“, „Settings“, „Save diagnostics file“, „Restore backup“ am Befund zum ersetzten Wurzelelement.
+12. **Nichts Getipptes geht beim Schließen verloren** (Nachprüfung von AP9, N1): Wer ein Projekt schließt, wechselt oder die Anwendung beendet, während ein Feld bearbeitet wird, verliert die Eingabe bisher, weil die Sitzung schon weg ist, wenn das Feld speichern will. Vor dem Schließen und vor dem Beenden nimmt der Rahmen deshalb dem Feld den Fokus (die Felder übernehmen dann, `docs/design.md`, 8.3 und 11.3) und wartet auf laufende Befehle; erst danach folgt `projects.close`. Lehnt der Dienst die Eingabe ab, bleibt das Projekt offen und der Grund steht am Feld. Tests am Schaufenster (Tabelle) und, soweit es sich nachstellen lässt, an der gebauten Anwendung beim Beenden.
 
 Nicht enthalten: Inspector (AP8), Tabellen (AP9), Graph (AP10), Suche und Befehlspalette (AP11).
 
@@ -61,7 +60,20 @@ Geschützte Dateien fasst du nicht an. Brauchst du eine, hältst du an.
 
 ## 5. Was schon da ist
 
-Wird ergänzt, sobald AP6b und AP9 zusammengeführt sind: die Einstiege aus AP7a, die Aufrufe des echten Dienstes, die Tabelle aus AP9, die Aktionen, die auf dich warten (`session.save`, `help.save-diagnostics`, `project.restore-backup`), `app.openProject(id)` (liefert den Fehler zurück, statt ihn zu zeigen), der Ersatz-Dienst mit `hold` und `failNext`.
+Einzelheiten: `ap07a-bericht.md`, Abschnitt 9; `ap06b-bericht.md`, Abschnitt 9; `ap09-bericht.md`, Abschnitt 9.
+
+| Was | Wo | Hinweis |
+| --- | --- | --- |
+| Einstiege | `packages/ui/src/projects/start-page.tsx`, `projects-root.tsx`, `frame-pages.ts` (AP7a) | die Seite ohne Projekt und die Seiten „Projects“, „Project settings“, „Settings“ sind angelegt und leer |
+| Liste | `<ListTable label items idOf columns sort onOpen menuFor empty />` aus `@platform/ui` (AP9) | ohne offenes Projekt und ohne Sitzung; Beispiel mit „Can’t open“ in `apps/desktop/e2e/showcase/pages/list-table.tsx` |
+| Aufrufe des Dienstes | `docs/architecture/02-befehle.md`, Abschnitt 8: `projects.list`, `projects.create` (mit `phases`, `viewTitle`), `projects.open` (kann `backupProblem` melden), `projects.close` (mit `discardUnsaved`), `projects.remove`, `projects.restoreBackup`, `projects.reveal`, `app.saveDiagnostics`, `session.save` | echter Dienst seit AP6b; der Ersatz-Dienst verhält sich gleich (gemeinsame Testreihe) |
+| Ereignisse | `session.saved`, `session.saveFailed`, `session.reloaded` (mit `reason` und `skipped`), `session.findingsChanged` | `packages/ui/src/state/session.ts` wertet `reason` noch nicht aus |
+| Projekt öffnen | `app.openProject(id)` | liefert den Fehler zurück, statt ihn zu zeigen |
+| Aktionen, die auf dich warten | `session.save` („Try again“ im Hinweisband, bisher deaktiviert), `help.save-diagnostics`, `project.restore-backup` | anmelden mit `useAction` oder `registerOwn` |
+| Beenden | `apps/desktop/src/main/end-of-work.ts`, `endOnlyWhenSaved` mit `onStay` (AP6b) | scheitert das Schreiben beim Beenden, bleibt die Anwendung offen und ruft `onStay`; dort gibst du dem Fenster Bescheid |
+| Vorgaben | `defaultNameTexts`, `phaseTexts` (`packages/texts`), `defaultPhaseIds` (`kernel/model`) | Namen der ersten Ansicht und der neun Phasen |
+| Tests | Ersatz-Dienst mit `hold`, `failNext`; an der gebauten Anwendung mit dem echten Dienst: Vorbilder `apps/desktop/e2e/service.test.ts` und `table-restart.test.ts` (eigener Datenordner, Neustart) | |
+| Schaufenster | `openShowcase({ theme })`, `showcase.picture(name)`, `showcase.service`, `showcase.complaints` | |
 
 ## 6. Abnahmepunkte
 

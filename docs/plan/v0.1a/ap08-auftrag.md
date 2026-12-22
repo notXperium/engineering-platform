@@ -1,12 +1,10 @@
 # Auftrag AP8 Inspector
 
-**Entwurf vom 22.12.2026.** Die Basis und Abschnitt 5 werden ergänzt, sobald AP9 zusammengeführt ist (es bringt die Felder je Datentyp). Erst dann startet der Bau-Agent.
-
 | | |
 | --- | --- |
 | Stufe | v0.1a |
 | Zweig, den du anlegst | `ap/v0.1a/08-inspector` |
-| Basis | Zweig `stufe-v0.1a`, mit den zusammengeführten AP7a und AP9. Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
+| Basis | Zweig `stufe-v0.1a`, mit den zusammengeführten AP7a, AP6b und AP9 (Merge-Commit `a285819`). Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1a/ap08-bericht.md` in deinem Zweig |
 | Runde | 0 (erster Auftrag) |
@@ -42,6 +40,7 @@ Enthalten: der Inhalt von AP8 im Plan, wörtlich. Dazu:
 5. **Abschnitte der Module** (11.2, Punkt 3): am Element der Abschnitt „Requirements“ aus der Oberflächen-Seite von `requirements`; er fehlt, wenn das Modul ausgeblendet ist. Der Titel einer Anforderung wird dort gekürzt, weil rechts der Stand als Wort steht.
 6. **Notes** (11.6): die Notizen zu diesem Objekt, das Feld zum Anlegen, „nichts gewählt“, „mehreres gewählt“ („Mixed values“).
 7. **Fehler am Feld:** Lehnt der Dienst einen Befehl ab, steht der Grund am Feld (15.3); ein fehlerhaftes Feld aus der Datei wird mit seinem Wortlaut gezeigt und lässt sich ersetzen oder leeren.
+8. **Zwei kleine Reste aus der Nachprüfung von AP9** (`ap09-pruefung.md`, letzter Nachtrag), weil der Inspector dieselben Felder nutzt: N3: Bei „0,500“ lautet der Vorschlag am Feld „Enter 0500 or 0.5.“; eine Eingabe mit führender Null ist kein angezeigter Tausenderwert und wird als Dezimalzahl gelesen (0,5). N4: Die Meldung, wenn ein Feld mit einer unpassenden Eingabe verschwindet, nennt das betroffene Objekt (`docs/design.md`, 17.1, Regel 7), in Tabelle und Inspector.
 
 Nicht enthalten: Tabellen und Felder je Datentyp (AP9; du änderst dort nur den Baustein für Markdown), Graph und die Aktion „Delete“ (AP10), Suche, Befehlspalette, Einträge des Kontextmenüs, „Copy key“ (AP11), Projektliste (AP7b).
 
@@ -53,6 +52,7 @@ Nicht enthalten: Tabellen und Felder je Datentyp (AP9; du änderst dort nur den 
 | `packages/ui/src/fields/` | nur der eine Baustein für Markdown (Editor statt Feld), mit seinem Test. Sonst änderst du dort nichts; steckt ein Fehler in einem Feld, meldest du ihn |
 | `packages/ui/src/components/` | nur neue Dateien für Bausteine, die noch fehlen. Vorhandene änderst du nicht |
 | `packages/ui/src/fields/object-picker.tsx` | nur die Ordnung „zuletzt benutzt“ (8.9), mit Test |
+| `packages/ui/src/fields/value-text.ts`, `packages/texts/src/tables.ts` | nur die zwei Reste N3 und N4 aus Punkt 8, mit Tests |
 | `packages/modules/*/src/ui/**` | neue Dateien für die Abschnitte der Module; in vorhandenen Dateien nur die Zeile, die sie anmeldet |
 | `packages/texts/src/**` | eine neue Datei für die Texte des Inspectors; vorhandene Dateien nur ergänzen |
 | `apps/desktop/e2e/` | neue Testdateien für das Schaufenster; vorhandene Dateien nicht ändern |
@@ -62,7 +62,21 @@ In `packages/ui/src/index.ts`, `packages/texts/src/index.ts` und den `index.ts` 
 
 ## 5. Was schon da ist
 
-Wird ergänzt, sobald AP9 zusammengeführt ist: die Felder je Datentyp mit ihrer Schnittstelle, der Baustein für Markdown, `inspector-content.tsx` aus AP7a (wird gezeigt, sobald etwas ausgewählt ist), `useGraph()`, `useVisibleModel().hiddenLinks`, `useSelection()` (auch Verknüpfungen), `useSession().execute(name, input, fields)` mit den Gründen je Feld, `useAction`, `objectArea`, das Schaufenster.
+Alles aus `@platform/ui`, wenn nichts anderes dasteht. Einzelheiten: `ap07a-bericht.md`, Abschnitt 9; `ap09-bericht.md`, Abschnitt 9; `ap10-bericht.md`, „Für die Nachbarn“.
+
+| Was | Wo | Hinweis |
+| --- | --- | --- |
+| Einstieg des Inspectors | `packages/ui/src/inspector/inspector-content.tsx` (AP7a) | wird gezeigt, sobald etwas ausgewählt ist; „Nothing selected“ gibt es schon |
+| Felder je Datentyp | `fieldsOf(graph, type)` (Reihenfolge nach 17.4, Beschreibung zuletzt), `valueAt`, `faultOf(whole, object, field)`, `<FieldValue>`, `<FieldInput>`, `patchOf`, `unknownFieldsOf` (AP9) | `FieldInput` hat keinen Rahmen und keine Meldung; beides zeichnet deine Zeile. `faultOf` immer mit dem ganzen Modell (`useSessionState((state) => state.graph)`), nie mit `useGraph()` |
+| Übernehmen | `onFinish(by, wert)` von `FieldInput` | ohne Wert: nichts ändern. `by` ist auch `'gone'`: Das Feld verschwindet mit etwas Neuem darin; dann speicherst du den Wert ebenfalls (`docs/design.md`, 8.3 und 11.3). Sonst `execute('object.update', { id, patch: patchOf(…) }, [field.path])`; der Grund einer Ablehnung steht in `atFields[field.path]` |
+| „Total value“ | `FieldInput` lässt `basis` stehen | dein Schalter schickt `{ …value, basis: 'total' }` oder den Wert ohne `basis` |
+| Baustein für Markdown | `packages/ui/src/fields/markdown-editor.tsx` | Schnittstelle: `label`, `value`, `onEdit(value)`, `onCommit()` bei `⌘↵`, `onCancel()` bei `Esc`, `errorId`, `readOnly`. Er nimmt den Fokus selbst; das Verlassen merkt, wer ihn einbindet |
+| Objektauswahl | `ObjectPicker` (AP9) | es gibt aus AP10 einen zweiten Baustein für dasselbe (`packages/ui/src/components/picker.tsx`); was daraus wird, steht in der Startnachricht |
+| Lesen | `useGraph()` (ohne ausgeblendete Module), `useVisibleModel().hiddenLinks(id, filter)`, `useSelection()` (Objekte und Verknüpfungen) | |
+| Schreiben | `useSession().execute(name, input, fields)` | Gründe zu den genannten Feldern in `atFields`, alles andere steht schon als Meldung da |
+| Aktionen | `useAction(id, { run, enabled })`; „Delete“ und „Show in graph“ aus AP10 (`packages/ui/src/delete/`) | Kürzel ohne Haupttaste meinen im Inspector kein Objekt (`objectArea` setzt du nicht) |
+| Fokus | `app.zones.focus('inspector')` | „Show“ an einem Befund und „Open“ setzen den Fokus hierher |
+| Schaufenster | `openShowcase({ theme })`, `showcase.picture(name)`, `showcase.service` (`hold`, `failNext`, `send`), `showcase.complaints` | Tests mit Maßen gehören ans Schaufenster; jsdom hat keine Größen (`completeBrowser()` ergänzt Fehlendes) |
 
 ## 6. Abnahmepunkte
 

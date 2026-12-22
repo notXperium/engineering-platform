@@ -2,6 +2,7 @@
 
 import type { ModuleUi } from '@platform/extension-api/ui';
 import { requirementsLayer } from './requirements-layer.ts';
+import { tables } from './requirements-table.tsx';
 import { requirementsPage } from './requirements-page.ts';
 
 export const requirementsUi: ModuleUi = {
@@ -17,4 +18,5 @@ export const requirementsUi: ModuleUi = {
   ],
   pages: [requirementsPage],
   graphLayers: [requirementsLayer],
+  tables,
 };

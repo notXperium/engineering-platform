@@ -10,7 +10,7 @@ function insideSentence(sentence: string): string {
 }
 
 /** "Can’t ‹action›: ‹reason›." The reason is a sentence of its own. */
-const refused = (action: string) => (reason: string) =>
+export const refused = (action: string) => (reason: string) =>
   `Can’t ${action}: ${insideSentence(reason)}`;
 
 export const noticeTexts = {

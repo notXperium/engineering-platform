@@ -162,3 +162,17 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 10:02 AP6b: Runde 2 fertig gemeldet (`676973e`; Lauf 51026063989 auf allen drei Systemen grün, abgefragt); Eingangskontrolle gestartet
 - 22.12. 10:06 AP9: Prüfbericht „nicht bestanden“ (2 muss, 11 sollte; Prüf-Agent 373.359 Tokens, 23,0 Minuten); Runde 1 beauftragt (10:09); L-37, L-38
 - 22.12. 10:10 AP6b: Eingangskontrolle Runde 2 bestanden (4.264 Tests, 53 an der Anwendung; kein Zeichen 2); eigene Gegenprobe zu N2 scheitert wie erwartet; kurze Nachprüfung angefordert
+- 22.12. 10:13 AP6b: Nachprüfung der Runde 2 bestanden (Prüf-Agent insgesamt 495.126 Tokens)
+- 22.12. 10:14 AP6b zusammengeführt (`818046a`); 8 von 14 Paketen fertig; Verbrauch 214 Läufe, 28,92 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 10:23 Stufen-Zweig mit AP6b geprüft (`818046a`: 4.264 Tests, 53 an der Anwendung, sauber); Messwerte eingetragen
+- 22.12. 10:53 AP10 fertig gemeldet (`af0dc69`; Lauf 51036664606 auf allen drei Systemen grün, abgefragt; Bau-Agent 220,8 Minuten); Eingangskontrolle gestartet
+- 22.12. 10:57 Frage an den Nutzer: Herkunftshinweis von React Flow im Graph (sichtbar, Abo oder ausgeblendet); Wortlaut des Herstellers in `07-pakete.md`
+- 22.12. 11:03 AP10: Eingangskontrolle bestanden (4.389 Tests, 123 an der Anwendung); Bilder mit dem Muster verglichen; Prüf-Agent gestartet
+- 22.12. 11:03 AP10: Prüf-Agent gestartet
+- 22.12. 11:04 AP9: Runde 1 fertig gemeldet (`200321c`; Bau-Agent insgesamt 872.177 Tokens); Mac-Auftrag ohne Rechner, von der Leitung neu gestartet; Eingangskontrolle gestartet
+- 22.12. 11:13 AP9: Eingangskontrolle Runde 1 bestanden (4.515 Tests, 76 an der Anwendung); Nachprüfung angefordert
+- 22.12. 11:22 AP9: Nachprüfung „bestanden mit Auflagen“ (kein „muss“; Prüf-Agent insgesamt 465.089 Tokens)
+- 22.12. 11:23 AP9 zusammengeführt (`a285819`); 9 von 14 Paketen fertig
+- 22.12. 11:24 AP8 und AP7b starten (zwei Bau-Agenten)
+- 22.12. 11:29 Stufen-Zweig mit AP9 geprüft (`a285819`: 4.515 Tests, 76 an der Anwendung, sauber); Verbrauch 222 Läufe, 34,60 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 11:30 AP10: Prüfbericht „nicht bestanden“ (3 muss, 10 sollte; Prüf-Agent 383.090 Tokens, 25,9 Minuten); Runde 1 beauftragt (11:32); L-39; wieder drei Bau-Agenten

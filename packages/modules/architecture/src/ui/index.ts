@@ -1,6 +1,7 @@
 // What the module "architecture" adds to the window. Every page has a file of its own.
 
 import type { ModuleUi } from '@platform/extension-api/ui';
+import { tables } from './architecture-tables.tsx';
 import { elementsPage } from './elements-page.ts';
 import { functionsLayer } from './functions-layer.ts';
 import { functionsPage } from './functions-page.ts';
@@ -49,4 +50,5 @@ export const architectureUi: ModuleUi = {
   ],
   pages: [systemGraphPage, structurePage, elementsPage, functionsPage, interfacesPage],
   graphLayers: [functionsLayer],
+  tables,
 };

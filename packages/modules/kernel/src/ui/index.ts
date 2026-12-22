@@ -1,6 +1,7 @@
 // What the module "kernel" adds to the window. Every page has a file of its own.
 
 import type { ModuleUi } from '@platform/extension-api/ui';
+import { tables } from './notes-table.tsx';
 import { notesPage } from './notes-page.ts';
 
 export const kernelUi: ModuleUi = {
@@ -15,4 +16,5 @@ export const kernelUi: ModuleUi = {
     },
   ],
   pages: [notesPage],
+  tables,
 };

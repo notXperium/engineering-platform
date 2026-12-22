@@ -125,12 +125,15 @@ interface Options {
   readonly projects?: readonly StandInProject[];
   readonly system?: System;
   readonly isOpen?: boolean;
+  /** Default: pages with nothing on them. */
+  readonly uis?: readonly ModuleUi[];
 }
 
 let cut: (() => void) | undefined;
 
 async function start(options: Options = {}) {
   const { projects = [{ files: loadSampleProject() }], system = 'mac', isOpen = true } = options;
+  const { uis = moduleUis } = options;
   const onCrash = vi.fn();
   const service = createStandInService({ projects, rules, onCrash });
   const pair = createChannelPair();
@@ -140,7 +143,13 @@ async function start(options: Options = {}) {
   };
   service.serve(other);
   const outside = createShell();
-  const app = createApp({ channel: client, shell: outside.shell, system, moduleUis, moduleModels });
+  const app = createApp({
+    channel: client,
+    shell: outside.shell,
+    system,
+    moduleUis: uis,
+    moduleModels,
+  });
   const user = userEvent.setup();
   render(<AppWindow app={app} />);
   await waitFor(() => {
@@ -849,6 +858,53 @@ describe('keys without a main key', () => {
     expect(run).toHaveBeenCalledTimes(4);
     expect(await inMenu(user)).toEqual([true, true, true]);
   });
+
+  it('mean the object as soon as its view is opened, without a click into it', async () => {
+    const uis = moduleUis.map((ui) => ({
+      ...ui,
+      pages: ui.pages?.map((page) =>
+        page.id === 'elements' ? { ...page, content: () => <View /> } : page,
+      ),
+    }));
+    const started = await start({ system: 'windows', uis: uis as readonly ModuleUi[] });
+    const { app, user } = started;
+    register(app);
+    await user.click(button('Elements'));
+    expect(document.activeElement).toBe(screen.getByRole('region', { name: 'View' }));
+    await waitFor(() => {
+      expect(stands(started)).toEqual([true, true, true]);
+    });
+    await user.keyboard('{Delete}{F2}{Shift>}[Digit1]{/Shift}');
+    expect(run).toHaveBeenCalledTimes(3);
+    // A view without objects gets the focus as a whole, as before.
+    await user.click(button('Engineering'));
+    expect(document.activeElement).toBe(screen.getByRole('tabpanel', { name: 'Requirements' }));
+  });
+
+  it.each(['group', 'row', 'rowheader', 'gridcell', 'treeitem'])(
+    'stay with a text field that is an object as well: %s',
+    async (role) => {
+      const started = await start({ system: 'windows' });
+      const { app, user } = started;
+      render(
+        <div {...objectArea(...actions)}>
+          <input role={role} aria-label="Cell" defaultValue="ab" />
+        </div>,
+      );
+      register(app);
+      const field = screen.getByLabelText<HTMLInputElement>('Cell');
+      act(() => {
+        field.focus();
+        field.setSelectionRange(0, 0);
+      });
+      await waitFor(() => {
+        expect(stands(started)).toEqual([false, false, false]);
+      });
+      await user.keyboard('{Delete}{F2}');
+      expect(field.value).toBe('b');
+      expect(run).not.toHaveBeenCalled();
+    },
+  );
 
   it('stay with a view that needs one of them itself, such as F2 in a table', async () => {
     const started = await start({ system: 'windows' });

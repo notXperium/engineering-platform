@@ -23,6 +23,7 @@ Alle vorgeschlagenen Bausteine sind brauchbar. Zwei brauchen einen Ausweg (STEP-
 | Oberfläche | `vite` | 8.4.4 | 15.12.2026 | MIT | ok |
 | Graph-Editor | `@xyflow/react` | 13.1.0 | 10.12.2026 | MIT | ok |
 | Graph-Editor, mittelbar (Ergänzung mit AP10) | `react-compiler-runtime` | 1.0.0 | 07.10.2025 | MIT | ok. Abhängigkeit von `@xyflow/react`, aus dem Repository facebook/react. Das Paket bringt auf npm keine Lizenzdatei mit; der Text liegt deshalb unter `apps/desktop/resources/licences/` und kommt von dort in die Lizenzliste (in der npm-Registry geprüft am 22.12.2026) |
+| Tabelle, mittelbar (Ergänzung mit AP9) | `@tanstack/table-core` 9.3.1, `@tanstack/virtual-core` 3.22.2, `@tanstack/react-store` 0.11.4, `@tanstack/store` 0.11.3, `use-sync-external-store` 1.7.0 | | | MIT | ok. Kommen mit `@tanstack/react-table` 9.3.1 und `@tanstack/react-virtual` 3.15.4; alle mit Lizenztext in der Lizenzliste der gebauten Anwendung, keines mit einem Skript für die Installation (vom Prüf-Agenten von AP9 am 22.12.2026 geprüft). `@tanstack/react-table` bringt Anleitungen für KI-Werkzeuge mit, die `pnpm install` als wartend meldet; ihnen wurde nicht zugestimmt, nichts davon wird installiert oder ausgeliefert |
 | Automatische Anordnung | `elkjs` | 0.12.2 | 25.11.2026 | EPL-2.0 | ok mit Hinweis 3 |
 | Tabellen | `@tanstack/react-table` | 9.3.1 | 12.10.2026 | MIT | ok |
 | Tabellen | `@tanstack/react-virtual` | 3.15.4 | 18.12.2026 | MIT | ok |
@@ -103,6 +104,7 @@ Die Liste der Lizenzen aus dem Bau erzeugt `pnpm licenses list`; dafür ist kein
 | Übersetzbarkeit | Eigene kleine Funktion `t(key, params)` mit den Texten aus `packages/texts`. Eine Bibliothek ist für eine Sprache nicht nötig und lässt sich später ergänzen |
 | Bedienelemente | Radix bleibt. Die Pflege wurde 2026 angezweifelt, das Paket hatte aber 17 Veröffentlichungen. Ausweg: Base UI (MIT) |
 | Altes Paket `reactflow` | Nicht verwenden. Der aktuelle Name ist `@xyflow/react`. React Flow Pro ist ein Abo für Beispiele und Support und wird nicht gebraucht |
+| Herkunftshinweis von React Flow (ergänzt am 22.12.2026 mit AP10) | Die Bibliothek zeigt von Haus aus unten rechts im Graph einen kleinen Hinweis „React Flow“. Er lässt sich mit `hideAttribution` ausblenden; die Lizenz (MIT) erlaubt das. Der Hersteller schreibt dazu (reactflow.dev, „Remove Attribution“, gelesen am 22.12.2026): „we ask you to subscribe if you want to remove the attribution“ und „Only remove this attribution, if you are subscribed to React Flow Pro.“ Ein Abo kostet Geld. Ob der Hinweis sichtbar bleibt, ausgeblendet wird oder ein Abo dazukommt, entscheidet der Nutzer (Frage gestellt am 22.12.2026). Bis dahin bleibt der Stand des Versuchs aus Stufe 0 und des freigegebenen Musters: ausgeblendet |
 
 ## 6. Lizenzpflichten beim Verteilen
 
