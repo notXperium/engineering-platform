@@ -53,3 +53,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 00:20 AP2: Nachprüfung der Runde 1 bestanden (Prüf-Agent bisher 372.407 Tokens, diese Runde 6,6 Minuten)
 - 22.12. 00:22 AP2: voller Lauf auf `c35ece3` grün
 - 22.12. 00:23 AP2 zusammengeführt (`eeb16eb`); `pnpm check` und `pnpm test` auf dem Stufen-Zweig sauber; GitHub im Dezember: 46 Läufe, 2,75 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 00:26 AP3 und AP5 gestartet (zwei Bau-Agenten, `xhigh`, Basis `bb56c22`). AP2 dem Nutzer fertig gemeldet, mit Hochrechnung und L-14

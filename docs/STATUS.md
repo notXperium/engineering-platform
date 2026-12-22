@@ -60,8 +60,8 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | **zusammengeführt** am 21.12., 23:01 UTC (im Bau ab 20:59; zwei Korrekturrunden). Einzelheiten: `docs/plan/v0.1a/ap01-leitung.md` | `ap/v0.1a/01-fundament` | `05a38b1` (Code: `cac2822`) | Nr. 2, zusammengeführt | Bau: `a47ecdced74bc0803`; Prüfung: `a86ffd0c123d2a5fa` | Bau: Opus 5.6 (`claude-opus-5-6`), `high`; Prüfung: Fable 5.2, `high` | 2 | alle zehn erfüllt; 4, 6, 8 und 10 von der Leitung selbst gesehen | `1d348d3` |
 | 2 | **zusammengeführt** am 22.12., 00:23 UTC (im Bau ab 21.12., 23:04; eine Korrekturrunde). Einzelheiten: `docs/plan/v0.1a/ap02-leitung.md` | `ap/v0.1a/02-kern-modell` | `c35ece3` | Nr. 4, zusammengeführt | Bau: `a98d4d1ad98af0847`; Prüfung: `a55ad96e3f62186b2` | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 1 | alle sieben erfüllt | `eeb16eb` |
-| 3 | im Bau seit 22.12., 00:25 UTC | `ap/v0.1a/03-kern-befehle` | – | wird angelegt, sobald der Zweig hochgeladen ist | Bau: wird nachgetragen | Opus, `xhigh` | 0 | – | – |
-| 5 | im Bau seit 22.12., 00:25 UTC | `ap/v0.1a/05-speicher` | – | wird angelegt, sobald der Zweig hochgeladen ist; dann Etikett `voll` | Bau: wird nachgetragen | Opus, `xhigh` | 0 | – | – |
+| 3 | im Bau seit 22.12., 00:25 UTC | `ap/v0.1a/03-kern-befehle` (Basis `bb56c22`) | – | wird angelegt, sobald der Zweig hochgeladen ist | Bau: `afd71253241b95152` | Opus, `xhigh` | 0 | – | – |
+| 5 | im Bau seit 22.12., 00:25 UTC | `ap/v0.1a/05-speicher` (Basis `bb56c22`) | – | wird angelegt, sobald der Zweig hochgeladen ist; dann Etikett `voll` | Bau: `abead08a72ca7ee5f` | Opus, `xhigh` | 0 | – | – |
 | 4, 6a, 6b, 7 bis 12 | geplant | – | – | – | – | – | – | – | – |
 
 ## Skizzen
