@@ -1,0 +1,322 @@
+// Projects through the window of the built application, with the real service
+// and real files (AP7b: P10, P12, points 5, 6 and 8). Everything is done as the
+// user does it; only the dialogs of the system are answered by the test. The
+// data folder is one of the test.
+
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
+import path from 'node:path';
+import { defaultPhaseIds } from '@platform/module-kernel/model';
+import { unzipSync } from 'fflate';
+import { _electron, type ElectronApplication, type Page } from 'playwright';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { launchArguments, packagedApp } from '../scripts/packaged-app.ts';
+
+let userData: string;
+let app: ElectronApplication | undefined;
+let page: Page;
+
+/** Starts the application with the same data as before. */
+async function start(): Promise<void> {
+  app = await _electron.launch({
+    executablePath: packagedApp(),
+    args: [...launchArguments, `--user-data-dir=${userData}`],
+  });
+  page = await app.firstWindow();
+  page.setDefaultTimeout(20_000);
+  await page.locator('[data-state="ready"]').waitFor();
+  // The screen of a test computer can be smaller than the window.
+  await page.setViewportSize({ width: 1440, height: 900 });
+}
+const running = () => {
+  if (!app) throw new Error('The application is not running');
+  return app;
+};
+/** The way of the menu and of the shortcut of the system; it does not wait. */
+const quit = () =>
+  running().evaluate(({ app: electron }) => {
+    // After the answer to this call.
+    setTimeout(() => {
+      electron.quit();
+    });
+  });
+const ended = async () => {
+  const child = running().process();
+  await expect.poll(() => child.exitCode ?? child.signalCode, { timeout: 30_000 }).not.toBeNull();
+  app = undefined;
+};
+
+beforeEach(() => {
+  userData = mkdtempSync(path.join(realpathSync(tmpdir()), 'projects-test-'));
+});
+afterEach(async () => {
+  // What a failed test leaves behind may not let itself be ended.
+  await app
+    ?.evaluate(({ app: electron }) => {
+      electron.exit(0);
+    })
+    .catch(() => undefined);
+  await app?.close().catch(() => undefined);
+  app = undefined;
+  rmSync(userData, { recursive: true, force: true, maxRetries: 5 });
+});
+
+const button = (name: string | RegExp) => page.getByRole('button', { name, exact: true });
+const row = (name: string) => page.getByRole('row').filter({ hasText: name });
+const dialog = (name: string) => page.getByRole('dialog', { name });
+/** The text is there a second time for screen readers. */
+const toast = (text: string | RegExp) => page.locator('.toast').filter({ hasText: text });
+const projectMenu = async (name: string, entry: string) => {
+  await button(name).click();
+  await page.getByRole('menuitem', { name: entry }).click();
+};
+const fromRow = async (name: string, entry: string) => {
+  await row(name).click();
+  await row(name).getByRole('button', { name: 'More actions' }).click();
+  await page.getByRole('menuitem', { name: entry }).click();
+};
+async function create(name: string): Promise<void> {
+  await button('Create project').click();
+  const form = dialog('Create project');
+  await form.getByRole('textbox', { name: 'Name' }).fill(name);
+  await form.getByRole('button', { name: 'Create project' }).click();
+  await button(name).waitFor();
+}
+const projectFolder = () => {
+  const projects = path.join(userData, 'projects');
+  const [folder = ''] = readdirSync(projects);
+  return path.join(projects, folder, '.platform');
+};
+const projectFile = () => path.join(projectFolder(), 'project.json');
+const readProject = () =>
+  JSON.parse(readFileSync(projectFile(), 'utf8')) as {
+    readonly title: string;
+    readonly phases: readonly { readonly id: string }[];
+    readonly modules?: { readonly hidden?: readonly string[] };
+  };
+
+it('a project is created, closed, found again after a new start, renamed, and a module hidden', async () => {
+  await start();
+  await page.getByText('No projects yet').waitFor();
+  await create('Player');
+  await page.getByRole('navigation').getByRole('button', { name: 'Engineering' }).waitFor();
+  expect(readProject().phases.map(({ id }) => id)).toEqual(defaultPhaseIds);
+
+  await projectMenu('Player', 'Close project');
+  await row('Player').waitFor();
+  expect(await row('Player').textContent()).toMatch(/^Player\d{4}-\d\d-\d\d \d\d:\d\d2/);
+  await quit();
+  await ended();
+
+  await start();
+  await row('Player').dblclick();
+  await projectMenu('Player', 'Project settings');
+  await page.getByRole('textbox', { name: 'Name' }).fill('Music player');
+  await page.keyboard.press('Enter');
+  await button('Music player').waitFor();
+  await page.getByRole('switch', { name: 'Requirements' }).click();
+  await expect
+    .poll(() => page.getByRole('navigation').getByRole('button', { name: 'Engineering' }).count())
+    .toBe(0);
+  await quit();
+  await ended();
+  expect(readProject()).toMatchObject({
+    title: 'Music player',
+    modules: { hidden: ['requirements'] },
+  });
+
+  // And back again: nothing was deleted.
+  await start();
+  await row('Music player').dblclick();
+  await page.getByRole('tab', { name: 'Project settings' }).click();
+  await page.getByRole('switch', { name: 'Requirements' }).click();
+  await page.getByRole('navigation').getByRole('button', { name: 'Engineering' }).waitFor();
+});
+
+it('a project that does not open gets its backup back, and can go to the trash', async () => {
+  await start();
+  await create('Player');
+  await quit();
+  await ended();
+  writeFileSync(projectFile(), '{ damaged');
+
+  await start();
+  await page.getByText('The project file is not valid JSON.').waitFor();
+  await button('Restore backup').click();
+  await dialog('Restore a backup').getByRole('button', { name: 'Restore backup' }).click();
+  await toast(/Backup from \d{4}-\d\d-\d\d restored\./).waitFor();
+  await row('Player').dblclick();
+  await button('Player').waitFor();
+  expect(readProject().title).toBe('Player');
+
+  // Refused while it is open; and it stays where it is.
+  await projectMenu('Player', 'Switch project');
+  await fromRow('Player', 'Remove project');
+  const question = dialog('Remove “Player” from the list?');
+  await question.getByRole('button', { name: 'Remove project' }).click();
+  await toast('Can’t remove “Player”: the project is open.').waitFor();
+
+  await running().evaluate(({ shell }) => {
+    const places: string[] = [];
+    (globalThis as { places?: string[] }).places = places;
+    // Records the calls instead of touching the desktop of this computer.
+    shell.trashItem = (item) => {
+      places.push(item);
+      return Promise.resolve();
+    };
+    shell.showItemInFolder = (item) => {
+      places.push(item);
+    };
+  });
+  await projectMenu('Player', 'Close project');
+  await fromRow(
+    'Player',
+    process.platform === 'darwin' ? 'Show in Finder' : 'Show in File Explorer',
+  );
+  await fromRow('Player', 'Remove project');
+  await question.getByRole('radio', { name: /^Move the project files to the/ }).click();
+  await question.getByRole('button', { name: 'Remove project' }).click();
+  await question.waitFor({ state: 'hidden' });
+  const folder = path.dirname(projectFolder());
+  await expect
+    .poll(() => running().evaluate(() => (globalThis as { places?: string[] }).places))
+    .toEqual([folder, folder]);
+
+  // Only taken off the list, the files stay.
+  await fromRow('Player', 'Remove project');
+  await question.getByRole('button', { name: 'Remove project' }).click();
+  await page.getByText('No projects yet').waitFor();
+  expect(existsSync(projectFile())).toBe(true);
+});
+
+it('the diagnostics file has no content of the project unless the box is ticked', async () => {
+  await start();
+  await create('Secret player');
+  const place = path.join(userData, 'diagnostics.zip');
+  await running().evaluate(({ dialog: system }, filePath) => {
+    system.showSaveDialog = () => Promise.resolve({ canceled: false, filePath });
+  }, place);
+  const save = async (isTicked: boolean) => {
+    rmSync(place, { force: true });
+    // The menu of the system on a Mac, the one behind the button elsewhere: the same action.
+    if (process.platform === 'darwin') {
+      await running().evaluate(({ Menu }) => {
+        Menu.getApplicationMenu()
+          ?.items.flatMap((menu) => menu.submenu?.items ?? [])
+          .find(({ label }) => label === 'Save diagnostics file')
+          ?.click();
+      });
+    } else {
+      await page.keyboard.press('F10');
+      await page.getByRole('menuitem', { name: 'Help' }).click();
+      await page.getByRole('menuitem', { name: 'Save diagnostics file' }).click();
+    }
+    const form = dialog('Save diagnostics file');
+    if (isTicked) await form.getByRole('checkbox', { name: 'Include the project content' }).click();
+    await form.getByRole('button', { name: 'Save diagnostics file' }).click();
+    const saved = toast('Diagnostics file saved.');
+    await saved.waitFor();
+    await expect.poll(() => existsSync(place)).toBe(true);
+    await saved.getByRole('button').click();
+    await saved.waitFor({ state: 'hidden' });
+    const files = unzipSync(readFileSync(place));
+    const text = Object.values(files).map((file) => new TextDecoder().decode(file));
+    return { names: Object.keys(files), text: text.join('\n') };
+  };
+  const without = await save(false);
+  expect(without.names.filter((name) => name.startsWith('project/'))).toEqual([]);
+  expect(without.names).toContain('versions.json');
+  for (const secret of ['Secret player', userData, homedir()]) {
+    expect(without.text).not.toContain(JSON.stringify(secret).slice(1, -1));
+  }
+  const withContent = await save(true);
+  expect(withContent.names).toContain('project/.platform/project.json');
+  expect(withContent.names.filter((name) => name.includes('local/'))).toEqual([]);
+  expect(withContent.text).toContain('Secret player');
+});
+
+describe('the end of the application', () => {
+  it('takes along what is still being typed (point 12)', async () => {
+    await start();
+    await create('Player');
+    await projectMenu('Player', 'Project settings');
+    await page.getByRole('textbox', { name: 'Name' }).fill('Typed at the end');
+    await quit();
+    await ended();
+    expect(readProject().title).toBe('Typed at the end');
+
+    // From a cell of a table as well, and when the last window is closed.
+    await start();
+    await row('Typed at the end').dblclick();
+    await page.getByRole('navigation').getByRole('button', { name: 'Engineering' }).click();
+    await button('New requirement').click();
+    await page.keyboard.type('Plays for ten hours');
+    if (process.platform === 'darwin') await quit();
+    else {
+      await running().evaluate(({ BrowserWindow }) => {
+        setTimeout(() => {
+          BrowserWindow.getAllWindows()[0]?.close();
+        });
+      });
+    }
+    await ended();
+    const requirements = readFileSync(
+      path.join(projectFolder(), 'data', 'requirements.jsonl'),
+      'utf8',
+    );
+    expect(requirements).toContain('Plays for ten hours');
+  });
+
+  it('asks before changes are lost that cannot be written (P12)', async () => {
+    await start();
+    await create('Player');
+    await projectMenu('Player', 'Project settings');
+    // Another program damages the file: nothing can be written until it is whole again.
+    const whole = readFileSync(projectFile(), 'utf8');
+    writeFileSync(projectFile(), '{ damaged');
+    const name = page.getByRole('textbox', { name: 'Name' });
+    await name.fill('Not on the disk');
+    await page.keyboard.press('Enter');
+    const banner = page.locator('.banner');
+    await banner.filter({ hasText: 'The project file is not valid JSON.' }).waitFor();
+
+    const question = dialog('Close without saving?');
+    const cancel = question.getByRole('button', { name: 'Cancel' }).last();
+    await quit();
+    await question.waitFor();
+    expect(await question.textContent()).toContain('The last changes to “Not on the disk” could');
+    await cancel.click();
+    await question.waitFor({ state: 'hidden' });
+    expect(await name.inputValue()).toBe('Not on the disk');
+
+    // The same when only the project is closed.
+    await projectMenu('Not on the disk', 'Close project');
+    await question.waitFor();
+    await cancel.click();
+    await question.waitFor({ state: 'hidden' });
+
+    // "Try again", once the file is whole.
+    writeFileSync(projectFile(), whole);
+    await banner.getByRole('button', { name: 'Try again' }).click();
+    await expect.poll(() => banner.filter({ hasText: 'JSON' }).count()).toBe(0);
+    await expect.poll(() => readProject().title).toBe('Not on the disk');
+
+    // Given up: the application ends, and the file is as the other program left it.
+    writeFileSync(projectFile(), '{ damaged once more');
+    await name.fill('Given up');
+    await page.keyboard.press('Enter');
+    await banner.filter({ hasText: 'JSON' }).waitFor();
+    await quit();
+    await question.getByRole('button', { name: 'Close without saving' }).click();
+    await ended();
+    expect(readFileSync(projectFile(), 'utf8')).toBe('{ damaged once more');
+  });
+});
