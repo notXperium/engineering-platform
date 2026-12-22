@@ -3,12 +3,36 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/07b-projekte` |
-| Geprüfter Commit | `8a70f59` (danach nur noch dieser Bericht) |
-| Basis | `stufe-v0.1a` bei `7de0494`; für Runde 1 `stufe-v0.1a` bei `0bc5884` (nur Dokumente) und bei `422f581` (mit AP10) hereingeholt, ohne Konflikt |
-| Runde | 1 |
+| Geprüfter Commit | `bfd0170` (danach nur noch dieser Bericht) |
+| Basis | `stufe-v0.1a` bei `7de0494`; für Runde 1 `stufe-v0.1a` bei `0bc5884` (nur Dokumente) und bei `422f581` (mit AP10) hereingeholt, für Runde 2 bei `79caebd`, ohne Konflikt |
+| Runde | 2 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
 
+## Runde 2
+
+Anlass: N1 bis N3 aus dem Nachtrag des Prüf-Agenten. Alle drei sind behoben; jeder Test scheiterte vorher, wo nichts anderes dabeisteht.
+
+| Punkt | Was geändert ist | Test |
+| --- | --- | --- |
+| N1 | Der rote Knopf übernimmt nur, was getippt wird, und schließt das Fenster. Er schreibt nicht und fragt nicht. Ist eine Rückfrage offen, zum Projekt oder zum Beenden, bleibt das Fenster stehen, auch nach Ablauf der 5 Sekunden. Dafür sagt die Nachricht `end` jetzt in beide Richtungen, worum es geht: `target: 'application'` oder `'window'` | `end-of-work.test.ts`: „on a Mac, when only the window is closed“ (fünf Fälle); `shell.test.ts`: „hands each answer on to the question it belongs to“; `projects.test.tsx`: „closing only the window never asks…“, „the window does not go away under an open question“, „by "window", from a cell of a table“ |
+| N2 | `projects.list` trägt `isOpen: true` für ein Projekt, das der Dienst offen hält. Beim Start nimmt das Fenster dieses Projekt auf, bei mehreren das zuletzt geöffnete. `projects.open` gibt dieselbe Sitzung zurück | gemeinsame Testreihe: „say in the list that they are open, for as long as they are“ (echter Dienst und Ersatz-Dienst); `projects.test.tsx`: „a window that is opened again“ (drei Fälle, der dritte war schon grün); `projects-service.test.ts`: „a new window goes on with the project that is still open“ |
+| N3 | „A damaged line is valid again and part of the project. Earlier steps can’t be undone.“ | `packages/texts/src/projects.test.ts`, `projects.test.tsx` |
+
+**Was wo geprüft ist:**
+
+- Am echten Mac, nur im Lauf bei GitHub: `projects-service.test.ts`, „the red button asks nothing, and a new window has the project with everything“. Er schließt das Fenster, während nichts geschrieben werden kann, öffnet es über `activate` und beendet. Diesen Test habe ich selbst nicht laufen sehen. Das Schließen löst er über `window.close()` aus, nicht mit einem Klick auf den Knopf, und `activate` löst er selbst aus.
+- Auf allen Systemen an der gebauten Anwendung: die neu geladene Seite statt eines neuen Fensters. Für den Dienst ist das dasselbe.
+- Nur mit nachgestelltem Electron: Das Fenster bleibt unter einer offenen Rückfrage stehen, ein hängendes Fenster schließt nach 5 Sekunden.
+
+**Entscheidungen:**
+
+- Ein „nicht bereit“ hält das Fenster am Mac jedes Mal, auch beim zweiten Klick. Der Hauptprozess kann eine abgelehnte Eingabe nicht von einer offenen Rückfrage unterscheiden. Mit `Esc` ist die Eingabe verworfen. Beim Beenden der Anwendung gilt die Regel zum zweiten Versuch aus Runde 1 weiter.
+- Hält der Dienst mehrere Projekte offen, stehen die anderen mit `isOpen` in der Antwort von `projects.list`. In der Liste auf dem Bildschirm ist das nicht zu sehen; dafür gibt es im Design kein Zeichen.
+- `02-befehle.md`, Abschnitt 8, ist mit Erlaubnis der Leitung um dieses eine Feld ergänzt; `packages/protocol`, `packages/host` und `packages/testing` ebenso nur an den genannten Stellen. **Bitte nachtragen:** In `04-code-aufbau.md`, Abschnitt 4, trägt `end` jetzt zusätzlich `target`.
+
 ## Runde 1
+
+(Stand nach Runde 1. N1 bis N3 oben ersetzen, was hier zu S1 und S6 steht.)
 
 Anlass: der Prüfbericht `ap07b-pruefung.md`. Alle verlangten Befunde sind behoben. Jeder genannte Test scheiterte vorher; Ausnahmen stehen dabei.
 
@@ -70,6 +94,22 @@ Kürzel der Testdateien: **UI** `packages/ui/src/projects/projects.test.tsx` (js
 **Gegenproben in Runde 0** (die Zahlen sind nicht belegt: Ausgaben habe ich nicht im Zweig abgelegt; der Prüf-Agent hat die meisten wiederholt; Code verändert, Test scheitert, Code zurück): ohne das Übernehmen vor dem Schließen scheitern 6 Tests; mit bloßem `blur` statt eines neuen Fokus 1 (Liste mit mehreren Werten); ohne Rückfrage 4; Band beim Neuladen gelöscht 1; Befunde nicht neu geholt 2.
 
 ## 3. Prüfbefehle
+
+**Runde 2,** alles auf `bfd0170`, im ersten Versuch. Last zwischen 4 und 17 bei 4 Kernen.
+
+    $ pnpm check                    (alle acht Schritte ok)
+
+    $ pnpm test
+     Test Files  140 passed (140)
+          Tests  4763 passed (4763)
+    passed: 52, failed: 0
+
+    $ pnpm app:build                (ohne Fehler)
+    $ pnpm app:self-test            SELF-TEST-OK electron=45.8.2 platform=linux arch=x64 picture=yes
+
+    $ pnpm test:app
+     Test Files  16 passed (16)
+          Tests  191 passed (191)
 
 **Runde 1,** `pnpm test:app` und `pnpm check` auf `8a70f59`, die übrigen auf `ae8d774` (dazwischen nur eine Zeile in `projects-service.test.ts`). Last um 9 bei 4 Kernen.
 
@@ -134,7 +174,7 @@ Rot war nur `app-name.test.ts`: Meine Tests schrieben den Namen der Anwendung au
 | `apps/desktop/src/main/shell.ts`, `end-of-work.ts`, `src/shared/shell-messages.ts`, `src/renderer/shell.ts` | die Nachricht `end` |
 | `packages/host/src/host.ts` | die eine Stelle |
 
-**So endet die Anwendung.** Der Hauptprozess schickt `{ kind: 'end' }`. Das Fenster übernimmt, was getippt ist, lässt mit `session.save` schreiben und fragt, wenn das scheitert. Dann antwortet es `{ kind: 'end', isReady }`. Erst nach `true` lässt der Hauptprozess den Dienst schreiben und schließen wie bisher. Ein Hinweis, eine Antwort, kein Inhalt. Gibt es kein Fenster, hört die Seite noch nicht zu oder ist sie abgestürzt, fragt der Hauptprozess nicht. Hängt sie, wartet er höchstens 5 Sekunden (Runde 1, M1).
+**So endet die Anwendung.** Der Hauptprozess schickt `{ kind: 'end', target }`; `target` sagt seit Runde 2, ob die Anwendung endet oder am Mac nur das Fenster schließt. Das Fenster übernimmt, was getippt ist, lässt mit `session.save` schreiben und fragt, wenn das scheitert. Dann antwortet es `{ kind: 'end', target, isReady }`. Erst nach `true` lässt der Hauptprozess den Dienst schreiben und schließen wie bisher. Ein Hinweis, eine Antwort, kein Inhalt. Gibt es kein Fenster, hört die Seite noch nicht zu oder ist sie abgestürzt, fragt der Hauptprozess nicht. Hängt sie, wartet er höchstens 5 Sekunden (Runde 1, M1).
 
 ## 5. Entscheidungen und Abgeleitetes
 
@@ -144,7 +184,7 @@ Rot war nur `app-name.test.ts`: Meine Tests schrieben den Namen der Anwendung au
 
 **Texte, die in keinem Muster stehen** (nach 17.1):
 
-- „A damaged line is valid again and part of the project. Earlier steps can’t be undone. Review lists the lines that are still damaged.“ (Band nach `damaged-lines`; Runde 1)
+- „A damaged line is valid again and part of the project. Earlier steps can’t be undone.“ (Band nach `damaged-lines`)
 - „Can’t close “…”: ‹Grund›.“ (das neue Projekt ließ sich nach „Cancel“ beim Wechseln nicht wieder schließen; Runde 1)
 - „Can’t save the project: ‹Grund›.“ (nach „Try again“, wenn es wieder scheitert; das Band allein ändert sich ja nicht)
 - „Diagnostics file saved.“, „Loading…“, „Can’t restore the backup: there is no backup of this project yet.“
@@ -181,9 +221,8 @@ Keine.
 
 ## 8. Nicht geprüft
 
-- **Der Mac selbst.** Das Aufhalten des roten Knopfs und das Öffnen des Fensters nach einem gescheiterten Beenden sind nur mit nachgestelltem Electron geprüft. Am echten Mac sieht man nur den Lauf bei GitHub, und dort schließt kein Test nur das Fenster.
+- **Der Mac selbst.** Siehe „Was wo geprüft ist“ unter Runde 2. Das Öffnen des Fensters nach einem gescheiterten Beenden ist nur mit nachgestelltem Electron geprüft.
 - Das Hervorholen eines minimierten Fensters ebenfalls nur nachgestellt.
-- Wird das Fenster erst nach dem gescheiterten Beenden geöffnet, erscheint das Band mit dem nächsten Versuch des Dienstes, also nach höchstens 30 Sekunden; bis dahin steht die Liste der Projekte da.
 - **Der Anlass „Before the update to format version …“** nennt die neueste Version, weil `projects.list` die Version nicht liefert. Ab Formatversion 3 stimmt das für ältere Kopien nicht mehr; dann braucht der Aufruf die Angabe.
 - Papierkorb, Dateiverwalter und der Dialog für den Ort der Diagnosedatei sind in den Tests ersetzt; ihre Wirkung auf dem Rechner habe ich nicht gesehen.
 - „Already open in another window“ und der gescheiterte Papierkorb nur mit dem Ersatz-Dienst.
@@ -215,3 +254,4 @@ Nur am Schaufenster und in jsdom geprüft: alle Bilder und Maße, die Einstellun
 - 13:58 `a3ec58d` Stufen-Zweig mit AP10 geholt.
 - 14:00 `ae8d774` Graph: Punkt 7 und abgelehnte Titel.
 - 14:16 `8a70f59` Test zur Diagnosedatei berichtigt; alle Prüfungen sauber. Als Nächstes: Nachprüfung.
+- 15:43 `bfd0170` Runde 2: N1 bis N3, jeder zuerst mit seinem Test. Als Nächstes: Nachprüfung.
