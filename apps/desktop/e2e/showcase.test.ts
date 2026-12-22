@@ -580,7 +580,10 @@ describe('the window on Windows', () => {
     expect(await (await openEdit()).getAttribute('aria-disabled')).toBe('true');
     await press('Escape');
     // Next to the objects, still in the view.
-    await page.locator('[data-object-actions]').click({ position: { x: 2, y: 2 } });
+    await page
+      .locator('[data-object-actions]')
+      .filter({ has: disciplines() })
+      .click({ position: { x: 2, y: 2 } });
     const entry = await openEdit();
     expect(await entry.getAttribute('aria-disabled')).toBeNull();
     await entry.click();

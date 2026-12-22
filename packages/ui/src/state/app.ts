@@ -69,6 +69,8 @@ export interface App {
   readonly openPage: (id: string) => void;
   /** Shows objects: in the active view if it can, otherwise as "Open" does. */
   readonly show: (ids: readonly Id[]) => void;
+  /** For the view on the screen: "Show" means it, which is more than a selection. */
+  readonly onShow: (listener: (ids: readonly Id[]) => void) => () => void;
 }
 
 export function createApp(options: AppOptions): App {
@@ -87,6 +89,20 @@ export function createApp(options: AppOptions): App {
   channel.onClose(() => {
     store.setState({ connection: 'failed' });
   });
+
+  const showListeners = new Set<(ids: readonly Id[]) => void>();
+  const tellShown = (ids: readonly Id[]) => {
+    for (const listener of showListeners) {
+      try {
+        listener(ids);
+      } catch (cause) {
+        // The object is selected all the same, and nobody misses the error.
+        queueMicrotask(() => {
+          throw cause;
+        });
+      }
+    }
+  };
 
   const isModuleVisible = (module: string) =>
     store.getState().session?.store.getState().visible.isModuleVisible(module) ?? true;
@@ -184,12 +200,21 @@ export function createApp(options: AppOptions): App {
       if (!session || type === undefined) return;
       session.select(ids);
       const { activeTab } = session.frame.getState();
-      if (activeTab !== null && page(activeTab)?.shows?.includes(type)) return;
+      if (activeTab !== null && page(activeTab)?.shows?.includes(type)) {
+        tellShown(ids);
+        return;
+      }
       const table = visibleContributions(moduleUis, isModuleVisible, (ui) => ui.pages).find(
         (one) => one.tableOf === type,
       );
       if (table) openPage(table.id);
       session.frame.setState({ inspector: true });
+    },
+    onShow: (listener) => {
+      showListeners.add(listener);
+      return () => {
+        showListeners.delete(listener);
+      };
     },
   };
 
