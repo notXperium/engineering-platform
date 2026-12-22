@@ -78,8 +78,8 @@ export class Session {
   /** Reads all files. An older format is brought up to date first. */
   async load(): Promise<LoadedProject> {
     const { disk, root, format } = this.#options;
+    await this.#settle();
     await settle(disk, root);
-    this.#unfinished = undefined;
     const { files, known } = await this.#readFiles();
     let current: ProjectFiles = files;
     let result = format.read(files);

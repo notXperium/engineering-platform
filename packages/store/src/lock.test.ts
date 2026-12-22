@@ -1,0 +1,179 @@
+import { spawn, type ChildProcess } from 'node:child_process';
+import { once } from 'node:events';
+import path from 'node:path';
+import {
+  createFixedClock,
+  createMemoryStore,
+  fixedProcesses,
+  loadEdgeCases,
+  MemoryDisk,
+  memoryFolder,
+  referenceSchema,
+} from '@platform/testing';
+import { problemOf, valueOf } from '@platform/testing/store-contract';
+import { temporaryFolders } from '@platform/testing/temporary-folder';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { createProjectStore, currentFormat } from './index.ts';
+import { systemProcesses, type Processes } from './processes.ts';
+
+const LONG = { timeout: 60_000 };
+const id = '01MB0000000000000000000000';
+const files = loadEdgeCases();
+const newFolder = temporaryFolders();
+
+const children: ChildProcess[] = [];
+afterEach(() => {
+  for (const child of children.splice(0)) child.kill('SIGKILL');
+});
+
+/** Another application that opens the project and keeps it open. */
+async function openElsewhere(folder: string): Promise<ChildProcess> {
+  const code = `
+    import { createProjectStore, currentFormat } from '@platform/store';
+    import { createFixedClock, referenceSchema } from '@platform/testing';
+    const format = currentFormat(referenceSchema);
+    const folder = ${JSON.stringify(folder)};
+    const store = createProjectStore({ folder, format, clock: createFixedClock() });
+    const result = await store.open('${id}');
+    console.log(result.ok ? 'open' : result.problem.code);
+    setInterval(() => undefined, 1000);
+  `;
+  const child = spawn(process.execPath, ['--input-type=module', '--eval', code], {
+    cwd: path.join(import.meta.dirname, '..'),
+    stdio: ['ignore', 'pipe', 'inherit'],
+  });
+  children.push(child);
+  const [output] = (await once(child.stdout, 'data')) as [Buffer];
+  expect(output.toString().trim()).toBe('open');
+  return child;
+}
+
+async function end(child: ChildProcess): Promise<void> {
+  const ended = once(child, 'exit');
+  child.kill('SIGKILL');
+  await ended;
+}
+
+describe('the processes of the system', LONG, () => {
+  it('tell when they started, and that they have ended', async () => {
+    const child = spawn(process.execPath, ['--eval', 'setInterval(() => undefined, 1000)'], {
+      stdio: 'ignore',
+    });
+    children.push(child);
+    await once(child, 'spawn');
+    const number = child.pid ?? 0;
+    const start = await systemProcesses.startOf(number);
+    expect(start).toBeTypeOf('number');
+    // The child is younger than this process, and it is not from the future.
+    expect(Number(start)).toBeGreaterThan(systemProcesses.ownStart - 5_000);
+    expect(Number(start)).toBeLessThan(Date.now() + 5_000);
+    await end(child);
+    expect(await systemProcesses.startOf(number)).toBeUndefined();
+  });
+
+  it('tell the start of this process like the process itself', async () => {
+    const start = Number(await systemProcesses.startOf(systemProcesses.own));
+    expect(Math.abs(start - systemProcesses.ownStart)).toBeLessThan(10_000);
+  });
+});
+
+describe('the lock of a project, with real processes', LONG, () => {
+  it('is respected while the other application runs, and taken over when it was killed', async () => {
+    const folder = await newFolder();
+    const format = currentFormat(referenceSchema);
+    const store = createProjectStore({ folder, format, clock: createFixedClock() });
+    await store.close(valueOf(await store.create({ files })));
+
+    const other = await openElsewhere(folder);
+    expect(problemOf(await store.open(id))).toBe('project-in-use');
+    expect(problemOf(await store.setListed(id, false))).toBe('project-in-use');
+    await end(other);
+    const { handle } = valueOf(await store.open(id));
+    expect(valueOf(await store.checkForChanges(handle))).toBe(false);
+  });
+});
+
+describe('the lock of a project, with every kind of process', () => {
+  let disk: MemoryDisk;
+  const lockFile = path.join(
+    memoryFolder,
+    'projects',
+    'grenzfalle-000000',
+    '.platform',
+    'local',
+    'lock',
+  );
+
+  beforeEach(async () => {
+    disk = new MemoryDisk();
+    const store = createMemoryStore({ disk });
+    await store.close(valueOf(await store.create({ files })));
+  });
+
+  async function openAs(processes: Processes): Promise<string> {
+    return problemOf(await createMemoryStore({ disk, processes }).open(id)) ?? 'open';
+  }
+
+  async function putLock(content: unknown): Promise<void> {
+    const text = typeof content === 'string' ? content : JSON.stringify(content);
+    await disk.makeFolder(path.dirname(lockFile));
+    await disk.write(lockFile, Buffer.from(text));
+  }
+
+  const HOUR = 3_600_000;
+
+  it.each([
+    ['does not run any more', undefined, 'open'],
+    ['is the one that holds it', 5 * HOUR, 'project-in-use'],
+    // Two sources tell the time a little differently.
+    ['started a moment later', 5 * HOUR + 2_000, 'project-in-use'],
+    ['started later, so it only has the same number', 6 * HOUR, 'open'],
+    ['started at a time the system does not tell', 'unknown', 'project-in-use'],
+  ] as const)('whose process %s', async (_, start, expected) => {
+    await putLock({ process: 77, started: 5 * HOUR, number: 1 });
+    const others = start === undefined ? {} : { 77: start };
+    expect(await openAs(fixedProcesses(78, others))).toBe(expected);
+  });
+
+  it('is taken over if this process has the number of the one that ended', async () => {
+    await putLock({ process: 77, started: 5 * HOUR, number: 1 });
+    expect(await openAs(fixedProcesses(77))).toBe('open');
+  });
+
+  it.each(['', '{"process":', '[]', '{"process":77}'])(
+    'is taken over if it says: %s',
+    async (text) => {
+      await putLock(text);
+      expect(await openAs(fixedProcesses(78, { 77: 0 }))).toBe('open');
+    },
+  );
+
+  it('goes to one of two applications that find it abandoned at the same time', async () => {
+    await putLock({ process: 77, started: 0, number: 1 });
+    let quicker: string | undefined;
+    const slow: Processes = {
+      ...fixedProcesses(78),
+      // While this one is still asking, the other one takes the lock.
+      startOf: async (number) => {
+        if (number === 77) quicker ??= await openAs(fixedProcesses(79));
+        return number === 79 ? 0 : undefined;
+      },
+    };
+    expect(await openAs(slow)).toBe('project-in-use');
+    expect(quicker).toBe('open');
+    const held = JSON.parse(Buffer.from((await disk.read(lockFile)) ?? []).toString()) as object;
+    expect(held).toMatchObject({ process: 79 });
+    const beside = await disk.list(path.dirname(lockFile));
+    expect(beside.map(({ name }) => name).sort()).toEqual(['lock', 'state.json']);
+  });
+
+  it('leaves the lock of somebody else alone when a project is closed', async () => {
+    const store = createMemoryStore({ disk });
+    const { handle } = valueOf(await store.open(id));
+    await disk.remove(path.dirname(lockFile));
+    const other = createMemoryStore({ disk, processes: fixedProcesses(80, { 1: 0 }) });
+    valueOf(await other.open(id));
+    await store.close(handle);
+    expect(await disk.read(lockFile)).toBeDefined();
+  });
+});

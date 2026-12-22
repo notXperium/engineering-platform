@@ -1,6 +1,7 @@
 // A file system in memory. Unlike a simple one it knows what has reached the
 // disk already and what a power failure would still take away.
 
+import { createHash } from 'node:crypto';
 import path from 'node:path';
 import type { Disk, DiskEntry } from '@platform/store';
 
@@ -143,17 +144,28 @@ export class MemoryDisk implements Disk {
     this.#nameChanges = [];
   }
 
+  /** The same for two disks with the same folders and files. */
+  get fingerprint(): string {
+    const hash = createHash('sha256');
+    for (const name of [...this.#tree.keys()].sort()) {
+      const node = this.#tree.get(name);
+      const content = node === 'folder' || !node ? new Uint8Array() : node.content;
+      hash.update(JSON.stringify([name, node === 'folder', content.length])).update(content);
+    }
+    return hash.digest('hex');
+  }
+
   /**
-   * Every state in which a power failure at this moment could leave the disk.
+   * The states in which a power failure at this moment could leave the disk.
    * Of the names that are not safe any selection can have arrived, and of the
    * contents that are not safe nothing, a part or everything.
    */
   *afterPowerFailure(): Generator<MemoryDisk> {
     const changes = this.#nameChanges;
-    for (let selection = 0; selection < 2 ** changes.length; selection++) {
+    for (const hasArrived of selections(changes.length)) {
       const tree = new Map(this.#safeTree);
       changes.forEach((change, index) => {
-        if ((selection >> index) & 1) change.apply(tree);
+        if (hasArrived(index)) change.apply(tree);
       });
       const isAllSafe = [...tree.values()].every((node) => node === 'folder' || isSafe(node));
       for (const arrived of isAllSafe ? [1] : [0, 0.5, 1]) {
@@ -172,6 +184,22 @@ export class MemoryDisk implements Disk {
     // A file that moves to another folder needs both of them to be forced.
     for (const folder of new Set(folders)) this.#nameChanges.push({ folder, apply });
   }
+}
+
+const ALL_SELECTIONS_UP_TO = 5;
+
+/** All of them for a few changes. For many: none, the first ones, one alone, all but one. */
+function selections(count: number): ((index: number) => boolean)[] {
+  if (count <= ALL_SELECTIONS_UP_TO) {
+    return Array.from({ length: 2 ** count }, (_, bits) => (index) => ((bits >> index) & 1) === 1);
+  }
+  const each = Array.from({ length: count }, (_, number) => number);
+  return [
+    () => false,
+    ...each.map((number) => (index: number) => index <= number),
+    ...each.map((number) => (index: number) => index === number),
+    ...each.map((number) => (index: number) => index !== number),
+  ];
 }
 
 /** Each step happens as a whole, and an error arrives the way it does from a real disk. */

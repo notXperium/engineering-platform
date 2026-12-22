@@ -48,13 +48,16 @@ export function systemCode(error: unknown): string | undefined {
 /** With all the folders above it. Their names survive a power failure. */
 export async function makeFolders(disk: Disk, folder: string): Promise<void> {
   const above = path.dirname(folder);
+  let isNew: boolean;
   try {
-    if (await disk.makeFolder(folder)) await disk.syncFolder(above);
+    isNew = await disk.makeFolder(folder);
   } catch (error) {
-    if (systemCode(error) !== 'ENOENT') throw error;
+    // At the top there is nothing above: the drive is missing.
+    if (systemCode(error) !== 'ENOENT' || above === folder) throw error;
     await makeFolders(disk, above);
-    await makeFolders(disk, folder);
+    isNew = await disk.makeFolder(folder);
   }
+  if (isNew) await disk.syncFolder(above);
 }
 
 /** A single file that is either old or new, also after a power failure. */

@@ -6,7 +6,9 @@
   "exports": {
     ".": "./src/index.ts",
     "./store-contract": "./src/store-contract.ts",
-    "./systems": "./src/systems.ts"
+    "./systems": "./src/systems.ts",
+    "./temporary-folder": "./src/temporary-folder.ts",
+    "./measure-store": "./src/measure-store.ts"
   },
   "dependencies": {
     "@platform/core": "workspace:*",

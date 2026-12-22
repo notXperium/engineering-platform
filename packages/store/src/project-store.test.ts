@@ -1,21 +1,13 @@
-import { mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import path from 'node:path';
 import { referenceSchema } from '@platform/testing';
 import { describeStoreContract } from '@platform/testing/store-contract';
-import { afterEach } from 'vitest';
-import { nodeDisk } from './node-disk.ts';
+import { temporaryFolders } from '@platform/testing/temporary-folder';
 import { createProjectStore, currentFormat } from './index.ts';
+import { nodeDisk } from './node-disk.ts';
 
-const folders: string[] = [];
-afterEach(async () => {
-  for (const folder of folders.splice(0))
-    await rm(folder, { recursive: true, force: true, maxRetries: 5 });
-});
+const newFolder = temporaryFolders();
 
 describeStoreContract('on the disk', async () => {
-  const folder = await mkdtemp(path.join(await realpath(tmpdir()), 'store-'));
-  folders.push(folder);
+  const folder = await newFolder();
   return {
     folder,
     disk: nodeDisk,

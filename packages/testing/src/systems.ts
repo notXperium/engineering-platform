@@ -6,7 +6,7 @@ import { describe } from 'vitest';
  * package, with the line of the run that shows it.
  */
 export function describeOn(
-  systems: readonly NodeJS.Platform[],
+  systems: readonly (typeof process.platform)[],
   name: string,
   tests: () => void,
 ): void {

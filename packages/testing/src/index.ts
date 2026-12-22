@@ -27,3 +27,4 @@ export {
   memoryFolder,
   type MemoryStoreOptions,
 } from './memory-store.ts';
+export { sampleFormat, sampleMigration } from './sample-migration.ts';

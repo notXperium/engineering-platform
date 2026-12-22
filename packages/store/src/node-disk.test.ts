@@ -1,0 +1,67 @@
+import { readdirSync, readFileSync } from 'node:fs';
+import path from 'node:path';
+import { temporaryFolders } from '@platform/testing/temporary-folder';
+import { describe, expect, it } from 'vitest';
+import { makeFolders } from './disk.ts';
+import { nodeDisk } from './node-disk.ts';
+
+const newFolder = temporaryFolders();
+
+it('is the only part of the store that reaches the file system', () => {
+  const sources = readdirSync(import.meta.dirname).filter(
+    (name) => name.endsWith('.ts') && !name.endsWith('.test.ts'),
+  );
+  expect(sources).toContain('node-disk.ts');
+  const reaching = sources.filter((name) =>
+    /from 'node:fs/.test(readFileSync(path.join(import.meta.dirname, name), 'utf8')),
+  );
+  // "processes.ts" reads the table of processes on Linux, never a file of a project.
+  expect(reaching).toEqual(['node-disk.ts', 'processes.ts']);
+});
+
+describe('the disk of this computer', () => {
+  it('forces files and folders to the disk without complaint', async () => {
+    const folder = await newFolder();
+    const file = path.join(folder, 'a file');
+    await nodeDisk.write(file, Buffer.from('x'));
+    await nodeDisk.syncFile(file);
+    await nodeDisk.syncFolder(folder);
+    await expect(nodeDisk.syncFile(path.join(folder, 'none'))).rejects.toThrow('ENOENT');
+    await expect(nodeDisk.syncFolder(path.join(folder, 'none'))).rejects.toThrow('ENOENT');
+  });
+
+  it('gives nothing for what is not there', async () => {
+    const folder = path.join(await newFolder(), 'none');
+    const file = path.join(folder, 'none');
+    expect(await nodeDisk.read(file)).toBeUndefined();
+    expect(await nodeDisk.stamp(file)).toBeUndefined();
+    expect(await nodeDisk.list(folder)).toEqual([]);
+    await nodeDisk.remove(file);
+  });
+
+  it('puts a file in the place of another one', async () => {
+    const folder = await newFolder();
+    const [from, to] = [path.join(folder, 'from'), path.join(folder, 'to')];
+    await nodeDisk.write(from, Buffer.from('new'));
+    await nodeDisk.write(to, Buffer.from('old'));
+    const before = await nodeDisk.stamp(to);
+    await nodeDisk.rename(from, to);
+    expect(await nodeDisk.read(to)).toEqual(Buffer.from('new'));
+    expect(await nodeDisk.stamp(to)).not.toBe(before);
+    expect(await nodeDisk.list(folder)).toEqual([{ name: 'to', isFolder: false }]);
+  });
+
+  it('creates a file only if there is none', async () => {
+    const file = path.join(await newFolder(), 'file');
+    expect(await nodeDisk.create(file, Buffer.from('first'))).toBe(true);
+    expect(await nodeDisk.create(file, Buffer.from('second'))).toBe(false);
+    expect(await nodeDisk.read(file)).toEqual(Buffer.from('first'));
+  });
+
+  it('makes no folder below a file, and gives up', async () => {
+    const file = path.join(await newFolder(), 'file');
+    await nodeDisk.write(file, Buffer.from('x'));
+    await expect(makeFolders(nodeDisk, path.join(file, 'a', 'b'))).rejects.toThrow();
+    expect(await nodeDisk.read(file)).toEqual(Buffer.from('x'));
+  });
+});

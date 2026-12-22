@@ -1,0 +1,162 @@
+import path from 'node:path';
+import type { MigrationStep } from '@platform/core/engine';
+import { dataFilePath, type ProjectFiles } from '@platform/core/model';
+import type { ProjectStore } from '@platform/core/ports';
+import {
+  createFixedClock,
+  createMemoryStore,
+  fixedProcesses,
+  loadBrokenProject,
+  loadEdgeCases,
+  MemoryDisk,
+  memoryFolder,
+  sampleFormat,
+  sampleMigration,
+} from '@platform/testing';
+import { allFiles, problemOf, valueOf } from '@platform/testing/store-contract';
+import { beforeEach, describe, expect, it } from 'vitest';
+import type { ProjectFormat } from './index.ts';
+
+const notes = dataFilePath('notes');
+const requirements = dataFilePath('requirements');
+
+let disk: MemoryDisk;
+
+beforeEach(() => {
+  disk = new MemoryDisk();
+});
+
+function start(format?: ProjectFormat): ProjectStore {
+  const clock = createFixedClock('2027-01-05T09:00:00Z');
+  return createMemoryStore({
+    disk,
+    clock,
+    processes: fixedProcesses(1),
+    ...(format && { format }),
+  });
+}
+
+async function add(files: ProjectFiles): Promise<string> {
+  const store = start();
+  const handle = valueOf(await store.create({ files }));
+  await store.close(handle);
+  return handle.projectId;
+}
+
+describe('a project of an older format', () => {
+  it('is brought up to date when it is opened, after a backup', async () => {
+    const files = loadEdgeCases();
+    const id = await add(files);
+    const store = start(sampleFormat());
+    const [before] = await store.list();
+    expect(before).toMatchObject({ formatVersion: 1, objectCount: 18 });
+    expect(before).not.toHaveProperty('problem');
+
+    const opened = valueOf(await store.open(id));
+    expect(opened.files['project.json']).toContain('"formatVersion": 2');
+    expect(opened.files['data/memos.jsonl']).toBe(files[notes]);
+    expect(opened.files).not.toHaveProperty([notes]);
+    expect(opened.files[requirements]).toContain('"weight":');
+    expect(opened.graph.objects()).toHaveLength(18);
+
+    // On the disk stands what was given back, and the store knows it.
+    expect(valueOf(await store.checkForChanges(opened.handle))).toBe(false);
+    expect(valueOf(await store.reload(opened.handle)).files).toEqual(opened.files);
+    const [after] = await store.list();
+    expect(after?.formatVersion).toBe(2);
+    expect(after?.backups.map(({ reason }) => reason)).toEqual(['daily', 'migration']);
+
+    const copy = path.join(memoryFolder, 'backups', id, '2027-01-05T09-00-00Z-migration');
+    const latin1 = Object.entries(files).map(([name, text]) => [
+      name,
+      Buffer.from(text).toString('latin1'),
+    ]);
+    expect(await allFiles(disk, copy)).toEqual(Object.fromEntries(latin1));
+  });
+
+  it('goes back to the old format with the backup, and forward again', async () => {
+    const id = await add(loadEdgeCases());
+    const store = start(sampleFormat());
+    const opened = valueOf(await store.open(id));
+    await store.close(opened.handle);
+    valueOf(await store.restoreBackup(id, '2027-01-05T09-00-00Z-migration'));
+    expect((await store.list())[0]?.formatVersion).toBe(1);
+    expect(valueOf(await store.open(id)).files).toEqual(opened.files);
+  });
+
+  it('keeps damaged lines word for word', async () => {
+    const files = loadBrokenProject('line-not-json');
+    const id = await add(files);
+    const opened = valueOf(await start(sampleFormat()).open(id));
+    const text = Object.values(files).join('');
+    const reported = opened.graph.notes.setAside.map((line) => line.text);
+    expect(reported.length).toBeGreaterThan(0);
+    for (const line of reported) expect(text).toContain(line);
+  });
+
+  const failingStep: MigrationStep = {
+    from: 1,
+    migrate: () => {
+      throw new Error('broken');
+    },
+  };
+  const damagingStep: MigrationStep = {
+    from: 1,
+    migrate: (files) => ({ ...sampleMigration.migrate(files), 'schema.json': 'no JSON' }),
+  };
+
+  it.each([
+    ['a step fails', [failingStep], { code: 'failed-step', version: 1 }],
+    ['a step is missing', [], { code: 'missing-step', version: 1 }],
+    ['the result cannot be read', [damagingStep], { code: 'unreadable-file', file: 'schema.json' }],
+  ])('stays as it is if %s, and the backup is named', async (_, steps, cause) => {
+    const id = await add(loadEdgeCases());
+    const project = path.join(memoryFolder, 'projects');
+    const before = await allFiles(disk, project);
+    const store = start(sampleFormat(steps));
+    const backupId = '2027-01-05T09-00-00Z-migration';
+    expect(await store.open(id)).toMatchObject({
+      ok: false,
+      problem: {
+        code: 'migration-failed',
+        message: { key: 'error.store.migration-failed', params: { backup: backupId } },
+        cause,
+        backupId,
+      },
+    });
+    expect(await allFiles(disk, project)).toEqual(before);
+    expect((await store.list())[0]?.backups.map((backup) => backup.id)).toEqual([backupId]);
+    valueOf(await start().open(id));
+  });
+
+  it('is not touched if the backup fails', async () => {
+    const id = await add(loadEdgeCases());
+    const before = await allFiles(disk, memoryFolder);
+    // Somebody has put a file where the backups go.
+    await disk.write(path.join(memoryFolder, 'backups'), Buffer.from('x'));
+    expect(problemOf(await start(sampleFormat()).open(id))).toBe('disk-failed');
+    await disk.remove(path.join(memoryFolder, 'backups'));
+    expect(await allFiles(disk, memoryFolder)).toEqual(before);
+  });
+});
+
+describe('a project of a newer format', () => {
+  it('is neither opened nor changed, nor finished if a write was interrupted', async () => {
+    const id = await add(loadEdgeCases());
+    const opened = valueOf(await start(sampleFormat()).open(id));
+    expect(opened.files['project.json']).toContain('"formatVersion": 2');
+    const before = await allFiles(disk, memoryFolder);
+    // The lock above is still there; it is not even looked at.
+    const store = start();
+    expect(problemOf(await store.open(id))).toBe('newer-format');
+    const [entry] = await store.list();
+    expect(entry).toMatchObject({ id, formatVersion: 2, problem: { code: 'newer-format' } });
+    expect(await allFiles(disk, memoryFolder)).toEqual(before);
+
+    const root = path.join(memoryFolder, 'projects', 'grenzfalle-000000', '.platform');
+    await disk.write(path.join(root, 'data', 'notes.jsonl.next'), Buffer.from('x'));
+    const interrupted = await allFiles(disk, memoryFolder);
+    expect(problemOf(await store.open(id))).toBe('newer-format');
+    expect(await allFiles(disk, memoryFolder)).toEqual(interrupted);
+  });
+});
