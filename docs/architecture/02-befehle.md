@@ -252,10 +252,11 @@ type Event    = { v: 1; kind: 'event'; topic: string; payload: unknown };
 | `app.info` | – | Version der Anwendung, Formatversion, Protokollversion, Betriebssystem |
 | `app.saveDiagnostics` | `{ path, sessionId?, includeProject? }` | Schreibt die Diagnosedatei nach `04-code-aufbau.md`, Abschnitt 8, an den gewählten Ort: das Protokoll des Dienstes und die Versionen. Mit `includeProject` kommt der Ordner `.platform/` des offenen Projekts ohne `local/` dazu |
 | `projects.list` | – | Projekte auf diesem Rechner: Kennung, Name, Formatversion, ob es sich öffnen lässt (wenn nicht: der Grund), wann es hier zuletzt geöffnet wurde, die Zahl seiner Objekte, und je Projekt die vorhandenen Sicherungskopien (Kennung, Zeitpunkt, Anlass, Zahl der Objekte). Einzelheiten unter der Tabelle |
-| `projects.create` | `{ title, description?, modules?, viewTitle }` | `{ projectId }`. Legt Ordner, `project.json`, das Wurzelelement und eine erste Graph-Ansicht an. Den Titel der Ansicht (`viewTitle`) gibt die Oberfläche aus der Textsammlung mit; fehlt er, lehnt der Dienst mit `invalid-input` ab (`04-code-aufbau.md`, Abschnitt 7) |
+| `projects.create` | `{ title, description?, modules?, viewTitle, phases }` | `{ projectId }`. Legt Ordner, `project.json`, das Wurzelelement und eine erste Graph-Ansicht an. `phases` ist die Liste der Phasen mit `id` und `title` in ihrer Reihenfolge; die Oberfläche gibt die neun Phasen der Vorgabe mit ihren Namen aus der Textsammlung mit, wie `viewTitle` (ergänzt am 22.12.2026 nach AP6a). `modules` wie bei `project.setModules`. Den Titel der Ansicht (`viewTitle`) gibt die Oberfläche aus der Textsammlung mit; fehlt er, lehnt der Dienst mit `invalid-input` ab (`04-code-aufbau.md`, Abschnitt 7) |
 | `projects.restoreBackup` | `{ projectId, backupId }` | –. Spielt die genannte Sicherungskopie ein (`backupId` aus `projects.list`). Vorher legt er eine Kopie des jetzigen Stands an (`06-speicher.md`, Abschnitt 6). Fehler: `not-found`, wenn Projekt oder Sicherungskopie unbekannt sind; `conflict`, wenn das Projekt gerade geöffnet ist. Schlägt die Kopie des jetzigen Stands fehl, wird nichts eingespielt |
 | `projects.remove` | `{ projectId, deleteFiles? }` | –. Ohne `deleteFiles` verschwindet das Projekt nur aus der Liste; seine Dateien bleiben (`06-speicher.md`, Abschnitt 1). Mit `deleteFiles` kommt der Projektordner in den Papierkorb des Betriebssystems, über eine Schnittstelle, die `apps/desktop` dem Dienst bereitstellt. Fehler: `not-found`, wenn das Projekt unbekannt ist; `conflict`, wenn es gerade geöffnet ist; `internal`, wenn der Papierkorb den Ordner nicht annimmt, dann bleibt alles, wie es war |
-| `projects.open` | `{ projectId }` | `{ sessionId, snapshot }` |
+| `projects.open` | `{ projectId }` | `{ sessionId, snapshot, backupProblem? }`. Ist das Projekt schon offen, gibt der Dienst dieselbe Sitzung noch einmal heraus. `backupProblem` (`{ code, message }`) nennt, dass die Tageskopie nicht gelang; das Projekt öffnet trotzdem (ergänzt am 22.12.2026 nach AP6a) |
+| `projects.reveal` | `{ projectId, file? }` | –. Zeigt den Ordner des Projekts im Dateiverwalter des Systems, mit `file` (Name einer Datendatei, etwa `elements.jsonl`) diese Datei darin. Über eine Schnittstelle, die `apps/desktop` dem Dienst bereitstellt, wie beim Papierkorb; der Pfad steht in keiner Nachricht. Für „Show in Finder“ in der Projektliste und an Befunden zu beschädigten Zeilen (`docs/design.md`, 7.7 und 15.4; ergänzt am 22.12.2026 nach AP6a) |
 | `projects.close` | `{ sessionId }` | – |
 | `session.snapshot` | `{ sessionId }` | `snapshot`. Der ganze Stand derselben Sitzung, ohne sie neu zu öffnen |
 | `session.execute` | `{ sessionId, command: { name, input }, baseRev? }` | `{ rev, result }` |
@@ -265,7 +266,9 @@ type Event    = { v: 1; kind: 'event'; topic: string; payload: unknown };
 | `session.findings` | `{ sessionId }` | Liste der Befunde |
 | `local.get`, `local.set` | `{ sessionId, key, value? }` | Einstellungen dieses Rechners für das Projekt |
 
-`snapshot` ist `{ rev, project, schema, objects, links }`: das ganze Modell und das wirksame Schema.
+`snapshot` ist `{ rev, project, schema, objects, links, undo, redo }`: das ganze Modell, das wirksame Schema und, in der Form aus `session.changed`, was sich zurücknehmen und wiederholen lässt (`undo` und `redo` ergänzt am 22.12.2026 nach AP6a: Holt die Oberfläche den ganzen Stand neu, kennt sie beides sonst erst beim nächsten Ereignis).
+
+**Festgelegte Formen** (ergänzt am 22.12.2026 nach AP6a; maßgeblich ist der Code in `packages/protocol`): Ein Aufruf ohne Eingabe oder ohne Ergebnis trägt `null`. `projects.list` liefert je Projekt `{ id, name, formatVersion?, problem?: { code, message }, lastOpened?, objectCount?, backups: [{ id, time, reason, objectCount }] }`. `session.execute` liefert als `result` `null`, wenn der Befehl kein Ergebnis hat. `session.preview` liefert `changes` mit vollem Stand vorher und nachher; werden die Befehle abgelehnt, ist `changes` leer und `issues` nennt die Gründe. `session.search` liefert eine Liste von `{ id, type, title, matches: [{ field, start, length }] }`, das Beste zuerst. `session.findings` liefert Befunde in der Form aus `03-module.md`. `local.get` liefert den Wert oder `null`; `local.set` verlangt `value`, `null` entfernt; `key` ist ein Name aus Buchstaben, Ziffern und Bindestrich, höchstens 64 Zeichen. In `session.changed` steht je Änderung `{ kind, id, after }`, beim Projekt `{ kind, after }`.
 
 **Angaben in `projects.list`** (ergänzt am 21.12.2026, weil die freigegebene Liste der Projekte sie zeigt: `docs/design.md`, Abschnitt 7.7 und 15.3):
 
@@ -282,7 +285,7 @@ type Event    = { v: 1; kind: 'event'; topic: string; payload: unknown };
 | `session.saved` | `{ sessionId, rev }`: bis zu dieser Revision liegt alles auf der Platte |
 | `session.saveFailed` | `{ sessionId, error }` |
 | `session.findingsChanged` | `{ sessionId }` |
-| `session.reloaded` | `{ sessionId, snapshot }`: Dateien wurden von außen geändert, das Modell ist neu geladen |
+| `session.reloaded` | `{ sessionId, snapshot, skipped? }`: Dateien wurden von außen geändert, das Modell ist neu geladen. `skipped` nennt mit `[{ label }]` die noch nicht gespeicherten Schritte, die sich nicht übernehmen ließen (`06-speicher.md`, Abschnitt 5; ergänzt am 22.12.2026 nach AP6a). Undo und Redo im `snapshot` sind danach leer |
 
 ### Regeln
 
@@ -292,6 +295,8 @@ type Event    = { v: 1; kind: 'event'; topic: string; payload: unknown };
 4. `baseRev` ist freiwillig. Ist es gesetzt und weicht es von der aktuellen Revision ab, lehnt der Dienst mit `conflict` ab. Das brauchen Befehle, deren Eingabe aus einem bestimmten Stand berechnet wurde, etwa wenn später ein zweites Fenster dasselbe Projekt zeigt.
 5. Der Dienst liefert nie fertige Sätze für den Bildschirm, nur `TextRef`. Die Texte liegen gesammelt in der Textsammlung der Oberfläche. Auch Texte, die gespeichert werden, erfindet der Dienst nicht; die Regel dazu steht in `04-code-aufbau.md`, Abschnitt 7.
 6. Die Protokollversion `v` steigt bei jeder unverträglichen Änderung. Oberfläche und Dienst stammen immer aus demselben Build und prüfen das beim Start.
+7. Der Dienst sendet die Ereignisse zu einem Aufruf, bevor er den Aufruf beantwortet. Kommt die Antwort an, ist die Kopie der Oberfläche schon nachgeführt (festgelegt am 22.12.2026 nach AP6a).
+8. Der Dienst beantwortet jede geprüfte Anfrage, auch nach einem Fehler in einem Befehl (dann mit `internal`). Eine Zeitgrenze für Aufrufe gibt es nicht; ein Aufruf endet sonst nur, wenn der Kanal schließt.
 
 ### Abfragen
 
