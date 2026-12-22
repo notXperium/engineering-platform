@@ -114,3 +114,67 @@ Auf dem Rechner der Sitzung, neben den Bau-Agenten: 16,7 / 16,8 / 16,8 und 16,7 
 - AltGr-Zeichen und zusammengesetzte Zeichen beim Losschreiben auf einer Zelle: nicht probiert.
 
 **Was ich außerhalb des Arbeitsverzeichnisses hinterlassen habe.** Im gemeinsamen Ordner `/tmp/claude-0/s/369326977726/scratchpad` habe ich anfangs `check.log`, `test.log`, `build.log`, `selftest.log`, `testapp.log` geschrieben und `table-*.png` und `tree-*.png` dorthin kopiert. Gab es dort schon Dateien dieser Namen, sind sie überschrieben; ich kann das nicht mehr feststellen. Alles Weitere liegt in `/tmp/claude-0/s/369326977726/scratchpad/pruef-ap09/` (Protokolle der Gegenproben, der Proben und der drei Aufträge des Laufs).
+
+---
+
+# Nachtrag zur Prüfung AP9: Nachprüfung der Runde 1
+
+Abgelegt von der leitenden Sitzung am 22.12.2026, im Wortlaut des Prüf-Agenten (insgesamt 465.089 Tokens). Entscheidung der Leitung: zusammenführen. N1 (Eingabe beim Schließen des Projekts oder Beenden) geht an AP7b; N3 (Vorschlag mit führender Null) und N4 (die Meldung nennt das Objekt) an AP8; N2 („5.000“ wird 5) bleibt, weil der Punkt nach dem Design Dezimalzeichen ist und die Anzeige nie Tausender mit Punkt schreibt; N5 und N6 sind vorgemerkt (`docs/STATUS.md`, „Was offen bleibt“).
+
+| | |
+| --- | --- |
+| Geprüfter Commit | `200321c` im Zweig `ap/v0.1a/09-tabellen` (Code zuletzt `a0fb6b3`) |
+| Verglichen mit | `stufe-v0.1a` bei `818046a`; Runde 1 gegen `1ff205b` |
+| Modell | Fable 5.2 (`claude-fable-5-2`) |
+| Arbeitsverzeichnis | `/home/user/engineering-platform/.claude/worktrees/agent-a282fef7f6459a26b`; am Ende sauber, nichts committet, nichts hochgeladen |
+
+## Urteil
+
+**Bestanden mit Auflagen.** Beide „muss“-Befunde sind behoben und getestet; es bleibt kein „muss“. Offen sind nur Punkte für die Leitung, vor allem N1: Schließt das Projekt oder das Programm, während jemand tippt, ist die Eingabe weiter weg.
+
+Selbst ausgeführt: die Tests zu Feldern, Tabellen und Texten (10 Dateien, 463 Tests), `pnpm app:build`, an der Anwendung `table-restart.test.ts`, `list-table.test.ts` und drei Tests aus `table.test.ts`; alles grün. Die vollen Läufe habe ich nicht wiederholt.
+
+## Je Befund
+
+| Nr. | Stand | Wie geprüft |
+| --- | --- | --- |
+| 1 | behoben | Im echten Fenster (Schaufenster): `⌘W`, `⌘3`, Klick ohne Pause, neue Zeile, Baum (Test des Bau-Agenten); eigene Proben: langer Text, Größe mit Einheit, schneller Klick auf Spaltenkopf und auf „Group“: alles gespeichert. `Esc` verwirft weiter, nichts wird doppelt gespeichert. Gegenprobe (Feld meldet sich beim Verschwinden nicht): acht Tests scheitern |
+| 1, abgelehnt beim Verschwinden | behoben | „5,000“ in „Qty“, dann `⌘W`: Meldung „Can’t change “Quantity”: enter 5000. A comma counts as a decimal point.“, nichts gespeichert. Ebenso, wenn erst der Dienst ablehnt, auch wenn die Antwort nach dem Schließen kommt. Stand der Grund schon an der Zelle, kommt keine zweite Meldung |
+| 2 | behoben | Gruppe „source: 1 hidden“, Suche nach Titel oder Kennung findet nichts, „contains“ und Sortierung zählen wie die Zelle. Eigene Probe über die ganze Seite, auch mit offener Spaltenwahl und offenem Filterformular: keine Kennung, kein Titel. Der Tooltip liest nur, was die Zelle zeigt. Gegenprobe (Namen wieder aus dem ganzen Modell): der neue Test scheitert |
+| 3 | behoben | „5,000“, „12,345“, „1,000,000“, „5,000 g“ abgelehnt; in der ganzen Zahl jedes Dezimalzeichen; „1,5“, „0,25“, „5,00“ bleiben. Gilt in Zelle und Filter (Test); die neue Zeile nimmt nur den Titel. Sätze: „Enter 5000 or 5.0. A comma counts as a decimal point.“, ganze Zahl „Enter 5000. …“; passen zu 17.1 und 8.3. Gegenprobe: fünf Tests scheitern |
+| 4 | behoben | „5 MW“, „5 MG“, „5 Mg“, „5 KG“ abgelehnt; „5 mw“ wird mW, „5 eur“ wird EUR. Der Test mit „1,5KG“ ist wie entschieden angepasst |
+| 6 | behoben, getestet | `field.ts`: unbekannter Datentyp wie „other“; `field.test.ts`, „a data type that nobody knows …“ |
+| 7 | behoben, reicht für 7.7 | siehe unten |
+| 8 | teilweise | Mac „nachher“ aus Lauf 51019548891 steht im Bericht. Die Werte des neuen Laufs fehlen dort (Bericht vor dem Lauf geschrieben); sie stehen unten |
+| 10 | behoben, getestet | Je Ansicht und Feld, solange das Projekt offen ist; „remembers closed groups …“ |
+| 11 | behoben, getestet | „2026-12-1“ ist der 1. Dezember; ein reines Datum bekommt „Enter a date like 2026-12-19.“ |
+| 12 | getestet | „means no object in the row of a group either“ |
+| 13 | behoben | Tooltip per Tastatur am Schaufenster gesehen; Farbe, Schrift, Innenrand, Rundung, Ebene gleich dem Tooltip unter dem Zeiger (gemessen). „Zuletzt benutzt“ steht jetzt unter „Für die Nachbarn“. Siehe N5 |
+| Text | behoben | `packages/texts/src/errors.ts`: „Enter a date like …“ |
+| Punkt 1 | erfüllt mit echtem Dienst | `table-restart.test.ts` startet die gebaute Anwendung zweimal mit demselben eigenen Datenordner; Köpfe, Breite 168, Reihenfolge, Marke, Gruppen und Zeilen gleich. Auf Linux, Mac und Windows gelaufen. Die zwei Zeilen aus `a0fb6b3` setzen nur eine feste Seitengröße: berichtigt, nicht gelockert |
+
+**`ListTable`** (`packages/ui/src/table/list-table.tsx`): braucht kein offenes Projekt und keine Sitzung. Sortieren am Kopf (dritter Klick: Ausgangsreihenfolge), Pfeiltasten, `Home`, `End`, `↵` und Doppelklick, Kontextmenü mit Zeiger und Tastatur, leerer Zustand, Aktionen nur unter dem Zeiger und in der gewählten Zeile; „Can’t open“ mit Grund und „Restore backup“ steht im Beispiel und im Bild `apps/desktop/dist/pictures/list-table-light.png`. Stilregeln und Maße sind dieselben: dieselben Klassen aus `table.css`, dazu `nextSort` und `compareSortValues`. Doppelt vorhanden sind das Gerüst aus Kopf und Zeilen und die Tastenlogik (256 Zeilen, einfacher als das Raster). Grenzen für AP7b: Die Auswahl hält der Baustein selbst (kein Vorwählen von außen), kein `Page Up`/`Page Down`, alle Zeilen werden gezeichnet. `ObjectTable` ist dafür nicht umgebaut.
+
+**Geänderte Tests und fremde Dateien.** Gegen den Stufen-Zweig: geschützte Dateien leer. In `packages/ui` außerhalb von `table/` und `fields/` nur `window/workspace.tsx`, `window/window.test.tsx`, `components/filter-chip.tsx` und die eine Zeile in `index.ts`. In den eigenen Tests sind vier Erwartungen geändert, alle wie entschieden: „1,5KG“, zwei Datumssätze, Datum mit Uhrzeit. Kein Test entfernt, sonst nichts gelockert. Zusätzlich berührt: `packages/texts/src/notices.ts` (`refused` wird jetzt herausgegeben, ein Wort) und neue Seiten unter `apps/desktop/e2e/showcase/pages/`.
+
+**Lauf 51038199662** (`200321c`, zweiter Versuch): alle drei Aufträge grün. Median / 95 % / längstes Bild in ms: Mac wheel 16,7 / 17,7 / 19,7, ends 16,7 / 17,7 / 20,2; Linux 16,7 / 16,8 / 16,8 und 16,7 / 16,7 / 16,8; Windows 15,6 / 15,7 / 15,7 und 15,6 / 15,7 / 31,2.
+
+## Neues (alles „sollte“, die Leitung entscheidet)
+
+| Nr. | Ort | Befund | Beleg |
+| --- | --- | --- | --- |
+| N1 | `packages/ui/src/fields/field-input.tsx` (Übernehmen beim Abbau), Rahmen | Wird das Projekt geschlossen, während eine Zelle bearbeitet wird, ist die Sitzung schon weg, wenn das Feld speichern will. Es erscheint „The project is no longer open. Open it again.“; dass die Eingabe fehlt, sagt die Meldung nicht. Beim Beenden des Programms gibt es gar keine Meldung (vom Bau-Agenten genannt, von mir nicht probiert). Gewicht: gering bis mittel. Betroffen ist das eine Feld, in dem gerade getippt wird; in der Tabelle kommt der Projektwechsel über den Reiter „Projects“, und der Wechsel des Reiters speichert schon. Für den Inspector und das Beenden bleibt es. Vorschlag: Wer Projekt oder Fenster schließt, nimmt zuerst dem Feld den Fokus und wartet auf laufende Befehle. Gehört zum Rahmen, nicht zur Tabelle | Probe in jsdom: Titel getippt, `app.closeProject()`: Meldung wie oben, nach dem Öffnen weiter „Mainboard“ |
+| N2 | `packages/ui/src/fields/value-text.ts`, `readNumber` | „5.000“ in Zahl und Größe wird 5 („5.000 g“ ergibt 5 g). Das folgt dem Design (Punkt ist Dezimalzeichen) und L-37 nennt es nicht; wer deutsche Tausender tippt, tappt in dieselbe Falle wie vorher mit dem Komma. In der ganzen Zahl wird es abgelehnt | Probe in der Zelle „Mass“ |
+| N3 | `packages/texts/src/tables.ts`, `thousands` | „0,500“ wird abgelehnt mit „Enter 0500 or 0.5.“; die führende Null im Vorschlag ist unschön | Probe in der Zelle |
+| N4 | `tables.ts`, `notChanged`, `notCreated` | Die Meldung beim Verschwinden nennt das Feld, nicht das Objekt (17.1, Regel 7: „Das betroffene Objekt wird genannt“) | Text oben |
+| N5 | `packages/ui/src/table/cursor-tooltip.tsx` | Sieht aus wie 8.11 und verschwindet bei Taste, Zeiger, Rollen. Zwei Abstriche: Er wartet nach jedem Schritt die volle Zeit (8.11: „sofort, wenn schon einer offen war“), und er wiederholt rund 15 Zeilen des Bausteins aus AP7a, weil der sich von außen nicht öffnen lässt. Sauberer wäre später eine Angabe „offen“ am Baustein selbst | Code gelesen, Bild und Maße am Schaufenster |
+| N6 | `view-bar.tsx`, Marke | Eine von außen geschriebene Ansicht mit „is“ auf einem Verweis zeigt in Marke und Formular die rohe Kennung (ULID) des Objekts, auch eines ausgeblendeten. Kein Kürzel, kein Titel; in der Oberfläche lässt sich das nicht anlegen | Probe mit einer solchen Ansicht |
+
+## Nicht geprüft
+
+- Das Beenden des ganzen Programms während des Tippens (N1): nur am Code beurteilt.
+- `session.reloaded`, während getippt wird: Bei gleichem Modell bleiben Feld und Text stehen (Probe). Den Fall, dass das bearbeitete Objekt dabei verschwindet, konnte ich nicht sicher nachstellen; `table-grid.tsx`, `save`, gibt dann ohne Meldung auf.
+- Formulare (Filter, Name der Ansicht) übernehmen beim Schließen nichts. Das habe ich nicht als Fehler gewertet: Sie haben „Cancel“ und eine eigene Schaltfläche.
+- Mac und Windows nur über das Protokoll des Laufs. `pnpm check`, `pnpm test` und `pnpm test:app` als Ganzes nicht wiederholt.
+
+Protokolle und Bilder meiner Proben: `/tmp/claude-0/s/369326977726/scratchpad/pruef-ap09/` (Dateien `r1-*`, `zz-*.png`).
