@@ -182,21 +182,21 @@ it('copies the key of one object, and says so', async () => {
   expect(copyKey).toHaveBeenCalledExactlyOnceWith('EL-005');
 });
 
-it('has no key to copy that the main process would not take', async () => {
+// A key like these can only come from a file that was changed by hand.
+it.each([
+  [32, 'Copy key'],
+  [33, '(Copy key)'],
+])('offers a key of %i characters only if the main process takes it', async (length, entry) => {
   const { app } = await start();
-  // A key like this can only come from a file that was changed by hand.
-  const id = withKey(app, 'EL-005');
-  const { graph } = session(app).store.getState();
-  const object = graph.object(id);
-  const visible = session(app).store.getState().visible;
-  const changed = graph.with({
-    putObjects: object ? [{ ...object, key: `EL-${'9'.repeat(40)}` }] : [],
-  });
+  const key = 'EL-'.padEnd(length, '9');
+  const { graph, visible } = session(app).store.getState();
+  const object = graph.object(withKey(app, 'EL-005'));
+  const changed = graph.with({ putObjects: object ? [{ ...object, key }] : [] });
   act(() => {
     session(app).store.setState({ graph: changed, visible: { ...visible, graph: changed } });
   });
-  await rightClick(screen.getByText(/^EL-99/));
-  expect(entries()).toContain('(Copy key)');
+  await rightClick(screen.getByText(key));
+  expect(entries()).toContain(entry);
 });
 
 it('has no key to copy for a note, and none for several objects', async () => {

@@ -5,6 +5,7 @@ export type { App, AppOptions, AppState, Area } from './state/app.ts';
 export {
   defaultAppearance,
   interfaceSizes,
+  LONGEST_KEY,
   themes,
   type Appearance,
   type Shell,
