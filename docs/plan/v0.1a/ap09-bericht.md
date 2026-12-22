@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/09-tabellen` |
-| Geprüfter Commit | @COMMIT@ |
+| Geprüfter Commit | `b603b5c` (danach nur noch dieser Bericht) |
 | Basis | `stufe-v0.1a` bei `f9a9306`; am 22.12.2026 `stufe-v0.1a` bei `49c5886` (Runde 2 von AP7a) hereingeholt |
 | Runde | 0 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
@@ -34,15 +34,46 @@ Die Dateien ohne Pfad liegen in `packages/ui/src`.
 
 ## 3. Prüfbefehle
 
-@CHECKS@
+Ausgeführt auf Commit `b603b5c`.
+
+    $ pnpm check
+    ok     types (test) (28.3 s)
+    ok     lint (66.2 s)      (alle acht Schritte ok)
+
+    $ pnpm test
+     Test Files  106 passed (106)
+          Tests  4036 passed (4036)
+       Duration  226.10s
+    passed: 52, failed: 0
+
+    $ pnpm app:build && pnpm app:self-test
+    SELF-TEST-OK electron=45.8.2 platform=linux arch=x64 picture=yes window="Search or run a command Ctrl+K"
+
+    $ pnpm test:app
+          Tests  69 passed (69)
+
+Lauf bei GitHub 51009605535 auf `edb081f`: Linux, Mac und Windows grün. Die Nummer des Laufs auf dem letzten Commit steht in der Abschlussmeldung.
+
+**Gegenproben** (Code verändert, Test scheitert, Code zurück): zweiter Versuch nach vergebener Kennung entfernt; Reihenfolge der Änderungen an der Ansicht entfernt; „Delete“ überall erlaubt; leere Felder nicht am Ende; Schutz für Textfelder in `reach.ts` entfernt. Für die Reihenfolge fehlte zuerst ein Test, der sie wirklich braucht; er ist ergänzt.
 
 ## 4. Bildzeiten beim Blättern
 
 Grenze: Median höchstens 20 ms, 95 % unter 50 ms. Gemessen im Fenster der gebauten Anwendung mit den Vorgabespalten der Elemente (sieben Spalten, mehr als 5.000 Zeilen), je 240 Bilder: „wheel“ bewegt acht Zeilen je Bild, „ends“ geht von oben bis ganz unten.
 
-@TIMES@
+| System | Weg | Median | 95 % | längstes Bild | Lauf |
+| --- | --- | --- | --- | --- | --- |
+| Linux (GitHub) | wheel | 16,7 ms | 16,8 ms | 33,3 ms | 51009605535 |
+| Linux (GitHub) | ends | 16,7 ms | 16,7 ms | 33,4 ms | 51009605535 |
+| Mac (GitHub, macos-15) | wheel | 16,7 ms | 18,3 ms | 34,3 ms | 51009605535 |
+| Mac (GitHub, macos-15) | ends | 16,7 ms | 17,9 ms | 32,2 ms | 51009605535 |
+| Windows (GitHub) | wheel | 15,6 ms | 15,7 ms | 31,3 ms | 51009605535 |
+| Windows (GitHub) | ends | 15,7 ms | 31,3 ms | 62,6 ms | 51009605535 |
+| Linux (Rechner der Sitzung, AP10 daneben) | wheel | 16,7 ms | 33,3 ms | 50,0 ms | auf `b603b5c` |
+| Linux (Rechner der Sitzung, AP10 daneben) | ends | 16,7 ms | 33,4 ms | 66,7 ms | auf `b603b5c` |
 
-Gezeichnet sind dabei höchstens 80 Zeilen; der Test prüft das und dass die sichtbare Fläche am Ende ganz gefüllt ist.
+Alle halten die Grenze.
+
+Gezeichnet sind dabei weniger als 80 Zeilen; der Test prüft das und dass die sichtbare Fläche am Ende ganz gefüllt ist.
 
 ## 5. Was gebaut wurde
 
@@ -53,7 +84,7 @@ Gezeichnet sind dabei höchstens 80 Zeilen; der Test prüft das und dass die sic
 | `packages/ui/src/components/filter-chip.tsx` | Filter-Marke 8.24 |
 | `packages/modules/*/src/ui/` | Inhalte der sechs Seiten und die Vorgabespalten (`tables`) |
 | `packages/texts/src/tables.ts` | Texte |
-| `apps/desktop/e2e/` | `table.test.ts`, `table-speed.test.ts`, 18 Bilder in `dist/pictures/` |
+| `apps/desktop/e2e/` | `table.test.ts`, `table-speed.test.ts`, 17 Bilder in `dist/pictures/` |
 
 **Eine Tabelle für einen neuen Typ** braucht zwei Dinge: die Spalten unter `tables` des Moduls und `<ObjectTable type="…" />` als Inhalt der Seite. `sort`, `create` (Befehl zum Anlegen) und `newAction` sind freiwillig.
 
