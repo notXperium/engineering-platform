@@ -2,7 +2,6 @@
 // finds; here is only which answer counts and what stands beside a hit.
 
 import {
-  propsOf,
   ROOT_TYPE,
   STRUCTURE_RELATION,
   titleOf,
@@ -12,7 +11,7 @@ import {
 import type { SearchHit } from '@platform/protocol';
 import { tableTexts } from '@platform/texts';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { fieldsOf } from '../fields/field.ts';
+import { fieldsOf, valueAt } from '../fields/field.ts';
 import { textOfValue } from '../fields/value-text.ts';
 import type { App } from '../state/app.ts';
 import { useApp } from '../state/context.ts';
@@ -76,13 +75,12 @@ export function hintOf(graph: GraphReader, object: ModelObject): string {
     return parent ? (titleOf(parent) ?? '') : tableTexts.notPlaced;
   }
   const fields = fieldsOf(graph, object.type);
-  const status = fields.find(({ path }) => path === 'status');
-  if (status && typeof object['status'] === 'string') {
-    return textOfValue(status, object['status'], graph);
-  }
-  const date = fields.find(({ path }) => path === 'props.date');
+  const status = fields.find(({ kind }) => kind === 'state');
+  if (status) return textOfValue(status, valueAt(object, status.path), graph);
+  // The schema says which types have a moment; no name of a module stands here.
+  const date = fields.find(({ kind }) => kind === 'datetime');
   // "2026-12-19 14:05": the day is enough here.
-  return date ? textOfValue(date, propsOf(object)['date'], graph).slice(0, 10) : '';
+  return date ? textOfValue(date, valueAt(object, date.path), graph).slice(0, 10) : '';
 }
 
 export interface Excerpt {

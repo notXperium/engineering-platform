@@ -58,4 +58,28 @@ describe('the inspector', () => {
       );
     expect(found).toEqual([]);
   });
+
+  it('reads no field of a module by its name', () => {
+    const fields = new Set(
+      [...referenceSchema.types, ...referenceSchema.relations].flatMap(({ props }) =>
+        Object.keys(props),
+      ),
+    );
+    const readsOf = (text: string) =>
+      [...text.matchAll(/propsOf\([^)]*\)(?:\.(\w+)|\['(\w+)'\])/g)].map(
+        ([, name, quoted]) => name ?? quoted ?? '',
+      );
+    // As it stood here once.
+    expect(readsOf("date: propsOf(other)['date']").filter((name) => fields.has(name))).toEqual([
+      'date',
+    ]);
+    const found = everything
+      .filter(([name]) => name.startsWith('./') || name.startsWith('../palette/'))
+      .flatMap(([name, text]) =>
+        readsOf(text)
+          .filter((field) => fields.has(field))
+          .map((field) => `${name}: ${field}`),
+      );
+    expect(found).toEqual([]);
+  });
 });

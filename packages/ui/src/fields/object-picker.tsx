@@ -23,7 +23,10 @@ export interface ObjectPickerProps {
    */
   readonly objects: readonly ModelObject[];
   readonly onPick: (id: Id) => void;
-  /** An entry above all others that means no object. */
+  /**
+   * An entry above all others that means no object. Then nothing is marked at
+   * first: Enter alone must not take anything away.
+   */
   readonly onClear?: () => void;
   /** What it hangs on: one element that takes a ref. */
   readonly children: ReactElement;
@@ -43,7 +46,12 @@ export function ObjectPicker({ children, open, onOpenChange, ...list }: ObjectPi
           collisionPadding={tokens['space.2']}
           aria-label={list.placeholder}
         >
-          <Candidates {...list} />
+          <Candidates
+            {...list}
+            onClose={() => {
+              onOpenChange(false);
+            }}
+          />
         </Popover.Content>
       </Popover.Portal>
     </Popover.Root>
@@ -67,13 +75,16 @@ function lastChosenFirst(session: Session, objects: readonly ModelObject[]) {
   return last.length === 0 ? objects : [...last, ...objects.filter((one) => !last.includes(one))];
 }
 
-type CandidatesProps = Omit<ObjectPickerProps, 'open' | 'onOpenChange' | 'children'>;
+interface CandidatesProps extends Omit<ObjectPickerProps, 'open' | 'onOpenChange' | 'children'> {
+  readonly onClose: () => void;
+}
 
-function Candidates({ placeholder, objects, onPick, onClear }: CandidatesProps) {
+function Candidates({ placeholder, objects, onPick, onClear, onClose }: CandidatesProps) {
   const session = useSession();
   const id = useId();
   const [search, setSearch] = useState('');
-  const [marked, setMarked] = useState(0);
+  const firstMarked = (text: string) => (onClear && text.trim() === '' ? undefined : 0);
+  const [marked, setMarked] = useState(() => firstMarked(''));
   const viewport = useRef<HTMLDivElement>(null);
   const wanted = search.trim().toLowerCase();
   const inOrder = wanted === '' ? lastChosenFirst(session, objects) : objects;
@@ -97,11 +108,15 @@ function Candidates({ placeholder, objects, onPick, onClear }: CandidatesProps) 
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       const step = event.key === 'ArrowDown' ? 1 : -1;
-      const next = (marked + step + entries.length) % Math.max(1, entries.length);
+      // From nowhere, the first one is next, or the last one.
+      const from = marked ?? (step === 1 ? -1 : 0);
+      const next = (from + step + entries.length) % Math.max(1, entries.length);
       setMarked(next);
       visible.scrollTo(next);
-    } else if (event.key === 'Enter') pick(marked);
-    else return;
+    } else if (event.key === 'Enter') {
+      if (marked === undefined) onClose();
+      else pick(marked);
+    } else return;
     event.preventDefault();
     event.stopPropagation();
   };
@@ -116,12 +131,14 @@ function Candidates({ placeholder, objects, onPick, onClear }: CandidatesProps) 
           aria-expanded="true"
           aria-label={componentTexts.search}
           aria-controls={id}
-          aria-activedescendant={entries.length > 0 ? `${id}-${String(marked)}` : undefined}
+          aria-activedescendant={
+            entries.length > 0 && marked !== undefined ? `${id}-${String(marked)}` : undefined
+          }
           placeholder={placeholder}
           value={search}
           onChange={(event) => {
             setSearch(event.target.value);
-            setMarked(0);
+            setMarked(firstMarked(event.target.value));
           }}
           onKeyDown={onKeyDown}
         />

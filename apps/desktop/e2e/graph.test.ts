@@ -540,7 +540,9 @@ describe('the keyboard', () => {
     await bench.page.getByRole('menuitem', { name: 'Part of' }).press('Enter');
     const field = bench.page.getByRole('combobox', { name: 'Search' });
     await field.waitFor();
-    if (name !== 'None') await field.fill(name);
+    // Nothing is marked where "None" is offered; the arrow goes to it.
+    if (name === 'None') await bench.press('ArrowDown');
+    else await field.fill(name);
     await bench.press('Enter');
   };
 
@@ -568,7 +570,12 @@ describe('the keyboard', () => {
     await bench.press('Meta+l');
     await bench.page.getByRole('menuitem', { name: 'Part of' }).press('Enter');
     expect(await bench.page.getByRole('option').first().innerText()).toBe('None');
-    await bench.press('Escape');
+    // Enter without a choice closes and changes nothing.
+    const { rev } = await bench.history();
+    await bench.press('Enter');
+    expect(await bench.page.locator('.picker').count()).toBe(0);
+    expect((await bench.history()).rev).toBe(rev);
+    expect(await bench.parentOf('EL-018')).toBe('EL-001');
     await bench.isOneStep('Move element', () => partOf('None'));
     expect(await bench.parentOf('EL-018')).toBeUndefined();
     expect(await bench.box('EL-018').locator('.g-node--unplaced').count()).toBe(1);

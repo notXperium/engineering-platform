@@ -89,7 +89,7 @@ const moduleUis: readonly ModuleUi[] = [
         title: { key: 'page.notes' },
         order: 1000,
         content: ({ object }) => (
-          <NotesSection object={object} relation="concerns" create={writeNote} />
+          <NotesSection object={object} relation="concerns" date="props.date" create={writeNote} />
         ),
       },
     ],
