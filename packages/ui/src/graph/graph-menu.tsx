@@ -9,7 +9,10 @@ import { useEditor } from './editor-context.ts';
 export function GraphMenu({ children }: { readonly children: ReactNode }) {
   const app = useApp();
   const editor = useEditor();
-  useObjectMenu(() => ['graph.collapse', 'graph.expand'].map((id) => actionItem(app, id)));
+  useObjectMenu(() => [
+    { ...actionItem(app, 'graph.collapse'), icon: 'collapse' },
+    { ...actionItem(app, 'graph.expand'), icon: 'expand' },
+  ]);
   return (
     <ObjectMenu
       isObject={(target) => {

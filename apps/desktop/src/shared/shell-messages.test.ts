@@ -11,6 +11,8 @@ describe('from the window', () => {
     { kind: 'menu', items: { 'edit.undo': { enabled: true, detail: 'Rename element' } } },
     { kind: 'menu', items: { 'view.review': { enabled: true, checked: false } } },
     { kind: 'run', task: 'about' },
+    { kind: 'copy-key', key: 'EL-007' },
+    { kind: 'copy-key', key: 'REQ-1024' },
   ])('takes %j', (message) => {
     expect(readFromWindow(message)).toEqual(message);
   });
@@ -32,6 +34,23 @@ describe('from the window', () => {
     { kind: 'menu', items: { 'edit.undo': { enabled: 'yes' } } },
     { kind: 'menu', items: { '../x': { enabled: true } } },
     { kind: 'run', task: 'openFile' },
+    // "Copy key" lets nothing through but one key in its fixed form.
+    { kind: 'copy-key' },
+    { kind: 'copy-key', key: 7 },
+    { kind: 'copy-key', key: '' },
+    { kind: 'copy-key', key: 'EL-07' },
+    { kind: 'copy-key', key: 'el-007' },
+    { kind: 'copy-key', key: 'EL007' },
+    { kind: 'copy-key', key: '-007' },
+    { kind: 'copy-key', key: 'E1-007' },
+    { kind: 'copy-key', key: ' EL-007' },
+    { kind: 'copy-key', key: 'EL-007\n' },
+    { kind: 'copy-key', key: 'EL-007 EL-008' },
+    { kind: 'copy-key', key: 'EL-007 Battery charger' },
+    { kind: 'copy-key', key: 'https://example.com/EL-007' },
+    { kind: 'copy-key', key: 'EL-٠٠٧' },
+    { kind: 'copy-key', key: ['EL-007'] },
+    { kind: 'copy-key', key: 'EL-007', text: 'more' },
   ])('takes nothing else: %j', (message) => {
     expect(readFromWindow(message)).toBeUndefined();
   });

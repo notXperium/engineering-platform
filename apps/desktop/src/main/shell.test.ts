@@ -11,10 +11,12 @@ type Receive = (event: { sender: unknown; senderFrame: unknown }, message: unkno
 
 const electron = vi.hoisted(() => ({
   listeners: new Map<string, unknown>(),
+  writeText: vi.fn(() => Promise.resolve()),
   nativeTheme: { themeSource: 'system', shouldUseDarkColors: false, on: () => undefined },
 }));
 vi.mock('electron', () => ({
   app: { getVersion: () => '1', setAboutPanelOptions: vi.fn(), quit: vi.fn() },
+  clipboard: { writeText: electron.writeText },
   ipcMain: { on: (name: string, listener: unknown) => electron.listeners.set(name, listener) },
   Menu: { setApplicationMenu: vi.fn(), buildFromTemplate: vi.fn() },
   nativeTheme: electron.nativeTheme,
@@ -52,6 +54,7 @@ function connect() {
 
 beforeEach(() => {
   electron.nativeTheme.themeSource = 'system';
+  electron.writeText.mockClear();
 });
 
 const message = { kind: 'appearance', appearance: { theme: 'dark', interfaceSize: 100 } };
@@ -81,6 +84,26 @@ it('does nothing for another window, whatever page it shows', () => {
   receive({ sender: other, senderFrame: { origin: own } }, { kind: 'ready' });
   expect(change).not.toHaveBeenCalled();
   expect(webContents.send).not.toHaveBeenCalled();
+});
+
+it('puts a key into the clipboard, for its own page only', () => {
+  const { receive, webContents, other } = connect();
+  const copy = { kind: 'copy-key', key: 'EL-007' };
+  receive({ sender: webContents, senderFrame: { origin: 'https://example.com' } }, copy);
+  receive({ sender: other, senderFrame: { origin: own } }, copy);
+  expect(electron.writeText).not.toHaveBeenCalled();
+  receive({ sender: webContents, senderFrame: { origin: own } }, copy);
+  expect(electron.writeText).toHaveBeenCalledExactlyOnceWith('EL-007');
+});
+
+it('puts nothing else into the clipboard', () => {
+  const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+  const { receive, webContents } = connect();
+  for (const key of ['Battery charger', 'EL-007 ', 'C:\\EL-007', undefined]) {
+    receive({ sender: webContents, senderFrame: { origin: own } }, { kind: 'copy-key', key });
+  }
+  expect(electron.writeText).not.toHaveBeenCalled();
+  log.mockRestore();
 });
 
 it('does nothing for something that is no message', () => {

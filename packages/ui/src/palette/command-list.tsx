@@ -36,7 +36,7 @@ export interface CommandListProps {
   readonly onEnter: (isMain: boolean) => void;
   /** A click on an entry. */
   readonly onPick: (id: string, isMain: boolean) => void;
-  /** In the place of the groups, if there are none. */
+  /** In the place of the groups and of the foot, if there are none. */
   readonly empty?: ReactNode;
   readonly foot: ReactNode;
 }
@@ -50,6 +50,7 @@ export function CommandList(props: CommandListProps) {
     viewport.current?.scrollTo({ top: 0 });
   }, [text]);
 
+  const isEmpty = groups.length === 0 && empty !== undefined;
   const onKeyDown = (event: KeyboardEvent) => {
     if (event.nativeEvent.isComposing) return;
     // The focus stays in the line for the input (docs/design.md, 8.18).
@@ -81,7 +82,7 @@ export function CommandList(props: CommandListProps) {
           onValueChange={onText}
         />
       </div>
-      {groups.length === 0 && empty !== undefined && <p className="palette__empty">{empty}</p>}
+      {isEmpty && <p className="palette__empty">{empty}</p>}
       <ScrollArea
         className="palette__list"
         viewportRef={viewport}
@@ -111,7 +112,7 @@ export function CommandList(props: CommandListProps) {
           ))}
         </Command.List>
       </ScrollArea>
-      <div className="palette__foot">{foot}</div>
+      {!isEmpty && <div className="palette__foot">{foot}</div>}
     </Command>
   );
 }

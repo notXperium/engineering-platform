@@ -50,7 +50,9 @@ it('sends only what the main process takes, with every value the window can choo
   }
   shell.reportMenu({ 'edit.undo': { enabled: true, detail: 'Move element' } });
   shell.run('fullScreen');
-  expect(sendToShell).toHaveBeenCalledTimes(17);
+  shell.copyKey('EL-007');
+  expect(sendToShell).toHaveBeenLastCalledWith({ kind: 'copy-key', key: 'EL-007' });
+  expect(sendToShell).toHaveBeenCalledTimes(18);
   for (const [message] of sendToShell.mock.calls) expect(readFromWindow(message)).toEqual(message);
 });
 

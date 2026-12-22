@@ -32,3 +32,4 @@ Vor dem Bau festgelegt: womit ich jeden Punkt belegen will.
 ## 10. Stand
 
 - 22.12., 14:00 Zweig angelegt, Bericht begonnen, Pflichtstellen gelesen. Als Nächstes: Probe mit `cmdk`, dann die Palette ohne Eingabe.
+- 14:24 Palette mit Suche (`cmdk` kommt ohne `<style>`-Block aus), Kontextmenü in Graph, Tabelle, Baum und Prüfleiste, „Copy key“, „New …“ von überall, „Derive requirement“, der Rest zu „Part of“; Tests in jsdom, am Schaufenster und am echten Dienst. Als Nächstes: Tabelle der Kürzel. „Link to“ außerhalb des Graphen wartet auf AP8.
