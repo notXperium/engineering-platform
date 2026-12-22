@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 22.12.2026, 02:33 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 22.12.2026, 02:37 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -129,6 +129,7 @@ Erledigt die Leitung in `docs/architecture/`, bevor das betroffene Arbeitspaket 
 | L-16 | 22.12. | AP5 darf den Wächter-Test `tools/checks/check.test.ts` ändern (geschützte Datei, Etikett `regeln` am Pull Request Nr. 6): Eine Probe überschrieb in der Kopie des Repositorys die echte Datei `packages/store/src/index.ts`. Erlaubt: die Probe an einen anderen Ort legen, eine zweite Probe an einen echten Export anpassen, und der Test überschreibt nie mehr eine vorhandene Datei, sondern scheitert mit klarer Meldung. Nichts wird gelockert. Der Prüf-Agent von AP5 liest diese Änderung gezielt | Rückfrage von AP5 am 22.12., 00:47 UTC. Dieselbe Falle traf schon AP2 (`reference-schema.ts`) | noch nicht; mit der Meldung zu AP5 |
 | L-17 | 22.12. | Zod bindet weiter nur `core` ein. `core/model` gibt den Baustein zum Beschreiben und Prüfen von Werten unter dem Namen `z` heraus; `protocol`, `extension-api` und die Module nutzen ihn darüber. Die Tabelle der Importgrenzen bleibt unverändert. Die Frage an den Nutzer dazu ist zurückgezogen | Der Plan verlangt „`protocol` importiert nur `core`“ (AP6, A3), und `CommandDef.input` in AP3 ist ein Schema von Zod, das auch Module erfüllen müssen. Eine Regeländerung ist dafür nicht nötig; die Leitung hatte das beim Stellen der Frage übersehen | ja, am 22.12. |
 | L-18 | 22.12. | `02-befehle.md` nach AP3 genauer gefasst: Form eines Befehls (`patchObject`, `patchLink`, `label` mit dem Stand davor, Ablehnen über `refuse`); kein Änderungssatz, wenn sich nichts ändert; kein Befehl legt ein unbekanntes Feld an; Undo eines Anlegens löscht nur Unverändertes; Undo und Redo lehnen jeden neuen Verweis ins Leere ab, alte Fehler einer Zeile nicht; ein abgelehntes Undo bleibt auf dem Stapel; eine gelöschte Kennung gilt für den Kern als frei. In v0.1a gibt es keinen Befehl, der ein fehlerhaftes Kürzel repariert; der Befund dafür bekommt einen eigenen Satz | Bericht und Prüfbericht von AP3. Alles Genauere, nichts widerspricht dem bisherigen Text; leicht umkehrbar | ja, am 22.12. mit der Meldung zu AP3 |
+| L-19 | 22.12. | Zwei Importregeln werden strenger (AP4 baut sie, Etikett `regeln`): Die Einstiege `model` und `ui` von `extension-api` binden aus `core` nur `core/model` ein; die Einstiege `model` und `ui` der Module, das Paket `ui` und der Code des Fensters binden von `extension-api` nie `engine` und nie `host` ein. Eingetragen in `04-code-aufbau.md`, Abschnitt 3 | Die Oberfläche lädt `core/engine` nie, auch nicht mittelbar. Die zweite Regel hat der Bau-Agent von AP4 vorgeschlagen (Rückfrage am 22.12., 02:37 UTC). Nur strenger, nichts gelockert | noch nicht; mit der Meldung zu AP4 |
 
 ## Fähigkeiten der Sitzung (Schritt 0)
 

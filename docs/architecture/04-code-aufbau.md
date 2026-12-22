@@ -103,7 +103,7 @@ Drei Stellen nennt die Tabelle nicht, obwohl der Aufbau sie braucht. Sie gelten 
 - Ausgelieferter Code bindet nur Pakete aus `dependencies` ein, keine aus `devDependencies` (Ausnahme: Electron und reine Typen). Nur so ist die Liste der Lizenzen aus dem Bau vollständig.
 - Quelldateien enden auf `.ts` oder `.tsx`. Andere Endungen (`.mts`, `.cts`, `.jsx`, in den Ordnern `src` auch `.js`, `.mjs`, `.cjs`) lassen `pnpm check` scheitern, weil die Verbote dort sonst nicht gälten.
 - Kein Test wird übersprungen: `pnpm check` verbietet die Schreibweisen dafür, und `pnpm test` und `pnpm test:app` scheitern zusätzlich, sobald ein Test nicht gelaufen ist.
-- Die Einstiege von `extension-api` richten sich nach der Seite, der sie dienen: `model` für die Modell-Seite der Module, `engine` für die Kern-Seite, `host` für den Dienst, `ui` für die Oberfläche. Ob die Einstiege `model` und `ui` nur `core/model` einbinden dürfen (damit die Oberfläche `core/engine` auch mittelbar nie lädt), wird mit AP4 entschieden.
+- Die Einstiege von `extension-api` richten sich nach der Seite, der sie dienen: `model` für die Modell-Seite der Module, `engine` für die Kern-Seite, `host` für den Dienst, `ui` für die Oberfläche. Damit die Oberfläche `core/engine` auch mittelbar nie lädt, gilt seit AP4 (22.12.2026): Die Einstiege `model` und `ui` von `extension-api` binden aus `core` nur `core/model` ein; und die Einstiege `model` und `ui` der Module, das Paket `ui` und der Code des Fensters binden von `extension-api` nur die Einstiege `model` und `ui` ein, nie `engine` und nie `host`.
 
 Nur `apps/desktop` importiert `electron`. Ein späterer Wechsel der Schale betrifft damit nur dieses Paket.
 
