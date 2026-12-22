@@ -1,12 +1,10 @@
 # Auftrag AP7b Projekte und Einstellungen
 
-**Entwurf vom 22.12.2026.** Die Basis und Abschnitt 5 werden ergänzt, sobald AP6b und AP9 zusammengeführt sind. Erst dann startet der Bau-Agent.
-
 | | |
 | --- | --- |
 | Stufe | v0.1a |
 | Zweig, den du anlegst | `ap/v0.1a/07b-projekte` |
-| Basis | Zweig `stufe-v0.1a`, mit den zusammengeführten AP7a, AP6b und AP9. Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
+| Basis | Zweig `stufe-v0.1a`, mit den zusammengeführten AP7a, AP6b und AP9 (Merge-Commit `a285819`). Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1a/ap07b-bericht.md` in deinem Zweig |
 | Runde | 0 (erster Auftrag) |
@@ -42,6 +40,7 @@ Enthalten: der Inhalt von AP7 im Plan, soweit er zu Teil b gehört. Im Einzelnen
 9. **Schließen oder Beenden, während das Schreiben scheitert** (15.3, Entscheidung Nr. 88 des Nutzers): die Rückfrage „Close without saving?“. Beim Schließen eines Projekts: Antwortet `projects.close` mit dem Fehler, erscheint sie; bei Ja folgt `projects.close` mit `discardUnsaved: true`. Beim Beenden der Anwendung: Der Hauptprozess bleibt offen und gibt dem Fenster Bescheid (`end-of-work.ts`, `onStay`; `ap06b-bericht.md`, Abschnitt 9); bei Ja schließt die Oberfläche mit `discardUnsaved` und beendet noch einmal. Gefragt wird vor dem Beenden, nicht danach.
 10. **`session.reloaded` mit Grund:** „This project was changed outside Platform“ nur bei `reason: 'outside'`; bei `'damaged-lines'` ein eigener Satz nach 17.1, der sagt, dass eine beschädigte Zeile wieder gilt und Rückgängig für frühere Schritte nicht mehr geht (im Bericht als abgeleitet nennen). Nach `session.reloaded` holt die Oberfläche die Befunde neu.
 11. **Aktionen des Menüs,** die zu Projekten gehören: „New project“, „Switch project“, „Project settings“, „Close project“, „Settings“, „Save diagnostics file“, „Restore backup“ am Befund zum ersetzten Wurzelelement.
+12. **Nichts Getipptes geht beim Schließen verloren** (Nachprüfung von AP9, N1): Wer ein Projekt schließt, wechselt oder die Anwendung beendet, während ein Feld bearbeitet wird, verliert die Eingabe bisher, weil die Sitzung schon weg ist, wenn das Feld speichern will. Vor dem Schließen und vor dem Beenden nimmt der Rahmen deshalb dem Feld den Fokus (die Felder übernehmen dann, `docs/design.md`, 8.3 und 11.3) und wartet auf laufende Befehle; erst danach folgt `projects.close`. Lehnt der Dienst die Eingabe ab, bleibt das Projekt offen und der Grund steht am Feld. Tests am Schaufenster (Tabelle) und, soweit es sich nachstellen lässt, an der gebauten Anwendung beim Beenden.
 
 Nicht enthalten: Inspector (AP8), Tabellen (AP9), Graph (AP10), Suche und Befehlspalette (AP11).
 
