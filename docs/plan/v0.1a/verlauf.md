@@ -114,3 +114,7 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 04:47 AP5: Eingangskontrolle bestanden (3.266 Tests; 185,6 s unter Last); der Commit nach der Nachprüfung eigens geprüft, bestanden; Architektur zum Speicher nachgetragen
 - 22.12. 04:47 AP5 zusammengeführt (`b3abc11`)
 - 22.12. 04:48 AP6b: Auftrag fertig, Bau-Agent startet
+- 22.12. 04:49 AP6b: Bau-Agent gestartet (`ab173f6a712c8a2f9`)
+- 22.12. 04:52 Stufen-Zweig mit AP5 geprüft (3.266 Tests, sauber); Messwerte und `ap05-leitung.md`; Verbrauch bei GitHub: 136 Läufe, 13,59 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 04:54 AP6b: zwei Rückfragen entschieden (L-28: `fflate` als Zugang aus `apps/desktop`; L-29: Schließen bei gescheitertem Schreiben); Pull Request Nr. 10 mit `voll`
+- 22.12. 05:09 AP6b: darf den Aufbau des Lizenz-Tests berichtigen (L-30); Etikett `regeln`
