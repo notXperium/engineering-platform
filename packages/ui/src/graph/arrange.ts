@@ -13,23 +13,28 @@ const CANVAS = 'canvas';
 /** Room for a junction and its name. */
 const JUNCTION: Size = { w: tokens['graph.edge.label-max-width'], h: 4 * GRID };
 
-/** ELK reads them from every box that has something inside, not only from the outermost one. */
-const spacing: Readonly<Record<string, string>> = {
+/**
+ * For every box that has something inside. Each is arranged on its own, from
+ * the inside to the outside: that is many times faster than all in one, and
+ * keeps the boxes compact.
+ */
+const options: Readonly<Record<string, string>> = {
+  'elk.algorithm': 'layered',
+  'elk.edgeRouting': 'ORTHOGONAL',
+  'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
+  'elk.aspectRatio': '1.6',
   'elk.spacing.nodeNode': String(3 * PADDING),
   'elk.layered.spacing.nodeNodeBetweenLayers': String(tokens['graph.edge.label-max-width']),
   'elk.layered.spacing.edgeNodeBetweenLayers': String(PADDING),
 };
-const options: Readonly<Record<string, string>> = {
-  ...spacing,
-  'elk.algorithm': 'layered',
-  'elk.hierarchyHandling': 'INCLUDE_CHILDREN',
-  'elk.direction': 'RIGHT',
-  'elk.edgeRouting': 'ORTHOGONAL',
-  'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
-  'elk.aspectRatio': '1.6',
-};
-const frameOptions = ({ w, h }: Partial<Size>): Readonly<Record<string, string>> => ({
-  ...spacing,
+const frameOptions = (
+  { w, h }: Partial<Size>,
+  depth: number,
+): Readonly<Record<string, string>> => ({
+  ...options,
+  // One level to the right, the next one down. All in one direction, a big
+  // project becomes a strip twelve times wider than high.
+  'elk.direction': depth % 2 === 0 ? 'RIGHT' : 'DOWN',
   'elk.padding': `[top=${String(FIRST.y)},left=${String(FIRST.x)},bottom=${String(PADDING)},right=${String(PADDING)}]`,
   ...((w !== undefined || h !== undefined) && {
     'elk.nodeSize.constraints': 'MINIMUM_SIZE',
@@ -40,12 +45,20 @@ const frameOptions = ({ w, h }: Partial<Size>): Readonly<Record<string, string>>
 const isArranged = ({ kind }: SceneBox): boolean =>
   kind === 'box' || kind === 'frame' || kind === 'collapsed' || kind === 'junction';
 
-/** What can be seen, for ELK: boxes inside of boxes, and the lines within each device. */
+/** What can be seen, for ELK: boxes inside of boxes, and which of them are connected. */
 export function graphForElk(
   { boxes, lines }: Structure,
   places: ReadonlyMap<string, Place>,
 ): ElkNode {
   const nodes = new Map<string, ElkNode>();
+  /** The box itself and all around it, from the inside to the outside. */
+  const chainOf = (id: string): readonly string[] => {
+    const chain: string[] = [];
+    for (let at: string | undefined = id; at !== undefined; at = boxes.get(at)?.parent) {
+      chain.push(at);
+    }
+    return chain;
+  };
   const canvas: ElkNode = { id: CANVAS, layoutOptions: options, children: [], edges: [] };
   for (const box of boxes.values()) {
     if (!isArranged(box)) continue;
@@ -53,7 +66,7 @@ export function graphForElk(
       box.kind === 'frame'
         ? {
             id: box.id,
-            layoutOptions: frameOptions(places.get(box.id) ?? {}),
+            layoutOptions: frameOptions(places.get(box.id) ?? {}, chainOf(box.id).length - 1),
             children: [],
             edges: [],
           }
@@ -62,22 +75,25 @@ export function graphForElk(
     ((box.parent === undefined ? canvas : nodes.get(box.parent))?.children ?? []).push(node);
   }
 
-  const around = (id: string): readonly string[] => {
-    const frames: string[] = [];
-    let parent = boxes.get(id)?.parent;
-    for (; parent !== undefined; parent = boxes.get(parent)?.parent) frames.push(parent);
-    return frames;
-  };
   const known = new Set<string>();
+  const turnedLast = new Map<string, boolean>();
   for (const { from, to } of lines) {
-    const pair = `${from} ${to}`;
-    if (!nodes.has(from) || !nodes.has(to) || known.has(pair)) continue;
-    known.add(pair);
-    const frames = new Set(around(to));
+    const [chain, other] = [chainOf(from), chainOf(to)];
+    // The two boxes side by side that the line leads from and to.
+    const home = chain.find((id) => other.includes(id));
+    const source = chain[home === undefined ? -1 : chain.indexOf(home) - 1];
+    const target = other[home === undefined ? -1 : other.indexOf(home) - 1];
     // Lines between two boxes on the canvas would only pull these around.
-    const home = around(from).find((frame) => frames.has(frame));
-    const edge: ElkExtendedEdge = { id: `line ${pair}`, sources: [from], targets: [to] };
-    if (home !== undefined) nodes.get(home)?.edges?.push(edge);
+    if (home === undefined || source === undefined || target === undefined) continue;
+    const pair = source < target ? `${source} ${target}` : `${target} ${source}`;
+    if (!nodes.has(source) || !nodes.has(target) || known.has(pair)) continue;
+    known.add(pair);
+    // A junction belongs between its ends: every other line leads out of it.
+    const isTurned = boxes.get(source)?.kind === 'junction' && turnedLast.get(source) !== true;
+    turnedLast.set(source, isTurned);
+    const [first, second] = isTurned ? [target, source] : [source, target];
+    const edge: ElkExtendedEdge = { id: `line ${pair}`, sources: [first], targets: [second] };
+    nodes.get(home)?.edges?.push(edge);
   }
   return canvas;
 }

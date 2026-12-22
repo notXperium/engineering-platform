@@ -54,16 +54,27 @@ function useLineLook(id: string): string {
 }
 
 const Single = memo(function Single({ id, data, selected }: EdgeProps<SingleEdge>) {
-  const look = useLineLook(id);
+  const state = useLineLook(id);
   if (!data) return null;
   const { line, route } = data;
+  const style = line.style ?? 'relation';
+  const look = `g-edge g-edge--${style}`;
+  const isWhole = style === 'data' || style === 'power';
+  const stretches = isWhole ? [{ path: route.path, at: 0 }] : route.stretches;
   return (
-    <g className={classes('g-line', selected && 'g-line--selected', look)}>
-      <path
-        className={`g-edge g-edge--${line.style ?? 'relation'}`}
-        d={route.path}
-        {...(line.hasArrow && { markerEnd: `url(#${selected ? ARROW_SELECTED : ARROW})` })}
-      />
+    <g className={classes('g-line', selected && 'g-line--selected', state)}>
+      {stretches.map(({ path, at }, index) => (
+        <path
+          key={index}
+          className={look}
+          d={path}
+          strokeDashoffset={at}
+          {...(line.hasArrow &&
+            index === stretches.length - 1 && {
+              markerEnd: `url(#${selected ? ARROW_SELECTED : ARROW})`,
+            })}
+        />
+      ))}
       <path className="g-edge-hit" d={route.path} />
     </g>
   );

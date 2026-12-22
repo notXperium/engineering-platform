@@ -7,9 +7,23 @@ import { centerOf, contains, GRID, type Point, type Rect } from './geometry.ts';
 import type { Placement } from './placement.ts';
 import type { Structure } from './structure.ts';
 
+/** One straight stretch of a route. */
+export interface Stretch {
+  readonly path: string;
+  /** How far from the beginning of the route it starts, for the rhythm of the dashes. */
+  readonly at: number;
+}
+
 export interface Route {
   /** As SVG writes it. */
   readonly path: string;
+  /**
+   * The same, stretch by stretch. A browser dashes a single straight line only
+   * where it is on the screen, but a line with corners from end to end, and once
+   * more for each tile of the picture. With 500 boxes, that took most of the time
+   * of a frame.
+   */
+  readonly stretches: readonly Stretch[];
   readonly middle: Point;
   /** What it was made from, to see whether it still fits. */
   readonly from: Rect;
@@ -71,13 +85,29 @@ export function routeBetween(
     offset: STUB + Math.floor(lane / 3) * LANE,
   });
   // Without a radius the library still writes a curve at each corner, of no length.
+  const straight = path.replaceAll(/Q[^LMQ]*/g, '');
   return {
-    path: path.replaceAll(/Q[^LMQ]*/g, ''),
+    path: straight,
+    stretches: stretchesOf(straight),
     middle: { x: Math.round(x), y: Math.round(y) },
     from,
     to,
     lane,
   };
+}
+
+function stretchesOf(path: string): readonly Stretch[] {
+  const numbers = (path.match(/-?[\d.]+/g) ?? []).map(Number);
+  const stretches: Stretch[] = [];
+  let length = 0;
+  for (let index = 2; index + 1 < numbers.length; index += 2) {
+    const [x = 0, y = 0, toX = 0, toY = 0] = numbers.slice(index - 2, index + 2);
+    if (x === toX && y === toY) continue;
+    const path = `M${String(x)},${String(y)}L${String(toX)},${String(toY)}`;
+    stretches.push({ path, at: length });
+    length += Math.abs(toX - x) + Math.abs(toY - y);
+  }
+  return stretches;
 }
 
 /**

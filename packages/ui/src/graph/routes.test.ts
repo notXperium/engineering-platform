@@ -82,4 +82,22 @@ describe('a line', () => {
     );
     expect(start).toEqual([100, 100]);
   });
+
+  it('is the same line, stretch by stretch, with the rhythm of its dashes', () => {
+    const { path, stretches } = routeBetween(box(0, 0), box(400, 300));
+    const points = corners(path).filter(
+      ([x, y], index, all) => index === 0 || x !== all[index - 1]?.[0] || y !== all[index - 1]?.[1],
+    );
+    expect(points.length).toBeGreaterThan(2);
+    expect(stretches.map((stretch) => corners(stretch.path))).toEqual(
+      points.slice(1).map((point, index) => [points[index], point]),
+    );
+    let length = 0;
+    for (const { path: part, at } of stretches) {
+      expect(at).toBe(length);
+      const [from, to] = corners(part);
+      length +=
+        Math.abs((to?.[0] ?? 0) - (from?.[0] ?? 0)) + Math.abs((to?.[1] ?? 0) - (from?.[1] ?? 0));
+    }
+  });
 });

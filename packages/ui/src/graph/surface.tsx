@@ -45,7 +45,7 @@ const FIT = { maxZoom: 1 };
 const NO_ATTRIBUTION = { hideAttribution: true };
 
 export function Surface({ label, viewport, onViewport }: SurfaceProps) {
-  const { editor, flow, hovered } = useDesk();
+  const { editor, flow } = useDesk();
   const nodes = useStore(flow, (state) => state.nodes);
   const edges = useStore(flow, (state) => state.edges);
   const isLocked = useEditorState(({ arrangement }) => arrangement?.kind === 'shown');
@@ -108,6 +108,7 @@ export function Surface({ label, viewport, onViewport }: SurfaceProps) {
   );
 
   const connecting = useConnecting(pointOf);
+  const handlers = useHandlers(canvas);
   const isOnCanvas = ({ target }: MouseEvent) =>
     target instanceof Element && target.classList.contains('react-flow__pane');
 
@@ -152,49 +153,8 @@ export function Surface({ label, viewport, onViewport }: SurfaceProps) {
         edgeTypes={edgeTypes}
         onNodesChange={onNodesChange}
         onEdgesChange={ignore}
-        onNodeClick={(event, { id, data }) => {
-          const { kind, object } = data.box;
-          if (!object) return;
-          const { selection } = editor.store.getState();
-          if (kind === 'open-end') editor.select([object.id]);
-          // The library leaves alone what it does not know: lines, and what is hidden.
-          else if (!event.shiftKey && !(selection.size === 1 && selection.has(id))) {
-            editor.select([id]);
-          }
-        }}
-        onNodeDoubleClick={(event, { data }) => {
-          const { object } = data.box;
-          const isTitle = event.target instanceof Element && event.target.closest('.g-title');
-          if (object && isTitle) editor.startNaming(object.id);
-        }}
-        onEdgeClick={(event, { data }) => {
-          if (!data) return;
-          const { line } = data;
-          if (line.kind === 'merged') editor.setOpenLine(line.id);
-          else if (event.shiftKey) editor.toggleSelected(line.stands);
-          else editor.select([line.stands]);
-        }}
-        onPaneClick={() => {
-          editor.select([]);
-          // From here on the keys mean the graph.
-          canvas.current?.focus({ preventScroll: true });
-        }}
+        {...handlers}
         onNodeDrag={onNodeDrag}
-        onNodeDragStop={() => {
-          leave(editor.drop());
-        }}
-        onNodeMouseEnter={(_event, { id }) => {
-          hovered.setState({ id });
-        }}
-        onNodeMouseLeave={() => {
-          hovered.setState({ id: undefined });
-        }}
-        onEdgeMouseEnter={(_event, { id }) => {
-          hovered.setState({ id });
-        }}
-        onEdgeMouseLeave={() => {
-          hovered.setState({ id: undefined });
-        }}
         {...connecting}
         connectionLineComponent={ConnectingLine}
         connectionMode={ConnectionMode.Loose}
@@ -261,6 +221,59 @@ function useFocusAfterwards(
   }, [canvas, nodes, edges]);
 }
 
+/**
+ * What the pointer does on boxes and lines. Always the same functions: with new
+ * ones, the library would draw every box and every line anew for each step of
+ * the pointer.
+ */
+function useHandlers(canvas: RefObject<HTMLElement | null>) {
+  const { editor, hovered } = useDesk();
+  return useMemo(() => {
+    const enter = (_event: MouseEvent, { id }: { readonly id: string }) => {
+      hovered.setState({ id });
+    };
+    const leaveIt = () => {
+      hovered.setState({ id: undefined });
+    };
+    return {
+      onNodeClick: (event: MouseEvent, { id, data }: FlowNode) => {
+        const { kind, object } = data.box;
+        if (!object) return;
+        const { selection } = editor.store.getState();
+        if (kind === 'open-end') editor.select([object.id]);
+        // The library leaves alone what it does not know: lines, and what is hidden.
+        else if (!event.shiftKey && !(selection.size === 1 && selection.has(id))) {
+          editor.select([id]);
+        }
+      },
+      onNodeDoubleClick: (event: MouseEvent, { data }: FlowNode) => {
+        const { object } = data.box;
+        const isTitle = event.target instanceof Element && event.target.closest('.g-title');
+        if (object && isTitle) editor.startNaming(object.id);
+      },
+      onEdgeClick: (event: MouseEvent, { data }: FlowEdge) => {
+        if (!data) return;
+        const { line } = data;
+        if (line.kind === 'merged') editor.setOpenLine(line.id);
+        else if (event.shiftKey) editor.toggleSelected(line.stands);
+        else editor.select([line.stands]);
+      },
+      onPaneClick: () => {
+        editor.select([]);
+        // From here on the keys mean the graph.
+        canvas.current?.focus({ preventScroll: true });
+      },
+      onNodeDragStop: () => {
+        leave(editor.drop());
+      },
+      onNodeMouseEnter: enter,
+      onNodeMouseLeave: leaveIt,
+      onEdgeMouseEnter: enter,
+      onEdgeMouseLeave: leaveIt,
+    };
+  }, [editor, hovered, canvas]);
+}
+
 /** Lines are selected by the editor, not by the library. */
 function ignore(): void {
   // Nothing to do.
@@ -272,37 +285,40 @@ function useConnecting(pointOf: (event: globalThis.MouseEvent) => Point) {
   const stop = useRef<() => void>(undefined);
   useEffect(() => () => stop.current?.(), []);
 
-  /** The line at this place on the screen, by its label or by itself. */
-  const lineAt = (x: number, y: number) => {
-    const there = document.elementsFromPoint(x, y);
-    const find = (selector: string, name: string) =>
-      there
-        .map((element) => element.closest<HTMLElement>(selector)?.dataset[name])
-        .find((id) => id !== undefined);
-    return find('[data-line]', 'line') ?? find('.react-flow__edge', 'id');
-  };
+  return useMemo(
+    () => ({
+      onConnectStart: (_event: unknown, { nodeId }: { readonly nodeId: string | null }) => {
+        if (nodeId === null) return;
+        const follow = (event: globalThis.MouseEvent) => {
+          editor.aim(nodeId, pointOf(event), lineAt(event.clientX, event.clientY));
+        };
+        window.addEventListener('pointermove', follow);
+        stop.current = () => {
+          window.removeEventListener('pointermove', follow);
+        };
+      },
+      onConnectEnd: (
+        event: globalThis.MouseEvent | TouchEvent,
+        { fromNode }: { readonly fromNode: { readonly id: string } | null },
+      ) => {
+        stop.current?.();
+        if (!fromNode || !('clientX' in event)) return;
+        const { clientX: x, clientY: y } = event;
+        leave(editor.connect(fromNode.id, pointOf(event), { x, y }, lineAt(x, y)));
+      },
+    }),
+    [editor, pointOf],
+  );
+}
 
-  return {
-    onConnectStart: (_event: unknown, { nodeId }: { readonly nodeId: string | null }) => {
-      if (nodeId === null) return;
-      const follow = (event: globalThis.MouseEvent) => {
-        editor.aim(nodeId, pointOf(event), lineAt(event.clientX, event.clientY));
-      };
-      window.addEventListener('pointermove', follow);
-      stop.current = () => {
-        window.removeEventListener('pointermove', follow);
-      };
-    },
-    onConnectEnd: (
-      event: globalThis.MouseEvent | TouchEvent,
-      { fromNode }: { readonly fromNode: { readonly id: string } | null },
-    ) => {
-      stop.current?.();
-      if (!fromNode || !('clientX' in event)) return;
-      const { clientX: x, clientY: y } = event;
-      leave(editor.connect(fromNode.id, pointOf(event), { x, y }, lineAt(x, y)));
-    },
-  };
+/** The line at this place on the screen, by its label or by itself. */
+function lineAt(x: number, y: number): string | undefined {
+  const there = document.elementsFromPoint(x, y);
+  const find = (selector: string, name: string) =>
+    there
+      .map((element) => element.closest<HTMLElement>(selector)?.dataset[name])
+      .find((id) => id !== undefined);
+  return find('[data-line]', 'line') ?? find('.react-flow__edge', 'id');
 }
 
 function ConnectingLine(props: ConnectionLineComponentProps<FlowNode>) {
