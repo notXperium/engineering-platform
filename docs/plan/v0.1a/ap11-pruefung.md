@@ -105,3 +105,49 @@ Weitere Antworten auf die Fragen der Leitung:
 - Tippen im großen Projekt am Bildschirm; nur die Zeiten des Dienstes.
 - „Cut", „Copy", „Paste", „About", „Exit" aus der Palette bis ins System; die echte Menüleiste des Mac.
 - Das Kontextmenü mit der Menü-Taste in Prüfleiste und Inspector habe ich nur gelesen, nicht gedrückt.
+
+---
+
+# Nachtrag zur Prüfung AP11: Nachprüfung Runde 1
+
+Abgelegt von der leitenden Sitzung am 22.12.2026, im Wortlaut des Prüf-Agenten. Entscheidung der Leitung: Runde 2, klein (`ap11-auftrag.md`, „Korrektur, Runde 2“): der Rest am Grenztest, der Textschlüssel am Datentyp statt `props.metrics.basis`, ein Test für die zwei Werte `LONGEST_KEY`. `creates` steht seit 19:42 UTC in `03-module.md`, Abschnitt 3. Die Fundstelle spät in einem langen Titel kommt in „Was offen bleibt“.
+
+Geprüft: `bc0da28` im Zweig `ap/v0.1a/11-suche` (Code zuletzt `8c766a5`), gegen `c870206`. Modell: Fable 5.2 (`claude-fable-5-2`). Arbeitsverzeichnis `/home/user/engineering-platform/.claude/worktrees/agent-aecda269e5d813a71`, am Ende `git status` leer. Belege: `/tmp/claude-0/s/369326977726/scratchpad/pruef-ap11/` (Dateien `r1-*`).
+
+## Urteil
+
+**Nicht bestanden, wegen eines kleinen Rests an Befund 2.** Befund 1 und die Befunde 3 bis 9 sind behoben und durch Tests gesichert; der Produktcode ist in Ordnung. Offen ist nur der Grenztest: Meine Gegenprobe mit Typumwandlung und drei naheliegende Schreibweisen bleiben grün, obwohl der Auftrag verlangt, dass beide Gegenproben scheitern.
+
+## Je Befund
+
+| Nr. | Stand | Beleg |
+| --- | --- | --- |
+| 1 (muss) | **behoben** | `canBeMade` und die feste Zuordnung sind weg. `PageDef.creates?: { action?: string }` ist nur ergänzt und freiwillig; gesetzt an Elements, Functions (ohne `action`), Requirements, Notes. `newObjectsIn` (`packages/ui/src/actions/new-object.tsx:25-35`) liest Reihenfolge und Typ aus Navigation und Seiten, das Symbol folgt aus dem Typnamen. Am Fenster: New element, New function, New requirement, New note mit ihren Symbolen. Gegenproben: `creates` an Functions entfernt, dann scheitert `module-uis.test.ts`; `creates` in `ui` ignoriert, dann scheitern zwei Tests in `command-palette.test.tsx`. Keine neuen Importe über Grenzen |
+| 2 (muss) | **teilweise** | Der Namens-Test gilt jetzt für alle fünf Orte und ist dicht: `canBeMade` wieder eingebaut, die Zuordnung mit Schlüsseln ohne Anführungszeichen, `"requirement"` in `context-menu/`, `'function'` in `palette/search.ts` scheitern alle. Abgrenzung zur Schale sauber: ausgenommen ist nur, was genau eine Aktion der Schale ist (`isAppAction`), keine Liste. Der Feld-Test bemerkt meine Gegenprobe mit `const { date } = propsOf(other)`. **Grün bleiben:** meine zweite Gegenprobe `(other as unknown as { props: … }).props['date']`, dazu `graph.object(other.id)?.props['date']`, `other!.props['date']`, `[other][0]?.props['date']` und `const { props } = other; props['date']`. Grund: Zeile 134 von `packages/ui/src/inspector/boundaries.test.ts` verlangt einen Namen direkt vor `.props`; nach `)`, `]` oder `!` greift sie nicht, und zerlegtes `props` wird nicht verfolgt. Der Satz im Bericht, beide Gegenproben scheiterten, stimmt für meine Fassung nicht (mein Wortlaut stand nicht im Prüfbericht) |
+| 2, Ausnahme | eng, Einordnung halb richtig | Der Test verlangt genau die eine Stelle `./property-row.tsx: props.metrics.basis`; fällt sie weg oder kommt eine dazu, scheitert er. `basis` gehört zum Datentyp des Kerns (`01-datenschema.md`, 7.8). `metrics` aber ist ein Feld des Typs `element` aus dem Modul `architecture` (`packages/modules/architecture/src/model/schema.ts:32`); der Schlüssel steht so in `packages/texts/src/fields.ts:34` und `:109`. `ui` nennt dort also den Pfad eines Modul-Felds, um den Text eines Kern-Datentyps zu holen. Das stammt aus AP8. Sauber wäre ein Textschlüssel am Datentyp; mindestens sollte der Kommentar im Test das so sagen. „Sollte", Entscheidung der Leitung |
+| 3 | **behoben** | `LONGEST_KEY = 32` in `apps/desktop/src/shared/shell-messages.ts:30`; beide langen Formen abgewiesen, 32 geht, 33 nicht. Gegenproben: Grenze im Hauptprozess auf 33, dann scheitert `shell-messages.test.ts`; Grenze der Oberfläche auf 64, dann scheitert „has no key to copy that the main process would not take" |
+| 4 | **behoben** | Meine Probe (Titel 80 Zeichen, Fundstelle in der Beschreibung): Marke zu sehen, Titel gekürzt; Bild `r1-quirkw.png` und `apps/desktop/dist/pictures/palette-found-long.png` angesehen. Der bewusst gelassene Fall stimmt: Fundstelle spät im langen Titel (Probe „zzlate") liegt bei 540 bis 576, der Titel endet bei 481, nichts Hervorgehobenes zu sehen. Für v0.1a tragbar: 8.8 sagt selbst „der Titel wird gekürzt", die Suche in der Tabelle verhält sich gleich, und es braucht einen Titel über rund 55 Zeichen. Es ist aber dasselbe Bild für den Nutzer wie Befund 4 und gehört in „Was offen bleibt" oder die Prüfliste |
+| 5 | **behoben** | Probe mit elf Emoji am Fenster: `…😀😀…abcxyzzy`, kein Ersatzzeichen, Marke „xyzzy" richtig. Gegenprobe (wieder an fester Stelle geschnitten): `search.test.ts` scheitert |
+| 6 | **behoben** | Eigene Gegenprobe in `docs/design.md`, 14.4, im Arbeitsverzeichnis: `⌘J` zu `⌘U`, `Ctrl+W` zu `Ctrl+E`, `⌘Q` zu `⌘E`, `F2` zu `F3` bei „Zelle bearbeiten". Alle vier Zeilen scheitern, jede in der richtigen Fassung (Mac oder Windows); die unveränderte Zeile besteht. Verglichen wird in einer Richtung: Was in der Tabelle steht, muss gedrückt sein |
+| 8 (L-46) | **behoben** | „Delete" zuletzt nach Trennlinie, Einträge der Ansicht davor. `context-menu.test.ts` 19 von 19; Bild `context-menu-graph.png` angesehen. Gegenprobe (alte Reihenfolge): `object-menu.test.tsx` scheitert. S5 vergleicht weiter die gemeinsamen Einträge samt „Delete" |
+| 9 | **behoben** | Gegenprobe (`cmdk` in `command-palette.tsx` eingebunden): „is the only one who knows the library cmdk" scheitert |
+
+## Geänderte Tests, geschützte Dateien
+
+- Neun Testdateien geändert, keine gelöscht. Angepasst an L-46 (`object-menu.test.tsx`, `context-menu.test.ts`: Lage von „Delete") und an `creates` (die Probe-Seiten in `command-palette.test.tsx`). In `search.test.ts` ist eine eigene Erwartung aus Runde 0 geändert („…were exported" zu „…exported"); sie folgt der neuen Regel „höchstens 24 Stellen davor". Sonst nur ergänzt, nichts gelockert.
+- Geschützte Dateien gegen `3d466d0`: weiter nur die eine Zeile in `.github/workflows/checks.yml`, dazu `pnpm-lock.yaml` durch `cmdk`.
+
+## Neu
+
+1. **Sollte, klein:** `LONGEST_KEY` steht zweimal (`packages/ui/src/state/shell.ts:19` und `apps/desktop/src/shared/shell-messages.ts:30`), und kein Test bindet die Werte aneinander. Der Test der Oberfläche nimmt eine Kennung mit 43 Zeichen; läuft der Wert der Oberfläche auf 33 bis 42, merkt es niemand, und sie sagt „Key copied.", obwohl der Hauptprozess abweist.
+2. **Hinweis:** Bei sehr langem Suchtext (Probe: 87 Zeichen) und langem Titel schrumpft der Titel auf 12 Pixel, und das Ende der Marke ist abgeschnitten; der Anfang bleibt sichtbar. Der Test „always shows what was found…" deckt bis 35 Zeichen ab. Randfall, kein Befund.
+3. **Für die Leitung:** `creates` steht noch nicht in `docs/architecture/03-module.md`, Abschnitt 3; der Nachtrag zu `useObjectMenu` ist da.
+
+## Wie geprüft, und was nicht
+
+- Ausgeführt: 15 Testdateien der berührten Stellen (263 Tests, grün); `pnpm app:build`; an der gebauten Anwendung `palette` (14) und `context-menu` (19), grün; eigene Proben am Fenster (`r1-probe.log`, Bilder `r1-*.png`); 13 Gegenproben an einzelnen Testdateien, 11 Schreibweisen am Grenztest, 4 Tasten in 14.4. Keine Beschwerde zur Inhaltsrichtlinie bei den Proben.
+- Nicht ausgeführt, auf Anweisung: `pnpm check`, `pnpm test`, `pnpm app:self-test`, `pnpm test:app` als Ganzes. Von `shortcuts` liefen bei mir nur fünf Zeilen je Fassung. Mac und Windows nur über die Läufe; den Mac-Auftrag auf `bc0da28` habe ich nicht gesehen. Die Bilder `palette-found-long.png` und `context-menu-graph.png` angesehen, die übrigen neun dieser Runde nicht.
+
+## Was für Befund 2 noch fehlt
+
+In `packages/ui/src/inspector/boundaries.test.ts`: Der Zugriff `.props` und `['props']` wird auch nach `)`, `]` und `!` erkannt, und `const { props } = x` wird wie eine Variable aus `propsOf(…)` verfolgt. Dazu die fünf Schreibweisen oben als Proben in „is found as a field in".
