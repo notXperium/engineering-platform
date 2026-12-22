@@ -61,6 +61,15 @@ describe('a number (17.1)', () => {
   });
 
   it.each([
+    ['0,500', 0.5],
+    ['-0,250', -0.25],
+    ['00,125', 0.125],
+  ])('is read from %j: thousands never begin with a zero', (text, number) => {
+    expect(readText(any('number'), text)).toEqual({ ok: true, value: number });
+    expect(readText(any('integer'), text)).toMatchObject({ ok: false });
+  });
+
+  it.each([
     ['1,5', 1.5],
     ['0,25', 0.25],
     ['5,00', 5],

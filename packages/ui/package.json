@@ -17,6 +17,11 @@
   },
   "dependencies": {
     "@carbon/icons": "11.94.0",
+    "@codemirror/commands": "6.11.2",
+    "@codemirror/lang-markdown": "6.5.3",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/state": "6.7.6",
+    "@codemirror/view": "6.44.3",
     "@ibm/plex-mono": "2.5.0",
     "@ibm/plex-sans": "2.0.0",
     "@platform/core": "workspace:*",

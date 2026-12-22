@@ -984,7 +984,9 @@ describe('what was typed is not lost when its field goes away', () => {
     await user.keyboard('two');
     act(() => void app.actions.run('tab.close'));
     expect(
-      await screen.findByText('Can’t change “Quantity”: enter a whole number of 1 or more.'),
+      await screen.findByText(
+        'Can’t change “Quantity” of “Mainboard”: enter a whole number of 1 or more.',
+      ),
     ).toBeTruthy();
     // The same if only the service finds it out, also for a new object.
     act(() => {
@@ -995,9 +997,9 @@ describe('what was typed is not lost when its field goes away', () => {
     await user.keyboard('0');
     act(() => void app.actions.run('tab.close'));
     await waitFor(() => {
-      expect(screen.getAllByText(/^Can’t change “Quantity”: enter a whole/).length).toBeGreaterThan(
-        0,
-      );
+      expect(
+        screen.getAllByText(/^Can’t change “Quantity” of “Mainboard”: enter a whole/).length,
+      ).toBeGreaterThan(0);
     });
     act(() => {
       app.openPage('element');

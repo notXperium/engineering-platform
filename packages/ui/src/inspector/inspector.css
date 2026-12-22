@@ -1,1 +1,416 @@
-/* Styles of AP8. */
+/* The inspector (docs/design.md, section 11; muster/05-inspector.html). The panel
+   around it: "../window/panels.css". */
+.insp {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  min-height: 0;
+}
+.insp-body {
+  flex: 1 1 0;
+}
+
+/* Head (11.1) */
+.insp-head {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: var(--space-4) var(--space-2) var(--space-5) var(--space-5);
+}
+.insp-head__line {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.insp-head__line > .icon,
+.insp-head__count {
+  color: var(--color-text-muted);
+}
+.insp-head__more {
+  margin-left: auto;
+}
+.link-to {
+  display: inline-grid;
+}
+.insp-head__title {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-right: var(--space-3);
+}
+.insp-head__heading {
+  margin: 0;
+  font: var(--text-object-title);
+}
+/* The text stands in line with the icon; the surface below the pointer reaches further. */
+.insp-head__text,
+.insp-head__input {
+  display: block;
+  width: calc(100% + var(--space-3));
+  margin-left: calc(-1 * var(--space-3));
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-sm);
+  font: var(--text-object-title);
+  overflow-wrap: anywhere;
+}
+button.insp-head__text {
+  transition: background-color var(--motion-duration-fast);
+}
+button.insp-head__text:hover {
+  background: var(--color-state-hover);
+}
+.insp-head__text--empty {
+  color: var(--color-text-placeholder);
+}
+.insp-head__input {
+  background: var(--color-surface-content);
+  outline: var(--border-width-thick) solid var(--color-state-focus);
+  outline-offset: calc(-1 * var(--border-width-thin));
+}
+.insp-head__input--error {
+  outline-color: var(--color-tone-negative-border);
+}
+
+/* A field (11.3) */
+.prop {
+  display: grid;
+  grid-template-columns: var(--size-inspector-label-width) minmax(0, 1fr);
+  align-items: start;
+  column-gap: var(--space-3);
+  min-height: var(--size-row-md);
+  padding: 0 var(--space-4) 0 calc(var(--space-4) + var(--size-icon-md) + var(--space-3));
+}
+.prop__label {
+  overflow: hidden;
+  padding-top: calc((var(--size-row-md) - var(--text-label-line-height)) / 2);
+  color: var(--color-text-muted);
+  font: var(--text-label);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.prop__value {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  min-height: var(--size-control-sm);
+  margin: calc((var(--size-row-md) - var(--size-control-sm)) / 2) 0;
+  padding: 0 var(--space-3);
+  border: var(--border-width-thin) solid transparent;
+  border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
+  user-select: text;
+  transition: background-color var(--motion-duration-fast);
+}
+.prop__value > .icon,
+.prop__value > .icon-slot {
+  margin-left: auto;
+  color: var(--color-text-muted);
+}
+/* The icon lies over the end of the line, so that the value has all of the width. */
+.prop__value > .icon {
+  position: absolute;
+  top: calc((var(--size-control-sm) - var(--size-icon-md)) / 2 - var(--border-width-thin));
+  right: var(--space-2);
+  background: var(--color-state-hover);
+  visibility: hidden;
+}
+/* Here is room for all of a long value; only tables cut it (muster/05-inspector.html). */
+.prop__value > .shortened {
+  overflow: visible;
+  white-space: normal;
+}
+.prop__value--empty {
+  color: var(--color-text-placeholder);
+}
+.prop__value:hover {
+  background: var(--color-state-hover);
+}
+.prop__value:hover > .icon {
+  visibility: visible;
+}
+.prop__value--error,
+.prop__value--error:hover {
+  border-color: var(--color-tone-negative-border);
+  background: var(--color-surface-content);
+}
+.prop__value--readonly:hover,
+.prop__value--plain:hover {
+  background: none;
+}
+.prop__value--editing,
+.prop__value--editing:hover {
+  border-color: var(--color-state-focus);
+  background: var(--color-surface-content);
+  outline: var(--border-width-thick) solid var(--color-state-focus);
+  outline-offset: calc(-1 * var(--border-width-thin));
+}
+.prop__value--editing.prop__value--error {
+  border-color: var(--color-tone-negative-border);
+  outline: none;
+}
+.prop__value--editing.prop__value--error:focus-within {
+  outline: var(--border-width-thick) solid var(--color-tone-negative-border);
+}
+/* A choice fills the value; the edge is the one of the value. */
+.prop__value--editing:has(.field) {
+  padding: 0;
+}
+.prop__value--editing .form-row {
+  flex: 1 1 0;
+}
+.prop__value--editing .field,
+.prop__value--editing .field:hover {
+  height: auto;
+  min-height: calc(var(--size-control-sm) - 2 * var(--border-width-thin));
+  padding: 0 var(--space-3);
+  border: 0;
+  outline: none;
+  background: none;
+}
+.prop__value--editing .field--tags {
+  padding: var(--space-1) var(--space-3);
+}
+/* The unit reaches the edge of the field. */
+.prop__value--editing:has(.field-unit) {
+  padding-right: 0;
+}
+.prop__below {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 2;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+  padding: 0 var(--space-3) var(--space-3);
+}
+.prop__raw {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-tone-negative-bg);
+  color: var(--color-text-default);
+  font: var(--text-code);
+}
+/* A text over the whole width */
+.prop--block {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: var(--space-1);
+  padding-top: var(--space-2);
+  padding-bottom: var(--space-2);
+}
+.prop--block > .prop__label {
+  padding-top: 0;
+}
+.prop--block > .prop__value {
+  align-items: flex-start;
+  margin: 0 calc(-1 * var(--space-3));
+  padding: var(--space-2) var(--space-3);
+}
+.prop--block > .prop__value > .markdown {
+  flex: 1 1 0;
+}
+.prop--block > .prop__below {
+  padding: var(--space-1) 0 var(--space-2);
+}
+
+/* Links (11.5) */
+.link-group {
+  display: flex;
+  flex-direction: column;
+}
+.link-group__head,
+.link-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--size-row-md);
+  padding: 0 var(--space-2) 0 calc(var(--space-4) + var(--size-icon-md) + var(--space-3));
+  white-space: nowrap;
+}
+.link-group__head {
+  justify-content: space-between;
+  color: var(--color-text-muted);
+  font: var(--text-label);
+}
+.link-row {
+  position: relative;
+  min-width: 0;
+  transition: background-color var(--motion-duration-fast);
+}
+.link-row > .objref--link {
+  position: relative;
+  flex: 1 1 0;
+}
+.link-row--fields > .objref--link {
+  flex: 0 1 auto;
+}
+.link-row--none {
+  color: var(--color-text-muted);
+}
+.link-row:has(> .objref--link):hover {
+  background: var(--color-state-hover);
+}
+.link-row--open,
+.link-row--open:hover,
+.link-detail {
+  background: var(--color-state-selected-inactive);
+}
+.link-row__toggle {
+  position: absolute;
+  inset: 0;
+}
+.link-row__note {
+  flex: none;
+  color: var(--color-text-muted);
+  font: var(--text-small);
+  /* A click on it is one on the row. */
+  pointer-events: none;
+  position: relative;
+}
+.link-row__delete {
+  position: relative;
+  opacity: 0;
+}
+.link-row--fields > .link-row__delete {
+  margin-left: auto;
+}
+.link-row--fields > .link-row__note + .link-row__delete {
+  margin-left: 0;
+}
+.link-row--fields > .link-row__note {
+  margin-left: auto;
+}
+.link-row:hover > .link-row__delete,
+.link-row:focus-within > .link-row__delete {
+  opacity: 1;
+}
+.link-detail {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--space-2);
+}
+
+/* Notes (11.6) */
+.note-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  width: 100%;
+  min-width: 0;
+  padding: var(--space-2) var(--space-4) var(--space-2)
+    calc(var(--space-4) + var(--size-icon-md) + var(--space-3));
+  transition: background-color var(--motion-duration-fast);
+}
+.note-row:hover {
+  background: var(--color-state-hover);
+}
+.note-row > .shortened {
+  max-width: 100%;
+}
+.note-row__date {
+  color: var(--color-text-muted);
+  font: var(--text-small);
+}
+.note-new {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: var(--space-2) var(--space-4) 0
+    calc(var(--space-4) + var(--size-icon-md) + var(--space-3));
+}
+.note-new__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--space-4);
+}
+.editor {
+  padding: var(--space-3) var(--space-4);
+  border: var(--border-width-thin) solid var(--color-border-control);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-content);
+}
+.editor:focus-within {
+  border-color: var(--color-state-focus);
+  outline: var(--border-width-thick) solid var(--color-state-focus);
+  outline-offset: calc(-1 * var(--border-width-thin));
+}
+.editor--error,
+.editor--error:focus-within {
+  border-color: var(--color-tone-negative-border);
+  outline-color: var(--color-tone-negative-border);
+}
+
+/* Several objects (11.6) */
+.insp-actions {
+  display: flex;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-5);
+  border-top: var(--border-width-thin) solid var(--color-border-subtle);
+}
+
+/* Markdown as it is read (4.3, rule 8) */
+.markdown {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.markdown :is(p, h1, h2, h3, ul, ol, li, pre, blockquote, hr) {
+  margin: 0;
+}
+.markdown h1 {
+  font: var(--text-dialog-title);
+}
+.markdown h2,
+.markdown h3 {
+  font: var(--text-section-title);
+}
+.markdown h3 {
+  font-weight: var(--font-weight-medium);
+}
+.markdown :is(ul, ol) {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-left: var(--space-6);
+}
+.markdown a {
+  color: var(--color-text-link);
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+.markdown code {
+  padding: 0 var(--space-2);
+  border-radius: var(--radius-sm);
+  background: var(--color-tone-neutral-bg);
+  font: var(--text-code);
+}
+.markdown pre {
+  overflow-x: auto;
+  padding: var(--space-4);
+  border-radius: var(--radius-sm);
+  background: var(--color-tone-neutral-bg);
+  font: var(--text-code);
+}
+.markdown pre > code {
+  padding: 0;
+  background: none;
+}
+.markdown blockquote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding-left: var(--space-5);
+  border-left: var(--border-width-thick) solid var(--color-border-default);
+  color: var(--color-text-muted);
+}
+.markdown hr {
+  width: 100%;
+  border: 0;
+  border-top: var(--border-width-thin) solid var(--color-border-subtle);
+}

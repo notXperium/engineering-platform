@@ -2,6 +2,7 @@
 
 import type { ModuleUi } from '@platform/extension-api/ui';
 import { tables } from './notes-table.tsx';
+import { notesSection } from './notes-section.tsx';
 import { notesPage } from './notes-page.ts';
 
 export const kernelUi: ModuleUi = {
@@ -17,4 +18,5 @@ export const kernelUi: ModuleUi = {
   ],
   pages: [notesPage],
   tables,
+  inspector: [notesSection],
 };

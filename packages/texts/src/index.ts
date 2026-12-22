@@ -19,3 +19,4 @@ export {
 export { noticeTexts } from './notices.ts';
 export type { System } from './system.ts';
 export { columnTexts, newText, tableTexts, valueTexts } from './tables.ts';
+export { inspectorTexts, linkSearchText } from './inspector.ts';

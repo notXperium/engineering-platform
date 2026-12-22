@@ -7,12 +7,15 @@ export const commandTexts = {
   'command.project.rename': 'Rename project',
   'command.project.set-modules': 'Change modules',
   'command.object.create': ({ type }) => `Create ${typeInText(type)}`,
-  'command.object.update': ({ type }) => `Edit ${typeInText(type)}`,
+  /** `count`: a change of several objects at once, "Edit 3 elements". */
+  'command.object.update': ({ type, count = 1 }) =>
+    `Edit ${count === 1 ? typeInText(type) : countOf(type, count)}`,
   'command.object.rename': ({ type }) => `Rename ${typeInText(type)}`,
   'command.object.change-status': 'Change status',
   'command.object.delete': ({ type, count = 1 }) =>
     `Delete ${count === 1 ? typeInText(type) : countOf(type, count)}`,
-  'command.link.create': 'Create link',
+  'command.link.create': ({ count = 1 }) =>
+    count === 1 ? 'Create link' : `Create ${String(count)} links`,
   'command.link.update': 'Edit link',
   'command.link.delete': ({ count = 1 }) =>
     count === 1 ? 'Delete link' : `Delete ${String(count)} links`,

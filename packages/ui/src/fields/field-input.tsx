@@ -37,6 +37,8 @@ export type FieldEndedBy =
 
 export interface FieldInputProps {
   readonly field: Field;
+  /** How the object is called, for a message that comes when the field is no longer there. */
+  readonly objectName?: string | undefined;
   /** What stands in the object now. */
   readonly value: JsonValue | undefined;
   /** From `faultOf`: the input begins with what stands in the file. */
@@ -93,7 +95,7 @@ export function FieldInput(props: FieldInputProps) {
 
 /** The text that is typed, and what becomes of it. */
 function useTyping(props: FieldInputProps, unit?: string) {
-  const { field, value, fault, start, errorId, onProblem } = props;
+  const { field, objectName, value, fault, start, errorId, onProblem } = props;
   const { messages } = useApp();
   /** Given up or handed over: what stands in the field needs nobody any more. */
   const isSettled = useRef(false);
@@ -117,7 +119,7 @@ function useTyping(props: FieldInputProps, unit?: string) {
     if (!reading.ok) {
       // Without the field, there is no other place to say it.
       if (by === 'gone') {
-        const text = valueTexts.notChanged(field.name, reading.sentence);
+        const text = valueTexts.notChanged(field.name, reading.sentence, objectName);
         messages.toast({ kind: 'refusal', text });
       } else onProblem(reading.sentence);
       return;
