@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 22.12.2026, 00:25 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 22.12.2026, 00:27 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -26,7 +26,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 **Skizzen:** Du hast am 21.12.2026 entschieden: Du bekommst eine Skizze nur noch, wenn etwas Neues darin steht, das du noch nicht freigegeben hast (Entscheidung Nr. 87). Für Fenster, Projektliste und Inspector gibt es nichts Neues zu entscheiden; drei Kleinigkeiten hat die Sitzung festgelegt und dir genannt.
 
-**Wartet auf dich:** Die erste Testversion (noch leer) liegt bereit. Bitte einmal am Mac öffnen, wenn du magst auch am PC, und kurz Bescheid sagen. Das hält nichts auf.
+**Wartet auf dich:** (1) Die Testversion (noch leer, „Test version 3“) liegt bereit. Bitte einmal am Mac öffnen, wenn du magst auch am PC, und kurz Bescheid sagen. Das hält nichts auf. (2) Eine Frage zu einer Regel der Architektur: Darf der Teil, der die Nachrichten zwischen Fenster und Hintergrund beschreibt, dieselbe Prüf-Bibliothek benutzen wie der Fachkern? Empfehlung: ja. Die Antwort wird in ein paar Stunden gebraucht.
 
 **Geld bei GitHub im Dezember:** 0 US-Dollar. Das Repository ist öffentlich; dann kosten die automatischen Läufe nichts (deine Entscheidung Nr. 72). In einem privaten Repository hätten die bisherigen 46 Läufe 2,75 US-Dollar gekostet.
 
@@ -41,7 +41,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 1. AP3 „Kern: Befehle“ und AP5 „Speicher“ laufen zugleich (zwei Bau-Agenten, Opus, `xhigh`), beide auf der Basis des Stufen-Zweigs mit AP2. Aufträge: `ap03-auftrag.md`, `ap05-auftrag.md`. In dieser Welle gehören `packages/core/src/engine/**` AP3 und `packages/core/src/ports/**`, `packages/testing/**`, `packages/store/**` AP5. Sobald ein Zweig hochgeladen ist: Pull Request in `stufe-v0.1a` anlegen und die Benachrichtigung einschalten; AP5 bekommt gleich das Etikett `voll` (Speichertests auf allen drei Systemen), AP3 erst vor dem Zusammenführen. Meldet einer fertig: Eingangskontrolle, je ein neuer Prüf-Agent, Prüfbericht ablegen, Stichprobe, Korrektur, voller Lauf, zusammenführen. Die Pakete gehen einzeln durch den vollen Lauf und das Zusammenführen; das zweite holt vorher den Stufen-Zweig mit dem ersten in seinen Zweig (Konflikte löst sein Bau-Agent).
 2. Währenddessen: die Aufträge für AP4 (Kern-Seiten der Module) und AP6a (Protokoll) schreiben; sie starten nach AP3, AP6a braucht dazu die Antwort des Nutzers zu Zod in `protocol`.
 3. Die Hochrechnung der Dauer hat der Nutzer am 22.12. mit der Meldung zu AP2 bekommen: bei diesem Tempo rund 14 bis 17 Stunden reine Arbeitszeit für die übrigen elf Pakete; mit Pausen durch die Nutzungsgrenze eher zwei bis vier Tage. Grundlage: AP1 brauchte 2 Stunden 2 Minuten, AP2 1 Stunde 19 Minuten, jeweils vom Start bis zum Zusammenführen.
-4. Dem Nutzer vor dem Auftrag für AP6a die Frage zu Zod in `protocol` stellen (siehe „Offene Fragen“), als eigene Nachricht.
+4. Die Frage zu Zod in `protocol` ist dem Nutzer am 22.12. um 00:27 UTC gestellt (siehe „Offene Fragen“). Nach der Antwort: `04-code-aufbau.md`, Abschnitt 3, anpassen (bei A die Zeile `protocol` erweitern; die Regel in `.dependency-cruiser.mjs` ändert dann AP6a, mit Etikett `regeln` und einem Beispiel), Entscheidung in die Tabelle „Entscheidungen“ des Konzept-Dokuments eintragen.
 5. Skizzen: Es gilt Entscheidung Nr. 87. Die Skizzen 1 bis 3 liegen in `docs/skizzen/v0.1a/` und sind die Vorlage für AP7 und AP8. Beim Schreiben der Aufträge für AP9, AP10 und AP11 den Bildschirm gegen `docs/design.md` und die Musterseiten prüfen; nur wenn etwas fehlt, eine Skizze anfertigen lassen und dem Nutzer das Neue zeigen.
 
 **Vorgemerkt für spätere Aufträge (aus AP1):**
@@ -81,9 +81,12 @@ Seit dem 21.12.2026 gilt Entscheidung Nr. 87: Der Nutzer sieht eine Skizze nur n
 
 Offen seit 21.12., 21:54 UTC (hält kein Arbeitspaket auf): Der Nutzer öffnet die Testversion (seit 22:34 UTC ist es `testversion-3` mit den Dateien `Platform-0.1.0-test.3-mac-arm64.zip` und `Platform-0.1.0-test.3-win-x64.exe`; die Testversion 1 ist damit gelöscht, das wurde ihm um 22:31 UTC gesagt) am Mac und, wenn er mag, am PC, und sagt, ob es geklappt hat (`docs/testversionen.md`, Abschnitte 2, 3 und 5). Gesagt wurde ihm: Das Programm heißt in dieser Fassung noch „platform“ mit kleinem p; das Fenster zeigt nur den Namen und vier Zeilen mit Versionen.
 
-Vorgemerkt, zu stellen vor dem Auftrag für AP6a (Welle 4), als eigene Nachricht mit Möglichkeiten und Empfehlung, weil es die Importgrenzen erweitert (`docs/arbeitsweise/README.md`, Abschnitt 8.5):
+Offen seit 22.12., 00:27 UTC (hält noch nichts auf; gebraucht wird die Antwort, bevor AP6a seinen Auftrag bekommt, also nach dem Zusammenführen von AP3): Darf `protocol` die Prüf-Bibliothek Zod einbinden, die der Fachkern schon nutzen darf? Gefragt, weil es die Importgrenzen erweitert (`docs/arbeitsweise/README.md`, Abschnitt 8.5).
 
-- Darf `protocol` die Prüf-Bibliothek Zod einbinden, die der Fachkern schon nutzt? Möglichkeit A (Empfehlung): ja, eine Zeile der Tabelle wird erweitert; die Prüfregeln aller Nachrichten entstehen dann mit demselben Werkzeug wie im Kern. Möglichkeit B: nein, die Prüfungen werden von Hand geschrieben; mehr Code und mehr Stellen für Fehler.
+- Möglichkeit A (Empfehlung): ja. Eine Zeile der Tabelle in `04-code-aufbau.md`, Abschnitt 3, wird erweitert; die Prüfregeln aller Nachrichten entstehen mit demselben Werkzeug wie im Kern.
+- Möglichkeit B: nein. Die Prüfungen werden von Hand geschrieben; mehr Code und mehr Stellen für Fehler, an den Regeln ändert sich nichts.
+
+Kommt bis zum Start von AP6a keine Antwort: AP4 und alles andere laufen weiter, AP6a wartet; die Leitung erinnert einmal.
 
 Mit AP4 zu entscheiden (Leitung, macht die Regel strenger, nicht lockerer): Die Einstiege `model` und `ui` von `extension-api` dürfen nur `core/model` einbinden.
 
