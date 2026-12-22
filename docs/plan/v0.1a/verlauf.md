@@ -174,3 +174,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 11:22 AP9: Nachprüfung „bestanden mit Auflagen“ (kein „muss“; Prüf-Agent insgesamt 465.089 Tokens)
 - 22.12. 11:23 AP9 zusammengeführt (`a285819`); 9 von 14 Paketen fertig
 - 22.12. 11:24 AP8 und AP7b starten (zwei Bau-Agenten)
+- 22.12. 11:29 Stufen-Zweig mit AP9 geprüft (`a285819`: 4.515 Tests, 76 an der Anwendung, sauber); Verbrauch 222 Läufe, 34,60 US-Dollar zu Privatpreisen, berechnet 0
