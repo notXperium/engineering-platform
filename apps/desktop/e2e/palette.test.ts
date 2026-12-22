@@ -83,6 +83,13 @@ describe('looks like the pattern', () => {
     await both('palette');
     await type('batt');
     await expect.poll(() => palette().locator('.palette__group').count()).toBe(4);
+    // Where there is room, only what stands behind the found part is cut.
+    const cut = await palette()
+      .locator('.palette__title')
+      .evaluateAll((all) =>
+        all.filter((one) => one.scrollWidth > one.clientWidth).map((one) => one.textContent),
+      );
+    expect(cut).toEqual([]);
     expect(await palette().locator('.palette__foot').innerText()).toMatch(
       /^↵\s*open\s*⌘↵\s*show in graph$/,
     );
@@ -335,6 +342,37 @@ describe('the search', () => {
     await options().first().click({ button: 'right' });
     await bench.settled();
     expect(await menu.count()).toBe(0);
+  });
+
+  it('always shows what was found, however long the title is', async () => {
+    await open();
+    const long = 'A title with eighty characters that leaves no room for anything that comes after';
+    await bench.execute('object.update', {
+      id: await bench.idOf('EL-005'),
+      patch: {
+        title: long,
+        description: 'It stands behind some words: qwertz, and more after it.',
+      },
+    });
+    await openPalette();
+    for (const text of ['qwertz', 'behind some words: qwertz, and more']) {
+      await palette().getByRole('combobox').fill(text);
+      const match = palette().locator('.match');
+      await expect.poll(() => match.allInnerTexts()).toEqual([text]);
+      const isSeen = await match.evaluate((element) => {
+        const { left, right, top, bottom } = element.getBoundingClientRect();
+        const row = element.closest('[role="option"]');
+        return [left + 2, right - 2].every((x) => {
+          const there = document.elementFromPoint(x, (top + bottom) / 2);
+          return there !== null && row?.contains(there) === true && element.contains(there);
+        });
+      });
+      expect(isSeen).toBe(true);
+      // The title gives way, but it is still there.
+      const title = await bench.rect(marked().locator('.palette__title'));
+      expect(title.width).toBeGreaterThan(tokens['space.8']);
+    }
+    await bench.showcase.picture('palette-found-long');
   });
 
   it('closes with a click elsewhere, which then has the focus', async () => {

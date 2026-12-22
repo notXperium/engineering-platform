@@ -23,7 +23,7 @@ export function ownEntriesIn(app: App): StoreApi<readonly OwnEntries[]> {
 }
 
 /**
- * Adds a group below the entries that every object has, as long as the view is
+ * Adds a group between the entries that every object has and "Delete", as long as the view is
  * on the screen. It belongs to the menu of this view, not to those of the
  * inspector and the review.
  */

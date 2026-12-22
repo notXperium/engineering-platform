@@ -3,7 +3,7 @@
 // 2, S6). Real keys, sizes and pictures: apps/desktop/e2e/palette.test.ts.
 
 import { keyOf, titleOf } from '@platform/core/model';
-import type { ModuleUi } from '@platform/extension-api/ui';
+import type { ModuleUi, PageDef } from '@platform/extension-api/ui';
 import {
   createChannelPair,
   createStandInService,
@@ -33,12 +33,13 @@ function Area() {
     </div>
   );
 }
-const view = (id: string, key: string, type?: string) => ({
+const view = (id: string, key: string, type?: string, creates?: PageDef['creates']) => ({
   id,
   title: { key: `page.${key}` },
   icon: type === undefined ? 'view-graph' : 'view-table',
   shows: type === undefined ? ['element'] : [type],
   ...(type === undefined ? { content: Area } : { tableOf: type }),
+  ...(creates && { creates }),
 });
 const nav = (area: 'system' | 'engineering' | 'history', key: string, page: string, order = 1) => ({
   id: `nav-${page}`,
@@ -58,20 +59,22 @@ const moduleUis: readonly ModuleUi[] = [
     ],
     pages: [
       view('graph', 'system-graph'),
-      view('elements', 'elements', 'element'),
-      view('functions', 'functions', 'function'),
+      view('elements', 'elements', 'element', { action: 'object.new-element' }),
+      view('functions', 'functions', 'function', {}),
       view('interfaces', 'interfaces', 'interface'),
     ],
   },
   {
     id: 'requirements',
     navigation: [nav('engineering', 'requirements', 'requirements')],
-    pages: [view('requirements', 'requirements', 'requirement')],
+    pages: [
+      view('requirements', 'requirements', 'requirement', { action: 'object.new-requirement' }),
+    ],
   },
   {
     id: 'kernel',
     navigation: [nav('history', 'notes', 'notes')],
-    pages: [view('notes', 'notes', 'note')],
+    pages: [view('notes', 'notes', 'note', { action: 'object.new-note' })],
   },
 ];
 const moduleModels = referenceContributions.map((module) => ({

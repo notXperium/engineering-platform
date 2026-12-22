@@ -22,14 +22,14 @@ export interface ObjectMenuProps {
    * then, so the menu is always about the selection. Elsewhere no menu opens.
    */
   readonly isObject: (target: Element) => boolean;
-  /** "table": a view in which Enter edits. "panel": beside the views, as the review. */
-  readonly kind?: 'view' | 'table' | 'panel';
+  /** "page": an ordinary view. "table": one in which Enter edits. "panel": beside the views, as the review. */
+  readonly kind?: 'page' | 'table' | 'panel';
   /** Carries out what was picked, if something has to happen before. */
   readonly carryOut?: ((run: () => void) => void) | undefined;
   readonly children: ReactNode;
 }
 
-export function ObjectMenu({ isObject, kind = 'view', carryOut, children }: ObjectMenuProps) {
+export function ObjectMenu({ isObject, kind = 'page', carryOut, children }: ObjectMenuProps) {
   const app = useApp();
   const session = useSession();
   const selection = useSelection();
@@ -39,11 +39,14 @@ export function ObjectMenu({ isObject, kind = 'view', carryOut, children }: Obje
   const own = useStore(ownEntriesIn(app));
   const isView = kind !== 'panel';
   const more = isView ? own.map((entries) => entries(selection)) : [];
-  const items = [
+  const items: readonly MenuItem[] = [
     ...objectItems(app, session, selection, kind),
     ...more.flatMap((group): readonly MenuItem[] =>
       group.length > 0 ? [{ kind: 'separator' }, ...group] : [],
     ),
+    // What deletes is always the last one, after a line.
+    { kind: 'separator' },
+    { ...actionItem(app, 'object.delete'), icon: 'trash', danger: true },
   ];
   const place = useMenuPlace();
   const carried = (item: MenuItem): MenuItem =>
@@ -104,8 +107,6 @@ function objectItems(
     { kind: 'separator' },
     item('object.rename', 'edit'),
     item('object.copy-key', 'copy'),
-    { kind: 'separator' },
-    { ...actionItem(app, 'object.delete'), icon: 'trash', danger: true },
   ];
 }
 

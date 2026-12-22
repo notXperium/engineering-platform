@@ -26,6 +26,9 @@ const menuItem = z.strictObject({
   detail: z.string().exactOptional(),
 });
 
+/** Far more than any key has: nobody can lay a whole text into the clipboard with it. */
+const LONGEST_KEY = 32;
+
 const fromWindow = z.discriminatedUnion('kind', [
   /** The window listens now and wants to know the appearance. */
   z.strictObject({ kind: z.literal('ready') }),
@@ -40,7 +43,10 @@ const fromWindow = z.discriminatedUnion('kind', [
   /** "Copy key": exactly one key in its fixed form (01-datenschema.md, section 4). */
   z.strictObject({
     kind: z.literal('copy-key'),
-    key: z.string().refine((key) => parseKey(key) !== undefined),
+    key: z
+      .string()
+      .max(LONGEST_KEY)
+      .refine((key) => parseKey(key) !== undefined),
   }),
   /** The answer to "end": everything is handed over, or the user has been told why not. */
   z.strictObject({ kind: z.literal('end'), isReady: z.boolean() }),

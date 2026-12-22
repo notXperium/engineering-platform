@@ -5,7 +5,7 @@ import { useApp } from '../state/context.ts';
 import { actionItem } from '../window/app-menu-items.ts';
 import { useEditor } from './editor-context.ts';
 
-/** The context menu of a box or a line, with what only the graph can do below it. */
+/** The context menu of a box or a line, and in it what only the graph can do. */
 export function GraphMenu({ children }: { readonly children: ReactNode }) {
   const app = useApp();
   const editor = useEditor();

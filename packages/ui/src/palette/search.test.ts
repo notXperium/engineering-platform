@@ -58,9 +58,32 @@ describe('the part of a longer text', () => {
       'November',
     );
     expect(found).toBe('November');
-    expect(text).toBe('…were exported on a day in November');
+    expect(text).toBe('…exported on a day in November');
     const [long, place] = partOf(`${'x'.repeat(60)}here`, 'here');
     expect(place).toBe('here');
     expect(long).toBe(`…${'x'.repeat(24)}here`);
+  });
+
+  it('never begins inside of a character, and marks what was found', () => {
+    const family = '👩‍👩‍👧‍👦';
+    for (const before of [
+      '😀'.repeat(11),
+      family.repeat(5),
+      'e\u0301'.repeat(30),
+      `x${'😀'.repeat(13)}`,
+    ]) {
+      const [text, found] = partOf(`${before}abcxyzzy and more`, 'xyzzy');
+      expect(found).toBe('xyzzy');
+      expect(text.endsWith('abcxyzzy and more')).toBe(true);
+      const shown = text.slice(1, text.indexOf('abc'));
+      expect(text.startsWith('…')).toBe(true);
+      // Whole characters only: it is an end of what stood before.
+      const characters = (one: string) =>
+        [...new Intl.Segmenter('en', { granularity: 'grapheme' }).segment(one)].map(
+          ({ segment }) => segment,
+        );
+      expect(characters(before).slice(-characters(shown).length)).toEqual(characters(shown));
+      expect(characters(shown).length).toBeGreaterThan(0);
+    }
   });
 });

@@ -13,6 +13,8 @@ describe('from the window', () => {
     { kind: 'run', task: 'about' },
     { kind: 'copy-key', key: 'EL-007' },
     { kind: 'copy-key', key: 'REQ-1024' },
+    // The longest one: 32 characters
+    { kind: 'copy-key', key: `REQ-${'9'.repeat(28)}` },
     { kind: 'end', isReady: true },
     { kind: 'end', isReady: false },
   ])('takes %j', (message) => {
@@ -53,12 +55,20 @@ describe('from the window', () => {
     { kind: 'copy-key', key: 'EL-٠٠٧' },
     { kind: 'copy-key', key: ['EL-007'] },
     { kind: 'copy-key', key: 'EL-007', text: 'more' },
+    { kind: 'copy-key', key: `REQ-${'9'.repeat(29)}` },
     { kind: 'end' },
     { kind: 'end', isReady: 'yes' },
     { kind: 'end', isReady: true, project: 'Tangara' },
   ])('takes nothing else: %j', (message) => {
     expect(readFromWindow(message)).toBeUndefined();
   });
+});
+
+it.each([
+  ['a million digits', `EL-${'0'.repeat(1_000_000)}`],
+  ['a million letters', `${'A'.repeat(1_000_000)}-000`],
+])('takes no key with %s', (_what, key) => {
+  expect(readFromWindow({ kind: 'copy-key', key })).toBeUndefined();
 });
 
 describe('to the window', () => {

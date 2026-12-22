@@ -12,7 +12,7 @@ import {
 } from '@platform/texts';
 import type { AppActionId } from '../actions/app-actions.ts';
 import { appMenus, type MenuEntry, type SystemRole } from '../actions/app-menu.ts';
-import { newActionOf, startNewObject, tablePageOf } from '../actions/new-object.tsx';
+import { newObjectsIn, startNewObject } from '../actions/new-object.tsx';
 import { shortcutText } from '../actions/shortcuts.ts';
 import type { IconName } from '../icons/icon-table.ts';
 import { isIconName } from '../icons/icon.tsx';
@@ -40,9 +40,10 @@ export interface PaletteEntry {
 const RUN: IconName = 'enter';
 const icons: Readonly<Partial<Record<AppActionId, IconName>>> = {
   'app.settings': 'settings',
-  'object.new-element': 'element',
-  'object.new-requirement': 'requirement',
-  'object.new-note': 'note',
+  // While their module is hidden
+  'object.new-element': 'add',
+  'object.new-requirement': 'add',
+  'object.new-note': 'add',
   'project.new': 'add',
   'project.switch': 'projects',
   'project.settings': 'project-settings',
@@ -125,26 +126,29 @@ export function goToEntries(app: App, session: Session): readonly PaletteEntry[]
   });
 }
 
-/** An interface is made by connecting two elements, so it is not among them. */
-const canBeMade = ['element', 'function', 'requirement', 'note'] as const;
-
+/** What the modules offer, such as "New requirement". */
 export function createEntries(app: App, session: Session): readonly PaletteEntry[] {
-  return canBeMade
-    .filter((type) => tablePageOf(app, type) !== undefined)
-    .map((type) => {
-      const action = newActionOf(type);
-      if (action) return actionEntry(app, action, null);
-      const label = newText(type);
-      return {
-        id: `new:${type}`,
-        label,
-        searched: label.length,
-        icon: type,
-        run: () => {
-          startNewObject(app, session, type);
-        },
-      };
-    });
+  return newObjectsIn(app).map((what) => {
+    if (what.action) return actionEntry(app, what.action, null);
+    const label = newText(what.type);
+    return {
+      id: `new:${what.type}`,
+      label,
+      searched: label.length,
+      icon: iconOf(what.type),
+      run: () => {
+        startNewObject(app, session, what);
+      },
+    };
+  });
+}
+
+const iconOf = (type: string): IconName => (isIconName(type) ? type : 'add');
+
+/** "New …" bears the icon of what it makes, everything else its own. */
+function iconFor(app: App, id: AppActionId): IconName {
+  const what = newObjectsIn(app).find(({ action }) => action === id);
+  return what ? iconOf(what.type) : (icons[id] ?? RUN);
 }
 
 /** Every entry of the menu, "Undo" and "Redo" first. `focus` is where it was before. */
@@ -180,7 +184,7 @@ function actionEntry(
     id,
     label: inside(label),
     searched: inside(actionTexts[id]).length,
-    icon: icons[id] ?? RUN,
+    icon: iconFor(app, id),
     disabled: !enabled || !isWithinReach(app.actions, id, focus),
     ...(checked !== undefined && { checked }),
     ...(shortcut !== undefined && { shortcut: shortcutText(shortcut, app.system) }),

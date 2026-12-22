@@ -9,6 +9,7 @@ import { VIEW_TYPE } from '../graph/view-settings.ts';
 import type { App } from '../state/app.ts';
 import { useApp, useFrame, useGraph, useSelection, useSession } from '../state/context.ts';
 import type { Session } from '../state/session.ts';
+import { LONGEST_KEY } from '../state/shell.ts';
 
 export interface OpenOptions {
   /** They are on the screen already, so the view stays as it is. */
@@ -92,7 +93,7 @@ export function CopyKeyAction() {
   const object = first !== undefined && others.length === 0 ? graph.object(first) : undefined;
   const key = object && keyOf(object);
   // The main process takes nothing but a key in its fixed form.
-  const canCopy = key !== undefined && parseKey(key) !== undefined;
+  const canCopy = key !== undefined && key.length <= LONGEST_KEY && parseKey(key) !== undefined;
   useStandingAction('object.copy-key', {
     enabled: canCopy,
     run: () => {

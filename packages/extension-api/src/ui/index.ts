@@ -34,6 +34,15 @@ export interface PageDef extends Contribution {
   readonly shows?: readonly string[];
   /** The type whose table this is. "Open" goes there when nothing else shows the object. */
   readonly tableOf?: string;
+  /**
+   * On the page with the table of a type: its objects can be made from anywhere.
+   * "New ‹type›" then stands in the command palette, in the order of the pages;
+   * it opens this page with the cursor in a new row.
+   */
+  readonly creates?: {
+    /** The entry in the menu of the application that does the same: "object.new-note". */
+    readonly action?: string;
+  };
   /** Without it, the page opens with nothing on it. */
   readonly content?: ComponentType;
 }

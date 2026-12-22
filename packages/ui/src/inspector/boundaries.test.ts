@@ -1,7 +1,9 @@
-// What no import rule can say about the inspector (AP8, review of round 0).
+// What no import rule can say about the inspector (AP8, review of round 0), the
+// palette and the context menu (AP11, review of round 0).
 
 import { referenceContributions, referenceSchema } from '@platform/testing';
 import { describe, expect, it } from 'vitest';
+import { isAppAction } from '../actions/app-actions.ts';
 
 declare global {
   interface ImportMeta {
@@ -37,49 +39,202 @@ describe('the editor for Markdown', () => {
   });
 });
 
-describe('the inspector', () => {
-  // docs/architecture/04-code-aufbau.md, section 3: "ui" knows no single module.
-  it('names no module, none of its relations, rules, types and fields', () => {
-    const names = new Set([
-      ...referenceContributions.map(({ id }) => id),
-      ...referenceSchema.relations.map(({ id }) => id),
-      ...referenceSchema.types.map(({ id }) => id),
-      ...[...referenceSchema.types, ...referenceSchema.relations].flatMap(({ props }) =>
-        Object.keys(props).map((name) => `props.${name}`),
-      ),
-    ]);
-    const found = everything
-      .filter(([name]) => name.startsWith('./'))
-      .flatMap(([name, text]) =>
-        [...text.replaceAll(/\/\*[^]*?\*\/|\/\/.*/g, '').matchAll(/'([^'\n]*)'/g)]
-          .map(([, word = '']) => word)
-          .filter((word) => names.has(word) || names.has(word.split('.')[0] ?? ''))
-          .map((word) => `${name}: ${word}`),
-      );
-    expect(found).toEqual([]);
+/** Without comments. */
+const codeOf = (text: string) => text.replaceAll(/\/\*[^]*?\*\/|(?<!:)\/\/.*/g, '');
+
+/** Modules, their relations, types and rules, as they are called in the files. */
+const moduleNames = new Set([
+  ...referenceContributions.map(({ id }) => id),
+  ...referenceSchema.relations.map(({ id }) => id),
+  ...referenceSchema.types.map(({ id }) => id),
+]);
+const fieldNames = new Set(
+  [...referenceSchema.types, ...referenceSchema.relations].flatMap(({ props }) =>
+    Object.keys(props),
+  ),
+);
+
+/**
+ * Names of a module in quotes ("element", "element.create", "props.date") and as
+ * the keys of a table that says something for each of them (`element: 'cube'`).
+ * The identifiers of the actions belong to the window (`appActions`), also where
+ * one begins like a type: "view.navigation". `{ note: other }` names a variable.
+ */
+function namesIn(text: string): readonly string[] {
+  const code = codeOf(text);
+  const quoted = [...code.matchAll(/(['"`])((?:(?!\1)[^\n\\])*)\1/g)]
+    .map(([, , word = '']) => word)
+    .filter((word) => !isAppAction(word))
+    .filter(
+      (word) =>
+        moduleNames.has(word.split('.')[0] ?? '') ||
+        (word.startsWith('props.') && fieldNames.has(word.split('.')[1] ?? '')),
+    );
+  const keys = [...code.matchAll(/[{,]\s*(\w+):\s*(?:['"`[{(\d]|true\b|false\b|\w+ =>)/g)]
+    .map(([, name = '']) => name)
+    .filter((name) => moduleNames.has(name));
+  return [...quoted, ...keys];
+}
+
+/** To the end of what is open here: past the bracket that closes it. */
+function pastBracket(code: string, from: number): number {
+  let depth = 1;
+  let at = from;
+  for (; at < code.length && depth > 0; at++) {
+    if ('([{<'.includes(code.charAt(at))) depth++;
+    else if (')]}>'.includes(code.charAt(at)) && code.charAt(at - 1) !== '=') depth--;
+  }
+  return at;
+}
+
+/**
+ * The fields that are read by their name out of the properties of an object:
+ * `propsOf(x).date`, `['date']`, `const { date } = propsOf(x)`, the same behind a
+ * cast or a variable, and `x.props`. A path that comes from outside is none.
+ */
+function fieldsReadIn(text: string): readonly string[] {
+  const code = codeOf(text);
+  const found: string[] = [];
+  const variables = new Set<string>();
+  const follow = (start: number, end: number) => {
+    // Before it: `const { date: moment } = (`, or a variable that takes it on.
+    const before = code.slice(0, start);
+    const [, pattern, variable] =
+      /(?:const|let)\s+(?:\{([^{}]*)\}|(\w+))(?:\s*:[^=;]*)?\s*=\s*\(*$/.exec(before) ?? [];
+    if (pattern !== undefined) {
+      found.push(...pattern.split(',').map((one) => /[\w$]+/.exec(one)?.[0] ?? ''));
+    }
+    // Behind it: brackets, "!", a cast with the names in its type, then the name.
+    let at = end;
+    for (;;) {
+      const rest = code.slice(at);
+      const space = /^(?:\s|!(?!=)|\))+/.exec(rest)?.[0].length ?? 0;
+      const cast = /^\s*(?:as|satisfies)\s+/.exec(rest)?.[0].length;
+      if (cast !== undefined) {
+        let to = at + cast;
+        while (to < code.length && !/[;),=\n]/.test(code.charAt(to))) {
+          to = '([{<'.includes(code.charAt(to)) ? pastBracket(code, to + 1) : to + 1;
+        }
+        found.push(
+          ...[...code.slice(at + cast, to).matchAll(/(\w+)\??:/g)].map(([, name = '']) => name),
+        );
+        at = to;
+      } else if (space > 0) at += space;
+      else break;
+    }
+    const [, dotted, inBrackets] =
+      /^(?:\?\.|\.)?(?:(\w+)|\[\s*['"`](\w+)['"`]\s*\])/.exec(code.slice(at)) ?? [];
+    const name = /^[?.[]/.test(code.charAt(at)) ? (dotted ?? inBrackets) : undefined;
+    if (name !== undefined) found.push(name);
+    else if (variable !== undefined) variables.add(variable);
+  };
+  for (const { 0: call, index } of code.matchAll(/\bpropsOf\(/g)) {
+    follow(index, pastBracket(code, index + call.length));
+  }
+  for (const { 0: access, index } of code.matchAll(/\b\w+(?:\??\.props\b|(?:\?\.)?\['props'\])/g)) {
+    follow(index, index + access.length);
+  }
+  for (const variable of variables) {
+    for (const { index } of code.matchAll(new RegExp(`(?<![\\w.])${variable}\\b`, 'g'))) {
+      follow(index, index + variable.length);
+    }
+  }
+  return found.filter((name) => fieldNames.has(name));
+}
+
+describe('a name of a module', () => {
+  it.each([
+    [
+      "const canBeMade = ['element', 'function', 'note'] as const;",
+      ['element', 'function', 'note'],
+    ],
+    ["const actions = {\n  element: 'object.new-element',\n  note: 'x',\n};", ['element', 'note']],
+    ['const icons = { requirement: { icon: 1 } };', ['requirement']],
+    ['if (object.type === `interface`) return;', ['interface']],
+    ["execute('element.create', {})", ['element.create']],
+    ["valueAt(note, 'props.date')", ['props.date']],
+    ["relation === 'depends-on'", ['depends-on']],
+  ])('is found in %s', (code, names) => {
+    expect(namesIn(code)).toEqual(names);
   });
 
-  it('reads no field of a module by its name', () => {
-    const fields = new Set(
-      [...referenceSchema.types, ...referenceSchema.relations].flatMap(({ props }) =>
-        Object.keys(props),
-      ),
-    );
-    const readsOf = (text: string) =>
-      [...text.matchAll(/propsOf\([^)]*\)(?:\.(\w+)|\['(\w+)'\])/g)].map(
-        ([, name, quoted]) => name ?? quoted ?? '',
-      );
-    // As it stood here once.
-    expect(readsOf("date: propsOf(other)['date']").filter((name) => fields.has(name))).toEqual([
-      'date',
+  it.each([
+    "app.actions.state('view.navigation')",
+    "'object.new-requirement': 'add'",
+    'notes.map(({ other }) => ({ note: other, date }))',
+    '// "element" stands in a comment, and in /* note: 1 */',
+    "case 'action': return entry.kind;",
+  ])('is not seen in %s', (code) => {
+    expect(namesIn(code)).toEqual([]);
+  });
+
+  it.each([
+    "date: propsOf(other)['date']",
+    'propsOf(other).date',
+    'propsOf(graph.object(id))?.date',
+    'const { date } = propsOf(other);',
+    'const { other: x, date: moment = 1 } = propsOf(other);',
+    'const { date }: Props = propsOf(other);',
+    'const moment = (propsOf(other) as { readonly date?: string }).date;',
+    "const moment = (propsOf(other) as unknown as Note)['date'];",
+    'const { date } = propsOf(other) as { readonly date?: string };',
+    'const props = propsOf(other);\nreturn props.date;',
+    'const props = propsOf(other) as Note;\nconst { date } = props;',
+    "note.props['date']",
+    "(note['props'] as Note).date",
+  ])('is found as a field in %s', (code) => {
+    expect(new Set(fieldsReadIn(code))).toEqual(new Set(['date']));
+  });
+
+  it.each([
+    'valueAt(object, date.path)',
+    'propsOf(object)[name]',
+    'const { date } = props;',
+    'props.onDate(date); entry.kind',
+    'Object.keys(propsOf(object)).length; field.date',
+  ])('is not seen as a field in %s', (code) => {
+    expect(fieldsReadIn(code)).toEqual([]);
+  });
+});
+
+// docs/architecture/04-code-aufbau.md, section 3: "ui" knows no single module.
+describe('the inspector, the palette and the context menu', () => {
+  const places = [
+    './',
+    '../palette/',
+    '../context-menu/',
+    '../actions/new-object',
+    '../actions/object-actions',
+  ];
+  const theirs = everything.filter(([name]) => places.some((place) => name.startsWith(place)));
+
+  it('are all looked at', () => {
+    for (const place of places) {
+      expect(theirs.filter(([name]) => name.startsWith(place)).length, place).toBeGreaterThan(0);
+    }
+  });
+
+  it('name no module, none of its relations, rules, types and fields', () => {
+    const found = theirs.flatMap(([name, text]) => namesIn(text).map((word) => `${name}: ${word}`));
+    expect(found).toEqual([
+      // "Total value" of a number with a unit, which is a data type of the core
+      // (01-datenschema.md, 7.8). Its name stands among the texts of the metrics.
+      './property-row.tsx: props.metrics.basis',
     ]);
-    const found = everything
-      .filter(([name]) => name.startsWith('./') || name.startsWith('../palette/'))
-      .flatMap(([name, text]) =>
-        readsOf(text)
-          .filter((field) => fields.has(field))
-          .map((field) => `${name}: ${field}`),
-      );
+  });
+
+  it('read no field of a module by its name', () => {
+    const found = theirs.flatMap(([name, text]) =>
+      fieldsReadIn(text).map((field) => `${name}: ${field}`),
+    );
     expect(found).toEqual([]);
+  });
+});
+
+describe('the list behind the palette', () => {
+  // docs/architecture/07-pakete.md, note 4: another list can take its place.
+  it('is the only one who knows the library "cmdk", also by the marks that it leaves', () => {
+    const users = everything.filter(([, text]) => /cmdk/.test(codeOf(text)));
+    expect(users.map(([name]) => name)).toEqual(['../palette/command-list.tsx']);
   });
 });

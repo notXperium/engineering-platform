@@ -15,6 +15,9 @@ export interface Appearance {
 
 export const defaultAppearance: Appearance = { theme: 'system', interfaceSize: 100 };
 
+/** In characters. The program around the window takes no longer one. */
+export const LONGEST_KEY = 32;
+
 /** What only the program around the window can do. */
 export type ShellTask =
   Extract<SystemRole, 'about' | 'quit' | 'cut' | 'copy' | 'paste' | 'selectAll'> | 'fullScreen';
@@ -24,7 +27,10 @@ export interface Shell {
   /** Tells how the entries of the menu stand, for the menu of the system. */
   readonly reportMenu: (state: MenuState) => void;
   readonly run: (task: ShellTask) => void;
-  /** Puts the key of an object, "EL-007", into the clipboard, which the window cannot reach. */
+  /**
+   * Puts the key of an object, "EL-007", into the clipboard, which the window
+   * cannot reach. Nothing longer than LONGEST_KEY gets there.
+   */
   readonly copyKey: (key: string) => void;
   /** The appearance that holds now, and every later one. */
   readonly onAppearance: (listener: (appearance: Appearance) => void) => void;

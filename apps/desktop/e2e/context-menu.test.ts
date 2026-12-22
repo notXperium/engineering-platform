@@ -54,8 +54,13 @@ const entries = async () => {
       }),
     );
 };
-/** Without what a view adds below. */
-const ofTheObject = async () => (await entries()).slice(0, 8);
+/** What every view has. "Delete" is always the last one, after a line (8.10). */
+const ofTheObject = async () => {
+  const all = await entries();
+  return [...all.slice(0, 6), ...all.slice(-2)];
+};
+/** What a view adds, between "Copy key" and "Delete". */
+const ofTheView = async () => (await entries()).slice(6, -2);
 const close = async () => {
   await page().keyboard.press('Escape');
   await menu().waitFor({ state: 'detached' });
@@ -95,8 +100,8 @@ describe('has the same entries everywhere', () => {
       'Delete',
     ]);
     expect(await bench.selection()).toEqual([await bench.idOf(key)]);
-    // What only the graph can do stands below.
-    expect((await entries()).slice(8).map((entry) => entry.replaceAll(/[()]/g, ''))).toEqual([
+    // What only the graph can do stands before "Delete".
+    expect((await ofTheView()).map((entry) => entry.replaceAll(/[()]/g, ''))).toEqual([
       '-',
       'Collapse',
       'Expand',
@@ -303,19 +308,19 @@ describe('does the same everywhere', () => {
       .waitFor();
   });
 
-  it('"Collapse" stands below in the graph and folds a subsystem', async () => {
+  it('"Collapse" stands there in the graph and folds a subsystem', async () => {
     await open();
     await rightClick(bench.box('EL-013').locator('.g-sub__head'));
     // The actions of the graph follow the selection with the next drawing.
-    await expect.poll(async () => (await entries()).slice(-2)).toEqual(['Collapse', '(Expand)']);
+    await expect.poll(ofTheView).toEqual(['-', 'Collapse', '(Expand)']);
     await bench.isOneStep('Collapse subsystem', () => pick('Collapse'));
   });
 
-  it('"Derive requirement" stands below in the table of the requirements', async () => {
+  it('"Derive requirement" stands there in the table of the requirements', async () => {
     await open();
     await go('Requirements');
     await rightClick(row('REQ-002'));
-    expect((await entries()).slice(8)).toEqual(['-', 'Derive requirement']);
+    expect(await ofTheView()).toEqual(['-', 'Derive requirement']);
     await bench.isOneStep('Derive requirement', async () => {
       await pick('Derive requirement');
       // The title is a field at once, and what stands in it is marked.

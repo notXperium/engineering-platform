@@ -7,5 +7,6 @@ export const requirementsPage: PageDef = {
   icon: 'view-table',
   shows: ['requirement'],
   tableOf: 'requirement',
+  creates: { action: 'object.new-requirement' },
   content: RequirementsTable,
 };

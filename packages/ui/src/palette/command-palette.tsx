@@ -335,14 +335,21 @@ function HitContent({ graph, hit, object }: HitContentProps) {
           <Marked text={key} {...matchIn('key')} />
         </span>
       )}
-      <span className="shortened">
+      <span className="palette__title shortened">
         <Marked text={titleOf(object) ?? ''} {...matchIn('title')} />
-        {excerpt && (
-          <span className="palette__excerpt">
-            <Marked {...excerpt} />
-          </span>
-        )}
       </span>
+      {excerpt && (
+        // What was found is always to be seen: first what stands behind it gives
+        // way, then the title.
+        <>
+          <span className="palette__excerpt">
+            <Marked {...excerpt} text={excerpt.text.slice(0, excerpt.start + excerpt.length)} />
+          </span>
+          <span className="palette__rest">
+            {excerpt.text.slice(excerpt.start + excerpt.length)}
+          </span>
+        </>
+      )}
       <span className="palette__place">{hintOf(graph, object)}</span>
     </>
   );

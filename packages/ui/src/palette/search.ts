@@ -92,14 +92,31 @@ export interface Excerpt {
 /** How much stands before the found part, so that it can still be seen in a narrow row. */
 const BEFORE = 24;
 
-/** The line of a longer text in which something was found, cut at a word before it. */
+/**
+ * The line of a longer text in which something was found. It begins at a word
+ * shortly before it, or at least at a whole character.
+ */
 export function excerptOf(text: string, start: number, length: number): Excerpt {
   const from = text.lastIndexOf('\n', start - 1) + 1;
   const end = text.indexOf('\n', start + length);
   const line = text.slice(from, end < 0 ? undefined : end);
   const place = start - from;
   if (place <= BEFORE) return { text: line, start: place, length };
-  const gap = line.lastIndexOf(' ', place - BEFORE);
-  const cut = gap < 0 ? place - BEFORE : gap + 1;
+  const earliest = place - BEFORE;
+  const gap = line.indexOf(' ', earliest - 1);
+  const cut = gap >= 0 && gap + 1 < place ? gap + 1 : characterFrom(line, earliest, place);
   return { text: `…${line.slice(cut)}`, start: place - cut + 1, length };
+}
+
+const characters = new Intl.Segmenter('en', { granularity: 'grapheme' });
+
+/**
+ * Where the first whole character begins from here on. One that the user sees
+ * can take up many places: an emoji, a letter with an accent of its own.
+ */
+function characterFrom(text: string, earliest: number, latest: number): number {
+  for (const { index } of characters.segment(text)) {
+    if (index >= earliest) return Math.min(index, latest);
+  }
+  return latest;
 }
