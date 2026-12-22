@@ -8,6 +8,7 @@ import {
   propsOf,
   titleOf,
   type Finding,
+  type GraphReader,
   type JsonObject,
   type JsonValue,
   type ModelObject,
@@ -30,9 +31,53 @@ import { completeBrowser } from '../test-browser.ts';
 import { Inspector } from '../window/inspector.tsx';
 import { LinkedObjectsSection, NotesSection } from './index.ts';
 
+/** The model of the project that is open now. */
+let shown: GraphReader | undefined;
 /** What the modules add. The package "ui" does not know them, not even in a test. */
 const types = ['element', 'function', 'interface', 'requirement', 'note'];
 const moduleUis: readonly ModuleUi[] = [
+  {
+    id: 'architecture',
+    links: [
+      {
+        relation: 'contains',
+        direction: 'in',
+        order: 1,
+        // The real command belongs to the module; these two do the same in one step.
+        move: (object, other) => {
+          const links = shown?.linksOf(object, { type: 'contains', direction: 'in' }) ?? [];
+          const into = { type: 'contains', source: other, target: object };
+          return {
+            name: 'batch',
+            input: {
+              commands: [
+                { name: 'link.delete', input: { ids: links.map(({ id }) => id) } },
+                ...(other === null ? [] : [{ name: 'link.create', input: into }]),
+              ],
+            },
+          };
+        },
+      },
+      { relation: 'contains', direction: 'out', order: 2 },
+      {
+        relation: 'connects',
+        direction: 'out',
+        order: 3,
+        wantedBy: ['interface'],
+        detail: 'props.role',
+      },
+      { relation: 'connects', direction: 'in', order: 4, detail: 'props.role' },
+      { relation: 'runs-on', direction: 'out', order: 5 },
+      { relation: 'runs-on', direction: 'in', order: 6 },
+      { relation: 'realizes', direction: 'out', order: 7 },
+      { relation: 'realizes', direction: 'in', order: 8, wantedBy: ['function'] },
+    ],
+    states: [{ rule: 'probe.few-ends', tone: 'attention', icon: 'warning', word: 'Incomplete' }],
+    suggestions: [
+      { type: 'element', path: 'props.label', values: ['System', 'Assembly', 'Component'] },
+      { type: 'connects', path: 'props.role', values: ['source', 'sink'] },
+    ],
+  },
   {
     id: 'kernel',
     // As if every object could be seen in the active view: then a step back selects nothing.
@@ -42,7 +87,6 @@ const moduleUis: readonly ModuleUi[] = [
         id: 'notes',
         title: { key: 'page.notes' },
         order: 1000,
-        types,
         content: ({ object }) => (
           <NotesSection object={object} relation="concerns" create={writeNote} />
         ),
@@ -51,6 +95,11 @@ const moduleUis: readonly ModuleUi[] = [
   },
   {
     id: 'requirements',
+    links: [
+      { relation: 'satisfies', direction: 'in', order: 9, wantedBy: ['requirement'] },
+      { relation: 'derives-from', direction: 'out', order: 10, wantedBy: ['requirement'] },
+      { relation: 'satisfies', direction: 'out', order: 11 },
+    ],
     inspector: [
       {
         id: 'satisfied',
@@ -85,6 +134,17 @@ const contributions = [
   {
     id: 'probe',
     kind: 'core',
+    // A type of a later stage.
+    types: [
+      {
+        id: 'gadget',
+        module: 'probe',
+        file: 'gadgets',
+        keyPrefix: 'GA',
+        linkable: true,
+        props: {},
+      },
+    ],
     extendTypes: [
       {
         type: 'function',
@@ -109,13 +169,13 @@ const moduleModels = contributions.map((module) => ({
 /** The rules of the module "architecture", as far as the head shows them. */
 const rules = [
   {
-    id: 'architecture.interface-ends',
+    id: 'probe.few-ends',
     evaluate: (graph: { objects(type: string): readonly ModelObject[] } & GraphLinks): Finding[] =>
       graph
         .objects('interface')
         .filter(({ id }) => graph.linksOf(id, { type: 'connects' }).length < 2)
         .map(({ id }) => ({
-          rule: 'architecture.interface-ends',
+          rule: 'probe.few-ends',
           severity: 'warning',
           objects: [id],
           message: { key: 'finding.interface-ends', params: { count: 1 } },
@@ -131,7 +191,11 @@ let ends: (() => void)[] = [];
 /** `change` edits the lines of the data files before the project is opened. */
 async function start(select: string, change?: Changes) {
   const files = change ? changed(loadSampleProject(), change) : loadSampleProject();
-  const service = createStandInService({ schema, projects: [{ files }], rules });
+  const service = createStandInService({
+    schema,
+    projects: [{ files }],
+    rules,
+  });
   const pair = createChannelPair();
   ends.push(() => {
     pair.close();
@@ -151,6 +215,10 @@ async function start(select: string, change?: Changes) {
     moduleModels,
   });
   await open(app);
+  shown = state(app).graph;
+  session(app).store.subscribe(({ graph }) => {
+    shown = graph;
+  });
   app.openPage('all');
   const view = render(<Panel app={app} />);
   const go = (...keys: readonly string[]) => {
@@ -782,7 +850,7 @@ describe('a change from elsewhere (I9)', () => {
     await user.click(value('Label'));
     await user.keyboard('Mine');
     await execute(app, 'object.update', { id, patch: { props: { label: 'Theirs', model: 'M' } } });
-    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Label' }).value).toBe('Mine');
+    expect(screen.getByRole<HTMLInputElement>('combobox', { name: 'Label' }).value).toBe('Mine');
     expect(value('Model').textContent).toBe('M');
     await user.keyboard('{Enter}');
     await waitFor(() => {
@@ -822,7 +890,7 @@ describe('a change from elsewhere (I9)', () => {
     await waitFor(() => {
       expect(title()).toBe('From outside');
     });
-    expect(screen.getByRole<HTMLInputElement>('textbox', { name: 'Label' }).value).toBe('Mine');
+    expect(screen.getByRole<HTMLInputElement>('combobox', { name: 'Label' }).value).toBe('Mine');
   });
 });
 
@@ -944,6 +1012,80 @@ describe('the links (11.5)', () => {
     });
   });
 
+  it('leave the focus at the next row when one is deleted, then at the head', async () => {
+    const { app, user } = await start('EL-018');
+    const remove = async (name: string) => {
+      const line = [...document.querySelectorAll<HTMLElement>('.link-row')].find((one) =>
+        one.textContent.includes(name),
+      );
+      if (!line) throw new Error(`No ${name}`);
+      within(line).getByRole('button', { name: 'Delete link' }).focus();
+      await user.keyboard('{Enter}');
+      await waitFor(() => {
+        expect(document.body.contains(line)).toBe(false);
+      });
+    };
+    const focused = () => document.activeElement?.textContent;
+    await remove('Case face');
+    await waitFor(() => {
+      expect(focused()).toBe('EL-020Case back');
+    });
+    await remove('Case back');
+    // Its group went with it.
+    await waitFor(() => {
+      expect(focused()).toMatch(/^Links/);
+    });
+    act(() => {
+      session(app).select([byKey(app, 'REQ-010').id]);
+    });
+    await remove('Enclosure');
+    await waitFor(() => {
+      expect(document.activeElement).toBe(
+        within(group('Satisfied by')).getByRole('button', { name: 'Add link' }),
+      );
+    });
+  });
+
+  it('with something in the file that nobody could write again are not brought back halfway', async () => {
+    const line = (loadSampleProject()['data/links.jsonl'] ?? '')
+      .split('\n')
+      .filter((text) => text !== '')
+      .map((text) => JSON.parse(text) as Line)
+      .find((one) => one['type'] === 'connects');
+    const id = textOf(line?.['id']);
+    const { app, user } = await start('EL-001', { [id]: (one) => ({ ...one, legacy: 'x' }) });
+    act(() => {
+      session(app).select([textOf(line?.['source'])]);
+    });
+    const other = titleOf(
+      state(app).graph.object(textOf(line?.['target'])) ?? { id: '', type: '' },
+    );
+    const remove = async () => {
+      const place = [...group('Connects').querySelectorAll<HTMLElement>('.link-row')].find((one) =>
+        one.textContent.includes(other ?? '-'),
+      );
+      if (!place) throw new Error('No row');
+      await user.click(within(place).getByRole('button', { name: 'Delete link' }));
+      await waitFor(() => {
+        expect(toasts(app)).toContain(`Deleted the link to “${other ?? ''}”.`);
+      });
+      return app.messages.store.getState().toasts.find(({ action }) => action)?.action;
+    };
+    // Still the last step: it comes back as it was.
+    const first = await remove();
+    act(() => first?.run());
+    await waitFor(() => {
+      expect(state(app).graph.link(id)?.['legacy']).toBe('x');
+    });
+    const second = await remove();
+    await execute(app, 'object.update', { id: byKey(app, 'EL-018').id, patch: { title: 'Case' } });
+    act(() => second?.run());
+    await waitFor(() => {
+      expect(toasts(app)).toContain('Can’t undo: there are newer changes. Undo them first.');
+    });
+    expect(state(app).graph.link(id)).toBeUndefined();
+  });
+
   it('have fields of their own below them: port and role of an end', async () => {
     const { app, user } = await start('IF-001');
     const toggle = button('ESP32 module: Port, Role');
@@ -995,6 +1137,75 @@ describe('the links (11.5)', () => {
   });
 });
 
+describe('objects of a hidden module (8.9)', () => {
+  const offered = async (user: ReturnType<typeof userEvent.setup>) => {
+    await user.type(await screen.findByRole('combobox', { name: 'Search' }), 'req');
+    return screen.queryAllByRole('option').map(({ textContent }) => textContent);
+  };
+
+  it('are offered neither by the plus nor by "Link to"', async () => {
+    const { app, user } = await start('IF-001');
+    const plus = () => within(group('Depends on')).getByRole('button', { name: 'Add link' });
+    await user.click(plus());
+    // As long as they can be seen, they are offered.
+    expect((await offered(user)).length).toBeGreaterThan(5);
+    await user.keyboard('{Escape}');
+    await execute(app, 'project.setModules', { hidden: ['requirements'] });
+    await user.click(plus());
+    expect(await offered(user)).toEqual([]);
+    await user.keyboard('{Escape}');
+    act(() => void app.actions.run('object.link-to'));
+    await user.click(await entry('Relates to'));
+    expect(await offered(user)).toEqual([]);
+  });
+});
+
+describe('"Part of" (11.5)', () => {
+  const plus = () => within(group('Part of')).getByRole('button', { name: 'Add link' });
+  const options = () => screen.queryAllByRole('option').map(({ textContent }) => textContent);
+
+  it('puts an element somewhere else, where it may stand', async () => {
+    const { app, user } = await start('EL-018');
+    const { rev } = state(app);
+    await user.click(plus());
+    expect((await screen.findAllByRole('option'))[0]?.textContent).toBe('None');
+    // Not itself, not what is inside of it, and not where it is.
+    await user.keyboard('el-0');
+    for (const key of ['EL-018', 'EL-019', 'EL-020', 'EL-001']) {
+      expect(options().filter((text) => text?.startsWith(key))).toEqual([]);
+    }
+    await user.clear(screen.getByRole('combobox', { name: 'Search' }));
+    await user.keyboard('el-002{Enter}');
+    await waitFor(() => {
+      expect(linkRows(group('Part of'))).toEqual(['EL-002Mainboard']);
+    });
+    expect(state(app).rev).toBe(rev + 1);
+  });
+
+  it('takes it out with "None", which is there only for a placed one', async () => {
+    const { app, user } = await start('EL-018');
+    await user.click(plus());
+    await user.click(await screen.findByRole('option', { name: 'None' }));
+    await waitFor(() => {
+      expect(
+        state(app).graph.linksOf(byKey(app, 'EL-018').id, { type: 'contains', direction: 'in' }),
+      ).toEqual([]);
+    });
+    act(() => void app.actions.run('object.link-to'));
+    await user.click(await entry('Part of'));
+    expect((await screen.findAllByRole('option')).map((one) => one.textContent)).not.toContain(
+      'None',
+    );
+  });
+
+  it('offers nothing at the device itself', async () => {
+    const { app } = await start('EL-001');
+    expect(groups()).not.toContain('Part of');
+    act(() => void app.actions.run('object.link-to'));
+    expect((await entry('Part of')).getAttribute('aria-disabled')).toBe('true');
+  });
+});
+
 describe('"Link to" (11.5)', () => {
   it('asks for the relation, then for the object', async () => {
     const { app, user } = await start('EL-018');
@@ -1009,8 +1220,9 @@ describe('"Link to" (11.5)', () => {
       ...['Part of', 'Contains', 'Interfaces', 'Runs on', 'Hosts', 'Realizes', 'Satisfies'],
       ...['Depends on', 'Required by', 'Relates to', 'Notes'],
     ]);
-    // It has a parent already.
-    expect(relations[0]?.getAttribute('aria-disabled')).toBe('true');
+    // It can be moved, but there is nothing that could still be put into it.
+    expect(relations[0]?.getAttribute('aria-disabled')).toBeNull();
+    expect(relations[1]?.getAttribute('aria-disabled')).toBe('true');
     await user.click(await entry('Depends on'));
     await user.type(await screen.findByRole('combobox', { name: 'Search' }), 'if-001{Enter}');
     await waitFor(() => {
@@ -1093,6 +1305,19 @@ describe('the sections (8.15 and 11.2)', () => {
 });
 
 describe('the notes (11.6)', () => {
+  it('are there for a type that nobody has thought of yet', async () => {
+    const { app } = await start('EL-018');
+    await execute(app, 'object.create', { type: 'gadget', title: 'Gauge' });
+    act(() => {
+      session(app).select(
+        state(app)
+          .graph.objects('gadget')
+          .map(({ id }) => id),
+      );
+    });
+    expect(heads()).toEqual(['- Properties', '+ Links 0', '+ Notes 0']);
+  });
+
   it('stand with date and first line, and a click goes there', async () => {
     const { user } = await start('EL-018');
     const [note] = section('Notes').querySelectorAll('.note-row');
@@ -1226,6 +1451,68 @@ describe('several objects (11.6)', () => {
     expect([satisfied('EL-019'), satisfied('EL-020')]).toEqual([[], []]);
   });
 
+  it('are not changed by opening a field and closing it with Enter', async () => {
+    const { app, user, go } = await start('EL-018');
+    const change = (key: string, patch: JsonObject) =>
+      execute(app, 'object.update', { id: byKey(app, key).id, patch });
+    await change('EL-019', {
+      description: 'Other',
+      props: {
+        ...{ label: 'Other', phase: 'concept', quantity: 4, model: 'M', manufacturer: 'A' },
+        ...{ partNumber: 'P', disciplines: ['software'] },
+        metrics: {
+          mass: { unit: 'g', value: 1 },
+          power: { unit: 'W', value: 2 },
+          cost: { unit: 'EUR', value: 3 },
+        },
+      },
+    });
+    const mixed = async (keys: readonly string[], names: readonly string[]) => {
+      go(...keys);
+      expect(labels()).toEqual(names);
+      const { rev } = state(app);
+      for (const name of names) {
+        expect(value(name).textContent, name).toBe('Mixed values');
+        value(name).focus();
+        await user.keyboard('{Enter}');
+        const list = screen.queryByRole('listbox');
+        if (list && name !== 'Disciplines') {
+          // Nothing is marked, so Enter means nothing.
+          expect(document.querySelector('[data-highlighted]'), name).toBeNull();
+        }
+        await user.keyboard(name === 'Description' ? TAKE_OVER : '{Enter}');
+        await waitFor(() => {
+          expect(value(name).textContent, name).toBe('Mixed values');
+        });
+        expect(screen.queryByRole('listbox')).toBeNull();
+      }
+      expect(state(app).rev).toBe(rev);
+    };
+    await mixed(
+      ['EL-018', 'EL-019'],
+      [
+        ...['Label', 'Disciplines', 'Phase', 'Quantity', 'Manufacturer', 'Model', 'Part number'],
+        ...['Mass', 'Power', 'Cost', 'Description'],
+      ],
+    );
+    // The case of the review: one approved, one a draft.
+    go('REQ-001', 'REQ-004');
+    const { rev } = state(app);
+    value('Status').focus();
+    await user.keyboard('{Enter}{Enter}');
+    expect(state(app).rev).toBe(rev);
+    expect(['REQ-001', 'REQ-004'].map((key) => byKey(app, key).status)).toEqual([
+      'approved',
+      'draft',
+    ]);
+    // With the arrows an entry is chosen after all.
+    value('Status').focus();
+    await user.keyboard('{Enter}{ArrowDown}{Enter}');
+    await waitFor(() => {
+      expect(byKey(app, 'REQ-001').status).toBe('draft');
+    });
+  });
+
   it('are too many to look for what all of them allow', async () => {
     const { app } = await start('EL-019');
     const { graph } = state(app);
@@ -1234,13 +1521,10 @@ describe('several objects (11.6)', () => {
     });
     const linkTo = () => screen.getByRole<HTMLButtonElement>('button', { name: 'Link to' });
     expect(linkTo().disabled).toBe(false);
+    // More than the sample project has, so everything twice.
+    const all = types.flatMap((type) => graph.objects(type)).map(({ id }) => id);
     act(() => {
-      session(app).select(
-        types
-          .flatMap((type) => graph.objects(type))
-          .slice(0, 51)
-          .map(({ id }) => id),
-      );
+      session(app).select([...all, ...all]);
     });
     expect(linkTo().disabled).toBe(true);
   });

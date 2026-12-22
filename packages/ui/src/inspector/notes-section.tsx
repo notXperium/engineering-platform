@@ -1,6 +1,6 @@
 import { propsOf, titleOf, type Id, type JsonValue, type ModelObject } from '@platform/core/model';
 import { inspectorTexts } from '@platform/texts';
-import { useEffect, useId, useMemo, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { Button } from '../components/button.tsx';
 import { classes } from '../components/classes.ts';
 import { FieldError } from '../components/field.tsx';
@@ -12,8 +12,9 @@ import { useGraph, useSession, useVisibleModel } from '../state/context.ts';
 import { leave } from '../state/session.ts';
 import { useGoTo } from './go-to.ts';
 import { InspectorSection, useClaim } from './inspector-section.tsx';
-import { filterOf, linkedObjects, nameOfSide, sideName, sidesOf } from './link-choices.ts';
+import { filterOf, linkedObjects, nameOfSide, sideName } from './link-choices.ts';
 import { useDraft } from './memory.ts';
+import { useLinkSides } from './use-link-sides.ts';
 
 export interface NotesSectionProps {
   readonly object: ModelObject;
@@ -26,16 +27,16 @@ export interface NotesSectionProps {
   ) => { readonly name: string; readonly input: JsonValue };
 }
 
-/** For the module that knows notes: those about an object, the latest first (docs/design.md, 11.6). */
+/**
+ * For the module that knows notes: those about an object, the latest first
+ * (docs/design.md, 11.6). Whether an object can have some, says the schema.
+ */
 export function NotesSection({ object, relation, create }: NotesSectionProps) {
   useClaim(sideName(relation, 'in'));
   const graph = useGraph();
   const { hiddenLinks } = useVisibleModel();
   const goTo = useGoTo();
-  const side = useMemo(
-    () => sidesOf(graph.schema, object.type).find((one) => nameOfSide(one) === `${relation}.in`),
-    [graph.schema, object.type, relation],
-  );
+  const side = useLinkSides(object.type).find((one) => nameOfSide(one) === `${relation}.in`);
   if (!side) return null;
   const notes = linkedObjects(graph, object.id, side)
     .map(({ other }) => ({ note: other, date: propsOf(other)['date'] }))

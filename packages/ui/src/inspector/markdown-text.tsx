@@ -1,8 +1,7 @@
-import { commonmarkLanguage } from '@codemirror/lang-markdown';
 import { Fragment, useMemo, type ReactNode } from 'react';
+import { parseMarkdown } from '../fields/markdown-editor.tsx';
 
-type Tree = ReturnType<typeof commonmarkLanguage.parser.parse>;
-type Part = Tree['topNode'];
+type Part = ReturnType<typeof parseMarkdown>['topNode'];
 
 /**
  * Markdown as it is read (docs/design.md, 4.3, rule 8). The same parser reads it
@@ -12,7 +11,7 @@ type Part = Tree['topNode'];
  */
 export function MarkdownText({ text }: { readonly text: string }) {
   const content = useMemo(() => {
-    const { topNode } = commonmarkLanguage.parser.parse(text);
+    const { topNode } = parseMarkdown(text);
     return blocksOf(topNode, text);
   }, [text]);
   return <div className="markdown">{content}</div>;

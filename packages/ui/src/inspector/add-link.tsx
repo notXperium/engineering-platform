@@ -6,7 +6,7 @@ import { ObjectPicker } from '../fields/object-picker.tsx';
 import { useGraph, useSession } from '../state/context.ts';
 import { leave } from '../state/session.ts';
 import { giveFocusBack } from './give-focus-back.ts';
-import { linkInput, searchTextOf, targetsFor, type LinkSide } from './link-choices.ts';
+import { loosenable, searchTextOf, stepFor, targetsFor, type LinkSide } from './link-choices.ts';
 
 export interface AddLinkProps {
   readonly object: Id;
@@ -31,8 +31,10 @@ export function AddLink({ object, type, side, onAdded }: AddLinkProps) {
     () => (isOpen ? targetsFor(graph, [object], side) : []),
     [isOpen, graph, object, side],
   );
-  const add = async (other: Id) => {
-    const outcome = await session.execute('link.create', linkInput(side, object, other));
+  const isLoosenable = isOpen && loosenable(graph, [object], side).length > 0;
+  const link = async (other: Id | null) => {
+    const { name, input } = stepFor(side, [object], other, type);
+    const outcome = await session.execute(name, input);
     if (outcome.ok) onAdded?.();
   };
   return (
@@ -43,8 +45,14 @@ export function AddLink({ object, type, side, onAdded }: AddLinkProps) {
       objects={objects}
       onPick={(other) => {
         change(false);
-        leave(add(other));
+        leave(link(other));
       }}
+      {...(isLoosenable && {
+        onClear: () => {
+          change(false);
+          leave(link(null));
+        },
+      })}
     >
       <IconButton
         ref={button}

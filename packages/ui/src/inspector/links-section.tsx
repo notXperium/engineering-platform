@@ -1,7 +1,7 @@
 import type { ModelObject } from '@platform/core/model';
 import { inspectorTexts } from '@platform/texts';
-import { useMemo, useState } from 'react';
-import { useGraph, useVisibleModel } from '../state/context.ts';
+import { useState } from 'react';
+import { useVisibleModel } from '../state/context.ts';
 import { AddLink } from './add-link.tsx';
 import { InspectorSection, useClaim } from './inspector-section.tsx';
 import {
@@ -10,10 +10,10 @@ import {
   nameOfSide,
   readingOf,
   sideName,
-  sidesOf,
   type LinkSide,
 } from './link-choices.ts';
 import { LinkRows } from './link-rows.tsx';
+import { useLinkSides } from './use-link-sides.ts';
 
 export interface LinksSectionProps {
   readonly object: ModelObject;
@@ -24,8 +24,7 @@ export interface LinksSectionProps {
 /** All links of an object, by relation and direction (docs/design.md, 11.5). */
 export function LinksSection({ object, claimed }: LinksSectionProps) {
   const count = useLinkCount(object);
-  const { schema } = useGraph();
-  const groups = useMemo(() => sidesOf(schema, object.type), [schema, object.type])
+  const groups = useLinkSides(object.type)
     .filter((side) => !claimed.has(nameOfSide(side)))
     .map((side) => ({ side, count: count(side) }));
   const shown = groups.filter((one) => one.count > 0 || isWanted(object.type, one.side));
@@ -86,12 +85,9 @@ export function LinkedObjectsSection(props: LinkedObjectsSectionProps) {
   const { object, relation, direction, detail } = props;
   useClaim(sideName(relation, direction));
   const count = useLinkCount(object);
-  const { schema } = useGraph();
   const [showAll, setShowAll] = useState(false);
-  const side = useMemo(
-    () =>
-      sidesOf(schema, object.type).find((one) => nameOfSide(one) === sideName(relation, direction)),
-    [schema, object.type, relation, direction],
+  const side = useLinkSides(object.type).find(
+    (one) => nameOfSide(one) === sideName(relation, direction),
   );
   if (!side) return null;
   return (

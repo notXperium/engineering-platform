@@ -4,6 +4,7 @@ import type { ModuleUi } from '@platform/extension-api/ui';
 import { tables } from './architecture-tables.tsx';
 import { elementsPage } from './elements-page.ts';
 import { functionsPage } from './functions-page.ts';
+import { links, states, suggestions } from './inspector-looks.ts';
 import { interfacesPage } from './interfaces-page.ts';
 import { structurePage } from './structure-page.ts';
 import { systemGraphPage } from './system-graph-page.ts';
@@ -49,4 +50,7 @@ export const architectureUi: ModuleUi = {
   ],
   pages: [systemGraphPage, structurePage, elementsPage, functionsPage, interfacesPage],
   tables,
+  links,
+  states,
+  suggestions,
 };

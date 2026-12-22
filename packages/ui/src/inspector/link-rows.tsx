@@ -1,5 +1,5 @@
 import { titleOf, type Id, type Link } from '@platform/core/model';
-import { inspectorTexts } from '@platform/texts';
+import { inspectorTexts, noticeTexts } from '@platform/texts';
 import { useMemo, useState } from 'react';
 import { Button, IconButton } from '../components/button.tsx';
 import { classes } from '../components/classes.ts';
@@ -15,7 +15,9 @@ import {
 } from '../state/context.ts';
 import { leave } from '../state/session.ts';
 import { useGoTo } from './go-to.ts';
+import { besideRow, giveFocusBack } from './give-focus-back.ts';
 import {
+  canBeMadeAgain,
   contentOf,
   filterOf,
   linkedObjects,
@@ -49,7 +51,7 @@ export function LinkRows({ object, side, detail, showAll, onShowAll }: LinkRowsP
   return (
     <>
       {shown.map((linked) => (
-        <LinkRow key={linked.link.id} linked={linked} detail={detail} />
+        <LinkRow key={linked.link.id} linked={linked} side={side} detail={detail} />
       ))}
       {more > 0 && (
         <div className="link-row">
@@ -70,9 +72,11 @@ export function LinkRows({ object, side, detail, showAll, onShowAll }: LinkRowsP
 
 function LinkRow({
   linked,
+  side,
   detail,
 }: {
   readonly linked: LinkedObject;
+  readonly side: LinkSide;
   readonly detail: string | undefined;
 }) {
   const { link, other } = linked;
@@ -83,8 +87,8 @@ function LinkRow({
   const fields = linkFieldsOf(graph, link.type);
   const hasFields = fields.length > 0;
   const name = titleOf(other) ?? '';
-  // What says most about the link: the role of the end of an interface.
-  const own = valueAt(link, 'props.role');
+  // What says most about the link, such as the role of the end of an interface.
+  const own = side.look?.detail === undefined ? undefined : valueAt(link, side.look.detail);
   const note =
     detail === undefined
       ? own
@@ -125,8 +129,13 @@ function LinkRow({
           icon="close"
           className="link-row__delete"
           label={inspectorTexts.deleteLink}
-          onClick={() => {
-            leave(deleteLink(link, name));
+          onClick={({ currentTarget }) => {
+            const beside = besideRow(currentTarget);
+            leave(
+              deleteLink(link, name).then(() => {
+                giveFocusBack(beside);
+              }),
+            );
           }}
         />
       </div>
@@ -173,9 +182,13 @@ function useDeleteLink() {
       action: {
         label: inspectorTexts.undo,
         run: () => {
-          // The last step goes back as a step. After others, the same link is made once more.
+          // The last step goes back as a step. After others, the same link is made
+          // once more, unless something of it would get lost.
           if (session.store.getState().rev === rev) leave(session.undo());
-          else {
+          else if (!canBeMadeAgain(link)) {
+            const text = noticeTexts.cannotUndo(inspectorTexts.newerChanges);
+            messages.toast({ kind: 'refusal', text });
+          } else {
             leave(session.execute('link.create', contentOf(link)).then(() => undefined));
           }
         },

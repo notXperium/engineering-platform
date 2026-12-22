@@ -3,7 +3,7 @@
 import type { ModuleUi } from '@platform/extension-api/ui';
 import { tables } from './requirements-table.tsx';
 import { requirementsPage } from './requirements-page.ts';
-import { satisfiedRequirements } from './satisfied-requirements.tsx';
+import { links, satisfiedRequirements } from './satisfied-requirements.tsx';
 
 export const requirementsUi: ModuleUi = {
   id: 'requirements',
@@ -19,4 +19,5 @@ export const requirementsUi: ModuleUi = {
   pages: [requirementsPage],
   tables,
   inspector: [satisfiedRequirements],
+  links,
 };

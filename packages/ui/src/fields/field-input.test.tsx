@@ -47,7 +47,14 @@ beforeEach(async () => {
       onAction: vi.fn(),
     },
     system: 'mac',
-    moduleUis: [],
+    moduleUis: [
+      {
+        id: 'probe',
+        suggestions: [
+          { type: 'element', path: 'props.free', values: ['System', 'Assembly', 'Component'] },
+        ],
+      },
+    ],
     moduleModels,
   });
   const list = await app.client.call('projects.list', null);
@@ -347,17 +354,19 @@ describe('a field that is taken away while it is edited', () => {
   });
 
   it('gives the reason along if the text does not fit', async () => {
-    const texts = () => app.messages.store.getState().toasts.map(({ text }) => text);
+    const texts = () => app.messages.store.getState().toasts.map(({ kind, text }) => [kind, text]);
     const { user, onFinish } = edit(fieldOf('integer'), undefined, { objectName: 'Mainboard' });
     await user.keyboard('two');
     cleanup();
     expect(onFinish).not.toHaveBeenCalled();
-    expect(texts()).toEqual(['Can’t change “Sample” of “Mainboard”: enter a whole number.']);
+    expect(texts()).toEqual([
+      ['refusal', 'Can’t change “Sample” of “Mainboard”: enter a whole number.'],
+    ]);
     // An object that has no name yet.
     const second = edit(fieldOf('integer'));
     await second.user.keyboard('two');
     cleanup();
-    expect(texts()).toEqual(['Can’t change “Sample”: enter a whole number.']);
+    expect(texts()).toEqual([['refusal', 'Can’t change “Sample”: enter a whole number.']]);
   });
 });
 
@@ -387,6 +396,69 @@ describe('a quantity', () => {
     edit(fieldOf('quantity', { units: ['EUR'], factors: { EUR: 1 } }), { unit: 'EUR', value: 2 });
     expect(screen.queryByRole('button', { name: /Unit/ })).toBeNull();
     expect(document.querySelector('.field-unit')?.textContent).toBe('EUR');
+  });
+});
+
+describe('a free text with suggestions (17.4)', () => {
+  const free = fieldOf('string', { path: 'props.free' });
+  const box = () => screen.getByRole<HTMLInputElement>('combobox', { name: 'Sample' });
+  const marked = () => document.querySelector('[data-highlighted]')?.textContent;
+
+  it('offers them all at first, and those that fit while something is typed', async () => {
+    const { user, onFinish } = edit(free, 'Component');
+    expect(document.activeElement).toBe(box());
+    expect(optionNames()).toEqual(['System', 'Assembly', 'Component']);
+    expect(screen.getByRole('option', { selected: true }).textContent).toBe('Component');
+    expect(marked()).toBeUndefined();
+    await user.keyboard('ass');
+    expect(optionNames()).toEqual(['Assembly']);
+    await user.keyboard('ume');
+    expect(screen.queryByRole('listbox')).toBeNull();
+    // Whatever is typed counts, also if it is no suggestion.
+    await user.keyboard('{Enter}');
+    expect(onFinish).toHaveBeenCalledExactlyOnceWith('enter', 'assume');
+  });
+
+  it('takes the typed text with Enter, unless one is chosen with the arrows', async () => {
+    const first = edit(free);
+    await first.user.keyboard('s{Enter}');
+    expect(first.onFinish).toHaveBeenCalledExactlyOnceWith('enter', 's');
+    cleanup();
+    const second = edit(free);
+    await second.user.keyboard('s{ArrowDown}');
+    expect(marked()).toBe('System');
+    expect(document.getElementById(box().getAttribute('aria-activedescendant') ?? '')).toBe(
+      document.querySelector('[data-highlighted]'),
+    );
+    await second.user.keyboard('{Enter}');
+    expect(second.onFinish).toHaveBeenCalledExactlyOnceWith('enter', 'System');
+    cleanup();
+    const third = edit(free);
+    await third.user.keyboard('{ArrowUp}{Tab}');
+    expect(third.onFinish).toHaveBeenNthCalledWith(1, 'tab', 'Component');
+  });
+
+  it('takes one with a click, and is given up with Escape', async () => {
+    const { user, onFinish } = edit(free);
+    await user.click(screen.getByRole('option', { name: 'Assembly' }));
+    expect(onFinish).toHaveBeenCalledExactlyOnceWith('pick', 'Assembly');
+    cleanup();
+    const second = edit(free, 'Mine');
+    await second.user.keyboard('{ArrowDown}{Escape}');
+    expect(second.onCancel).toHaveBeenCalledOnce();
+    expect(second.onFinish).not.toHaveBeenCalled();
+  });
+
+  it('changes nothing if it is only opened', async () => {
+    const { user, onFinish } = edit(free, 'Mine');
+    await user.keyboard('{Enter}');
+    expect(onFinish).toHaveBeenCalledExactlyOnceWith('enter');
+  });
+
+  it('is a plain field where nobody suggests anything', () => {
+    edit(fieldOf('string'), 'Mine');
+    expect(input()).toBeTruthy();
+    expect(screen.queryByRole('listbox')).toBeNull();
   });
 });
 

@@ -2,23 +2,25 @@
 // object. The inspector hangs it on its button "More actions"; the context menu
 // (AP11) can hang it on whatever was clicked.
 
-import type { Id, JsonObject } from '@platform/core/model';
+import type { Id } from '@platform/core/model';
 import { useMemo, useRef, useState, type ReactElement } from 'react';
 import { Menu, type MenuItem } from '../components/menu.tsx';
 import { ObjectPicker } from '../fields/object-picker.tsx';
 import { useGraph, useSession, useVisibleModel } from '../state/context.ts';
-import { leave, type Session } from '../state/session.ts';
+import { leave } from '../state/session.ts';
 import { giveFocusBack } from './give-focus-back.ts';
 import {
   hasTargets,
-  linkInput,
+  loosenable,
   nameOfSide,
   readingOf,
   searchTextOf,
   sidesOf,
+  stepFor,
   targetsFor,
   type LinkSide,
 } from './link-choices.ts';
+import { useLinkLooks } from './use-link-sides.ts';
 
 export interface LinkToProps {
   /** The selected objects. All of them are linked, in one step. */
@@ -52,6 +54,12 @@ export function LinkTo(props: LinkToProps) {
     () => (side ? targetsFor(graph, objects, side) : []),
     [graph, objects, side],
   );
+  /** Those that "None" takes out of where they are. */
+  const placed = side ? loosenable(graph, objects, side) : [];
+  const link = (way: LinkSide, own: readonly Id[], other: Id | null) => {
+    const { name, input } = stepFor(way, own, other, type);
+    leave(session.execute(name, input).then(() => undefined));
+  };
   const close = () => {
     setChosen(undefined);
     onOpenChange(false);
@@ -76,8 +84,15 @@ export function LinkTo(props: LinkToProps) {
       objects={targets}
       onPick={(other) => {
         close();
-        if (side) leave(linkAll(session, side, objects, other));
+        if (side) link(side, objects, other);
       }}
+      {...(side &&
+        placed.length > 0 && {
+          onClear: () => {
+            close();
+            link(side, placed, null);
+          },
+        })}
     >
       <span className="link-to" ref={frame}>
         <Menu
@@ -109,36 +124,20 @@ function useSides(
   isNeeded: boolean,
 ): { readonly type: string; readonly sides: readonly KnownSide[] } {
   const { graph, isModuleVisible } = useVisibleModel();
+  const looks = useLinkLooks();
   return useMemo(() => {
     const types = [...new Set(objects.map((id) => graph.object(id)?.type ?? ''))];
     const [only = '', ...others] = types;
     const type = others.length === 0 ? only : 'object';
     if (!isNeeded) return { type, sides: [] };
-    const ofEach = others.map((one) => new Set(sidesOf(graph.schema, one).map(nameOfSide)));
-    const sides = sidesOf(graph.schema, only)
+    const ofEach = others.map((one) => new Set(sidesOf(graph.schema, one, looks).map(nameOfSide)));
+    const sides = sidesOf(graph.schema, only, looks)
       .filter((side) => isModuleVisible(side.relation.module))
       .filter((side) => ofEach.every((names) => names.has(nameOfSide(side))))
-      .map((side) => ({ side, isPossible: hasTargets(graph, objects, side) }));
+      .map((side) => ({
+        side,
+        isPossible: loosenable(graph, objects, side).length > 0 || hasTargets(graph, objects, side),
+      }));
     return { type, sides };
-  }, [graph, isModuleVisible, objects, isNeeded]);
-}
-
-async function linkAll(
-  session: Session,
-  side: LinkSide,
-  objects: readonly Id[],
-  other: Id,
-): Promise<void> {
-  const [only, ...others] = objects;
-  if (only === undefined) return;
-  if (others.length === 0) {
-    await session.execute('link.create', linkInput(side, only, other));
-    return;
-  }
-  const commands = objects.map((own): JsonObject => ({
-    name: 'link.create',
-    input: linkInput(side, own, other),
-  }));
-  const label = { key: 'command.link.create', params: { count: objects.length } };
-  await session.execute('batch', { commands, label });
+  }, [graph, isModuleVisible, looks, objects, isNeeded]);
 }

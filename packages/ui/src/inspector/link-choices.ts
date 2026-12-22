@@ -17,6 +17,7 @@ import {
   type RelationDef,
   type Schema,
 } from '@platform/core/model';
+import type { CommandCall, LinkLook } from '@platform/extension-api/ui';
 import { linkSearchText, relationTexts } from '@platform/texts';
 import { compareSortValues } from '../fields/value-text.ts';
 
@@ -24,6 +25,8 @@ import { compareSortValues } from '../fields/value-text.ts';
 export interface LinkSide {
   readonly relation: RelationDef;
   readonly direction: 'out' | 'in';
+  /** What the module of the relation says about it. */
+  readonly look?: LinkLook | undefined;
 }
 
 export const sideName = (relation: string, direction: 'out' | 'in'): string =>
@@ -31,45 +34,27 @@ export const sideName = (relation: string, direction: 'out' | 'in'): string =>
 export const nameOfSide = ({ relation, direction }: LinkSide): string =>
   sideName(relation.id, direction);
 
-/**
- * The order in which they stand below each other (muster/05-inspector.html).
- * What is not in here comes after them, in the order of the schema.
- */
-const order = [
-  'contains.in',
-  'contains.out',
-  'connects.out',
-  'connects.in',
-  'runs-on.out',
-  'runs-on.in',
-  'realizes.out',
-  'realizes.in',
-  'satisfies.out',
-  'satisfies.in',
-  'derives-from.out',
-  'derives-from.in',
-  'depends-on.out',
-  'depends-on.in',
-  'relates-to.out',
-  'concerns.out',
-  'concerns.in',
-];
-
-/** All that the schema allows for objects of this type. */
-export function sidesOf(schema: Schema, type: string): readonly LinkSide[] {
-  const place = (side: LinkSide) => {
-    const found = order.indexOf(nameOfSide(side));
-    return found < 0 ? order.length : found;
-  };
+/** All that the schema allows for objects of this type, in the order that the modules give. */
+export function sidesOf(
+  schema: Schema,
+  type: string,
+  looks: readonly LinkLook[] = [],
+): readonly LinkSide[] {
+  const sideOf = (relation: RelationDef, direction: 'out' | 'in'): LinkSide => ({
+    relation,
+    direction,
+    look: looks.find((one) => one.relation === relation.id && one.direction === direction),
+  });
+  const place = ({ look }: LinkSide) => look?.order ?? Infinity;
   return schema.relations
-    .flatMap((relation): LinkSide[] => [
-      ...(allowsType(schema, relation.from, type) ? [{ relation, direction: 'out' } as const] : []),
+    .flatMap((relation) => [
+      ...(allowsType(schema, relation.from, type) ? [sideOf(relation, 'out')] : []),
       // Read from either end, it says the same.
       ...(allowsType(schema, relation.to, type) && relation.symmetric !== true
-        ? [{ relation, direction: 'in' } as const]
+        ? [sideOf(relation, 'in')]
         : []),
     ])
-    .toSorted((a, b) => place(a) - place(b));
+    .toSorted((a, b) => (place(a) === place(b) ? 0 : place(a) - place(b)));
 }
 
 /** "Part of", as it reads from this end (17.5). */
@@ -96,18 +81,90 @@ export function linkInput(
 }
 
 /**
- * With more objects than this at once, asking for each pair whether the rules
- * allow it would take seconds in a large project. "Link to" is then off.
+ * The search asks the rules for each pair, and the window stands still
+ * meanwhile: in a project with 5,000 objects about a third of a second for this
+ * many ("link-choices-speed.test.ts"). For more, "Link to" is off.
  */
-export const MOST_LINKED_AT_ONCE = 50;
+export const MOST_LINKED_AT_ONCE = 100;
 
-const isAllowed =
-  (graph: GraphReader, own: readonly Id[], side: LinkSide) => (other: ModelObject) =>
-    own.every(
-      (one) => linkProblem(graph, { id: '', ...linkInput(side, one, other.id) }) === undefined,
+/** The part of a graph that the rules about links need. */
+type Surroundings = Parameters<typeof linkProblem>[0];
+
+/** A search asks for the same objects and links again and again: each is looked up once. */
+function lookingUpOnce(graph: GraphReader): Surroundings {
+  const objects = new Map<Id, ModelObject | undefined>();
+  const links = new Map<string, Map<Id, readonly Link[]>>();
+  const { schema, project } = graph;
+  return {
+    schema,
+    project,
+    object: (id) => {
+      if (!objects.has(id)) objects.set(id, graph.object(id));
+      return objects.get(id);
+    },
+    linksOf: (id, filter = {}) => {
+      const name = `${filter.type ?? ''}.${filter.direction ?? ''}`;
+      const known = links.get(name) ?? new Map<Id, readonly Link[]>();
+      links.set(name, known);
+      const found = known.get(id) ?? graph.linksOf(id, filter);
+      known.set(id, found);
+      return found;
+    },
+  };
+}
+
+/** As it would be with these links, each in the place of the one with the same identifier. */
+function withLinks(around: Surroundings, added: readonly Link[]): Surroundings {
+  const ids = new Set(added.map(({ id }) => id));
+  return {
+    ...around,
+    linksOf: (id, { type, direction = 'both' } = {}) => [
+      ...around
+        .linksOf(id, { ...(type !== undefined && { type }), direction })
+        .filter((link) => !ids.has(link.id)),
+      ...added.filter(
+        (link) =>
+          (type === undefined || link.type === type) &&
+          ((direction !== 'in' && link.source === id) ||
+            (direction !== 'out' && link.target === id)),
+      ),
+    ],
+  };
+}
+
+/** The link that an object can have only once and that is put somewhere else (`move`). */
+const movedLink = (graph: Pick<GraphReader, 'linksOf'>, own: Id, side: LinkSide) =>
+  side.look?.move && graph.linksOf(own, filterOf(side))[0];
+
+/**
+ * Whether all of these objects can be linked to another one in one step. Each
+ * link has to keep the rules, and all of them together as well: an element can
+ * be put into one other element only, not into each of two.
+ */
+function isAllowed(graph: GraphReader, own: readonly Id[], side: LinkSide) {
+  const around = lookingUpOnce(graph);
+  const moved = own.map((one) => movedLink(around, one, side));
+  return ({ id: other }: ModelObject): boolean => {
+    const isThere = moved.map((link, place) => link && otherEnd(link, own[place] ?? '') === other);
+    if (isThere.every((one) => one)) return false;
+    const links: Link[] = [];
+    for (const [place, one] of own.entries()) {
+      if (isThere[place]) continue;
+      const id = moved[place]?.id ?? `new-${String(place)}`;
+      const link = { id, ...linkInput(side, one, other) };
+      if (linkProblem(around, link) !== undefined) return false;
+      links.push(link);
+    }
+    const [last, ...others] = links.toReversed();
+    return (
+      last === undefined ||
+      others.length === 0 ||
+      linkProblem(withLinks(around, others), last) === undefined
     );
+  };
+}
 
-/** The objects that each of these objects can be linked to in this way, by their keys. */
+/** The objects that all of these objects together can be linked to in this way, by their keys. */
 export function targetsFor(
   graph: GraphReader,
   own: readonly Id[],
@@ -120,10 +177,41 @@ export function targetsFor(
 }
 
 /** Whether there is any; much faster than to look for all of them. */
-export const hasTargets = (graph: GraphReader, own: readonly Id[], side: LinkSide): boolean =>
-  farTypes(graph.schema, side).some((type) =>
-    graph.objects(type).some(isAllowed(graph, own, side)),
-  );
+export function hasTargets(graph: GraphReader, own: readonly Id[], side: LinkSide): boolean {
+  const isPossible = isAllowed(graph, own, side);
+  return farTypes(graph.schema, side).some((type) => graph.objects(type).some(isPossible));
+}
+
+/** Those that can be taken out of where they are, without going anywhere else. */
+export const loosenable = (graph: GraphReader, own: readonly Id[], side: LinkSide): readonly Id[] =>
+  own.filter((one) => movedLink(graph, one, side) !== undefined);
+
+/** Links the object to another one. null: only out of where it is. */
+export function commandFor(side: LinkSide, own: Id, other: Id | null): CommandCall {
+  if (side.look?.move) return side.look.move(own, other);
+  if (other === null) throw new Error('Only a link that can be moved can be taken out');
+  return { name: 'link.create', input: linkInput(side, own, other) };
+}
+
+/** The same for several objects, as one step. `type` is what they are called together. */
+export function stepFor(
+  side: LinkSide,
+  own: readonly Id[],
+  other: Id | null,
+  type: string,
+): CommandCall {
+  const commands = own.map((one) => commandFor(side, one, other));
+  const [only, ...others] = commands;
+  if (only && others.length === 0) return only;
+  const count = own.length;
+  const label = side.look?.move
+    ? { key: 'command.object.update', params: { type, count } }
+    : { key: 'command.link.create', params: { count } };
+  return {
+    name: 'batch',
+    input: { commands: commands.map(({ name, input }) => ({ name, input })), label },
+  };
+}
 
 function farTypes(schema: Schema, { relation, direction }: LinkSide): readonly string[] {
   const end = direction === 'out' ? relation.to : relation.from;
@@ -167,14 +255,13 @@ export function linkedObjects(
 }
 
 /** Where a missing link means something, its group is there without one (11.5). */
-const wanted: ReadonlySet<string> = new Set([
-  'requirement:satisfies.in',
-  'requirement:derives-from.out',
-  'interface:connects.out',
-  'function:realizes.in',
-]);
-export const isWanted = (type: string, side: LinkSide): boolean =>
-  wanted.has(`${type}:${nameOfSide(side)}`);
+export const isWanted = (type: string, { look }: LinkSide): boolean =>
+  look?.wantedBy?.includes(type) === true;
+
+/** What `link.create` can write. Whatever else a line of the file holds, it cannot. */
+const writable = ['id', 'type', 'source', 'target', 'props', 'variants'];
+export const canBeMadeAgain = (link: Link): boolean =>
+  Object.keys(link).every((name) => writable.includes(name));
 
 /** The same link once more, to take back that it was deleted. */
 export function contentOf({ id, type, source, target, props, variants }: Link): JsonObject {

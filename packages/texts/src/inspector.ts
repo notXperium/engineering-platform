@@ -16,10 +16,6 @@ export const inspectorTexts = {
   replace: 'Replace',
   clear: 'Clear',
 
-  // The state below the title (section 13)
-  notPlaced: 'Not placed',
-  incomplete: 'Incomplete',
-
   // Links (11.5)
   addLink: 'Add link',
   deleteLink: 'Delete link',
@@ -29,6 +25,8 @@ export const inspectorTexts = {
   linkFields: (name: string, fields: readonly string[]) => `${name}: ${fields.join(', ')}`,
   deletedLink: (name: string) => `Deleted the link to ${quoted(name)}.`,
   undo: 'Undo',
+  /** Why the "Undo" of an older message does nothing. */
+  newerChanges: 'There are newer changes. Undo them first.',
 
   // Notes (11.6)
   writeNote: 'Write a note',
@@ -40,6 +38,15 @@ export const inspectorTexts = {
   selected: (counted: string) => `${counted} selected`,
   /** A link is no object and has no type of its own to be counted by. */
   linkCount: (count: number) => `${String(count)} ${count === 1 ? 'link' : 'links'}`,
+} as const;
+
+/** What a rule of a module has found, below the title (section 13). */
+export const stateTexts = { notPlaced: 'Not placed', incomplete: 'Incomplete' } as const;
+
+/** Words that are offered where any text is allowed (17.4). */
+export const suggestionTexts = {
+  label: ['System', 'Subsystem', 'Assembly', 'Component', 'Firmware'],
+  role: ['source', 'sink', 'controller', 'peripheral', 'host', 'device'],
 } as const;
 
 /** "Elements and functions": what can stand at the other end of a link. */

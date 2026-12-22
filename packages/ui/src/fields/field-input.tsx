@@ -18,6 +18,7 @@ import { targetsOf, type Fault, type Field } from './field.ts';
 import { FieldValue } from './field-value.tsx';
 import { MarkdownEditor } from './markdown-editor.tsx';
 import { ObjectPicker } from './object-picker.tsx';
+import { SuggestionList, useSuggestionChoice, useSuggestions } from './suggestion-list.tsx';
 import { chosenOf, editText, quantityOf, readText } from './value-text.ts';
 
 /** How the user has ended the input; whoever holds the field moves the focus accordingly. */
@@ -107,15 +108,16 @@ function useTyping(props: FieldInputProps, unit?: string) {
   const [text, setText] = useState(start ?? before);
   const quantity = quantityOf(value);
   const isTouched = text !== before || (unit !== undefined && unit !== quantity?.unit);
-  const finish = (by: FieldEndedBy) => {
+  /** `instead`: a suggestion that takes the place of the typed text. */
+  const finish = (by: FieldEndedBy, instead = text) => {
     // Enter also confirms a value that does not fit as it stands there.
-    if (!isTouched && (!fault || by !== 'enter')) {
+    if (!isTouched && instead === text && (!fault || by !== 'enter')) {
       onFinish(by);
       return;
     }
     // Refused already, and nothing has changed since.
     if (by === 'leave' && errorId !== undefined) return;
-    const reading = readText(field, text, unit);
+    const reading = readText(field, instead, unit);
     if (!reading.ok) {
       // Without the field, there is no other place to say it.
       if (by === 'gone') {
@@ -138,6 +140,7 @@ function useTyping(props: FieldInputProps, unit?: string) {
   });
   return {
     text,
+    isTyped: text !== before,
     edit: (next: string) => {
       // Corrected after the service had refused it.
       if (errorId !== undefined) isSettled.current = false;
@@ -194,27 +197,44 @@ function onKeyOf(finish: (by: FieldEndedBy) => void, onCancel: () => void) {
 
 function TextInput(props: FieldInputProps) {
   const { field, start, errorId } = props;
-  const { text, edit, finish, cancel } = useTyping(props);
+  const { text, isTyped, edit, finish, cancel } = useTyping(props);
+  const choice = useSuggestionChoice(useSuggestions(field), text, isTyped);
+  const onKey = onKeyOf((by) => {
+    finish(by, choice.marked ?? text);
+  }, cancel);
   const input = useStart(start);
   const isNumber = field.kind === 'integer' || field.kind === 'number';
   const isMoment = field.kind === 'date' || field.kind === 'datetime';
   return (
     <Around onLeave={() => finish('leave')}>
-      <input
-        ref={input}
-        className={classes('field-input', isNumber && 'field-input--number')}
-        type="text"
-        autoComplete="off"
-        spellCheck={false}
-        aria-label={field.name}
-        aria-invalid={errorId !== undefined}
-        aria-describedby={errorId}
-        value={text}
-        onChange={(event) => {
-          edit(event.target.value);
+      <SuggestionList
+        label={field.name}
+        choice={choice}
+        onPick={(one) => {
+          edit(one);
+          finish('pick', one);
         }}
-        onKeyDown={onKeyOf(finish, cancel)}
-      />
+      >
+        <input
+          ref={input}
+          className={classes('field-input', isNumber && 'field-input--number')}
+          type="text"
+          autoComplete="off"
+          spellCheck={false}
+          {...choice.input}
+          aria-label={field.name}
+          aria-invalid={errorId !== undefined}
+          aria-describedby={errorId}
+          value={text}
+          onChange={(event) => {
+            edit(event.target.value);
+          }}
+          onKeyDown={(event) => {
+            if (choice.onKeyDown(event)) event.preventDefault();
+            else onKey(event);
+          }}
+        />
+      </SuggestionList>
       {isMoment && <Icon name="calendar" />}
     </Around>
   );

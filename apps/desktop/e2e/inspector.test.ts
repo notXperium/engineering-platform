@@ -505,6 +505,67 @@ describe('the inspector with the modules', () => {
     ).toBe('EL-018Enclosure');
   });
 
+  it('puts elements somewhere else with "Part of", and takes them out (Frage 1)', async () => {
+    await open({}, 'EL-018');
+    const parents = () =>
+      panel().getByRole('group', { name: 'Part of' }).locator('.objref').allTextContents();
+    const before = await revision();
+    await panel()
+      .getByRole('group', { name: 'Part of' })
+      .getByRole('button', { name: 'Add link' })
+      .click();
+    const search = showcase.page.getByRole('combobox', { name: 'Search' });
+    await hasFocus(search);
+    await showcase.picture('inspector-part-of-light');
+    await type('el-002');
+    await press('Enter');
+    await expect.poll(parents).toEqual(['EL-002Mainboard']);
+    expect(await revision()).toBe(before + 1);
+    // Two at once, with the command of the module, in one step.
+    await select(idOf('EL-018'), idOf('EL-016'));
+    await panel().getByRole('button', { name: 'Link to' }).click();
+    await showcase.page.getByRole('menuitem', { name: 'Part of' }).click();
+    await hasFocus(search);
+    await showcase.page.getByRole('option', { name: 'None' }).click();
+    await expect.poll(revision).toBe(before + 2);
+    for (const key of ['EL-018', 'EL-016']) {
+      await select(idOf(key));
+      await expect
+        .poll(() => panel().locator('.insp-head .status').textContent())
+        .toBe('Not placed');
+    }
+  });
+
+  it('suggests words for the label and the role, also in the table (17.4)', async () => {
+    await open({}, 'EL-019');
+    const words = () => showcase.page.getByRole('option').allTextContents();
+    await value('Label').click();
+    await expect.poll(words).toEqual(['System', 'Subsystem', 'Assembly', 'Component', 'Firmware']);
+    await showcase.picture('inspector-suggestions-light');
+    await type('sub');
+    await expect.poll(words).toEqual(['Subsystem']);
+    await press('ArrowDown');
+    await press('Enter');
+    await expect.poll(() => value('Label').textContent()).toBe('Subsystem');
+    await select(idOf('IF-001'));
+    await button('ESP32 module: Port, Role').click({ position: { x: 270, y: 13 } });
+    await value('Role').click();
+    await expect
+      .poll(words)
+      .toEqual(['source', 'sink', 'controller', 'peripheral', 'host', 'device']);
+    await showcase.page.getByRole('option', { name: 'host' }).click();
+    await expect.poll(() => value('Role').textContent()).toBe('host');
+    // The same field in a cell.
+    const cell = showcase.page
+      .locator('[data-row]', { hasText: 'EL-019' })
+      .locator('[data-field="props.label"]');
+    await cell.dblclick();
+    await expect.poll(words).toHaveLength(5);
+    await showcase.picture('table-suggestions-light');
+    await showcase.page.getByRole('option', { name: 'Assembly' }).click();
+    await expect.poll(() => cell.textContent()).toBe('Assembly');
+  });
+
   it('opens the other object with a double click, where its table is (8.8)', async () => {
     await open({}, 'EL-018');
     await section('Requirements')

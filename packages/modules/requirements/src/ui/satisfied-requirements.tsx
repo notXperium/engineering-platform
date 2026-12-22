@@ -1,6 +1,14 @@
-import type { InspectorSection } from '@platform/extension-api/ui';
+import type { InspectorSection, LinkLook } from '@platform/extension-api/ui';
 import type { ModelObject } from '@platform/core/model';
 import { LinkedObjectsSection } from '@platform/ui';
+
+/** Where they stand among the links, after those of the structure (docs/design.md, 11.5). */
+export const links: readonly LinkLook[] = [
+  { relation: 'satisfies', direction: 'out', order: 100 },
+  { relation: 'satisfies', direction: 'in', order: 110, wantedBy: ['requirement'] },
+  { relation: 'derives-from', direction: 'out', order: 120, wantedBy: ['requirement'] },
+  { relation: 'derives-from', direction: 'in', order: 130 },
+];
 
 function SatisfiedRequirements({ object }: { readonly object: ModelObject }) {
   return (

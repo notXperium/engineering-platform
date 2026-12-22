@@ -10,6 +10,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { objectIcon } from '../components/object-ref.tsx';
 import { ScrollArea } from '../components/scroll-area.tsx';
 import { Status } from '../components/status.tsx';
+import { isIconName } from '../icons/icon.tsx';
 import {
   faultOf,
   fieldAt,
@@ -52,7 +53,7 @@ export function ObjectInspector({ object }: { readonly object: ModelObject }) {
 
   const { type } = object;
   const sections = visibleContributions(moduleUis, isModuleVisible, (ui) =>
-    ui.inspector?.filter(({ types }) => types.includes(type)),
+    ui.inspector?.filter(({ types }) => types?.includes(type) ?? true),
   );
   const key = keyOf(object);
   return (
@@ -100,29 +101,18 @@ export function ObjectInspector({ object }: { readonly object: ModelObject }) {
   );
 }
 
-/**
- * States that the modules find out (docs/design.md, section 13). What the rule
- * is, only the module knows; here stands how its finding looks at the object.
- */
-const states = {
-  'architecture.unplaced-elements': {
-    tone: 'neutral',
-    icon: 'unplaced',
-    word: inspectorTexts.notPlaced,
-  },
-  'architecture.interface-ends': {
-    tone: 'attention',
-    icon: 'warning',
-    word: inspectorTexts.incomplete,
-  },
-} as const;
-
+/** The state that a rule of a module has found at the object (docs/design.md, section 13). */
 function ObjectState({ object }: { readonly object: ModelObject }) {
+  const { moduleUis } = useApp();
   const findings = useFindings() ?? [];
-  const found = Object.entries(states).find(([rule]) =>
-    findings.some((finding) => finding.rule === rule && finding.objects.includes(object.id)),
-  );
-  return found ? <Status {...found[1]} /> : null;
+  const found = moduleUis
+    .flatMap(({ states = [] }) => states)
+    .find(({ rule }) =>
+      findings.some((finding) => finding.rule === rule && finding.objects.includes(object.id)),
+    );
+  if (!found) return null;
+  const { tone, icon, word } = found;
+  return <Status tone={tone} icon={isIconName(icon) ? icon : 'info'} word={word} />;
 }
 
 function ObjectProperties({ object }: { readonly object: ModelObject }) {

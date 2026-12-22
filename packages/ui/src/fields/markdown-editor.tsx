@@ -37,6 +37,8 @@ export function MarkdownEditor(props: MarkdownEditorProps) {
   const frame = useRef<HTMLDivElement>(null);
   const [view, setView] = useState<EditorView>();
   const [hasFocus, setHasFocus] = useState(false);
+  /** The text that was handed over last. */
+  const told = useRef<string>(undefined);
   const latest = useRef(props);
   useLayoutEffect(() => {
     latest.current = props;
@@ -55,11 +57,11 @@ export function MarkdownEditor(props: MarkdownEditorProps) {
             selection: { anchor: text.length },
             extensions: [
               keymap.of([
-                { key: 'Mod-Enter', run: () => told(latest.current.onCommit) },
+                { key: 'Mod-Enter', run: () => taken(latest.current.onCommit) },
                 // The keys of both systems count (docs/design.md, 14.4).
-                { key: 'Ctrl-Enter', run: () => told(latest.current.onCommit) },
-                { key: 'Meta-Enter', run: () => told(latest.current.onCommit) },
-                { key: 'Escape', run: () => told(latest.current.onCancel) },
+                { key: 'Ctrl-Enter', run: () => taken(latest.current.onCommit) },
+                { key: 'Meta-Enter', run: () => taken(latest.current.onCommit) },
+                { key: 'Escape', run: () => taken(latest.current.onCancel) },
                 ...historyKeymap,
                 ...standardKeymap,
               ]),
@@ -69,7 +71,10 @@ export function MarkdownEditor(props: MarkdownEditorProps) {
               EditorView.lineWrapping,
               settings.of([]),
               EditorView.updateListener.of((update) => {
-                if (update.docChanged) latest.current.onEdit(update.state.doc.toString());
+                if (update.docChanged) {
+                  told.current = update.state.doc.toString();
+                  latest.current.onEdit(told.current);
+                }
                 if (update.focusChanged) setHasFocus(update.view.hasFocus);
               }),
             ],
@@ -87,9 +92,9 @@ export function MarkdownEditor(props: MarkdownEditorProps) {
     view?.dispatch({ effects: settings.reconfigure(settingsFor(label, errorId, readOnly)) });
   }, [view, label, errorId, readOnly]);
 
-  // Given from outside, not typed.
+  // Given from outside, not typed: what was typed comes back as it was told.
   useEffect(() => {
-    if (!view || view.state.doc.toString() === value) return;
+    if (!view || told.current === value || view.state.doc.toString() === value) return;
     view.dispatch({ changes: { from: 0, to: view.state.doc.length, insert: value } });
   }, [view, value]);
 
@@ -117,7 +122,7 @@ function settingsFor(label: string, errorId: string | undefined, readOnly: boole
 }
 
 /** For a key that is taken. */
-function told(listener: () => void): true {
+function taken(listener: () => void): true {
   listener();
   return true;
 }
@@ -139,6 +144,9 @@ function withoutStyleBlock<Result>(make: () => Result): Result {
     Reflect.deleteProperty(document, 'head');
   }
 }
+
+/** Reads a text as the editor does, for whoever shows it. */
+export const parseMarkdown = (text: string) => commonmarkLanguage.parser.parse(text);
 
 // ------------------------------------------------------------------ the markup
 

@@ -52,8 +52,9 @@ export interface InspectorSectionProps {
 export function InspectorSection({ count, action, children }: InspectorSectionProps) {
   const { id, title, type } = useSectionPlace();
   const [remembered, remember] = useSectionMemory(type, id);
-  const [isOpenNow, setIsOpenNow] = useState(false);
   const isEmpty = count === 0;
+  // One that loses its last entry stays as it is while the user looks at it.
+  const [isOpenNow, setIsOpenNow] = useState(!isEmpty && remembered !== false);
   const setOpen = (isOpen: boolean) => {
     setIsOpenNow(isOpen);
     remember(isOpen);
