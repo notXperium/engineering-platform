@@ -204,3 +204,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 16:55 AP8: die drei Dateien, die unter Last an Zeitgrenzen scheiterten, allein auf `4c12341` bestanden (62 und 4 Tests); Eingangskontrolle damit bestanden
 - 22.12. 16:59 AP8: Nachprüfung „bestanden mit Auflagen“ (kein „muss“; Prüf-Agent insgesamt 425.753 Tokens); L-44
 - 22.12. 17:01 AP8 zusammengeführt (`3d466d0`); 12 von 14 Paketen fertig; AP11 holt den Stufen-Zweig
+- 22.12. 17:07 AP7b: Runde 2 gemeldet (`a0fc48f`; Mac ohne Rechner); holt den Stufen-Zweig mit AP8, dann der volle Lauf auf dem neuen Stand
