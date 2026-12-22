@@ -233,3 +233,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 22:51 AP7b: auf dem Stand mit AP11 (`702ac68`); Produktänderungen vor und nach dem Zusammenführen gleich (nachgerechnet); Linux und Windows grün, Mac ohne Rechner, wird neu gestartet; Eingangskontrolle läuft
 - 22.12. 23:08 AP7b auf dem Stand mit AP11: Eingangskontrolle bestanden (5.050 Tests, 358 an der Anwendung); wartet auf den Mac
 - 22.12. 23:21 AP7b: der Mac ist grün (Lauf 51187190956, zweiter Versuch); Runden 2 und 3 zusammengeführt (`0d17bac`). Alle 13 Pakete vor der Abnahme sind im Stufen-Zweig; kein Agent läuft
+- 22.12. 23:23 AP12 startet (ein Bau-Agent, allein); Wechsel der Sitzung für den Punkt nach AP12 vorgeschlagen
