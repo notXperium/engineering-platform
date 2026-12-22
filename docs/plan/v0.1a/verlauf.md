@@ -234,3 +234,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 23:08 AP7b auf dem Stand mit AP11: Eingangskontrolle bestanden (5.050 Tests, 358 an der Anwendung); wartet auf den Mac
 - 22.12. 23:21 AP7b: der Mac ist grün (Lauf 51187190956, zweiter Versuch); Runden 2 und 3 zusammengeführt (`0d17bac`). Alle 13 Pakete vor der Abnahme sind im Stufen-Zweig; kein Agent läuft
 - 22.12. 23:23 AP12 startet (ein Bau-Agent, allein); Wechsel der Sitzung für den Punkt nach AP12 vorgeschlagen
+- 22.12. 23:41 Stufen-Zweig mit allen 13 Paketen geprüft (`0d17bac`: 5.050 Tests, 358 an der Anwendung): sauber. Verbrauch: 330 Läufe, 103,49 US-Dollar zu Privatpreisen, berechnet 0
