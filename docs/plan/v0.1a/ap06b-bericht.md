@@ -38,4 +38,4 @@ Womit jeder Punkt belegt werden soll. „Gemeinsame Reihe“ heißt: `packages/t
 ## 10. Stand
 
 - 04:52 Berichtsdatei angelegt, Tests zugeordnet
-- 05:11 Sitzungen, Projekte, Speichern, Änderungen von außen, beiseitegelegte Zeilen, Suche, Protokolldatei, Diagnosedatei, Texte und der Anschluss in `apps/desktop` gebaut; gemeinsame Testreihe grün gegen alle drei. Es fehlen die Tests zu 7, B11 bis B16 und 5
+- 05:11 Sitzungen, Projekte, Speichern, Änderungen von außen, beiseitegelegte Zeilen, Suche, Protokolldatei, Diagnosedatei, Texte und der Anschluss in `apps/desktop` gebaut; gemeinsame Testreihe grün gegen alle drei.

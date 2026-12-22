@@ -200,9 +200,13 @@ export class TestComputer {
   /** Writes a file, and the folders it needs, behind the back of the store. */
   async write(file: string, text: string): Promise<void> {
     const folders: string[] = [];
-    for (let folder = path.dirname(file); ; folder = path.dirname(folder)) {
+    // The top one is always there, and Windows does not let anybody make it.
+    for (
+      let folder = path.dirname(file);
+      folder !== path.dirname(folder);
+      folder = path.dirname(folder)
+    ) {
       folders.unshift(folder);
-      if (folder === path.dirname(folder)) break;
     }
     for (const folder of folders) await this.files.makeFolder(folder);
     await this.files.write(file, new TextEncoder().encode(text));

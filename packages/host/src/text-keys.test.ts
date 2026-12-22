@@ -53,15 +53,18 @@ async function storeProblems(): Promise<readonly StoreProblem[]> {
   note(await store.checkForChanges(handle));
   note(await store.restoreBackup(id, 'unknown'));
   const opened = valueOf(await store.open(id));
-  await disk.write(`${folder}/.platform/schema.json`, new TextEncoder().encode('{ }'));
+  // The disk in memory takes the paths of this computer.
+  const slash = folder.includes('\\') ? '\\' : '/';
+  const model = `${slash}.platform`;
+  await disk.write(`${folder}${model}${slash}schema.json`, new TextEncoder().encode('{ }'));
   note(await store.write(opened.handle, { [dataFilePath('notes')]: undefined }));
   await store.close(opened.handle);
 
   // The same project in a second folder.
-  for (const part of ['', '/.platform']) await disk.makeFolder(`${folder} copy${part}`);
+  for (const part of ['', model]) await disk.makeFolder(`${folder} copy${part}`);
   for (const name of ['project.json', 'schema.json']) {
-    const content = await disk.read(`${folder}/.platform/${name}`);
-    if (content) await disk.write(`${folder} copy/.platform/${name}`, content);
+    const content = await disk.read(`${folder}${model}${slash}${name}`);
+    if (content) await disk.write(`${folder} copy${model}${slash}${name}`, content);
   }
   for (const { problem } of await store.list()) if (problem) problems.push(problem);
 

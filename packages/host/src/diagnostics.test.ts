@@ -57,6 +57,26 @@ describe('the diagnostics file', () => {
     expect(JSON.stringify(others)).not.toContain('Secret tab');
   });
 
+  it('leaves out what belongs to this computer, also if the access gives it', async () => {
+    const { computer } = await begin();
+    const application = computer.application();
+    const modelFiles = async (place: string) => {
+      const files = await application.shell.modelFiles(place);
+      const read = () => Promise.resolve(new Uint8Array());
+      return [...files, { name: 'local/ui.json', read }, { name: 'data/local.jsonl', read }];
+    };
+    const shell = { ...application.shell, modelFiles };
+    const client = ProtocolClient.of(createHost({ ...application, shell }));
+    const init = { title: 'Lamp', viewTitle: 'Graph', phases: [{ id: 'a', title: 'A' }] };
+    await client.open((await client.get('projects.create', init)).projectId);
+    const { sessionId } = client;
+    await client.get('app.saveDiagnostics', { sessionId, includeProject: true });
+    const names = Object.keys(texts(computer.diagnostics));
+    expect(names.filter((name) => name.includes('local'))).toEqual([
+      'project/.platform/data/local.jsonl',
+    ]);
+  });
+
   it('is not made if the user cancels', async () => {
     const { computer, client } = await begin();
     computer.diagnosticsAnswer = 'cancel';
