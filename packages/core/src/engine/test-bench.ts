@@ -12,7 +12,7 @@ import {
 } from '../model/index.ts';
 import type { ChangeSet } from './change-set.ts';
 import type { CommandError } from './command-error.ts';
-import type { CommandDef } from './command.ts';
+import type { CommandDef, KnownModule } from './command.ts';
 import { kernelCommands } from './commands/index.ts';
 import { createEngine, type CommandOrigin, type Engine } from './engine.ts';
 import { createModelState, redo, undo, type ModelState, type StepResult } from './model-state.ts';
@@ -164,6 +164,16 @@ export function benchProject(schema: Schema): Graph {
   });
 }
 
+/** The modules of an application that has more of them than this stage. */
+export const benchModules: readonly KnownModule[] = [
+  { id: 'kernel' },
+  { id: 'architecture' },
+  { id: 'requirements', hideable: true },
+  { id: 'planning', hideable: true },
+  { id: 'ee' },
+  { id: 'firmware' },
+];
+
 export interface BenchRun {
   readonly result: unknown;
   readonly changeSet: ChangeSet | undefined;
@@ -175,7 +185,11 @@ export class Bench {
   state: ModelState;
 
   constructor(graph: Graph, ports: EnginePorts, commands: readonly CommandDef[] = []) {
-    this.engine = createEngine({ commands: [...kernelCommands, ...commands], ...ports });
+    this.engine = createEngine({
+      commands: [...kernelCommands, ...commands],
+      modules: benchModules,
+      ...ports,
+    });
     this.state = createModelState(graph);
   }
 

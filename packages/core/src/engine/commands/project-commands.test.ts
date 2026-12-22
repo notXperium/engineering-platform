@@ -1,10 +1,11 @@
 import { createFixedClock, createFixedIds, referenceSchema } from '@platform/testing';
 import { describe, expect, it } from 'vitest';
+import type { Graph } from '../../model/index.ts';
 import { at, Bench, benchProject } from '../test-bench.ts';
 
-function createBench(): Bench {
+function createBench(graph: Graph = benchProject(referenceSchema)): Bench {
   const ports = { clock: createFixedClock(), ids: createFixedIds() };
-  return new Bench(benchProject(referenceSchema), ports);
+  return new Bench(graph, ports);
 }
 
 describe('project.update', () => {
@@ -64,10 +65,59 @@ describe('project.setModules', () => {
     expect(error).toMatchObject({ code: 'invalid-input', issues: [{ code: issue, path }] });
   });
 
-  it('is refused with a name of two lines', () => {
-    expect(createBench().refusal('project.setModules', { hidden: ['a\nb'] })).toMatchObject({
+  it.each([
+    [
+      'hiding an unknown module',
+      { hidden: ['planning', 'plans'] },
+      'unknown-module',
+      'hidden.1',
+      'plans',
+    ],
+    ['enabling an unknown module', { enabled: ['ee', 'e'] }, 'unknown-module', 'enabled.1', 'e'],
+    ['a name of two lines', { hidden: ['a\nb'] }, 'unknown-module', 'hidden.0', 'a\nb'],
+    ['hiding the kernel', { hidden: ['kernel'] }, 'module-not-hideable', 'hidden.0', 'kernel'],
+    [
+      'hiding a module that is always there',
+      { enabled: ['ee'], hidden: ['architecture'] },
+      'module-not-hideable',
+      'hidden.0',
+      'architecture',
+    ],
+  ])('is refused: %s', (_, input, issue, path, module) => {
+    const { project } = createBench().graph;
+    const bench = createBench();
+    expect(bench.refusal('project.setModules', input)).toMatchObject({
       code: 'constraint',
-      issues: [{ code: 'wrong-form', path: 'modules.hidden.0' }],
+      issues: [
+        {
+          code: issue,
+          path,
+          message: { key: `error.constraint.${issue}`, params: { field: path, module } },
+        },
+      ],
     });
+    expect(bench.graph.project).toEqual(project);
+  });
+
+  it('names every module that does not fit', () => {
+    const input = { hidden: ['kernel', 'planning', 'plans'], enabled: ['e'] };
+    const { issues } = createBench().refusal('project.setModules', input);
+    expect(issues?.map(({ path }) => path)).toEqual(['hidden.0', 'hidden.2', 'enabled.0']);
+  });
+
+  it('may leave a module in its list that this application does not know', () => {
+    const { graph } = createBench();
+    // Written by hand, or by an application that had more modules.
+    const modules = { hidden: ['robotics', 'architecture'], enabled: ['wiring'] };
+    const bench = createBench(graph.with({ project: { ...graph.project, modules } }));
+    bench.run('project.setModules', { hidden: ['robotics', 'architecture', 'planning'] });
+    bench.run('project.setModules', { enabled: ['wiring', 'ee'] });
+    expect(bench.graph.project.modules).toEqual({
+      enabled: ['ee', 'wiring'],
+      hidden: ['architecture', 'planning', 'robotics'],
+    });
+    // Once out, it does not come back.
+    bench.run('project.setModules', { hidden: [] });
+    expect(bench.refusal('project.setModules', { hidden: ['robotics'] }).code).toBe('constraint');
   });
 });

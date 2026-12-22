@@ -32,7 +32,7 @@ import type { ChangeSet } from './change-set.ts';
 import { kernelCommands } from './commands/index.ts';
 import { createEngine, type CommandCall, type Engine } from './engine.ts';
 import { createModelState, redo, undo, type ModelState } from './model-state.ts';
-import { at, benchProject, filesWithoutCounters } from './test-bench.ts';
+import { at, benchModules, benchProject, filesWithoutCounters } from './test-bench.ts';
 
 /** On the slowest computer of the test runs. Here, each takes a few seconds. */
 const timeout = 120_000;
@@ -314,7 +314,8 @@ function callOf(graph: Graph, wanted: Exclude<Step, { kind: 'undo' | 'redo' }>):
 function createSession(graph: Graph): { engine: Engine; state: ModelState } {
   const clock = createFixedClock('2026-12-22T10:00:00Z');
   // Far away from the identifiers in the generated projects.
-  const engine = createEngine({ commands: kernelCommands, clock, ids: createFixedIds(5000) });
+  const ids = createFixedIds(5000);
+  const engine = createEngine({ commands: kernelCommands, modules: benchModules, clock, ids });
   return { engine, state: createModelState(graph) };
 }
 
@@ -374,6 +375,52 @@ describe('for any project and any sequence of commands, undo and redo', () => {
     expect(share).toBeGreaterThan(0.2);
     expect(share).toBeLessThan(0.6);
     expect([...codes.keys()].sort()).toEqual(['constraint', 'invalid-input', 'not-found']);
+  });
+
+  it('the same if somebody else changes it in between', { timeout }, async () => {
+    const count = { undone: 0, refused: 0 };
+    /** Objects that the records of the next step to be undone point to, but not these themselves. */
+    const pointedTo = ({ graph, undoStack }: ModelState): readonly Id[] => {
+      const changes = undoStack.at(-1)?.changes ?? [];
+      const ids = new Set(JSON.stringify(changes).match(/01[0-9A-Z]{24}/g) ?? []);
+      for (const change of changes) if (change.kind !== 'project') ids.delete(change.id);
+      ids.delete(graph.project.root);
+      return [...ids].filter((id) => graph.object(id));
+    };
+    const turn = fc.record({ next: step, isForeign: fc.boolean(), strike: fc.option(index) });
+    await fc.assert(
+      fc.property(
+        arbitraryGraph(),
+        fc.array(turn, { maxLength: 16, size: 'max' }),
+        (graph, turns) => {
+          const session = createSession(graph);
+          let { state } = session;
+          const accept = (done: Outcome): void => {
+            if (!done.ok) return;
+            state = done.state;
+            expectValid(state.graph);
+          };
+          for (const { next, isForeign, strike } of turns) {
+            const isCommand = next.kind !== 'undo' && next.kind !== 'redo';
+            accept(
+              isForeign && isCommand
+                ? session.engine.execute(state, callOf(state.graph, next), 'external')
+                : run(session.engine, state, next),
+            );
+            const targets = pointedTo(state);
+            if (strike === null || targets.length === 0) continue;
+            // Somebody else deletes one of them, and the user takes the step back.
+            const input = { ids: [targets[strike % targets.length]] };
+            accept(session.engine.execute(state, { name: 'object.delete', input }, 'external'));
+            const undone = undo(state);
+            count[undone.ok ? 'undone' : 'refused']++;
+            accept(undone);
+          }
+        },
+      ),
+      { numRuns: 300 },
+    );
+    expect(Math.min(count.undone, count.refused)).toBeGreaterThan(50);
   });
 
   it('undo gives the bytes from before, redo those from after', { timeout }, async () => {

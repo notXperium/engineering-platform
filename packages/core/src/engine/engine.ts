@@ -5,7 +5,7 @@ import { z, type FieldPath, type Id, type JsonValue, type TextRef } from '../mod
 import { changesBetween, type ChangeSet, type Origin } from './change-set.ts';
 import { CommandFailure, hasIssues, issue, refuse, type CommandIssue } from './command-error.ts';
 import { copyJson, inputIssue, parseInput } from './command-input.ts';
-import type { CommandDef } from './command.ts';
+import type { CommandDef, KnownModule } from './command.ts';
 import { afterCommand, type ModelState, type Refusal } from './model-state.ts';
 import { resultIssues } from './result-check.ts';
 import { GraphTransaction, type EnginePorts } from './transaction.ts';
@@ -19,6 +19,8 @@ export interface CommandCall {
 export interface EngineOptions extends EnginePorts {
   /** The commands of all modules. "batch" is always there. */
   readonly commands: readonly CommandDef[];
+  /** All modules that the application brings along, also those that a project does not use. */
+  readonly modules: readonly KnownModule[];
 }
 
 export type CommandOrigin = Exclude<Origin, 'undo' | 'redo'>;

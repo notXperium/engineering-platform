@@ -1,7 +1,8 @@
 // Rules find what the user should look at (03-module.md, section 2). They only
 // read, and they never refuse anything.
 
-import type { Finding, GraphReader } from '../model/index.ts';
+import type { Finding } from './finding.ts';
+import type { GraphReader } from './graph.ts';
 
 /** Modules register their rules in this form. */
 export interface RuleDef {

@@ -58,6 +58,7 @@ describe('a command of a module', () => {
     if (!read.ok) throw new Error(read.problem.code);
     const engine = createEngine({
       commands: [...kernelCommands, probe],
+      modules: [{ id: 'kernel' }, { id: 'probe', hideable: true }],
       clock: createFixedClock(),
       ids: createFixedIds(),
     });

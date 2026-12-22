@@ -84,6 +84,26 @@ describe('the undo stack', () => {
     expect(createModelState(graph, 17).rev).toBe(17);
   });
 
+  it('keeps a step that cannot be undone on top, until it can', () => {
+    const bench = createBench();
+    bench.run('project.update', { title: 'First' });
+    rename(bench, 'Second');
+    const { undoStack } = bench.state;
+    bench.run('object.update', { id: at.board, patch: { title: 'Foreign' } }, 'external');
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      expect(undo(bench.state)).toMatchObject({ ok: false, error: { code: 'conflict' } });
+      expect(bench.state.undoStack).toEqual(undoStack);
+      expect(bench.state.redoStack).toEqual([]);
+    }
+    // The step below is out of reach as long as this lasts.
+    expect(bench.graph.project.title).toBe('First');
+    bench.run('object.update', { id: at.board, patch: { title: 'Second' } }, 'external');
+    bench.undo();
+    bench.undo();
+    expect(bench.graph.object(at.board)?.title).toBe('Board');
+    expect(bench.graph.project.title).toBe('Bench');
+  });
+
   it('is out of reach for everybody who gets a state or a change set', () => {
     const bench = createBench();
     rename(bench, 'X');

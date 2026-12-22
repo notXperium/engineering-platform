@@ -13,7 +13,7 @@ import {
   type PropDef,
 } from '../model/index.ts';
 import type { Clock, IdSource } from '../ports/index.ts';
-import type { LinkPatch, ObjectPatch, ProjectPatch, Transaction } from './command.ts';
+import type { KnownModule, LinkPatch, ObjectPatch, ProjectPatch, Transaction } from './command.ts';
 import { mergePatch } from './merge-patch.ts';
 import { Placeholders } from './placeholders.ts';
 import { linkDef, objectDef } from './record-defs.ts';
@@ -24,6 +24,11 @@ export interface EnginePorts {
   readonly ids: IdSource;
 }
 
+/** What a transaction needs from outside. */
+export interface Surroundings extends EnginePorts {
+  readonly modules: readonly KnownModule[];
+}
+
 export class GraphTransaction implements Transaction {
   /** Only a batch has placeholders. Elsewhere "$new:a" is no identifier, just a wrong one. */
   readonly placeholders: Placeholders | undefined;
@@ -32,7 +37,7 @@ export class GraphTransaction implements Transaction {
   /** Every record that was written, also if it ended up as it was. */
   readonly writtenObjects = new Set<Id>();
   readonly writtenLinks = new Set<Id>();
-  readonly #ports: EnginePorts;
+  readonly #ports: Surroundings;
   #time: string | undefined;
   #graph: Graph;
   // Written, but not yet worked into #graph: many writes in a row become one
@@ -40,10 +45,14 @@ export class GraphTransaction implements Transaction {
   #objects = new Map<Id, ModelObject | null>();
   #links = new Map<Id, Link | null>();
 
-  constructor(graph: Graph, ports: EnginePorts, isBatch: boolean) {
+  constructor(graph: Graph, ports: Surroundings, isBatch: boolean) {
     this.#graph = graph;
     this.#ports = ports;
     this.placeholders = isBatch ? new Placeholders(() => this.newId()) : undefined;
+  }
+
+  get modules(): readonly KnownModule[] {
+    return this.#ports.modules;
   }
 
   get graph(): Graph {

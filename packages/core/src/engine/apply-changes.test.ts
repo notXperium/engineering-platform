@@ -262,6 +262,144 @@ describe('undo after a foreign change', () => {
   });
 });
 
+describe('a record that comes back', () => {
+  const graphView = (more: object): object => ({ kind: 'graph', ...more });
+
+  /** Creates something, deletes it, and then somebody else deletes what it pointed to. */
+  function benchWithout(created: object, target: string): Bench {
+    const bench = createBench();
+    bench.run('object.create', { ...created, id: benchId(900), title: 'X' });
+    bench.run('object.delete', { ids: [benchId(900)] });
+    // The only record that is still meant for the variant "blue".
+    bench.run('link.delete', { ids: [at.relatedInBlue] }, 'external');
+    bench.run('object.delete', { ids: [target] }, 'external');
+    return bench;
+  }
+
+  it.each<[string, object, string, string, string]>([
+    [
+      'scope',
+      { type: 'view', props: graphView({ scope: at.loose }) },
+      at.loose,
+      'missing-object',
+      'props.scope',
+    ],
+    [
+      'variants',
+      { type: 'function', variants: [at.blue] },
+      at.blue,
+      'missing-object',
+      'variants.0',
+    ],
+    [
+      'position',
+      { type: 'view', props: graphView({ nodes: { [at.loose]: { x: 1, y: 1 } } }) },
+      at.loose,
+      'missing-object-of-entry',
+      `props.nodes.${at.loose}`,
+    ],
+  ])('is refused if it points to nothing by now: %s', (_, created, target, code, path) => {
+    const bench = benchWithout(created, target);
+    const { state } = bench;
+    expect(undo(state)).toMatchObject({
+      ok: false,
+      error: { code: 'constraint', issues: [{ code, path, objectId: benchId(900) }] },
+    });
+    expect(bench.state).toBe(state);
+  });
+
+  it('is refused if it points to nothing by now: variants of a link', () => {
+    const bench = benchAfter(
+      { name: 'link.delete', input: { ids: [at.relatedInBlue] } },
+      { name: 'object.delete', input: { ids: [at.blue] } },
+    );
+    expectRefusedUndo(bench, 'constraint', [
+      {
+        code: 'missing-object',
+        path: 'variants.0',
+        message: { params: { link: at.relatedInBlue } },
+      },
+    ]);
+  });
+
+  it('is refused as well if only a field comes back', () => {
+    const bench = benchAfter(
+      { name: 'view.setNodes', input: { view: at.graphView, nodes: { [at.loose]: null } } },
+      { name: 'object.delete', input: { ids: [at.loose] } },
+    );
+    expectRefusedUndo(bench, 'constraint', [
+      { code: 'missing-object-of-entry', path: `props.nodes.${at.loose}`, objectId: at.graphView },
+    ]);
+  });
+
+  it('is refused on a model that was loaded again without what it points to', () => {
+    const bench = createBench();
+    const created = { type: 'view', title: 'X', props: graphView({ scope: at.loose }) };
+    const step = bench.run('object.create', created).changeSet;
+    const saved = benchProject(referenceSchema);
+    const without = saved.with({ deleteObjects: [at.loose] });
+    expect(applyChanges(without, step?.changes ?? [], 'forward')).toMatchObject({
+      ok: false,
+      error: { code: 'constraint', issues: [{ code: 'missing-object', path: 'props.scope' }] },
+    });
+    expect(applyChanges(saved, step?.changes ?? [], 'forward').ok).toBe(true);
+  });
+
+  /** Points to nothing in every way there is, since before the project was opened. */
+  function graphWithOldFaults(): Graph {
+    const graph = benchProject(referenceSchema);
+    const nodes = { [benchId(990)]: { x: 1, y: 1 }, [at.chip]: { x: 2, y: 2 } };
+    return graph.with({
+      putObjects: [
+        {
+          id: benchId(900),
+          type: 'view',
+          title: 'Faulty',
+          variants: [benchId(991), at.green],
+          // Not an element, so it does not fit either, although it exists.
+          props: graphView({ scope: at.measure, nodes }) as Record<string, JsonValue>,
+        },
+      ],
+      putLinks: [{ ...(graph.link(at.rangeDerives) as Link), variants: [benchId(992)] }],
+    });
+  }
+
+  it.each([
+    { name: 'object.delete', input: { ids: [benchId(900)] } },
+    { name: 'link.delete', input: { ids: [at.rangeDerives] } },
+    update(benchId(900), { title: 'New', variants: null, props: { scope: null, nodes: null } }),
+    { name: 'link.update', input: { id: at.rangeDerives, patch: { variants: null } } },
+  ])('may have the faults it had before: $name', ({ name, input }) => {
+    const graph = graphWithOldFaults();
+    const bench = createBench(graph);
+    const done = bench.run(name, input).changeSet;
+    const undone = bench.undo();
+    expect(bench.files()).toEqual(createBench(graph).files());
+    // Also when both steps are applied again, on a model that was changed outside.
+    const foreign = { ...objectOf(graph, at.board), title: 'Foreign' };
+    let reloaded = graph.with({ putObjects: [foreign] });
+    for (const step of [done, undone]) {
+      const applied = applyChanges(reloaded, step?.changes ?? [], 'forward');
+      if (!applied.ok) throw new Error(JSON.stringify(applied.error));
+      reloaded = applied.graph;
+    }
+    expect(reloaded.object(benchId(900))).toEqual(graph.object(benchId(900)));
+    expect(reloaded.link(at.rangeDerives)).toEqual(graph.link(at.rangeDerives));
+  });
+
+  it('is refused for a new fault next to an old one', () => {
+    const bench = createBench(graphWithOldFaults());
+    bench.run('object.delete', { ids: [benchId(900)] });
+    bench.run('object.update', { id: at.chip, patch: { variants: null } }, 'external');
+    bench.run('object.delete', { ids: [at.green] }, 'external');
+    const refused = undo(bench.state);
+    if (refused.ok) throw new Error('Not refused.');
+    expect(refused.error.issues).toMatchObject([
+      { code: 'missing-object', path: 'variants.0', objectId: benchId(900) },
+    ]);
+  });
+});
+
 describe('steps that were not saved, on a model that was loaded again', () => {
   /** What the service keeps: all change sets since the last time it saved. */
   function unsaved(...calls: readonly CommandCall[]): readonly ChangeSet[] {

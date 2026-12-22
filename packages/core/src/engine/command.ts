@@ -15,8 +15,18 @@ export type ProjectPatch = Patch<
   'title' | 'description' | 'phase' | 'phases' | 'currency' | 'modules'
 >;
 
+/** What the core has to know about a module. The full description of a module fits as well. */
+export interface KnownModule {
+  /** "requirements" */
+  readonly id: string;
+  /** May the user hide it (03-module.md, section 5)? */
+  readonly hideable?: boolean;
+}
+
 /** The only way a command reads and changes the model. */
 export interface Transaction {
+  /** The modules that this application brings along. */
+  readonly modules: readonly KnownModule[];
   /**
    * The model with everything this transaction has changed so far. It is a
    * snapshot: ask for it again after writing.

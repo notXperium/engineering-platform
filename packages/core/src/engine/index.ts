@@ -15,6 +15,7 @@ export { idInput, propsInput, type InputCode } from './command-input.ts';
 export {
   defineCommand,
   type CommandDef,
+  type KnownModule,
   type LinkPatch,
   type ObjectPatch,
   type ProjectPatch,
@@ -59,6 +60,5 @@ export {
   type NewLink,
   type NewObject,
 } from './objects.ts';
-export { boxOf, changeLinks } from './positions.ts';
-export { evaluateRules, type RuleDef } from './rules.ts';
+export { changeLinks } from './positions.ts';
 export type { EnginePorts } from './transaction.ts';

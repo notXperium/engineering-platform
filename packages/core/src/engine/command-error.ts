@@ -100,6 +100,9 @@ export type ConstraintCode =
   /** Something is meant for this variant. */
   | 'variant-in-use'
   | 'no-graph-view'
+  | 'unknown-module'
+  /** The module is always there. */
+  | 'module-not-hideable'
   | 'nothing-to-undo'
   | 'nothing-to-redo';
 

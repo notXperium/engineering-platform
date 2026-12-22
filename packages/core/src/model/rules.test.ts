@@ -1,8 +1,10 @@
-import { loadBrokenProject, loadSampleProject, referenceSchema } from '@platform/testing';
+import { fixedId, loadBrokenProject, loadSampleProject, referenceSchema } from '@platform/testing';
 import { describe, expect, it } from 'vitest';
 import {
+  createGraph,
   damagedLineFindings,
   duplicateKeyFindings,
+  evaluateRules,
   faultyFieldFindings,
   modelFindings,
   readProject,
@@ -11,9 +13,29 @@ import {
   type Finding,
   type Graph,
   type ProjectFiles,
-} from '../model/index.ts';
-import { evaluateRules, type RuleDef } from './rules.ts';
-import { at, benchProject } from './test-bench.ts';
+  type RuleDef,
+} from './index.ts';
+
+/** A device, a part that nobody placed, a function that nobody realizes, and a view. */
+const at = {
+  device: fixedId(1),
+  loose: fixedId(2),
+  measure: fixedId(3),
+  graphView: fixedId(4),
+} as const;
+
+function smallProject(): Graph {
+  return createGraph({
+    schema: referenceSchema,
+    project: { formatVersion: 1, id: fixedId(0), title: 'Small', root: at.device, phases: [] },
+    objects: [
+      { id: at.device, type: 'element', key: 'EL-001', title: 'Device' },
+      { id: at.loose, type: 'element', key: 'EL-002', title: 'Loose part' },
+      { id: at.measure, type: 'function', key: 'FN-001', title: 'Measure' },
+      { id: at.graphView, type: 'view', title: 'System graph', props: { kind: 'graph' } },
+    ],
+  });
+}
 
 /** Rules as a module will register them. They exist only here. */
 const longTitles: RuleDef = {
@@ -49,7 +71,7 @@ function open(files: ProjectFiles): Graph {
 
 describe('evaluateRules', () => {
   it('gives the findings of all rules, the most serious first', () => {
-    const graph = benchProject(referenceSchema);
+    const graph = smallProject();
     expect(evaluateRules(graph, [longTitles, loose, emptyFunctions])).toEqual([
       finding('probe.nobody-realizes', 'problem', at.measure),
       finding('probe.loose', 'warning', at.loose),
@@ -59,14 +81,14 @@ describe('evaluateRules', () => {
   });
 
   it('follows the model: a finding goes when its reason goes', () => {
-    const graph = benchProject(referenceSchema);
-    const link = { id: at.noteConcerns, type: 'realizes', source: at.chip, target: at.measure };
+    const graph = smallProject();
+    const link = { id: fixedId(9), type: 'realizes', source: at.loose, target: at.measure };
     expect(evaluateRules(graph, [emptyFunctions])).toHaveLength(1);
     expect(evaluateRules(graph.with({ putLinks: [link] }), [emptyFunctions])).toEqual([]);
   });
 
   it('gives nothing without rules', () => {
-    expect(evaluateRules(benchProject(referenceSchema), [])).toEqual([]);
+    expect(evaluateRules(smallProject(), [])).toEqual([]);
   });
 
   /** What the schema says about fields and short names, in the form of rules. */

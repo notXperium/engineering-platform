@@ -56,7 +56,8 @@ export function resultIssues(
  * The same for undo, redo and changes that are applied again, each with the
  * change it comes from, turned so that `after` is what it aims at. A record
  * may return with the faults it had, and with its short name. Rules that hold
- * the model together count as ever.
+ * the model together count as ever, and nothing may point to an object that
+ * has gone since.
  */
 export function replayIssues(
   before: Graph,
@@ -77,10 +78,7 @@ function recordIssues(before: Graph, after: Graph, change: Change, aim?: Change)
   const issues: CommandIssue[] = [];
   const found = violationsIn(after, change, 'after');
   if (found.length > 0) {
-    const known = [
-      ...violationsIn(before, change, 'before'),
-      ...(aim ? violationsIn(after, aim, 'after') : []),
-    ];
+    const known = [...violationsIn(before, change, 'before'), ...(aim ? faultsOf(aim, after) : [])];
     const def = defOf(after, change);
     for (const { path, code } of newViolations(known, found)) {
       issues.push(broken(change, code, { path, params: limitsOf(defAt(def, path)) }));
@@ -97,6 +95,19 @@ function recordIssues(before: Graph, after: Graph, change: Change, aim?: Change)
   }
   if (nestingOf(change.after) > MAX_DEPTH) issues.push(broken(change, 'nested-too-deep'));
   return issues;
+}
+
+/**
+ * The faults that a returning record had already. If it points to an object
+ * that has gone since, that is a new one.
+ */
+function faultsOf(aim: Change, graph: Graph): readonly Violation[] {
+  const missing = aim.kind === 'project' ? [] : (aim.missing ?? []);
+  return violationsIn(graph, aim, 'after').filter(({ code, value }) => {
+    const isReference = code === 'missing-object' || code === 'missing-object-of-entry';
+    if (!isReference || typeof value !== 'string') return true;
+    return graph.object(value) !== undefined || missing.includes(value);
+  });
 }
 
 function violationsIn(
@@ -120,7 +131,7 @@ function violationsIn(
 
 function defOf({ schema }: Graph, change: Change): PropDef {
   if (change.kind === 'project') return projectDef;
-  const type = (change.after ?? change.before)?.type ?? '';
+  const type = (change.after ?? change.before)?.type;
   return change.kind === 'object' ? objectDef(schema, type) : linkDef(schema, type);
 }
 

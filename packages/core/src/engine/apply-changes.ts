@@ -63,13 +63,13 @@ export function applyChanges(
       conflicts.push(issue('conflict', code, { ...aboutRecord(aim), path }));
     if (aim.kind === 'project') project = mergeProject(project, aim.before, aim.after, report);
     if (aim.kind === 'object') {
-      const def = objectDef(graph.schema, (aim.after ?? aim.before)?.type ?? '');
+      const def = objectDef(graph.schema, (aim.after ?? aim.before)?.type);
       const object = mergeRecord(graph.object(aim.id), aim.before, aim.after, def, report);
       if (object) putObjects.push(object);
       else deleteObjects.push(aim.id);
     }
     if (aim.kind === 'link') {
-      const def = linkDef(graph.schema, (aim.after ?? aim.before)?.type ?? '');
+      const def = linkDef(graph.schema, (aim.after ?? aim.before)?.type);
       const link = mergeRecord(graph.link(aim.id), aim.before, aim.after, def, report);
       if (link) putLinks.push(link);
       else deleteLinks.push(aim.id);

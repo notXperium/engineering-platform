@@ -236,7 +236,7 @@ describe('the origin of a change', () => {
 });
 
 describe('createEngine', () => {
-  const ports = { clock: createFixedClock(), ids: createFixedIds() };
+  const ports = { modules: [], clock: createFixedClock(), ids: createFixedIds() };
 
   it('refuses two commands with one name, and another "batch"', () => {
     const twice = [...kernelCommands, ...kernelCommands.slice(0, 1)];
