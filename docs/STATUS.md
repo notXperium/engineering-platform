@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 22.12.2026, 03:18 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 22.12.2026, 03:19 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -30,7 +30,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 **Geld bei GitHub im Dezember:** 0 US-Dollar. Das Repository ist öffentlich; dann kosten die automatischen Läufe nichts (deine Entscheidung Nr. 72). In einem privaten Repository hätten die bisherigen 84 Läufe 7,91 US-Dollar gekostet.
 
-**Unterbrechungen:** eine. Am 22.12. gegen 03:16 UTC wurde der Rechner der Sitzung neu gestartet; nichts ging verloren, die zwei laufenden Agenten arbeiteten von selbst weiter. Das Gespräch wurde einmal zusammengefasst; der Stand stand danach wieder vor der Sitzung.
+**Unterbrechungen:** eine. Am 22.12. gegen 03:16 UTC wurde der Rechner der Sitzung neu gestartet; nichts ging verloren, die zwei laufenden Agenten arbeiteten von selbst weiter. Das Gespräch wurde zweimal zusammengefasst; der Stand stand danach jeweils wieder vor der Sitzung.
 
 **Auswertung der Arbeitsweise:** Messwerte laufen mit (3 von 13 Zeilen). Auswertung fällig vor der Abnahme.
 
@@ -169,7 +169,7 @@ Sitzung: Modell Fable 5.2 (`claude-fable-5-2`), Denkstufe `xhigh`, Modus „Auto
 ## Unterbrechungen und Zusammenfassungen
 
 - 22.12., gegen 03:16 UTC: Der Rechner der Sitzung wurde neu gestartet (nicht durch die Sitzung ausgelöst). Dateien erhalten; die zwei laufenden Agenten (Bau AP5, Prüfung AP4) wurden von selbst fortgesetzt. Verlorene Zeit: wenige Minuten. Keine Nutzungsgrenze.
-- Gespräch zusammengefasst: 1-mal seit Beginn dieser Sitzung (21.12., gegen 21:30 UTC). Nach dem dritten Mal schlägt die Leitung dem Nutzer einen Wechsel der Sitzung vor.
+- Gespräch zusammengefasst: 2-mal seit Beginn dieser Sitzung (21.12., gegen 21:30 UTC; 22.12., gegen 03:19 UTC). Nach dem dritten Mal schlägt die Leitung dem Nutzer einen Wechsel der Sitzung vor.
 
 ## Was offen bleibt
 
