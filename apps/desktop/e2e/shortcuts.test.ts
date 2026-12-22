@@ -17,8 +17,20 @@ type InPage = typeof globalThis & { readonly app: App };
 
 const page = () => bench.page;
 /** "Mod" is Command on a Mac and Ctrl elsewhere. */
-const press = (keys: string) =>
-  bench.press(keys.replace('Mod', system === 'mac' ? 'Meta' : 'Control'));
+const keysHere = (keys: string) => keys.replace('Mod', system === 'mac' ? 'Meta' : 'Control');
+/** Waits until the window has drawn what follows; the tests then wait for what they expect. */
+const press = async (keys: string) => {
+  await page().keyboard.press(keysHere(keys));
+  await page().evaluate(async () => {
+    const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    await frame();
+    await frame();
+    await Promise.all(document.getAnimations().map(({ finished }) => finished.catch(() => null)));
+    await frame();
+  });
+};
+/** For keys after which the canvas of the graph glides. */
+const glide = (keys: string) => bench.press(keysHere(keys));
 const go = async (id: string) => {
   await page().evaluate(async (view) => {
     (globalThis as InPage).app.openPage(view);
@@ -97,9 +109,9 @@ const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: st
   'Suche und Befehle öffnen': async () => {
     await press('Mod+k');
     const palette = page().getByRole('dialog', { name: 'Search or run a command' });
-    expect(await palette.count()).toBe(1);
+    await expect.poll(() => palette.count()).toBe(1);
     await press('Mod+k');
-    expect(await palette.count()).toBe(0);
+    await expect.poll(() => palette.count()).toBe(0);
   },
   Rückgängig: async () => {
     await bench.execute('object.update', {
@@ -107,23 +119,23 @@ const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: st
       patch: { title: 'Amp' },
     });
     await press('Mod+z');
-    expect(await titleOf('EL-008')).toBe('Headphone amplifier');
+    await expect.poll(async () => titleOf('EL-008')).toBe('Headphone amplifier');
   },
   Wiederholen: async () => {
     const id = await bench.idOf('EL-008');
     for (const keys of system === 'mac' ? ['Mod+Shift+z'] : ['Mod+y', 'Mod+Shift+z']) {
       await bench.execute('object.update', { id, patch: { title: 'Amp' } });
       await press('Mod+z');
-      expect(await titleOf('EL-008')).toBe('Headphone amplifier');
+      await expect.poll(async () => titleOf('EL-008')).toBe('Headphone amplifier');
       await press(keys);
-      expect(await titleOf('EL-008')).toBe('Amp');
+      await expect.poll(async () => titleOf('EL-008')).toBe('Amp');
       await press('Mod+z');
     }
   },
   'Neues Element (Schnell-Anlegen)': async () => {
     const make = async (title: string) => {
       await press('Mod+n');
-      expect(await inField()).toBe(true);
+      await expect.poll(inField).toBe(true);
       await rename(title);
       await press('Escape');
     };
@@ -136,17 +148,17 @@ const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: st
     await bench.select('EL-013');
     await box('EL-013');
     await make('In the box');
-    expect(await bench.parentOf(await keyOf('In the box'))).toBe('EL-013');
+    await expect.poll(async () => bench.parentOf(await keyOf('In the box'))).toBe('EL-013');
     await elements();
     await make('In the table');
-    expect(await keyOf('In the table')).toMatch(/^EL-/);
-    expect(await bench.parentOf(await keyOf('In the table'))).toBeUndefined();
+    await expect.poll(async () => keyOf('In the table')).toMatch(/^EL-/);
+    await expect.poll(async () => bench.parentOf(await keyOf('In the table'))).toBeUndefined();
     // From a view that shows no elements.
     await go('kernel.notes');
     await make('From the notes');
-    expect(await activeTab()).toBe('Elements');
-    expect(await keyOf('From the notes')).toMatch(/^EL-/);
-    expect(await bench.parentOf(await keyOf('From the notes'))).toBeUndefined();
+    await expect.poll(activeTab).toBe('Elements');
+    await expect.poll(async () => keyOf('From the notes')).toMatch(/^EL-/);
+    await expect.poll(async () => bench.parentOf(await keyOf('From the notes'))).toBeUndefined();
   },
   'Bereich an Stelle 1 bis 9 der Navigation (v0.1a: Projects, System, Engineering, History)':
     async () => {
@@ -157,84 +169,84 @@ const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: st
         ['2', 'System graph'],
       ] as const) {
         await press(`Mod+Digit${digit}`);
-        expect(await activeTab()).toBe(tab);
+        await expect.poll(activeTab).toBe(tab);
       }
     },
   'Navigation ein und aus': async () => {
     const before = (await frame()).navigation;
     await press('Mod+b');
-    expect((await frame()).navigation).toBe(!before);
+    await expect.poll(async () => (await frame()).navigation).toBe(!before);
     await press('Mod+b');
-    expect((await frame()).navigation).toBe(before);
+    await expect.poll(async () => (await frame()).navigation).toBe(before);
   },
   'Rechte Leiste ein und aus': async () => {
     const before = (await frame()).inspector;
     await press('Mod+Shift+b');
-    expect((await frame()).inspector).toBe(!before);
+    await expect.poll(async () => (await frame()).inspector).toBe(!before);
     await press('Mod+Shift+b');
-    expect((await frame()).inspector).toBe(before);
+    await expect.poll(async () => (await frame()).inspector).toBe(before);
   },
   'Prüfleiste auf und zu': async () => {
     const before = (await frame()).review;
     await press('Mod+j');
-    expect((await frame()).review).toBe(!before);
+    await expect.poll(async () => (await frame()).review).toBe(!before);
     await press('Mod+j');
-    expect((await frame()).review).toBe(before);
+    await expect.poll(async () => (await frame()).review).toBe(before);
   },
   'Nächste, vorige Zone': async () => {
     await box('EL-005');
     await press('F6');
-    expect(await zoneOfFocus()).toBe('inspector');
+    await expect.poll(zoneOfFocus).toBe('inspector');
     await press('Shift+F6');
-    expect(await zoneOfFocus()).toBe('workspace');
+    await expect.poll(zoneOfFocus).toBe('workspace');
   },
   'Nächster, voriger Reiter': async () => {
     await elements();
     const first = await activeTab();
     await press('Control+Tab');
-    expect(await activeTab()).not.toBe(first);
+    await expect.poll(activeTab).not.toBe(first);
     await press('Control+Shift+Tab');
-    expect(await activeTab()).toBe(first);
+    await expect.poll(activeTab).toBe(first);
   },
   'Reiter schließen': async () => {
     await go('architecture.interfaces');
     const { tabs = 0 } = await frame();
     await press('Mod+w');
-    expect((await frame()).tabs).toBe(tabs - 1);
-    expect(await activeTab()).not.toBe('Interfaces');
+    await expect.poll(async () => (await frame()).tabs).toBe(tabs - 1);
+    await expect.poll(activeTab).not.toBe('Interfaces');
   },
   Einstellungen: async () => {
     await press('Mod+Comma');
-    expect(await activeTab()).toBe('Settings');
+    await expect.poll(activeTab).toBe('Settings');
   },
   'Projekt wechseln (öffnet „Projects“)': async () => {
     await press('Mod+o');
-    expect(await activeTab()).toBe('Projects');
+    await expect.poll(activeTab).toBe('Projects');
     // There, Enter opens the project that has the focus.
     await page().getByRole('grid').locator('[data-row]').first().click();
     await press('Enter');
-    expect(await page().getByRole('banner').innerText()).toContain('Tangara');
+    await expect.poll(() => page().getByRole('banner').innerText()).toContain('Tangara');
   },
   'Öffnen (im Inspector zeigen)': async () => {
     await box('EL-005');
     await press('Enter');
-    expect(await zoneOfFocus()).toBe('inspector');
-    expect(await keysOf()).toEqual(['EL-005']);
+    await expect.poll(zoneOfFocus).toBe('inspector');
+    await expect.poll(keysOf).toEqual(['EL-005']);
     await structure();
     await row('EL-006').click();
     await press('Enter');
-    expect(await zoneOfFocus()).toBe('inspector');
-    expect(await keysOf()).toEqual(['EL-006']);
+    await expect.poll(zoneOfFocus).toBe('inspector');
+    await expect.poll(keysOf).toEqual(['EL-006']);
     await press('Mod+k');
     await page().keyboard.type('EL-007');
     await expect.poll(marked).toContain('EL-007');
     await press('Enter');
-    expect(await zoneOfFocus()).toBe('inspector');
-    expect(await keysOf()).toEqual(['EL-007']);
+    await expect.poll(zoneOfFocus).toBe('inspector');
+    await expect.poll(keysOf).toEqual(['EL-007']);
     // In a cell of a table, Enter edits.
     await inCell('EL-008', 'title');
     await press('Enter');
-    expect(await inField()).toBe(true);
+    await expect.poll(inField).toBe(true);
     await press('Escape');
   },
   Umbenennen: async () => {
@@ -246,10 +258,10 @@ const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: st
       await view();
       await start();
       await press('F2');
-      expect(await inField()).toBe(true);
+      await expect.poll(inField).toBe(true);
       await page().keyboard.press(process.platform === 'darwin' ? 'Meta+a' : 'Control+a');
       await rename(title);
-      expect(await titleOf('EL-009')).toBe(title);
+      await expect.poll(async () => titleOf('EL-009')).toBe(title);
     }
   },
   Löschen: async () => {
@@ -268,7 +280,7 @@ const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: st
     await box('EL-005');
     await press('Mod+l');
     const menu = page().getByRole('menu');
-    expect(await menu.getByRole('menuitem').count()).toBeGreaterThan(1);
+    await expect.poll(() => menu.getByRole('menuitem').count()).toBeGreaterThan(1);
     await menu.getByRole('menuitem', { name: 'Part of' }).press('Enter');
     await page().getByRole('option').first().waitFor();
     await press('Escape');
@@ -277,8 +289,8 @@ const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: st
     await elements();
     await row('EL-010').click();
     await press('Mod+g');
-    expect(await activeTab()).toBe('System graph');
-    expect(await keysOf()).toEqual(['EL-010']);
+    await expect.poll(activeTab).toBe('System graph');
+    await expect.poll(keysOf).toEqual(['EL-010']);
     await press('Mod+k');
     await page().keyboard.type('EL-011');
     await expect.poll(marked).toContain('EL-011');
@@ -291,38 +303,38 @@ const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: st
     for (const key of keys) {
       await box('EL-005');
       await press(key);
-      expect(await page().getByRole('menuitem', { name: 'Copy key' }).count()).toBe(1);
+      await expect.poll(() => page().getByRole('menuitem', { name: 'Copy key' }).count()).toBe(1);
       await press('Escape');
     }
   },
   'Alles auswählen': async () => {
     await box('EL-005');
     await press('Mod+a');
-    expect((await bench.selection()).length).toBeGreaterThan(15);
+    await expect.poll(async () => (await bench.selection()).length).toBeGreaterThan(15);
     for (const view of [elements, structure]) {
       await view();
       await row('EL-005').click();
-      expect(await bench.selection()).toHaveLength(1);
+      await expect.poll(async () => bench.selection()).toHaveLength(1);
       await press('Mod+a');
-      expect((await bench.selection()).length).toBeGreaterThan(15);
+      await expect.poll(async () => (await bench.selection()).length).toBeGreaterThan(15);
     }
   },
   'In der Ansicht suchen („Find in view“)': async () => {
     await box('EL-005');
     await press('Mod+f');
-    expect(await inField()).toBe(true);
+    await expect.poll(inField).toBe(true);
     await page().keyboard.type('battery');
     await bench.settled();
     const place = () => page().locator('.g-header').innerText();
-    expect(await place()).toMatch(/1 of \d/);
+    await expect.poll(place).toMatch(/1 of \d/);
     await press('Enter');
-    expect(await place()).toMatch(/2 of \d/);
+    await expect.poll(place).toMatch(/2 of \d/);
     await press('Shift+Enter');
-    expect(await place()).toMatch(/1 of \d/);
+    await expect.poll(place).toMatch(/1 of \d/);
     await press('Escape');
     await elements();
     await press('Mod+f');
-    expect(await inField()).toBe(true);
+    await expect.poll(inField).toBe(true);
     await press('Escape');
   },
   'Abbrechen, Schließen': async () => {
@@ -330,14 +342,14 @@ const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: st
     await box('EL-005');
     await press('Shift+F10');
     await press('Escape');
-    expect(await page().getByRole('menu').count()).toBe(0);
-    expect(await bench.selection()).toHaveLength(1);
+    await expect.poll(() => page().getByRole('menu').count()).toBe(0);
+    await expect.poll(async () => bench.selection()).toHaveLength(1);
     await press('Escape');
-    expect(await bench.selection()).toHaveLength(0);
+    await expect.poll(async () => bench.selection()).toHaveLength(0);
     await press('F6');
-    expect(await zoneOfFocus()).toBe('inspector');
+    await expect.poll(zoneOfFocus).toBe('inspector');
     await press('Escape');
-    expect(await zoneOfFocus()).toBe('workspace');
+    await expect.poll(zoneOfFocus).toBe('workspace');
   },
 
   'Vergrößern, Verkleinern': async () => {
@@ -347,34 +359,34 @@ const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: st
       ['Mod+NumpadAdd', 'Mod+NumpadSubtract'],
     ] as const) {
       const before = await zoom();
-      await press(closer);
+      await glide(closer);
       const after = await zoom();
       expect(after).toBeGreaterThan(before);
-      await press(farther);
-      expect(await zoom()).toBeLessThan(after);
+      await glide(farther);
+      await expect.poll(zoom).toBeLessThan(after);
     }
   },
   'Zoom 100 %': async () => {
     await box('EL-005');
-    await press('Mod+Equal');
-    await press('Mod+Digit0');
-    expect(await zoom()).toBe(100);
+    await glide('Mod+Equal');
+    await glide('Mod+Digit0');
+    await expect.poll(zoom).toBe(100);
   },
   'Alles zeigen': async () => {
     await box('EL-005');
-    await press('Mod+Equal');
-    await press('Mod+Equal');
+    await glide('Mod+Equal');
+    await glide('Mod+Equal');
     const before = await zoom();
-    await press('Shift+Digit1');
-    expect(await zoom()).toBeLessThan(before);
+    await glide('Shift+Digit1');
+    await expect.poll(zoom).toBeLessThan(before);
   },
   'Auswahl zeigen': async () => {
     await bench.select('EL-005');
     await box('EL-005');
-    await press('Shift+Digit1');
+    await glide('Shift+Digit1');
     const before = await viewport();
-    await press('Shift+Digit2');
-    expect(await viewport()).not.toBe(before);
+    await glide('Shift+Digit2');
+    await expect.poll(viewport).not.toBe(before);
   },
   'Automatisch anordnen': async () => {
     await box('EL-005');
@@ -388,9 +400,9 @@ const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: st
     await bench.select('EL-013');
     await box('EL-013');
     await press('Alt+ArrowLeft');
-    expect(await bench.box('EL-014').count()).toBe(0);
+    await expect.poll(async () => bench.box('EL-014').count()).toBe(0);
     await press('Alt+ArrowRight');
-    expect(await bench.box('EL-014').count()).toBe(1);
+    await expect.poll(async () => bench.box('EL-014').count()).toBe(1);
   },
   'Nächster, voriger Kasten': async () => {
     const focused = () =>
@@ -398,13 +410,13 @@ const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: st
     await box('EL-005');
     const first = await focused();
     await press('Tab');
-    expect(await focused()).not.toBe(first);
+    await expect.poll(focused).not.toBe(first);
     await press('Shift+Tab');
-    expect(await focused()).toBe(first);
+    await expect.poll(focused).toBe(first);
     await press('Space');
-    expect(await keysOf()).toEqual(['EL-005']);
+    await expect.poll(keysOf).toEqual(['EL-005']);
     await press('Space');
-    expect(await keysOf()).toEqual([]);
+    await expect.poll(keysOf).toEqual([]);
   },
   'Ausgewählte Kästen verschieben': async () => {
     await bench.select('EL-005');
@@ -415,7 +427,7 @@ const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: st
     const step = (await left()) - before;
     expect(step).toBeGreaterThan(0);
     await press('Shift+ArrowRight');
-    expect(await left()).toBe(before + 5 * step);
+    await expect.poll(left).toBe(before + 5 * step);
     await press('Mod+z');
     await press('Mod+z');
   },
@@ -457,38 +469,38 @@ const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: st
     await clickOn('EL-006');
     await page().keyboard.up('Shift');
     await bench.settled();
-    expect(await bench.selection()).toHaveLength(2);
+    await expect.poll(async () => bench.selection()).toHaveLength(2);
     const { x, y, width, height } = await bench.rect(bench.canvas);
     await page().keyboard.down('Shift');
     await bench.pull({ x: x + 10, y: y + 10 }, { x: x + width - 10, y: y + height - 10 });
     await page().keyboard.up('Shift');
-    expect((await bench.selection()).length).toBeGreaterThan(2);
+    await expect.poll(async () => (await bench.selection()).length).toBeGreaterThan(2);
   },
 
   'Zelle wechseln': async () => {
     await inCell('EL-005', 'title');
     const start = await active();
     await press('ArrowRight');
-    expect((await active()).field).not.toBe('title');
+    await expect.poll(async () => (await active()).field).not.toBe('title');
     await press('ArrowLeft');
     await press('ArrowDown');
-    expect((await active()).place).toBe(start.place + 1);
+    await expect.poll(async () => (await active()).place).toBe(start.place + 1);
     await press('ArrowUp');
-    expect(await active()).toEqual(start);
+    await expect.poll(active).toEqual(start);
   },
   'Erste, letzte Zelle der Zeile': async () => {
     await inCell('EL-005', 'title');
     await press('End');
-    expect((await active()).field).toBe('props.manufacturer');
+    await expect.poll(async () => (await active()).field).toBe('props.manufacturer');
     await press('Home');
-    expect((await active()).field).toBe('key');
+    await expect.poll(async () => (await active()).field).toBe('key');
   },
   'Erste, letzte Zeile': async () => {
     await inCell('EL-005', 'title');
     await press(system === 'mac' ? 'Mod+ArrowDown' : 'Mod+End');
     const last = (await active()).place;
     await press(system === 'mac' ? 'Mod+ArrowUp' : 'Mod+Home');
-    expect((await active()).row).toBe('EL-001');
+    await expect.poll(async () => (await active()).row).toBe('EL-001');
     expect(last).toBeGreaterThan(20);
   },
   'Seite hoch, runter': async () => {
@@ -498,23 +510,23 @@ const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: st
     const after = (await active()).place;
     expect(after).toBeGreaterThan(before + 1);
     await press('PageUp');
-    expect((await active()).place).toBeLessThan(after);
+    await expect.poll(async () => (await active()).place).toBeLessThan(after);
   },
   'Auswahl erweitern': async () => {
     for (const view of [elements, structure]) {
       await view();
       await row('EL-005').click();
       await press('Shift+ArrowDown');
-      expect(await bench.selection()).toHaveLength(2);
+      await expect.poll(async () => bench.selection()).toHaveLength(2);
       await press('Shift+ArrowUp');
-      expect(await bench.selection()).toHaveLength(1);
+      await expect.poll(async () => bench.selection()).toHaveLength(1);
     }
   },
   'Zelle bearbeiten': async () => {
     for (const keys of ['Enter', 'F2', 'x']) {
       await inCell('EL-010', 'title');
       await press(keys);
-      expect(await inField()).toBe(true);
+      await expect.poll(inField).toBe(true);
       await press('Escape');
     }
     await row('EL-010').locator('[data-field="title"]').dblclick();
@@ -533,8 +545,8 @@ const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: st
       await press('F2');
       await page().keyboard.type('Slot');
       await press(keys);
-      expect(await titleOf('EL-010')).toBe('Slot');
-      expect(await active()).toMatchObject(to);
+      await expect.poll(async () => titleOf('EL-010')).toBe('Slot');
+      await expect.poll(active).toMatchObject(to);
       await press('Mod+z');
     }
   },
@@ -543,8 +555,8 @@ const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: st
     await inCell('EL-010', 'title');
     await press('x');
     await press('Escape');
-    expect(await inField()).toBe(false);
-    expect(await titleOf('EL-010')).toBe(before);
+    await expect.poll(inField).toBe(false);
+    await expect.poll(async () => titleOf('EL-010')).toBe(before);
   },
   'Gruppe auf, zu': async () => {
     await go('requirements.table');
@@ -556,9 +568,9 @@ const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: st
     await press('ArrowUp');
     const before = await count();
     await press('ArrowLeft');
-    expect(await count()).toBeLessThan(before);
+    await expect.poll(count).toBeLessThan(before);
     await press('ArrowRight');
-    expect(await count()).toBe(before);
+    await expect.poll(count).toBe(before);
   },
 
   'Zeile wechseln': async () => {
@@ -568,21 +580,21 @@ const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: st
     const [next] = await keysOf();
     expect(next).not.toBe('EL-005');
     await press('ArrowUp');
-    expect(await keysOf()).toEqual(['EL-005']);
+    await expect.poll(keysOf).toEqual(['EL-005']);
   },
   'Aufklappen oder zum ersten Unterelement; zuklappen oder zum übergeordneten': async () => {
     await structure();
     await row('EL-013').click();
     await press('ArrowRight');
-    expect(await keysOf()).toEqual(['EL-014']);
+    await expect.poll(keysOf).toEqual(['EL-014']);
     await press('ArrowLeft');
-    expect(await keysOf()).toEqual(['EL-013']);
+    await expect.poll(keysOf).toEqual(['EL-013']);
     const count = () => page().locator('.tree [data-row]').count();
     const before = await count();
     await press('ArrowLeft');
-    expect(await count()).toBeLessThan(before);
+    await expect.poll(count).toBeLessThan(before);
     await press('ArrowRight');
-    expect(await count()).toBe(before);
+    await expect.poll(count).toBe(before);
   },
 
   'Feld wechseln': elsewhere('AP8'),
@@ -594,25 +606,25 @@ const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: st
     await press('Mod+k');
     const first = await marked();
     await press('ArrowDown');
-    expect(await marked()).not.toBe(first);
+    await expect.poll(marked).not.toBe(first);
     await press('ArrowUp');
-    expect(await marked()).toBe(first);
+    await expect.poll(marked).toBe(first);
     await press('ArrowDown');
     await press('Enter');
-    expect(await activeTab()).toBe('Structure');
+    await expect.poll(activeTab).toBe('Structure');
     await press('Mod+k');
     await press('Escape');
-    expect(await page().getByRole('dialog').count()).toBe(0);
+    await expect.poll(() => page().getByRole('dialog').count()).toBe(0);
     await row('EL-005').click();
     await press('Shift+F10');
     const inMenu = () => page().locator('[role="menuitem"][data-highlighted]').innerText();
     // Opened with the keys, the menu begins with its first entry.
-    expect(await inMenu()).toContain('Open');
+    await expect.poll(inMenu).toContain('Open');
     await press('ArrowDown');
-    expect(await inMenu()).not.toContain('Open');
+    await expect.poll(inMenu).not.toContain('Open');
     await press('ArrowUp');
     await press('Enter');
-    expect(await zoneOfFocus()).toBe('inspector');
+    await expect.poll(zoneOfFocus).toBe('inspector');
   },
   'Ausführende Schaltfläche des Dialogs': async () => {
     await bench.select('EL-002');
@@ -646,7 +658,7 @@ const rows: Readonly<Record<string, (() => Promise<void>) | { readonly where: st
   'Menü öffnen': async () => {
     await press('F10');
     // On a Mac, the menu is in the menu bar of the system.
-    expect(await page().getByRole('menu').count()).toBe(system === 'mac' ? 0 : 1);
+    await expect.poll(() => page().getByRole('menu').count()).toBe(system === 'mac' ? 0 : 1);
     await press('Escape');
   },
 };
