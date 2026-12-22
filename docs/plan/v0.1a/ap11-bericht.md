@@ -3,14 +3,14 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/11-suche` |
-| Geprüfter Commit | `470e45f`; danach nur noch zwei Zeilen in `apps/desktop/e2e/inspector-restart.test.ts` und dieser Bericht |
-| Basis | `stufe-v0.1a` bei `72fb963`; am 22.12.2026 `stufe-v0.1a` bei `79caebd` (mit AP7b) und bei `3d466d0` (mit AP8), für Runde 1 bei `13710dc`, für Runde 2 am 22.12.2026 um 19:54 UTC noch einmal hereingeholt (Merge `a284530`, nur Dokumente) |
+| Geprüfter Commit | `53f7830`; danach nur noch dieser Bericht |
+| Basis | `stufe-v0.1a` bei `72fb963`; am 22.12.2026 `stufe-v0.1a` bei `79caebd` (mit AP7b) und bei `3d466d0` (mit AP8), für Runde 1 bei `13710dc`, für Runde 2 am 22.12.2026 um 19:54 UTC (Merge `a284530`) und um 20:45 UTC bei `2a17b9f` hereingeholt, beide Male nur Dokumente |
 | Runde | 2 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
 
 ## Runde 2
 
-Anlass: der Nachtrag „Nachprüfung Runde 1“ in `ap11-pruefung.md`. Drei Punkte, dazu ein vierter, den die Leitung während der Runde ergänzt hat (`inspector-restart.test.ts`). Alle erledigt. Dabei ein Fehler der Anwendung gefunden, der nicht behoben ist (unten).
+Anlass: der Nachtrag „Nachprüfung Runde 1“ in `ap11-pruefung.md`. Drei Punkte, dazu drei, die die Leitung während der Runde ergänzt hat: `inspector-restart.test.ts`, der dabei gefundene Fehler in `use-editing.ts` und die Zeitgrenze L-48. Alle erledigt.
 
 | Punkt | Behoben durch | Test |
 | --- | --- | --- |
@@ -44,9 +44,17 @@ Neu:
 
 Die Erwartungen sind unverändert. Nachweis: Kommt die Antwort auf die Texte 400 Millisekunden später an als das Ereignis (nur für die Probe eingebaut), scheitert der alte Wortlaut mit „**Description** of it- one“ statt „Description of itone“, also mit demselben Bild wie gemeldet; der neue besteht zweimal. Ungebremst besteht der neue dreimal.
 
-**Dabei gefunden, nicht behoben (Fehler der Anwendung, AP8):** Wer ein Feld speichert und sofort ein Auswahlfeld öffnet, dem schließt sich dessen Liste wieder, sobald die Antwort zum ersten Feld eintrifft. Nachgestellt mit 400 Millisekunden verspäteter Antwort: „Label“ mit `↵` speichern, „Phase“ anklicken; die Liste geht auf, dann ist sie weg, und der Fokus steht wieder auf „Label“. Ebenso von „Phase“ zu „Disciplines“. Ohne Verzögerung trat es in derselben Probe nicht auf. Ursache in `packages/ui/src/inspector/use-editing.ts`: `isElsewhere` hält jede offene Liste für die eigene (`closest('[data-radix-popper-content-wrapper]')`), auch die eines anderen Felds, und holt den Fokus zurück. Vorschlag: nur die Liste des eigenen Felds ausnehmen, zum Beispiel über `aria-controls` in der eigenen Zeile, mit einem Test mit verspäteter Antwort. Die Datei gehört nicht zu diesem Auftrag.
+**Fünfter Punkt: ein Fehler der Anwendung in `packages/ui/src/inspector/use-editing.ts` (AP8), dabei gefunden.** Wer ein Feld speicherte und sofort ein Auswahlfeld öffnete, dem schloss sich dessen Liste wieder, sobald die Antwort zum ersten Feld eintraf, und der Fokus sprang zurück.
 
-**Was das für den Test heißt:** Unter sehr hoher Last kann er deshalb weiter scheitern, dann aber an einer anderen Stelle, in der Schleife über die Felder. Bei zwanzigfach gebremstem Fenster blieb er dort in beiden Versuchen hängen (Warten auf die Revision, Zeile 211 der Probe); ob das dieselbe Ursache hat, habe ich nicht geklärt. Mit verspäteter Antwort auf alle Befehle fand er die Liste von „Phase“ nicht.
+- Ursache: `isElsewhere` hielt jede offene Liste für die eigene (`closest('[data-radix-popper-content-wrapper]')`).
+- Behebung: Die Ausnahme ist weg. Die eigene Liste braucht keine: Sie verschwindet im selben Schritt wie die Eingabe ihres Felds, und erst danach wird gefragt, wo der Fokus steht. Eine Liste, die dann noch offen ist, gehört einem anderen Feld. Eine Verbindung von der Zeile zu ihrer Liste war deshalb nicht nötig; `property-row.tsx` ist dafür nicht geändert.
+- Tests zuerst, `inspector.test.tsx`, „an answer that comes late“: „leaves the list of another field open, and the focus in it“ (Label, dann Phase) und „does so between two lists as well, and the second one still takes a value“ (Phase, dann Disciplines) scheiterten am alten Stand. „brings the focus back to the field when the user has stayed“ bestand schon vorher und sichert die eigene Liste.
+- An der gebauten Anwendung mit 400 Millisekunden verspäteter Antwort nachgestellt: Beide Listen bleiben jetzt offen, der Fokus bleibt in ihnen. `inspector-restart.test.ts` besteht mit verspäteter Antwort auf alle Befehle zweimal; vorher fand er die Liste von „Phase“ nicht.
+- Die Fälle von AP8 gelten weiter, alle in `inspector.test.tsx`: Verlassen übernimmt und `Esc` verwirft („when the focus goes elsewhere, but Escape gives it up“), ein abgelehnter Wert hält den Fokus („stays in a field whose value does not fit“), die eigene Liste schließt das Feld nicht („goes from field to field, opens with Enter and Space, takes over with Tab“). Keiner dieser Tests ist geändert.
+
+**Zwanzigfach gebremstes Fenster, geklärt:** Dort scheiterte `inspector-restart.test.ts` auch nach der Behebung, an den Wartezeiten von einer Sekunde und der Grenze von 60 Sekunden für den ganzen Test. Mit längeren Wartezeiten (nur für die Probe) besteht er zweimal; dahinter steckt also kein weiterer Fehler. An diesen Wartezeiten habe ich nichts geändert.
+
+**Sechster Punkt: Zeitgrenze unter Windows (L-48).** In `packages/host/src/service-contract.test.ts` steht für die Fassung „on the disk“ jetzt `{ timeout: 180_000 }` statt `ON_REAL_DISK` (60 Sekunden). Das gilt für jeden Test dieser Reihe in dieser Datei. `ON_REAL_DISK` selbst ist unverändert, also auch die Grenze der Tests in `packages/store`; die Einfuhr des Namens fällt in dieser Datei weg. Abläufe, Schritte und Erwartungen sind unverändert. Anlass: „for any sequence of commands › gives a copy that equals a new snapshot, and the project opens with it“ brauchte unter Windows im grünen Lauf 51155335896 51 Sekunden und überschritt im roten Lauf 51161470588 die 60 Sekunden.
 
 ## Runde 1
 
@@ -107,13 +115,13 @@ Fertig. Die Palette führt zu jeder Ansicht, legt jeden Typ an, führt jeden Bef
 
 ## 3. Prüfbefehle
 
-Runde 2, auf `470e45f`, Linux:
+Runde 2, auf `53f7830`, Linux, alle fünf nacheinander:
 
     $ pnpm check                                       (alle acht Schritte ok)
 
     $ pnpm test
     Test Files  151 passed (151)
-         Tests  5014 passed (5014)
+         Tests  5017 passed (5017)
     passed: 52, failed: 0
 
     $ pnpm app:build                                   (ohne Fehler)
@@ -125,7 +133,7 @@ Runde 2, auf `470e45f`, Linux:
     Test Files  23 passed (23)
          Tests  354 passed (354)
 
-Danach kam nur noch die Änderung an `apps/desktop/e2e/inspector-restart.test.ts` dazu. Mit ihr noch einmal gelaufen: `pnpm check` (sauber) und diese Datei allein (dreimal bestanden); `pnpm test` und `pnpm test:app` als Ganzes nicht noch einmal. Bei GitHub ist Lauf 51155335896 auf `470e45f` auf allen drei Systemen bestanden; die Nummer des Laufs bei GitHub auf dem letzten Commit steht in der Abschlussmeldung.
+Bei GitHub: Lauf 51155335896 auf `470e45f` auf allen drei Systemen bestanden (vor den drei Ergänzungen). Die Nummer des Laufs auf dem letzten Commit steht in der Abschlussmeldung.
 
 Runde 1, auf `8c766a5`, Linux:
 
@@ -188,6 +196,7 @@ Runde 0: Lauf 51125710479 bei GitHub auf `c870206` auf allen drei Systemen besta
 
 ### Geänderte Tests
 
+- Runde 2: `packages/host/src/service-contract.test.ts`, nur die Zeitgrenze der Fassung „on the disk“ (L-48).
 - Runde 2: `apps/desktop/e2e/inspector-restart.test.ts` wartet vor dem Ablesen, bis kein Editor mehr offen ist (Wortlaut unter „Runde 2“).
 - `packages/ui/src/window/window.test.tsx`, „switches off everything in the menu that needs one“: Die Liste der ohne Projekt eingeschalteten Einträge nennt jetzt auch `go.search`. Bis AP11 hatte es niemand angemeldet; nach 14.4 gilt `⌘K` überall.
 - `window.test.tsx`, `object-table.test.tsx`, `field-input.test.tsx`, `projects.test.tsx`, `inspector.test.tsx`, `delete-links.test.ts`: Die nachgebaute Schale hat `copyKey`. Keine Erwartung geändert. In `inspector.test.tsx` nennt die Probe der Notizen zusätzlich das Feld `date`, das `NotesSection` jetzt verlangt.
@@ -261,7 +270,8 @@ Keine mehr. In Runde 0 nannte `ui` Typen einzelner Module (Befund 1), und dieser
 - 16:20 Test der Kürzel schneller, Zeitgrenze des Laufs (`0bf3ea4`). 16:50 Lauf 51108048466 darauf auf allen drei Systemen bestanden.
 - 17:03 Stufen-Zweig mit AP8 geholt (`af49e2c`), „Link to“ in allen Ansichten, Menü im Inspector. 17:20 Reste aus der Nachprüfung von AP8 (`3b5c4b1`), danach alle Prüfungen; Lauf 51119021133 auf allen drei Systemen bestanden. Als Nächstes: Prüfung durch einen anderen Agenten.
 - 18:40 Runde 1: Stufen-Zweig bei `13710dc` geholt. 18:48 Befunde 1 bis 5, 8, 9 (`eb91d6c`), 18:52 Befund 6 (`68376d0`), danach alle Prüfungen. Als Nächstes: Nachprüfung.
-- 19:57 Runde 2: Stufen-Zweig geholt (`a284530`), Grenztest und Textschlüssel (`c9f6e8d`), `LONGEST_KEY` (`470e45f`), danach alle Prüfungen. 20:24 Lauf 51155335896 auf `470e45f` auf allen drei Systemen bestanden; `inspector-restart.test.ts` wartet auf die Lese-Ansicht. Als Nächstes: Abschluss durch die Leitung.
+- 19:57 Runde 2: Stufen-Zweig geholt (`a284530`), Grenztest und Textschlüssel (`c9f6e8d`), `LONGEST_KEY` (`470e45f`), danach alle Prüfungen. 20:24 Lauf 51155335896 auf `470e45f` auf allen drei Systemen bestanden; `inspector-restart.test.ts` wartet auf die Lese-Ansicht (`0b7b5a8`). Lauf 51161470588 auf `d7f98cc`: Linux bestanden, Windows an der Zeitgrenze gescheitert, Mac ohne Rechner.
+- 20:57 Runde 2, Ergänzung: Fehler in `use-editing.ts` behoben (`64d3cb1`), Zeitgrenze (`53f7830`), danach alle Prüfungen. Als Nächstes: Abschluss durch die Leitung.
 
 
 ## 11. Kürzel der Stufe, Zeile für Zeile (S10)
