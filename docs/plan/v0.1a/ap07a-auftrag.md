@@ -7,7 +7,7 @@
 | Basis | Zweig `stufe-v0.1a`, mit den zusammengeführten AP4 (`89c6a12`) und AP6a (`340709c`). Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1a/ap07a-bericht.md` in deinem Zweig |
-| Runde | 0 (erster Auftrag) |
+| Runde | 1 (Korrektur nach dem roten Lauf am Mac und der Prüfung, siehe „Korrektur, Runde 1“ am Ende) |
 
 ## 1. Ziel
 
@@ -133,3 +133,30 @@ Nur diese, in den Versionen aus `docs/architecture/07-pakete.md`: `zustand`, `ra
 ## 10. Fertig
 
 Wie in deiner Agenten-Datei beschrieben. Zusätzlich im Bericht: die Ordner für die Nachbarn; je Baustein, wie man ihn einbindet; wie ein Paket eine Aktion, einen Menüeintrag und ein Kürzel anmeldet; wie man das Schaufenster startet und ein Bild macht; alles Abgeleitete. Deine Abschlussmeldung: höchstens 15 Zeilen.
+
+## Korrektur, Runde 1
+
+Stand: 22.12.2026. Zwei Anlässe: Der volle Lauf 50984611919 auf `21254ec` ist am Mac rot, und der Prüfbericht `docs/plan/v0.1a/ap07a-pruefung.md` urteilt „nicht bestanden“ (5 „muss“, 6 „sollte“). Architektur, Importgrenzen und Sicherheit des Fensters sind eingehalten; die Bilder passen zu Skizze 1. Alle elf Befunde werden behoben.
+
+**Zuerst:** Führe `origin/stufe-v0.1a` in deinen Zweig zusammen (`git merge`, kein `rebase`); dort haben sich nur Dokumente geändert. Lies den Prüfbericht ganz.
+
+**Regeln für diese Runde:** Jede Behebung beginnt mit einem Test, der die Lücke zeigt und vorher scheitert. Je Befund die kleinste Änderung. Die Nummern sind die des Prüfberichts.
+
+| Befund | Stufe | Verlangt |
+| --- | --- | --- |
+| 1 | muss | `⇧F10` öffnet das Kontextmenü auch am Mac (`docs/design.md`, 2.5 und 14.4): eigene Behandlung der Taste im Baustein. Der Test prüft es auf allen drei Systemen. Sieh nach, ob andere Stellen dieselbe Annahme treffen |
+| 2 | muss | Was aus dem Menü des Systems kommt, geht durch dieselben Prüfungen wie der Tastenweg. Bei offenem Dialog läuft keine Aktion dahinter, und die Einträge des Menüs sind dann deaktiviert (2.7: was nicht geht, ist deaktiviert). Im Eingabefeld wirken Kürzel ohne Haupttaste (`F2`, `⌫`, `⇧1`, Pfeile) nicht auf Objekte (14.3, Regel 4), auch nicht über die Menüleiste am Mac: Kläre an der Dokumentation von Electron, wie ein Eintrag sein Kürzel zeigt, ohne die Taste im Feld abzufangen (etwa indem der Zustand des Menüs dem Fokus folgt), und baue das. Tests im Fenster (Aktion aus dem Menü bei offenem Dialog und im Feld läuft nicht) und an der gebauten Anwendung, sodass der Lauf am Mac es wirklich prüft: Im Feld löscht `⌫` ein Zeichen und nicht das ausgewählte Objekt; ein Kürzel wirkt nie doppelt |
+| 3 | muss | Der Wächter-Test `tools/checks/fixed-values.test.ts` findet alle 29 Proben des Prüf-Agenten: jeden Farbnamen von CSS (prüfe besser, was erlaubt ist, als eine Liste verbotener Namen zu führen), Farbe an jeder Eigenschaft, Längen als Zahl in Komponenten (`style={{ width: 240 }}`, `padding: 7`, Maße an `svg`), alle Längeneinheiten, und Dauer, Ebene und Deckkraft, soweit `docs/design.md` dafür benannte Werte hat (5.3, Abschnitt 16). Ausnahmen stehen einzeln im Test, je mit Datei, Wert und Grund (etwa `44ch` aus dem Muster, berechnete Werte); keine Ausnahme nach Muster. Das ist die erlaubte Änderung an einer geschützten Datei aus Abschnitt 4; nichts wird gelockert |
+| 4 | muss | Ein Test hält fest, dass der Hauptprozess eine Nachricht der Schale nur vom eigenen Fenster und von der eigenen Seite annimmt (`shell.ts`); die Gegenprobe des Prüf-Agenten scheitert danach |
+| 5 | muss | Ein Test hält fest, dass `window.json` atomar geschrieben wird (Hilfsdatei, dann Umbenennen; ein Abbruch mitten im Schreiben lässt die alte Datei ganz); die Gegenprobe scheitert danach |
+| 6 | sollte, wird behoben | Bei der kleinsten Breite der Arbeitsfläche bleibt vom Satz eines Befunds etwas stehen, gekürzt mit Auslassungspunkten (2.1, Regel 4), und die Aktion stößt nicht an den Rand. Der Bericht wird berichtigt, wo er etwas anderes sagt |
+| 7 | sollte, wird behoben | Die Revision in der Antwort von `session.execute`, `session.undo` und `session.redo` wird mit der Kopie verglichen; ist die Antwort neuer als die Kopie, holt die Oberfläche den Stand neu. So fällt auch das letzte verlorene Ereignis auf |
+| 8 | sollte, wird behoben | Es gibt eine Funktion für das Datenverzeichnis, nicht zwei: Der Hauptprozess nutzt `dataFolder` aus `@platform/store`; was `apps/desktop/src/main/data-folder.ts` darüber hinaus tut (eigener Ordner in Tests und im Selbsttest), bleibt dort als dünne Hülle. AP6b nutzt dieselbe Stelle |
+| 9 | sollte, wird behoben | „Restore backup“ am Befund zum ersetzten Wurzelelement ist per Tastatur erreichbar |
+| 10 | sollte, wird behoben | Die Höhe der Reiter wird genau geprüft, wie die anderen Maße |
+| 11 | sollte, wird behoben | Für die Nachbarn: `react` steht in der `package.json` der drei Module, und jede Seite hat ihre eigene Datei, in der ihr Paket später den Inhalt einhängt, sodass AP9 und AP10 nicht dieselbe Datei ändern. Nenne im Bericht je Seite die Datei |
+
+### Bericht und Abschluss
+
+- Kopfzeile „Runde 1“, neuer geprüfter Commit; oben ein Abschnitt „Runde 1“ mit einer Zeile je Befund; unter „Geschützte Dateien“ die Änderung am Wächter-Test mit der Ausgabe vorher und nachher und der Liste der Ausnahmen.
+- Fertig bist du, wenn `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test` und `pnpm test:app` sauber sind und der volle Lauf auf deinem allerletzten Commit auf Linux, Mac und Windows grün ist. Abschlussmeldung: höchstens 12 Zeilen, mit dem letzten Commit und der Nummer des Laufs.
