@@ -1,0 +1,27 @@
+import { countOf, typeInText } from './object-types.ts';
+import type { Texts } from './text.ts';
+
+/** What a step did, after "Undo:" and "Redo:" (docs/design.md, section 17.6). */
+export const commandTexts = {
+  'command.project.update': 'Edit project',
+  'command.project.rename': 'Rename project',
+  'command.project.set-modules': 'Change modules',
+  'command.object.create': ({ type }) => `Create ${typeInText(type)}`,
+  'command.object.update': ({ type }) => `Edit ${typeInText(type)}`,
+  'command.object.rename': ({ type }) => `Rename ${typeInText(type)}`,
+  'command.object.change-status': 'Change status',
+  'command.object.delete': ({ type, count = 1 }) =>
+    `Delete ${count === 1 ? typeInText(type) : countOf(type, count)}`,
+  'command.link.create': 'Create link',
+  'command.link.update': 'Edit link',
+  'command.link.delete': ({ count = 1 }) =>
+    count === 1 ? 'Delete link' : `Delete ${String(count)} links`,
+  'command.view.set-nodes': 'Move in graph',
+  'command.note.create': 'Create note',
+  'command.element.create': 'Create element',
+  'command.element.move': 'Move element',
+  'command.element.delete': 'Delete element',
+  'command.interface.connect': 'Connect elements',
+  'command.requirement.derive': 'Derive requirement',
+  'command.batch': 'Several changes',
+} as const satisfies Texts;
