@@ -1,12 +1,12 @@
 import { referenceSchema } from '@platform/testing';
-import { describeStoreContract } from '@platform/testing/store-contract';
-import { temporaryFolders } from '@platform/testing/temporary-folder';
+import { describeStoreContract, type StorePlace } from '@platform/testing/store-contract';
+import { ON_REAL_DISK, temporaryFolders } from '@platform/testing/temporary-folder';
 import { createProjectStore, currentFormat } from './index.ts';
 import { nodeDisk } from './node-disk.ts';
 
 const newFolder = temporaryFolders();
 
-describeStoreContract('on the disk', async () => {
+const makePlace = async (): Promise<StorePlace> => {
   const folder = await newFolder();
   return {
     folder,
@@ -14,4 +14,6 @@ describeStoreContract('on the disk', async () => {
     start: (options) =>
       createProjectStore({ folder, format: currentFormat(referenceSchema), ...options }),
   };
-});
+};
+
+describeStoreContract('on the disk', makePlace, ON_REAL_DISK);

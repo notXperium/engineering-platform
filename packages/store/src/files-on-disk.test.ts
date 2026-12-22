@@ -21,7 +21,7 @@ import {
   referenceSchema,
 } from '@platform/testing';
 import { allFiles, problemOf, valueOf } from '@platform/testing/store-contract';
-import { temporaryFolders } from '@platform/testing/temporary-folder';
+import { ON_REAL_DISK, temporaryFolders } from '@platform/testing/temporary-folder';
 import { describe, expect, it } from 'vitest';
 import { createProjectStore, currentFormat } from './index.ts';
 import { nodeDisk } from './node-disk.ts';
@@ -62,7 +62,7 @@ async function save(store: ProjectStore, opened: OpenedProject, name: string): P
   valueOf(await store.write(opened.handle, { [dataFilePath(name)]: writeDataFile(graph, name) }));
 }
 
-describe('damaged lines', () => {
+describe('damaged lines', ON_REAL_DISK, () => {
   const openable = brokenProjectNames().filter(
     (name) => readProject(loadBrokenProject(name), referenceSchema).ok,
   );
@@ -137,7 +137,7 @@ describe('damaged lines', () => {
   });
 });
 
-describe('files of other programs', () => {
+describe('files of other programs', ON_REAL_DISK, () => {
   it.each([
     ['CRLF', (text: string) => text.replaceAll('\n', '\r\n')],
     ['a byte order mark', (text: string) => `\uFEFF${text}`],
@@ -179,7 +179,7 @@ describe('files of other programs', () => {
   });
 });
 
-describe('names and paths', () => {
+describe('names and paths', ON_REAL_DISK, () => {
   const title = 'Prüfstand für Größen';
 
   it.each(['NFC', 'NFD'] as const)('may have umlauts, as %s', async (form) => {
@@ -245,7 +245,7 @@ describe('names and paths', () => {
   });
 });
 
-describe('a change that hides', () => {
+describe('a change that hides', ON_REAL_DISK, () => {
   it('is noticed although size and time of the last change are the same', async () => {
     const { store, id, root } = await lay(loadEdgeCases());
     const { handle, files } = valueOf(await store.open(id));

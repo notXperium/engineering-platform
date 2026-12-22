@@ -13,11 +13,12 @@ import {
 import { problemOf, valueOf } from '@platform/testing/store-contract';
 import { describeOn } from '@platform/testing/systems';
 import { temporaryFolders } from '@platform/testing/temporary-folder';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import { createProjectStore, currentFormat } from './index.ts';
 import { systemProcesses, type Processes } from './processes.ts';
 
-const LONG = { timeout: 60_000 };
+/** Other processes are started here, and on Windows PowerShell is asked about them. */
+const LONG = { timeout: 180_000 };
 const id = '01MB0000000000000000000000';
 const files = loadEdgeCases();
 const newFolder = temporaryFolders();
@@ -55,6 +56,20 @@ async function end(child: ChildProcess): Promise<void> {
   await ended;
 }
 
+/**
+ * PowerShell once took 14 of the 20 seconds it is given, right after the
+ * computer was started. Then the answer is "unknown", and one asks again.
+ */
+async function startOf(number: number): Promise<number> {
+  const answers: unknown[] = [];
+  while (answers.length < 5) {
+    const answer = await systemProcesses.startOf(number);
+    if (typeof answer === 'number') return answer;
+    answers.push(answer);
+  }
+  throw new Error(`No start of process ${number}: ${answers.join(', ')}`);
+}
+
 describe('the processes of the system', LONG, () => {
   it('tell when they started, and that they have ended', async () => {
     const child = spawn(process.execPath, ['--eval', 'setInterval(() => undefined, 1000)'], {
@@ -63,17 +78,16 @@ describe('the processes of the system', LONG, () => {
     children.push(child);
     await once(child, 'spawn');
     const number = child.pid ?? 0;
-    const start = await systemProcesses.startOf(number);
-    expect(start).toBeTypeOf('number');
+    const start = await startOf(number);
     // The child is younger than this process, and it is not from the future.
-    expect(Number(start)).toBeGreaterThan(systemProcesses.ownStart - 5_000);
-    expect(Number(start)).toBeLessThan(Date.now() + 5_000);
+    expect(start).toBeGreaterThan(systemProcesses.ownStart - 5_000);
+    expect(start).toBeLessThan(Date.now() + 5_000);
     await end(child);
     expect(await systemProcesses.startOf(number)).toBeUndefined();
   });
 
   it('tell the start of this process like the process itself', async () => {
-    const start = Number(await systemProcesses.startOf(systemProcesses.own));
+    const start = await startOf(systemProcesses.own);
     expect(Math.abs(start - systemProcesses.ownStart)).toBeLessThan(10_000);
   });
 });
@@ -110,7 +124,6 @@ describe('the lock of a project, with real processes', LONG, () => {
 });
 
 describe('the lock of a project, with every kind of process', () => {
-  let disk: MemoryDisk;
   const lockFile = path.join(
     memoryFolder,
     'projects',
@@ -120,20 +133,27 @@ describe('the lock of a project, with every kind of process', () => {
     'lock',
   );
 
-  beforeEach(async () => {
-    disk = new MemoryDisk();
-    const store = createMemoryStore({ disk });
-    await store.close(valueOf(await store.create({ files })));
-  });
-
-  async function openAs(processes: Processes): Promise<string> {
-    return problemOf(await createMemoryStore({ disk, processes }).open(id)) ?? 'open';
+  interface World {
+    readonly disk: MemoryDisk;
+    readonly openAs: (processes: Processes) => Promise<string>;
+    readonly putLock: (content: unknown) => Promise<void>;
   }
 
-  async function putLock(content: unknown): Promise<void> {
-    const text = typeof content === 'string' ? content : JSON.stringify(content);
-    await disk.makeFolder(path.dirname(lockFile));
-    await disk.write(lockFile, Buffer.from(text));
+  /** Each test has its own, so none can notice what another one does. */
+  async function begin(): Promise<World> {
+    const disk = new MemoryDisk();
+    const store = createMemoryStore({ disk });
+    await store.close(valueOf(await store.create({ files })));
+    return {
+      disk,
+      openAs: async (processes) =>
+        problemOf(await createMemoryStore({ disk, processes }).open(id)) ?? 'open',
+      putLock: async (content) => {
+        const text = typeof content === 'string' ? content : JSON.stringify(content);
+        await disk.makeFolder(path.dirname(lockFile));
+        await disk.write(lockFile, Buffer.from(text));
+      },
+    };
   }
 
   const HOUR = 3_600_000;
@@ -146,12 +166,14 @@ describe('the lock of a project, with every kind of process', () => {
     ['started later, so it only has the same number', 6 * HOUR, 'open'],
     ['started at a time the system does not tell', 'unknown', 'project-in-use'],
   ] as const)('whose process %s', async (_, start, expected) => {
+    const { openAs, putLock } = await begin();
     await putLock({ process: 77, started: 5 * HOUR, number: 1 });
     const others = start === undefined ? {} : { 77: start };
     expect(await openAs(fixedProcesses(78, others))).toBe(expected);
   });
 
   it('is taken over if this process has the number of the one that ended', async () => {
+    const { openAs, putLock } = await begin();
     await putLock({ process: 77, started: 5 * HOUR, number: 1 });
     expect(await openAs(fixedProcesses(77))).toBe('open');
   });
@@ -159,12 +181,14 @@ describe('the lock of a project, with every kind of process', () => {
   it.each(['', '{"process":', '[]', '{"process":77}'])(
     'is taken over if it says: %s',
     async (text) => {
+      const { openAs, putLock } = await begin();
       await putLock(text);
       expect(await openAs(fixedProcesses(78, { 77: 0 }))).toBe('open');
     },
   );
 
   it('goes to one of two applications that find it abandoned at the same time', async () => {
+    const { disk, openAs, putLock } = await begin();
     await putLock({ process: 77, started: 0, number: 1 });
     let quicker: string | undefined;
     const slow: Processes = {
@@ -184,6 +208,7 @@ describe('the lock of a project, with every kind of process', () => {
   });
 
   it('is taken if somebody else has just cleared the abandoned one away', async () => {
+    const { disk, openAs, putLock } = await begin();
     await putLock({ process: 77, started: 0, number: 1 });
     const slow: Processes = {
       ...fixedProcesses(78),
@@ -196,6 +221,7 @@ describe('the lock of a project, with every kind of process', () => {
   });
 
   it('leaves the lock of somebody else alone when a project is closed', async () => {
+    const { disk } = await begin();
     const store = createMemoryStore({ disk });
     const { handle } = valueOf(await store.open(id));
     await disk.remove(path.dirname(lockFile));

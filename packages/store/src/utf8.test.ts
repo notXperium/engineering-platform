@@ -23,7 +23,7 @@ describe('data files as text', () => {
     expect(encodeText(decodeText(bytes))).toEqual(bytes);
   });
 
-  it('gives back the same bytes, whatever they are', async () => {
+  it('gives back the same bytes, whatever they are', { timeout: 60_000 }, async () => {
     const piece = fc.oneof(
       fc.uint8Array({ maxLength: 6 }),
       fc.string({ unit: 'binary', maxLength: 6 }).map(text),

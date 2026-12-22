@@ -27,6 +27,7 @@ import type { Disk } from './disk.ts';
 import { createProjectStore, currentFormat, type ProjectFormat } from './index.ts';
 import { nodeDisk } from './node-disk.ts';
 
+/** Each of these tests writes the files of a project a hundred times and more. */
 const LONG = { timeout: 300_000 };
 const notes = dataFilePath('notes');
 const links = dataFilePath('links');
@@ -171,7 +172,7 @@ describe('a write that is interrupted, on the disk', LONG, () => {
     const store = startStore(nodeDisk, template, 1);
     await store.close(valueOf(await store.create({ files: oldFiles })));
     await store.close(valueOf(await store.open(projectId)).handle);
-  });
+  }, LONG.timeout);
 
   async function newData(): Promise<string> {
     const folder = await newFolder();
@@ -351,7 +352,7 @@ describe.each(cases)('$name', LONG, ({ format, prepare, work, judge, outcomes, d
     const store = startStore(template, memoryFolder, 1);
     await store.close(valueOf(await store.create({ files: oldFiles })));
     await prepare?.(template);
-  });
+  }, LONG.timeout);
 
   it('can be interrupted at every step', async () => {
     const all = await stepsOf(work, await copyOf(template), memoryFolder, { format });

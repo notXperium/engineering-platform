@@ -1,4 +1,4 @@
-// Measures how long the store takes with a large project on the real disk. The
+// Measures how long the store takes with a large and a small project on the real disk. The
 // limits are checked in AP12; a test of the store only prints these values, so
 // they are known for every system. By hand, from the root of the repository:
 //   node packages/testing/src/measure-store.ts
@@ -12,6 +12,7 @@ import { createProjectStore, currentFormat } from '@platform/store';
 import { referenceSchema } from './comparison-schema.ts';
 import { createFixedClock } from './fixed-ports.ts';
 import { createLargeProject } from './large-project.ts';
+import { loadEdgeCases } from './sample-projects.ts';
 
 export interface Measurement {
   readonly name: string;
@@ -39,7 +40,8 @@ async function measureIn(folder: string, runs: number): Promise<readonly Measure
   };
 
   const format = currentFormat(referenceSchema);
-  const store = createProjectStore({ folder, format, clock: createFixedClock() });
+  const clock = createFixedClock();
+  const store = createProjectStore({ folder, format, clock });
   const files = writeProject(createLargeProject({ objects: 5000, links: 15_000 }));
   const { projectId } = await measure('create', async () => {
     const result = await store.create({ files });
@@ -71,6 +73,19 @@ async function measureIn(folder: string, runs: number): Promise<readonly Measure
     await measure('look for changes', () => store.checkForChanges(handle));
     await measure('list', async () => ({ ok: true, value: await store.list() }));
     await store.close(handle);
+  }
+
+  const small = await measure('small project: create', async () => {
+    const result = await store.create({ files: loadEdgeCases() });
+    if (result.ok) await store.close(result.value);
+    return result;
+  });
+  for (let run = 0; run < runs; run++) {
+    clock.set(`2026-02-${String(run + 1).padStart(2, '0')}T08:00:00Z`);
+    for (const name of ['open, the first time on a day', 'open again on that day']) {
+      const { handle } = await measure(`small project: ${name}`, () => store.open(small.projectId));
+      await store.close(handle);
+    }
   }
   return [...times].map(([name, milliseconds]) => ({ name, milliseconds }));
 }

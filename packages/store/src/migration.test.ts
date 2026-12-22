@@ -14,37 +14,38 @@ import {
   sampleMigration,
 } from '@platform/testing';
 import { allFiles, problemOf, valueOf } from '@platform/testing/store-contract';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { ProjectFormat } from './index.ts';
 
 const notes = dataFilePath('notes');
 const requirements = dataFilePath('requirements');
 
-let disk: MemoryDisk;
-
-beforeEach(() => {
-  disk = new MemoryDisk();
-});
-
-function start(format?: ProjectFormat): ProjectStore {
-  const clock = createFixedClock('2027-01-05T09:00:00Z');
-  return createMemoryStore({
-    disk,
-    clock,
-    processes: fixedProcesses(1),
-    ...(format && { format }),
-  });
+interface World {
+  readonly disk: MemoryDisk;
+  /** Starts the application, without anything else with its present format. */
+  readonly start: (format?: ProjectFormat) => ProjectStore;
+  readonly add: (files: ProjectFiles) => Promise<string>;
 }
 
-async function add(files: ProjectFiles): Promise<string> {
-  const store = start();
-  const handle = valueOf(await store.create({ files }));
-  await store.close(handle);
-  return handle.projectId;
+/** Each test has its own, so none can notice what another one does. */
+function begin(): World {
+  const disk = new MemoryDisk();
+  const clock = createFixedClock('2027-01-05T09:00:00Z');
+  const processes = fixedProcesses(1);
+  const start = (format?: ProjectFormat): ProjectStore =>
+    createMemoryStore({ disk, clock, processes, ...(format && { format }) });
+  const add = async (files: ProjectFiles): Promise<string> => {
+    const store = start();
+    const handle = valueOf(await store.create({ files }));
+    await store.close(handle);
+    return handle.projectId;
+  };
+  return { disk, start, add };
 }
 
 describe('a project of an older format', () => {
   it('is brought up to date when it is opened, after a backup', async () => {
+    const { disk, start, add } = begin();
     const files = loadEdgeCases();
     const id = await add(files);
     const store = start(sampleFormat());
@@ -75,6 +76,7 @@ describe('a project of an older format', () => {
   });
 
   it('goes back to the old format with the backup, and forward again', async () => {
+    const { start, add } = begin();
     const id = await add(loadEdgeCases());
     const store = start(sampleFormat());
     const opened = valueOf(await store.open(id));
@@ -85,6 +87,7 @@ describe('a project of an older format', () => {
   });
 
   it('keeps damaged lines word for word', async () => {
+    const { start, add } = begin();
     const files = loadBrokenProject('line-not-json');
     const id = await add(files);
     const opened = valueOf(await start(sampleFormat()).open(id));
@@ -110,6 +113,7 @@ describe('a project of an older format', () => {
     ['a step is missing', [], { code: 'missing-step', version: 1 }],
     ['the result cannot be read', [damagingStep], { code: 'unreadable-file', file: 'schema.json' }],
   ])('stays as it is if %s, and the backup is named', async (_, steps, cause) => {
+    const { disk, start, add } = begin();
     const id = await add(loadEdgeCases());
     const project = path.join(memoryFolder, 'projects');
     const before = await allFiles(disk, project);
@@ -130,6 +134,7 @@ describe('a project of an older format', () => {
   });
 
   it('is not touched if the backup fails', async () => {
+    const { disk, start, add } = begin();
     const id = await add(loadEdgeCases());
     const before = await allFiles(disk, memoryFolder);
     // Somebody has put a file where the backups go.
@@ -142,6 +147,7 @@ describe('a project of an older format', () => {
 
 describe('a project of a newer format', () => {
   it('is neither opened nor changed, nor finished if a write was interrupted', async () => {
+    const { disk, start, add } = begin();
     const id = await add(loadEdgeCases());
     const opened = valueOf(await start(sampleFormat()).open(id));
     expect(opened.files['project.json']).toContain('"formatVersion": 2');

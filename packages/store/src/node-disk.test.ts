@@ -2,7 +2,7 @@ import { constants, readdirSync, readFileSync } from 'node:fs';
 import { open } from 'node:fs/promises';
 import path from 'node:path';
 import { describeOn } from '@platform/testing/systems';
-import { temporaryFolders } from '@platform/testing/temporary-folder';
+import { ON_REAL_DISK, temporaryFolders } from '@platform/testing/temporary-folder';
 import { describe, expect, it } from 'vitest';
 import { makeFolders, patientDisk } from './disk.ts';
 import { nodeDisk } from './node-disk.ts';
@@ -21,7 +21,7 @@ it('is the only part of the store that reaches the file system', () => {
   expect(reaching).toEqual(['node-disk.ts', 'processes.ts']);
 });
 
-describe('the disk of this computer', () => {
+describe('the disk of this computer', ON_REAL_DISK, () => {
   it('forces files and folders to the disk without complaint', async () => {
     const folder = await newFolder();
     const file = path.join(folder, 'a file');

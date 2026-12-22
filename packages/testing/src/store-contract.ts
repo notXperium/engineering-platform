@@ -13,7 +13,7 @@ import type {
   StoreResult,
 } from '@platform/core/ports';
 import type { Disk, Processes, ProjectFormat } from '@platform/store';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { referenceSchema } from './comparison-schema.ts';
 import { createFixedClock, fixedId, type FixedClock } from './fixed-ports.ts';
 import { fixedProcesses } from './memory-store.ts';
@@ -63,56 +63,77 @@ const notes = dataFilePath('notes');
 const elements = dataFilePath('elements');
 const links = dataFilePath('links');
 
-export function describeStoreContract(name: string, makePlace: () => Promise<StorePlace>): void {
-  describe(`a project store (${name})`, () => {
-    let place: StorePlace;
-    let clock: FixedClock;
-    let store: ProjectStore;
+/** What one test works with. No other test has any of it. */
+interface World {
+  readonly place: StorePlace;
+  readonly clock: FixedClock;
+  readonly store: ProjectStore;
+  /** Creates a project the way the service does and closes it again. */
+  readonly add: (files?: ProjectFiles) => Promise<string>;
+  readonly addAndOpen: (files?: ProjectFiles) => Promise<OpenedProject>;
+  readonly onlyEntry: () => Promise<ProjectEntry>;
+  /** The folder ".platform" of the only project. */
+  readonly modelFolder: () => Promise<string>;
+  /** Changes a file of the only project behind the back of the store. */
+  readonly change: (file: string, text: string | undefined) => Promise<void>;
+}
 
-    beforeEach(async () => {
-      place = await makePlace();
-      clock = createFixedClock('2026-03-01T08:00:00Z');
-      store = place.start({ clock });
-    });
-
-    /** Creates a project the way the service does and closes it again. */
-    async function add(files: ProjectFiles = loadEdgeCases()): Promise<string> {
-      const handle = valueOf(await store.create({ files }));
-      await store.close(handle);
-      return handle.projectId;
-    }
-
-    async function addAndOpen(files?: ProjectFiles): Promise<OpenedProject> {
-      return valueOf(await store.open(await add(files)));
-    }
-
-    async function onlyEntry(): Promise<ProjectEntry> {
+function createWorld(place: StorePlace): World {
+  const clock = createFixedClock('2026-03-01T08:00:00Z');
+  const store = place.start({ clock });
+  const add = async (files = loadEdgeCases()): Promise<string> => {
+    const handle = valueOf(await store.create({ files }));
+    await store.close(handle);
+    return handle.projectId;
+  };
+  const modelFolder = async (): Promise<string> => {
+    const projects = path.join(place.folder, 'projects');
+    const [folder] = await place.disk.list(projects);
+    return path.join(projects, folder?.name ?? '', '.platform');
+  };
+  return {
+    place,
+    clock,
+    store,
+    add,
+    addAndOpen: async (files) => valueOf(await store.open(await add(files))),
+    onlyEntry: async () => {
       const [entry, ...others] = await store.list();
       if (!entry || others.length > 0) throw new Error(`${others.length + 1} projects`);
       return entry;
-    }
-
-    /** The folder ".platform" of the only project. */
-    async function modelFolder(): Promise<string> {
-      const projects = path.join(place.folder, 'projects');
-      const [folder] = await place.disk.list(projects);
-      return path.join(projects, folder?.name ?? '', '.platform');
-    }
-
-    async function change(file: string, text: string | undefined): Promise<void> {
+    },
+    modelFolder,
+    change: async (file, text) => {
       const target = path.join(await modelFolder(), file);
       if (text === undefined) await place.disk.remove(target);
       else await place.disk.write(target, Buffer.from(text));
-    }
+    },
+  };
+}
 
+/**
+ * "timeout" is for each test, in milliseconds. A test that exceeds it goes on
+ * in the background. So every test makes its own world in its first line, and
+ * nothing is kept in variables that several tests see.
+ */
+export function describeStoreContract(
+  name: string,
+  makePlace: () => Promise<StorePlace>,
+  options: { readonly timeout?: number } = {},
+): void {
+  const begin = async (): Promise<World> => createWorld(await makePlace());
+
+  describe(`a project store (${name})`, options, () => {
     describe('creating, listing and opening', () => {
       it('knows no projects at first', async () => {
+        const { place, store } = await begin();
         expect(await store.list()).toEqual([]);
         expect(problemOf(await store.open(fixedId(1)))).toBe('unknown-project');
         expect(await allFiles(place.disk, place.folder)).toEqual({});
       });
 
       it('gives back the files a project was created with', async () => {
+        const { addAndOpen } = await begin();
         const files = loadSampleProject();
         const opened = await addAndOpen(files);
         expect(opened.files).toEqual(files);
@@ -123,6 +144,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it('lists a project with what the list shows', async () => {
+        const { clock, store, add } = await begin();
         const id = await add(loadSampleProject());
         const entry = {
           id,
@@ -146,6 +168,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it('writes nothing for the list', async () => {
+        const { place, store, add } = await begin();
         await add();
         const before = await allFiles(place.disk, place.folder);
         await store.list();
@@ -153,6 +176,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it('changes only files of this computer when a project is opened', async () => {
+        const { place, store, add, onlyEntry, modelFolder } = await begin();
         await add();
         const before = await allFiles(place.disk, await modelFolder());
         await store.open((await onlyEntry()).id);
@@ -163,6 +187,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it('names the folder after the title and the id, and keeps it for good', async () => {
+        const { place, store, addAndOpen, onlyEntry } = await begin();
         const root = fixedId(2);
         const project = {
           formatVersion: 1,
@@ -186,6 +211,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it('creates no project twice and none that cannot be read', async () => {
+        const { store, add } = await begin();
         const id = await add();
         const again = await store.create({ files: loadEdgeCases() });
         expect(problemOf(again)).toBe('project-exists');
@@ -195,6 +221,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it('counts a new project as open until it is closed', async () => {
+        const { store, onlyEntry } = await begin();
         const handle = valueOf(await store.create({ files: loadEdgeCases() }));
         expect(problemOf(await store.open(handle.projectId))).toBe('project-in-use');
         expect(await onlyEntry()).not.toHaveProperty('lastOpened');
@@ -207,6 +234,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
 
     describe('writing', () => {
       it('writes the files that changed and leaves the others', async () => {
+        const { store, addAndOpen } = await begin();
         const { handle, files } = await addAndOpen();
         const changed = {
           [elements]: files[elements]?.replace('"title":"', '"title":"Changed: '),
@@ -221,6 +249,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it('creates a file that was not there', async () => {
+        const { store, addAndOpen } = await begin();
         const all = loadEdgeCases();
         const others = Object.entries(all).filter(([file]) => file !== notes);
         const { handle } = await addAndOpen(Object.fromEntries(others));
@@ -229,6 +258,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it('leaves nothing behind but the files of the project', async () => {
+        const { place, store, addAndOpen, modelFolder } = await begin();
         const { handle, files } = await addAndOpen();
         valueOf(await store.write(handle, { [notes]: undefined }));
         await store.close(handle);
@@ -238,6 +268,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it('writes one after the other, in the order of the calls', async () => {
+        const { store, addAndOpen } = await begin();
         const { handle, files } = await addAndOpen();
         const texts = ['A', 'B', 'C'].map((title) =>
           files[notes]?.replace(/"title":"[^"]*"/, `"title":"${title}"`),
@@ -255,6 +286,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
         ['no project.json', 'project.json', undefined],
         ['an empty schema.json', 'schema.json', ''],
       ])('refuses a wrong name: %s', async (_, file, text) => {
+        const { place, store, addAndOpen } = await begin();
         const { handle } = await addAndOpen();
         const before = await allFiles(place.disk, place.folder);
         const result = await store.write(handle, { [notes]: undefined, [file]: text });
@@ -263,6 +295,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it('never touches a data file the schema does not know', async () => {
+        const { store, addAndOpen } = await begin();
         const unknown = 'data/tasks.jsonl';
         const files = { ...loadEdgeCases(), [unknown]: '{"id":"of a newer application"}\n' };
         const { handle, findings } = await addAndOpen(files);
@@ -276,6 +309,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
 
     describe('changes from outside', () => {
       it('finds nothing after opening and after writing', async () => {
+        const { store, addAndOpen } = await begin();
         const { handle } = await addAndOpen();
         expect(valueOf(await store.checkForChanges(handle))).toBe(false);
         valueOf(await store.write(handle, { [notes]: undefined }));
@@ -289,6 +323,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
         ['a new file', 'data/later.jsonl', '{}\n'],
         ['project.json', 'project.json', '{}'],
       ])('does not write over %s', async (_, file, text) => {
+        const { place, store, addAndOpen, change } = await begin();
         const { handle, files } = await addAndOpen();
         let calls = 0;
         store.onExternalChange(handle, () => calls++);
@@ -303,6 +338,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it('takes a file that was written again with the same content for unchanged', async () => {
+        const { store, addAndOpen, change } = await begin();
         const { handle, files } = await addAndOpen();
         await change(links, files[links]);
         expect(valueOf(await store.checkForChanges(handle))).toBe(false);
@@ -310,6 +346,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it('tells every listener once, until the project is loaded again', async () => {
+        const { store, addAndOpen, change } = await begin();
         const { handle, files } = await addAndOpen();
         const calls: string[] = [];
         const stop = store.onExternalChange(handle, () => calls.push('first'));
@@ -333,6 +370,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it('keeps the project open if it cannot be loaded again', async () => {
+        const { store, addAndOpen, change } = await begin();
         const { handle, files } = await addAndOpen();
         await change('project.json', '{"title":');
         expect(problemOf(await store.reload(handle))).toBe('unreadable-file');
@@ -346,6 +384,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
 
     describe('backups', () => {
       it('makes a copy when asked, and puts it back in place', async () => {
+        const { clock, store, addAndOpen, onlyEntry } = await begin();
         const { handle, files } = await addAndOpen();
         clock.set('2026-03-01T10:00:00Z');
         valueOf(await store.checkpoint(handle, 'migration'));
@@ -372,6 +411,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it('counts the objects in each copy', async () => {
+        const { store, addAndOpen, onlyEntry } = await begin();
         const { handle, graph } = await addAndOpen();
         valueOf(await store.write(handle, { [elements]: undefined, [links]: undefined }));
         valueOf(await store.checkpoint(handle, 'restore'));
@@ -381,6 +421,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it('gives two copies of the same second different names', async () => {
+        const { clock, store, addAndOpen, onlyEntry } = await begin();
         const { handle } = await addAndOpen();
         valueOf(await store.checkpoint(handle, 'migration'));
         valueOf(await store.checkpoint(handle, 'migration'));
@@ -402,6 +443,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it('makes a daily copy the first time on a day, and keeps the last 14', async () => {
+        const { clock, store, add, onlyEntry } = await begin();
         const id = await add();
         const open = async (time: string): Promise<void> => {
           clock.set(time);
@@ -427,6 +469,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it('does not restore what it does not know, nor a project that is open', async () => {
+        const { place, store, addAndOpen } = await begin();
         const { handle } = await addAndOpen();
         const daily = '2026-03-01T08-00-00Z-daily';
         const before = await allFiles(place.disk, place.folder);
@@ -449,6 +492,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
         ['has no version', '{}', 'invalid-project'],
         ['is of a newer application', '{"formatVersion":2}', 'newer-format'],
       ])('lists a project whose project.json %s, and writes nothing', async (_, text, code) => {
+        const { place, store, addAndOpen, onlyEntry, change } = await begin();
         const { handle } = await addAndOpen();
         await store.close(handle);
         await change('project.json', text);
@@ -465,6 +509,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it.each(['project.json', 'schema.json'])('repairs %s with a backup', async (file) => {
+        const { store, addAndOpen, onlyEntry, change } = await begin();
         const { handle, files } = await addAndOpen();
         await store.close(handle);
         await change(file, 'no JSON');
@@ -475,6 +520,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it('uses the name of the folder if project.json and backups tell nothing', async () => {
+        const { place, store, add, onlyEntry, change } = await begin();
         await add();
         await change('project.json', undefined);
         const [folder] = await place.disk.list(path.join(place.folder, 'projects'));
@@ -486,6 +532,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it('opens a project without a sound root element, with a replacement', async () => {
+        const { store, add } = await begin();
         const files = loadBrokenProject('root-line-damaged');
         const id = await add(files);
         const opened = valueOf(await store.open(id));
@@ -503,6 +550,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
         ['behind', (name: string) => `${name} copy`],
         ['before', (name: string) => `0 Copy of ${name}`],
       ])('lists the copy of a folder as what it is, also %s the original', async (_, copyName) => {
+        const { place, store, add, modelFolder } = await begin();
         const id = await add();
         const folder = path.dirname(await modelFolder());
         const copy = copyName(path.basename(folder));
@@ -525,6 +573,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
 
     describe('a project that is open', () => {
       it('cannot be opened again, here or in another application', async () => {
+        const { place, clock, store, addAndOpen } = await begin();
         const { handle } = await addAndOpen();
         const other = place.start({ clock });
         expect(problemOf(await store.open(handle.projectId))).toBe('project-in-use');
@@ -539,12 +588,14 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it('is opened once if two calls come at the same time', async () => {
+        const { store, add } = await begin();
         const id = await add();
         const results = await Promise.all([store.open(id), store.open(id)]);
         expect(results.filter(({ ok }) => ok)).toHaveLength(1);
       });
 
       it('is free again when its application has ended without closing it', async () => {
+        const { place, clock, add } = await begin();
         const ended = place.start({ clock, processes: fixedProcesses(4711) });
         const id = await add();
         valueOf(await ended.open(id));
@@ -555,6 +606,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it('is not written to any more once it is being closed', async () => {
+        const { store, addAndOpen } = await begin();
         const { handle } = await addAndOpen();
         const before = store.write(handle, { [notes]: undefined });
         const closing = store.close(handle);
@@ -568,6 +620,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it('cannot be used any more after it was closed', async () => {
+        const { store, addAndOpen } = await begin();
         const { handle } = await addAndOpen();
         await store.close(handle);
         await store.close(handle);
@@ -585,6 +638,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
 
     describe('what belongs to this computer', () => {
       it('takes a project off the list and puts it back', async () => {
+        const { place, clock, store, add } = await begin();
         const id = await add();
         const other = await add(loadSampleProject());
         const files = await allFiles(place.disk, path.join(place.folder, 'projects'));
@@ -599,6 +653,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it('keeps the other settings of the application', async () => {
+        const { place, store, add } = await begin();
         const id = await add();
         const file = path.join(place.folder, 'settings.json');
         await place.disk.write(file, Buffer.from('{"theme":"dark"}'));
@@ -610,6 +665,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it('tells the folder of a project', async () => {
+        const { store, add, modelFolder } = await begin();
         const id = await add();
         const { folder } = valueOf(await store.locate(id));
         expect(path.join(folder, '.platform')).toBe(await modelFolder());
@@ -617,6 +673,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
       });
 
       it('keeps settings of this computer for a project', async () => {
+        const { store, addAndOpen } = await begin();
         const { handle } = await addAndOpen();
         expect(valueOf(await store.readLocal(handle, 'ui'))).toBeUndefined();
         valueOf(await store.writeLocal(handle, 'ui', '{"tabs":["Größe"]}'));
@@ -640,6 +697,7 @@ export function describeStoreContract(name: string, makePlace: () => Promise<Sto
         'State',
         'NUL',
       ])('refuses "%s" as the name of such settings', async (setting) => {
+        const { place, store, addAndOpen } = await begin();
         const { handle } = await addAndOpen();
         const before = await allFiles(place.disk, place.folder);
         expect(problemOf(await store.readLocal(handle, setting))).toBe('invalid-name');

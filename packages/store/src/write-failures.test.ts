@@ -16,7 +16,7 @@ import {
   systemError,
 } from '@platform/testing';
 import { allFiles, problemOf, valueOf } from '@platform/testing/store-contract';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import type { Disk } from './disk.ts';
 import { createProjectStore, currentFormat } from './index.ts';
 
@@ -60,48 +60,61 @@ class StubbornDisk extends MemoryDisk {
   }
 }
 
-let disk: StubbornDisk;
-let store: ProjectStore;
-let handle: ProjectHandle;
-let pauses: number[];
-
-function startStore(
-  from: Disk,
-  process: number,
-  others: Readonly<Record<number, number>> = {},
-): ProjectStore {
-  return createProjectStore({
-    folder: memoryFolder,
-    format: currentFormat(referenceSchema),
-    clock: createFixedClock(),
-    disk: from,
-    processes: fixedProcesses(process, others),
-    pause: (milliseconds) => {
-      pauses.push(milliseconds);
-      return Promise.resolve();
-    },
-  });
+interface World {
+  readonly disk: StubbornDisk;
+  readonly store: ProjectStore;
+  /** The project is open in this store. */
+  readonly handle: ProjectHandle;
+  /** How long the store has waited, in milliseconds. */
+  readonly pauses: number[];
+  /** Another application. */
+  readonly startStore: (
+    disk: Disk,
+    process: number,
+    others?: Readonly<Record<number, number>>,
+  ) => ProjectStore;
+  /** What another application finds if this one ends now. */
+  readonly filesOnDisk: () => Promise<unknown>;
 }
 
-beforeEach(async () => {
-  pauses = [];
-  disk = new StubbornDisk();
-  store = startStore(disk, 1);
-  await store.close(valueOf(await store.create({ files })));
-  const [project] = await store.list();
-  handle = valueOf(await store.open(project?.id ?? '')).handle;
-});
-
-/** What another application finds if this one ends now. */
-async function filesOnDisk(): Promise<unknown> {
-  disk.syncAll();
-  const [copy] = disk.afterPowerFailure();
-  if (!copy) throw new Error('No state');
-  return valueOf(await startStore(copy, 2).open(handle.projectId)).files;
+/** Each test has its own, so none can notice what another one does. */
+async function begin(): Promise<World> {
+  const pauses: number[] = [];
+  const startStore: World['startStore'] = (from, process, others = {}) =>
+    createProjectStore({
+      folder: memoryFolder,
+      format: currentFormat(referenceSchema),
+      clock: createFixedClock(),
+      disk: from,
+      processes: fixedProcesses(process, others),
+      pause: (milliseconds) => {
+        pauses.push(milliseconds);
+        return Promise.resolve();
+      },
+    });
+  const disk = new StubbornDisk();
+  const store = startStore(disk, 1);
+  const created = valueOf(await store.create({ files }));
+  await store.close(created);
+  const { handle } = valueOf(await store.open(created.projectId));
+  return {
+    disk,
+    store,
+    handle,
+    pauses,
+    startStore,
+    filesOnDisk: async () => {
+      disk.syncAll();
+      const [copy] = disk.afterPowerFailure();
+      if (!copy) throw new Error('No state');
+      return valueOf(await startStore(copy, 2).open(handle.projectId)).files;
+    },
+  };
 }
 
 describe('a write the disk refuses', () => {
   it('fails as a value, keeps the old or the new files, and succeeds when made again', async () => {
+    const { disk, store, handle, filesOnDisk } = await begin();
     const steps: string[] = [];
     disk.refuse = (step) => {
       steps.push(step);
@@ -134,6 +147,7 @@ describe('a write the disk refuses', () => {
   });
 
   it('is put in order when the project is closed', async () => {
+    const { disk, store, handle } = await begin();
     disk.refuse = (step) => (step === 'rename links.jsonl.next' ? 'EIO' : undefined);
     expect(problemOf(await store.write(handle, changed))).toBe('disk-failed');
     disk.refuse = () => undefined;
@@ -144,6 +158,7 @@ describe('a write the disk refuses', () => {
   });
 
   it('still notices what somebody else has written in between', async () => {
+    const { disk, store, handle } = await begin();
     disk.refuse = (step) => (step === 'rename links.jsonl.next' ? 'EIO' : undefined);
     expect(problemOf(await store.write(handle, changed))).toBe('disk-failed');
     disk.refuse = () => undefined;
@@ -156,6 +171,7 @@ describe('a write the disk refuses', () => {
 
 describe('a file that another program holds', () => {
   it.each(['EPERM', 'EACCES', 'EBUSY'])('is renamed up to five times more (%s)', async (code) => {
+    const { disk, store, handle, pauses, filesOnDisk } = await begin();
     let refusals = 5;
     disk.refuse = (step) =>
       step === 'rename links.jsonl.next' && refusals-- > 0 ? code : undefined;
@@ -165,6 +181,7 @@ describe('a file that another program holds', () => {
   });
 
   it('makes the write fail if it takes longer, and the next one succeed', async () => {
+    const { disk, store, handle, pauses, filesOnDisk } = await begin();
     disk.refuse = (step) => (step === 'rename links.jsonl.next' ? 'EBUSY' : undefined);
     const result = await store.write(handle, changed);
     expect(result).toMatchObject({ problem: { code: 'disk-failed', system: 'EBUSY' } });
@@ -176,6 +193,7 @@ describe('a file that another program holds', () => {
   });
 
   it('is not waited for after other failures', async () => {
+    const { disk, store, handle, pauses } = await begin();
     disk.refuse = (step) => (step === 'rename links.jsonl.next' ? 'EIO' : undefined);
     expect(problemOf(await store.write(handle, changed))).toBe('disk-failed');
     expect(pauses).toEqual([]);
@@ -183,7 +201,7 @@ describe('a file that another program holds', () => {
 });
 
 describe('a project that could not be created', () => {
-  const unfinished = async (): Promise<string[]> => {
+  const unfinished = async (disk: Disk): Promise<string[]> => {
     const folders = await disk.list(path.join(memoryFolder, 'projects'));
     return folders.map(({ name }) => name).filter((name) => name.startsWith('.unfinished'));
   };
@@ -195,24 +213,26 @@ describe('a project that could not be created', () => {
   });
 
   it('leaves nothing behind, and can be created later', async () => {
+    const { disk, store } = await begin();
     disk.refuse = (step) => (step === 'force links.jsonl' ? 'ENOSPC' : undefined);
     expect(problemOf(await store.create({ files: sample }))).toBe('disk-failed');
-    expect(await unfinished()).toEqual([]);
+    expect(await unfinished(disk)).toEqual([]);
     expect(await store.list()).toHaveLength(1);
     disk.refuse = () => undefined;
     valueOf(await store.create({ files: sample }));
   });
 
   it('is cleared away with the next one if the application has ended', async () => {
+    const { disk, startStore } = await begin();
     const interrupted = interruptDisk(disk, { step: 12, when: 'after' });
     await expect(startStore(interrupted, 3).create({ files: sample })).rejects.toThrow();
-    expect(await unfinished()).toHaveLength(1);
+    expect(await unfinished(disk)).toHaveLength(1);
     // While the other application is still at it, nobody touches its folder.
     const whileRunning = startStore(disk, 4, { 3: 0 });
     valueOf(await whileRunning.create({ files: withId(500) }));
-    expect(await unfinished()).toHaveLength(1);
+    expect(await unfinished(disk)).toHaveLength(1);
     valueOf(await startStore(disk, 5).create({ files: withId(501) }));
-    expect(await unfinished()).toEqual([]);
+    expect(await unfinished(disk)).toEqual([]);
   });
 });
 
@@ -221,6 +241,7 @@ describe('a backup that fails', () => {
     step.startsWith('make folder .unfinished') ? 'ENOSPC' : undefined;
 
   it('keeps another backup from being put in place', async () => {
+    const { disk, store, handle } = await begin();
     valueOf(await store.write(handle, changed));
     await store.close(handle);
     const before = await allFiles(disk, memoryFolder);
@@ -234,6 +255,7 @@ describe('a backup that fails', () => {
   });
 
   it('does not keep the project closed if it is the daily one, but is told', async () => {
+    const { disk, store, handle } = await begin();
     await store.close(handle);
     await disk.remove(path.join(memoryFolder, 'backups'));
     disk.refuse = failing;
@@ -245,6 +267,7 @@ describe('a backup that fails', () => {
 
 describe('looking for changes', () => {
   it('reads no file again that looks as it was left', async () => {
+    const { disk, store, handle } = await begin();
     disk.refuse = (step) => (step.startsWith('read ') ? 'EIO' : undefined);
     expect(valueOf(await store.checkForChanges(handle))).toBe(false);
     disk.refuse = () => undefined;
@@ -256,6 +279,7 @@ describe('looking for changes', () => {
 
 describe('a disk that cannot be read', () => {
   it('leaves the project in the list, with the reason', async () => {
+    const { disk, store, handle } = await begin();
     await store.close(handle);
     disk.refuse = (step) => (step === 'read elements.jsonl' ? 'EIO' : undefined);
     const [entry] = await store.list();
@@ -266,6 +290,7 @@ describe('a disk that cannot be read', () => {
   });
 
   it('never tells the folder of the user', async () => {
+    const { disk, store, handle } = await begin();
     await store.close(handle);
     disk.refuse = (step) => (step.startsWith('read ') ? 'EACCES' : undefined);
     const told = JSON.stringify([await store.list(), await store.open(handle.projectId)]);
