@@ -7,9 +7,9 @@ import { Menu, type MenuItem } from '../components/menu.tsx';
 import type { IconName } from '../icons/icon-table.ts';
 import { Icon } from '../icons/icon.tsx';
 import type { App } from '../state/app.ts';
+import { useStandingAction } from '../delete/use-standing-action.ts';
 import { useApp } from '../state/context.ts';
 import { LinkTo } from './link-to.tsx';
-import { useFallbackAction } from './use-fallback-action.ts';
 
 interface HeadProps {
   /** Of the type of what is selected. */
@@ -62,8 +62,11 @@ export function ObjectActions(props: ObjectActionsProps) {
   const app = useApp();
   useStore(app.actions.store);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
-  useFallbackAction('object.link-to', () => {
-    onLinkingChange(true);
+  // In the graph, "Link to" opens at the box, not in here.
+  useStandingAction('object.link-to', {
+    run: () => {
+      onLinkingChange(true);
+    },
   });
   return (
     <LinkTo

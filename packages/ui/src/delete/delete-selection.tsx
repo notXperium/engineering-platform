@@ -23,6 +23,7 @@ import {
   type Consequences,
   type DeletePlan,
 } from './plan.ts';
+import { deleteLinks } from './delete-links.ts';
 import { useStandingAction } from './use-standing-action.ts';
 
 interface Question {
@@ -114,6 +115,10 @@ async function carryOut(
   plan: DeletePlan,
   children: Children,
 ): Promise<void> {
+  if (plan.links.length === countOfPlan(plan)) {
+    await deleteLinks(app, session, plan.links);
+    return;
+  }
   const before = session.store.getState().graph;
   const commands = commandsOf(plan, children, remove).map(({ name, input }) => ({ name, input }));
   const [only, ...others] = commands;
@@ -152,7 +157,6 @@ async function carryOut(
 function sentence(before: GraphReader, after: GraphReader, plan: DeletePlan): string {
   const count = countOfPlan(plan);
   const type = typeOfPlan(before, plan);
-  if (type === 'link') return deleteTexts.deletedLinks(count);
   if (count > 1) return deleteTexts.deletedMany(type, count);
   const [id = ''] = [...plan.elements, ...plan.others];
   const object = before.object(id);

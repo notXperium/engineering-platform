@@ -10,7 +10,6 @@ import {
   titleOf,
   type GraphReader,
   type Id,
-  type JsonObject,
   type Link,
   type LinkFilter,
   type ModelObject,
@@ -257,17 +256,3 @@ export function linkedObjects(
 /** Where a missing link means something, its group is there without one (11.5). */
 export const isWanted = (type: string, { look }: LinkSide): boolean =>
   look?.wantedBy?.includes(type) === true;
-
-/** What `link.create` can write. Whatever else a line of the file holds, it cannot. */
-const writable = ['id', 'type', 'source', 'target', 'props', 'variants'];
-export const canBeMadeAgain = (link: Link): boolean =>
-  Object.keys(link).every((name) => writable.includes(name));
-
-/** The same link once more, to take back that it was deleted. */
-export function contentOf({ id, type, source, target, props, variants }: Link): JsonObject {
-  return {
-    ...{ id, type, source, target },
-    ...(props !== undefined && { props }),
-    ...(variants !== undefined && { variants }),
-  };
-}

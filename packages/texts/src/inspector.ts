@@ -1,7 +1,6 @@
 // Texts of the inspector (docs/design.md, sections 8.9, 11, 15.3 and 17).
 
 import { countOf, typeInText, typeTexts } from './object-types.ts';
-import { quoted } from './text.ts';
 
 export const inspectorTexts = {
   moreActions: 'More actions',
@@ -23,10 +22,6 @@ export const inspectorTexts = {
   showMore: (count: number) => `Show ${String(count)} more`,
   /** On the row of a link that has fields of its own, only read aloud: "ESP32 module: Port, Role" */
   linkFields: (name: string, fields: readonly string[]) => `${name}: ${fields.join(', ')}`,
-  deletedLink: (name: string) => `Deleted the link to ${quoted(name)}.`,
-  undo: 'Undo',
-  /** Why the "Undo" of an older message does nothing. */
-  newerChanges: 'There are newer changes. Undo them first.',
 
   // Notes (11.6)
   writeNote: 'Write a note',

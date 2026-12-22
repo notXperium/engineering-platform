@@ -3,6 +3,7 @@
 
 import type { LinkLook, StateLook, Suggestions } from '@platform/extension-api/ui';
 import { STRUCTURE_RELATION, type Id } from '@platform/core/model';
+import { graphCommands } from './graph-commands.ts';
 import { stateTexts, suggestionTexts } from '@platform/texts';
 
 const role = 'props.role';
@@ -13,7 +14,7 @@ export const links: readonly LinkLook[] = [
     direction: 'in',
     order: 10,
     // An element stands in one other element at most: "Part of" puts it somewhere else.
-    move: (id: Id, parent: Id | null) => ({ name: 'element.move', input: { id, parent } }),
+    move: (id: Id, parent: Id | null) => graphCommands.move({ id, parent }),
   },
   { relation: STRUCTURE_RELATION, direction: 'out', order: 20 },
   { relation: 'connects', direction: 'out', order: 30, wantedBy: ['interface'], detail: role },

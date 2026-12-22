@@ -180,7 +180,8 @@ describe('"Delete" in the graph', () => {
     await bench.line('depends on: ESP32 firmware – SAMD21 firmware').focus();
     await bench.press('Space');
     await bench.isOneStep('Delete link', () => bench.press('Backspace'));
-    await bench.page.locator('.toast', { hasText: 'Deleted the link.' }).waitFor();
+    const text = 'Deleted the link between “ESP32 firmware” and “SAMD21 firmware”.';
+    await bench.page.locator('.toast', { hasText: text }).waitFor();
     // The next key arrives in the graph.
     const isInside = await bench.canvas.evaluate((area) => area.contains(document.activeElement));
     expect(isInside).toBe(true);

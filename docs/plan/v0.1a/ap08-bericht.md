@@ -29,6 +29,20 @@ Anlass: `ap08-pruefung.md`. Jeder Test unten scheiterte vor der Änderung; wo ni
 | Frage 2 | Textfeld mit Vorschlägen (`fields/suggestion-list.tsx`) | `field-input.test.tsx`: Gruppe „a free text with suggestions“; `e2e/inspector.test.ts`: „suggests words for the label and the role, also in the table“ |
 | Frage 3 | eine Bedingung in `state/app.ts` | `window.test.tsx`: „leave the selection alone if what is selected was changed as well“ |
 
+**Nach AP10** (Stufen-Zweig mit `422f581` hereingeholt, keine Konflikte):
+
+| Punkt | Was geändert ist | Test |
+| --- | --- | --- |
+| a | `use-fallback-action.ts` ist weg; „Link to“ meldet sich mit `use-standing-action.ts` von AP10 an | „is there for the keys and the menu, but a view that has its own goes first“ |
+| b | Neu `packages/ui/src/delete/delete-links.ts`: Das Kreuz und „Delete“ auf Verknüpfungen rufen dieselbe Funktion. Meldung: „Deleted the link to “Tangara”.“, ohne Blickrichtung „Deleted the link between “…” and “…”.“ Mehrere Verknüpfungen kommen nach späteren Schritten in einem Schritt zurück | `delete/delete-links.test.ts` (fünf Tests); `e2e/inspector.test.ts`: „delete a selected link and name what it linked“ |
+| c, Befund 10 | `⌫` und `⌦` auf jedem Halt der Leiste, mit angemeldetem „Delete“: kein Dialog, keine Änderung. Gegenprobe: Meldet die Leiste `objectArea('object.delete')` an, scheitert der Test | „do not come with their plain keys: Backspace means no object in here“ |
+| d | „Delete“ (mit Rückfrage) und „Show in graph“ unter „More actions“ gegen die echten Aktionen | derselbe Test und „show the object in the graph“ |
+| 3 | Zuletzt Gewähltes aus dem Inspector steht im Graph oben, ohne Angabe von AP10. „None“ heißt und wirkt gleich. „Part of“ nutzt jetzt `graphCommands.move` von AP10 statt eines zweiten `element.move` | „share with the graph what was chosen last and what "None" means“ |
+
+Geändert ist dafür eine Erwartung in `e2e/graph-actions.test.ts`: alt „Deleted the link.“, neu „Deleted the link between “ESP32 firmware” and “SAMD21 firmware”.“
+
+**Nach AP7b:** offen, bis AP7b im Stufen-Zweig ist.
+
 **Suche nach Zielen**, 5.000 Objekte, 15.000 Verknüpfungen, Last 1,8, langsamste Beziehung je Zeile, Ausgabe des Tests:
 
     1 objects: slowest depends-on.in 13 ms, the menu of all relations 9 ms
@@ -44,7 +58,7 @@ Die Grenze steigt deshalb von 50 auf 100 Objekte. Die Zeile mit 1.000 habe ich e
 
 ## 1. Ergebnis
 
-Fertig, bis auf zwei Einträge, die auf AP10 warten: „Delete“ und „Show in graph“ sind im Menü und an der Schaltfläche da, aber aus, bis AP10 sie anmeldet. Der Inspector zeigt und ändert jedes Objekt der Stufe, eine ausgewählte Verknüpfung und mehrere Objekte; der Editor für Markdown läuft unter der unveränderten Inhaltsrichtlinie. Punkt 1 ist auch mit dem echten Dienst und einem echten Neustart geprüft.
+Der Inspector zeigt und ändert jedes Objekt der Stufe, eine ausgewählte Verknüpfung und mehrere Objekte; der Editor für Markdown läuft unter der unveränderten Inhaltsrichtlinie. Punkt 1 ist auch mit dem echten Dienst und einem echten Neustart geprüft.
 
 ## 2. Abnahmepunkte
 
@@ -116,7 +130,7 @@ Titel, Zahl, Auf- und Zuklappen kommen von selbst. Die Verknüpfungen, die ein s
 
 **Texte, die in keinem Muster stehen** (nach 17.1 und 17.6):
 
-- „Deleted the link to “Tangara”.“ mit „Undo“ nach dem Kreuz (15.3: „eine Verknüpfung: kein Dialog; danach eine Meldung“). „Undo“ nimmt den Schritt zurück; geschah danach anderes, legt es dieselbe Verknüpfung wieder an (15.5, Regel 5). AP10 sagt in seinem Zweig „Deleted the link.“; die Leitung wählt.
+- „Deleted the link to “Tangara”.“ mit „Undo“ nach dem Kreuz (15.3: „eine Verknüpfung: kein Dialog; danach eine Meldung“). „Undo“ nimmt den Schritt zurück; geschah danach anderes, legt es dieselbe Verknüpfung wieder an (15.5, Regel 5).
 - Platzhalter der Objektauswahl je Beziehung und Richtung: „Elements and functions that can satisfy this requirement“, „Elements that this interface can connect“ und so weiter. Das Beispiel in 8.9 nennt nur Elemente; erlaubt sind auch Funktionen.
 - Undo-Texte: „Edit 3 elements“ (steht in 17.6 als Beispiel), „Create 3 links“ (wie „Delete 3 links“). „3 links selected“, wenn im Graph mehrere Linien ausgewählt sind.
 - Nur vorgelesen: „ESP32 module: Port, Role“ am Aufklappen einer Zeile.
@@ -173,12 +187,10 @@ Code verändert, Test scheitert, Code zurück:
 
 Die Fragen 1 bis 3 der Runde 0 („Part of“, Vorschläge, Undo) sind entschieden und gebaut, siehe „Runde 1“.
 
-4. Nach dem Zusammenführen von AP10: `use-fallback-action.ts` tut dasselbe wie dort `use-standing-action.ts`; eines genügt.
 5. Ein abgelehnter Wert, dessen Grund schon am Feld steht, ist nach dem Wechsel des Objekts ohne weitere Meldung weg. So hat es AP9 festgelegt; der Inspector hält es ebenso.
 
 ## 9. Nicht geprüft
 
-- „Delete“ und „Show in graph“ mit AP10 zusammen; geprüft ist, dass die Einträge einer angemeldeten Aktion folgen.
 - Mac und Windows nur über die Läufe bei GitHub; Bilder von dort habe ich nicht gesehen.
 - Vorleseprogramme mit eigenen Ohren; geprüft sind Rollen, Namen und Zustände.
 - Eingaben für Zeichen, die aus mehreren Tasten entstehen (etwa Japanisch), im Editor.

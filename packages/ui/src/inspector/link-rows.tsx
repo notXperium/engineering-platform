@@ -1,9 +1,10 @@
-import { titleOf, type Id, type Link } from '@platform/core/model';
-import { inspectorTexts, noticeTexts } from '@platform/texts';
+import { otherEnd, titleOf, type Id, type Link } from '@platform/core/model';
+import { inspectorTexts } from '@platform/texts';
 import { useMemo, useState } from 'react';
 import { Button, IconButton } from '../components/button.tsx';
 import { classes } from '../components/classes.ts';
 import { HiddenObjects, ObjectRef } from '../components/object-ref.tsx';
+import { deleteLinks } from '../delete/delete-links.ts';
 import { fieldAt, fieldsOf, valueAt } from '../fields/field.ts';
 import { textOfValue } from '../fields/value-text.ts';
 import {
@@ -16,14 +17,7 @@ import {
 import { leave } from '../state/session.ts';
 import { useGoTo } from './go-to.ts';
 import { besideRow, giveFocusBack } from './give-focus-back.ts';
-import {
-  canBeMadeAgain,
-  contentOf,
-  filterOf,
-  linkedObjects,
-  type LinkedObject,
-  type LinkSide,
-} from './link-choices.ts';
+import { filterOf, linkedObjects, type LinkedObject, type LinkSide } from './link-choices.ts';
 import { linkFaultOf, linkFieldsOf } from './link-fields.ts';
 import { PropertyRow } from './property-row.tsx';
 import { saveLink } from './saving.ts';
@@ -82,7 +76,8 @@ function LinkRow({
   const { link, other } = linked;
   const graph = useGraph();
   const goTo = useGoTo();
-  const deleteLink = useDeleteLink();
+  const app = useApp();
+  const session = useSession();
   const [isOpen, setIsOpen] = useState(false);
   const fields = linkFieldsOf(graph, link.type);
   const hasFields = fields.length > 0;
@@ -132,7 +127,7 @@ function LinkRow({
           onClick={({ currentTarget }) => {
             const beside = besideRow(currentTarget);
             leave(
-              deleteLink(link, name).then(() => {
+              deleteLinks(app, session, [link.id], otherEnd(link, other.id)).then(() => {
                 giveFocusBack(beside);
               }),
             );
@@ -166,33 +161,4 @@ export function LinkProperties({ link, name }: { readonly link: Link; readonly n
       onSave={saveLink(session, link, field)}
     />
   ));
-}
-
-/** Without a question; the message offers to take it back (docs/design.md, 15.3 and 15.5). */
-function useDeleteLink() {
-  const { messages } = useApp();
-  const session = useSession();
-  return async (link: Link, name: string) => {
-    const outcome = await session.execute('link.delete', { ids: [link.id] });
-    if (!outcome.ok) return;
-    const { rev } = session.store.getState();
-    messages.toast({
-      kind: 'success',
-      text: inspectorTexts.deletedLink(name),
-      action: {
-        label: inspectorTexts.undo,
-        run: () => {
-          // The last step goes back as a step. After others, the same link is made
-          // once more, unless something of it would get lost.
-          if (session.store.getState().rev === rev) leave(session.undo());
-          else if (!canBeMadeAgain(link)) {
-            const text = noticeTexts.cannotUndo(inspectorTexts.newerChanges);
-            messages.toast({ kind: 'refusal', text });
-          } else {
-            leave(session.execute('link.create', contentOf(link)).then(() => undefined));
-          }
-        },
-      },
-    });
-  };
 }

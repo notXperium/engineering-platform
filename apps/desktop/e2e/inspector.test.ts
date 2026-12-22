@@ -409,10 +409,6 @@ describe('the inspector with real keys (I8)', () => {
     await hasFocus(prop('Mass').getByRole('switch', { name: 'Total value' }));
     await press('Space');
     await expect.poll(() => value('Mass').textContent()).toBe('80 gTotal');
-    // Backspace means no object in here (14.4).
-    await press('Shift+Tab');
-    await press('Backspace');
-    expect((await objectOf('EL-018'))['title']).toBe('Enclosure');
     await press('Escape');
     expect(await showcase.page.locator('[data-zone="workspace"] :focus').count()).toBe(1);
   });
@@ -445,6 +441,93 @@ describe('the inspector with real keys (I8)', () => {
     await expect
       .poll(() => section('Requirements').locator('.section__count').textContent())
       .toBe('1');
+  });
+});
+
+describe('the actions of the window in the inspector', () => {
+  const more = async (name: string) => {
+    await panel().getByRole('button', { name: 'More actions' }).click();
+    await showcase.page.getByRole('menuitem', { name }).click();
+  };
+  const dialog = () => showcase.page.getByRole('dialog');
+  const tab = (name: string) => showcase.page.getByRole('tab', { name, selected: true });
+  const graphBox = (key: string) =>
+    showcase.page.locator(`.react-flow__node[aria-label^="${key} "]`);
+
+  it('do not come with their plain keys: Backspace means no object in here (14.4)', async () => {
+    await open({}, 'EL-018');
+    const before = await revision();
+    // Everything in the panel that can have the focus, and the panel itself.
+    const stops = panel().locator('button:visible, [tabindex="0"]:visible');
+    const count = await stops.count();
+    expect(count).toBeGreaterThan(20);
+    for (let place = 0; place < count; place += 1) {
+      await stops.nth(place).focus();
+      await press('Backspace');
+      await press('Delete');
+    }
+    await showcase.page.locator('.inspector').focus();
+    await press('Backspace');
+    expect(await dialog().count()).toBe(0);
+    expect(await revision()).toBe(before);
+    // The action is there all the same, in the menu.
+    await more('Delete');
+    await dialog().getByText('Delete “Enclosure”?').waitFor();
+    await press('Escape');
+    await dialog().waitFor({ state: 'detached' });
+    // In the table, the same key does mean the object.
+    await showcase.page.getByRole('grid').focus();
+    await press('Backspace');
+    await dialog().getByText('Delete “Enclosure”?').waitFor();
+    await dialog().getByRole('button', { name: 'Delete element' }).click();
+    await showcase.page.getByText('Nothing selected').waitFor();
+  });
+
+  it('delete a selected link and name what it linked', async () => {
+    const end = graph.linksOf(idOf('IF-001'), { type: 'connects' })[0];
+    await open();
+    await select(end?.id ?? '');
+    await more('Delete');
+    await showcase.page
+      .locator('.toast', { hasText: 'Deleted the link between “I2C bus” and “ESP32 module”.' })
+      .waitFor();
+    await showcase.page.getByText('Nothing selected').waitFor();
+  });
+
+  it('show the object in the graph', async () => {
+    await open({}, 'EL-018');
+    await more('Show in graph');
+    await tab('System graph').waitFor();
+    await expect.poll(() => graphBox('EL-018').getAttribute('class')).toContain('selected');
+    expect(await selection()).toEqual([idOf('EL-018')]);
+  });
+
+  it('share with the graph what was chosen last and what "None" means', async () => {
+    await open({}, 'EL-019');
+    const first = async () => {
+      await hasFocus(showcase.page.getByRole('combobox', { name: 'Search' }));
+      return showcase.page.getByRole('option').first().textContent();
+    };
+    await more('Link to');
+    await showcase.page.getByRole('menuitem', { name: 'Depends on' }).click();
+    await hasFocus(showcase.page.getByRole('combobox', { name: 'Search' }));
+    await type('if-004');
+    await press('Enter');
+    await showcase.page.getByRole('tab', { name: 'System graph' }).click();
+    await graphBox('EL-018').waitFor();
+    await select(idOf('EL-018'));
+    await showcase.page.locator('.g-canvas').focus();
+    await press('Meta+l');
+    await showcase.page.getByRole('menuitem', { name: 'Depends on' }).click();
+    expect(await first()).toMatch(/^IF-004/);
+    await press('Escape');
+    await showcase.page.locator('.g-canvas').focus();
+    await press('Meta+l');
+    await showcase.page.getByRole('menuitem', { name: 'Part of' }).click();
+    expect(await first()).toBe('None');
+    await showcase.page.getByRole('option', { name: 'None' }).click();
+    const status = panel().locator('.insp-head .status');
+    await expect.poll(() => status.textContent()).toBe('Not placed');
   });
 });
 
