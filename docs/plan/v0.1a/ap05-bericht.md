@@ -4,7 +4,7 @@
 | --- | --- |
 | Zweig | `ap/v0.1a/05-speicher` |
 | Geprüfter Commit | `a4e62f3` (danach nur dieser Bericht). Runde 1: `b90fe0f`, Runde 0: `ff7930e` |
-| Stufen-Zweig mit AP4 geholt | ja, bis `6d75cac`, Zusammenführungen `6705479` und `7aa22c9` |
+| Stufen-Zweig mit AP4 geholt | ja, bis `805867f` (seit `6d75cac` nur Dokumente), Zusammenführungen `6705479` und `7aa22c9` |
 | Basis | `stufe-v0.1a` bei `bb56c22`; danach zusammengeführt mit AP3 (Runde 1) und AP4 (Runde 2) |
 | Runde | 2 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`). Denkstufe laut Auftrag `xhigh`; `.claude/agents/builder.md` nennt `high`. Welche wirklich galt, kann ich nicht ablesen |
