@@ -29,7 +29,13 @@ export async function openMainWindow(options: MainWindowOptions): Promise<Browse
   );
   lockDown(window.webContents);
   shell.attach(window);
-  await window.loadURL(developmentServer ?? `${pageOrigin}/index.html`);
+  try {
+    await window.loadURL(developmentServer ?? `${pageOrigin}/index.html`);
+  } catch (error) {
+    // An empty window would keep the next one from being opened.
+    if (!window.isDestroyed()) window.destroy();
+    throw error;
+  }
   return window;
 }
 

@@ -207,10 +207,11 @@ afterEach(() => {
 });
 
 describe('without a project', () => {
-  it('has the top bar with the field for commands, and nothing below it yet', async () => {
+  it('has the top bar with nothing but the field for commands, and one zone below it', async () => {
     await start({ isOpen: false });
     expect(button(/Search or run a command/).textContent).toContain('⌘K');
-    expect(screen.getAllByRole('button')).toHaveLength(1);
+    expect(within(screen.getByRole('banner')).getAllByRole('button')).toHaveLength(1);
+    expect(tabs()).toEqual(['Projects']);
     expect(screen.queryByRole('navigation')).toBeNull();
     expect(screen.queryByRole('complementary')).toBeNull();
   });
@@ -220,6 +221,9 @@ describe('without a project', () => {
     const menu = shell.reportMenu.mock.lastCall?.[0];
     const on = Object.entries(menu ?? {}).filter(([, item]) => item.enabled);
     expect(on.map(([id]) => id).sort()).toEqual([
+      'app.settings',
+      'go.projects',
+      'help.save-diagnostics',
       'interface-size.100',
       'interface-size.110',
       'interface-size.125',
@@ -227,6 +231,8 @@ describe('without a project', () => {
       'interface-size.90',
       'pane.next',
       'pane.previous',
+      'project.new',
+      'project.switch',
       'theme.dark',
       'theme.light',
       'theme.system',
@@ -1113,15 +1119,21 @@ describe('review (docs/design.md, 12)', () => {
     await user.click(button('Show the list'));
     const row = list().find(({ textContent }) => textContent.includes('A replacement is in use.'));
     if (!row) throw new Error('No such finding');
-    // Off until AP7b registers it; until then Enter shows the object.
-    expect(
-      within(row).getByRole<HTMLButtonElement>('button', { name: 'Restore backup' }).disabled,
-    ).toBe(true);
+    // While the action is off, Enter shows the object.
+    const offer = within(row).getByRole<HTMLButtonElement>('button', { name: 'Restore backup' });
+    expect(offer.disabled).toBe(false);
+    let turnOn: () => void = () => undefined;
+    act(() => {
+      const off = { run: () => undefined, enabled: false };
+      turnOn = app.actions.register('project.restore-backup', off);
+    });
+    expect(offer.disabled).toBe(true);
     row.focus();
     await user.keyboard('{Enter}');
     expect(session(app).store.getState().selection).toHaveLength(1);
     const run = vi.fn();
     act(() => {
+      turnOn();
       app.actions.register('project.restore-backup', { run });
       session(app).select([]);
     });
@@ -1184,10 +1196,7 @@ describe('errors (docs/design.md, 15.1 and 15.3)', () => {
     });
     const text = 'The project file could not be written. Your changes are kept in memory.';
     await screen.findByText(text);
-    // Off until AP7b registers them …
-    expect(button('Try again').disabled).toBe(true);
-    expect(button('Save diagnostics file').disabled).toBe(true);
-    // … and from then on they do what was registered.
+    expect(button('Save diagnostics file').disabled).toBe(false);
     const run = vi.fn();
     act(() => {
       app.actions.register('session.save', { run });
@@ -1235,10 +1244,6 @@ describe('errors (docs/design.md, 15.1 and 15.3)', () => {
     service.failNext('session.execute', { code: 'internal', message: { key: 'error.internal' } });
     await rename(app, 'x');
     const dialog = await screen.findByRole('dialog', { name: 'Something went wrong' });
-    expect(
-      within(dialog).getByRole<HTMLButtonElement>('button', { name: 'Save diagnostics file' })
-        .disabled,
-    ).toBe(true);
     const saveDiagnostics = vi.fn();
     act(() => {
       app.store.setState({ saveDiagnostics });
@@ -1377,7 +1382,7 @@ describe('appearance', () => {
   });
 });
 
-it('the menu at the name of the project has its three entries, off until somebody registers them', async () => {
+it('the menu at the name of the project has its three entries', async () => {
   const { app, user } = await start();
   // With the keyboard: without a layout, every click seems to hit the edge of a panel.
   button('Tangara').focus();
@@ -1388,7 +1393,7 @@ it('the menu at the name of the project has its three entries, off until somebod
     'Switch project⌘O',
     'Close project',
   ]);
-  expect(entries.every((entry) => entry.getAttribute('aria-disabled') === 'true')).toBe(true);
+  expect(entries.some((entry) => entry.getAttribute('aria-disabled') === 'true')).toBe(false);
   await user.keyboard('{Escape}');
   await rename(app, 'x');
   expect(frameTexts.menu).toBe('Menu');

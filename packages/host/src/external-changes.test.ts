@@ -130,6 +130,24 @@ describe('files that were changed from outside', () => {
     ]);
   });
 
+  it('tell that the findings are others, also if the list of projects had them written', async () => {
+    const { client, rename, editElement } = await begin();
+    await rename(root, 'Player');
+    await editElement(second.id, { legacyNote: 'From outside' });
+    await client.get('projects.list', null);
+    await client.event('session.findingsChanged');
+    expect(client.topics()).toEqual([
+      'session.changed',
+      'session.reloaded',
+      'session.saved',
+      'session.findingsChanged',
+    ]);
+    const { sessionId } = client;
+    expect(await client.get('session.findings', { sessionId })).toMatchObject([
+      { severity: 'info', objects: [second.id] },
+    ]);
+  });
+
   it('keep an undo and a redo that were not saved yet', async () => {
     const { computer, client, rename, editElement, expectOneState } = await begin();
     const { sessionId } = client;

@@ -48,7 +48,16 @@ Dafür geänderte Tests von AP10:
 | dort, „takes back nothing when something newer …“ | eine Verknüpfung kommt nicht zurück | Verknüpfung: „brings a link back alone …“; die Ablehnung prüft jetzt ein gelöschtes Objekt („takes back nothing of an object …“) | Punkt b |
 | `e2e/graph.test.ts`, „takes an element out of the structure with "None" …“ | nach dem Lösen steht EL-001 oben | zuletzt Gewähltes steht oben, „None“ fehlt | 8.9 |
 
-**Nach AP7b:** offen, bis AP7b im Stufen-Zweig ist.
+**Nach AP7b** (Stufen-Zweig mit `79caebd` hereingeholt; Konflikte in `field-input.tsx` und `texts/src/index.ts`, beide Seiten behalten):
+
+| Punkt | Stand | Test in `inspector.test.tsx`, Gruppe „leaving the project while something is edited“ |
+| --- | --- | --- |
+| Abgelehnter Wert hält das Projekt offen und bekommt den Fokus | galt schon, auch für „Label“ und „Role“ mit Vorschlägen: Der Inspector nutzt `FieldInput` | „stops at a value that was refused, until it is given up“, „stops at the end of an interface and at a long text as well“ |
+| Editor für Markdown | Das Merkmal steht am Rahmen, den AP7b in `field-input.tsx` vorgesehen hat | derselbe Test |
+| Abgelehnte Notiz | Das Feld trägt jetzt `data-refused-input` | „stops at a note that was refused“, vorher rot |
+| Begonnene, nicht abgelehnte Notiz | Sie ging mit dem Projekt still verloren. Dieser Rechner merkt sie sich jetzt (`local.set`), beim Verlassen des Felds | „keeps a note that was only begun for the next time“, vorher rot |
+| Gültige Eingabe in Wert, Titel, langem Text | wird übernommen | „takes over what was typed …“ |
+| Fehlerhafter Wert aus der Datei | hält nichts auf, auch nicht geöffnet | „is not held up by a value that is faulty in the file …“ |
 
 **Suche nach Zielen**, 5.000 Objekte, 15.000 Verknüpfungen, Last 1,8, langsamste Beziehung je Zeile, Ausgabe des Tests:
 
@@ -154,7 +163,7 @@ Titel, Zahl, Auf- und Zuklappen kommen von selbst. Die Verknüpfungen, die ein s
 - Die Zahl im Kopf von „Links“ zählt ausgeblendete Verknüpfungen mit. An der Gruppe eines ausgeblendeten Moduls fehlt das Pluszeichen, wie im Muster.
 - Ein geöffneter leerer Abschnitt ist beim nächsten leeren Objekt wieder zu.
 - Port und Role klappen auch per Tastatur auf: Die Zeile ist ein eigener Halt für `⇥`.
-- Eine begonnene Notiz bleibt am Objekt, bis der Nutzer sie anlegt oder verwirft; das Feld zeigt dann ihre erste Zeile. Angelegt wird sie nie von selbst, weil es dafür „Add note“ gibt.
+- Eine begonnene Notiz bleibt am Objekt, bis der Nutzer sie anlegt oder verwirft, auch über das Schließen des Projekts hinweg; das Feld zeigt dann ihre erste Zeile. Angelegt wird sie nie von selbst, weil es dafür „Add note“ gibt.
 - Verweise in Markdown öffnen im Browser, nur `http` und `https`. HTML wird als Text gezeigt.
 - „Link to“ lässt Beziehungen ausgeblendeter Module weg; was gerade kein Ziel hat, ist aus.
 - „Link to“ für mehr als 100 Objekte zugleich ist aus; Messwerte unter „Runde 1“.
@@ -203,7 +212,7 @@ Die Fragen 1 bis 3 der Runde 0 („Part of“, Vorschläge, Undo) sind entschied
 - Eingaben für Zeichen, die aus mehreren Tasten entstehen (etwa Japanisch), im Editor.
 - Der Kontrastmodus. Die kleinste Breite der Leiste (280) habe ich angesehen, ohne eigenen Test.
 - Ein Verweis in Markdown bis in den Browser des Systems; geprüft sind Adresse und Ziel.
-- Eingaben beim Schließen des Projekts oder Beenden: gehört AP7b.
+- Das Beenden der Anwendung aus einem Feld des Inspectors; geprüft ist das Schließen des Projekts, das denselben Weg nimmt (`state/leaving.ts`).
 
 ## 10. Stand
 

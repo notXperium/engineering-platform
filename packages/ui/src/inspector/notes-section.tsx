@@ -73,7 +73,7 @@ const orderOf = (date: JsonValue | undefined): string => (typeof date === 'strin
 function NewNote({ object, create }: Pick<NotesSectionProps, 'object' | 'create'>) {
   const session = useSession();
   const id = useId();
-  const [draft, setDraft] = useDraft(object.id);
+  const [draft, setDraft, keepDraft] = useDraft(object.id);
   const [isOpen, setIsOpen] = useState(false);
   const [sentence, setSentence] = useState<string>();
   const isBusy = useRef(false);
@@ -86,6 +86,7 @@ function NewNote({ object, create }: Pick<NotesSectionProps, 'object' | 'create'
 
   const close = () => {
     setDraft('');
+    keepDraft();
     setSentence(undefined);
     setIsOpen(false);
     window.setTimeout(() => rest.current?.focus());
@@ -120,7 +121,12 @@ function NewNote({ object, create }: Pick<NotesSectionProps, 'object' | 'create'
   }
   return (
     <div className="note-new" ref={frame}>
-      <div className={classes('editor', sentence !== undefined && 'editor--error')}>
+      <div
+        className={classes('editor', sentence !== undefined && 'editor--error')}
+        // It would be lost if the project were closed now (state/leaving.ts).
+        data-refused-input={sentence === undefined ? undefined : ''}
+        onBlur={keepDraft}
+      >
         <MarkdownEditor
           label={inspectorTexts.writeNote}
           value={draft}

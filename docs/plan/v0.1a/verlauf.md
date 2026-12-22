@@ -189,3 +189,7 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 13:53 AP10: Nachprüfung bestanden (Prüf-Agent insgesamt 456.623 Tokens)
 - 22.12. 13:54 AP10 zusammengeführt (`422f581`); 10 von 14 Paketen fertig
 - 22.12. 13:55 AP11 startet (dritter Bau-Agent neben AP7b Runde 1 und AP8 Runde 1)
+- 22.12. 14:09 Stufen-Zweig mit AP10 geprüft (`422f581`: 4.660 Tests, 168 an der Anwendung, sauber, bei Last 20); Verbrauch 258 Läufe, 46,37 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 14:42 AP7b: Runde 1 fertig gemeldet (`844dca4`; Bau-Agent insgesamt 723.085 Tokens); Mac-Auftrag ohne Rechner, von der Leitung neu gestartet; Eingangskontrolle gestartet
+- 22.12. 14:54 AP7b: Eingangskontrolle Runde 1 bestanden (4.744 Tests, 190 an der Anwendung); Nachprüfung angefordert; der Mac-Auftrag wartet auf einen Rechner
+- 22.12. 15:13 AP7b: Nachprüfung „bestanden mit einer Auflage“ (grüner Mac-Lauf; Prüf-Agent insgesamt 343.651 Tokens); der Mac-Auftrag bekam zweimal keinen Rechner; die Leitung lässt ihn neu starten und wartet (15:14)

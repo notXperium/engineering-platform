@@ -41,6 +41,8 @@ export function NameField({ id, value }: NameFieldProps) {
         className="g-name__input"
         aria-label={commonFieldTexts.title}
         aria-invalid={error !== undefined}
+        // It would be lost if the project were closed now (state/leaving.ts).
+        data-refused-input={error === undefined ? undefined : ''}
         autoComplete="off"
         spellCheck={false}
         value={text}

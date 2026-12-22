@@ -20,6 +20,7 @@ import {
   loadSampleProject,
   referenceContributions,
 } from '@platform/testing';
+import type { CommandError } from '@platform/protocol';
 import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
@@ -830,6 +831,134 @@ describe('what was typed is not lost (I8)', () => {
         'Can’t change “Label” of “ESP32 module”: use 40 characters or fewer.',
       ]);
     });
+  });
+});
+
+describe('leaving the project while something is edited (state/leaving.ts)', () => {
+  const close = async (app: App) => {
+    let isClosed: boolean | undefined;
+    app.closeProject().then(
+      (answer) => {
+        isClosed = answer;
+      },
+      () => undefined,
+    );
+    // Not inside of "act": the fields draw their answer while the project waits for it.
+    await waitFor(() => {
+      expect(isClosed).toBeDefined();
+    });
+    return isClosed;
+  };
+  /** Opens it again and shows the same object. */
+  const again = async (app: App, key: string) => {
+    cleanup();
+    await act(() => open(app));
+    render(<Panel app={app} />);
+    act(() => {
+      session(app).select([byKey(app, key).id]);
+    });
+  };
+
+  it('takes over what was typed in a value, in the title and in a long text', async () => {
+    const { app, user } = await start('EL-018');
+    await user.click(value('Model'));
+    await user.keyboard('A1');
+    expect(await close(app)).toBe(true);
+    await again(app, 'EL-018');
+    expect(value('Model').textContent).toBe('A1');
+    await user.click(button('Enclosure'));
+    await user.keyboard('Case');
+    expect(await close(app)).toBe(true);
+    await again(app, 'EL-018');
+    expect(title()).toBe('Case');
+    await user.click(value('Description'));
+    await user.keyboard(ALL);
+    await user.paste('New text');
+    expect(await close(app)).toBe(true);
+    await again(app, 'EL-018');
+    expect(value('Description').textContent).toBe('New text');
+  });
+
+  it.each<[string, string]>([
+    ['Quantity', 'two'],
+    // The one with suggestions; only the service finds it too long.
+    ['Label', 'x'.repeat(41)],
+  ])('stops at a value that was refused, until it is given up: %s', async (name, typed) => {
+    const { app, user } = await start('EL-018');
+    await user.click(value(name));
+    await user.keyboard(typed);
+    expect(await close(app)).toBe(false);
+    expect(below(name)).toBeTruthy();
+    const input = row(name).querySelector('input');
+    expect(document.activeElement).toBe(input);
+    expect(input?.value).toBe(typed);
+    // Once more, now that its reason stands there.
+    expect(await close(app)).toBe(false);
+    await user.keyboard('{Escape}');
+    expect(await close(app)).toBe(true);
+  });
+
+  it('stops at the end of an interface and at a long text as well', async () => {
+    const { app, user, service, go } = await start('IF-001');
+    await user.click(button('ESP32 module: Port, Role'));
+    await user.click(value('Role'));
+    await user.keyboard('x'.repeat(31));
+    expect(await close(app)).toBe(false);
+    await user.keyboard('{Escape}');
+    go('EL-018');
+    await user.click(value('Description'));
+    await user.paste('More');
+    service.failNext('session.execute', refusal('patch.description'));
+    expect(await close(app)).toBe(false);
+    const editor = screen.getByRole('textbox', { name: 'Description' });
+    expect(document.activeElement).toBe(editor);
+    expect(editor.closest('[data-refused-input]')).toBeTruthy();
+    await user.keyboard('{Escape}');
+    expect(await close(app)).toBe(true);
+  });
+
+  const refusal = (path: string): CommandError => {
+    const message = { key: 'error.constraint.too-long', params: { max: 5 } };
+    return { code: 'constraint', message, issues: [{ path, code: 'too-long', message }] };
+  };
+
+  it('stops at a note that was refused', async () => {
+    const { app, user, service } = await start('EL-018');
+    await user.click(button('Write a note'));
+    await user.paste('Too much');
+    service.failNext('session.execute', refusal('text'));
+    await user.keyboard(TAKE_OVER);
+    expect(await screen.findByText('Use 5 characters or fewer.')).toBeTruthy();
+    expect(await close(app)).toBe(false);
+    expect(document.activeElement).toBe(screen.getByRole('textbox', { name: 'Write a note' }));
+    await user.click(button('Cancel'));
+    expect(await close(app)).toBe(true);
+  });
+
+  it('keeps a note that was only begun for the next time', async () => {
+    const { app, user } = await start('EL-018');
+    await user.click(button('Write a note'));
+    await user.paste('Half a thought');
+    expect(await close(app)).toBe(true);
+    await again(app, 'EL-018');
+    await user.click(await screen.findByRole('button', { name: 'Half a thought' }));
+    await user.click(button('Cancel'));
+    expect(await close(app)).toBe(true);
+    await again(app, 'EL-018');
+    await act(() => new Promise((resolve) => setTimeout(resolve, 20)));
+    expect(button('Write a note')).toBeTruthy();
+  });
+
+  it('is not held up by a value that is faulty in the file, not even while it is open', async () => {
+    const change = { 'EL-018': withProps({ quantity: 'two' }) };
+    const first = await start('EL-018', change);
+    expect(below('Quantity')).toContain('This value is not a whole number.');
+    expect(await close(first.app)).toBe(true);
+    cleanup();
+    const second = await start('EL-018', change);
+    await second.user.click(within(row('Quantity')).getByRole('button', { name: 'Replace' }));
+    expect(below('Quantity')).toBe('This value is not a whole number.');
+    expect(await close(second.app)).toBe(true);
   });
 });
 

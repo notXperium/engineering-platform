@@ -228,6 +228,7 @@ function TextInput(props: FieldInputProps) {
           aria-label={field.name}
           aria-invalid={errorId !== undefined}
           aria-describedby={errorId}
+          {...refusedInput(errorId)}
           value={text}
           onChange={(event) => {
             edit(event.target.value);
@@ -248,6 +249,7 @@ function MarkdownInput(props: FieldInputProps) {
   const { text, edit, finish, cancel } = useTyping(props);
   return (
     <Around
+      isRefused={errorId !== undefined}
       onLeave={() => finish('leave')}
       onKeyDown={(event) => {
         if (event.key !== 'Tab') return;
@@ -288,6 +290,7 @@ function QuantityInput(props: FieldInputProps) {
         aria-label={field.name}
         aria-invalid={errorId !== undefined}
         aria-describedby={errorId}
+        {...refusedInput(errorId)}
         value={text}
         onChange={(event) => {
           edit(event.target.value);
@@ -478,13 +481,19 @@ interface AroundProps {
   readonly children: ReactNode;
   readonly onLeave: () => void;
   readonly onKeyDown?: (event: KeyboardEvent) => void;
+  /** For an input that comes from elsewhere and cannot carry the mark itself. */
+  readonly isRefused?: boolean;
 }
+
+/** The refused text still stands there and would be lost with the field (state/leaving.ts). */
+const refusedInput = (errorId: string | undefined) =>
+  errorId === undefined ? {} : { 'data-refused-input': '' };
 
 /**
  * Notices when the focus leaves the field for good. A list that belongs to it
  * lies elsewhere in the page, but React passes its events on to here.
  */
-function Around({ children, onLeave, onKeyDown }: AroundProps) {
+function Around({ children, onLeave, onKeyDown, isRefused }: AroundProps) {
   const frame = useRef<HTMLDivElement>(null);
   const pause = useRef<number>(undefined);
   useEffect(
@@ -497,6 +506,7 @@ function Around({ children, onLeave, onKeyDown }: AroundProps) {
     <div
       ref={frame}
       className="field-edit"
+      data-refused-input={isRefused ? '' : undefined}
       onKeyDown={onKeyDown}
       onFocus={() => {
         window.clearTimeout(pause.current);

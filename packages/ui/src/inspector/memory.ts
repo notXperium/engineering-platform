@@ -1,6 +1,6 @@
 // What the inspector remembers while a project is open: which sections are
-// open (this computer keeps it, docs/design.md, 8.15) and notes that were begun
-// and not added yet.
+// open (docs/design.md, 8.15) and notes that were begun and not added yet. This
+// computer keeps both, so that nothing typed is lost with the project.
 
 import { z, type Id, type JsonValue } from '@platform/core/model';
 import { useStore } from 'zustand';
@@ -15,8 +15,10 @@ interface Memory {
   readonly drafts: Readonly<Record<Id, string>>;
 }
 
-const SETTING = 'inspector-sections';
+const SECTIONS = 'inspector-sections';
+const DRAFTS = 'inspector-drafts';
 const savedSections = z.record(z.string(), z.boolean()).catch({});
+const savedDrafts = z.record(z.string(), z.string()).catch({});
 const memories = new WeakMap<Session, StoreApi<Memory>>();
 
 function memoryOf(session: Session): StoreApi<Memory> {
@@ -30,7 +32,16 @@ function memoryOf(session: Session): StoreApi<Memory> {
       sections: { ...savedSections.parse(saved ?? {}), ...sections },
     }));
   };
-  leave(session.local.get(SETTING).then(remember));
+  leave(session.local.get(SECTIONS).then(remember));
+  leave(
+    session.local.get(DRAFTS).then((saved) => {
+      const { graph } = session.store.getState();
+      const known = Object.entries(savedDrafts.parse(saved ?? {})).filter(([id]) =>
+        graph.object(id),
+      );
+      store.setState(({ drafts }) => ({ drafts: { ...Object.fromEntries(known), ...drafts } }));
+    }),
+  );
   return store;
 }
 
@@ -47,13 +58,15 @@ export function useSectionMemory(
     isOpen,
     (next) => {
       store.setState(({ sections }) => ({ sections: { ...sections, [name]: next } }));
-      leave(session.local.set(SETTING, store.getState().sections));
+      leave(session.local.set(SECTIONS, store.getState().sections));
     },
   ];
 }
 
-export function useDraft(id: Id): readonly [string, (text: string) => void] {
-  const store = memoryOf(useSession());
+/** The text, how to change it, and how to have this computer keep it as it is now. */
+export function useDraft(id: Id): readonly [string, (text: string) => void, () => void] {
+  const session = useSession();
+  const store = memoryOf(session);
   const text = useStore(store, ({ drafts }) => drafts[id] ?? '');
   return [
     text,
@@ -62,6 +75,9 @@ export function useDraft(id: Id): readonly [string, (text: string) => void] {
         const others = Object.entries(drafts).filter(([one]) => one !== id);
         return { drafts: Object.fromEntries(next === '' ? others : [...others, [id, next]]) };
       });
+    },
+    () => {
+      leave(session.local.set(DRAFTS, store.getState().drafts));
     },
   ];
 }

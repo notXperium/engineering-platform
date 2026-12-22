@@ -134,3 +134,17 @@ Stand: 22.12.2026. Der Prüfbericht `docs/plan/v0.1a/ap07b-pruefung.md` urteilt 
 **Nicht in dieser Runde:** M3 trägt die Leitung in `04-code-aufbau.md`, Abschnitt 4, nach. „Before the update to format version N“ nennt weiter die neueste Version (fällt erst ab Formatversion 2 auf; vorgemerkt). „trash“ bleibt, wie 15.3 es schreibt.
 
 Im Bericht oben ein Abschnitt „Runde 1“ mit einer Zeile je Befund: Test, der vorher scheiterte, und was geändert ist. Fertig bist du, wenn `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test` und `pnpm test:app` sauber sind und der volle Lauf auf deinem allerletzten Commit auf Linux, Mac und Windows grün ist. Bekommt der Mac keinen Rechner und bricht GitHub ihn ab, melde es. Abschlussmeldung: höchstens 12 Zeilen, mit dem letzten Commit und der Nummer des Laufs.
+
+## Korrektur, Runde 2
+
+Stand: 22.12.2026, nach der Nachprüfung der Runde 1 (`docs/plan/v0.1a/ap07b-pruefung.md`, letzter Nachtrag; Urteil „bestanden mit einer Auflage“: der grüne Mac-Lauf). Runde 1 wird zusammengeführt, sobald der Mac grün ist. Diese Runde läuft danach auf demselben Zweig und bekommt einen eigenen Pull Request. Alle drei Punkte betreffen den Mac, den Rechner des Nutzers.
+
+**Zuerst:** Führe `origin/stufe-v0.1a` in deinen Zweig zusammen (`git merge`, kein `rebase`).
+
+| Punkt | Stufe | Verlangt |
+| --- | --- | --- |
+| N1 | sollte | Am Mac schließt der rote Knopf nur das Fenster; die Anwendung und der Dienst laufen weiter, und nichts geht verloren. Deshalb bietet das Fenster dabei nie „Close without saving?“ an, auch wenn das Schreiben gerade scheitert: Es übernimmt nur, was gerade getippt wird, und schließt. Die Rückfrage gibt es nur beim Schließen des Projekts, beim Wechseln und beim Beenden der Anwendung. Der Hauptprozess schließt ein Fenster nie unter einer offenen Rückfrage weg |
+| N2 | sollte | Öffnet der Nutzer am Mac das Fenster wieder (Klick auf das Symbol im Dock), zeigt es das Projekt, das der Dienst noch offen hält, mit denselben Reitern wie zuvor, nicht die Liste der Projekte. Das Fenster fragt den Dienst beim Start, welche Sitzung offen ist, und nimmt sie auf; „Remove project“ und „Restore backup“ treffen dann nie auf ein Projekt, das offen ist, ohne dass der Nutzer es sieht |
+| N3 | sollte | Der Satz nach `session.reloaded` mit `damaged-lines` hat höchstens zwei Sätze (`docs/design.md`, 17.1, Regel 7): „A damaged line is valid again and part of the project. Earlier steps can’t be undone.“ Der Verweis auf die Prüfleiste entfällt |
+
+Tests: N1 und N2 mit nachgestelltem Electron für den Mac und, soweit es sich nachstellen lässt, an der gebauten Anwendung (auf dem Mac-Rechner bei GitHub läuft `pnpm test:app` mit). Nenne im Bericht, was nur nachgestellt geprüft ist. Im Bericht oben ein Abschnitt „Runde 2“. Fertig bist du, wenn alles lokal sauber ist und der volle Lauf auf deinem letzten Commit auf Linux, Mac und Windows grün ist. Abschlussmeldung: höchstens 8 Zeilen.

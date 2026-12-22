@@ -212,6 +212,8 @@ function ViewName({ id, value }: { readonly id: string; readonly value: string }
         className="field__input"
         aria-label={fieldTexts.view.title}
         aria-invalid={error !== undefined}
+        // It would be lost if the project were closed now (state/leaving.ts).
+        data-refused-input={error === undefined ? undefined : ''}
         autoComplete="off"
         spellCheck={false}
         value={text}

@@ -22,8 +22,15 @@ export interface SessionState extends Pick<CopyState, 'graph' | 'rev' | 'undo' |
   readonly selection: readonly Id[];
   /** The last attempt to write the files failed; it ends with the next one that works. */
   readonly saveFailed: boolean;
+  /**
+   * Why, if it was not the writing that failed: the files were changed from
+   * outside and could not be loaded again.
+   */
+  readonly saveProblem: string | undefined;
   /** Files were changed from outside, and the user has not closed the banner yet. */
   readonly reloaded: Reloaded | undefined;
+  /** A line that was set aside as damaged counts again, and nothing before it can be undone. */
+  readonly hasLineBack: boolean;
 }
 
 export interface Reloaded {
@@ -63,6 +70,11 @@ export interface Session {
   readonly redo: () => Promise<void>;
   readonly select: (ids: readonly Id[]) => void;
   readonly dismissReloaded: () => void;
+  readonly dismissLineBack: () => void;
+  /** Commands that the service has not answered yet. */
+  readonly unanswered: () => readonly Promise<Outcome>[];
+  /** Tries at once to write what is not on the disk yet, and tells if that fails. */
+  readonly save: () => Promise<void>;
   /** Settings that this computer keeps for the project. */
   readonly local: {
     /** null if there is no such setting. */
@@ -168,7 +180,9 @@ export async function openSession(options: SessionOptions): Promise<OpenedSessio
     findings: firstFindings.ok ? firstFindings.result : undefined,
     selection: [],
     saveFailed: false,
+    saveProblem: undefined,
     reloaded: undefined,
+    hasLineBack: false,
   }));
 
   copy.store.subscribe((now, before) => {
@@ -221,6 +235,36 @@ export async function openSession(options: SessionOptions): Promise<OpenedSessio
     },
   };
 
+  const execute: Session['execute'] = async (name, input, fields = []) => {
+    const answer = await client.call('session.execute', {
+      sessionId: id,
+      command: { name, input },
+    });
+    if (answer.ok) {
+      await catchUp(answer.result.rev);
+      return { ok: true, result: answer.result.result };
+    }
+    const { error } = answer;
+    const { graph: now } = store.getState();
+    const atFields: Record<string, string> = {};
+    const others = (error.issues ?? []).filter(({ path, message, objectId }) => {
+      // What is wrong with the input itself is found below "patch".
+      const inObject = path.replace(/^patch\./, '');
+      const field = fields.find((one) => inObject === one || inObject.startsWith(`${one}.`));
+      if (field === undefined) return true;
+      // What is a title elsewhere is a name in the project (section 17.4).
+      const context = name.startsWith('project.')
+        ? { type: 'project' }
+        : objectContext(now, objectId);
+      atFields[field] ??= refText(message, context);
+      return false;
+    });
+    if (Object.keys(atFields).length === 0) tell(error);
+    else if (others.length > 0) tell({ ...error, issues: others });
+    return { ok: false, error, atFields };
+  };
+  const unanswered = new Set<Promise<Outcome>>();
+
   const session: Session = {
     projectId,
     sessionId: id,
@@ -228,29 +272,14 @@ export async function openSession(options: SessionOptions): Promise<OpenedSessio
     frame: createFrameStore(readFrame(savedFrame.ok ? savedFrame.result : null), (state) => {
       leave(local.set(FRAME, state));
     }),
-    execute: async (name, input, fields = []) => {
-      const answer = await client.call('session.execute', {
-        sessionId: id,
-        command: { name, input },
-      });
-      if (answer.ok) {
-        await catchUp(answer.result.rev);
-        return { ok: true, result: answer.result.result };
+    execute: async (...command) => {
+      const work = execute(...command);
+      unanswered.add(work);
+      try {
+        return await work;
+      } finally {
+        unanswered.delete(work);
       }
-      const { error } = answer;
-      const { graph: now } = store.getState();
-      const atFields: Record<string, string> = {};
-      const others = (error.issues ?? []).filter(({ path, message, objectId }) => {
-        // What is wrong with the input itself is found below "patch".
-        const inObject = path.replace(/^patch\./, '');
-        const field = fields.find((one) => inObject === one || inObject.startsWith(`${one}.`));
-        if (field === undefined) return true;
-        atFields[field] ??= refText(message, objectContext(now, objectId));
-        return false;
-      });
-      if (Object.keys(atFields).length === 0) tell(error);
-      else if (others.length > 0) tell({ ...error, issues: others });
-      return { ok: false, error, atFields };
     },
     undo: () => step('session.undo'),
     redo: () => step('session.redo'),
@@ -259,6 +288,15 @@ export async function openSession(options: SessionOptions): Promise<OpenedSessio
     },
     dismissReloaded: () => {
       store.setState({ reloaded: undefined });
+    },
+    dismissLineBack: () => {
+      store.setState({ hasLineBack: false });
+    },
+    unanswered: () => [...unanswered],
+    save: async () => {
+      const answer = await client.call('session.save', { sessionId: id });
+      // The banner stays as it is, so it alone would not say that anything was tried.
+      if (!answer.ok) messages.refused(answer.error, { sentence: noticeTexts.cannotSave });
     },
     local,
     refresh: async () => {
@@ -271,20 +309,29 @@ export async function openSession(options: SessionOptions): Promise<OpenedSessio
   on['session.changed'] = copy.apply;
   on['session.saved'] = ({ rev }) => {
     savedRev = Math.max(savedRev, rev);
-    if (store.getState().saveFailed) store.setState({ saveFailed: false });
+    if (store.getState().saveFailed) store.setState({ saveFailed: false, saveProblem: undefined });
   };
-  on['session.saveFailed'] = () => {
-    store.setState({ saveFailed: true });
+  on['session.saveFailed'] = ({ error: { message } }) => {
+    const isLoading = message.key.startsWith('error.open-project.');
+    store.setState({ saveFailed: true, saveProblem: isLoading ? refText(message) : undefined });
   };
   on['session.findingsChanged'] = () => {
     leave(fetchFindings());
   };
-  on['session.reloaded'] = (payload) => {
-    const skipped = (payload.skipped ?? []).map(({ label }) => refText(label));
+  // Whether the files are written now, the service says right after this; until
+  // then the banner about it stays as it is.
+  on['session.reloaded'] = ({ reason, snapshot: newer, skipped: steps = [] }) => {
+    const skipped = steps.map(({ label }) => refText(label));
     const unsaved = Math.max(copy.store.getState().rev - savedRev, skipped.length);
-    copy.replace(payload.snapshot);
-    savedRev = payload.snapshot.rev;
-    store.setState({ reloaded: { skipped, unsaved }, saveFailed: false });
+    copy.replace(newer);
+    if (reason === 'outside') {
+      savedRev = newer.rev;
+      store.setState({ reloaded: { skipped, unsaved } });
+    } else {
+      // Nothing was written; only this revision is no change of the user.
+      savedRev++;
+      store.setState({ hasLineBack: true });
+    }
     leave(fetchFindings());
   };
   stops.push(
