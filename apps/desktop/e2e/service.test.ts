@@ -1,7 +1,15 @@
 // The way of a project through the built application (T8): the test speaks the
 // protocol over a real channel, which it gets like the window does.
 
-import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { createGraph, writeProject } from '@platform/core/model';
@@ -14,7 +22,8 @@ import desktop from '../package.json' with { type: 'json' };
 import { launchArguments, packagedApp } from '../scripts/packaged-app.ts';
 import { servicePortMessage } from '../src/shared/bridge.ts';
 
-const userData = mkdtempSync(path.join(tmpdir(), 'service-test-'));
+// On a Mac the folder for temporary files goes by two names; the application tells the real one.
+const userData = mkdtempSync(path.join(realpathSync(tmpdir()), 'service-test-'));
 const projects = path.join(userData, 'data', 'projects');
 let app: ElectronApplication;
 
