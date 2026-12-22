@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 22.12.2026, 18:13 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 22.12.2026, 18:14 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -195,7 +195,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | 9 | **zusammengeführt** am 22.12., 11:23 UTC (im Bau ab 07:30; eine Korrekturrunde) | `ap/v0.1a/09-tabellen` | `200321c` (Code: `a0fb6b3`) | Nr. 13, zusammengeführt | Bau: `a558fc1dd38fa6c9a`; Prüfung: `a282fef7f6459a26b` | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 1 | 1 bis 4, T5 bis T11, R2-1, R2-3 erfüllt (Punkt 3 im Graph mit AP10); N1 bei AP7b, N3 und N4 bei AP8 | `a285819` |
 | 8 | **zusammengeführt** am 22.12., 17:01 UTC (im Bau ab 11:24; eine Korrekturrunde) | `ap/v0.1a/08-inspector` | `4c12341` | Nr. 14, zusammengeführt | Bau: `a77df2593893aa3b7`; Prüfung: `a3346e5e68616a33d` | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 1 | 1 bis 5, I6 bis I10, N3, N4 erfüllt; zwei kleine Reste bei AP11 | `3d466d0` |
 | 7b | **zusammengeführt** am 22.12., 15:31 UTC (im Bau ab 11:24; eine Korrekturrunde); Runde 2 (N1 bis N3 für den Mac) läuft seit 15:32 UTC | `ap/v0.1a/07b-projekte` | `844dca4` (Code: `8a70f59`) | Nr. 15, zusammengeführt; für Runde 2: Nr. 17, Etikett `voll` | Bau: `ad54a718acc800dd8`; Prüfung: `a5008c3eb463bca92` | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 1, dazu Runde 2 | alle Punkte erfüllt (am echten Mac nur über den Lauf bei GitHub geprüft) | `79caebd` |
-| 11 | fertig gemeldet am 22.12., 18:12 UTC, in Kontrolle und Prüfung (im Bau ab 13:55) | `ap/v0.1a/11-suche` | `c870206` (Code: `c54a592`) | Nr. 16, Etiketten `voll`, `regeln` | Bau: `a0cbedcae7356c02f`; Prüfung: wird gestartet | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 0 | laut Bericht alle erfüllt | – |
+| 11 | fertig gemeldet am 22.12., 18:12 UTC, in Kontrolle und Prüfung (im Bau ab 13:55) | `ap/v0.1a/11-suche` | `c870206` (Code: `c54a592`) | Nr. 16, Etiketten `voll`, `regeln` | Bau: `a0cbedcae7356c02f`; Prüfung: `aecda269e5d813a71` (gestartet 22.12., 18:14 UTC) | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 0 | laut Bericht alle erfüllt | – |
 | 12 | geplant; Auftrag als Entwurf (`ap12-auftrag.md`) | – | – | – | – | – | – | – | – |
 
 ## Skizzen
