@@ -1,7 +1,7 @@
 // Why something was refused (02-befehle.md, section 4). Errors are values made
 // of plain JSON. They never hold sentences, only references to texts.
 
-import type { FieldPath, Id, TextRef } from '../model/index.ts';
+import type { FieldPath, Id, LinkProblem, TextRef, ViolationCode } from '../model/index.ts';
 
 export interface CommandIssue {
   /** The place in the input or in the record: "props.quantity". Empty: all of it. */
@@ -76,4 +76,33 @@ export function issue(
     },
     ...(objectId !== undefined && { objectId }),
   };
+}
+
+/** The rules of the model, of undo and of the commands of the kernel. A module adds its own. */
+export type ConstraintCode =
+  | ViolationCode
+  | LinkProblem
+  | 'invalid-id'
+  /** The identifier belongs, or once belonged, to something else. */
+  | 'id-taken'
+  | 'type-changed'
+  | 'unknown-field'
+  | 'duplicate-key'
+  | 'missing-root'
+  /** So deep that the line could not be read again. */
+  | 'nested-too-deep'
+  /** There is no such type of object or link. */
+  | 'unknown-type'
+  /** The root element cannot be deleted. */
+  | 'root-element'
+  /** An element with elements inside. */
+  | 'has-children'
+  /** Something is meant for this variant. */
+  | 'variant-in-use'
+  | 'no-graph-view'
+  | 'nothing-to-undo'
+  | 'nothing-to-redo';
+
+export function constraint(code: ConstraintCode, details?: IssueDetails): CommandIssue {
+  return issue('constraint', code, details);
 }

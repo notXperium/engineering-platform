@@ -16,30 +16,20 @@ import {
   type Graph,
   type Id,
   type JsonValue,
-  type LinkProblem,
   type PropDef,
   type Violation,
-  type ViolationCode,
 } from '../model/index.ts';
 import { linkFields, objectFields } from '../model/record.ts';
 import { aboutRecord, idOf, type Change } from './change-set.ts';
-import { issue, type CommandIssue, type IssueDetails, type TextParams } from './command-error.ts';
+import {
+  constraint,
+  type CommandIssue,
+  type ConstraintCode,
+  type IssueDetails,
+  type TextParams,
+} from './command-error.ts';
 import { defAt, innerDef, linkDef, objectDef, projectDef } from './record-defs.ts';
 import { isSameJson } from './same-json.ts';
-
-export type ConstraintCode =
-  /** The rules of the model for fields and for links. */
-  | ViolationCode
-  | LinkProblem
-  | 'invalid-id'
-  /** The identifier belongs, or once belonged, to something else. */
-  | 'id-taken'
-  | 'type-changed'
-  | 'unknown-field'
-  | 'duplicate-key'
-  | 'missing-root'
-  /** So deep that the line could not be read again. */
-  | 'nested-too-deep';
 
 /**
  * Everything a command breaks that was not broken before; empty if the result
@@ -248,10 +238,6 @@ function issuesOfOthers(before: Graph, after: Graph, changes: readonly Change[])
     .flatMap((object) =>
       recordIssues(before, after, { kind: 'object', id: object.id, before: object, after: object }),
     );
-}
-
-function constraint(code: ConstraintCode, details: IssueDetails): CommandIssue {
-  return issue('constraint', code, details);
 }
 
 function broken(change: Change, code: ConstraintCode, details: IssueDetails = {}): CommandIssue {

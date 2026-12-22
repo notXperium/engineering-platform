@@ -14,7 +14,7 @@ import {
   type PropDefs,
 } from '../model/index.ts';
 import { isJsonList, isJsonObject } from '../model/json.ts';
-import { issue, refuse } from './command-error.ts';
+import { constraint, issue, refuse } from './command-error.ts';
 import type { Transaction } from './command.ts';
 import { changeLinks, dropPositions, stalePositions } from './positions.ts';
 
@@ -107,7 +107,7 @@ function refuseMissing(kind: 'object' | 'link', id: Id, field: string): never {
 
 function refuseUnknownType(type: string): never {
   const details = { path: ['type'], params: { type } };
-  return refuse('constraint', [issue('constraint', 'unknown-type', details)]);
+  return refuse('constraint', [constraint('unknown-type', details)]);
 }
 
 /** The given identifier or a fresh one. Writing under one in use would replace what is there. */
@@ -115,7 +115,7 @@ function freeId(tx: Transaction, given: Id | undefined): Id {
   const id = given ?? tx.newId();
   const { graph } = tx;
   if (graph.object(id) ?? graph.link(id) ?? (graph.project.id === id || undefined)) {
-    return refuse('constraint', [issue('constraint', 'id-taken', { path: ['id'] })]);
+    return refuse('constraint', [constraint('id-taken', { path: ['id'] })]);
   }
   return id;
 }
@@ -145,7 +145,7 @@ export function deleteObjects(tx: Transaction, ids: Iterable<Id>): { readonly li
     // The position of a node ends with the id itself; it says nothing about variants.
     if (tx.graph.object(target)?.type !== VARIANT_TYPE || path.at(-1) === target) continue;
     const params = { [kind]: id };
-    refuse('constraint', [issue('constraint', 'variant-in-use', { objectId: target, params })]);
+    refuse('constraint', [constraint('variant-in-use', { objectId: target, params })]);
   }
 
   const stale = stalePositions(tx, [...links.values()], () => {

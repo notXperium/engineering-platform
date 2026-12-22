@@ -8,6 +8,7 @@ export {
   type CommandError,
   type CommandErrorCode,
   type CommandIssue,
+  type ConstraintCode,
   type IssueDetails,
 } from './command-error.ts';
 export { idInput, propsInput, type InputCode } from './command-input.ts';
@@ -59,6 +60,5 @@ export {
   type NewObject,
 } from './objects.ts';
 export { boxOf, changeLinks } from './positions.ts';
-export type { ConstraintCode } from './result-check.ts';
 export { evaluateRules, type RuleDef } from './rules.ts';
 export type { EnginePorts } from './transaction.ts';

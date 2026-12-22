@@ -1,6 +1,6 @@
 import { propsOf, z } from '../../model/index.ts';
 import { idInput } from '../command-input.ts';
-import { issue, refuse } from '../command-error.ts';
+import { constraint, refuse } from '../command-error.ts';
 import { defineCommand } from '../command.ts';
 import { requireObject } from '../objects.ts';
 import { nodesOf, VIEW_TYPE } from '../positions.ts';
@@ -21,9 +21,7 @@ export const setNodes = defineCommand({
   run(tx, { view: id, nodes }) {
     const view = requireObject(tx, id, 'view');
     if (view.type !== VIEW_TYPE || propsOf(view)['kind'] !== 'graph') {
-      refuse('constraint', [
-        issue('constraint', 'no-graph-view', { path: ['view'], objectId: id }),
-      ]);
+      refuse('constraint', [constraint('no-graph-view', { path: ['view'], objectId: id })]);
     }
     for (const [node, place] of Object.entries(nodes)) {
       if (place) requireObject(tx, node, 'nodes');

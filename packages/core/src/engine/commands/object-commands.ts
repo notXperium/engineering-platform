@@ -1,6 +1,6 @@
 import { STRUCTURE_RELATION, z, type GraphReader, type Id } from '../../model/index.ts';
 import { idInput, propsInput } from '../command-input.ts';
-import { issue, refuse } from '../command-error.ts';
+import { constraint, refuse } from '../command-error.ts';
 import { defineCommand } from '../command.ts';
 import { createObject, deleteObjects, requireObject } from '../objects.ts';
 
@@ -62,12 +62,12 @@ export const deleteObjectCommand = defineCommand({
     for (const id of ids) {
       requireObject(tx, id, 'ids');
       if (id === tx.graph.project.root) {
-        refuse('constraint', [issue('constraint', 'root-element', { objectId: id })]);
+        refuse('constraint', [constraint('root-element', { objectId: id })]);
       }
       const inside = tx.graph.linksOf(id, { type: STRUCTURE_RELATION, direction: 'out' });
       if (inside.length > 0) {
         const params = { count: inside.length };
-        refuse('constraint', [issue('constraint', 'has-children', { objectId: id, params })]);
+        refuse('constraint', [constraint('has-children', { objectId: id, params })]);
       }
     }
     return deleteObjects(tx, ids);

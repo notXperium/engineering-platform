@@ -4,7 +4,7 @@
 import type { Graph } from '../model/index.ts';
 import { applyChanges } from './apply-changes.ts';
 import type { Change, ChangeSet, Origin } from './change-set.ts';
-import { errorOf, issue, type CommandError } from './command-error.ts';
+import { constraint, errorOf, type CommandError } from './command-error.ts';
 import { isSameJson } from './same-json.ts';
 
 export interface ModelState {
@@ -87,7 +87,7 @@ function replay(state: ModelState, origin: 'undo' | 'redo'): StepResult {
   if (!step) {
     return {
       ok: false,
-      error: errorOf('constraint', [issue('constraint', `nothing-to-${origin}`)]),
+      error: errorOf('constraint', [constraint(`nothing-to-${origin}`)]),
     };
   }
   const applied = applyChanges(graph, step.changes, origin === 'undo' ? 'backward' : 'forward');
