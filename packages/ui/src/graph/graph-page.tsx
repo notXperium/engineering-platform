@@ -162,6 +162,7 @@ function OpenGraph({ label, memory }: { readonly label: string; readonly memory:
 
 /** Shows what is selected when the graph comes on the screen, and what is asked for later. */
 function Arrival() {
+  const app = useApp();
   const session = useSession();
   const editor = useEditor();
   const { viewportInitialized } = useReactFlow();
@@ -169,6 +170,13 @@ function Arrival() {
   const request = useStore(requestsOf(session), ({ ids }) => ids);
   const [isFirst, setIsFirst] = useState(true);
 
+  useEffect(
+    () =>
+      app.onShow((ids) => {
+        leave(editor.uncover(ids));
+      }),
+    [app, editor],
+  );
   useEffect(() => {
     if (!isReady) return undefined;
     // One frame later the library has put everything into its place.

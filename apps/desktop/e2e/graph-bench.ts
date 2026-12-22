@@ -175,6 +175,20 @@ export class GraphBench {
     await this.settled();
   }
 
+  /** What "Show" at a finding does. */
+  async show(...keys: readonly string[]): Promise<void> {
+    const ids = await Promise.all(keys.map((key) => this.idOf(key)));
+    await this.page.evaluate((all) => {
+      (globalThis as Page).app.show(all);
+    }, ids);
+    await this.settled();
+  }
+
+  /** Whether there is a step that "Redo" would bring back. */
+  canRedo(): Promise<boolean> {
+    return this.page.evaluate(() => (globalThis as Page).app.actions.state('edit.redo').enabled);
+  }
+
   /** Runs an action as the menu bar does it, from wherever the focus is. */
   async run(id: Parameters<App['actions']['run']>[0]): Promise<void> {
     await this.page.evaluate((action) => {

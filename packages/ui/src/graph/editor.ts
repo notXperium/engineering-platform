@@ -14,7 +14,7 @@ import {
   type ModelObject,
 } from '@platform/core/model';
 import { createStore, type StoreApi } from 'zustand/vanilla';
-import { leave, type Outcome, type Session } from '../state/session.ts';
+import type { Outcome, Session } from '../state/session.ts';
 import { graphForElk, placesFromElk } from './arrange.ts';
 import type { Arranger } from './arranger.ts';
 import {
@@ -211,6 +211,8 @@ export interface GraphEditor {
   readonly showSelection: () => void;
   /** Opens whatever hides these objects, selects them and brings them into view. */
   readonly reveal: (ids: readonly Id[]) => Promise<void>;
+  /** The same without the middle and the focus, for "Show" at a finding. */
+  readonly uncover: (ids: readonly Id[]) => Promise<void>;
 }
 
 export interface GraphEditorOptions {
@@ -351,8 +353,9 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     update({ selection: new Set(now.selection) });
     // Something else has selected it: a finding, the inspector, a table. What a
     // change of the model takes out of the selection is no reason to go anywhere.
+    // A selection is no command: what cannot be seen stays so.
     const isFromOutside = now.selection !== ownSelection && now.visible === before.visible;
-    if (isFromOutside && now.selection.length > 0) leave(bringIntoView(now.selection, 'nearest'));
+    if (isFromOutside) show(now.selection, 'nearest');
   });
 
   // -------------------------------------------------------------- the service
@@ -404,7 +407,8 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     if (rect) stage?.show(rect, how);
   };
 
-  const bringIntoView = async (ids: readonly Id[], how: 'center' | 'nearest'): Promise<void> => {
+  /** Expands and turns on what is in the way. Only where the user asks for it. */
+  const uncover = async (ids: readonly Id[], how: 'center' | 'nearest'): Promise<void> => {
     const step = revealStep(scene(), ids, store.getState().layers);
     if (step && !(await send(step)).ok) return;
     show(ids, how);
@@ -874,12 +878,13 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
       if ((await send(deleteViewStep(id))).ok) showView(first.id);
     },
 
+    uncover: (ids) => uncover(ids, 'nearest'),
     showSelection: () => {
       show([...store.getState().selection], 'nearest');
     },
     reveal: async (ids) => {
       select(ids);
-      await bringIntoView(ids, 'center');
+      await uncover(ids, 'center');
       const [first] = ids;
       if (first !== undefined) stage?.focus(first);
     },

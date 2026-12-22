@@ -31,6 +31,7 @@ import { Arrows, edgeTypes, LineLabels } from './line-views.tsx';
 import { LinkMenu } from './link-menu.tsx';
 import { FARTHEST, NEAREST, useStage } from './stage.ts';
 import { useGraphKeys } from './use-graph-keys.ts';
+import { useKeptFocus } from './use-kept-focus.ts';
 
 export interface SurfaceProps {
   readonly label: string;
@@ -60,7 +61,7 @@ export function Surface({ label, viewport, onViewport }: SurfaceProps) {
   const { screenToFlowPosition } = useReactFlow();
   const stores = useReactFlowStoreApi();
   useStage(canvas);
-  useFocusAfterwards(canvas, nodes, edges);
+  useKeptFocus(canvas);
   useGraphKeys(canvas);
 
   const pointOf = useCallback(
@@ -189,36 +190,6 @@ export function Surface({ label, viewport, onViewport }: SurfaceProps) {
       <LinkMenu />
     </div>
   );
-}
-
-/**
- * A box or a line with the focus can go away: deleted, or inside of something that is
- * collapsed now. Then the canvas has the focus, so that the next key arrives.
- */
-function useFocusAfterwards(
-  canvas: RefObject<HTMLElement | null>,
-  nodes: readonly FlowNode[],
-  edges: readonly FlowEdge[],
-): void {
-  const wasInside = useRef(false);
-  useEffect(() => {
-    const area = canvas.current;
-    if (wasInside.current && document.activeElement === document.body) {
-      area?.focus({ preventScroll: true });
-    }
-    const remember = () => {
-      const { activeElement } = document;
-      // While something goes away, the page has the focus for a moment.
-      if (activeElement !== document.body) {
-        wasInside.current = area?.contains(activeElement) === true;
-      }
-    };
-    remember();
-    document.addEventListener('focusin', remember);
-    return () => {
-      document.removeEventListener('focusin', remember);
-    };
-  }, [canvas, nodes, edges]);
 }
 
 /**

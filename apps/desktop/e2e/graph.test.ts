@@ -699,16 +699,59 @@ describe('the rest of the window', () => {
     await bench.step('undo');
   });
 
-  it('brings into view what is selected somewhere else, even inside of a collapsed box', async () => {
+  /** Everything in the view that a mere selection must leave alone. */
+  const collapse = async () => {
     await bench.execute('view.setNodes', {
       view: await bench.viewId(),
       nodes: { [await bench.idOf('EL-002')]: { x: 16, y: 136, collapsed: true } },
     });
     await bench.settled();
     expect(await bench.box('EL-012').count()).toBe(0);
+  };
+
+  it('brings a selection from elsewhere into view, and changes nothing for it', async () => {
+    await collapse();
+    await bench.press('Escape');
+    // Away from all of it.
+    await bench.page.mouse.move(700, 500);
+    await bench.page.mouse.wheel(3000, 3000);
+    await bench.settled();
+    const { rev } = await bench.history();
     await bench.select('EL-012');
-    expect(await bench.box('EL-012').count()).toBe(1);
+    expect((await bench.history()).rev).toBe(rev);
+    expect(await bench.box('EL-012').count()).toBe(0);
+    // The collapsed box around it is what can be seen of it.
+    const [box, area] = [await bench.rect(bench.box('EL-002')), await bench.rect(bench.canvas)];
+    expect(box.x).toBeGreaterThanOrEqual(area.x);
+    expect(box.y).toBeGreaterThanOrEqual(area.y);
+    expect(box.x + box.width).toBeLessThanOrEqual(area.x + area.width);
+    expect(box.y + box.height).toBeLessThanOrEqual(area.y + area.height);
+    // A layer that is off stays off.
+    await bench.select('REQ-001');
+    expect((await bench.history()).rev).toBe(rev);
+    expect(await bench.box('REQ-001').count()).toBe(0);
+  });
+
+  it('expands what is in the way for "Show" at a finding, as one step', async () => {
+    if ((await bench.box('EL-012').count()) > 0) await collapse();
+    await bench.isOneStep('Expand subsystem', () => bench.show('EL-012'));
     expect(await bench.box('EL-012').locator('.g-node--selected').count()).toBe(1);
+  });
+
+  it('leaves "Redo" alone when "Undo" took back something that cannot be seen here', async () => {
+    const id = await bench.idOf('REQ-001');
+    await bench.execute('object.update', { id, patch: { title: 'Another title' } });
+    const { rev } = await bench.history();
+    const layers = await bench.box('REQ-001').count();
+    await bench.press('Meta+z');
+    // The frame has selected it, so that the inspector shows what happened.
+    expect(await bench.selection()).toEqual([id]);
+    expect((await bench.history()).rev).toBe(rev + 1);
+    expect(await bench.canRedo()).toBe(true);
+    expect(await bench.box('REQ-001').count()).toBe(layers);
+    await bench.press('Meta+Shift+z');
+    expect((await bench.history()).undo).toBe('Rename requirement');
+    await bench.step('undo');
   });
 
   it('opens the graph for "Show in graph", and centers the object', async () => {

@@ -362,7 +362,9 @@ export function revealStep(
     const type = graph.object(id)?.type;
     const layer = layers.find(({ types }) => types.includes(type ?? ''));
     if (layer) wanted.add(layer.id);
-    if (relations && type === undefined && !relations.has(graph.link(id)?.type ?? '')) {
+    const link = graph.link(id);
+    // The nesting shows a "contains", whatever the filter says.
+    if (link && link.type !== STRUCTURE_RELATION && relations?.has(link.type) === false) {
       relations = undefined;
     }
     if (relations && isEnded(graph, id) && !relations.has(END_RELATION)) relations = undefined;

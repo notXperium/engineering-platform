@@ -250,6 +250,19 @@ describe('what the view shows', () => {
     expect(clear?.input['patch']).toEqual({ props: { disciplines: null } });
   });
 
+  it('clears a filter for relations only for a link that it hides', () => {
+    const filtered = scene({}, { relations: new Set(['runs-on']) });
+    const linkOf = (type: string) => graph.links(type)[0]?.id ?? '';
+    expect(revealStep(filtered, [linkOf('depends-on')], layers)?.commands[0]?.input).toEqual({
+      id: 'view',
+      patch: { props: { relations: null } },
+    });
+    expect(revealStep(filtered, [linkOf('runs-on')], layers)).toBeUndefined();
+    // The nesting shows it; no filter hides it.
+    expect(revealStep(filtered, [linkOf('contains')], layers)).toBeUndefined();
+    expect(revealStep(filtered, ['gone'], layers)).toBeUndefined();
+  });
+
   it('begins as a copy of the view before', () => {
     const view = {
       id: 'v',
