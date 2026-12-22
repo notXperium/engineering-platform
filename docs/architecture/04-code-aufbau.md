@@ -116,13 +116,14 @@ Das Paket `ui` kennt kein einzelnes Modul. `apps/desktop` meldet die Oberfläche
 | Prozess | Aufgabe | Enthält |
 | --- | --- | --- |
 | Hauptprozess (Electron) | Fenster, Menü, Lebenszyklus, startet den Dienst und stellt den Nachrichtenkanal her, Schlüsselbund | `apps/desktop`. Keine Fachlogik |
-| Brücke (preload) | Gibt dem Fenster genau eine Funktion: den Nachrichtenkanal holen | wenige Zeilen |
+| Brücke (preload) | Gibt dem Fenster genau zwei Dinge: den Nachrichtenkanal zum Dienst und einen schmalen Kanal zum Hauptprozess für die Schale (Menü, Darstellung, Fenster; siehe unten) | wenige Zeilen |
 | Fensterprozess | Die Oberfläche | `ui`, Oberflächen-Seiten der Module, `texts` |
 | Hintergrundprozess (Dienst) | Fachkern, Speicher, später Git und Integrationen | `host` und alles darunter |
 | Arbeiter im Fenster | Rechenlast ohne Ruckeln: automatische Anordnung des Graphen, später Vorschauen | ELK |
 
 - Je geöffnetem Projekt gibt es im Dienst eine Sitzung. Das Protokoll trägt die Kennung der Sitzung in jedem Aufruf. Damit sind mehrere Projekte und mehrere Fenster zugleich möglich, ohne das Protokoll zu ändern. v0.1a baut ein Fenster mit einem Projekt.
 - Ein Projekt kann auf einem Rechner nur von einer laufenden Anwendung geöffnet sein (Sperrdatei in `local/`).
+- **Kanal für die Schale** (festgelegt am 22.12.2026 vor AP7a): Das freigegebene Design verlangt Dinge, die nur der Hauptprozess kann: das Menü der Anwendung (am Mac in der Menüleiste), Hell, Dunkel und System, die Größe der Oberfläche, die eigene Titelleiste, Größe und Lage des Fensters. Dafür gibt die Brücke dem Fenster einen zweiten, schmalen Kanal zum Hauptprozess. Regeln: Die Nachrichten sind eine feste, kleine Liste mit Prüfregeln in `apps/desktop/src/shared`, geprüft auf beiden Seiten. Vom Fenster zum Hauptprozess: der Zustand des Menüs (welche Einträge gehen, welche einen Haken tragen, der Zusatz bei Undo und Redo) und die gewählte Darstellung. Vom Hauptprozess zum Fenster: welcher Menüeintrag gewählt wurde und welche Darstellung gilt. Kein Inhalt des Modells, kein Pfad und keine Zugangsdaten laufen über diesen Kanal; alles Fachliche bleibt beim Dienst. Der Hauptprozess enthält weiter keine Fachlogik: Was ein Menüeintrag tut, entscheidet die Oberfläche.
 
 Sicherheitseinstellungen des Fensters, von Anfang an: Kontext-Isolation an, Sandbox an, kein Node im Fenster, strenge Inhaltsrichtlinie, keine fremden Inhalte, keine Navigation aus dem Fenster heraus. Externe Adressen öffnet nur der Hauptprozess im Browser des Nutzers.
 

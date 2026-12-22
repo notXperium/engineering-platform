@@ -58,6 +58,7 @@ Alle vorgeschlagenen Bausteine sind brauchbar. Zwei brauchen einen Ausweg (STEP-
 | Werkzeuge | `typescript-eslint` | 8.76.0 | 20.12.2026 | MIT | ok mit Hinweis 1 |
 | Werkzeuge | `prettier` | 3.10.3 | 14.12.2026 | MIT | ok |
 | Werkzeuge | `@vitejs/plugin-react` | 6.3.1 | 02.12.2026 | MIT | ok |
+| Werkzeuge (Ergänzung vor AP7a) | `eslint-plugin-react-hooks` | 7.1.1 | 17.04.2026 | MIT | ok. Von der React-Gruppe gepflegt; verträgt ESLint 10 (in der npm-Registry geprüft am 22.12.2026). Prüft die Regeln der Hooks, sobald die Oberfläche wächst |
 | Kennungen (Ergänzung) | `ulid` | 3.0.2 | 30.11.2025 | MIT | ok |
 | Schrift (Design-Runde) | `@ibm/plex-sans` | 2.0.0 | 18.11.2026 | OFL-1.1 | ok mit Hinweis 12 |
 | Schrift (Design-Runde) | `@ibm/plex-mono` | 2.5.0 | 11.06.2026 | OFL-1.1 | ok mit Hinweis 12 |
