@@ -181,3 +181,51 @@ Jede einzeln, danach `git checkout -- .`. Rohdaten: `/tmp/claude-0/s/36932697772
 - **Linux mit ausgeblendeter Prozesstabelle:** nur gelesen; es gibt keinen Test dafür.
 - **Zahlen des Berichts aus Runde 1** (18 Gegenproben, 25 Wiederholungen, die Zeittabellen): nicht nachgeprüft; Rohdaten dazu liegen nicht im Zweig.
 - **Der mit zusammengeführte Code von AP3** und ein echter Stromausfall.
+
+---
+
+# Nachtrag: Nachprüfung AP5 Speicher, Runde 2
+
+Abgelegt von der leitenden Sitzung am 22.12.2026, im Wortlaut des Prüf-Agenten (404.819 Tokens insgesamt, drei Durchgänge). Die zwei Abweichungen in den Texten von AP4 gehen in den Auftrag von AP6b.
+
+**Bestanden.** N1 bis N3 sind geschlossen, jede Behebung fällt bei der Gegenprobe auf, und ich habe nichts Neues gefunden. Offen bleibt nur N4 aus Runde 1; das ist ein Hinweis für AP6, kein Mangel an AP5.
+
+Geprüft: `a4dbd3a` im Zweig `ap/v0.1a/05-speicher` (Code zuletzt in `a4e62f3`), nur der eigene Bereich. Modell: Fable 5.2 (`claude-fable-5-2`). Arbeitsverzeichnis `/home/user/engineering-platform/.claude/worktrees/agent-aeeef29ee9cfb7df8`, steht auf `a4dbd3a`, ohne Änderungen.
+
+## 1. Befunde aus Runde 1
+
+| Nr. | Stand | Beleg |
+| --- | --- | --- |
+| N1 | geschlossen | Probe wiederholt und erweitert: Abbruch an jeder der 45 Stellen von `create` auf leerer Platte (also auch ohne Datenverzeichnis), danach öffnen, schreiben, Kopie, schließen, Stromausfall. In allen 4.707 Zuständen steht das Projekt in der Liste, mit den Dateien wie geschrieben. Bei 7 Abbrüchen fand die zweite Anwendung das Projekt schon vor; das ist der Fall von N1. Der Test `creating a project` › `is safe from a power failure as well if an earlier application has crashed at it` überspringt nichts mehr und verlangt beide Wege (`created again`, `found`). Der Name des Datenverzeichnisses wird gezwungen (`packages/store/src/project-store.ts`, `#forceNames`, auch am Ende von `create`) |
+| N2 | geschlossen | Probe wiederholt: Sperre nennt das Hochfahren und die Anwendung nicht, umgekehrt, beide gleich: jeweils `project-in-use`; beide verschieden: geöffnet. Test `whose start of the computer is named by …` (5 Fälle). Für die ausgeblendete Prozesstabelle gibt es jetzt `a Linux that hides the table of processes` (2 Tests, einer mit wirklichem zweitem Prozess); im Protokoll des Laufs 50970432340 unter Linux gelaufen |
+| N3 | geschlossen | `packages/store/src/lock.test.ts:92` verlangt wieder weniger als 10 s in beide Richtungen. Der Bericht berichtigt sich oben unter „Runde 2“ und an der alten Stelle |
+
+## 2. Gegenproben
+
+Jede einzeln, danach `git checkout -- .`.
+
+| Befund | Was ich verändert habe | Ergebnis |
+| --- | --- | --- |
+| N1 | `open` zwingt die Namen nicht | der Test zu `creating a project` scheitert |
+| N1 | Der Ordner über dem Datenverzeichnis wird nicht gezwungen | derselbe Test scheitert |
+| N2 | Sperre gilt als verwaist, sobald die Kennungen abweichen, auch wenn eine fehlt | 3 Tests scheitern |
+| N2 | Verwaist, wenn nur die Sperre ein Hochfahren nennt | 2 Tests scheitern |
+| N2 | Bei ausgeblendeter Tabelle gilt ein laufender Prozess als beendet | 2 Tests scheitern |
+
+## 3. Neue Fehler durch die Runde
+
+- **Tests:** Keiner entfernt, keiner gelockert. Die eigenen Commits der Runde ändern nur `interruption.test.ts`, `lock.test.ts`, `lock.ts`, `processes.ts`, `project-store.ts` und den Bericht. Die eine entfernte Erwartung (`filesAfter … toEqual(oldFiles)`) ist durch eine schärfere ersetzt (Liste und Dateien nach dem Schreiben). In `packages/store/src` sind es 3 Tests und 8 Erwartungen mehr.
+- **`packages/testing/src/index.ts`:** Nach dem Zusammenschluss fehlt kein Name; alle Exporte von AP5 und alle des Stufen-Zweigs sind da (19 Namen aus 12 Dateien).
+- **`tools/checks/imports.test.ts`:** Die Änderung kommt aus AP4 (`45b7b15`), nicht aus AP5.
+- **Zeit beim Öffnen:** Drei Aufrufe zum Zwingen mehr je Öffnen. Im Lauf 50970432340 unter Windows: kleines Projekt, erneut am Tag, 40 ms (50, 63, 40, 29, 24) gegen 32 ms im Lauf davor; großes Projekt 454 ms gegen 470 ms. Die Aussage „geht in der Schwankung unter“ ist vertretbar; beim kleinen Projekt unter Windows sind es wohl rund 10 ms. Alles liegt weit unter 1 s. Der Bericht vergleicht mit dem Lauf 50969648120, nicht mit dem letzten.
+- **Neue Stelle im Code:** `createSystemProcesses` nimmt das Lesen der Tabelle als Angabe, nur für Tests; der Einstieg von `store` gibt es nicht heraus.
+
+## 4. Die zwei Abweichungen in den Texten von AP4
+
+Beide stimmen: `packages/testing/src/text-refs.ts:134` nennt als Beispiel `2026-12-22T080000Z-migration`, der Speicher schreibt `2026-12-22T08-00-00Z-migration`; und der Text zu `error.store.migration-failed` (`packages/texts/src/errors.ts:166`) nennt die Kopie nicht, obwohl `06-speicher.md`, Abschnitt 6, den Ort der Sicherungskopie verlangt.
+
+## 5. Nicht geprüft
+
+- `pnpm check` und `pnpm test` als Ganzes, wie abgesprochen; meine Gegenproben liefen mit den betroffenen Testdateien auf Linux.
+- Windows und macOS nur an den Protokollen des Laufs 50970432340 gelesen (Linux 1594, macOS 1588, Windows 1588 bestanden).
+- Der Code von AP4 außerhalb der zwei genannten Stellen.

@@ -74,7 +74,22 @@ AP6b arbeitet zur selben Zeit in `packages/host`, `apps/desktop/src/service/**` 
 
 ## 5. Was schon da ist
 
-Wird ergänzt, sobald AP6a und AP4 zusammengeführt sind: was `packages/ui` (Aufruf-Teil, `mount-app.tsx`), `packages/testing` (Ersatz-Dienst mit verzögerten und scheiternden Antworten), `packages/texts` und `apps/desktop` (Fenster, Brücke, Inhaltsrichtlinie, Selbsttest) schon enthalten, mit den Namen der Funktionen.
+Stand nach AP1, AP4 und AP6a. Lies die Dateien selbst; hier steht, wo du anfängst.
+
+| Ort | Was |
+| --- | --- |
+| `packages/ui/src/mount-app.tsx` | `mountApp({ root, channel, moduleUis })`: der eine Einstieg, den `apps/desktop/src/renderer/main.ts` ruft. Zeigt bisher nur die Seite mit den Versionen (`app-info-page.tsx`, aus AP1). Diese Seite ersetzt du durch das Fenster. Der Aufruf `app.info` beim Start bleibt (Protokollversion, `02-befehle.md`, Abschnitt 8, Regel 6); wo die Versionen zu sehen sind, sagt das Design („About Platform“). Der Selbsttest (`apps/desktop/src/main/self-test.ts`) und der Test in `apps/desktop/e2e/app.test.ts` lesen heute den Text dieser Seite; passe sie so an, dass sie weiter belegen: Das Fenster ist da, der Dienst hat geantwortet, kein Verstoß gegen die Inhaltsrichtlinie. Nenne die Änderung im Bericht |
+| `packages/ui/src/service-client.ts` | `createServiceClient(channel)` mit `call(method, params)` (liefert immer `{ ok: true, result }` oder `{ ok: false, error }`, lehnt nie ab), `on(topic, listener)`, `onUnreadable(listener)` und `onListenerError(listener)`. Melde `onListenerError` in `mountApp` an und zeige den Fehler nach 15.1; ohne Melder wirft der Aufruf-Teil die Ursache in einem eigenen Schritt |
+| `packages/testing` | `createStandInService({ schema?, commands?, modules?, rules?, clock?, ids?, projects?, onCrash? })` mit `serve(channel)`, `send(topic, payload)` für Ereignisse wie `session.saveFailed`, `hold(method)` (verzögert Antworten), `failNext(method, error)` (lässt den nächsten Aufruf scheitern) und `revealed`. `loadSampleProject()` und `loadBrokenProject(name)` liefern Projekte dafür. Nur Testdateien und das Schaufenster binden `testing` ein |
+| `packages/texts` | eine Datei je Bereich; bisher `appName`, `appInfoTexts`, `typeTexts`, `countOf`, `fieldTexts`, `fieldName`, `commonFieldTexts`, `inputFieldTexts`, `choiceTexts`, `relationTexts`, `moduleTexts`, `defaultNameTexts`, `phaseTexts`, `messageTexts` und `messageText` (macht aus einem Verweis mit Schlüssel und Angaben den Satz). Die Texte zu allen Fehlern und Befunden des Kerns, des Speichers und des Protokolls sind da. Es fehlt der freigegebene Satz für das gescheiterte Schreiben („The project file could not be written. Your changes are kept in memory.“, `docs/design.md`, 15.3): Lege ihn mit dem Hinweisband an |
+| `packages/extension-api/src/ui/index.ts` | `ModuleUi` mit bisher nur `id`. Die übrigen Formen aus `03-module.md`, Abschnitt 3, kommen von dir, soweit dieses Paket sie braucht (`navigation`, `pages`; `actions` für die Liste der Aktionen). `inspector`, `tables` und `graphLayers` legst du als Typen an, ohne sie zu nutzen, damit AP8, AP9 und AP10 nicht dieselbe Datei umbauen müssen |
+| `packages/modules/*/src/model` | die Modell-Seiten der Module, vom Fenster ladbar: Schema, Regeln, Abfragen (etwa `architecture.unplacedElements`), in `kernel` auch `defaultPhaseIds`. `host` gibt seine Liste der Module nicht heraus: Das Fenster braucht eine eigene Liste der Einstiege `model`, neben `module-uis.ts` |
+| `apps/desktop/src/renderer/` | `main.ts` (ruft `mountApp`), `module-uis.ts` (die Liste der Oberflächen-Seiten, bisher leer), `service-channel.ts` (holt den Kanal zum Dienst) |
+| `apps/desktop/src/shared/bridge.ts`, `src/preload/index.ts` | die Brücke mit bisher einer Funktion, `requestServicePort()`. Der Kanal für die Schale kommt hier dazu |
+| `apps/desktop/src/main/` | `main-window.ts` und `window-options.ts` (Fenster und Sicherheitseinstellungen), `page-address.ts` (Adresse der Seite und Inhaltsrichtlinie), `session-rules.ts`, `app-pages.ts`, `self-test.ts`, `service-process.ts` (gehört AP6b) |
+| `packages/ui/package.json` | nennt schon `@carbon/icons`, `@ibm/plex-sans`, `@ibm/plex-mono`, `react`, `react-dom` |
+
+Für spätere Pakete schon bekannt, damit du nichts verbaust: `element.move` mit `position` im selben übergeordneten Element ersetzt nur `x` und `y`, `view.setNodes` den ganzen Eintrag (AP10). Das Schreiben in die Zwischenablage ist im Fenster gesperrt; „Copy key“ kommt mit AP8 oder AP11.
 
 ## 6. Abnahmepunkte
 

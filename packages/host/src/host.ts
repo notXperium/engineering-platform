@@ -1,14 +1,12 @@
 import { FORMAT_VERSION } from '@platform/core/model';
-import { isMessage, isMethod, messageId, methods, PROTOCOL_VERSION } from '@platform/protocol';
-import type {
-  Channel,
-  Method,
-  MethodMap,
-  OsInfo,
-  Request,
-  Response,
-  ServiceError,
+import {
+  checkRequest,
+  failure,
+  PROTOCOL_VERSION,
+  success,
+  unknownMethod,
 } from '@platform/protocol';
+import type { Channel, OsInfo, Request, Response } from '@platform/protocol';
 
 /** What the shell around the service knows and the service does not. */
 export interface HostOptions {
@@ -22,48 +20,25 @@ export interface Host {
   serve(channel: Channel): void;
 }
 
-type Handlers = {
-  readonly [M in Method]: (params: MethodMap[M]['params']) => MethodMap[M]['result'];
-};
-
 export function createHost(options: HostOptions): Host {
-  const handlers: Handlers = {
-    'app.info': () => ({
-      appVersion: options.appVersion,
-      formatVersion: FORMAT_VERSION,
-      protocolVersion: PROTOCOL_VERSION,
-      os: options.os,
-    }),
-  };
+  const answer = ({ id, method }: Request): Response =>
+    method === 'app.info'
+      ? success<'app.info'>(id, {
+          appVersion: options.appVersion,
+          formatVersion: FORMAT_VERSION,
+          protocolVersion: PROTOCOL_VERSION,
+          os: options.os,
+        })
+      : failure(id, unknownMethod(method));
 
   return {
     serve(channel) {
       channel.onMessage((message) => {
-        if (isMessage(message)) {
-          if (message.kind === 'request') channel.send(answer(handlers, message));
-          return;
-        }
+        const checked = checkRequest(message);
+        if (checked.ok) channel.send(answer(checked.request));
         // Without an id nobody waits for an answer.
-        const id = messageId(message);
-        if (id !== undefined) channel.send(failure(id, 'invalid-input', 'error.invalid-message'));
+        else if (checked.id !== undefined) channel.send(failure(checked.id, checked.error));
       });
     },
-  };
-}
-
-function answer(handlers: Handlers, request: Request): Response {
-  const { id, method, params } = request;
-  if (!isMethod(method)) return failure(id, 'not-found', 'error.unknown-method');
-  if (!methods[method].isParams(params)) return failure(id, 'invalid-input', 'error.invalid-input');
-  return { v: PROTOCOL_VERSION, kind: 'response', id, ok: true, result: handlers[method](params) };
-}
-
-function failure(id: number, code: ServiceError['code'], key: string): Response {
-  return {
-    v: PROTOCOL_VERSION,
-    kind: 'response',
-    id,
-    ok: false,
-    error: { code, message: { key } },
   };
 }

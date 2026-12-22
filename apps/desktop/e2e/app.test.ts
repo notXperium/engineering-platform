@@ -82,6 +82,23 @@ describe('security of the window (04-code-aufbau.md, section 4)', () => {
     expect(found).toEqual({ node: [], bridge: ['requestServicePort'] });
   });
 
+  it('checks the answers of the service without a violation of the content policy', async () => {
+    // The page collects from its first line of code on.
+    await page.addInitScript(() => {
+      const blocked: string[] = [];
+      (globalThis as { blocked?: string[] }).blocked = blocked;
+      document.addEventListener('securitypolicyviolation', ({ effectiveDirective, sourceFile }) => {
+        blocked.push(`${effectiveDirective} ${sourceFile}`);
+      });
+    });
+    await page.reload();
+    // The page is ready once the rule of "app.info" has accepted the answer.
+    await page.locator('[data-state="ready"]').waitFor();
+    const blocked = await page.evaluate(() => (globalThis as { blocked?: string[] }).blocked);
+    expect(blocked).toEqual([]);
+    expect(violations).toEqual([]);
+  });
+
   it('runs no inline script, loads nothing foreign and connects to nothing', async () => {
     const result = await page.evaluate(async () => {
       const blocked: string[] = [];

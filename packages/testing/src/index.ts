@@ -29,4 +29,7 @@ export {
   type MemoryStoreOptions,
 } from './memory-store.ts';
 export { sampleFormat, sampleMigration } from './sample-migration.ts';
+export { createStandInService } from './stand-in-service.ts';
+export type { StandInService, StandInServiceOptions } from './stand-in-service.ts';
+export type { StandInBackup, StandInProject } from './stand-in-projects.ts';
 export { textRefs } from './text-refs.ts';

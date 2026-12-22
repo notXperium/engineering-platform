@@ -16,7 +16,7 @@ const referenceSchema = 'npm:handmodell-check/schema';
 const allowed = {
   'core/src/engine/x.ts': ['core/src/model', 'core/src/ports', 'npm:zod'],
   'core/src/model/x.ts': ['npm:zod'],
-  'protocol/src/x.ts': ['core/src/model'],
+  'protocol/src/x.ts': ['core/src/model', 'type:core/src/engine'],
   'extension-api/src/model/x.ts': ['core/src/model'],
   'extension-api/src/ui/x.ts': ['core/src/model', 'type:npm:react'],
   'extension-api/src/engine/x.ts': ['core/src/engine', 'extension-api/src/model'],
@@ -91,7 +91,14 @@ const forbidden = {
   ],
   'core/src/model/x.ts': ['core/src/engine', 'type:core/src/engine', 'type:node:fs'],
   'core/src/x.ts': ['node:fs'],
-  'protocol/src/x.ts': ['node:fs', 'npm:electron', 'npm:react', 'host/src', 'ui/src'],
+  'protocol/src/x.ts': [
+    'node:fs',
+    'npm:electron',
+    'npm:react',
+    'host/src',
+    'ui/src',
+    'core/src/engine',
+  ],
   'extension-api/src/model/x.ts': [
     'node:fs',
     'npm:electron',
@@ -352,6 +359,7 @@ describe('import boundaries', () => {
         "packages-have-no-files-outside-their-areas",
         "packages-import-each-other-by-name",
         "protocol-imports-only-what-it-may",
+        "protocol-uses-only-types-of-the-engine",
         "shipped-code-uses-only-dependencies",
         "store-imports-only-what-it-may",
         "testing-imports-only-what-it-may",

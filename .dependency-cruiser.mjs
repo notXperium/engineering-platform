@@ -161,6 +161,13 @@ forbidden.push(
     to: { path: react },
   },
   {
+    name: 'protocol-uses-only-types-of-the-engine',
+    comment: 'The window loads "protocol"; it must not get anything that changes the model.',
+    severity: 'error',
+    from: { path: protocol },
+    to: { path: '^packages/core/src/engine/', dependencyTypesNot: ['type-only'] },
+  },
+  {
     name: 'extension-api-for-the-window-uses-only-core-model',
     comment: 'The window loads these two entries, so nothing in them may lead to "core/engine".',
     severity: 'error',
