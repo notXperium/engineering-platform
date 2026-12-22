@@ -34,43 +34,66 @@ export interface GraphHeaderProps {
 }
 
 export function GraphHeader({ layerTitle }: GraphHeaderProps) {
-  const { bar, isNarrow } = useWidth();
   const layers = useEditorState((state) => state.layers);
   const isSearching = useEditorState(({ search }) => search !== undefined);
+  const isArranging = useEditorState(({ arrangement }) => arrangement?.kind === 'running');
+  const name = useEditorState(({ settings }) => settings.title);
+  const content = `${String(isSearching)} ${String(isArranging)} ${name ?? ''}`;
+  const { bar, folded } = useFolding(content);
+  const has = (part: Foldable) => !folded.includes(part);
   return (
     <div className="view-bar g-header" ref={bar}>
       <ViewMenu />
       <span className="g-header__divider" />
-      <span className="g-header__word">{graphTexts.layers}</span>
-      {layers.map((layer) => (
-        <LayerButton key={layer.id} layer={layer} title={layerTitle(layer.id)} />
-      ))}
-      <span className="g-header__divider" />
+      {has('layers') && (
+        <>
+          <span className="g-header__word">{graphTexts.layers}</span>
+          {layers.map((layer) => (
+            <LayerButton key={layer.id} layer={layer} title={layerTitle(layer.id)} />
+          ))}
+          <span className="g-header__divider" />
+        </>
+      )}
       <FilterButton />
       <span className="g-header__space" />
-      {isSearching ? (
-        <SearchField />
-      ) : (
+      {isSearching && <SearchField />}
+      {!isSearching && has('find') && (
         <ActionIcon id="edit.find" icon="search" label={graphTexts.find} />
       )}
-      <ArrangeButton isNarrow={isNarrow} />
-      {isNarrow ? <MoreMenu /> : <ZoomButtons />}
+      <ArrangeButton isNarrow={!has('tools')} />
+      {has('tools') && <ZoomButtons />}
+      {folded.length > 0 && <MoreMenu folded={folded} layerTitle={layerTitle} />}
     </div>
   );
 }
 
-/** Whether there is room for every control in one row. */
-function useWidth() {
+/** What goes into the menu "More" when the row is full, first what stands furthest right. */
+const foldable = ['tools', 'find', 'layers'] as const;
+type Foldable = (typeof foldable)[number];
+
+/**
+ * How much of the row has to go into the menu so that the rest fits (section
+ * 7.9, rule 6). `content` says what else changes the width of the row.
+ */
+function useFolding(content: string) {
   const bar = useRef<HTMLDivElement>(null);
-  const [isNarrow, setIsNarrow] = useState(false);
-  /** As wide as everything is when nothing is left out. */
-  const whole = useRef(0);
+  const [count, setCount] = useState(0);
+  /** How wide the row was with this much in the menu, when that was too wide. */
+  const needed = useRef<readonly number[]>([]);
+  useLayoutEffect(() => {
+    needed.current = [];
+  }, [content]);
   useLayoutEffect(() => {
     const element = bar.current;
     if (!element) return undefined;
     const measure = () => {
-      if (!element.querySelector('.g-more')) whole.current = element.scrollWidth;
-      setIsNarrow(whole.current > element.clientWidth);
+      const { scrollWidth, clientWidth } = element;
+      if (scrollWidth > clientWidth && count < foldable.length) {
+        needed.current = [...needed.current.slice(0, count), scrollWidth];
+        setCount(count + 1);
+      } else if (count > 0 && (needed.current[count - 1] ?? 0) <= clientWidth) {
+        setCount(count - 1);
+      }
     };
     measure();
     const sizes = new ResizeObserver(measure);
@@ -78,8 +101,8 @@ function useWidth() {
     return () => {
       sizes.disconnect();
     };
-  }, []);
-  return { bar, isNarrow };
+  }, [count, content]);
+  return { bar, folded: foldable.slice(0, count) };
 }
 
 // --------------------------------------------------------------- stored views
@@ -452,15 +475,23 @@ function ZoomButtons() {
   );
 }
 
-/** What does not fit into the row, from its right end (section 7.9, rule 6). */
-function MoreMenu() {
+interface MoreMenuProps extends GraphHeaderProps {
+  readonly folded: readonly Foldable[];
+}
+
+/** What does not fit into the row. */
+function MoreMenu({ folded, layerTitle }: MoreMenuProps) {
   const { actions, system } = useApp();
-  const entry = (id: AppActionId, icon: IconName): MenuItem => {
+  const editor = useEditor();
+  const layers = useEditorState((state) => state.layers);
+  const settings = useEditorState((state) => state.settings);
+  const isSearching = useEditorState(({ search }) => search !== undefined);
+  const entry = (id: AppActionId, icon: IconName, label: string = actionTexts[id]): MenuItem => {
     const { enabled, shortcuts } = actions.state(id);
     const [shortcut] = shortcuts;
     return {
       kind: 'action',
-      label: actionTexts[id],
+      label,
       icon,
       disabled: !enabled,
       ...(shortcut !== undefined && { shortcut: shortcutText(shortcut, system) }),
@@ -469,17 +500,32 @@ function MoreMenu() {
       },
     };
   };
+  const items: readonly MenuItem[] = [
+    ...(folded.includes('layers')
+      ? [
+          { kind: 'heading', label: graphTexts.layers } as const,
+          ...layers.map(({ id }): MenuItem => ({
+            kind: 'action',
+            label: layerTitle(id),
+            checked: settings.layers.has(id),
+            run: () => {
+              leave(editor.toggleLayer(id));
+            },
+          })),
+          { kind: 'separator' } as const,
+        ]
+      : []),
+    ...(folded.includes('find') && !isSearching
+      ? [entry('edit.find', 'search', graphTexts.find)]
+      : []),
+    entry('graph.arrange', 'arrange'),
+    { kind: 'separator' },
+    entry('graph.zoom-out', 'zoom-out'),
+    entry('graph.zoom-in', 'zoom-in'),
+    entry('graph.zoom-to-fit', 'fit'),
+  ];
   return (
-    <Menu
-      align="end"
-      items={[
-        entry('graph.arrange', 'arrange'),
-        { kind: 'separator' },
-        entry('graph.zoom-out', 'zoom-out'),
-        entry('graph.zoom-in', 'zoom-in'),
-        entry('graph.zoom-to-fit', 'fit'),
-      ]}
-    >
+    <Menu align="end" items={items}>
       <button type="button" className="icon-button g-more" aria-label={graphTexts.more}>
         <Icon name="more" />
       </button>

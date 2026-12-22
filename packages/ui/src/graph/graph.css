@@ -502,7 +502,9 @@
   display: flex;
   align-items: center;
   gap: var(--space-4);
-  width: 100%;
+  /* The surface under the pointer is wider than the text, which stands below the title. */
+  width: calc(100% + 2 * var(--space-2));
+  margin: 0 calc(-1 * var(--space-2));
   height: var(--size-row-md);
   padding: 0 var(--space-2);
 }
@@ -572,6 +574,11 @@
 .g-canvas--far .g-node {
   padding-left: calc(var(--graph-lod-status-bar) + var(--space-4));
 }
+.g-canvas--far .g-sub__head {
+  padding-left: var(--space-4);
+}
+/* Too small for two lines: what is left is thick and dark. */
+.g-canvas--far .g-edge--merged-core,
 .g-canvas--far .g-node__row--second,
 .g-canvas--far .g-node__quantity,
 .g-canvas--far .g-node .icon-button,
@@ -600,7 +607,6 @@
 
 /* The head of the view (9.11) */
 .g-header__divider {
-  flex: none;
   width: var(--border-width-thin);
   height: var(--space-6);
   background: var(--color-border-default);
@@ -608,12 +614,13 @@
 .g-header__word {
   color: var(--color-text-muted);
 }
-.g-header__space {
+.g-header > .g-header__space {
   flex: 1 1 0;
 }
+.g-header > * {
+  flex: none;
+}
 .g-header__view {
-  flex: 0 1 auto;
-  min-width: 0;
   max-width: var(--size-tab-max-width);
 }
 .field.g-header__view {
@@ -623,9 +630,8 @@
   border-color: var(--color-tone-negative-border);
 }
 .field.g-search {
-  flex: none;
   /* 200 wide (8.19) */
-  width: calc(var(--size-menu-min-width));
+  width: var(--size-menu-min-width);
   padding-right: var(--space-1);
 }
 .g-search__count {
@@ -635,7 +641,6 @@
 .g-zoom {
   display: flex;
   align-items: center;
-  flex: none;
 }
 .g-zoom__value {
   min-width: calc(var(--size-control-md) + var(--space-6));
