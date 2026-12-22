@@ -202,3 +202,5 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 16:20 AP8: Runde 1 fertig gemeldet (`4c12341`; Lauf 51103111781 auf allen drei Systemen grün, abgefragt; Bau-Agent insgesamt 883.164 Tokens); Eingangskontrolle gestartet
 - 22.12. 16:45 AP8: Eingangskontrolle Runde 1 bei Last 16 bis 18: nur Zeitgrenzen gerissen (drei Tests, zwei Messungen); die Dateien laufen allein nach, sobald der Rechner ruhig ist; Nachprüfung angefordert
 - 22.12. 16:55 AP8: die drei Dateien, die unter Last an Zeitgrenzen scheiterten, allein auf `4c12341` bestanden (62 und 4 Tests); Eingangskontrolle damit bestanden
+- 22.12. 16:59 AP8: Nachprüfung „bestanden mit Auflagen“ (kein „muss“; Prüf-Agent insgesamt 425.753 Tokens); L-44
+- 22.12. 17:01 AP8 zusammengeführt (`3d466d0`); 12 von 14 Paketen fertig; AP11 holt den Stufen-Zweig
