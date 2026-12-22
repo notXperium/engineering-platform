@@ -145,3 +145,5 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 07:37 AP10: Berichtigung: der Lizenztext fehlt bei `react-compiler-runtime`, nicht bei `elkjs`; Erlaubnis entsprechend (L-34), Paket in `07-pakete.md` eingetragen
 - 22.12. 07:38 AP7a: Runde 2 fertig gemeldet (`512351b`); voller Lauf grün
 - 22.12. 07:38 AP6b: Eingangskontrolle Runde 1: 4.185 von 4.186 Tests; ein Wächter-Test lief unter Last in die Zeitgrenze (180 s). Besetzung: höchstens zwei Bau-Agenten (Zeichen 2)
+- 22.12. 07:41 AP6b: der Wächter-Test läuft allein durch (57,1 s); Eingangskontrolle Runde 1 bestanden
+- 22.12. 07:41 AP7a: Eingangskontrolle Runde 2 gestartet; kurze Nachprüfung läuft
