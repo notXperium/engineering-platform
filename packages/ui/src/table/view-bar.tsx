@@ -16,12 +16,13 @@ import { Popover } from '../components/popover.tsx';
 import type { Field } from '../fields/field.ts';
 import { conditionValueText, needsValue, type Condition } from '../fields/value-text.ts';
 import { Icon } from '../icons/icon.tsx';
+import { refText } from '../messages/message-text.ts';
 import type { IconName } from '../icons/icon-table.ts';
 import { tokens } from '../tokens/values.ts';
 import { ColumnList } from './column-list.tsx';
 import { conditionTexts, FilterPopover } from './filter-form.tsx';
 import type { TableView } from './use-table-view.ts';
-import type { ConfigChange } from './view-config.ts';
+import { VIEW, type ConfigChange } from './view-config.ts';
 
 export interface ViewBarProps {
   readonly type: string;
@@ -398,6 +399,11 @@ function NameForm(props: Omit<NamePopoverProps, 'title' | 'open'>) {
   const [name, setName] = useState(before);
   const [error, setError] = useState<string>();
   const apply = () => {
+    if (name.trim() === '') {
+      const message = { key: 'error.constraint.required', params: { field: 'title' } };
+      setError(refText(message, { type: VIEW }));
+      return;
+    }
     onApply(name.trim())
       .then((refusal) => {
         setError(refusal);

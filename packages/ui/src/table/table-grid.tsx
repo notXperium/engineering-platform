@@ -317,6 +317,14 @@ export function TableGrid(props: TableGridProps) {
     },
   };
 
+  // The tab was opened before the table could be drawn. The focus waits in the
+  // view around it, and belongs here (docs/design.md, 14.2).
+  useEffect(() => {
+    const { current } = viewport;
+    const view = current?.closest('[role="tabpanel"]');
+    if (view && document.activeElement === view) current?.focus({ preventScroll: true });
+  }, []);
+
   useImperativeHandle(ref, () => ({
     focus,
     create: () => {

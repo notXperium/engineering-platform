@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AppActionId } from '../actions/app-actions.ts';
 import { Button } from '../components/button.tsx';
 import { EmptyState } from '../components/empty-state.tsx';
-import { fieldsOf } from '../fields/field.ts';
+import { fieldAt, fieldsOf } from '../fields/field.ts';
 import {
   useAction,
   useApp,
@@ -42,7 +42,7 @@ export function ObjectTable({ type, sort = byKey, create, newAction }: ObjectTab
   const selection = useSelection();
   const { schema, project } = graph;
   // Phases and the currency are of the project, everything else of the schema.
-  const fields = useMemo(() => fieldsOf({ schema, project }, type), [schema, project, type]);
+  const known = useMemo(() => fieldsOf({ schema, project }, type), [schema, project, type]);
   const fixed = useMemo(() => fixedColumns({ schema }, type), [schema, type]);
   const start = useMemo((): TableConfig => {
     const own = moduleUis.flatMap(({ tables = [] }) => tables).find((one) => one.type === type);
@@ -54,6 +54,16 @@ export function ObjectTable({ type, sort = byKey, create, newAction }: ObjectTab
   }, [moduleUis, type, fixed, sort]);
   const view = useTableView(type, start);
   const objects = graph.objects(type);
+  const shownConfig = view?.config ?? start;
+  // A saved view can name fields that the schema of today does not know.
+  const fields = useMemo(() => {
+    const { columns, sort: order, filter, group: path } = shownConfig;
+    const named = [...columns, ...order, ...filter].map(({ field }) => field);
+    const unknown = [...new Set(path === undefined ? named : [...named, path])].filter(
+      (one) => !known.some((field) => field.path === one),
+    );
+    return [...known, ...unknown.map((one) => fieldAt([], one, type))];
+  }, [known, shownConfig, type]);
 
   const grid = useRef<TableHandle>(null);
   const searchField = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
@@ -63,7 +73,7 @@ export function ObjectTable({ type, sort = byKey, create, newAction }: ObjectTab
   const { lines, shown } = useTableRows({
     objects,
     fields,
-    config: view?.config ?? start,
+    config: shownConfig,
     search: search ?? '',
     closed,
     graph: whole,

@@ -419,3 +419,90 @@
   color: var(--color-text-disabled);
   cursor: default;
 }
+
+/* The structure tree (10.8). The indent of each level stands in --tree-level. */
+.tree {
+  flex: 1 1 0;
+  background: var(--color-surface-content);
+}
+.tree:not(.tree--without-cursor) > .scroll-area__viewport:focus-visible {
+  outline: none;
+}
+.tree > .scroll-area__viewport:focus-visible {
+  outline-offset: calc(-1 * var(--border-width-thick));
+}
+.tree__rows {
+  position: relative;
+}
+.tree__row {
+  position: absolute;
+  right: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  height: var(--size-row-md);
+  padding: 0 var(--space-4) 0 calc(var(--space-2) + var(--tree-level, 0) * var(--size-tree-indent));
+  white-space: nowrap;
+}
+.tree__row > .icon {
+  color: var(--color-text-muted);
+}
+.tree__toggle {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
+  color: var(--color-text-muted);
+}
+.tree__count {
+  margin-left: auto;
+  padding-left: var(--space-4);
+  color: var(--color-text-muted);
+  font: var(--text-small);
+}
+.tree__row:hover {
+  background: var(--color-state-hover);
+}
+.tree__row--heading,
+.tree__row--heading:hover {
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+  background: var(--color-surface-header);
+}
+.tree__row--selected,
+.tree__row--selected:hover {
+  background: var(--color-state-selected);
+  box-shadow: inset var(--border-width-thick) 0 0 var(--color-accent-default);
+}
+.tree:not(:focus-within) .tree__row--selected {
+  background: var(--color-state-selected-inactive);
+  box-shadow: none;
+}
+.tree > .scroll-area__viewport:focus-visible .tree__row--focus,
+.tree--keys > .scroll-area__viewport:focus .tree__row--focus {
+  outline: var(--border-width-thick) solid var(--color-state-focus);
+  outline-offset: calc(-1 * var(--border-width-thick));
+}
+.tree .tree__rows > .tree__row--drop-target {
+  background: var(--color-state-drop-target);
+  outline: var(--border-width-thin) dashed var(--color-accent-default);
+  outline-offset: calc(-1 * var(--border-width-thin));
+}
+.tree__row--dragging {
+  opacity: var(--graph-search-dim-opacity);
+}
+.tree__field {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: var(--size-popover-width);
+  height: var(--size-control-sm);
+  padding: 0 var(--space-3);
+  background: var(--color-surface-content);
+  outline: var(--border-width-thick) solid var(--color-state-focus);
+  outline-offset: calc(-1 * var(--border-width-thick));
+}
+.tree__field--error {
+  outline-color: var(--color-tone-negative-border);
+}

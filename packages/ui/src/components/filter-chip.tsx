@@ -26,7 +26,13 @@ export function FilterChip(props: FilterChipProps) {
   const { field, condition, value, onRemove, ref, ...rest } = props;
   return (
     <span className="chip">
-      <button type="button" {...rest} ref={ref} className="chip__main">
+      <button
+        type="button"
+        {...rest}
+        ref={ref}
+        className="chip__main"
+        aria-label={[field, condition, value].filter((part) => part !== undefined).join(' ')}
+      >
         <span className="chip__field">{field}</span>
         <span className="chip__op">{condition}</span>
         {value !== undefined && <span className="chip__value">{value}</span>}

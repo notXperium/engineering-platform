@@ -13,6 +13,7 @@
 - 07:45 Zweig angelegt, Bericht begonnen, Pakete aufgenommen. Fünf Rückfragen zum Design an die Leitung. Als Nächstes: die Felder je Datentyp.
 - 08:05 Felder je Datentyp mit ihren Tests (`packages/ui/src/fields`). Als Nächstes: die Tabelle.
 - 08:40 Zweite Runde von AP7a geholt (`49c5886`); R2-1 und R2-3 am Rahmen; Tabelle mit Zeilen, Zelle, Anlegen, Ansicht, Filter, Gruppen gebaut, noch ohne eigene Tests. Als Nächstes: Tests der Tabelle, Strukturbaum.
+- 09:15 43 Tests der Tabelle gegen den Ersatz-Dienst, Strukturbaum gebaut. Als Nächstes: Schaufenster (Bilder, Maße, Ziehen, Baum), Messung.
 
 ## Abnahmepunkte
 
