@@ -1,12 +1,10 @@
 # Auftrag AP6a Protokoll
 
-**Entwurf der leitenden Sitzung vom 22.12.2026.** Er gilt erst, wenn AP3 zusammengeführt ist und Abschnitt 5 und die Basis ausgefüllt sind. Bis dahin startet kein Agent damit.
-
 | | |
 | --- | --- |
 | Stufe | v0.1a |
 | Zweig, den du anlegst | `ap/v0.1a/06a-protokoll` |
-| Basis | Zweig `stufe-v0.1a`, mit dem zusammengeführten AP3. Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
+| Basis | Zweig `stufe-v0.1a`, mit dem zusammengeführten AP3 (`766c753`). Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1a/ap06a-bericht.md` in deinem Zweig |
 | Runde | 0 (erster Auftrag) |
@@ -62,7 +60,23 @@ Nicht enthalten, auch wenn es naheliegt:
 
 ## 5. Was schon da ist
 
-Wird nach dem Zusammenführen von AP3 aus dessen Bericht ergänzt: die Exporte von `core/engine` (Befehle ausführen, `ModelState`, `undo`, `redo`, `ChangeSet`, `CommandError`), der Baustein `z`, die Testhilfen.
+Aus AP3 (Bericht `docs/plan/v0.1a/ap03-bericht.md`, Abschnitte 4 und 9; dort stehen die genauen Formen):
+
+| Paket und Einstieg | Was es bietet |
+| --- | --- |
+| `@platform/core/engine` | `createEngine({ commands, clock, ids, modules })` mit `execute(state, { name, input }, origin?)` und `preview(state, calls)`; `ModelState`, `createModelState(graph, rev?)`, `undo(state)`, `redo(state)`; `ChangeSet`, `Change`, `Origin`; `CommandError`, `CommandIssue` und die Kennungen aller Ablehnungen; `kernelCommands` |
+| `@platform/core/model` | `z` (der Baustein für Prüfregeln; Typ eines Schemas `z.ZodType<T>`, abgeleiteter Typ `z.infer<typeof schema>`), `Graph`, `ModelObject`, `Link`, `Project`, `Schema`, `Finding`, `TextRef`, `writeProject`, `readProject` |
+| `@platform/testing` | feste Uhr, feste Kennungen, Probeprojekte (`loadSampleProject`), `referenceSchema`, `createChannelPair` |
+
+AP5 (Speicher) ist noch nicht zusammengeführt. Den Speicher im Arbeitsspeicher gibt es deshalb in deinem Stand noch nicht; der Ersatz-Dienst hält seine Projekte selbst in einer einfachen Sammlung im Arbeitsspeicher und braucht ihn nicht.
+
+Für dich besonders (aus dem Bericht von AP3, Abschnitt 9, Teil AP6a und AP6b):
+
+- `CommandError` aus `core/engine` ist die endgültige Form von `ServiceError`: dazu gehört `issues` mit `path`, `code`, `message`, `objectId?`. `cause` eines Fehlers `internal` gehört nie in eine Nachricht.
+- `changeSet` kann `undefined` sein (der Befehl hat nichts geändert); dann gibt es kein Ereignis, und `session.execute` antwortet mit der alten Revision.
+- `error.issues` ist, was `session.preview` als `issues` liefert.
+- `preview` verbraucht Kennungen aus der Quelle; ein späteres Ausführen bekommt andere, wenn der Aufrufer sie nicht vorgibt.
+- `createEngine` verlangt die Liste der Module (`id`, `hideable`); der Ersatz-Dienst bekommt sie mit Schema, Befehlen und Regeln hinein.
 
 Aus AP1 gilt (Einzelheiten in `docs/plan/v0.1a/ap01-bericht.md`, Abschnitte 4 und 9):
 
@@ -71,7 +85,7 @@ Aus AP1 gilt (Einzelheiten in `docs/plan/v0.1a/ap01-bericht.md`, Abschnitte 4 un
 | `@platform/protocol` | Hülle der Nachrichten (`Request`, `Response`, `Event`, `PROTOCOL_VERSION`, `isMessage`, `messageId`), `Channel` (ein Ende der Verbindung), `methods`, `isMethod`, `MethodMap`, `AppInfo`; vorläufig `ServiceError`, `TextRef` |
 | `@platform/host` | `createHost({ appVersion, os }).serve(channel)`; beantwortet `app.info` |
 | `@platform/ui` | `mountApp`, darin `createServiceClient` und die vorläufige Seite |
-| `@platform/testing` | `createChannelPair()`: zwei verbundene Enden in einem Prozess; seit AP2 und AP5 feste Uhr, feste Kennungen, Probeprojekte, das Vergleichsschema |
+| `@platform/testing` | `createChannelPair()`: zwei verbundene Enden in einem Prozess; seit AP2 feste Uhr, feste Kennungen, Probeprojekte, das Vergleichsschema |
 | Befehle | `pnpm check`, `pnpm test`, `pnpm format`, `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` (`CLAUDE.md`, Abschnitt 5) |
 | Importe | `protocol` bindet nur `core` ein; Zod nie direkt, sondern `import { z } from '@platform/core/model'`. `ui` bindet `core/model`, `protocol`, `extension-api`, `texts` ein, nie `core/engine`. Der Code des Fensters in `apps/desktop/src/renderer` hat eine eigene Regel |
 | Kein Test wird übersprungen | `.skip`, `.only`, `.todo`, `skipIf`, `runIf` scheitern in `pnpm check`; ein Test, der nicht läuft, lässt `pnpm test` scheitern |

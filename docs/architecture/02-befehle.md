@@ -45,6 +45,8 @@ interface Transaction {
   newId(): Id;
   nextKey(prefix: string): string;
   now(): string; // Zeitpunkt in UTC
+  // die Module der Anwendung; der Kern kennt sie nicht selbst, der Dienst gibt sie beim Anlegen hinein
+  readonly modules: ReadonlyArray<{ id: string; hideable?: boolean }>;
 }
 
 type TextRef = { key: string; params?: Record<string, string | number> };
@@ -118,12 +120,12 @@ type ChangeSet = {
 };
 
 type Change =
-  | { kind: 'object'; id: Id; before: ModelObject | null; after: ModelObject | null }
-  | { kind: 'link'; id: Id; before: Link | null; after: Link | null }
+  | { kind: 'object'; id: Id; before: ModelObject | null; after: ModelObject | null; missing?: Id[] }
+  | { kind: 'link'; id: Id; before: Link | null; after: Link | null; missing?: Id[] }
   | { kind: 'project'; before: Project; after: Project };
 ```
 
-`before: null` heißt angelegt, `after: null` heißt gelöscht.
+`before: null` heißt angelegt, `after: null` heißt gelöscht. `missing` nennt Kennungen, auf die die Zeile vorher oder nachher verwies, obwohl es das Objekt schon damals nicht gab. Das kommt nur in beschädigten Projekten vor; sonst fehlt die Angabe. Mit ihr unterscheidet Undo einen alten Fehler, der bleiben darf, von einem neuen Verweis ins Leere, der abgelehnt wird (Abschnitt 6; ergänzt am 22.12.2026 nach AP3).
 
 Ändert ein Befehl nichts, gibt es keinen Änderungssatz: Die Revision bleibt, Undo und Redo auch, und es gibt kein `session.changed`; `session.execute` antwortet mit der alten Revision (ergänzt am 22.12.2026 nach AP3). Sonst nähme ein Undo nichts zurück.
 
@@ -166,7 +168,7 @@ Eingaben als JSON. `Id` ist eine ULID. Ein `?` heißt freiwillig.
 | Befehl | Eingabe | Ergebnis | Wirkung |
 | --- | --- | --- | --- |
 | `project.update` | `{ title?, description? }` | – | Ändert Name oder Beschreibung des Projekts |
-| `project.setModules` | `{ hidden?: string[], enabled?: string[] }` | – | Blendet Kernmodule aus oder ein, aktiviert Fachmodule. Löscht nie Daten |
+| `project.setModules` | `{ hidden?: string[], enabled?: string[] }` | – | Blendet Kernmodule aus oder ein, aktiviert Fachmodule. Löscht nie Daten. Lehnt ein Modul ab, das die Anwendung nicht kennt, und das Ausblenden eines Moduls, das sich nicht ausblenden lässt (`03-module.md`, Abschnitt 5); was schon in der Liste des Projekts steht, darf bleiben |
 | `object.create` | `{ type, title, status?, variants?, props?, description?, id? }` | `{ id, key? }` | Legt ein Objekt an. Vergibt Kennung, Kürzel, Anfangsstatus und Vorgaben des Schemas, etwa den Zeitpunkt einer Notiz |
 | `object.update` | `{ id, patch }` | – | Ändert Felder eines Objekts. `patch` ist ein JSON Merge Patch (RFC 7386) über `title`, `status`, `variants`, `props`, `description`: `null` entfernt ein Feld, Objekte werden zusammengeführt, Listen ersetzt |
 | `object.delete` | `{ ids: Id[] }` | `{ links: number }` | Löscht Objekte samt ihren Verknüpfungen, ihrer Lage in allen Ansichten und allen Verweisen auf sie in Eigenschaften. Hat ein Element Unterelemente, lehnt der Befehl ab; dafür gibt es `element.delete`. Die Oberfläche löscht Elemente nie hierüber, sondern immer über `element.delete`. Eine Variante, auf die noch ein Objekt oder eine Verknüpfung verweist, lässt sich nicht löschen; die Rückfrage dazu kommt mit der Bedienung in v0.4 (`01-datenschema.md`, Abschnitt 11.5). Das Wurzelelement lässt sich nicht löschen |
@@ -174,7 +176,7 @@ Eingaben als JSON. `Id` ist eine ULID. Ein `?` heißt freiwillig.
 | `link.update` | `{ id, patch }` | – | Ändert `props` oder `variants` einer Verknüpfung |
 | `link.delete` | `{ ids: Id[] }` | – | Löscht Verknüpfungen |
 | `view.setNodes` | `{ view: Id, nodes: { [id]: Lage \| null } }` | – | Setzt oder entfernt die Lage von Knoten in einer Graph-Ansicht. Ein Ziehen, auch mehrerer Knoten, ist ein Befehl |
-| `note.create` | `{ text, about?: Id[], date? }` | `{ id }` | Legt eine Notiz an: Die erste Zeile wird zum Titel, der Rest zum Text. Verknüpft sie über `concerns` mit den Objekten aus `about` |
+| `note.create` | `{ text, about?: Id[], date?, id? }` | `{ id }` | Legt eine Notiz an: Die erste Zeile wird zum Titel, der Rest zum Text. Verknüpft sie über `concerns` mit den Objekten aus `about`. `id` wie bei jedem Befehl, der etwas anlegt („Kennungen vorgeben“ unten). Leerraum am Rand fällt weg; eine erste Zeile mit mehr als 200 Zeichen wird dort geteilt, der Rest beginnt den Text; ein Text ohne Inhalt wird abgelehnt (ergänzt am 22.12.2026 nach AP4) |
 | `batch` | `{ commands: [{ name, input }], label? }` | `{ results: [], ids: { [name]: Id } }` | Führt mehrere Befehle als einen Undo-Schritt aus. Schlägt einer fehl, geschieht nichts. Platzhalter für neue Kennungen: siehe unten |
 
 Ansichten werden mit `object.create` und `object.update` angelegt und geändert, `view.setNodes` gibt es nur wegen der häufigen Geste.
@@ -196,7 +198,7 @@ Ansichten werden mit `object.create` und `object.update` angelegt und geändert,
 | --- | --- | --- | --- |
 | `element.create` | `{ title, parent?: Id, props?, description?, variants?, id?, position? }` | `{ id, key }` | Legt ein Element an und ordnet es ein. Ohne `parent` gilt es als „noch nicht eingeordnet“. `position` ist `{ view: Id, x, y }` und setzt die Lage in einer Graph-Ansicht |
 | `element.move` | `{ id, parent: Id \| null, position? }` | – | Hängt ein Element um. Die Verknüpfung `contains` bleibt dieselbe, nur ihr `source` ändert sich. `null` löst die Einordnung. Die bisherige Lage des Elements entfällt in allen Graph-Ansichten, ebenso die Lage jedes Knotenpunkts, dessen innerster gemeinsamer Kasten sich dadurch ändert (`01-datenschema.md`, Abschnitt 7.6); `position` setzt die neue Lage in einer Ansicht. Lehnt ab, wenn ein Kreis entstünde oder wenn das Wurzelelement umgehängt werden soll |
-| `element.delete` | `{ id, children: 'delete' \| 'lift' }` | `{ objects: number, links: number, interfaces: number }` | Löscht ein Element samt seinen Verknüpfungen, seiner Lage in allen Ansichten und allen Verweisen auf es. `delete`: Unterelemente mitlöschen. `lift`: Unterelemente eine Ebene höher hängen (Entscheidung 36). Schnittstellen, die dabei ein Ende verlieren und danach weniger als zwei Enden hätten, löscht der Befehl mit; eine Schnittstelle mit danach noch zwei oder mehr Enden verliert nur das Ende (Entscheidung 68; `01-datenschema.md`, Abschnitt 8.2). Alles zusammen ist ein Undo-Schritt. `objects` zählt die gelöschten Elemente, `interfaces` die mitgelöschten Schnittstellen. Das ist der einzige Weg, auf dem die Oberfläche Elemente löscht. Das Wurzelelement lässt sich nicht löschen |
+| `element.delete` | `{ id, children: 'delete' \| 'lift' }` | `{ objects: number, links: number, interfaces: number }` | Löscht ein Element samt seinen Verknüpfungen, seiner Lage in allen Ansichten und allen Verweisen auf es. `delete`: Unterelemente mitlöschen. `lift`: Unterelemente eine Ebene höher hängen (Entscheidung 36). Schnittstellen, die dabei ein Ende verlieren und danach weniger als zwei Enden hätten, löscht der Befehl mit; eine Schnittstelle mit danach noch zwei oder mehr Enden verliert nur das Ende (Entscheidung 68; `01-datenschema.md`, Abschnitt 8.2). Alles zusammen ist ein Undo-Schritt. `objects` zählt die gelöschten Elemente, `interfaces` die mitgelöschten Schnittstellen. Das ist der einzige Weg, auf dem die Oberfläche Elemente löscht. Das Wurzelelement lässt sich nicht löschen. `links` zählt die Verknüpfungen der gelöschten Elemente, so wie die Rückfrage vor dem Löschen sie nennt (`docs/design.md`, 15.3); Verknüpfungen, die nur an einer mitgelöschten Schnittstelle hängen, verschwinden mit ihr und zählen hier nicht mit (beim Mainboard des Beispielprojekts: 64 gezählt, 71 entfernt; ergänzt am 22.12.2026 nach AP4) |
 | `interface.connect` | `{ from: Id, to: Id, title, kind?, spec?, id? }` | `{ id, key }` | Legt ein Interface mit zwei Enden zwischen zwei Elementen an. Das ist die Geste „von Knoten zu Knoten ziehen“. Den Titel gibt immer die Oberfläche mit, auch einen Vorgabetitel aus der Textsammlung; fehlt er, lehnt der Befehl ab (`04-code-aufbau.md`, Abschnitt 7) |
 
 Ein weiteres Ende eines Interface ist `link.create` mit `type: "connects"`. Ändert sich durch ein neues oder ein entferntes Ende der innerste Kasten, der alle Enden enthält, entfällt die gespeicherte Lage des Knotenpunkts in allen Graph-Ansichten (`01-datenschema.md`, Abschnitt 7.6).

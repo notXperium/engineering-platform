@@ -6,10 +6,11 @@ Eine Zeile je Arbeitspaket, eingetragen beim Zusammenführen, ergänzt, wenn sp�
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 Fundament | ein Bau-Agent (Opus 5.6, `high`), ein Prüf-Agent (Fable 5.2, `high`) | 1 | 2 h 02 min (20:59 bis 23:01 UTC; davon Bauen 41 min, Korrekturen 17 und 13 min, Prüfen 20, 13 und 5 min) | 498.738 (nach dem Bau 366.126, nach Runde 1 472.557) | 367.713 (erste Prüfung 234.722, nach der ersten Nachprüfung 333.372) | – | 2 | 6 / 20, davon Architektur 0 (erste Prüfung 5 / 14, Nachprüfung 1 / 6, zweite Nachprüfung 0 / 0) | – | 0 | 0, 0 min | 25,9 s (247 Tests, `9a862ab`), 24,9 s (309 Tests, `05a38b1`) | 28 Läufe mit Proben und drei Bauten der Testversion: Linux 37, Windows 22, macOS 24 min; 1,93 US-Dollar zu Privatpreisen, berechnet 0 |
 | 2 Kern: Modell | ein Bau-Agent (Opus 5.6, `high`), ein Prüf-Agent (Fable 5.2, `high`) | 1 | 1 h 19 min (21.12., 23:04 bis 22.12., 00:23 UTC; davon Bauen 36 min, Korrektur 13 min, Prüfen 14 und 7 min) | 466.695 (nach dem Bau 370.896, nach Runde 1 461.614) | 372.407 (erste Prüfung 283.940) | – | 1 | 3 / 7, davon Architektur 0 (erste Prüfung 3 / 6, Nachprüfung 0 / 1) | – | 0 | 0, 0 min | 36,6 s (531 Tests, `a7f463c`), 32,9 s (579 Tests, `c35ece3`) | 18 Läufe: Linux 25, Windows 11, macOS 9 min; 0,82 US-Dollar zu Privatpreisen, berechnet 0 (Unterschied zum Stand nach AP1) |
+| 3 Kern: Befehle | ein Bau-Agent (Opus 5.6, `xhigh`), ein Prüf-Agent (Fable 5.2, `high`) | 2 (AP3 und AP5) | 2 h 04 min (22.12., 00:26 bis 02:30 UTC; davon Bauen 53 min, Korrektur 27 min, Prüfen 21 und 14 min) | 702.794 (nach dem Bau 604.918) | 361.878 (erste Prüfung 274.003) | – | 1 | 1 / 9, davon Architektur 0 (erste Prüfung 1 / 6, Nachprüfung 0 / 3) | – | 0 | 0, 0 min | 55,0 s (883 Tests, `b8d8d9b`), 55,4 s (913 Tests, `941ab82`), beide mit dem Bau-Agenten von AP5 daneben | mit AP5 zusammen bis 02:33 UTC: 38 Läufe, Linux 59, Windows 41, macOS 71 min; 5,16 US-Dollar zu Privatpreisen, berechnet 0. Getrennt nach Paket nicht gemessen: das Skript rechnet nur den Monat |
 
 ## Änderungen der Besetzung
 
-Noch keine.
+- 22.12., 03:05 UTC: höchstens drei Bau-Agenten zugleich statt vier. Grund: Zeichen 2 (`docs/arbeitsweise/README.md`, Abschnitt 7.1): `pnpm test` dauerte bei der Eingangskontrolle von AP4 128,6 s, der letzte Lauf mit einem Bau-Agenten daneben 52,5 s. Einschränkung: Die beiden Läufe haben verschieden viele Tests (1.210 und 913), und neben dem langsamen Lauf liefen auch ein Prüf-Agent und eine zweite Kontrolle der Leitung.
 
 Hinweis zu den Tokens: Die Sitzung nennt zu jedem Agenten eine Zahl, die bei einer Fortsetzung weiterzählt. Eingetragen ist der letzte Stand; die Zwischenstände stehen in Klammern.
 
@@ -24,3 +25,6 @@ Dauer eines vollen `pnpm test` auf dem Prüfstand, allein und in einer Besetzung
 | 22.12. | `eeb16eb` (579 Tests, Stufen-Zweig) | allein, kein Bau-Agent lief | 32,9 s |
 | 22.12. | `b8d8d9b` (883 Tests, AP3) | ein Bau-Agent (AP5, `xhigh`) arbeitete daneben | 55,0 s |
 | 22.12. | `13a6f91` (832 Tests, AP5) | ein Prüf-Agent (AP3) arbeitete daneben | 60,4 s |
+| 22.12. | `766c753` (913 Tests, Stufen-Zweig) | ein Bau-Agent (AP5, `xhigh`) arbeitete daneben | 52,5 s |
+| 22.12. | `9418383` (2.313 Tests, AP6a) | zwei Bau-Agenten (AP4, AP5) arbeiteten daneben | 68,9 s |
+| 22.12. | `82cf1f0` (1.210 Tests, AP4) | ein Bau-Agent (AP5), ein Prüf-Agent (AP6a) und die Kontrolle der Leitung für AP6a liefen daneben | 128,6 s |

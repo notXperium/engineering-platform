@@ -69,3 +69,14 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 01:45 AP3: `02-befehle.md` nachgetragen (L-18), Korrektur-Auftrag Runde 1, Bau-Agent fortgesetzt
 - 22.12. 02:02 AP5: Prüfbericht da, „nicht bestanden“ (4 „muss“, 5 „sollte“; Prüf-Agent 249.624 Tokens, 21,7 Minuten)
 - 22.12. 02:02 AP5: Stichprobe der Leitung an vier Stellen, Korrektur-Auftrag Runde 1 um die neun Befunde ergänzt, an den Bau-Agenten
+- 22.12. 02:12 AP3: Runde 1 fertig gemeldet (`941ab82`; Bau-Agent bisher 702.794 Tokens, diese Runde 27,3 Minuten); voller Lauf grün
+- 22.12. 02:15 AP3: Eingangskontrolle der Runde 1 bestanden (913 Tests). Prüf-Agent prüft nach
+- 22.12. 02:29 AP3: Nachprüfung der Runde 1 bestanden (Prüf-Agent bisher 361.878 Tokens, diese Runde 14,0 Minuten)
+- 22.12. 02:30 AP3 zusammengeführt (`766c753`); `pnpm check` und `pnpm test` auf dem Stufen-Zweig sauber (913 Tests); GitHub im Dezember: 84 Läufe, 7,91 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 02:34 AP4 und AP6a gestartet (zwei Bau-Agenten, `high`, Basis `8d24360`); AP5 ist weiter in Korrektur: drei Bau-Agenten zugleich. AP3 dem Nutzer fertig gemeldet, mit L-18
+- 22.12. 02:37 AP4: Rückfrage zu einer zweiten Importregel beantwortet (ja, L-19); `04-code-aufbau.md` ergänzt
+- 22.12. 02:40 Pull Requests Nr. 7 (AP4, `regeln`) und Nr. 8 (AP6a) angelegt; Benachrichtigungen über Läufe ausgeschaltet (zu viele Zwischenmeldungen), Abfrage bei Eingangskontrolle und Zusammenführen
+- 22.12. 02:59 AP6a fertig gemeldet (`9418383`; Bau-Agent 353.962 Tokens, 24,6 Minuten)
+- 22.12. 03:01 AP6a: Eingangskontrolle bestanden (2.313 Tests; `pnpm test` 68,9 s mit zwei Bau-Agenten daneben). Etikett `voll`, Prüf-Agent gestartet
+- 22.12. 03:01 AP4 fertig gemeldet (`82cf1f0`; Bau-Agent 400.800 Tokens, 27,2 Minuten)
+- 22.12. 03:05 AP4: Eingangskontrolle bestanden (1.210 Tests; `pnpm test` 128,6 s unter Last). Etikett `voll`, Prüf-Agent gestartet. Besetzung: höchstens drei Bau-Agenten zugleich (Zeichen 2, Testlauf mehr als doppelt so lang)

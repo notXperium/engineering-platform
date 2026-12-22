@@ -89,3 +89,55 @@ Alle Tests liegen in `/home/user/engineering-platform/.claude/worktrees/agent-ae
 - **Speicherbedarf von 200 Undo-Schritten** und **`read-only`:** nicht geprüft; kein Befehl meldet `read-only`.
 - **`core/model` aus AP2** habe ich nur so weit gelesen, wie Stufe 3 darauf beruht.
 - Meine Probedateien lagen nur im Arbeitsverzeichnis und sind gelöscht.
+
+---
+
+# Nachtrag zur Prüfung AP3 Kern: Befehle (Runde 1)
+
+Abgelegt von der leitenden Sitzung am 22.12.2026, im Wortlaut des Prüf-Agenten (derselbe Agent, fortgesetzt). Zu N1 bis N3 hat die Leitung entschieden: bleiben für später vorgemerkt (`docs/STATUS.md`, „Was offen bleibt“); keiner verhindert das Zusammenführen.
+
+Geprüft: `941ab82` im Zweig `ap/v0.1a/03-kern-befehle` (Code zuletzt `a04b1bd`), verglichen mit `b8d8d9b`. Architektur: `02-befehle.md` auf `origin/stufe-v0.1a` bei `4908426`. Modell: Fable 5.2 (`claude-fable-5-2`). Arbeitsverzeichnis `/home/user/engineering-platform/.claude/worktrees/agent-ae14bfaa282705554`, am Ende sauber, nichts committet, nichts hochgeladen.
+
+## 1. Urteil
+
+**Bestanden.** Alle Befunde der ersten Prüfung sind zu oder so entschieden, wie der Auftrag es sagt, und der Lauf auf `941ab82` ist auf Linux, Mac und Windows grün. Die Runde hat nichts aufgerissen: 26 eingebaute Fehler fielen alle auf, und ein Zufallstest mit fremden Änderungen fand weder einen neuen Befund noch eine Ablehnung zu Unrecht.
+
+Selbst ausgeführt: `pnpm check` sauber, `pnpm test` 51 Dateien, 913 Tests, 54,2 s, dazu 24 Selbsttests, Beispielprojekt gültig, 52 Schutzvorrichtungen. Das deckt sich mit dem Bericht.
+
+## 2. Befunde der ersten Prüfung
+
+| Befund | Stand | Wie geprüft |
+| --- | --- | --- |
+| 1 Mac | zu | Lauf 50951401293 auf `941ab82`: `ubuntu-24.04`, `macos-15`, `windows-2025` je Check, Test, Bau, Start und Test der gebauten Anwendung bestanden |
+| 2 Verweis ins Leere bei Undo | zu | Meine drei Proben und fünf weitere werden jetzt abgelehnt (`missing-object`, `missing-object-of-entry`), auch Redo und `applyChanges` vorwärts. Alte Fehler kehren zurück: zehn Befehle an einem beschädigten Projekt, Undo jedes Mal bytegleich, Redo geht. `missing` war im heilen Projekt nie gesetzt |
+| 3 `new Function` | zu | `Function` abgefangen: 0 Aufrufe beim Laden von `core/model`, beim Beschreiben und Prüfen von Objekt-Schemas und aller neun Eingaben des Kerns; ebenso, wenn `core/engine` zuerst geladen wird |
+| 4 `RuleDef`, `evaluateRules`, `boxOf` | zu | Liegen in `model/rules.ts` und `model/boxes.ts`; `core/model` bindet nichts aus `core/engine` ein; `engine/index.ts` gibt sie nicht mehr heraus; `zod` steht weiter nur in `model/values.ts` |
+| 5 Gelöschte Kennung ist frei | offen, so entschieden | Steht in `02-befehle.md`, Abschnitt 4. Folge daraus: neuer Befund N2 |
+| 6 Schritt bleibt auf dem Stapel | zu | Test `keeps a step that cannot be undone on top, until it can` ist da; `model-state.test.ts` nur ergänzt |
+| 7 Rohdaten | zu | `node packages/testing/src/measure-commands.ts` läuft und gibt alle Läufe aus; der Bericht nennt die übrigen Zahlen als von Hand ermittelt |
+| `project.setModules` | zu | Unbekanntes Modul und Ausblenden eines nicht ausblendbaren werden abgelehnt, auch `kernel`, ein Fachmodul und Namen wie `__proto__`. Was in der Liste steht, bleibt. Kein Umweg gefunden: `batch` (auch „erst leeren, dann wieder eintragen“), `project.update` und das Verschieben zwischen den Listen werden abgelehnt. Undo bringt ein entferntes unbekanntes Modul zurück; das ist richtig |
+
+**Zu den sieben Fragen im Einzelnen**
+
+- **`missing`:** richtig gefüllt, aus dem Stand vorher und nachher. Der Zufallstest lief über 12 Startwerte, je zur Hälfte am heilen und am beschädigten Projekt: rund 24.000 Befehle des Nutzers, 12.000 fremde, 8.700 Undo, 1.180 Redo, 124 Ablehnungen wegen eines Verweises. Jede Ablehnung betraf ein Objekt, das es beim Befehl gab und jetzt nicht mehr gibt. Undo direkt nach einem Befehl war immer bytegleich.
+- **Geänderte Tests:** Die Gründe im Bericht stimmen. Nur eine Erwartung ist ersetzt, in `project-commands.test.ts`: `wrong-form` wird `unknown-module`, und der Test prüft jetzt zusätzlich Pfad und Angaben des Textes. `rules.test.ts` ist umgezogen und baut sein Projekt selbst, die Erwartungen sind dieselben. In `engine.test.ts`, `module-command.test.ts` und `command-properties.test.ts` kam nur `modules` dazu. `apply-changes.test.ts` und `model-state.test.ts` haben keine Zeile verloren. Nichts ist schwächer geworden.
+- **Gegenproben:** 13 aus der ersten Prüfung an `apply-changes.ts`, `result-check.ts`, `change-set.ts` und `transaction.ts` wiederholt, dazu 13 neue: Befund 2 wieder geöffnet; alter Fehler darf nicht zurück; Lagen nicht als Verweis gezählt; `missing` nur von einer Seite, nicht für Verknüpfungen, ohne Schlüssel, ohne Listen; die drei Regeln von `setModules`; `jitless` entfernt; `boxOf` mit dem äußersten Kasten; `evaluateRules` unsortiert. Alle 26 fielen in benannten Tests auf.
+- **Dateien:** Die eigenen Commits des Bau-Agenten ändern nur `core/engine`, die erlaubten neuen Dateien in `core/model`, dort `index.ts` und `values.ts`, das Messskript und den Bericht.
+
+## 3. Neue Befunde
+
+| Nr. | Stufe | Ort | Befund | Beleg |
+| --- | --- | --- | --- | --- |
+| N1 | sollte | `/home/user/engineering-platform/.claude/worktrees/agent-ae14bfaa282705554/packages/core/src/engine/commands/project-commands.ts:49-50` | `enabled` nimmt jedes bekannte Modul an, auch `kernel` oder ein Kernmodul; dasselbe Modul darf zugleich in `hidden` und `enabled` stehen. `01-datenschema.md` nennt `enabled` „aktivierte Fachmodule“. `KnownModule` kennt die Art eines Moduls nicht. Der Auftrag verlangte das nicht; zu entscheiden, bevor es Fachmodule gibt (v0.5) | Probe: `{ enabled: ['kernel'] }`, `{ enabled: ['requirements'] }` und `{ enabled: ['planning'], hidden: ['planning'] }` werden angenommen |
+| N2 | sollte | `…/packages/core/src/engine/result-check.ts:104-111` | Folge des offenen Befunds 5: Trägt inzwischen ein Objekt anderer Art die Kennung eines gelöschten, gilt der zurückkehrende Verweis als alter Fehler, weil es „ein Objekt gibt“. Undo gelingt mit neuem Befund `problem`. Mit v0.1c zusammen mit Befund 5 ansehen | Probe: `scope` einer Ansicht von Element E auf ein anderes gesetzt; fremd E gelöscht und eine Notiz mit der Kennung von E angelegt; Undo gelingt, Lesen meldet `finding.faulty-field` (`props.scope`) |
+| N3 | sollte | `…/packages/core/src/engine/change-set.ts:93-106`, `:115` | Für AP12: Der langsame Fall ist bei mir langsamer als in Runde 0, und `missingFrom` durchläuft je Änderung alle Lagen einer Ansicht zweimal. Sauber trennen kann ich das nicht, weil die Last verschieden war. Daneben: `missing` nennt dieselbe Kennung mehrfach (im Probelauf viermal); das stört nichts | Messskript des Zweigs, 3.398 Lagen, Median, Last 1,8: `view.setNodes` 13,8 ms, `link.delete` 13,7, `object.delete` 25,2, Undo davon 19,3. Runde 0 mit meinem Skript, Last 0,9: 10,6 / 10,2 / 19,7 / 15,6. Mit 500 Lagen 1,5 / 0,0 / 3,6 / 0,4, also wie zuvor |
+
+Keiner davon verhindert das Zusammenführen.
+
+## 4. Nicht geprüft
+
+- Die 18 Gegenproben des Bau-Agenten habe ich nicht wiederholt, sondern eigene gemacht.
+- `z` im Fenster der gebauten Anwendung: nicht ausprobiert, nur in Node mit abgefangenem `Function`. Bindet jemand `zod` an `core/model` vorbei ein, gilt die Einstellung für ihn erst nach dem Laden von `core/model`; das verbietet `pnpm check`.
+- `applyChanges` mit einem Änderungssatz, dessen `missing` jemand von Hand setzt: nicht geprüft. Der Dienst reicht nur Änderungssätze des Kerns weiter.
+- Die Dokumente der Leitung, die mit dem Zusammenführen in den Zweig kamen, habe ich nur gelesen, wo ich gegen sie prüfe (`02-befehle.md`, Abschnitte 2, 4, 5, 6, 7; `03-module.md`, Abschnitt 5).
+- Meine Probedateien lagen nur im Arbeitsverzeichnis und sind gelöscht.

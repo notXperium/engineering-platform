@@ -1,12 +1,10 @@
 # Auftrag AP4 Kern-Seiten der Module
 
-**Entwurf der leitenden Sitzung vom 22.12.2026.** Er gilt erst, wenn AP3 zusammengeführt ist und Abschnitt 5 und die Basis ausgefüllt sind. Bis dahin startet kein Agent damit.
-
 | | |
 | --- | --- |
 | Stufe | v0.1a |
 | Zweig, den du anlegst | `ap/v0.1a/04-module` |
-| Basis | Zweig `stufe-v0.1a`, mit dem zusammengeführten AP3. Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
+| Basis | Zweig `stufe-v0.1a`, mit dem zusammengeführten AP3 (`766c753`). Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1a/ap04-bericht.md` in deinem Zweig |
 | Runde | 0 (erster Auftrag) |
@@ -65,7 +63,29 @@ Brauchst du etwas in `core`, das fehlt: nicht selbst ergänzen, sondern melden.
 
 ## 5. Was schon da ist
 
-Wird nach dem Zusammenführen von AP3 aus dessen Bericht ergänzt: wie ein Modul Befehle und Regeln anmeldet, die Form eines Befehls im Code, die Testhilfen.
+Aus AP3 (Bericht `docs/plan/v0.1a/ap03-bericht.md`, Abschnitte 4 und 9; dort stehen die genauen Formen):
+
+| Paket und Einstieg | Was es bietet |
+| --- | --- |
+| `@platform/core/engine` | `createEngine({ commands, clock, ids, modules })` führt Befehle aus (`execute`, `preview`); `ModelState`, `createModelState`, `undo`, `redo`; `applyChanges`; `ChangeSet`, `Change`; `CommandError` und die Kennungen aller Ablehnungen (`ConstraintCode`, `ConflictCode`, `InputCode`). Für Module: `defineCommand(def)`, `CommandDef`, `Transaction`, `idInput`, `propsInput`, `refuse`, `issue`, `createObject`, `createLink`, `deleteObjects`, `deleteLinks`, `requireObject`, `requireLink`, `changeLinks`; `kernelCommands` (die neun allgemeinen Befehle; `batch` ist immer dabei und wird nicht angemeldet) |
+| `@platform/core/model` | wie nach AP2, dazu `z` (der Baustein zum Beschreiben und Prüfen von Eingaben; `zod` nie selbst einbinden), `RuleDef`, `evaluateRules(graph, rules)`, `boxOf(graph, id)` |
+| `@platform/testing` | wie nach AP2: feste Uhr, feste Kennungen, Probeprojekte, `referenceSchema`, `referenceContributions`. AP5 (Speicher) ist noch nicht zusammengeführt; du brauchst es nicht |
+
+Für dich besonders (aus dem Bericht von AP3, Abschnitt 9, Teil AP4):
+
+- Vorlage für einen Befehl eines Moduls: `packages/core/src/engine/module-command.test.ts`.
+- Überall, wo in einer Eingabe eine Kennung steht, `idInput` nehmen. Dann funktionieren Platzhalter im `batch` von selbst, auch in Listen und als Name eines Feldes.
+- Das Modul `kernel` meldet `kernelCommands` und `note.create` an.
+- Anlegen mit `createObject` und `createLink` (sie vergeben Kennung, Kürzel, ersten Status und Zeitpunkt), Löschen mit `deleteObjects` (entfernt Verknüpfungen, Lagen und Verweise). Die Rückfragen zu Unterelementen und zum Wurzelelement stellt dein Befehl selbst.
+- `element.move`: die Änderung an `contains` in `changeLinks(tx, [link], () => …)` ausführen, erst danach die neue Lage setzen.
+- `tx.graph` ist eine Momentaufnahme; nach dem Schreiben neu holen.
+- Regeln als `{ id, evaluate(graph) }`. `evaluateRules` wertet nur aus, was man ihm gibt; auch die Befunde aus AP2 (`faultyFieldFindings` und die übrigen) müssen als Regeln von `kernel` hinein.
+- Beim Aufbau des Beispielprojekts die Lagen zuletzt setzen, nach allen `contains` und `connects`.
+- `Record<ConstraintCode, …>`, ebenso `ConflictCode` und `InputCode`, machen aus der Liste der Fehlertexte einen Test, der beim Übersetzen scheitert, wenn einer fehlt.
+- `createEngine` verlangt die Liste der Module (`id`, `hideable`); `project.setModules` lehnt unbekannte Module und das Ausblenden nicht ausblendbarer ab. Die Liste kommt aus deiner Datei in `packages/host/src/`.
+- Der Kern kürzt keine Leerzeichen: Ein Titel mit Leerzeichen am Rand wird abgelehnt.
+
+Aus AP1 und AP2 gilt weiter: `pnpm check`, `pnpm test`, `pnpm format` (`CLAUDE.md`, Abschnitt 5); Importe innerhalb eines Pakets mit Endung (`./x.ts`), zwischen Paketen nur über Namen und `exports`; Quelldateien enden auf `.ts` oder `.tsx`; keine Default-Exporte; kein Test wird übersprungen; fast-check 5 mit `import * as fc from 'fast-check'` und immer `await fc.assert(…)`. Die Leitung legt den Pull Request an, sobald dein Zweig das erste Mal hochgeladen ist, und setzt das Etikett `regeln`; Ergebnisse der Läufe liest du selbst, nur lesend, über `gh api`.
 
 ## 6. Abnahmepunkte
 
