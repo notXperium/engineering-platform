@@ -451,7 +451,7 @@ Eigene Objekttypen, Statuslisten und Textfelder kommen erst mit dem Schema-Edito
 | Datei | Inhalt | Ab |
 | --- | --- | --- |
 | `ui.json` | Geöffnete Reiter, Breiten der Leisten, Ausschnitt und Zoom je Ansicht, zuletzt gewähltes Objekt | v0.1a |
-| `lock` | Sperre, damit nicht zwei Fenster dasselbe Projekt gleichzeitig beschreiben | v0.1a |
+| `lock` | Sperre, damit nicht zwei Fenster dasselbe Projekt gleichzeitig beschreiben. Inhalt (festgelegt mit AP5, 22.12.2026): `{"process":…,"started":…,"number":…}`, unter Linux dazu `"boot"`, die Kennung des Hochfahrens; `started` zählt dort ab dem Hochfahren, sonst ab 1970, in Millisekunden. Die Sperre gilt nur dann wegen des Hochfahrens als verwaist, wenn beide Seiten eines nennen und es verschieden ist | v0.1a |
 | `state.json` | Wann das Projekt auf diesem Rechner zuletzt geöffnet wurde: `{"lastOpened":"2026-12-21T20:15:00Z"}`. Der Speicher schreibt die Datei beim Öffnen; die Liste der Projekte liest sie (`02-befehle.md`, Abschnitt 8, `projects.list`) | v0.1a |
 | `files-index.json` | Größe, Änderungszeit und Hash je Arbeitsdatei für den schnellen Abgleich beim Start | v0.1b |
 | `device.json` | Einstellungen dieses Rechners, etwa „Alles auf diesem Rechner bereithalten“ | v0.1c |

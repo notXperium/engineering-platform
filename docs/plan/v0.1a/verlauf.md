@@ -110,3 +110,5 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 04:36 Stufen-Zweig mit AP6a geprüft (2.915 Tests, sauber); Messwerte und `ap06a-leitung.md`; Verbrauch bei GitHub: 130 Läufe, 13,16 US-Dollar zu Privatpreisen, berechnet 0
 - 22.12. 04:38 AP7a: zwei Rückfragen entschieden: Aufruf `session.save` für „Try again“ (L-24, baut AP6b); Kürzel mit Buchstaben nach der Aufschrift der Taste (L-25)
 - 22.12. 04:41 Entwurf `ap06b-auftrag.md`; Architektur: Regel für beiseitegelegte Zeilen (L-26), Diagnosedatei ohne Pfad und `fflate` (L-27)
+- 22.12. 04:43 AP5: Stufen-Zweig mit AP6a geholt, voller Lauf grün (`263139b`; Bau-Agent insgesamt 844.072 Tokens)
+- 22.12. 04:47 AP5: Eingangskontrolle bestanden (3.266 Tests; 185,6 s unter Last); der Commit nach der Nachprüfung eigens geprüft, bestanden; Architektur zum Speicher nachgetragen
