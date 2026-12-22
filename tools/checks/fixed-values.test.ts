@@ -7,6 +7,18 @@ import { describe, expect, it } from 'vitest';
 // ist", rule 1): no color, font, length, duration, layer or opacity is written
 // into the style sheets and components of the user interface. Where a color can
 // stand, the search knows what is allowed, not what is forbidden.
+//
+// In code it looks at what goes to an element as a style: "style" and everything
+// that is called like it, CSSProperties, changes of "element.style", keyframes,
+// and the measures, colors and fonts written as attributes. Elsewhere only a text
+// that is a color or a measure as a whole is found.
+//
+// It reads the code without running it. What it cannot see:
+// - a value that comes out of another file, or out of a function of this file as
+//   a number or a text (`width: wide()`); a style object from one is seen;
+// - what a variable is set to after its declaration;
+// - a number that is a factor, since that is a calculation: `count * 24`;
+// - numbers that a library takes as options, such as `fitView({ duration: 200 })`.
 
 const root = path.resolve(import.meta.dirname, '../..');
 const places = [
@@ -29,51 +41,61 @@ const exceptions: readonly {
     value: 'max-width: 44ch',
     why: 'docs/design.md, 8.21: "höchstens 44 Zeichen breit"; so it stands in the pattern',
   },
-  {
-    file: 'packages/ui/src/styles/base.css',
-    value: '--motion-duration-normal: 0s',
-    why: 'docs/design.md, 16: with less motion the durations become 0',
-  },
-  {
-    file: 'packages/ui/src/styles/base.css',
-    value: '--motion-duration-slow: 0s',
-    why: 'docs/design.md, 16: with less motion the durations become 0',
-  },
-  {
-    file: 'packages/ui/src/components/waiting.tsx',
-    value: 'width: `${String((100 * value) / max)}%`',
-    why: 'the share that is done, calculated',
-  },
 ];
 
 // ------------------------------------------------------------- what is allowed
 
 /** Properties whose value can hold a color, also inside of a gradient or a shadow. */
-const canHoldColor =
-  /^--|color|background|border|outline|fill|stroke|shadow|decoration|filter|mask|image|rule|emphasis|caret|list-style/;
+const holdsColor = new RegExp(
+  '^(?:' +
+    [
+      '(?:.*-)?color',
+      'background(?:-image)?',
+      'border(?:-(?:top|right|bottom|left|block|inline)(?:-(?:start|end))?)?',
+      'outline|fill|stroke|column-rule',
+      'text-(?:decoration|emphasis|shadow)|box-shadow',
+      '(?:backdrop-)?filter',
+      '(?:mask|border-image|mask-border)(?:-image|-source)?',
+    ].join('|') +
+    ')$',
+);
+const wordSet = (words: string): ReadonlySet<string> => new Set(words.trim().split(/\s+/));
 /** All words that may stand in one of them. A color is none of them. */
-const wordsBesideColor = new Set(
-  (
-    'none solid dashed dotted double hidden collapse separate transparent currentcolor inherit ' +
-    'initial unset revert inset auto center top bottom left right contain cover repeat no-repeat ' +
-    'repeat-x repeat-y fixed local scroll border-box padding-box content-box text underline ' +
-    'overline line-through wavy from-font evenodd nonzero round butt square miter bevel to at ' +
-    'circle ellipse closest-side farthest-corner var calc min max clamp url linear-gradient ' +
-    'radial-gradient conic-gradient repeating-linear-gradient drop-shadow blur'
-  ).split(' '),
-);
+const wordsBesideColor = wordSet(`
+  none solid dashed dotted double groove ridge outset hidden collapse separate transparent
+  currentcolor inherit initial unset revert inset auto center top bottom left right contain cover
+  repeat no-repeat repeat-x repeat-y space fixed local scroll border-box padding-box content-box
+  text underline overline line-through wavy from-font evenodd nonzero round butt square miter bevel
+  to at circle ellipse closest-side farthest-corner var calc min max clamp url linear-gradient
+  radial-gradient conic-gradient repeating-linear-gradient drop-shadow blur alpha luminance`);
 /** Colors of the system: only while it has taken over all colors (docs/design.md, 3.5). */
-const systemColors = new Set(
-  'canvas canvastext linktext graytext highlight highlighttext buttontext buttonface buttonborder field fieldtext'.split(
-    ' ',
-  ),
-);
+const systemColors = wordSet(`
+  canvas canvastext linktext graytext highlight highlighttext buttontext buttonface buttonborder
+  field fieldtext`);
+/** Every color that has a name (CSS Color 4, 6.1), for places where any other word may stand. */
+const namedColors = wordSet(`
+  aliceblue antiquewhite aqua aquamarine azure beige bisque black blanchedalmond blue blueviolet
+  brown burlywood cadetblue chartreuse chocolate coral cornflowerblue cornsilk crimson cyan darkblue
+  darkcyan darkgoldenrod darkgray darkgreen darkgrey darkkhaki darkmagenta darkolivegreen darkorange
+  darkorchid darkred darksalmon darkseagreen darkslateblue darkslategray darkslategrey darkturquoise
+  darkviolet deeppink deepskyblue dimgray dimgrey dodgerblue firebrick floralwhite forestgreen
+  fuchsia gainsboro ghostwhite gold goldenrod gray green greenyellow grey honeydew hotpink indianred
+  indigo ivory khaki lavender lavenderblush lawngreen lemonchiffon lightblue lightcoral lightcyan
+  lightgoldenrodyellow lightgray lightgreen lightgrey lightpink lightsalmon lightseagreen
+  lightskyblue lightslategray lightslategrey lightsteelblue lightyellow lime limegreen linen magenta
+  maroon mediumaquamarine mediumblue mediumorchid mediumpurple mediumseagreen mediumslateblue
+  mediumspringgreen mediumturquoise mediumvioletred midnightblue mintcream mistyrose moccasin
+  navajowhite navy oldlace olive olivedrab orange orangered orchid palegoldenrod palegreen
+  paleturquoise palevioletred papayawhip peachpuff peru pink plum powderblue purple rebeccapurple
+  red rosybrown royalblue saddlebrown salmon sandybrown seagreen seashell sienna silver skyblue
+  slateblue slategray slategrey snow springgreen steelblue tan teal thistle tomato turquoise violet
+  wheat white whitesmoke yellow yellowgreen`);
 
 const lengthUnits =
   'px|pt|pc|cm|mm|q|in|r?em|r?ex|r?ch|r?cap|r?ic|r?lh|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max)';
-/** A share (50%, 1fr) and an angle (1turn) are no measure of the design. */
+/** Not 0. A share (50%, 1fr) and an angle (1turn) are no measure of the design. */
 const measure = new RegExp(
-  String.raw`(?<![\w.#-])[+-]?(?:\d+\.?\d*|\.\d+)(?:${lengthUnits}|m?s)\b`,
+  String.raw`(?<![\w.#-])[+-]?(?=[\d.]*[1-9])(?:\d+\.?\d*|\.\d+)(?:${lengthUnits}|m?s)\b`,
   'i',
 );
 const colorText =
@@ -83,27 +105,47 @@ const withoutVariables = (value: string): string => {
   const next = value.replaceAll(/var\(\s*--[\w-]+\s*\)/g, ' ');
   return next === value ? value : withoutVariables(next);
 };
+const wordsOf = (value: string): readonly string[] =>
+  value.toLowerCase().match(/(?<![\w.#-])-?[a-z][\w-]*/g) ?? [];
 
 /** Whether this value of this property (as in a style sheet) is written by hand. */
-function isFixed(property: string, value: string, moreWords = new Set<string>()): boolean {
-  if (colorText.test(value) || measure.test(value)) return true;
-  const plain = withoutVariables(value)
-    .replaceAll(/'[^']*'|"[^"]*"|url\([^)]*\)/g, ' ')
-    .trim();
+function isFixed(
+  property: string,
+  value: string,
+  moreWords: ReadonlySet<string> = new Set(),
+): boolean {
   if (/^(font|font-size|font-family|font-weight|line-height|letter-spacing)$/.test(property)) {
-    return !/^(inherit)?$/.test(plain);
+    return !/^(inherit|0)?$/.test(withoutVariables(value).trim());
   }
-  if (property === 'z-index') return /\d/.test(plain);
-  if (property === 'opacity') return !/^[01]?$/.test(plain);
+  const unquoted = value.replaceAll(/'[^']*'|"[^"]*"|url\([^)]*\)/g, ' ');
+  if (colorText.test(unquoted) || measure.test(unquoted)) return true;
+  const plain = withoutVariables(unquoted).trim();
+  if (property === 'z-index') return /[1-9]/.test(plain);
+  if (/(^|-)opacity$/.test(property)) return !/^[01]?$/.test(plain);
+  if (/-width$/.test(property) && /\b(?:thin|medium|thick)\b/.test(plain)) return true;
   if (
     /^(transition|animation)/.test(property) &&
     /\bease\b|\bcubic-bezier\(|\bsteps\(/.test(plain)
   ) {
     return true;
   }
-  if (!canHoldColor.test(property)) return false;
-  const words = plain.toLowerCase().match(/(?<![\w.-])-?[a-z][\w-]*/g) ?? [];
-  return words.some((word) => !wordsBesideColor.has(word) && !moreWords.has(word));
+  return wordsOf(plain).some((word) =>
+    holdsColor.test(property)
+      ? !wordsBesideColor.has(word) && !moreWords.has(word)
+      : namedColors.has(word),
+  );
+}
+
+/** Words of a text that is a value, such as "1px solid", and not a sentence. */
+const wordsOfValues = wordSet(`
+  all opacity transform width height left top background-color border-color box-shadow linear ease
+  ease-in ease-out ease-in-out sans-serif serif monospace bold normal italic rgb rgba hsl hsla hwb
+  lab lch oklab oklch color color-mix light-dark in srgb from`);
+function isFixedText(text: string): boolean {
+  if (!colorText.test(text) && !measure.test(text)) return false;
+  return wordsOf(withoutVariables(text)).every(
+    (word) => wordsBesideColor.has(word) || wordsOfValues.has(word) || namedColors.has(word),
+  );
 }
 
 // ---------------------------------------------------------------- style sheets
@@ -120,7 +162,7 @@ function inStyleSheet(text: string): string[] {
   return [...conditions, ...inDeclarations(outside), ...inDeclarations(inside, systemColors)];
 }
 
-function inDeclarations(css: string, moreWords?: Set<string>): string[] {
+function inDeclarations(css: string, moreWords?: ReadonlySet<string>): string[] {
   return [...css.matchAll(/(?<=[{;]\s*)([\w-]+)\s*:\s*([^;{}]+)(?=[;}])/g)].flatMap(
     ([, name = '', value = '']) =>
       isFixed(name, value, moreWords) ? [`${name}: ${value.trim()}`] : [],
@@ -145,102 +187,273 @@ function splitForcedColors(css: string): { readonly inside: string; readonly out
 
 // ------------------------------------------------------------------ components
 
-/** Properties of a style, as React writes them, whose number is a measure. */
-const styleNumbers =
-  /^(?:(?:min|max)?(?:width|height)|(?:inline|block)Size|top|right|bottom|left|inset\w*|padding\w*|margin\w*|gap|rowGap|columnGap|border\w*|outline\w*|fontSize|fontWeight|lineHeight|letterSpacing|zIndex|opacity|strokeWidth|\w*Duration|\w*Delay|flexBasis|textIndent|translate|(?:row|column)Rule\w*)$/i;
+/** Numbers without a unit that are no value of the design. All others are lengths, times or layers. */
+const plainNumbers =
+  /^(?:--.*|flex(?:Grow|Shrink)?|order|grid\w*|column(?:s|Count)|orphans|widows|tabSize|zoom|scale|rotate|aspectRatio|animationIterationCount|\w*[lL]ineClamp|stroke(?:Dash\w*|Miterlimit)|offset|iterations|iterationStart)$/;
 /** Measures of a drawing, written as attributes. */
 const drawnNumbers =
   /^(?:width|height|x|y|x1|x2|y1|y2|r|rx|ry|cx|cy|dx|dy|strokeWidth|fontSize|opacity)$/;
+const drawnTexts = /^(?:fill|stroke|stopColor|floodColor|bgcolor|fontFamily|fontWeight)$/i;
+const isStyleName = (name: string): boolean => /styles?$/i.test(name);
+const isStyleType = (type: ts.TypeNode | undefined): boolean =>
+  type !== undefined && /\bCSSProperties\b/.test(type.getText());
 const inStyleSheetForm = (name: string): string =>
   name.startsWith('--') ? name : name.replaceAll(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
+
+type Constant = number | string;
+
+/** The expression without brackets and without what is said about its type. */
+function bare(node: ts.Node): ts.Node {
+  return ts.isParenthesizedExpression(node) ||
+    ts.isAsExpression(node) ||
+    ts.isSatisfiesExpression(node) ||
+    ts.isNonNullExpression(node)
+    ? bare(node.expression)
+    : node;
+}
+
+/** What the nearest variable of this name was declared with. A parameter, for example, hides it. */
+function declared(use: ts.Identifier): ts.Node | undefined {
+  const names = (name: ts.BindingName): boolean =>
+    ts.isIdentifier(name)
+      ? name.text === use.text
+      : name.elements.some((one) => ts.isBindingElement(one) && names(one.name));
+  for (let scope = use.parent; ; scope = scope.parent) {
+    if (ts.isFunctionLike(scope) && scope.parameters.some(({ name }) => names(name))) {
+      return undefined;
+    }
+    if (ts.isBlock(scope) || ts.isSourceFile(scope)) {
+      for (const statement of scope.statements) {
+        if (ts.isFunctionDeclaration(statement) && statement.name?.text === use.text) {
+          return statement;
+        }
+        if (!ts.isVariableStatement(statement)) continue;
+        const found = statement.declarationList.declarations.find(({ name }) => names(name));
+        if (found) return ts.isIdentifier(found.name) ? found.initializer : undefined;
+      }
+    }
+    if (ts.isSourceFile(scope)) return undefined;
+  }
+}
+
+/** The expression behind the name of a variable or behind a part of an object, in this file. */
+function behind(node: ts.Node): ts.Node | undefined {
+  if (ts.isIdentifier(node)) return declared(node);
+  if (!ts.isPropertyAccessExpression(node)) return undefined;
+  const whole = behind(node.expression);
+  const object = whole && bare(whole);
+  if (!object || !ts.isObjectLiteralExpression(object)) return undefined;
+  return object.properties
+    .filter(ts.isPropertyAssignment)
+    .find(({ name }) => nameOf(name) === node.name.text)?.initializer;
+}
+
+const nameOf = (name: ts.PropertyName | ts.JsxAttributeName): string =>
+  ts.isComputedPropertyName(name)
+    ? String(constant(name.expression) ?? '')
+    : ts.isStringLiteralLike(name)
+      ? name.text
+      : name.getText();
+
+/** What the expression is, if it is the same each time. */
+function constant(expression: ts.Node, depth = 0): Constant | undefined {
+  const node = bare(expression);
+  // A variable can be declared with itself: "const a = a".
+  if (depth > 20) return undefined;
+  if (ts.isNumericLiteral(node)) return Number(node.text);
+  if (ts.isStringLiteralLike(node)) return node.text;
+  if (ts.isPrefixUnaryExpression(node)) {
+    const value = constant(node.operand, depth + 1);
+    if (typeof value !== 'number') return undefined;
+    if (node.operator === ts.SyntaxKind.MinusToken) return -value;
+    return node.operator === ts.SyntaxKind.PlusToken ? value : undefined;
+  }
+  if (ts.isTemplateExpression(node)) {
+    const parts = node.templateSpans.map(({ expression: part, literal }) => {
+      const value = constant(part, depth + 1);
+      return value === undefined ? undefined : `${String(value)}${literal.text}`;
+    });
+    return parts.includes(undefined) ? undefined : node.head.text + parts.join('');
+  }
+  if (ts.isBinaryExpression(node)) {
+    const left = constant(node.left, depth + 1);
+    const right = constant(node.right, depth + 1);
+    if (left === undefined || right === undefined) return undefined;
+    const operator = node.operatorToken.kind;
+    if (typeof left === 'string' || typeof right === 'string') {
+      return operator === ts.SyntaxKind.PlusToken ? `${String(left)}${String(right)}` : undefined;
+    }
+    if (operator === ts.SyntaxKind.PlusToken) return left + right;
+    if (operator === ts.SyntaxKind.MinusToken) return left - right;
+    if (operator === ts.SyntaxKind.AsteriskToken) return left * right;
+    return operator === ts.SyntaxKind.SlashToken ? left / right : undefined;
+  }
+  const source = behind(node);
+  return source && constant(source, depth + 1);
+}
+
+const comparisons: ReadonlySet<ts.SyntaxKind> = new Set([
+  ts.SyntaxKind.LessThanToken,
+  ts.SyntaxKind.LessThanEqualsToken,
+  ts.SyntaxKind.GreaterThanToken,
+  ts.SyntaxKind.GreaterThanEqualsToken,
+  ts.SyntaxKind.EqualsEqualsEqualsToken,
+  ts.SyntaxKind.ExclamationEqualsEqualsToken,
+]);
+
+/** The numbers and texts that the value of this expression is, or is a sum of. */
+function constants(expression: ts.Node, depth = 0): readonly Constant[] {
+  const node = bare(expression);
+  if (depth > 20) return [];
+  const value = constant(node);
+  if (value !== undefined) return [value];
+  const inside = (...nodes: readonly ts.Node[]) => nodes.flatMap((one) => constants(one, depth));
+  if (ts.isConditionalExpression(node)) return inside(node.whenTrue, node.whenFalse);
+  if (ts.isBinaryExpression(node)) {
+    const operator = node.operatorToken.kind;
+    if (comparisons.has(operator)) return [];
+    const isScaled =
+      operator === ts.SyntaxKind.AsteriskToken || operator === ts.SyntaxKind.SlashToken;
+    const sides = [node.left, node.right];
+    // A factor alone is no length: "width / 2".
+    return inside(...(isScaled ? sides.filter((side) => constant(side) === undefined) : sides));
+  }
+  // tokens['space.4'] is a name, not a value.
+  if (ts.isElementAccessExpression(node)) return [];
+  if (ts.isCallExpression(node)) {
+    const callee = bare(node.expression);
+    const isCalculation = callee.getText().startsWith('Math.');
+    // In "items.at(-1)" the number is no value; and a variable can come out of any function.
+    if (ts.isPropertyAccessExpression(callee) && !isCalculation) return inside(callee.expression);
+    return depth > 0 && !isCalculation ? [] : inside(...node.arguments);
+  }
+  if (ts.isIdentifier(node) || ts.isPropertyAccessExpression(node)) {
+    const source = behind(node);
+    return source && !ts.isFunctionLike(bare(source)) ? constants(source, depth + 1) : [];
+  }
+  if (ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node)) return [node.text];
+  return inside(...node.getChildren());
+}
+
+function isFixedStyle(name: string, value: ts.Node, moreWords?: ReadonlySet<string>): boolean {
+  const property = inStyleSheetForm(name);
+  return constants(value).some((one) => {
+    if (typeof one === 'string') return isFixed(property, one, moreWords);
+    if (one === 0 || plainNumbers.test(name)) return false;
+    return !(/opacity$/i.test(name) && one === 1);
+  });
+}
 
 function inCode(file: string, text: string): string[] {
   const kind = file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS;
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true, kind);
-  const found: string[] = [];
-  const numbers = new Map<string, number>();
+  /** Each place once, although a style can be reached on several ways. */
+  const found = new Set<ts.Node>();
+  const seen = new Set<ts.Node>();
 
-  const nameOf = (name: ts.Node): string =>
-    ts.isStringLiteral(name) ? name.text : name.getText(source);
-
-  /** Every number and every text below this expression, constants of the file included. */
-  const literals = (node: ts.Node): (number | string)[] => {
-    if (ts.isNumericLiteral(node)) return [Number(node.text)];
-    if (ts.isStringLiteralLike(node)) return [node.text];
-    if (ts.isTemplateHead(node) || ts.isTemplateMiddleOrTemplateTail(node)) return [node.text];
-    if (ts.isIdentifier(node)) return numbers.has(node.text) ? [numbers.get(node.text) ?? 0] : [];
-    // tokens['space.4'] is a name, not a value.
-    if (ts.isElementAccessExpression(node)) return [];
-    return node.getChildren(source).flatMap(literals);
+  /** Looks through everything that this expression can be as a style. */
+  const inStyle = (expression: ts.Node): void => {
+    const node = bare(expression);
+    if (seen.has(node)) return;
+    seen.add(node);
+    if (ts.isObjectLiteralExpression(node)) {
+      for (const property of node.properties) {
+        if (ts.isSpreadAssignment(property)) inStyle(property.expression);
+        else if (ts.isShorthandPropertyAssignment(property)) {
+          if (isFixedStyle(property.name.text, property.name)) found.add(property);
+        } else if (ts.isPropertyAssignment(property)) {
+          // Several styles in one object, or a state of one.
+          if (ts.isObjectLiteralExpression(bare(property.initializer))) {
+            inStyle(property.initializer);
+          } else if (isFixedStyle(nameOf(property.name), property.initializer)) {
+            found.add(property);
+          }
+        }
+      }
+      return;
+    }
+    const other = behind(node);
+    if (other) inStyle(other);
+    else if (!ts.isPropertyAccessExpression(node)) ts.forEachChild(node, inStyle);
   };
-  const isFixedStyle = (name: string, value: ts.Node, takesNumber: RegExp): boolean =>
-    literals(value).some((literal) =>
-      typeof literal === 'number'
-        ? takesNumber.test(name) && literal !== 0 && !(name === 'opacity' && literal === 1)
-        : isFixed(inStyleSheetForm(name), literal),
-    );
+
+  /** A whole style as one text: "color: red; margin: 0". */
+  const isFixedStyleText = (value: ts.Node): boolean => {
+    const whole = bare(value);
+    const styleText = ts.isTemplateExpression(whole)
+      ? whole.head.text + whole.templateSpans.map(({ literal }) => ` ${literal.text}`).join('')
+      : String(constant(whole) ?? '');
+    return inDeclarations(`{${styleText};}`).length > 0;
+  };
 
   const visit = (node: ts.Node): void => {
-    const complain = () => found.push(node.getText(source));
-    if (ts.isPropertyAssignment(node)) {
+    if (ts.isJsxAttribute(node) && node.initializer) {
       const name = nameOf(node.name);
-      const isStyle = styleNumbers.test(name) || canHoldColor.test(inStyleSheetForm(name));
-      if (isStyle && isFixedStyle(name, node.initializer, styleNumbers)) {
-        complain();
-        return;
-      }
-    } else if (ts.isJsxAttribute(node) && node.initializer) {
-      const name = nameOf(node.name);
+      const { initializer } = node;
+      const value =
+        ts.isJsxExpression(initializer) && initializer.expression
+          ? initializer.expression
+          : initializer;
       const isDrawn = drawnNumbers.test(name);
-      const isColor = /^(?:color|fill|stroke|stopColor|floodColor|bgcolor)$/i.test(name);
-      const asNumber =
-        isDrawn && ts.isStringLiteral(node.initializer) && +node.initializer.text !== 0;
-      if (
-        asNumber ||
-        ((isDrawn || isColor) && isFixedStyle(name, node.initializer, drawnNumbers))
-      ) {
-        complain();
-        return;
+      const asNumber = isDrawn && Number(constant(value)) !== 0 && !isNaN(Number(constant(value)));
+      if (isStyleName(name)) inStyle(value);
+      else if (asNumber || ((isDrawn || drawnTexts.test(name)) && isFixedStyle(name, value))) {
+        found.add(node);
+      } else if (name === 'color' && isFixedStyle('--kind', value)) {
+        // A component of ours may call its kinds like this: color="neutral".
+        found.add(node);
       }
+    } else if (ts.isVariableDeclaration(node) && node.initializer) {
+      if (isStyleName(node.name.getText()) || isStyleType(node.type)) inStyle(node.initializer);
+    } else if (ts.isPropertyAssignment(node)) {
+      if (isStyleName(nameOf(node.name))) inStyle(node.initializer);
+    } else if (ts.isAsExpression(node) || ts.isSatisfiesExpression(node)) {
+      if (isStyleType(node.type)) inStyle(node.expression);
+    } else if (ts.isFunctionLike(node)) {
+      const name = node.name?.getText() ?? '';
+      if (isStyleType(node.type) || isStyleName(name)) ts.forEachChild(node, inStyle);
     } else if (
       ts.isBinaryExpression(node) &&
       node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
-      ts.isPropertyAccessExpression(node.left) &&
-      /(^|\.)style$/.test(node.left.expression.getText(source))
+      ts.isPropertyAccessExpression(node.left)
     ) {
-      if (literals(node.right).some((literal) => literal !== 0 && literal !== '')) complain();
-      return;
-    } else if (
-      ts.isCallExpression(node) &&
-      /\.setProperty$/.test(node.expression.getText(source))
-    ) {
-      const [, value] = node.arguments;
-      if (value && literals(value).length > 0) complain();
-      return;
-    } else if (
-      (ts.isStringLiteralLike(node) ||
-        ts.isTemplateHead(node) ||
-        ts.isTemplateMiddleOrTemplateTail(node)) &&
-      !ts.isImportDeclaration(node.parent) &&
-      (colorText.test(node.text) || measure.test(node.text))
-    ) {
-      complain();
+      const name = node.left.name.text;
+      const isOfElement = /(^|\.)style$/.test(node.left.expression.getText());
+      // The last two draw on a canvas.
+      const isDrawing = /^(?:fill|stroke)Style$/.test(name) || name === 'font';
+      if (isOfElement && name === 'cssText' && isFixedStyleText(node.right)) found.add(node);
+      else if (isOfElement && isFixedStyle(name, node.right)) found.add(node);
+      else if (isDrawing && isFixedStyle(name === 'font' ? name : 'color', node.right)) {
+        found.add(node);
+      } else if (name === 'style') inStyle(node.right);
+    } else if (ts.isCallExpression(node)) {
+      const [first, second] = node.arguments;
+      const callee = node.expression.getText();
+      if (callee.endsWith('.setProperty') && first && second) {
+        if (isFixedStyle(String(constant(first) ?? ''), second)) found.add(node);
+      } else if (callee.endsWith('.setAttribute') && first && second) {
+        if (constant(first) === 'style' && isFixedStyleText(second)) found.add(node);
+      } else if (
+        callee.endsWith('.animate') ||
+        (callee === 'Object.assign' && first && /(^|\.)style$/.test(first.getText()))
+      ) {
+        node.arguments.forEach(inStyle);
+      }
     }
     ts.forEachChild(node, visit);
   };
-
-  ts.forEachChild(source, function collect(node) {
-    if (
-      ts.isVariableDeclaration(node) &&
-      node.initializer &&
-      ts.isNumericLiteral(node.initializer)
-    ) {
-      numbers.set(node.name.getText(source), Number(node.initializer.text));
-    }
-    ts.forEachChild(node, collect);
-  });
   visit(source);
-  return found;
+
+  ts.forEachChild(source, function texts(node): void {
+    if (found.has(node) || ts.isImportDeclaration(node)) return;
+    const isText =
+      ts.isStringLiteralLike(node) ||
+      ts.isTemplateHead(node) ||
+      ts.isTemplateMiddleOrTemplateTail(node);
+    if (isText && isFixedText(node.text)) found.add(node);
+    ts.forEachChild(node, texts);
+  });
+  return [...found].map((node) => node.getText());
 }
 
 const fixedValues = (file: string, text: string): string[] =>
@@ -346,9 +559,50 @@ describe('the search finds', () => {
     ['a.ts', "element.style.color = 'teal';"],
     ['a.ts', "element.style.zIndex = '7';"],
     ['a.ts', "element.style.setProperty('--own', 'teal');"],
+    // Fonts in components
+    style("fontFamily: 'Arial'"),
+    style(`fontFamily: "'IBM Plex Sans'"`),
+    ['a.tsx', '<text fontFamily="Arial" />'],
+    rule("font-family: 'Arial'"),
+    // Through constants of the same file
+    ['a.tsx', 'const width = 240; const a = <p style={{ width }} />;'],
+    ['a.tsx', "const c = 'red'; const a = <p style={{ color: c }} />;"],
+    ['a.tsx', 'const W = 120 * 2; const a = <p style={{ width: W }} />;'],
+    ['a.tsx', 'const W = 240; const a = <p style={{ width: `${W}px` }} />;'],
+    ['a.tsx', 'const W = 240; const a = <p style={{ left: x + W }} />;'],
+    ['a.tsx', 'const left = x + 240; const a = <p style={{ left }} />;'],
+    ['a.tsx', 'const sizes = { big: 240 }; const a = <p style={{ width: sizes.big }} />;'],
+    ['a.tsx', 'const W = 240; const a = <svg width={W} />;'],
+    ['a.tsx', 'const box = { width: 240 }; const a = <p style={box} />;'],
+    ['a.tsx', 'const box = { width: 240 }; const a = <p style={{ ...box, height }} />;'],
+    ['a.tsx', 'const box = (d: number) => ({ left: d + 7 }); const a = <p style={box(1)} />;'],
+    ['a.tsx', 'const a = <p style={useMemo(() => ({ left: 7 }), [])} />;'],
+    // Everything else that goes to an element as a style
+    ['a.ts', 'const box: CSSProperties = { width: 240 };'],
+    ['a.ts', 'const box = { width: 240 } satisfies React.CSSProperties;'],
+    ['a.ts', "const node = { id: 'a', style: { width: 240 } };"],
+    ['a.tsx', '<Flow containerStyle={{ padding: 7 }} />'],
+    ['a.ts', "element.style.cssText = 'margin: 0; color: teal';"],
+    ['a.ts', "element.setAttribute('style', `left: ${x}px; color: teal`);"],
+    ['a.ts', "Object.assign(element.style, { color: 'teal' });"],
+    ['a.ts', 'element.animate([{ opacity: 0.3 }], { duration: 200 });'],
+    ['a.ts', "context.fillStyle = 'teal';"],
+    ['a.ts', "context.font = '12px Arial';"],
+    // A sum stays a fixed length, also next to a factor
+    style('left: x / 2 + 240'),
+    style('width: Math.max(240, x)'),
+    style('width: size ?? 240'),
+    style('width: 2 * 120'),
+    rule('border-width: thin'),
+    rule('z-index: -1'),
+    rule('list-style: linear-gradient(tomato, var(--color-text-muted))'),
   ] satisfies (readonly [string, string])[])('in %s: %s', (file, text) => {
     expect(fixedValues(file, text)).not.toEqual([]);
   });
+});
+
+it('knows every color that has a name', () => {
+  expect(namedColors.size).toBe(148);
 });
 
 describe('the search leaves alone', () => {
@@ -369,6 +623,32 @@ describe('the search leaves alone', () => {
     ['a.tsx', '<Icon name="add" size={32} />'],
     ['a.tsx', '<svg viewBox="0 0 16 16"><path d={d} fill="none" /></svg>'],
     ['a.ts', "const text = { title: 'Red and 90 % of it', order: 7 };"],
+    // Calculated: a number is only a factor
+    style('left: x - width / 2, top: -y, width: 2 * n, height: Math.round(h * 0.5)'),
+    style('width: `${String((100 * value) / max)}%`, left: `${x}px`'),
+    style("paddingLeft: depth * tokens['space.6'], opacity: isOn ? 1 : 0"),
+    style('width: count > 3 ? wide : narrow, height: rows.at(-1).height'),
+    ['a.tsx', '<circle cx={w / 2} cy={h * 0.5} r={r} />'],
+    // Not a style
+    ['a.ts', 'const steps = { left: 1, right: -1 };'],
+    ['a.ts', 'const size = z.object({ width: z.int().min(1), height: z.int().min(1) });'],
+    ['a.ts', 'flow.fitView({ padding: 0.1 });'],
+    ['a.ts', "const texts = ['5s timeout', 'H2 at 3in'];"],
+    // Another variable of the same name
+    [
+      'a.tsx',
+      'const width = 240; const A = ({ width }: Props) => <p style={{ width }} />; use(width);',
+    ],
+    // 0, everywhere
+    rule('z-index: 0; letter-spacing: 0; transition-duration: 0s; margin: 0px'),
+    style("zIndex: 0, top: '0'"),
+    // Words of properties that hold nothing of the design
+    rule('list-style: disc; image-rendering: pixelated; color-scheme: light dark'),
+    rule('--align: start; background-blend-mode: multiply; border-style: groove'),
+    rule("content: '5s'; grid-template-areas: 'red blue'"),
+    style("display: 'grid', flexGrow: 2, gridRow: 3, cursor: 'grab', '--depth': 2"),
+    ['a.ts', "element.style.cursor = 'grabbing';"],
+    ['a.tsx', '<Tag color="neutral" />'],
   ] satisfies (readonly [string, string])[])('%s: %s', (file, text) => {
     expect(fixedValues(file, text)).toEqual([]);
   });
