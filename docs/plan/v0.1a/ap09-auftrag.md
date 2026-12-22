@@ -106,3 +106,14 @@ Dazu wie immer: `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm test:app` sin
 ## 10. Fertig
 
 Wie in deiner Agenten-Datei beschrieben. Zusätzlich im Bericht: wie der Inspector (AP8) die Felder je Datentyp einbindet; wie der Graph (AP10) und das Kontextmenü (AP11) die Auswahl und deine Aktionen nutzen; die gemessenen Bildzeiten; alles Abgeleitete. Deine Abschlussmeldung: höchstens 15 Zeilen.
+
+## Nachtrag vom 22.12.2026: zwei Punkte am Rahmen, die du mit einbaust
+
+Die zweite Runde von AP7a ist im Stufen-Zweig. Hole ihn in deinen Zweig (`git merge origin/stufe-v0.1a`). Aus ihrer Nachprüfung (`docs/plan/v0.1a/ap07a-pruefung.md`, letzter Nachtrag) bleiben zwei kleine Punkte am Rahmen. Damit kein weiterer Bau-Agent läuft, baust du sie mit ein; sie gehören zu deinem Abnahmepunkt 4 (Bedienung per Tastatur). Erlaubt sind dafür genau diese zwei Dateien von AP7a mit ihren Tests:
+
+| Punkt | Datei | Verlangt |
+| --- | --- | --- |
+| R2-1 | `packages/ui/src/window/workspace.tsx` | Wird ein Reiter aktiv, gibt der Rahmen den Fokus an die Fläche der Ansicht weiter, wenn sie eine mit `objectArea(…)` hat; sonst bleibt es wie bisher. Danach wirken `⇧1`, `F2` und `⌫` ohne weiteren Klick, und ihre Menüeinträge sind an (`docs/design.md`, 14.2, Regel 7, und 14.4). Zuerst der Test im Fenster, der vorher scheitert (Seite mit `objectArea`, Reiter über die Navigation geöffnet) |
+| R2-3 | `packages/ui/src/window/reach.ts` (nur ein Test dazu) | Ein Test hält fest, dass ein Textfeld innerhalb einer Ansicht mit Objekten seine Tasten behält, auch wenn es eine der fünf Rollen trägt (`group`, `row`, `rowheader`, `gridcell`, `treeitem`); die Gegenprobe des Prüf-Agenten (Prüfung entfernt) scheitert danach |
+
+Dazu gilt jetzt, wie angekündigt: Deine Ansichten setzen `{...objectArea(…)}` aus `@platform/ui` auf ihr Element; in der Tabelle ohne `object.rename`, weil `F2` dort die Zelle bearbeitet. Gib keinem Bedienelement, das `⌫` selbst braucht, eine der fünf Rollen. Einzelheiten: `docs/plan/v0.1a/ap07a-bericht.md`, Abschnitt 9. Nenne beide Punkte im Bericht unter „Dateien außerhalb der Tabelle“.

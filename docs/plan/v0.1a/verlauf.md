@@ -147,3 +147,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 07:38 AP6b: Eingangskontrolle Runde 1: 4.185 von 4.186 Tests; ein Wächter-Test lief unter Last in die Zeitgrenze (180 s). Besetzung: höchstens zwei Bau-Agenten (Zeichen 2)
 - 22.12. 07:41 AP6b: der Wächter-Test läuft allein durch (57,1 s); Eingangskontrolle Runde 1 bestanden
 - 22.12. 07:41 AP7a: Eingangskontrolle Runde 2 gestartet; kurze Nachprüfung läuft
+- 22.12. 07:48 AP7a: Eingangskontrolle Runde 2 bestanden (3.828 Tests, 50 an der gebauten Anwendung); Nachprüfung „bestanden mit Auflagen“ (R2-1, R2-3 gehen an AP9; R2-2 im Design eingetragen, L-35); Runde 2 wird zusammengeführt
