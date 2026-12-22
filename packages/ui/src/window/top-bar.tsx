@@ -18,13 +18,19 @@ import {
 import { actionItem, appMenuItems } from './app-menu-items.ts';
 import { zone } from './zones.ts';
 
+export interface MenuPlace {
+  readonly isOpen: boolean;
+  /** What had the focus before the menu took it. */
+  readonly focus: Element | null;
+}
+
 export interface TopBarProps {
-  readonly isMenuOpen: boolean;
+  readonly menu: MenuPlace;
   readonly onMenuOpenChange: (open: boolean) => void;
 }
 
 /** The title bar of the window (docs/design.md, 7.1). Its free areas move the window. */
-export function TopBar({ isMenuOpen, onMenuOpenChange }: TopBarProps) {
+export function TopBar({ menu, onMenuOpenChange }: TopBarProps) {
   const app = useApp();
   const hasProject = useAppState(({ session }) => session !== undefined);
   // The entries of the menu follow the registry.
@@ -37,7 +43,11 @@ export function TopBar({ isMenuOpen, onMenuOpenChange }: TopBarProps) {
     >
       <div className="top-bar__start">
         {app.system === 'windows' && (
-          <Menu items={appMenuItems(app)} open={isMenuOpen} onOpenChange={onMenuOpenChange}>
+          <Menu
+            items={appMenuItems(app, menu.focus)}
+            open={menu.isOpen}
+            onOpenChange={onMenuOpenChange}
+          >
             <IconButton icon="menu" label={frameTexts.menu} shortcut="F10" />
           </Menu>
         )}
