@@ -129,3 +129,91 @@ Der Eigenschaftstest sichert so etwas also wirklich ab. Die enge Regel hilft bei
 - Schließt ein anderes Fenster die Sitzung, kommt kein Ereignis.
 
 **Fachlogik.** Der Hauptprozess enthält keine. In `host` ist es Befund 7.
+
+---
+
+# Nachtrag: Nachprüfung AP6b Dienst, Runde 1
+
+Abgelegt von der leitenden Sitzung am 22.12.2026, im Wortlaut des Prüf-Agenten. Entscheidung der Leitung: N1 und N2 behebt der Bau-Agent zusammen mit dem Holen des Stufen-Zweigs (`ap06b-auftrag.md`, „Korrektur, Runde 2“); N3 geht in den Auftrag von AP7b.
+
+Geprüft: `fbc6599` (Code zuletzt `3829bfa`) im Zweig `ap/v0.1a/06b-dienst`, verglichen mit `663e794` und mit dem Stufen-Zweig bei `10238e6`. Modell: Fable 5.2 (`claude-fable-5-2`). Arbeitsverzeichnis `/home/user/engineering-platform/.claude/worktrees/agent-aca99d312906c5d17`, am Ende sauber. Rohdaten: `/tmp/claude-0/s/369326977726/scratchpad/pruef-ap06b/r1/`.
+
+## 1. Urteil
+
+**Bestanden.** Beide „muss“ und alle bearbeiteten „sollte“ sind geschlossen, und die vier früher grün gebliebenen Gegenproben scheitern jetzt. Drei kleine neue Punkte der Stufe „sollte“ stehen in Abschnitt 4; keiner hindert das Zusammenführen.
+
+Selbst ausgeführt auf `fbc6599`:
+
+- `pnpm check`: 8 Schritte ok.
+- `pnpm test`: 117 Dateien, 4.186 Tests; 24 bestanden; „gueltig“; 52 passed.
+- `pnpm app:build` ok, `pnpm app:self-test` ok.
+- `pnpm test:app`: 4 Dateien, 52 Tests. Die Tests von AP7a und der Test über den echten Kanal laufen zusammen.
+
+## 2. Befunde und Zusätze
+
+| Befund | Stand | Beleg |
+| --- | --- | --- |
+| 1 Die 250 ms | geschlossen | `saving.test.ts` › `is written 250 ms after it was made, …`, mit der Zahl. M2c scheitert |
+| 2 Regel 7 | geschlossen | `02-befehle.md`, Regel 7, hat den Wortlaut der Leitung. Gemeinsame Reihe › `has told all changes of the model when it answers, but not that they are saved`, gegen alle drei Dienste. Der Bericht nennt es jetzt unter „Abweichungen“ |
+| 3 Befunde für das zweite Fenster | geschlossen | Gemeinsame Reihe › `tells every window that the findings are others, also if one has asked at once`. Gegenprobe F3 scheitert |
+| 4a bis 4d Ersatz-Dienst | geschlossen | Meine Proben A bis F zeigen keinen Unterschied mehr (32 Fälle, Probe E mit längerer Befehlsfolge über alle 27 beschädigten Projekte). Eine neue Zufallsprobe fand auch keinen: 27 Projekte, je 25 Folgen bis 12 Schritte, verglichen nach jedem Schritt Abzug, Befunde, Suche, Liste und Ereignisse |
+| 5 Neue Änderung nach Schreibfehler | geschlossen | `saving.test.ts` › `a new change is tried within 250 ms, …` und `the short wait before a retry does not get longer by a new change`. Zahlen dazu unter der Tabelle |
+| 6 Uhr und Zufall in `host` | geschlossen | `eslint.config.mjs`: `Date`, `Temporal`, `crypto`, `performance`, `Math.random` für `packages/host/src`. Probe unten |
+| 7 Fachlogik nur einmal | geschlossen | `searchObjects`, `newProject`, `readBack`, `filesToWrite` in `packages/core/src/model`; `snapshotOf`, `changedEvent`, `asJson` in `packages/protocol/src/model-messages.ts`. `host` und Ersatz-Dienst nutzen dieselben. Einzelheiten unter der Tabelle |
+| 8 Änderung von außen mit beiseitegelegten Zeilen | geschlossen | `set-aside-lines.test.ts` › `shows it also after a change from outside, …`. M4d scheitert |
+| 9 Kennung des Systems | geschlossen | `packages/store/src/problems.ts`: `system` nur noch als eigenes Feld. `packages/host/src/problems.ts`: nur `file`, `version`, `backup` gehen durch. M1f scheitert |
+| 11 Zahlen ohne Rohdaten | geschlossen | Rohdaten der Zeiten und Ausgabe der Gegenproben stehen im Bericht |
+| 12 Dokument | geschlossen | Zeilen `projects.reveal`, `projects.list`, `session.reloaded` in `02-befehle.md` |
+| 13 Texte | geschlossen | vier Texte in der Form „Can’t ‹Aktion›: ‹Grund›.“, jeder sagt, was der Nutzer tun kann (`packages/texts/src/errors.ts:160-169`) |
+| Zusatz `reason` | erfüllt | Pflichtfeld in `topics.ts`, `host`, Ersatz-Dienst und Dokument. Nach einem Befehl `damaged-lines`, nach Neuladen `outside`. Gegenproben R1 bis R4 scheitern alle |
+| Zusatz Datenverzeichnis | erfüllt | `apps/desktop/src/main/index.ts:33` fragt `currentDataFolder` einmal und gibt den Ordner an Dienst und `window.json` |
+| Geschützte Dateien | in Ordnung | AP6b hat gegenüber dem Stufen-Zweig nur die strengere Regel für `host` und (Runde 0) `licences.test.ts`. Die Regel für React und `tools/checks/fixed-values.test.ts` kommen aus AP7a. Nichts gelockert |
+| `packages/ui` | in Ordnung | genau drei Stellen in `model-copy.test.ts` und `window.test.tsx`, je nur `reason: 'outside'`. Kein Produktcode |
+| Entfernte oder gelockerte Tests | keine | Geändert sind `saving.test.ts` (Befund 5), `store-errors.test.ts` und `write-failures.test.ts` (Befund 9), `external-changes.test.ts` (`reason`); `search.test.ts` ist umgezogen. Alles im Bericht genannt und begründet |
+
+**Zu Befund 5, gemessen mit eigener Probe:**
+
+- Ohne neue Änderung versucht der Dienst es nach 250 ms, dann nach 1, 2, 5, 10, 30 s und weiter alle 30 s.
+- Mit einer Änderung alle 100 ms auf verweigernder Platte: 33 Versuche in 10 s, nie mehr als ein Zeitgeber.
+- Nach der Reparatur ist 250 ms nach der nächsten Änderung alles gespeichert.
+
+**Zu Befund 7:**
+
+- Die neuen Dateien im Kern binden nur Nachbardateien ein: keine Texte der Oberfläche, keine Uhr, kein Zufall, keine Dateien. `pnpm check`, Schritt `imports`, ist grün.
+- `protocol` bindet aus `core/engine` weiter nur Typen ein (`import type` in allen fünf Dateien).
+- Die bestehenden Tests von Kern und Protokoll sind unverändert. Im Protokoll kam in `message-cases.ts` nur `reason` dazu.
+- Eigene Tests haben `newProject`, `filesToWrite` und `searchObjects`. Für `readBack` und die drei Funktionen im Protokoll siehe Abschnitt 4.
+
+## 3. Gegenproben
+
+24 Änderungen, jede zurückgenommen; alle fielen auf (`mut-run.log`).
+
+| Was ich verändert habe | Ergebnis |
+| --- | --- |
+| M2c: `SAVE_AFTER_MS` 5000 | scheitert, 4 Tests in `saving.test.ts` |
+| M1f: alle Angaben der Meldung gehen durch; dazu `system` in der Liste erlaubt | scheitert, je 22 Tests in `store-errors.test.ts` |
+| M4d: Neuladen von außen ohne Zurücklesen | scheitert im neuen Test |
+| `Date.now()`, `new Date()`, `Math.random()`, `crypto`, `performance`, `globalThis.Date` in `packages/host/src/journal.ts`, dann `eslint` | 6 Fehler |
+| Grund vertauscht in `host` (beide Stellen) und im Ersatz-Dienst; `reason` freiwillig im Protokoll | alle 4 scheitern |
+| `session.save` antwortet vor dem Schreiben | scheitert, 7 Tests |
+| Wer fragt, gilt als benachrichtigt; Liste unsortiert (`host`, Ersatz); alte Zeilennummern im Ersatz | alle scheitern |
+| Befund 5: neue Änderung wartet; jede Änderung schiebt den Versuch hinaus; Wiederholung alle 250 ms | alle 3 scheitern |
+| Speicher nennt `system` wieder in der Meldung | scheitert |
+| Kern: neues Projekt ohne Ansicht; Ersatz des Wurzelelements nicht geschrieben; Suche mit einfacher Kleinschreibung; Beschreibung vor Titel | scheitern in den Tests des Kerns |
+| Kern: `readBack` bemerkt zurückgekehrte Zeilen nicht. Protokoll: `changedEvent` ohne Undo und Redo | scheitern, aber nur in Tests von `host` |
+
+## 4. Neue Befunde
+
+| Nr. | Stufe | Ort | Befund | Beleg |
+| --- | --- | --- | --- | --- |
+| N1 | sollte | `packages/core/src/model/read-back.ts:35`; `packages/protocol/src/model-messages.ts` | `readBack` wirft, wenn sich das Projekt nicht zurücklesen lässt. Das ist das einzige `throw` im Produktcode von `core/model`; `04-code-aufbau.md`, Abschnitt 7, will Fehler als Werte. `readBack` und `snapshotOf`, `changedEvent`, `asJson` haben in ihrem eigenen Paket keinen Test | `git grep "throw "`: bei `663e794` in `core/model` keiner; Gegenproben K5 und P1 scheitern nur in `host` |
+| N2 | sollte | `packages/host/src/project-session.ts`, `#saveInBackground` | Lädt der Dienst wegen eines Schreibens im Hintergrund neu, also ohne dass das Fenster nach vorn kam, prüft er die Befunde erst beim nächsten Aufruf. `session.findingsChanged` kommt bis dahin nicht. War in Runde 0 schon so | Probe: nach `session.reloaded` und `session.saved` kein Ereignis; nach dem nächsten Aufruf kommt es (`probe4.log`) |
+| N3 | Hinweis für AP7b | `packages/ui` | Die Oberfläche zeigt „changed outside“ noch bei jedem `reason`. Bei verweigernder Platte und laufender Arbeit kommt `session.saveFailed` bis zu drei- oder viermal je Sekunde; das Hinweisband darf dabei nicht flackern. Nach `session.reloaded` sollte sie die Befunde neu holen (N2) | Code gelesen; Probe zu Befund 5 |
+
+## 5. Nicht geprüft
+
+- Der Lauf 50999270046 bei GitHub; das fragt die Leitung ab. Mac und Windows habe ich in dieser Runde nicht angesehen.
+- Der Code von AP7a selbst (`packages/ui`, Fenster, Menü), nur die drei Stellen von AP6b darin.
+- Die neu gemessenen Zeiten im Bericht gegen ein Protokoll.
+- Papierkorb, Dateiverwalter und Dialog des Systems; das Scheitern beim Beenden in der gebauten Anwendung. Wie in Runde 0.
+- Meine Probe-Testdateien sind gelöscht; ihre Ausgaben liegen in `probe1.txt`, `probe2.log`, `probe2b.log`, `probe3.txt`, `probe4.log`.

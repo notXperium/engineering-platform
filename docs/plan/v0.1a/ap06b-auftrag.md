@@ -156,3 +156,13 @@ Stand: 22.12.2026, nach dem Prüfbericht `docs/plan/v0.1a/ap06b-pruefung.md` (Ur
 
 - Kopfzeile „Runde 1“, neuer geprüfter Commit; oben ein Abschnitt „Runde 1“ mit einer Zeile je Befund und Zusatz; „Für die Nachbarn“ um die fünf Punkte aus Abschnitt 7 des Prüfberichts ergänzen.
 - Fertig bist du, wenn `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test` und `pnpm test:app` sauber sind und der volle Lauf auf deinem allerletzten Commit auf Linux, Mac und Windows grün ist. Abschlussmeldung: höchstens 12 Zeilen, mit dem letzten Commit und der Nummer des Laufs.
+
+## Korrektur, Runde 2
+
+Stand: 22.12.2026, nach der Nachprüfung (`docs/plan/v0.1a/ap06b-pruefung.md`, Nachtrag; Urteil „bestanden“). Dein Zweig enthält den Stufen-Zweig bis `10238e6`; inzwischen ist dort die zweite Runde von AP7a dazugekommen (`49c5886`). Vor dem Zusammenführen holst du ihn noch einmal und behebst dabei zwei kleine neue Punkte. Ein voller Lauf am Ende für alles zusammen.
+
+1. `git merge origin/stufe-v0.1a` (kein `rebase`). Konflikte sind in den zwei Tests von `packages/ui` möglich, in denen du `reason` ergänzt hast; beide Seiten bleiben vollständig erhalten. Der Wächter-Test `tools/checks/fixed-values.test.ts` ist dort neu gefasst; fasse ihn nicht an.
+2. **N1:** `readBack` in `packages/core/src/model` wirft nicht mehr; es gibt das Scheitern als Wert zurück (`04-code-aufbau.md`, Abschnitt 7), und `host` behandelt ihn wie bisher. `readBack` in `core` und `snapshotOf`, `changedEvent`, `asJson` in `packages/protocol` bekommen Tests im eigenen Paket; die Gegenproben K5 und P1 des Prüf-Agenten scheitern danach dort, nicht erst in `host`.
+3. **N2:** Lädt der Dienst wegen eines Schreibens im Hintergrund neu, prüft er die Befunde gleich danach und sendet `session.findingsChanged`, wenn sie sich geändert haben, nicht erst beim nächsten Aufruf. Zuerst der Test, der vorher scheitert.
+
+Im Bericht oben ein Abschnitt „Runde 2“. Fertig bist du, wenn `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test` und `pnpm test:app` sauber sind und der volle Lauf auf deinem allerletzten Commit auf Linux, Mac und Windows grün ist. Abschlussmeldung: höchstens 8 Zeilen, mit dem letzten Commit und der Nummer des Laufs.

@@ -149,3 +149,15 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 07:41 AP7a: Eingangskontrolle Runde 2 gestartet; kurze Nachprüfung läuft
 - 22.12. 07:48 AP7a: Eingangskontrolle Runde 2 bestanden (3.828 Tests, 50 an der gebauten Anwendung); Nachprüfung „bestanden mit Auflagen“ (R2-1, R2-3 gehen an AP9; R2-2 im Design eingetragen, L-35); Runde 2 wird zusammengeführt
 - 22.12. 07:48 AP7a: Runde 2 zusammengeführt (`49c5886`); AP9 und AP10 holen den Stufen-Zweig
+- 22.12. 07:51 AP6b: Nachprüfung bestanden (N1, N2 neu, klein); Runde 2 (Stufen-Zweig holen, N1, N2) wartet auf einen freien Bau-Agenten
+- 22.12. 07:54 Entwürfe `ap08-auftrag.md` und `ap07b-auftrag.md`; Pakete für den Editor in `07-pakete.md`; Stufen-Zweig mit AP7a Runde 2 geprüft, sauber
+- 22.12. 08:19 AP10: Zwischenstand (`4817eae`, 3.912 Tests); darf eine Zeile in einem vorhandenen Test am Schaufenster ändern (Suche nicht mehr eindeutig)
+- 22.12. 08:21 AP9: Messtest steht (Linux laut Bau-Agent: Median 16,7 ms); Pull Request Nr. 13 mit `voll`
+- 22.12. 08:48 AP10: Messtest steht (Linux laut Bau-Agent: Median 16,7 ms bei 500 Kästen); Etikett `voll`
+- 22.12. 09:30 AP9 fertig gemeldet (`1ff205b`; Bau-Agent 767.293 Tokens, 119,3 Minuten); Mac-Auftrag ohne Rechner, von der Leitung neu gestartet; Eingangskontrolle gestartet
+- 22.12. 09:30 AP6b: Runde 2 gestartet (Stufen-Zweig holen, N1, N2)
+- 22.12. 09:38 Gespräch zum dritten Mal zusammengefasst; Wechsel der Sitzung am nächsten ruhigen Punkt vorschlagen
+- 22.12. 09:42 AP9: Eingangskontrolle bestanden (4.036 Tests, 69 an der Anwendung); Prüf-Agent gestartet
+- 22.12. 09:46 Entwurf `ap11-auftrag.md`; L-36 („Copy key“ über eine Nachricht der Schale); eigene Gegenprobe zu AP9 (Kreis im Baum) scheitert wie erwartet
+- 22.12. 10:02 AP6b: Runde 2 fertig gemeldet (`676973e`; Lauf 51026063989 auf allen drei Systemen grün, abgefragt); Eingangskontrolle gestartet
+- 22.12. 10:06 AP9: Prüfbericht „nicht bestanden“ (2 muss, 11 sollte; Prüf-Agent 373.359 Tokens, 23,0 Minuten); Runde 1 beauftragt (10:09); L-37, L-38
