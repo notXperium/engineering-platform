@@ -150,7 +150,15 @@ export default tseslint.config(
         'setImmediate',
         'fetch',
         'console',
+        'Date',
+        'Temporal',
+        'crypto',
+        'performance',
       ),
+      'no-restricted-properties': [
+        'error',
+        { object: 'Math', property: 'random', message: 'Chance comes from apps/desktop.' },
+      ],
     },
   },
   {

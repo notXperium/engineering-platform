@@ -1134,14 +1134,19 @@ describe('errors (docs/design.md, 15.1 and 15.3)', () => {
     if (!answer.ok) throw new Error();
     const snapshot = { ...answer.result, rev: 5 };
     act(() => {
-      service.send('session.reloaded', { sessionId, snapshot });
+      service.send('session.reloaded', { sessionId, reason: 'outside', snapshot });
     });
     await screen.findByText(/^This project was changed outside .+\. The newer state is loaded\.$/);
     await user.click(button('Dismiss'));
     expect(screen.queryByText(/changed outside/)).toBeNull();
     const label = { key: 'command.element.move' };
     act(() => {
-      service.send('session.reloaded', { sessionId, snapshot, skipped: [{ label }] });
+      service.send('session.reloaded', {
+        sessionId,
+        reason: 'outside',
+        snapshot,
+        skipped: [{ label }],
+      });
     });
     await screen.findByText('1 of your last 1 changes could not be applied to the newer state.');
     await user.click(button('Show details'));

@@ -27,4 +27,5 @@ export {
   type SearchHit,
   type Snapshot,
 } from './methods.ts';
+export { asJson, changedEvent, snapshotOf } from './model-messages.ts';
 export { isTopic, topics, type Topic, type TopicMap } from './topics.ts';

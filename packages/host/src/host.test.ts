@@ -1,4 +1,4 @@
-import { createChannelPair } from '@platform/testing';
+import { createChannelPair, TestComputer } from '@platform/testing';
 import { describe, expect, it } from 'vitest';
 import { createHost } from './host.ts';
 
@@ -6,7 +6,7 @@ const os = { platform: 'linux', version: '6.18', arch: 'x64' };
 
 async function ask(message: unknown): Promise<unknown> {
   const { client, service } = createChannelPair();
-  createHost({ appVersion: '1.2.3', os }).serve(service);
+  createHost(new TestComputer().application()).serve(service);
   return new Promise((resolve) => {
     client.onMessage(resolve);
     client.send(message);
