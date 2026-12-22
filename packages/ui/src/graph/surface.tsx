@@ -60,7 +60,7 @@ export function Surface({ label, viewport, onViewport }: SurfaceProps) {
   const { screenToFlowPosition } = useReactFlow();
   const stores = useReactFlowStoreApi();
   useStage(canvas);
-  useFocusAfterwards(canvas, nodes);
+  useFocusAfterwards(canvas, nodes, edges);
   useGraphKeys(canvas);
 
   const pointOf = useCallback(
@@ -232,12 +232,13 @@ export function Surface({ label, viewport, onViewport }: SurfaceProps) {
 }
 
 /**
- * A box with the focus can go away: deleted, or inside of something that is
+ * A box or a line with the focus can go away: deleted, or inside of something that is
  * collapsed now. Then the canvas has the focus, so that the next key arrives.
  */
 function useFocusAfterwards(
   canvas: RefObject<HTMLElement | null>,
   nodes: readonly FlowNode[],
+  edges: readonly FlowEdge[],
 ): void {
   const wasInside = useRef(false);
   useEffect(() => {
@@ -257,7 +258,7 @@ function useFocusAfterwards(
     return () => {
       document.removeEventListener('focusin', remember);
     };
-  }, [canvas, nodes]);
+  }, [canvas, nodes, edges]);
 }
 
 /** Lines are selected by the editor, not by the library. */

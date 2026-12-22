@@ -150,6 +150,14 @@ export class GraphBench {
     await this.settled();
   }
 
+  /** Runs an action as the menu bar does it, from wherever the focus is. */
+  async run(id: string): Promise<void> {
+    await this.page.evaluate((action) => {
+      (globalThis as Page).app.actions.run(action as Parameters<App['actions']['run']>[0]);
+    }, id);
+    await this.settled();
+  }
+
   /** The id of the graph view that comes first. */
   viewId(): Promise<Id | undefined> {
     return this.page.evaluate(() => {

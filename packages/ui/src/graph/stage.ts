@@ -78,13 +78,24 @@ export function useStage(canvas: RefObject<HTMLElement | null>): void {
     () =>
       editor.attach({
         show: zoom.showRect,
-        fit: zoom.fit,
+        fit: () => {
+          // A banner that comes or goes changes the height; the library knows
+          // about it a frame later.
+          requestAnimationFrame(() => {
+            requestAnimationFrame(zoom.fit);
+          });
+        },
         focus: (id) => {
           // The box may be on its way to the screen.
           requestAnimationFrame(() => {
-            canvas.current
-              ?.querySelector<HTMLElement>(`.react-flow__node[data-id="${CSS.escape(id)}"]`)
-              ?.focus({ preventScroll: true });
+            const area = canvas.current;
+            const box =
+              id === undefined
+                ? area
+                : area?.querySelector<HTMLElement>(
+                    `.react-flow__node[data-id="${CSS.escape(id)}"]`,
+                  );
+            box?.focus({ preventScroll: true });
           });
         },
       }),

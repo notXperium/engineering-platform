@@ -13,18 +13,23 @@ const CANVAS = 'canvas';
 /** Room for a junction and its name. */
 const JUNCTION: Size = { w: tokens['graph.edge.label-max-width'], h: 4 * GRID };
 
+/** ELK reads them from every box that has something inside, not only from the outermost one. */
+const spacing: Readonly<Record<string, string>> = {
+  'elk.spacing.nodeNode': String(3 * PADDING),
+  'elk.layered.spacing.nodeNodeBetweenLayers': String(tokens['graph.edge.label-max-width']),
+  'elk.layered.spacing.edgeNodeBetweenLayers': String(PADDING),
+};
 const options: Readonly<Record<string, string>> = {
+  ...spacing,
   'elk.algorithm': 'layered',
   'elk.hierarchyHandling': 'INCLUDE_CHILDREN',
   'elk.direction': 'RIGHT',
   'elk.edgeRouting': 'ORTHOGONAL',
-  'elk.spacing.nodeNode': String(3 * PADDING),
-  'elk.layered.spacing.nodeNodeBetweenLayers': String(tokens['graph.edge.label-max-width']),
-  'elk.layered.spacing.edgeNodeBetweenLayers': String(PADDING),
   'elk.layered.considerModelOrder.strategy': 'NODES_AND_EDGES',
   'elk.aspectRatio': '1.6',
 };
 const frameOptions = ({ w, h }: Partial<Size>): Readonly<Record<string, string>> => ({
+  ...spacing,
   'elk.padding': `[top=${String(FIRST.y)},left=${String(FIRST.x)},bottom=${String(PADDING)},right=${String(PADDING)}]`,
   ...((w !== undefined || h !== undefined) && {
     'elk.nodeSize.constraints': 'MINIMUM_SIZE',

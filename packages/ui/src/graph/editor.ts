@@ -134,7 +134,8 @@ export interface Stage {
   /** Brings it into view; "center" also if it can be seen already. */
   readonly show: (rect: Rect, how: 'center' | 'nearest') => void;
   readonly fit: () => void;
-  readonly focus: (id: string) => void;
+  /** Without an id, the canvas itself. */
+  readonly focus: (id?: string) => void;
 }
 
 export interface GraphEditor {
@@ -810,13 +811,19 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     keepArrangement: async () => {
       const { arrangement } = store.getState();
       if (arrangement?.kind !== 'shown') return;
-      if (await sendIf(arrangeStep(scene(), arrangement.places)))
-        update({ arrangement: undefined });
+      if (!(await sendIf(arrangeStep(scene(), arrangement.places)))) return;
+      update({ arrangement: undefined });
+      stage?.focus();
     },
     endArrangement: () => {
       const { arrangement } = store.getState();
-      if (arrangement?.kind === 'running') arranger.cancel();
-      if (arrangement) update({ arrangement: undefined });
+      if (!arrangement) return;
+      if (arrangement.kind === 'running') arranger.cancel();
+      update({ arrangement: undefined });
+      // The canvas shows all of the old arrangement, as it did with the new one.
+      if (arrangement.kind === 'shown') stage?.fit();
+      // The button that was pressed is gone.
+      stage?.focus();
     },
 
     setSearch: (text) => {
