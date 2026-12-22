@@ -25,6 +25,11 @@
 .g-canvas .react-flow__nodesselection {
   display: none;
 }
+/* What moves or changes in one of them has no effect on the layout of the others. */
+.g-canvas .react-flow__node,
+.g-on-line {
+  contain: layout style;
+}
 .g-canvas .react-flow__node,
 .g-canvas .react-flow__pane::before {
   cursor: default;

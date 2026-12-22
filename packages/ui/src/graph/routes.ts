@@ -46,13 +46,11 @@ export function routeLines(
   before?: ReadonlyMap<string, Route>,
 ): ReadonlyMap<string, Route> {
   const routes = new Map<string, Route>();
-  const lanes = new Map<string, number>();
-  for (const { id, from, to } of lines) {
+  const lanes = lanesOf(lines);
+  for (const [index, { id, from, to }] of lines.entries()) {
     const [start, goal] = [onCanvas.get(from), onCanvas.get(to)];
     if (!start || !goal) continue;
-    const pair = from < to ? `${from} ${to}` : `${to} ${from}`;
-    const lane = lanes.get(pair) ?? 0;
-    lanes.set(pair, lane + 1);
+    const lane = lanes[index] ?? 0;
     const known = before?.get(id);
     if (known?.from === start && known.to === goal && known.lane === lane) {
       routes.set(id, known);
@@ -62,6 +60,24 @@ export function routeLines(
     routes.set(id, routeBetween(start, goal, lane, isPoint(from), isPoint(to)));
   }
   return routes;
+}
+
+/** For the same lines only once: while a box is pulled, only places change. */
+const knownLanes = new WeakMap<Structure['lines'], readonly number[]>();
+
+/** For each line, how many others there are before it between the same two boxes. */
+function lanesOf(lines: Structure['lines']): readonly number[] {
+  const before = knownLanes.get(lines);
+  if (before) return before;
+  const counts = new Map<string, number>();
+  const lanes = lines.map(({ from, to }) => {
+    const pair = from < to ? `${from} ${to}` : `${to} ${from}`;
+    const lane = counts.get(pair) ?? 0;
+    counts.set(pair, lane + 1);
+    return lane;
+  });
+  knownLanes.set(lines, lanes);
+  return lanes;
 }
 
 export function routeBetween(
