@@ -209,6 +209,8 @@ it('the diagnostics file has no content of the project unless the box is ticked'
   }, place);
   const save = async (isTicked: boolean) => {
     rmSync(place, { force: true });
+    // No key reaches the window while a dialog lies over it, also while it fades out.
+    await page.locator('.scrim').waitFor({ state: 'detached' });
     // The menu of the system on a Mac, the one behind the button elsewhere: the same action.
     if (process.platform === 'darwin') {
       await running().evaluate(({ Menu }) => {
