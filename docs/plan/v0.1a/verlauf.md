@@ -198,3 +198,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 15:50 Stufen-Zweig mit AP7b geprüft (`79caebd`: 4.744 Tests sauber; an der Anwendung 188 von 190, der Messtest des Graphen scheitert bei Last 26); Besetzung wieder höchstens zwei Bau-Agenten; der Messtest läuft allein nach, sobald der Rechner ruhig ist
 - 22.12. 16:01 Messtest des Graphen allein auf dem Stufen-Zweig `79caebd`: bestanden (Last unter 3)
 - 22.12. 16:02 AP7b Runde 2 hochgeladen; Pull Request Nr. 17 mit `voll`
+- 22.12. 16:19 L-43: Zeitgrenze der Läufe bei GitHub von 20 auf 40 Minuten (der Auftrag erreichte 20 Minuten); AP8 und AP11 ändern die eine Zeile, Etikett `regeln`
