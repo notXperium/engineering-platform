@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 22.12.2026, 11:32 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 22.12.2026, 11:33 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -148,8 +148,8 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | 6b | **zusammengeführt** am 22.12., 10:14 UTC (im Bau ab 04:49; zwei Korrekturrunden). Einzelheiten: `docs/plan/v0.1a/ap06b-leitung.md` | `ap/v0.1a/06b-dienst` | `676973e` (Code: `c98cb89`) | Nr. 10, zusammengeführt | Bau: `ab173f6a712c8a2f9`; Prüfung: `aca99d312906c5d17` | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 2 | 1 bis 9 und B10 bis B15 erfüllt, B16 mit hingenommener Ausnahme (L-32); R2-1 bei AP7b | `818046a` |
 | 10 | Runde 1 seit 22.12., 11:32 UTC; in Prüfung seit 10:53 UTC (im Bau 07:12 bis 10:53 UTC) | `ap/v0.1a/10-systemgraph` | `af0dc69` | Nr. 11, Etiketten `regeln` und `voll` | Bau: `a2345f36d5bf127aa`; Prüfung: `a731a39ab3c266da6` (gestartet 11:03 UTC) | Bau: Opus 5.6, `xhigh`; Prüfung: Fable 5.2, `high` | 1 | Prüf-Agent: 1 bis 8, G9, G10, G12, G13 erfüllt; G11 nicht erfüllt; 3 „muss“, 10 „sollte“ | – |
 | 9 | **zusammengeführt** am 22.12., 11:23 UTC (im Bau ab 07:30; eine Korrekturrunde) | `ap/v0.1a/09-tabellen` | `200321c` (Code: `a0fb6b3`) | Nr. 13, zusammengeführt | Bau: `a558fc1dd38fa6c9a`; Prüfung: `a282fef7f6459a26b` | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 1 | 1 bis 4, T5 bis T11, R2-1, R2-3 erfüllt (Punkt 3 im Graph mit AP10); N1 bei AP7b, N3 und N4 bei AP8 | `a285819` |
-| 8 | im Bau seit 22.12., 11:24 UTC | `ap/v0.1a/08-inspector` | – | wird angelegt, sobald der Zweig hochgeladen ist | Bau: `a77df2593893aa3b7` | Bau: Opus, `high` | 0 | – | – |
-| 7b | im Bau seit 22.12., 11:24 UTC | `ap/v0.1a/07b-projekte` | – | wird angelegt, sobald der Zweig hochgeladen ist (gleich mit `voll`) | Bau: `ad54a718acc800dd8` | Bau: Opus, `high` | 0 | – | – |
+| 8 | im Bau seit 22.12., 11:24 UTC | `ap/v0.1a/08-inspector` | – | Nr. 14 (angelegt 11:33 UTC; `voll` vor dem Zusammenführen) | Bau: `a77df2593893aa3b7` | Bau: Opus, `high` | 0 | – | – |
+| 7b | im Bau seit 22.12., 11:24 UTC | `ap/v0.1a/07b-projekte` | – | Nr. 15, Etikett `voll` (angelegt 11:33 UTC) | Bau: `ad54a718acc800dd8` | Bau: Opus, `high` | 0 | – | – |
 | 11, 12 | geplant | – | – | – | – | – | – | – | – |
 
 ## Skizzen
