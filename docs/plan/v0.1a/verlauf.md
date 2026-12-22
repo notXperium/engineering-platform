@@ -50,3 +50,6 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 00:05 AP2: Rückfrage des Bau-Agenten beantwortet; Satz in `03-module.md` berichtigt (`ecf3198`)
 - 22.12. 00:11 AP2: Runde 1 fertig gemeldet (`95643f0`; Bau-Agent bisher 461.614 Tokens, diese Runde 12,5 Minuten)
 - 22.12. 00:13 AP2: Eingangskontrolle der Runde 1 bestanden (579 Tests). Prüf-Agent prüft nach; Bau-Agent berichtigt einen Zufallstest
+- 22.12. 00:20 AP2: Nachprüfung der Runde 1 bestanden (Prüf-Agent bisher 372.407 Tokens, diese Runde 6,6 Minuten)
+- 22.12. 00:22 AP2: voller Lauf auf `c35ece3` grün
+- 22.12. 00:23 AP2 zusammengeführt (`eeb16eb`); `pnpm check` und `pnpm test` auf dem Stufen-Zweig sauber; GitHub im Dezember: 46 Läufe, 2,75 US-Dollar zu Privatpreisen, berechnet 0

@@ -1,12 +1,10 @@
 # Auftrag AP5 Speicher
 
-**Entwurf der leitenden Sitzung vom 21.12.2026.** Er gilt erst, wenn AP2 zusammengeführt ist und Abschnitt 5 und die Basis ausgefüllt sind. Bis dahin startet kein Agent damit.
-
 | | |
 | --- | --- |
 | Stufe | v0.1a |
 | Zweig, den du anlegst | `ap/v0.1a/05-speicher` |
-| Basis | Zweig `stufe-v0.1a`, mit dem zusammengeführten AP2. Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
+| Basis | Zweig `stufe-v0.1a`, mit dem zusammengeführten AP2 (`eeb16eb`). Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe sehr hoch (`xhigh`) |
 | Dein Bericht | `docs/plan/v0.1a/ap05-bericht.md` in deinem Zweig |
 | Runde | 0 (erster Auftrag) |
@@ -64,7 +62,7 @@ Brauchst du eine Funktion in `core/model`, die fehlt: nicht selbst ergänzen, so
 
 ## 5. Was schon da ist
 
-Aus AP2 (Stand seines Berichts; ändert die Korrektur daran etwas, steht es in der Startnachricht):
+Aus AP2:
 
 | Paket und Einstieg | Was es bietet |
 | --- | --- |

@@ -1,19 +1,19 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 22.12.2026, 00:22 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 22.12.2026, 00:25 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
 ## Kurz
 
-**1 von 13 Arbeitspaketen ist fertig.** Du hast dem Plan am 21.12.2026 zugestimmt. Das Fundament steht. Das zweite Arbeitspaket ist gebaut und geprüft („bestanden mit Auflagen“); die Auflagen sind erledigt (Korrekturrunde 1) und werden nachgeprüft.
+**2 von 13 Arbeitspaketen sind fertig.** Du hast dem Plan am 21.12.2026 zugestimmt. Fundament und Datenmodell stehen; die Pakete „Kern: Befehle“ und „Speicher“ werden gleichzeitig gebaut.
 
 | Arbeitspaket | In einem Satz | Stand |
 | --- | --- | --- |
 | AP1 Fundament | Das leere Gerüst, die automatischen Tests, der Bau der Testversion | **fertig** (21.12.) |
-| AP2 Kern: Modell | Das Datenmodell als Code | Korrektur gebaut, wird nachgeprüft |
-| AP3 Kern: Befehle | Jede Änderung als Befehl, mit Rückgängig | wartet |
-| AP5 Speicher | Das Projekt sicher auf der Platte | wartet |
+| AP2 Kern: Modell | Das Datenmodell als Code | **fertig** (22.12.) |
+| AP3 Kern: Befehle | Jede Änderung als Befehl, mit Rückgängig | wird gebaut |
+| AP5 Speicher | Das Projekt sicher auf der Platte | wird gebaut |
 | AP4 Module | Elemente, Schnittstellen, Anforderungen, Notizen als Befehle | wartet |
 | AP6a Protokoll | Der Vertrag zwischen Fenster und Hintergrund | wartet |
 | AP7 Fenster | Das Fenster mit seinen festen Zonen und die Liste der Projekte | wartet |
@@ -28,20 +28,19 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 **Wartet auf dich:** Die erste Testversion (noch leer) liegt bereit. Bitte einmal am Mac öffnen, wenn du magst auch am PC, und kurz Bescheid sagen. Das hält nichts auf.
 
-**Geld bei GitHub im Dezember:** 0 US-Dollar. Das Repository ist öffentlich; dann kosten die automatischen Läufe nichts (deine Entscheidung Nr. 72). In einem privaten Repository hätten die bisherigen 28 Läufe 1,93 US-Dollar gekostet.
+**Geld bei GitHub im Dezember:** 0 US-Dollar. Das Repository ist öffentlich; dann kosten die automatischen Läufe nichts (deine Entscheidung Nr. 72). In einem privaten Repository hätten die bisherigen 46 Läufe 2,75 US-Dollar gekostet.
 
 **Unterbrechungen:** keine. Das Gespräch wurde einmal zusammengefasst; der Stand stand danach wieder vor der Sitzung.
 
-**Auswertung der Arbeitsweise:** Messwerte laufen mit (1 von 13 Zeilen). Auswertung fällig vor der Abnahme.
+**Auswertung der Arbeitsweise:** Messwerte laufen mit (2 von 13 Zeilen). Auswertung fällig vor der Abnahme.
 
 <!-- ENDE KURZTEIL -->
 
 ## Nächster Schritt
 
-1. **Stand 22.12., 00:22 UTC: Nachprüfung der Runde 1 bestanden (Nachtrag in `ap02-pruefung.md`; ein neuer Hinweis N1 der Stufe „sollte“, bleibt und steht im Auftrag von AP3). Letzter Commit `c35ece3` (gegenüber dem geprüften `95643f0` nur eine Zeile in einem Zufallstest, von der Leitung gelesen): `pnpm check` und `pnpm test` im Prüfstand sauber (579 Tests; 32,9 s), voller Lauf auf Linux, Mac und Windows grün (bei GitHub abgefragt, 00:22 UTC). Als Nächstes: zusammenführen, `pnpm check` und `pnpm test` auf dem Stufen-Zweig, Messwerte, AP3 und AP5 starten, Meldung.** Davor: **Stand 22.12., 00:13 UTC:** Runde 1 von AP2 ist fertig gemeldet (00:11 UTC, Commit `95643f0`, Code `b8067fc`, enthält `stufe-v0.1a` bei `ecf3198`; Bau-Agent bisher 461.614 Tokens, diese Runde 12,5 Minuten). Eingangskontrolle bestanden: `pnpm check` sauber (12,5 s), `pnpm test` sauber (579 Tests, dazu 24 und 52; 33,5 s); 67 Dateien geändert, davon die meisten neue Proben; sieben bestehende Testdateien erweitert, in dreien kam nur eine Zeitgrenze dazu, keine Erwartung geändert. Voller Lauf auf `95643f0` laut Bau-Agent grün (noch bei GitHub abfragen). Es laufen zugleich: die Nachprüfung durch den Prüf-Agenten `a55ad96e3f62186b2` (fortgesetzt) und ein letzter kleiner Schritt des Bau-Agenten (ein Zufallstest zählt Leerzeilen noch nach der alten Regel; er wird berichtigt, weil er nachweislich ungenau ist). Danach: voller Lauf grün auf dem letzten Commit, zusammenführen, Messwerte, AP3 und AP5 starten, Meldung an den Nutzer mit Hochrechnung und L-14. Zwischendurch (00:05 UTC): Rückfrage des Bau-Agenten beantwortet, ein Satz der Leitung in `03-module.md` war falsch und ist berichtigt (`ecf3198`): Befunde zu beiseitegelegten Zeilen verweisen auf die Datei, nicht auf Objekte, wie im freigegebenen Design. Vorgeschichte: AP2 ist in Korrektur, Runde 1 (seit 21.12., 23:59 UTC). Prüfbericht: `docs/plan/v0.1a/ap02-pruefung.md`, Urteil „bestanden mit Auflagen“ (3 „muss“, 6 „sollte“, kein Verstoß gegen die Architektur; Prüf-Agent 283.940 Tokens, 14,4 Minuten). Was behoben wird, steht in `ap02-auftrag.md`, „Korrektur, Runde 1“: alle neun Befunde und ein Messskript. Der volle Lauf auf `a7f463c` war auf Linux, Mac und Windows grün (Etikett `voll` seit 23:43 UTC gesetzt). Der Bau-Agent `a98d4d1ad98af0847` wurde fortgesetzt. Wenn er fertig meldet: Eingangskontrolle; den Prüf-Agenten `a55ad96e3f62186b2` fortsetzen (nur die Befunde nachprüfen); voller Lauf grün auf dem letzten Commit; zusammenführen; Messwerte; in `ap03-auftrag.md` und `ap05-auftrag.md` Abschnitt 5 an den Bericht anpassen (neue Lesefunktion für Verweise), „Entwurf“ streichen, Basis nennen, beide starten; Meldung an den Nutzer mit Hochrechnung und L-14.
-   Stichprobe der Leitung zu AP2 (23:57 UTC): Befund 2 und 8 in `packages/core/src/model/json.ts` nachgelesen (`JSON.parse` behält bei doppeltem Schlüssel den letzten; `isKept` lässt eine Zahl mit `.0` jenseits des genauen Bereichs durch), stimmen. Zahl aus dem Bericht nachgeschlagen: 60 Objekte und 110 Verknüpfungen, im Beispielprojekt gezählt (170 Zeilen, davon 110 in `links.jsonl`), stimmt. Läufe bei GitHub abgefragt: `a7f463c` auf allen drei Systemen grün. Öffentliche Einstiege: `core/model`, `core/ports`, `core/engine` wie im Bericht, Abschnitt 4; der Kern bindet kein Paket ein.
-2. Die Aufträge für AP3 (`ap03-auftrag.md`) und AP5 (`ap05-auftrag.md`) liegen als Entwurf vor (21.12., 23:08 UTC). Nach dem Zusammenführen von AP2 in beiden Abschnitt 5 aus dem Bericht von AP2 ergänzen, den Hinweis „Entwurf“ streichen, die Basis nennen; dann starten beide zugleich, beide mit Denkstufe `xhigh`. Der Pull Request von AP5 bekommt früh das Etikett `voll` (Speichertests auf allen drei Systemen).
-3. Nach AP2: dem Nutzer eine Hochrechnung der Dauer nennen (`docs/arbeitsweise/README.md`, „Wie lange es dauert“). Grundlage bisher: AP1 brauchte 2 Stunden 2 Minuten vom Start bis zum Zusammenführen, mit zwei Korrekturrunden.
+1. AP3 „Kern: Befehle“ und AP5 „Speicher“ laufen zugleich (zwei Bau-Agenten, Opus, `xhigh`), beide auf der Basis des Stufen-Zweigs mit AP2. Aufträge: `ap03-auftrag.md`, `ap05-auftrag.md`. In dieser Welle gehören `packages/core/src/engine/**` AP3 und `packages/core/src/ports/**`, `packages/testing/**`, `packages/store/**` AP5. Sobald ein Zweig hochgeladen ist: Pull Request in `stufe-v0.1a` anlegen und die Benachrichtigung einschalten; AP5 bekommt gleich das Etikett `voll` (Speichertests auf allen drei Systemen), AP3 erst vor dem Zusammenführen. Meldet einer fertig: Eingangskontrolle, je ein neuer Prüf-Agent, Prüfbericht ablegen, Stichprobe, Korrektur, voller Lauf, zusammenführen. Die Pakete gehen einzeln durch den vollen Lauf und das Zusammenführen; das zweite holt vorher den Stufen-Zweig mit dem ersten in seinen Zweig (Konflikte löst sein Bau-Agent).
+2. Währenddessen: die Aufträge für AP4 (Kern-Seiten der Module) und AP6a (Protokoll) schreiben; sie starten nach AP3, AP6a braucht dazu die Antwort des Nutzers zu Zod in `protocol`.
+3. Die Hochrechnung der Dauer hat der Nutzer am 22.12. mit der Meldung zu AP2 bekommen: bei diesem Tempo rund 14 bis 17 Stunden reine Arbeitszeit für die übrigen elf Pakete; mit Pausen durch die Nutzungsgrenze eher zwei bis vier Tage. Grundlage: AP1 brauchte 2 Stunden 2 Minuten, AP2 1 Stunde 19 Minuten, jeweils vom Start bis zum Zusammenführen.
 4. Dem Nutzer vor dem Auftrag für AP6a die Frage zu Zod in `protocol` stellen (siehe „Offene Fragen“), als eigene Nachricht.
 5. Skizzen: Es gilt Entscheidung Nr. 87. Die Skizzen 1 bis 3 liegen in `docs/skizzen/v0.1a/` und sind die Vorlage für AP7 und AP8. Beim Schreiben der Aufträge für AP9, AP10 und AP11 den Bildschirm gegen `docs/design.md` und die Musterseiten prüfen; nur wenn etwas fehlt, eine Skizze anfertigen lassen und dem Nutzer das Neue zeigen.
 
@@ -60,8 +59,10 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | AP | Zustand | Zweig | Letzter Commit | Pull Request | Agent (Kennung) | Modell | Runde | Abnahmepunkte | Zusammengeführt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | **zusammengeführt** am 21.12., 23:01 UTC (im Bau ab 20:59; zwei Korrekturrunden). Einzelheiten: `docs/plan/v0.1a/ap01-leitung.md` | `ap/v0.1a/01-fundament` | `05a38b1` (Code: `cac2822`) | Nr. 2, zusammengeführt | Bau: `a47ecdced74bc0803`; Prüfung: `a86ffd0c123d2a5fa` | Bau: Opus 5.6 (`claude-opus-5-6`), `high`; Prüfung: Fable 5.2, `high` | 2 | alle zehn erfüllt; 4, 6, 8 und 10 von der Leitung selbst gesehen | `1d348d3` |
-| 2 | in Korrektur (Runde 1) seit 21.12., 23:59 UTC; in Prüfung seit 23:41 UTC (im Bau 23:04 bis 23:39 UTC) | `ap/v0.1a/02-kern-modell` (Basis `941c044`) | `95643f0` (Code: `b8067fc`) | Nr. 4, Etikett `voll` (Benachrichtigung eingeschaltet) | Bau: `a98d4d1ad98af0847`; Prüfung: `a55ad96e3f62186b2` | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 1 | alle sieben in der Sache erfüllt (Prüf-Agent); 3 Befunde „muss“, 6 „sollte“ | – |
-| 3 bis 12 (6a und 6b getrennt) | geplant | – | – | – | – | – | – | – | – |
+| 2 | **zusammengeführt** am 22.12., 00:23 UTC (im Bau ab 21.12., 23:04; eine Korrekturrunde). Einzelheiten: `docs/plan/v0.1a/ap02-leitung.md` | `ap/v0.1a/02-kern-modell` | `c35ece3` | Nr. 4, zusammengeführt | Bau: `a98d4d1ad98af0847`; Prüfung: `a55ad96e3f62186b2` | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 1 | alle sieben erfüllt | `eeb16eb` |
+| 3 | im Bau seit 22.12., 00:25 UTC | `ap/v0.1a/03-kern-befehle` | – | wird angelegt, sobald der Zweig hochgeladen ist | Bau: wird nachgetragen | Opus, `xhigh` | 0 | – | – |
+| 5 | im Bau seit 22.12., 00:25 UTC | `ap/v0.1a/05-speicher` | – | wird angelegt, sobald der Zweig hochgeladen ist; dann Etikett `voll` | Bau: wird nachgetragen | Opus, `xhigh` | 0 | – | – |
+| 4, 6a, 6b, 7 bis 12 | geplant | – | – | – | – | – | – | – | – |
 
 ## Skizzen
 
@@ -119,7 +120,7 @@ Erledigt die Leitung in `docs/architecture/`, bevor das betroffene Arbeitspaket 
 | L-11 | 21.12. | Die Tabelle der Importgrenzen (`04-code-aufbau.md`, Abschnitt 3) wird streng gelesen: Was nicht unter „Darf importieren“ steht, ist verboten. Dazu festgehalten, was die Tabelle nicht nennt, der Aufbau aber braucht: `ui` und die Oberflächen-Seiten der Module dürfen die Bibliotheken der Oberfläche aus `07-pakete.md` einbinden; `testing` darf `node:*` und das Testwerkzeug; `host` bleibt ohne `node:*`, Schreiben auf die Platte geht über `store` oder einen Zugang von `apps/desktop`. Nichts wurde gelockert | Bericht AP1, Abschnitt 6. Die Regeln in `pnpm check` sind genau so gebaut | ja, am 21.12. mit der Meldung zu AP1 |
 | L-12 | 21.12. | TypeScript 6.0.3 statt 7.1.2, weil das Stil-Werkzeug (`typescript-eslint`) mit Version 7 abbricht. Node 22.23.5 für Entwicklung und Läufe. Beides in `07-pakete.md` und `04-code-aufbau.md` eingetragen. Neue Befehle in `CLAUDE.md`, Abschnitt 5 | Bericht AP1, Abschnitt 5; in `07-pakete.md`, Hinweis 1, so vorgesehen | ja, am 21.12. mit der Meldung zu AP1 |
 | L-13 | 21.12. | Die Importregeln werden an drei Stellen strenger, nach der Prüfung von AP1: Der Code des Fensters in `apps/desktop/src/renderer` darf nur einbinden, was im Fenster laufen soll (eigene Zeile in der Tabelle); ein relativer Import über Paketgrenzen ist verboten; `testing` darf keine beliebigen npm-Bibliotheken, dafür das Vergleichsschema aus `tools/handmodell-check` (Plan, AP2). Die Schutzliste wächst um `tools/handmodell-check/`, `apps/desktop/scripts/`, jede `CLAUDE.md` und `.mcp.json` | Prüfbericht AP1, Befunde 7, 8 und 15. Hält nur fest, was `04-code-aufbau.md`, Abschnitte 3 und 4, schon meint; nichts wird gelockert | ja, am 21.12. mit der Meldung zu AP1 |
-| L-14 | 21.12. | Regel beim Lesen genauer gefasst: Trägt außer dem Wurzelelement noch etwas anderes dessen `id`, gilt die erste Elementzeile in `elements.jsonl`; alles andere mit dieser `id` wird beiseitegelegt. Dazu werden beiseitegelegt: Zeilen mit doppeltem Schlüssel, mit Zahlen, die sich nicht unverändert halten lassen, Verknüpfungen mit sich selbst. Neu als Befund: eine Datendatei, die das Schema nicht kennt. Eingetragen in `01-datenschema.md` (Abschnitte 3 und 12), `03-module.md` (Abschnitt 2), `05-teststrategie.md` (Abschnitt 4). Das Dateiformat ändert sich nicht | Bericht und Prüfbericht von AP2. Ohne die Regel zum Wurzelelement kam mit jedem Öffnen und Speichern eine Ersatzzeile dazu; ohne die anderen ging ein Wert still verloren | noch nicht; mit der Meldung zu AP2 |
+| L-14 | 21.12. | Regel beim Lesen genauer gefasst: Trägt außer dem Wurzelelement noch etwas anderes dessen `id`, gilt die erste Elementzeile in `elements.jsonl`; alles andere mit dieser `id` wird beiseitegelegt. Dazu werden beiseitegelegt: Zeilen mit doppeltem Schlüssel, mit Zahlen, die sich nicht unverändert halten lassen, Verknüpfungen mit sich selbst. Neu als Befund: eine Datendatei, die das Schema nicht kennt. Eingetragen in `01-datenschema.md` (Abschnitte 3 und 12), `03-module.md` (Abschnitt 2), `05-teststrategie.md` (Abschnitt 4). Das Dateiformat ändert sich nicht | Bericht und Prüfbericht von AP2. Ohne die Regel zum Wurzelelement kam mit jedem Öffnen und Speichern eine Ersatzzeile dazu; ohne die anderen ging ein Wert still verloren | ja, am 22.12. mit der Meldung zu AP2 |
 
 ## Fähigkeiten der Sitzung (Schritt 0)
 
@@ -147,8 +148,8 @@ Sitzung: Modell Fable 5.2 (`claude-fable-5-2`), Denkstufe `xhigh`, Modus „Auto
 
 | Was | Wert | Woher |
 | --- | --- | --- |
-| GitHub, Dezember | 0 US-Dollar berechnet (Repository öffentlich). 28 Läufe: Linux 37, Windows 22, macOS 24 Minuten; zu den Preisen eines privaten Repositorys 1,93 US-Dollar | `tools/dev/ci-cost 2026-12` am 21.12., 23:02 UTC |
-| Nutzungsgrenze | nicht erreicht | – |
+| GitHub, Dezember | 0 US-Dollar berechnet (Repository öffentlich). 46 Läufe: Linux 62, Windows 33, macOS 33 Minuten; zu den Preisen eines privaten Repositorys 2,75 US-Dollar | `tools/dev/ci-cost 2026-12` am 22.12., 00:24 UTC |
+| Nutzungsgrenze | nicht erreicht; kein Zusatz-Guthaben in Gebrauch (Abfrage der Sitzung am 22.12., 00:25 UTC) | Sitzung |
 
 ## Unterbrechungen und Zusammenfassungen
 
