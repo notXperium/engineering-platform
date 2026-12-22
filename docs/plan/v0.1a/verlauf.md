@@ -190,3 +190,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 13:54 AP10 zusammengeführt (`422f581`); 10 von 14 Paketen fertig
 - 22.12. 13:55 AP11 startet (dritter Bau-Agent neben AP7b Runde 1 und AP8 Runde 1)
 - 22.12. 14:09 Stufen-Zweig mit AP10 geprüft (`422f581`: 4.660 Tests, 168 an der Anwendung, sauber, bei Last 20); Verbrauch 258 Läufe, 46,37 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 14:42 AP7b: Runde 1 fertig gemeldet (`844dca4`; Bau-Agent insgesamt 723.085 Tokens); Mac-Auftrag ohne Rechner, von der Leitung neu gestartet; Eingangskontrolle gestartet
