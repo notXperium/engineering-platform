@@ -26,9 +26,7 @@ const notEditable = new Set<unknown>([
 
 export const findingTexts = {
   'finding.damaged-line.not-an-object': damagedLine('could not be read'),
-  'finding.damaged-line.unsupported-value': damagedLine(
-    'holds a value that could not be saved unchanged',
-  ),
+  'finding.damaged-line.unsupported-value': damagedLine('holds a value that can’t be read exactly'),
   'finding.damaged-line.invalid-id': damagedLine('has no valid ID'),
   'finding.damaged-line.foreign-type': damagedLine('has a type that does not belong in this file'),
   'finding.damaged-line.duplicate-id': damagedLine('repeats an ID that is already in use'),
