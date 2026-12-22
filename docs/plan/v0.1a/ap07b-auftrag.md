@@ -54,6 +54,7 @@ Nicht enthalten: Inspector (AP8), Tabellen (AP9), Graph (AP10), Suche und Befehl
 | `apps/desktop/src/main/**`, `src/shared/**`, `src/preload/**` | nur der Weg für „trotzdem beenden“ (Punkt 9): eine Nachricht der Schale vom Hauptprozess an das Fenster und zurück, in der festen Liste mit Prüfregel |
 | `packages/texts/src/**` | eine neue Datei für die Texte der Projekte und Einstellungen; vorhandene Dateien nur ergänzen |
 | `apps/desktop/e2e/` | neue Testdateien: am Schaufenster und an der gebauten Anwendung mit dem echten Dienst; vorhandene Dateien nicht ändern |
+| `packages/host/src/host.ts` | nur eine Stelle, mit Test (Rest aus der Nachprüfung von AP6b, R2-1): Schreibt `projects.list` ein offenes Projekt und lädt dabei neu, prüft der Dienst danach die Befunde und sendet `session.findingsChanged`, wenn sie sich geändert haben, wie nach dem Schreiben im Hintergrund |
 | `pnpm-lock.yaml` | nur, wenn nötig |
 
 Geschützte Dateien fasst du nicht an. Brauchst du eine, hältst du an.
