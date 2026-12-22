@@ -223,3 +223,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 20:17 AP7b Runde 3: Eingangskontrolle bestanden (4.918 Tests, 221 an der Anwendung); Gegenprobe bemerkt; wartet auf den Mac
 - 22.12. 20:45 AP11: Runde 2 gemeldet (`d7f98cc`); Windows rot an der Zeitgrenze eines Tests von AP6b (L-48: 180 s); ein Fehler aus AP8 gefunden (`use-editing.ts`), AP11 behebt ihn in dieser Runde
 - 22.12. 21:36 AP11: Runde 2 fertig gemeldet (`ddf11fc`; Linux und Windows grün, Mac ohne Rechner); Eingangskontrolle und kurze Nachprüfung gestartet. Mac-Rechner bei GitHub sind knapp: AP7b seit 20:11 fünfmal ohne Rechner
+- 22.12. 21:44 AP11: Nachprüfung der Runde 2 „bestanden mit Auflagen“ (kein „muss“); zwei kleine Reste an AP12; wartet auf Eingangskontrolle und Mac

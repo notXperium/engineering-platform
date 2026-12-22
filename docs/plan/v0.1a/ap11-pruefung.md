@@ -151,3 +151,49 @@ Geprüft: `bc0da28` im Zweig `ap/v0.1a/11-suche` (Code zuletzt `8c766a5`), gegen
 ## Was für Befund 2 noch fehlt
 
 In `packages/ui/src/inspector/boundaries.test.ts`: Der Zugriff `.props` und `['props']` wird auch nach `)`, `]` und `!` erkannt, und `const { props } = x` wird wie eine Variable aus `propsOf(…)` verfolgt. Dazu die fünf Schreibweisen oben als Proben in „is found as a field in".
+
+---
+
+# Nachtrag zur Prüfung AP11: Nachprüfung Runde 2
+
+Abgelegt von der leitenden Sitzung am 22.12.2026, im Wortlaut des Prüf-Agenten. Entscheidung der Leitung: zusammenführen, sobald die Eingangskontrolle bestanden und der Mac auf `ddf11fc` grün ist. „Neu“ 1 (zerlegte Parameter in gewöhnlichen Funktionen) und 2 (ein Test für „der Fokus steht woanders in derselben Zeile“) gehen als kleine Reste an AP12; die Grenze des Grenztests (Feldname als Konstante, `Object.entries`) steht in „Was offen bleibt“. Die 180 s gelten für die ganze Reihe „on the disk“; das bleibt so (L-48).
+
+Geprüft: `ddf11fc` im Zweig `ap/v0.1a/11-suche`, gegen `bc0da28` (zwölf Dateien in `packages` und `apps`). Modell: Fable 5.2 (`claude-fable-5-2`). Arbeitsverzeichnis `/home/user/engineering-platform/.claude/worktrees/agent-aecda269e5d813a71`, am Ende `git status` leer. Belege: `/tmp/claude-0/s/369326977726/scratchpad/pruef-ap11/` (Dateien `r2-*`).
+
+## Urteil
+
+**Bestanden mit Auflagen.** Der Rest an Befund 2 ist behoben: Alle fünf Schreibweisen scheitern jetzt. Die Ausnahme ist weg, `LONGEST_KEY` ist gebunden, und die drei Zusätze der Leitung halten. Offen ist kein „muss"; es bleiben drei weitere Schreibweisen, die der Grenztest nicht sieht (Neu 1, „sollte").
+
+## Je Punkt
+
+| Punkt | Stand | Beleg |
+| --- | --- | --- |
+| 1 Rest an Befund 2 | **behoben** | Jede der fünf Schreibweisen, einzeln in `packages/ui/src/inspector/notes-section.tsx` eingebaut, lässt „read no field of a module by its name" scheitern: Typumwandlung, `graph.object(other.id)?.props['date']`, `other!.props['date']`, `[other][0]?.props['date']`, `const { props } = other; props['date']`. Ebenso `const all = other.props; all['date']`. Weitere, die durchrutschen: Neu 1 |
+| 2 Ausnahme | **behoben** | `property-row.tsx` liest `quantityTexts.basis`; der Grenztest verlangt eine leere Liste. Gegenprobe (alter Aufruf zurück): Der Namens-Test scheitert. Wortlaut „Total value" unverändert: Mit „Total" statt „Total value" scheitern `approved-names.test.ts` (zwei Tests) und ein Test in `inspector.test.tsx` |
+| 3 `LONGEST_KEY` | **behoben** | Oberfläche auf 33 oder 31: „offers exactly the keys for the clipboard that the main process takes" in `apps/desktop/src/renderer/shell.test.ts` und der passende Test in `object-menu.test.tsx` scheitern. Hauptprozess auf 40: zwei Tests scheitern |
+| 4a `inspector-restart.test.ts` | in Ordnung | Zwei Zeilen dazu, die auf geschlossene Editoren warten; keine Erwartung geändert. Bei mir 1 von 1 an der gebauten Anwendung |
+| 4b `use-editing.ts` | **in Ordnung** | Die zwei neuen Tests scheitern am alten Stand (alte Bedingung zurück; ebenso, wenn der Fokus immer zurückgeholt wird). „Die eigene Liste verschwindet mit ihrer Eingabe" stimmt für jede Art: Vorschlagsliste, einfache Auswahl, Mehrfachauswahl und Objektauswahl liegen alle innerhalb von `FieldInput` (`packages/ui/src/fields/field-input.tsx`) und verschwinden im selben Schritt; der Markdown-Editor hat keine Liste. Eigene Probe am Fenster mit 500 ms verspäteter Antwort, siehe unten |
+| 4c L-48 | in Ordnung | Nur die Zeitgrenze und die weggefallene Einfuhr. `ON_REAL_DISK` war und ist `{ timeout: 60_000 }` (`packages/testing/src/temporary-folder.ts:12`, unverändert); `packages/store` behält 60 s. Die 180 s gelten für die ganze Reihe „on the disk" in dieser Datei, also für mehr Tests als den einen langsamen. Folge: Ein hängender Test dieser Reihe fällt nach drei Minuten auf statt nach einer. Enger ginge es mit einer Grenze nur am Test „for any sequence of commands" |
+| 5 Tests, geschützte Dateien | in Ordnung | Sieben Testdateien geändert, keine gelöscht, nichts gelockert. `object-menu.test.tsx`: Der Test mit der Kennung von 43 Zeichen ist, wie angeordnet, durch zwei schärfere ersetzt (32 geht, 33 nicht). Geschützte Dateien gegen `3d466d0`: nur die eine Zeile in `.github/workflows/checks.yml`, dazu `pnpm-lock.yaml` durch `cmdk` |
+
+**Zu 4b, Probe am Fenster** (`r2-probe.log`):
+- Einfache Auswahl, Nutzer bleibt: Der Fokus kommt nach der Antwort zum Feld zurück.
+- Text gespeichert, sofort die Liste von „Phase" geöffnet: Sie bleibt offen, der Fokus bleibt darin. Dasselbe nach dem Markdown-Feld mit der Liste von „Disciplines".
+- Mehrfachauswahl: Die Liste bleibt über zwei Umschaltungen offen. Gespeichert wird erst mit `⇥`; nach der Antwort geht der Fokus zum nächsten Feld.
+- Vorschlagsliste: Wert übernommen, Fokus am Feld.
+- Die Fälle von AP8 gelten: Verlassen übernimmt („Acme"), `Esc` verwirft („Add model"). Der abgelehnte Wert ist durch die unveränderten Tests in `inspector.test.tsx` gedeckt (73 von 73).
+
+## Neu
+
+1. **Sollte:** Drei weitere Schreibweisen bleiben im Grenztest grün (einzeln in `notes-section.tsx` eingebaut):
+   - `function momentOf({ props }: ModelObject) { return props['date']; }`. Zerlegte Parameter erkennt der Test nur an Pfeilfunktionen; das ist billig zu ergänzen.
+   - Der Feldname als Konstante: `const DATE = 'date'; propsOf(other)[DATE]`, ebenso `other.props[DATE]`.
+   - `Object.entries(other.props).find(([name]) => name === 'date')`.
+   Die letzten beiden sind eine Grenze der Art des Tests: Ein bloßes `'date'` zu melden gäbe bei Namen wie `kind`, `label`, `model` zu viele falsche Treffer. Der Abschnitt „Was der Grenztest nicht kann" im Bericht nennt nur Zusammensetzen und Hilfsfunktionen in anderen Dateien; die Konstante in derselben Datei gehört dazu. Wer es dicht will, braucht eine Regel am Syntaxbaum in `pnpm check`; das ist eine geschützte Stelle und eine Entscheidung der Leitung.
+2. **Hinweis (AP8, nicht diese Runde):** Der Teil der Bedingung „der Fokus steht woanders in derselben Zeile" in `packages/ui/src/inspector/use-editing.ts:84-85` hat keinen Test. Mit `isElsewhere = activeElement !== document.body` bestehen alle 73 Tests in `inspector.test.tsx`.
+3. Keine Beschwerde zur Inhaltsrichtlinie bei den Proben.
+
+## Wie geprüft, und was nicht
+
+- Ausgeführt: 17 Testdateien der berührten Stellen (542 Tests, grün); 10 Schreibweisen am Grenztest; 8 Gegenproben an einzelnen Testdateien; `pnpm app:build`; an der gebauten Anwendung `inspector` (19), `inspector-restart` (1), `field-keys` (8), alle grün; die Probe mit verspäteten Antworten.
+- Nicht ausgeführt, auf Anweisung: `pnpm check`, `pnpm test`, `pnpm app:self-test`, `pnpm test:app` als Ganzes; `packages/host/src/service-contract.test.ts` habe ich nur gelesen. Mac und Windows nur über die Läufe; den Mac-Auftrag auf `ddf11fc` habe ich nicht gesehen.
