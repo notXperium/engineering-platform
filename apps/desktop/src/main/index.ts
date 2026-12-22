@@ -3,10 +3,13 @@ import { appName } from '@platform/texts';
 import { app, BrowserWindow, ipcMain, session } from 'electron';
 import { servicePortMessage } from '../shared/bridge.ts';
 import { pageOrigin, registerPageScheme, servePages } from './app-pages.ts';
+import { currentDataFolder } from './data-folder.ts';
 import { openMainWindow } from './main-window.ts';
 import { runSelfTest, selfTestFolder } from './self-test.ts';
 import { restrictSession } from './session-rules.ts';
 import { startService } from './service-process.ts';
+import { startShell } from './shell.ts';
+import { openWindowSettings } from './window-settings.ts';
 
 const developmentServer = app.isPackaged ? undefined : process.env['ELECTRON_RENDERER_URL'];
 const trustedOrigin = developmentServer ? new URL(developmentServer).origin : pageOrigin;
@@ -32,14 +35,20 @@ async function start(): Promise<void> {
     event.sender.postMessage(servicePortMessage, null, [service.connect()]);
   });
 
-  const window = await openMainWindow(developmentServer);
+  const settings = openWindowSettings(
+    currentDataFolder(app, testFolder !== undefined),
+    console.error,
+  );
+  const shell = startShell(settings, (origin) => origin === trustedOrigin);
+  const windowOptions = { settings, shell, developmentServer };
+  const window = await openMainWindow(windowOptions);
   if (testFolder) {
     app.exit((await runSelfTest(window, testFolder)) ? 0 : 1);
     return;
   }
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) {
-      openMainWindow(developmentServer).catch(stop);
+      openMainWindow(windowOptions).catch(stop);
     }
   });
 }

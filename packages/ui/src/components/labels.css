@@ -1,0 +1,72 @@
+/* docs/design.md, 8.6 to 8.8 */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  white-space: nowrap;
+}
+.status--positive {
+  color: var(--color-tone-positive-fg);
+}
+.status--attention {
+  color: var(--color-tone-attention-fg);
+}
+.status--negative {
+  color: var(--color-tone-negative-fg);
+}
+.status--neutral {
+  color: var(--color-tone-neutral-fg);
+}
+.tag {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  height: var(--size-tag-height);
+  padding: 0 var(--space-3);
+  border: var(--border-width-thin) solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-content);
+  color: var(--color-text-default);
+  font: var(--text-small);
+  white-space: nowrap;
+}
+.tag__remove {
+  display: grid;
+  place-items: center;
+  margin-right: calc(-1 * var(--space-2));
+  color: var(--color-text-muted);
+}
+.tag__remove:hover {
+  color: var(--color-text-default);
+}
+.objref {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  max-width: 100%;
+  color: var(--color-text-default);
+  white-space: nowrap;
+}
+.objref > .icon {
+  color: var(--color-text-muted);
+}
+.objref--link:hover > .objref__title {
+  text-decoration: underline;
+  text-underline-offset: var(--space-1);
+}
+.objref--hidden {
+  color: var(--color-text-muted);
+}
+.key {
+  flex: none;
+  color: var(--color-text-muted);
+  font: var(--text-key);
+  white-space: nowrap;
+}
+.shortened {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

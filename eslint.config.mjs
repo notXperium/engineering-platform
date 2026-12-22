@@ -1,3 +1,4 @@
+import reactHooks from 'eslint-plugin-react-hooks';
 import tseslint from 'typescript-eslint';
 
 const environments = ['pure', 'node', 'web', 'preload', 'test'];
@@ -93,6 +94,15 @@ export default tseslint.config(
   {
     files: ['**/*.tsx'],
     rules: { 'no-restricted-syntax': ['error', noDefaultExport, ...textsInComponents] },
+  },
+  {
+    // React relies on these rules; breaking one shows up only while it runs.
+    files: [
+      'packages/ui/src/**',
+      'packages/{modules,integrations}/*/src/ui/**',
+      'apps/desktop/{src/renderer,e2e}/**',
+    ],
+    extends: [reactHooks.configs.flat['recommended-latest']],
   },
   {
     files: filesWithTests,

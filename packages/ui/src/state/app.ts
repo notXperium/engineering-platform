@@ -1,0 +1,223 @@
+// The window as a whole: connection, project, actions, messages. The parts on
+// the screen read from the stores in here and call its functions.
+
+import type { Id } from '@platform/core/model';
+import type { ModuleModel } from '@platform/extension-api/model';
+import type { ModuleUi, NavArea, NavEntry, PageDef } from '@platform/extension-api/ui';
+import { PROTOCOL_VERSION, type AppInfo, type Channel } from '@platform/protocol';
+import type { System } from '@platform/texts';
+import { createStore, type StoreApi } from 'zustand/vanilla';
+import { createActionRegistry, type ActionRegistry } from '../actions/registry.ts';
+import { createMessages, type Messages } from '../messages/messages.ts';
+import { createServiceClient, type ServiceClient } from '../service-client.ts';
+import { framePages } from '../projects/frame-pages.ts';
+import { isWithinReach } from '../window/reach.ts';
+import { createZones, type Zones } from '../window/zones.ts';
+import { leave, openSession, type OpenedSession, type Session } from './session.ts';
+import { defaultAppearance, type Appearance, type Shell } from './shell.ts';
+import { visibleContributions } from './visibility.ts';
+
+export interface AppOptions {
+  /** Connection to the service. */
+  readonly channel: Channel;
+  readonly shell: Shell;
+  readonly system: System;
+  /** User-interface sides of all modules. */
+  readonly moduleUis: readonly ModuleUi[];
+  /** Entries "model" of all modules. */
+  readonly moduleModels: readonly ModuleModel[];
+}
+
+export interface AppState {
+  /** "ready" once the service has answered. */
+  readonly connection: 'loading' | 'ready' | 'failed';
+  readonly info: AppInfo | undefined;
+  readonly session: Session | undefined;
+  readonly appearance: Appearance;
+  /**
+   * Saves the diagnostics file, for the dialog about an unexpected error.
+   * Missing until AP7b puts it here with `store.setState`.
+   */
+  readonly saveDiagnostics: ((options: { readonly includeProject: boolean }) => void) | undefined;
+}
+
+/** The areas of the navigation, from top to bottom (docs/design.md, section 7.2). */
+export const areas = ['projects', 'system', 'engineering', 'history'] as const;
+export type Area = (typeof areas)[number];
+
+export interface App {
+  readonly system: System;
+  readonly client: ServiceClient;
+  readonly shell: Shell;
+  readonly store: StoreApi<AppState>;
+  readonly actions: ActionRegistry;
+  readonly messages: Messages;
+  /** Moves the focus between the zones: after "Open", for example, to "inspector". */
+  readonly zones: Zones;
+  readonly moduleUis: readonly ModuleUi[];
+  readonly moduleModels: readonly ModuleModel[];
+  /** Opens the project and closes the one before. If it fails, nothing changes; the caller tells why. */
+  readonly openProject: (projectId: string) => Promise<OpenedSession>;
+  readonly closeProject: () => Promise<void>;
+  readonly setAppearance: (change: Partial<Appearance>) => void;
+  /** Pages of the visible modules and of the window itself. */
+  readonly page: (id: string) => PageDef | undefined;
+  /** The views of an area, in their order. */
+  readonly viewsOf: (area: Area) => readonly NavEntry[];
+  /** Opens the view of the area that was used last, or its first one. */
+  readonly openArea: (area: Area) => void;
+  readonly openPage: (id: string) => void;
+  /** Shows objects: in the active view if it can, otherwise as "Open" does. */
+  readonly show: (ids: readonly Id[]) => void;
+}
+
+export function createApp(options: AppOptions): App {
+  const { channel, shell, system, moduleUis, moduleModels } = options;
+  const client = createServiceClient(channel);
+  const actions = createActionRegistry(system);
+  const messages = createMessages();
+  const store = createStore<AppState>(() => ({
+    connection: 'loading',
+    info: undefined,
+    session: undefined,
+    appearance: defaultAppearance,
+    saveDiagnostics: undefined,
+  }));
+
+  channel.onClose(() => {
+    store.setState({ connection: 'failed' });
+  });
+
+  const isModuleVisible = (module: string) =>
+    store.getState().session?.store.getState().visible.isModuleVisible(module) ?? true;
+
+  const page: App['page'] = (id) =>
+    framePages.find((one) => one.id === id) ??
+    visibleContributions(moduleUis, isModuleVisible, (ui) => ui.pages).find((one) => one.id === id);
+
+  const viewsOf: App['viewsOf'] = (area) =>
+    visibleContributions(moduleUis, isModuleVisible, (ui) =>
+      ui.navigation?.filter((entry) => entry.area === (area as NavArea)),
+    );
+
+  const openPage: App['openPage'] = (id) => {
+    const { session } = store.getState();
+    if (!session || !page(id)) return;
+    const area = areas.find((one) => viewsOf(one).some((view) => view.page === id));
+    session.frame.openPage(id);
+    if (area) {
+      session.frame.setState(({ lastPages }) => ({ lastPages: { ...lastPages, [area]: id } }));
+    }
+  };
+
+  const setSession = (session: Session | undefined) => {
+    store.getState().session?.dispose();
+    store.setState({ session });
+    actions.setProjectOpen(session !== undefined);
+  };
+
+  const app: App = {
+    system,
+    client,
+    shell,
+    store,
+    actions,
+    messages,
+    zones: createZones(document),
+    moduleUis,
+    moduleModels,
+    openProject: async (projectId) => {
+      const before = store.getState().session;
+      if (before?.projectId === projectId) return { ok: true, session: before };
+      const opened = await openSession({
+        client,
+        projectId,
+        modules: moduleModels,
+        messages,
+        onStep: (session, objects) => {
+          // A step nobody can see on the active view is shown by selecting what it touched.
+          const { activeTab } = session.frame.getState();
+          const shows = (activeTab === null ? undefined : page(activeTab)?.shows) ?? [];
+          const { graph } = session.store.getState();
+          const types = objects.map((id) => graph.object(id)?.type ?? '');
+          const [first] = objects;
+          if (first !== undefined && !types.some((type) => shows.includes(type))) {
+            session.select([first]);
+          }
+        },
+      });
+      if (!opened.ok) return opened;
+      setSession(opened.session);
+      // The first time, the window would be empty.
+      const { tabs, lastPages } = opened.session.frame.getState();
+      if (tabs.length === 0 && Object.keys(lastPages).length === 0) app.openArea('system');
+      if (before) await client.call('projects.close', { sessionId: before.sessionId });
+      return opened;
+    },
+    closeProject: async () => {
+      const { session } = store.getState();
+      if (!session) return;
+      const answer = await client.call('projects.close', { sessionId: session.sessionId });
+      if (answer.ok) setSession(undefined);
+      else messages.refused(answer.error);
+    },
+    setAppearance: (change) => {
+      const appearance = { ...store.getState().appearance, ...change };
+      store.setState({ appearance });
+      shell.setAppearance(appearance);
+    },
+    page,
+    viewsOf,
+    openPage,
+    openArea: (area) => {
+      const { session } = store.getState();
+      const last = session?.frame.getState().lastPages[area];
+      const views = viewsOf(area);
+      const target = views.find((view) => view.page === last) ?? views[0];
+      openPage(target?.page ?? area);
+    },
+    show: (ids) => {
+      const { session } = store.getState();
+      const { graph } = session?.store.getState().visible ?? {};
+      const types = ids.map((id) => graph?.object(id)?.type).filter((type) => type !== undefined);
+      const [type] = types;
+      if (!session || type === undefined) return;
+      session.select(ids);
+      const { activeTab } = session.frame.getState();
+      if (activeTab !== null && page(activeTab)?.shows?.includes(type)) return;
+      const table = visibleContributions(moduleUis, isModuleVisible, (ui) => ui.pages).find(
+        (one) => one.tableOf === type,
+      );
+      if (table) openPage(table.id);
+      session.frame.setState({ inspector: true });
+    },
+  };
+
+  shell.onAppearance((appearance) => {
+    store.setState({ appearance });
+  });
+  shell.onAction((id) => {
+    if (isWithinReach(id)) actions.run(id);
+  });
+  // A listener that fails leaves the copy of the model behind (service-client.ts).
+  client.onListenerError((cause) => {
+    console.error(cause);
+    messages.unexpected();
+    const { session } = store.getState();
+    if (session) leave(session.refresh());
+  });
+
+  leave(
+    client.call('app.info', null).then((answer) => {
+      if (!answer.ok) {
+        store.setState({ connection: 'failed' });
+        return;
+      }
+      store.setState({ connection: 'ready', info: answer.result });
+      // Window and service come from the same build (02-befehle.md, section 8, rule 6).
+      if (answer.result.protocolVersion !== PROTOCOL_VERSION) messages.unexpected();
+    }),
+  );
+
+  return app;
+}

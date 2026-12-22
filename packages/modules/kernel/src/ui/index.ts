@@ -1,2 +1,18 @@
-// Pages, inspector sections and tables of the module "kernel" (AP8 to AP11).
-export {};
+// What the module "kernel" adds to the window. Every page has a file of its own.
+
+import type { ModuleUi } from '@platform/extension-api/ui';
+import { notesPage } from './notes-page.ts';
+
+export const kernelUi: ModuleUi = {
+  id: 'kernel',
+  navigation: [
+    {
+      id: 'kernel.nav.notes',
+      area: 'history',
+      title: { key: 'page.notes' },
+      page: 'kernel.notes',
+      order: 1,
+    },
+  ],
+  pages: [notesPage],
+};

@@ -1,38 +1,23 @@
-import type { ModuleUi } from '@platform/extension-api/ui';
-import type { Channel } from '@platform/protocol';
 import { appName } from '@platform/texts';
-import { useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { AppInfoPage } from './app-info-page.tsx';
-import type { AppInfoState } from './app-info-page.tsx';
-import { createServiceClient } from './service-client.ts';
-import type { ServiceClient } from './service-client.ts';
+import { createApp, type App, type AppOptions } from './state/app.ts';
+import { AppWindow } from './window/app-window.tsx';
 
-export interface AppOptions {
+export interface MountOptions extends AppOptions {
   readonly root: HTMLElement;
-  /** Connection to the service. */
-  readonly channel: Channel;
-  /** User-interface sides of all modules. The frame shows them from AP7 on. */
-  readonly moduleUis: readonly ModuleUi[];
 }
 
 /** Starts the user interface inside the given element. */
-export function mountApp({ root, channel }: AppOptions): void {
+export function mountApp({ root, ...options }: MountOptions): App {
   document.title = appName;
-  createRoot(root).render(<App client={createServiceClient(channel)} />);
-}
-
-function App({ client }: { readonly client: ServiceClient }) {
-  const [state, setState] = useState<AppInfoState>({ kind: 'loading' });
-  useEffect(() => {
-    client.call('app.info', null).then(
-      (answer) => {
-        setState(answer.ok ? { kind: 'ready', info: answer.result } : { kind: 'failed' });
-      },
-      () => {
-        setState({ kind: 'failed' });
-      },
-    );
-  }, [client]);
-  return <AppInfoPage state={state} />;
+  const app = createApp(options);
+  // What nobody has caught (04-code-aufbau.md, section 8). It still reaches the console.
+  window.addEventListener('unhandledrejection', app.messages.unexpected);
+  window.addEventListener('error', (event) => {
+    // Without an error it is only a note of the browser, for example that an
+    // observer of sizes gets the rest of its news in the next frame.
+    if (event.error) app.messages.unexpected();
+  });
+  createRoot(root).render(<AppWindow app={app} />);
+  return app;
 }

@@ -6,6 +6,7 @@
   "type": "module",
   "main": "./out/main/index.js",
   "scripts": {
+    "design": "node design.config.ts",
     "dev": "electron-vite dev",
     "build": "electron-vite build && node scripts/third-party-notices.ts",
     "package": "pnpm run build && electron-builder --config electron-builder.config.mjs --publish never",
@@ -22,13 +23,19 @@
     "@platform/module-kernel": "workspace:*",
     "@platform/module-requirements": "workspace:*",
     "@platform/protocol": "workspace:*",
+    "@platform/store": "workspace:*",
+    "@platform/testing": "workspace:*",
     "@platform/texts": "workspace:*",
     "@platform/ui": "workspace:*",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
     "@vitejs/plugin-react": "6.3.1",
     "electron": "45.8.2",
     "electron-builder": "26.18.0",
     "electron-vite": "6.0.0",
     "playwright": "1.66.1",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
     "vite": "8.4.4"
   }
 }
