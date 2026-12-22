@@ -132,6 +132,8 @@ Vorschläge, gemessen am großen Projekt. Die Werte werden mit den ersten Messun
 | Systemgraph, erste Darstellung bei 500 sichtbaren Kästen | 1,5 s |
 | Automatische Anordnung von 500 sichtbaren Kästen, im Arbeiter | 2 s; das Fenster bleibt dabei bedienbar |
 
+**Ausnahme für beschädigte Projekte** (festgelegt am 22.12.2026 nach AP6b): Die Grenze von 10 ms je Befehl gilt für Projekte ohne beiseitegelegte Zeilen. Hat ein Projekt beiseitegelegte Zeilen, liest der Dienst nach jedem Befehl zurück (`01-datenschema.md`, Abschnitt 3); im großen Projekt dauert ein Befehl dann 240 bis 650 ms (gemessen in AP6b). Das wird für v0.1a hingenommen, weil es nur große, schon beschädigte Projekte trifft. Eine Abkürzung über die berührten Kennungen hat die Prüfung als nicht sicher gezeigt; eine sichere Lösung braucht eine Funktion im Kern und ist für später vorgemerkt.
+
 Die Werte für den Systemgraph stammen aus dem Versuch 1 (`docs/spikes/01-graph-editor.md`). Drei Hinweise dazu:
 
 - Die Rechner von GitHub haben keine Grafikkarte. Die Grenzen für die Bildzeit werden auf Linux, Windows und dem Mac mit Apple-Chip geprüft. Auf einem Intel-Mac wird nicht gemessen: Der Nutzer hat einen Mac mit Apple-Chip (M3), und der Intel-Mac von GitHub zeigt ohnehin nur rund 30 Bilder je Sekunde.

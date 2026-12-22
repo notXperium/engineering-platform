@@ -127,3 +127,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 06:07 AP7a: voller Lauf auf dem Mac rot (Kontextmenü per `Shift+F10` öffnet am Mac nicht); Runde 1, Bau-Agent fortgesetzt
 - 22.12. 06:11 AP6b: Eingangskontrolle bestanden (3.628 Tests, 13 an der gebauten Anwendung; `pnpm test` 272,1 s unter Last)
 - 22.12. 06:17 AP7a: Prüfbericht da, „nicht bestanden“ (5 „muss“, 6 „sollte“); Korrektur-Auftrag Runde 1 an den Bau-Agenten
+- 22.12. 06:39 AP6b: Prüfbericht da, „bestanden mit Auflagen“ (2 „muss“, 11 „sollte“; Prüf-Agent 361.125 Tokens, 31,3 Minuten); Korrektur-Auftrag Runde 1; B16 für v0.1a hingenommen (L-32)
