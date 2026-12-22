@@ -1,1 +1,421 @@
 @import '../fields/fields.css';
+
+/* The table (docs/design.md, 10). Every list of the application is this one.
+   The widths of the columns stand in --table-columns. */
+.table {
+  flex: 1 1 0;
+  background: var(--color-surface-content);
+}
+/* The ring is drawn at the cell with the cursor. */
+.table:not(.table--without-cursor) > .scroll-area__viewport:focus-visible {
+  outline: none;
+}
+.table > .scroll-area__viewport:focus-visible {
+  outline-offset: calc(-1 * var(--border-width-thick));
+}
+.table__content {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: max(100%, var(--table-width));
+  min-height: 100%;
+}
+.table__head,
+.table__row {
+  display: grid;
+  grid-template-columns: var(--table-columns);
+  align-items: stretch;
+  width: 100%;
+}
+.table__head {
+  position: sticky;
+  z-index: var(--z-sticky);
+  top: 0;
+  flex: none;
+  height: var(--size-table-header-height);
+  border-bottom: var(--border-width-thin) solid var(--color-border-default);
+  background: var(--color-surface-header);
+  color: var(--color-text-muted);
+  font: var(--text-table-header);
+}
+.table__rows {
+  position: relative;
+  flex: none;
+}
+.table__row {
+  position: absolute;
+  left: 0;
+  height: var(--size-table-row-height);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+.table__cell {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+  padding: 0 var(--space-4);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.table__cell > .objref {
+  flex: 0 1 auto;
+}
+.table__cell > .tag {
+  flex: none;
+}
+.table__cell--number {
+  justify-content: flex-end;
+}
+
+/* The heads: sorting, width, order (10.3) */
+.table__head > .table__cell {
+  position: relative;
+  gap: var(--space-2);
+  overflow: visible;
+}
+.table__head > .table__cell:hover {
+  background: var(--color-state-hover);
+  color: var(--color-text-default);
+}
+.table__head > .table__cell--sorted {
+  color: var(--color-text-default);
+}
+.table__cell--pulled {
+  background: var(--color-state-hover);
+}
+/* Where a head would be put that is pulled */
+.table__cell--drop {
+  box-shadow: inset var(--border-width-thick) 0 0 var(--color-accent-default);
+}
+.table__cell--drop-after {
+  box-shadow: inset calc(-1 * var(--border-width-thick)) 0 0 var(--color-accent-default);
+}
+.table__resize {
+  position: absolute;
+  z-index: var(--z-sticky);
+  top: 0;
+  right: calc(-0.5 * var(--size-handle-width));
+  bottom: 0;
+  width: var(--size-handle-width);
+  cursor: col-resize;
+}
+.table__resize:hover::after,
+.table__resize[data-active]::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: var(--border-width-thick);
+  margin-left: calc(-0.5 * var(--border-width-thick));
+  background: var(--color-accent-default);
+}
+
+/* Rows and cells (10.2) */
+.table__row:hover {
+  background: var(--color-state-hover);
+}
+.table__row--selected,
+.table__row--selected:hover {
+  background: var(--color-state-selected);
+  box-shadow: inset var(--border-width-thick) 0 0 var(--color-accent-default);
+}
+.table:not(:focus-within) .table__row--selected {
+  background: var(--color-state-selected-inactive);
+  box-shadow: none;
+}
+.table > .scroll-area__viewport:focus-visible .table__cell--focus,
+.table > .scroll-area__viewport:focus-visible .table__row--focus,
+.table--keys > .scroll-area__viewport:focus .table__cell--focus,
+.table--keys > .scroll-area__viewport:focus .table__row--focus {
+  outline: var(--border-width-thick) solid var(--color-state-focus);
+  outline-offset: calc(-1 * var(--border-width-thick));
+}
+.table__cell--editing {
+  position: relative;
+  padding: 0;
+  overflow: visible;
+  background: var(--color-surface-content);
+  outline: var(--border-width-thick) solid var(--color-state-focus);
+  outline-offset: calc(-1 * var(--border-width-thick));
+}
+.table__cell--editing.table__cell--error {
+  outline-color: var(--color-tone-negative-border);
+}
+.table__cell--editing > .field-edit {
+  align-self: stretch;
+  padding: 0 var(--space-4);
+}
+/* The unit reaches the edge of the cell. */
+.table__cell--editing > .field-edit:has(> .field-unit) {
+  padding-right: 0;
+}
+/* A choice fills the cell; the edge is the one of the cell. */
+.table__cell--editing .field-edit:has(.field) {
+  padding: 0;
+}
+.table__cell--editing .form-row {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.table__cell--editing .field,
+.table__cell--editing .field:hover {
+  min-height: var(--size-table-row-height);
+  border-color: transparent;
+  outline: none;
+  background: none;
+}
+/* With many values it grows over the rows below. */
+.table__cell--editing .field--tags {
+  position: absolute;
+  z-index: var(--z-popover);
+  top: 0;
+  left: 0;
+  background: var(--color-surface-content);
+  outline: var(--border-width-thick) solid var(--color-state-focus);
+  outline-offset: calc(-1 * var(--border-width-thick));
+}
+/* A text with several lines needs more room than its cell (11.4). */
+.table__cell--tall,
+.table__cell--tall.table__cell--error {
+  outline: none;
+}
+.table__cell--tall > .field-edit {
+  position: absolute;
+  z-index: var(--z-popover);
+  top: 0;
+  left: 0;
+  width: max(100%, var(--size-popover-width));
+  padding: var(--space-2) var(--space-4);
+  background: var(--color-surface-content);
+  outline: var(--border-width-thick) solid var(--color-state-focus);
+  outline-offset: calc(-1 * var(--border-width-thick));
+  white-space: normal;
+}
+.table__cell--tall.table__cell--error > .field-edit {
+  outline-color: var(--color-tone-negative-border);
+}
+.table__cell--tall.table__cell--above > .field-edit {
+  top: auto;
+  bottom: 0;
+}
+.table__cell-message {
+  position: absolute;
+  z-index: var(--z-popover);
+  top: 100%;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-1);
+  padding: var(--space-2) var(--space-4);
+  border: var(--border-width-thin) solid var(--color-tone-negative-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-menu);
+  color: var(--color-tone-negative-fg);
+  font: var(--text-small);
+  white-space: nowrap;
+}
+.table__cell--above > .table__cell-message {
+  top: auto;
+  bottom: 100%;
+  margin-top: 0;
+  margin-bottom: var(--space-1);
+}
+/* Below a field that is higher than its cell */
+.table__cell--tall:not(.table__cell--above) > .table__cell-message {
+  top: auto;
+  bottom: 100%;
+}
+.table__cell--tall.table__cell--above > .table__cell-message {
+  top: 100%;
+  bottom: auto;
+}
+
+/* Groups and the last row (10.5) */
+.table__row--group,
+.table__row--new {
+  display: flex;
+}
+.table__row--group,
+.table__row--group:hover {
+  background: var(--color-surface-header);
+}
+.table__group {
+  position: sticky;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: 0 var(--space-4);
+  white-space: nowrap;
+}
+.table__row--group > .table__group {
+  padding-left: var(--space-2);
+}
+.table__group > .icon,
+.table__group-count {
+  color: var(--color-text-muted);
+}
+.table__group-title {
+  font-weight: var(--font-weight-semibold);
+}
+.table__row--in-group > .table__cell:first-child {
+  padding-left: var(--size-table-group-indent);
+}
+.table__row--in-group > .table__cell--editing:first-child {
+  padding-left: 0;
+}
+.table__row--new {
+  border-bottom: 0;
+  color: var(--color-text-muted);
+}
+.table__empty {
+  position: sticky;
+  left: 0;
+  display: flex;
+  flex: 1 1 auto;
+}
+
+/* The bar above a table (7.9, 10.4 to 10.6) */
+.view-bar--table {
+  position: relative;
+}
+.view-bar__divider {
+  flex: none;
+  width: var(--border-width-thin);
+  height: var(--space-6);
+  margin: 0 var(--space-2);
+  background: var(--color-border-default);
+}
+.view-bar__room {
+  flex: 1 1 0;
+}
+.view-bar__more {
+  position: relative;
+  display: flex;
+  flex: none;
+}
+/* Popovers that are opened from a menu hang on the button of that menu. */
+.view-bar__anchor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.view-bar__name {
+  max-width: var(--size-tab-max-width);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.view-bar__search {
+  flex: none;
+  width: var(--size-menu-min-width);
+}
+.view-bar__chips {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+.view-bar__ruler {
+  position: absolute;
+  display: flex;
+  gap: var(--space-4);
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+  pointer-events: none;
+}
+.view-bar__ruler > * {
+  flex: none;
+}
+
+/* A condition of a filter (8.24) */
+.chip {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  height: var(--size-control-sm);
+  padding: 0 var(--space-2) 0 0;
+  border: var(--border-width-thin) solid var(--color-border-control);
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-content);
+  white-space: nowrap;
+  transition: border-color var(--motion-duration-fast);
+}
+.chip:hover {
+  border-color: var(--color-border-strong);
+}
+.chip__main {
+  display: inline-flex;
+  align-items: center;
+  align-self: stretch;
+  gap: var(--space-3);
+  padding: 0 var(--space-3) 0 var(--space-4);
+}
+.chip__field,
+.chip__op {
+  color: var(--color-text-muted);
+}
+.chip__value {
+  max-width: var(--size-tab-max-width);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.chip__remove {
+  display: grid;
+  place-items: center;
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+}
+.chip__remove:hover {
+  color: var(--color-text-default);
+}
+.chip--more {
+  padding: 0 var(--space-4);
+}
+.view-bar__ruler > .chip {
+  gap: var(--space-3);
+  padding: 0 var(--space-2) 0 var(--space-4);
+}
+
+/* Forms in a popover */
+.filter-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+.filter-form__row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-4);
+}
+
+/* The columns to choose from (10.6) */
+.column-list__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  height: var(--size-row-md);
+  white-space: nowrap;
+}
+.column-list__row--pulled {
+  background: var(--color-state-hover);
+}
+.column-list__row--drop {
+  box-shadow: inset 0 var(--border-width-thick) 0 var(--color-accent-default);
+}
+.column-list__row--drop-after {
+  box-shadow: inset 0 calc(-1 * var(--border-width-thick)) 0 var(--color-accent-default);
+}
+.column-list__grip {
+  display: grid;
+  flex: none;
+  color: var(--color-text-muted);
+  cursor: grab;
+}
+.column-list__grip:disabled {
+  color: var(--color-text-disabled);
+  cursor: default;
+}

@@ -24,15 +24,17 @@ function widthOf(text: string, className: string): number {
   return width;
 }
 
+/** Of all tags in one line. */
+export function tagsWidth(texts: readonly string[]): number {
+  return texts.reduce((sum, text) => sum + widthOf(text, 'tag') + gap, 0) - gap;
+}
+
 /** The largest number of tags, from the first one on, that leaves room for "+2" behind them. */
 export function fittingTags(texts: readonly string[], width: number): number {
-  const widths = texts.map((text) => widthOf(text, 'tag'));
-  const upTo = (count: number) =>
-    widths.slice(0, count).reduce((sum, one) => sum + one + gap, 0) - gap;
-  if (upTo(texts.length) <= width) return texts.length;
+  if (tagsWidth(texts) <= width) return texts.length;
   for (let count = texts.length - 1; count > 0; count--) {
     const more = widthOf(tableTexts.moreValues(texts.length - count), 'field-more');
-    if (upTo(count) + gap + more <= width) return count;
+    if (tagsWidth(texts.slice(0, count)) + gap + more <= width) return count;
   }
   return 0;
 }

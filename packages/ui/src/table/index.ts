@@ -1,2 +1,3 @@
-// What AP9 hands on to the pages of the modules. "../index.ts" exports all of it.
-export {};
+// What the pages of the modules use. "../index.ts" exports all of it.
+export { ObjectTable, type ObjectTableProps } from './object-table.tsx';
+export type { SortConfig } from './view-config.ts';

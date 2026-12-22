@@ -68,7 +68,6 @@ export interface Field {
   readonly unknown?: boolean;
 }
 
-/** Fields that no stage before v0.4 lets the user work with (17.4). */
 const METRICS = 'props.metrics';
 
 const plain = {
@@ -80,8 +79,11 @@ const plain = {
   targets: [],
 } as const;
 
+/** Which fields there are says the schema; phases and the currency are of the project. */
+export type SchemaSource = Pick<GraphReader, 'schema' | 'project'>;
+
 /** All fields of a type, in the order of the inspector; the key and the title first. */
-export function fieldsOf(graph: GraphReader, type: string): readonly Field[] {
+export function fieldsOf(graph: SchemaSource, type: string): readonly Field[] {
   const def = schemaIndex(graph.schema).types.get(type);
   if (!def) return [];
   const one = (path: string, rest: Omit<Partial<Field>, 'path'> & Pick<Field, 'kind'>): Field => {
@@ -142,7 +144,7 @@ export function fieldAt(fields: readonly Field[], path: string, type: string): F
 }
 
 function describe(
-  graph: GraphReader,
+  graph: SchemaSource,
   type: string,
   path: string,
   def: PropDef,

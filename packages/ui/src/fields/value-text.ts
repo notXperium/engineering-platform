@@ -20,6 +20,9 @@ const words = new Intl.Collator('en', { numeric: true, sensitivity: 'base' });
 /** "5,000", "57.4", "−3" */
 export const numberText = (value: number): string => numbers.format(value).replace('-', '−');
 
+/** Where the titles of other objects come from. Only references need them. */
+export type ObjectSource = Pick<GraphReader, 'object'>;
+
 export interface Quantity {
   readonly value: number;
   readonly unit: string;
@@ -86,7 +89,7 @@ export function chosenOf(field: Field, value: JsonValue | undefined): readonly s
 export function textOfValue(
   field: Field,
   value: JsonValue | undefined,
-  graph: GraphReader,
+  graph: ObjectSource,
 ): string {
   if (value === undefined) return '';
   const nameOf = (id: string): string => {
@@ -234,7 +237,7 @@ type SortValue = number | string;
 export function sortValueOf(
   field: Field,
   object: ModelObject,
-  graph: GraphReader,
+  graph: ObjectSource,
 ): SortValue | undefined {
   const value = valueAt(object, field.path) ?? field.default;
   if (value === undefined) return undefined;
@@ -301,7 +304,7 @@ export function meets(
   field: Field,
   condition: Condition,
   object: ModelObject,
-  graph: GraphReader,
+  graph: ObjectSource,
 ): boolean {
   const stored = valueAt(object, field.path);
   const { op, value: wanted = '' } = condition;
@@ -324,7 +327,7 @@ function isValue(
   field: Field,
   stored: JsonValue | undefined,
   wanted: string,
-  graph: GraphReader,
+  graph: ObjectSource,
 ): boolean {
   // "false" never stands in a file (01-datenschema.md, section 12).
   if (field.kind === 'boolean') return (stored === true) === (wanted === 'true');
