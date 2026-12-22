@@ -175,3 +175,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 11:23 AP9 zusammengeführt (`a285819`); 9 von 14 Paketen fertig
 - 22.12. 11:24 AP8 und AP7b starten (zwei Bau-Agenten)
 - 22.12. 11:29 Stufen-Zweig mit AP9 geprüft (`a285819`: 4.515 Tests, 76 an der Anwendung, sauber); Verbrauch 222 Läufe, 34,60 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 11:30 AP10: Prüfbericht „nicht bestanden“ (3 muss, 10 sollte; Prüf-Agent 383.090 Tokens, 25,9 Minuten); Runde 1 beauftragt (11:32); L-39; wieder drei Bau-Agenten
