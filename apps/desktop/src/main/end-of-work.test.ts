@@ -317,7 +317,7 @@ describe('the window is asked first', () => {
     });
 
     it('and then the application is to end: that question comes first, and the window waits', async () => {
-      const { app, window, answer, answerOfWindow, finish } = beginAsking(true);
+      const { app, window, asked, answer, answerOfWindow, finish } = beginAsking(true);
       app.closeWindow(window);
       app.quit();
       answerOfWindow(true);
@@ -327,6 +327,7 @@ describe('the window is asked first', () => {
       vi.advanceTimersByTime(PATIENCE_MS);
       // While it is written, the window stays: if that fails, the user needs it.
       expect(app.closeWindow(window)).toBe(false);
+      expect(asked).toEqual(['window', 'application']);
       await finish(true);
       expect([app.hasEnded, app.windows.length]).toEqual([true, 0]);
     });
