@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/07b-projekte` |
-| Geprüfter Commit | `8f18d96` (danach nur noch dieser Bericht) |
+| Geprüfter Commit | `0254e90` (danach nur noch dieser Bericht) |
 | Basis | `stufe-v0.1a` bei `7de0494`; für Runde 1 `stufe-v0.1a` bei `0bc5884` (nur Dokumente) und bei `422f581` (mit AP10) hereingeholt, für Runde 2 bei `79caebd` und bei `3d466d0` (mit AP8), ohne Konflikt |
 | Runde | 2 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
@@ -17,6 +17,21 @@ Anlass: N1 bis N3 aus dem Nachtrag des Prüf-Agenten. Alle drei sind behoben; je
 | N1 | Der rote Knopf übernimmt nur, was getippt wird, und schließt das Fenster. Er schreibt nicht und fragt nicht. Ist eine Rückfrage offen, zum Projekt oder zum Beenden, bleibt das Fenster stehen, auch nach Ablauf der 5 Sekunden. Dafür sagt die Nachricht `end` jetzt in beide Richtungen, worum es geht: `target: 'application'` oder `'window'` | `end-of-work.test.ts`: „on a Mac, when only the window is closed“ (fünf Fälle); `shell.test.ts`: „hands each answer on to the question it belongs to“; `projects.test.tsx`: „closing only the window never asks…“, „the window does not go away under an open question“, „by "window", from a cell of a table“ |
 | N2 | `projects.list` trägt `isOpen: true` für ein Projekt, das der Dienst offen hält. Beim Start nimmt das Fenster dieses Projekt auf, bei mehreren das zuletzt geöffnete. `projects.open` gibt dieselbe Sitzung zurück | gemeinsame Testreihe: „say in the list that they are open, for as long as they are“ (echter Dienst und Ersatz-Dienst); `projects.test.tsx`: „a window that is opened again“ (drei Fälle, der dritte war schon grün); `projects-service.test.ts`: „a new window goes on with the project that is still open“ |
 | N3 | „A damaged line is valid again and part of the project. Earlier steps can’t be undone.“ | `packages/texts/src/projects.test.ts`, `projects.test.tsx` |
+
+**Ein Fehler von mir in Runde 2, gefunden am roten Windows-Lauf.** `showcase.test.ts`, „has the menu of the application behind a button…“, war unter Windows zweimal rot (Läufe 51109003943 und 51123986807), auf keinem anderen Zweig. Ich hatte das zuerst als knappe Grenze eines fremden Tests abgetan; das war falsch.
+
+- **Ursache:** Seit N2 nimmt das Fenster beim Start ein offenes Projekt selbst auf. Öffnete es im selben Augenblick noch jemand, entstanden zwei Sitzungen desselben Projekts, und die zweite ersetzte die erste mitten in der Bedienung. Der Test davor lädt die Seite neu; dort geschah das jedes Mal. Beim Nutzer wäre es am Mac beim Wiederöffnen des Fensters möglich gewesen.
+- **Behebung:** `app.openProject` arbeitet nacheinander; die zweite Öffnung bekommt dieselbe Sitzung. Test: `projects.test.tsx`, „has one session, also if the user opens the project while the window takes it up“ (vorher zwei Sitzungen).
+- **Der Weg vom Klick zum Farbschema selbst ist unverändert.** Gemessen mit derselben Probe, je 12 Mal neu geladen, Last um 4,5, Fenster künstlich gebremst (Linux):
+
+| Stand | Sitzungen | Klick bis Dunkel, Median (höchstens), Bremse 1 / 4 / 8 | Fenster danach beschäftigt, Median, Bremse 1 / 4 / 8 |
+| --- | --- | --- | --- |
+| `3d466d0` (Stufen-Zweig) | 1 | 177 (195) / 465 (539) / 804 (968) ms | 105 / 672 / 1978 ms |
+| `cbb8d0b` (rot) | 2 | 175 (206) / 450 (629) / 803 (884) ms | 119 / 1060 / 2242 ms |
+| `0254e90` (behoben) | 1 | 97 (169) / 445 (502) / 782 (885) ms | 59 / 666 / 2057 ms |
+
+- **Warum der Test trotzdem scheitert:** Fällt die zweite Öffnung mit dem Klick zusammen, zeichnet das Fenster den Graphen neu, bevor es dunkel wird. Gezielt darauf gelegt (`cbb8d0b`, je 8 Mal): bei Bremse 1 220 statt 169 ms, bei 3 632 statt 382 ms, bei 5 1039 statt 605 ms (höchstens 1424). Das liegt über der Grenze von einer Sekunde.
+- **Was offen bleibt:** Unter Windows selbst habe ich es nicht beobachtet, nur auf Linux nachgestellt; ohne Bremse war der Test hier in 39 Runden nie rot. Die Proben liegen nicht im Zweig. An `showcase.test.ts` ist nichts geändert, auch nicht die Wartezeit.
 
 **Was wo geprüft ist:**
 
@@ -96,6 +111,8 @@ Kürzel der Testdateien: **UI** `packages/ui/src/projects/projects.test.tsx` (js
 **Gegenproben in Runde 0** (die Zahlen sind nicht belegt: Ausgaben habe ich nicht im Zweig abgelegt; der Prüf-Agent hat die meisten wiederholt; Code verändert, Test scheitert, Code zurück): ohne das Übernehmen vor dem Schließen scheitern 6 Tests; mit bloßem `blur` statt eines neuen Fokus 1 (Liste mit mehreren Werten); ohne Rückfrage 4; Band beim Neuladen gelöscht 1; Befunde nicht neu geholt 2.
 
 ## 3. Prüfbefehle
+
+**Runde 2, letzter Stand,** auf `0254e90`: `pnpm check`, `pnpm app:build` und `pnpm app:self-test` sauber; `pnpm test` 146 Dateien, 4907 Tests bestanden. `pnpm test:app`: 220 von 221 bestanden; rot war der Messtest des Graphen („box, 95 of 100“: 66,7 statt höchstens 50,5 ms, Last um 5). Allein wiederholt bei Last 1,1 ist er grün.
 
 **Runde 2, mit AP8,** auf `8f18d96`: `pnpm check` und `pnpm app:self-test` sauber, `pnpm test:app` 19 Dateien, 221 Tests bestanden. `pnpm test`: 4904 von 4906 bestanden; die zwei Fälle von `tools/checks/check.test.ts` liefen bei Last 14 über ihre Grenze von 180 Sekunden. Allein wiederholt bei Last 5 sind beide grün (72 und 67 Sekunden).
 
@@ -261,6 +278,8 @@ Nur am Schaufenster und in jsdom geprüft: alle Bilder und Maße, die Einstellun
 - 15:43 `bfd0170` Runde 2: N1 bis N3, jeder zuerst mit seinem Test. Als Nächstes: Nachprüfung.
 - 16:40 Lauf 51103841244 auf `9bd1f40`: Windows grün, Mac ohne Rechner, Linux rot an einem Wettlauf in meinem Test („a project that does not open gets its backup back…“). Er öffnete das Menü einer Zeile noch im Reiter „Projects“ des Projekts, das gerade zuging. Am Schaufenster nachgestellt, indem `projects.close` aufgehalten wird; der Test wartet jetzt, bis das Projekt zu ist. An der Anwendung ist nichts geändert.
 - 16:50 Beim Wiederholen unter Last war einmal von sechs Runden „a project is created, closed, found again…“ rot. Die Ausgabe habe ich dabei nicht aufgehoben, und in 36 weiteren Runden kam es nicht wieder; **die Ursache ist also nicht belegt.** Meine Vermutung ist `expect.poll`, das von Haus aus nur eine Sekunde wartet. In meinen zwei Dateien wartet es jetzt 20 Sekunden wie die übrigen Schritte; danach acht Runden unter Last grün.
-- Lauf 51109003943 auf `4bdea63`: Linux grün, Mac ohne Rechner, Windows rot an `e2e/showcase.test.ts`, „has the menu of the application behind a button…“ (AP7a), mit derselben Grenze von einer Sekunde. Die Datei gehört nicht zu diesem Paket; Vorschlag: dort dieselbe Wartezeit, oder einmal für alle in `tools/checks/app-tests.config.ts` (geschützt).
+- Lauf 51109003943 auf `4bdea63`: Linux grün, Mac ohne Rechner, Windows rot an `e2e/showcase.test.ts`. Ursache war mein Code, siehe oben unter Runde 2.
 - Lauf 51114734362 auf `a0fc48f`: Linux und Windows grün, Mac ohne Rechner.
 - 17:35 `8f18d96` Stufen-Zweig mit AP8 geholt, Test zur begonnenen Notiz. Als Nächstes: der volle Lauf darauf.
+- Lauf 51123986807 auf `cbb8d0b`: Linux grün, Mac ohne Rechner, Windows wieder rot an `showcase.test.ts`.
+- 18:45 `0254e90` nie mehr zwei Sitzungen desselben Projekts in einem Fenster. Als Nächstes: der volle Lauf darauf.
