@@ -3,14 +3,14 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/07a-rahmen` |
-| Geprüfter Commit | `6d84757` (danach nur noch dieser Bericht) |
-| Basis | `stufe-v0.1a` bei `83072ce`; am 22.12.2026 `stufe-v0.1a` bei `4faa3a8` (mit AP5) hereingeholt |
+| Geprüfter Commit | `77f0a04` (danach nur noch dieser Bericht) |
+| Basis | `stufe-v0.1a` bei `83072ce`; am 22.12.2026 `stufe-v0.1a` bei `4faa3a8` (mit AP5) hereingeholt, für Runde 1 bei `ae7a10d` |
 | Runde | 1 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
 
 ## Runde 1
 
-Anlass: der rote Mac-Lauf 50984611919 und elf Befunde der Prüfung. Alle elf sind behoben; jeder Test hat vorher gefehlt oder ist vorher gescheitert.
+Anlass: der rote Mac-Lauf 50984611919 und elf Befunde der Prüfung. Alle elf sind behoben. Vorher scheitern gesehen habe ich die Tests zu 1 (roter Mac-Lauf), 2 (Aktion aus dem Menü im Feld), 3 und 7, zu 4 und 5 über die Gegenprobe. Die Tests zu 6, 9 und 10 und den zum Menü hinter einem Dialog habe ich nicht am alten Stand laufen lassen; bei 6 zeigt das Bild `window-smallest.png` den Fehler vorher.
 
 | Befund | Behoben durch | Test |
 | --- | --- | --- |
@@ -50,26 +50,24 @@ Fertig. Das Fenster steht mit fünf Zonen, Menü, Kopie des Modells, Undo und Re
 
 ## 3. Prüfbefehle
 
-Ausgeführt auf dem Stand von Commit `6d84757`:
+Ausgeführt auf Commit `09f57d1`. `77f0a04` ändert danach nur zwei Zeilen in `apps/desktop/e2e/showcase.test.ts`; dazu liefen Typen, Stil und diese Datei noch einmal.
 
     $ pnpm check
-    ok     types (preload) … ok     lint (61.3 s)      (alle acht Schritte ok)
+    ok     types (preload) … ok     lint (45.3 s)      (alle acht Schritte ok)
+
+    $ pnpm test
+    Test Files  100 passed (100)
+         Tests  3761 passed (3761)
+      Duration  199.37s
+    passed: 52, failed: 0
 
     $ pnpm app:self-test
     SELF-TEST-OK electron=45.8.2 platform=linux arch=x64 picture=yes window="Search or run a command Ctrl+K"
 
     $ pnpm test:app
-    Test Files  3 passed (3)
-         Tests  47 passed (47)
+         Tests  49 passed (49)
 
-    $ pnpm test
-    Test Files  99 passed (99)
-         Tests  3689 passed (3689)
-      Duration  210.44s
-    Ergebnis: gueltig, in deterministischer Schreibweise.
-    passed: 52, failed: 0
-
-Der Lauf bei GitHub auf Linux zu `6d84757` ist bestanden (Lauf 50983545731).
+Läufe bei GitHub: 50990912469 auf `09f57d1` war am Mac rot, weil mein neuer Test eine Prüfung an der falschen Stelle hatte (`expect.poll` außerhalb eines Tests). Im Lauf 50992027256 auf `77f0a04` ist der Mac grün: 3755 Tests, an der Anwendung 53, darunter die vier mit echten Tastendrücken. Die Nummer des Laufs auf dem letzten Commit steht in der Abschlussmeldung.
 
 ## 4. Was gebaut wurde
 
@@ -164,7 +162,8 @@ Nur die aus Abschnitt 8 des Auftrags, in den Versionen aus `07-pakete.md`: `zust
 
 ## 8. Nicht geprüft
 
-- **Mac und Windows, ganz.** Nur auf Linux gelaufen. Offen ist vor allem: ob die Fensterknöpfe am Mac senkrecht mittig sitzen (die Höhe 14 ist angenommen); wie die Fensterknöpfe unter Windows neben der Leiste aussehen.
+- **Mac und Windows mit eigenen Augen.** Die Tests laufen dort, Bilder habe ich keine gesehen. Offen ist, ob die Fensterknöpfe am Mac senkrecht mittig sitzen (die Höhe 14 ist angenommen) und wie sie unter Windows neben der Leiste aussehen.
+- Ob am Mac die Menüleiste `⌫` ohne die Behebung wirklich abgefangen hätte: Geprüft ist nur, dass es jetzt nicht geschieht.
 - „About“, Vollbild und Ausschneiden, Kopieren, Einfügen aus dem Menü-Knopf: geprüft ist nur, dass der Auftrag beim Hauptprozess ankommt, nicht seine Wirkung.
 - Ziehen des Fensters an der oberen Leiste und Doppelklick darauf.
 - Ein Projekt gegen den echten Dienst: Den gibt es erst mit AP6b.
@@ -239,4 +238,6 @@ Starten mit `pnpm test:app` oder nur eine Datei mit `pnpm test:app showcase`. `s
 - 05:05 `4575f9b` Tokens, Bausteine, Fenster, Kopie des Modells, Schale, Schaufenster im ersten Durchgang.
 - 05:33 `67aced4` Tests der Bausteine und des Fensters, Fehler daraus behoben.
 - 05:43 `6d84757` Ordner für die Nachbarn, Stufe hereingeholt, alle Prüfungen sauber. Als Nächstes: Prüfung durch einen anderen Agenten.
-- Runde 1: Kontextmenü am Mac, Tasten der Menüleiste, Einträge hinter einem Dialog.
+- 06:12 Runde 1, erster Teil: Kontextmenü am Mac, Tasten der Menüleiste, Einträge hinter einem Dialog.
+- 06:29 `09f57d1` Runde 1, zweiter Teil: die Befunde 2 bis 11.
+- 06:37 `77f0a04` Test mit echten Tasten am Mac berichtigt, Mac grün. Als Nächstes: Nachprüfung.
