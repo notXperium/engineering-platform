@@ -121,3 +121,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 05:49 AP7a fertig gemeldet (`21254ec`; Bau-Agent 800.086 Tokens, 78,7 Minuten)
 - 22.12. 05:51 AP7a: Etikett `voll`, Eingangskontrolle gestartet, Prüf-Agent gestartet (`aae54a66aebeda628`)
 - 22.12. 05:57 AP7a: Eingangskontrolle bestanden (3.689 Tests, 47 an der gebauten Anwendung; `pnpm test` 258,6 s unter Last); Bilder mit Skizze 1 verglichen: gleiche Anordnung
+- 22.12. 06:01 Entwürfe `ap09-auftrag.md` und `ap10-auftrag.md`; Reihenfolge nach AP7a und Ausweichweg für AP10 festgelegt (L-31)
