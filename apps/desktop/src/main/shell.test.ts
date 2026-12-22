@@ -125,11 +125,13 @@ describe('before the end of the application', () => {
     const [ofWindow, ofApplication] = [vi.fn(), vi.fn()];
     shell.askToEnd('window', ofWindow);
     shell.askToEnd('application', ofApplication);
-    say({ kind: 'end', target: 'window', isReady: true });
-    expect(ofWindow).toHaveBeenCalledExactlyOnceWith(true);
-    expect(ofApplication).not.toHaveBeenCalled();
+    // The answer to the later question comes first.
     say({ kind: 'end', target: 'application', isReady: false });
     expect(ofApplication).toHaveBeenCalledExactlyOnceWith(false);
+    expect(ofWindow).not.toHaveBeenCalled();
+    say({ kind: 'end', target: 'window', isReady: true });
+    expect(ofWindow).toHaveBeenCalledExactlyOnceWith(true);
+    expect(ofApplication).toHaveBeenCalledOnce();
   });
 
   it('does not ask a page that has gone, or one that does not listen yet', () => {

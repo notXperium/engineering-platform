@@ -28,10 +28,23 @@ export interface EndOfWork {
  * window is asked before, but it cannot keep the application open: without an
  * answer, or after a second "no" in a row, the service writes what it has, and
  * only if that fails the application stays.
+ *
+ * Every try goes the same way from the beginning:
+ *
+ *   working -> (the window is asked) -> writing -> leaving -> the end
+ *      ^------------- "no" -------------|            |
+ *      ^------------- not written ------|            |
+ *      ^------------- stopped by something else -----|
+ *
+ * The service closes its projects when it has written everything, so from
+ * "leaving" nothing in here leads back: also a window that hangs, or that still
+ * shows a question, closes then.
  */
 export function endOnlyWhenSaved(work: EndOfWork): void {
   const { app, goesOnWithoutWindow, windows, askWindow, finish, onStay } = work;
-  let state: 'working' | 'finishing' | 'finished' = 'working';
+  let phase: 'working' | 'writing' | 'leaving' = 'working';
+  /** The next "before-quit" comes from here. Every other one is a new try. */
+  let isOwnQuit = false;
   /** The window has said "ready" while the service was writing. */
   let isReadyMeanwhile = false;
   let timer: NodeJS.Timeout | undefined;
@@ -51,49 +64,60 @@ export function endOnlyWhenSaved(work: EndOfWork): void {
         timer = undefined;
         isAnswerOpen = false;
         lastNo = isReady || isAgain ? -Infinity : Date.now();
-        if (isReady || isAgain) end();
+        if (isReady || isAgain) write();
       }) ?? false;
     isAnswerOpen = isAsked;
     if (!isAsked) return false;
     // Whoever tries again meanwhile does not have to wait longer.
     timer ??= setTimeout(() => {
       timer = undefined;
-      end();
+      write();
     }, PATIENCE_MS);
     return true;
   };
 
-  const holdBack = (event: { preventDefault(): void }) => {
-    if (state === 'finished') return;
-    event.preventDefault();
-    if (state === 'working' && !ask()) end();
-  };
-  const end = () => {
-    if (state !== 'working') {
+  const write = () => {
+    if (phase !== 'working') {
       isReadyMeanwhile = true;
       return;
     }
-    state = 'finishing';
+    phase = 'writing';
     isReadyMeanwhile = false;
     finish()
       .then((isSaved) => {
-        state = isSaved ? 'finished' : 'working';
-        if (isSaved) app.quit();
-        else if (isReadyMeanwhile) end();
+        phase = isSaved ? 'leaving' : 'working';
+        if (isSaved) {
+          isOwnQuit = true;
+          app.quit();
+        } else if (isReadyMeanwhile) write();
         else onStay?.();
       })
       .catch((error: unknown) => {
-        state = 'working';
+        phase = 'working';
         console.error(error);
       });
   };
 
-  app.on('before-quit', holdBack);
+  const holdBack = (event: { preventDefault(): void }) => {
+    event.preventDefault();
+    if (phase === 'working' && !ask()) write();
+  };
+
+  app.on('before-quit', (event) => {
+    if (isOwnQuit) {
+      isOwnQuit = false;
+      return;
+    }
+    // Something has stopped the end before. What was written then says nothing
+    // about what has been done since.
+    if (phase === 'leaving') phase = 'working';
+    holdBack(event);
+  });
   app.on('browser-window-created', (_event, window: BrowserWindow) => {
     if (goesOnWithoutWindow) closeWhenHandedOver(window);
     else {
       window.on('close', (event) => {
-        if (windows().length === 1) holdBack(event);
+        if (phase !== 'leaving' && windows().length === 1) holdBack(event);
       });
     }
   });
@@ -101,23 +125,30 @@ export function endOnlyWhenSaved(work: EndOfWork): void {
   /**
    * On a Mac only the window goes, and the service goes on with everything that
    * is not written yet. So nothing has to be written and nothing is given up
-   * here; the window only hands over what is being typed. It never goes while a
-   * question to the user is open in it.
+   * here; the window only hands over what is being typed. While the application
+   * is about to end, the window waits for that: a question to the user may be
+   * open in it.
    */
   const closeWhenHandedOver = (window: BrowserWindow) => {
-    let mayClose = false;
+    /** The next "close" comes from here. */
+    let isOwnClose = false;
     let patience: NodeJS.Timeout | undefined;
+    const isEnding = () => isAnswerOpen || phase === 'writing';
     const close = () => {
-      if (isAnswerOpen || window.isDestroyed()) return;
-      mayClose = true;
+      if (isEnding() || window.isDestroyed()) return;
+      isOwnClose = true;
       window.close();
     };
     window.on('close', (event) => {
-      if (isAnswerOpen) {
+      if (phase === 'leaving') return;
+      if (isEnding()) {
         event.preventDefault();
         return;
       }
-      if (mayClose || state !== 'working') return;
+      if (isOwnClose) {
+        isOwnClose = false;
+        return;
+      }
       const isAsked = askWindow?.('window', (isReady) => {
         clearTimeout(patience);
         if (isReady) close();
