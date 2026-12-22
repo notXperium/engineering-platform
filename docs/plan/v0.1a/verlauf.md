@@ -83,3 +83,5 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 03:14 AP6a: Prüfbericht da, „bestanden mit Auflagen“ (1 „muss“ in einer geschützten Datei, 7 „sollte“; Prüf-Agent 247.199 Tokens, 13,9 Minuten); voller Lauf auf `9418383` grün
 - 22.12. 03:16 Rechner der Sitzung neu gestartet; Dateien erhalten, zwei Agenten von selbst fortgesetzt
 - 22.12. 03:18 AP6a: Protokoll in `02-befehle.md` ergänzt (L-20), Korrektur-Auftrag Runde 1, Etikett `regeln`, Bau-Agent fortgesetzt
+- 22.12. 03:21 AP4: Prüfbericht da, „bestanden mit Auflagen“ (1 „muss“: fehlender Test, 4 „sollte“; Prüf-Agent 298.045 Tokens, 16,5 Minuten); voller Lauf auf `82cf1f0` grün
+- 22.12. 03:24 AP4: Korrektur-Auftrag Runde 1 (mit Texten zu Speicher und Protokoll, Vorgabenamen, Phasen; L-21), Bau-Agent fortgesetzt
