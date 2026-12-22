@@ -13,6 +13,16 @@ export interface ShippedPackage {
 /** Lines a licence asks for beyond its text (07-pakete.md, section 6). */
 const requiredLines: Readonly<Record<string, string>> = {
   '@carbon/icons': 'Carbon Icons, Copyright IBM Corp., Apache-2.0',
+  elkjs: 'Source: https://github.com/kieler/elkjs',
+};
+
+/**
+ * Licence texts for packages that bring none, unchanged from their repository,
+ * by the name of the package. A text that the package brings itself goes first,
+ * and then its entry in here has to go.
+ */
+export const textsFromElsewhere: Readonly<Record<string, string>> = {
+  'react-compiler-runtime': 'resources/licences/react-compiler-runtime.txt',
 };
 
 const desktop = path.resolve(import.meta.dirname, '..');
@@ -44,12 +54,22 @@ export function shippedPackages(folder: string = desktop): ShippedPackage[] {
   return packages.sort((a, b) => (a.name < b.name ? -1 : 1));
 }
 
-/** The text of the list. Throws if a package brings no licence text. */
-export function renderNotices(packages: readonly ShippedPackage[]): string {
+/** The file with the licence text that a package brings itself. */
+export function ownText({ folder }: ShippedPackage): string | undefined {
+  const name = readdirSync(folder).find((entry) => /^licen[cs]e(\.|$)/i.test(entry));
+  return name === undefined ? undefined : path.join(folder, name);
+}
+
+/** The text of the list. Throws if there is no licence text for a package. */
+export function renderNotices(
+  packages: readonly ShippedPackage[],
+  elsewhere: Readonly<Record<string, string>> = textsFromElsewhere,
+): string {
   const sections = packages.map((shipped) => {
-    const file = readdirSync(shipped.folder).find((name) => /^licen[cs]e(\.|$)/i.test(name));
+    const other = elsewhere[shipped.name];
+    const file = ownText(shipped) ?? (other === undefined ? undefined : path.join(desktop, other));
     if (!file) throw new Error(`${shipped.name} has no licence text in ${shipped.folder}`);
-    const text = readFileSync(path.join(shipped.folder, file), 'utf8').replaceAll('\r\n', '\n');
+    const text = readFileSync(file, 'utf8').replaceAll('\r\n', '\n');
     const required = requiredLines[shipped.name];
     return [
       `${shipped.name} ${shipped.version} (${shipped.license})`,

@@ -4,6 +4,7 @@ export { arbitraryGraph, arbitraryJson } from './arbitrary-project.ts';
 export { createChannelPair } from './channel-pair.ts';
 export { CommandBench, openProject, type CommandBenchOptions } from './command-bench.ts';
 export { createFixedClock, createFixedIds, fixedId, type FixedClock } from './fixed-ports.ts';
+export { createGraphProject, type GraphProjectSize } from './graph-project.ts';
 export { createLargeProject, hasOnlyValidLinks, type LargeProjectSize } from './large-project.ts';
 export { referenceContributions, referenceSchema } from './comparison-schema.ts';
 export {

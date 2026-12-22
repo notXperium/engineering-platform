@@ -1034,6 +1034,64 @@ describe('review (docs/design.md, 12)', () => {
     expect(session(app).store.getState().selection).toEqual([element(app, 2).id]);
   });
 
+  it('tells the view on the screen when "Show" means it, and not for a mere selection', async () => {
+    const { app } = await start();
+    const shown = vi.fn();
+    const stop = app.onShow(shown);
+    const { id } = element(app);
+    act(() => {
+      app.openPage('elements');
+      session(app).select([id]);
+    });
+    expect(shown).not.toHaveBeenCalled();
+    act(() => {
+      app.show([id]);
+    });
+    expect(shown.mock.calls).toEqual([[[id]]]);
+    expect(session(app).store.getState().selection).toEqual([id]);
+    // Another view opens: it shows what is selected by itself.
+    act(() => {
+      app.openPage('notes');
+      app.show([id]);
+    });
+    expect(shown).toHaveBeenCalledOnce();
+    stop();
+    act(() => {
+      app.show([id]);
+    });
+    expect(shown).toHaveBeenCalledOnce();
+  });
+
+  it('shows an object even if the view that is told about it fails, and reports that', async () => {
+    const { app } = await start();
+    const broken = new Error('A view fails');
+    const shown = vi.fn();
+    app.onShow(() => {
+      throw broken;
+    });
+    app.onShow(shown);
+    act(() => {
+      app.openPage('elements');
+    });
+    const { id } = element(app);
+    const thrown: unknown[] = [];
+    // Thrown again where nobody catches it, so that the window hears of it.
+    const later = vi.spyOn(globalThis, 'queueMicrotask').mockImplementation((task) => {
+      try {
+        task();
+      } catch (cause) {
+        thrown.push(cause);
+      }
+    });
+    act(() => {
+      app.show([id]);
+    });
+    later.mockRestore();
+    expect(thrown).toEqual([broken]);
+    expect(shown).toHaveBeenCalledOnce();
+    expect(session(app).store.getState().selection).toEqual([id]);
+  });
+
   it('asks the service to show a damaged file', async () => {
     const files = loadBrokenProject('line-not-json');
     const { service, user, app } = await start({ projects: [{ files }], system: 'windows' });

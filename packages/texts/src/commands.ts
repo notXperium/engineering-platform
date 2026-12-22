@@ -1,6 +1,13 @@
 import { countOf, typeInText } from './object-types.ts';
 import type { Texts } from './text.ts';
 
+const graphSteps: Readonly<Record<string, string>> = {
+  collapse: 'Collapse subsystem',
+  expand: 'Expand subsystem',
+  resize: 'Resize box',
+  arrange: 'Arrange graph',
+};
+
 /** What a step did, after "Undo:" and "Redo:" (docs/design.md, section 17.6). */
 export const commandTexts = {
   'command.project.update': 'Edit project',
@@ -19,7 +26,9 @@ export const commandTexts = {
   'command.link.update': 'Edit link',
   'command.link.delete': ({ count = 1 }) =>
     count === 1 ? 'Delete link' : `Delete ${String(count)} links`,
-  'command.view.set-nodes': 'Move in graph',
+  /** `step`: what the user did in the graph, where the window knows it better. */
+  'command.view.set-nodes': ({ step = '' }) =>
+    (Object.hasOwn(graphSteps, step) ? graphSteps[step] : undefined) ?? 'Move in graph',
   'command.note.create': 'Create note',
   'command.element.create': 'Create element',
   'command.element.move': 'Move element',

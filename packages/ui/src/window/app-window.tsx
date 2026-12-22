@@ -5,6 +5,7 @@ import type { ActionRegistry } from '../actions/registry.ts';
 import { openDialogs } from '../components/dialog.tsx';
 import { Toasts } from '../components/toast.tsx';
 import { TooltipProvider } from '../components/tooltip.tsx';
+import { SelectionActions } from '../delete/selection-actions.tsx';
 import { CommandPalette } from '../palette/command-palette.tsx';
 import { ProjectsRoot } from '../projects/projects-root.tsx';
 import { StartPage } from '../projects/start-page.tsx';
@@ -54,6 +55,7 @@ function Frame() {
       {session ? (
         <SessionProvider value={session} key={session.sessionId}>
           <ProjectActions />
+          <SelectionActions />
           <CommandPalette />
           <TopBar menu={menu} onMenuOpenChange={changeMenu} />
           <ErrorBoundary onError={onError}>

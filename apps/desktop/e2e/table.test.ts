@@ -27,8 +27,10 @@ const open = async (page: string, options: ShowcaseOptions = {}) => {
 const go = async (page: string) => {
   const area = { Requirements: 'Engineering', Notes: 'History' }[page];
   // The views of an area are listed only while it is the active one.
-  if (!area && (await button(page).count()) === 0) await button('System').click();
-  await button(area ?? page).click();
+  const entry = (name: string) =>
+    showcase.page.getByRole('navigation').getByRole('button', { name, exact: true });
+  if (!area && (await entry(page).count()) === 0) await entry('System').click();
+  await entry(area ?? page).click();
   await view().waitFor();
 };
 afterEach(async () => {
