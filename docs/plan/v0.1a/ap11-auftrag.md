@@ -1,0 +1,101 @@
+# Auftrag AP11 Suche, Befehlspalette, Kontextmenü
+
+**Entwurf vom 22.12.2026.** Die Basis und Abschnitt 5 werden ergänzt, sobald AP9, AP10 und AP6b zusammengeführt sind. Erst dann startet der Bau-Agent.
+
+| | |
+| --- | --- |
+| Stufe | v0.1a |
+| Zweig, den du anlegst | `ap/v0.1a/11-suche` |
+| Basis | Zweig `stufe-v0.1a`, mit den zusammengeführten AP7a, AP6b, AP9 und AP10. Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
+| Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
+| Dein Bericht | `docs/plan/v0.1a/ap11-bericht.md` in deinem Zweig |
+| Runde | 0 (erster Auftrag) |
+
+## 1. Ziel
+
+Alles ist per Tastatur erreichbar. Am Ende öffnet `⌘K` die Befehlspalette: Sie führt zu jeder Ansicht, legt jeden Typ an, führt jeden Befehl des Menüs aus und sucht zugleich in den Objekten des Projekts. Ein Rechtsklick oder `⇧F10` auf einem Objekt zeigt in Graph, Tabelle und Baum dasselbe Kontextmenü mit denselben Aktionen.
+
+Gebaut und geprüft wird gegen den Ersatz-Dienst und am Schaufenster; die Suche läuft zusätzlich gegen den echten Dienst der gebauten Anwendung.
+
+## 2. Zuerst lesen
+
+Pflicht, in dieser Reihenfolge:
+
+1. `CLAUDE.md`
+2. `docs/plan/v0.1a.md`, Abschnitt AP11
+3. `docs/design.md`: „Wie diese Datei zu lesen ist“, „Änderungen seit der Design-Runde“; 2.7 (Menü der Anwendung); 8.9 (Objektauswahl), 8.10 (Menü und Kontextmenü), 8.17, 8.18 (Befehlspalette), 8.19 (Suche); Abschnitt 14 ganz, vor allem 14.2 und 14.4; 15.2; 17.1 bis 17.7
+4. `docs/design/muster/06-meldungen.html` (Abschnitt `#befehlspalette`: Befehlspalette und Kontextmenü) mit `bausteine.css`
+5. `docs/plan/v0.1a/ap07a-bericht.md`, Abschnitte 4, 5 und 9 (Aktionen, `objectArea`, Fokus der Zonen); `ap09-bericht.md`, Abschnitt 9 (Teil AP11); `ap10-bericht.md`: „Für die Nachbarn“; `ap06b-bericht.md`, Abschnitt 9 (Teil AP11: die Suche des Dienstes)
+6. `docs/architecture/02-befehle.md`, Abschnitt 8 (`session.search`); `03-module.md`, Abschnitte 3 und 5; `04-code-aufbau.md`, Abschnitte 3, 4 (auch „Kanal für die Schale“ mit der Nachricht für „Copy key“), 5 und 7
+7. `docs/architecture/07-pakete.md`, Zeile „Befehlspalette“ mit Hinweis 4
+
+## 3. Umfang
+
+Enthalten: der Inhalt von AP11 im Plan, wörtlich. Dazu:
+
+1. **Befehlspalette** (8.18): die drei Gruppen ohne Eingabe („Go to“, „Create“, „Commands“ mit Undo und Redo samt dem Namen der Aktion zuerst), die Fußzeile mit den Tasten, `⌘K` öffnet und schließt. Sie liest die Liste der Aktionen aus AP7a; ein deaktivierter Eintrag bleibt stehen. **Fokus davor:** Die Palette nimmt den Fokus weg. Sie fragt deshalb wie der Menü-Knopf nach dem Fokus, der davor galt, damit „Rename“, „Delete“ und „Zoom to fit“ nicht immer deaktiviert sind (`ap07a-pruefung.md`, letzter Nachtrag), und gibt den Fokus beim Schließen dorthin zurück.
+2. **Suche** (8.19): sobald getippt wird, Treffer in Gruppen je Typ mit Objekt-Verweis, Ort oder Zustand rechts, der gefundene Teil hervorgehoben; je Gruppe höchstens fünf; `↵` führt „Open“ aus, `⌘↵` „Show in graph“; der Satz ohne Treffer. Gesucht wird über `session.search` im Dienst; Objekte ausgeblendeter Module fehlen. Die Fundstellen des Dienstes zählen im Text, wie er dasteht: Die Hervorhebung nutzt sie unverändert. Läuft eine ältere Antwort nach einer neueren ein, gilt die neuere.
+3. **Kontextmenü eines Objekts** (8.10): überall dieselben Einträge in derselben Reihenfolge (Open, Link to, Show in graph – Rename, Copy key – Delete), in Graph, Tabelle, Baum, an einem Objekt-Verweis und in der Prüfleiste; mit Rechtsklick, `⇧F10` und der Menü-Taste. Ein Rechtsklick wählt das Objekt unter dem Zeiger zuerst aus. Für mehrere ausgewählte Objekte stehen nur die Einträge, die für alle gehen. Eine Ansicht kann darunter eigene Gruppen ergänzen (im Graph „Collapse“ und „Expand“, in der Tabelle der Anforderungen „Derive requirement“); dafür gibt es eine Stelle, an der eine Ansicht ihre Einträge anmeldet.
+4. **Die Aktionen dahinter,** soweit sie noch fehlen: „Open“ (auswählen, im Inspector zeigen, Fokus dorthin; zeigt die aktive Ansicht das Objekt nicht, vorher die Tabelle seines Typs öffnen), „Link to“ (`⌘L`: wenn mehrere Beziehungen möglich sind, zuerst das Menü der erlaubten Beziehungen, dann die Objektauswahl), „Copy key“ (siehe Abschnitt 7). „Show in graph“ und „Delete“ gibt es seit AP10, „Rename“ seit AP9 und AP10; du schließt sie nur an.
+5. **Kürzel** (14.4): Jede Zeile der Tabelle „Kürzel der Stufe v0.1a“ gilt. Ein Test geht die Tabelle durch und zeigt für jede Zeile, dass das Kürzel wirkt oder wer es baut; was fehlt und in deinen Bereich fällt, baust du.
+
+Nicht enthalten: die Suche in einer Ansicht (AP9, AP10), Inspector (AP8), Projektliste (AP7b).
+
+## 4. Dateien
+
+| Ort | Was |
+| --- | --- |
+| `packages/ui/src/palette/**` | Befehlspalette und Suche (`command-palette.tsx` hat AP7a angelegt) |
+| `packages/ui/src/context-menu/**` (neu) | das Kontextmenü eines Objekts und die Stelle, an der Ansichten Einträge anmelden |
+| `packages/ui/src/actions/**` | nur neue Dateien für die Aktionen aus Punkt 4; in vorhandenen Dateien nur die Zeile, die sie anmeldet |
+| `packages/ui/src/table/**`, `graph/**`, `inspector/**`, `window/**` | nur die Stelle, an der das Kontextmenü um die Ansicht gelegt wird, und die Einträge der Ansicht; sonst nichts. Steckt dort ein Fehler, meldest du ihn |
+| `packages/modules/kernel/src/ui/**` | was die Oberflächen-Seite des Kerns zu Suche und Palette beiträgt |
+| `apps/desktop/src/main/**`, `src/shared/**`, `src/preload/**` | nur die eine Nachricht der Schale für „Copy key“ (Abschnitt 7), mit Prüfregel und Tests |
+| `packages/texts/src/**` | eine neue Datei für die Texte; vorhandene Dateien nur ergänzen |
+| `apps/desktop/e2e/` | neue Testdateien; vorhandene Dateien nicht ändern |
+| `packages/ui/package.json`, `pnpm-lock.yaml` | durch das Paket aus Abschnitt 8 |
+
+Geschützte Dateien fasst du nicht an. Brauchst du eine, hältst du an.
+
+## 5. Was schon da ist
+
+Wird ergänzt, sobald AP9, AP10 und AP6b zusammengeführt sind: das Feld in der oberen Leiste und `command-palette.tsx` aus AP7a, die Liste der Aktionen mit `useAction` und `registerOwn`, `objectArea`, `useSelection()`, `ObjectPicker` aus AP9, „Delete“ und „Show in graph“ aus AP10, `session.search` im Dienst und im Ersatz-Dienst, `app.zones.focus('inspector')`, das Schaufenster.
+
+## 6. Abnahmepunkte
+
+Die Punkte 1 bis 3 aus `docs/plan/v0.1a.md`, AP11, wörtlich. Dazu:
+
+- **S4.** Bilder am Schaufenster in Hell und Dunkel: die Palette ohne Eingabe, mit Treffern, ohne Treffer, und das Kontextmenü an einem Objekt in Tabelle und Graph. Sie gleichen dem Muster `06-meldungen.html#befehlspalette`. Ein Test misst Breite, Eingabezeile und Zeilenhöhe gegen die benannten Werte.
+- **S5.** Ein Test zeigt für jeden Typ der Stufe, dass das Kontextmenü in Graph, Tabelle und Baum dieselben Einträge in derselben Reihenfolge und mit demselben Zustand hat.
+- **S6.** Jeder Eintrag des Menüs der Anwendung steht in der Palette unter „Commands“ und tut dort dasselbe; kein Befehl steht nur in der Palette (8.18, „Nie“).
+- **S7.** Die Palette hält die Inhaltsrichtlinie ein (kein Eintrag in `showcase.complaints`), nimmt Farben und Maße aus den Tokens und ist so gekapselt, dass `cmdk` austauschbar bleibt (`07-pakete.md`, Hinweis 4).
+- **S8.** An der gebauten Anwendung mit dem echten Dienst: Die Suche findet im Beispielprojekt nach Kennung, Titel, Beschreibung und Notiztext, lässt Objekte eines ausgeblendeten Moduls weg und führt mit `↵` zum Objekt.
+- **S9.** „Copy key“ legt genau die Kennung in die Zwischenablage (Test an der gebauten Anwendung); die Nachricht der Schale lässt nichts anderes durch als eine Kennung in ihrer festen Form (Test mit Gegenproben).
+- **S10.** Die Tabelle der Kürzel (14.4) ist Zeile für Zeile belegt (Punkt 5 des Umfangs).
+
+Dazu wie immer: `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` sind sauber.
+
+## 7. Festlegungen seit dem Plan
+
+- Entscheidung Nr. 87: Für Palette, Suche und Kontextmenü gibt es ein freigegebenes Muster. Fehlt im Design etwas, das der Nutzer sehen würde, hältst du an und meldest es. Was du nach den Regeln ableitest (17.1), listest du im Bericht auf.
+- **„Copy key“ (L-36):** Das Fenster darf nicht in die Zwischenablage schreiben, und das bleibt so. Die Kennung geht über den Kanal für die Schale an den Hauptprozess: eine Nachricht mit genau einer Kennung in der Form aus `01-datenschema.md`, Abschnitt 4 (Präfix in Großbuchstaben, Bindestrich, mindestens drei Ziffern); der Hauptprozess prüft die Form und legt die Kennung als Text in die Zwischenablage (`04-code-aufbau.md`, Abschnitt 4). Sind mehrere Objekte ausgewählt, ist „Copy key“ deaktiviert.
+- Kürzel ohne Haupttaste meinen nur in einer Ansicht mit Objekten ein Objekt (L-35).
+- Kürzel mit Buchstaben gelten nach der Aufschrift der Taste, Ziffern nach der Lage (L-25).
+- Die Inhaltsrichtlinie des Fensters wird nicht gelockert.
+
+## 8. Erlaubte neue Abhängigkeiten
+
+`cmdk` in der Version aus `docs/architecture/07-pakete.md`, hinter einer eigenen Schnittstelle. Legt es zur Laufzeit einen `<style>`-Block an oder lässt es sich sonst nicht mit der Inhaltsrichtlinie vereinbaren, baust du die Liste mit den vorhandenen eigenen Bausteinen und meldest es; die Richtlinie wird nicht gelockert. Sonst keine.
+
+## 9. Wann du anhältst und meldest
+
+- Die Architektur passt nicht zu dem, was du bauen sollst.
+- Du brauchst eine Datei außerhalb von Abschnitt 4, eine geschützte Datei oder ein weiteres Paket.
+- Ein Abnahmepunkt ist so nicht erfüllbar.
+- Im Design fehlt etwas, das der Nutzer sehen würde, oder zwei Stellen widersprechen sich.
+- Eine Ansicht aus AP9 oder AP10 lässt sich nicht ohne Eingriff in ihren Code mit dem Kontextmenü versehen.
+- `session.search` verhält sich anders, als `02-befehle.md` und `ap06b-bericht.md` sagen.
+
+## 10. Fertig
+
+Wie in deiner Agenten-Datei beschrieben. Führe im Bericht von Anfang an eine kurze Liste „Stand“. Zusätzlich im Bericht: die Tabelle der Kürzel mit Beleg je Zeile; alles Abgeleitete. Deine Abschlussmeldung: höchstens 15 Zeilen.

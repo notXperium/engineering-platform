@@ -158,3 +158,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 09:30 AP6b: Runde 2 gestartet (Stufen-Zweig holen, N1, N2)
 - 22.12. 09:38 Gespräch zum dritten Mal zusammengefasst; Wechsel der Sitzung am nächsten ruhigen Punkt vorschlagen
 - 22.12. 09:42 AP9: Eingangskontrolle bestanden (4.036 Tests, 69 an der Anwendung); Prüf-Agent gestartet
+- 22.12. 09:46 Entwurf `ap11-auftrag.md`; L-36 („Copy key“ über eine Nachricht der Schale); eigene Gegenprobe zu AP9 (Kreis im Baum) scheitert wie erwartet
