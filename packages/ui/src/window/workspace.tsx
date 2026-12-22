@@ -24,10 +24,11 @@ export function Workspace() {
   const shown = useRef<string>(undefined);
 
   // The focus goes along into the view of a tab that becomes active, but not
-  // when the window opens.
+  // when the window opens. A view with objects gets it where their keys work.
   useEffect(() => {
     if (shown.current !== undefined && activeId !== undefined && shown.current !== activeId) {
-      view.current?.focus({ preventScroll: true });
+      const area = view.current?.querySelector<HTMLElement>('[data-object-actions]');
+      (area ?? view.current)?.focus({ preventScroll: true });
     }
     shown.current = activeId;
   }, [activeId]);
