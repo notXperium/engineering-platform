@@ -3,10 +3,74 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/05-speicher` |
-| Geprüfter Commit | `ff7930e` (danach nur dieser Bericht) |
-| Basis | `stufe-v0.1a` bei `bb56c22` |
-| Runde | 0 |
+| Geprüfter Commit | `39afe14` (danach nur dieser Bericht). Runde 0: `ff7930e` |
+| Basis | `stufe-v0.1a` bei `bb56c22`; für Runde 1 zusammengeführt am 22.12., 01:41 UTC (nur Dokumente) |
+| Runde | 1 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`). Denkstufe laut Auftrag `xhigh`; `.claude/agents/builder.md` nennt `high`. Welche wirklich galt, kann ich nicht ablesen |
+
+## Runde 1
+
+Anlass: Der Lauf 50946198444 auf `13a6f91` scheiterte auf Windows an zwei Tests, obwohl sich seit dem grünen `ff7930e` nur der Bericht geändert hatte. Geändert sind in dieser Runde nur Tests und das Messskript, kein Code des Speichers.
+
+### Ursache des ersten Fehlers: viele Schritte, knappe Grenze
+
+    × makes a daily copy the first time on a day, and keeps the last 14 5007ms
+    TestTimeoutError: Test timed out in 5000ms.
+
+- Der Test legt ein Projekt an, öffnet es an 20 Tagen insgesamt 41-mal und macht dabei 22 Sicherungskopien. Das sind 987 Schritte, die die Platte ändern oder etwas auf sie zwingen; 392 davon zwingen (eigene Zählung mit `interruptDisk`).
+- Unter Windows kostet ein Schritt im Mittel rund 3 ms. In den fünf anderen Läufen brauchte der Test dort 2,7 bis 3,2 s, bei einer Grenze von 5 s, die Vitest von sich aus setzt. Auf Linux sind es 0,5 s.
+- Im roten Lauf war der Rechner langsamer, und einzelne Tests standen sekundenlang still. Ein Test, der sonst 0,3 s braucht (`root-line-damaged: opens, …`), brauchte dort 3,4 s.
+
+**Bedeutung für den Nutzer:** Der Test häuft an, was sonst über 20 Tage verteilt ist. Ein Hinweis steckt trotzdem darin: Das erste Öffnen an einem Tag ist teurer, weil es die Tageskopie anlegt. Das Messskript misst jetzt auch ein kleines Projekt (Lauf 50949335199, Median in Millisekunden; Rohdaten im Protokoll):
+
+| Öffnen | Schritte, davon Zwingen | Linux | macOS | Windows |
+| --- | --- | --- | --- | --- |
+| Kleines Projekt, erstes Mal am Tag | 42, 18 | 10 | 30 | 151 |
+| Kleines Projekt, danach | 7, 1 | 4 | 7 | 21 |
+| Großes Projekt, erstes Mal am Tag | 38, 16 (zwei Dateien weniger) | 285 | 335 | 558 |
+| Großes Projekt, danach | 7, 1 | 185 | 249 | 420 |
+
+Die Tageskopie kostet unter Windows also einmal am Tag rund 0,15 s. Das hängt an der Zahl der Dateien (höchstens zehn in v0.1a), kaum an der Größe des Projekts. Ich habe deshalb nichts am Speicher geändert.
+
+### Ursache des zweiten Fehlers: gemeinsamer Zustand
+
+    × does not restore what it does not know, nor a project that is open 405ms
+    AssertionError: expected 'unknown-backup' to be 'project-in-use'
+
+- Ja, er hing vom ersten ab. Speicher, Uhr und Ordner standen in Variablen, die alle Tests der Reihe sahen und die vor jedem Test neu belegt wurden. Vitest bricht einen Test an der Zeitgrenze nicht ab, er läuft im Hintergrund weiter. Er griff dann über dieselben Variablen auf Speicher und Uhr des **nächsten** Tests zu, stellte dessen Uhr weiter und öffnete dessen Projekt. Die Tageskopie bekam einen anderen Tag, und der Name, den der zweite Test erwartet, war unbekannt.
+- Probe auf dem alten Stand, hier auf Linux: Grenze für den ersten Test auf 150, 250 und 350 ms gesenkt. Jedes Mal scheiterten genau diese beiden Tests, zweimal mit demselben Wortlaut (`expected 'unknown-backup' to be 'project-in-use'`), einmal mit `project-in-use`.
+- Behoben: Jeder Test macht sich in seiner ersten Zeile eine eigene Welt (`const { … } = await begin()`) mit eigenem Ordner, eigener Uhr und eigenem Speicher. Gemeinsame Variablen gibt es nicht mehr; wer eine benutzt, scheitert schon an der Typprüfung.
+- Dieselbe Probe auf dem neuen Stand, mit allen 64 Tests und 100, 150, 250 und 350 ms: Jedes Mal scheitert nur der Test, der in die Grenze läuft, die 63 anderen bestehen. (Bei 100 und 150 ms meldet sich zusätzlich das Aufräumen, weil die Probe auch dessen Grenze senkt.)
+- Dasselbe Muster stand in `migration.test.ts`, `pending-write.test.ts`, `write-failures.test.ts` und `lock.test.ts`. Dort ist es ebenso behoben. `interruption.test.ts` teilt nur Vorlagen, die kein Test ändert.
+
+### Zeitgrenzen, die ganze Reihe durchgesehen
+
+Dauer aller Tests in fünf Läufen auf Windows verglichen (`23a32ca` bis `39afe14`). Nahe an 5 s lag nur der erste Test; andere konnten durch einen Stillstand hineingeraten.
+
+| Tests | Längste Dauer auf Windows | Grenze vorher | Grenze jetzt |
+| --- | --- | --- | --- |
+| Vertragstestreihe auf der Platte (64) | über 5,0 s; der zweitlängste 2,5 s | 5 s | 60 s |
+| `files-on-disk.test.ts` (37) | 3,4 s | 5 s | 60 s |
+| `node-disk.test.ts` | 0,1 s | 5 s | 60 s |
+| Aufräumen der Ordner nach den Tests | nicht im Protokoll | 10 s | 60 s |
+| Vorbereiten in `interruption.test.ts` | nicht im Protokoll | 10 s | 300 s |
+| `interruption.test.ts` | 41,8 s | 300 s | 300 s |
+| `lock.test.ts` mit wirklichen Prozessen | 14,5 s | 60 s | 180 s |
+| `utf8.test.ts`, Zufallstest | 0,9 s | 5 s | 60 s |
+| `measure.test.ts` | 6,1 s | 180 s | 180 s |
+
+Kein Test prüft weniger als vorher. Die Tests, die nur im Arbeitsspeicher laufen, behalten 5 s.
+
+### Zwei weitere Stellen, die nicht verlässlich waren
+
+1. `lock.test.ts` › `a process that nobody has taken notice of`: scheiterte in dieser Runde einmal bei mir. Die Shell konnte den beendeten Prozess noch selbst zur Kenntnis nehmen, bevor sie zum anderen Programm wurde. Der Test wartet jetzt, bis das andere Programm da ist, und beendet den Prozess erst dann. 25 Wiederholungen unter Last: alle bestanden.
+2. `lock.test.ts` › `tell when they started, …`: PowerShell brauchte im roten Lauf 14,5 der 20 s, die der Speicher ihr gibt. Bekommt der Test keine Antwort, fragt er bis zu fünfmal. Der Speicher selbst ist unverändert: Ohne Antwort gilt das Projekt als geöffnet, und der Nutzer versucht es noch einmal.
+
+Danach alle Tests von `store` und `testing` viermal, während sechs Prozesse den Rechner voll auslasteten: jedes Mal 257 von 257.
+
+**Läufe:** 50947704513 auf `948cab7` und 50949335199 auf `39afe14`, beide auf Linux, macOS und Windows bestanden. Der Lauf auf dem Commit mit diesem Bericht steht in meiner Abschlussmeldung.
+
+Einmal habe ich `git fetch` ohne `tools/dev/git-remote.sh` aufgerufen. Es blieb ohne Folgen.
 
 ## 1. Ergebnis
 
@@ -14,11 +78,11 @@ Fertig: Alle zwölf Abnahmepunkte sind erfüllt, auf Linux, macOS und Windows ge
 
 ## 2. Abnahmepunkte
 
-„Vertrag“ heißt: `packages/testing/src/store-contract.ts`, 64 Tests. Sie laufen zweimal, in `packages/store/src/project-store.test.ts` gegen die echte Platte und in `packages/testing/src/memory-store.test.ts` gegen den Arbeitsspeicher. Alle anderen Testdateien liegen in `packages/store/src/`.
+„Vertrag“ heißt: `packages/testing/src/store-contract.ts`, 64 Tests, jeder mit eigenem Zustand. Sie laufen zweimal, in `packages/store/src/project-store.test.ts` gegen die echte Platte und in `packages/testing/src/memory-store.test.ts` gegen den Arbeitsspeicher. Alle anderen Testdateien liegen in `packages/store/src/`.
 
 | Nr. | Punkt, in Stichworten | Test (Datei und Name) | Stand |
 | --- | --- | --- | --- |
-| 1 | Speichertests auf Linux, macOS, Windows | Lauf 50945082703 auf `ff7930e`: alle drei bestanden (Linux 832 Tests, macOS und Windows je 831). Tests nur für ein System: Liste unten | erfüllt |
+| 1 | Speichertests auf Linux, macOS, Windows | Lauf 50949335199 auf `39afe14`: alle drei bestanden (Linux 832 Tests, macOS und Windows je 831). Tests nur für ein System: Liste unten | erfüllt |
 | 2 | Abbruch hinterlässt den alten oder den neuen Stand | `interruption.test.ts` › `a write that is interrupted, on the disk` (2 Tests, mit und ohne gelöschtes `local/`); dazu je Ablauf `can be interrupted at every step`, `survives a power failure at every step`, `is safe from a power failure once it was reported as done` | erfüllt |
 | 3 | Beschädigte Zeile: lädt, Befund, Wortlaut | `files-on-disk.test.ts` › `damaged lines`: 25 Proben aus `fixtures/broken/` (`…: opens, reports the same as the core, and keeps the files`), `keeps a line that is no JSON word for word when its file is written`, `keeps a line with bytes that are no UTF-8, byte by byte` | erfüllt |
 | 4 | Neuere Formatversion: nicht öffnen, nichts ändern | Vertrag › `lists a project whose project.json is of a newer application, and writes nothing` (vergleicht jede Datei im Datenverzeichnis); `migration.test.ts` › `is neither opened nor changed, nor finished if a write was interrupted` | erfüllt |
@@ -31,7 +95,7 @@ Fertig: Alle zwölf Abnahmepunkte sind erfüllt, auf Linux, macOS und Windows ge
 | 11 | Kein zweites Öffnen, Sperre eines beendeten Prozesses | Vertrag › `cannot be opened again, here or in another application`; `lock.test.ts` › `is respected while the other application runs, and taken over when it was killed` (ein zweiter, wirklich beendeter Prozess) und 13 nachgestellte Fälle | erfüllt |
 | 12 | Alte Schreibvormerkung trifft spätere `.next`-Dateien | `pending-write.test.ts` › `are deleted if an old "pending.json" has come back that means others`, `take their places with it, project.json and schema.json as well` | erfüllt |
 
-**Zu Punkt 1: Tests, die nur auf einem System laufen.** Angemeldet über `describeOn` (`@platform/testing/systems`), Lauf 50945082703:
+**Zu Punkt 1: Tests, die nur auf einem System laufen.** Angemeldet über `describeOn` (`@platform/testing/systems`), Lauf 50949335199:
 
 | Test | System | Zeile im Protokoll |
 | --- | --- | --- |
@@ -66,31 +130,31 @@ Kann ein Dateisystem Ordner nicht auf die Platte zwingen (manche USB-Sticks), ar
 
 ## 3. Prüfbefehle
 
-Ausgeführt auf Commit `ff7930e`:
+Ausgeführt auf dem Stand von Commit `39afe14` (unter Last, deshalb die längeren Zeiten):
 
     $ pnpm check
-    ok     types (web) (3.4 s)
-    ok     types (preload) (3.4 s)
-    ok     types (pure) (3.6 s)
-    ok     imports (4.1 s)
-    ok     types (node) (6.7 s)
-    ok     format (7.2 s)
-    ok     types (test) (7.5 s)
-    ok     lint (14.7 s)
+    ok     types (preload) (7.1 s)
+    ok     types (web) (8.1 s)
+    ok     types (pure) (8.7 s)
+    ok     imports (10.0 s)
+    ok     types (node) (16.3 s)
+    ok     format (16.5 s)
+    ok     types (test) (18.6 s)
+    ok     lint (32.2 s)
 
     $ pnpm test
      Test Files  47 passed (47)
           Tests  832 passed (832)
-       Duration  47.83s
+       Duration  74.21s
     24 bestanden, 0 fehlgeschlagen.                          (Selbsttest handmodell-check)
     Ergebnis: gueltig, in deterministischer Schreibweise.    (Beispielprojekt)
     passed: 52, failed: 0                                    (Schutzvorrichtungen)
 
-Lauf bei GitHub auf demselben Commit (50945082703): Linux 832, macOS 831, Windows 831 Tests bestanden, dazu Bau und Start der Anwendung. Ein früherer Lauf (50942193752) scheiterte auf Windows an einem Test: Die Frage nach der Startzeit eines Prozesses brauchte über 10 s. Sie läuft jetzt auf einem schnelleren Weg und mit 20 s Frist.
+Läufe bei GitHub: siehe „Runde 1“. In Runde 0 scheiterte außer dem dort genannten auch der Lauf 50942193752 auf Windows an einem Test: Die Frage nach der Startzeit eines Prozesses brauchte über 10 s. Sie läuft seitdem auf einem schnelleren Weg und mit 20 s Frist.
 
-**Absichtlich eingebaute Fehler:** 47 einzelne Änderungen am Code des Speichers. 37 fielen sofort auf. Neun deckten Lücken in den Tests auf; sie sind geschlossen, und alle neun fallen jetzt auf. Eine traf überflüssigen Code; er ist vereinfacht.
+**Absichtlich eingebaute Fehler** (Runde 0): 47 einzelne Änderungen am Code des Speichers. 37 fielen sofort auf. Neun deckten Lücken in den Tests auf; sie sind geschlossen, und alle neun fallen jetzt auf. Eine traf überflüssigen Code; er ist vereinfacht.
 
-**Zeit, früher Wert.** Großes Projekt: 5.000 Objekte, 15.000 Verknüpfungen. Millisekunden, Median, Rohdaten dahinter.
+**Zeit, früher Wert** (Runde 0; neuere Werte stehen in den Protokollen und weichen kaum ab). Großes Projekt: 5.000 Objekte, 15.000 Verknüpfungen. Millisekunden, Median, Rohdaten dahinter.
 
 - Spalte „Sitzung“: `node packages/testing/src/measure-store.ts`, allein gestartet, aber der andere Bau-Agent arbeitete gleichzeitig (Last 4,2 bei 4 Kernen).
 - Spalten „GitHub“: der Test `measure.test.ts` im Lauf 50945082703, während die übrigen Tests liefen. Die Werte sind deshalb eher zu hoch.
@@ -159,7 +223,7 @@ Die Grenze für das Öffnen (1 s) hält überall. Die für das Schreiben (100 ms
 | `MemoryDisk`, `interruptDisk`, `Interrupted`, `systemError` | Platte im Arbeitsspeicher, Abbruch an einer Stelle, Stromausfall (`afterPowerFailure`), Fehler der Platte. Für AP6: Schreibfehler und Änderungen von außen lassen sich damit nachstellen (Vorbild: `write-failures.test.ts`) |
 | `fixedProcesses`, `memoryFolder`, `sampleMigration`, `sampleFormat` | laufende Prozesse nachstellen; die Probe-Migration |
 | `@platform/testing/store-contract` | `describeStoreContract`, dazu `valueOf`, `problemOf`, `allFiles` |
-| `@platform/testing/systems`, `/temporary-folder`, `/measure-store` | Tests nur auf einem System; Ordner für Tests; Messung |
+| `@platform/testing/systems`, `/temporary-folder`, `/measure-store` | Tests nur auf einem System; Ordner für Tests und die Zeitgrenze `ON_REAL_DISK`; Messung |
 
 Die eigenen Einstiege binden das Testwerkzeug ein; der Haupteinstieg bleibt davon frei.
 
@@ -250,6 +314,7 @@ Keine fremden. `store` bindet `@platform/testing` für Tests ein (`devDependenci
 - **Alle**
   - Wer das Dateiformat erhöht, übergibt die Schritte an `currentFormat`. Probedateien „vorher und nachher“ gehören dazu; `migration.test.ts` zeigt den Ablauf.
   - `packages/testing/src/store-contract.ts` binden nur Tests ein, die unter Vitest laufen.
+  - Kein Zustand in Variablen, die mehrere Tests sehen: Ein Test, der in die Zeitgrenze läuft, arbeitet im Hintergrund weiter. Auf der echten Platte `ON_REAL_DISK` als Grenze angeben.
 
 ## 10. Stand
 
@@ -260,3 +325,6 @@ Keine fremden. `store` bindet `@platform/testing` für Tests ein (`devDependenci
 - 01:27 `0d7067d` eigene Durchsicht: Schreiben nach Beginn des Schließens abgelehnt, Zahl offener Dateien begrenzt
 - 01:29 `ff7930e` Systemtests nennen sich im Protokoll; `pnpm check` und `pnpm test` sauber
 - 01:33 Lauf 50945082703 auf Linux, macOS und Windows bestanden
+- 01:41 Runde 1 begonnen, `stufe-v0.1a` zusammengeführt, beide Fehler nachgestellt
+- 01:46 `948cab7` jeder Test mit eigener Welt, Zeitgrenzen; Lauf 50947704513 bestanden
+- 01:57 `39afe14` Test des beendeten Prozesses; Lauf 50949335199 auf Linux, macOS und Windows bestanden
