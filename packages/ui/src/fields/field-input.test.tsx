@@ -410,6 +410,26 @@ describe('a text in Markdown', () => {
     await user.keyboard('{Escape}');
     expect(onCancel).toHaveBeenCalledOnce();
   });
+
+  it('is what "Undo" and "Redo" in the menu mean while it has the focus (14.3)', async () => {
+    const { user } = edit(fieldOf('text'), 'a');
+    const run = (id: string) => {
+      act(() => void app.actions.run(id));
+    };
+    await waitFor(() => {
+      expect(app.actions.state('edit.undo').enabled).toBe(true);
+    });
+    await user.paste('b');
+    expect(area().textContent).toBe('ab');
+    run('edit.undo');
+    expect(area().textContent).toBe('a');
+    run('edit.redo');
+    expect(area().textContent).toBe('ab');
+    await user.click(elsewhere());
+    await waitFor(() => {
+      expect(app.actions.state('edit.undo').enabled).toBe(false);
+    });
+  });
 });
 
 describe.each<FieldKind>(['choice', 'state', 'phase'])('one of several values: %s', (kind) => {

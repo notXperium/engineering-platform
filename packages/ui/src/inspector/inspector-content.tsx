@@ -15,16 +15,19 @@ export function InspectorContent() {
   /** The object that the last click went to. */
   const target = useRef<Id>(undefined);
 
+  const comeBack = useCallback(() => {
+    window.setTimeout(() => {
+      zones.focus('inspector');
+    });
+  }, [zones]);
   const goTo = useCallback(
     (id: Id) => {
       target.current = id;
       session.select([id]);
       // What had the focus is gone with the object before.
-      window.setTimeout(() => {
-        zones.focus('inspector');
-      });
+      comeBack();
     },
-    [session, zones],
+    [session, comeBack],
   );
 
   const [id = '', ...others] = selection;
@@ -54,6 +57,8 @@ export function InspectorContent() {
           event.preventDefault();
           event.stopPropagation();
           show([last]);
+          // A view that opens takes the focus, but "Open" leads in here (14.2, rule 7).
+          comeBack();
         }}
       >
         {content}

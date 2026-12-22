@@ -8,6 +8,7 @@ import { isIconName } from '../icons/icon.tsx';
 import { useActionState, useApp, useGraph, useSession, useSessionState } from '../state/context.ts';
 import { InspectorHead, MoreActions, ObjectActions } from './inspector-head.tsx';
 import { InspectorSection, SectionPlaceProvider } from './inspector-section.tsx';
+import { MOST_LINKED_AT_ONCE } from './link-choices.ts';
 import { linkMenu, objectMenu } from './object-menu.ts';
 import { PropertyRow } from './property-row.tsx';
 import { saveObjects } from './saving.ts';
@@ -24,6 +25,10 @@ export function ManyInspector({ ids }: { readonly ids: readonly Id[] }) {
   // Links can be among them, from the graph.
   const isPure = objects.length === ids.length;
   const type = isPure && others.length === 0 ? only : 'object';
+  const canLink = isPure && ids.length <= MOST_LINKED_AT_ONCE;
+  const link = () => {
+    if (canLink) setIsLinking(true);
+  };
   const isAllLinks = objects.length === 0;
   const count = isAllLinks ? inspectorTexts.linkCount(ids.length) : countOf(type, ids.length);
   const icon = isAllLinks ? 'link' : isIconName(type) ? type : undefined;
@@ -37,12 +42,12 @@ export function ManyInspector({ ids }: { readonly ids: readonly Id[] }) {
             <ObjectActions
               objects={ids}
               isLinking={isLinking}
-              onLinkingChange={setIsLinking}
+              onLinkingChange={(isOpen) => {
+                setIsLinking(isOpen && canLink);
+              }}
               items={() =>
                 objectMenu(app, {
-                  linkTo: () => {
-                    setIsLinking(true);
-                  },
+                  linkTo: canLink ? link : undefined,
                   rename: undefined,
                 })
               }
@@ -75,10 +80,8 @@ export function ManyInspector({ ids }: { readonly ids: readonly Id[] }) {
           <Button
             icon="link"
             label={actionTexts['object.link-to']}
-            disabled={!isPure}
-            onClick={() => {
-              setIsLinking(true);
-            }}
+            disabled={!canLink}
+            onClick={link}
           />
           <Button
             icon="trash"

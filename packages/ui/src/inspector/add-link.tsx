@@ -1,10 +1,11 @@
 import type { Id } from '@platform/core/model';
 import { inspectorTexts } from '@platform/texts';
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { IconButton } from '../components/button.tsx';
 import { ObjectPicker } from '../fields/object-picker.tsx';
 import { useGraph, useSession } from '../state/context.ts';
 import { leave } from '../state/session.ts';
+import { giveFocusBack } from './give-focus-back.ts';
 import { linkInput, searchTextOf, targetsFor, type LinkSide } from './link-choices.ts';
 
 export interface AddLinkProps {
@@ -21,6 +22,11 @@ export function AddLink({ object, type, side, onAdded }: AddLinkProps) {
   const session = useSession();
   const graph = useGraph();
   const [isOpen, setIsOpen] = useState(false);
+  const button = useRef<HTMLButtonElement>(null);
+  const change = (open: boolean) => {
+    setIsOpen(open);
+    if (!open) giveFocusBack(() => button.current);
+  };
   const objects = useMemo(
     () => (isOpen ? targetsFor(graph, [object], side) : []),
     [isOpen, graph, object, side],
@@ -32,22 +38,23 @@ export function AddLink({ object, type, side, onAdded }: AddLinkProps) {
   return (
     <ObjectPicker
       open={isOpen}
-      onOpenChange={setIsOpen}
+      onOpenChange={change}
       placeholder={searchTextOf(graph.schema, side, type, 1)}
       objects={objects}
       onPick={(other) => {
-        setIsOpen(false);
+        change(false);
         leave(add(other));
       }}
     >
       <IconButton
+        ref={button}
         small
         icon="add"
         label={inspectorTexts.addLink}
         aria-haspopup="dialog"
         aria-expanded={isOpen}
         onClick={() => {
-          setIsOpen(!isOpen);
+          change(!isOpen);
         }}
       />
     </ObjectPicker>

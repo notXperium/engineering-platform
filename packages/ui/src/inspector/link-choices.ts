@@ -95,6 +95,18 @@ export function linkInput(
   return { type: relation.id, source, target };
 }
 
+/**
+ * With more objects than this at once, asking for each pair whether the rules
+ * allow it would take seconds in a large project. "Link to" is then off.
+ */
+export const MOST_LINKED_AT_ONCE = 50;
+
+const isAllowed =
+  (graph: GraphReader, own: readonly Id[], side: LinkSide) => (other: ModelObject) =>
+    own.every(
+      (one) => linkProblem(graph, { id: '', ...linkInput(side, one, other.id) }) === undefined,
+    );
+
 /** The objects that each of these objects can be linked to in this way, by their keys. */
 export function targetsFor(
   graph: GraphReader,
@@ -103,11 +115,15 @@ export function targetsFor(
 ): readonly ModelObject[] {
   return farTypes(graph.schema, side)
     .flatMap((type) => graph.objects(type))
-    .filter(({ id }) =>
-      own.every((one) => linkProblem(graph, { id: '', ...linkInput(side, one, id) }) === undefined),
-    )
+    .filter(isAllowed(graph, own, side))
     .toSorted(compareObjects);
 }
+
+/** Whether there is any; much faster than to look for all of them. */
+export const hasTargets = (graph: GraphReader, own: readonly Id[], side: LinkSide): boolean =>
+  farTypes(graph.schema, side).some((type) =>
+    graph.objects(type).some(isAllowed(graph, own, side)),
+  );
 
 function farTypes(schema: Schema, { relation, direction }: LinkSide): readonly string[] {
   const end = direction === 'out' ? relation.to : relation.from;

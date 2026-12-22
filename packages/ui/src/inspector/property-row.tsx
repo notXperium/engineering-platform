@@ -147,7 +147,10 @@ function Shown(props: Pick<PropertyRowProps, 'field' | 'value' | 'fault' | 'isMi
   const { field, value, fault, isMixed } = props;
   if (isMixed) return inspectorTexts.mixed;
   // What is wrong with it stands below, not in a tooltip.
-  if (fault?.raw !== undefined) return <code className="prop__raw">{fault.raw}</code>;
+  // As in the file: "5" with its marks is a text, and no number.
+  if (fault && value !== undefined) {
+    return <code className="prop__raw">{JSON.stringify(value)}</code>;
+  }
   if (value === undefined || fault) return inspectorTexts.add(field.name);
   if (field.kind === 'text' && typeof value === 'string') return <MarkdownText text={value} />;
   return <FieldValue field={field} value={value} />;

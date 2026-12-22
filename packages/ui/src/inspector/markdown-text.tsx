@@ -88,11 +88,13 @@ function inlineOf(part: Part, text: string, from = part.from, to = part.to): Rea
   };
   for (const one of partsOf(part)) {
     if (one.from < from || one.to > to) continue;
-    plain(one.from);
+    // The spaces next to these signs belong to them.
+    const isHeader = one.name === 'HeaderMark';
+    plain(isHeader ? place + text.slice(place, one.from).trimEnd().length : one.from);
     pieces.push(<Fragment key={one.from}>{spanOf(one, text)}</Fragment>);
     place = one.to;
-    // The spaces between "#" and the heading belong to the sign.
-    if (one.name === 'HeaderMark') place += /^\s*/.exec(text.slice(place, to))?.[0].length ?? 0;
+    if (isHeader || one.name === 'QuoteMark')
+      place += /^\s*/.exec(text.slice(place, to))?.[0].length ?? 0;
   }
   plain(to);
   return pieces;
