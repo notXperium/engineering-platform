@@ -62,3 +62,5 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 01:14 AP5: Windows-Lauf rot (Test der Sperre), Zwischenstand des Bau-Agenten
 - 22.12. 01:18 AP3 fertig gemeldet (`b8d8d9b`; Bau-Agent 604.918 Tokens, 52,7 Minuten)
 - 22.12. 01:21 AP3: Eingangskontrolle bestanden (883 Tests; `pnpm check` 23,1 s und `pnpm test` 55,0 s, mit einem Bau-Agenten daneben). Etikett `voll`, Prüf-Agent gestartet
+- 22.12. 01:36 AP5 fertig gemeldet (`13a6f91`; Bau-Agent 526.766 Tokens, 70,8 Minuten)
+- 22.12. 01:39 AP5: Eingangskontrolle bestanden (832 Tests; `pnpm test` 60,4 s mit einem Prüf-Agenten daneben). Prüf-Agent gestartet
