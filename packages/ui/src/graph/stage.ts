@@ -85,9 +85,10 @@ export function useStage(canvas: RefObject<HTMLElement | null>): void {
             requestAnimationFrame(zoom.fit);
           });
         },
-        focus: (id) => {
+        focus: (id, isWanted = () => true) => {
           // The box may be on its way to the screen.
           requestAnimationFrame(() => {
+            if (!isWanted()) return;
             const area = canvas.current;
             const box =
               id === undefined

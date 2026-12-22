@@ -64,11 +64,13 @@ export class GraphBench {
   async free(place: Locator): Promise<Place> {
     const found = await place.evaluate((element) => {
       const { left, top, width, height } = element.getBoundingClientRect();
-      const y = top + height / 2;
-      for (let share = 0.5; share < 0.95; share += 0.02) {
-        const x = left + width * share;
-        const above = document.elementFromPoint(x, y);
-        if (above && element.contains(above) && !above.closest('button')) return { x, y };
+      // The middle first; a line can run along all of it.
+      for (const down of [0.5, 0.2, 0.8]) {
+        for (let across = 0.5; across < 0.95; across += 0.02) {
+          const [x, y] = [left + width * across, top + height * down];
+          const above = document.elementFromPoint(x, y);
+          if (above && element.contains(above) && !above.closest('button')) return { x, y };
+        }
       }
       return undefined;
     });

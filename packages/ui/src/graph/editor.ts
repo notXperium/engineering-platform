@@ -141,8 +141,11 @@ export interface Stage {
   /** Brings it into view; "center" also if it can be seen already. */
   readonly show: (rect: Rect, how: 'center' | 'nearest') => void;
   readonly fit: () => void;
-  /** Without an id, the canvas itself. */
-  readonly focus: (id?: string) => void;
+  /**
+   * Without an id, the canvas itself. It happens a frame later, and only if it
+   * is still wanted then.
+   */
+  readonly focus: (id?: string, isWanted?: () => boolean) => void;
 }
 
 export interface GraphEditor {
@@ -780,7 +783,11 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
       const { choice } = store.getState();
       if (!choice) return;
       update({ choice: undefined });
-      stage?.focus(choice.from);
+      // Unless the next question or a name has the focus by then.
+      stage?.focus(choice.from, () => {
+        const now = store.getState();
+        return now.choice === undefined && now.naming === undefined;
+      });
     },
 
     toggleLayer: async (id) => {

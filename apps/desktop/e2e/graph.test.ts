@@ -440,6 +440,32 @@ describe('the keyboard', () => {
     await bench.step('undo');
   });
 
+  it('keeps the list open on a computer whose frames come late', async () => {
+    // The box gets the focus back from the menu one frame later. If the list is
+    // there by then, it would take that for a click somewhere else.
+    await bench.page.evaluate(() => {
+      const soon = globalThis.requestAnimationFrame.bind(globalThis);
+      globalThis.requestAnimationFrame = (then) =>
+        soon((time) => {
+          setTimeout(then, 80, time);
+        });
+      Object.assign(globalThis, { soon });
+    });
+    await bench.press('Escape');
+    await focus('EL-016');
+    await bench.press('Space');
+    await bench.press('Meta+l');
+    await bench.page.getByRole('menuitem', { name: 'Relates to' }).press('Enter');
+    await bench.page.waitForTimeout(400);
+    expect(await bench.page.getByRole('combobox', { name: 'Search' }).count()).toBe(1);
+    await bench.page.evaluate(() => {
+      const { soon } = globalThis as unknown as { soon: typeof requestAnimationFrame };
+      globalThis.requestAnimationFrame = soon;
+    });
+    await bench.press('Escape');
+    expect(await focused()).toContain('EL-016');
+  });
+
   it('moves the selected box into another one: "Part of"', async () => {
     await bench.press('Escape');
     await focus('EL-016');
@@ -659,6 +685,27 @@ describe('the rest of the window', () => {
     const area = await bench.middle(bench.canvas);
     expect(Math.abs(box.x - area.x)).toBeLessThan(2);
     expect(Math.abs(box.y - area.y)).toBeLessThan(2);
+  });
+
+  it('has no layer of a module that is hidden', async () => {
+    const layer = bench.page.locator('.g-header').getByRole('button', { name: 'Requirements' });
+    expect(await layer.count()).toBe(1);
+    await bench.execute('project.setModules', { hidden: ['requirements'] });
+    await bench.settled();
+    expect(await layer.count()).toBe(0);
+    await bench.step('undo');
+    expect(await layer.count()).toBe(1);
+  });
+
+  it('gets the focus with Enter on a box, in the inspector', async () => {
+    await bench.box('EL-016').focus();
+    await bench.press('Enter');
+    expect(await bench.selection()).toEqual([await bench.idOf('EL-016')]);
+    const zone = await bench.page.evaluate(() =>
+      document.activeElement?.closest('[data-zone]')?.getAttribute('data-zone'),
+    );
+    expect(zone).toBe('inspector');
+    await bench.canvas.focus();
   });
 
   it('has places and collapsed boxes as before after the project was closed and opened', async () => {

@@ -95,6 +95,14 @@ async function pullAround(from: Place, button: 'left' | 'middle', wide: number, 
   await mouse.move(from.x, from.y);
 }
 
+/** Lets go, and takes the step back: the next gesture finds everything where it was. */
+async function letGo() {
+  const { rev } = await bench.history();
+  await bench.page.mouse.up();
+  await bench.settled();
+  if ((await bench.history()).rev !== rev) await bench.step('undo');
+}
+
 /** Closer and back again, with the wheel. */
 async function zoomInAndOut(at: Place) {
   const { mouse, keyboard } = bench.page;
@@ -122,13 +130,11 @@ async function gestures(what: string, box: string, frame: string) {
   const leaf = await bench.free(bench.box(box));
   measured['box'] = await framesDuring(() => pullAround(leaf, 'left', 140, 60));
   expect(await bench.box(box).getAttribute('class')).toContain('dragging');
-  await mouse.up();
-  await bench.settled();
+  await letGo();
   const grip = await bench.free(bench.box(frame).locator('.g-sub__head'));
   measured['subsystem'] = await framesDuring(() => pullAround(grip, 'left', 140, 60));
   expect(await bench.box(frame).getAttribute('class')).toContain('dragging');
-  await mouse.up();
-  await bench.settled();
+  await letGo();
   const lines = await bench.page.locator('.react-flow__edge').count();
   const boxes = await bench.page.locator('.g-node, .g-sub').count();
   for (const [gesture, frames] of Object.entries(measured)) {

@@ -178,6 +178,56 @@ describe('arranging', () => {
   });
 });
 
+describe('arranging that takes too long', () => {
+  beforeAll(async () => {
+    await open();
+    // Stands in for a graph that is too big: a worker that never answers.
+    await bench.page.evaluate(() => {
+      class SilentWorker {
+        postMessage(): void {
+          // Says nothing.
+        }
+        terminate(): void {
+          // Nothing to end.
+        }
+      }
+      Object.assign(globalThis, { Worker: SilentWorker });
+    });
+  });
+  afterAll(close);
+  const header = () => bench.page.locator('.g-header');
+  const start = async () => {
+    await header().getByRole('button', { name: 'Arrange', exact: true }).click();
+    await header().getByText('Arranging…').waitFor();
+  };
+
+  it('can be canceled, and the graph can be used all the time', async () => {
+    const { rev } = await bench.history();
+    await start();
+    const { x, y } = await bench.middle(bench.box('EL-008'));
+    await bench.page.mouse.click(x, y);
+    expect(await bench.page.locator('.g-node--selected').count()).toBe(1);
+    await header().getByRole('button', { name: 'Cancel' }).click();
+    await header().getByRole('button', { name: 'Arrange', exact: true }).waitFor();
+    expect(await bench.page.locator('.banner').count()).toBe(0);
+    expect((await bench.history()).rev).toBe(rev);
+  });
+
+  it('is stopped after five seconds, and says so', async () => {
+    await start();
+    const band = bench.page.locator('.banner');
+    await band.waitFor();
+    expect(await band.innerText()).toContain(
+      'Arranging took longer than 5 seconds and was stopped. Collapse some subsystems and try again.',
+    );
+    await bench.settled();
+    await bench.showcase.picture('graph-arranging-stopped');
+    await band.getByRole('button', { name: 'Dismiss' }).click();
+    await bench.settled();
+    expect(await band.count()).toBe(0);
+  });
+});
+
 describe('the search in the graph', () => {
   beforeAll(() => open({ ...likeThePattern, 'EL-013': { x: 736, y: 136, collapsed: true } }));
   afterAll(close);
