@@ -5,7 +5,7 @@
 
 import { writeProject } from '@platform/core/model';
 import { createLargeProject } from '@platform/testing';
-import { afterAll, beforeAll, expect, it } from 'vitest';
+import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 import { openShowcase, type Showcase } from './showcase/open-showcase.ts';
 
 const ROWS = 5000;
@@ -18,9 +18,15 @@ const large = createLargeProject({ objects: 2 * ROWS + 400, links: 15_000 });
 
 let showcase: Showcase;
 beforeAll(async () => {
+  // The test runner says "test", and then the showcase would be built with the
+  // slow React for developers. The application ships the other one.
+  vi.stubEnv('NODE_ENV', 'production');
   showcase = await openShowcase({ projects: [{ files: writeProject(large) }] });
 });
-afterAll(() => showcase.close());
+afterAll(async () => {
+  vi.unstubAllEnvs();
+  await showcase.close();
+});
 
 /** Milliseconds between the pictures while `move` changes the place of the content. */
 const measure = (way: 'wheel' | 'ends') =>
