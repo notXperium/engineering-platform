@@ -45,6 +45,8 @@ interface Transaction {
   newId(): Id;
   nextKey(prefix: string): string;
   now(): string; // Zeitpunkt in UTC
+  // die Module der Anwendung; der Kern kennt sie nicht selbst, der Dienst gibt sie beim Anlegen hinein
+  readonly modules: ReadonlyArray<{ id: string; hideable?: boolean }>;
 }
 
 type TextRef = { key: string; params?: Record<string, string | number> };
@@ -118,12 +120,12 @@ type ChangeSet = {
 };
 
 type Change =
-  | { kind: 'object'; id: Id; before: ModelObject | null; after: ModelObject | null }
-  | { kind: 'link'; id: Id; before: Link | null; after: Link | null }
+  | { kind: 'object'; id: Id; before: ModelObject | null; after: ModelObject | null; missing?: Id[] }
+  | { kind: 'link'; id: Id; before: Link | null; after: Link | null; missing?: Id[] }
   | { kind: 'project'; before: Project; after: Project };
 ```
 
-`before: null` heißt angelegt, `after: null` heißt gelöscht.
+`before: null` heißt angelegt, `after: null` heißt gelöscht. `missing` nennt Kennungen, auf die die Zeile vorher oder nachher verwies, obwohl es das Objekt schon damals nicht gab. Das kommt nur in beschädigten Projekten vor; sonst fehlt die Angabe. Mit ihr unterscheidet Undo einen alten Fehler, der bleiben darf, von einem neuen Verweis ins Leere, der abgelehnt wird (Abschnitt 6; ergänzt am 22.12.2026 nach AP3).
 
 Ändert ein Befehl nichts, gibt es keinen Änderungssatz: Die Revision bleibt, Undo und Redo auch, und es gibt kein `session.changed`; `session.execute` antwortet mit der alten Revision (ergänzt am 22.12.2026 nach AP3). Sonst nähme ein Undo nichts zurück.
 
@@ -166,7 +168,7 @@ Eingaben als JSON. `Id` ist eine ULID. Ein `?` heißt freiwillig.
 | Befehl | Eingabe | Ergebnis | Wirkung |
 | --- | --- | --- | --- |
 | `project.update` | `{ title?, description? }` | – | Ändert Name oder Beschreibung des Projekts |
-| `project.setModules` | `{ hidden?: string[], enabled?: string[] }` | – | Blendet Kernmodule aus oder ein, aktiviert Fachmodule. Löscht nie Daten |
+| `project.setModules` | `{ hidden?: string[], enabled?: string[] }` | – | Blendet Kernmodule aus oder ein, aktiviert Fachmodule. Löscht nie Daten. Lehnt ein Modul ab, das die Anwendung nicht kennt, und das Ausblenden eines Moduls, das sich nicht ausblenden lässt (`03-module.md`, Abschnitt 5); was schon in der Liste des Projekts steht, darf bleiben |
 | `object.create` | `{ type, title, status?, variants?, props?, description?, id? }` | `{ id, key? }` | Legt ein Objekt an. Vergibt Kennung, Kürzel, Anfangsstatus und Vorgaben des Schemas, etwa den Zeitpunkt einer Notiz |
 | `object.update` | `{ id, patch }` | – | Ändert Felder eines Objekts. `patch` ist ein JSON Merge Patch (RFC 7386) über `title`, `status`, `variants`, `props`, `description`: `null` entfernt ein Feld, Objekte werden zusammengeführt, Listen ersetzt |
 | `object.delete` | `{ ids: Id[] }` | `{ links: number }` | Löscht Objekte samt ihren Verknüpfungen, ihrer Lage in allen Ansichten und allen Verweisen auf sie in Eigenschaften. Hat ein Element Unterelemente, lehnt der Befehl ab; dafür gibt es `element.delete`. Die Oberfläche löscht Elemente nie hierüber, sondern immer über `element.delete`. Eine Variante, auf die noch ein Objekt oder eine Verknüpfung verweist, lässt sich nicht löschen; die Rückfrage dazu kommt mit der Bedienung in v0.4 (`01-datenschema.md`, Abschnitt 11.5). Das Wurzelelement lässt sich nicht löschen |

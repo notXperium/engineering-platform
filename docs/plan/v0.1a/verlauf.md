@@ -69,3 +69,5 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 01:45 AP3: `02-befehle.md` nachgetragen (L-18), Korrektur-Auftrag Runde 1, Bau-Agent fortgesetzt
 - 22.12. 02:02 AP5: Prüfbericht da, „nicht bestanden“ (4 „muss“, 5 „sollte“; Prüf-Agent 249.624 Tokens, 21,7 Minuten)
 - 22.12. 02:02 AP5: Stichprobe der Leitung an vier Stellen, Korrektur-Auftrag Runde 1 um die neun Befunde ergänzt, an den Bau-Agenten
+- 22.12. 02:12 AP3: Runde 1 fertig gemeldet (`941ab82`; Bau-Agent bisher 702.794 Tokens, diese Runde 27,3 Minuten); voller Lauf grün
+- 22.12. 02:15 AP3: Eingangskontrolle der Runde 1 bestanden (913 Tests). Prüf-Agent prüft nach
