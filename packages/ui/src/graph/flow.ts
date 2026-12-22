@@ -83,7 +83,8 @@ function nodeOf([box, rect, isSelected, isLocked]: NodeInputs, before?: FlowNode
     ...(box.parent !== undefined && { parentId: box.parent }),
     selected: isSelected,
     selectable: isObject,
-    draggable: isObject && !isLocked,
+    // Otherwise the canvas decides: while the space bar is down, it is pulled itself.
+    ...((!isObject || isLocked) && { draggable: false }),
     focusable: isObject,
     zIndex: levelOf(isFrame ? 'frame' : 'box'),
     ...(isFrame && {

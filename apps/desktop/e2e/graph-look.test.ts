@@ -192,3 +192,31 @@ describe('the graph in the smallest window', () => {
     await pictures('graph-smallest');
   });
 });
+
+describe('a project with nothing but the device', () => {
+  beforeAll(async () => {
+    const { files } = sampleWithView({});
+    const [device = ''] = (files['data/elements.jsonl'] ?? '').split('\n');
+    const project = {
+      'project.json': files['project.json'] ?? '',
+      'schema.json': files['schema.json'] ?? '',
+      'data/elements.jsonl': `${device}\n`,
+    };
+    bench = new GraphBench(await openShowcase({ projects: [{ files: project }], system: 'mac' }));
+    await bench.box('EL-001').waitFor();
+  });
+  afterAll(close);
+
+  it('says how to begin, and creates its first view with the first element', async () => {
+    expect(await bench.box('EL-001').innerText()).toContain('Only the device so far');
+    await pictures('graph-empty');
+    const { x, y, width } = await bench.rect(bench.box('EL-001'));
+    await bench.isOneStep('Create element', async () => {
+      await bench.page.mouse.dblclick(x + width / 3, y + 60);
+      await bench.page.locator('.g-name__input').fill('Mainboard');
+      await bench.press('Enter');
+    });
+    expect(await bench.parentOf('EL-023')).toBe('EL-001');
+    expect(await bench.viewId()).toBeDefined();
+  });
+});

@@ -119,13 +119,12 @@ async function gestures(what: string, box: string, frame: string) {
   measured['zoom'] = await framesDuring(() => zoomInAndOut(middle));
   await bench.settled();
   await bench.press('Shift+Digit1');
-  const leaf = await bench.middle(bench.box(box));
+  const leaf = await bench.free(bench.box(box));
   measured['box'] = await framesDuring(() => pullAround(leaf, 'left', 140, 60));
   expect(await bench.box(box).getAttribute('class')).toContain('dragging');
   await mouse.up();
   await bench.settled();
-  const head = await bench.rect(bench.box(frame).locator('.g-sub__head'));
-  const grip = { x: head.x + head.width * 0.7, y: head.y + head.height / 2 };
+  const grip = await bench.free(bench.box(frame).locator('.g-sub__head'));
   measured['subsystem'] = await framesDuring(() => pullAround(grip, 'left', 140, 60));
   expect(await bench.box(frame).getAttribute('class')).toContain('dragging');
   await mouse.up();

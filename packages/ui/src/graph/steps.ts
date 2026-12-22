@@ -13,7 +13,7 @@ import {
   type TextRef,
 } from '@platform/core/model';
 import { defaultNameTexts } from '@platform/texts';
-import { HEADER, minus, PADDING, type Point, type Rect } from './geometry.ts';
+import { minus, PADDING, type Point, type Rect } from './geometry.ts';
 import type { LinkOption } from './link-options.ts';
 import { FIRST, placeOf, type Placement } from './placement.ts';
 import { END_RELATION, type Layer, type SceneBox, type Structure } from './structure.ts';
@@ -208,7 +208,7 @@ export function outermost(structure: Structure, ids: readonly string[]): readonl
 function insideFrame(box: SceneBox, rect: Rect, frame: Rect | undefined): Point {
   if (!frame) return placeOf(box, rect);
   const { x, y } = placeOf(box, { ...rect, ...minus(rect, frame) });
-  return { x: Math.max(x, PADDING), y: Math.max(y, HEADER + PADDING) };
+  return { x: Math.max(x, FIRST.x), y: Math.max(y, FIRST.y) };
 }
 
 /** Below everything that has a stored place in there. */

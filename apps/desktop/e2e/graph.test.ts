@@ -242,6 +242,62 @@ describe('a gesture with the pointer', () => {
     expect(await bench.page.getByRole('menu').count()).toBe(0);
   });
 
+  it('gives up a pull with Escape, and puts the box back', async () => {
+    const { rev } = await bench.history();
+    const before = await bench.rect(bench.box('EL-016'));
+    const from = await bench.middle(bench.box('EL-016'));
+    await bench.pull(from, await bench.header('EL-013'), async () => {
+      await bench.page.keyboard.press('Escape');
+    });
+    expect((await bench.history()).rev).toBe(rev);
+    expect(await bench.rect(bench.box('EL-016'))).toEqual(before);
+  });
+
+  it('pulls the canvas with the middle button, with the space bar, and with the wheel', async () => {
+    const { mouse, keyboard } = bench.page;
+    const box = bench.box('EL-003');
+    const start = await bench.middle(box);
+    /** How far the box is from where it was; then back again. */
+    const moved = async (work: () => Promise<void>) => {
+      await work();
+      await bench.settled();
+      const now = await bench.middle(box);
+      return [Math.round(now.x - start.x), Math.round(now.y - start.y)];
+    };
+    const middle = await moved(async () => {
+      await mouse.move(start.x, start.y);
+      await mouse.down({ button: 'middle' });
+      await mouse.move(start.x + 40, start.y + 20, { steps: 4 });
+      await mouse.up({ button: 'middle' });
+    });
+    expect(middle).toEqual([40, 20]);
+    const space = await moved(async () => {
+      await keyboard.down('Space');
+      await mouse.down();
+      await mouse.move(start.x, start.y, { steps: 4 });
+      await mouse.up();
+      await keyboard.up('Space');
+    });
+    expect(space).toEqual([0, 0]);
+    // The box itself was not pulled, and nothing was selected.
+    expect((await bench.history()).undo).not.toBe('Move in graph');
+    const wheel = await moved(() => mouse.wheel(0, 50));
+    expect(wheel[0]).toBe(0);
+    expect(wheel[1]).toBeLessThan(0);
+    await mouse.wheel(0, -50);
+    await bench.settled();
+    const zoom = () => bench.page.locator('.g-zoom__value').innerText();
+    expect(await zoom()).toBe('100 %');
+    await keyboard.down('Control');
+    await mouse.wheel(0, -50);
+    await keyboard.up('Control');
+    await bench.settled();
+    expect(Number.parseInt(await zoom(), 10)).toBeGreaterThan(100);
+    await bench.canvas.focus();
+    await bench.press('Meta+0');
+    expect(await zoom()).toBe('100 %');
+  });
+
   it('turns layers and filters on and off', async () => {
     await bench.isOneStep('Edit view', () =>
       bench.page.getByRole('button', { name: 'Requirements', exact: true }).last().click(),
@@ -410,6 +466,27 @@ describe('the keyboard', () => {
     });
     expect((await bench.rect(bench.box('EL-013'))).width).toBeGreaterThan(before.width);
     await bench.step('undo');
+  });
+
+  it('selects everything, shows the selection, and all of it', async () => {
+    await bench.canvas.focus();
+    await bench.press('Meta+a');
+    const count = await bench.page.locator('.g-node--selected, .g-sub--selected').count();
+    // All elements that can be seen but the device.
+    expect(count).toBe((await bench.page.locator('.g-node, .g-sub').count()) - 1);
+    await bench.press('Escape');
+    await focus('EL-015');
+    await bench.press('Space');
+    await bench.press('Shift+Digit2');
+    const [box, area] = [await bench.rect(bench.box('EL-015')), await bench.rect(bench.canvas)];
+    expect(box.x).toBeGreaterThanOrEqual(area.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(area.x + area.width);
+    await bench.press('Shift+Digit1');
+    const device = await bench.rect(bench.box('EL-001'));
+    expect(device.x).toBeGreaterThanOrEqual(area.x);
+    expect(device.x + device.width).toBeLessThanOrEqual(area.x + area.width);
+    await bench.press('Meta+0');
+    await bench.press('Escape');
   });
 
   it('opens the list behind a merged line', async () => {

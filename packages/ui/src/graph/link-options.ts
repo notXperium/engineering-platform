@@ -11,7 +11,7 @@ import {
   type Id,
   type ModelObject,
 } from '@platform/core/model';
-import { END_RELATION, INTERFACE_TYPE } from './structure.ts';
+import { END_RELATION } from './structure.ts';
 
 export type LinkOption =
   /** A link that goes from `source` to `target`. */
@@ -87,8 +87,4 @@ export function targetsOf(graph: GraphReader, id: Id, choice: LinkChoice): reado
 
 function isPossible(graph: GraphReader, type: string, source: Id, target: Id): boolean {
   return linkProblem(graph, { id: '', type, source, target }) === undefined;
-}
-
-export function isInterface(object: ModelObject | undefined): boolean {
-  return object?.type === INTERFACE_TYPE;
 }

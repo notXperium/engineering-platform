@@ -37,7 +37,14 @@ import {
   type LinkChoice,
   type LinkOption,
 } from './link-options.ts';
-import { moveBoxes, placeBoxes, placeOf, smallestFrame, type Placement } from './placement.ts';
+import {
+  FIRST,
+  moveBoxes,
+  placeBoxes,
+  placeOf,
+  smallestFrame,
+  type Placement,
+} from './placement.ts';
 import { routeLines, type Route } from './routes.ts';
 import {
   arrangeStep,
@@ -730,7 +737,7 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
       const at = around ? minus(corner, around) : corner;
       startCreating(
         parent,
-        around ? { x: Math.max(at.x, PADDING), y: Math.max(at.y, HEADER + PADDING) } : at,
+        around ? { x: Math.max(at.x, FIRST.x), y: Math.max(at.y, FIRST.y) } : at,
       );
     },
     startNaming: (id) => {

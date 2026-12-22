@@ -60,6 +60,22 @@ export class GraphBench {
     return { x: x + width - 120, y: y + 12 };
   }
 
+  /** A place where nothing else lies above this element, such as a line that crosses it. */
+  async free(place: Locator): Promise<Place> {
+    const found = await place.evaluate((element) => {
+      const { left, top, width, height } = element.getBoundingClientRect();
+      const y = top + height / 2;
+      for (let share = 0.5; share < 0.95; share += 0.02) {
+        const x = left + width * share;
+        const above = document.elementFromPoint(x, y);
+        if (above && element.contains(above) && !above.closest('button')) return { x, y };
+      }
+      return undefined;
+    });
+    if (!found) throw new Error('Something lies above it everywhere');
+    return found;
+  }
+
   /** Waits until nothing moves any more and the last command is answered. */
   async settled(): Promise<void> {
     await this.page.evaluate(async () => {
