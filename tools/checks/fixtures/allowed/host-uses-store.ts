@@ -1,3 +1,3 @@
-import { read } from '@platform/store';
+import { dataFolder } from '@platform/store';
 
-export const lengthOf = (file: string): number => read(file).length;
+export const placeOnLinux = dataFolder({ platform: 'linux', env: {}, home: '/home/user' }, 'x');

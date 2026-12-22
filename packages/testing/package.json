@@ -4,7 +4,12 @@
   "version": "0.0.0",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./store-contract": "./src/store-contract.ts",
+    "./systems": "./src/systems.ts",
+    "./temporary-folder": "./src/temporary-folder.ts",
+    "./measure-store": "./src/measure-store.ts",
+    "./disk-contract": "./src/disk-contract.ts"
   },
   "dependencies": {
     "@platform/core": "workspace:*",

@@ -8,5 +8,8 @@
   },
   "dependencies": {
     "@platform/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@platform/testing": "workspace:*"
   }
 }
