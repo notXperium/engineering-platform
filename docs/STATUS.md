@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 22.12.2026, 00:47 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 22.12.2026, 01:06 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -26,7 +26,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 **Skizzen:** Du hast am 21.12.2026 entschieden: Du bekommst eine Skizze nur noch, wenn etwas Neues darin steht, das du noch nicht freigegeben hast (Entscheidung Nr. 87). Für Fenster, Projektliste und Inspector gibt es nichts Neues zu entscheiden; drei Kleinigkeiten hat die Sitzung festgelegt und dir genannt.
 
-**Wartet auf dich:** (1) Die Testversion (noch leer, „Test version 3“) liegt bereit. Bitte einmal am Mac öffnen, wenn du magst auch am PC, und kurz Bescheid sagen. Das hält nichts auf. (2) Eine Frage zu einer Regel der Architektur: Darf der Teil, der die Nachrichten zwischen Fenster und Hintergrund beschreibt, dieselbe Prüf-Bibliothek benutzen wie der Fachkern? Empfehlung: ja. Die Antwort wird in ein paar Stunden gebraucht.
+**Wartet auf dich:** Die Testversion (noch leer, „Test version 3“) liegt bereit. Bitte einmal am Mac öffnen, wenn du magst auch am PC, und kurz Bescheid sagen. Das hält nichts auf.
 
 **Geld bei GitHub im Dezember:** 0 US-Dollar. Das Repository ist öffentlich; dann kosten die automatischen Läufe nichts (deine Entscheidung Nr. 72). In einem privaten Repository hätten die bisherigen 46 Läufe 2,75 US-Dollar gekostet.
 
@@ -39,9 +39,9 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 ## Nächster Schritt
 
 1. AP3 „Kern: Befehle“ und AP5 „Speicher“ laufen zugleich (zwei Bau-Agenten, Opus, `xhigh`), beide auf der Basis des Stufen-Zweigs mit AP2. Aufträge: `ap03-auftrag.md`, `ap05-auftrag.md`. In dieser Welle gehören `packages/core/src/engine/**` AP3 und `packages/core/src/ports/**`, `packages/testing/**`, `packages/store/**` AP5. Sobald ein Zweig hochgeladen ist: Pull Request in `stufe-v0.1a` anlegen und die Benachrichtigung einschalten; AP5 bekommt gleich das Etikett `voll` (Speichertests auf allen drei Systemen), AP3 erst vor dem Zusammenführen. Meldet einer fertig: Eingangskontrolle, je ein neuer Prüf-Agent, Prüfbericht ablegen, Stichprobe, Korrektur, voller Lauf, zusammenführen. Die Pakete gehen einzeln durch den vollen Lauf und das Zusammenführen; das zweite holt vorher den Stufen-Zweig mit dem ersten in seinen Zweig (Konflikte löst sein Bau-Agent).
-2. Der Auftrag für AP4 liegt als Entwurf vor (`ap04-auftrag.md`, 22.12., 00:36 UTC); nach dem Zusammenführen von AP3 Abschnitt 5 ergänzen, „Entwurf“ streichen, Basis nennen. Dabei klären, womit die Module die Eingaben ihrer Befehle beschreiben: Die Tabelle erlaubt `modules/*/engine` kein Zod; entweder gibt `core` (über `extension-api`) dafür etwas heraus, oder die Frage wird mit der Antwort des Nutzers zu Zod in `protocol` gleich mit entschieden (sieh im Bericht von AP3 nach, wie `CommandDef` die Eingabe erwartet). AP4 bekommt das Etikett `regeln` (eine Regel zu `extension-api`). Noch zu schreiben: der Auftrag für AP6a (Protokoll); er braucht die Antwort des Nutzers.
+2. Der Auftrag für AP4 liegt als Entwurf vor (`ap04-auftrag.md`, 22.12., 00:36 UTC); nach dem Zusammenführen von AP3 Abschnitt 5 ergänzen, „Entwurf“ streichen, Basis nennen. AP4 bekommt das Etikett `regeln` (eine Regel zu `extension-api`).
 3. Die Hochrechnung der Dauer hat der Nutzer am 22.12. mit der Meldung zu AP2 bekommen: bei diesem Tempo rund 14 bis 17 Stunden reine Arbeitszeit für die übrigen elf Pakete; mit Pausen durch die Nutzungsgrenze eher zwei bis vier Tage. Grundlage: AP1 brauchte 2 Stunden 2 Minuten, AP2 1 Stunde 19 Minuten, jeweils vom Start bis zum Zusammenführen.
-4. Die Frage zu Zod in `protocol` ist dem Nutzer am 22.12. um 00:27 UTC gestellt (siehe „Offene Fragen“). Nach der Antwort: `04-code-aufbau.md`, Abschnitt 3, anpassen (bei A die Zeile `protocol` erweitern; die Regel in `.dependency-cruiser.mjs` ändert dann AP6a, mit Etikett `regeln` und einem Beispiel), Entscheidung in die Tabelle „Entscheidungen“ des Konzept-Dokuments eintragen.
+4. Zod: `core/model` gibt den Baustein `z` heraus (L-17); der Bau-Agent von AP3 hat den Auftrag dazu am 22.12. um 01:06 UTC bekommen. Die Aufträge für AP4 und AP6a nennen ihn. Noch zu schreiben: der Auftrag für AP6a (Protokoll und Ersatz-Dienst).
 5. Skizzen: Es gilt Entscheidung Nr. 87. Die Skizzen 1 bis 3 liegen in `docs/skizzen/v0.1a/` und sind die Vorlage für AP7 und AP8. Beim Schreiben der Aufträge für AP9, AP10 und AP11 den Bildschirm gegen `docs/design.md` und die Musterseiten prüfen; nur wenn etwas fehlt, eine Skizze anfertigen lassen und dem Nutzer das Neue zeigen.
 
 **Vorgemerkt für spätere Aufträge (aus AP1):**
@@ -81,12 +81,7 @@ Seit dem 21.12.2026 gilt Entscheidung Nr. 87: Der Nutzer sieht eine Skizze nur n
 
 Offen seit 21.12., 21:54 UTC (hält kein Arbeitspaket auf): Der Nutzer öffnet die Testversion (seit 22:34 UTC ist es `testversion-3` mit den Dateien `Platform-0.1.0-test.3-mac-arm64.zip` und `Platform-0.1.0-test.3-win-x64.exe`; die Testversion 1 ist damit gelöscht, das wurde ihm um 22:31 UTC gesagt) am Mac und, wenn er mag, am PC, und sagt, ob es geklappt hat (`docs/testversionen.md`, Abschnitte 2, 3 und 5). Gesagt wurde ihm: Das Programm heißt in dieser Fassung noch „platform“ mit kleinem p; das Fenster zeigt nur den Namen und vier Zeilen mit Versionen.
 
-Offen seit 22.12., 00:27 UTC (hält noch nichts auf; gebraucht wird die Antwort, bevor AP6a seinen Auftrag bekommt, also nach dem Zusammenführen von AP3): Darf `protocol` die Prüf-Bibliothek Zod einbinden, die der Fachkern schon nutzen darf? Gefragt, weil es die Importgrenzen erweitert (`docs/arbeitsweise/README.md`, Abschnitt 8.5).
-
-- Möglichkeit A (Empfehlung): ja. Eine Zeile der Tabelle in `04-code-aufbau.md`, Abschnitt 3, wird erweitert; die Prüfregeln aller Nachrichten entstehen mit demselben Werkzeug wie im Kern.
-- Möglichkeit B: nein. Die Prüfungen werden von Hand geschrieben; mehr Code und mehr Stellen für Fehler, an den Regeln ändert sich nichts.
-
-Kommt bis zum Start von AP6a keine Antwort: AP4 und alles andere laufen weiter, AP6a wartet; die Leitung erinnert einmal.
+Zurückgezogen am 22.12., 01:06 UTC (gestellt um 00:27 UTC, vom Nutzer nicht beantwortet): die Frage, ob `protocol` Zod einbinden darf. Sie hat sich erledigt, ohne dass eine Regel geändert wird: Der freigegebene Plan verlangt für `protocol` ausdrücklich „importiert nur `core`“ (AP6, Punkt A3), und die Module haben dieselbe Lage. Der Kern gibt den Baustein deshalb selbst heraus (L-17). Dem Nutzer um 01:06 UTC so gesagt.
 
 Mit AP4 zu entscheiden (Leitung, macht die Regel strenger, nicht lockerer): Die Einstiege `model` und `ui` von `extension-api` dürfen nur `core/model` einbinden.
 
@@ -126,6 +121,7 @@ Erledigt die Leitung in `docs/architecture/`, bevor das betroffene Arbeitspaket 
 | L-14 | 21.12. | Regel beim Lesen genauer gefasst: Trägt außer dem Wurzelelement noch etwas anderes dessen `id`, gilt die erste Elementzeile in `elements.jsonl`; alles andere mit dieser `id` wird beiseitegelegt. Dazu werden beiseitegelegt: Zeilen mit doppeltem Schlüssel, mit Zahlen, die sich nicht unverändert halten lassen, Verknüpfungen mit sich selbst. Neu als Befund: eine Datendatei, die das Schema nicht kennt. Eingetragen in `01-datenschema.md` (Abschnitte 3 und 12), `03-module.md` (Abschnitt 2), `05-teststrategie.md` (Abschnitt 4). Das Dateiformat ändert sich nicht | Bericht und Prüfbericht von AP2. Ohne die Regel zum Wurzelelement kam mit jedem Öffnen und Speichern eine Ersatzzeile dazu; ohne die anderen ging ein Wert still verloren | ja, am 22.12. mit der Meldung zu AP2 |
 | L-15 | 22.12. | Der Port `ProjectStore` wird erweitert (Vorschlag des Bau-Agenten von AP5, angenommen): Fehler als Wert, `open` gibt Graph und Ersatz des Wurzelelements mit, feste Anlässe für Sicherungskopien, sieben neue Funktionen für das, was der Dienst später braucht (Änderungen von außen prüfen, neu laden, Sicherungskopie einspielen, aus der Liste nehmen, Ordner für den Papierkorb, Einstellungen des Rechners). Eingetragen in `06-speicher.md`, Abschnitt 7; die endgültige Form folgt nach AP5 | Rückfrage von AP5 am 22.12., 00:31 UTC: Der Port aus Stufe 0 reichte nicht für die Aufrufe aus `02-befehle.md`, Abschnitt 8. Leicht umkehrbar, nichts Verbindliches | noch nicht; mit der Meldung zu AP5 |
 | L-16 | 22.12. | AP5 darf den Wächter-Test `tools/checks/check.test.ts` ändern (geschützte Datei, Etikett `regeln` am Pull Request Nr. 6): Eine Probe überschrieb in der Kopie des Repositorys die echte Datei `packages/store/src/index.ts`. Erlaubt: die Probe an einen anderen Ort legen, eine zweite Probe an einen echten Export anpassen, und der Test überschreibt nie mehr eine vorhandene Datei, sondern scheitert mit klarer Meldung. Nichts wird gelockert. Der Prüf-Agent von AP5 liest diese Änderung gezielt | Rückfrage von AP5 am 22.12., 00:47 UTC. Dieselbe Falle traf schon AP2 (`reference-schema.ts`) | noch nicht; mit der Meldung zu AP5 |
+| L-17 | 22.12. | Zod bindet weiter nur `core` ein. `core/model` gibt den Baustein zum Beschreiben und Prüfen von Werten unter dem Namen `z` heraus; `protocol`, `extension-api` und die Module nutzen ihn darüber. Die Tabelle der Importgrenzen bleibt unverändert. Die Frage an den Nutzer dazu ist zurückgezogen | Der Plan verlangt „`protocol` importiert nur `core`“ (AP6, A3), und `CommandDef.input` in AP3 ist ein Schema von Zod, das auch Module erfüllen müssen. Eine Regeländerung ist dafür nicht nötig; die Leitung hatte das beim Stellen der Frage übersehen | ja, am 22.12. |
 
 ## Fähigkeiten der Sitzung (Schritt 0)
 

@@ -90,7 +90,7 @@ Die Tabelle gilt für den Produktcode. Testdateien (`*.test.ts`, `*.test.tsx`) d
 **Wie die Tabelle zu lesen ist (ergänzt am 21.12.2026 nach AP1 von v0.1a).** Was in der Spalte „Darf importieren“ nicht steht, ist verboten, auch wenn die Spalte „Darf nicht“ es nicht nennt. So setzt `pnpm check` die Tabelle durch. Daraus folgt:
 
 - `host` importiert kein `node:*`. Was der Dienst auf die Platte schreibt (auch seine Protokolldatei und die Diagnosedatei), geht über `store` oder über einen Zugang, den `apps/desktop` dem Dienst beim Start übergibt. So lässt sich `host` ganz im Speicher testen.
-- `protocol` importiert nur `core`, zurzeit also auch kein Zod. Ob `protocol` Zod für die Prüfregeln der Nachrichten nutzen darf, wird vor AP6a entschieden (`docs/STATUS.md`).
+- Zod bindet nur `core` ein. `protocol`, `extension-api` und die Module brauchen den Baustein trotzdem, um Nachrichten und die Eingaben ihrer Befehle zu beschreiben und zu prüfen. Sie bekommen ihn von `core`: Der Einstieg `core/model` gibt ihn unter dem Namen `z` heraus (festgelegt am 22.12.2026). So bleibt die Tabelle, wie sie ist, der Plan gilt weiter (`protocol` importiert nur `core`), und die Bibliothek ließe sich an einer Stelle austauschen. Der Einstieg ist `model`, weil `protocol` auch in der Oberfläche läuft und die Oberfläche `core/engine` nie lädt.
 
 Drei Stellen nennt die Tabelle nicht, obwohl der Aufbau sie braucht. Sie gelten so:
 

@@ -58,3 +58,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 00:31 AP5: Rückfrage zum Port `ProjectStore`; 00:34 beantwortet (ja, mit vier Anmerkungen; L-15), `06-speicher.md` ergänzt
 - 22.12. 00:34 Pull Requests Nr. 5 (AP3) und Nr. 6 (AP5, Etikett `voll`) angelegt, Benachrichtigungen eingeschaltet
 - 22.12. 00:47 AP5: Rückfrage zum Wächter-Test beantwortet (L-16), Etikett `regeln` am Pull Request Nr. 6 gesetzt
+- 22.12. 01:06 Frage zu Zod in `protocol` zurückgezogen: `core/model` gibt den Baustein heraus (L-17), Auftrag dazu an den Bau-Agenten von AP3; `04-code-aufbau.md` angepasst

@@ -87,7 +87,7 @@ Hinweise der leitenden Sitzung zu einzelnen Punkten:
 
 ## 8. Erlaubte neue Abhängigkeiten
 
-Keine. Zod ist in `core` schon da; die Module binden es nur über das ein, was `core` und `extension-api` herausgeben, außer `04-code-aufbau.md` erlaubt es ihnen ausdrücklich.
+Keine. Zod bindet nur `core` ein. Die Module beschreiben die Eingaben ihrer Befehle mit dem Baustein `z`, den `@platform/core/model` herausgibt (`04-code-aufbau.md`, Abschnitt 3); ein eigener Import von `zod` scheitert in `pnpm check`.
 
 ## 9. Wann du anhältst und meldest
 
