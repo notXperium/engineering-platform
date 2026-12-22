@@ -73,10 +73,12 @@ async function askSystem(number: number): Promise<number | 'unknown' | undefined
  * running process look like another one.
  */
 function ownStart(): Pick<Processes, 'ownStart' | 'boot'> {
-  if (process.platform === 'linux') {
+  try {
     const start = startFromTable(readFileSync('/proc/self/stat', 'utf8'));
     const boot = readFileSync('/proc/sys/kernel/random/boot_id', 'utf8').trim();
     if (typeof start === 'number') return { ownStart: start, boot };
+  } catch {
+    // Another system, or a Linux that hides the table.
   }
   return { ownStart: performance.timeOrigin };
 }
