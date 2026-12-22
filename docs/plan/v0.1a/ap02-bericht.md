@@ -3,8 +3,8 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/02-kern-modell` |
-| Geprüfter Commit | `b8067fc` (danach nur dieser Bericht) |
-| Basis | `stufe-v0.1a` bei `941c044`; für Runde 1 zusammengeführt bis `ecf3198` |
+| Geprüfter Commit | `6be21fd` (danach nur dieser Bericht) |
+| Basis | `stufe-v0.1a` bei `941c044`; für Runde 1 zusammengeführt bis `f5fc936` |
 | Runde | 1 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`), Denkstufe laut `.claude/agents/builder.md`: `high` |
 
@@ -28,7 +28,7 @@ Alle neun Befunde aus `ap02-pruefung.md` sind behoben. Zu 1 bis 6, 8 und 9 stand
 
 **Eine Folge von Befund 9, die niemand verlangt hat, die aber nötig war:** Beginnt eine beiseitegelegte Zeile mit einem BOM und rückt beim Schreiben an den Anfang der Datei (weil diese sonst keine Zeile hat), hielte das nächste Lesen ihn für den BOM der Datei. Deshalb steht dann ein zweiter davor. Das ist der einzige Fall, in dem eine geschriebene Datei mit einem BOM beginnt.
 
-**Bestehende Tests:** Keine Erwartung geändert, auch nicht zum Wurzelelement. Nur die Zeitgrenzen kamen dazu. Eine Stelle ist seit Befund 9 ungenau und blieb wegen der Regel dieser Runde stehen: In `notation-properties.test.ts`, `the project opens, and nothing gets lost`, zählt der Test eine Zeile, die nur aus einem BOM oder einem geschützten Leerzeichen besteht, noch als Leerzeile (`/[^\s\uFEFF]/`). Beim jetzigen Startwert kommt das nicht vor. Richtig wäre `/[^ \t\r]/`; mit dieser Fassung ist der Test in einer Kopie mit 6.000 Fällen bestanden.
+**Bestehende Tests:** Eine Stelle geändert, auf Weisung der Leitung, dazu die Zeitgrenzen. `the project opens, and nothing gets lost` in `notation-properties.test.ts` war nachweislich falsch: Der Test zählte eine Zeile nur aus einem BOM oder einem geschützten Leerzeichen als Leerzeile, was `01-datenschema.md`, Abschnitt 3, seit Befund 9 ausschließt. Er erkennt Leerzeilen jetzt mit `/[^ \t\r]/` und nimmt vorher den einen BOM am Anfang der Datei weg, wie es dieselbe Regel verlangt. Zum Wurzelelement musste keine Erwartung geändert werden.
 
 **Gegenproben dieser Runde:** 16 absichtlich eingebaute Fehler an den neuen Stellen, ohne die Zufallstests der Schreibweise: alle fielen auf.
 
@@ -75,7 +75,7 @@ Alle Testdateien liegen in `packages/core/src/`.
 
 ## 3. Prüfbefehle
 
-Ausgeführt auf Commit `b8067fc`:
+Ausgeführt auf Commit `b8067fc`; auf `6be21fd` wiederholt, mit demselben Ergebnis (8 von 8, 579 Tests, 52):
 
     $ pnpm check
     ok     types (web) (2.9 s)
@@ -175,7 +175,7 @@ Keine. Die fünf Beobachtungen aus Runde 0 hat die Leitung in `01-datenschema.md
 
 Zwei Anmerkungen, beide ohne Folgen für den Bau:
 
-1. Der zweite BOM aus „Runde 1“ weicht vom Wortlaut „UTF-8 ohne BOM“ ab. Dieselbe Stelle verlangt aber, dass die beiseitegelegte Zeile im Wortlaut bleibt, und die beginnt mit einem BOM. Ein halber Satz in `01-datenschema.md`, Abschnitt 3, würde es klären.
+1. Der zweite BOM aus „Runde 1“ steht seit `f5fc936` in `01-datenschema.md`, Abschnitt 3.
 2. `limit` an der Anforderung (Abschnitt 7.4, „ab v0.3“) meldet der Kern bis dahin als unbekanntes Feld.
 
 ## 7. Neue Abhängigkeiten
@@ -227,3 +227,4 @@ Keine fremden. `core` bindet `@platform/testing` für Tests ein (Abschnitt 5, Pu
 - 23:38 Bericht fertig
 - 22.12., 00:01 `46c1fc1` Runde 1 begonnen, `stufe-v0.1a` zusammengeführt (`ecf3198`), Ausgangswerte gemessen
 - 00:06 `b8067fc` alle neun Befunde behoben, Messskript; `pnpm check` und `pnpm test` sauber
+- 00:14 `6be21fd` Zufallstest zur Leerzeile berichtigt, `stufe-v0.1a` bis `f5fc936` zusammengeführt
