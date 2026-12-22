@@ -87,10 +87,31 @@ function pastBracket(code: string, from: number): number {
   return at;
 }
 
+/** Back to where the expression begins that ends here: `graph.object(id)!` as a whole. */
+function startOf(code: string, end: number): number {
+  let at = end;
+  for (;;) {
+    const before = code.slice(0, at);
+    const plain = /[\w$.?!]+$/.exec(before)?.[0].length ?? 0;
+    if (plain > 0) at -= plain;
+    // A dot that begins a new line
+    else if (/\s$/.test(before) && /^\??\./.test(code.slice(at))) at = before.trimEnd().length;
+    else if (/[)\]]$/.test(before)) {
+      let depth = 0;
+      do {
+        at--;
+        if (')]'.includes(code.charAt(at))) depth++;
+        else if ('(['.includes(code.charAt(at))) depth--;
+      } while (at > 0 && depth > 0);
+    } else return at;
+  }
+}
+
 /**
  * The fields that are read by their name out of the properties of an object:
  * `propsOf(x).date`, `['date']`, `const { date } = propsOf(x)`, the same behind a
- * cast or a variable, and `x.props`. A path that comes from outside is none.
+ * cast or a variable, and the same for `x.props`, whatever stands in front of it,
+ * and for `const { props } = x`. A path that comes from outside is none.
  */
 function fieldsReadIn(text: string): readonly string[] {
   const code = codeOf(text);
@@ -131,8 +152,20 @@ function fieldsReadIn(text: string): readonly string[] {
   for (const { 0: call, index } of code.matchAll(/\bpropsOf\(/g)) {
     follow(index, pastBracket(code, index + call.length));
   }
-  for (const { 0: access, index } of code.matchAll(/\b\w+(?:\??\.props\b|(?:\?\.)?\['props'\])/g)) {
-    follow(index, index + access.length);
+  // Behind a name, a bracket or "!", also on a line of its own.
+  const access = /(?<=[\w$)\]!]\s*)(?:\??\.props\b|(?:\?\.)?\[\s*['"`]props['"`]\s*\])/g;
+  for (const { 0: props, index } of code.matchAll(access)) {
+    follow(startOf(code, index), index + props.length);
+  }
+  // `const { props } = x`, `for (const { props } of all)`, `({ props }) =>`
+  const taken = [
+    ...code.matchAll(/(?:const|let)\s+\{((?:[^{}]|\{[^{}]*\})*)\}/g),
+    ...code.matchAll(/\(\s*\{([^{}]*)\}(?:\s*:[^()]*)?\)\s*=>/g),
+  ];
+  for (const [, pattern = ''] of taken) {
+    const [own, inner, name] = /\bprops\b(?:\s*:\s*(?:\{([^{}]*)\}|(\w+)))?/.exec(pattern) ?? [];
+    if (inner !== undefined) found.push(...(inner.match(/\w+/g) ?? []));
+    else if (own !== undefined) variables.add(name ?? 'props');
   }
   for (const variable of variables) {
     for (const { index } of code.matchAll(new RegExp(`(?<![\\w.])${variable}\\b`, 'g'))) {
@@ -182,6 +215,18 @@ describe('a name of a module', () => {
     'const props = propsOf(other) as Note;\nconst { date } = props;',
     "note.props['date']",
     "(note['props'] as Note).date",
+    "(other as unknown as { props: Record<string, unknown> }).props['date']",
+    "graph.object(other.id)?.props['date']",
+    "other!.props['date']",
+    "[other][0]?.props['date']",
+    "const { props } = other;\nreturn props['date'];",
+    "const { id, props: own } = graph.object(other.id) ?? none;\nreturn own['date'];",
+    'const { date } = graph.object(other.id)!.props;',
+    'const { date } = graph\n  .object(other.id)\n  .props;',
+    'const own = [other][0]!.props;\nreturn own.date;',
+    "for (const { props } of notes) dates.push(props['date']);",
+    "notes.map(({ props }) => props['date'])",
+    'const { props: { date } } = other;',
   ])('is found as a field in %s', (code) => {
     expect(new Set(fieldsReadIn(code))).toEqual(new Set(['date']));
   });
@@ -192,6 +237,8 @@ describe('a name of a module', () => {
     'const { date } = props;',
     'props.onDate(date); entry.kind',
     'Object.keys(propsOf(object)).length; field.date',
+    'const { props, title } = object;\nreturn Object.keys(props).length + field.date;',
+    'graph.object(id)?.props[name]; entry.date',
   ])('is not seen as a field in %s', (code) => {
     expect(fieldsReadIn(code)).toEqual([]);
   });
@@ -216,11 +263,7 @@ describe('the inspector, the palette and the context menu', () => {
 
   it('name no module, none of its relations, rules, types and fields', () => {
     const found = theirs.flatMap(([name, text]) => namesIn(text).map((word) => `${name}: ${word}`));
-    expect(found).toEqual([
-      // "Total value" of a number with a unit, which is a data type of the core
-      // (01-datenschema.md, 7.8). Its name stands among the texts of the metrics.
-      './property-row.tsx: props.metrics.basis',
-    ]);
+    expect(found).toEqual([]);
   });
 
   it('read no field of a module by its name', () => {

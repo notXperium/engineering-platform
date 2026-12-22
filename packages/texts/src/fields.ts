@@ -16,6 +16,15 @@ export const commonFieldTexts = {
   props: 'Properties',
 } as const;
 
+/**
+ * The parts of a number with a unit, a data type of the core (01-datenschema.md,
+ * section 7.8), whichever field holds one.
+ */
+export const quantityTexts = {
+  /** The switch below the field */
+  basis: 'Total value',
+} as const;
+
 /** The fields of each type, and where a common one has another name there. */
 export const fieldTexts = {
   element: {
@@ -30,8 +39,7 @@ export const fieldTexts = {
     'props.metrics.mass': 'Mass',
     'props.metrics.power': 'Power',
     'props.metrics.cost': 'Cost',
-    /** The switch below the field of a metric */
-    'props.metrics.basis': 'Total value',
+    'props.metrics.basis': quantityTexts.basis,
   },
   function: {},
   interface: {
