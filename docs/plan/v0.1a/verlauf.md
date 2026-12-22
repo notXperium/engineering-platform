@@ -185,3 +185,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 13:16 AP8: Prüfbericht „nicht bestanden“ (3 muss, 9 sollte; Prüf-Agent 333.992 Tokens, 27,4 Minuten); Runde 1 beauftragt (13:18); `03-module.md` und `07-pakete.md` nachgetragen
 - 22.12. 13:31 AP10: Runde 1 fertig gemeldet (`f5507da`; Lauf 51066066115 auf allen drei Systemen grün, abgefragt); Eingangskontrolle gestartet
 - 22.12. 13:35 AP7b: Prüfbericht „bestanden mit Auflagen“ (2 muss am Code, 6 sollte; Prüf-Agent 268.069 Tokens, 25,6 Minuten); Runde 1 beauftragt (13:37); L-40; `04-code-aufbau.md` nachgetragen; Mac-Auftrag ein drittes Mal gestartet
+- 22.12. 13:43 AP10: Eingangskontrolle Runde 1 bestanden (4.660 Tests, 168 an der Anwendung, Messtests bestanden); Nachprüfung angefordert
