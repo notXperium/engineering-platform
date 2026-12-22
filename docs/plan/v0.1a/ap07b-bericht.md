@@ -3,10 +3,41 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/07b-projekte` |
-| Geprüfter Commit | `0254e90` (danach nur noch dieser Bericht) |
+| Geprüfter Commit | `17d0ec2` (danach nur noch dieser Bericht) |
 | Basis | `stufe-v0.1a` bei `7de0494`; für Runde 1 `stufe-v0.1a` bei `0bc5884` (nur Dokumente) und bei `422f581` (mit AP10) hereingeholt, für Runde 2 bei `79caebd` und bei `3d466d0` (mit AP8), ohne Konflikt |
-| Runde | 2 |
+| Runde | 3 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
+
+## Runde 3
+
+Anlass: Befund M4 und der rote Mac im Lauf 51138688759. **Ausgelöst hat beide Fälle mein Code aus Runde 2:**
+
+- **A:** „Unter einer offenen Rückfrage bleibt das Fenster stehen“ galt auch noch, nachdem alles geschrieben war und die Anwendung schon endete. Der Hauptprozess kann „keine Antwort“ nicht von „Rückfrage offen“ unterscheiden, also hielt sich das hängende Fenster selbst fest.
+- **B:** Der Zustand `finished` blieb nach einem abgebrochenen Beenden stehen und galt beim nächsten Versuch weiter. Beim Durchgehen zeigte sich: Das betraf **auch Windows und Linux**, sobald irgendetwas das Beenden abbricht. Der stehen bleibende Zustand war schon vor diesem Paket im Code (AP6b); gefährlich wurde er am Mac durch meine Regel aus Runde 2.
+
+**Warum nicht die kleinste Behebung.** `finish()` schreibt nicht nur, der Dienst schließt dabei auch alle Projekte. Danach gibt es keinen Weg zurück zur Arbeit; ein stehen gebliebenes Fenster hätte eine tote Sitzung. Deshalb sind die Zustände in `end-of-work.ts` neu geordnet: `working` → `writing` → `leaving`. Ab `leaving` hält nichts von hier das Fenster mehr auf. Und `leaving` gilt nur für das eigene `app.quit()`; jedes andere Beenden beginnt von vorn, fragt neu und schreibt neu.
+
+Alle Fälle, einmal ganz durchgegangen. Die Tests stehen in `apps/desktop/src/main/end-of-work.test.ts`, mit nachgestelltem Electron; „beide“ heißt: für den Mac und für Windows und Linux.
+
+| Fall | Was geschieht | Test |
+| --- | --- | --- |
+| Beenden, Fenster hängt | Nach 5 Sekunden wird geschrieben, dann endet die Anwendung. Weitere Versuche dazwischen verlängern nichts | „but not for ever: a window that hangs does not keep it from ending“ (beide; Mac vorher rot); an der gebauten Anwendung „does not wait for a window that hangs…“, unverändert |
+| Beenden, Rückfrage offen, Schreiben scheitert weiter | Die Anwendung bleibt, das Fenster kommt nach vorn, die Rückfrage steht noch da | „ends when it could be written after all…“, erste Hälfte (beide) |
+| Beenden, Rückfrage offen, Schreiben gelingt doch | Sie endet, mit allem gespeichert, auch unter der Rückfrage | derselbe Test, zweite Hälfte (beide; Mac vorher rot). Das ist Fall B: Zu „Cancel“ danach kommt es nicht mehr |
+| Beenden, „Cancel“, später noch einmal | Das Fenster wird neu gefragt, es wird neu geschrieben | „after "Cancel", the next try asks and writes from the beginning“ (beide) |
+| Beenden wird von etwas anderem abgebrochen, später noch einmal | wie oben, der alte Stand zählt nicht | „also after an end that something else has stopped“ (beide, vorher beide rot) |
+| Beenden, „Close without saving“ erst nach den 5 Sekunden | Die späte Antwort zählt | „an answer that comes later still counts“ (beide) |
+| Zweimal Beenden kurz nacheinander, zweimal „nicht bereit“ | Beim zweiten wird geschrieben; scheitert es, bleibt sie offen | „a second "no" shortly after the first…“ (beide) |
+| Roter Knopf | Nur das Fenster schließt, ohne Rückfrage; bei „nicht bereit“ bleibt es; hängt es, schließt es nach 5 Sekunden | „on a Mac, when only the window is closed“, erste drei |
+| Beenden, dann roter Knopf | Das Fenster wartet, bis das Beenden entschieden ist | „it is not closed under the question whether the application ends“ |
+| Roter Knopf, dann Beenden | Das Beenden geht vor. Das Fenster bleibt, bis geschrieben ist, und geht mit der Anwendung | „and then the application is to end: that question comes first…“ |
+| Roter Knopf, dann Beenden, Fenster hängt | endet nach 5 Sekunden | „and then the application is to end, but it hangs“ (vorher rot) |
+
+**Der Test der Zuordnung** in `shell.test.ts` gibt die Antworten jetzt in umgekehrter Reihenfolge.
+
+**Gegenproben:** acht, jede scheitert jetzt an mindestens einem Test: Fenster hält sich beim Enden fest; alter Zustand zählt; schließt unter der Rückfrage; schließt während des Schreibens; zweiter Versuch wartet länger; niemand erfährt vom gescheiterten Schreiben; späte Antwort geht verloren; Antwort geht an die älteste Frage. Die vierte blieb zuerst grün; der Test ist seither schärfer.
+
+**Eine Grenze:** Hängt das Fenster **und** scheitert das Schreiben, lässt sich am Mac nur dieses Fenster mit dem roten Knopf nicht schließen, weil eine Rückfrage offen sein könnte. Ein weiteres Beenden versucht es neu.
 
 ## Runde 2
 
@@ -111,6 +142,22 @@ Kürzel der Testdateien: **UI** `packages/ui/src/projects/projects.test.tsx` (js
 **Gegenproben in Runde 0** (die Zahlen sind nicht belegt: Ausgaben habe ich nicht im Zweig abgelegt; der Prüf-Agent hat die meisten wiederholt; Code verändert, Test scheitert, Code zurück): ohne das Übernehmen vor dem Schließen scheitern 6 Tests; mit bloßem `blur` statt eines neuen Fokus 1 (Liste mit mehreren Werten); ohne Rückfrage 4; Band beim Neuladen gelöscht 1; Befunde nicht neu geholt 2.
 
 ## 3. Prüfbefehle
+
+**Runde 3,** alles auf `17d0ec2`, im ersten Versuch, Last 2 bis 6 bei 4 Kernen.
+
+    $ pnpm check                    (alle acht Schritte ok)
+
+    $ pnpm test
+     Test Files  146 passed (146)
+          Tests  4918 passed (4918)
+    passed: 52, failed: 0
+
+    $ pnpm app:build                (ohne Fehler)
+    $ pnpm app:self-test            SELF-TEST-OK electron=45.8.2 platform=linux arch=x64 picture=yes
+
+    $ pnpm test:app
+     Test Files  19 passed (19)
+          Tests  221 passed (221)
 
 **Runde 2, letzter Stand,** auf `0254e90`: `pnpm check`, `pnpm app:build` und `pnpm app:self-test` sauber; `pnpm test` 146 Dateien, 4907 Tests bestanden. `pnpm test:app`: 220 von 221 bestanden; rot war der Messtest des Graphen („box, 95 of 100“: 66,7 statt höchstens 50,5 ms, Last um 5). Allein wiederholt bei Last 1,1 ist er grün.
 
@@ -282,4 +329,6 @@ Nur am Schaufenster und in jsdom geprüft: alle Bilder und Maße, die Einstellun
 - Lauf 51114734362 auf `a0fc48f`: Linux und Windows grün, Mac ohne Rechner.
 - 17:35 `8f18d96` Stufen-Zweig mit AP8 geholt, Test zur begonnenen Notiz. Als Nächstes: der volle Lauf darauf.
 - Lauf 51123986807 auf `cbb8d0b`: Linux grün, Mac ohne Rechner, Windows wieder rot an `showcase.test.ts`.
-- 18:45 `0254e90` nie mehr zwei Sitzungen desselben Projekts in einem Fenster. Als Nächstes: der volle Lauf darauf.
+- 18:45 `0254e90` nie mehr zwei Sitzungen desselben Projekts in einem Fenster.
+- Lauf 51138688759 auf `21c887e`: Linux und Windows grün, Mac rot („does not wait for a window that hangs…“); der Test, der nur am Mac läuft, ist dort zum ersten Mal gelaufen und grün.
+- `17d0ec2` Runde 3: Zustände des Beendens neu geordnet. Als Nächstes: der volle Lauf darauf.
