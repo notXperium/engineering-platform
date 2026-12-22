@@ -1,0 +1,2 @@
+{"id":"01MB0000000000000000000030","type":"requirement","key":"REQ-001","title":"Accuracy","status":"draft","props":{"kind":"functional","priority":"urgent"},"description":"Still readable."}
+{"id":"01MB0000000000000000000031","type":"requirement","key":"REQ-002","title":"Range","status":"approved"}

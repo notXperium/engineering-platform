@@ -1,0 +1,2 @@
+{"id":"01MB0000000000000000000030","type":"requirement","key":"REQ-001","title":"Höchstens 60 °C","status":"approved","props":{"kind":"constraint","priority":"must","rationale":"Darüber altern die Zellen.\nQuelle: Datenblatt.","verification":"test"}}
+{"id":"01MB0000000000000000000031","type":"requirement","key":"REQ-002","title":"Oberfläche höchstens 45 °C","status":"draft"}
