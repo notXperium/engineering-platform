@@ -298,6 +298,10 @@ describe('the inspector looks like the pattern (I6)', () => {
     // Opened with the keyboard as well.
     for (const name of ['Phase', 'Disciplines']) {
       await value(name).click();
+      await showcase.page.getByRole('listbox').waitFor();
+      // The same with the pointer over it and without.
+      expect((await box(prop(name))).height, name).toBe(tokens['size.row.md']);
+      await showcase.page.mouse.move(0, 0);
       expect((await box(prop(name))).height, name).toBe(tokens['size.row.md']);
       await press('Escape');
     }
