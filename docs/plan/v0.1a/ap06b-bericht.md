@@ -3,8 +3,8 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/06b-dienst` |
-| Geprüfter Commit | `776eac1` (danach nur Dokumente der Stufe und dieser Bericht). Runde 0: `bd26b77` |
-| Basis | `stufe-v0.1a` bei `2672a86`; zusammengeführt bis `66c3b8c` (seitdem nur Dokumente) |
+| Geprüfter Commit | `3829bfa`, mit AP7a zusammengeführt (danach nur dieser Bericht). Runde 0: `bd26b77` |
+| Basis | `stufe-v0.1a` bei `2672a86`; zusammengeführt bis `10238e6`, mit AP7a |
 | Runde | 1 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`), Denkstufe laut Auftrag `high` |
 
@@ -32,7 +32,7 @@ Grundlage: `ap06b-pruefung.md` und `ap06b-auftrag.md`, „Korrektur, Runde 1“.
 | 13 Texte | vier Texte in der Form „Can’t ‹Aktion›: ‹Grund›.“ | Abschnitt 4, „Neue Texte“ |
 | Zusatz 1, `reason` | Pflichtfeld in `protocol`, `host`, Ersatz-Dienst und Dokument. `damaged-lines` sendet der Ersatz-Dienst von selbst, `outside` mit `send` | `message-cases.ts`, `external-changes.test.ts`, Gemeinsame Reihe |
 | Zusatz 2, B16 | unverändert, beide Fälle neu gemessen | Abschnitt 3 |
-| Zusatz 3, Datenverzeichnis | AP7a ist noch nicht zusammengeführt; unverändert an einem Ort (`apps/desktop/src/main/data-folder.ts`) | – |
+| Zusatz 3, Datenverzeichnis | Es gilt die Fassung von AP7a. `index.ts` fragt `currentDataFolder` einmal und gibt den Ordner dem Dienst und `window.json`; meine Fassung ist weg | `apps/desktop/src/main/data-folder.test.ts` (AP7a), `apps/desktop/e2e/service.test.ts` |
 
 **Gegenproben,** je eine Änderung am neuen Code, danach zurückgenommen. „(M…)“ ist die Nummer des Prüf-Agenten. Ausgabe: Ergebnis, Änderung, Zahl der gescheiterten Tests, der erste davon.
 
@@ -79,32 +79,32 @@ Fertig. Der echte Dienst beantwortet alle 19 Aufrufe und sendet alle 5 Ereigniss
 
 ## 3. Prüfbefehle
 
-Ausgeführt auf dem Stand von Commit `776eac1`:
+Ausgeführt auf dem Stand von Commit `3829bfa`, mit AP7a:
 
     $ pnpm check
-    ok     types (preload) (9.6 s)
-    ok     imports (17.1 s)
-    ok     types (pure) (30.7 s)
-    ok     types (web) (31.4 s)
-    ok     format (37.6 s)
-    ok     types (node) (38.8 s)
-    ok     types (test) (46.6 s)
-    ok     lint (72.5 s)
+    ok     types (preload) (9.9 s)
+    ok     imports (13.2 s)
+    ok     types (pure) (27.6 s)
+    ok     types (web) (37.6 s)
+    ok     types (node) (41.0 s)
+    ok     format (45.4 s)
+    ok     types (test) (55.5 s)
+    ok     lint (93.4 s)
 
     $ pnpm test
-     Test Files  96 passed (96)
-          Tests  3691 passed (3691)
-       Duration  209.53s
+     Test Files  117 passed (117)
+          Tests  4186 passed (4186)
+       Duration  261.84s
     24 bestanden, 0 fehlgeschlagen.
     Ergebnis: gueltig, in deterministischer Schreibweise.
     passed: 52, failed: 0
 
     $ pnpm app:build && pnpm app:self-test && pnpm test:app
-    SELF-TEST-OK electron=45.8.2 platform=linux arch=x64 picture=yes …
-     Test Files  2 passed (2)
-          Tests  13 passed (13)
+    SELF-TEST-OK electron=45.8.2 platform=linux arch=x64 picture=yes window="Search or run a command Ctrl+K"
+     Test Files  4 passed (4)
+          Tests  52 passed (52)
 
-Lauf 50995724780 auf `776eac1`: Linux (3.691 Tests), macOS und Windows (je 3.685) und je 13 Tests an der gebauten Anwendung bestanden. Der Lauf auf dem Commit mit diesem Bericht steht in der Abschlussmeldung.
+Lauf 50995724780 auf `776eac1`, vor AP7a: Linux (3.691 Tests), macOS und Windows (je 3.685) und je 13 Tests an der gebauten Anwendung bestanden. Der Lauf auf dem letzten Commit steht in der Abschlussmeldung.
 
 **Zeiten,** Median in Millisekunden aus je 7 Durchgängen, Lauf 50995724780, auf der echten Platte, während die übrigen Tests liefen. Großes Projekt: 5.000 Objekte, 15.000 Verknüpfungen. Gemessen bis zu dem Augenblick, in dem die Antwort zum Fenster unterwegs ist; das Prüfen des Abzugs im Fenster kommt dazu (AP6a: rund 40 ms).
 
@@ -203,7 +203,7 @@ Rohdaten:
 
 **`packages/core/src/model`,** neu (Runde 1): `searchObjects`, `newProject`, `readBack`, `filesToWrite`, `withFiles`. **`packages/protocol`:** dazu `snapshotOf`, `changedEvent`, `asJson`.
 
-**`apps/desktop`:** der Dienst mit seinen Zugängen (`src/service/`: `ids.ts`, `log-file.ts`, `pack.ts`, `shell.ts`, `main-process.ts`); im Hauptprozess `data-folder.ts`, `system-tasks.ts` (Papierkorb, Dateiverwalter, Dialog), `end-of-work.ts` (Beenden erst nach dem Schreiben). In `index.ts` nur der Anschluss. Die Projekte liegen im Ordner aus `06-speicher.md`, Abschnitt 1; bei `--user-data-dir` und beim Selbsttest in `<dieser Ordner>/data`.
+**`apps/desktop`:** der Dienst mit seinen Zugängen (`src/service/`: `ids.ts`, `log-file.ts`, `pack.ts`, `shell.ts`, `main-process.ts`); im Hauptprozess `system-tasks.ts` (Papierkorb, Dateiverwalter, Dialog), `end-of-work.ts` (Beenden erst nach dem Schreiben). In `index.ts` nur der Anschluss. Die Projekte liegen im Ordner aus `06-speicher.md`, Abschnitt 1; bei `--user-data-dir` und beim Selbsttest im Ordner des Tests (`data-folder.ts` von AP7a).
 
 **`packages/protocol`:** `session.save`; `app.saveDiagnostics` ohne Pfad, mit `{ saved }`; `projects.close` mit `discardUnsaved`; `file` in `projects.reveal` ist jeder Dateiname ohne Steuerzeichen. `session.reloaded` mit `reason`. Dazu die Zeilen in `02-befehle.md`, Abschnitt 8.
 
@@ -248,6 +248,7 @@ Wörtlich aus 15.3: `error.internal.trash-failed`. `error.store.migration-failed
 | `migration.test.ts` | erwartet zusätzlich `version` |
 | `write-failures.test.ts` (Runde 1) | erwartet die Kennung des Systems nur noch im eigenen Feld, nicht in `message` (Befund 9) |
 | `saving.test.ts` (Runde 1), `the work goes on, and the service tries again by itself, …` | Der Test schrieb fest, dass eine neue Änderung auf den nächsten selbsttätigen Versuch wartet (Befund 5). Jetzt prüft er die Abstände ohne neue Änderung |
+| `packages/ui`: `window.test.tsx`, `model-copy.test.ts` (Runde 1) | drei Stellen, die `session.reloaded` senden, tragen jetzt das neue Pflichtfeld `reason`; sonst übersetzen sie nicht. Am Produktcode von `ui` ist nichts geändert |
 | `search.test.ts` (Runde 1) | nach `packages/core/src/model` gezogen, Erwartungen unverändert |
 | `message-cases.ts` | die Formen aus den Punkten 6, 7, 9 und 13 |
 | `host.test.ts` | gibt `createHost` die neuen Zugänge |
@@ -323,9 +324,9 @@ Am Produktcode von `host` war dafür nichts zu ändern.
   - `session.saveFailed` kommt bei jedem Versuch neu. Es kommt auch, wenn das Neuladen nach einer Änderung von außen scheitert; dann trägt es einen Schlüssel `error.open-project.…`, und „could not be written“ passt nicht.
   - Die Zeilennummern der Befunde gelten für den Stand nach dem nächsten Schreiben, höchstens 250 ms später.
   - Schließt ein anderes Fenster die Sitzung, kommt kein Ereignis; der nächste Aufruf antwortet mit `not-found` (Befund 10, nicht in dieser Stufe).
-  - Den Datenordner für `window.json` gibt `dataFolder(isTest)` in `apps/desktop/src/main/data-folder.ts`.
-  - In `apps/desktop/src/main/index.ts` stehen drei neue Anschlüsse nach `startService`. `apps/desktop/e2e/service.test.ts` geht davon aus, dass die Seite beim Laden genau einen Kanal anfordert.
+  - `apps/desktop/e2e/service.test.ts` geht davon aus, dass die Seite beim Laden genau einen Kanal anfordert.
 - **AP7b**
+  - `packages/ui/src/state/session.ts` wertet `reason` noch nicht aus: Bis dahin erscheint „changed outside“ auch bei `damaged-lines`.
   - Die Reihenfolge von `projects.list` trägt keine Bedeutung; die Oberfläche ordnet selbst.
   - **„Trotzdem beenden“:** Scheitert das Schreiben beim Beenden, bleibt die Anwendung offen, und `endOnlyWhenSaved` (`apps/desktop/src/main/end-of-work.ts`) ruft `onStay`. Dort dem Fenster Bescheid geben. Sagt der Nutzer Ja: `projects.close` mit `discardUnsaved: true`, danach noch einmal beenden. Mehr braucht es nicht.
   - Vor dem Beenden fragen, nicht danach: Hat der Dienst alles geschlossen, sind die Sitzungen zu Ende.
@@ -349,3 +350,4 @@ Am Produktcode von `host` war dafür nichts zu ändern.
 - 05:49 `bd26b77` letzter Stand von Code und Tests
 - 06:39 Runde 1 begonnen, Stufen-Zweig geholt (`7681059`), Tests zu allen Befunden zuerst
 - 06:49 `776eac1` alle Befunde und Zusätze fertig; Lauf 50995724780 auf Linux, macOS und Windows bestanden
+- 07:14 `3829bfa` Stufen-Zweig mit AP7a geholt (`10238e6`), alle Prüfungen darauf sauber
