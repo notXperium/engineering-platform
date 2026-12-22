@@ -3,11 +3,31 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/05-speicher` |
-| Geprüfter Commit | `a4e62f3` (danach nur dieser Bericht). Runde 1: `b90fe0f`, Runde 0: `ff7930e` |
+| Geprüfter Commit | `e2ce8f0` (danach nur dieser Bericht). Runde 2: `a4e62f3`, Runde 1: `b90fe0f`, Runde 0: `ff7930e` |
+| Nach der Nachprüfung geändert | `e2ce8f0`, mit dem Ja der Leitung: `list()` nennt `lastOpened` nur, wenn in `local/state.json` ein gültiger Zeitpunkt steht. Betroffen sind nur `packages/store/src/project-store.ts` (`#lastOpened`, dazu `inSeconds` von der Uhr auf den Text umgestellt, gleiches Verhalten) und ein neuer Test in `store-contract.ts` |
+| Stufen-Zweig mit AP6a geholt | ja, Zusammenführung `09da135` (Stand `340709c`); danach nur Dokumente bis `dfc7117` |
 | Stufen-Zweig mit AP4 geholt | ja, bis `805867f` (seit `6d75cac` nur Dokumente), Zusammenführungen `6705479` und `7aa22c9` |
-| Basis | `stufe-v0.1a` bei `bb56c22`; danach zusammengeführt mit AP3 (Runde 1) und AP4 (Runde 2) |
+| Basis | `stufe-v0.1a` bei `bb56c22`; danach zusammengeführt mit AP3 (Runde 1), AP4 (Runde 2) und AP6a |
 | Runde | 2 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`). Denkstufe laut Auftrag `xhigh`; `.claude/agents/builder.md` nennt `high`. Welche wirklich galt, kann ich nicht ablesen |
+
+## Vergleich mit AP6a
+
+Verglichen sind `projects.list` in `packages/protocol/src/methods.ts` und der Ersatz-Dienst (`packages/testing/src/stand-in-projects.ts`) mit `ProjectEntry` und `BackupEntry` des Speichers. Der Vergleich lief als Wegwerftest: über die Typen, und mit 35 Projekten (Beispielprojekt, Grenzfälle, alle Proben unter `fixtures/broken/`, sechs eigene), deren Eintrag aus dem Speicher und aus dem Ersatz-Dienst nebeneinander stand. An den Dateien von AP6a ist nichts geändert.
+
+**Gleich:** `BackupEntry` vollständig. `ProjectEntry` hat dieselben acht Felder, keines fehlt und keines ist zu viel; auch welche fehlen dürfen, stimmt überein. 31 von 35 Projekten ergeben denselben Eintrag.
+
+**Abweichungen, für AP6b:**
+
+| Stelle | Speicher | Protokoll oder Ersatz-Dienst | Folge |
+| --- | --- | --- | --- |
+| `problem` in der Liste | trägt zusätzlich `file` (bei `OpenProblem`), `system` (bei `disk-failed`) oder `cause` (bei `unexpected`) | Protokoll: nur `code` und `message`, jedes andere Feld wird abgelehnt | Der Dienst muss den Eintrag umsetzen und nur `code` und `message` weitergeben. Reicht er ihn unverändert weiter, lehnt die Prüfregel die ganze Liste ab. Das deckt sich mit N4: `cause` gehört nie auf den Kanal |
+| `backupProblem` bei `projects.open` | trägt zusätzlich `system` | Protokoll: nur `code` und `message` | wie oben |
+| Zahl der Objekte | leer ist eine Zeile nur aus Leerzeichen, Tabulator und CR (`01-datenschema.md`, Abschnitt 3) | Ersatz-Dienst: `trim()`, also auch bei geschütztem Leerzeichen und BOM | Bei solchen beschädigten Zeilen zählt der Ersatz-Dienst weniger (Probe `kept-to-the-letter`: 14 gegen 13) |
+| Leerer Titel in `project.json` | Name ist der Name des Ordners | Ersatz-Dienst: leerer Name | nur im Ersatz |
+| `id` in `project.json` ist keine gültige Kennung | `id` ist der Name des Ordners | Ersatz-Dienst: der Wert, wie er dasteht | nur im Ersatz |
+| `project.json` nicht lesbar, aber Sicherungskopien da | Der Speicher findet die Kennung über den Ordner der Kopien | Ersatz-Dienst: Name des Ordners (gelesen, nicht ausprobiert) | nur im Ersatz |
+| Kennungen `duplicate-project`, `disk-failed`, `unexpected` in der Liste | kommen vor | Der Ersatz-Dienst liefert nur die des Kerns | Die Oberfläche begegnet ihnen erst mit dem echten Dienst |
 
 ## Runde 2
 
@@ -168,11 +188,11 @@ Fertig: Alle zwölf Abnahmepunkte sind erfüllt, auf Linux, macOS und Windows ge
 
 ## 2. Abnahmepunkte
 
-„Vertrag“ heißt: `packages/testing/src/store-contract.ts`, 80 Tests, jeder mit eigenem Zustand. Sie laufen zweimal, in `packages/store/src/project-store.test.ts` gegen die echte Platte und in `packages/testing/src/memory-store.test.ts` gegen den Arbeitsspeicher. Alle anderen Testdateien liegen in `packages/store/src/`.
+„Vertrag“ heißt: `packages/testing/src/store-contract.ts`, 86 Tests, jeder mit eigenem Zustand. Sie laufen zweimal, in `packages/store/src/project-store.test.ts` gegen die echte Platte und in `packages/testing/src/memory-store.test.ts` gegen den Arbeitsspeicher. Alle anderen Testdateien liegen in `packages/store/src/`.
 
 | Nr. | Punkt, in Stichworten | Test (Datei und Name) | Stand |
 | --- | --- | --- | --- |
-| 1 | Speichertests auf Linux, macOS, Windows | Lauf 50969648120 auf `a4e62f3`: alle drei bestanden (Linux 1594 Tests, macOS und Windows je 1588, mit denen von AP3 und AP4). Tests nur für ein System: Liste unten | erfüllt |
+| 1 | Speichertests auf Linux, macOS, Windows | Lauf 50969648120 auf `a4e62f3`: alle drei bestanden (Linux 1594 Tests, macOS und Windows je 1588, mit denen von AP3 und AP4). Der Lauf für den Stand mit AP6a steht in der Abschlussmeldung. Tests nur für ein System: Liste unten | erfüllt |
 | 2 | Abbruch hinterlässt den alten oder den neuen Stand | `interruption.test.ts` › `a write that is interrupted, on the disk` (2 Tests, mit und ohne gelöschtes `local/`); dazu je Ablauf `can be interrupted at every step`, `survives a power failure at every step`, `is safe from a power failure once it was reported as done`; seit Runde 1 auch nach einem Absturz davor | erfüllt |
 | 3 | Beschädigte Zeile: lädt, Befund, Wortlaut | `files-on-disk.test.ts` › `damaged lines`: 25 Proben aus `fixtures/broken/` (`…: opens, reports the same as the core, and keeps the files`), `keeps a line that is no JSON word for word when its file is written`, `keeps a line with bytes that are no UTF-8, byte by byte` | erfüllt |
 | 4 | Neuere Formatversion: nicht öffnen, nichts ändern | Vertrag › `lists a project whose project.json is of a newer application, and writes nothing` (vergleicht jede Datei im Datenverzeichnis); `migration.test.ts` › `is neither opened nor changed, nor finished if a write was interrupted` | erfüllt |
@@ -222,22 +242,22 @@ Antwortet ein Dateisystem beim Ordner, dass es das nicht kann (`EINVAL`, `ENOTSU
 
 ## 3. Prüfbefehle
 
-Ausgeführt auf dem Stand von Commit `a4e62f3`:
+Ausgeführt auf dem Stand von Commit `e2ce8f0`, neben anderen Agenten auf demselben Rechner:
 
     $ pnpm check
-    ok     types (preload) (5.3 s)
-    ok     types (web) (6.2 s)
-    ok     imports (7.6 s)
-    ok     types (pure) (13.1 s)
-    ok     types (node) (17.6 s)
-    ok     format (18.4 s)
-    ok     types (test) (20.6 s)
-    ok     lint (35.6 s)
+    ok     types (preload) (6.8 s)
+    ok     imports (11.1 s)
+    ok     types (web) (22.0 s)
+    ok     types (pure) (22.1 s)
+    ok     format (24.8 s)
+    ok     types (node) (26.7 s)
+    ok     types (test) (31.3 s)
+    ok     lint (57.2 s)
 
     $ pnpm test
-     Test Files  77 passed (77)
-          Tests  1594 passed (1594)
-       Duration  152.35s
+     Test Files  79 passed (79)
+          Tests  3266 passed (3266)
+       Duration  171.66s
     24 bestanden, 0 fehlgeschlagen.                          (Selbsttest handmodell-check)
     Ergebnis: gueltig, in deterministischer Schreibweise.    (Beispielprojekt)
     passed: 52, failed: 0                                    (Schutzvorrichtungen)
@@ -425,6 +445,7 @@ Keine fremden. `store` bindet `@platform/testing` für Tests ein (`devDependenci
   - `rootReplacement` steht nicht auf der Platte. Mit dem nächsten Speichern gehören `project.json` und `elements.jsonl` in den Aufruf.
   - `locate`: Der Pfad enthält den Namen des Nutzers. Nie in eine Meldung oder ein Protokoll. Die Sicherungskopien liegen woanders und bleiben beim Löschen eines Projekts liegen.
   - Zuordnung zu den Fehlern des Protokolls: `unknown-…` ist `not-found`, `project-in-use` und `changed-outside` sind `conflict`, `invalid-name` ist `invalid-input`, der Rest `internal`.
+  - Vor dem Kanal umsetzen: aus `problem` und `backupProblem` nur `code` und `message` weitergeben (Abschnitt „Vergleich mit AP6a“).
   - `unexpected`: `cause` gehört in die Diagnose, aber ohne Pfade, und nie auf den Bildschirm.
   - Die Uhr darf jede Schreibweise haben, die JavaScript als Zeitpunkt liest. Der Speicher rechnet auf Sekunden um.
   - Es gibt keinen Aufruf, der ausgeblendete Projekte nennt, und keinen, der Kopien löscht (Hinweis des Prüf-Agenten). Wer das braucht, meldet es.
@@ -455,3 +476,6 @@ Keine fremden. `store` bindet `@platform/testing` für Tests ein (`devDependenci
 - 03:25 `efb1b80` Bericht zu Runde 1; Lauf 50962994039 bestanden
 - 04:02 `7aa22c9` Runde 2 begonnen, `stufe-v0.1a` mit AP4 zusammengeführt, Texte verglichen
 - 04:10 `a4e62f3` N1 bis N3 behoben, letzter Stand von Code und Tests; Lauf 50969648120 auf Linux, macOS und Windows bestanden
+- 04:15 `a4dbd3a` Bericht zu Runde 2; Lauf 50970432340 bestanden
+- 04:30 `09da135` `stufe-v0.1a` mit AP6a zusammengeführt, Liste der Projekte verglichen
+- 04:36 `e2ce8f0` `lastOpened` nur noch als gültiger Zeitpunkt
