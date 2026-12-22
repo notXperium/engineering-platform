@@ -73,3 +73,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 02:15 AP3: Eingangskontrolle der Runde 1 bestanden (913 Tests). Prüf-Agent prüft nach
 - 22.12. 02:29 AP3: Nachprüfung der Runde 1 bestanden (Prüf-Agent bisher 361.878 Tokens, diese Runde 14,0 Minuten)
 - 22.12. 02:30 AP3 zusammengeführt (`766c753`); `pnpm check` und `pnpm test` auf dem Stufen-Zweig sauber (913 Tests); GitHub im Dezember: 84 Läufe, 7,91 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 02:34 AP4 und AP6a gestartet (zwei Bau-Agenten, `high`, Basis `8d24360`); AP5 ist weiter in Korrektur: drei Bau-Agenten zugleich. AP3 dem Nutzer fertig gemeldet, mit L-18
