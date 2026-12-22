@@ -26,6 +26,7 @@
     "@platform/module-requirements": "workspace:*",
     "@platform/protocol": "workspace:*",
     "@platform/store": "workspace:*",
+    "@platform/testing": "workspace:*",
     "@platform/texts": "workspace:*",
     "@platform/ui": "workspace:*",
     "@vitejs/plugin-react": "6.3.1",
