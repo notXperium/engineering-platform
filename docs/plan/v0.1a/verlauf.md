@@ -78,3 +78,5 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 02:40 Pull Requests Nr. 7 (AP4, `regeln`) und Nr. 8 (AP6a) angelegt; Benachrichtigungen über Läufe ausgeschaltet (zu viele Zwischenmeldungen), Abfrage bei Eingangskontrolle und Zusammenführen
 - 22.12. 02:59 AP6a fertig gemeldet (`9418383`; Bau-Agent 353.962 Tokens, 24,6 Minuten)
 - 22.12. 03:01 AP6a: Eingangskontrolle bestanden (2.313 Tests; `pnpm test` 68,9 s mit zwei Bau-Agenten daneben). Etikett `voll`, Prüf-Agent gestartet
+- 22.12. 03:01 AP4 fertig gemeldet (`82cf1f0`; Bau-Agent 400.800 Tokens, 27,2 Minuten)
+- 22.12. 03:05 AP4: Eingangskontrolle bestanden (1.210 Tests; `pnpm test` 128,6 s unter Last). Etikett `voll`, Prüf-Agent gestartet. Besetzung: höchstens drei Bau-Agenten zugleich (Zeichen 2, Testlauf mehr als doppelt so lang)
