@@ -209,3 +209,5 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 17:22 Stufen-Zweig mit AP8 geprüft (`3d466d0`: 4.887 Tests sauber; an der Anwendung 217 von 219, der Messtest des Graphen scheitert bei Last 11 und läuft allein nach)
 - 22.12. 17:26 Messtest des Graphen allein auf dem Stufen-Zweig `3d466d0`: bestanden; Stufen-Zweig mit AP8 ganz geprüft
 - 22.12. 18:12 AP11 fertig gemeldet (`c870206`; Lauf 51125710479 auf allen drei Systemen grün, abgefragt; Bau-Agent insgesamt 802.862 Tokens); Eingangskontrolle gestartet; Prüf-Agent gestartet (18:13)
+- 22.12. 18:21 AP7b Runde 2: unter Windows zweimal rot an einem Test von AP7a (Farbschema binnen 1 s); der Bau-Agent sucht die Ursache
+- 22.12. 18:32 AP11: Eingangskontrolle bestanden (4.958 Tests, 337 an der Anwendung); Gegenprobe zu „Copy key“ bemerkt
