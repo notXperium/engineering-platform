@@ -187,8 +187,11 @@ function onKeyOf(finish: (by: FieldEndedBy) => void, onCancel: () => void) {
     if (event.key === 'Enter') {
       event.preventDefault();
       finish('enter');
-    } else if (event.key === 'Tab') finish(event.shiftKey ? 'back-tab' : 'tab');
-    else if (event.key === 'Escape') {
+    } else if (event.key === 'Tab') {
+      // Whoever holds the field says where the focus goes; the browser would go on from there.
+      event.preventDefault();
+      finish(event.shiftKey ? 'back-tab' : 'tab');
+    } else if (event.key === 'Escape') {
       event.preventDefault();
       onCancel();
     }
@@ -247,7 +250,9 @@ function MarkdownInput(props: FieldInputProps) {
     <Around
       onLeave={() => finish('leave')}
       onKeyDown={(event) => {
-        if (event.key === 'Tab') finish(event.shiftKey ? 'back-tab' : 'tab');
+        if (event.key !== 'Tab') return;
+        event.preventDefault();
+        finish(event.shiftKey ? 'back-tab' : 'tab');
       }}
     >
       <MarkdownEditor

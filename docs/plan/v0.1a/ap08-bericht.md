@@ -25,6 +25,7 @@ Anlass: `ap08-pruefung.md`. Jeder Test unten scheiterte vor der Änderung; wo ni
 | 9 | `types` eines Abschnitts ist freiwillig; `kernel` nennt keine, `NotesSection` fragt das Schema | „are there for a type that nobody has thought of yet“ |
 | 11 | Der Text wird je Tastendruck einmal zur Zeichenkette. Einmal bleibt nötig, weil die Schnittstelle den Text weitergibt | kein eigener Test; Verhalten wie zuvor |
 | 12 | `fields.css` steht in Abschnitt 6; der Test prüft wieder die Art `refusal` | `field-input.test.tsx`: „gives the reason along …“ |
+| `⇥`, gefunden von AP11 | `⇥` und `⇧⇥` in einer Zelle mit unverändertem Wert verließen die Tabelle. `field-input.tsx` hält den Sprung des Browsers jetzt an; wohin es geht, sagt Tabelle, Baum oder Inspector. Ein abgelehnter Wert hält `⇥` damit auch in der Zelle im Feld (8.3), wie schon im Inspector | neu `e2e/field-keys.test.ts`: vier Fälle in der Tabelle (vorher rot), vier im Inspector (vorher schon grün: Er hielt den Sprung selbst an und braucht nichts anderes) |
 | Frage 1 | „Part of“ hängt um, „None“ löst; der Befehl kommt von `architecture` | Gruppe „"Part of" (11.5)“; mit echtem Befehl `e2e/inspector.test.ts`: „puts elements somewhere else …“ |
 | Frage 2 | Textfeld mit Vorschlägen (`fields/suggestion-list.tsx`) | `field-input.test.tsx`: Gruppe „a free text with suggestions“; `e2e/inspector.test.ts`: „suggests words for the label and the role, also in the table“ |
 | Frage 3 | eine Bedingung in `state/app.ts` | `window.test.tsx`: „leave the selection alone if what is selected was changed as well“ |
