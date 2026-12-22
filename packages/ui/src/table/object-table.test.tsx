@@ -607,6 +607,16 @@ describe('the saved view', () => {
     await act(() => session(app).undo());
     const view = firstView(app, 'element');
     expect(view && propsOf(view)['sort']).toEqual([{ field: 'title', dir: 'asc' }]);
+
+    // Each one begins where the one before has ended: twice on a head turns the order.
+    const releaseAgain = service.hold('session.execute');
+    await user.click(screen.getByRole('columnheader', { name: 'Quantity' }));
+    await user.click(screen.getByRole('columnheader', { name: 'Quantity' }));
+    act(releaseAgain);
+    await waitFor(() => {
+      const now = firstView(app, 'element');
+      expect(now && propsOf(now)['sort']).toEqual([{ field: 'props.quantity', dir: 'desc' }]);
+    });
   });
 
   it('every change of it is one command and one step to undo', async () => {

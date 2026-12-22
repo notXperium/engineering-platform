@@ -68,8 +68,6 @@ export interface Field {
   readonly unknown?: boolean;
 }
 
-const METRICS = 'props.metrics';
-
 const plain = {
   required: false,
   readOnly: false,
@@ -340,10 +338,6 @@ export function unknownFieldsOf(graph: GraphReader, object: ModelObject): readon
 /** Objects that a reference of this field may lead to. */
 export function targetsOf(graph: GraphReader, field: Field): readonly ModelObject[] {
   return field.targets.flatMap((type) => graph.objects(type));
-}
-
-export function isMetric(field: Field): boolean {
-  return field.path.startsWith(`${METRICS}.`);
 }
 
 export function isObject(value: JsonValue | undefined): value is JsonObject {
