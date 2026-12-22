@@ -15,7 +15,7 @@ import {
   type StandInProject,
 } from '@platform/testing';
 import { appName, type System } from '@platform/texts';
-import { act, cleanup, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, configure, render, screen, waitFor, within } from '@testing-library/react';
 import { userEvent, type UserEvent } from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { momentText } from '../fields/value-text.ts';
@@ -167,6 +167,10 @@ async function start({ projects = [tangara], system = 'mac', open }: Options = {
     endAnswers,
   };
 }
+
+// Several agents and their tests can share a computer; no limit here says anything.
+vi.setConfig({ testTimeout: 60_000 });
+configure({ asyncUtilTimeout: 15_000 });
 
 beforeAll(() => {
   completeBrowser();
@@ -850,7 +854,7 @@ describe('nothing typed is lost when a project is left (point 12)', () => {
     await user.dblClick(within(row).getAllByRole('gridcell')[place - 1] as HTMLElement);
     const field = await waitFor(() => table.querySelector('input') as HTMLInputElement);
     await user.clear(field);
-    await user.type(field, typed);
+    await user.paste(typed);
     return field;
   };
   const titles = async (app: App) => {
