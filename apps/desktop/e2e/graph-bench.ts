@@ -2,7 +2,7 @@
 // and doing with the pointer what a user does.
 
 import type { Id } from '@platform/core/model';
-import { loadSampleProject } from '@platform/testing';
+import { fixedId, loadSampleProject } from '@platform/testing';
 import type { App } from '@platform/ui';
 import type { Locator } from 'playwright';
 import { expect } from 'vitest';
@@ -131,8 +131,45 @@ export class GraphBench {
       const [object] = graph?.objectsWithKey(name) ?? [];
       const [parent] =
         graph?.neighbors(object?.id ?? '', { type: 'contains', direction: 'in' }) ?? [];
-      return parent && String(parent.key as string);
+      return typeof parent?.key === 'string' ? parent.key : undefined;
     }, key);
+  }
+
+  selection(): Promise<readonly Id[]> {
+    return this.page.evaluate(
+      () => (globalThis as Page).app.store.getState().session?.store.getState().selection ?? [],
+    );
+  }
+
+  /** As a finding or a table does it, with nothing of the graph involved. */
+  async select(...keys: readonly string[]): Promise<void> {
+    const ids = await Promise.all(keys.map((key) => this.idOf(key)));
+    await this.page.evaluate((all) => {
+      (globalThis as Page).app.store.getState().session?.select(all);
+    }, ids);
+    await this.settled();
+  }
+
+  /** The id of the graph view that comes first. */
+  viewId(): Promise<Id | undefined> {
+    return this.page.evaluate(() => {
+      const graph = (globalThis as Page).app.store.getState().session?.store.getState().graph;
+      return graph
+        ?.objects('view')
+        .find((view) => JSON.stringify(view['props']).includes('"graph"'))?.id;
+    });
+  }
+
+  /** Closes the project and opens it again, as after a new start. */
+  async reopen(): Promise<void> {
+    await this.page.evaluate(async () => {
+      const { app } = globalThis as Page;
+      const id = app.store.getState().session?.projectId ?? '';
+      await app.closeProject();
+      await app.openProject(id);
+    });
+    await this.page.locator('.react-flow__node').first().waitFor();
+    await this.settled();
   }
 
   /** Runs a command as another part of the window would. */
@@ -201,7 +238,8 @@ export function sampleWithView(
   );
   const views = rows('views').map((view) => {
     const { kind } = view['props'] as { readonly kind: string };
-    return kind === 'graph' ? { ...view, props: { kind, nodes, ...props } } : view;
+    // Older than what the showcase creates, as in a real project.
+    return kind === 'graph' ? { ...view, id: fixedId(0), props: { kind, nodes, ...props } } : view;
   });
   files['data/views.jsonl'] = `${views.map((view) => JSON.stringify(view)).join('\n')}\n`;
   return { files };

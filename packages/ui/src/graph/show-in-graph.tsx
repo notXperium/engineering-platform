@@ -5,6 +5,7 @@ import { useApp, useGraph, useSelection, useSession } from '../state/context.ts'
 import { isGraphPage } from './graph-pages.ts';
 import { graphLayers } from './layers.ts';
 import { requestsOf } from './requests.ts';
+import { VIEW_TYPE } from './view-settings.ts';
 
 /** "Show in graph" for whatever is selected, wherever that was. */
 export function ShowInGraph() {
@@ -16,7 +17,7 @@ export function ShowInGraph() {
     .flatMap(({ pages = [] }): readonly PageDef[] => pages)
     .find(({ content }) => content !== undefined && isGraphPage(content));
   const layered = graphLayers(app, session).flatMap(({ types }) => types);
-  const types = [...(page?.shows ?? []), ...layered];
+  const types = [...(page?.shows ?? []), ...layered].filter((type) => type !== VIEW_TYPE);
 
   useStandingAction('object.show-in-graph', {
     enabled: page !== undefined && selection.some((id) => canBeShown(graph, id, types)),

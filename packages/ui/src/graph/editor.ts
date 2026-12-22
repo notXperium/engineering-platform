@@ -324,7 +324,18 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
   const isLocked = () => store.getState().arrangement?.kind === 'shown';
 
   const stop = session.store.subscribe((now, before) => {
-    if (now.visible !== before.visible) update();
+    if (now.visible !== before.visible) {
+      const { naming, choice } = store.getState();
+      const isGone = (id: string | undefined) =>
+        id !== undefined &&
+        before.visible.graph.object(id) !== undefined &&
+        now.visible.graph.object(id) === undefined;
+      update({
+        // Otherwise "Redo" would ask for the name once more.
+        ...(isGone(naming?.id) && { naming: undefined }),
+        ...(isGone(choice?.from) && { choice: undefined }),
+      });
+    }
     if (now.selection === before.selection) return;
     update({ selection: new Set(now.selection) });
     // Something else has selected it: a finding, the inspector, a table. What a

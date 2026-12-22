@@ -44,7 +44,9 @@ export function useGraphKeys(canvas: RefObject<HTMLElement | null>): void {
     const onKeyDown = (event: KeyboardEvent) => {
       const { target, key } = event;
       const area = canvas.current;
-      if (!area || event.defaultPrevented || isDialogOpen() || isTextField(target)) return;
+      // The library takes the space bar for pulling the canvas; it means a box as well.
+      const isTaken = event.defaultPrevented && key !== ' ';
+      if (!area || isTaken || isDialogOpen() || isTextField(target)) return;
       if (!(target instanceof Element)) return;
       // The view itself has the focus right after its tab became active.
       if (!area.contains(target) && !(target.contains(area) && target !== document.body)) return;
