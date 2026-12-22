@@ -174,3 +174,12 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 11:22 AP9: Nachprüfung „bestanden mit Auflagen“ (kein „muss“; Prüf-Agent insgesamt 465.089 Tokens)
 - 22.12. 11:23 AP9 zusammengeführt (`a285819`); 9 von 14 Paketen fertig
 - 22.12. 11:24 AP8 und AP7b starten (zwei Bau-Agenten)
+- 22.12. 11:29 Stufen-Zweig mit AP9 geprüft (`a285819`: 4.515 Tests, 76 an der Anwendung, sauber); Verbrauch 222 Läufe, 34,60 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 11:30 AP10: Prüfbericht „nicht bestanden“ (3 muss, 10 sollte; Prüf-Agent 383.090 Tokens, 25,9 Minuten); Runde 1 beauftragt (11:32); L-39; wieder drei Bau-Agenten
+- 22.12. 11:33 Pull Requests Nr. 14 (AP8) und Nr. 15 (AP7b, mit `voll`) angelegt; Rückfrage von AP8 zu N4 entschieden
+- 22.12. 12:37 AP8 fertig gemeldet (`9459846`; Lauf 51057406101 auf allen drei Systemen grün, abgefragt; Bau-Agent 691.734 Tokens, 71,6 Minuten); Eingangskontrolle gestartet
+- 22.12. 12:48 AP8: Eingangskontrolle bestanden (4.621 Tests, 90 an der Anwendung); Prüf-Agent gestartet. Nutzer fragt nach dem Schriftzug und dem Stand: Bild geschickt
+- 22.12. 13:02 AP7b fertig gemeldet (`1a5c668`; Bau-Agent 625.902 Tokens, 97,0 Minuten); Mac-Auftrag ohne Rechner, von der Leitung neu gestartet; Eingangskontrolle gestartet
+- 22.12. 13:10 AP7b: Eingangskontrolle bestanden (4.588 Tests, 94 an der Anwendung); Bilder angesehen; Prüf-Agent gestartet
+- 22.12. 13:15 Nutzer entscheidet: Der Schriftzug „React Flow“ bleibt ausgeblendet (Entscheidung Nr. 89, Konzept-Dokument Revision 473)
+- 22.12. 13:16 AP8: Prüfbericht „nicht bestanden“ (3 muss, 9 sollte; Prüf-Agent 333.992 Tokens, 27,4 Minuten); Runde 1 beauftragt (13:18); `03-module.md` und `07-pakete.md` nachgetragen
