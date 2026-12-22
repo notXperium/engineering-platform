@@ -301,6 +301,34 @@ describe('the end of the application', () => {
     expect(readProject().title).toBe('Typed before the palette');
   });
 
+  it('an element begun with its shortcut is kept by a new window and at the end', async () => {
+    await start();
+    await create('Player');
+    const elements = () =>
+      readFileSync(path.join(projectFolder(), 'data', 'elements.jsonl'), 'utf8');
+    /** From a view that has no table; the shortcut opens the one of the elements. */
+    const begin = async (title: string) => {
+      await projectMenu('Player', 'Project settings');
+      await page.getByRole('switch', { name: 'Requirements' }).waitFor();
+      await page.keyboard.press('ControlOrMeta+n');
+      await page.locator('[data-row] input:focus').waitFor();
+      await page.keyboard.type(title);
+    };
+    await begin('Begun before the window');
+    // What the red button of a Mac asks before it closes the window, on every system.
+    await running().evaluate(({ BrowserWindow }) => {
+      const [window] = BrowserWindow.getAllWindows();
+      window?.webContents.send('shell', { kind: 'end', target: 'window' });
+    });
+    await poll(elements).toContain('Begun before the window');
+    await page.reload();
+    await page.locator('[data-row]').getByText('Begun before the window').waitFor();
+    await begin('Begun before the end');
+    await quit();
+    await ended();
+    expect(elements()).toContain('Begun before the end');
+  });
+
   it('does not wait for a window that hangs, and has everything written', async () => {
     await start();
     await create('Player');

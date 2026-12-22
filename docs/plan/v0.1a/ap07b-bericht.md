@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/07b-projekte` |
-| Geprüfter Commit | `c642800` (danach nur noch dieser Bericht) |
+| Geprüfter Commit | `c642800` (danach nur noch ein weiterer Test und dieser Bericht) |
 | Basis | `stufe-v0.1a` bei `7de0494`; für Runde 1 `stufe-v0.1a` bei `0bc5884` (nur Dokumente) und bei `422f581` (mit AP10) hereingeholt, für Runde 2 bei `79caebd` und bei `3d466d0` (mit AP8), ohne Konflikt; für Runde 3 bei `e4e1f68` (mit AP11), zwei Konflikte |
 | Runde | 3 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
@@ -39,7 +39,7 @@ Alle Fälle, einmal ganz durchgegangen. Die Tests stehen in `apps/desktop/src/ma
 
 **Eine Grenze:** Hängt das Fenster **und** scheitert das Schreiben, lässt sich am Mac nur dieses Fenster mit dem roten Knopf nicht schließen, weil eine Rückfrage offen sein könnte. Ein weiteres Beenden versucht es neu.
 
-**Zusammengeführt mit `stufe-v0.1a` bei `e4e1f68` (AP11),** Commit `c642800`. Zwei Konflikte: In `shell-messages.ts` bleiben `LONGEST_KEY` (AP11) und `endTarget` (AP7b) nebeneinander; in `shell-messages.test.ts` bleiben alle Fälle von `copy-key`, bei `end` gelten die Fälle mit `target`. Neu geprüft, ohne Änderung an der Anwendung: Eine offene Befehlspalette oder ein offenes Kontextmenü hält weder das Fenster noch die Anwendung auf, und die Rückfrage zu verlorenen Änderungen löst die Palette ab (`projects.test.tsx`, zwei Fälle „an open … holds neither the window nor the application back“; an der gebauten Anwendung mit dem echten Dienst „is not held back by an open palette, and takes along what was typed before“, nur Beenden und nur mit der Palette). Diese Tests waren von Anfang an grün; eine Gegenprobe dazu habe ich nicht gemacht. `⌘N` beim Schließen habe ich nicht eigens geprüft.
+**Zusammengeführt mit `stufe-v0.1a` bei `e4e1f68` (AP11),** Commit `c642800`. Zwei Konflikte: In `shell-messages.ts` bleiben `LONGEST_KEY` (AP11) und `endTarget` (AP7b) nebeneinander; in `shell-messages.test.ts` bleiben alle Fälle von `copy-key`, bei `end` gelten die Fälle mit `target`. Neu geprüft, ohne Änderung an der Anwendung: Eine offene Befehlspalette oder ein offenes Kontextmenü hält weder das Fenster noch die Anwendung auf, und die Rückfrage zu verlorenen Änderungen löst die Palette ab (`projects.test.tsx`, zwei Fälle „an open … holds neither the window nor the application back“; an der gebauten Anwendung mit dem echten Dienst „is not held back by an open palette, and takes along what was typed before“, nur Beenden und nur mit der Palette). Ein mit `⌘N` begonnenes Element steht im neu geladenen Fenster und nach dem Beenden in der Datei (gebaute Anwendung: „an element begun with its shortcut is kept by a new window and at the end“; die Frage des roten Knopfs ist darin nachgestellt). Alle vier Tests waren von Anfang an grün. Gegenprobe nur zu den zwei in `projects.test.tsx`: Zählt jeder offene Dialog und jedes offene Menü als Rückfrage, scheitern beide.
 
 ## Runde 2
 
@@ -352,3 +352,4 @@ Nur am Schaufenster und in jsdom geprüft: alle Bilder und Maße, die Einstellun
 - `17d0ec2` Runde 3: Zustände des Beendens neu geordnet.
 - Lauf 51151489967 auf `a502858`: Linux und Windows grün; Mac laut Leitung nach dem Neustart nur an `inspector-restart.test.ts` (AP8) rot.
 - 22:05 `c642800` Stufen-Zweig mit AP11 geholt, voller Lauf darauf grün. Als Nächstes: der Lauf bei GitHub.
+- 22:30 Danach nur noch ein Test in `projects-service.test.ts` (`⌘N`) dazu; diese Datei allein lief danach sechsmal grün, `pnpm check` und `pnpm test` noch einmal ganz. Der Lauf 51185572824 auf `de1f7d5` wird dadurch abgelöst.
