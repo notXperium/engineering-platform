@@ -7,7 +7,7 @@
 | Basis | Zweig `stufe-v0.1a`, mit dem zusammengeführten AP2 (`eeb16eb`). Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe sehr hoch (`xhigh`) |
 | Dein Bericht | `docs/plan/v0.1a/ap05-bericht.md` in deinem Zweig |
-| Runde | 0 (erster Auftrag) |
+| Runde | 1 (Korrektur nach rotem Lauf und Prüfung, siehe Abschnitt „Korrektur, Runde 1“ am Ende) |
 
 ## 1. Ziel
 
@@ -136,3 +136,38 @@ Keine. Prüfsummen, Dateien und Prozesse kommen aus `node:*`. Brauchst du doch e
 ## 10. Fertig
 
 Wie in deiner Agenten-Datei beschrieben. Deine Abschlussmeldung: höchstens 15 Zeilen.
+
+## Korrektur, Runde 1
+
+Stand: 22.12.2026. Zwei Dinge kommen in dieser Runde zusammen: der rote Lauf unter Windows auf `13a6f91` (dazu hast du am 22.12. um 01:41 UTC schon eine Nachricht bekommen) und der Prüfbericht `docs/plan/v0.1a/ap05-pruefung.md` (Urteil „nicht bestanden“: Der Ablauf des atomaren Schreibens ist richtig gebaut und sehr gut getestet, die Architektur ist eingehalten, aber vier Befunde der Stufe „muss“ bleiben, dazu fünf „sollte“). Die leitende Sitzung hat die vier Stellen der Befunde 2 bis 5 im Code nachgelesen; sie stimmen.
+
+**Zuerst:** Führe `origin/stufe-v0.1a` in deinen Zweig zusammen (`git merge`, kein `rebase`); dort haben sich nur Dokumente geändert. Lies den Prüfbericht ganz, auch den Absatz „Zu den zwei Auswegen bei der Zeit“ und „Für AP6b“.
+
+**Regeln für diese Runde:** Jede Behebung beginnt mit einem Test, der die Lücke zeigt und vorher scheitert. Je Befund die kleinste Änderung. Kein bestehender Test wird geändert, außer er ist nachweislich falsch; dann steht im Bericht, welcher und warum. Die Nummern sind die des Prüfberichts.
+
+### Muss
+
+| Befund | Verlangt |
+| --- | --- |
+| 1 | Wie in der Nachricht vom 22.12., 01:41 UTC: Ursache beider Fehler unter Windows finden und belegen; Zeitgrenzen dort, wo ein Test auf der echten Platte viel schreibt, ausdrücklich und großzügig; kein Test der Vertragstestreihe hängt vom Ausgang eines anderen ab (läuft einer in die Zeitgrenze, darf er nicht weiterlaufen und den nächsten verstellen); der volle Lauf ist zweimal hintereinander auf allen drei Systemen grün |
+| 2 | Ein Test zeigt je System, dass die echte Platte wirklich zwingt: Für Datei und Ordner wird der Aufruf des Systems gemacht und gelingt, unter Windows für den Ordner roh und ohne Dulden. Die Gegenproben des Prüf-Agenten (Ordner wird nie gezwungen; `syncFile` tut nichts) müssen danach scheitern. `EISDIR` kommt aus der Liste der geduldeten Fehler, oder im Code steht ein belegter Grund, auf welchem System er wann auftritt |
+| 3 | Nach dem Schreiben hält der Speicher eine fremde Fassung nie für seine eigene: Eine Änderung von außen zwischen dem Umbenennen und dem Ende des Schreibvorgangs wird beim nächsten Prüfen bemerkt, und das nächste Schreiben antwortet `changed-outside`. Die Probe des Prüf-Agenten wird zum Test. Im Bericht steht danach genau, welche Lücke bleibt |
+| 4 | `list()` scheitert nie als Ganzes, und `open()` wirft nie: Auch ein Fehler, den Node selbst meldet (Kennung mit `ERR_`, etwa eine Datei über 2 GiB), kommt als Wert zurück; das betroffene Projekt steht in der Liste als „nicht zu öffnen“ mit Kennung, alle anderen stehen normal da. Geh dafür alle Funktionen des Ports durch: Keine gibt eine abgelehnte Zusage zurück. Die Probe mit der großen Datei wird zum Test (als dünn belegte Datei, damit sie keinen Platz braucht) |
+
+### Sollte, von der Leitung entschieden: wird behoben
+
+| Befund | Verlangt |
+| --- | --- |
+| 5 | `create` prüft die Dateinamen wie `write`: nichts außerhalb des Projektordners, nichts unter `local/`, nicht `pending.json`, nur Dateien, die zum Format gehören. Die Proben des Prüf-Agenten werden zu Tests. Für die Leitung zählt dieser Befund wie ein „muss“: Ein Aufruf darf nie außerhalb seines Ordners schreiben |
+| 6 | `describeOn` nimmt nur `linux`, `darwin`, `win32` und mindestens einen Eintrag; alles andere scheitert schon in der Typprüfung oder beim Laden |
+| 7 | Eine kleine gemeinsame Testreihe für `Disk`, jede Funktion mit ihren Fehlerkennungen, läuft gegen die echte Platte und gegen die im Arbeitsspeicher. Der gefundene Unterschied (einen Ordner lesen) wird angeglichen, und `open` hängt nie endlos, wenn an der Stelle der Sperre ein Ordner liegt |
+| 8 | Unter Linux hängt die Sperre nicht mehr an der Uhr: Die Startzeit steht so in der Sperre, dass ein Vorstellen der Uhr einen laufenden Prozess nicht als beendet erscheinen lässt (etwa Ticks seit dem Hochfahren). Schreib im Bericht, was auf jedem System geschieht, wenn die Abfrage dauerhaft scheitert, und was der Nutzer dann tun kann; der Satz „ein Neustart behebt das“ wird berichtigt |
+| 9 | Scheitert eine Migration, legt ein weiterer Versuch keine weitere volle Kopie desselben Stands an |
+
+### Zusätzlich, von der Leitung
+
+- **Uhr mit anderer Genauigkeit:** Liefert die Uhr des Dienstes etwas anderes als Sekunden, dürfen Sicherungskopien nicht unsichtbar werden (Hinweis „Für AP6b“ im Prüfbericht). Entweder der Speicher bringt den Zeitpunkt selbst auf Sekunden, oder er lehnt einen anderen ab; ein Test dazu.
+- **Zeit unter Windows:** Von den zwei Auswegen ist nur einer ganz sicher (Prüfbericht, „Zu den zwei Auswegen“). Bau in dieser Runde nur, was dort als sicher gilt und klein ist: `.platform/` nach dem Umbenennen nur zwingen, wenn dort etwas getauscht oder gelöscht wurde. Mehr nicht; ob es reicht, misst AP12.
+- **Texte:** Die Schlüssel `error.store.*` legt AP4 an. Liste sie im Bericht in einer Tabelle auf (Schlüssel, Angaben), wie AP2 und AP3 es getan haben.
+- **Bericht.** Kopfzeile „Runde 1“, neuer geprüfter Commit; oben ein Abschnitt „Runde 1“ mit einer Zeile je Befund (was geändert, welcher Test es belegt), dazu die Ursache der beiden Fehler unter Windows mit Beleg; Abschnitte 4, 6 und 9 nachführen.
+- **Fertig** bist du, wenn `pnpm check` und `pnpm test` sauber sind, der volle Lauf auf deinem allerletzten Commit auf Linux, Mac und Windows grün ist (und der Lauf davor auf demselben Stand der Tests ebenfalls), und dein Zweig `origin/stufe-v0.1a` enthält. Abschlussmeldung: höchstens 12 Zeilen, mit dem letzten Commit und den Nummern der zwei grünen Läufe.
