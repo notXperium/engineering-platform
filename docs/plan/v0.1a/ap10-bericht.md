@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/10-systemgraph` |
-| Geprüfter Commit | noch offen |
+| Geprüfter Commit | `c537fca`; danach nur noch dieser Bericht |
 | Basis | `stufe-v0.1a` bei `315f242` |
 | Runde | 0 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag sehr hoch, von mir nicht nachprüfbar |
@@ -21,7 +21,7 @@ Tests ohne Ordner liegen in `apps/desktop/e2e/` und laufen mit `pnpm test:app`: 
 | 1 | Aufbau des Beispielprojekts anlegen und verknüpfen | `graph-build.test.ts` „is all there afterwards, link by link“: 21 Elemente, 13 Schnittstellen und alle Verknüpfungen zwischen Elementen, Schnittstellen, Funktionen und Anforderungen, nur in der Graph-Ansicht angelegt, danach Satz für Satz verglichen. Funktionen und Anforderungen selbst sind vorher da; sie legt eine Tabelle an | erfüllt |
 | 2 | Jede Geste ein Befehl und ein Undo-Schritt | `graph.test.ts`: `isOneStep` prüft bei jeder Geste genau eine neue Fassung des Modells, den Namen für „Undo“, denselben Stand nach „Undo“ und nach „Redo“ | erfüllt |
 | 3 | Lage und „zugeklappt“ nach Neustart | `graph.test.ts` „has places and collapsed boxes as before after the project was closed and opened“, gegen den Ersatz-Dienst | erfüllt, echter Neustart mit AP6b |
-| 4 | Zielwerte aus Versuch 1 | `graph-speed.test.ts`; Werte in Abschnitt 3 | @@SPEED@@ |
+| 4 | Zielwerte aus Versuch 1 | `graph-speed.test.ts`; Werte in Abschnitt 3 | erfüllt auf Linux, Mac und Windows |
 | 5 | Keine Linie an einem unsichtbaren Kasten; gehobene Linie mit Anzahl und Liste | `packages/ui/src/graph/structure.test.ts` „for any model and whatever is collapsed“ (vier Eigenschaftstests); `graph.test.ts` „what lies behind a merged line“ | erfüllt |
 | 6 | Änderungen von außen sofort im Graph und umgekehrt | `graph.test.ts` „shows in the graph at once what is changed elsewhere …“; umgekehrt liest `isOneStep` jede Geste aus der gemeinsamen Kopie, aus der auch Tabelle und Inspector lesen | erfüllt; mit den echten Tabellen erst nach AP9 |
 | 7 | Fenster bedienbar während der Anordnung | `graph-speed.test.ts` „are arranged within 2 seconds, while the window stays usable“: verschiebt die Ansicht, während der Arbeiter rechnet | erfüllt |
@@ -34,13 +34,42 @@ Tests ohne Ordner liegen in `apps/desktop/e2e/` und laufen mit `pnpm test:app`: 
 
 ## 3. Prüfbefehle
 
-@@CHECKS@@
+Alle auf `c537fca`, hier im Arbeitsverzeichnis, wenn nichts anderes dabeisteht.
+
+    pnpm check
+    @@A@@
+
+    pnpm test
+    @@B@@
+
+- `pnpm app:build`: Ende 0. `pnpm app:self-test`: Ende 0.
+- `pnpm test:app`: @@C@@
 
 ### Messwerte
 
 Bildzeiten in ms, Median / 95 % der Bilder. 500 Kästen: 792 Linien, alles aufgeklappt, Gesamtansicht. 150: 141 sichtbare Kästen mit 609 Linien in einem Projekt mit 5.000 Elementen. Das Projekt dazu ist neu (`packages/testing/src/graph-project.ts`), weil `createLargeProject` von überall nach überall verknüpft; so entstünden Hunderte Knotenpunkte, wie sie kein Gerät hat. Dichte und Verteilung der Verknüpfungen sind die aus Versuch 1.
 
-@@TABLE@@
+Lauf bei GitHub auf `c537fca` (Nr. 51021974013), alle drei Systeme bestanden:
+
+| Messung | Grenze | Linux | Mac (Apple-Chip) | Windows |
+| --- | --- | --- | --- | --- |
+| 500: Ansicht verschieben | 33,4 / 50,5 | 16,7 / 33,3 | 16,7 / 17,7 | 15,6 / 31,3 |
+| 500: zoomen | 33,4 / 50,5 | 16,7 / 16,7 | 17,2 / 33,2 | 15,6 / 15,7 |
+| 500: Kasten ziehen | 33,4 / 50,5 | 16,7 / 33,3 | 16,7 / 19,9 | 15,6 / 31,3 |
+| 500: Subsystem ziehen | 33,4 / 50,5 | 16,7 / 16,7 | 16,7 / 18,1 | 15,6 / 15,7 |
+| 500: erste Darstellung | 1.500 | 252 | 242 | 300 |
+| 500: Anordnen im Arbeiter | 2.000 | 844 | 632 | 986 |
+| Bilder während des Anordnens | bedienbar | 16,7 / 16,8 | 16,7 / 17,7 | 15,6 / 15,7 |
+| 150: Ansicht verschieben | 20 / – | 16,7 / 16,7 | 17,4 / 33,4 | 15,6 / 15,7 |
+| 150: zoomen | 20 / – | 16,7 / 16,7 | 17,3 / 33,7 | 15,6 / 15,7 |
+| 150: Kasten ziehen | 20 / – | 16,7 / 16,7 | 16,7 / 18,2 | 15,6 / 15,7 |
+| 150: Subsystem ziehen | 20 / – | 16,7 / 49,9 | 16,8 / 33,4 | 15,7 / 31,3 |
+
+Kommt das fertige Ergebnis der Anordnung ins Bild, dauert ein einzelnes Bild bis zu 141 ms.
+
+**Der Messtest braucht einen Rechner für sich.** Auf dem Rechner der Sitzung ist er zweimal gescheitert, während ein anderer Agent arbeitete (Last 11 bis 16 auf 4 Kernen): Verschieben 50 / 83 ms, Anordnen 2,8 s. Bei geringer Last hielt er dort alle Grenzen. Die Grenzen habe ich nicht angefasst. Wer ihn dort laufen lässt, muss die Last kennen.
+
+Von drei Läufen davor ist auf keinem System eine Zeitgrenze gerissen. Gescheitert sind sie an Fehlern, die sie gezeigt haben und die behoben sind: am Griff des Messtests (die Ansicht läuft am Rand mit, je schneller der Rechner, desto weiter) und an zwei echten Fehlern auf dem Mac (Abschnitt 5, „Fehler, die erst die Tests gezeigt haben“).
 
 Was dafür nötig war:
 
@@ -111,6 +140,15 @@ Zuerst hatte ich gemeldet, `elkjs` fehle der Text. Das war falsch: Ich hatte nur
 - `element.move` verwirft Größe und „zugeklappt“. Der Graph schickt sie im selben Schritt mit `view.setNodes` nach.
 - React Flow blendet seinen Hinweis auf den Hersteller aus. Die Lizenz (MIT) erlaubt das; der Hersteller bittet zahlende Nutzer, ihn stehen zu lassen oder ein Abo zu nehmen. Das kann die Leitung anders entscheiden.
 
+**Fehler, die erst die Tests gezeigt haben,** jeder mit einem Test, der vorher scheiterte:
+
+- Die Leertaste zog über einem Kasten den Kasten statt der Ansicht.
+- Die Objektauswahl nach „Link to“ schloss sich sofort wieder, wenn ein Bild spät kam: Der Kasten bekam den Fokus erst danach zurück.
+- Ein Titel, der gerade getippt wurde, war weg, sobald eine andere Anwendung nach vorn kam. Ob das die Ursache des Abbruchs auf dem Mac war, ist eine Vermutung; seit der Änderung ist der Lauf dort einmal bestanden.
+- „Redo“ fragte nach dem Namen einer neuen Ansicht ein zweites Mal.
+- Nach dem Löschen einer Linie ging die nächste Taste ins Leere.
+- Ein ausgewählter Kasten verlor unter dem Zeiger die Farbe der Auswahl.
+
 ## 6. Abweichungen von docs/architecture/
 
 Keine. Eine Lücke: „Undo“ in der Meldung nach dem Löschen (15.5, Regel 5) kann nur den letzten Schritt zurücknehmen, weil das Protokoll kein gezieltes Undo kennt. Liegt etwas Neueres darüber, sagt die Meldung das und tut nichts.
@@ -177,3 +215,4 @@ Die Pakete `@types/…` sind nur Typen; `@xyflow/system` führt sie unter `depen
 - 08:30 Anordnen, Suche, Bilder, Maße gegen die benannten Werte.
 - 08:47 Messtest, dazu die drei Änderungen für die Geschwindigkeit (`94015db`). Lauf auf drei Systemen: alles bestanden bis auf den Messtest für 500 Kästen, der den Griff eines Subsystems verfehlte.
 - 08:58 Griff im Messtest berichtigt; Leertaste zieht die Ansicht jetzt auch über einem Kasten (der neue Test hat den Fehler gezeigt); das Beispielprojekt entsteht ganz im Graph (`05300e3`).
+- 09:26 Fehler aus den Läufen auf Mac und Linux behoben (`c537fca`). 09:39 Lauf auf allen drei Systemen bestanden.
