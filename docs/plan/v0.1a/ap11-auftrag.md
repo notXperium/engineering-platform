@@ -1,12 +1,10 @@
 # Auftrag AP11 Suche, Befehlspalette, Kontextmenü
 
-**Entwurf vom 22.12.2026.** Die Basis und Abschnitt 5 werden ergänzt, sobald AP9, AP10 und AP6b zusammengeführt sind. Erst dann startet der Bau-Agent.
-
 | | |
 | --- | --- |
 | Stufe | v0.1a |
 | Zweig, den du anlegst | `ap/v0.1a/11-suche` |
-| Basis | Zweig `stufe-v0.1a`, mit den zusammengeführten AP7a, AP6b, AP9 und AP10. Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
+| Basis | Zweig `stufe-v0.1a`, mit den zusammengeführten AP7a, AP6b, AP9 und AP10 (Merge-Commit `422f581`). AP8 (Inspector) und AP7b (Projekte) sind in ihrer Korrekturrunde und kommen während deiner Arbeit dazu; die Leitung meldet sich dann. Den genauen Commit nennt dir die Startnachricht; er enthält diesen Auftrag |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1a/ap11-bericht.md` in deinem Zweig |
 | Runde | 0 (erster Auftrag) |
@@ -38,6 +36,7 @@ Enthalten: der Inhalt von AP11 im Plan, wörtlich. Dazu:
 3. **Kontextmenü eines Objekts** (8.10): überall dieselben Einträge in derselben Reihenfolge (Open, Link to, Show in graph – Rename, Copy key – Delete), in Graph, Tabelle, Baum, an einem Objekt-Verweis und in der Prüfleiste; mit Rechtsklick, `⇧F10` und der Menü-Taste. Ein Rechtsklick wählt das Objekt unter dem Zeiger zuerst aus. Für mehrere ausgewählte Objekte stehen nur die Einträge, die für alle gehen. Eine Ansicht kann darunter eigene Gruppen ergänzen (im Graph „Collapse“ und „Expand“, in der Tabelle der Anforderungen „Derive requirement“); dafür gibt es eine Stelle, an der eine Ansicht ihre Einträge anmeldet.
 4. **Die Aktionen dahinter,** soweit sie noch fehlen: „Open“ (auswählen, im Inspector zeigen, Fokus dorthin; zeigt die aktive Ansicht das Objekt nicht, vorher die Tabelle seines Typs öffnen), „Link to“ (`⌘L`: wenn mehrere Beziehungen möglich sind, zuerst das Menü der erlaubten Beziehungen, dann die Objektauswahl), „Copy key“ (siehe Abschnitt 7). „Show in graph“ und „Delete“ gibt es seit AP10, „Rename“ seit AP9 und AP10; du schließt sie nur an.
 5. **Kürzel** (14.4): Jede Zeile der Tabelle „Kürzel der Stufe v0.1a“ gilt. Ein Test geht die Tabelle durch und zeigt für jede Zeile, dass das Kürzel wirkt oder wer es baut; was fehlt und in deinen Bereich fällt, baust du.
+6. **Ein kleiner Rest aus der Nachprüfung von AP10:** In einer Graph-Ansicht, die auf ein Teil beschränkt ist (`scope`), bietet „Link to“, „Part of“ auch Elemente außerhalb des Teils an; wer so umhängt, sieht das Element aus dem Bild fallen. Dort werden nur Ziele innerhalb des Teils angeboten (`packages/ui/src/graph/link-options.ts`), mit Test.
 
 Nicht enthalten: die Suche in einer Ansicht (AP9, AP10), Inspector (AP8), Projektliste (AP7b).
 
@@ -59,7 +58,23 @@ Geschützte Dateien fasst du nicht an. Brauchst du eine, hältst du an.
 
 ## 5. Was schon da ist
 
-Wird ergänzt, sobald AP9, AP10 und AP6b zusammengeführt sind: das Feld in der oberen Leiste und `command-palette.tsx` aus AP7a, die Liste der Aktionen mit `useAction` und `registerOwn`, `objectArea`, `useSelection()`, `ObjectPicker` aus AP9, „Delete“ und „Show in graph“ aus AP10, `session.search` im Dienst und im Ersatz-Dienst, `app.zones.focus('inspector')`, das Schaufenster.
+Alles aus `@platform/ui`, wenn nichts anderes dasteht. Einzelheiten: `ap07a-bericht.md`, Abschnitt 9; `ap09-bericht.md`, Abschnitt 9; `ap10-bericht.md`, Abschnitt 9; `ap06b-bericht.md`, Abschnitt 9.
+
+| Was | Wo | Hinweis |
+| --- | --- | --- |
+| Feld in der oberen Leiste, Einstieg der Palette | `packages/ui/src/palette/command-palette.tsx`, `palette.css` (AP7a) | immer da; das Feld zeigt „Search or run a command“ und `⌘K` |
+| Aktionen | `packages/ui/src/actions/app-actions.ts` (die Liste des Menüs), `useAction(id, { run, enabled })`, `app.actions.registerOwn`, `app.actions.run(id)` | Was eine Ansicht kann, meldet sie an, solange sie aktiv ist. Ein Eintrag ohne angemeldete Aktion ist deaktiviert |
+| Tasten ohne Haupttaste | `objectArea(…)` und `packages/ui/src/window/reach.ts` | `⌫`, `F2`, `⇧1` meinen nur in einer Ansicht mit Objekten ein Objekt (L-35). Der Menü-Knopf fragt nach dem Fokus, der davor galt; die Palette braucht dasselbe |
+| Auswahl | `useSelection()` (Objekte und Verknüpfungen) | Tabelle, Baum und Graph wählen bei einem Rechtsklick zuerst aus, was unter dem Zeiger liegt |
+| Tabelle und Baum | `ObjectTable`, `StructureTree` (AP9) | das Kontextmenü legt sich um sie; in der Tabelle öffnet „Rename“ die Zelle des Titels |
+| Graph | `packages/ui/src/graph/surface.tsx`, um `<div className="g-canvas">` (AP10) | eigene Einträge der Ansicht sind als Aktionen angemeldet: `graph.collapse`, `graph.expand` |
+| „Delete“, „Show in graph“ | `packages/ui/src/delete/`, Aktion `object.delete`; „Show in graph“ aus AP10 | „Delete“ wirkt auf die gemeinsame Auswahl und zeigt die Vorschau |
+| „Show“, Fokus in den Inspector | `app.show(ids)`, `app.onShow`, `app.zones.focus('inspector')` | „Open“ wählt aus, zeigt im Inspector und setzt den Fokus dorthin |
+| Objektauswahl | `ObjectPicker` (`packages/ui/src/fields/object-picker.tsx`) | der Graph nutzt sie für „Link to“ (`graph/link-menu.tsx`) |
+| „Link to“ im Inspector | `LinkTo` und die Aktion `object.link-to` (AP8, kommt mit dessen Zusammenführen) | bis dahin baust du „Link to“ im Kontextmenü gegen die Aktion; fehlt sie, ist der Eintrag deaktiviert |
+| Suche des Dienstes | `session.search { sessionId, text, types?, limit? }` (`02-befehle.md`, Abschnitt 8) | sucht in Kürzel, Titel, Beschreibung und Notiztext; Reihenfolge und Fundstellen stehen in `ap06b-bericht.md`, Abschnitt 9; im Ersatz-Dienst gleich |
+| Aktionen zu Projekten | `project.new`, `project.switch`, `app.settings`, `help.save-diagnostics`, `go.projects` (AP7b, kommt mit dessen Zusammenführen) | stehen unter „Commands“, sobald sie angemeldet sind |
+| Schaufenster | `openShowcase({ theme })`, `showcase.picture(name)`, `showcase.service`, `showcase.complaints` | in Tests am Schaufenster Schaltflächen der Navigation nur in der Navigation suchen (die Kopfzeile des Graphen trägt gleiche Namen) |
 
 ## 6. Abnahmepunkte
 
