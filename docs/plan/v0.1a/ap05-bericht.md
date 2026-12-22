@@ -3,16 +3,72 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/05-speicher` |
-| Geprüfter Commit | `39afe14` (danach nur dieser Bericht). Runde 0: `ff7930e` |
-| Basis | `stufe-v0.1a` bei `bb56c22`; für Runde 1 zusammengeführt am 22.12., 01:41 UTC (nur Dokumente) |
+| Geprüfter Commit | `b90fe0f` (danach nur dieser Bericht). Runde 0: `ff7930e` |
+| Basis | `stufe-v0.1a` bei `bb56c22`; für Runde 1 zusammengeführt bis `584608d`, also mit AP3 |
 | Runde | 1 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`). Denkstufe laut Auftrag `xhigh`; `.claude/agents/builder.md` nennt `high`. Welche wirklich galt, kann ich nicht ablesen |
 
 ## Runde 1
 
-Anlass: Der Lauf 50946198444 auf `13a6f91` scheiterte auf Windows an zwei Tests, obwohl sich seit dem grünen `ff7930e` nur der Bericht geändert hatte. Geändert sind in dieser Runde nur Tests und das Messskript, kein Code des Speichers.
+Zwei Anlässe: der rote Lauf 50946198444 auf `13a6f91` unter Windows und der Prüfbericht `ap05-pruefung.md`. Alle neun Befunde sind behoben, dazu die Zusätze der Leitung. Zu 2 bis 9 und zu den Zusätzen stand zuerst ein Test, der scheiterte. Ausnahme ist Befund 2: Dort war das Zwingen selbst schon richtig; der neue Test scheitert erst an den zwei Gegenproben des Prüf-Agenten.
 
-### Ursache des ersten Fehlers: viele Schritte, knappe Grenze
+| Befund | Geändert | Beleg |
+| --- | --- | --- |
+| 1 Windows rot | Jeder Test hat seinen eigenen Zustand; Zeitgrenzen ausdrücklich gesetzt. Ursachen unten | zwei Läufe hintereinander grün; Probe mit gesenkter Grenze unten |
+| 2 Zwingen nicht belegt | `EISDIR` ist aus der Liste der geduldeten Fehler gestrichen | `node-disk.test.ts` › `has the system force exactly the file or folder that is meant, and that succeeds`: fängt den Aufruf `sync()` des geöffneten Handles ab, führt ihn aus und vergleicht die Nummer der Datei. Besteht auf allen drei Systemen, unter Windows also auch für den mit Schreibrecht geöffneten Ordner. „Ordner nie gezwungen“: 4 Tests scheitern. „`syncFile` tut nichts“: 3 Tests scheitern |
+| 3 Fremde Fassung für die eigene gehalten | Nach dem Schreiben merkt sich der Speicher nur die Prüfsumme. Die nächste Prüfung vergleicht einmal den Inhalt | `write-failures.test.ts` › `is never taken for the own one, from the moment it has its place`: fremdes Schreiben bei jedem Schritt nach dem Umbenennen |
+| 4 `list()` scheitert als Ganzes | Kennungen von Node (`ERR_…`) gelten als Fehler der Platte. Ein Fehler im Programm kommt als neue Kennung `unexpected` zurück. Keine Funktion wirft | `files-on-disk.test.ts` › `makes its project impossible to open, and no other` (2 GiB, dünn belegt); `write-failures.test.ts` › `no function of the port throws: …`: alle 13 Funktionen, jeder Zugriff auf die Platte scheitert einmal, mit drei Arten von Fehlern |
+| 5 `create` prüft Namen nicht | `create` und `write` nutzen dieselbe Prüfung. Zusätzlich nimmt keine Stelle des Speichers einen Namen an, der aus dem Ordner hinausführt, woher er auch kommt | Vertrag › `neither creates nor writes a file with the name …` (14 Namen, auf beiden Platten); `migration.test.ts` › `never leaves its folder, whatever names a step makes up` |
+| 6 `describeOn` | Nur `linux`, `darwin`, `win32`, mindestens eines | `packages/testing/src/systems.test.ts`; geprüft wird es von `pnpm check` |
+| 7 Platte im Arbeitsspeicher | Gemeinsame Testreihe; einen Ordner zu lesen scheitert jetzt auf beiden mit `EISDIR`. Die Sperre versucht es höchstens fünfmal | `packages/testing/src/disk-contract.ts`, 10 Tests je Platte; `lock.test.ts` › `never waits for ever, whatever stands in its place` |
+| 8 Sperre und Uhr | Unter Linux zählt die Startzeit ab dem Hochfahren; die Sperre nennt dazu die Kennung des Hochfahrens | `lock.test.ts` › `is respected, also after the clock was set forward` und `… back`, `is taken over after the computer was started again, whoever has the number now` |
+| 9 Kopie je Versuch | Liegt eine Kopie desselben Stands vor einer Migration schon da, wird sie wieder benutzt | `migration.test.ts` › `gets one copy, however often it is tried` |
+| Uhr mit anderer Genauigkeit | Der Speicher bringt jeden Zeitpunkt selbst auf Sekunden in Weltzeit | Vertrag › `understands a clock that tells the time …` (2 Fälle) |
+| Zeit unter Windows | `.platform/` wird nach dem Umbenennen nur gezwungen, wenn dort etwas getauscht oder gelöscht wurde. Mehr nicht | `interruption.test.ts` › `forces the folder ".platform" only for "pending.json" if it has only data files`. Unter Windows seitdem 133 und 146 ms statt 144 bis 155 ms; das liegt im Bereich der Schwankung |
+
+Beim Nachprüfen von Befund 5 fiel auf, dass auch `write` eine Lücke hatte: `data/..\..\x.jsonl` und `data/a:b.jsonl` gingen durch, was unter Windows aus dem Ordner hinaus oder in einen versteckten Teil einer Datei führt. Beides wird jetzt abgelehnt.
+
+### Zusätzlich gefunden: erst Absturz, dann Stromausfall
+
+Der Prüf-Agent hat den Ablauf für richtig befunden, und mein Test aus Runde 0 auch. Beide haben nicht geprüft, was geschieht, wenn die Anwendung mitten im Schreiben abstürzt, neu startet, den Schreibvorgang zu Ende führt und **danach** der Strom ausfällt. Beim Bau des Tests für „Zeit unter Windows“ kam das heraus: In drei Fällen blieb eine Mischung oder fehlte eine Kopie. Der Grund ist jedes Mal derselbe: Was die abgestürzte Anwendung getan hat, sieht die nächste, aber es muss noch nicht auf der Platte sein.
+
+| Fall | Behebung in `packages/store/src/` |
+| --- | --- |
+| Die Vormerkung hatte ihren Namen, war aber noch nicht auf die Platte gezwungen. Ging sie nach dem ersten Tausch verloren, blieben alte und neue Dateien gemischt | Beim Wiederherstellen wird zuerst `.platform/` gezwungen (`atomic-write.ts`, `settle`) |
+| Ein Teil der Dateien war schon getauscht, ihr Ordner aber noch nicht gezwungen. Danach verschwand die Vormerkung | Beim Wiederherstellen werden alle Ordner des Projekts gezwungen, bevor die Vormerkung geht |
+| Der Ordner für Sicherungskopien oder Projekte war angelegt, sein Name aber nicht gezwungen. Eine Migration konnte so ohne ihre Kopie dastehen | Nach dem Anlegen einer Kopie oder eines Projekts werden auch die Ordner darüber gezwungen (`forceNames`) |
+
+Belege in `interruption.test.ts`: `survives a crash and a power failure soon after it` (2 Fälle, 3.210 und 7.466 verschiedene Zustände), je Ablauf `is safe from a power failure as well if an earlier application has crashed at it`, und `makes sure that the copy is safe before it changes anything`. Alle drei Behebungen einzeln zurückgenommen: Jedes Mal scheitert mindestens einer dieser Tests. Im gewöhnlichen Schreiben kostet das nichts; es betrifft nur die Zeit nach einem Absturz und das Anlegen von Kopien und Projekten.
+
+Eine Lücke dieser Art bleibt, ohne Folgen: Geht so eine **Tageskopie** verloren, entsteht sie beim nächsten Öffnen neu.
+
+### Geänderte Tests aus Runde 0
+
+Drei Erwartungen widersprachen dem, was jetzt verlangt ist, alle in `write-failures.test.ts`:
+
+1. `is cleared away with the next one …` verlangte, dass `create` bei einem unerwarteten Fehler wirft. Jetzt kommt `unexpected` als Wert (Befund 4).
+2. `fails as a value, …` zählte 14 Schritte. Es sind 13, weil `.platform/` einmal weniger gezwungen wird.
+3. `reads no file again that looks as it was left` verlangte, dass schon die erste Prüfung nach dem Schreiben nichts liest. Genau das war Befund 3. Jetzt liest die erste Prüfung die geschriebene Datei, die zweite nichts mehr.
+
+Dazu bekam jeder Test seinen eigenen Zustand (Befund 1). Keine Erwartung wurde dabei geändert.
+
+### Welche Lücke bei Änderungen von außen bleibt (Befund 3)
+
+Nur eine: Ändert jemand eine Datei, nachdem der Speicher sie geprüft hat und bevor er seine Fassung an ihre Stelle setzt, geht die fremde Änderung verloren. Dazwischen liegen das Schreiben und Zwingen der neuen Dateien, unter Windows im großen Projekt geschätzt einige zehn Millisekunden. Node bietet keinen Aufruf, der eine Datei nur ersetzt, wenn sie unverändert ist. Ab dem Umbenennen bemerkt der Speicher jede Änderung.
+
+### Wenn die Frage nach dem Prozess dauerhaft scheitert (Befund 8)
+
+Gefragt wird nur, wenn eine Sperre daliegt und ein Prozess mit ihrer Nummer läuft. Ohne Antwort gilt das Projekt als geöffnet.
+
+| System | Wie gefragt wird | Woran es scheitern kann |
+| --- | --- | --- |
+| Linux | `/proc` lesen | Das System blendet die Tabelle aus |
+| macOS | `/bin/ps` | Kaum denkbar |
+| Windows | PowerShell, mit 20 s Frist | PowerShell ist gesperrt oder braucht länger |
+
+Der Satz „ein Neustart behebt das“ aus Runde 0 war zu stark. Richtig ist: Der Nutzer schließt alle Fenster der Anwendung und versucht es noch einmal. Hilft das nicht, startet er den Rechner neu. Danach ist das Projekt frei, wenn die Nummer aus der Sperre gerade niemandem gehört, und das ist meistens so. Hat sie doch jemand und scheitert die Frage weiter, bleibt das Projekt zu, bis dieser Prozess endet. Von Hand hilft, den Ordner `local` des Projekts zu löschen; das kann der Nutzer nicht, aber eine Sitzung. Unter Linux erledigt sich das nach einem Neustart immer, weil die Sperre die Kennung des Hochfahrens nennt.
+
+### Windows, erster Fehler: viele Schritte, knappe Grenze
 
     × makes a daily copy the first time on a day, and keeps the last 14 5007ms
     TestTimeoutError: Test timed out in 5000ms.
@@ -30,9 +86,9 @@ Anlass: Der Lauf 50946198444 auf `13a6f91` scheiterte auf Windows an zwei Tests,
 | Großes Projekt, erstes Mal am Tag | 38, 16 (zwei Dateien weniger) | 285 | 335 | 558 |
 | Großes Projekt, danach | 7, 1 | 185 | 249 | 420 |
 
-Die Tageskopie kostet unter Windows also einmal am Tag rund 0,15 s. Das hängt an der Zahl der Dateien (höchstens zehn in v0.1a), kaum an der Größe des Projekts. Ich habe deshalb nichts am Speicher geändert.
+Die Tageskopie kostet unter Windows also einmal am Tag rund 0,15 s. Das hängt an der Zahl der Dateien (höchstens zehn in v0.1a), kaum an der Größe des Projekts. Am Speicher habe ich deshalb nichts geändert.
 
-### Ursache des zweiten Fehlers: gemeinsamer Zustand
+### Windows, zweiter Fehler: gemeinsamer Zustand
 
     × does not restore what it does not know, nor a project that is open 405ms
     AssertionError: expected 'unknown-backup' to be 'project-in-use'
@@ -59,7 +115,7 @@ Dauer aller Tests in fünf Läufen auf Windows verglichen (`23a32ca` bis `39afe1
 | `utf8.test.ts`, Zufallstest | 0,9 s | 5 s | 60 s |
 | `measure.test.ts` | 6,1 s | 180 s | 180 s |
 
-Kein Test prüft weniger als vorher. Die Tests, die nur im Arbeitsspeicher laufen, behalten 5 s.
+Kein Test prüft weniger als vorher. Die Tests, die nur im Arbeitsspeicher laufen, behalten 5 s, bis auf `no function of the port throws` (180 s; legt mehrere hundert Projekte an).
 
 ### Zwei weitere Stellen, die nicht verlässlich waren
 
@@ -68,7 +124,9 @@ Kein Test prüft weniger als vorher. Die Tests, die nur im Arbeitsspeicher laufe
 
 Danach alle Tests von `store` und `testing` viermal, während sechs Prozesse den Rechner voll auslasteten: jedes Mal 257 von 257.
 
-**Läufe:** 50947704513 auf `948cab7` und 50949335199 auf `39afe14`, beide auf Linux, macOS und Windows bestanden. Der Lauf auf dem Commit mit diesem Bericht steht in meiner Abschlussmeldung.
+**Gegenproben zu den Behebungen:** 18 einzelne Änderungen am neuen Code. Beim ersten Durchgang war die Vergleichsprobe ohne Änderung selbst rot (ein neuer Test durchsuchte den ganzen Ordner `/tmp`); der Durchgang zählt nicht. Nach der Berichtigung fielen 16 auf, eine fällt an einem anderen Test auf als erwartet, und eine deckte eine Lücke auf, die jetzt geschlossen ist.
+
+**Läufe** auf Linux, macOS und Windows, alle bestanden: 50947704513 (`948cab7`), 50949335199 (`39afe14`), 50959987505 (`e91ea86`, alle Befunde), 50960884787 (`2e9caf8`, mit AP3 zusammengeführt), 50962216001 (`b90fe0f`, letzter Stand von Code und Tests). Der Lauf auf dem Commit mit diesem Bericht steht in meiner Abschlussmeldung.
 
 Einmal habe ich `git fetch` ohne `tools/dev/git-remote.sh` aufgerufen. Es blieb ohne Folgen.
 
@@ -78,12 +136,12 @@ Fertig: Alle zwölf Abnahmepunkte sind erfüllt, auf Linux, macOS und Windows ge
 
 ## 2. Abnahmepunkte
 
-„Vertrag“ heißt: `packages/testing/src/store-contract.ts`, 64 Tests, jeder mit eigenem Zustand. Sie laufen zweimal, in `packages/store/src/project-store.test.ts` gegen die echte Platte und in `packages/testing/src/memory-store.test.ts` gegen den Arbeitsspeicher. Alle anderen Testdateien liegen in `packages/store/src/`.
+„Vertrag“ heißt: `packages/testing/src/store-contract.ts`, 80 Tests, jeder mit eigenem Zustand. Sie laufen zweimal, in `packages/store/src/project-store.test.ts` gegen die echte Platte und in `packages/testing/src/memory-store.test.ts` gegen den Arbeitsspeicher. Alle anderen Testdateien liegen in `packages/store/src/`.
 
 | Nr. | Punkt, in Stichworten | Test (Datei und Name) | Stand |
 | --- | --- | --- | --- |
-| 1 | Speichertests auf Linux, macOS, Windows | Lauf 50949335199 auf `39afe14`: alle drei bestanden (Linux 832 Tests, macOS und Windows je 831). Tests nur für ein System: Liste unten | erfüllt |
-| 2 | Abbruch hinterlässt den alten oder den neuen Stand | `interruption.test.ts` › `a write that is interrupted, on the disk` (2 Tests, mit und ohne gelöschtes `local/`); dazu je Ablauf `can be interrupted at every step`, `survives a power failure at every step`, `is safe from a power failure once it was reported as done` | erfüllt |
+| 1 | Speichertests auf Linux, macOS, Windows | Lauf 50962216001 auf `b90fe0f`: alle drei bestanden (Linux 1245 Tests, macOS und Windows je 1241, mit denen von AP3). Tests nur für ein System: Liste unten | erfüllt |
+| 2 | Abbruch hinterlässt den alten oder den neuen Stand | `interruption.test.ts` › `a write that is interrupted, on the disk` (2 Tests, mit und ohne gelöschtes `local/`); dazu je Ablauf `can be interrupted at every step`, `survives a power failure at every step`, `is safe from a power failure once it was reported as done`; seit Runde 1 auch nach einem Absturz davor | erfüllt |
 | 3 | Beschädigte Zeile: lädt, Befund, Wortlaut | `files-on-disk.test.ts` › `damaged lines`: 25 Proben aus `fixtures/broken/` (`…: opens, reports the same as the core, and keeps the files`), `keeps a line that is no JSON word for word when its file is written`, `keeps a line with bytes that are no UTF-8, byte by byte` | erfüllt |
 | 4 | Neuere Formatversion: nicht öffnen, nichts ändern | Vertrag › `lists a project whose project.json is of a newer application, and writes nothing` (vergleicht jede Datei im Datenverzeichnis); `migration.test.ts` › `is neither opened nor changed, nor finished if a write was interrupted` | erfüllt |
 | 5 | Kopie vor der Migration, Probe-Migration | `migration.test.ts` › `is brought up to date when it is opened, after a backup`, `stays as it is if …` (3 Fälle), `is not touched if the backup fails`. Mit Abbruch an jeder Stelle: `interruption.test.ts` › `migrating` | erfüllt |
@@ -92,22 +150,23 @@ Fertig: Alle zwölf Abnahmepunkte sind erfüllt, auf Linux, macOS und Windows ge
 | 8 | Änderung von außen | Vertrag › `does not write over a file it is not about to write` und vier weitere Fälle; `files-on-disk.test.ts` › `is noticed although size and time of the last change are the same` | erfüllt |
 | 9 | `project.json` fehlt oder ist kein JSON; Wurzelelement beschädigt | Vertrag › `lists a project whose project.json is missing, and writes nothing`, `… is no JSON …`, `opens a project without a sound root element, with a replacement` | erfüllt |
 | 10 | Tageskopie, 14 Stück, Kopien vor Migrationen bleiben | Vertrag › `makes a daily copy the first time on a day, and keeps the last 14` | erfüllt |
-| 11 | Kein zweites Öffnen, Sperre eines beendeten Prozesses | Vertrag › `cannot be opened again, here or in another application`; `lock.test.ts` › `is respected while the other application runs, and taken over when it was killed` (ein zweiter, wirklich beendeter Prozess) und 13 nachgestellte Fälle | erfüllt |
+| 11 | Kein zweites Öffnen, Sperre eines beendeten Prozesses | Vertrag › `cannot be opened again, here or in another application`; `lock.test.ts` › `is respected while the other application runs, and taken over when it was killed` (ein zweiter, wirklich beendeter Prozess) und die nachgestellten Fälle | erfüllt |
 | 12 | Alte Schreibvormerkung trifft spätere `.next`-Dateien | `pending-write.test.ts` › `are deleted if an old "pending.json" has come back that means others`, `take their places with it, project.json and schema.json as well` | erfüllt |
 
-**Zu Punkt 1: Tests, die nur auf einem System laufen.** Angemeldet über `describeOn` (`@platform/testing/systems`), Lauf 50949335199:
+**Zu Punkt 1: Tests, die nur auf einem System laufen.** Angemeldet über `describeOn` (`@platform/testing/systems`), Lauf 50962216001:
 
 | Test | System | Zeile im Protokoll |
 | --- | --- | --- |
 | `node-disk.test.ts` › `a file that another program holds for itself` | Windows | `only on win32, ran on win32: a file that another program holds for itself` |
 | `lock.test.ts` › `a process that nobody has taken notice of` | Linux, macOS | `only on linux and darwin, ran on darwin: …` und `… ran on linux: …` |
+| `lock.test.ts` › `the lock of a project whose computer is set to another time` | Linux | `only on linux, ran on linux: the lock of a project whose computer is set to another time` |
 | `node-disk.test.ts` › `a file system that cannot force a folder to the disk` | Linux | `only on linux, ran on linux: a file system that cannot force a folder to the disk` |
 
 **Zu Punkt 2: wie abgebrochen wird.**
 
 - Das Schreiben der Probe hat 25 Schritte (fünf Dateien: zwei Datendateien, `project.json`, `schema.json`, eine gelöschte). Jeder wird davor und danach abgebrochen, die fünf Schreibschritte auch in der Mitte: 55 Stellen, einmal mit und einmal ohne gelöschtes `local/`. Bis unmittelbar vor dem Umbenennen von `pending.json.next` gilt der alte Stand, danach der neue; der Test prüft genau diese Grenze.
 - Eine neue Stelle bleibt nicht unbemerkt: Die Schritte werden gezählt, nicht aufgezählt, also wird auch ein neuer abgebrochen. Zusätzlich scheitert der Test, wenn die Liste der 25 Schritte nicht mehr stimmt. Ein Test sorgt dafür, dass nur `node-disk.ts` Dateien anfasst (Ausnahme: `processes.ts` liest unter Linux `/proc`).
-- Stromausfall: nachgestellt im Arbeitsspeicher. Was nicht auf die Platte gezwungen war, kann fehlen, in jeder Auswahl; Inhalte können ganz, halb oder gar nicht da sein. Beim Schreiben sind das 426 verschiedene Zustände, bei Migration, Tageskopie, Einspielen und Aufräumen zusammen rund 7.800, beim Schreiben vollständig, bei den anderen Abläufen mit einer Auswahl, sobald mehr als fünf Namen offen sind.
+- Stromausfall: nachgestellt im Arbeitsspeicher. Was nicht auf die Platte gezwungen war, kann fehlen, in jeder Auswahl; Inhalte können ganz, halb oder gar nicht da sein. Beim Schreiben sind das 426 verschiedene Zustände, bei Migration, Tageskopie, Einspielen und Wiederherstellen zusammen rund 7.800, nach einem Absturz davor noch einmal rund 10.700; beim Schreiben vollständig, bei den anderen Abläufen mit einer Auswahl, sobald mehr als fünf Namen offen sind.
 - Gegenprobe: Ich habe beim Schreiben, Kopieren und Anlegen jede Stelle, die etwas auf die Platte zwingt, einzeln entfernt. Jedes Mal scheiterten Tests.
 
 **Auf die Platte zwingen, je System:**
@@ -118,34 +177,34 @@ Fertig: Alle zwölf Abnahmepunkte sind erfüllt, auf Linux, macOS und Windows ge
 | macOS | Node ruft über libuv `F_FULLFSYNC` auf; das leert auch den Zwischenspeicher des Laufwerks | ebenso |
 | Windows | `FlushFileBuffers` | `FlushFileBuffers` auf den mit Schreibrecht geöffneten Ordner. Nur lesend geöffnet verweigert Windows es |
 
-Dass die Aufrufe auf allen drei Systemen ohne Fehler durchlaufen, zeigt `node-disk.test.ts` › `forces files and folders to the disk without complaint`. Was das Laufwerk danach tut, habe ich nicht gemessen; die Angaben zu libuv und Windows sind Wissen über diese Systeme, kein Testergebnis. Warum es genügt: Die Reihenfolge ist auf allen Systemen erzwungen, und die Vormerkung verschwindet erst, wenn die Umbenennungen auf der Platte sind. Unter Windows käme hinzu, dass NTFS Änderungen an Namen der Reihe nach in sein Journal schreibt; die Umbenennungen könnten also auch ohne den Aufruf nicht nach dem Löschen der Vormerkung ankommen.
+Dass der Aufruf auf allen drei Systemen für genau diese Datei und genau diesen Ordner gemacht wird und gelingt, zeigt `node-disk.test.ts` › `has the system force exactly the file or folder that is meant, and that succeeds`. Was das Laufwerk danach tut, habe ich nicht gemessen; die Angaben zu libuv und Windows sind Wissen über diese Systeme, kein Testergebnis. Warum es genügt: Die Reihenfolge ist auf allen Systemen erzwungen, und die Vormerkung verschwindet erst, wenn die Umbenennungen auf der Platte sind. Unter Windows käme hinzu, dass NTFS Änderungen an Namen der Reihe nach in sein Journal schreibt; die Umbenennungen könnten also auch ohne den Aufruf nicht nach dem Löschen der Vormerkung ankommen.
 
-Kann ein Dateisystem Ordner nicht auf die Platte zwingen (manche USB-Sticks), arbeitet der Speicher trotzdem weiter.
+Antwortet ein Dateisystem beim Ordner, dass es das nicht kann (`EINVAL`, `ENOTSUP`; gesehen bei `/proc` unter Linux), arbeitet der Speicher trotzdem weiter. Jeder andere Fehler lässt den Aufruf scheitern.
 
-**Zu Punkt 8: gleiche Größe und gleiche Änderungszeit.** Der Speicher bemerkt es auf allen drei Systemen. Er vergleicht neben Größe und Änderungszeit auch den Zeitpunkt der letzten Änderung am Eintrag der Datei (`ctime`) und ihre Nummer im Dateisystem; den ersten kann ein Programm nicht zurückstellen. Weicht etwas davon ab, wird gehasht wie bisher. Grenze: Ändert jemand eine Datei in den Millisekunden zwischen der Prüfung und dem Umbenennen, geht seine Änderung verloren. Das lässt sich ohne Hilfe des Systems nicht ausschließen.
+**Zu Punkt 8: gleiche Größe und gleiche Änderungszeit.** Der Speicher bemerkt es auf allen drei Systemen. Er vergleicht neben Größe und Änderungszeit auch den Zeitpunkt der letzten Änderung am Eintrag der Datei (`ctime`) und ihre Nummer im Dateisystem; den ersten kann ein Programm nicht zurückstellen. Weicht etwas davon ab, wird gehasht wie bisher. Welche Lücke bleibt, steht in „Runde 1“.
 
 **Zu Punkt 10:** Der Tag gilt in Weltzeit. Die Tageskopie entsteht erst, wenn das Projekt wirklich geöffnet ist, bei einer Migration also danach. So verdrängt ein nicht lesbares Projekt keine gute Kopie.
 
-**Zu Punkt 11: neu vergebene Prozessnummer.** Die Sperre nennt Nummer und Startzeit des Prozesses. Läuft ein Prozess mit dieser Nummer, fragt der Speicher das System, wann er gestartet ist (Linux `/proc`, macOS `ps`, Windows PowerShell). Ist er mehr als zehn Sekunden jünger, trägt er nur dieselbe Nummer, und die Sperre wird übernommen. Sagt das System nichts, gilt das Projekt als geöffnet; ein Neustart des Rechners behebt das. Gefragt wird nur, wenn eine Sperre da ist und ihre Nummer lebt. Unter Windows dauerte das beim ersten Mal 7 s (Rechner von GitHub, kalt), danach 0,3 s. Zwei Anwendungen, die dieselbe verwaiste Sperre im selben Augenblick finden: Eine bekommt sie.
+**Zu Punkt 11: neu vergebene Prozessnummer.** Die Sperre nennt Nummer und Startzeit des Prozesses. Läuft ein Prozess mit dieser Nummer, fragt der Speicher das System, wann er gestartet ist (Linux `/proc`, macOS `ps`, Windows PowerShell). Ist er mehr als zehn Sekunden jünger, trägt er nur dieselbe Nummer, und die Sperre wird übernommen. Was ohne Antwort geschieht, steht in „Runde 1“. Gefragt wird nur, wenn eine Sperre da ist und ihre Nummer lebt. Unter Windows dauerte das beim ersten Mal 7 bis 14 s (Rechner von GitHub, kalt und unter Last), danach 0,3 s. Zwei Anwendungen, die dieselbe verwaiste Sperre im selben Augenblick finden: Eine bekommt sie.
 
 ## 3. Prüfbefehle
 
-Ausgeführt auf dem Stand von Commit `39afe14` (unter Last, deshalb die längeren Zeiten):
+Ausgeführt auf dem Stand von Commit `b90fe0f`:
 
     $ pnpm check
-    ok     types (preload) (7.1 s)
-    ok     types (web) (8.1 s)
-    ok     types (pure) (8.7 s)
-    ok     imports (10.0 s)
-    ok     types (node) (16.3 s)
-    ok     format (16.5 s)
-    ok     types (test) (18.6 s)
-    ok     lint (32.2 s)
+    ok     types (preload) (3.7 s)
+    ok     types (web) (4.2 s)
+    ok     imports (5.7 s)
+    ok     types (pure) (7.3 s)
+    ok     format (9.6 s)
+    ok     types (node) (10.8 s)
+    ok     types (test) (12.6 s)
+    ok     lint (27.7 s)
 
     $ pnpm test
-     Test Files  47 passed (47)
-          Tests  832 passed (832)
-       Duration  74.21s
+     Test Files  66 passed (66)
+          Tests  1245 passed (1245)
+       Duration  135.30s
     24 bestanden, 0 fehlgeschlagen.                          (Selbsttest handmodell-check)
     Ergebnis: gueltig, in deterministischer Schreibweise.    (Beispielprojekt)
     passed: 52, failed: 0                                    (Schutzvorrichtungen)
@@ -169,18 +228,18 @@ Läufe bei GitHub: siehe „Runde 1“. In Runde 0 scheiterte außer dem dort ge
 | Liste der Projekte (dieses eine) | 10 | 9 | 10 | 21 |
 | Projekt anlegen | 565 | 648 | 926 | 1.287 |
 
-Die Grenze für das Öffnen (1 s) hält überall. Die für das Schreiben (100 ms) verfehlt Windows in diesem Lauf. AP12 misst ohne Last daneben. Reicht das nicht, gibt es zwei Wege, ohne die Sicherheit zu mindern: die Dateien eines Schreibvorgangs gleichzeitig statt nacheinander auf die Platte zwingen, und beim Zwingen der Ordner die zwei Aufrufe nach dem Umbenennen zusammenlegen.
+Die Grenze für das Öffnen (1 s) hält überall. Die für das Schreiben (100 ms) verfehlt Windows in diesem Lauf. AP12 misst ohne Last daneben. Reicht das nicht, bleibt ein sicherer Weg: die `.next`-Dateien eines Schreibvorgangs gleichzeitig statt nacheinander schreiben und zwingen, solange alle fertig sind, bevor die Vormerkung entsteht. Der zweite Weg aus Runde 0 (die Aufrufe nach dem Umbenennen zusammenlegen) ist nur zum Teil sicher; der sichere Teil ist gebaut.
 
 ## 4. Was gebaut wurde
 
 ### Der Port, `@platform/core/ports` (endgültige Form)
 
-`StoreResult<T>` ist `{ ok: true, value: T }` oder `{ ok: false, problem: StoreProblem }`, ohne Angabe von `T` ohne Wert.
+`StoreResult<T>` ist `{ ok: true, value: T }` oder `{ ok: false, problem: StoreProblem }`, ohne Angabe von `T` ohne Wert. **Keine Funktion wirft oder gibt eine abgelehnte Zusage zurück.**
 
-| Funktion | Ergebnis | Mögliche Fehler neben `disk-failed` |
+| Funktion | Ergebnis | Mögliche Fehler neben `disk-failed` und `unexpected` |
 | --- | --- | --- |
 | `list()` | `ProjectEntry[]`, scheitert nie, schreibt nichts | – |
-| `create(init)` | `StoreResult<ProjectHandle>`. Das Projekt ist danach offen; „zuletzt geöffnet“ fehlt noch | `project-exists`, alle `OpenProblem` |
+| `create(init)` | `StoreResult<ProjectHandle>`. Das Projekt ist danach offen; „zuletzt geöffnet“ fehlt noch | `invalid-name`, `project-exists`, alle `OpenProblem` |
 | `open(projectId)` | `StoreResult<OpenedProject>` | `unknown-project`, `project-in-use`, `duplicate-project`, `migration-failed`, alle `OpenProblem` |
 | `write(handle, changed)` | `StoreResult` | `changed-outside`, `invalid-name`, `project-not-open` |
 | `checkpoint(handle, reason)` | `StoreResult` | `project-not-open` |
@@ -204,7 +263,7 @@ Die Grenze für das Öffnen (1 s) hält überall. Die für das Schreiben (100 ms
 | `ProjectEntry` | `id`, `name`, `formatVersion?`, `problem?`, `lastOpened?`, `objectCount?`, `backups` (neueste zuerst) |
 | `BackupEntry` | `id`, `time`, `reason`, `objectCount` |
 | `BackupReason` | `migration`, `daily`, `restore` |
-| `StoreProblem` | `code` und `message` (`TextRef`); bei `disk-failed` dazu `system` (etwa `ENOSPC`), bei `migration-failed` `cause` und `backupId`, bei `OpenProblem` `file` |
+| `StoreProblem` | `code` und `message` (`TextRef`); bei `disk-failed` dazu `system` (etwa `ENOSPC` oder `ERR_FS_FILE_TOO_LARGE`), bei `unexpected` `cause` (der Fehler selbst; er kann Ordner des Nutzers nennen und wird nie gezeigt), bei `migration-failed` `cause` und `backupId`, bei `OpenProblem` `file` |
 
 ### `@platform/store`
 
@@ -223,17 +282,32 @@ Die Grenze für das Öffnen (1 s) hält überall. Die für das Schreiben (100 ms
 | `MemoryDisk`, `interruptDisk`, `Interrupted`, `systemError` | Platte im Arbeitsspeicher, Abbruch an einer Stelle, Stromausfall (`afterPowerFailure`), Fehler der Platte. Für AP6: Schreibfehler und Änderungen von außen lassen sich damit nachstellen (Vorbild: `write-failures.test.ts`) |
 | `fixedProcesses`, `memoryFolder`, `sampleMigration`, `sampleFormat` | laufende Prozesse nachstellen; die Probe-Migration |
 | `@platform/testing/store-contract` | `describeStoreContract`, dazu `valueOf`, `problemOf`, `allFiles` |
+| `@platform/testing/disk-contract` | `describeDiskContract`: jede Funktion von `Disk` mit ihren Fehlerkennungen, gegen beide Platten |
 | `@platform/testing/systems`, `/temporary-folder`, `/measure-store` | Tests nur auf einem System; Ordner für Tests und die Zeitgrenze `ON_REAL_DISK`; Messung |
 
 Die eigenen Einstiege binden das Testwerkzeug ein; der Haupteinstieg bleibt davon frei.
 
-### Texte, die AP4 oder AP6 anlegt
+### Schlüssel der Texte, die AP4 anlegt
 
-`error.store.disk-failed` (Angabe `system`), `error.store.migration-failed` (`backup`), `error.store.duplicate-project`, `.unknown-project`, `.unknown-backup`, `.project-in-use`, `.project-not-open`, `.changed-outside`, `.invalid-name`, `.project-exists`. Die Texte zu `error.open-project.…` stehen im Bericht von AP2. In diesem Paket entstanden keine Texte der Oberfläche.
+| Schlüssel | Angaben | Wann |
+| --- | --- | --- |
+| `error.store.disk-failed` | `system` (Kennung wie `ENOSPC`) | Die Platte oder Node lehnt etwas ab |
+| `error.store.migration-failed` | `backup` (Kennung der Kopie) | Das Projekt ließ sich nicht auf den neuen Stand bringen und ist unverändert |
+| `error.store.unexpected` | keine | Fehler im Programm |
+| `error.store.duplicate-project` | keine | Ein anderer Ordner hält dasselbe Projekt |
+| `error.store.unknown-project` | keine | Kein Projekt mit dieser Kennung |
+| `error.store.unknown-backup` | keine | Keine Kopie mit dieser Kennung |
+| `error.store.project-in-use` | keine | Hier oder in einer anderen laufenden Anwendung geöffnet |
+| `error.store.project-not-open` | keine | Schon geschlossen |
+| `error.store.changed-outside` | keine | Dateien wurden von außen geändert, nichts wurde geschrieben |
+| `error.store.invalid-name` | keine | Name einer Datei oder Einstellung, den der Speicher nicht schreibt |
+| `error.store.project-exists` | keine | Es gibt schon ein Projekt mit dieser Kennung |
+
+Die Texte zu `error.open-project.…` stehen im Bericht von AP2. In diesem Paket entstanden keine Texte der Oberfläche.
 
 ## 5. Entscheidungen
 
-1. **Der Speicher im Arbeitsspeicher ist der echte Speicher auf einer Platte im Arbeitsspeicher**, keine zweite Fassung. So verhält er sich bis zur einzelnen Datei gleich, und Abbrüche und Schreibfehler lassen sich in Tests des Dienstes nachstellen. Die Platte selbst ist der Ersatz, und den prüft die Vertragstestreihe.
+1. **Der Speicher im Arbeitsspeicher ist der echte Speicher auf einer Platte im Arbeitsspeicher**, keine zweite Fassung. So verhält er sich bis zur einzelnen Datei gleich, und Abbrüche und Schreibfehler lassen sich in Tests des Dienstes nachstellen. Die Platte selbst ist der Ersatz; seit Runde 1 besteht sie dieselbe eigene Testreihe wie die echte.
 2. **Ungültige UTF-8-Bytes** stehen im Text als `NUL` und ein einzelnes Ersatzzeichen (`U+DC80` bis `U+DCFF`). JSON erlaubt das nicht, also legt der Kern die Zeile beiseite, und beim Schreiben entstehen wieder dieselben Bytes. Steht so ein Byte in `project.json`, ist die Datei nicht lesbar.
 3. **Nicht zu öffnen, und `project.json` verrät die Kennung nicht:** Der Speicher findet sie über den Ordner der Sicherungskopien, dessen Name auf dieselben sechs Zeichen endet. Gibt es keine Kopie, steht der Name des Ordners als Kennung; alle Aufrufe nehmen ihn an.
 4. **Zwei Ordner mit derselben Projekt-Kennung** (jemand hat einen kopiert): Der mit dem vom Speicher vergebenen Namen gilt, der andere steht als `duplicate-project` in der Liste.
@@ -243,7 +317,8 @@ Die eigenen Einstiege binden das Testwerkzeug ein; der Haupteinstieg bleibt davo
 8. **Schreibfehler:** Der nächste Aufruf bringt zuerst in Ordnung, was der gescheiterte hinterlassen hat. Der Dienst kann denselben Aufruf einfach wiederholen.
 9. **Unverändertes wird nicht geschrieben**, auch wenn der Dienst es übergibt.
 10. **Ist `settings.json` unlesbar**, wird sie beim nächsten `setListed` neu angelegt. Zurzeit steht nichts anderes darin.
-11. Höchstens 32 Dateien werden gleichzeitig gelesen, weil ein Mac einem Programm sonst zu früh keine weiteren öffnet.
+11. **Ein Fehler im Programm** kommt als `unexpected` zurück, mit dem Fehler in `cause`. So geht er nicht verloren, und der Dienst kann ihn für die Diagnose festhalten, ohne ihn zu zeigen.
+12. Höchstens 32 Dateien werden gleichzeitig gelesen, weil ein Mac einem Programm sonst zu früh keine weiteren öffnet.
 
 ## 6. Abweichungen von docs/architecture/
 
@@ -260,7 +335,10 @@ Keine stillschweigenden. Der erweiterte Port ist mit der Leitung abgestimmt (Ant
 | Abschnitt 1 | `settings.json` führt die ausgeblendeten Projekte unter `unlistedProjects`. Entscheidungen 3 und 4 oben |
 | Abschnitt 5 | Vergleich auch über `ctime` und die Nummer der Datei; Entscheidung 5 oben |
 | Abschnitt 6 | Der Tag gilt in Weltzeit, die Tageskopie entsteht nach dem gelungenen Öffnen. Ordnername: `2026-03-01T08-00-00Z-daily`, bei mehreren in derselben Sekunde mit `-2`, `-3`. Der Inhalt von `.platform/` liegt direkt darin |
-| `01-datenschema.md`, Abschnitt 10 | Inhalt von `lock`: `{"process":…,"started":…,"number":…}` |
+| Abschnitt 4, Schritt 3 | Gezwungen werden die Ordner, in denen etwas getauscht oder gelöscht wurde, `.platform/` also nur, wenn `project.json` oder `schema.json` dabei sind |
+| Abschnitt 4, „Beim Öffnen“, Zeile „Vormerkung vorhanden“ | Vor dem Tauschen `.platform/` auf die Platte zwingen; vor dem Löschen der Vormerkung alle Ordner des Projekts. Sonst kann ein Stromausfall kurz nach einem Absturz eine Mischung hinterlassen („Runde 1“) |
+| Abschnitt 6 | Nach dem Anlegen einer Kopie werden auch die Ordner darüber gezwungen. Scheitert eine Migration wiederholt, gibt es je Stand nur eine Kopie |
+| `01-datenschema.md`, Abschnitt 10 | Inhalt von `lock`: `{"process":…,"started":…,"number":…}`, unter Linux dazu `"boot"`; `started` zählt dort ab dem Hochfahren, sonst ab 1970, in Millisekunden |
 
 ### Geschützte Dateien
 
@@ -290,10 +368,12 @@ Keine fremden. `store` bindet `@platform/testing` für Tests ein (`devDependenci
 
 - **Ein echter Stromausfall** und was ein Laufwerk nach dem Zwingen wirklich tut. Geprüft sind die Aufrufe und ein nachgestellter Ausfall.
 - **Ein wirklich beendeter Prozess mitten im Schreiben.** Der Abbruch ist nachgestellt: Ab der Stelle erreicht nichts mehr die Platte. Wirklich beendet wird ein Prozess nur im Test der Sperre.
-- **Andere Dateisysteme** als die der Rechner von GitHub: Netzlaufwerke, USB-Sticks (FAT, exFAT), Laufwerke mit Unterscheidung von Groß- und Kleinschreibung am Mac.
+- **Andere Dateisysteme** als die der Rechner von GitHub: Netzlaufwerke, USB-Sticks (FAT, exFAT; antwortet eines unter Windows beim Ordner mit etwas anderem als `EINVAL` oder `ENOTSUP`, scheitert dort jedes Schreiben), Laufwerke mit Unterscheidung von Groß- und Kleinschreibung am Mac.
 - **Volle Platte und fehlende Rechte** nur als nachgestellte Fehler.
 - **Der Speicher im Dienst von Electron.** Die Startzeit des eigenen Prozesses kommt dort aus Electron; geprüft ist sie nur unter Node.
-- **Uhr des Rechners umgestellt, während ein Projekt offen ist:** Unter Linux kann eine vorgestellte Uhr die Sperre eines laufenden Prozesses verwaist aussehen lassen. macOS und Windows merken sich die Startzeit fest; geprüft habe ich das nicht.
+- **Uhr des Rechners umgestellt, während ein Projekt offen ist:** unter Linux geprüft, mit umgestellter Uhr im Test. macOS und Windows merken sich die Startzeit fest; geprüft habe ich das nicht.
+- **Linux ohne `/proc`:** Der Speicher nimmt dann die Startzeit aus Node; ausprobiert ist das nicht.
+- **Dass PowerShell gesperrt ist:** nur als „keine Antwort“ nachgestellt.
 - **`local/` gelöscht, während das Projekt offen ist:** Damit ist auch die Sperre weg, eine zweite Anwendung könnte öffnen. Beide bemerken dann die Änderungen der anderen und schreiben nicht darüber.
 - **Liste mit sehr vielen Projekten:** nicht gemessen. Sie liest je Projekt und Kopie alle Datendateien außer `links.jsonl`.
 
@@ -309,6 +389,9 @@ Keine fremden. `store` bindet `@platform/testing` für Tests ein (`devDependenci
   - `rootReplacement` steht nicht auf der Platte. Mit dem nächsten Speichern gehören `project.json` und `elements.jsonl` in den Aufruf.
   - `locate`: Der Pfad enthält den Namen des Nutzers. Nie in eine Meldung oder ein Protokoll. Die Sicherungskopien liegen woanders und bleiben beim Löschen eines Projekts liegen.
   - Zuordnung zu den Fehlern des Protokolls: `unknown-…` ist `not-found`, `project-in-use` und `changed-outside` sind `conflict`, `invalid-name` ist `invalid-input`, der Rest `internal`.
+  - `unexpected`: `cause` gehört in die Diagnose, aber ohne Pfade, und nie auf den Bildschirm.
+  - Die Uhr darf jede Schreibweise haben, die JavaScript als Zeitpunkt liest. Der Speicher rechnet auf Sekunden um.
+  - Es gibt keinen Aufruf, der ausgeblendete Projekte nennt, und keinen, der Kopien löscht (Hinweis des Prüf-Agenten). Wer das braucht, meldet es.
 - **AP7:** Ist `problem` gesetzt, ist die letzte Kopie `backups[0]`. Fehlt `backups[0]`, gibt es nichts anzubieten.
 - **AP12:** Schreiben unter Windows, siehe Abschnitt 3.
 - **Alle**
@@ -328,3 +411,7 @@ Keine fremden. `store` bindet `@platform/testing` für Tests ein (`devDependenci
 - 01:41 Runde 1 begonnen, `stufe-v0.1a` zusammengeführt, beide Fehler nachgestellt
 - 01:46 `948cab7` jeder Test mit eigener Welt, Zeitgrenzen; Lauf 50947704513 bestanden
 - 01:57 `39afe14` Test des beendeten Prozesses; Lauf 50949335199 auf Linux, macOS und Windows bestanden
+- 02:05 Prüfbericht gelesen, Tests zu den Befunden 2 bis 9
+- 03:06 `e91ea86` alle Befunde behoben, dazu drei Lücken nach Absturz und Stromausfall; Lauf 50959987505 bestanden
+- 03:09 `2e9caf8` `stufe-v0.1a` mit AP3 zusammengeführt; Lauf 50960884787 bestanden. Danach kurze Unterbrechung der Sitzung, nichts verloren
+- 03:20 `b90fe0f` letzter Stand von Code und Tests; Lauf 50962216001 auf Linux, macOS und Windows bestanden
