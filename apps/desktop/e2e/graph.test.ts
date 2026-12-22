@@ -593,8 +593,9 @@ describe('the keyboard', () => {
       await bench.page.keyboard.type('Vibration motor');
       await bench.press('Enter');
     });
-    expect(await bench.parentOf('EL-023')).toBeUndefined();
-    expect(await bench.box('EL-023').innerText()).toContain('Not placed');
+    const box = bench.box('Vibration motor');
+    expect(await box.innerText()).toContain('Not placed');
+    expect(await box.locator('.g-node--unplaced').count()).toBe(1);
     await bench.step('undo');
   });
 
