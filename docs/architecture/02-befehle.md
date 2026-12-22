@@ -24,9 +24,10 @@ Jedes Modul meldet seine Befehle mit dieser Form an (Skizze in TypeScript, maßg
 interface CommandDef<Input, Result> {
   name: string;                 // "<bereich>.<verb>", z. B. "element.move"
   module: string;               // "kernel", "architecture", "requirements"
-  input: Schema<Input>;         // Form der Eingabe, mit Zod geprüft
+  input: Schema<Input>;         // Form der Eingabe, beschrieben mit dem Baustein z aus core/model (Zod)
   run(tx: Transaction, input: Input): Result;
-  label(input: Input, result: Result): TextRef; // Text für "Rückgängig: …" und die Änderungsübersicht
+  label(input: Input, result: Result, before: GraphReader): TextRef; // Text für "Rückgängig: …" und die Änderungsübersicht;
+                                // before ist der Stand vor dem Befehl, etwa um den Typ des geänderten Objekts zu nennen
 }
 
 interface Transaction {
@@ -38,6 +39,8 @@ interface Transaction {
   putLink(link: Link): void;
   deleteLink(id: Id): void;
   patchProject(patch: ProjectPatch): void;
+  patchObject(id: Id, patch: ObjectPatch): void;   // wie patchProject als JSON Merge Patch; nur so lassen sich
+  patchLink(id: Id, patch: LinkPatch): void;       // Platzhalter eines batch auflösen, bevor zusammengeführt wird
   // Hilfen, die den Kern frei von Zufall und Uhr halten
   newId(): Id;
   nextKey(prefix: string): string;
@@ -62,7 +65,7 @@ Regeln für `run`:
 1. Kein Zugriff auf Dateien, Netz, Uhr oder Zufall. Nur über `tx`.
 2. Gleicher Ausgangszustand und gleiche Eingabe ergeben denselben Änderungssatz. Kennungen und Zeit liefert `tx`; in Tests sind sie fest.
 3. Ein Befehl darf andere Befehle desselben oder eines anderen Moduls nicht direkt aufrufen. Zusammengesetzte Absichten schreiben über `tx` oder laufen als `batch`.
-4. Schlägt etwas fehl, wirft `run` einen `CommandError`. Dann bleibt das Modell unverändert.
+4. Schlägt etwas fehl, lehnt `run` ab (im Code: `refuse`, das eine Ausnahme mit dem `CommandError` wirft). Dann bleibt das Modell unverändert. Nach außen kommt der Fehler immer als Wert, nie als Ausnahme.
 
 ## 3. Körnung
 
@@ -84,6 +87,10 @@ Regeln für `run`:
 Die Stufe 3 gilt für jeden Befehl gleich, auch für Befehle künftiger Module und für Änderungen der KI. So kann kein Befehl das Modell in einen ungültigen Zustand bringen.
 
 **Ein Befehl darf keinen neuen Verstoß erzeugen. Einen vorhandenen muss er nicht beheben.** War ein Feld schon vor dem Befehl fehlerhaft (etwa nach einer Änderung von außen) und lässt der Befehl es unverändert, lehnt Stufe 3 deshalb nicht ab. Der Verstoß bleibt ein Befund. So lässt sich ein Objekt mit einem fehlerhaften Feld weiter bearbeiten, und das fehlerhafte Feld selbst lässt sich durch einen gültigen Wert ersetzen oder leeren. Technisch: Stufe 3 vergleicht die Verstöße der Zeile vor und nach dem Befehl und lehnt nur ab, wenn nachher einer dabei ist, den es vorher an derselben Stelle nicht gab.
+
+**Kein Befehl legt ein Feld an, das das Schema nicht kennt** (ergänzt am 22.12.2026 nach AP3). Lesen ist nachsichtig, Schreiben ist streng: Unbekannte Felder, die schon da sind, bleiben erhalten und lassen sich ändern und entfernen; neu anlegen lässt sich keines. Undo, Redo und das erneute Anwenden prüfen das absichtlich nicht, damit eine Zeile mit unbekannten Feldern zurückkehren kann.
+
+**Vorgegebene Kennungen.** Gibt ein Aufrufer die `id` eines neuen Objekts vor, lehnt der Kern ab, wenn sie im Modell vergeben ist, auch durch eine beiseitegelegte Zeile oder einen Verweis ins Leere. Ob eine Kennung früher einmal vergeben war und gelöscht wurde, sieht der Kern nicht; dass keine Kennung wiederkehrt (`01-datenschema.md`, Abschnitt 4), sichert die Quelle der Kennungen. Für das Zusammenführen in v0.1c ist das noch einmal anzusehen.
 
 **Fehler sind selten, Befunde häufig.** Der Titel ist das einzige Pflichtfeld. Unvollständige Angaben (Interface mit einem Ende, Element ohne Einordnung) sind kein Fehler. Sie werden gespeichert und als Befund gezeigt.
 
@@ -118,6 +125,8 @@ type Change =
 
 `before: null` heißt angelegt, `after: null` heißt gelöscht.
 
+Ändert ein Befehl nichts, gibt es keinen Änderungssatz: Die Revision bleibt, Undo und Redo auch, und es gibt kein `session.changed`; `session.execute` antwortet mit der alten Revision (ergänzt am 22.12.2026 nach AP3). Sonst nähme ein Undo nichts zurück.
+
 Der Änderungssatz hält ganze Zeilen vorher und nachher fest. Angewendet wird er beim Undo, beim Redo und nach einer Änderung von außen (`06-speicher.md`, Abschnitt 5) aber nur als Unterschied je Feld: Es zählen nur die Felder, die sich zwischen `before` und `after` unterscheiden (Abschnitt 6).
 
 Wer zuhört:
@@ -138,7 +147,10 @@ Der Änderungssatz wird **nicht** dauerhaft gespeichert. Der Verlauf über Sitzu
 - **Undo** nimmt den obersten Änderungssatz zurück und meldet das als neuen Änderungssatz mit `origin: 'undo'`. Redo entsprechend, mit `origin: 'redo'`.
 - Zurückgenommen werden nur die Felder, die der Befehl geändert hat: Je solchem Feld wird der Stand vor dem Befehl wieder eingesetzt. Alle anderen Felder des Objekts bleiben, wie sie sind, auch wenn sie sich inzwischen geändert haben. Sind genau die Felder, die der Befehl geändert hat, inzwischen anders als nach dem Befehl, lehnt Undo ab, sagt, warum, und ändert nichts. Für Redo gilt dasselbe mit vertauschten Rollen.
 - Was die Anwendung selbst einträgt, weil sich außerhalb etwas geändert hat (ab v0.1b zum Beispiel die Prüfsumme einer Datei über `artifact.updateFromDisk`), kommt nie auf den Undo-Stapel. Gilt ab v0.1a für den Bau des Undo; wirksam wird es ab v0.1b.
-- Ein neuer Befehl leert den Redo-Stapel.
+- Ein neuer Befehl leert den Redo-Stapel. Ausnahme: Ein Schritt, der nur einen Zähler erhöht hat (etwa Anlegen und Löschen im selben `batch`), kommt nicht auf den Undo-Stapel und lässt Redo stehen; er hat trotzdem eine Revision, weil er gespeichert werden muss.
+- Undo eines Anlegens löscht nur, was unverändert ist. Hat sich das Objekt inzwischen in irgendeinem Feld geändert, lehnt Undo ab; Löschen nähme sonst die fremde Änderung mit.
+- Undo, Redo und das erneute Anwenden prüfen den Zusammenhang, aber keine alten Fehler: Kommt eine Zeile mit einem Fehler zurück, den sie schon hatte, oder mit einem Kürzel, das inzwischen doppelt ist, wird sie nicht abgelehnt; sie wäre sonst verloren, und beides bleibt ein Befund. Abgelehnt wird, was das Modell zerreißen würde: eine Verknüpfung ins Leere, ein Kreis, ein zweites übergeordnetes Element, und jeder Verweis in einem Feld auf ein Objekt, das es jetzt nicht mehr gibt (auch `variants`, `scope` und die Lage in Ansichten).
+- Lehnt Undo ab, bleibt der Schritt oben auf dem Stapel, und nichts ändert sich. Ältere Schritte sind erst wieder erreichbar, wenn er gelingt. In v0.1a kommt das praktisch nicht vor, weil nach einer Änderung von außen beide Stapel geleert werden; ob die Oberfläche später anbietet, einen solchen Schritt zu überspringen, wird mit v0.1b entschieden.
 - Beide Stapel gelten für die laufende Sitzung. Sie werden geleert, wenn das Projekt geschlossen wird, wenn die Datendateien von außen geändert wurden (vorher werden die noch nicht gespeicherten Schritte auf den neuen Stand übernommen, `06-speicher.md`, Abschnitt 5) oder wenn ein Abgleich mit GitHub neue Stände gebracht hat.
 - Undo betrifft nur das Modell. Dateien und Sicherungspunkte lassen sich nur über den Verlauf wiederherstellen (Festlegung des Konzepts).
 - Zähler für Kürzel gehen nie zurück. Beim Anwenden eines Änderungssatzes, vorwärts wie rückwärts, gilt je Zähler der größere aus dem jetzigen und dem festgehaltenen Wert. Undo nimmt ein angelegtes Objekt zurück, aber nicht den Zähler. Auch Redo setzt keinen Zähler zurück: Wer A und B anlegt, beide zurücknimmt, A wiederholt und dann C anlegt, bekommt für C eine Nummer nach der von B. So trägt nie ein neues Objekt ein Kürzel, das im Verlauf schon ein anderes hatte. Redo stellt das Objekt mit seinem ursprünglichen Kürzel wieder her.
