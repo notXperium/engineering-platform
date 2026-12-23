@@ -258,3 +258,39 @@ Geprüft: `bb02fce` im Zweig `ap/v0.1a/12-abnahme` gegen `stufe-v0.1a` bei `31fa
 - **`docs/STATUS.md`:** Der Punkt mit `Esc` steht dort schon (Zeile 439 im Stufen-Zweig); die Folge für T8 fehlt.
 
 Das Arbeitsverzeichnis `/home/user/engineering-platform/.claude/worktrees/agent-a4a21bcc1c525899f` steht sauber auf `bb02fce`.
+
+---
+
+# Nachtrag 3 zur Prüfung AP12, letzte Nachprüfung
+
+Abgelegt von der leitenden Sitzung am 23.12.2026, im Wortlaut des Prüf-Agenten (insgesamt 450.585 Tokens nach Nachtrag 2). Entscheidung der Leitung: zusammenführen, sobald der Lauf auf `b2515d6` auf allen drei Systemen grün ist. Die Delle zwischen 501 und 666 Lagen: Das Dokument sagt jetzt „mindestens 10 ms“; die eine Zeile im Test (`Math.max`) ist als kleiner Rest vorgemerkt, sie hat heute keine Folge. Was T8 seit dem berichtigten Helfer weniger zeigt, steht in `ap12-leitung.md`.
+
+Geprüft: `b2515d6` im Zweig `ap/v0.1a/12-abnahme` gegen `bb02fce`; Dokument im Zweig `stufe-v0.1a` bei `82dfada`. Modell: Fable 5.2 (`claude-fable-5-2`). Protokolle: `/tmp/claude-0/s/369326977726/scratchpad/pruef-ap12/` (`r3-*.log`, `logs/`).
+
+## Urteil
+
+**Bestanden.** Der Befund aus Nachtrag 2 ist behoben, die Grenzen stimmen mit dem Dokument, und nichts sonst ist gelockert. Eine Kleinigkeit ist neu (Punkt 5). Der Lauf 51314707955 auf `b2515d6` lief noch, als ich abschloss; ich habe ihn nicht gesehen.
+
+## Die fünf Punkte
+
+1. **T8 hängt nicht mehr vom Tempo ab, und bleibt ehrlich.**
+   - Nachgestellt mit einem Ausblenden von 3 Sekunden für jeden Dialog, also so, als wäre der Rechner beliebig schnell: Der alte Helfer scheitert in „elements in the graph, with the keys“ wie im Auftrag 158481521753. Der neue besteht 2 von 2, das unveränderte T8 ebenfalls 2 von 2 (69 und 74 s). Die 60 von 60 des Bau-Agenten habe ich nicht wiederholt.
+   - Keine feste Pause: Das Warten von höchstens 500 ms in `escape` endet, sobald die Wirkung da ist. Kein Zugang am Fenster vorbei; der Vergleich ist unverändert.
+   - Die drei weiteren Stellen sind richtig berichtigt, dazu `Enter` in Auswahllisten nur noch bei mehreren Werten. Eine vierte Stelle von Gewicht habe ich nicht gefunden. `selectRows` mit einem einzigen Kürzel wartet nicht auf den Inspector; das ist harmlos, weil der Klick die Auswahl sofort setzt.
+   - **Was T8 jetzt weniger zeigt:** `escape` drückt `Esc` so oft, bis die Wirkung da ist. Ein erstes verlorenes `Esc` fällt in T8 deshalb nirgends mehr auf, auch nicht bei „Columns“ oder einer neuen Tabellenzeile. `selectBox` drückt außerdem keine Taste, wenn der Kasten schon ausgewählt ist. Das ist so gewollt und steht im Kommentar; es gehört in den Bericht als bewusste Grenze.
+2. **`closing-dialog.test.ts` reicht für die verlorenen Tasten, nicht für `Esc`.**
+   - Test und `dialog.tsx` sind seit `0d0e7bc` unverändert. Mit dem alten `dialog.tsx` scheiterten dort 3 von 3 (Runde 0). Der Test verlängert das Ausblenden selbst auf 3 Sekunden und hängt so nicht vom Tempo ab.
+   - Er deckt Leertaste, Löschtaste und `⌘K` nach einem Dialog ab. Das abgefangene `Esc` während des Ausblendens prüft kein Test; es ist der bekannte offene Punkt und nicht behoben.
+3. **`time-limits.ts` stimmt mit dem Dokument.** 15 ms je 1.000 Lagen über 500 (bei 3.398 sind es 50,97, im Dokument 51); bei GitHub scheitert der Test an der Grenze, sonst erst über dem Doppelten. Genau das Doppelte wird nur genannt. `time-limits.test.ts` zeigt die drei Fälle. Gegenproben: ohne Netz wird ein Test rot, mit dem Netz schon an der Grenze drei, mit 20 statt 15 einer.
+4. **`zeitgrenzen.md` stimmt mit den Protokollen des Laufs 51302703728.** 500 Lagen: Linux 2,8 (3,2), Mac 2,3 (4,0), Windows 3,6 (3,7). Große Ansicht: 21,2 (25,2), 20,1 (37,9), 31,0 (33,9). Die endgültige Fassung und die drei Fassungen des Tages stehen dort.
+5. **Nichts sonst gelockert; eine Kleinigkeit neu.**
+   - `git diff bb02fce b2515d6 -- apps packages` zeigt nur die vier genannten Dateien. Geschützte Dateien und `docs/architecture/` hat der Bau-Agent nicht berührt.
+   - **Neu, sollte:** Die Regel hat zwischen 501 und 666 Lagen eine Delle. Bei 500 Lagen gelten 10 ms, bei 501 nur noch 7,5, erst ab 667 wieder mehr als 10 (`apps/desktop/e2e/time-limits.ts`, Zeile 16; `docs/architecture/05-teststrategie.md`, Zeile 125 und Abschnitt 6). Eine Ansicht mit einer Lage mehr hat also die strengere Grenze. Gemeint ist wohl „mindestens 10“, also `Math.max(10, 15 * Lagen / 1000)`. Folgen hat es heute keine: Kein Test misst in diesem Bereich, und die Werte dort lägen bei rund 2 bis 6 ms.
+
+## Nicht geprüft
+
+- **Lauf 51314707955 auf `b2515d6`:** Linux und Windows liefen, der Mac wartete auf einen Rechner.
+- **Volle Läufe:** auf Anweisung nicht wiederholt. Gefahren: T8 fünfmal in drei Fassungen, `time-limits` mit drei Gegenproben.
+- **`closing-dialog.test.ts` mit altem `dialog.tsx`:** nicht noch einmal gebaut; der Beleg stammt aus Runde 0 auf denselben Dateien.
+
+Das Arbeitsverzeichnis `/home/user/engineering-platform/.claude/worktrees/agent-a4a21bcc1c525899f` steht sauber auf `b2515d6`.
