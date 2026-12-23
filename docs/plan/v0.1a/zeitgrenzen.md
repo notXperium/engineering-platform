@@ -118,6 +118,8 @@ Ein Kasten verschoben, Lauf 51302703728 auf `bb02fce` vom 23.12.2026. Der Linux-
 | genau 500 gespeicherte Lagen | 10 | 2,8 (3,2) | 2,3 (4,0) | 3,6 (3,7) |
 | 3.398 gespeicherte Lagen | 51 | 21,2 (25,2) | 20,1 (37,9) | 31,0 (33,9) |
 
-Auf dem Rechner der Sitzung, der seit seinem Neustart rund anderthalbmal bis doppelt so langsam ist wie davor, waren es bei 500 Lagen 5,5 und 5,9, bei 3.398 Lagen 40,2 bis 44,9. Die Werte des letzten Laufs trägt die leitende Sitzung nach.
+Auf dem Rechner der Sitzung, der seit seinem Neustart rund anderthalbmal bis doppelt so langsam ist wie davor, waren es bei 500 Lagen 5,5 und 5,9, bei 3.398 Lagen 40,2 bis 44,9. Die Werte des letzten Laufs hat die leitende Sitzung nachgetragen:
+
+**Letzter Lauf, Nr. 51314707955 auf `b2515d6` vom 23.12.2026, auf Linux, Mac und Windows grün** (nachgetragen von der leitenden Sitzung nach dem Zusammenführen, aus der Meldung des Bau-Agenten und den Protokollen): bei 500 Lagen, Median (größter Wert), Grenze 10: Linux 2,7 (4,2), Mac 2,5 (4,4), Windows 3,6 (3,7). Bei 3.398 Lagen, Grenze 51: Linux 20,4 (22,0), Mac 20,4 (21,7), Windows 30,2 (39,7). Schreiben unter Windows im Median bis 144,5 (größter Einzelwert 152,7), Grenze 200; am Mac 47,6. Einzelne Abzüge: Mac 531 (der erste), Windows 333, bei Medianen von 69 und 63, Grenze 300 für den Median. Der Abnahme-Test dauerte 61, 72 und 64 Sekunden.
 
 Nicht gemessen: die Rechner des Nutzers. Die Prüfliste fragt ihn, ob die Zeichnung am Mac flüssig läuft.
