@@ -261,3 +261,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 23.12. 10:18 AP12 Runde 2: Eingangskontrolle bestanden (5.086 Tests, 377 an der Anwendung)
 - 23.12. 10:19 AP12 Runde 2: bei GitHub auf Linux scheitert T8 (zwei `Esc` vom ausblendenden Dialog abgefangen, die Leertaste wählt ab); der Helfer des Tests wird berichtigt
 - 23.12. 10:22 AP12: Nachprüfung der Runde 2: bestanden; Kritik an L-52 (großzügiger als nötig) angenommen: L-53 (15 ms je 1.000 Lagen; grobes Netz auf jedem Rechner); T8 wird im Helfer berichtigt
+- 23.12. 10:56 AP12 Runde 2 mit Nachtrag hochgeladen (`b2515d6`): T8 wartet jede Wirkung ab; 15 ms je 1.000 Lagen; grobes Netz; Eingangskontrolle und Nachprüfung gestartet
