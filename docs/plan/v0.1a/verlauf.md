@@ -263,3 +263,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 23.12. 10:22 AP12: Nachprüfung der Runde 2: bestanden; Kritik an L-52 (großzügiger als nötig) angenommen: L-53 (15 ms je 1.000 Lagen; grobes Netz auf jedem Rechner); T8 wird im Helfer berichtigt
 - 23.12. 10:56 AP12 Runde 2 mit Nachtrag hochgeladen (`b2515d6`): T8 wartet jede Wirkung ab; 15 ms je 1.000 Lagen; grobes Netz; Eingangskontrolle und Nachprüfung gestartet
 - 23.12. 11:06 AP12: letzte Nachprüfung „bestanden“; die Regel sagt jetzt „mindestens 10 ms“; wartet auf Eingangskontrolle und Lauf
+- 23.12. 11:23 AP12 Runde 2: Eingangskontrolle auf `b2515d6` bestanden (5.086 Tests, 378 an der Anwendung; T8 dreimal extra grün); Linux und Windows bei GitHub grün, Mac läuft
