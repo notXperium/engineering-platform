@@ -127,3 +127,21 @@ Prüfbericht: `docs/plan/v0.1a/ap12-pruefung.md` (Urteil „bestanden mit Auflag
 Nicht in dieser Runde: S5 (v0.1b), S6 und S7 (Leitung).
 
 Danach: `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` sauber; der volle Lauf bei GitHub auf deinem letzten Commit auf Linux, Mac und Windows grün (den Mac-Auftrag startet die Leitung neu, wenn er keinen Rechner bekommt). Im Bericht ein Abschnitt „Runde 1“ mit einer Zeile je Befund. Abschlussmeldung: höchstens 10 Zeilen.
+
+---
+
+## Korrektur, Runde 2 (23.12.2026): die geprüften Zeitgrenzen
+
+Anlass: Nach dem Zusammenführen scheiterte auf dem Stufen-Zweig (`23afe8d`) im Prüfstand der Leitung `service-speed.test.ts`, auch allein und bei ruhigem Rechner, dreimal hintereinander: `view.setNodes` bei 1.000 Lagen 10,2 bis 10,4 ms (Grenze 10), Schreiben 93 bis 104 ms (Grenze 100), einmal `view.setNodes` an der großen Ansicht 43,1 ms mit Einzelwerten bis 50,1 (Grenze 50). Der Rechner der Sitzung ist seit seinem Neustart am 23.12. gegen 02:36 UTC rund anderthalbmal so langsam wie davor (dieselben Zeilen um 06:27 UTC: 6,7 ms, 65 ms, 26,1 ms). Bei GitHub hielten alle Grenzen (bei 1.000 Lagen 5,9 bis 6,8 ms). Der Prüf-Agent hatte auf den knappen Abstand hingewiesen.
+
+Entscheidung der Leitung (L-52, `docs/architecture/05-teststrategie.md`, Abschnitt 6, schon geändert):
+
+| Punkt | Was zu tun ist |
+| --- | --- |
+| Grenze für einen Befehl an einer Ansicht | 10 ms bis 500 gespeicherte Lagen; darüber 20 ms je 1.000 gespeicherte Lagen (bei 3.398 Lagen 68 ms). `service-speed.test.ts` misst bei genau 500 Lagen (Grenze 10) und an der großen Ansicht (Grenze aus der Zahl ihrer Lagen gerechnet, nicht fest eingetragen); die Messung bei 1.000 Lagen entfällt oder bleibt mit ihrer Grenze von 20 ms |
+| Wo geprüft wird | Die Grenzen der Zeilen des Dienstes lassen den Test nur in den Läufen bei GitHub scheitern (dort ist `CI` gesetzt; nimm, was GitHub Actions sicher setzt). Auf jedem anderen Rechner druckt der Test alle Werte wie bisher und nennt gut sichtbar, was über der Grenze liegt, ohne zu scheitern. Ein eigener kleiner Test zeigt beide Wege (mit und ohne die Umgebung von GitHub), damit die Prüfung bei GitHub nicht still ausfällt |
+| Dokumente | `zeitgrenzen.md`: die neue Fassung der Grenze, die Werte bei 500 Lagen aus deinem Lauf je System, und der Satz, wo geprüft wird. Du änderst `docs/architecture/` nicht |
+
+Die Tests der Bildzeiten (`table-speed`, `graph-speed`) bleiben, wie sie sind.
+
+Neuer Pull Request (der alte ist zusammengeführt), von Anfang an mit `voll`. Hole zuerst den Stufen-Zweig. Danach wie immer: `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` sauber (auf dem Rechner der Sitzung jetzt auch `service-speed`), der volle Lauf bei GitHub auf deinem letzten Commit auf allen drei Systemen grün, und die Werte bei 500 Lagen aus diesem Lauf im Bericht („Runde 2“). Ein Lauf soll reichen: Trage die Werte des Laufs nicht in einem zweiten Commit nach, sondern nenne sie mir in der Abschlussmeldung; ich trage sie in `zeitgrenzen.md` nach. Abschlussmeldung: höchstens 8 Zeilen.

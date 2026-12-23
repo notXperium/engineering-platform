@@ -255,3 +255,5 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 23.12. 08:54 AP12 zusammengeführt (`23afe8d`). Alle 14 Pakete sind im Stufen-Zweig; kein Agent läuft
 - 23.12. 08:59 Verbrauch bei GitHub: 350 Läufe, 131,69 US-Dollar zu Privatpreisen, berechnet 0
 - 23.12. 09:00 Übergabe an die neue Sitzung in `docs/STATUS.md` geschrieben
+- 23.12. 09:18 Stufen-Zweig mit allen 14 Paketen geprüft (`23afe8d`): 5.086 Tests sauber, Abnahme-Test grün; `service-speed.test.ts` scheitert auf dem Rechner der Sitzung an zwei knappen Grenzen (auch allein, dreimal); der Rechner ist seit dem Neustart langsamer
+- 23.12. 09:22 L-52: Grenze für Befehle an großen Ansichten neu gefasst; die Grenzen des Dienstes werden bei GitHub geprüft; Runde 2 an AP12 beauftragt

@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 23.12.2026, 09:00 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 23.12.2026, 09:22 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -23,7 +23,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | AP9 Tabellen | Tabellen und Strukturbaum | **fertig** (22.12.) |
 | AP8 Inspector | Angaben zum gewählten Objekt | **fertig** (22.12.) |
 | AP11 Suche | Suche, Befehlspalette, Kontextmenü | **fertig** (22.12.) |
-| AP12 Abnahme | Tests der ganzen Anwendung, Messung der Zeitgrenzen, Prüfliste für dich | **fertig** (23.12.) |
+| AP12 Abnahme | Tests der ganzen Anwendung, Messung der Zeitgrenzen, Prüfliste für dich | **fertig** (23.12.); eine kleine Nachbesserung an der Prüfung der Zeitgrenzen läuft |
 
 **Skizzen:** Du hast am 21.12.2026 entschieden: Du bekommst eine Skizze nur noch, wenn etwas Neues darin steht, das du noch nicht freigegeben hast (Entscheidung Nr. 87). Für Fenster, Projektliste und Inspector gibt es nichts Neues zu entscheiden; drei Kleinigkeiten hat die Sitzung festgelegt und dir genannt.
 
@@ -39,7 +39,8 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 ## Nächster Schritt
 
-1. **ÜBERGABE AN DIE NEUE SITZUNG (23.12.2026, 09:00 UTC). Hier weitermachen.**
+1. **Noch nicht übergeben: eine kleine Runde 2 an AP12 läuft (23.12., 09:22 UTC; L-52).** Die Prüfung des Stufen-Zweigs `23afe8d` im Prüfstand: `pnpm check` sauber (85,0 s), `pnpm test` sauber (5.086 Tests; 246,8 s), `pnpm app:build`, `pnpm app:self-test` sauber, der Abnahme-Test grün (70,8 s); `pnpm test:app` 371 von 372: **gescheitert ist `service-speed.test.ts`**, die seit Runde 1 geprüften Zeitgrenzen, auch allein und bei ruhigem Rechner dreimal hintereinander: `view.setNodes` bei 1.000 Lagen 10,2 bis 10,4 ms (Grenze 10), Schreiben 93 bis 104 ms (Grenze 100), einmal 43,1 ms an der großen Ansicht mit Einzelwerten bis 50,1 (Grenze 50). Der Rechner der Sitzung ist seit seinem Neustart um 02:36 UTC rund anderthalbmal so langsam wie um 06:27 UTC (dort 6,7 ms, 65 ms, 26,1 ms); bei GitHub hielten alle Grenzen in vier Läufen. Der Prüf-Agent hatte auf den knappen Abstand hingewiesen. **Entschieden (L-52; `05-teststrategie.md`, Abschnitt 6, geändert):** (a) ein Befehl an einer Ansicht: 10 ms bis 500 gespeicherte Lagen, darüber 20 ms je 1.000 Lagen (ersetzt L-49); (b) die Grenzen der Zeilen des Dienstes lassen den Test nur in den Läufen bei GitHub scheitern, wo die drei Rechner stehen, für die die Grenzen gelten; auf jedem anderen Rechner druckt und nennt er, ohne zu scheitern. Runde 2 an den Bau-Agenten `ab90962e6c69d7053` (`ap12-auftrag.md`, „Korrektur, Runde 2“), neuer Pull Request mit `voll`; danach Eingangskontrolle, kurze Nachprüfung durch `a4a21bcc1c525899f`, voller Lauf, zusammenführen. **Erst dann gilt die Übergabe unter diesem Eintrag.** Für die Auswertung: Die Leitung hat die geprüften Grenzen am selben Tag zweimal gefasst; der Hinweis des Prüf-Agenten auf den knappen Abstand war richtig, die Leitung hat ihn zuerst nur vorgemerkt.
+   **ÜBERGABE AN DIE NEUE SITZUNG (23.12.2026, 09:00 UTC). Hier weitermachen.**
 
    **Wo die Stufe steht.** Alle 14 Arbeitspakete sind in `stufe-v0.1a` zusammengeführt (letzter Merge-Commit `23afe8d`, AP12). Kein Agent läuft, kein Pull Request ist offen, der Arbeitsordner der Leitung ist sauber und hochgeladen. Der Nutzer hat am 23.12. entschieden, dass eine neue Sitzung die Stufe zu Ende führt („Nach Paket wechseln“). Die Agenten dieser Sitzung (Kennungen in der Tabelle „Arbeitspakete“) kennt die neue Sitzung nicht; sie braucht sie nicht mehr.
 
@@ -367,6 +368,7 @@ Erledigt die Leitung in `docs/architecture/`, bevor das betroffene Arbeitspaket 
 | L-49 | 23.12. | Zeitgrenze „ein Befehl“: 10 ms; an einer Ansicht mit mehr als 1.000 gespeicherten Lagen 50 ms (`05-teststrategie.md`, Abschnitt 6) | Gemessen bei 3.398 Lagen 20,5 bis 30,9 ms, weil die ganze Zeile der Ansicht neu geprüft wird; andere Befehle rund 1 ms; der Nutzer merkt es nicht (einmal beim Loslassen). Die Grenzen waren Vorschläge, „mit den ersten Messungen bestätigt oder begründet geändert“ | mit der Meldung zu AP12 |
 | L-50 | 23.12. | Zeitgrenze „Schreiben“: 100 ms; unter Windows 200 ms; in v0.1b der Versuch, gleichzeitig zu schreiben. Die 300 ms für den Abzug gelten für den Median | Unter Windows 76 bis 138 ms je nach Rechner (Linux 42, Mac 53); geschrieben wird im Hintergrund | mit der Meldung zu AP12 |
 | L-51 | 23.12. | Der Ort des Datenverzeichnisses ist in v0.1a fest; einstellbar wird er mit v0.1b (`06-speicher.md`, Abschnitt 1) | In v0.1a legt der Nutzer keine Dateien ins Projekt; der „Ausweg“ wird erst mit den Dateien gebraucht (Abweichung Nr. 6 aus AP12) | mit der Übergabe |
+| L-52 | 23.12. | Zeitgrenze „ein Befehl an einer Ansicht“: 10 ms bis 500 gespeicherte Lagen, darüber 20 ms je 1.000 Lagen (ersetzt die Fassung aus L-49). Die Grenzen der Zeilen des Dienstes lassen den Test nur in den Läufen bei GitHub scheitern; anderswo druckt und nennt er (`05-teststrategie.md`, Abschnitt 6) | Bei genau 1.000 Lagen blieb zu wenig Abstand: 5,9 bis 6,8 ms bei GitHub, 10,2 bis 10,4 ms auf dem Rechner der Sitzung, der nach seinem Neustart anderthalbmal so langsam ist; die Grenzen gelten für die drei Rechner, auf denen gemessen wird | mit der Meldung zum Ende von AP12 |
 
 ## Fähigkeiten der Sitzung (Schritt 0)
 
