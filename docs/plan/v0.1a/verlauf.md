@@ -237,3 +237,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 23:41 Stufen-Zweig mit allen 13 Paketen geprüft (`0d17bac`: 5.050 Tests, 358 an der Anwendung): sauber. Verbrauch: 330 Läufe, 103,49 US-Dollar zu Privatpreisen, berechnet 0
 - 22.12. 23:42 AP12: erster Stand hochgeladen; Pull Request Nr. 18 mit `voll`
 - 23.12. 00:16 AP12: T6, T8 und die kleinen Reste stehen; ein Fehler aus AP10 gefunden (Beschriftung einer Linie nach „Arrange“ in einem kleinen Projekt); der Bau-Agent von AP12 behebt ihn mit Erlaubnis
+- 23.12. 01:36 AP12: Mac-Lauf rot an zwei Tests (der Abnahme-Test beim Auswählen im Graph; ein Test der Bausteine); der Bau-Agent sucht die Ursachen
