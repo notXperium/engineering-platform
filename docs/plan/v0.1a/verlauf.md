@@ -245,3 +245,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 23.12. 04:46 AP12 fertig gemeldet (`0d0e7bc`, Code `51a7a15`); der Mac ist grün (Lauf 51244709724, erster Versuch); zwei Fehler früherer Pakete behoben (AP10, AP7a); Eingangskontrolle und Prüf-Agent gestartet (04:47)
 - 23.12. 05:09 AP12: Eingangskontrolle bestanden (5.086 Tests, 370 an der Anwendung, Abnahme-Test 64,5 s); zwei Gegenproben bemerkt
 - 23.12. 05:15 AP12: Prüfbericht „bestanden mit Auflagen“ (2 kleine muss, 7 sollte); Runde 1 beauftragt; Zeitgrenzen entschieden (L-49, L-50), `05-teststrategie.md` geändert; L-51
+- 23.12. 05:27 Nutzer: „Nach Paket wechseln“ (Wechsel der Sitzung, sobald AP12 zusammengeführt ist)
