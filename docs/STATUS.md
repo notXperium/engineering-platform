@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 23.12.2026, 13:00 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 23.12.2026, 13:03 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`. Was die erste leitende Sitzung dieser Stufe Schritt für Schritt getan hat (21.12. bis 23.12., 12:12 UTC), steht in `docs/plan/v0.1a/leitung-bis-uebergabe.md`, die Kurzfassung in `docs/plan/v0.1a/verlauf.md`.
 
@@ -45,7 +45,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | --- | --- | --- |
 | 1 | Übernahme: Konzept-Dokument (Revision 473) samt den drei Schaubildern und das Repository gelesen; Stand mit GitHub verglichen; Proben K1, K2, K5, K6 | erledigt am 23.12., 12:55 UTC (Abgleich unter dieser Tabelle; Proben im Abschnitt „Fähigkeiten der Sitzung“) |
 | 2 | Den Stufen-Zweig einmal selbst prüfen, im Prüfstand `/home/user/pruefstand`: `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` | läuft seit 12:52 UTC auf `1ed456c` (ein Befehl im Hintergrund der Leitung; Dauer rund 30 Minuten) |
-| 3 | Testversion für Mac und Windows (`docs/testversionen.md`): den Stand des Stufen-Zweigs in den Zweig `testversion` hochladen (`tools/dev/git-remote.sh push origin stufe-v0.1a:testversion`); der Bau (`test-build.yml`) legt den Entwurf an; den Mac-Auftrag neu starten, wenn er ohne Rechner abgebrochen wird | offen |
+| 3 | Testversion für Mac und Windows (`docs/testversionen.md`): den Stand des Stufen-Zweigs in den Zweig `testversion` hochladen (`tools/dev/git-remote.sh push origin stufe-v0.1a:testversion`); der Bau (`test-build.yml`) legt den Entwurf an; den Mac-Auftrag neu starten, wenn er ohne Rechner abgebrochen wird | läuft: Stand `ee91dc6` (derselbe Code wie `e6af9a4`, danach nur Dokumente) am 23.12. um 13:02 UTC in den Zweig `testversion` hochgeladen; ein Befehl im Hintergrund der Leitung wartet auf den Bau und startet den ganzen Lauf neu, wenn der Mac-Auftrag keinen Rechner bekommt (ein Neustart nur der gescheiterten Aufträge reicht hier nicht: der gescheiterte Versuch räumt seinen Entwurf weg). Dem Nutzer wird die Testversion erst gegeben, wenn Schritt 2 bestanden und die Auswertung vorgelegt ist |
 | 4 | Messwerte abschließen (`docs/plan/v0.1a/messwerte.md`: Summen und die Zeile für das Ende der Stufe) und `docs/plan/v0.1a/auswertung.md` schreiben (`docs/arbeitsweise/README.md`, 14.2 und 14.3; Form in `vorlagen.md`, 4.4). Stoff: `apNN-leitung.md` („Für die Auswertung“), `verlauf.md`, `leitung-bis-uebergabe.md`, die Entscheidungen unten. Die Probe mit dem Manager-Agenten fand nicht statt (Ausweichweg, L-4, L-31) | offen |
 | 5 | Die Auswertung von einem Agenten ohne Vorwissen (`reviewer`) gegen `messwerte.md` und den Verlauf bei GitHub nachrechnen lassen; Abweichungen berichtigen und am Ende der Auswertung vermerken | offen |
 | 6 | Dem Nutzer die Auswertung in einer eigenen Nachricht vorlegen; seine Entscheidung in die Tabelle „Entscheidungen“ des Konzept-Dokuments und in `docs/arbeitsweise/README.md`, 14.7 | offen |

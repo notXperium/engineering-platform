@@ -273,3 +273,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 23.12. 12:50 Stand mit GitHub verglichen: keine Abweichung (Stufen-Zweig `1ed456c`, kein Pull Request offen, Lauf 51314707955 grün, 356 Läufe, 137,20 US-Dollar zu Privatpreisen, berechnet 0). Proben K1, K2, K5, K6 bestanden
 - 23.12. 12:52 Prüfung des Stufen-Zweigs `1ed456c` im neu angelegten Prüfstand gestartet
 - 23.12. 13:00 `docs/STATUS.md` neu gefasst: der ausführliche Ablauf der ersten Sitzung steht jetzt in `leitung-bis-uebergabe.md` (L-54)
+- 23.12. 13:02 Stand `ee91dc6` in den Zweig `testversion` hochgeladen: Bau der Testversion für Mac und Windows gestartet
