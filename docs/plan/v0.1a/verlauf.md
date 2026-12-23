@@ -234,3 +234,14 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 22.12. 23:08 AP7b auf dem Stand mit AP11: Eingangskontrolle bestanden (5.050 Tests, 358 an der Anwendung); wartet auf den Mac
 - 22.12. 23:21 AP7b: der Mac ist grün (Lauf 51187190956, zweiter Versuch); Runden 2 und 3 zusammengeführt (`0d17bac`). Alle 13 Pakete vor der Abnahme sind im Stufen-Zweig; kein Agent läuft
 - 22.12. 23:23 AP12 startet (ein Bau-Agent, allein); Wechsel der Sitzung für den Punkt nach AP12 vorgeschlagen
+- 22.12. 23:41 Stufen-Zweig mit allen 13 Paketen geprüft (`0d17bac`: 5.050 Tests, 358 an der Anwendung): sauber. Verbrauch: 330 Läufe, 103,49 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 23:42 AP12: erster Stand hochgeladen; Pull Request Nr. 18 mit `voll`
+- 23.12. 00:16 AP12: T6, T8 und die kleinen Reste stehen; ein Fehler aus AP10 gefunden (Beschriftung einer Linie nach „Arrange“ in einem kleinen Projekt); der Bau-Agent von AP12 behebt ihn mit Erlaubnis
+- 23.12. 01:36 AP12: Mac-Lauf rot an zwei Tests (der Abnahme-Test beim Auswählen im Graph; ein Test der Bausteine); der Bau-Agent sucht die Ursachen
+- 23.12. 02:36 Rechner der Sitzung neu gestartet (zweites Mal); nichts verloren, der Bau-Agent von AP12 läuft weiter; der wartende Befehl für den Mac neu gestartet (02:37)
+- 23.12. 02:47 AP12: zweiter Mac-Lauf: der Abnahme-Test scheitert fest an derselben Stelle (nach `Esc` und Leertaste ist nichts ausgewählt); zwei Erklärungen an den Bau-Agenten
+- 23.12. 03:24 AP12: dritter Mac-Lauf zeigt die Ursache: ein Dialog, der sich schließt, hält Tasten auf (Animation am Mac; Linux und Windows mit reduzierter Bewegung); der Bau-Agent bestätigt und behebt mit Erlaubnis in `components/dialog.tsx`
+- 23.12. 03:26 AP12: Ursache bestätigt und auf Linux nachgestellt: ein ganz erschienener Dialog blendet aus und hält so lange Tasten auf (alle Systeme); zweiter Fund: der Fokus kommt zu spät zurück; beides wird in `components/dialog.tsx` behoben
+- 23.12. 04:46 AP12 fertig gemeldet (`0d0e7bc`, Code `51a7a15`); der Mac ist grün (Lauf 51244709724, erster Versuch); zwei Fehler früherer Pakete behoben (AP10, AP7a); Eingangskontrolle und Prüf-Agent gestartet (04:47)
+- 23.12. 05:09 AP12: Eingangskontrolle bestanden (5.086 Tests, 370 an der Anwendung, Abnahme-Test 64,5 s); zwei Gegenproben bemerkt
+- 23.12. 05:15 AP12: Prüfbericht „bestanden mit Auflagen“ (2 kleine muss, 7 sollte); Runde 1 beauftragt; Zeitgrenzen entschieden (L-49, L-50), `05-teststrategie.md` geändert; L-51

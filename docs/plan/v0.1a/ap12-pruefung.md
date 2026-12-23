@@ -1,0 +1,133 @@
+# Prüfung AP12 Abnahme der Stufe (Teil des Bau-Agenten)
+
+Abgelegt von der leitenden Sitzung am 23.12.2026, im Wortlaut des Prüf-Agenten (Kennung `a4a21bcc1c525899f`). Entscheidung der Leitung: Runde 1 mit M1, M2, S1 bis S4 (`ap12-auftrag.md`, „Korrektur, Runde 1“); die zwei Zeitgrenzen sind entschieden (L-49, L-50; `05-teststrategie.md`, Abschnitt 6); S5 geht nach v0.1b; S6 und S7 erledigt die Leitung (Dokumente, `docs/STATUS.md`).
+
+| | |
+| --- | --- |
+| Geprüfter Commit | `0d0e7bc` im Zweig `ap/v0.1a/12-abnahme` (Code zuletzt `51a7a15`) |
+| Verglichen mit | `stufe-v0.1a` bei `c56bf15` |
+| Modell | Fable 5.2 (`claude-fable-5-2`); Denkstufe von mir nicht nachprüfbar |
+| Arbeitsverzeichnis | `/home/user/engineering-platform/.claude/worktrees/agent-a4a21bcc1c525899f` (am Ende sauber auf `0d0e7bc`, Anwendung neu gebaut) |
+| Eigene Protokolle | `/tmp/claude-0/s/369326977726/scratchpad/pruef-ap12/` |
+
+Pfade in den Tabellen gelten ab dem Arbeitsverzeichnis.
+
+## 1. Urteil
+
+**Bestanden mit Auflagen.** Der Abnahme-Test baut das Beispielprojekt wirklich nur über das Fenster, vergleicht streng von der Platte, und alle meine Gegenproben an T8, T6, dem Vergleich und den zwei behobenen Fehlern wurden bemerkt. Zwei kleine Lücken halte ich für „muss“: T8 legt keine Sortierung an, und ein Fehler beim Zeichnen einer Komponente lässt keinen Test scheitern.
+
+## 2. Abnahmepunkte
+
+| Nr. | Urteil | Test, der es belegt | Bemerkung |
+| --- | --- | --- | --- |
+| 1 | erfüllt | `apps/desktop/e2e/acceptance.test.ts` | Hier auf Linux selbst gefahren: grün, 78 s. Mac und Windows nur aus den Protokollen des Laufs 51244709724 gelesen: 59,6 / 74,2 / 64,0 s, stimmt mit dem Bericht. Einschränkung: Befund M1 |
+| 2 | erfüllt | `docs/plan/v0.1a/zeitgrenzen.md` | Alle Werte der Zeilen 1 bis 5 und 7 bis 10 und der Vergleichstabelle gegen die Protokolle der drei Aufträge nachgerechnet: keine Abweichung. „Dem Nutzer gemeldet“ ist Schritt der Leitung |
+| 4 | Liste geliefert | Bericht, Abschnitt 6 | Stichprobe Nr. 1, 2, 6, 9, 11 stimmt; Ergänzungen in S6 |
+| Z5 | erfüllt | T8 wie oben; T6 `packages/host/src/acceptance.test.ts` | Die Meldung nennt Schritt und Abweichung (Abschnitt 3) |
+| Z6 | erfüllt | `packages/testing/src/compare-projects.test.ts`, 15 Gegenproben | Dazu vier eigene an T8 und zwei am Vergleich |
+| Z7 | erfüllt | `zeitgrenzen.md` | Jede der zehn Zeilen hat je System einen Wert aus Lauf 51209776616 |
+| Z8 | erfüllt, kleine Auflagen | `docs/plan/v0.1a/pruefliste.md` | 46 Schritte (A2 bis M5, ohne K, N, H3, D10, C11) an der gebauten Anwendung durchgegangen: alle Wörter und Folgen stimmen. Kleinigkeiten in S4 |
+| Umfang 3 | teilweise | `apps/desktop/e2e/window-errors.test.ts` | Nicht gefangene Fehler und die Inhaltsrichtlinie: ja, für echte Anwendung und Schaufenster. Fehler beim Zeichnen: nein (M2) |
+| Umfang 7 | erfüllt | Bericht 4.4 | (b): 253 Stellen in 13 Dateien nachgezählt; nach Angleichen von `expect.poll` und Startaufruf bleiben nur Importe und Kommas als Unterschied. Kein Test entfernt, keine Erwartung geändert. (f) offen wie berichtet (S5) |
+
+Geschützte Dateien: der genannte `git diff` ist leer. Keine neue Abhängigkeit, keine Konfiguration geändert, keine Grenze in Code oder Dokument geändert (`graph-speed.test.ts`, `table-speed.test.ts` unberührt). Bestehende Tests außerhalb `e2e`: nur Ergänzungen.
+
+## 3. Gegenproben
+
+| Abnahmepunkt | Was ich verändert habe | Ergebnis |
+| --- | --- | --- |
+| Z5, Z6 (T8) | Im Test eine Verknüpfung „Realized by“ weggelassen | scheitert in „everything is there“: „realizes from element EL-003 to function FN-001: is missing“ |
+| Z5, Z6 (T8) | Titel einer Funktion anders getippt | scheitert ebenda: „function FN-001: title is "… x" instead of …“ |
+| Z5, Z6 (T8) | Stückzahl von EL-012 als 3 getippt | scheitert ebenda: „element EL-012: props.quantity is 3 instead of 2“ |
+| 1 (T8, Lagen) | Nach der Aufnahme einen Kasten verschoben, Dateivergleich entfernt | scheitert in „nothing has changed“: Lage auf dem Bildschirm und gespeichertes x (312 statt 400) |
+| 1 (T8, Dialog) | `dialog.tsx` vom alten Stand, Anwendung neu gebaut | T8 scheitert auf Linux in „elements in the graph, with the keys“, wie am Mac |
+| Dialog | `dialog.tsx` vom alten Stand | `closing-dialog.test.ts` 3 von 3 rot; `overlays.test.tsx` 5 rot, wie berichtet |
+| Beschriftung | `labels.ts` vom alten Stand | `labels.test.ts` 2 rot; `arranged-label.test.ts` 2 von 2 rot, mit 186, 191, 198, 28 und 627 bis 1.374 Bildpunkten wie im Bericht |
+| Umfang 3 | Verstoß gegen die Inhaltsrichtlinie in `app-window.tsx`, neu gebaut | `table-restart.test.ts` (echte Anwendung) und `field-keys.test.ts` (Schaufenster) scheitern mit „Blocked by the content policy“ |
+| Umfang 3 | `throw` beim Zeichnen in `start-page.tsx`, neu gebaut | **kein Test scheitert** (M2) |
+| Z6 (Vergleich) | Status ausgelassen; Angaben der Verknüpfungen ausgelassen | „tells a status“ und „tells what a link says about its end“ scheitern |
+| Z5 (T6) | `view.setNodes` nicht gesendet; Varianten nicht geschrieben | T6 scheitert mit 25 und mit 3 Unterschieden |
+| Rest (d) | `end-of-work.ts` fragt auch während des Schreibens | beide neuen Tests scheitern |
+| Rest (f) | In `use-editing.ts` den Teil „in derselben Zeile“ gestrichen | kein Test scheitert, alle 185 grün (bekannt, S5) |
+
+## 4. Befunde
+
+**M1, muss (klein): T8 legt keine Sortierung an.**
+`/home/user/engineering-platform/.claude/worktrees/agent-a4a21bcc1c525899f/apps/desktop/e2e/acceptance.test.ts`, Zeilen 488 bis 533. Die Funktion `tableView` klickt auf keinen Spaltenkopf. Das erwartete `sort: [{ field: 'key', dir: 'asc' }]` (Zeile 531) ist die Voreinstellung jeder Tabelle (`packages/ui/src/table/object-table.tsx`, Zeilen 37 und 79). `05-teststrategie.md`, Abschnitt 5, und der Auftrag, Umfang 1, verlangen „Sortierung angelegt und verglichen“. Der Bericht (4.2) sagt, der Test lege sie „mit einer Sortierung an“; das stimmt so nicht. Behebung: einmal auf „Priority“ klicken und `[{ field: 'props.priority', dir: 'asc' }]` erwarten; `look()` liest `aria-sort` schon. Das Risiko für die Anwendung ist klein, weil `table-restart.test.ts` das Sortieren über den Neustart prüft.
+
+**M2, muss nach der Regel für grüne Gegenproben: Ein Fehler beim Zeichnen fällt keinem Test auf.**
+`/home/user/engineering-platform/.claude/worktrees/agent-a4a21bcc1c525899f/apps/desktop/e2e/launch.ts`, Zeilen 37 bis 64, hört nur auf `pageerror` und auf Konsolenzeilen mit „Content Security Policy“. Wirft eine Komponente beim Zeichnen, fängt das die `ErrorBoundary` (`packages/ui/src/window/unexpected-error.tsx`, Zeilen 53 bis 66). Der Nutzer sieht dann denselben Dialog „Something went wrong“ wie bei einem nicht gefangenen Fehler, aber es gibt kein `pageerror`. Beleg: mit `throw` in `StartPage` zeigt das Fenster den Dialog, die Startseite ist leer, `takeMistakes()` gibt `[]`, und `window-errors.test.ts` besteht mit 2 von 2. Nach dem Wortlaut des Auftrags („nicht gefangener Fehler“) ist Umfang 3 erfüllt; die Leitung entscheidet, ob das ein „muss“ bleibt. Behebung: in `launch.ts` nach jedem Test auch prüfen, ob dieser Dialog erschienen ist, oder die Fehlerzeile von React mitnehmen; dazu ein dritter Fall in `window-errors.test.ts`.
+
+**S1, sollte: Die Zeilen 1 bis 5 der Zeitgrenzen prüft kein Test.**
+`apps/desktop/e2e/service-speed.test.ts`, Zeilen 118 f. und 221 f., druckt nur. Frühere Pakete verweisen auf AP12 („the limits are checked in AP12“: `packages/store/src/measure.test.ts`, Zeile 4; `packages/testing/src/measure-core.ts`, Zeile 2). `zeitgrenzen.md` sagt das offen. Sobald die Leitung über die zwei Grenzen entschieden hat, sollte der Test den Median gegen die Grenze halten; sonst fällt eine Verschlechterung nicht auf.
+
+**S2, sollte: Zahlen ohne Rohdaten im Zweig.**
+- `zeitgrenzen.md`, Zeile 63: 1,3 / 2,7 / 7,1 / 12,3 ms im Kern.
+- `zeitgrenzen.md`, Zeile 65: „rund 7“ unter Windows ist gerechnet, nicht gemessen.
+- `ap12-bericht.md`, Zeilen 125 bis 131: Bildzeiten vorher und nachher.
+- `ap12-bericht.md`, Zeilen 141, 142, 150: „5 bis 19 ms“, „6 von 6“, „0 von 4“, „224 ms“, „16 von 20“.
+- `ap12-bericht.md`, Zeile 78: 97 bis 99 s unter Last.
+
+Die Abstände der Beschriftung (Zeilen 110 bis 119) habe ich dagegen selbst nachgestellt.
+
+**S3, sollte: Zeile 4 der Zeitgrenzen, erster Wert unter Windows.**
+Auftrag 158173237687, Protokollzeile 2097: der erste von neun Werten ist 424 ms, die Grenze 300. Beim Öffnen eines Projekts bekommt der Nutzer genau diesen ersten Wert. Im späteren Lauf waren es 116 als erster und 210 als größter Wert. Das Dokument schreibt „Median gehalten“ und nennt es im Hinweis 1; im Ergebnis-Satz („acht halten“) fehlt der Vorbehalt.
+
+**S4, sollte: Prüfliste, Kleinigkeiten.**
+- C11 nennt „EL-002 Mainboard“. Nach C9 („Arrange“) steht im Kopf des Rahmens „EL-002 Main…“ (Bild `/tmp/claude-0/s/369326977726/scratchpad/pruef-ap12/liste/11-C9.png`).
+- J1 und J3 erwähnen die Wahl „Delete the child elements too“ / „Keep the child elements“ nicht, die im Dialog steht.
+- Kein Schritt legt eine Funktion an („Functions“ ist ein Typ der Stufe).
+- Teil G heißt „Suchen und Befehle“, führt aber keinen Befehl aus der Palette aus; das kommt erst in P8 und P11.
+- Tasten für Mac und Windows stimmen mit `docs/design.md`, 14.4. Alle Punkte aus `docs/STATUS.md`, „Was offen bleibt“, mit dem Vermerk „Prüfliste“ stehen in Teil P.
+
+**S5, sollte: Rest (f).**
+`packages/ui/src/inspector/use-editing.ts`, Zeilen 84 f.: Der Teil `row.current?.contains(activeElement) === false` ist durch keinen Test belegt, wie der Bericht sagt. Ob er toter Code ist, zeigen die Tests nicht. In v0.1b streichen oder mit einem Fall belegen.
+
+**S6, sollte: Liste der Abweichungen ergänzen.**
+1. `05-teststrategie.md`, Abschnitt 2, T10 „Messwerte gegen feste Grenzen“: Für die Zeilen 1 bis 5 gibt es nur gedruckte Werte (S1).
+2. Nr. 2 genauer fassen: Es gibt keinen nachgeführten Index, aber einen Zwischenspeicher je Objekt (`packages/core/src/model/search.ts`, Zeile 31).
+3. Abschnitt 6, „150 sichtbare Kästen“: Gemessen sind 141 (Protokoll: `150 of 5,000 … "boxes":141`; Test aus AP10).
+4. Abschnitt 5, Schritt 4: T8 vergleicht nach dem Neustart, was auf der Platte steht. Im Fenster selbst prüft er danach nur die Tabelle der Anforderungen und drei Kästen (`acceptance.test.ts`, Zeilen 536 bis 567). Das Laden im Dienst belegt T6.
+
+**S7, sollte: offene Punkte aus dem Bericht in `docs/STATUS.md` aufnehmen.**
+Die Punkte aus 5.2 und 5.3 stehen bisher nur im Bericht. Die zwei Zeilen „AP12 sammelt“ aus STATUS (Tooltip per Tastatur; Name eines Knotenpunkts) nennt der Bericht nicht; sie standen auch nicht im Auftrag.
+
+## 5. Einschätzungen, nach denen die Leitung gefragt hat
+
+**Beschriftung (`labels.ts`).**
+- Die Ursache stimmt: Die alte Abfrage lief nach einer Änderung noch einmal mit dem alten Verlauf, und diese Antwort blieb je Linie gespeichert.
+- Die Behebung ist eng (13 Zeilen); `placeLabel` und damit die Regeln aus L-39 sind unverändert.
+- Der Speicher wächst nicht: `createLabels` entsteht mit jedem neuen Verlauf neu (`editor.ts`, Zeilen 325 bis 328), ein Stand hält höchstens zwei Einträge je Linie, und der Vorgänger wird nur als eine Karte weitergegeben. Das habe ich gelesen, nicht gemessen.
+
+**Dialog (`dialog.tsx`).**
+- Ich habe alle zehn Stellen angesehen (`graph-header.tsx`, `projects/dialogs.tsx` sechsmal, `unexpected-error.tsx`, `delete-selection.tsx`, `view-bar.tsx`). Die Änderung ist für jede richtig.
+- „Close without saving?“ ist unberührt: Ob gefragt wird, liest `projects.ts`, Zeile 229, aus dem eigenen Zustand, nicht aus `openDialogs`.
+- Solange ein Dialog offen ist, zählt er; der Test mit zwei Dialogen belegt es.
+- Ich habe keinen Fall gefunden, in dem der Fokus jetzt verloren geht, wo er vorher zurückkam. Ist das Ziel verschwunden oder war es `body`, fällt er wie bisher nach dem Ausblenden auf `body`.
+- Der Wechsel von einem Projekt-Dialog zum nächsten ist besser als vorher: Früher konnte der alte Dialog dem neuen den Fokus nachträglich wegnehmen.
+- Die zwei offenen Punkte stimmen. Radix vergleicht wirklich mit `includes`, und die Bewegungen heißen `appear` und `disappear` (`packages/ui/src/styles/base.css`, Zeilen 59 und 64). Beides wiegt leicht: Ein `Esc` in 220 ms geht verloren; sehr schnell geschlossene Flächen blenden nicht aus. Es jetzt nicht zu ändern, halte ich für richtig, weil es sichtbar wäre.
+- Nicht geprüft: Während des Ausblendens bleibt der Rest des Fensters für Vorleseprogramme noch verborgen, obwohl der Fokus schon dort steht.
+
+**Zeitgrenzen, meine Empfehlung.**
+- Befehl an großer Ansicht: Vorschlag annehmen (10 ms bis 1.000 gespeicherte Lagen, darüber 50). Der größte gemessene Wert ist 35,0. Vorher sollte `service-speed.test.ts` einmal bei 1.000 Lagen messen, weil die „rund 7“ nur gerechnet sind. Die Werte sind je der erste Befehl nach frischem Öffnen, also eher zu hoch. Die Ursache im Kern habe ich nicht am Code nachgelesen.
+- Schreiben unter Windows: 200 annehmen und in v0.1b das gleichzeitige Schreiben versuchen. Die Werte schwanken je zugeteiltem Rechner (113 und 134 gegen 76 und 88); eine geprüfte Grenze von 100 würde Läufe zufällig rot machen.
+
+**„Beobachtet, nicht behoben“ (5.3).**
+- Punkt 1 wiegt am schwersten: Nach der Leertaste im Graph können „Delete“ und „Link to“ ein Objekt treffen, das der Nutzer nicht sieht. Die Prüfliste wählt überall mit der Maus, dort tritt es nicht auf. Empfehlung: in STATUS aufnehmen und früh in v0.1b beheben.
+- Punkt 2 ist gering.
+- Für die Abnahme durch den Nutzer ist keiner von beiden ein Hindernis.
+
+**Diagnose in der Meldung (`describeWindow`).**
+Sie schreibt Kürzel, Namen von Klassen und Tasten außerhalb von Feldern, keine Pfade und nichts Getipptes aus Feldern. Die Unterschiede in der Meldung nennen Titel aus dem Beispielprojekt, das öffentlich ist.
+
+**Ehrlichkeit von T8.**
+Keine festen Pausen. Kein Aufruf des Dienstes, kein Schreiben in Dateien. Beendet wird über `app.quit()` im Hauptprozess. Kästen bekommen den Fokus über `focus()` statt über `Tab`; das ist eine kleine Abkürzung, kein Zugang zum Modell. Das Warten auf den ganz erschienenen Dialog ist nötig, weil ein früher geschlossener Dialog sofort verschwindet und der Fehler dann vom Tempo des Rechners abhing.
+
+## 6. Was ich nicht geprüft habe, und warum
+
+- **`pnpm check`, `pnpm test` und `pnpm test:app` als Ganzes:** auf Anweisung der Leitung nicht wiederholt. Gefahren habe ich einzeln: T8 (mehrfach), `closing-dialog`, `arranged-label`, `window-errors`, `table-restart`, `field-keys`, T6, `compare-projects.test.ts`, `end-of-work.test.ts`, `boundaries.test.ts`, `object-table.test.tsx`, `labels.test.ts`, `overlays.test.tsx` und den Ordner `inspector`. Die Importgrenzen habe ich nur an den Importzeilen der neuen Dateien gelesen.
+- **Mac und Windows:** nur aus den Protokollen der Läufe 51209776616 und 51244709724. Die Zahlen der Tests dort stimmen mit dem Bericht (5.086/370, 5.080/376, 5.080/370). Den Lauf 51249965902 auf `0d0e7bc` habe ich nicht angesehen.
+- **Prüfliste:** K (Farbschema über das Menü), N (Diagnosedatei), H3, D10, C11, Teil O und Teil P nicht durchgegangen. Die Aussage in P2 („Link to“, „Part of“, „None“) ist nicht nachgeprüft. Die Zeitangabe ist nicht prüfbar.
+- **Abweichungen Nr. 3, 4, 5, 7, 8, 10, 12** und ein eigener vollständiger Abgleich von `docs/architecture/` mit dem Code.
+- **Bildzeiten vorher und nachher** (Bericht 5.1) nicht nachgemessen; der Rechner war wegen der Eingangskontrolle nicht ruhig (Last zeitweise 3 bis 4).
+- **Eine eigene Beobachtung, nicht weiter verfolgt:** Tippt ein Skript sofort nach dem Menüpunkt „New interface“, geht der erste Buchstabe verloren (aus „I2S audio“ wurde „2S audio“, Bild `/tmp/claude-0/s/369326977726/scratchpad/pruef-ap12/liste/` vom ersten Durchgang überschrieben, im Protokoll `liste.log` nicht mehr enthalten). Ein Mensch ist dafür zu langsam; es ist dieselbe Art Lücke wie in 5.2.

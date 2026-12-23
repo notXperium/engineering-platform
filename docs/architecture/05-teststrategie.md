@@ -117,13 +117,13 @@ Derselbe Ablauf läuft ein zweites Mal ohne Fenster über das Protokoll (T6). Sc
 
 ## 6. Zeitgrenzen (T10)
 
-Vorschläge, gemessen am großen Projekt. Die Werte werden mit den ersten Messungen in v0.1a bestätigt oder begründet geändert.
+Gemessen am großen Projekt. Die Werte waren Vorschläge der Architektur-Sitzung; mit den Messungen von AP12 am 23.12.2026 auf Linux, Mac und Windows (`docs/plan/v0.1a/zeitgrenzen.md`) sind acht bestätigt und zwei begründet geändert (unter der Tabelle). Jede Grenze gilt für den Median mehrerer Messungen ohne Nebenlast, wo nichts anderes dabeisteht.
 
 | Messung | Grenze |
 | --- | --- |
 | Projekt mit 5.000 Objekten und 15.000 Verknüpfungen laden, bis das Modell bereitsteht | 1 s |
-| Einen Befehl ausführen, einschließlich Prüfung des Ergebnisses | 10 ms |
-| Betroffene Dateien nach einem Befehl schreiben | 100 ms |
+| Einen Befehl ausführen, einschließlich Prüfung des Ergebnisses | 10 ms; an einer Ansicht mit mehr als 1.000 gespeicherten Lagen 50 ms |
+| Betroffene Dateien nach einem Befehl schreiben | 100 ms; unter Windows 200 ms |
 | Abzug des ganzen Modells an die Oberfläche übertragen | 300 ms |
 | Suche über alle Objekte | 50 ms |
 | Blättern durch eine Tabelle mit 5.000 Zeilen | Median höchstens 20 ms je Bild, 95 % der Bilder unter 50 ms |
@@ -131,6 +131,13 @@ Vorschläge, gemessen am großen Projekt. Die Werte werden mit den ersten Messun
 | Systemgraph mit 150 sichtbaren Kästen, auch wenn das Projekt 5.000 Elemente hat und der Rest zugeklappt ist | Median höchstens 20 ms je Bild |
 | Systemgraph, erste Darstellung bei 500 sichtbaren Kästen | 1,5 s |
 | Automatische Anordnung von 500 sichtbaren Kästen, im Arbeiter | 2 s; das Fenster bleibt dabei bedienbar |
+
+**Geändert mit den Messungen von AP12** (Entscheidungen der leitenden Sitzung vom 23.12.2026, L-49 und L-50):
+
+- **Ein Befehl an einer sehr großen Ansicht.** Alle Lagen einer Graph-Ansicht stehen in einer Zeile; ein Befehl an dieser Ansicht bringt die ganze Zeile neu in die Schreibweise, prüft und vergleicht sie, die Zeit wächst mit der Zahl der Lagen. Gemessen bei 3.398 gespeicherten Lagen: 20,5 ms (Linux), 23,7 ms (Mac), 30,9 ms (Windows); andere Befehle im selben Projekt rund 1 ms. Die Grenze von 10 ms gilt deshalb bis 1.000 gespeicherte Lagen in der Ansicht, darüber 50 ms. Der Nutzer merkt davon nichts: Der Befehl läuft einmal beim Loslassen eines Kastens, nicht während des Ziehens. Nachbessern hieße, eine Zeile nur in ihren geänderten Teilen zu prüfen; das greift in den Kern ein und ist vorgemerkt für den Fall, dass ein echtes Projekt so groß wird.
+- **Schreiben unter Windows.** Das Schreiben ist gegen Stromausfall gesichert (`06-speicher.md`, Abschnitt 4); jeder dieser Schritte dauert unter Windows länger, und die Werte schwanken je Rechner (gemessen 76 bis 138 ms; Linux 42, Mac 53). Unter Windows gilt deshalb 200 ms. Geschrieben wird im Hintergrund; die Bedienung wartet nicht darauf. Für v0.1b vorgemerkt: die neuen Dateien eines Schreibvorgangs gleichzeitig statt nacheinander auf die Platte zwingen, ohne einen der Schritte wegzulassen.
+- **Abzug an die Oberfläche.** Die 300 ms gelten für den Median. Der erste Abzug nach dem Start kann länger dauern (einmal 424 ms unter Windows); er wird mitgemessen und ausgegeben.
+- **150 sichtbare Kästen:** Das Messprojekt zeigt 141 Kästen; die Grenze gilt dafür.
 
 **Ausnahme für beschädigte Projekte** (festgelegt am 22.12.2026 nach AP6b): Die Grenze von 10 ms je Befehl gilt für Projekte ohne beiseitegelegte Zeilen. Hat ein Projekt beiseitegelegte Zeilen, liest der Dienst nach jedem Befehl zurück (`01-datenschema.md`, Abschnitt 3); im großen Projekt dauert ein Befehl dann 240 bis 650 ms (gemessen in AP6b). Das wird für v0.1a hingenommen, weil es nur große, schon beschädigte Projekte trifft. Eine Abkürzung über die berührten Kennungen hat die Prüfung als nicht sicher gezeigt; eine sichere Lösung braucht eine Funktion im Kern und ist für später vorgemerkt.
 
