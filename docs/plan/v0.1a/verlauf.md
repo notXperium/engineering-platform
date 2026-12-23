@@ -272,7 +272,8 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 23.12. 12:44 Zweite leitende Sitzung beginnt (Wechsel der Sitzung wie vom Nutzer entschieden). Konzept-Dokument (Revision 473) mit den drei Schaubildern und das Repository gelesen
 - 23.12. 12:50 Stand mit GitHub verglichen: keine Abweichung (Stufen-Zweig `1ed456c`, kein Pull Request offen, Lauf 51314707955 grün, 356 Läufe, 137,20 US-Dollar zu Privatpreisen, berechnet 0). Proben K1, K2, K5, K6 bestanden
 - 23.12. 12:52 Prüfung des Stufen-Zweigs `1ed456c` im neu angelegten Prüfstand gestartet
-- 23.12. 13:00 `docs/STATUS.md` neu gefasst: der ausführliche Ablauf der ersten Sitzung steht jetzt in `leitung-bis-uebergabe.md` (L-54)
-- 23.12. 13:02 Stand `ee91dc6` in den Zweig `testversion` hochgeladen: Bau der Testversion für Mac und Windows gestartet
-- 23.12. 13:20 Messwerte abgeschlossen (Summen, „Später gefunden“); `auswertung.md` geschrieben
-- 23.12. 13:21 Gegenprüfung der Auswertung gestartet (Prüf-Agent ohne Vorwissen)
+- 23.12. 12:54 `docs/STATUS.md` neu gefasst: der ausführliche Ablauf der ersten Sitzung steht jetzt in `leitung-bis-uebergabe.md` (L-54)
+- 23.12. 12:55 Stand `ee91dc6` in den Zweig `testversion` hochgeladen: Bau der Testversion für Mac und Windows gestartet (Lauf 51337409415)
+- 23.12. 13:02 Messwerte abgeschlossen (Summen, „Später gefunden“); `auswertung.md` geschrieben
+- 23.12. 13:02 Testversion gebaut: Entwurf „Test version 4“ mit den Dateien für Mac (Apple-Chip) und Windows, Lauf im ersten Versuch grün
+- 23.12. 13:05 Gegenprüfung der Auswertung gestartet (Prüf-Agent ohne Vorwissen)
