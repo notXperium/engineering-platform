@@ -278,3 +278,6 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 23.12. 13:02 Testversion gebaut: Entwurf „Test version 4“ mit den Dateien für Mac (Apple-Chip) und Windows, Lauf im ersten Versuch grün
 - 23.12. 13:05 Gegenprüfung der Auswertung gestartet (Prüf-Agent ohne Vorwissen)
 - 23.12. 13:14 Stufen-Zweig `1ed456c` im Prüfstand der zweiten Sitzung geprüft: `pnpm check`, 5.086 Tests, Bau, Selbsttest, 378 Tests an der Anwendung, alles sauber im ersten Versuch
+- 23.12. 13:17 Gegenprüfung der Auswertung fertig: „stimmt mit Berichtigungen“ (alle Summen stimmen; gescheiterte Testläufe je Besetzung zu niedrig gezählt; der Maßstab ergibt einen Bau-Agenten; ein Eintrag in `messwerte.md` falsch); Bericht in `auswertung-pruefung.md`
+- 23.12. 13:19 Gespräch der zweiten leitenden Sitzung zum ersten Mal zusammengefasst; Stand danach eingeblendet, `docs/STATUS.md` ganz gelesen
+- 23.12. 13:27 Auswertung nach der Gegenprüfung neu gefasst, `messwerte.md` berichtigt; Empfehlung geändert (einer, dazu eine Probe mit zweien)
