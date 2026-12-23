@@ -68,3 +68,58 @@ Ich habe nichts geändert, nichts hochgeladen und keinen Lauf gestartet.
 ## Was die Leitung daraus gemacht hat (23.12.2026)
 
 Die Leitung hat drei Befunde selbst nachgesehen, bevor sie berichtigte: die acht Versuche des Mac-Auftrags im Lauf 51151489967 bei GitHub (fünf ohne Rechner, einer rot, zwei an der Zeitgrenze von 20 Minuten: stimmt), die Einträge vom 22.12., 16:19 und 16:20 UTC (stimmen) und die Kopfzahlen gegen ihre Aufschlüsselung (41 und 156: stimmt). Alle Abweichungen aus Abschnitt 2 und alle sieben Punkte aus Abschnitt 3 sind in `auswertung.md` und `messwerte.md` eingearbeitet. Dabei hat sich die Empfehlung geändert: Der Maßstab ergibt einen Bau-Agenten; das steht jetzt so da, und die Möglichkeit mit zweien ist als Abweichung vom Maßstab gekennzeichnet.
+
+---
+
+# Nachprüfung der berichtigten Auswertung v0.1a (Stand `896082e`)
+
+Bericht desselben Prüf-Agenten (`a547398018f66b048`, fortgesetzt; 23.12.2026, 13:27 bis 13:31 UTC; Zählerstand danach 267.633 Tokens, 5 Werkzeugaufrufe, 2,7 Minuten), von der leitenden Sitzung im Wortlaut abgelegt. Sein Auftrag: nur die geänderten Aussagen und die neue Empfehlung prüfen.
+
+**Urteil: stimmt mit Berichtigungen.** Alle Abweichungen und Punkte aus meinem ersten Bericht sind eingearbeitet; falsch ist noch die neue Spalte „Dauer, grob“, und in Abschnitt 3 stehen zwei Stellen zu günstig.
+
+Abkürzungen: A = `/home/user/engineering-platform/docs/plan/v0.1a/auswertung.md`, M = `messwerte.md`, L = `leitung-bis-uebergabe.md`, V = `verlauf.md` (alle im selben Ordner), R = `/home/user/engineering-platform/docs/arbeitsweise/README.md`.
+
+## Noch falsch oder zu günstig
+
+1. **A Z. 13–15, Spalte „Dauer, grob“, und M, Absatz „Wie lange welche Besetzung lief“.**
+   - Dort steht: einer rund 16 h, zwei rund 17 h („den Rest“), drei rund 5 bis 6 h.
+   - „Zwei den Rest“ stimmt nicht. Am 22.12. arbeitete zwischen 00:26 und 23:23 UTC oft nur einer oder keiner, zum Beispiel 14:42 bis 15:31 und 19:56 bis 21:36 (nur AP11), 21:36 bis 22:01 (keiner), 22:01 bis 22:51 (nur AP7b). M sagt in der Zeile 20:01 selbst „1“.
+   - Aus V nachgerechnet, ein Agent zählt nur, solange er baut oder korrigiert: drei rund 3,3 h, zwei rund 10,3 h, einer rund 7,6 h am 22.12. und dazu die 16 h, also rund 23,5 h, keiner rund 1,7 h.
+   - Die „5 bis 6 Stunden“ stammen aus meinem ersten Bericht und waren zu grob gerechnet; das ist mein Fehler.
+   - Vorschlag: „1: rund 23 h; 2: rund 10 h; 3: rund 3 bis 4 h; rund 2 h ohne Bau-Agenten“, als geschätzt bezeichnet, oder die Spalte streichen.
+   - Beleg: V, Einträge vom 22.12., 00:26 bis 23:23 (Start, Fertigmeldung, Korrekturauftrag je Paket).
+2. **A Z. 54, Möglichkeit A: „keine Fehlalarme durch die Besetzung“.** Das ist zu günstig. Mit einem Bau-Agenten scheiterte eine Messung neben Prüf-Agent und Kontrolle (M, Zeile 20:01; L Z. 58), dreimal ganz allein am 23.12. (L Z. 18), und laut `ap10-bericht.md:107` einmal sogar bei Last unter 2. Richtig wäre „weniger Fehlalarme“; A Z. 13 sagt es selbst.
+3. **A Z. 55, Möglichkeit B.**
+   - Nur bei C steht „weicht vom Maßstab ab“. Die Probe mit zweien in B weicht für ihre Dauer ebenfalls ab: Der Maßstab ergibt einen, ohne Ausnahme (R Z. 580).
+   - Als Messwert ist nichts ausgegeben; B ist als Urteil bezeichnet.
+   - In der Folge fehlt dreierlei. Sperre und geeichte Messungen kosten Arbeit im ersten Paket. Scheitert die Probe, kostet das Nacharbeit; bei C steht das, bei B nicht. Und die Probe läuft unter geänderten Bedingungen, ihr Ergebnis ist ein einzelner Hinweis und mit den Zahlen dieser Stufe nicht vergleichbar (sinngemäß R Z. 575).
+   - Die Empfehlung steht nicht auf etwas Falschem. Die Sperre trifft den Fall 16:45 (drei volle Läufe). Die Messungen um 10:53, 18:56, 19:41 und 20:01 scheiterten ohne drei volle Läufe; dort hilft nur die Eichung, und die ist unerprobt.
+4. **M, neue Zeile 10:53: „(fünfmal gesehen)“.** Die Zeile schreibt das dem Bericht des Bau-Agenten zu. `ap10-bericht.md:107` enthält das Zitat „sobald andere Agenten arbeiten“, aber keine Zahl. „Fünfmal“ steht nur in M selbst, unter „Änderungen der Besetzung“, 11:24. Das ist unbelegt: streichen oder die Quelle nennen.
+5. **A Z. 54 und M: „69 Stunden“.** Die Summe der 16 Zeilen ist richtig gerechnet (4.162 min, also 69 h 22 min). Klein: Die Runde 2 von AP7a (07:11 bis 07:48 UTC, 37 min) hat keine eigene Zeile und fehlt; mit ihr sind es rund 70 h. An der Schätzung „anderthalb- bis knapp zweimal“ ändert das nichts (69 / 39 = 1,78).
+
+## Geprüft und richtig
+
+- **M, Zeilen 10:53, 16:19, 16:20, 18:56, 19:41 und die berichtigte Zeile 20:01:** stimmen mit L Z. 122, 79, 78, 65, 61, 58.
+- **A, Zeile „1“** (einmal neben Prüf-Agent und Kontrolle, dreimal allein): stimmt.
+- **„Mindestens fünfmal“ mit zwei und „mindestens sechsmal“ mit drei:** stimmen mit M.
+- **„68 von 162 Mac-Aufträgen“:** stimmt. Genau sind es 159 in den Prüfläufen und 3 in den Bauten der Testversionen 1 bis 3; alle 68 liegen in den Prüfläufen.
+- **„Je rund vier Stunden“:** stimmt (252 und 238 min).
+- **Die drei weiteren Zeitgrenzen** (20 auf 40 min, 60 auf 180 s, 1 auf 20 s): stimmen mit L Z. 79, 55, 74.
+- **Die Absätze zur nicht eingehaltenen Regel:** stimmen mit L Z. 116 und 122, 93, 84, 81, 77, 71, 58.
+- **„Der Maßstab ergibt: ein Bau-Agent zugleich“:** richtig und klar gesagt.
+- **M, Mac-Auftrag auf `a502858`, Befunde auf zwei Zählweisen, „mindestens acht“:** richtig berichtigt.
+
+## Nicht geprüft
+
+- GitHub habe ich nicht neu abgefragt; die Zahlen zu den Mac-Aufträgen stammen aus meinen Abfragen von 13:05 bis 13:17 UTC.
+- Ob Sperre und geeichte Messungen technisch tragen.
+- Nutzungsgrenze und Listenpreis: nur aus `docs/STATUS.md`.
+- Die Uhrzeiten der Gegenprüfung in A Z. 67.
+- `auswertung-pruefung.md` und `docs/STATUS.md` selbst.
+- Ausgecheckt war `6fa166f`; gegenüber `896082e` ist nur `docs/STATUS.md` geändert.
+
+Ich habe nichts geändert, nichts hochgeladen und keinen Lauf gestartet.
+
+## Was die Leitung daraus gemacht hat (23.12.2026, nach der Nachprüfung)
+
+Alle fünf Punkte sind eingearbeitet. (1) Die Spalte heißt jetzt „Dauer, geschätzt“ und nennt die Zahlen des Prüf-Agenten (rund 23, 10 und 3 bis 4 Stunden; rund 2 Stunden ohne Bau-Agenten); die Leitung hat die Zeile „drei“ grob aus `messwerte.md` nachgerechnet (rund 3,9 Stunden), die anderen nicht. Die Schätzung für einen Bau-Agenten steht auf der neuen Grundlage (56 bis 70 statt 39 Stunden). (2) Bei Möglichkeit A steht „deutlich weniger Fehlalarme“. (3) Bei Möglichkeit B steht, dass die Probe für ihre Dauer vom Maßstab abweicht, was sie kostet und dass ihr Ergebnis ein einzelner Hinweis ist. (4) Die Zahl „fünfmal“ ist ihrer Quelle zugeordnet. (5) „Rund 70 Stunden“ statt 69. Eine dritte Prüfung gab es nicht.

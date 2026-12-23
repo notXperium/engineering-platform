@@ -43,7 +43,7 @@ Gescheiterte Zeitgrenzen in Testläufen auf dem Rechner der Sitzung, nach Besetz
 | Zeit (22.12., UTC) | Bau-Agenten zugleich | Was scheiterte |
 | --- | --- | --- |
 | 07:38 | 3 (dazu ein Prüf-Agent und die Kontrolle der Leitung) | ein Wächter-Test an seiner Zeitgrenze von 180 s; `pnpm test` 388,9 s; Last 15 |
-| 10:53 | 2 | beim Bau-Agenten von AP10: der Messtest des Graphen (Anordnen 2.128 statt 2.000 ms). Laut seinem Bericht scheiterte der Messtest, „sobald andere Agenten arbeiten“ (fünfmal gesehen) |
+| 10:53 | 2 | beim Bau-Agenten von AP10: der Messtest des Graphen (Anordnen 2.128 statt 2.000 ms). Laut seinem Bericht scheitert der Messtest, „sobald andere Agenten arbeiten“ (`ap10-bericht.md`); die Zahl „fünfmal gesehen“ steht nur im Eintrag der Leitung von 11:24 UTC unter „Änderungen der Besetzung“ |
 | 14:25 | 3 | beim Bau-Agenten von AP8: der Messtest des Graphen (2.066 statt 2.000 ms) und ein Test mit einem Wettlauf; Last 13 |
 | 15:47 | 3 | beim Bau-Agenten von AP11: ein Test der Tabelle; Last 19 |
 | 15:50 | 3 | der Messtest des Graphen (83,4 statt 50,5 ms; 2.972 statt 2.000 ms); Last 26 |
@@ -57,7 +57,7 @@ Gescheiterte Zeitgrenzen in Testläufen auf dem Rechner der Sitzung, nach Besetz
 
 Mit einem Bau-Agenten (AP1, AP2, AP12) scheiterte kein Testlauf wegen der Besetzung. Am 23.12. von 09:18 bis 09:22 UTC scheiterten die Zeitgrenzen des Dienstes (`service-speed.test.ts`) dreimal hintereinander auch ganz allein: Der Rechner der Sitzung war nach seinem Neustart rund anderthalbmal so langsam (L-52, L-53). Vier Bau-Agenten liefen nie zugleich.
 
-Wie lange welche Besetzung lief, grob aus `verlauf.md` gerechnet (geschätzt; Grundlage: Start und Zusammenführen der Pakete): ein Bau-Agent rund 16 Stunden (21.12., 20:59 bis 22.12., 00:26 UTC; 22.12., 23:23 bis 23.12., 11:50 UTC), drei rund 5 bis 6 Stunden, zwei den Rest (rund 17 Stunden). Die Arbeitszeiten der 16 Zeilen oben ergeben nacheinander 69 h 22 min; die Stufe dauerte 38 h 51 min.
+Wie lange welche Besetzung lief (geschätzt; Grundlage: `verlauf.md`, Start, Fertigmeldung und Korrekturauftrag je Paket; ein Agent zählt nur, solange er baut oder korrigiert; gerechnet vom Prüf-Agenten der Auswertung bei seiner Nachprüfung am 23.12., von der Leitung nur für die Zeile „drei“ grob nachgerechnet, dort rund 3,9 Stunden): ein Bau-Agent rund 23,5 Stunden (rund 16 Stunden mit AP1, AP2 und AP12 allein, dazu rund 7,6 Stunden am 22.12.), zwei rund 10,3 Stunden, drei rund 3,3 Stunden, keiner rund 1,7 Stunden. Die erste Fassung dieses Absatzes nannte „drei rund 5 bis 6, zwei rund 17 Stunden“; das war zu grob. Gebaut und korrigiert wurde danach zusammen rund 54 Stunden lang (23,5 + 2 × 10,3 + 3 × 3,3). Die Arbeitszeiten der 16 Zeilen oben ergeben nacheinander 69 h 22 min; die Runde 2 von AP7a (07:11 bis 07:48 UTC, 37 min) hat keine eigene Zeile, mit ihr sind es rund 70 Stunden. Die Stufe dauerte 38 h 51 min.
 
 Mac-Rechner bei GitHub, von der Gegenprüfung am 23.12. aus den Aufträgen gezählt: 68 von 162 Mac-Aufträgen wurden ohne Rechner abgebrochen (58 am 22.12., 10 am 23.12.). Warten bis zu einem Rechner, über die Läufe summiert: AP7b rund 252 min, AP12 rund 238 min.
 

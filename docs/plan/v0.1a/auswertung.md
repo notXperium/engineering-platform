@@ -8,14 +8,14 @@ Stand: 23.12.2026, nach der Gegenprüfung. Geschrieben von der zweiten leitenden
 
 ## 1. Wie viele Bau-Agenten haben Nutzungsgrenze und Rechner getragen?
 
-| Bau-Agenten zugleich | Dauer, grob | Nutzungsgrenze erreicht | Testläufe auf dem Rechner der Sitzung |
+| Bau-Agenten zugleich | Dauer, geschätzt | Nutzungsgrenze erreicht | Testläufe auf dem Rechner der Sitzung |
 | --- | --- | --- | --- |
-| 1 | rund 16 h | nie | Kein Testlauf scheiterte wegen der Besetzung. `pnpm test`: 26 s (247 Tests) bis 267 s (5.086 Tests). Messungen der Geschwindigkeit scheiterten trotzdem: einmal neben einem Prüf-Agenten und der Kontrolle der Leitung, dreimal ganz allein, als der Rechner nach einem Neustart langsamer war |
-| 2 | rund 17 h | nie | Mindestens fünfmal scheiterten Messungen der Geschwindigkeit. Einmal rissen dazu drei gewöhnliche Tests ihre Zeitgrenze, als beide Bau-Agenten und die Leitung zugleich volle Läufe fuhren (554 s). Sonst 167 bis 343 s bei 3.828 bis 4.744 Tests |
-| 3 | rund 5 bis 6 h | nie | Mindestens sechsmal scheiterte ein Test an einer Zeitgrenze oder eine Messung, bei Last 13 bis 26. 255 bis 389 s bei 3.761 bis 4.744 Tests |
+| 1 | rund 23 h | nie | Kein Testlauf scheiterte wegen der Besetzung. `pnpm test`: 26 s (247 Tests) bis 267 s (5.086 Tests). Messungen der Geschwindigkeit scheiterten trotzdem: einmal neben einem Prüf-Agenten und der Kontrolle der Leitung, dreimal ganz allein, als der Rechner nach einem Neustart langsamer war |
+| 2 | rund 10 h | nie | Mindestens fünfmal scheiterten Messungen der Geschwindigkeit. Einmal rissen dazu drei gewöhnliche Tests ihre Zeitgrenze, als beide Bau-Agenten und die Leitung zugleich volle Läufe fuhren (554 s). Sonst 167 bis 343 s bei 3.828 bis 4.744 Tests |
+| 3 | rund 3 bis 4 h | nie | Mindestens sechsmal scheiterte ein Test an einer Zeitgrenze oder eine Messung, bei Last 13 bis 26. 255 bis 389 s bei 3.761 bis 4.744 Tests |
 | 4 | – | – | liefen nie zugleich |
 
-- Die Uhrzeiten stehen in `messwerte.md`. Alles, was scheiterte, bestand danach allein oder bei GitHub. Die Dauern sind nur grob vergleichbar: Die Zahl der Tests wuchs, und daneben liefen Prüf-Agenten und Kontrollen der Leitung.
+- Die Uhrzeiten stehen in `messwerte.md`. Alles, was scheiterte, bestand danach allein oder bei GitHub. Die Spalte „Dauer, geschätzt“ ist aus dem Verlauf gerechnet (ein Agent zählt, solange er baut oder korrigiert; rund 2 Stunden baute keiner). Die Testdauern sind nur grob vergleichbar: Die Zahl der Tests wuchs, und daneben liefen Prüf-Agenten und Kontrollen der Leitung.
 - Die Leitung ist dreimal zurückgefahren (auf drei, zweimal auf zwei) und einmal hoch (auf drei), jedes Mal wegen des Rechners.
 - **Die Leitung hat ihre eigene Regel dabei nicht eingehalten.** Sie fuhr am 22.12. um 11:24 UTC hoch, obwohl um 10:53 UTC eine Messung unter Last gescheitert war. Um 14:25 UTC notierte sie das Zeichen zum Zurückfahren, ließ um 15:31 UTC trotzdem drei arbeiten und fuhr erst um 15:50 UTC zurück. Danach fuhr sie ihre Kontrollen noch dreimal neben arbeitenden Agenten; jedes Mal scheiterte etwas.
 - Nutzungsgrenze: nach 18 Stunden die Woche zu 38 % genutzt, ein zweiter Wochenzähler zu 57 %; am 23.12. steht das Wochenfenster auf Warnung. Kein Zusatz-Guthaben.
@@ -51,8 +51,8 @@ Die Probe fand nicht statt (siehe oben). Der zweite Maßstab entfällt. Ob eine 
 
 **Zahl der Bau-Agenten zugleich.** Bis zu vier scheidet aus: Schon der dritte hat den Rechner überlastet.
 
-- A: **einer, die ganze Stufe.** Das ergibt der Maßstab. Folge: keine Fehlalarme durch die Besetzung, keine Konflikte beim Zusammenführen. Die Stufe dauert geschätzt anderthalb- bis knapp zweimal so lange. Grundlage: Die Arbeitszeiten aller Pakete ergeben nacheinander 69 Stunden, die Stufe dauerte 39; in den 69 stecken Wartezeiten, die zum Teil wegfallen.
-- B (**empfohlen**, Urteil der Leitung): **einer, und dazu eine Probe mit zweien.** Das erste Paket baut eine Sperre, die auf dem Rechner der Sitzung nur einen vollen Testlauf zugleich zulässt, und Messungen, die sich am Tempo des Rechners eichen. Danach bauen einmal zwei unabhängige Pakete zugleich. Scheitert dabei ein Testlauf an einer Zeitgrenze, bleibt es bei einem. Hält es, entscheidest du nach der nächsten Auswertung. Folge: wie A, an einer Stelle schneller, und die nächste Entscheidung hat Zahlen.
+- A: **einer, die ganze Stufe.** Das ergibt der Maßstab. Folge: deutlich weniger Fehlalarme (Messungen scheiterten auch mit einem), keine Konflikte beim Zusammenführen. Die Stufe dauert geschätzt knapp anderthalb- bis knapp zweimal so lange: 56 bis 70 statt 39 Stunden. Grundlage: Gebaut und korrigiert wurde zusammen rund 54 Stunden lang, dazu rund 2 Stunden ohne Bau-Agenten; geht jedes Paket erst ganz durch, bevor das nächste beginnt, sind es rund 70 Stunden.
+- B (**empfohlen**, Urteil der Leitung): **einer, und dazu eine Probe mit zweien.** Das erste Paket baut eine Sperre, die auf dem Rechner der Sitzung nur einen vollen Testlauf zugleich zulässt, und Messungen, die sich am Tempo des Rechners eichen. Danach bauen einmal zwei unabhängige Pakete zugleich. Scheitert dabei ein Testlauf an einer Zeitgrenze, bleibt es bei einem. Hält es, entscheidest du nach der nächsten Auswertung. Für die Dauer der Probe weicht auch das vom Maßstab ab. Folge: wie A, an einer Stelle schneller. Es kostet Arbeit im ersten Paket (die Eichung ist unerprobt) und Nacharbeit, wenn die Probe scheitert. Ihr Ergebnis ist ein einzelner Hinweis, kein Beweis, und mit den Zahlen dieser Stufe nicht vergleichbar.
 - C: **höchstens zwei von Anfang an**, mit derselben Sperre. Das weicht vom Maßstab ab. Folge: etwa so schnell wie diese Stufe; ein Testlauf, der wegen der Last scheitert, sieht aus wie ein Fehler im Code und kostet Nacharbeit.
 
 **Manager-Agent**
@@ -70,4 +70,4 @@ Nachgerechnet hat der Prüf-Agent `a547398018f66b048` (`reviewer`, ohne Kenntnis
 2. Die erste Fassung empfahl zwei Bau-Agenten und nannte „einer“ eine strenge Lesart. Der Maßstab ergibt einen; die Empfehlung ist geändert. Neu steht da, wo die Leitung ihre Regel nicht einhielt.
 3. In `messwerte.md`: Ein Mac-Auftrag hatte acht Versuche (fünf ohne Rechner, einer rot, zwei an der Zeitgrenze), nicht „siebenmal ohne Rechner“; die Befunde sind auf zwei Arten gezählt; „acht Fehler“ heißt „mindestens acht“.
 
-Alles Weitere, auch was ergänzt wurde, steht mit dem Bericht im Wortlaut in `auswertung-pruefung.md`.
+Derselbe Agent hat die berichtigte Fassung danach noch einmal nachgesehen (Stand `896082e`): wieder „stimmt mit Berichtigungen“. Berichtigt wurden daraufhin die geschätzten Dauern je Besetzung (seine erste Rechnung war zu grob), „keine Fehlalarme“ bei Möglichkeit A, die Folgen von Möglichkeit B und die Summe der Arbeitszeiten (rund 70 statt 69 Stunden). Beide Berichte stehen im Wortlaut in `auswertung-pruefung.md`.

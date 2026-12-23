@@ -281,3 +281,5 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 23.12. 13:17 Gegenprüfung der Auswertung fertig: „stimmt mit Berichtigungen“ (alle Summen stimmen; gescheiterte Testläufe je Besetzung zu niedrig gezählt; der Maßstab ergibt einen Bau-Agenten; ein Eintrag in `messwerte.md` falsch); Bericht in `auswertung-pruefung.md`
 - 23.12. 13:19 Gespräch der zweiten leitenden Sitzung zum ersten Mal zusammengefasst; Stand danach eingeblendet, `docs/STATUS.md` ganz gelesen
 - 23.12. 13:27 Auswertung nach der Gegenprüfung neu gefasst, `messwerte.md` berichtigt; Empfehlung geändert (einer, dazu eine Probe mit zweien)
+- 23.12. 13:31 Nachprüfung der berichtigten Auswertung durch denselben Prüf-Agenten: „stimmt mit Berichtigungen“ (geschätzte Dauer je Besetzung zu grob; zwei Stellen der Empfehlung zu günstig)
+- 23.12. 13:32 Die fünf Punkte der Nachprüfung eingearbeitet; Auswertung dem Nutzer vorgelegt (Frage: einer; einer mit einer Probe mit zweien; höchstens zwei)
