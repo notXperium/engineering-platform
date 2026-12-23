@@ -14,7 +14,15 @@ Gemessen für AP12 nach `docs/architecture/05-teststrategie.md`, Abschnitt 6. Ma
 
 Von den zehn Grenzen des Dokuments halten acht auf allen drei Systemen. Zwei sind gerissen: ein Befehl an einer Ansicht mit über 3.000 Lagen auf allen drei Systemen und das Schreiben unter Windows. Beide Male merkt der Nutzer davon voraussichtlich nichts. Dass das Öffnen mit beschädigter Zeile unter Windows einmal 1.217 brauchte (AP6b), hat sich ohne Nebenlast nicht wiederholt.
 
-Der Auftrag auf dem Mac ist insgesamt rot, wegen zweier Tests, die nichts messen (`ap12-bericht.md`). Die Messungen selbst sind dort alle durchgelaufen, und die Tests der Bildzeiten haben bestanden.
+Der Auftrag auf dem Mac ist in diesem Lauf insgesamt rot, wegen zweier Tests, die nichts messen (`ap12-bericht.md`). Die Messungen selbst sind dort alle durchgelaufen, und die Tests der Bildzeiten haben bestanden.
+
+**Zum Vergleich der spätere Lauf 51244709724** auf `51a7a15`, auf allen drei Systemen grün. Verglichen sind nur die Zeilen 1 bis 5. Der Rest des Urteils bleibt, nur das Schreiben unter Windows hielt dort die Grenze:
+
+| Nr. | Linux | Mac | Windows |
+| --- | --- | --- | --- |
+| 2b | **16,6** (23,1) | **21,1** (22,4) | **21,2** (24,8) |
+| 3 | 47 (93) | 56 (72) | 76 (86) |
+| 3a | 50 (113) | 59 (61) | 88 (99) |
 
 | Nr. | Messung | Grenze | Linux | Mac | Windows | Urteil |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -58,7 +66,7 @@ Der Auftrag auf dem Mac ist insgesamt rot, wegen zweier Tests, die nichts messen
 
 ### 2.2 Schreiben unter Windows
 
-- **Wert:** 113, mit großer Ansicht 134, Grenze 100. Linux und Mac halten sie.
+- **Wert:** 113, mit großer Ansicht 134, Grenze 100. Linux und Mac halten sie. Im späteren Lauf 51244709724 waren es 76 und 88, also gehalten: Der Wert hängt stark vom Rechner ab, den GitHub zuteilt.
 - **Ursache:** Das Schreiben ist gegen Stromausfall gesichert (`06-speicher.md`, Abschnitt 4). Jede neue Datei, die Vormerkung und die Ordner werden einzeln und nacheinander auf die Platte gezwungen (`packages/store/src/atomic-write.ts`). Unter Windows dauert jeder dieser Schritte länger. Das passt zu den Werten aus AP5 (133 bis 155). Welcher Anteil auf welchen Schritt fällt, habe ich nicht gemessen.
 - **Was der Nutzer merkt:** nichts. Geschrieben wird im Hintergrund, höchstens 250 nach der letzten Änderung; die Bedienung wartet nicht darauf. Es verlängert nur den Augenblick, in dem ein Absturz die letzte Änderung kosten könnte, um rund 0,01 bis 0,03 Sekunden.
 - **Vorschlag:** die Grenze unter Windows begründet auf 200 setzen und in v0.1b den Weg versuchen, den AP5 nennt: die neuen Dateien eines Schreibvorgangs gleichzeitig statt nacheinander auf die Platte zwingen. Die Sicherheit bleibt gleich, solange alle fertig sind, bevor die Vormerkung entsteht. Weglassen darf man keinen der Schritte.

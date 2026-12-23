@@ -3,23 +3,23 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/12-abnahme` |
-| Geprüfter Commit | noch keiner; Zwischenstand |
+| Geprüfter Commit | `51a7a15`, örtlich und bei GitHub (Lauf 51244709724); danach nur noch dieser Bericht und `zeitgrenzen.md` |
 | Basis | `stufe-v0.1a` bei `c56bf15` |
 | Runde | 0 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
 
 ## 1. Ergebnis
 
-Noch nicht fertig: T8 scheitert auf dem Mac, die Ursache ist offen. Alles andere steht.
+Fertig. Die Anwendung lässt sich allein über ihr Fenster mit dem ganzen Beispielprojekt füllen, und nach einem Neustart ist alles unverändert da, geprüft auf Linux, Mac und Windows. Der Test hat dabei zwei Fehler aus früheren Paketen aufgedeckt, beide sind behoben (Abschnitt 5). Zwei Zeitgrenzen sind gerissen; darüber entscheidet die Leitung.
 
 ## 2. Abnahmepunkte
 
 | Nr. | Punkt, in Stichworten | Test (Datei und Name) oder Beleg | Stand |
 | --- | --- | --- | --- |
-| 1 | Der Abnahme-Test besteht auf Linux, macOS und Windows | `apps/desktop/e2e/acceptance.test.ts`: „the sample project is made in the window, and is the same after a new start“ | Linux und Windows erfüllt, Mac offen (Lauf 51209776616) |
+| 1 | Der Abnahme-Test besteht auf Linux, macOS und Windows | `apps/desktop/e2e/acceptance.test.ts`: „the sample project is made in the window, and is the same after a new start“ | erfüllt (Lauf 51244709724, alle drei Systeme) |
 | 2 | Zeitgrenzen gemessen, jede Überschreitung begründet und gemeldet | `docs/plan/v0.1a/zeitgrenzen.md` | gemessen; zwei Überschreitungen begründet, der Leitung gemeldet |
 | 4 | `docs/architecture/` entspricht dem Code (hier: die Liste) | Abschnitt 6 | Liste geliefert; nachtragen muss die Leitung |
-| Z5 | T8 und T6 auf allen drei Systemen; die Meldung nennt den Schritt | T8 wie Punkt 1; T6: `packages/host/src/acceptance.test.ts`, „the sample project is made, linked, and the same after a new start“. Beim Bau scheiterte T8 mehrmals und sagte jedes Mal, wo: „The step "links" failed: …“ | Linux und Windows erfüllt, Mac offen (Lauf 51209776616) |
+| Z5 | T8 und T6 auf allen drei Systemen; die Meldung nennt den Schritt | T8 wie Punkt 1; T6: `packages/host/src/acceptance.test.ts`, „the sample project is made, linked, and the same after a new start“. Beim Bau scheiterte T8 mehrmals und sagte jedes Mal, wo: „The step "links" failed: …“ | erfüllt (Lauf 51244709724, alle drei Systeme) |
 | Z6 | Der Vergleich ist streng, mit Gegenproben | `packages/testing/src/compare-projects.test.ts`: 15 Gegenproben „tells …“, darunter „a link that is missing“, „a title“, „a property“; jede verlangt den Satz, der sagt, was abweicht | erfüllt |
 | Z7 | `zeitgrenzen.md` mit einem Wert je Zeile und System aus einem genannten Lauf | die Datei | gemessen; zwei Überschreitungen begründet, der Leitung gemeldet |
 | Z8 | Die Prüfliste ist ohne Vorwissen abzuarbeiten | `docs/plan/v0.1a/pruefliste.md`. Die Schritte B bis N habe ich an der gebauten Anwendung mit einem Wegwerf-Skript der Reihe nach ausgeführt und die Texte vom Bildschirm gelesen; Ausnahmen in Abschnitt 8 | erfüllt, am echten Mac und PC nicht geprüft |
@@ -28,7 +28,24 @@ Noch nicht fertig: T8 scheitert auf dem Mac, die Ursache ist offen. Alles andere
 
 ## 3. Prüfbefehle
 
-Folgen mit dem geprüften Stand.
+Örtlich auf dem Code von `51a7a15`, vor dem Einchecken gefahren; `pnpm check` danach noch einmal:
+
+| Befehl | Letzte Zeilen |
+| --- | --- |
+| `pnpm check` | „ok types (test)“, „ok lint“; alle acht Prüfungen „ok“ |
+| `pnpm test` | „Test Files 153 passed (153)“, „Tests 5086 passed (5086)“; Prüfwerkzeug „24 bestanden, 0 fehlgeschlagen.“ und „Ergebnis: gueltig, in deterministischer Schreibweise.“ |
+| `pnpm app:build`, `pnpm app:self-test` | ohne Fehler beendet |
+| `pnpm test:app` | „Test Files 28 passed (28)“, „Tests 370 passed (370)“, 897 Sekunden |
+
+GitHub, Lauf 51244709724 auf `51a7a15`, alle drei Aufträge grün:
+
+| System | Auftrag | `pnpm test` | `pnpm test:app` | Dauer des Auftrags |
+| --- | --- | --- | --- | --- |
+| Linux | 158289369480 | 5.086 bestanden | 370 bestanden | 18 Minuten |
+| Mac | 158289368846 | 5.080 bestanden | 376 bestanden | 28 Minuten |
+| Windows | 158289369186 | 5.080 bestanden | 370 bestanden | 20 Minuten |
+
+„Bewegung reduzieren“ ist auf allen drei Rechnern ausgeschaltet, ein Dialog blendet überall 220 ms aus (Zeile `[motion]` im Protokoll).
 
 ## 4. Was gebaut wurde
 
@@ -56,7 +73,7 @@ Der Vergleich nach dem Neustart umfasst Kürzel, Titel, Status, Eigenschaften, B
 
 | Dauer von T8 | Linux | Mac | Windows |
 | --- | --- | --- | --- |
-| 60,7 s | gescheitert | 65,8 s |
+| Lauf 51244709724 | 59,6 s | 74,2 s | 64,0 s |
 
 Örtlich 67 Sekunden, bei sechs Läufen zugleich auf vier Kernen 97 bis 99 Sekunden, alle sechs grün.
 
@@ -192,3 +209,4 @@ Die Reihenfolge der Startnachricht: (1) Bericht, (2) T6, (3) T8, (4) Fehler im F
 - 00:31 UTC: Fehler aus AP10 behoben (Beschriftung neben der Linie), mit Test; Prüfliste geschrieben und jeden Schritt außer dem Öffnen der Testversion an der gebauten Anwendung durchgegangen. (7) fertig. Lauf 51204147514 auf `8da0704`: Linux und Windows grün, Mac ohne Rechner. Als Nächstes: Werte der Zeitgrenzen aus dem nächsten Lauf (6), Liste der Abweichungen (8), Bericht (9).
 - 23.12.2026: Lauf 51209776616 auf `9e31310`: Linux und Windows grün, Mac (zweiter Versuch, Auftrag 158188824990) rot an zwei Tests: T8 im Schritt „elements in the graph, with the keys“ und `components.test.ts`, „every component is there, light and dark“. Ursache beider offen. Auf Linux nicht nachzustellen: die Stelle aus T8 160-mal, bis zu zwanzigfach gebremst, dazu mit minimiertem Fenster; `components.test.ts` je 80-mal mit altem und neuem Start, kein Fehlschlag. T8 sagt beim Scheitern jetzt, was im Fenster zu sehen ist. Messwerte aller drei Systeme liegen vor. Als Nächstes: Ursache am Mac mit dem nächsten Lauf, dann `zeitgrenzen.md` und Schluss des Berichts.
 - 04:10 UTC: Ursache am Mac gefunden (Lauf 51232049140 auf `f12b69b`, dritter roter Mac-Lauf an derselben Stelle): der Baustein Dialog, Abschnitt 5.2. Behoben, mit Tests; T8 zeigt den Fehler ohne die Behebung jetzt auch auf Linux. Örtlich sauber: `pnpm check`, `pnpm test`, `app:self-test`, `test:app` (370 Tests). Als Nächstes: der Lauf bei GitHub, dann Schluss des Berichts.
+- 04:46 UTC: Lauf 51244709724 auf `51a7a15` auf Linux, Mac und Windows grün. Bericht und `zeitgrenzen.md` abgeschlossen. (9) fertig.
