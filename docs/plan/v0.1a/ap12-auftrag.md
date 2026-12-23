@@ -145,3 +145,15 @@ Entscheidung der Leitung (L-52, `docs/architecture/05-teststrategie.md`, Abschni
 Die Tests der Bildzeiten (`table-speed`, `graph-speed`) bleiben, wie sie sind.
 
 Neuer Pull Request (der alte ist zusammengeführt), von Anfang an mit `voll`. Hole zuerst den Stufen-Zweig. Danach wie immer: `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` sauber (auf dem Rechner der Sitzung jetzt auch `service-speed`), der volle Lauf bei GitHub auf deinem letzten Commit auf allen drei Systemen grün, und die Werte bei 500 Lagen aus diesem Lauf im Bericht („Runde 2“). Ein Lauf soll reichen: Trage die Werte des Laufs nicht in einem zweiten Commit nach, sondern nenne sie mir in der Abschlussmeldung; ich trage sie in `zeitgrenzen.md` nach. Abschlussmeldung: höchstens 8 Zeilen.
+
+### Nachtrag zur Runde 2 (23.12.2026, nach der Nachprüfung)
+
+Der Prüf-Agent hat die Runde 2 bestanden und zwei Dinge gefunden (`ap12-pruefung.md`, „Nachtrag 2“); die Leitung folgt ihm (L-53, `05-teststrategie.md`, Abschnitt 6, schon geändert):
+
+| Punkt | Was zu tun ist |
+| --- | --- |
+| T8 hängt vom Tempo des Rechners ab (muss) | Wie schon gemeldet: Der Helfer handelt nach dem, was im Fenster steht, und wartet jede Wirkung ab; nach „Create project“ wartet er, bis der Dialog aus der Seite ist. Zeige mit einer Probe (alles binnen 150 ms nach dem Dialog), dass der alte Helfer scheitert und der neue besteht |
+| Grenze an einer Ansicht | 15 statt 20 ms je 1.000 gespeicherte Lagen über 500 (bei 3.398 Lagen 51 ms). Der größte bei GitHub gemessene Wert war 9,1 ms je 1.000 Lagen |
+| Grobes Netz | Auf jedem Rechner scheitert der Test, wenn ein Median über dem Doppelten seiner Grenze liegt; bei GitHub weiter schon an der Grenze selbst. `time-limits.test.ts` zeigt alle drei Fälle (unter der Grenze; zwischen Grenze und Doppeltem: bei GitHub rot, sonst genannt; über dem Doppelten: überall rot) |
+
+`zeitgrenzen.md` nennt die endgültige Fassung und dass die Zeile am 23.12. dreimal gefasst wurde.

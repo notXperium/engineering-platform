@@ -209,3 +209,52 @@ Zwei Beobachtungen, keine Befunde:
 - **`ap12-messwerte.md`:** stichprobenweise, nicht Zeile für Zeile.
 
 Das Arbeitsverzeichnis `/home/user/engineering-platform/.claude/worktrees/agent-a4a21bcc1c525899f` steht sauber auf `e1620b8`, die Anwendung ist vom unveränderten Stand neu gebaut.
+
+---
+
+# Nachtrag 2 zur Prüfung AP12, Nachprüfung der Runde 2
+
+Abgelegt von der leitenden Sitzung am 23.12.2026, im Wortlaut des Prüf-Agenten. Entscheidung der Leitung: Die Kritik an L-52 trifft zu. Teil (b) bleibt, ergänzt um das grobe Netz (über dem Doppelten der Grenze scheitert der Test überall); Teil (a) wird enger gefasst: 15 statt 20 ms je 1.000 Lagen (L-53). T8 wird im Helfer berichtigt (Weg 1); die Behebung in der Anwendung kommt in v0.1b mit einem Test zuerst.
+
+Geprüft: `bb02fce` im Zweig `ap/v0.1a/12-abnahme` gegen `stufe-v0.1a` bei `31faff7`. Modell: Fable 5.2 (`claude-fable-5-2`). Protokolle: `/tmp/claude-0/s/369326977726/scratchpad/pruef-ap12/` (`r2-*.log`, `logs/`).
+
+## Urteil
+
+**Die Runde 2 selbst: bestanden. Neu ein „muss“ außerhalb der Runde: T8 ist vom Tempo des Rechners abhängig.** Der rote Linux-Auftrag 158481521753 kommt nicht aus der Runde 2, sondern aus dem bekannten offenen Punkt „`Esc` wird 220 ms lang vom ausblendenden Dialog abgefangen“. Ich habe ihn hier nachgestellt.
+
+## Neu, muss: T8 scheitert, wenn der Rechner schnell genug ist
+
+- **Was geschah:** Nach „Create project“ blendet der Dialog 220 ms aus. T8 wählt in dieser Zeit EL-001, legt mit `Ctrl+N` EL-002 an (der neue Kasten ist dann ausgewählt) und drückt `Esc`. Der ausblendende Dialog fängt dieses `Esc` und das nächste ab, die Auswahl bleibt. Die Leertaste auf EL-002 wählt den Kasten deshalb ab statt aus, und T8 wartet vergeblich auf den Inspector.
+- **Beleg bei GitHub:** Meldung des Auftrags: `542 keydown Escape … (1 selected, 1 dialogs)`, `547 keydown Escape …`, `551 keydown Space …`, `558 now 0 selected`, beide `Escape was taken`, danach „Once more, the space bar selects it“. Der erste Durchgang dauerte dort rund 95 ms.
+- **Beleg hier:** Ein Wegwerf-Test mit derselben Tastenfolge direkt nach „Create project“ zeigte beim üblichen Ausblenden: nach dem neuen Kasten `selected ["EL-002"]`, nach `Esc` weiter `["EL-002"]`, nach `Esc` und Leertaste `[]`, solange `fading dialogs 1` (`r2-esc.log`).
+- **Stelle:** `apps/desktop/e2e/acceptance.test.ts`, `createProject` (Zeilen 129 bis 137) und `elementsInTheGraph`; Ursache in `packages/ui/src/components/dialog.tsx` zusammen mit `packages/ui/src/graph/use-graph-keys.ts`, Zeilen 48 f. (ein abgefangenes `Esc` gilt als vergeben).
+- **Behebung, zwei Wege:** (1) Im Test nach „Create project“ warten, bis der Dialog aus der Seite ist. Das ist ehrlich, weil kein Mensch in 220 ms `Esc` drückt, lässt den Fehler der Anwendung aber stehen. (2) In der Anwendung: Ein beantworteter Dialog nimmt kein `Esc` mehr. Der Bau-Agent hält das im Baustein für nicht sauber lösbar; ich habe es nicht versucht. Ich empfehle (1) jetzt und (2) mit einem Test zuerst in v0.1b.
+- **Berichtigung an mir:** In Runde 0 habe ich diesen Punkt als „wiegt leicht“ eingestuft. Für die Stabilität von T8 war das falsch.
+
+## Die fünf Punkte
+
+1. **Grenzen stimmen mit dem Dokument.** `time-limits.ts`: 1.000 / 100, Windows 200 / 50 / 300; Befehl 10 bis 500 Lagen, darüber `20 * Lagen / 1000`. Bei 500 gilt 10, bei 501 gilt 10,02, bei 3.398 gilt 67,96. Der Test misst bei genau 500 Lagen und prüft die Zahl nach den Befehlen noch einmal.
+2. **Der Prüfweg arbeitet.**
+   - `GITHUB_ACTIONS` ist die richtige Erkennung: GitHub setzt es in jedem Schritt auf jedem System auf `true`.
+   - Im Lauf 51302703728 steht auf Linux und Windows je fünfmal „one over it fails here“. Der Mac lief noch.
+   - `time-limits.test.ts` zeigt beide Wege. Ohne das Scheitern bei GitHub werden zwei seiner Tests rot; scheitert er überall, wird einer rot.
+   - Eigene Gegenprobe mit halbierter Schreibgrenze (50): ohne die Variable besteht `service-speed` und nennt vier Zeilen mit `!!! OVER THE LIMIT`; mit `GITHUB_ACTIONS=true` scheitern vier Tests.
+   - Rest an Risiko: Fällt die Variable einmal weg, zeigt das nur die gedruckte Zeile, kein Test.
+3. **Die Entscheidung L-52 ist vertretbar, aber großzügiger als nötig.**
+   - Teil (b), nur bei GitHub scheitern, halte ich für richtig: Die Grenzen sind für diese Rechner gemessen, und vor jedem Zusammenführen müssen dort alle drei Systeme grün sein. Der Preis: Ein örtlicher Lauf und der Prüfstand halten eine Verschlechterung nicht mehr auf.
+   - Teil (a) war für die Läufe bei GitHub nicht nötig: Die große Ansicht darf jetzt 68 statt 50 ms brauchen, obwohl der höchste Median dort 31,0 war und selbst der langsame Rechner der Sitzung mit 43,1 unter 50 blieb.
+   - 20 ms je 1.000 Lagen sind das 2,2- bis 3,6-Fache der Messwerte (500 Lagen: 2,8 und 3,6 gegen 10; 3.398 Lagen: 21,2 und 31,0 gegen 68). Eine Verschlechterung auf das Doppelte fällt also nicht mehr auf.
+   - Es ist der dritte Wert für dieselbe Zeile an einem Tag (10, 50, 68), jedes Mal nach einem roten Test. Das ist keine abgeschaltete Regel, und es steht offen mit Grund im Dokument. Dem Nutzer würde ich es bei der Übergabe trotzdem genau so sagen.
+   - Was ich stattdessen täte: (b) behalten und örtlich ein grobes Netz dazu (über dem Doppelten der Grenze scheitert der Test überall). In v0.1b die festen Zahlen durch ein Maß ersetzen, das im selben Lauf an einer Vergleichsmessung geeicht wird; dann kann der Test wieder auf jedem Rechner scheitern.
+   - Die Zahlen im Abschnitt 6 stimmen: 68; 6 bis 10 ms je 1.000 Lagen; 5,9 bis 6,8 und 10,3; 42 bis 69; 76 bis 134 und 138; 424, 304 und 460 (alle in den Protokollen gefunden). Eine Kleinigkeit: „Mediane von 62 bis 91 ms“ beim Abzug; im Linux-Auftrag 158346802888 war der Median 93,3.
+4. **Sonst ist nichts gelockert.** `git diff 31faff7 bb02fce -- apps packages` zeigt nur die drei genannten Dateien; `table-speed.test.ts` und `graph-speed.test.ts` sind unverändert. Geschützte Dateien und `docs/architecture/` hat der Bau-Agent nicht berührt.
+5. **Neu:** der Befund oben. Dazu Werte bei 500 Lagen im Lauf 51302703728: Linux 2,8 ms (größter Wert 3,2), Windows 3,6 (3,7); große Ansicht 21,2 und 31,0. Auf meinem Rechner unter Last: 5,2 und 38,6; das Schreiben lag mit 101 bis 105 ms über der Grenze und wurde nur genannt.
+
+## Nicht geprüft
+
+- **Mac im Lauf 51302703728:** lief noch.
+- **Volle Läufe:** auf Anweisung nicht wiederholt. Gefahren: `time-limits`, `service-speed` (dreimal), zwei Fassungen von T8.
+- **Ob T8 mit dem Warten aus Weg (1) wirklich stabil ist:** Mein Versuch dazu war nicht aussagekräftig, weil der Dialog in dieser Fassung gar nicht ausblendete.
+- **`docs/STATUS.md`:** Der Punkt mit `Esc` steht dort schon (Zeile 439 im Stufen-Zweig); die Folge für T8 fehlt.
+
+Das Arbeitsverzeichnis `/home/user/engineering-platform/.claude/worktrees/agent-a4a21bcc1c525899f` steht sauber auf `bb02fce`.
