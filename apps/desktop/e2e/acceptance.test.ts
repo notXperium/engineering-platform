@@ -359,6 +359,8 @@ async function links() {
       for (const { to } of linksFrom(one, type)) {
         await window.selectBox(nameOf(one));
         await window.linkTo(relation, to);
+        // The graph selects the new line as soon as it is there.
+        await window.inspector.getByRole('heading', { name: relation }).waitFor();
         await window.press('Escape');
       }
     }
@@ -368,6 +370,7 @@ async function links() {
     for (const { to } of linksFrom(one, 'depends-on')) {
       await window.selectRow(nameOf(one));
       await window.linkTo('Depends on', to);
+      await window.group('Depends on').getByText(to).waitFor();
     }
   }
   await window.go('System', 'Functions');
@@ -377,6 +380,7 @@ async function links() {
       await window.runFromPalette('Link to');
       await window.fromMenu('Relates to');
       await window.pick(to);
+      await window.group('Relates to').getByText(to).waitFor();
     }
   }
 }
