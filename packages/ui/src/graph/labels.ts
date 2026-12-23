@@ -189,6 +189,9 @@ export interface Labels {
 /**
  * The labels of all lines, each worked out when somebody asks: while the graph
  * is small on the screen, nobody does. Equal places stay the same object.
+ *
+ * An answer belongs to the course of the line and to the text it was asked for:
+ * right after a change, a component still asks with what it was drawn with last.
  */
 export function createLabels(
   structure: Structure,
@@ -196,11 +199,13 @@ export function createLabels(
   before: Labels['known'] | undefined,
 ): Labels {
   const known = new Map<string, LabelPlace | undefined>();
+  const answers = new Map<Route, { readonly need: number; readonly place?: LabelPlace }>();
   let obstacles: Obstacles | undefined;
   return {
     known,
     placeOf: (line, route, need) => {
-      if (known.has(line)) return known.get(line);
+      const answer = answers.get(route);
+      if (answer?.need === need) return answer.place;
       obstacles ??= new Obstacles(structure, placement);
       const place = placeLabel(route, need, obstacles);
       const old = before?.get(line);
@@ -209,8 +214,10 @@ export function createLabels(
         old?.room === place.room &&
         old.at.x === place.at.x &&
         old.at.y === place.at.y;
-      known.set(line, isSame ? old : place);
-      return known.get(line);
+      const kept = isSame ? old : place;
+      known.set(line, kept);
+      answers.set(route, { need, ...(kept && { place: kept }) });
+      return kept;
     },
   };
 }
