@@ -258,3 +258,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 23.12. 09:18 Stufen-Zweig mit allen 14 Paketen geprüft (`23afe8d`): 5.086 Tests sauber, Abnahme-Test grün; `service-speed.test.ts` scheitert auf dem Rechner der Sitzung an zwei knappen Grenzen (auch allein, dreimal); der Rechner ist seit dem Neustart langsamer
 - 23.12. 09:22 L-52: Grenze für Befehle an großen Ansichten neu gefasst; die Grenzen des Dienstes werden bei GitHub geprüft; Runde 2 an AP12 beauftragt
 - 23.12. 09:53 AP12 Runde 2 hochgeladen (`bb02fce`); Pull Request Nr. 19 mit `voll`; Eingangskontrolle und Nachprüfung gestartet
+- 23.12. 10:18 AP12 Runde 2: Eingangskontrolle bestanden (5.086 Tests, 377 an der Anwendung)
