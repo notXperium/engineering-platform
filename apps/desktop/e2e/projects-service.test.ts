@@ -18,9 +18,9 @@ import { defaultPhaseIds } from '@platform/module-kernel/model';
 import { describeOn } from '@platform/testing/systems';
 import { phaseTexts } from '@platform/texts';
 import { unzipSync } from 'fflate';
-import { _electron, type ElectronApplication, type Page } from 'playwright';
+import type { ElectronApplication, Page } from 'playwright';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { launchArguments, packagedApp } from '../scripts/packaged-app.ts';
+import { launchApp } from './launch.ts';
 
 /** Waits like the other steps do. By itself, `expect.poll` gives up after one second. */
 const poll = <T>(read: () => T, options?: { readonly timeout: number }) =>
@@ -32,10 +32,7 @@ let page: Page;
 
 /** Starts the application with the same data as before. */
 async function start(): Promise<void> {
-  app = await _electron.launch({
-    executablePath: packagedApp(),
-    args: [...launchArguments, `--user-data-dir=${userData}`],
-  });
+  app = await launchApp({ userData });
   page = await app.firstWindow();
   page.setDefaultTimeout(20_000);
   await page.locator('[data-state="ready"]').waitFor();

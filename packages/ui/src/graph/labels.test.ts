@@ -89,4 +89,30 @@ describe('the labels of a graph', () => {
     const second = createLabels(moved.structure, moved.placement, first.known);
     expect(second.placeOf('line', route, LONG)).toBe(place);
   });
+
+  it('follow their line, also if somebody still asks for where the line was', () => {
+    // While a component is drawn anew, its part of the store is read with what it knew before.
+    const [before, after] = [
+      routeBetween(box(0, 0), box(480, 0)),
+      routeBetween(box(0, 400), box(480, 400)),
+    ];
+    const { structure, placement } = around(box(0, 400), box(480, 400));
+    const labels = createLabels(structure, placement, undefined);
+    labels.placeOf('line', before, LONG);
+    const place = labels.placeOf('line', after, LONG);
+    expect(place?.at).toEqual({ x: 330, y: 428 });
+    // Whoever asks again gets the same object, so nothing is drawn for nothing.
+    labels.placeOf('line', before, LONG);
+    expect(labels.placeOf('line', after, LONG)).toBe(place);
+  });
+
+  it('look for another place when their text needs more room', () => {
+    const [from, to] = [box(0, 0), box(220, 0)];
+    const { structure, placement } = around(from, to);
+    const labels = createLabels(structure, placement, undefined);
+    expect(labels.placeOf('line', routeBetween(from, to), needOf('I2S'))).toBeDefined();
+    const route = routeBetween(from, to);
+    expect(labels.placeOf('line', route, needOf('I2S'))).toBeDefined();
+    expect(labels.placeOf('line', route, LONG)).toBeUndefined();
+  });
 });

@@ -786,7 +786,10 @@ describe('the saved view', () => {
       expect(heads()).toEqual(['Key', 'gone', 'Title']);
     });
     expect(button(/^gone\s*is empty$/)).toBeTruthy();
-    expect(rows()).toHaveLength(objects(app, 'element').length);
+    // The rows are drawn only after the head.
+    await waitFor(() => {
+      expect(rows()).toHaveLength(objects(app, 'element').length);
+    });
   });
 });
 

@@ -1,6 +1,6 @@
 import { componentTexts } from '@platform/texts';
 import { Dialog as Radix } from 'radix-ui';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'react';
 import { createStore } from 'zustand/vanilla';
 import { Button, IconButton } from './button.tsx';
 import { classes } from './classes.ts';
@@ -8,7 +8,8 @@ import { OverlayRootProvider } from './overlay-root.ts';
 
 /**
  * How many dialogs lie over the window: one or none. While one does, no
- * shortcut and no menu reaches what is behind it.
+ * shortcut and no menu reaches what is behind it. One that has been answered
+ * and only fades away no longer counts.
  */
 export const openDialogs = createStore(() => 0);
 
@@ -62,6 +63,31 @@ export function Dialog(props: DialogProps) {
   const before = useRef<Element>(null);
   const canRun = action !== undefined && !action.disabled && !action.loading;
 
+  const takeFocus = () => {
+    before.current = document.activeElement;
+    const field = body.current?.querySelector<HTMLElement>(fields);
+    // What deletes is never one careless key away.
+    const button = action && !action.danger && canRun ? actionButton : closeButton;
+    (field ?? button.current)?.focus();
+  };
+  const takeFocusAgain = useEffectEvent(() => {
+    // Opened again while it was fading: for the library it has never been away.
+    if (body.current && !before.current) takeFocus();
+  });
+  // Not when the last of it is gone, as the library does: the keys would be
+  // lost until then, and the user can have gone on in the meantime.
+  useEffect(() => {
+    if (!open) return;
+    takeFocusAgain();
+    return () => {
+      const { activeElement } = document;
+      const isElsewhere =
+        activeElement !== document.body && activeElement?.closest('.dialog') === null;
+      if (!isElsewhere && before.current instanceof HTMLElement) before.current.focus();
+      before.current = null;
+    };
+  }, [open]);
+
   return (
     <Radix.Root
       open={open}
@@ -78,14 +104,7 @@ export function Dialog(props: DialogProps) {
           aria-describedby={undefined}
           onOpenAutoFocus={(event) => {
             event.preventDefault();
-            before.current = document.activeElement;
-            const field = body.current?.querySelector<HTMLElement>(fields);
-            // What deletes is never one careless key away.
-            const button = action && !action.danger && canRun ? actionButton : closeButton;
-            (field ?? button.current)?.focus();
-          }}
-          onCloseAutoFocus={() => {
-            if (before.current instanceof HTMLElement) before.current.focus();
+            takeFocus();
           }}
           // A click next to it would throw away what stands in the form.
           onPointerDownOutside={(event) => {
@@ -128,12 +147,14 @@ export function Dialog(props: DialogProps) {
 
 /** The dark surface behind a dialog. It is there for as long as the dialog is. */
 function Scrim(props: { readonly 'data-state': 'open' | 'closed' }) {
+  const isOpen = props['data-state'] === 'open';
   useEffect(() => {
+    if (!isOpen) return;
     openDialogs.setState((count) => count + 1);
     return () => {
       openDialogs.setState((count) => count - 1);
     };
-  }, []);
+  }, [isOpen]);
   return (
     <div
       {...props}

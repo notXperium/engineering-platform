@@ -112,6 +112,10 @@ function startOf(code: string, end: number): number {
  * `propsOf(x).date`, `['date']`, `const { date } = propsOf(x)`, the same behind a
  * cast or a variable, and the same for `x.props`, whatever stands in front of it,
  * and for `const { props } = x`. A path that comes from outside is none.
+ *
+ * What it cannot see, because it reads text and no syntax tree: a name that is
+ * put together, or that stands in a constant of the same file; properties that
+ * are handed on to a function in another file; and `Object.entries(x.props)`.
  */
 function fieldsReadIn(text: string): readonly string[] {
   const code = codeOf(text);
@@ -161,6 +165,12 @@ function fieldsReadIn(text: string): readonly string[] {
   const taken = [
     ...code.matchAll(/(?:const|let)\s+\{((?:[^{}]|\{[^{}]*\})*)\}/g),
     ...code.matchAll(/\(\s*\{([^{}]*)\}(?:\s*:[^()]*)?\)\s*=>/g),
+    // `function momentOf(at: number, { props }: ModelObject)`
+    ...[...code.matchAll(/\bfunction\b\s*\w*\s*(?:<[^()]*>)?\(/g)].flatMap(({ 0: head, index }) => {
+      const from = index + head.length;
+      const parameters = code.slice(from - 1, pastBracket(code, from));
+      return [...parameters.matchAll(/[(,]\s*\{((?:[^{}]|\{[^{}]*\})*)\}/g)];
+    }),
   ];
   for (const [, pattern = ''] of taken) {
     const [own, inner, name] = /\bprops\b(?:\s*:\s*(?:\{([^{}]*)\}|(\w+)))?/.exec(pattern) ?? [];
@@ -227,6 +237,10 @@ describe('a name of a module', () => {
     "for (const { props } of notes) dates.push(props['date']);",
     "notes.map(({ props }) => props['date'])",
     'const { props: { date } } = other;',
+    "function momentOf({ props }: ModelObject) { return props['date']; }",
+    'function momentOf(at: number, { id, props: own }: ModelObject) {\n  return own.date;\n}',
+    'function momentOf<T extends ModelObject>({ props: { date } }: T): unknown { return date; }',
+    'const momentOf = function ({ props }: ModelObject) { return props.date; };',
   ])('is found as a field in %s', (code) => {
     expect(new Set(fieldsReadIn(code))).toEqual(new Set(['date']));
   });
@@ -239,6 +253,8 @@ describe('a name of a module', () => {
     'Object.keys(propsOf(object)).length; field.date',
     'const { props, title } = object;\nreturn Object.keys(props).length + field.date;',
     'graph.object(id)?.props[name]; entry.date',
+    'function Row({ field, props }: RowProps) { return props[field.path] ?? field.date; }',
+    'function Row(props: RowProps) { return props.date; }',
   ])('is not seen as a field in %s', (code) => {
     expect(fieldsReadIn(code)).toEqual([]);
   });

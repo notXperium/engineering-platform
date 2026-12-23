@@ -6,9 +6,10 @@ import { cpSync, mkdtempSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { sampleProjectFolder } from '@platform/testing';
-import { _electron, type ElectronApplication, type Page } from 'playwright';
+import type { ElectronApplication, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { launchArguments, packagedApp } from '../scripts/packaged-app.ts';
+import { poll } from './poll.ts';
+import { launchApp } from './launch.ts';
 import type { AppBridge } from '../src/shared/bridge.ts';
 
 let userData: string;
@@ -20,10 +21,7 @@ const main = process.platform === 'darwin' ? 'Meta' : 'Control';
 async function start(): Promise<void> {
   userData = mkdtempSync(path.join(realpathSync(tmpdir()), 'search-real-'));
   cpSync(sampleProjectFolder, path.join(userData, 'projects', 'Tangara'), { recursive: true });
-  app = await _electron.launch({
-    executablePath: packagedApp(),
-    args: [...launchArguments, `--user-data-dir=${userData}`],
-  });
+  app = await launchApp({ userData });
   page = await app.firstWindow();
   page.setDefaultTimeout(20_000);
   await page.locator('[data-state="ready"]').waitFor();
@@ -67,22 +65,22 @@ describe('with the sample project', () => {
     // From a view that shows none of them.
     await search('Interfaces');
     await page.keyboard.press('Enter');
-    await expect.poll(activeTab).toBe('Interfaces');
+    await poll(activeTab).toBe('Interfaces');
     await search(text);
-    await expect.poll(() => marked().innerText()).toContain(name);
+    await poll(() => marked().innerText()).toContain(name);
     expect((await marked().locator('.match').innerText()).toLowerCase()).toBe(text);
     await page.keyboard.press('Enter');
     await palette().waitFor({ state: 'detached' });
-    await expect.poll(activeTab).toBe(tab);
+    await poll(activeTab).toBe(tab);
     const row = page.getByRole('row', { selected: true });
-    await expect.poll(() => row.allInnerTexts()).toEqual([expect.stringContaining(name)]);
-    await expect.poll(zoneOfFocus).toBe('inspector');
+    await poll(() => row.allInnerTexts()).toEqual([expect.stringContaining(name)]);
+    await poll(zoneOfFocus).toBe('inspector');
   });
 
   it('leaves out the objects of a hidden module, and has them back with it', async () => {
     const turn = async () => {
       await search('Project settings');
-      await expect.poll(() => marked().innerText()).toContain('Project settings');
+      await poll(() => marked().innerText()).toContain('Project settings');
       await page.keyboard.press('Enter');
       await page.getByRole('switch', { name: 'Requirements' }).click();
     };
@@ -91,14 +89,14 @@ describe('with the sample project', () => {
     await turn();
     await engineering().waitFor({ state: 'detached' });
     await search('batt');
-    await expect.poll(groups).toEqual(['Elements', 'Functions', 'Interfaces']);
+    await poll(groups).toEqual(['Elements', 'Functions', 'Interfaces']);
     await palette().getByRole('combobox').fill('REQ-002');
     await palette().getByText('No results for “REQ-002”.').waitFor();
     await closePalette();
     await turn();
     await engineering().waitFor();
     await search('REQ-002');
-    await expect.poll(groups).toEqual(['Requirements']);
+    await poll(groups).toEqual(['Requirements']);
     await closePalette();
   });
 
@@ -111,7 +109,7 @@ describe('with the sample project', () => {
     await page.keyboard.press('Shift+F10');
     await page.getByRole('menuitem', { name: 'Copy key' }).click();
     await page.locator('.toast').filter({ hasText: 'Key copied.' }).waitFor();
-    await expect.poll(clipboard).toBe('EL-005');
+    await poll(clipboard).toBe('EL-005');
     // Whatever else the page sends, the main process does not take it.
     await page.evaluate(() => {
       const { appBridge } = globalThis as unknown as { readonly appBridge: AppBridge };
@@ -146,20 +144,20 @@ describe('what is open does not hold anything back', () => {
         electron.quit();
       });
     });
-    await expect.poll(() => child.exitCode ?? child.signalCode, { timeout: 30_000 }).not.toBeNull();
+    await poll(() => child.exitCode ?? child.signalCode, { timeout: 30_000 }).not.toBeNull();
     cleanUp();
   });
 
   it('the palette, when it closes the project itself', async () => {
     await start();
     await search('Close project');
-    await expect.poll(() => marked().innerText()).toContain('Close project');
+    await poll(() => marked().innerText()).toContain('Close project');
     await page.keyboard.press('Enter');
     await page.getByRole('row').filter({ hasText: 'Tangara' }).waitFor();
     expect(await palette().count()).toBe(0);
     // It works without a project as well, for what needs none.
     await search('Switch project');
-    await expect.poll(() => marked().innerText()).toContain('Switch project');
+    await poll(() => marked().innerText()).toContain('Switch project');
     await closePalette();
     await app.close();
     cleanUp();

@@ -8,10 +8,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import react from '@vitejs/plugin-react';
-import { _electron, type ElectronApplication, type Page } from 'playwright';
+import type { ElectronApplication, Page } from 'playwright';
 import { build } from 'vite';
 import { afterAll, beforeAll, expect, it } from 'vitest';
-import { launchArguments, packagedApp } from '../scripts/packaged-app.ts';
+import { poll } from './poll.ts';
+import { launchApp } from './launch.ts';
 import { contentPolicy } from '../src/main/page-address.ts';
 
 const pages = path.join(import.meta.dirname, 'showcase/pages');
@@ -66,10 +67,7 @@ interface Window {
 
 /** Starts the application with the same data as before, and opens its one project. */
 async function start(): Promise<void> {
-  app = await _electron.launch({
-    executablePath: packagedApp(),
-    args: [...launchArguments, `--user-data-dir=${userData}`],
-  });
+  app = await launchApp({ userData });
   page = await app.firstWindow();
   page.setDefaultTimeout(20_000);
   await page.locator('[data-state="ready"]').waitFor();
@@ -206,11 +204,11 @@ it('every field of every type is the same after a new start', async () => {
     for (const name of await names()) {
       const rev = await revision();
       await change(name);
-      await expect.poll(revision, { message: name }).toBe(rev + 1);
+      await poll(revision, { message: name }).toBe(rev + 1);
     }
     // The revision comes before the answer, and only the answer closes the editor.
-    await expect.poll(() => page.locator('.insp .prop__value--editing').count()).toBe(0);
-    await expect.poll(() => page.locator('.insp .prop__value--empty').count()).toBe(0);
+    await poll(() => page.locator('.insp .prop__value--editing').count()).toBe(0);
+    await poll(() => page.locator('.insp .prop__value--empty').count()).toBe(0);
     before[type] = await look();
   }
   expect(before['element']).toMatchObject({
@@ -229,6 +227,6 @@ it('every field of every type is the same after a new start', async () => {
   await start();
   for (const type of types) {
     await select(type);
-    await expect.poll(look, { message: type }).toEqual(before[type]);
+    await poll(look, { message: type }).toEqual(before[type]);
   }
 });

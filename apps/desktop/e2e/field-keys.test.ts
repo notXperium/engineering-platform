@@ -3,6 +3,7 @@
 
 import type { Locator } from 'playwright';
 import { afterEach, describe, expect, it } from 'vitest';
+import { poll } from './poll.ts';
 import { openShowcase, type Showcase } from './showcase/open-showcase.ts';
 
 let showcase: Showcase;
@@ -47,7 +48,7 @@ describe('Tab in a cell whose value stays as it is', () => {
     await open('Elements');
     await edit(cell('EL-003', 'title'));
     await press(keys);
-    await expect.poll(place).toBe(expected);
+    await poll(place).toBe(expected);
   });
 
   it.each([
@@ -58,7 +59,7 @@ describe('Tab in a cell whose value stays as it is', () => {
     await open('Functions');
     await edit(cell('FN-004', 'description'));
     await press(keys);
-    await expect.poll(place).toBe(expected);
+    await poll(place).toBe(expected);
   });
 });
 
@@ -86,6 +87,6 @@ describe('Tab in a value of the inspector that stays as it is', () => {
     await value(name).click();
     await value(name).locator('input, [contenteditable]').first().waitFor();
     await press(keys);
-    await expect.poll(label).toBe(expected);
+    await poll(label).toBe(expected);
   });
 });

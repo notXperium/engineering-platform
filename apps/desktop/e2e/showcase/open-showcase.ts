@@ -24,11 +24,11 @@ import {
   type StandInService,
 } from '@platform/testing';
 import react from '@vitejs/plugin-react';
-import { _electron, type ElectronApplication, type Page } from 'playwright';
+import type { ElectronApplication, Page } from 'playwright';
 import { build } from 'vite';
 import { contentPolicy } from '../../src/main/page-address.ts';
 import { moduleModels } from '../../src/renderer/module-models.ts';
-import { launchArguments, packagedApp } from '../../scripts/packaged-app.ts';
+import { launchApp } from '../launch.ts';
 
 const dist = path.resolve(import.meta.dirname, '../../dist');
 /** Not in "out": everything there ends up in the application. */
@@ -113,11 +113,10 @@ export async function openShowcase(options: ShowcaseOptions = {}): Promise<Showc
   await buildPages();
   const service = sampleService(projects);
   const userData = mkdtempSync(path.join(tmpdir(), 'showcase-'));
-  const app = await _electron.launch({
-    executablePath: packagedApp(),
+  const app = await launchApp({
+    userData,
     // Otherwise the page would be told "light", whatever the window says.
     colorScheme: null,
-    args: [...launchArguments, `--user-data-dir=${userData}`],
   });
   const page = await app.firstWindow();
   await page.locator('[data-state="ready"]').waitFor();

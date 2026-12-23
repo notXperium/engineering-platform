@@ -8,6 +8,7 @@ import { describeOn } from '@platform/testing/systems';
 import { tokens } from '@platform/ui/tokens';
 import type { Locator } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { poll } from './poll.ts';
 import { shellMessage } from '../src/shared/bridge.ts';
 import { openShowcase, type Showcase } from './showcase/open-showcase.ts';
 
@@ -150,7 +151,7 @@ describe('the window', () => {
   it('gives a panel back the width it had, and leaves nothing of a closed one', async () => {
     await button('Hide inspector').click();
     await settled();
-    await expect.poll(() => zone('inspector').count()).toBe(0);
+    await poll(() => zone('inspector').count()).toBe(0);
     expect((await box(zone('workspace'))).width).toBe(1440 - nav);
     await button('Show inspector').click();
     await settled();
@@ -344,7 +345,7 @@ describe('the window', () => {
     await page.waitForTimeout(200);
     expect(await isOpen()).toBe(before);
     await press('Escape');
-    await expect.poll(() => page.getByRole('dialog').count()).toBe(0);
+    await poll(() => page.getByRole('dialog').count()).toBe(0);
 
     await addField();
     await pick('object.delete');
@@ -368,7 +369,7 @@ describe('the window', () => {
     expect((await runs())['object.delete']).toBe(0);
     await object().focus();
     await pick('object.delete');
-    await expect.poll(async () => (await runs())['object.delete']).toBe(1);
+    await poll(async () => (await runs())['object.delete']).toBe(1);
   });
 
   it('leaves its edges alone while a dialog or a menu lies over them', async () => {
@@ -390,7 +391,7 @@ describe('the window', () => {
     await pull();
     expect(await box(zone('inspector'))).toEqual(before);
     await press('Escape');
-    await expect.poll(() => page.getByRole('dialog').count()).toBe(0);
+    await poll(() => page.getByRole('dialog').count()).toBe(0);
     await pull();
     expect((await box(zone('inspector'))).width).toBe(before.width - 80);
   });
@@ -488,7 +489,7 @@ describeOn(['darwin'], 'real keys, which pass the menu bar of the system', () =>
   it('with Command work once, not once more through the menu', async () => {
     expect(await isClosed()).toBe(true);
     type(commandJ);
-    await expect.poll(isClosed).toBe(false);
+    await poll(isClosed).toBe(false);
     await pause();
     expect(await isClosed()).toBe(false);
   });
@@ -496,13 +497,13 @@ describeOn(['darwin'], 'real keys, which pass the menu bar of the system', () =>
   it('without Command work once as well', async () => {
     await button('Hide navigation').focus();
     type(f6);
-    await expect.poll(zoneOfFocus).toBe('navigation');
+    await poll(zoneOfFocus).toBe('navigation');
     await pause();
     expect(await zoneOfFocus()).toBe('navigation');
     await object().focus();
-    await expect.poll(() => isOn('object.delete')).toBe(true);
+    await poll(() => isOn('object.delete')).toBe(true);
     type(backspace);
-    await expect.poll(async () => (await runs())['object.delete']).toBe(1);
+    await poll(async () => (await runs())['object.delete']).toBe(1);
     await pause();
     expect(await runs()).toEqual({
       'object.delete': 1,
@@ -514,10 +515,10 @@ describeOn(['darwin'], 'real keys, which pass the menu bar of the system', () =>
   it('belong to a control that needs them itself', async () => {
     const before = await runs();
     await disciplines().focus();
-    await expect.poll(() => isOn('object.delete')).toBe(false);
+    await poll(() => isOn('object.delete')).toBe(false);
     expect(await chosen()).toEqual(['Electronics', 'Firmware']);
     type(backspace);
-    await expect.poll(chosen).toEqual(['Electronics']);
+    await poll(chosen).toEqual(['Electronics']);
     // Its open list as well.
     await press('ArrowDown');
     await showcase.page.getByRole('listbox').waitFor();
@@ -528,18 +529,18 @@ describeOn(['darwin'], 'real keys, which pass the menu bar of the system', () =>
     expect(await runs()).toEqual(before);
     await press('Escape');
     await object().focus();
-    await expect.poll(() => isOn('object.delete')).toBe(true);
+    await poll(() => isOn('object.delete')).toBe(true);
   });
 
   it('belong to the text while the user types in a field', async () => {
     const before = await runs();
     await addField();
-    await expect.poll(() => isOn('object.delete')).toBe(false);
+    await poll(() => isOn('object.delete')).toBe(false);
     const text = () => showcase.page.locator('#field').inputValue();
     type('keystroke "ab!"');
-    await expect.poll(text).toBe('ab!');
+    await poll(text).toBe('ab!');
     type(backspace);
-    await expect.poll(text).toBe('ab');
+    await poll(text).toBe('ab');
     type(f2);
     await pause();
     expect(await runs()).toEqual(before);
@@ -551,7 +552,7 @@ describeOn(['darwin'], 'real keys, which pass the menu bar of the system', () =>
       (globalThis as unknown as { app: ShownApp }).app.messages.unexpected();
     });
     await page.getByRole('dialog').waitFor();
-    await expect.poll(() => isOn('view.review')).toBe(false);
+    await poll(() => isOn('view.review')).toBe(false);
     const before = [await isClosed(), await runs()];
     type(commandJ);
     type(backspace);
@@ -587,7 +588,7 @@ describe('the window on Windows', () => {
     const entry = await openEdit();
     expect(await entry.getAttribute('aria-disabled')).toBeNull();
     await entry.click();
-    await expect.poll(async () => (await runs())['object.delete']).toBe(1);
+    await poll(async () => (await runs())['object.delete']).toBe(1);
     // Without the view, as the next test expects the window.
     await page.reload();
     await zone('review').waitFor();
@@ -611,9 +612,9 @@ describe('the window on Windows', () => {
     await showcase.picture('menu-windows');
     await page.getByRole('menuitem', { name: 'Theme' }).press('ArrowRight');
     await page.getByRole('menuitemcheckbox', { name: 'Dark' }).click();
-    await expect
-      .poll(() => page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches))
-      .toBe(true);
+    await poll(() => page.evaluate(() => matchMedia('(prefers-color-scheme: dark)').matches)).toBe(
+      true,
+    );
     await showcase.picture('window-windows-dark');
     expect(showcase.complaints).toEqual([]);
   });

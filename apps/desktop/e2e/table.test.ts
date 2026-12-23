@@ -16,6 +16,7 @@ import { loadSampleProject } from '@platform/testing';
 import { tokens } from '@platform/ui/tokens';
 import type { Locator } from 'playwright';
 import { afterEach, describe, expect, it } from 'vitest';
+import { poll } from './poll.ts';
 import { moduleModels } from '../src/renderer/module-models.ts';
 import { openShowcase, type Showcase, type ShowcaseOptions } from './showcase/open-showcase.ts';
 
@@ -183,9 +184,7 @@ describe('the five tables', () => {
     await press('Meta+n');
     await type('Vibration motor');
     await press('Enter');
-    await expect
-      .poll(() => look('EL-023'))
-      .toEqual({ title: 'Vibration motor', parent: undefined });
+    await poll(() => look('EL-023')).toEqual({ title: 'Vibration motor', parent: undefined });
     await press('Escape');
     // Every other view has it at once: the tree in its group, the list of findings as well.
     await go('Structure');
@@ -347,7 +346,7 @@ describe('a table looks like the pattern', () => {
     await list.waitFor();
     await press('Escape');
     await list.waitFor({ state: 'detached' });
-    await expect.poll(() => focusedName()).toBe('More');
+    await poll(() => focusedName()).toBe('More');
   });
 });
 
@@ -376,27 +375,39 @@ describe('the head of a table with the pointer (10.3)', () => {
       expect((await box(head('Title'))).width).toBe(start.width + 60);
       expect((await box(cell('EL-001', 'title'))).width).toBe(start.width + 60);
     });
-    await expect.poll(async () => (await box(head('Title'))).width).toBe(start.width + 60);
+    await poll(async () => (await box(head('Title'))).width).toBe(start.width + 60);
     // It did not sort.
     expect(await head('Title').getAttribute('aria-sort')).toBeNull();
     await undo();
-    await expect.poll(async () => (await box(head('Title'))).width).toBe(start.width);
+    await poll(async () => (await box(head('Title'))).width).toBe(start.width);
 
     await head('Disciplines').locator('.table__resize').dblclick();
-    await expect
-      .poll(() => cell('EL-001', 'props.disciplines').textContent())
-      .toBe('ElectronicsMechanicalSoftware');
+    await poll(() => cell('EL-001', 'props.disciplines').textContent()).toBe(
+      'ElectronicsMechanicalSoftware',
+    );
 
     // Pulled in front of "Title".
     const { x, y } = await box(head('Title'));
     await pull(head('Label'), { x: x + 4, y: y + 10 });
-    await expect
-      .poll(() => showcase.page.getByRole('columnheader').allTextContents())
-      .toEqual(['Key', 'Label', 'Title', 'Disciplines', 'Qty', 'Mass', 'Manufacturer']);
+    await poll(() => showcase.page.getByRole('columnheader').allTextContents()).toEqual([
+      'Key',
+      'Label',
+      'Title',
+      'Disciplines',
+      'Qty',
+      'Mass',
+      'Manufacturer',
+    ]);
     await undo();
-    await expect
-      .poll(() => showcase.page.getByRole('columnheader').allTextContents())
-      .toEqual(['Key', 'Title', 'Label', 'Disciplines', 'Qty', 'Mass', 'Manufacturer']);
+    await poll(() => showcase.page.getByRole('columnheader').allTextContents()).toEqual([
+      'Key',
+      'Title',
+      'Label',
+      'Disciplines',
+      'Qty',
+      'Mass',
+      'Manufacturer',
+    ]);
   });
 
   it('shows the whole text of a cell that is too narrow for it', async () => {
@@ -419,7 +430,7 @@ describe('the head of a table with the pointer (10.3)', () => {
     await grid().evaluate((element) => {
       element.scrollTop = 200;
     });
-    await expect.poll(() => row('EL-001').count()).toBe(1);
+    await poll(() => row('EL-001').count()).toBe(1);
     expect((await box(head('Key'))).y).toBe(before.y);
   });
 });
@@ -445,10 +456,10 @@ describe('a table with real keys (point 4)', () => {
     expect(await style(ring, 'outline-width')).toBe('2px');
     await type('Main board');
     await press('Enter');
-    await expect.poll(() => look('EL-002')).toMatchObject({ title: 'Main board' });
-    await expect.poll(cursor).toBe('ESP32 module');
+    await poll(() => look('EL-002')).toMatchObject({ title: 'Main board' });
+    await poll(cursor).toBe('ESP32 module');
     await undo();
-    await expect.poll(() => look('EL-002')).toMatchObject({ title: 'Mainboard' });
+    await poll(() => look('EL-002')).toMatchObject({ title: 'Mainboard' });
 
     // A choice, by its first letter; several values with the space bar.
     await press('ArrowRight');
@@ -458,9 +469,7 @@ describe('a table with real keys (point 4)', () => {
     await press('ArrowDown');
     await press('Space');
     await press('Enter');
-    await expect
-      .poll(() => cell('EL-003', 'props.disciplines').textContent())
-      .toBe('Electronics+1');
+    await poll(() => cell('EL-003', 'props.disciplines').textContent()).toBe('Electronics+1');
 
     // Head: sort and width.
     await press('Meta+ArrowUp');
@@ -468,10 +477,10 @@ describe('a table with real keys (point 4)', () => {
     await press('Home');
     await press('ArrowRight');
     await press('Enter');
-    await expect.poll(() => head('Title').getAttribute('aria-sort')).toBe('ascending');
+    await poll(() => head('Title').getAttribute('aria-sort')).toBe('ascending');
     const { width } = await box(head('Title'));
     await press('Shift+ArrowRight');
-    await expect.poll(async () => (await box(head('Title'))).width).toBe(width + tokens['space.4']);
+    await poll(async () => (await box(head('Title'))).width).toBe(width + tokens['space.4']);
 
     // The end of the table: a new object. Then back into the bar and out of the table.
     await press('Meta+ArrowDown');
@@ -479,9 +488,9 @@ describe('a table with real keys (point 4)', () => {
     await type('Antenna');
     await press('Enter');
     await press('Escape');
-    await expect.poll(() => look('EL-023')).toMatchObject({ title: 'Antenna' });
+    await poll(() => look('EL-023')).toMatchObject({ title: 'Antenna' });
     await press('Shift+Tab');
-    await expect.poll(focusedName).toBe('New element');
+    await poll(focusedName).toBe('New element');
     await press('Tab');
     await press('F6');
     expect(await zoneOfFocus()).toBe('inspector');
@@ -494,7 +503,7 @@ describe('a table with real keys (point 4)', () => {
     await press('F2');
     await type('Board');
     await press('Enter');
-    await expect.poll(() => cell('EL-002', 'props.label').textContent()).toBe('Board');
+    await poll(() => cell('EL-002', 'props.label').textContent()).toBe('Board');
     expect(await look('EL-002')).toMatchObject({ title: 'Mainboard' });
   });
 
@@ -509,15 +518,15 @@ describe('a table with real keys (point 4)', () => {
     const title = async () => (await look('EL-002'))?.title;
     await typeInto('Closed');
     await press('Meta+w');
-    await expect.poll(title).toBe('Closed');
+    await poll(title).toBe('Closed');
     await typeInto('Left');
     await press('Meta+3');
-    await expect.poll(title).toBe('Left');
+    await poll(title).toBe('Left');
     // A click with no time between pressing and releasing, as a trackpad makes it.
     await typeInto('Clicked');
     const { x, y } = await middle(button('Functions'));
     await showcase.page.mouse.click(x, y);
-    await expect.poll(title).toBe('Clicked');
+    await poll(title).toBe('Clicked');
     await typeInto('Given up');
     await press('Escape');
     await press('Meta+w');
@@ -528,7 +537,7 @@ describe('a table with real keys (point 4)', () => {
     await button('New element').click();
     await type('Antenna');
     await press('Meta+w');
-    await expect.poll(() => look('EL-023')).toMatchObject({ title: 'Antenna' });
+    await poll(() => look('EL-023')).toMatchObject({ title: 'Antenna' });
 
     // The tree has the same field.
     await go('Structure');
@@ -536,7 +545,7 @@ describe('a table with real keys (point 4)', () => {
     await press('F2');
     await type('Controller');
     await press('Meta+w');
-    await expect.poll(() => look('EL-003')).toMatchObject({ title: 'Controller' });
+    await poll(() => look('EL-003')).toMatchObject({ title: 'Controller' });
   });
 
   it('shows the whole text of a cell for the keys as well (8.11)', async () => {
@@ -564,7 +573,7 @@ describe('a table with real keys (point 4)', () => {
     expect(height).toBeGreaterThanOrEqual(tokens['size.editor.min-height']);
     await area.fill('One\ntwo');
     await press('Meta+Enter');
-    await expect.poll(() => cell('FN-004', 'description').textContent()).toBe('One');
+    await poll(() => cell('FN-004', 'description').textContent()).toBe('One');
   });
 });
 
@@ -607,10 +616,10 @@ describe('the structure tree (10.8)', () => {
       expect(await style(place('EL-017'), 'opacity')).toBe('0.35');
       await showcase.picture('tree-moving');
     });
-    await expect.poll(() => look('EL-017')).toMatchObject({ parent: 'EL-013' });
+    await poll(() => look('EL-017')).toMatchObject({ parent: 'EL-013' });
     expect(await showcase.page.locator('.tree__row--heading').count()).toBe(0);
     await undo();
-    await expect.poll(() => look('EL-017')).toMatchObject({ parent: undefined });
+    await poll(() => look('EL-017')).toMatchObject({ parent: undefined });
 
     // The mainboard into one of its own child elements: no mark, no effect.
     await pull(place('EL-002'), await middle(place('EL-003')), async () => {
@@ -636,10 +645,10 @@ describe('the structure tree (10.8)', () => {
     }
     expect(await place('EL-018').getAttribute('class')).toContain('drop-target');
     await press('Meta+v');
-    await expect.poll(() => look('EL-017')).toMatchObject({ parent: 'EL-018' });
+    await poll(() => look('EL-017')).toMatchObject({ parent: 'EL-018' });
     expect(await place('EL-017').getAttribute('aria-selected')).toBe('true');
     await undo();
-    await expect.poll(() => look('EL-017')).toMatchObject({ parent: undefined });
+    await poll(() => look('EL-017')).toMatchObject({ parent: undefined });
 
     await place('EL-002').click();
     await press('Meta+x');
@@ -689,7 +698,7 @@ describe('the structure tree (10.8)', () => {
     await press('F2');
     await type('Controller');
     await press('Enter');
-    await expect.poll(() => look('EL-003')).toMatchObject({ title: 'Controller' });
+    await poll(() => look('EL-003')).toMatchObject({ title: 'Controller' });
     await showcase.page.getByRole('textbox', { name: 'Title' }).waitFor({ state: 'detached' });
     await press('F2');
     await press('Backspace');
@@ -699,13 +708,13 @@ describe('the structure tree (10.8)', () => {
     await press('Meta+n');
     await type('Antenna');
     await press('Enter');
-    await expect.poll(() => look('EL-023')).toMatchObject({ title: 'Antenna' });
-    await expect.poll(() => place('EL-023').getAttribute('aria-selected')).toBe('true');
+    await poll(() => look('EL-023')).toMatchObject({ title: 'Antenna' });
+    await poll(() => place('EL-023').getAttribute('aria-selected')).toBe('true');
     // "Open" goes on in the inspector, even if it was closed.
     await press('Meta+Shift+b');
     await view().focus();
     await press('Enter');
-    await expect.poll(zoneOfFocus).toBe('inspector');
+    await poll(zoneOfFocus).toBe('inspector');
   });
 });
 
@@ -713,7 +722,7 @@ describe('a hidden module (T9)', () => {
   it('leaves tables and tree without its objects', async () => {
     await open('Requirements');
     await run('project.setModules', { hidden: ['requirements'] });
-    await expect.poll(() => button('Engineering').count()).toBe(0);
+    await poll(() => button('Engineering').count()).toBe(0);
     expect(await grid().count()).toBe(0);
     await go('Structure');
     expect(await showcase.page.getByRole('treeitem').count()).toBe(graph.objects('element').length);

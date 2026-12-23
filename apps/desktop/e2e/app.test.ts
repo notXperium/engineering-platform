@@ -3,12 +3,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { appName } from '@platform/texts';
 import { windowColors } from '@platform/ui/tokens';
-import { _electron } from 'playwright';
 import type { ElectronApplication, Page } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import desktop from '../package.json' with { type: 'json' };
 import { bridgeName, type AppBridge } from '../src/shared/bridge.ts';
-import { launchArguments, packagedApp } from '../scripts/packaged-app.ts';
+import { launchApp, takeMistakes } from './launch.ts';
 
 const pictures = path.resolve(import.meta.dirname, '../dist/pictures');
 const userData = mkdtempSync(path.join(tmpdir(), 'app-test-'));
@@ -18,11 +17,10 @@ let page: Page;
 let complaints: string[];
 
 async function start(folder = userData): Promise<void> {
-  app = await _electron.launch({
-    executablePath: packagedApp(),
+  app = await launchApp({
+    userData: folder,
     // Otherwise the page would be told "light", whatever the window says.
     colorScheme: null,
-    args: [...launchArguments, `--user-data-dir=${folder}`],
   });
   page = await app.firstWindow();
   complaints = [];
@@ -151,6 +149,9 @@ describe('security of the window (04-code-aufbau.md, section 4)', () => {
       fetched: false,
       inlineRan: false,
     });
+    // The test has caused these itself.
+    const others = takeMistakes().filter((one) => !one.startsWith('Blocked by the content policy'));
+    expect(others).toEqual([]);
   });
 
   it('never leaves its page and opens no second window', async () => {
@@ -172,6 +173,11 @@ describe('security of the window (04-code-aufbau.md, section 4)', () => {
     expect(app.windows()).toHaveLength(1);
     const opened = await app.evaluate(() => (globalThis as { opened?: string }).opened);
     expect(opened).toBe('https://example.com/outside');
+    // The test has asked for the local file itself, and Chromium says that it is refused.
+    const others = takeMistakes().filter(
+      (one) => !one.includes('load local resource: file:///etc'),
+    );
+    expect(others).toEqual([]);
   });
 
   it('grants no permission', async () => {

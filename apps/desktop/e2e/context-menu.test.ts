@@ -6,6 +6,7 @@ import type { App } from '@platform/ui';
 import { tokens } from '@platform/ui/tokens';
 import type { Locator } from 'playwright';
 import { afterEach, describe, expect, it } from 'vitest';
+import { poll } from './poll.ts';
 import { GraphBench, likeThePattern, sampleWithView } from './graph-bench.ts';
 import { openShowcase, type ShowcaseOptions } from './showcase/open-showcase.ts';
 
@@ -289,7 +290,7 @@ describe('does the same everywhere', () => {
       const picker = page().locator('.picker');
       await picker.getByRole('combobox').fill(target);
       await page().keyboard.press('Enter');
-      await expect.poll(links).toBe(before + 2);
+      await poll(links).toBe(before + 2);
     }
   });
 
@@ -312,7 +313,7 @@ describe('does the same everywhere', () => {
     await open();
     await rightClick(bench.box('EL-013').locator('.g-sub__head'));
     // The actions of the graph follow the selection with the next drawing.
-    await expect.poll(ofTheView).toEqual(['-', 'Collapse', '(Expand)']);
+    await poll(ofTheView).toEqual(['-', 'Collapse', '(Expand)']);
     await bench.isOneStep('Collapse subsystem', () => pick('Collapse'));
   });
 
