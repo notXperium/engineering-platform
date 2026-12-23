@@ -114,7 +114,12 @@ it(
     await window.step('nothing has changed', async () => {
       expect(differences()).toEqual([]);
       expect(window.files()).toEqual(before?.files);
-      expect(await look()).toEqual(before?.look);
+      const after = await look();
+      expect(after).toEqual(before?.look);
+      expect(propsOf(view(NAME))['sort']).toEqual(SORT);
+      expect(after.table.heads.filter(([, sort]) => sort !== 'none' && sort !== null)).toEqual([
+        ['Priority', 'ascending', expect.any(Number)],
+      ]);
       // Read and written again at once: the same bytes.
       expect(window.rewritten()).toEqual(window.files());
     });
@@ -484,6 +489,7 @@ function nodes(): Readonly<Record<string, unknown>> {
 }
 
 const NAME = 'Requirements by priority';
+const SORT = [{ field: 'props.priority', dir: 'asc' }];
 
 async function tableView() {
   const { page } = window;
@@ -525,10 +531,15 @@ async function tableView() {
   await window.fromMenu('Priority');
   await window.row('Priority: Must').waitFor();
 
+  // Every table begins sorted by its key, so that would say nothing.
+  const priority = page.getByRole('columnheader', { name: 'Priority', exact: true });
+  await priority.click();
+  await poll(() => priority.getAttribute('aria-sort')).toBe('ascending');
+
   // As in the sample project, but for one thing: the window sorts by one field
-  // only (docs/design.md, 10.3), the sample project by priority and key.
+  // only (docs/design.md, 10.3), the sample project by priority and then key.
   const [wanted] = sample.objects('view').filter((one) => titleOf(one) === NAME);
-  const expected = { ...(wanted && propsOf(wanted)), sort: [{ field: 'key', dir: 'asc' }] };
+  const expected = { ...(wanted && propsOf(wanted)), sort: SORT };
   await poll(() => propsOf(view(NAME))).toEqual(expected);
 }
 

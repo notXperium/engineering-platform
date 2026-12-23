@@ -1,7 +1,7 @@
 // Starts the built application for a test, and sees to it that nothing goes
-// wrong in its window unnoticed: an error that nobody has caught, or something
-// that the content policy has blocked, makes the test fail during which it
-// happened. Every test of the built application starts it here
+// wrong in its window unnoticed: an error that nobody has caught, one while a
+// component was drawn, or something that the content policy has blocked, makes
+// the test fail during which it happened. Every test of the built application starts it here
 // (window-errors.test.ts).
 
 import { _electron, type ConsoleMessage, type ElectronApplication, type Page } from 'playwright';
@@ -38,11 +38,11 @@ function watch(page: Page): void {
   if (watched.has(page)) return;
   watched.add(page);
   page.on('pageerror', noteError);
-  page.on('console', noteViolation);
+  page.on('console', noteConsole);
   // What happened before anybody could listen.
   const early = async () => {
     for (const error of await page.pageErrors()) noteError(error);
-    for (const message of await page.consoleMessages()) noteViolation(message);
+    for (const message of await page.consoleMessages()) noteConsole(message);
   };
   // The window can be gone again.
   early().catch(() => undefined);
@@ -56,11 +56,18 @@ function noteError(error: Error): void {
   mistakes.push(`An error that nobody has caught: ${error.stack ?? error.message}`);
 }
 
-/** Chromium writes every violation into the console, whatever has caused it. */
-function noteViolation(message: ConsoleMessage): void {
-  if (noted.has(message) || !message.text().includes('Content Security Policy')) return;
+/**
+ * Chromium writes every violation into the console, whatever has caused it.
+ * React writes there what a component has thrown while it was drawn: the
+ * application catches that itself and only shows "Something went wrong", so
+ * nothing else would tell. Any other line about an error is none too many.
+ */
+function noteConsole(message: ConsoleMessage): void {
+  const isViolation = message.text().includes('Content Security Policy');
+  if (noted.has(message) || !(isViolation || message.type() === 'error')) return;
   noted.add(message);
-  mistakes.push(`Blocked by the content policy: ${message.text()}`);
+  const kind = isViolation ? 'Blocked by the content policy' : 'An error in the console';
+  mistakes.push(`${kind}: ${message.text()}`);
 }
 
 /** For a test that causes them itself. After this they are no longer there. */

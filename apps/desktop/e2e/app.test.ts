@@ -173,6 +173,11 @@ describe('security of the window (04-code-aufbau.md, section 4)', () => {
     expect(app.windows()).toHaveLength(1);
     const opened = await app.evaluate(() => (globalThis as { opened?: string }).opened);
     expect(opened).toBe('https://example.com/outside');
+    // The test has asked for the local file itself, and Chromium says that it is refused.
+    const others = takeMistakes().filter(
+      (one) => !one.includes('load local resource: file:///etc'),
+    );
+    expect(others).toEqual([]);
   });
 
   it('grants no permission', async () => {

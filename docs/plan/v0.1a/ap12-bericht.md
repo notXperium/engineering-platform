@@ -5,25 +5,25 @@
 | Zweig | `ap/v0.1a/12-abnahme` |
 | Geprüfter Commit | `51a7a15`, örtlich und bei GitHub (Lauf 51244709724); danach nur noch dieser Bericht und `zeitgrenzen.md` |
 | Basis | `stufe-v0.1a` bei `c56bf15` |
-| Runde | 0 |
+| Runde | 1 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
 
 ## 1. Ergebnis
 
-Fertig. Die Anwendung lässt sich allein über ihr Fenster mit dem ganzen Beispielprojekt füllen, und nach einem Neustart ist alles unverändert da, geprüft auf Linux, Mac und Windows. Der Test hat dabei zwei Fehler aus früheren Paketen aufgedeckt, beide sind behoben (Abschnitt 5). Zwei Zeitgrenzen sind gerissen; darüber entscheidet die Leitung.
+Fertig. Die Anwendung lässt sich allein über ihr Fenster mit dem ganzen Beispielprojekt füllen, und nach einem Neustart ist alles unverändert da, geprüft auf Linux, Mac und Windows. Der Test hat dabei zwei Fehler aus früheren Paketen aufgedeckt, beide sind behoben (Abschnitt 5). Zwei Zeitgrenzen waren gerissen; die Leitung hat sie begründet geändert (L-49, L-50).
 
 ## 2. Abnahmepunkte
 
 | Nr. | Punkt, in Stichworten | Test (Datei und Name) oder Beleg | Stand |
 | --- | --- | --- | --- |
 | 1 | Der Abnahme-Test besteht auf Linux, macOS und Windows | `apps/desktop/e2e/acceptance.test.ts`: „the sample project is made in the window, and is the same after a new start“ | erfüllt (Lauf 51244709724, alle drei Systeme) |
-| 2 | Zeitgrenzen gemessen, jede Überschreitung begründet und gemeldet | `docs/plan/v0.1a/zeitgrenzen.md` | gemessen; zwei Überschreitungen begründet, der Leitung gemeldet |
+| 2 | Zeitgrenzen gemessen, jede Überschreitung begründet und gemeldet | `docs/plan/v0.1a/zeitgrenzen.md` | erfüllt; zwei Überschreitungen begründet und gemeldet, die Grenzen danach geändert (L-49, L-50) |
 | 4 | `docs/architecture/` entspricht dem Code (hier: die Liste) | Abschnitt 6 | Liste geliefert; nachtragen muss die Leitung |
 | Z5 | T8 und T6 auf allen drei Systemen; die Meldung nennt den Schritt | T8 wie Punkt 1; T6: `packages/host/src/acceptance.test.ts`, „the sample project is made, linked, and the same after a new start“. Beim Bau scheiterte T8 mehrmals und sagte jedes Mal, wo: „The step "links" failed: …“ | erfüllt (Lauf 51244709724, alle drei Systeme) |
 | Z6 | Der Vergleich ist streng, mit Gegenproben | `packages/testing/src/compare-projects.test.ts`: 15 Gegenproben „tells …“, darunter „a link that is missing“, „a title“, „a property“; jede verlangt den Satz, der sagt, was abweicht | erfüllt |
-| Z7 | `zeitgrenzen.md` mit einem Wert je Zeile und System aus einem genannten Lauf | die Datei | gemessen; zwei Überschreitungen begründet, der Leitung gemeldet |
+| Z7 | `zeitgrenzen.md` mit einem Wert je Zeile und System aus einem genannten Lauf | die Datei | erfüllt; zwei Überschreitungen begründet und gemeldet, die Grenzen danach geändert (L-49, L-50) |
 | Z8 | Die Prüfliste ist ohne Vorwissen abzuarbeiten | `docs/plan/v0.1a/pruefliste.md`. Die Schritte B bis N habe ich an der gebauten Anwendung mit einem Wegwerf-Skript der Reihe nach ausgeführt und die Texte vom Bildschirm gelesen; Ausnahmen in Abschnitt 8 | erfüllt, am echten Mac und PC nicht geprüft |
-| Umfang 3 | Fehler im Fenster lassen jeden Test an der gebauten Anwendung scheitern | `apps/desktop/e2e/window-errors.test.ts`: „an uncaught error and a violation of the content policy are noticed“ und „no test of the built application starts it past this“ | erfüllt |
+| Umfang 3 | Fehler im Fenster lassen jeden Test an der gebauten Anwendung scheitern | `apps/desktop/e2e/window-errors.test.ts`: „an uncaught error and a violation of the content policy are noticed“, „a component that throws while it is drawn is noticed, although the window goes on“ und „no test of the built application starts it past this“ | erfüllt |
 | Umfang 7 | Kleine Reste (a) bis (f) | Abschnitt 4.4 | erfüllt; zu (f) eine Einschränkung |
 
 ## 3. Prüfbefehle
@@ -69,17 +69,17 @@ GitHub, Lauf 51244709724 auf `51a7a15`, alle drei Aufträge grün:
 
 Der Vergleich nach dem Neustart umfasst Kürzel, Titel, Status, Eigenschaften, Beschreibung und alle Verknüpfungen samt ihren Angaben, dazu den Zeitpunkt der Notizen und die Beschreibung des Projekts. Außerdem sind alle Dateien bytegleich mit denen vor dem Beenden, die drei Kästen stehen an derselben Stelle, und die Tabellen-Ansicht sieht gleich aus.
 
-**Eine Abweichung vom Beispielprojekt:** Dessen Tabellen-Ansicht sortiert nach zwei Feldern (Priorität, dann Kürzel). Über die Oberfläche geht nur eines (`docs/design.md`, 10.3). Der Test legt sie deshalb mit einer Sortierung an und vergleicht alles andere daran streng (Abschnitt 6, Nr. 8).
+**Eine Abweichung vom Beispielprojekt:** Dessen Tabellen-Ansicht sortiert nach zwei Feldern (Priorität, dann Kürzel). Über die Oberfläche geht nur eines (`docs/design.md`, 10.3). Der Test klickt deshalb auf den Spaltenkopf „Priority“, sortiert also nur nach der Priorität, und vergleicht das nach dem Neustart auf der Platte und am Kopf der Spalte; alles andere an der Ansicht vergleicht er streng mit dem Beispielprojekt (Abschnitt 6, Nr. 8).
 
 | Dauer von T8 | Linux | Mac | Windows |
 | --- | --- | --- | --- |
 | Lauf 51244709724 | 59,6 s | 74,2 s | 64,0 s |
 
-Örtlich 67 Sekunden, bei sechs Läufen zugleich auf vier Kernen 97 bis 99 Sekunden, alle sechs grün.
+Örtlich 67 Sekunden, bei sechs Läufen zugleich auf vier Kernen 97 bis 99 Sekunden, alle sechs grün (`ap12-messwerte.md`, Abschnitt 2).
 
 ### 4.3 Fehler im Fenster
 
-`apps/desktop/e2e/launch.ts` startet die Anwendung für alle Tests und hört auf nicht gefangene Fehler und auf Verstöße gegen die Inhaltsrichtlinie, auch auf solche, die geschahen, bevor jemand zuhören konnte. Nach jedem Test muss die Liste leer sein. In sieben vorhandenen Dateien ist dafür nur der Aufruf zum Starten ausgetauscht. Der erste volle Lauf damit fand genau eine Stelle: `app.test.ts` löst die Verstöße selbst aus und nimmt sie jetzt ausdrücklich heraus (`takeMistakes`).
+`apps/desktop/e2e/launch.ts` startet die Anwendung für alle Tests und hört auf nicht gefangene Fehler, auf jede Fehlerzeile in der Konsole (dort meldet React einen Fehler beim Zeichnen, den die Anwendung selbst auffängt; seit Runde 1) und auf Verstöße gegen die Inhaltsrichtlinie, auch auf solche, die geschahen, bevor jemand zuhören konnte. Nach jedem Test muss die Liste leer sein. In sieben vorhandenen Dateien ist dafür nur der Aufruf zum Starten ausgetauscht. Der erste volle Lauf damit fand genau eine Stelle: `app.test.ts` löst die Verstöße selbst aus und nimmt sie jetzt ausdrücklich heraus (`takeMistakes`).
 
 ### 4.4 Kleine Reste
 
@@ -94,7 +94,7 @@ Der Vergleich nach dem Neustart umfasst Kürzel, Titel, Status, Eigenschaften, B
 
 ### 4.5 Messungen
 
-`apps/desktop/e2e/service-speed.test.ts` druckt die Zeilen, die an der gebauten Anwendung noch niemand maß: Öffnen, Befehle, Schreiben und Suchen (auch mit einer Ansicht mit allen Lagen und mit beschädigter Zeile) und den ganzen Abzug bis ins Fenster. Diese Tests laufen bei GitHub nacheinander, also ohne Nebenlast.
+`apps/desktop/e2e/service-speed.test.ts` druckt die Zeilen, die an der gebauten Anwendung noch niemand maß: Öffnen, Befehle, Schreiben und Suchen (auch mit einer Ansicht mit allen Lagen und mit beschädigter Zeile) und den ganzen Abzug bis ins Fenster. Diese Tests laufen bei GitHub nacheinander, also ohne Nebenlast. Seit Runde 1 hält der Test den Median jeder Zeile gegen ihre Grenze.
 
 ## 5. Fehler aus früheren Arbeitspaketen
 
@@ -120,7 +120,7 @@ Der Vergleich nach dem Neustart umfasst Kürzel, Titel, Status, Eigenschaften, B
 
 „Auf der Linie“ heißt höchstens 8 Bildpunkte. Tests: `apps/desktop/e2e/arranged-label.test.ts` (alle Fälle der Tabelle) und `packages/ui/src/graph/labels.test.ts` („follow their line, also if somebody still asks for where the line was“, „look for another place when their text needs more room“). Alle vier scheiterten vor der Behebung.
 
-Geschwindigkeit, `graph-speed.test.ts` allein auf dem ruhigen Rechner, je drei Läufe:
+Geschwindigkeit, `graph-speed.test.ts` allein auf dem ruhigen Rechner, je drei Läufe (`ap12-messwerte.md`, Abschnitt 1):
 
 | 500 Kästen | Vorher | Nachher |
 | --- | --- | --- |
@@ -138,7 +138,7 @@ T8 scheiterte am Mac dreimal von drei an derselben Stelle. Ursache ist die Anwen
 
 - **Was der Nutzer gemerkt hätte:** Wer einen Dialog beantwortet und in der nächsten knappen Viertelsekunde weitertippt, dessen Taste ging verloren, auf jedem System: Leertaste im Graph gleich nach „Create project“, `⌘K` gleich nach „Cancel“. Nach „Delete …?“ konnte der Fokus außerdem einen Augenblick zu spät zurückkommen und ihn dem Ort wegnehmen, an den der Nutzer schon gegangen war.
 - **Ursache 1, Tasten:** Ein beantworteter Dialog blendet 220 ms lang aus und zählte so lange als offen. Solange einer offen ist, beachten Graph, Kürzel und Menüs keine Taste.
-- **Ursache 2, Fokus:** Die Bibliothek Radix gibt den Fokus erst nach dem Verschwinden zurück, aus einem Zeitgeber. Gemessen 5 bis 19 ms danach.
+- **Ursache 2, Fokus:** Die Bibliothek Radix gibt den Fokus erst nach dem Verschwinden zurück, aus einem Zeitgeber. Gemessen 1 bis 19 ms danach (`ap12-messwerte.md`, Abschnitt 4, dort auch die übrigen Zahlen dieses Abschnitts).
 - **Warum nur am Mac:** Wird ein Dialog geschlossen, während er noch erscheint, ist er sofort weg. Der Test füllte das Formular auf Linux in weniger als 220 ms aus, am Mac dauerte es 224 ms. War das Formular auf Linux länger offen, ging die Taste dort genauso verloren (6 von 6; kürzer offen: 0 von 4). Mit „Bewegung reduzieren“ hat es nichts zu tun: Auf Linux ist das ausgeschaltet.
 - **Behebung:** Der Dialog zählt nicht mehr, sobald er beantwortet ist, und im selben Augenblick geht der Fokus zurück. Er geht nur zurück, wenn er noch im Dialog oder nirgends steht.
 - **Tests:** `apps/desktop/e2e/closing-dialog.test.ts`, drei Tests: Leertaste nach „Create project“, `⌫` (Windows, Linux: `Delete`) nach `Esc` in „Delete …?“, `⌘K` nach „Cancel“ und nicht davor. Alle drei scheitern ohne die Behebung. Dazu sechs in `overlays.test.tsx`, darunter „keeps the keys away as long as another one is open“; fünf davon scheiterten vorher, „asks to be closed only once“ bestand schon.
@@ -198,7 +198,22 @@ Keine.
 - **Für die Leitung:** Prüfliste, P4, verspricht dem Nutzer ein Bild des vollen Beispielprojekts. Geeignet ist `apps/desktop/dist/pictures/graph-links.png` oder `acceptance-graph-*.png` nach `pnpm test:app`.
 - **Zwei Bilder** liegen zusätzlich in `docs/plan/v0.1a/` (`ap12-beschriftung-*.png`), weil die Leitung das Bild zum Fehler verlangt hat.
 
-## 10. Stand
+## 10. Runde 1
+
+Prüfbericht: `ap12-pruefung.md`, Urteil „bestanden mit Auflagen“.
+
+| Befund | Was geändert ist | Beleg |
+| --- | --- | --- |
+| M1 | T8 klickt auf „Priority“ und erwartet `props.priority`, aufsteigend: gleich danach auf der Platte und als `aria-sort`, nach dem Neustart noch einmal beides. Satz in 4.2 berichtigt | Gegenprobe: Ohne den Klick scheitert T8 in „a view of a table“, mit „props.priority“ erwartet und „key“ gefunden |
+| M2 | `launch.ts` nimmt jede Fehlerzeile der Konsole. Dort schreibt React einen Fehler beim Zeichnen hin, auch wenn die Anwendung ihn selbst auffängt. Der volle Lauf fand damit eine Stelle: `app.test.ts` („never leaves its page and opens no second window“) fragt absichtlich nach einer Datei des Rechners und nimmt die Meldung über die Sperre jetzt ausdrücklich heraus; seine Erwartungen sind unverändert. Der Dialog „Something went wrong“ allein ist kein Zeichen: Drei Stellen in `showcase.test.ts` öffnen ihn absichtlich | Dritter Fall in `window-errors.test.ts`; ohne die Änderung scheitert er. Gegenprobe des Prüf-Agenten wiederholt: Mit `throw` in `StartPage` scheitern alle zehn Tests in `projects-service.test.ts` und der erste in `window-errors.test.ts` |
+| S1 | `service-speed.test.ts` hält den Median jeder Zeile gegen die Grenze aus dem Dokument und misst zusätzlich bei genau 1.000 gespeicherten Lagen. Befehle an einem Projekt mit beschädigter Zeile haben nach der Ausnahme des Dokuments keine Grenze und werden nur gedruckt | Werte in `zeitgrenzen.md`, Abschnitt 4 |
+| S2 | `ap12-messwerte.md` angelegt, mit allen Zahlen, die der Prüfbericht nennt. „rund 7“ war gerechnet und ist durch eine Messung ersetzt. Berichtigt: Der Fokus kam 1 bis 19 ms nach dem Dialog zurück, nicht 5 bis 19 | die Datei |
+| S3 | Vorbehalt zu Zeile 4 im Ergebnis; geänderte Grenzen mit Verweis auf L-49 und L-50 | `zeitgrenzen.md`, Abschnitte 1 und 2 |
+| S4 | C11 nennt „EL-002 Main…“; J1 und J3 nennen die Wahl; neu D11 (Funktion anlegen) und G4 (Befehl aus der Palette). E1 führt deshalb zuerst zu „Elements“, L5 sieht auch in „Functions“ nach | Die neuen und geänderten Schritte habe ich an der gebauten Anwendung auf Linux nachgestellt und die Texte abgelesen. In D11 habe ich dabei auf die Schaltfläche „New function“ geklickt, nicht auf die letzte Zeile |
+
+**Dabei beobachtet, nicht behoben:** Kommt `⌘K` im selben Augenblick wie das `Esc` davor, noch während die Palette ausblendet, steht der alte Suchtext noch da und der neue wird angehängt (aus „structure“ und „zoom“ wurde „structurezoom“). Gesehen mit Tasten aus dem Testwerkzeug, für einen Menschen kaum zu treffen.
+
+## 11. Stand
 
 Die Reihenfolge der Startnachricht: (1) Bericht, (2) T6, (3) T8, (4) Fehler im Fenster, (5) Reste, (6) Zeitgrenzen, (7) Prüfliste, (8) Abweichungen, (9) Bericht.
 
@@ -210,3 +225,4 @@ Die Reihenfolge der Startnachricht: (1) Bericht, (2) T6, (3) T8, (4) Fehler im F
 - 23.12.2026: Lauf 51209776616 auf `9e31310`: Linux und Windows grün, Mac (zweiter Versuch, Auftrag 158188824990) rot an zwei Tests: T8 im Schritt „elements in the graph, with the keys“ und `components.test.ts`, „every component is there, light and dark“. Ursache beider offen. Auf Linux nicht nachzustellen: die Stelle aus T8 160-mal, bis zu zwanzigfach gebremst, dazu mit minimiertem Fenster; `components.test.ts` je 80-mal mit altem und neuem Start, kein Fehlschlag. T8 sagt beim Scheitern jetzt, was im Fenster zu sehen ist. Messwerte aller drei Systeme liegen vor. Als Nächstes: Ursache am Mac mit dem nächsten Lauf, dann `zeitgrenzen.md` und Schluss des Berichts.
 - 04:10 UTC: Ursache am Mac gefunden (Lauf 51232049140 auf `f12b69b`, dritter roter Mac-Lauf an derselben Stelle): der Baustein Dialog, Abschnitt 5.2. Behoben, mit Tests; T8 zeigt den Fehler ohne die Behebung jetzt auch auf Linux. Örtlich sauber: `pnpm check`, `pnpm test`, `app:self-test`, `test:app` (370 Tests). Als Nächstes: der Lauf bei GitHub, dann Schluss des Berichts.
 - 04:46 UTC: Lauf 51244709724 auf `51a7a15` auf Linux, Mac und Windows grün. Bericht und `zeitgrenzen.md` abgeschlossen. (9) fertig.
+- 06:06 UTC: Runde 1 (M1, M2, S1 bis S4) erledigt, Stufen-Zweig bei `d47da8c` geholt. Örtlich sauber: `pnpm check`, `pnpm test` (5.086 Tests), `app:build`, `app:self-test`, `test:app` (28 Dateien, 372 Tests). Als Nächstes: der Lauf bei GitHub, dann die Werte in `zeitgrenzen.md`, Abschnitt 4.

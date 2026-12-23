@@ -37,7 +37,7 @@ Mit dieser Liste prüfst du an deinen Rechnern, ob die erste Stufe fertig ist: D
 | C8 | Klicke auf „New interface“, tippe `I2S audio`, drücke `↵` | Zwischen beiden Kästen ist eine Linie, darauf steht „I2S audio“ |
 | C9 | Klicke oben auf „Arrange“ | Das Programm ordnet die Kästen neu. Oben steht „The new arrangement is not saved yet.“ mit „Revert“ und „Keep arrangement“. „I2S audio“ steht weiter auf der Linie |
 | C10 | Klicke auf „Keep arrangement“ | Der Hinweis verschwindet, die neue Anordnung bleibt |
-| C11 | Klicke auf den kleinen Pfeil links neben „EL-002 Mainboard“, danach noch einmal | Das Mainboard klappt zu einem einzelnen Kasten zusammen und wieder auf |
+| C11 | Klicke auf den kleinen Pfeil links neben „EL-002 Main…“ (der Name ist jetzt gekürzt, weil der Rahmen schmal ist), danach noch einmal | Das Mainboard klappt zu einem einzelnen Kasten zusammen und wieder auf |
 
 ## D. Tabelle
 
@@ -53,12 +53,13 @@ Mit dieser Liste prüfst du an deinen Rechnern, ob die erste Stufe fertig ist: D
 | D8 | **Filtern:** Klicke auf „Add filter“. Wähle bei „Field“ „Title“, bei „Condition“ „contains“, tippe bei „Value“ `audio`, klicke unten auf „Add filter“ | Nur „Audio DAC“ bleibt stehen. Oben steht eine Marke „Title contains audio“ |
 | D9 | Klicke auf das Kreuz in dieser Marke | Alle Zeilen sind wieder da |
 | D10 | **Spalten:** Klicke auf „Columns“, kreuze „Model“ an, drücke `Esc` | Rechts gibt es eine Spalte „Model“. Vielleicht musst du die Tabelle dafür seitlich schieben |
+| D11 | **Funktion:** Klicke links auf „Functions“, dann auf die letzte Zeile „New function“, tippe `Play music`, drücke `↵`, dann `Esc` | „FN-001 Play music“ steht in der Tabelle. Eine Funktion sagt, was das Gerät tut, nicht, woraus es besteht |
 
 ## E. Angaben zu einem Teil (rechts, „Inspector“)
 
 | Nr. | Das tust du | Das siehst du |
 | --- | --- | --- |
-| E1 | Klicke in der Tabelle auf die Zeile „ESP32 module“ | Rechts stehen seine Angaben. Leere Felder sagen, was hineingehört, zum Beispiel „Add manufacturer“ |
+| E1 | Klicke links auf „Elements“ und dann auf die Zeile „ESP32 module“ | Rechts stehen seine Angaben. Leere Felder sagen, was hineingehört, zum Beispiel „Add manufacturer“ |
 | E2 | Klicke auf „Add manufacturer“, tippe `Espressif`, drücke `↵` | Dort steht „Espressif“ |
 | E3 | Klicke auf „Add mass“, tippe `5`, drücke `↵` | Dort steht „5 g“ |
 | E4 | Klicke auf „Add disciplines“, wähle „Electronics“, drücke `↵` | Dort steht das Etikett „Electronics“, auch in der Tabelle |
@@ -83,6 +84,7 @@ Mit dieser Liste prüfst du an deinen Rechnern, ob die erste Stufe fertig ist: D
 | G1 | Drücke `⌘K` und tippe `audio` | Eine Liste mit „Audio DAC“ und „I2S audio“. Das gesuchte Wort ist hervorgehoben |
 | G2 | Drücke `↵` | „Audio DAC“ ist in der Tabelle ausgewählt, rechts stehen seine Angaben |
 | G3 | Drücke `⌘K`, tippe `antenna`, drücke `↵` | Deine Notiz ist ausgewählt: Die Suche findet auch Notizen |
+| G4 | **Befehl:** Drücke `⌘K` und tippe `structure`. Drücke dann `↵` | In der Liste steht unter „Commands“ der Eintrag „Structure“. Nach `↵` öffnet sich der Aufbau als Baum, ohne dass du links geklickt hast |
 
 ## H. Menü mit der rechten Maustaste
 
@@ -105,9 +107,9 @@ Mit dieser Liste prüfst du an deinen Rechnern, ob die erste Stufe fertig ist: D
 
 | Nr. | Das tust du | Das siehst du |
 | --- | --- | --- |
-| J1 | Klicke in der Tabelle auf die Zeile „Mainboard“ und drücke `⌫` | Eine Rückfrage „Delete “Mainboard”?“. Sie zählt auf, was mit verschwindet: „3 child elements“, die Verknüpfungen („links“) und „1 interface that would have fewer than two ends“ |
+| J1 | Klicke in der Tabelle auf die Zeile „Mainboard“ und drücke `⌫` | Eine Rückfrage „Delete “Mainboard”?“. Sie zählt auf, was mit verschwindet: „3 child elements“, die Verknüpfungen („links“) und „1 interface that would have fewer than two ends“. Darunter hast du die Wahl: „Delete the child elements too“ (schon gewählt) oder „Keep the child elements“; damit blieben die drei Teile und kämen direkt unter „Tangara“ |
 | J2 | Klicke auf „Cancel“ | Nichts ist gelöscht |
-| J3 | Drücke wieder `⌫` und klicke auf „Delete element“ | Nur „Tangara“ und „Display“ sind noch da. Unten rechts steht „Deleted “Mainboard” and 3 child elements.“ |
+| J3 | Drücke wieder `⌫`, lass „Delete the child elements too“ gewählt und klicke auf „Delete element“ | Nur „Tangara“ und „Display“ sind noch da. Unten rechts steht „Deleted “Mainboard” and 3 child elements.“ |
 | J4 | Klicke in dieser Meldung auf „Undo“, oder drücke `⌘Z`, falls sie schon weg ist | Alles ist wieder da, mit den Nummern von vorher |
 
 ## K. Hell und Dunkel
@@ -128,7 +130,7 @@ Das ist der wichtigste Teil.
 | L2 | Beende das Programm mit `⌘Q` | Es schließt sich, ohne zu fragen: Alles ist schon gespeichert |
 | L3 | Starte das Programm neu | Die Liste „Projects“ mit „Tangara“, dem Zeitpunkt des letzten Öffnens und der Zahl der Objekte |
 | L4 | Klicke doppelt auf „Tangara“ und dann links auf „System graph“ | Dieselbe Zeichnung wie auf deinem Foto: dieselben Kästen, „I2S audio“ auf der Linie, „Display“ an deiner Stelle |
-| L5 | Sieh in „Elements“, „Requirements“ und unter „History“ in „Notes“ nach | Alle Teile mit ihren Angaben, die Anforderung mit „Approved“, die Notiz |
+| L5 | Sieh in „Elements“, „Functions“, „Requirements“ und unter „History“ in „Notes“ nach | Alle Teile mit ihren Angaben, die Funktion „Play music“, die Anforderung mit „Approved“, die Notiz |
 
 ## M. Ein Projekt aus der Liste entfernen
 

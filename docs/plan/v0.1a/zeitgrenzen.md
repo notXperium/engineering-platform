@@ -12,15 +12,20 @@ Gemessen für AP12 nach `docs/architecture/05-teststrategie.md`, Abschnitt 6. Ma
 
 ## 1. Ergebnis
 
-Von den zehn Grenzen des Dokuments halten acht auf allen drei Systemen. Zwei sind gerissen: ein Befehl an einer Ansicht mit über 3.000 Lagen auf allen drei Systemen und das Schreiben unter Windows. Beide Male merkt der Nutzer davon voraussichtlich nichts. Dass das Öffnen mit beschädigter Zeile unter Windows einmal 1.217 brauchte (AP6b), hat sich ohne Nebenlast nicht wiederholt.
+Alle zehn Grenzen halten auf allen drei Systemen, so wie sie seit dem 23.12.2026 gelten. Dabei ist zweierlei zu wissen:
+
+- **Zwei Grenzen hat die leitende Sitzung nach dieser Messung geändert** (L-49, L-50; `docs/architecture/05-teststrategie.md`, Abschnitt 6): Ein Befehl an einer Ansicht mit mehr als 1.000 gespeicherten Lagen darf 50 statt 10 dauern, das Schreiben unter Windows 200 statt 100. Gegen die alten Zahlen waren beide gerissen (Abschnitt 2).
+- **Die Grenze für den Abzug ins Fenster (Zeile 4) gilt für den Median.** Der erste Abzug nach dem Start kann länger dauern: einmal 424 unter Windows, bei einer Grenze von 300. Beim Öffnen eines Projekts trifft den Nutzer gerade dieser erste Wert.
+
+Dass das Öffnen mit beschädigter Zeile unter Windows einmal 1.217 brauchte (AP6b), hat sich ohne Nebenlast nicht wiederholt.
 
 Der Auftrag auf dem Mac ist in diesem Lauf insgesamt rot, wegen zweier Tests, die nichts messen (`ap12-bericht.md`). Die Messungen selbst sind dort alle durchgelaufen, und die Tests der Bildzeiten haben bestanden.
 
-**Zum Vergleich der spätere Lauf 51244709724** auf `51a7a15`, auf allen drei Systemen grün. Verglichen sind nur die Zeilen 1 bis 5. Der Rest des Urteils bleibt, nur das Schreiben unter Windows hielt dort die Grenze:
+**Zum Vergleich der spätere Lauf 51244709724** auf `51a7a15`, auf allen drei Systemen grün. Verglichen sind nur die Zeilen 1 bis 5. Das Schreiben unter Windows hielt dort auch die alte Grenze von 100:
 
 | Nr. | Linux | Mac | Windows |
 | --- | --- | --- | --- |
-| 2b | **16,6** (23,1) | **21,1** (22,4) | **21,2** (24,8) |
+| 2b | 16,6 (23,1) | 21,1 (22,4) | 21,2 (24,8) |
 | 3 | 47 (93) | 56 (72) | 76 (86) |
 | 3a | 50 (113) | 59 (61) | 88 (99) |
 
@@ -30,9 +35,9 @@ Der Auftrag auf dem Mac ist in diesem Lauf insgesamt rot, wegen zweier Tests, di
 | 1a | Dasselbe mit beschädigter Zeile | 1.000 | 196 (203) | 241 (331) | 333 (349) | gehalten |
 | 2 | Einen Befehl ausführen: Titel ändern | 10 | 0,9 (3,1) | 0,9 (2,7) | 1,0 (4,6) | gehalten |
 | 2a | Element anlegen und einordnen | 10 | 1,4 (2,5) | 1,2 (2,7) | 1,6 (3,4) | gehalten |
-| 2b | Einen Kasten verschieben, in einer Ansicht mit 3.398 gespeicherten Lagen | 10 | **20,5** (22,7) | **23,7** (31,1) | **30,9** (35,0) | **gerissen**, Abschnitt 2.1 |
-| 3 | Betroffene Dateien nach einem Befehl schreiben (hier drei) | 100 | 42 (50) | 53 (87) | **113** (138) | **unter Windows gerissen**, Abschnitt 2.2 |
-| 3a | Dasselbe mit der Ansicht aus 2b, eine Datei mehr | 100 | 48 (52) | 63 (85) | **134** (143) | ebenso |
+| 2b | Einen Kasten verschieben, in einer Ansicht mit 3.398 gespeicherten Lagen | 50 (vorher 10) | 20,5 (22,7) | 23,7 (31,1) | 30,9 (35,0) | gehalten, vorher gerissen, Abschnitt 2.1 |
+| 3 | Betroffene Dateien nach einem Befehl schreiben (hier drei) | 100, Windows 200 (vorher 100) | 42 (50) | 53 (87) | 113 (138) | gehalten, unter Windows vorher gerissen, Abschnitt 2.2 |
+| 3a | Dasselbe mit der Ansicht aus 2b, eine Datei mehr | ebenso | 48 (52) | 63 (85) | 134 (143) | ebenso |
 | 4 | Abzug des ganzen Modells vom Dienst ins Fenster, geprüft und verwendbar | 300 | 73 (171) | 47 (137) | 64 (424) | Median gehalten, Hinweis 1 |
 | 5 | Suche über alle Objekte | 50 | 6,1 (7,2) | 5,0 (7,9) | 9,3 (12,8) | gehalten |
 | 6 | Blättern in 5.000 Zeilen, mit dem Mausrad: Median | 20 | 16,7 | 16,6 | 15,6 | gehalten |
@@ -50,26 +55,27 @@ Der Auftrag auf dem Mac ist in diesem Lauf insgesamt rot, wegen zweier Tests, di
 
 **Hinweise**
 
-1. Beim Abzug ist unter Windows der erste von neun Werten der größte (424, danach 58 bis 92), auf Linux schwanken die Werte zwischen 39 und 171. Vermutlich führt das Fenster den Code beim ersten Mal noch langsamer aus. Beim Öffnen eines Projekts trifft den Nutzer eher dieser erste Wert als der Median. Vorschlag: im Dokument dazuschreiben, dass die Grenze für den Median gilt.
+1. Beim Abzug ist unter Windows der erste von neun Werten der größte (424, danach 58 bis 92), auf Linux schwanken die Werte zwischen 39 und 171. Vermutlich führt das Fenster den Code beim ersten Mal noch langsamer aus. Beim Öffnen eines Projekts trifft den Nutzer eher dieser erste Wert als der Median. Im Dokument steht jetzt, dass die Grenze für den Median gilt.
 2. Unter Windows schwankt „verschieben bei 500 Kästen“ zwischen 15,6 und 31,2, weil Bildzeiten dort nur auf Vielfache von rund 15,6 fallen. 31,2 heißt: jedes zweite Bild. Mehr Abstand zur Grenze gibt es nicht, ohne dass ein Bild weniger ausfällt.
 3. Auf dem Mac ist Zeile 8 beim Zoomen mit 18,8 am knappsten (Grenze 20).
 
-## 2. Gerissene Grenzen
+## 2. Die zwei geänderten Grenzen
 
 ### 2.1 Ein Befehl an einer sehr großen Ansicht
 
-- **Wert:** 20,5 auf Linux, 23,7 auf dem Mac, 30,9 unter Windows, Grenze 10.
+- **Wert:** 20,5 auf Linux, 23,7 auf dem Mac, 30,9 unter Windows. Alte Grenze 10, seit L-49 gilt 50 bei mehr als 1.000 gespeicherten Lagen.
 - **Wen es trifft:** nur Befehle, die eine Graph-Ansicht ändern, in der mehrere tausend Lagen gespeichert sind. Andere Befehle bleiben im selben Projekt bei rund 1.
-- **Ursache:** Alle Lagen einer Ansicht stehen in einer Zeile. Jeder Befehl an dieser Ansicht bringt die ganze Zeile neu in die Schreibweise, prüft und vergleicht sie. Die Zeit wächst mit der Zahl der Lagen. Allein im Kern gemessen, auf dem Rechner der Sitzung: 1,3 bei 500 Lagen, 2,7 bei 1.000, 7,1 bei 2.000 und 12,3 bei 3.398. Im Dienst kommt dazu, dass der Test das Projekt vor jedem Wert neu öffnet.
+- **Ursache:** Alle Lagen einer Ansicht stehen in einer Zeile. Jeder Befehl an dieser Ansicht bringt die ganze Zeile neu in die Schreibweise, prüft und vergleicht sie. Die Zeit wächst mit der Zahl der Lagen. Allein im Kern gemessen, auf dem Rechner der Sitzung: 1,3 bei 500 Lagen, 2,7 bei 1.000, 7,1 bei 2.000 und 12,3 bei 3.398 (Rohdaten: `ap12-messwerte.md`, Abschnitt 3). Im Dienst kommt dazu, dass der Test das Projekt vor jedem Wert neu öffnet.
 - **Was der Nutzer merkt:** wahrscheinlich nichts. 31 sind etwa zwei Bilder, einmal beim Loslassen eines Kastens; während des Ziehens läuft kein Befehl.
-- **Vorschlag:** die Grenze begründet genauer fassen: 10 für alle Befehle, wenn die Ansicht bis 1.000 gespeicherte Lagen hat, darüber 50. Bei 1.000 Lagen wären es unter Windows rund 7 (gerechnet, nicht gemessen). Nachbessern hieße, eine Zeile nur in den geänderten Teilen zu prüfen; das greift in den Kern ein und lohnt erst, wenn ein echtes Projekt so groß wird.
+- **Bei genau 1.000 Lagen** gelten weiter 10. Meine frühere Angabe „rund 7 unter Windows“ war nur gerechnet; jetzt misst der Test es (Abschnitt 4).
+- **Nachbessern** hieße, eine Zeile nur in den geänderten Teilen zu prüfen; das greift in den Kern ein und lohnt erst, wenn ein echtes Projekt so groß wird.
 
 ### 2.2 Schreiben unter Windows
 
-- **Wert:** 113, mit großer Ansicht 134, Grenze 100. Linux und Mac halten sie. Im späteren Lauf 51244709724 waren es 76 und 88, also gehalten: Der Wert hängt stark vom Rechner ab, den GitHub zuteilt.
+- **Wert:** 113, mit großer Ansicht 134. Alte Grenze 100, seit L-50 gilt unter Windows 200. Im späteren Lauf 51244709724 waren es 76 und 88: Der Wert hängt stark vom Rechner ab, den GitHub zuteilt.
 - **Ursache:** Das Schreiben ist gegen Stromausfall gesichert (`06-speicher.md`, Abschnitt 4). Jede neue Datei, die Vormerkung und die Ordner werden einzeln und nacheinander auf die Platte gezwungen (`packages/store/src/atomic-write.ts`). Unter Windows dauert jeder dieser Schritte länger. Das passt zu den Werten aus AP5 (133 bis 155). Welcher Anteil auf welchen Schritt fällt, habe ich nicht gemessen.
 - **Was der Nutzer merkt:** nichts. Geschrieben wird im Hintergrund, höchstens 250 nach der letzten Änderung; die Bedienung wartet nicht darauf. Es verlängert nur den Augenblick, in dem ein Absturz die letzte Änderung kosten könnte, um rund 0,01 bis 0,03 Sekunden.
-- **Vorschlag:** die Grenze unter Windows begründet auf 200 setzen und in v0.1b den Weg versuchen, den AP5 nennt: die neuen Dateien eines Schreibvorgangs gleichzeitig statt nacheinander auf die Platte zwingen. Die Sicherheit bleibt gleich, solange alle fertig sind, bevor die Vormerkung entsteht. Weglassen darf man keinen der Schritte.
+- **Für v0.1b vorgemerkt:** den Weg versuchen, den AP5 nennt: die neuen Dateien eines Schreibvorgangs gleichzeitig statt nacheinander auf die Platte zwingen. Die Sicherheit bleibt gleich, solange alle fertig sind, bevor die Vormerkung entsteht. Weglassen darf man keinen der Schritte.
 
 ## 3. Woher die Werte kommen
 
@@ -79,6 +85,10 @@ Der Auftrag auf dem Mac ist in diesem Lauf insgesamt rot, wegen zweier Tests, di
 | 6 | `apps/desktop/e2e/table-speed.test.ts`, je 240 Bilder |
 | 7 bis 10 | `apps/desktop/e2e/graph-speed.test.ts`, Zeilen `[speed]` |
 
-Die Zeilen 6 bis 10 prüft der Test selbst gegen die Grenze; er scheitert, wenn eine reißt. Die Zeilen 1 bis 5 werden nur gedruckt. Zeile 2 nennt die Grenze „einschließlich Prüfung des Ergebnisses“; gemessen ist der ganze Weg vom Eingang der Anfrage bis zur Antwort.
+Jeder dieser Tests hält seine Zeilen selbst gegen die Grenze und scheitert, wenn eine reißt. Für die Zeilen 1 bis 5 gilt das seit der Korrektur (Runde 1); in den beiden Läufen oben wurden sie nur gedruckt. Die Rohdaten der Zeilen 1 bis 5 und 7 bis 10 stehen in `ap12-messwerte.md`, Abschnitt 5. Zeile 2 nennt die Grenze „einschließlich Prüfung des Ergebnisses“; gemessen ist der ganze Weg vom Eingang der Anfrage bis zur Antwort.
+
+## 4. Nachmessung nach der Korrektur (Runde 1)
+
+Ein Kasten verschoben, in einer Ansicht mit genau 1.000 gespeicherten Lagen, Grenze 10: 7,4 (10,9) auf dem Rechner der Sitzung (Linux). Die Werte des Laufs bei GitHub auf allen drei Systemen folgen, sobald er fertig ist.
 
 Nicht gemessen: die Rechner des Nutzers. Die Prüfliste fragt ihn, ob die Zeichnung am Mac flüssig läuft.
