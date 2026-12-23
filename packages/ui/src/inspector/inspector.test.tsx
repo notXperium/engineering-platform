@@ -1046,6 +1046,12 @@ describe('an answer that comes late', () => {
       });
     };
   }
+  /** The field notices a moment later that the focus has left it. */
+  const goTo = (element: HTMLElement) =>
+    act(async () => {
+      element.focus();
+      await new Promise((resolve) => setTimeout(resolve, 10));
+    });
   const isEdited = (name: string) => value(name).classList.contains('prop__value--editing');
   const list = (name: string) => screen.getByRole('listbox', { name });
 
@@ -1092,6 +1098,37 @@ describe('an answer that comes late', () => {
     await user.keyboard('{Home}{Enter}');
     await answer();
     expect(document.activeElement).toBe(value('Phase'));
+  });
+
+  it('does so as well when the focus stands elsewhere in the same row', async () => {
+    const { app, user } = await start('EL-018');
+    const answer = holdAnswers(app);
+    await user.click(value('Mass'));
+    await user.keyboard('5{Enter}');
+    await waitFor(() => {
+      expect(valueAt(byKey(app, 'EL-018'), 'props.metrics.mass')).toMatchObject({ value: 5 });
+    });
+    const total = screen.getByRole('switch', { name: 'Total value' });
+    await goTo(total);
+    expect(isEdited('Mass')).toBe(true);
+    await answer();
+    expect(isEdited('Mass')).toBe(false);
+    expect(document.activeElement).toBe(value('Mass'));
+  });
+
+  it('leaves it at the switch below a number that Tab has led to', async () => {
+    const { app, user } = await start('EL-018');
+    const answer = holdAnswers(app);
+    await user.click(value('Mass'));
+    await user.keyboard('5{Tab}');
+    await waitFor(() => {
+      expect(valueAt(byKey(app, 'EL-018'), 'props.metrics.mass')).toMatchObject({ value: 5 });
+    });
+    const total = screen.getByRole('switch', { name: 'Total value' });
+    await goTo(total);
+    await answer();
+    expect(isEdited('Mass')).toBe(false);
+    expect(document.activeElement).toBe(total);
   });
 });
 

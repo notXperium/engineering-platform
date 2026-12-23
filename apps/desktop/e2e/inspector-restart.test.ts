@@ -11,6 +11,7 @@ import react from '@vitejs/plugin-react';
 import type { ElectronApplication, Page } from 'playwright';
 import { build } from 'vite';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { poll } from './poll.ts';
 import { launchApp } from './launch.ts';
 import { contentPolicy } from '../src/main/page-address.ts';
 
@@ -203,11 +204,11 @@ it('every field of every type is the same after a new start', async () => {
     for (const name of await names()) {
       const rev = await revision();
       await change(name);
-      await expect.poll(revision, { message: name }).toBe(rev + 1);
+      await poll(revision, { message: name }).toBe(rev + 1);
     }
     // The revision comes before the answer, and only the answer closes the editor.
-    await expect.poll(() => page.locator('.insp .prop__value--editing').count()).toBe(0);
-    await expect.poll(() => page.locator('.insp .prop__value--empty').count()).toBe(0);
+    await poll(() => page.locator('.insp .prop__value--editing').count()).toBe(0);
+    await poll(() => page.locator('.insp .prop__value--empty').count()).toBe(0);
     before[type] = await look();
   }
   expect(before['element']).toMatchObject({
@@ -226,6 +227,6 @@ it('every field of every type is the same after a new start', async () => {
   await start();
   for (const type of types) {
     await select(type);
-    await expect.poll(look, { message: type }).toEqual(before[type]);
+    await poll(look, { message: type }).toEqual(before[type]);
   }
 });

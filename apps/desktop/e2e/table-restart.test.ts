@@ -10,6 +10,7 @@ import react from '@vitejs/plugin-react';
 import type { ElectronApplication, Page } from 'playwright';
 import { build } from 'vite';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { poll } from './poll.ts';
 import { launchApp } from './launch.ts';
 import { contentPolicy } from '../src/main/page-address.ts';
 
@@ -168,5 +169,5 @@ it('columns, order, filter and groups are the same after a new start', async () 
   await app.close();
 
   await start();
-  await expect.poll(look).toEqual(before);
+  await poll(look).toEqual(before);
 });

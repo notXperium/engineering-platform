@@ -6,6 +6,7 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { ElectronApplication } from 'playwright';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { poll } from './poll.ts';
 import { launchApp, takeMistakes } from './launch.ts';
 
 const userData = mkdtempSync(path.join(realpathSync(tmpdir()), 'window-errors-'));
@@ -33,9 +34,9 @@ it('an uncaught error and a violation of the content policy are noticed', async 
     taken.push(...takeMistakes());
     return taken;
   };
-  await expect
-    .poll(all, { timeout: 20_000 })
-    .toEqual([expect.stringMatching(/^An error that nobody has caught: .*Thrown by the test/)]);
+  await poll(all).toEqual([
+    expect.stringMatching(/^An error that nobody has caught: .*Thrown by the test/),
+  ]);
 
   await page.evaluate(() => {
     (globalThis as { kept?: unknown }).kept = Promise.reject(new Error('Rejected by the test'));
@@ -43,7 +44,7 @@ it('an uncaught error and a violation of the content policy are noticed', async 
     style.textContent = 'body { color: red }';
     document.head.append(style);
   });
-  await expect.poll(() => all().length, { timeout: 20_000 }).toBe(3);
+  await poll(() => all().length).toBe(3);
   expect(taken.slice(1).toSorted()).toEqual([
     expect.stringMatching(/^An error that nobody has caught: .*Rejected by the test/),
     expect.stringMatching(/^Blocked by the content policy: .*style/),

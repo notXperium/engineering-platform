@@ -14,6 +14,7 @@ import { loadSampleProject } from '@platform/testing';
 import { tokens } from '@platform/ui/tokens';
 import type { Locator } from 'playwright';
 import { afterEach, describe, expect, it } from 'vitest';
+import { poll } from './poll.ts';
 import { moduleModels } from '../src/renderer/module-models.ts';
 import { openShowcase, type Showcase, type ShowcaseOptions } from './showcase/open-showcase.ts';
 
@@ -96,7 +97,7 @@ const section = (name: string) =>
 const button = (name: string | RegExp) => panel().getByRole('button', { name });
 const editor = (name: string) => showcase.page.getByRole('textbox', { name });
 const hasFocus = (place: Locator) =>
-  expect.poll(() => place.and(showcase.page.locator(':focus')).count()).toBe(1);
+  poll(() => place.and(showcase.page.locator(':focus')).count()).toBe(1);
 const press = (keys: string) => showcase.page.keyboard.press(keys);
 const type = (text: string) => showcase.page.keyboard.type(text);
 const box = async (place: Locator) => {
@@ -275,9 +276,9 @@ describe('the inspector looks like the pattern (I6)', () => {
     const label = value('Label');
     expect(await style(label, 'background-color')).toBe('rgba(0, 0, 0, 0)');
     await label.hover();
-    await expect
-      .poll(() => style(label, 'background-color'))
-      .toBe(await token('--color-state-hover', 'background-color'));
+    await poll(() => style(label, 'background-color')).toBe(
+      await token('--color-state-hover', 'background-color'),
+    );
     expect(await style(label.locator('.icon'), 'visibility')).toBe('visible');
     await label.click();
     expect(await style(label, 'outline-color')).toBe(await token('--color-state-focus'));
@@ -315,7 +316,7 @@ describe('the inspector looks like the pattern (I6)', () => {
     expect((await box(last)).y).toBeGreaterThan(640);
     await showcase.page.mouse.move(before.x + 40, 400);
     await showcase.page.mouse.wheel(0, 2000);
-    await expect.poll(async () => (await box(last)).y).toBeLessThan(640);
+    await poll(async () => (await box(last)).y).toBeLessThan(640);
     expect(await box(head)).toEqual(before);
   });
 });
@@ -370,7 +371,7 @@ describe('the editor for Markdown (I10)', () => {
     expect(await revision()).toBe(before + 1);
     // Outside of the field, the same keys mean the last step.
     await press('Meta+z');
-    await expect.poll(async () => (await objectOf('EL-018'))['description']).toContain('CNC');
+    await poll(async () => (await objectOf('EL-018'))['description']).toContain('CNC');
   });
 
   it('hands over what was typed when another row of the table is clicked', async () => {
@@ -378,7 +379,7 @@ describe('the editor for Markdown (I10)', () => {
     await value('Description').click();
     await type(' More.');
     await showcase.page.locator('[data-row]', { hasText: 'EL-005' }).click();
-    await expect.poll(async () => (await objectOf('EL-018'))['description']).toMatch(/ More\.$/);
+    await poll(async () => (await objectOf('EL-018'))['description']).toMatch(/ More\.$/);
     expect(await selection()).toEqual([idOf('EL-005')]);
   });
 });
@@ -388,7 +389,7 @@ describe('the inspector with real keys (I8)', () => {
     await open({}, 'EL-018');
     await showcase.page.getByRole('grid').focus();
     await press('F6');
-    await expect.poll(() => panel().locator(':focus').count()).toBe(1);
+    await poll(() => panel().locator(':focus').count()).toBe(1);
     // Down to the first value.
     for (let step = 0; step < 6; step += 1) {
       if ((await value('Label').and(showcase.page.locator(':focus')).count()) > 0) break;
@@ -397,14 +398,14 @@ describe('the inspector with real keys (I8)', () => {
     await press('Enter');
     await type('Box');
     await press('Tab');
-    await expect.poll(() => value('Label').textContent()).toBe('Box');
+    await poll(() => value('Label').textContent()).toBe('Box');
     // A choice, a number and a metric with its switch.
     await hasFocus(value('Disciplines'));
     await press('Tab');
     await press('Enter');
     await type('conc');
     await press('Enter');
-    await expect.poll(() => value('Phase').textContent()).toBe('Concept');
+    await poll(() => value('Phase').textContent()).toBe('Concept');
     await hasFocus(value('Phase'));
     for (let step = 0; step < 5; step += 1) await press('Tab');
     await press('Space');
@@ -412,7 +413,7 @@ describe('the inspector with real keys (I8)', () => {
     await press('Tab');
     await hasFocus(prop('Mass').getByRole('switch', { name: 'Total value' }));
     await press('Space');
-    await expect.poll(() => value('Mass').textContent()).toBe('80 gTotal');
+    await poll(() => value('Mass').textContent()).toBe('80 gTotal');
     await press('Escape');
     expect(await showcase.page.locator('[data-zone="workspace"] :focus').count()).toBe(1);
   });
@@ -426,9 +427,9 @@ describe('the inspector with real keys (I8)', () => {
     await type('req-004');
     await press('Enter');
     const line = section('Requirements').locator('.link-row');
-    await expect
-      .poll(() => line.allTextContents())
-      .toEqual(['REQ-004Battery temperature is sensed while chargingDraft']);
+    await poll(() => line.allTextContents()).toEqual([
+      'REQ-004Battery temperature is sensed while chargingDraft',
+    ]);
     await hasFocus(plus);
     // The object, then its cross, which only now can be seen.
     const cross = line.getByRole('button', { name: 'Delete link' });
@@ -438,13 +439,9 @@ describe('the inspector with real keys (I8)', () => {
     expect(await cross.and(showcase.page.locator(':focus')).count()).toBe(1);
     expect(await style(cross, 'opacity')).toBe('1');
     await press('Enter');
-    await expect
-      .poll(() => section('Requirements').locator('.section__count').textContent())
-      .toBe('0');
+    await poll(() => section('Requirements').locator('.section__count').textContent()).toBe('0');
     await showcase.page.getByRole('button', { name: 'Undo', exact: true }).last().click();
-    await expect
-      .poll(() => section('Requirements').locator('.section__count').textContent())
-      .toBe('1');
+    await poll(() => section('Requirements').locator('.section__count').textContent()).toBe('1');
   });
 });
 
@@ -502,7 +499,7 @@ describe('the actions of the window in the inspector', () => {
     await open({}, 'EL-018');
     await more('Show in graph');
     await tab('System graph').waitFor();
-    await expect.poll(() => graphBox('EL-018').getAttribute('class')).toContain('selected');
+    await poll(() => graphBox('EL-018').getAttribute('class')).toContain('selected');
     expect(await selection()).toEqual([idOf('EL-018')]);
   });
 
@@ -531,7 +528,7 @@ describe('the actions of the window in the inspector', () => {
     expect(await first()).toBe('None');
     await showcase.page.getByRole('option', { name: 'None' }).click();
     const status = panel().locator('.insp-head .status');
-    await expect.poll(() => status.textContent()).toBe('Not placed');
+    await poll(() => status.textContent()).toBe('Not placed');
   });
 });
 
@@ -544,17 +541,17 @@ describe('the inspector with the modules', () => {
     await button('Write a note').click();
     const place = panel().locator('.note-new');
     // Its buttons can be seen, although the panel had to scroll.
-    await expect
-      .poll(async () => (await box(place)).y + (await box(place)).height)
-      .toBeLessThanOrEqual(872);
+    await poll(async () => (await box(place)).y + (await box(place)).height).toBeLessThanOrEqual(
+      872,
+    );
     await type('Tap the thread\nM3, 6 mm deep.');
     await showcase.picture('inspector-new-note-light');
     await press('Meta+Enter');
     const line = section('Notes').locator('.note-row');
-    await expect.poll(() => line.count()).toBe(1);
+    await poll(() => line.count()).toBe(1);
     expect(await line.textContent()).toContain('Tap the thread');
     await line.click();
-    await expect.poll(() => value('Text').textContent()).toBe('M3, 6 mm deep.');
+    await poll(() => value('Text').textContent()).toBe('M3, 6 mm deep.');
     expect(
       await panel().getByRole('group', { name: 'About' }).locator('.link-row').textContent(),
     ).toBe('EL-020Case back');
@@ -568,7 +565,7 @@ describe('the inspector with the modules', () => {
     await press('ControlOrMeta+a');
     await type('2026-11-02 08:15');
     await press('Enter');
-    await expect.poll(() => value('Date').textContent()).toBe('2026-11-02 08:15');
+    await poll(() => value('Date').textContent()).toBe('2026-11-02 08:15');
   });
 
   it('says below the title that an element is not placed', async () => {
@@ -606,7 +603,7 @@ describe('the inspector with the modules', () => {
     await showcase.picture('inspector-part-of-light');
     await type('el-002');
     await press('Enter');
-    await expect.poll(parents).toEqual(['EL-002Mainboard']);
+    await poll(parents).toEqual(['EL-002Mainboard']);
     expect(await revision()).toBe(before + 1);
     // Two at once, with the command of the module, in one step.
     await select(idOf('EL-018'), idOf('EL-016'));
@@ -614,12 +611,10 @@ describe('the inspector with the modules', () => {
     await showcase.page.getByRole('menuitem', { name: 'Part of' }).click();
     await hasFocus(search);
     await showcase.page.getByRole('option', { name: 'None' }).click();
-    await expect.poll(revision).toBe(before + 2);
+    await poll(revision).toBe(before + 2);
     for (const key of ['EL-018', 'EL-016']) {
       await select(idOf(key));
-      await expect
-        .poll(() => panel().locator('.insp-head .status').textContent())
-        .toBe('Not placed');
+      await poll(() => panel().locator('.insp-head .status').textContent()).toBe('Not placed');
     }
   });
 
@@ -627,30 +622,28 @@ describe('the inspector with the modules', () => {
     await open({}, 'EL-019');
     const words = () => showcase.page.getByRole('option').allTextContents();
     await value('Label').click();
-    await expect.poll(words).toEqual(['System', 'Subsystem', 'Assembly', 'Component', 'Firmware']);
+    await poll(words).toEqual(['System', 'Subsystem', 'Assembly', 'Component', 'Firmware']);
     await showcase.picture('inspector-suggestions-light');
     await type('sub');
-    await expect.poll(words).toEqual(['Subsystem']);
+    await poll(words).toEqual(['Subsystem']);
     await press('ArrowDown');
     await press('Enter');
-    await expect.poll(() => value('Label').textContent()).toBe('Subsystem');
+    await poll(() => value('Label').textContent()).toBe('Subsystem');
     await select(idOf('IF-001'));
     await button('ESP32 module: Port, Role').click({ position: { x: 270, y: 13 } });
     await value('Role').click();
-    await expect
-      .poll(words)
-      .toEqual(['source', 'sink', 'controller', 'peripheral', 'host', 'device']);
+    await poll(words).toEqual(['source', 'sink', 'controller', 'peripheral', 'host', 'device']);
     await showcase.page.getByRole('option', { name: 'host' }).click();
-    await expect.poll(() => value('Role').textContent()).toBe('host');
+    await poll(() => value('Role').textContent()).toBe('host');
     // The same field in a cell.
     const cell = showcase.page
       .locator('[data-row]', { hasText: 'EL-019' })
       .locator('[data-field="props.label"]');
     await cell.dblclick();
-    await expect.poll(words).toHaveLength(5);
+    await poll(words).toHaveLength(5);
     await showcase.picture('table-suggestions-light');
     await showcase.page.getByRole('option', { name: 'Assembly' }).click();
-    await expect.poll(() => cell.textContent()).toBe('Assembly');
+    await poll(() => cell.textContent()).toBe('Assembly');
   });
 
   it('opens the other object with a double click, where its table is (8.8)', async () => {
@@ -666,6 +659,6 @@ describe('the inspector with the modules', () => {
       showcase.page.evaluate(() =>
         document.activeElement?.closest('[data-zone]')?.getAttribute('data-zone'),
       );
-    await expect.poll(zone).toBe('inspector');
+    await poll(zone).toBe('inspector');
   });
 });

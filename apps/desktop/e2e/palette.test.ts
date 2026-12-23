@@ -5,6 +5,7 @@
 import { tokens } from '@platform/ui/tokens';
 import type { Locator } from 'playwright';
 import { afterEach, describe, expect, it } from 'vitest';
+import { poll } from './poll.ts';
 import { GraphBench, likeThePattern, sampleWithView } from './graph-bench.ts';
 import { openShowcase, type ShowcaseOptions } from './showcase/open-showcase.ts';
 
@@ -38,7 +39,7 @@ const isClosed = () => palette().waitFor({ state: 'detached' });
 const run = async (text: string) => {
   await openPalette();
   await type(text);
-  await expect.poll(() => marked().locator('.shortened').innerText()).toBe(text);
+  await poll(() => marked().locator('.shortened').innerText()).toBe(text);
   await page().keyboard.press('Enter');
   await isClosed();
   await bench.settled();
@@ -82,7 +83,7 @@ describe('looks like the pattern', () => {
     );
     await both('palette');
     await type('batt');
-    await expect.poll(() => palette().locator('.palette__group').count()).toBe(4);
+    await poll(() => palette().locator('.palette__group').count()).toBe(4);
     // Where there is room, only what stands behind the found part is cut.
     const cut = await palette()
       .locator('.palette__title')
@@ -124,9 +125,7 @@ describe('looks like the pattern', () => {
     );
     const second = options().nth(1);
     await second.hover();
-    await expect
-      .poll(() => style(second, 'background-color'))
-      .toBe(await token('--color-state-hover'));
+    await poll(() => style(second, 'background-color')).toBe(await token('--color-state-hover'));
     // The pointer alone does not move the mark.
     expect(await marked().innerText()).toContain('System graph');
     const off = palette().locator('[role="option"][aria-disabled="true"]').first();
@@ -183,9 +182,7 @@ describe('without a mouse', () => {
       await run(entry);
       expect(await activeTab()).toBe(view);
       const field = page().locator('[data-row="new"] input, [data-row="new"] textarea');
-      await expect
-        .poll(() => field.evaluate((element) => element === document.activeElement))
-        .toBe(true);
+      await poll(() => field.evaluate((element) => element === document.activeElement)).toBe(true);
       await type(title);
       await page().keyboard.press('Enter');
       await page().locator('[data-row]').filter({ hasText: title }).waitFor();
@@ -210,18 +207,14 @@ describe('without a mouse', () => {
     });
     await openPalette();
     await type('undo');
-    await expect
-      .poll(() => marked().locator('.shortened').innerText())
-      .toBe('Undo: Rename element');
+    await poll(() => marked().locator('.shortened').innerText()).toBe('Undo: Rename element');
     await page().keyboard.press('Enter');
     await bench.box('Battery charger').waitFor();
     await openPalette();
     await type('redo');
-    await expect
-      .poll(() => marked().locator('.shortened').innerText())
-      .toBe('Redo: Rename element');
+    await poll(() => marked().locator('.shortened').innerText()).toBe('Redo: Rename element');
     await page().keyboard.press('Enter');
-    await expect.poll(() => bench.box('Battery charger').count()).toBe(0);
+    await poll(() => bench.box('Battery charger').count()).toBe(0);
   });
 
   it('gives the focus back to the box it came from, and renames it from there', async () => {
@@ -266,7 +259,7 @@ describe('without a mouse', () => {
       .click();
     await palette().waitFor();
     await type('Zoom to fit');
-    await expect.poll(() => marked().innerText()).toContain('Zoom to fit');
+    await poll(() => marked().innerText()).toContain('Zoom to fit');
     await page().keyboard.press('Enter');
     await isClosed();
     await bench.settled();
@@ -280,23 +273,23 @@ describe('the search', () => {
     await run('Notes');
     await openPalette();
     await type('faceplate');
-    await expect.poll(() => marked().innerText()).toContain('Faceplate');
+    await poll(() => marked().innerText()).toContain('Faceplate');
     await page().keyboard.press('Meta+Enter');
     await isClosed();
-    await expect.poll(activeTab).toBe('System graph');
-    await expect.poll(() => bench.selection()).toHaveLength(1);
+    await poll(activeTab).toBe('System graph');
+    await poll(() => bench.selection()).toHaveLength(1);
   });
 
   it('opens a hit: its table, its row, and the focus in the inspector', async () => {
     await open();
     await openPalette();
     await type('at least 2200');
-    await expect.poll(() => marked().innerText()).toContain('REQ-002');
+    await poll(() => marked().innerText()).toContain('REQ-002');
     await page().keyboard.press('Enter');
-    await expect.poll(activeTab).toBe('Requirements');
+    await poll(activeTab).toBe('Requirements');
     const row = page().getByRole('row', { selected: true });
-    await expect.poll(() => row.innerText()).toContain('REQ-002');
-    await expect.poll(zoneOfFocus).toBe('inspector');
+    await poll(() => row.innerText()).toContain('REQ-002');
+    await poll(zoneOfFocus).toBe('inspector');
   });
 
   it('has the context menu of a hit, with the pointer and with the keys', async () => {
@@ -331,7 +324,7 @@ describe('the search', () => {
 
     await openPalette();
     await type('REQ-002');
-    await expect.poll(() => marked().innerText()).toContain('REQ-002');
+    await poll(() => marked().innerText()).toContain('REQ-002');
     await page().keyboard.press('Shift+F10');
     await menu.waitFor();
     await pickIn('Show in graph');
@@ -358,7 +351,7 @@ describe('the search', () => {
     for (const text of ['qwertz', 'behind some words: qwertz, and more']) {
       await palette().getByRole('combobox').fill(text);
       const match = palette().locator('.match');
-      await expect.poll(() => match.allInnerTexts()).toEqual([text]);
+      await poll(() => match.allInnerTexts()).toEqual([text]);
       const isSeen = await match.evaluate((element) => {
         const { left, right, top, bottom } = element.getBoundingClientRect();
         const row = element.closest('[role="option"]');
@@ -380,6 +373,6 @@ describe('the search', () => {
     await openPalette();
     await page().getByRole('navigation').getByRole('button', { name: 'Structure' }).click();
     await isClosed();
-    await expect.poll(activeTab).toBe('Structure');
+    await poll(activeTab).toBe('Structure');
   });
 });

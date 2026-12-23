@@ -2,6 +2,7 @@
 // the showcase with the real commands. Pictures land in dist/pictures.
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { poll } from './poll.ts';
 import { GraphBench, likeThePattern, sampleWithView } from './graph-bench.ts';
 import { openShowcase } from './showcase/open-showcase.ts';
 
@@ -135,7 +136,7 @@ describe('the "Undo" of the message after deleting', () => {
     expect(await line.count()).toBe(0);
     const { rev } = await bench.history();
     await undo().click();
-    await expect.poll(() => line.count()).toBe(1);
+    await poll(() => line.count()).toBe(1);
     await bench.settled();
     expect((await bench.history()).rev).toBe(rev + 1);
     expect(await bench.box('Newer').count()).toBe(1);

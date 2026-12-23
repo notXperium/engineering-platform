@@ -5,6 +5,7 @@ import { describeOn } from '@platform/testing/systems';
 import { tokens } from '@platform/ui/tokens';
 import type { Locator } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { poll } from './poll.ts';
 import { openShowcase, type Showcase } from './showcase/open-showcase.ts';
 
 let showcase: Showcase;
@@ -111,15 +112,15 @@ describe('the scrollbar (docs/design.md, 8.16)', () => {
     const { page } = showcase;
     await showcase.page.getByTestId('long').scrollIntoViewIfNeeded();
     await page.mouse.move(700, 5);
-    await expect.poll(opacity).toBe(0);
+    await poll(opacity).toBe(0);
     await page.getByTestId('long').hover();
-    await expect.poll(opacity).toBe(1);
+    await poll(opacity).toBe(1);
     await page.mouse.move(700, 5);
-    await expect.poll(opacity).toBe(0);
+    await poll(opacity).toBe(0);
     await page.getByTestId('long').focus();
     await page.keyboard.press('PageDown');
-    await expect.poll(opacity).toBeGreaterThan(0);
-    await expect.poll(opacity).toBe(0);
+    await poll(opacity).toBeGreaterThan(0);
+    await poll(opacity).toBe(0);
   });
 
   it('moves the content when its grip is pulled, and the grip follows wheel and keys', async () => {
@@ -130,10 +131,10 @@ describe('the scrollbar (docs/design.md, 8.16)', () => {
     });
     await place.hover();
     await page.mouse.wheel(0, 200);
-    await expect.poll(offset).toBe(200);
+    await poll(offset).toBe(200);
     await place.focus();
     await page.keyboard.press('Home');
-    await expect.poll(offset).toBe(0);
+    await poll(offset).toBe(0);
     const { x = 0, y = 0, width = 0, height: length = 0 } = (await thumb().boundingBox()) ?? {};
     const track = (await bar().boundingBox())?.height ?? 0;
     await page.mouse.move(x + width / 2, y + 4);
@@ -161,10 +162,10 @@ it('menus, popovers and lists open without a violation of the content policy', a
   await showcase.picture('component-menu');
   expect(await height(page.getByRole('menuitem', { name: /Open/ }))).toBe(tokens['size.row.md']);
   await page.keyboard.press('Escape');
-  await expect.poll(() => page.getByRole('menu').count()).toBe(0);
+  await poll(() => page.getByRole('menu').count()).toBe(0);
   await button('Context menu').click({ button: 'right' });
   await page.getByRole('menuitem', { name: /Delete/ }).click();
-  await expect.poll(() => page.getByTestId('picked').innerText()).toBe('Delete');
+  await poll(() => page.getByTestId('picked').innerText()).toBe('Delete');
   await button('Context menu').focus();
   await page.keyboard.press('Shift+F10');
   await page.getByRole('menuitem', { name: /Open/ }).waitFor();
@@ -194,7 +195,7 @@ describe('the other ways to a context menu (docs/design.md, 2.5)', () => {
     await page.getByRole('menuitem', { name: /Open/ }).waitFor();
     expect(await page.getByRole('menu').count()).toBe(1);
     await page.keyboard.press('Escape');
-    await expect.poll(() => page.getByRole('menu').count()).toBe(0);
+    await poll(() => page.getByRole('menu').count()).toBe(0);
   };
 
   describeOn(['darwin'], 'on a Mac', () => {
@@ -222,9 +223,9 @@ it('a click from one open list into the next field opens the next list', async (
   expect(await page.getByRole('option', { name: 'Manufacturer 1', exact: true }).count()).toBe(1);
   expect(await page.getByRole('option', { name: 'kg' }).count()).toBe(0);
   await page.keyboard.press('Escape');
-  await expect.poll(() => page.getByRole('listbox').count()).toBe(0);
+  await poll(() => page.getByRole('listbox').count()).toBe(0);
   const focused = () => page.evaluate(() => document.activeElement?.ariaLabel);
-  await expect.poll(focused).toBe('Manufacturer');
+  await poll(focused).toBe('Manufacturer');
 });
 
 it('a dialog darkens the window; nothing behind it scrolls or reacts', async () => {
@@ -249,8 +250,8 @@ it('a dialog darkens the window; nothing behind it scrolls or reacts', async () 
   expect(await dialog.count()).toBe(1);
   expect(await page.evaluate(() => document.activeElement?.textContent)).toBe('Cancel');
   await page.keyboard.press('Escape');
-  await expect.poll(() => dialog.count()).toBe(0);
-  await expect.poll(() => page.evaluate(() => document.activeElement?.textContent)).toBe('Dialog');
+  await poll(() => dialog.count()).toBe(0);
+  await poll(() => page.evaluate(() => document.activeElement?.textContent)).toBe('Dialog');
   await button('Dialog with a form').click();
   await settled();
   await showcase.picture('component-dialog-form');
@@ -259,7 +260,7 @@ it('a dialog darkens the window; nothing behind it scrolls or reacts', async () 
   await page.getByRole('option', { name: 'kg' }).click();
   expect(await dialog.getByRole('combobox', { name: 'Unit' }).innerText()).toBe('kg');
   await page.keyboard.press('Escape');
-  await expect.poll(() => dialog.count()).toBe(0);
+  await poll(() => dialog.count()).toBe(0);
 });
 
 it('toasts stand at the bottom right, the newest one below', async () => {
@@ -289,7 +290,7 @@ it('a shortened title shows all of it in its tooltip, a title that fits does not
   await page.locator('.showcase__narrow .objref__title').first().hover();
   await page.locator('.tooltip', { hasText: 'A title that is much too long' }).waitFor();
   await page.mouse.move(700, 5);
-  await expect.poll(() => page.locator('.tooltip').count()).toBe(0);
+  await poll(() => page.locator('.tooltip').count()).toBe(0);
 });
 
 describe('settings of the system', () => {

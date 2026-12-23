@@ -16,7 +16,8 @@ import {
 import { differencesBetween, sampleWith } from '@platform/testing';
 import { choiceTexts, phaseTexts } from '@platform/texts';
 import { afterAll, expect, it } from 'vitest';
-import { RealWindow, WAIT, type Place } from './real-window.ts';
+import { poll } from './poll.ts';
+import { RealWindow, type Place } from './real-window.ts';
 
 const sample = sampleWith();
 const window = new RealWindow();
@@ -97,7 +98,7 @@ it(
     await window.step('notes', notes);
     await window.step('links', links);
     await window.step('everything is there', async () => {
-      await expect.poll(differences, WAIT).toEqual([]);
+      await poll(differences).toEqual([]);
     });
     await window.step('what is not finished is found', unfinished);
     await window.step('places in the graph', places);
@@ -158,7 +159,7 @@ async function placeElements() {
   await window.go('System', 'Structure');
   const line = (key: string) => window.page.getByRole('treeitem', { name: key });
   await window.pull(await window.middle(line('EL-013')), await window.middle(line('EL-001')));
-  await expect.poll(() => line('EL-013').getAttribute('aria-level'), WAIT).toBe('2');
+  await poll(() => line('EL-013').getAttribute('aria-level')).toBe('2');
   await window.go('System', 'Elements');
   const others = elements.slice(IN_GRAPH + 1);
   const parents = new Set(others.flatMap((one) => linksTo(one, 'contains')));
@@ -168,7 +169,7 @@ async function placeElements() {
     );
     await window.linkTo('Part of', parent);
   }
-  await expect.poll(() => window.page.locator('.review').innerText(), WAIT).toContain('Nothing');
+  await poll(() => window.page.locator('.review').innerText()).toContain('Nothing');
 }
 
 async function propertiesOfElements() {
@@ -399,18 +400,18 @@ async function unfinished() {
 
   await window.press('Main+j');
   const findings = window.page.locator('.review').getByRole('listitem');
-  await expect
-    .poll(async () => (await findings.allInnerTexts()).map((text) => text.split(/\s*\n\s*/)), WAIT)
-    .toEqual([
-      ['Warning', 'EL-023', 'Loose element', 'Not placed in the structure yet.', 'Show'],
-      [
-        'Warning',
-        'IF-014',
-        'Open interface',
-        'This interface has only one end. An interface needs at least two.',
-        'Show',
-      ],
-    ]);
+  await poll(async () =>
+    (await findings.allInnerTexts()).map((text) => text.split(/\s*\n\s*/)),
+  ).toEqual([
+    ['Warning', 'EL-023', 'Loose element', 'Not placed in the structure yet.', 'Show'],
+    [
+      'Warning',
+      'IF-014',
+      'Open interface',
+      'This interface has only one end. An interface needs at least two.',
+      'Show',
+    ],
+  ]);
   await window.picture('acceptance-review');
 
   // Both go again, one in the view where "Show" leads to.
@@ -427,7 +428,7 @@ async function unfinished() {
   }
   await window.page.locator('.review').getByText('Nothing to review').waitFor();
   await window.press('Main+j');
-  await expect.poll(differences, WAIT).toEqual([]);
+  await poll(differences).toEqual([]);
 }
 
 /** The view of the graph gets the name and the layer it has in the sample project. */
@@ -438,10 +439,8 @@ async function places() {
     const from = await window.middle(window.box(key));
     await window.pull(from, { x: from.x + x, y: from.y + y });
     // Where it was let go, on the grid.
-    await expect
-      .poll(async () => near(await window.middle(window.box(key)), from, x, y), WAIT)
-      .toBe(true);
-    await expect.poll(() => Object.keys(nodes()), WAIT).toContain(key);
+    await poll(async () => near(await window.middle(window.box(key)), from, x, y)).toBe(true);
+    await poll(() => Object.keys(nodes())).toContain(key);
   }
   await window.button(/^Overview/).click();
   await window.fromMenu('Rename');
@@ -449,9 +448,10 @@ async function places() {
   await window.press('Enter');
   await window.button('Functions', window.page.locator('.g-header')).click();
   await window.box('FN-001').waitFor();
-  await expect
-    .poll(() => propsOf(view('System graph')), WAIT)
-    .toMatchObject({ kind: 'graph', layers: ['functions'] });
+  await poll(() => propsOf(view('System graph'))).toMatchObject({
+    kind: 'graph',
+    layers: ['functions'],
+  });
 }
 
 const moved = [
@@ -508,7 +508,7 @@ async function tableView() {
     const from = await window.middle(head.locator('.table__resize'));
     const before = (await head.boundingBox())?.width ?? 0;
     await window.pull(from, { x: from.x + width - before, y: from.y });
-    await expect.poll(async () => (await head.boundingBox())?.width, WAIT).toBe(width);
+    await poll(async () => (await head.boundingBox())?.width).toBe(width);
   }
 
   await window.button('Add filter').click();
@@ -529,7 +529,7 @@ async function tableView() {
   // only (docs/design.md, 10.3), the sample project by priority and key.
   const [wanted] = sample.objects('view').filter((one) => titleOf(one) === NAME);
   const expected = { ...(wanted && propsOf(wanted)), sort: [{ field: 'key', dir: 'asc' }] };
-  await expect.poll(() => propsOf(view(NAME)), WAIT).toEqual(expected);
+  await poll(() => propsOf(view(NAME))).toEqual(expected);
 }
 
 /** What the graph and the table show, and what is stored about the places. */

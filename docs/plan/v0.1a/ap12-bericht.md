@@ -35,3 +35,4 @@ Die Reihenfolge der Startnachricht: (1) Bericht, (2) T6, (3) T8, (4) Fehler im F
 - 23:24 UTC, 22.12.2026: gelesen, Zweig angelegt, `pnpm install`, dieser Bericht angelegt. (1) fertig.
 - 23:29 UTC: T6, strenger Vergleich `packages/testing/src/compare-projects.ts` mit 15 Gegenproben, Abnahme-Ablauf ohne Fenster `packages/host/src/acceptance.test.ts`. (2) fertig.
 - 23:48 UTC: T8 besteht lokal in 67 Sekunden (`apps/desktop/e2e/acceptance.test.ts`, Helfer `real-window.ts`). Fehler im Fenster lassen jeden Test an der gebauten Anwendung scheitern (`launch.ts`, Gegenprobe `window-errors.test.ts`); der volle Lauf fand damit nur die Verstöße, die `app.test.ts` selbst auslöst. (3) und (4) fertig, Lauf bei GitHub steht aus. Als Nächstes (5).
+- 00:07 UTC, 23.12.2026: die kleinen Reste (a) bis (f) erledigt, T8 unter sechsfacher Last grün. (5) fertig. Als Nächstes (6), Messungen.

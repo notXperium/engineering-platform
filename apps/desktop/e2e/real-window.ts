@@ -9,10 +9,9 @@ import { readProject, writeProject, type Graph, type ProjectFiles } from '@platf
 import { loadProjectFiles, referenceSchema } from '@platform/testing';
 import type { ElectronApplication, Locator, Page } from 'playwright';
 import { expect } from 'vitest';
+import { poll } from './poll.ts';
 import { launchApp } from './launch.ts';
 
-/** Long enough for a slow computer, and nothing waits longer than it has to. */
-export const WAIT = { timeout: 20_000 };
 const pictures = path.resolve(import.meta.dirname, '../dist/pictures');
 
 export interface Place {
@@ -39,7 +38,7 @@ export class RealWindow {
   async start(): Promise<void> {
     this.#app = await launchApp({ userData: this.userData });
     this.#page = await this.#app.firstWindow();
-    this.page.setDefaultTimeout(WAIT.timeout);
+    this.page.setDefaultTimeout(20_000);
     await this.page.locator('[data-state="ready"]').waitFor();
     // The screen of a test computer can be smaller than the window.
     await this.page.setViewportSize({ width: 1440, height: 900 });
@@ -54,7 +53,7 @@ export class RealWindow {
         app.quit();
       });
     });
-    await expect.poll(() => child?.exitCode ?? child?.signalCode, WAIT).not.toBeNull();
+    await poll(() => child?.exitCode ?? child?.signalCode, { timeout: 30_000 }).not.toBeNull();
     this.#app = undefined;
     this.#page = undefined;
   }
@@ -172,7 +171,7 @@ export class RealWindow {
     await this.button(`New ${type}`).click();
     for (const title of titles) {
       const field = this.page.locator('[data-row="new"] input');
-      await expect.poll(() => field.inputValue(), WAIT).toBe('');
+      await poll(() => field.inputValue()).toBe('');
       await field.fill(title);
       await field.press('Enter');
       await this.row(title).waitFor();
@@ -255,7 +254,7 @@ export class RealWindow {
   async openSection(title: string): Promise<void> {
     const head = this.inspector.getByRole('button', { name: new RegExp(`^${title}`) }).first();
     if ((await head.getAttribute('aria-expanded')) !== 'true') await head.click();
-    await expect.poll(() => head.getAttribute('aria-expanded'), WAIT).toBe('true');
+    await poll(() => head.getAttribute('aria-expanded')).toBe('true');
   }
   /** The links with this reading, in the section "Links". */
   group(reading: string): Locator {

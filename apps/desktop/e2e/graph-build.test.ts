@@ -5,6 +5,7 @@
 import { loadSampleProject } from '@platform/testing';
 import { relationTexts } from '@platform/texts';
 import { afterAll, beforeAll, expect, it } from 'vitest';
+import { poll } from './poll.ts';
 import { GraphBench } from './graph-bench.ts';
 import { openShowcase } from './showcase/open-showcase.ts';
 
@@ -66,7 +67,7 @@ afterAll(() => bench.showcase.close());
 async function step(work: () => Promise<void>): Promise<void> {
   const { rev } = await bench.history();
   await work();
-  await expect.poll(async () => (await bench.history()).rev).toBe(rev + 1);
+  await poll(async () => (await bench.history()).rev).toBe(rev + 1);
 }
 const press = (keys: string) => bench.page.keyboard.press(keys);
 
@@ -78,7 +79,7 @@ async function choose(key: string): Promise<void> {
   await press('Escape');
   await place.first().focus();
   await press('Space');
-  await expect.poll(() => bench.selection()).toEqual([id]);
+  await poll(() => bench.selection()).toEqual([id]);
 }
 
 async function linkTo(entry: string, key: string): Promise<void> {
@@ -86,9 +87,7 @@ async function linkTo(entry: string, key: string): Promise<void> {
   await bench.page.getByRole('menuitem', { name: entry, exact: true }).press('Enter');
   const field = bench.page.getByRole('combobox', { name: 'Search' });
   await field.fill(key);
-  await expect
-    .poll(() => bench.page.getByRole('option').first().innerText())
-    .toContain(titles.get(key));
+  await poll(() => bench.page.getByRole('option').first().innerText()).toContain(titles.get(key));
   await field.press('Enter');
 }
 

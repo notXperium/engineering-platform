@@ -146,6 +146,22 @@ describe('the window is asked first', () => {
   });
 
   it.each([true, false])(
+    'and not once more by another try while it is written (Mac: %s)',
+    async (isMac) => {
+      const { app, asked, answer, finishing, finish } = beginAsking(isMac);
+      app.quit();
+      answer(true);
+      expect([asked, finishing.length]).toEqual([['application'], 1]);
+      app.quit();
+      vi.advanceTimersByTime(10 * PATIENCE_MS);
+      app.quit();
+      expect([asked, finishing.length, app.hasEnded]).toEqual([['application'], 1, false]);
+      await finish(true);
+      expect([asked, finishing.length, app.hasEnded]).toEqual([['application'], 0, true]);
+    },
+  );
+
+  it.each([true, false])(
     'but not for ever: a window that hangs does not keep it from ending (Mac: %s)',
     async (isMac) => {
       const { app, finishing, finish } = beginAsking(isMac);
