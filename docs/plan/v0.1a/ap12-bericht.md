@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/12-abnahme` |
-| Geprüfter Commit | `e1620b8`, örtlich und bei GitHub (Lauf 51262222103); danach nur noch Dokumente |
+| Geprüfter Commit | Runde 1: `e1620b8`, örtlich und bei GitHub (Lauf 51262222103). Runde 2: Abschnitt 11 |
 | Basis | `stufe-v0.1a` bei `c56bf15` |
-| Runde | 1 |
+| Runde | 2 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
 
 ## 1. Ergebnis
@@ -214,7 +214,29 @@ Prüfbericht: `ap12-pruefung.md`, Urteil „bestanden mit Auflagen“.
 
 **Dabei beobachtet, nicht behoben:** Kommt `⌘K` im selben Augenblick wie das `Esc` davor, noch während die Palette ausblendet, steht der alte Suchtext noch da und der neue wird angehängt (aus „structure“ und „zoom“ wurde „structurezoom“). Gesehen mit Tasten aus dem Testwerkzeug, für einen Menschen kaum zu treffen.
 
-## 11. Stand
+## 11. Runde 2
+
+Anlass: Auf dem Rechner der Sitzung, der nach einem Neustart langsamer geworden ist, scheiterte `service-speed.test.ts` nach dem Zusammenführen dreimal an knappen Grenzen. Bei GitHub hielten alle.
+
+| Punkt | Was geändert ist | Beleg |
+| --- | --- | --- |
+| Grenze an einer Ansicht (L-53) | 10 bis 500 Lagen, darüber 15 je 1.000 Lagen. Gemessen wird bei genau 500 Lagen und an der großen Ansicht; deren Grenze rechnet der Test aus der Zahl ihrer Lagen (3.398, also 51). Die Messung bei 1.000 Lagen entfällt | `time-limits.test.ts`, „a command at a view may take longer with each place it has stored“; `service-speed.test.ts` |
+| Wo eine gerissene Grenze scheitert (L-52, L-53) | Neue Datei `apps/desktop/e2e/time-limits.ts`: Bei GitHub (`GITHUB_ACTIONS` ist `true`, das setzt GitHub in jedem Lauf selbst) scheitert der Test an der Grenze und nennt die Zeile. Überall sonst druckt er sie mit `!!! OVER THE LIMIT` und scheitert erst über dem Doppelten | `time-limits.test.ts`: „fails in a run at GitHub, and says which“, „is only named on any other computer, but so that nobody misses it“, „fails everywhere when it is more than twice as long“; der letzte scheitert, wenn das grobe Netz fehlt. Gegenprobe am echten Test auf dem langsamen Rechner: Ohne die Umgebung von GitHub bestand er und nannte das Schreiben (101 bis 131 ms) viermal; mit ihr scheiterte er an „write: median 104.6 ms … limit 100 ms“ |
+| T8 hing vom Tempo des Rechners ab | Siehe unten | Siehe unten |
+| `zeitgrenzen.md` | Endgültige Fassung und die drei Fassungen des Tages, wo geprüft wird, Abschnitt 5 für 500 Lagen | die Datei |
+
+`table-speed.test.ts` und `graph-speed.test.ts` sind unverändert.
+
+**T8 und das abgefangene `Esc`.** Der offene Punkt 1 aus 5.2 (ein beantworteter Dialog fängt `Esc` ab, solange er ausblendet) hat einen Lauf rot gemacht: 51302703728 auf `bb02fce`, Linux, Auftrag 158481521753. Dort geschah alles binnen 150 ms nach „Create project“. Das neue Teil war ausgewählt, zwei `Esc` gingen verloren, und die Leertaste wählte den Kasten ab statt aus. Ich hatte den Punkt gekannt und nicht gesehen, dass T8 selbst davon abhängt.
+
+- **Geändert ist nur der Test, nicht die Anwendung.** `selectBox` tut nichts, wenn genau dieser Kasten schon ausgewählt ist. Sonst drückt es `Esc`, bis nichts mehr ausgewählt ist, dann einmal die Leertaste, und wartet, bis genau dieser Kasten ausgewählt ist. Keine feste Pause.
+- **Dieselbe Annahme an anderen Stellen:** Nach dem Benennen eines Kastens oder einer Linie wartet T8, bis der Inspector sie zeigt; der Graph wählt sie erst nach der Antwort des Dienstes aus. Das Ende einer neuen Tabellenzeile und das Schließen von „Columns“ werden abgewartet. `Enter` in einer Auswahlliste kommt nur noch, wenn mehrere Werte wählbar sind.
+- **Nach „Create project“** wartet T8, wie verlangt, bis der Dialog aus der Seite ist. Damit sieht T8 den Fehler aus 5.2 (Tasten gehen verloren) nicht mehr; ihn prüft weiter `closing-dialog.test.ts`.
+- **Beleg:** Wegwerf-Test, der ohne dieses Warten sofort zwei Teile ineinander anlegt, während der Dialog ausblendet (auf 1,5 Sekunden verlängert, damit es nicht vom Tempo abhängt): alter Helfer 0 von 12, neuer Helfer 60 von 60. Die Meldung des alten ist die aus dem roten Lauf: „Once more, the space bar selects it.“
+
+**Prüfbefehle.** Örtlich auf dem hochgeladenen Code: `pnpm check` alle acht Prüfungen „ok“; `pnpm test` „Tests 5086 passed (5086)“; `pnpm app:build` und `pnpm app:self-test` ohne Fehler; `pnpm test:app` „Test Files 29 passed (29)“, „Tests 378 passed (378)“, 1.024 Sekunden; T8 danach noch dreimal grün. Keine Zeile lag über ihrer Grenze (500 Lagen: 4,7 ms; große Ansicht: 32,2 ms). Den Lauf bei GitHub auf diesem Commit und die Werte bei 500 Lagen je System nennt die Abschlussmeldung.
+
+## 12. Stand
 
 Die Reihenfolge der Startnachricht: (1) Bericht, (2) T6, (3) T8, (4) Fehler im Fenster, (5) Reste, (6) Zeitgrenzen, (7) Prüfliste, (8) Abweichungen, (9) Bericht.
 
@@ -228,3 +250,5 @@ Die Reihenfolge der Startnachricht: (1) Bericht, (2) T6, (3) T8, (4) Fehler im F
 - 04:46 UTC: Lauf 51244709724 auf `51a7a15` auf Linux, Mac und Windows grün. Bericht und `zeitgrenzen.md` abgeschlossen. (9) fertig.
 - 06:06 UTC: Runde 1 (M1, M2, S1 bis S4) erledigt, Stufen-Zweig bei `d47da8c` geholt. Örtlich sauber: `pnpm check`, `pnpm test` (5.086 Tests), `app:build`, `app:self-test`, `test:app` (28 Dateien, 372 Tests). Als Nächstes: der Lauf bei GitHub, dann die Werte in `zeitgrenzen.md`, Abschnitt 4.
 - 07:16 UTC: Lauf 51262222103 auf `e1620b8` auf Linux, Mac und Windows grün, alle Grenzen gehalten. Nachprüfung der Runde 1: bestanden. Stufen-Zweig bei `b603bb8` geholt, Werte nachgetragen. Runde 1 fertig.
+- 09:52 UTC: Runde 2 (L-52) erledigt, Stufen-Zweig bei `31faff7` geholt, örtlich alles sauber. Lauf 51302703728: Mac und Windows grün, Linux rot an T8.
+- 10:56 UTC: Helfer von T8 berichtigt, Grenze nach L-53, grobes Netz; Stufen-Zweig bei `52a09f3` geholt, örtlich alles sauber. Als Nächstes: der Lauf bei GitHub.

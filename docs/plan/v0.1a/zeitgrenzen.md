@@ -14,8 +14,10 @@ Gemessen für AP12 nach `docs/architecture/05-teststrategie.md`, Abschnitt 6. Ma
 
 Alle zehn Grenzen halten auf allen drei Systemen, so wie sie seit dem 23.12.2026 gelten. Dabei ist zweierlei zu wissen:
 
-- **Zwei Grenzen hat die leitende Sitzung nach dieser Messung geändert** (L-49, L-50; `docs/architecture/05-teststrategie.md`, Abschnitt 6): Ein Befehl an einer Ansicht mit mehr als 1.000 gespeicherten Lagen darf 50 statt 10 dauern, das Schreiben unter Windows 200 statt 100. Gegen die alten Zahlen waren beide gerissen (Abschnitt 2).
+- **Zwei Grenzen hat die leitende Sitzung nach dieser Messung geändert** (L-50, L-53; `docs/architecture/05-teststrategie.md`, Abschnitt 6): Ein Befehl an einer Ansicht mit mehr als 500 gespeicherten Lagen darf 15 je 1.000 Lagen dauern statt 10, bei 3.398 Lagen also 51; das Schreiben unter Windows 200 statt 100. Gegen die alten Zahlen waren beide gerissen (Abschnitt 2).
 - **Die Grenze für den Abzug ins Fenster (Zeile 4) gilt für den Median.** Einzelne Abzüge dauern länger, meist unter den ersten drei nach dem Start: 424 und 304 unter Windows, 460 auf dem Mac. Beim Öffnen eines Projekts kann den Nutzer ein solcher Wert treffen.
+
+**Wo geprüft wird (L-52, L-53):** An den Grenzen der Zeilen 1 bis 5 selbst scheitert der Test nur in den Läufen bei GitHub, auf Linux, Mac und Windows; für diese Rechner sind sie gemacht. Auf jedem anderen Rechner druckt er alle Werte und nennt mit `!!! OVER THE LIMIT`, was über der Grenze liegt; dort scheitert er erst über dem Doppelten, als grobes Netz. Dass das alles arbeitet, zeigt `apps/desktop/e2e/time-limits.test.ts`. Die Zeilen 6 bis 10 scheitern auf jedem Rechner.
 
 Dass das Öffnen mit beschädigter Zeile unter Windows einmal 1.217 brauchte (AP6b), hat sich ohne Nebenlast nicht wiederholt.
 
@@ -35,7 +37,7 @@ Der Auftrag auf dem Mac ist in diesem Lauf insgesamt rot, wegen zweier Tests, di
 | 1a | Dasselbe mit beschädigter Zeile | 1.000 | 196 (203) | 241 (331) | 333 (349) | gehalten |
 | 2 | Einen Befehl ausführen: Titel ändern | 10 | 0,9 (3,1) | 0,9 (2,7) | 1,0 (4,6) | gehalten |
 | 2a | Element anlegen und einordnen | 10 | 1,4 (2,5) | 1,2 (2,7) | 1,6 (3,4) | gehalten |
-| 2b | Einen Kasten verschieben, in einer Ansicht mit 3.398 gespeicherten Lagen | 50 (vorher 10) | 20,5 (22,7) | 23,7 (31,1) | 30,9 (35,0) | gehalten, vorher gerissen, Abschnitt 2.1 |
+| 2b | Einen Kasten verschieben, in einer Ansicht mit 3.398 gespeicherten Lagen | 51 (vorher 10) | 20,5 (22,7) | 23,7 (31,1) | 30,9 (35,0) | gehalten, vorher gerissen, Abschnitt 2.1 |
 | 3 | Betroffene Dateien nach einem Befehl schreiben (hier drei) | 100, Windows 200 (vorher 100) | 42 (50) | 53 (87) | 113 (138) | gehalten, unter Windows vorher gerissen, Abschnitt 2.2 |
 | 3a | Dasselbe mit der Ansicht aus 2b, eine Datei mehr | ebenso | 48 (52) | 63 (85) | 134 (143) | ebenso |
 | 4 | Abzug des ganzen Modells vom Dienst ins Fenster, geprüft und verwendbar | 300 | 73 (171) | 47 (137) | 64 (424) | Median gehalten, Hinweis 1 |
@@ -63,11 +65,12 @@ Der Auftrag auf dem Mac ist in diesem Lauf insgesamt rot, wegen zweier Tests, di
 
 ### 2.1 Ein Befehl an einer sehr großen Ansicht
 
-- **Wert:** 20,5 auf Linux, 23,7 auf dem Mac, 30,9 unter Windows. Alte Grenze 10, seit L-49 gilt 50 bei mehr als 1.000 gespeicherten Lagen.
+- **Wert:** 20,5 auf Linux, 23,7 auf dem Mac, 30,9 unter Windows. Alte Grenze 10. Endgültig (L-53) gelten 10 bis 500 gespeicherte Lagen und darüber 15 je 1.000 Lagen, hier also 51.
+- **Diese Zeile wurde am 23.12.2026 dreimal gefasst, jedes Mal nach einem roten Test:** zuerst 10 bis 1.000 Lagen und 50 darüber (L-49); bei genau 1.000 Lagen blieb zu wenig Abstand (5,9 bis 6,8 bei GitHub, 10,2 bis 10,4 auf dem langsameren Rechner der Sitzung). Dann 20 je 1.000 Lagen über 500 (L-52); das war großzügiger als nötig, eine Verschlechterung auf das Doppelte wäre nicht mehr aufgefallen. Jetzt 15 je 1.000 Lagen (L-53); der größte bei GitHub gemessene Wert war 9,1 je 1.000 Lagen.
 - **Wen es trifft:** nur Befehle, die eine Graph-Ansicht ändern, in der mehrere tausend Lagen gespeichert sind. Andere Befehle bleiben im selben Projekt bei rund 1.
 - **Ursache:** Alle Lagen einer Ansicht stehen in einer Zeile. Jeder Befehl an dieser Ansicht bringt die ganze Zeile neu in die Schreibweise, prüft und vergleicht sie. Die Zeit wächst mit der Zahl der Lagen. Allein im Kern gemessen, auf dem Rechner der Sitzung: 1,3 bei 500 Lagen, 2,7 bei 1.000, 7,1 bei 2.000 und 12,3 bei 3.398 (Rohdaten: `ap12-messwerte.md`, Abschnitt 3). Im Dienst kommt dazu, dass der Test das Projekt vor jedem Wert neu öffnet.
 - **Was der Nutzer merkt:** wahrscheinlich nichts. 31 sind etwa zwei Bilder, einmal beim Loslassen eines Kastens; während des Ziehens läuft kein Befehl.
-- **Bei genau 1.000 Lagen** gelten weiter 10. Meine frühere Angabe „rund 7 unter Windows“ war nur gerechnet; jetzt misst der Test es (Abschnitt 4).
+- **An der Schwelle:** Der Test misst bei genau 500 Lagen, Grenze 10 (Abschnitt 5). Bei genau 1.000 Lagen, wo jetzt 15 gelten, waren es bei GitHub 5,9 bis 6,8 (Abschnitt 4); meine frühere Angabe „rund 7 unter Windows“ war nur gerechnet.
 - **Nachbessern** hieße, eine Zeile nur in den geänderten Teilen zu prüfen; das greift in den Kern ein und lohnt erst, wenn ein echtes Projekt so groß wird.
 
 ### 2.2 Schreiben unter Windows
@@ -85,11 +88,11 @@ Der Auftrag auf dem Mac ist in diesem Lauf insgesamt rot, wegen zweier Tests, di
 | 6 | `apps/desktop/e2e/table-speed.test.ts`, je 240 Bilder |
 | 7 bis 10 | `apps/desktop/e2e/graph-speed.test.ts`, Zeilen `[speed]` |
 
-Jeder dieser Tests hält seine Zeilen selbst gegen die Grenze und scheitert, wenn eine reißt. Für die Zeilen 1 bis 5 gilt das seit der Korrektur (Runde 1); in den beiden Läufen oben wurden sie nur gedruckt. Die Rohdaten der Zeilen 1 bis 5 und 7 bis 10 stehen in `ap12-messwerte.md`, Abschnitt 5. Zeile 2 nennt die Grenze „einschließlich Prüfung des Ergebnisses“; gemessen ist der ganze Weg vom Eingang der Anfrage bis zur Antwort.
+Jeder dieser Tests hält seine Zeilen selbst gegen die Grenze; wo er scheitert, steht in Abschnitt 1. Für die Zeilen 1 bis 5 gilt das seit der Korrektur (Runde 1), die Grenzen stehen in `apps/desktop/e2e/time-limits.ts`; in den beiden Läufen oben wurden sie nur gedruckt. Die Rohdaten der Zeilen 1 bis 5 und 7 bis 10 stehen in `ap12-messwerte.md`, Abschnitt 5. Zeile 2 nennt die Grenze „einschließlich Prüfung des Ergebnisses“; gemessen ist der ganze Weg vom Eingang der Anfrage bis zur Antwort.
 
 ## 4. Nachmessung nach der Korrektur (Runde 1)
 
-Lauf 51262222103 auf `e1620b8` vom 23.12.2026 (Linux 158370203905, Mac 158370200545, Windows 158370203309), auf allen drei Systemen grün. Hier hielt der Test die Mediane zum ersten Mal selbst gegen die Grenzen; alle halten.
+Lauf 51262222103 auf `e1620b8` vom 23.12.2026 (Linux 158370203905, Mac 158370200545, Windows 158370203309), auf allen drei Systemen grün. Hier hielt der Test die Mediane zum ersten Mal selbst gegen die Grenzen; alle halten. Bei 2b und 2c stehen die Grenzen von damals (L-49); heute wären es 51 und 15.
 
 | Nr. | Messung | Grenze | Linux | Mac | Windows |
 | --- | --- | --- | --- | --- | --- |
@@ -104,6 +107,17 @@ Lauf 51262222103 auf `e1620b8` vom 23.12.2026 (Linux 158370203905, Mac 158370200
 | 4 | Abzug ins Fenster | 300 | 93 (232) | 62 (460) | 63 (304) |
 | 5 | Suche | 50 | 8,1 (11,6) | 5,2 (10,5) | 9,4 (12,8) |
 
-Bei genau 1.000 Lagen bleibt rund ein Drittel Abstand zur Grenze. Auf dem Rechner der Sitzung waren es in drei Durchgängen 5,5 bis 7,4, mit einem größten Einzelwert von 10,9.
+Bei genau 1.000 Lagen blieb rund ein Drittel Abstand zur Grenze. Auf dem Rechner der Sitzung waren es in drei Durchgängen 5,5 bis 7,4, mit einem größten Einzelwert von 10,9.
+
+## 5. Bei genau 500 Lagen (Runde 2)
+
+Ein Kasten verschoben, Lauf 51302703728 auf `bb02fce` vom 23.12.2026. Der Linux-Auftrag war dort rot, wegen des Abnahme-Tests, der nichts misst (`ap12-bericht.md`, Abschnitt 11).
+
+| Ansicht | Grenze | Linux | Mac | Windows |
+| --- | --- | --- | --- | --- |
+| genau 500 gespeicherte Lagen | 10 | 2,8 (3,2) | 2,3 (4,0) | 3,6 (3,7) |
+| 3.398 gespeicherte Lagen | 51 | 21,2 (25,2) | 20,1 (37,9) | 31,0 (33,9) |
+
+Auf dem Rechner der Sitzung, der seit seinem Neustart rund anderthalbmal bis doppelt so langsam ist wie davor, waren es bei 500 Lagen 5,5 und 5,9, bei 3.398 Lagen 40,2 bis 44,9. Die Werte des letzten Laufs trägt die leitende Sitzung nach.
 
 Nicht gemessen: die Rechner des Nutzers. Die Prüfliste fragt ihn, ob die Zeichnung am Mac flüssig läuft.

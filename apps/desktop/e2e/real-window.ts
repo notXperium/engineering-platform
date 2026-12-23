@@ -231,6 +231,25 @@ export class RealWindow {
   press(keys: string): Promise<void> {
     return this.page.keyboard.press(keys.replace('Main', this.main));
   }
+  /**
+   * Presses Escape until this is there, or is gone. As for a user: what fades
+   * away or a tooltip can take one press for itself, and then it needs another.
+   */
+  async escape(sign: Locator, state: 'visible' | 'detached'): Promise<void> {
+    const isSo = async () => (await sign.count()) > 0 === (state === 'visible');
+    await poll(async () => {
+      if (await isSo()) return true;
+      await this.press('Escape');
+      // Time for its effect, so that a second one does nothing else.
+      return sign
+        .first()
+        .waitFor({ state, timeout: 500 })
+        .then(
+          () => true,
+          () => false,
+        );
+    }).toBe(true);
+  }
   /** Leads to a view from the navigation. */
   async go(area: string, view: string): Promise<void> {
     const navigation = this.page.getByRole('navigation');
@@ -288,13 +307,16 @@ export class RealWindow {
       await field.press('Enter');
       await this.row(title).waitFor();
     }
-    await this.press('Escape');
+    await this.endNewRow();
+  }
+  async endNewRow(): Promise<void> {
+    await this.escape(this.page.locator('[data-row="new"] input'), 'detached');
   }
   /** Adds columns to the view that is shown. */
   async showColumns(...names: readonly string[]): Promise<void> {
     await this.button('Columns').click();
     for (const name of names) await this.page.getByRole('checkbox', { name, exact: true }).click();
-    await this.press('Escape');
+    await this.escape(this.page.locator('.popover'), 'detached');
     for (const name of names) {
       await this.page
         .getByRole('columnheader', { name, exact: true })
@@ -359,7 +381,9 @@ export class RealWindow {
   async choosesIn(row: Locator, ...options: readonly string[]): Promise<void> {
     await row.locator('.prop__value').click();
     for (const option of options) await this.choose(option);
-    if ((await this.page.getByRole('listbox').count()) > 0) await this.press('Enter');
+    // A list of which only one can be chosen closes by itself.
+    const several = this.page.locator('[role="listbox"][aria-multiselectable="true"]');
+    if ((await several.count()) > 0) await this.press('Enter');
     await row.locator('.prop__value--editing').waitFor({ state: 'detached' });
   }
   /** One without any entry is closed at first. */
@@ -395,17 +419,28 @@ export class RealWindow {
   box(key: string): Locator {
     return this.page.locator(`.react-flow__node[aria-label^="${key} "]`);
   }
-  /** With the keys. The space bar adds to what is selected, so that is given up first. */
+  /**
+   * With the keys. The space bar adds to what is selected, or takes away from
+   * it, so it is only pressed when nothing is selected.
+   */
   async selectBox(key: string): Promise<void> {
+    if (await this.#isOnlySelected(key)) return;
     await this.box(key).focus();
-    await this.press('Escape');
+    // It tells of what the graph does not show as well, such as a requirement.
+    await this.escape(this.inspector.getByText('Nothing selected', { exact: true }), 'visible');
+    await poll(() => this.page.locator('.react-flow__node.selected').count()).toBe(0);
     await this.box(key).focus();
     await this.press('Space');
     try {
-      await this.shows(key);
+      await poll(() => this.#isOnlySelected(key)).toBe(true);
     } catch (cause) {
       throw new Error(`${String(cause)}\n${await this.#onceMore(key)}`, { cause });
     }
+  }
+  async #isOnlySelected(key: string): Promise<boolean> {
+    const boxes = await this.page.locator('.react-flow__node.selected').count();
+    const heads = await this.inspector.locator('.insp-head .key').allInnerTexts();
+    return boxes === 1 && heads.length === 1 && heads[0] === key;
   }
   /** For the message: whether only this one press was lost. It is a failure all the same. */
   async #onceMore(key: string): Promise<string> {

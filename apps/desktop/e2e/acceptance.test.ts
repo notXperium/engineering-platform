@@ -134,6 +134,9 @@ async function createProject() {
   await form.getByRole('textbox', { name: 'Description' }).fill(typed(description));
   await window.button('Create project', form).click();
   await window.box('EL-001').waitFor();
+  // Until it has faded away it takes every Escape for itself. That the other keys
+  // work at once is for closing-dialog.test.ts to see.
+  await window.page.locator('.dialog').waitFor({ state: 'detached' });
 }
 
 const elements = byKey('element');
@@ -146,8 +149,9 @@ async function elementsInTheGraph() {
     await window.selectBox(parent);
     await window.press('Main+n');
     await window.nameIt(titleOf(element) ?? '');
+    // The graph selects it, but only when the service has answered.
     await window.box(nameOf(element)).waitFor();
-    await window.press('Escape');
+    await window.shows(nameOf(element));
   }
 }
 
@@ -232,6 +236,7 @@ async function functions() {
 async function interfaces() {
   const all = byKey('interface');
   const [first, second, ...others] = all.map((one) => titleOf(one) ?? '');
+  const [firstKey = '', secondKey = ''] = all.map(nameOf);
   await window.go('System', 'System graph');
   // The first one with the pointer, from box to box; the second one with the keys.
   await window.still(window.box('EL-003'));
@@ -240,11 +245,13 @@ async function interfaces() {
   await window.pull(await window.middle(from), await window.middle(window.box('EL-004')));
   await window.fromMenu('New interface');
   await window.nameIt(first ?? '');
+  await window.shows(firstKey);
   await window.selectBox('EL-003');
   await window.press('Main+l');
   await window.fromMenu('New interface');
   await window.pick('EL-014');
   await window.nameIt(second ?? '');
+  await window.shows(secondKey);
 
   await window.go('System', 'Interfaces');
   await window.typeRows('interface', others);
@@ -322,7 +329,7 @@ async function notes() {
       await window.page.locator('[data-row="new"] input').fill(nameOf(note));
       await window.press('Enter');
       await window.row(nameOf(note)).waitFor();
-      await window.press('Escape');
+      await window.endNewRow();
     }
   }
   await window.go('History', 'Notes');
@@ -367,7 +374,6 @@ async function links() {
         await window.linkTo(relation, to);
         // The graph selects the new line as soon as it is there.
         await window.inspector.getByRole('heading', { name: relation }).waitFor();
-        await window.press('Escape');
       }
     }
   }
@@ -397,7 +403,7 @@ async function unfinished() {
   await window.page.locator('[data-row="new"] input').fill('Loose element');
   await window.press('Enter');
   await window.row('Loose element').waitFor();
-  await window.press('Escape');
+  await window.endNewRow();
   await window.go('System', 'Interfaces');
   await window.typeRows('interface', ['Open interface']);
   await window.selectRow('IF-014');
@@ -504,7 +510,7 @@ async function tableView() {
   for (const name of ['Kind', 'Description', 'Rationale']) {
     await page.getByRole('checkbox', { name, exact: true }).click();
   }
-  await window.press('Escape');
+  await window.escape(page.locator('.popover'), 'detached');
   await page.getByRole('columnheader', { name: 'Kind' }).waitFor({ state: 'detached' });
   for (const [name, width] of [
     ['Key', 90],
