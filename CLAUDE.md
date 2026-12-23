@@ -131,7 +131,7 @@ tools/dev/ci-cost 2026-12
 
 - TypeScript im strikten Modus, ohne `any`. Nur ES-Module, keine Default-Exporte.
 - Bezeichner, Kommentare und Commit-Nachrichten auf Englisch. Dokumente unter `docs/` auf Deutsch.
-- Dateinamen klein mit Bindestrich. Tests liegen neben dem Code als `*.test.ts`.
+- Dateinamen klein mit Bindestrich. Tests liegen neben dem Code als `*.test.ts`; die Tests an der gebauten Anwendung liegen gesammelt in `apps/desktop/e2e/`.
 - Jeder Text der Oberfläche steht in `packages/texts`, nie als Zeichenkette in einer Komponente. Die Oberfläche ist englisch.
 - Farben, Schrift und Abstände kommen nur aus den Design-Tokens.
 - Kein Test hängt von Uhr, Netz oder Zufall ohne festen Startwert ab.

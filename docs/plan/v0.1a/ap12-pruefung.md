@@ -131,3 +131,81 @@ Keine festen Pausen. Kein Aufruf des Dienstes, kein Schreiben in Dateien. Beende
 - **Abweichungen Nr. 3, 4, 5, 7, 8, 10, 12** und ein eigener vollständiger Abgleich von `docs/architecture/` mit dem Code.
 - **Bildzeiten vorher und nachher** (Bericht 5.1) nicht nachgemessen; der Rechner war wegen der Eingangskontrolle nicht ruhig (Last zeitweise 3 bis 4).
 - **Eine eigene Beobachtung, nicht weiter verfolgt:** Tippt ein Skript sofort nach dem Menüpunkt „New interface“, geht der erste Buchstabe verloren (aus „I2S audio“ wurde „2S audio“, Bild `/tmp/claude-0/s/369326977726/scratchpad/pruef-ap12/liste/` vom ersten Durchgang überschrieben, im Protokoll `liste.log` nicht mehr enthalten). Ein Mensch ist dafür zu langsam; es ist dieselbe Art Lücke wie in 5.2.
+
+---
+
+# Nachtrag zur Prüfung AP12, Nachprüfung der Runde 1
+
+Abgelegt von der leitenden Sitzung am 23.12.2026, im Wortlaut des Prüf-Agenten (insgesamt 397.072 Tokens). Entscheidung der Leitung: zusammenführen, sobald der letzte Stand des Zweigs auf allen drei Systemen grün ist. Die vier Kleinigkeiten in den Dokumenten hat die Leitung am selben Tag berichtigt.
+
+| | |
+| --- | --- |
+| Geprüfter Commit | `e1620b8` im Zweig `ap/v0.1a/12-abnahme`; Teil B: `stufe-v0.1a` bei `f970bba` |
+| Modell | Fable 5.2 (`claude-fable-5-2`) |
+| Protokolle | `/tmp/claude-0/s/369326977726/scratchpad/pruef-ap12/` (Dateien `r1-*.log`, Ordner `liste2/`, `logs/`) |
+
+## 1. Urteil
+
+**Bestanden.** M1, M2 und S1 bis S4 sind behoben; jede meiner Gegenproben wird jetzt bemerkt. Die nachgetragenen Dokumente stimmen mit dem Code überein; es bleiben vier Kleinigkeiten ohne Gewicht für das Zusammenführen (Abschnitt 4). Offen ist nur der Mac auf `e1620b8`: Der Auftrag 158346802315 wurde abgebrochen, bevor er lief.
+
+## 2. Teil A, je Befund
+
+| Befund | Stand | Beleg |
+| --- | --- | --- |
+| M1 | behoben | T8 klickt auf „Priority“ und prüft nach dem Neustart Platte und `aria-sort`. T8 hier grün (76 s). Gegenprobe ohne den Klick: scheitert in „a view of a table“, erwartet `props.priority`, gefunden `key` |
+| M2 | behoben | Gegenprobe wie in Runde 0 (`throw` beim Zeichnen in `start-page.tsx`, neu gebaut): `window-errors`, `table-restart`, `service.test` und `projects-service` scheitern mit „An error in the console: … Thrown while drawing“. Der dritte Fall in `window-errors.test.ts` scheitert mit dem alten `launch.ts` |
+| S1 | behoben | Zahlen im Test gleich dem Dokument: 1.000 / 10 / 50 / 100, Windows 200 / 50 / 300, Median. `process.platform === 'win32'` ist richtig. Gegenprobe mit vier gesenkten Grenzen: alle fünf Tests scheitern, darunter die halbierte Grenze von 50 auf 25 (hier 33,8 ms) |
+| S2 | behoben | `ap12-messwerte.md` hat die Rohdaten. Drei Zeilen gegen die Protokolle von GitHub verglichen: gleich. Die Zahlen aus dem Kern und zum Dialog stammen aus Wegwerf-Skripten, die nicht im Zweig liegen; das steht dabei |
+| S3 | behoben | Vorbehalt zu Zeile 4 und Verweis auf L-49 und L-50 stehen in `zeitgrenzen.md`, Abschnitte 1 und 2 |
+| S4 | behoben | C11, D11, E1, G4 und L5 an der gebauten Anwendung durchgegangen: stimmen (Bilder in `liste2/`). J1 und J3 stimmen mit dem Dialog aus Runde 0 |
+| Tests, geschützte Dateien | sauber | `git diff 0d0e7bc e1620b8 -- apps packages`: nur die fünf genannten Dateien, alle strenger als vorher. Gegen `d47da8c` ist unter `docs/architecture/`, `docs/design.md`, `CLAUDE.md`, `tools/`, `.github/` und in der Konfiguration nichts geändert |
+
+**Zu den Fragen bei M2.**
+- „Jede Fehlerzeile der Konsole“ halte ich nicht für zu weit. Die Tests am Schaufenster verlangen seit Langem, dass die Konsole ganz leer bleibt (`complaints`), auf allen drei Systemen. Der Lauf 51262222103 ist damit auf Linux und Windows grün. Für den Mac fehlt der Beleg noch.
+- Zu eng ist es auch nicht: Was die Anwendung fängt und nicht in die Konsole schreibt, zeigt sie in einer Meldung; das ist kein Fehler der Anwendung.
+- `app.test.ts` nimmt nur Zeilen mit „load local resource: file:///etc“ heraus. Das ist genau die Meldung zu dem `window.open('file:///etc/hosts')`, das der Test selbst auslöst. Seine Erwartungen sind unverändert.
+
+**Zur Messung bei 1.000 Lagen.** Sie ist ehrlich: Die Ansicht hat genau 1.000 gespeicherte Lagen, der Test prüft das nach den Befehlen noch einmal, und der verschobene Kasten gehört zu diesen 1.000. Bei genau 1.000 gelten 10 ms, erst darüber 50. Die große Ansicht hat 3.398 Lagen; das habe ich nachgezählt.
+
+## 3. Teil B, Dokumente gegen den Code
+
+| Stelle | Urteil |
+| --- | --- |
+| `01-datenschema.md`, Abschnitt 10 (Zeile 456) | stimmt. Schlüssel und Inhalt gegen `state/session.ts:103`, `state/frame-state.ts:8-27`, `graph/graph-page.tsx:53,73-80`, `table/use-table-view.ts:59`, `inspector/memory.ts:18-19` geprüft; Dateiname ist Schlüssel plus `.json` (`packages/store/src/project-store.ts:343-347`) |
+| `02-befehle.md`, Abschnitt 3, Punkt 6 (Zeile 79) | stimmt |
+| `02-befehle.md`, Abschnitt 5 (Zeile 140) | stimmt (`packages/core/src/model/search.ts:31`; 5 bis 9 ms sind die Mediane 5,0 bis 9,3). Dazu Kleinigkeit 1 |
+| `03-module.md`, Abschnitt 3, Skizze (Zeilen 118 bis 127) | stimmt mit `packages/extension-api/src/ui/index.ts`. Dazu Kleinigkeit 2 |
+| `03-module.md`, Abschnitt 4 (Zeile 158) | stimmt (`packages/ui/src/palette`; `search.ts:52` ruft `session.search`) |
+| `04-code-aufbau.md` (Zeile 158), `CLAUDE.md` (Zeile 134) | stimmt |
+| `05-teststrategie.md`, T8 und T10 (Zeilen 26, 28), Abschnitt 7 (157 bis 160) | stimmt (`checks.yml`: Etikett `voll` für drei Systeme, `app:build` und `test:app`; `test-build.yml`: nur `macos-15` und `windows-2025`, misst nichts) |
+| `05-teststrategie.md`, Migrationen (Zeile 61) | stimmt (`packages/testing/src/sample-migration.ts` ist da, der Ordner `fixtures/migrations` nicht) |
+| `05-teststrategie.md`, Abschnitt 5, Schritt 4 und Zeile „Tabellen-Ansicht“ (104, 113) | stimmt, seit M1 behoben ist |
+| `05-teststrategie.md`, Abschnitt 6 | stimmt in Grenzen und Zahlen (3.398, 20,5 / 23,7 / 30,9, 141, 424). Dazu Kleinigkeit 3 |
+| `06-speicher.md`, Abschnitt 1 (Zeilen 24, 31, 34) | stimmt (`apps/desktop/src/service/log-file.ts:7-11`: fünf Dateien, `service.log` und `service.1.log` bis `service.4.log`). Dazu Kleinigkeit 4 |
+| `07-pakete.md` (Zeilen 45, 67, 104) | stimmt: Weder `minisearch` noch `ulid` steht in einer `package.json`; `apps/desktop/src/service/ids.ts` ist die eigene Fassung |
+
+Alle 16 Abweichungen (zwölf aus dem Bericht, vier aus S6) sind nachgetragen. `ui.json` und „vor jeder Testversion“ stehen nur noch in den Vermerken der Berichtigung und beim Bau der Testversion; „Suchindex“ kommt nicht mehr vor.
+
+## 4. Neu
+
+Vier Kleinigkeiten in den Dokumenten, alle „sollte“:
+
+1. `docs/architecture/README.md`, Zeile 42, sagt weiter: „Undo, Speichern, Suche und Oberfläche hängen am Änderungssatz.“ Für die Suche gilt das in v0.1a nicht mehr.
+2. `docs/architecture/03-module.md`, Zeile 144, zitiert den Kommentar der Skizze noch im alten Wortlaut („oben: für Befehlspalette und Kontextmenü“). Die Skizze sagt jetzt „späteren Stufen vorbehalten“.
+3. `docs/architecture/05-teststrategie.md`, Abschnitt 6, „gemessen 76 bis 138 ms“ mischt Mediane (76 bis 134) mit einem größten Einzelwert (138).
+4. `docs/architecture/06-speicher.md`, Zeile 31, nennt nur `packages/store/src/data-folder.ts`. Verlegt wird der Ort über das Startargument `--user-data-dir` (`apps/desktop/src/main/data-folder.ts`, Zeile 15); das kann jeder benutzen, nicht nur ein Test. Außerdem nennt `docs/architecture/08-klaerungen.md`, Zeile 196, die Warnung bei 150 Zeichen weiter ohne „ab v0.1b“.
+
+Zwei Beobachtungen, keine Befunde:
+
+- **Abstand zur Grenze bei 1.000 Lagen.** Lauf 51262222103: Linux 6,8 ms (größter Wert 8,1), Windows 6,4 (6,7), Grenze 10. Auf meinem Rechner unter Last waren es 8,4. Der Abstand ist rund ein Drittel. Die Rechner von GitHub schwankten bei anderen Zeilen stärker: Schreiben auf Linux 42 und 69 ms, unter Windows 76 und 134. Ein zufällig roter Lauf an dieser Zeile ist also möglich, bisher aber nicht vorgekommen. Der Wert vom Mac fehlt.
+- **Lauf 51262222103 auf `e1620b8`.** Linux grün (5.086 und 372 Tests, T8 67,2 s), Windows grün (5.080 und 372, T8 64,2 s). Unter Windows war ein Einzelwert des Abzugs 304 ms, der Median 62,8.
+
+## 5. Nicht geprüft
+
+- **Mac auf `e1620b8`:** kein Lauf vorhanden. Das betrifft die neue Regel für Fehlerzeilen der Konsole und die Zeile bei 1.000 Lagen.
+- **Volle Läufe** (`pnpm check`, `pnpm test`, `pnpm test:app`): auf Anweisung nicht wiederholt. Einzeln gefahren: `acceptance`, `service-speed`, `window-errors`, `app.test`, dazu die Gegenproben.
+- **Prüfliste:** nur die neuen und geänderten Schritte.
+- **Konzept-Dokument:** nicht gegen die Änderungen gelesen; verglichen habe ich `docs/architecture/`, `CLAUDE.md`, `docs/arbeitsweise/`, `docs/testversionen.md` und `docs/design.md`.
+- **`ap12-messwerte.md`:** stichprobenweise, nicht Zeile für Zeile.
+
+Das Arbeitsverzeichnis `/home/user/engineering-platform/.claude/worktrees/agent-a4a21bcc1c525899f` steht sauber auf `e1620b8`, die Anwendung ist vom unveränderten Stand neu gebaut.

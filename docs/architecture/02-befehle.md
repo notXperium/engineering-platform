@@ -76,7 +76,7 @@ Regeln für `run`:
 3. **Eigene Befehle nur, wo eine Absicht mehrere Zeilen mit Fachregeln berührt.** Beispiel: Löschen eines Elements mit der Frage, was mit den Unterelementen geschieht.
 4. **Fortlaufende Gesten senden einen Befehl am Ende.** Beim Ziehen eines Knotens oder beim Tippen hält die Oberfläche den Zwischenstand selbst und sendet beim Loslassen, beim Verlassen des Feldes oder bei Enter.
 5. **`batch` fasst mehrere Befehle zu einem Undo-Schritt zusammen.** Für Mehrfachauswahl, Einfügen, Import und übernommene KI-Vorschläge.
-6. **Was nur die Darstellung auf diesem Rechner betrifft, ist kein Befehl**: Auswahl, geöffnete Reiter, Ausschnitt, Zoom. Es steht in `local/ui.json`.
+6. **Was nur die Darstellung auf diesem Rechner betrifft, ist kein Befehl**: Auswahl, geöffnete Reiter, Ausschnitt, Zoom. Es steht in den Einstellungen dieses Rechners unter `local/` (je Thema eine Datei, `01-datenschema.md`, Abschnitt 10; berichtigt am 23.12.2026, vorher `local/ui.json`). Die Auswahl selbst wird nicht gespeichert.
 
 ## 4. Prüfung
 
@@ -137,7 +137,7 @@ Wer zuhört:
 | --- | --- |
 | Speicher | Schreibt die betroffenen Dateien (siehe `06-speicher.md`) |
 | Undo-Stapel | Merkt sich den Änderungssatz. Was die Anwendung selbst einträgt, weil sich außerhalb etwas geändert hat, merkt er sich nie (Abschnitt 6) |
-| Suche | Führt den Suchindex nach |
+| Suche | In v0.1a kein nachgeführter Index: Jede Suche geht alle Objekte durch und merkt sich je Objekt den durchsuchbaren Text (`packages/core/src/model/search.ts`); das hält die Zeitgrenze (im großen Projekt 5 bis 9 ms). Ein Index kommt, wenn die Grenze es verlangt (berichtigt am 23.12.2026 nach AP12) |
 | Regeln der Module | Berechnen Befunde neu |
 | Oberfläche | Führt ihre Kopie des Modells nach |
 

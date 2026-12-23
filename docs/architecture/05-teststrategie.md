@@ -23,9 +23,9 @@ Daraus folgen drei Grundsätze:
 | T5 | Vertragstests der Ports | Vitest | Dieselbe Testreihe läuft gegen den Ersatz im Arbeitsspeicher und gegen den echten Adapter. So verhält sich der Ersatz in den Kern-Tests wie die Wirklichkeit | bei jedem Lauf |
 | T6 | Dienst über das Protokoll | Vitest | Ganze Abläufe ohne Fenster: Projekt anlegen, Befehle, Undo, schließen, öffnen. Reihenfolge der Ereignisse. Die Kopie der Oberfläche stimmt mit einem frischen Abzug überein | bei jedem Lauf |
 | T7 | Bausteine der Oberfläche | Vitest mit Testing Library | Inspector aus dem Schema, Tabelle (Sortieren, Filtern, Gruppieren), Logik des Graphen (Umhängen, Zuklappen), jeweils mit einem Ersatz-Dienst | bei jedem Lauf |
-| T8 | Ganze Anwendung | Playwright mit Electron | Der Abnahme-Ablauf der Stufe an der gebauten Anwendung, siehe Abschnitt 5 | vor jedem Zusammenführen in den Zweig der Stufe |
+| T8 | Ganze Anwendung | Playwright mit Electron | Der Abnahme-Ablauf der Stufe an der gebauten Anwendung, siehe Abschnitt 5 | in jedem Lauf (`pnpm test:app`); auf allen drei Systemen vor jedem Zusammenführen in den Zweig der Stufe |
 | T9 | Architektur | dependency-cruiser, Vitest | Importgrenzen. Kein doppelter Typ. Jeder Typ, jedes Feld, jeder Auswahlwert, jeder Befehl hat einen Text | bei jedem Lauf |
-| T10 | Zeitgrenzen | Vitest, Playwright | Messwerte gegen feste Grenzen, siehe Abschnitt 6 | vor jeder Testversion, auf allen drei Systemen |
+| T10 | Zeitgrenzen | Vitest, Playwright | Messwerte gegen feste Grenzen, siehe Abschnitt 6 | in jedem Lauf zusammen mit T8 (`pnpm test:app`, nacheinander, also ohne Nebenlast); mit dem Etikett `voll` auf allen drei Systemen (berichtigt am 23.12.2026: vorher „vor jeder Testversion“; der Bau der Testversion misst nichts) |
 | T11 | Abnahme durch den Nutzer | Prüfliste | „Fertig, wenn“ der Stufe und alle wichtigen Funktionen, Schritt für Schritt | am Ende jeder Stufe |
 
 Playwright nennt seine Electron-Unterstützung „experimentell“. T8 bleibt deshalb schmal: wenige, lange Abläufe statt vieler kleiner. Die Breite liegt in T1 bis T7.
@@ -58,7 +58,7 @@ Neben dem Zufall gibt es feste Probefälle für die Schreibweise. Einer davon si
 | Probeprojekt „Grenzfälle“ | `packages/testing/fixtures/edge-cases/`, legt AP2 an | Heikle Fälle der Schreibweise und des Modells, die das Beispielprojekt nicht zeigt. Für T3 (lesen und bytegleich wieder schreiben) und die Tests des Kerns. Inhalt siehe unten |
 | Großes Projekt | zur Laufzeit erzeugt, fester Startwert: 5.000 Objekte, 15.000 Verknüpfungen | T10 |
 | Kaputte Projekte | `packages/testing/fixtures/broken/` | Beschädigte Zeile, doppelte Kennung, Verknüpfung ins Leere, neuere Formatversion, halb geschriebene Datei und die übrigen Fälle der Tabelle unten |
-| Migrationen | `packages/testing/fixtures/migrations/<von>-<nach>/` | Dateien vorher und nachher |
+| Migrationen | `packages/testing/fixtures/migrations/<von>-<nach>/`, ab der ersten Migration; bis dahin steht die Probe in `packages/testing/src/sample-migration.ts` | Dateien vorher und nachher |
 
 **Probeprojekt „Grenzfälle“** (Auftrag an AP2, gilt ab v0.1a). Es ist gültig und enthält mindestens:
 
@@ -101,7 +101,7 @@ Der Test dazu:
 1. Die gebaute Anwendung startet mit leerem Datenverzeichnis.
 2. Ein Skript legt über die Oberfläche das Beispielprojekt an: Projekt, Elemente im Graph und in der Tabelle, Funktionen, Schnittstellen mit ihren Enden, Anforderungen, Notizen, Verknüpfungen. Es nutzt dabei jede Eingabeart mindestens einmal: Graph, Tabelle, Inspector, Befehlspalette, Tastatur. Danach legt es zusätzlich ein loses Element und eine Schnittstelle mit nur einem Ende an, prüft, dass die Prüfleiste beide als Befund zeigt, und löscht beide wieder. So bleibt die Prüfleiste bei der Abnahme nicht leer. Die Zähler der Kürzel stehen danach höher als im Beispielprojekt; sie gehören nicht zum Vergleich.
 3. Die Anwendung wird beendet und neu gestartet.
-4. Das Modell wird mit dem Beispielprojekt verglichen. Kennungen und Zeitpunkte unterscheiden sich naturgemäß; verglichen wird nach Kürzel, Titel, Status, Eigenschaften, Beschreibung und Verknüpfungen samt deren Angaben.
+4. Das Modell wird mit dem Beispielprojekt verglichen. Kennungen und Zeitpunkte unterscheiden sich naturgemäß; verglichen wird nach Kürzel, Titel, Status, Eigenschaften, Beschreibung und Verknüpfungen samt deren Angaben. So ist es gebaut (AP12): T8 vergleicht nach dem Neustart, was auf der Platte steht, und prüft im Fenster selbst die Tabellen-Ansicht und die gezogenen Kästen; dass der Dienst das Ganze wieder lädt, belegt T6.
 
 Was der Vergleich umfasst, weil v0.1a nicht alles über die Oberfläche anlegen kann:
 
@@ -110,7 +110,7 @@ Was der Vergleich umfasst, weil v0.1a nicht alles über die Oberfläche anlegen 
 | Elemente, Funktionen, Schnittstellen, Anforderungen, Notizen und alle Verknüpfungen | angelegt und verglichen | angelegt und verglichen |
 | Varianten und Varianten-Vermerke (Bedienung erst ab v0.4) | nicht angelegt, nicht verglichen | mit den allgemeinen Befehlen angelegt und verglichen |
 | Lage der Knoten in der Graph-Ansicht | Das Skript zieht einige Knoten an feste Stellen und prüft nach dem Neustart genau diese Werte. Die Werte der Probedaten werden nicht verglichen | mit `view.setNodes` gesetzt und verglichen |
-| Tabellen-Ansicht (Spalten, Sortierung, Filter, Gruppierung) | angelegt und verglichen | angelegt und verglichen |
+| Tabellen-Ansicht (Spalten, Sortierung, Filter, Gruppierung) | angelegt und verglichen. Ausnahme: Die Oberfläche sortiert nach einem Feld (`docs/design.md`, 10.3); die Ansicht des Beispielprojekts sortiert nach zwei. T8 legt eine Sortierung nach einem Feld an und vergleicht alles andere streng | angelegt und verglichen, auch die Sortierung nach zwei Feldern |
 5. Die Dateien auf der Platte werden gelesen und sofort wieder geschrieben: bytegleich.
 
 Derselbe Ablauf läuft ein zweites Mal ohne Fenster über das Protokoll (T6). Schlägt nur T8 fehl, liegt der Fehler in der Oberfläche.
@@ -135,7 +135,7 @@ Gemessen am großen Projekt. Die Werte waren Vorschläge der Architektur-Sitzung
 **Geändert mit den Messungen von AP12** (Entscheidungen der leitenden Sitzung vom 23.12.2026, L-49 und L-50):
 
 - **Ein Befehl an einer sehr großen Ansicht.** Alle Lagen einer Graph-Ansicht stehen in einer Zeile; ein Befehl an dieser Ansicht bringt die ganze Zeile neu in die Schreibweise, prüft und vergleicht sie, die Zeit wächst mit der Zahl der Lagen. Gemessen bei 3.398 gespeicherten Lagen: 20,5 ms (Linux), 23,7 ms (Mac), 30,9 ms (Windows); andere Befehle im selben Projekt rund 1 ms. Die Grenze von 10 ms gilt deshalb bis 1.000 gespeicherte Lagen in der Ansicht, darüber 50 ms. Der Nutzer merkt davon nichts: Der Befehl läuft einmal beim Loslassen eines Kastens, nicht während des Ziehens. Nachbessern hieße, eine Zeile nur in ihren geänderten Teilen zu prüfen; das greift in den Kern ein und ist vorgemerkt für den Fall, dass ein echtes Projekt so groß wird.
-- **Schreiben unter Windows.** Das Schreiben ist gegen Stromausfall gesichert (`06-speicher.md`, Abschnitt 4); jeder dieser Schritte dauert unter Windows länger, und die Werte schwanken je Rechner (gemessen 76 bis 138 ms; Linux 42, Mac 53). Unter Windows gilt deshalb 200 ms. Geschrieben wird im Hintergrund; die Bedienung wartet nicht darauf. Für v0.1b vorgemerkt: die neuen Dateien eines Schreibvorgangs gleichzeitig statt nacheinander auf die Platte zwingen, ohne einen der Schritte wegzulassen.
+- **Schreiben unter Windows.** Das Schreiben ist gegen Stromausfall gesichert (`06-speicher.md`, Abschnitt 4); jeder dieser Schritte dauert unter Windows länger, und die Werte schwanken je Rechner (Mediane 76 bis 134 ms, größter Einzelwert 138 ms; Linux 42 bis 69, Mac 53). Unter Windows gilt deshalb 200 ms. Geschrieben wird im Hintergrund; die Bedienung wartet nicht darauf. Für v0.1b vorgemerkt: die neuen Dateien eines Schreibvorgangs gleichzeitig statt nacheinander auf die Platte zwingen, ohne einen der Schritte wegzulassen.
 - **Abzug an die Oberfläche.** Die 300 ms gelten für den Median. Der erste Abzug nach dem Start kann länger dauern (einmal 424 ms unter Windows); er wird mitgemessen und ausgegeben.
 - **150 sichtbare Kästen:** Das Messprojekt zeigt 141 Kästen; die Grenze gilt dafür.
 
@@ -154,10 +154,10 @@ Entscheidung des Nutzers (Freigabe, Punkt 10, Möglichkeit C, und Fragen F1 und 
 | Ort | Was | Wann |
 | --- | --- | --- |
 | Arbeitsverzeichnis des Agenten (Linux) | `pnpm check` und `pnpm test`: T1 bis T7, T9 | vor jedem Hochladen |
-| GitHub, Linux | dasselbe, dazu T8 | bei jedem Hochladen in einen Arbeitszweig, zu dem ein Pull Request in den Zweig der Stufe offen ist. Ohne Pull Request startet nichts; so kostet das Sichern des Zwischenstands nichts |
-| GitHub, macOS | T1 bis T9 | vor jedem Zusammenführen in den Zweig der Stufe, auf genau dem Stand, der zusammengeführt wird: Die leitende Sitzung setzt am Pull Request das Etikett `voll`. Früher im Arbeitszweig, wenn ein Arbeitspaket etwas berührt, das sich auf dem Mac anders verhält |
-| GitHub, Windows | T1 bis T9 | wie macOS |
-| GitHub, alle drei | T10 und Bau der Testversion | vor jeder Testversion, und immer wenn der Nutzer eine Testversion verlangt |
+| GitHub, Linux | dasselbe, dazu T8 und T10 | bei jedem Hochladen in einen Arbeitszweig, zu dem ein Pull Request in den Zweig der Stufe offen ist. Ohne Pull Request startet nichts; so kostet das Sichern des Zwischenstands nichts |
+| GitHub, macOS | T1 bis T10 | vor jedem Zusammenführen in den Zweig der Stufe, auf genau dem Stand, der zusammengeführt wird: Die leitende Sitzung setzt am Pull Request das Etikett `voll`. Früher im Arbeitszweig, wenn ein Arbeitspaket etwas berührt, das sich auf dem Mac anders verhält |
+| GitHub, Windows | T1 bis T10 | wie macOS |
+| GitHub, Mac und Windows | Bau der Testversion (`test-build.yml`; er misst nichts) | vor jeder Testversion, und immer wenn der Nutzer eine Testversion verlangt |
 
 Regeln für den Verbrauch:
 

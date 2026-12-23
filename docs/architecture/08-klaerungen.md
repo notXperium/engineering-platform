@@ -193,7 +193,7 @@ Regel für „Programm schreibt gerade“: Ein Ereignis der Dateiüberwachung is
 
 - Ort: das Datenverzeichnis der Anwendung, unter Windows der lokale Teil (`%LOCALAPPDATA%`), nicht der mitwandernde. Unter macOS `~/Library/Application Support`. Beide werden nicht von Cloud-Diensten des Systems abgeglichen; das ist wichtig, weil sich ein solcher Abgleich mit Git nicht verträgt.
 - Kurze Ordnernamen: `projects/<Kurzname>-<6 Zeichen>`. Der feste Teil des Pfads bleibt unter Windows bei rund 80 Zeichen.
-- Die Anwendung warnt, wenn der Pfad einer Datei innerhalb des Projekts länger als 150 Zeichen wird. Git wird für lange Pfade eingestellt. Der Versuch 2 hat gezeigt: Ohne diese Einstellung scheitert unter Windows schon das Laden eines Projekts mit einem Pfad über 260 Zeichen; mit ihr geht es.
+- Die Anwendung warnt, wenn der Pfad einer Datei innerhalb des Projekts länger als 150 Zeichen wird (ab v0.1b, mit den Dateien; in v0.1a noch nicht gebaut). Git wird für lange Pfade eingestellt. Der Versuch 2 hat gezeigt: Ohne diese Einstellung scheitert unter Windows schon das Laden eines Projekts mit einem Pfad über 260 Zeichen; mit ihr geht es.
 - Externe Programme erreichen den Ort über den vollen Pfad. Die Anwendung öffnet Dateien selbst im Programm und bietet „Im Dateimanager zeigen“ und „Pfad kopieren“.
 
 **Offen:** Ob jedes Programm des Nutzers aus einem versteckten Ordner klaglos öffnet und speichert, lässt sich nur an den echten Programmen zeigen. Das ist ein Prüfpunkt der Abnahme von v0.1b. Ausweg ohne Umbau: ein sichtbarer Ordner im Benutzerverzeichnis; der Ort ist eine Einstellung.
