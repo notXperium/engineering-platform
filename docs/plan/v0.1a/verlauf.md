@@ -250,3 +250,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 23.12. 06:06 AP12: Runde 1 hochgeladen (`e1620b8`); Eingangskontrolle und Nachprüfung gestartet
 - 23.12. 06:27 AP12 Runde 1: Eingangskontrolle bestanden (5.086 Tests, 372 an der Anwendung; Zeitgrenzen werden geprüft)
 - 23.12. 06:34 AP12: Nachprüfung der Runde 1 „bestanden“; alle 16 Abweichungen stimmen laut Prüf-Agent mit dem Code; vier Kleinigkeiten in den Dokumenten berichtigt; wartet auf den Mac
+- 23.12. 07:16 AP12: Lauf 51262222103 auf `e1620b8` auf Linux, Mac und Windows grün (Mac im dritten Versuch)
