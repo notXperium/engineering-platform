@@ -247,3 +247,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 23.12. 05:15 AP12: Prüfbericht „bestanden mit Auflagen“ (2 kleine muss, 7 sollte); Runde 1 beauftragt; Zeitgrenzen entschieden (L-49, L-50), `05-teststrategie.md` geändert; L-51
 - 23.12. 05:27 Nutzer: „Nach Paket wechseln“ (Wechsel der Sitzung, sobald AP12 zusammengeführt ist)
 - 23.12. 05:30 Leitung: 16 Abweichungen zwischen Code und `docs/architecture/` nachgetragen (acht Dateien)
+- 23.12. 06:06 AP12: Runde 1 hochgeladen (`e1620b8`); Eingangskontrolle und Nachprüfung gestartet
