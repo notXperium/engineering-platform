@@ -15,7 +15,7 @@ Gemessen für AP12 nach `docs/architecture/05-teststrategie.md`, Abschnitt 6. Ma
 Alle zehn Grenzen halten auf allen drei Systemen, so wie sie seit dem 23.12.2026 gelten. Dabei ist zweierlei zu wissen:
 
 - **Zwei Grenzen hat die leitende Sitzung nach dieser Messung geändert** (L-49, L-50; `docs/architecture/05-teststrategie.md`, Abschnitt 6): Ein Befehl an einer Ansicht mit mehr als 1.000 gespeicherten Lagen darf 50 statt 10 dauern, das Schreiben unter Windows 200 statt 100. Gegen die alten Zahlen waren beide gerissen (Abschnitt 2).
-- **Die Grenze für den Abzug ins Fenster (Zeile 4) gilt für den Median.** Der erste Abzug nach dem Start kann länger dauern: einmal 424 unter Windows, bei einer Grenze von 300. Beim Öffnen eines Projekts trifft den Nutzer gerade dieser erste Wert.
+- **Die Grenze für den Abzug ins Fenster (Zeile 4) gilt für den Median.** Einzelne Abzüge dauern länger, meist unter den ersten drei nach dem Start: 424 und 304 unter Windows, 460 auf dem Mac. Beim Öffnen eines Projekts kann den Nutzer ein solcher Wert treffen.
 
 Dass das Öffnen mit beschädigter Zeile unter Windows einmal 1.217 brauchte (AP6b), hat sich ohne Nebenlast nicht wiederholt.
 
@@ -55,7 +55,7 @@ Der Auftrag auf dem Mac ist in diesem Lauf insgesamt rot, wegen zweier Tests, di
 
 **Hinweise**
 
-1. Beim Abzug ist unter Windows der erste von neun Werten der größte (424, danach 58 bis 92), auf Linux schwanken die Werte zwischen 39 und 171. Vermutlich führt das Fenster den Code beim ersten Mal noch langsamer aus. Beim Öffnen eines Projekts trifft den Nutzer eher dieser erste Wert als der Median. Im Dokument steht jetzt, dass die Grenze für den Median gilt.
+1. Beim Abzug ist unter Windows der erste von neun Werten der größte (424, danach 58 bis 92), auf Linux schwanken die Werte zwischen 39 und 171. Vermutlich führt das Fenster den Code beim ersten Mal noch langsamer aus. Im Lauf aus Abschnitt 4 war es unter Windows der zweite Wert (304) und auf dem Mac der dritte (460). Im Dokument steht jetzt, dass die Grenze für den Median gilt.
 2. Unter Windows schwankt „verschieben bei 500 Kästen“ zwischen 15,6 und 31,2, weil Bildzeiten dort nur auf Vielfache von rund 15,6 fallen. 31,2 heißt: jedes zweite Bild. Mehr Abstand zur Grenze gibt es nicht, ohne dass ein Bild weniger ausfällt.
 3. Auf dem Mac ist Zeile 8 beim Zoomen mit 18,8 am knappsten (Grenze 20).
 
@@ -89,6 +89,21 @@ Jeder dieser Tests hält seine Zeilen selbst gegen die Grenze und scheitert, wen
 
 ## 4. Nachmessung nach der Korrektur (Runde 1)
 
-Ein Kasten verschoben, in einer Ansicht mit genau 1.000 gespeicherten Lagen, Grenze 10: 7,4 (10,9) auf dem Rechner der Sitzung (Linux). Die Werte des Laufs bei GitHub auf allen drei Systemen folgen, sobald er fertig ist.
+Lauf 51262222103 auf `e1620b8` vom 23.12.2026 (Linux 158370203905, Mac 158370200545, Windows 158370203309), auf allen drei Systemen grün. Hier hielt der Test die Mediane zum ersten Mal selbst gegen die Grenzen; alle halten.
+
+| Nr. | Messung | Grenze | Linux | Mac | Windows |
+| --- | --- | --- | --- | --- | --- |
+| 1 | Projekt laden | 1.000 | 287 (332) | 219 (296) | 337 (382) |
+| 1a | Dasselbe mit beschädigter Zeile | 1.000 | 279 (335) | 218 (277) | 329 (396) |
+| 2 | Titel ändern | 10 | 0,8 (4,2) | 1,4 (2,4) | 1,0 (4,8) |
+| 2a | Element anlegen und einordnen | 10 | 1,4 (3,4) | 1,3 (2,0) | 1,6 (3,7) |
+| 2b | Kasten verschieben bei 3.398 gespeicherten Lagen | 50 | 25,5 (38,1) | 21,8 (29,2) | 29,9 (36,7) |
+| 2c | Kasten verschieben bei genau 1.000 gespeicherten Lagen | 10 | 6,8 (8,1) | 5,9 (6,6) | 6,4 (6,7) |
+| 3 | Schreiben | 100, Windows 200 | 62 (67) | 52 (70) | 110 (128) |
+| 3a | Schreiben, mit der Ansicht aus 2b | 100, Windows 200 | 69 (79) | 55 (71) | 124 (128) |
+| 4 | Abzug ins Fenster | 300 | 93 (232) | 62 (460) | 63 (304) |
+| 5 | Suche | 50 | 8,1 (11,6) | 5,2 (10,5) | 9,4 (12,8) |
+
+Bei genau 1.000 Lagen bleibt rund ein Drittel Abstand zur Grenze. Auf dem Rechner der Sitzung waren es in drei Durchgängen 5,5 bis 7,4, mit einem größten Einzelwert von 10,9.
 
 Nicht gemessen: die Rechner des Nutzers. Die Prüfliste fragt ihn, ob die Zeichnung am Mac flüssig läuft.
