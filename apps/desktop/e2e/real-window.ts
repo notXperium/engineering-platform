@@ -19,6 +19,61 @@ export interface Place {
   readonly y: number;
 }
 
+/** What a page keeps for the message of a step that fails. */
+type Noting = typeof globalThis & { keysSeen?: string[] };
+
+/** In the page: which keys arrive, and where. Never what is typed into a field. */
+function noteKeys(): void {
+  const page = globalThis as Noting;
+  const seen: string[] = [];
+  page.keysSeen = seen;
+  for (const kind of ['keydown', 'keyup'] as const) {
+    window.addEventListener(
+      kind,
+      ({ key, target }) => {
+        if (!(target instanceof Element) || target.matches('input, [contenteditable]')) return;
+        const place = target.getAttribute('class')?.split(' ')[0] ?? target.tagName;
+        seen.push(`${kind} ${key === ' ' ? 'Space' : key} at ${place}`);
+        if (seen.length > 12) seen.shift();
+      },
+      true,
+    );
+  }
+}
+
+/** In the page: short, and nothing of what the project says. */
+async function describeWindow(): Promise<string> {
+  const { activeElement: focus } = document;
+  const text = (selector: string) => document.querySelector(selector)?.textContent ?? 'nothing';
+  const zone = focus?.closest('[data-zone]')?.getAttribute('data-zone') ?? 'none';
+  const chosen = [...document.querySelectorAll('.react-flow__node.selected')];
+  const inSight = chosen.filter((box) => {
+    const { left, top, right, bottom } = box.getBoundingClientRect();
+    return right > 0 && bottom > 0 && left < innerWidth && top < innerHeight;
+  });
+  const draws = await Promise.race([
+    new Promise<string>((resolve) => {
+      requestAnimationFrame(() => {
+        resolve('draws');
+      });
+    }),
+    new Promise<string>((resolve) => {
+      setTimeout(() => {
+        resolve('draws nothing');
+      }, 1000);
+    }),
+  ]);
+  return [
+    `inspector shows ${text('[data-zone="inspector"] .insp-head .key')}`,
+    `focus in zone ${zone} at ${focus?.getAttribute('class')?.split(' ')[0] ?? 'the page'}`,
+    `${String(document.querySelectorAll('.react-flow__node').length)} boxes`,
+    `${String(chosen.length)} selected, ${String(inSight.length)} of them in sight`,
+    `dialogs ${String(document.querySelectorAll('[role="dialog"], .scrim').length)}`,
+    `${document.visibilityState}, ${document.hasFocus() ? 'in front' : 'not in front'}, ${draws}`,
+    `last keys: ${(globalThis as Noting).keysSeen?.join(', ') ?? 'not noted'}`,
+  ].join('; ');
+}
+
 export class RealWindow {
   readonly userData = mkdtempSync(path.join(realpathSync(tmpdir()), 'acceptance-'));
   readonly main = process.platform === 'darwin' ? 'Meta' : 'Control';
@@ -42,6 +97,7 @@ export class RealWindow {
     await this.page.locator('[data-state="ready"]').waitFor();
     // The screen of a test computer can be smaller than the window.
     await this.page.setViewportSize({ width: 1440, height: 900 });
+    await this.page.evaluate(noteKeys);
   }
 
   /** The way of the menu and of the shortcut of the system. */
@@ -77,7 +133,8 @@ export class RealWindow {
     } catch (cause) {
       await this.picture('acceptance-failed').catch(() => undefined);
       const reason = cause instanceof Error ? cause.message : String(cause);
-      throw new Error(`The step "${name}" failed: ${reason}`, { cause });
+      const seen = await this.page.evaluate(describeWindow).catch(() => 'the window is gone');
+      throw new Error(`The step "${name}" failed: ${reason}\nIn the window: ${seen}`, { cause });
     }
     this.times.push(`${name}: ${((performance.now() - start) / 1000).toFixed(1)} s`);
   }

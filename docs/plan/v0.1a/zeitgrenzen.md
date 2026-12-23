@@ -1,0 +1,76 @@
+# Zeitgrenzen der Stufe v0.1a
+
+Gemessen für AP12 nach `docs/architecture/05-teststrategie.md`, Abschnitt 6. Maßgeblich ist **ein** Lauf bei GitHub: Nr. 51209776616 auf Commit `9e31310` vom 23.12.2026.
+
+| System | Rechner | Auftrag |
+| --- | --- | --- |
+| Linux | `ubuntu-24.04`, x64 | 158173238153 |
+| Mac | `macos-15`, Apple-Chip | 158188824990 (zweiter Versuch; der erste bekam keinen Rechner) |
+| Windows | `windows-2025`, x64 | 158173237687 |
+
+**Ohne Nebenlast:** Alle Werte stammen aus den Tests an der gebauten Anwendung (`pnpm test:app`). Sie laufen dort nacheinander, neben ihnen läuft kein anderer Test. Die Rechner haben keine Grafikkarte; die Bildzeiten sind deshalb eine untere Schranke. Zeiten in Millisekunden. Bei mehreren Messungen steht der Median, in Klammern der größte Wert.
+
+## 1. Ergebnis
+
+Von den zehn Grenzen des Dokuments halten acht auf allen drei Systemen. Zwei sind gerissen: ein Befehl an einer Ansicht mit über 3.000 Lagen auf allen drei Systemen und das Schreiben unter Windows. Beide Male merkt der Nutzer davon voraussichtlich nichts. Dass das Öffnen mit beschädigter Zeile unter Windows einmal 1.217 brauchte (AP6b), hat sich ohne Nebenlast nicht wiederholt.
+
+Der Auftrag auf dem Mac ist insgesamt rot, wegen zweier Tests, die nichts messen (`ap12-bericht.md`). Die Messungen selbst sind dort alle durchgelaufen, und die Tests der Bildzeiten haben bestanden.
+
+| Nr. | Messung | Grenze | Linux | Mac | Windows | Urteil |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Projekt mit 5.000 Objekten und 15.000 Verknüpfungen laden, bis das Modell bereitsteht | 1.000 | 198 (236) | 237 (262) | 342 (420) | gehalten |
+| 1a | Dasselbe mit beschädigter Zeile | 1.000 | 196 (203) | 241 (331) | 333 (349) | gehalten |
+| 2 | Einen Befehl ausführen: Titel ändern | 10 | 0,9 (3,1) | 0,9 (2,7) | 1,0 (4,6) | gehalten |
+| 2a | Element anlegen und einordnen | 10 | 1,4 (2,5) | 1,2 (2,7) | 1,6 (3,4) | gehalten |
+| 2b | Einen Kasten verschieben, in einer Ansicht mit 3.398 gespeicherten Lagen | 10 | **20,5** (22,7) | **23,7** (31,1) | **30,9** (35,0) | **gerissen**, Abschnitt 2.1 |
+| 3 | Betroffene Dateien nach einem Befehl schreiben (hier drei) | 100 | 42 (50) | 53 (87) | **113** (138) | **unter Windows gerissen**, Abschnitt 2.2 |
+| 3a | Dasselbe mit der Ansicht aus 2b, eine Datei mehr | 100 | 48 (52) | 63 (85) | **134** (143) | ebenso |
+| 4 | Abzug des ganzen Modells vom Dienst ins Fenster, geprüft und verwendbar | 300 | 73 (171) | 47 (137) | 64 (424) | Median gehalten, Hinweis 1 |
+| 5 | Suche über alle Objekte | 50 | 6,1 (7,2) | 5,0 (7,9) | 9,3 (12,8) | gehalten |
+| 6 | Blättern in 5.000 Zeilen, mit dem Mausrad: Median | 20 | 16,7 | 16,6 | 15,6 | gehalten |
+| 6a | Ebenso: 95 % der Bilder unter | 50 | 16,8 | 19,0 | 15,7 | gehalten |
+| 6b | Blättern von einem Ende zum anderen: Median, 95 % | 20, 50 | 16,7, 16,7 | 16,6, 19,2 | 15,6, 15,7 | gehalten |
+| 7 | Graph, 500 Kästen, verschieben: Median, 95 % | 33,4, 50,5 | 16,7, 16,7 | 16,7, 19,2 | 31,2, 31,3 | gehalten, unter Windows knapp (Hinweis 2) |
+| 7a | Zoomen | 33,4, 50,5 | 16,7, 16,7 | 17,4, 35,4 | 15,6, 15,7 | gehalten |
+| 7b | Einen Kasten ziehen | 33,4, 50,5 | 16,7, 33,3 | 17,0, 33,6 | 15,7, 46,9 | gehalten |
+| 7c | Ein Subsystem ziehen | 33,4, 50,5 | 16,7, 16,8 | 16,6, 19,3 | 15,6, 31,2 | gehalten |
+| 8 | Graph, 150 sichtbare Kästen von 5.000 Elementen: Median beim Verschieben, Zoomen, Ziehen eines Kastens, Ziehen eines Subsystems | 20 | 16,7 jeweils | 17,4, 18,8, 16,6, 16,7 | 15,6, 15,6, 15,6, 15,7 | gehalten |
+| 9 | Graph, erste Darstellung bei 500 Kästen | 1.500 | 229 | 232 | 297 | gehalten |
+| 10 | Automatische Anordnung von 500 Kästen | 2.000 | 743 | 746 | 1.267 | gehalten. Das Fenster bleibt dabei bedienbar, der Test verschiebt es währenddessen |
+
+**Die Ausnahme für beschädigte Projekte** (Grenze 2 gilt dort nicht): Ein Befehl dauert mit einer beschädigten Zeile im großen Projekt 166 bis 191 (Linux), 187 bis 220 (Mac) und 272 bis 317 (Windows). Das liegt im Bereich der 240 bis 650 aus AP6b oder darunter.
+
+**Hinweise**
+
+1. Beim Abzug ist unter Windows der erste von neun Werten der größte (424, danach 58 bis 92), auf Linux schwanken die Werte zwischen 39 und 171. Vermutlich führt das Fenster den Code beim ersten Mal noch langsamer aus. Beim Öffnen eines Projekts trifft den Nutzer eher dieser erste Wert als der Median. Vorschlag: im Dokument dazuschreiben, dass die Grenze für den Median gilt.
+2. Unter Windows schwankt „verschieben bei 500 Kästen“ zwischen 15,6 und 31,2, weil Bildzeiten dort nur auf Vielfache von rund 15,6 fallen. 31,2 heißt: jedes zweite Bild. Mehr Abstand zur Grenze gibt es nicht, ohne dass ein Bild weniger ausfällt.
+3. Auf dem Mac ist Zeile 8 beim Zoomen mit 18,8 am knappsten (Grenze 20).
+
+## 2. Gerissene Grenzen
+
+### 2.1 Ein Befehl an einer sehr großen Ansicht
+
+- **Wert:** 20,5 auf Linux, 23,7 auf dem Mac, 30,9 unter Windows, Grenze 10.
+- **Wen es trifft:** nur Befehle, die eine Graph-Ansicht ändern, in der mehrere tausend Lagen gespeichert sind. Andere Befehle bleiben im selben Projekt bei rund 1.
+- **Ursache:** Alle Lagen einer Ansicht stehen in einer Zeile. Jeder Befehl an dieser Ansicht bringt die ganze Zeile neu in die Schreibweise, prüft und vergleicht sie. Die Zeit wächst mit der Zahl der Lagen. Allein im Kern gemessen, auf dem Rechner der Sitzung: 1,3 bei 500 Lagen, 2,7 bei 1.000, 7,1 bei 2.000 und 12,3 bei 3.398. Im Dienst kommt dazu, dass der Test das Projekt vor jedem Wert neu öffnet.
+- **Was der Nutzer merkt:** wahrscheinlich nichts. 31 sind etwa zwei Bilder, einmal beim Loslassen eines Kastens; während des Ziehens läuft kein Befehl.
+- **Vorschlag:** die Grenze begründet genauer fassen: 10 für alle Befehle, wenn die Ansicht bis 1.000 gespeicherte Lagen hat, darüber 50. Bei 1.000 Lagen wären es unter Windows rund 7 (gerechnet, nicht gemessen). Nachbessern hieße, eine Zeile nur in den geänderten Teilen zu prüfen; das greift in den Kern ein und lohnt erst, wenn ein echtes Projekt so groß wird.
+
+### 2.2 Schreiben unter Windows
+
+- **Wert:** 113, mit großer Ansicht 134, Grenze 100. Linux und Mac halten sie.
+- **Ursache:** Das Schreiben ist gegen Stromausfall gesichert (`06-speicher.md`, Abschnitt 4). Jede neue Datei, die Vormerkung und die Ordner werden einzeln und nacheinander auf die Platte gezwungen (`packages/store/src/atomic-write.ts`). Unter Windows dauert jeder dieser Schritte länger. Das passt zu den Werten aus AP5 (133 bis 155). Welcher Anteil auf welchen Schritt fällt, habe ich nicht gemessen.
+- **Was der Nutzer merkt:** nichts. Geschrieben wird im Hintergrund, höchstens 250 nach der letzten Änderung; die Bedienung wartet nicht darauf. Es verlängert nur den Augenblick, in dem ein Absturz die letzte Änderung kosten könnte, um rund 0,01 bis 0,03 Sekunden.
+- **Vorschlag:** die Grenze unter Windows begründet auf 200 setzen und in v0.1b den Weg versuchen, den AP5 nennt: die neuen Dateien eines Schreibvorgangs gleichzeitig statt nacheinander auf die Platte zwingen. Die Sicherheit bleibt gleich, solange alle fertig sind, bevor die Vormerkung entsteht. Weglassen darf man keinen der Schritte.
+
+## 3. Woher die Werte kommen
+
+| Zeilen | Test |
+| --- | --- |
+| 1 bis 5 | `apps/desktop/e2e/service-speed.test.ts`, je neun Messungen, Zeilen `[limit]` im Protokoll. 1 bis 3 und 5: der Dienst im Prozess des Tests, auf der echten Platte, bis die Antwort unterwegs ist. 4: in der gebauten Anwendung, mit der Prüfung im Fenster |
+| 6 | `apps/desktop/e2e/table-speed.test.ts`, je 240 Bilder |
+| 7 bis 10 | `apps/desktop/e2e/graph-speed.test.ts`, Zeilen `[speed]` |
+
+Die Zeilen 6 bis 10 prüft der Test selbst gegen die Grenze; er scheitert, wenn eine reißt. Die Zeilen 1 bis 5 werden nur gedruckt. Zeile 2 nennt die Grenze „einschließlich Prüfung des Ergebnisses“; gemessen ist der ganze Weg vom Eingang der Anfrage bis zur Antwort.
+
+Nicht gemessen: die Rechner des Nutzers. Die Prüfliste fragt ihn, ob die Zeichnung am Mac flüssig läuft.

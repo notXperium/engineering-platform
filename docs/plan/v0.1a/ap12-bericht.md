@@ -3,30 +3,162 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/12-abnahme` |
-| Geprüfter Commit | noch keiner |
+| Geprüfter Commit | noch keiner; Zwischenstand |
 | Basis | `stufe-v0.1a` bei `c56bf15` |
 | Runde | 0 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
 
 ## 1. Ergebnis
 
-In Arbeit.
+Noch nicht fertig: T8 scheitert auf dem Mac, die Ursache ist offen. Alles andere steht.
 
 ## 2. Abnahmepunkte
 
-Vor dem Bau eingetragen: womit ich jeden Punkt belegen will.
-
 | Nr. | Punkt, in Stichworten | Test (Datei und Name) oder Beleg | Stand |
 | --- | --- | --- | --- |
-| 1 | Der Abnahme-Test besteht auf Linux, macOS und Windows | `apps/desktop/e2e/acceptance.test.ts`, dazu der volle Lauf | offen |
-| 2 | Zeitgrenzen gemessen, jede Überschreitung begründet und gemeldet | `docs/plan/v0.1a/zeitgrenzen.md` | offen |
-| 4 | `docs/architecture/` entspricht dem Code (hier: die Liste) | Abschnitt „Abweichungen von `docs/architecture/`“ | offen |
-| Z5 | T8 und T6 auf allen drei Systemen; die Meldung nennt den Schritt | `acceptance.test.ts` und `packages/host/src/acceptance.test.ts`, voller Lauf | offen |
-| Z6 | Der Vergleich ist streng, mit Gegenproben | `packages/testing/src/compare-projects.test.ts` | offen |
-| Z7 | `zeitgrenzen.md` mit einem Wert je Zeile und System aus einem genannten Lauf | die Datei | offen |
-| Z8 | Die Prüfliste ist ohne Vorwissen abzuarbeiten | `docs/plan/v0.1a/pruefliste.md`, mit den Bildern der Anwendung verglichen | offen |
-| Umfang 3 | Fehler im Fenster lassen jeden Test an der gebauten Anwendung scheitern | ein Test mit Gegenprobe in `apps/desktop/e2e/` | offen |
-| Umfang 7 | Kleine Reste (a) bis (f) | siehe Auftrag, Abschnitt 3, Punkt 7 | offen |
+| 1 | Der Abnahme-Test besteht auf Linux, macOS und Windows | `apps/desktop/e2e/acceptance.test.ts`: „the sample project is made in the window, and is the same after a new start“ | Linux und Windows erfüllt, Mac offen (Lauf 51209776616) |
+| 2 | Zeitgrenzen gemessen, jede Überschreitung begründet und gemeldet | `docs/plan/v0.1a/zeitgrenzen.md` | gemessen; zwei Überschreitungen begründet, der Leitung gemeldet |
+| 4 | `docs/architecture/` entspricht dem Code (hier: die Liste) | Abschnitt 6 | Liste geliefert; nachtragen muss die Leitung |
+| Z5 | T8 und T6 auf allen drei Systemen; die Meldung nennt den Schritt | T8 wie Punkt 1; T6: `packages/host/src/acceptance.test.ts`, „the sample project is made, linked, and the same after a new start“. Beim Bau scheiterte T8 mehrmals und sagte jedes Mal, wo: „The step "links" failed: …“ | Linux und Windows erfüllt, Mac offen (Lauf 51209776616) |
+| Z6 | Der Vergleich ist streng, mit Gegenproben | `packages/testing/src/compare-projects.test.ts`: 15 Gegenproben „tells …“, darunter „a link that is missing“, „a title“, „a property“; jede verlangt den Satz, der sagt, was abweicht | erfüllt |
+| Z7 | `zeitgrenzen.md` mit einem Wert je Zeile und System aus einem genannten Lauf | die Datei | gemessen; zwei Überschreitungen begründet, der Leitung gemeldet |
+| Z8 | Die Prüfliste ist ohne Vorwissen abzuarbeiten | `docs/plan/v0.1a/pruefliste.md`. Die Schritte B bis N habe ich an der gebauten Anwendung mit einem Wegwerf-Skript der Reihe nach ausgeführt und die Texte vom Bildschirm gelesen; Ausnahmen in Abschnitt 8 | erfüllt, am echten Mac und PC nicht geprüft |
+| Umfang 3 | Fehler im Fenster lassen jeden Test an der gebauten Anwendung scheitern | `apps/desktop/e2e/window-errors.test.ts`: „an uncaught error and a violation of the content policy are noticed“ und „no test of the built application starts it past this“ | erfüllt |
+| Umfang 7 | Kleine Reste (a) bis (f) | Abschnitt 4.4 | erfüllt; zu (f) eine Einschränkung |
+
+## 3. Prüfbefehle
+
+Folgen mit dem geprüften Stand.
+
+## 4. Was gebaut wurde
+
+### 4.1 Vergleich und T6
+
+- `packages/testing/src/compare-projects.ts`: `differencesBetween(found, wanted, { without })` gibt je Unterschied einen Satz, etwa „element EL-012: props.quantity is 3 instead of 2“. Verglichen wird alles, was in den Zeilen steht. Statt einer Kennung steht der Name des Objekts. Ausgenommen sind nur die Kennungen und die Zähler, auf Wunsch die Varianten und die Lagen.
+- `packages/host/src/acceptance.test.ts` (T6, auf der echten Platte): Beispielprojekt mit Varianten, Vermerken und allen Lagen anlegen, loses Element und Schnittstelle mit einem Ende anlegen, beide Befunde prüfen, beides löschen, neu starten, streng vergleichen, Dateien lesen und bytegleich schreiben. Das Anlegen selbst (`buildSampleProject`) gab es seit AP6b.
+
+### 4.2 T8
+
+`acceptance.test.ts` mit dem Helfer `real-window.ts`: ein Start, ein Neustart, kein Zugang zum Modell am Fenster vorbei. Gelesen wird, was auf der Platte steht.
+
+| Eingabeart | Wofür |
+| --- | --- |
+| Graph | elf Elemente, zwei Schnittstellen (eine durch Ziehen, eine mit Tasten), „Runs on“ und „Depends on“, drei Kästen verschoben |
+| Tabelle | zehn Elemente, alle Funktionen, Anforderungen und übrigen Schnittstellen, Beschreibungen und Auswahlfelder |
+| Inspector | Fachgebiet, Etikett und Phase für mehrere Elemente zugleich, Gewicht mit „Total value“, alle Enden mit „Port“ und „Role“, „Realized by“, „Satisfied by“, „Derived from“, zwei Notizen |
+| Baum | ein Element durch Ziehen eingeordnet |
+| Befehlspalette | „New note“, „New element“, „Link to“ |
+| Tastatur | überall dazwischen |
+
+Der Vergleich nach dem Neustart umfasst Kürzel, Titel, Status, Eigenschaften, Beschreibung und alle Verknüpfungen samt ihren Angaben, dazu den Zeitpunkt der Notizen und die Beschreibung des Projekts. Außerdem sind alle Dateien bytegleich mit denen vor dem Beenden, die drei Kästen stehen an derselben Stelle, und die Tabellen-Ansicht sieht gleich aus.
+
+**Eine Abweichung vom Beispielprojekt:** Dessen Tabellen-Ansicht sortiert nach zwei Feldern (Priorität, dann Kürzel). Über die Oberfläche geht nur eines (`docs/design.md`, 10.3). Der Test legt sie deshalb mit einer Sortierung an und vergleicht alles andere daran streng (Abschnitt 6, Nr. 8).
+
+| Dauer von T8 | Linux | Mac | Windows |
+| --- | --- | --- | --- |
+| 60,7 s | gescheitert | 65,8 s |
+
+Örtlich 67 Sekunden, bei sechs Läufen zugleich auf vier Kernen 97 bis 99 Sekunden, alle sechs grün.
+
+### 4.3 Fehler im Fenster
+
+`apps/desktop/e2e/launch.ts` startet die Anwendung für alle Tests und hört auf nicht gefangene Fehler und auf Verstöße gegen die Inhaltsrichtlinie, auch auf solche, die geschahen, bevor jemand zuhören konnte. Nach jedem Test muss die Liste leer sein. In sieben vorhandenen Dateien ist dafür nur der Aufruf zum Starten ausgetauscht. Der erste volle Lauf damit fand genau eine Stelle: `app.test.ts` löst die Verstöße selbst aus und nimmt sie jetzt ausdrücklich heraus (`takeMistakes`).
+
+### 4.4 Kleine Reste
+
+| Rest | Ergebnis |
+| --- | --- |
+| (a) `object-table.test.tsx` | Alt: `expect(rows()).toHaveLength(objects(app, 'element').length);` Neu: dieselbe Zeile in `await waitFor(() => { … });`. Erwartung unverändert |
+| (b) Warten ohne Zeitangabe | `apps/desktop/e2e/poll.ts` gibt 20 Sekunden. 253 Stellen in 13 vorhandenen Dateien rufen jetzt `poll(…)` statt `expect.poll(…)`; keine Erwartung geändert, keine feste Pause. `projects.test.ts` und `projects-service.test.ts` hatten ihre eigene Fassung und bleiben |
+| (c) Tasten in Dokument und Anwendung | Kein Unterschied gefunden; `shortcuts.test.ts` prüft die Tabelle weiter Zeile für Zeile |
+| (d) `end-of-work.test.ts` | „and not once more by another try while it is written“. Der Code stimmt. Gegenprobe: Fragt er auch während des Schreibens, scheitert der Test auf beiden Systemen |
+| (e) `boundaries.test.ts` | Erkennt zerlegte Parameter gewöhnlicher Funktionen, auch an zweiter Stelle, umbenannt, verschachtelt und in Funktionsausdrücken; vier Proben, die ohne die Ergänzung scheitern, und zwei, die nicht gefunden werden dürfen. Was der Test nicht sehen kann, steht jetzt bei der Funktion |
+| (f) `inspector.test.tsx` | Zwei Tests: Mit Enter geht der Fokus zurück auf den Wert, auch wenn er inzwischen auf dem Schalter „Total value“ derselben Zeile stand; mit Tab bleibt er auf dem Schalter. **Einschränkung:** Beide bestehen auch ohne den Teil der Bedingung. Ich habe keinen Fall gefunden, in dem er etwas ändert: Von einer Zeile überlebt nur der Schalter das Schließen des Felds, und dort führen beide Wege zum selben Ziel. Vorschlag für v0.1b: den Teil streichen |
+
+### 4.5 Messungen
+
+`apps/desktop/e2e/service-speed.test.ts` druckt die Zeilen, die an der gebauten Anwendung noch niemand maß: Öffnen, Befehle, Schreiben und Suchen (auch mit einer Ansicht mit allen Lagen und mit beschädigter Zeile) und den ganzen Abzug bis ins Fenster. Diese Tests laufen bei GitHub nacheinander, also ohne Nebenlast.
+
+## 5. Fehler aus früheren Arbeitspaketen
+
+**Beschriftung einer Linie bleibt stehen, wenn sich die Linie bewegt (AP10).** Von der Leitung ausdrücklich zur Behebung freigegeben, nur in `packages/ui/src/graph/labels.ts`.
+
+- **Was:** Nach „Arrange“, „Revert“, „Undo“ und „Redo“ einer Anordnung und „Undo“ eines Ziehens stand die Beschriftung noch dort, wo die Linie vorher war, bis zu einer weiteren Änderung. Vorher: `ap12-beschriftung-vorher.png`, nachher: `ap12-beschriftung-nachher.png`.
+- **Ursache:** `createLabels` merkte sich die Stelle nur je Linie. Gleich nach einer Änderung fragt eine Beschriftung noch einmal mit dem alten Verlauf der Linie, bevor sie neu gezeichnet wird. Diese Antwort blieb gespeichert und galt auch für den neuen Verlauf. Mit einer vorübergehenden Spur im Code gesehen: In jedem der betroffenen Fälle entsteht nur ein neuer Stand, und alle Antworten danach gehören zum alten Verlauf.
+- **Behebung:** Eine Antwort gehört jetzt zum Verlauf und zum Platzbedarf des Textes. Sonst ist nichts geändert.
+- **Warum es im ganzen Beispielprojekt nicht auffiel:** Der Fehler war dort genauso da, aber zum Einpassen zoomt der Graph so weit heraus, dass er keine Beschriftungen mehr zeichnet; wer danach heranzoomte, sah sie bis zu 1.374 Bildpunkte neben ihrer Linie.
+
+| Fall | Vorher, Abstand in Bildpunkten | Nachher |
+| --- | --- | --- |
+| „Arrange“ | 186 | auf der Linie |
+| „Revert“ | 191 | auf der Linie |
+| „Keep arrangement“ | auf der Linie | auf der Linie |
+| „Undo“, „Redo“ der Anordnung | 198, 186 | auf der Linie |
+| Kasten ziehen | auf der Linie | auf der Linie |
+| „Undo“ des Ziehens | 28 | auf der Linie |
+| „Redo“ des Ziehens, Auf- und Zuklappen, Wechsel der Ansicht | auf der Linie | auf der Linie |
+| Ganzes Beispielprojekt, „Arrange“, 100 % | 627 bis 1.374 bei acht Beschriftungen | auf der Linie |
+
+„Auf der Linie“ heißt höchstens 8 Bildpunkte. Tests: `apps/desktop/e2e/arranged-label.test.ts` (alle Fälle der Tabelle) und `packages/ui/src/graph/labels.test.ts` („follow their line, also if somebody still asks for where the line was“, „look for another place when their text needs more room“). Alle vier scheiterten vor der Behebung.
+
+Geschwindigkeit, `graph-speed.test.ts` allein auf dem ruhigen Rechner, je drei Läufe:
+
+| 500 Kästen | Vorher | Nachher |
+| --- | --- | --- |
+| Verschieben, Median / 95 % | 16,7 / 33,3 ms | 16,7 / 16,8 ms |
+| Zoomen, Median / 95 % | 16,7 / 16,7 bis 16,8 ms | 16,7 / 16,7 bis 16,8 ms |
+| Kasten ziehen, Median / 95 % | 16,7 / 33,4 ms | 16,7 / 33,4 ms |
+| Subsystem ziehen, Median / 95 % | 16,7 / 33,3 ms | 16,7 / 16,8 ms |
+| Anordnen | 1.217 bis 1.249 ms | 982 bis 1.123 ms |
+
+Nicht schlechter; die besseren Werte halte ich für Streuung. Die Tests aus AP10 sind grün: `graph.test.ts`, `graph-look.test.ts` und `graph-focus.test.ts` unverändert, `graph-actions.test.ts` und `graph-build.test.ts` nur mit den Wartezeiten aus (b).
+
+**Beobachtet, nicht behoben (kein Halt für die Stufe):**
+
+1. **Auswahl, die man nicht sieht.** Im Graph fügt die Leertaste den Kasten der Auswahl hinzu. War vorher in einer Tabelle etwas gewählt, das der Graph nicht zeigt (etwa eine Anforderung), sind danach zwei Objekte gewählt, und „Link to“ und „Delete“ meinen beide. Der Inspector sagt „2 objects selected“. Ein Klick mit der Maus ist nicht betroffen.
+2. **Menü außerhalb des Fensters.** Liegt der gewählte Kasten nicht im sichtbaren Ausschnitt, öffnet „Link to“ sein Menü dort, wo der Kasten liegt (`placeOnScreen` in `graph/graph-actions.tsx`). Mit der Maus ist es dann nicht erreichbar.
+
+## 6. Abweichungen von docs/architecture/
+
+Geprüft: `02` bis `07` und die Abschnitte 5 bis 13 von `01`. Maschinell verglichen sind alle 19 Aufrufe und 5 Ereignisse des Protokolls und alle fremden Pakete mit ihren Versionen; dort stimmt alles überein. „Dokument“ heißt: Das Dokument sollte angepasst werden.
+
+| Nr. | Stelle im Dokument | Dort steht | Im Code gilt | Vorschlag |
+| --- | --- | --- | --- | --- |
+| 1 | `01-datenschema.md`, 10; `02-befehle.md`, 3, Punkt 6 | Eine Datei `local/ui.json` für Reiter, Leisten, Ausschnitt, Zoom und das zuletzt gewählte Objekt | Je Thema eine Einstellung: `frame`, `graph`, `table-<Typ>`, `inspector-sections`, `inspector-drafts` (`packages/ui/src/state/session.ts`, `graph/graph-page.tsx`, `table/use-table-view.ts`, `inspector/memory.ts`). Das zuletzt gewählte Objekt merkt sich niemand | Dokument |
+| 2 | `02-befehle.md`, 5, Tabelle „Wer zuhört“ | Die Suche führt einen Suchindex nach | Es gibt keinen; jede Suche geht alle Objekte durch (`packages/core/src/model/search.ts`). Das hält die Grenze ein | Dokument; auch `minisearch` in `07-pakete.md` als „nicht benutzt“ kennzeichnen |
+| 3 | `03-module.md`, 4, Zeile `kernel` | Suche und Befehlspalette liegen im Modul `kernel` | Beide liegen im Paket `ui` (`packages/ui/src/palette`) | Dokument |
+| 4 | `03-module.md`, 3, Skizze `ModuleUi` | `dashboard` als Eintrag | Fehlt im Code, kommt laut Kommentar ab v0.3; `links`, `states` und `suggestions` stehen nur im Text darunter, nicht in der Skizze | Dokument: Skizze an `packages/extension-api/src/ui/index.ts` angleichen |
+| 5 | `06-speicher.md`, 1, „Pfadlänge unter Windows“ | Die Anwendung warnt bei Pfaden über 150 Zeichen | Nicht gebaut. In v0.1a legt der Nutzer keine Dateien ins Projekt, es kann also nicht vorkommen | Dokument: „ab v0.1b“ dazuschreiben, dann bauen |
+| 6 | `06-speicher.md`, 1, „Der Ort ist eine Einstellung“ | Der Ort des Datenverzeichnisses lässt sich ohne Änderung am Code verlegen | Er steht fest (`packages/store/src/data-folder.ts`); nur Tests geben einen anderen an | Leitung entscheidet: Einstellung bauen oder Satz streichen |
+| 7 | `06-speicher.md`, 1, Aufbau des Datenverzeichnisses | Kein Ordner `logs/` | `logs/service.log` und bis zu vier ältere, wie `04-code-aufbau.md`, 8, es verlangt | Dokument |
+| 8 | `05-teststrategie.md`, 5, Tabelle, Zeile „Tabellen-Ansicht“ | Sortierung wird über die Oberfläche angelegt und verglichen | Die Oberfläche sortiert nach einem Feld, das Datenformat und das Beispielprojekt kennen mehrere | Dokument: Ausnahme nennen. Ob die Oberfläche mehrere Felder können soll, ist eine Frage für später |
+| 9 | `05-teststrategie.md`, 2 und 7 | T10 läuft „vor jeder Testversion“, auf allen drei Systemen, zusammen mit deren Bau; T8 läuft auf Linux | T8 und T10 laufen in jedem Lauf mit; mit dem Etikett `voll` auf allen drei Systemen. `test-build.yml` baut nur für Mac und Windows und misst nichts | Dokument |
+| 10 | `05-teststrategie.md`, 4, Zeile „Migrationen“ | `packages/testing/fixtures/migrations/` | Den Ordner gibt es nicht, weil es noch keine Migration gibt; die Probe steht in `packages/testing/src/sample-migration.ts` | Dokument: „ab der ersten Migration“ |
+| 11 | `07-pakete.md`, 2 und 5 | Kennungen über das Paket `ulid` | Eigene kleine Fassung (`apps/desktop/src/service/ids.ts`), hinter demselben Port. Das Paket ist nicht eingebunden | Dokument |
+| 12 | `04-code-aufbau.md`, 7, und `CLAUDE.md`, 6 | Tests liegen neben dem Code | Die Tests der gebauten Anwendung liegen in `apps/desktop/e2e/` | Dokument: Ausnahme nennen |
+
+Meine eigene Änderung weicht nirgends ab. Kein Eintrag betrifft eine der verbindlichen Regeln.
+
+## 7. Neue Abhängigkeiten
+
+Keine.
+
+## 8. Nicht geprüft
+
+- **Mac und Windows mit eigenen Augen.** Dort laufen die Tests; Bilder von dort habe ich nicht gesehen. Die Wörter und Tasten für den Mac in der Prüfliste stammen aus den Textdateien, dem Menü im Code und den Bildern am Schaufenster in der Darstellung des Mac.
+- **In der Prüfliste nicht durchgegangen:** A1 und O1 (Testversion öffnen), das Einfügen in ein anderes Programm (H2), der Papierkorb selbst (M5), die Wahl des Orts der Diagnosedatei (N2), das Ziehen in L1 von Hand. H2, M5 und N2 prüfen andere Tests mit ersetztem System. „Dark“ habe ich über die Befehlspalette geschaltet, nicht über das Menü. P13 lässt sich nicht einfach auslösen.
+- **Die Zeitangabe in der Prüfliste** (eine Stunde, zwanzig Minuten) ist geschätzt.
+- **`01-datenschema.md`, Abschnitte 1 bis 4** (Schreibweise, Kennungen) habe ich nicht mit dem Code verglichen; dafür gibt es die Tests aus AP2.
+- **Zeiten auf einem Rechner mit Grafikkarte** und auf den Rechnern des Nutzers.
+
+## 9. Für die Nachbarn
+
+- **Ein neuer Test an der gebauten Anwendung** startet sie mit `launchApp` aus `apps/desktop/e2e/launch.ts`. Wer selbst einen Fehler auslöst, nimmt ihn mit `takeMistakes()` heraus.
+- **Warten:** `poll(…)` aus `poll.ts`, nicht `expect.poll(…)`.
+- **T8 erweitern:** Kommt in einer Stufe ein Typ dazu, kommt ein Schritt in `acceptance.test.ts` dazu. Der Graph wählt eine neue Verknüpfung aus, sobald der Dienst geantwortet hat; ein Test muss das abwarten.
+- **Tooltips fangen `Esc` ab:** Steht der Zeiger noch auf einem Knopf, schließt das erste `Esc` nur dessen Tooltip.
+- **Für die Leitung:** Prüfliste, P4, verspricht dem Nutzer ein Bild des vollen Beispielprojekts. Geeignet ist `apps/desktop/dist/pictures/graph-links.png` oder `acceptance-graph-*.png` nach `pnpm test:app`.
+- **Zwei Bilder** liegen zusätzlich in `docs/plan/v0.1a/` (`ap12-beschriftung-*.png`), weil die Leitung das Bild zum Fehler verlangt hat.
 
 ## 10. Stand
 
@@ -37,3 +169,4 @@ Die Reihenfolge der Startnachricht: (1) Bericht, (2) T6, (3) T8, (4) Fehler im F
 - 23:48 UTC: T8 besteht lokal in 67 Sekunden (`apps/desktop/e2e/acceptance.test.ts`, Helfer `real-window.ts`). Fehler im Fenster lassen jeden Test an der gebauten Anwendung scheitern (`launch.ts`, Gegenprobe `window-errors.test.ts`); der volle Lauf fand damit nur die Verstöße, die `app.test.ts` selbst auslöst. (3) und (4) fertig, Lauf bei GitHub steht aus. Als Nächstes (5).
 - 00:07 UTC, 23.12.2026: die kleinen Reste (a) bis (f) erledigt, T8 unter sechsfacher Last grün. (5) fertig. Als Nächstes (6), Messungen.
 - 00:31 UTC: Fehler aus AP10 behoben (Beschriftung neben der Linie), mit Test; Prüfliste geschrieben und jeden Schritt außer dem Öffnen der Testversion an der gebauten Anwendung durchgegangen. (7) fertig. Lauf 51204147514 auf `8da0704`: Linux und Windows grün, Mac ohne Rechner. Als Nächstes: Werte der Zeitgrenzen aus dem nächsten Lauf (6), Liste der Abweichungen (8), Bericht (9).
+- 23.12.2026: Lauf 51209776616 auf `9e31310`: Linux und Windows grün, Mac (zweiter Versuch, Auftrag 158188824990) rot an zwei Tests: T8 im Schritt „elements in the graph, with the keys“ und `components.test.ts`, „every component is there, light and dark“. Ursache beider offen. Auf Linux nicht nachzustellen: die Stelle aus T8 160-mal, bis zu zwanzigfach gebremst, dazu mit minimiertem Fenster; `components.test.ts` je 80-mal mit altem und neuem Start, kein Fehlschlag. T8 sagt beim Scheitern jetzt, was im Fenster zu sehen ist. Messwerte aller drei Systeme liegen vor. Als Nächstes: Ursache am Mac mit dem nächsten Lauf, dann `zeitgrenzen.md` und Schluss des Berichts.
