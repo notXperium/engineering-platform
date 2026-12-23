@@ -251,3 +251,7 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 23.12. 06:27 AP12 Runde 1: Eingangskontrolle bestanden (5.086 Tests, 372 an der Anwendung; Zeitgrenzen werden geprüft)
 - 23.12. 06:34 AP12: Nachprüfung der Runde 1 „bestanden“; alle 16 Abweichungen stimmen laut Prüf-Agent mit dem Code; vier Kleinigkeiten in den Dokumenten berichtigt; wartet auf den Mac
 - 23.12. 07:16 AP12: Lauf 51262222103 auf `e1620b8` auf Linux, Mac und Windows grün (Mac im dritten Versuch)
+- 23.12. 08:53 AP12: Lauf 51274369694 auf `ab1c877` auf Linux, Mac und Windows grün (Mac im vierten Versuch)
+- 23.12. 08:54 AP12 zusammengeführt (`23afe8d`). Alle 14 Pakete sind im Stufen-Zweig; kein Agent läuft
+- 23.12. 08:59 Verbrauch bei GitHub: 350 Läufe, 131,69 US-Dollar zu Privatpreisen, berechnet 0
+- 23.12. 09:00 Übergabe an die neue Sitzung in `docs/STATUS.md` geschrieben
