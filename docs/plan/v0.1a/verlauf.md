@@ -264,3 +264,7 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 23.12. 10:56 AP12 Runde 2 mit Nachtrag hochgeladen (`b2515d6`): T8 wartet jede Wirkung ab; 15 ms je 1.000 Lagen; grobes Netz; Eingangskontrolle und Nachprüfung gestartet
 - 23.12. 11:06 AP12: letzte Nachprüfung „bestanden“; die Regel sagt jetzt „mindestens 10 ms“; wartet auf Eingangskontrolle und Lauf
 - 23.12. 11:23 AP12 Runde 2: Eingangskontrolle auf `b2515d6` bestanden (5.086 Tests, 378 an der Anwendung; T8 dreimal extra grün); Linux und Windows bei GitHub grün, Mac läuft
+- 23.12. 11:49 AP12 Runde 2: Lauf 51314707955 auf `b2515d6` auf Linux, Mac und Windows grün
+- 23.12. 11:50 AP12 Runde 2 zusammengeführt (`e6af9a4`); kein Agent läuft, kein Pull Request offen
+- 23.12. 11:55 Verbrauch bei GitHub: 356 Läufe, 137,20 US-Dollar zu Privatpreisen, berechnet 0
+- 23.12. 11:55 Übergabe an die neue Sitzung in `docs/STATUS.md` an den Anfang gestellt
