@@ -22,23 +22,70 @@ export interface Place {
 /** What a page keeps for the message of a step that fails. */
 type Noting = typeof globalThis & { keysSeen?: string[] };
 
-/** In the page: which keys arrive, and where. Never what is typed into a field. */
+/**
+ * In the page: which keys arrive, when and where, and what is selected at each
+ * moment. Never what is typed into a field.
+ */
 function noteKeys(): void {
   const page = globalThis as Noting;
   const seen: string[] = [];
   page.keysSeen = seen;
+  const start = performance.now();
+  const note = (what: string) => {
+    seen.push(`${(performance.now() - start).toFixed(0)} ${what}`);
+    if (seen.length > 24) seen.shift();
+  };
+  const selected = () => document.querySelectorAll('.react-flow__node.selected').length;
+  const placeOf = (target: EventTarget | null) =>
+    target instanceof Element
+      ? (target.getAttribute('class')?.split(' ')[0] ?? target.tagName)
+      : 'the window';
   for (const kind of ['keydown', 'keyup'] as const) {
     window.addEventListener(
       kind,
-      ({ key, target }) => {
-        if (!(target instanceof Element) || target.matches('input, [contenteditable]')) return;
-        const place = target.getAttribute('class')?.split(' ')[0] ?? target.tagName;
-        seen.push(`${kind} ${key === ' ' ? 'Space' : key} at ${place}`);
-        if (seen.length > 12) seen.shift();
+      (event) => {
+        const { key, target } = event;
+        if (target instanceof Element && target.matches('input, [contenteditable]')) return;
+        const held = (['metaKey', 'ctrlKey', 'altKey', 'shiftKey'] as const).filter(
+          (one) => event[one],
+        );
+        const name = [...held, key === ' ' ? 'Space' : key].join('+');
+        const open = document.querySelectorAll('dialog, [role="dialog"]').length;
+        note(
+          `${kind} ${name} at ${placeOf(target)} (${String(selected())} selected, ${String(open)} dialogs)`,
+        );
+        // Only after every listener has seen it.
+        setTimeout(() => {
+          if (event.defaultPrevented) note(`${kind} ${name} was taken`);
+        });
       },
       true,
     );
   }
+  for (const kind of ['pointerdown', 'pointerup', 'focus', 'blur'] as const) {
+    window.addEventListener(
+      kind,
+      ({ target }) => {
+        const isOfWindow = target === window || target === document;
+        if (isOfWindow || kind.startsWith('pointer')) note(`${kind} at ${placeOf(target)}`);
+      },
+      true,
+    );
+  }
+  let before = '';
+  let graphBefore: Element | null = null;
+  new MutationObserver(() => {
+    const now = [
+      `${String(selected())} selected`,
+      `${String(document.querySelectorAll('.g-name__input').length)} names open`,
+      `${String(document.querySelectorAll('.banner').length)} banners`,
+    ].join(', ');
+    if (now !== before) note(`now ${now}`);
+    before = now;
+    const graph = document.querySelector('.react-flow');
+    if (graph !== graphBefore) note(graph ? 'a new graph' : 'no graph');
+    graphBefore = graph;
+  }).observe(document.body, { subtree: true, childList: true, attributeFilter: ['class'] });
 }
 
 /** In the page: short, and nothing of what the project says. */
@@ -70,7 +117,7 @@ async function describeWindow(): Promise<string> {
     `${String(chosen.length)} selected, ${String(inSight.length)} of them in sight`,
     `dialogs ${String(document.querySelectorAll('[role="dialog"], .scrim').length)}`,
     `${document.visibilityState}, ${document.hasFocus() ? 'in front' : 'not in front'}, ${draws}`,
-    `last keys: ${(globalThis as Noting).keysSeen?.join(', ') ?? 'not noted'}`,
+    `what happened, in milliseconds: ${(globalThis as Noting).keysSeen?.join('; ') ?? 'not noted'}`,
   ].join('; ');
 }
 
@@ -346,7 +393,34 @@ export class RealWindow {
     await this.press('Escape');
     await this.box(key).focus();
     await this.press('Space');
-    await this.shows(key);
+    try {
+      await this.shows(key);
+    } catch (cause) {
+      throw new Error(`${String(cause)}\n${await this.#otherWays(key)}`, { cause });
+    }
+  }
+  /** For the message: which other ways would have selected the box. It is a failure all the same. */
+  async #otherWays(key: string): Promise<string> {
+    const seen = await this.page.evaluate(describeWindow);
+    const head = this.inspector.locator('.insp-head .key').getByText(key, { exact: true });
+    const ways: readonly (readonly [string, () => Promise<void>])[] = [
+      ['Space once more', () => this.press('Space')],
+      ['Space held for 100 ms', () => this.page.keyboard.press('Space', { delay: 100 })],
+      ['a click', () => this.box(key).click({ position: { x: 100, y: 14 }, timeout: 2000 })],
+    ];
+    const told: string[] = [];
+    for (const [name, act] of ways) {
+      await this.press('Escape');
+      await this.box(key).focus();
+      const isSelected = await act()
+        .then(() => head.waitFor({ timeout: 2000 }))
+        .then(
+          () => 'selects',
+          () => 'does not select',
+        );
+      told.push(`${name} ${isSelected}`);
+    }
+    return `At that moment: ${seen}\nTried after it: ${told.join('; ')}.`;
   }
   /** All of it in sight, as the button at the end of the bar does it. */
   async zoomToFit(): Promise<void> {
