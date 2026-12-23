@@ -452,3 +452,89 @@ Hinter dem zweiten Strich steht Median und größter Wert, dahinter alle Werte i
 [speed] win32 x64 | 150 of 5,000: box | {"boxes":141,"lines":609,"count":94,"median":15.6,"p95":15.7,"longest":109.3}
 [speed] win32 x64 | 150 of 5,000: subsystem | {"boxes":141,"lines":609,"count":67,"median":15.7,"p95":47,"longest":62.5}
 ```
+
+### Lauf 51302703728 auf `bb02fce`
+
+```text
+[limit] linux x64 | large project: open | median 195.1 ms, longest 230.1 ms, limit 1000 ms | 221.8 217.9 230.1 193.5 198.5 192.8 193.2 193.8 195.1
+[limit] linux x64 | large project: command object.update | median 0.9 ms, longest 3.1 ms, limit 10 ms | 3.1 0.8 1.0 1.0 1.0 0.9 0.8 0.8 0.9
+[limit] linux x64 | large project: command element.create | median 1.4 ms, longest 2.7 ms, limit 10 ms | 2.7 1.4 1.5 1.4 1.4 1.2 1.3 1.3 1.3
+[limit] linux x64 | large project: write | median 41.8 ms, longest 57.1 ms, limit 100 ms | 49.2 44.0 41.5 42.5 40.2 40.9 41.8 41.7 57.1
+[limit] linux x64 | large project: search | median 5.5 ms, longest 8.8 ms, limit 50 ms | 7.6 5.5 5.5 5.2 6.5 8.8 4.6 4.6 6.3
+[limit] linux x64 | large project: search, many hits | median 2.1 ms, longest 3.2 ms, limit 50 ms | 3.2 1.8 2.1 1.9 2.5 2.5 2.0 1.9 2.3
+[limit] linux x64 | with a view of all places: open | median 212.4 ms, longest 216.0 ms, limit 1000 ms | 215.4 212.4 208.0 208.0 207.3 211.6 212.9 216.0 213.1
+[limit] linux x64 | with a view of all places: command object.update | median 0.8 ms, longest 0.9 ms, limit 10 ms | 0.9 0.8 0.8 0.8 0.7 0.7 0.7 0.8 0.8
+[limit] linux x64 | with a view of all places: command element.create | median 1.3 ms, longest 1.5 ms, limit 10 ms | 1.5 1.3 1.4 1.3 1.3 1.2 1.2 1.3 1.2
+[limit] linux x64 | with a view of all places: command view.setNodes | median 21.2 ms, longest 25.2 ms, limit 68 ms | 21.9 19.9 25.2 20.4 20.1 20.7 21.2 21.2 21.2
+[limit] linux x64 | with a view of all places: write | median 47.2 ms, longest 48.3 ms, limit 100 ms | 48.3 46.0 46.3 47.6 46.2 45.7 47.3 47.5 47.2
+[limit] linux x64 | with a view of all places: search | median 4.7 ms, longest 8.9 ms, limit 50 ms | 4.4 4.4 6.7 4.3 4.7 4.6 7.5 8.9 7.8
+[limit] linux x64 | with a view of all places: search, many hits | median 2.7 ms, longest 3.1 ms, limit 50 ms | 2.1 2.8 3.1 2.7 2.5 2.7 2.3 3.0 2.9
+[limit] linux x64 | with a view of 500 places: open | median 199.6 ms, longest 231.0 ms, limit 1000 ms | 208.0 195.8 198.9 198.4 201.1 231.0 202.3 199.6 198.2
+[limit] linux x64 | with a view of 500 places: command object.update | median 0.8 ms, longest 0.9 ms, limit 10 ms | 0.9 0.8 0.8 0.8 0.8 0.9 0.8 0.8 0.8
+[limit] linux x64 | with a view of 500 places: command element.create | median 1.3 ms, longest 1.4 ms, limit 10 ms | 1.4 1.3 1.3 1.3 1.3 1.4 1.3 1.3 1.3
+[limit] linux x64 | with a view of 500 places: command view.setNodes | median 2.8 ms, longest 3.2 ms, limit 10 ms | 2.7 2.7 3.2 2.8 2.8 3.2 2.8 2.7 2.8
+[limit] linux x64 | with a view of 500 places: write | median 43.0 ms, longest 48.6 ms, limit 100 ms | 45.4 46.2 42.8 42.4 42.6 48.6 42.4 43.0 44.1
+[limit] linux x64 | with a view of 500 places: search | median 4.6 ms, longest 7.8 ms, limit 50 ms | 7.8 4.5 4.5 4.6 4.5 6.7 4.6 4.6 4.6
+[limit] linux x64 | with a view of 500 places: search, many hits | median 2.3 ms, longest 2.4 ms, limit 50 ms | 2.3 2.2 2.3 2.2 2.2 2.4 2.2 2.3 2.4
+[limit] linux x64 | with a damaged line: open | median 196.8 ms, longest 204.2 ms, limit 1000 ms | 197.9 196.8 204.2 194.6 195.9 201.0 199.0 193.3 193.2
+[limit] linux x64 | with a damaged line: command object.update | median 171.8 ms, longest 175.1 ms, no limit | 175.1 173.9 173.1 171.8 169.9 173.1 170.0 168.6 170.3
+[limit] linux x64 | with a damaged line: command element.create | median 197.2 ms, longest 223.9 ms, no limit | 194.4 197.2 214.7 198.9 197.5 192.5 223.9 189.6 190.3
+[limit] linux x64 | with a damaged line: write | median 42.4 ms, longest 45.6 ms, limit 100 ms | 43.4 45.6 42.4 41.9 41.4 42.9 42.9 42.1 42.1
+[limit] linux x64 | with a damaged line: search | median 4.6 ms, longest 6.9 ms, limit 50 ms | 4.5 4.6 6.9 4.6 4.5 4.5 6.9 4.6 4.5
+[limit] linux x64 | with a damaged line: search, many hits | median 2.4 ms, longest 3.2 ms, limit 50 ms | 2.7 2.2 3.0 2.4 2.2 2.3 3.2 2.7 2.1
+[limit] linux x64 | large project: the whole model from the service to the window | median 56.1 ms, longest 164.4 ms, limit 300 ms | 164.4 79.3 44.8 40.9 40.3 116.0 117.1 56.1 41.6
+[limit] darwin arm64 | large project: open | median 226.5 ms, longest 266.5 ms, limit 1000 ms | 235.5 245.3 266.5 218.6 218.0 226.5 215.2 234.4 222.5
+[limit] darwin arm64 | large project: command object.update | median 0.7 ms, longest 5.9 ms, limit 10 ms | 5.9 1.6 0.7 0.6 0.8 0.9 0.6 0.7 0.7
+[limit] darwin arm64 | large project: command element.create | median 1.3 ms, longest 2.6 ms, limit 10 ms | 2.3 1.3 1.4 1.1 2.6 1.1 1.1 1.0 2.1
+[limit] darwin arm64 | large project: write | median 52.9 ms, longest 66.5 ms, limit 100 ms | 57.3 51.2 62.5 48.2 59.2 52.9 51.1 49.8 66.5
+[limit] darwin arm64 | large project: search | median 4.2 ms, longest 10.4 ms, limit 50 ms | 5.9 10.4 4.5 4.2 4.0 6.1 3.9 3.8 3.8
+[limit] darwin arm64 | large project: search, many hits | median 2.1 ms, longest 3.8 ms, limit 50 ms | 2.0 1.5 2.2 2.0 2.1 2.1 2.4 2.1 3.8
+[limit] darwin arm64 | with a view of all places: open | median 245.2 ms, longest 305.5 ms, limit 1000 ms | 305.5 240.8 265.9 213.8 268.8 270.0 241.9 231.6 245.2
+[limit] darwin arm64 | with a view of all places: command object.update | median 0.6 ms, longest 1.0 ms, limit 10 ms | 0.8 0.5 0.6 0.6 1.0 0.6 0.7 0.7 0.6
+[limit] darwin arm64 | with a view of all places: command element.create | median 1.0 ms, longest 2.1 ms, limit 10 ms | 1.1 0.8 0.8 0.9 2.1 0.9 1.0 1.1 1.1
+[limit] darwin arm64 | with a view of all places: command view.setNodes | median 20.1 ms, longest 37.9 ms, limit 68 ms | 22.4 19.2 19.9 20.1 19.1 20.4 18.9 37.9 20.4
+[limit] darwin arm64 | with a view of all places: write | median 55.8 ms, longest 60.0 ms, limit 100 ms | 58.4 54.2 50.2 52.7 55.8 57.5 60.0 56.8 53.4
+[limit] darwin arm64 | with a view of all places: search | median 4.8 ms, longest 8.8 ms, limit 50 ms | 5.0 3.6 6.1 3.6 8.8 4.8 4.6 3.8 6.6
+[limit] darwin arm64 | with a view of all places: search, many hits | median 1.7 ms, longest 3.6 ms, limit 50 ms | 1.7 1.5 2.3 1.6 3.6 1.5 1.7 1.7 2.3
+[limit] darwin arm64 | with a view of 500 places: open | median 217.5 ms, longest 263.3 ms, limit 1000 ms | 224.7 225.9 263.3 215.0 220.8 217.5 214.0 207.0 202.1
+[limit] darwin arm64 | with a view of 500 places: command object.update | median 0.6 ms, longest 1.2 ms, limit 10 ms | 0.6 0.6 0.6 0.5 1.2 0.5 0.6 0.5 0.5
+[limit] darwin arm64 | with a view of 500 places: command element.create | median 1.0 ms, longest 1.6 ms, limit 10 ms | 1.2 1.3 1.6 1.0 1.0 0.9 0.9 0.8 0.8
+[limit] darwin arm64 | with a view of 500 places: command view.setNodes | median 2.3 ms, longest 4.0 ms, limit 10 ms | 2.2 4.0 3.0 2.1 2.2 2.7 2.4 2.3 2.3
+[limit] darwin arm64 | with a view of 500 places: write | median 52.2 ms, longest 72.8 ms, limit 100 ms | 58.8 72.8 51.7 50.9 53.8 52.2 53.7 49.9 49.7
+[limit] darwin arm64 | with a view of 500 places: search | median 3.8 ms, longest 6.4 ms, limit 50 ms | 4.0 6.4 4.2 3.7 4.9 3.7 3.8 3.5 3.5
+[limit] darwin arm64 | with a view of 500 places: search, many hits | median 1.6 ms, longest 1.9 ms, limit 50 ms | 1.6 1.9 1.6 1.6 1.5 1.6 1.5 1.5 1.7
+[limit] darwin arm64 | with a damaged line: open | median 216.7 ms, longest 253.1 ms, limit 1000 ms | 218.1 222.7 225.3 207.0 253.1 208.0 216.7 209.3 203.8
+[limit] darwin arm64 | with a damaged line: command object.update | median 179.6 ms, longest 201.6 ms, no limit | 190.3 201.6 179.6 178.0 188.9 184.6 177.4 175.6 177.9
+[limit] darwin arm64 | with a damaged line: command element.create | median 204.5 ms, longest 241.1 ms, no limit | 201.1 240.1 202.8 241.1 204.5 201.0 208.2 197.4 215.5
+[limit] darwin arm64 | with a damaged line: write | median 49.0 ms, longest 87.2 ms, limit 100 ms | 49.8 87.2 45.6 60.5 55.5 47.6 49.0 42.1 44.5
+[limit] darwin arm64 | with a damaged line: search | median 4.3 ms, longest 6.5 ms, limit 50 ms | 4.5 6.3 6.5 4.0 3.6 4.9 4.3 3.9 4.1
+[limit] darwin arm64 | with a damaged line: search, many hits | median 2.0 ms, longest 4.2 ms, limit 50 ms | 3.1 1.5 4.2 2.2 2.1 1.5 1.7 2.0 2.0
+[limit] darwin arm64 | large project: the whole model from the service to the window | median 73.8 ms, longest 651.1 ms, limit 300 ms | 158.9 651.1 142.3 91.5 63.8 73.8 50.4 55.3 64.9
+[limit] win32 x64 | large project: open | median 331.5 ms, longest 391.7 ms, limit 1000 ms | 353.4 391.7 339.9 330.6 331.5 332.9 308.8 314.4 331.3
+[limit] win32 x64 | large project: command object.update | median 1.1 ms, longest 5.0 ms, limit 10 ms | 5.0 1.2 1.2 1.1 1.2 1.0 0.8 0.8 1.0
+[limit] win32 x64 | large project: command element.create | median 1.7 ms, longest 3.7 ms, limit 10 ms | 3.7 2.0 1.9 1.7 1.7 1.4 1.4 1.3 1.7
+[limit] win32 x64 | large project: write | median 116.4 ms, longest 134.9 ms, limit 200 ms | 124.5 116.4 111.9 107.0 117.8 134.9 115.2 110.2 117.8
+[limit] win32 x64 | large project: search | median 7.7 ms, longest 12.1 ms, limit 50 ms | 12.1 8.5 7.5 7.7 6.7 9.0 6.8 6.9 9.7
+[limit] win32 x64 | large project: search, many hits | median 2.8 ms, longest 5.4 ms, limit 50 ms | 3.1 2.6 2.5 2.5 2.5 2.8 3.6 5.4 3.9
+[limit] win32 x64 | with a view of all places: open | median 344.7 ms, longest 412.5 ms, limit 1000 ms | 352.4 336.1 336.2 347.3 336.2 344.7 363.4 412.5 338.5
+[limit] win32 x64 | with a view of all places: command object.update | median 0.8 ms, longest 1.0 ms, limit 10 ms | 0.8 0.8 0.8 0.8 0.8 0.8 0.7 1.0 0.9
+[limit] win32 x64 | with a view of all places: command element.create | median 1.4 ms, longest 1.6 ms, limit 10 ms | 1.6 1.4 1.6 1.4 1.3 1.3 1.4 1.4 1.3
+[limit] win32 x64 | with a view of all places: command view.setNodes | median 31.0 ms, longest 33.9 ms, limit 68 ms | 33.9 30.1 31.0 31.4 31.5 31.5 31.0 31.0 30.0
+[limit] win32 x64 | with a view of all places: write | median 136.2 ms, longest 196.5 ms, limit 200 ms | 132.7 142.7 139.1 136.2 122.1 134.9 196.5 146.2 128.0
+[limit] win32 x64 | with a view of all places: search | median 6.7 ms, longest 12.2 ms, limit 50 ms | 6.5 6.7 6.6 6.8 6.8 6.7 12.2 7.0 6.5
+[limit] win32 x64 | with a view of all places: search, many hits | median 2.7 ms, longest 3.2 ms, limit 50 ms | 3.2 2.7 2.7 2.6 2.6 2.5 2.6 3.2 2.7
+[limit] win32 x64 | with a view of 500 places: open | median 325.0 ms, longest 413.1 ms, limit 1000 ms | 310.5 317.9 325.0 316.2 325.8 316.6 413.1 334.6 327.2
+[limit] win32 x64 | with a view of 500 places: command object.update | median 0.8 ms, longest 1.0 ms, limit 10 ms | 0.8 0.8 0.8 0.8 0.8 0.8 0.9 1.0 0.8
+[limit] win32 x64 | with a view of 500 places: command element.create | median 1.3 ms, longest 1.5 ms, limit 10 ms | 1.3 1.3 1.3 1.3 1.4 1.4 1.5 1.3 1.3
+[limit] win32 x64 | with a view of 500 places: command view.setNodes | median 3.6 ms, longest 3.7 ms, limit 10 ms | 3.7 3.5 3.5 3.6 3.7 3.5 3.6 3.6 3.6
+[limit] win32 x64 | with a view of 500 places: write | median 127.4 ms, longest 145.3 ms, limit 200 ms | 145.3 131.1 124.2 127.4 122.5 130.2 126.9 135.0 119.2
+[limit] win32 x64 | with a view of 500 places: search | median 6.5 ms, longest 12.1 ms, limit 50 ms | 6.5 6.5 6.4 6.5 6.3 11.8 12.1 6.6 6.6
+[limit] win32 x64 | with a view of 500 places: search, many hits | median 2.6 ms, longest 3.9 ms, limit 50 ms | 2.8 2.6 2.6 2.6 2.5 2.6 3.9 2.7 2.8
+[limit] win32 x64 | with a damaged line: open | median 308.7 ms, longest 380.6 ms, limit 1000 ms | 321.0 317.6 317.5 380.6 308.7 302.3 305.8 307.9 305.5
+[limit] win32 x64 | with a damaged line: command object.update | median 258.1 ms, longest 298.8 ms, no limit | 258.1 263.2 264.2 290.7 255.2 247.0 248.7 298.8 254.3
+[limit] win32 x64 | with a damaged line: command element.create | median 292.1 ms, longest 296.9 ms, no limit | 292.1 296.9 293.5 283.7 279.9 280.3 292.5 293.4 286.2
+[limit] win32 x64 | with a damaged line: write | median 113.5 ms, longest 130.2 ms, limit 200 ms | 110.8 113.5 112.2 110.9 123.1 130.2 113.6 111.6 120.9
+[limit] win32 x64 | with a damaged line: search | median 9.4 ms, longest 12.5 ms, limit 50 ms | 10.0 6.7 6.7 12.5 9.4 6.8 6.9 11.4 9.5
+[limit] win32 x64 | with a damaged line: search, many hits | median 3.6 ms, longest 4.0 ms, limit 50 ms | 3.6 3.7 3.6 3.5 3.4 3.6 3.6 4.0 3.4
+[limit] win32 x64 | large project: the whole model from the service to the window | median 58.8 ms, longest 350.3 ms, limit 300 ms | 168.6 350.3 56.2 60.1 60.2 58.8 58.5 57.0 57.1
+```
