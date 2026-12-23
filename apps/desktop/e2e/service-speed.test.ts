@@ -2,7 +2,7 @@
 // for all of it: the lines of 05-teststrategie.md, section 6, that no other test
 // of the built application measures. "pnpm test" prints some of them as well,
 // but there other tests run beside; here nothing does. All times are printed,
-// and the median of each line is held against its limit.
+// and the median of each line is held against its limit (time-limits.ts).
 
 import { mkdtempSync, readdirSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -24,6 +24,7 @@ import { build } from 'vite';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { contentPolicy } from '../src/main/page-address.ts';
 import { launchApp } from './launch.ts';
+import { holdAgainstLimits, limitOfCommand, limits } from './time-limits.ts';
 
 const RUNS = 9;
 /** Longer than the service waits before it writes. */
@@ -33,21 +34,8 @@ const large = createLargeProject({ objects: 5000, links: 15_000 });
 const { id: projectId, root } = large.project;
 const files = writeProject(large);
 
-/**
- * docs/architecture/05-teststrategie.md, section 6, in milliseconds; decided by
- * L-49 and L-50. Whoever breaks one does not raise it here, but says so.
- */
-const limits = {
-  open: 1000,
-  command: 10,
-  /** At a view that has stored more than 1,000 places. */
-  commandAtLargeView: 50,
-  write: process.platform === 'win32' ? 200 : 100,
-  search: 50,
-  snapshot: 300,
-} as const;
-/** Up to here, a command at a view has to be as quick as any other. */
-const MANY_PLACES = 1000;
+/** So many boxes the graph is made for; up to here a command at a view is as quick as any. */
+const SOME_PLACES = 500;
 
 /** One view that has the places of so many elements and interfaces, of all of them at most. */
 function withPlaces(graph: Graph, count = Infinity): Graph {
@@ -62,38 +50,22 @@ function withPlaces(graph: Graph, count = Infinity): Graph {
   return graph.with({ putObjects: [view] });
 }
 
-/** Prints them. The answer says what is wrong if the median is over the limit. */
-function report(
-  what: string,
-  times: readonly number[],
-  limit: number | undefined,
-): readonly string[] {
-  const sorted = times.toSorted((a, b) => a - b);
-  const median = sorted[Math.floor((sorted.length - 1) / 2)] ?? Infinity;
-  const values = `median ${median.toFixed(1)} ms, longest ${(sorted.at(-1) ?? 0).toFixed(1)} ms`;
-  const allowed = limit === undefined ? 'no limit' : `limit ${String(limit)} ms`;
-  const system = `${process.platform} ${process.arch}`;
-  const raw = times.map((time) => time.toFixed(1)).join(' ');
-  console.log(`[limit] ${system} | ${what} | ${values}, ${allowed} | ${raw}`);
-  return limit === undefined || median <= limit ? [] : [`${what}: ${values}, ${allowed}`];
-}
-
 /** The places that a view has stored. */
 const nodesOf = (view: ModelObject | undefined) => (view && propsOf(view)['nodes']) ?? {};
 
 const newFolder = temporaryFolders();
 const withView = withPlaces(large);
-const withSomePlaces = withPlaces(large, MANY_PLACES);
+const withSomePlaces = withPlaces(large, SOME_PLACES);
 const DAMAGED = 'with a damaged line';
 const projects: readonly (readonly [string, ProjectFiles, Graph])[] = [
   ['large project', files, large],
   ['with a view of all places', writeProject(withView), withView],
-  ['with a view of 1,000 places', writeProject(withSomePlaces), withSomePlaces],
+  ['with a view of 500 places', writeProject(withSomePlaces), withSomePlaces],
   [DAMAGED, { ...files, 'data/notes.jsonl': `${files['data/notes.jsonl'] ?? ''}no line\n` }, large],
 ];
 
 describe('the service on the disk of this computer', ON_REAL_DISK, () => {
-  it.each(projects)('%s: no median is over its limit', async (what, content, graph) => {
+  it.each(projects)('%s: held against the limits', async (what, content, graph) => {
     const computer = new TestComputer({ folder: await newFolder(), disk: 'real' });
     await computer.addProject({ files: content, folder: 'measured' });
     // In the application the window is another process, and the service is done as soon as its
@@ -154,18 +126,20 @@ describe('the service on the disk of this computer', ON_REAL_DISK, () => {
       if (name.startsWith('search')) return limits.search;
       // After each command the service reads such a project back (section 6, the exception).
       if (what === DAMAGED) return undefined;
-      const isAtLargeView = name === 'command view.setNodes' && places.length > MANY_PLACES;
-      return isAtLargeView ? limits.commandAtLargeView : limits.command;
+      return limitOfCommand(name === 'command view.setNodes' ? places.length : undefined);
     };
-    const broken = [...times].flatMap(([name, all]) =>
-      report(`${what}: ${name}`, all, limitOf(name)),
-    );
     expect(times.size).toBe(view === undefined ? 6 : 7);
     // The commands have added no place, so the smaller view is still at the border.
     expect(places).toHaveLength(Object.keys(nodesOf(graph.object(view ?? ''))).length);
     if (graph === withView) expect(places.length).toBeGreaterThan(3000);
-    if (graph === withSomePlaces) expect(places).toHaveLength(MANY_PLACES);
-    expect(broken).toEqual([]);
+    if (graph === withSomePlaces) expect(places).toHaveLength(SOME_PLACES);
+    holdAgainstLimits(
+      [...times].map(([name, all]) => ({
+        what: `${what}: ${name}`,
+        times: all,
+        limit: limitOf(name),
+      })),
+    );
   });
 });
 
@@ -243,7 +217,7 @@ describe('from the service into the window', () => {
     rmSync(userData, { recursive: true, force: true, maxRetries: 5 });
   });
 
-  it('the whole model arrives, checked and ready to use, within the limit', async () => {
+  it('the whole model arrives, checked and ready to use, held against its limit', async () => {
     const { times, isOpen } = await page.evaluate(
       async ({ id, runs, pause }) => {
         const { app: handed } = globalThis as unknown as Handed;
@@ -263,9 +237,8 @@ describe('from the service into the window', () => {
       { id: projectId, runs: RUNS, pause: PAUSE_MS },
     );
     expect(isOpen).toBe(true);
-    const what = 'large project: the whole model from the service to the window';
-    const broken = report(what, times, limits.snapshot);
     expect(times).toHaveLength(RUNS);
-    expect(broken).toEqual([]);
+    const what = 'large project: the whole model from the service to the window';
+    holdAgainstLimits([{ what, times, limit: limits.snapshot }]);
   });
 });

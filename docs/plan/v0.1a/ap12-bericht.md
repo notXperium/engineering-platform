@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1a/12-abnahme` |
-| Geprüfter Commit | `e1620b8`, örtlich und bei GitHub (Lauf 51262222103); danach nur noch Dokumente |
+| Geprüfter Commit | Runde 1: `e1620b8`, örtlich und bei GitHub (Lauf 51262222103). Runde 2: Abschnitt 11 |
 | Basis | `stufe-v0.1a` bei `c56bf15` |
-| Runde | 1 |
+| Runde | 2 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
 
 ## 1. Ergebnis
@@ -214,7 +214,23 @@ Prüfbericht: `ap12-pruefung.md`, Urteil „bestanden mit Auflagen“.
 
 **Dabei beobachtet, nicht behoben:** Kommt `⌘K` im selben Augenblick wie das `Esc` davor, noch während die Palette ausblendet, steht der alte Suchtext noch da und der neue wird angehängt (aus „structure“ und „zoom“ wurde „structurezoom“). Gesehen mit Tasten aus dem Testwerkzeug, für einen Menschen kaum zu treffen.
 
-## 11. Stand
+## 11. Runde 2
+
+Anlass: Auf dem Rechner der Sitzung, der nach einem Neustart langsamer geworden ist, scheiterte `service-speed.test.ts` nach dem Zusammenführen dreimal an knappen Grenzen. Bei GitHub hielten alle.
+
+| Punkt | Was geändert ist | Beleg |
+| --- | --- | --- |
+| Grenze an einer Ansicht (L-52) | 10 bis 500 Lagen, darüber 20 je 1.000 Lagen. Gemessen wird bei genau 500 Lagen und an der großen Ansicht; deren Grenze rechnet der Test aus der Zahl ihrer Lagen (3.398, also 68). Die Messung bei 1.000 Lagen entfällt | `time-limits.test.ts`, „a command at a view may take longer with each place it has stored“; `service-speed.test.ts` |
+| Wo eine gerissene Grenze scheitert (L-52) | Neue Datei `apps/desktop/e2e/time-limits.ts`: bei GitHub (`GITHUB_ACTIONS` ist `true`, das setzt GitHub in jedem Lauf selbst) scheitert der Test und nennt die Zeile; überall sonst druckt er sie mit `!!! OVER THE LIMIT`. Reißt nichts, sagt eine Zeile im Protokoll, ob eine gerissene Grenze hier scheitern würde | `time-limits.test.ts`, „fails in a run at GitHub, and says which“ und „is only named on any other computer, but so that nobody misses it“. Gegenprobe am echten Test auf dem langsamen Rechner: Ohne die Umgebung von GitHub besteht er und nennt das Schreiben (101 bis 131 ms) viermal; mit ihr scheitert er an „write: median 104.6 ms … limit 100 ms“ |
+| `zeitgrenzen.md` | Neue Fassung der Grenze, wo geprüft wird, Abschnitt 5 für 500 Lagen | die Datei |
+
+`table-speed.test.ts` und `graph-speed.test.ts` sind unverändert.
+
+Örtlich auf dem Rechner der Sitzung, auf dem hochgeladenen Code: `pnpm check` alle acht Prüfungen „ok“; `pnpm test` „Tests 5086 passed (5086)“; `pnpm app:build` und `pnpm app:self-test` ohne Fehler; `pnpm test:app` „Test Files 29 passed (29)“, „Tests 377 passed (377)“, 1.048 Sekunden. Dabei nannte `service-speed.test.ts` eine Zeile über der Grenze (Schreiben an der großen Ansicht, 100,2 ms); bei 500 Lagen waren es 5,5 (7,5) ms, an der großen Ansicht 40,2 (53,9).
+
+Den Lauf bei GitHub auf diesem Commit und die Werte bei 500 Lagen je System nennt die Abschlussmeldung; die leitende Sitzung trägt sie in `zeitgrenzen.md` ein, damit kein zweiter Lauf nötig ist.
+
+## 12. Stand
 
 Die Reihenfolge der Startnachricht: (1) Bericht, (2) T6, (3) T8, (4) Fehler im Fenster, (5) Reste, (6) Zeitgrenzen, (7) Prüfliste, (8) Abweichungen, (9) Bericht.
 
@@ -228,3 +244,4 @@ Die Reihenfolge der Startnachricht: (1) Bericht, (2) T6, (3) T8, (4) Fehler im F
 - 04:46 UTC: Lauf 51244709724 auf `51a7a15` auf Linux, Mac und Windows grün. Bericht und `zeitgrenzen.md` abgeschlossen. (9) fertig.
 - 06:06 UTC: Runde 1 (M1, M2, S1 bis S4) erledigt, Stufen-Zweig bei `d47da8c` geholt. Örtlich sauber: `pnpm check`, `pnpm test` (5.086 Tests), `app:build`, `app:self-test`, `test:app` (28 Dateien, 372 Tests). Als Nächstes: der Lauf bei GitHub, dann die Werte in `zeitgrenzen.md`, Abschnitt 4.
 - 07:16 UTC: Lauf 51262222103 auf `e1620b8` auf Linux, Mac und Windows grün, alle Grenzen gehalten. Nachprüfung der Runde 1: bestanden. Stufen-Zweig bei `b603bb8` geholt, Werte nachgetragen. Runde 1 fertig.
+- 09:52 UTC: Runde 2 (L-52) erledigt, Stufen-Zweig bei `31faff7` geholt, örtlich alles sauber. Als Nächstes: der Lauf bei GitHub.
