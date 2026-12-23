@@ -240,3 +240,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 23.12. 01:36 AP12: Mac-Lauf rot an zwei Tests (der Abnahme-Test beim Auswählen im Graph; ein Test der Bausteine); der Bau-Agent sucht die Ursachen
 - 23.12. 02:36 Rechner der Sitzung neu gestartet (zweites Mal); nichts verloren, der Bau-Agent von AP12 läuft weiter; der wartende Befehl für den Mac neu gestartet (02:37)
 - 23.12. 02:47 AP12: zweiter Mac-Lauf: der Abnahme-Test scheitert fest an derselben Stelle (nach `Esc` und Leertaste ist nichts ausgewählt); zwei Erklärungen an den Bau-Agenten
+- 23.12. 03:24 AP12: dritter Mac-Lauf zeigt die Ursache: ein Dialog, der sich schließt, hält Tasten auf (Animation am Mac; Linux und Windows mit reduzierter Bewegung); der Bau-Agent bestätigt und behebt mit Erlaubnis in `components/dialog.tsx`
