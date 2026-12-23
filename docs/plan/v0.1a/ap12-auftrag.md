@@ -108,3 +108,22 @@ Keine.
 ## 10. Fertig
 
 Wie in deiner Agenten-Datei beschrieben. Führe im Bericht von Anfang an eine kurze Liste „Stand“. Deine Abschlussmeldung: höchstens 15 Zeilen.
+
+---
+
+## Korrektur, Runde 1 (23.12.2026)
+
+Prüfbericht: `docs/plan/v0.1a/ap12-pruefung.md` (Urteil „bestanden mit Auflagen“: zwei kleine „muss“, sieben „sollte“; alle Gegenproben an T8, T6, dem Vergleich und den zwei behobenen Fehlern wurden bemerkt). Lies ihn ganz. Du behebst M1, M2 und S1 bis S4.
+
+| Befund | Was zu tun ist |
+| --- | --- |
+| M1 (muss) | T8 legt eine Sortierung an, die nicht die Voreinstellung ist: einmal auf den Spaltenkopf „Priority“ klicken und nach dem Neustart `[{ field: 'props.priority', dir: 'asc' }]` erwarten (auf der Platte und als `aria-sort` im Fenster). Berichtige den Satz im Bericht (4.2) |
+| M2 (muss) | Ein Fehler beim Zeichnen einer Komponente lässt jeden Test an der gebauten Anwendung und am Schaufenster scheitern: `apps/desktop/e2e/launch.ts` bemerkt auch, wenn die Anwendung ihren Dialog „Something went wrong“ gezeigt hat (oder nimmt die Fehlerzeile von React mit; wähle, was sicher ist); dazu ein dritter Fall in `window-errors.test.ts`. Die Gegenprobe des Prüf-Agenten (`throw` beim Zeichnen in `start-page.tsx`) muss danach einen beliebigen Test scheitern lassen |
+| S1 | Die Zeitgrenzen sind entschieden (`docs/architecture/05-teststrategie.md`, Abschnitt 6, Stand 23.12.2026; L-49, L-50): ein Befehl 10 ms, an einer Ansicht mit mehr als 1.000 gespeicherten Lagen 50 ms; Schreiben 100 ms, unter Windows 200 ms; Abzug 300 ms für den Median. `service-speed.test.ts` hält den Median jeder Zeile 1 bis 5 gegen ihre Grenze (er druckt weiter alle Werte). Miss dazu einmal bei 1.000 gespeicherten Lagen (die „rund 7“ sind bisher gerechnet) und halte dort die 10 ms. Die Grenzen stehen im Test mit Verweis auf das Dokument; du änderst das Dokument nicht. Reißt eine der Grenzen in deinem Lauf auf einem der drei Systeme, melde es, statt die Zahl im Test anzuheben |
+| S2 | Zahlen ohne Rohdaten: Lege die Rohdaten, die du noch hast, in den Zweig (`docs/plan/v0.1a/ap12-messwerte.md`), und kennzeichne im Bericht und in `zeitgrenzen.md`, was nicht belegt oder nur gerechnet ist |
+| S3 | `zeitgrenzen.md`: Im Ergebnis-Satz steht der Vorbehalt zur Zeile 4 (der erste Wert unter Windows 424 ms; die Grenze gilt für den Median); die zwei geänderten Grenzen stehen mit dem Verweis auf die Entscheidung der Leitung da; trage die Werte deines letzten Laufs nach |
+| S4 | Prüfliste: C11 nennt den Kasten so, wie er nach „Arrange“ dasteht; J1 und J3 nennen die Wahl „Delete the child elements too“ und „Keep the child elements“; ein Schritt legt eine Funktion an; Teil G führt einen Befehl aus der Palette aus |
+
+Nicht in dieser Runde: S5 (v0.1b), S6 und S7 (Leitung).
+
+Danach: `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` sauber; der volle Lauf bei GitHub auf deinem letzten Commit auf Linux, Mac und Windows grün (den Mac-Auftrag startet die Leitung neu, wenn er keinen Rechner bekommt). Im Bericht ein Abschnitt „Runde 1“ mit einer Zeile je Befund. Abschlussmeldung: höchstens 10 Zeilen.
