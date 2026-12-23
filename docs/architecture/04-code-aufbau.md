@@ -155,7 +155,7 @@ Beispiel: Der Nutzer zieht im Systemgraph ein Element in ein anderes.
 
 - TypeScript im strikten Modus, dazu `noUncheckedIndexedAccess` und `exactOptionalPropertyTypes`. Kein `any`.
 - Nur ES-Module. Keine Default-Exporte.
-- Dateinamen klein mit Bindestrich. Tests liegen neben dem Code als `*.test.ts`.
+- Dateinamen klein mit Bindestrich. Tests liegen neben dem Code als `*.test.ts`. Ausnahme: Die Tests an der gebauten Anwendung und am Schaufenster liegen gesammelt in `apps/desktop/e2e/`, weil sie die ganze Anwendung prüfen und zu keiner einzelnen Datei gehören (ergänzt am 23.12.2026 nach AP12).
 - Bezeichner, Kommentare und Commit-Nachrichten auf Englisch. Dokumente unter `docs/` auf Deutsch, in einfacher Sprache, wo der Nutzer sie liest.
 - `core`: nur reine Funktionen und unveränderliche Daten. Zeit und Zufall kommen über Ports. Fehler an den Grenzen sind Werte, keine Ausnahmen quer durch die Schichten.
 - Kein Paket bringt eigene Farben, Schriftgrößen oder Abstände mit. Aussehen kommt aus den Design-Tokens.

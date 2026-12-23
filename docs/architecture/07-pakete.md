@@ -42,7 +42,7 @@ Alle vorgeschlagenen Bausteine sind brauchbar. Zwei brauchen einen Ausweg (STEP-
 | GitHub-Anmeldung | `@octokit/auth-oauth-device` | 8.0.5 | 30.08.2026 | MIT | ok mit Hinweis 6 |
 | Zugangsdaten | `safeStorage` (Teil von Electron) | | | MIT | ok |
 | Dateiüberwachung | `@parcel/watcher` | 2.6.0 | 20.07.2026 | MIT | ok mit Hinweis 7 |
-| Suche | `minisearch` | 7.2.0 | 16.09.2025 | MIT | ok |
+| Suche | `minisearch` | 7.2.0 | 16.09.2025 | MIT | ok; in v0.1a nicht benutzt und nicht eingebunden: Die Suche geht alle Objekte durch und hält die Zeitgrenze (`02-befehle.md`, Abschnitt 5). Vorgemerkt für den Fall, dass ein Index nötig wird |
 | PDF-Vorschau | `pdfjs-dist` | 6.5.438 | 01.11.2026 | Apache-2.0 | ok |
 | 3D-Vorschau | `three` | 0.187.0 | 30.10.2026 | MIT | ok |
 | STEP-Vorschau | `occt-import-js` | 0.0.23 | 03.12.2024 | LGPL-2.1 | **Risiko**, siehe Abschnitt 4 |
@@ -64,7 +64,7 @@ Alle vorgeschlagenen Bausteine sind brauchbar. Zwei brauchen einen Ausweg (STEP-
 | Werkzeuge | `prettier` | 3.10.3 | 14.12.2026 | MIT | ok |
 | Werkzeuge | `@vitejs/plugin-react` | 6.3.1 | 02.12.2026 | MIT | ok |
 | Werkzeuge (Ergänzung vor AP7a) | `eslint-plugin-react-hooks` | 7.1.1 | 17.04.2026 | MIT | ok. Von der React-Gruppe gepflegt; verträgt ESLint 10 (in der npm-Registry geprüft am 22.12.2026). Prüft die Regeln der Hooks, sobald die Oberfläche wächst |
-| Kennungen (Ergänzung) | `ulid` | 3.0.2 | 30.11.2025 | MIT | ok |
+| Kennungen (Ergänzung) | `ulid` | 3.0.2 | 30.11.2025 | MIT | ok; in v0.1a nicht eingebunden: eine eigene kleine Fassung erzeugt die Kennungen (`apps/desktop/src/service/ids.ts`), hinter demselben Port |
 | Schrift (Design-Runde) | `@ibm/plex-sans` | 2.0.0 | 18.11.2026 | OFL-1.1 | ok mit Hinweis 12 |
 | Schrift (Design-Runde) | `@ibm/plex-mono` | 2.5.0 | 11.06.2026 | OFL-1.1 | ok mit Hinweis 12 |
 | Symbole (Design-Runde) | `@carbon/icons` | 11.94.0 | 16.12.2026 | Apache-2.0 | ok mit Hinweis 13 |
@@ -101,7 +101,7 @@ Die Liste der Lizenzen aus dem Bau erzeugt `pnpm licenses list`; dafür ist kein
 | Punkt | Festlegung |
 | --- | --- |
 | Datei-Hash | SHA-256 aus Node (`node:crypto`), ohne weiteres Paket. Geschwindigkeit: siehe Versuch 3 in `docs/spikes/` |
-| Kennungen | `ulid` 3.x, hinter dem Port für Kennungen |
+| Kennungen | eine eigene kleine Fassung nach dem Verfahren von ULID (`apps/desktop/src/service/ids.ts`), hinter dem Port für Kennungen; das Paket `ulid` 3.x bleibt die geprüfte Alternative (berichtigt am 23.12.2026 nach AP12) |
 | Übersetzbarkeit | Eigene kleine Funktion `t(key, params)` mit den Texten aus `packages/texts`. Eine Bibliothek ist für eine Sprache nicht nötig und lässt sich später ergänzen |
 | Bedienelemente | Radix bleibt. Die Pflege wurde 2026 angezweifelt, das Paket hatte aber 17 Veröffentlichungen. Ausweg: Base UI (MIT) |
 | Altes Paket `reactflow` | Nicht verwenden. Der aktuelle Name ist `@xyflow/react`. React Flow Pro ist ein Abo für Beispiele und Support und wird nicht gebraucht |

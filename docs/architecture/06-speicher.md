@@ -21,16 +21,17 @@ Unter Windows ist es bewusst der lokale Teil, nicht der mitwandernde: Der Pfad i
 ├── backups/
 │   └── <Projekt-id>/               Sicherungskopien, bis v0.1c
 ├── cache/                          ab v0.1c: leichte Abzüge für das Portfolio, Vorschauen
+├── logs/                           service.log und bis zu vier ältere (04-code-aufbau.md, Abschnitt 8)
 ├── settings.json                   Einstellungen der Anwendung, ohne Zugangsdaten; schreibt nur der Dienst
 └── window.json                     Darstellung und Fenster auf diesem Rechner; schreibt nur der Hauptprozess
 ```
 
 - `<kurzname>`: der Name des Projekts in Kleinbuchstaben, nur `a–z`, `0–9` und Bindestrich, höchstens 24 Zeichen. `<6 Zeichen>`: das Ende der Projekt-`id`. Der Ordnername ändert sich nie, auch wenn das Projekt umbenannt wird.
 - Die Liste der Projekte entsteht, indem die Anwendung `projects/` durchsieht und je Ordner `project.json` liest. Eine eigene Liste gibt es nicht. Ausgenommen sind Projekte, die der Nutzer mit `projects.remove` ohne `deleteFiles` aus der Liste genommen hat (`02-befehle.md`, Abschnitt 8): Ihre Kennungen stehen in `settings.json`, und die Liste lässt sie weg. Je Projekt nennt die Liste außerdem, wann es hier zuletzt geöffnet wurde (aus `local/state.json`), und die Zahl seiner Objekte, je Sicherungskopie ebenfalls die Zahl der Objekte; beide Zahlen werden beim Auflisten gezählt, nicht gespeichert (`02-befehle.md`, Abschnitt 8, „Angaben in `projects.list`“).
-- Der Ort ist eine Einstellung. Als Ausweg lässt er sich auf einen sichtbaren Ordner legen, ohne dass sich am Code etwas ändert.
+- Der Ort ist als Einstellung gedacht: Als Ausweg soll er sich auf einen sichtbaren Ordner legen lassen, ohne dass sich am Code etwas ändert. In v0.1a steht er fest (`packages/store/src/data-folder.ts`; nur Tests geben einen anderen an), weil der Nutzer dort noch keine Dateien ins Projekt legt; einstellbar wird er mit v0.1b (Entscheidung der leitenden Sitzung L-51 vom 23.12.2026).
 - `window.json` (festgelegt am 22.12.2026 vor AP7a) hält, was der Hauptprozess schon vor dem ersten Bild braucht: Hell, Dunkel oder System, die Größe der Oberfläche, Größe und Lage des Fensters (`docs/design.md`, 2.1, 2.3 und 2.4). Nur der Hauptprozess liest und schreibt sie, atomar; so schreibt nie mehr als ein Prozess in dieselbe Datei. Fehlt die Datei oder ist sie unlesbar, gelten die Vorgaben. Was der Rechner sich je Projekt merkt (etwa die Breite der Leisten), liegt weiter in `local/` des Projekts (`local.get`, `local.set`).
 
-**Pfadlänge unter Windows:** Der feste Teil bleibt bei rund 80 Zeichen. Die Anwendung warnt, wenn der Pfad einer Datei innerhalb des Projekts länger als 150 Zeichen wird. Die Anwendung selbst nutzt die langen Pfade des Systems; ob ein fremdes Programm das auch kann, liegt an diesem Programm.
+**Pfadlänge unter Windows:** Der feste Teil bleibt bei rund 80 Zeichen. Die Anwendung warnt, wenn der Pfad einer Datei innerhalb des Projekts länger als 150 Zeichen wird (ab v0.1b: In v0.1a legt der Nutzer keine Dateien ins Projekt, es kann nicht vorkommen, und die Warnung ist noch nicht gebaut). Die Anwendung selbst nutzt die langen Pfade des Systems; ob ein fremdes Programm das auch kann, liegt an diesem Programm.
 
 ## 2. Öffnen
 
