@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1a
 
-Zuletzt geändert: 23.12.2026, 04:47 UTC. Zweig: `stufe-v0.1a`.
+Zuletzt geändert: 23.12.2026, 04:49 UTC. Zweig: `stufe-v0.1a`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand der Architektur-Sitzung (Stufe 0) steht in `docs/plan/stufe-0/abschluss.md`.
 
@@ -235,7 +235,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | 8 | **zusammengeführt** am 22.12., 17:01 UTC (im Bau ab 11:24; eine Korrekturrunde) | `ap/v0.1a/08-inspector` | `4c12341` | Nr. 14, zusammengeführt | Bau: `a77df2593893aa3b7`; Prüfung: `a3346e5e68616a33d` | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 1 | 1 bis 5, I6 bis I10, N3, N4 erfüllt; zwei kleine Reste bei AP11 | `3d466d0` |
 | 7b | **zusammengeführt** am 22.12., 15:31 UTC (im Bau ab 11:24; eine Korrekturrunde); die Runden 2 und 3 (Mac: roter Knopf, wieder geöffnetes Fenster, Ende der Anwendung) zusammengeführt am 22.12., 23:21 UTC. Einzelheiten: `docs/plan/v0.1a/ap07b-leitung.md` | `ap/v0.1a/07b-projekte` | `702ac68` | Nr. 15 und Nr. 17, zusammengeführt | Bau: `ad54a718acc800dd8`; Prüfung: `a5008c3eb463bca92` | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 3 | alle Punkte erfüllt; am echten Mac über den Lauf bei GitHub geprüft (auch der rote Knopf und das hängende Fenster) | `79caebd`, `0d17bac` |
 | 11 | **zusammengeführt** am 22.12., 22:00 UTC (im Bau ab 13:55; zwei Korrekturrunden). Einzelheiten: `docs/plan/v0.1a/ap11-leitung.md` | `ap/v0.1a/11-suche` | `ddf11fc` | Nr. 16, zusammengeführt | Bau: `a0cbedcae7356c02f`; Prüfung: `aecda269e5d813a71` | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 2 | 1 bis 3, S4 bis S10 erfüllt (S6 ohne die sieben Einträge des Mac); zwei kleine Reste bei AP12 | `e4e1f68` |
-| 12 | fertig gemeldet am 23.12., 04:46 UTC, in Kontrolle und Prüfung (im Bau ab 22.12., 23:23) | `ap/v0.1a/12-abnahme` | `0d0e7bc` (Code: `51a7a15`) | Nr. 18, Etikett `voll` | Bau: `ab90962e6c69d7053`; Prüfung: wird gestartet | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 0 | laut Bericht erfüllt; zwei Zeitgrenzen gerissen | – |
+| 12 | fertig gemeldet am 23.12., 04:46 UTC, in Kontrolle und Prüfung (im Bau ab 22.12., 23:23) | `ap/v0.1a/12-abnahme` | `0d0e7bc` (Code: `51a7a15`) | Nr. 18, Etikett `voll` | Bau: `ab90962e6c69d7053`; Prüfung: `a4a21bcc1c525899f` (gestartet 23.12., 04:49 UTC) | Bau: Opus 5.6, `high`; Prüfung: Fable 5.2, `high` | 0 | laut Bericht erfüllt; zwei Zeitgrenzen gerissen | – |
 
 ## Skizzen
 
