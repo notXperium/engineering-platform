@@ -257,3 +257,7 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 23.12. 09:00 Übergabe an die neue Sitzung in `docs/STATUS.md` geschrieben
 - 23.12. 09:18 Stufen-Zweig mit allen 14 Paketen geprüft (`23afe8d`): 5.086 Tests sauber, Abnahme-Test grün; `service-speed.test.ts` scheitert auf dem Rechner der Sitzung an zwei knappen Grenzen (auch allein, dreimal); der Rechner ist seit dem Neustart langsamer
 - 23.12. 09:22 L-52: Grenze für Befehle an großen Ansichten neu gefasst; die Grenzen des Dienstes werden bei GitHub geprüft; Runde 2 an AP12 beauftragt
+- 23.12. 09:53 AP12 Runde 2 hochgeladen (`bb02fce`); Pull Request Nr. 19 mit `voll`; Eingangskontrolle und Nachprüfung gestartet
+- 23.12. 10:18 AP12 Runde 2: Eingangskontrolle bestanden (5.086 Tests, 377 an der Anwendung)
+- 23.12. 10:19 AP12 Runde 2: bei GitHub auf Linux scheitert T8 (zwei `Esc` vom ausblendenden Dialog abgefangen, die Leertaste wählt ab); der Helfer des Tests wird berichtigt
+- 23.12. 10:22 AP12: Nachprüfung der Runde 2: bestanden; Kritik an L-52 (großzügiger als nötig) angenommen: L-53 (15 ms je 1.000 Lagen; grobes Netz auf jedem Rechner); T8 wird im Helfer berichtigt
