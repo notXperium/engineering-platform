@@ -3,12 +3,13 @@ import type { ModelObject } from '@platform/core/model';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { userEvent } from '@testing-library/user-event';
 import { useState } from 'react';
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
+import { flushSync } from 'react-dom';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { completeBrowser } from '../test-browser.ts';
 import { tokens } from '../tokens/values.ts';
 import { Banner } from './banner.tsx';
 import { Button } from './button.tsx';
-import { Dialog, type DialogProps } from './dialog.tsx';
+import { Dialog, isDialogOpen, type DialogProps } from './dialog.tsx';
 import { EmptyState } from './empty-state.tsx';
 import { TextField } from './field.tsx';
 import { ContextMenu, Menu, type MenuItem } from './menu.tsx';
@@ -224,6 +225,40 @@ describe('Dialog (8.12)', () => {
       </>
     );
   }
+  /** Its action leads somewhere else. It goes away as a whole, without fading. */
+  function ClosesItself() {
+    const [isThere, setIsThere] = useState(false);
+    return (
+      <>
+        <button
+          type="button"
+          onClick={() => {
+            setIsThere(true);
+          }}
+        >
+          {'Behind'}
+        </button>
+        {isThere && (
+          <Dialog
+            open
+            onClose={vi.fn()}
+            title="Go there?"
+            action={{
+              label: 'Go',
+              run: () => {
+                flushSync(() => {
+                  setIsThere(false);
+                });
+                document.querySelector<HTMLElement>('[aria-label="Other"]')?.focus();
+              },
+            }}
+          >
+            <p>{'Text'}</p>
+          </Dialog>
+        )}
+      </>
+    );
+  }
   const open = async (content: React.ReactNode) => {
     const user = show(content);
     await user.click(screen.getByRole('button', { name: 'Behind' }));
@@ -279,6 +314,119 @@ describe('Dialog (8.12)', () => {
     await user.keyboard('{Enter}');
     await user.click(screen.getAllByRole('button', { name: 'Close' })[0] as HTMLElement);
     expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  describe('while it fades away', () => {
+    // The browser of these tests knows no animation, but the name of one is
+    // all that the library asks for.
+    let style: HTMLStyleElement;
+    beforeEach(() => {
+      style = document.head.appendChild(document.createElement('style'));
+      style.textContent = `
+        .dialog, .scrim { animation-name: come }
+        .dialog[data-state='closed'], .scrim[data-state='closed'] { animation-name: go }`;
+    });
+    afterEach(() => {
+      style.remove();
+    });
+    const isFading = () => document.querySelector('.dialog[data-state="closed"]') !== null;
+    const endFading = async () => {
+      for (const element of document.querySelectorAll('.dialog, .scrim')) {
+        const end = new Event('animationend', { bubbles: true });
+        fireEvent(element, Object.assign(end, { animationName: 'go' }));
+      }
+      expect(document.querySelector('.dialog, .scrim')).toBeNull();
+      // The library has a timer of its own for the focus.
+      await act(() => new Promise((resolve) => setTimeout(resolve)));
+    };
+
+    it('no longer counts as open, and the focus is back already', async () => {
+      const user = await open(<Example />);
+      expect(isDialogOpen()).toBe(true);
+      await user.keyboard('{Escape}');
+      expect(isFading()).toBe(true);
+      expect(isDialogOpen()).toBe(false);
+      expect(focused()).toBe('Behind');
+    });
+
+    it('does not take the focus from where the user has gone since', async () => {
+      const user = await open(
+        <>
+          <Example />
+          <input aria-label="Other" />
+        </>,
+      );
+      await user.keyboard('{Escape}');
+      const other = document.querySelector<HTMLElement>('[aria-label="Other"]');
+      act(() => {
+        other?.focus();
+      });
+      await endFading();
+      expect(document.activeElement).toBe(other);
+    });
+
+    it('asks to be closed only once', async () => {
+      const onClose = vi.fn();
+      const user = await open(<Example onClose={onClose} />);
+      await user.keyboard('{Escape}{Escape}');
+      expect(onClose).toHaveBeenCalledOnce();
+    });
+
+    it('has the focus and counts once more if it opens again', async () => {
+      const user = await open(<Example />);
+      await user.keyboard('{Escape}');
+      expect(isFading()).toBe(true);
+      await user.keyboard('{Enter}');
+      expect(isFading()).toBe(false);
+      expect(isDialogOpen()).toBe(true);
+      expect(screen.getByRole('dialog').contains(document.activeElement)).toBe(true);
+      await user.keyboard('{Escape}');
+      expect(isDialogOpen()).toBe(false);
+      expect(focused()).toBe('Behind');
+    });
+
+    it('keeps the keys away as long as another one is open', () => {
+      const two = (first: boolean, second: boolean) => (
+        <TooltipProvider>
+          <Dialog open={first} onClose={vi.fn()} title="First">
+            <p>{'Text'}</p>
+          </Dialog>
+          <Dialog open={second} onClose={vi.fn()} title="Second">
+            <p>{'Text'}</p>
+          </Dialog>
+        </TooltipProvider>
+      );
+      const { rerender, unmount } = render(two(true, false));
+      const seen = [isDialogOpen()];
+      for (const [first, second] of [
+        [true, true],
+        [true, false],
+        [true, true],
+        [false, true],
+        [false, false],
+        [false, true],
+      ] as const) {
+        rerender(two(first, second));
+        seen.push(isDialogOpen());
+      }
+      expect(isFading()).toBe(true);
+      unmount();
+      seen.push(isDialogOpen());
+      expect(seen).toEqual([true, true, true, true, true, false, true, false]);
+    });
+  });
+
+  it('leaves the focus where the action has put it', async () => {
+    const user = await open(
+      <>
+        <input aria-label="Other" />
+        <ClosesItself />
+      </>,
+    );
+    await user.keyboard('{Enter}');
+    expect(screen.queryByRole('dialog')).toBeNull();
+    await act(() => new Promise((resolve) => setTimeout(resolve)));
+    expect(document.activeElement).toBe(screen.getByLabelText('Other'));
   });
 
   it('does not close with a click next to it', async () => {

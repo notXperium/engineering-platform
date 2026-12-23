@@ -81,6 +81,8 @@ Der Vergleich nach dem Neustart umfasst Kürzel, Titel, Status, Eigenschaften, B
 
 ## 5. Fehler aus früheren Arbeitspaketen
 
+### 5.1 Beschriftung einer Linie (AP10)
+
 **Beschriftung einer Linie bleibt stehen, wenn sich die Linie bewegt (AP10).** Von der Leitung ausdrücklich zur Behebung freigegeben, nur in `packages/ui/src/graph/labels.ts`.
 
 - **Was:** Nach „Arrange“, „Revert“, „Undo“ und „Redo“ einer Anordnung und „Undo“ eines Ziehens stand die Beschriftung noch dort, wo die Linie vorher war, bis zu einer weiteren Änderung. Vorher: `ap12-beschriftung-vorher.png`, nachher: `ap12-beschriftung-nachher.png`.
@@ -113,7 +115,26 @@ Geschwindigkeit, `graph-speed.test.ts` allein auf dem ruhigen Rechner, je drei L
 
 Nicht schlechter; die besseren Werte halte ich für Streuung. Die Tests aus AP10 sind grün: `graph.test.ts`, `graph-look.test.ts` und `graph-focus.test.ts` unverändert, `graph-actions.test.ts` und `graph-build.test.ts` nur mit den Wartezeiten aus (b).
 
-**Beobachtet, nicht behoben (kein Halt für die Stufe):**
+### 5.2 Tasten und Fokus nach einem Dialog (AP7a, Baustein Dialog)
+
+T8 scheiterte am Mac dreimal von drei an derselben Stelle. Ursache ist die Anwendung, nicht der Mac. Von der Leitung ausdrücklich zur Behebung freigegeben, nur in `packages/ui/src/components/dialog.tsx`.
+
+- **Was der Nutzer gemerkt hätte:** Wer einen Dialog beantwortet und in der nächsten knappen Viertelsekunde weitertippt, dessen Taste ging verloren, auf jedem System: Leertaste im Graph gleich nach „Create project“, `⌘K` gleich nach „Cancel“. Nach „Delete …?“ konnte der Fokus außerdem einen Augenblick zu spät zurückkommen und ihn dem Ort wegnehmen, an den der Nutzer schon gegangen war.
+- **Ursache 1, Tasten:** Ein beantworteter Dialog blendet 220 ms lang aus und zählte so lange als offen. Solange einer offen ist, beachten Graph, Kürzel und Menüs keine Taste.
+- **Ursache 2, Fokus:** Die Bibliothek Radix gibt den Fokus erst nach dem Verschwinden zurück, aus einem Zeitgeber. Gemessen 5 bis 19 ms danach.
+- **Warum nur am Mac:** Wird ein Dialog geschlossen, während er noch erscheint, ist er sofort weg. Der Test füllte das Formular auf Linux in weniger als 220 ms aus, am Mac dauerte es 224 ms. War das Formular auf Linux länger offen, ging die Taste dort genauso verloren (6 von 6; kürzer offen: 0 von 4). Mit „Bewegung reduzieren“ hat es nichts zu tun: Auf Linux ist das ausgeschaltet.
+- **Behebung:** Der Dialog zählt nicht mehr, sobald er beantwortet ist, und im selben Augenblick geht der Fokus zurück. Er geht nur zurück, wenn er noch im Dialog oder nirgends steht.
+- **Tests:** `apps/desktop/e2e/closing-dialog.test.ts`, drei Tests: Leertaste nach „Create project“, `⌫` (Windows, Linux: `Delete`) nach `Esc` in „Delete …?“, `⌘K` nach „Cancel“ und nicht davor. Alle drei scheitern ohne die Behebung. Dazu sechs in `overlays.test.tsx`, darunter „keeps the keys away as long as another one is open“; fünf davon scheiterten vorher, „asks to be closed only once“ bestand schon.
+- **T8** wartet jetzt, bis der Dialog ganz erschienen ist. Ohne die Behebung scheitert er damit auch auf Linux, mit derselben Meldung wie am Mac.
+- **Der zweite Fehler am Mac** (`inspector.test.ts`, „do not come with their plain keys: Backspace means no object in here (14.4)“, einmal von drei Läufen) passt zu Ursache 2: Kommt der Fokus im falschen Augenblick zurück, bleibt `⌫` auf Linux genauso ohne Wirkung (2 von 2). Dass es am Mac so war, ist wahrscheinlich, nicht bewiesen. Der Test ist unverändert.
+
+**Offene Punkte dazu, nicht behoben:**
+
+1. **`Esc` in den 220 ms nach einem Dialog** fängt der ausblendende Dialog noch ab: Im Graph bleibt die Auswahl bestehen. Danach wirkt es wieder. So war es vorher auch. Wird sofort nach ihm die Palette geöffnet und im selben Augenblick wieder mit `Esc` geschlossen, gilt dasselbe (16 von 20 bei Tasten aus dem Testwerkzeug, 0 von 20 ohne Dialog davor). Das steckt in Radix und lässt sich im Baustein nicht sauber abstellen.
+2. **Sofort geschlossene Dialoge blenden nicht aus.** Radix prüft, ob der Name der laufenden Bewegung den der beendeten enthält, und „disappear“ enthält „appear“. Mit anderen Namen blendet der Dialog aus (234 statt 16 ms), springt dabei aber erst von rund 80 % auf volle Deckkraft. Das wäre eine sichtbare Änderung, deshalb unverändert. Dieselben Namen benutzen Menü, Popover, Palette, Meldung, Tooltip und die Listen der Felder (`menu.css`, `popover.css`, `palette.css`, `notice.css`, `tooltip.css`, `field.css`, `fields.css`); dort habe ich nur die Stelle im Code gesehen, nichts gemessen.
+3. **Mausklicks** hält die Abdunklung weiter ab, bis sie ausgeblendet ist. So war es, und so verhindert sie, dass ein Doppelklick auf „Cancel“ etwas dahinter trifft.
+
+### 5.3 Beobachtet, nicht behoben (kein Halt für die Stufe)
 
 1. **Auswahl, die man nicht sieht.** Im Graph fügt die Leertaste den Kasten der Auswahl hinzu. War vorher in einer Tabelle etwas gewählt, das der Graph nicht zeigt (etwa eine Anforderung), sind danach zwei Objekte gewählt, und „Link to“ und „Delete“ meinen beide. Der Inspector sagt „2 objects selected“. Ein Klick mit der Maus ist nicht betroffen.
 2. **Menü außerhalb des Fensters.** Liegt der gewählte Kasten nicht im sichtbaren Ausschnitt, öffnet „Link to“ sein Menü dort, wo der Kasten liegt (`placeOnScreen` in `graph/graph-actions.tsx`). Mit der Maus ist es dann nicht erreichbar.
@@ -170,3 +191,4 @@ Die Reihenfolge der Startnachricht: (1) Bericht, (2) T6, (3) T8, (4) Fehler im F
 - 00:07 UTC, 23.12.2026: die kleinen Reste (a) bis (f) erledigt, T8 unter sechsfacher Last grün. (5) fertig. Als Nächstes (6), Messungen.
 - 00:31 UTC: Fehler aus AP10 behoben (Beschriftung neben der Linie), mit Test; Prüfliste geschrieben und jeden Schritt außer dem Öffnen der Testversion an der gebauten Anwendung durchgegangen. (7) fertig. Lauf 51204147514 auf `8da0704`: Linux und Windows grün, Mac ohne Rechner. Als Nächstes: Werte der Zeitgrenzen aus dem nächsten Lauf (6), Liste der Abweichungen (8), Bericht (9).
 - 23.12.2026: Lauf 51209776616 auf `9e31310`: Linux und Windows grün, Mac (zweiter Versuch, Auftrag 158188824990) rot an zwei Tests: T8 im Schritt „elements in the graph, with the keys“ und `components.test.ts`, „every component is there, light and dark“. Ursache beider offen. Auf Linux nicht nachzustellen: die Stelle aus T8 160-mal, bis zu zwanzigfach gebremst, dazu mit minimiertem Fenster; `components.test.ts` je 80-mal mit altem und neuem Start, kein Fehlschlag. T8 sagt beim Scheitern jetzt, was im Fenster zu sehen ist. Messwerte aller drei Systeme liegen vor. Als Nächstes: Ursache am Mac mit dem nächsten Lauf, dann `zeitgrenzen.md` und Schluss des Berichts.
+- 04:10 UTC: Ursache am Mac gefunden (Lauf 51232049140 auf `f12b69b`, dritter roter Mac-Lauf an derselben Stelle): der Baustein Dialog, Abschnitt 5.2. Behoben, mit Tests; T8 zeigt den Fehler ohne die Behebung jetzt auch auf Linux. Örtlich sauber: `pnpm check`, `pnpm test`, `app:self-test`, `test:app` (370 Tests). Als Nächstes: der Lauf bei GitHub, dann Schluss des Berichts.

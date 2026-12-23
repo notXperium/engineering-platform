@@ -123,7 +123,7 @@ it(
 
 async function createProject() {
   await window.button('Create project').click();
-  const form = window.page.getByRole('dialog', { name: 'Create project' });
+  const form = await window.dialog('Create project');
   await form.getByRole('textbox', { name: 'Name' }).fill('Tangara');
   const { description } = sample.project;
   await form.getByRole('textbox', { name: 'Description' }).fill(typed(description));

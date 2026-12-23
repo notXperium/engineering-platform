@@ -62,23 +62,19 @@ function noteKeys(): void {
       true,
     );
   }
-  for (const kind of ['pointerdown', 'pointerup', 'focus', 'blur'] as const) {
-    window.addEventListener(
-      kind,
-      ({ target }) => {
-        const isOfWindow = target === window || target === document;
-        if (isOfWindow || kind.startsWith('pointer')) note(`${kind} at ${placeOf(target)}`);
-      },
-      true,
-    );
-  }
+  window.addEventListener(
+    'pointerdown',
+    ({ target }) => {
+      note(`pointerdown at ${placeOf(target)}`);
+    },
+    true,
+  );
   let before = '';
   let graphBefore: Element | null = null;
   new MutationObserver(() => {
     const now = [
       `${String(selected())} selected`,
       `${String(document.querySelectorAll('.g-name__input').length)} names open`,
-      `${String(document.querySelectorAll('.banner').length)} banners`,
     ].join(', ');
     if (now !== before) note(`now ${now}`);
     before = now;
@@ -219,6 +215,18 @@ export class RealWindow {
 
   button(name: string | RegExp, within: Page | Locator = this.page): Locator {
     return within.getByRole('button', { name, exact: true });
+  }
+  /**
+   * A dialog that is all there, as for everybody who reads it first. Closed
+   * while it still appears it would be gone at once, and would not fade.
+   */
+  async dialog(name: string): Promise<Locator> {
+    const dialog = this.page.getByRole('dialog', { name });
+    await dialog.waitFor();
+    await dialog.evaluate((element) =>
+      Promise.all(element.getAnimations().map((animation) => animation.finished)),
+    );
+    return dialog;
   }
   press(keys: string): Promise<void> {
     return this.page.keyboard.press(keys.replace('Main', this.main));
@@ -396,33 +404,22 @@ export class RealWindow {
     try {
       await this.shows(key);
     } catch (cause) {
-      throw new Error(`${String(cause)}\n${await this.#otherWays(key)}`, { cause });
+      throw new Error(`${String(cause)}\n${await this.#onceMore(key)}`, { cause });
     }
   }
-  /** For the message: which other ways would have selected the box. It is a failure all the same. */
-  async #otherWays(key: string): Promise<string> {
+  /** For the message: whether only this one press was lost. It is a failure all the same. */
+  async #onceMore(key: string): Promise<string> {
     const seen = await this.page.evaluate(describeWindow);
+    await this.press('Escape');
+    await this.box(key).focus();
+    await this.press('Space');
     const head = this.inspector.locator('.insp-head .key').getByText(key, { exact: true });
-    const ways: readonly (readonly [string, () => Promise<void>])[] = [
-      ['Space once more', () => this.press('Space')],
-      ['Space held for 100 ms', () => this.page.keyboard.press('Space', { delay: 100 })],
-      ['a click', () => this.box(key).click({ position: { x: 100, y: 14 }, timeout: 2000 })],
-    ];
-    const told: string[] = [];
-    for (const [name, act] of ways) {
-      await this.press('Escape');
-      await this.box(key).focus();
-      const isSelected = await act()
-        .then(() => head.waitFor({ timeout: 2000 }))
-        .then(
-          () => 'selects',
-          () => 'does not select',
-        );
-      told.push(`${name} ${isSelected}`);
-    }
-    return `At that moment: ${seen}\nTried after it: ${told.join('; ')}.`;
+    const isSelected = await head.waitFor({ timeout: 2000 }).then(
+      () => true,
+      () => false,
+    );
+    return `At that moment: ${seen}\nOnce more, the space bar ${isSelected ? 'selects' : 'does not select'} it.`;
   }
-  /** All of it in sight, as the button at the end of the bar does it. */
   async zoomToFit(): Promise<void> {
     await this.button('Zoom to fit').click();
     // Its tooltip would take the next Escape for itself.
