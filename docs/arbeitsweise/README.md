@@ -1,6 +1,6 @@
 # Arbeitsweise: Entwicklung mit einer leitenden Sitzung und Agenten
 
-Stand: 21.12.2026. Vom Nutzer freigegeben am 21.12.2026. Die leitende Sitzung darf diese Datei mit Begründung ändern und meldet es dem Nutzer.
+Stand: 21.12.2026. Vom Nutzer freigegeben am 21.12.2026. Die leitende Sitzung darf diese Datei mit Begründung ändern und meldet es dem Nutzer. Geändert am 24.12.2026 nach der Auswertung von v0.1a: Zahl der Bau-Agenten (Abschnitte 7.1, 14.7, W6, „Kurz für den Nutzer“) und der neue Abschnitt 16 mit den Erfahrungen aus v0.1a. Was unter „Kurz für den Nutzer“ nach Zahlen von v0.1a klingt (zwölf Arbeitspakete, sechs Skizzen, die Schätzung für GitHub), beschreibt v0.1a.
 
 Die leitende Sitzung jeder Stufe liest diese Datei ganz. Bau- und Prüf-Agenten lesen sie nicht; ihre Regeln stehen in `.claude/agents/`.
 
@@ -12,7 +12,7 @@ Woher die Angaben stammen, steht in `docs/recherche/arbeitsweise.md`. Kürzel im
 
 **Was geschieht.** Eine Sitzung leitet die Stufe. Sie schreibt selbst keinen Code. Für jedes der zwölf Arbeitspakete startet sie einen Bau-Agenten. Das Arbeitspaket AP6 hat zwei Teile, die getrennt gebaut und gemessen werden; deshalb haben Tabellen 13 Zeilen. Ist ein Bau-Agent fertig, prüft ein zweiter Agent, der den Code nicht geschrieben hat. Danach prüft die leitende Sitzung selbst nach: Sie lässt die Tests noch einmal laufen und liest Stichproben im Code. Erst dann kommt das Paket zum Rest. Vor jedem Zusammenführen laufen die Tests auch auf Mac und Windows.
 
-Bis zu vier Bau-Agenten arbeiten zugleich, so viele, wie die Reihenfolge der Arbeitspakete erlaubt. Stößt die Arbeit an deine Nutzungsgrenze oder wird der Rechner der Sitzung zu langsam, nimmt die Sitzung von selbst einen Bau-Agenten weg. Beim größten Arbeitspaket, dem Systemgraph, wird als Probe eine Ebene dazwischen eingezogen: Ein Manager-Agent teilt das Paket auf mehrere Bau-Agenten auf, prüft ihre Teile und fügt sie zusammen, so wie ein Abteilungsleiter. Die leitende Sitzung nimmt danach ab wie bei jedem Paket.
+**Seit deiner Entscheidung vom 24.12.2026 (nach der Auswertung von v0.1a):** Es baut ein Bau-Agent zugleich. Einmal in der nächsten Stufe bauen zur Probe zwei zugleich, sobald eine Sperre dafür sorgt, dass immer nur ein voller Testlauf läuft. Einen Manager-Agenten gibt es nicht, solange er keine eigenen Agenten starten kann. In v0.1a galt noch: bis zu vier Bau-Agenten, und beim Systemgraph ein Manager-Agent als Probe; die Probe fand nicht statt, und der Rechner der Sitzung hat schon zwei und drei Bau-Agenten nicht ohne gescheiterte Testläufe getragen.
 
 **Am Ende der Stufe bekommst du eine Auswertung.** Höchstens zwei Seiten: Wie viele Agenten haben deine Nutzungsgrenze und der Rechner getragen, hat der Manager-Agent etwas gebracht, und was die Sitzung für die nächste Stufe empfiehlt. Die Maßstäbe dafür stehen vorher fest (Abschnitt 14). Du entscheidest.
 
@@ -155,7 +155,9 @@ Regeln:
 
 ### Wellen
 
-Bis zu vier Bau-Agenten zugleich, so viele, wie die Abhängigkeiten erlauben: Welle 1 und 2 je einer, Welle 3 und 4 zwei, Welle 5 vier. Dazu Prüf-, Mess- und Skizzen-Agenten nach Bedarf. Wann die Leitung von selbst zurückfährt, und die Begründung: Abschnitt 7.1.
+**Ab v0.1b:** Es baut ein Bau-Agent zugleich; die Pakete laufen nacheinander in der Reihenfolge des Plans der Stufe, dazu einmal die Probe mit zweien (Abschnitt 7.1; `docs/plan/v0.1b.md`, Abschnitt 4). Die Tabelle unten beschreibt die Wellen von v0.1a.
+
+In v0.1a galt: bis zu vier Bau-Agenten zugleich, so viele, wie die Abhängigkeiten erlauben: Welle 1 und 2 je einer, Welle 3 und 4 zwei, Welle 5 vier. Dazu Prüf-, Mess- und Skizzen-Agenten nach Bedarf. Wann die Leitung von selbst zurückfuhr, und die Begründung: Abschnitt 7.1.
 
 | Welle | Bauen | Nebenher | Nutzer |
 | --- | --- | --- | --- |
@@ -260,15 +262,21 @@ In v0.1a läuft genau ein Arbeitspaket so: AP10 Systemgraph, das größte. Die P
 
 ### 7.1 Wie viele Agenten zugleich
 
-**Bis zu vier Bau-Agenten zugleich, so viele, wie die Abhängigkeiten im Plan gerade erlauben.** Entscheidung des Nutzers vom 21.12.2026. Nach dem Plan heißt das: Welle 1 und 2 je einer, Welle 3 und 4 zwei, Welle 5 vier (Abschnitt 5). Bau-Agenten laufen mit Opus 5.5. Dazu kommen Prüf-, Mess- und Skizzen-Agenten nach Bedarf: Ein Paket wartet nie auf Prüfung, weil kein Prüfer frei ist. Die Bau-Agenten eines Manager-Agenten zählen auf die vier (Abschnitt 6, Sonderfall).
+**Ein Bau-Agent zugleich.** Entscheidung des Nutzers vom 24.12.2026 nach der Auswertung von v0.1a (Nr. 90 im Konzept-Dokument; Abschnitt 14.7). Bau-Agenten laufen mit dem Modell aus `.claude/agents/builder.md`. Dazu kommen Prüf-, Mess- und Skizzen-Agenten nach Bedarf: Ein Paket wartet nie auf Prüfung, weil kein Prüfer frei ist.
 
-**Von selbst zurückfahren.** Einen Bau-Agenten weniger, sobald eines davon eintritt:
+**Volle Testläufe laufen auf dem Rechner der Sitzung nie zugleich.** Gemeint sind `pnpm test` und `pnpm test:app`. Das erste Arbeitspaket von v0.1b baut dafür eine Sperre. Bis sie da ist, achtet die Leitung selbst darauf. Ihre eigenen Kontrollen fährt die Leitung nur, wenn kein Agent einen vollen Lauf fährt; in v0.1a scheiterte jede Kontrolle, die sie neben arbeitenden Agenten fuhr.
+
+**Die Probe mit zweien.** Einmal in v0.1b bauen zwei unabhängige Arbeitspakete zugleich, sobald die Sperre und die geeichten Messungen zusammengeführt sind. Die Regeln stehen in `docs/plan/v0.1b.md`, Abschnitt 4. Scheitert dabei ein Testlauf an einer Zeitgrenze, endet die Probe, und für den Rest der Stufe baut einer. Über mehr als einen Bau-Agenten entscheidet danach der Nutzer, mit der Auswertung von v0.1b. Die Leitung fährt nicht von selbst hoch.
+
+**Zeichen, die die Leitung in jeder Besetzung notiert,** mit Uhrzeit, in `messwerte.md`. Während der Probe beendet jedes davon die Probe:
 
 1. Die Nutzungsgrenze wurde in dieser Besetzung erreicht.
-2. Testläufe dauern mit dieser Besetzung mehr als doppelt so lange wie allein, oder sie scheitern an Zeitgrenzen. „Allein“ heißt: derselbe Lauf auf demselben Commit, während kein Bau-Agent arbeitet. Die Leitung misst ihn bei der Eingangskontrolle, sobald ein Lauf auffällig lange dauert, und notiert beide Dauern in `messwerte.md`. Gibt es keinen Zeitpunkt ohne Bau-Agenten, gilt als Vergleich der letzte gemessene Lauf aus einer Welle mit einem Bau-Agenten.
+2. Testläufe dauern mit dieser Besetzung mehr als doppelt so lange wie allein, oder sie scheitern an Zeitgrenzen. „Allein“ heißt: derselbe Lauf auf demselben Commit, während kein Agent arbeitet. Die Leitung misst ihn bei der Eingangskontrolle, sobald ein Lauf auffällig lange dauert, und notiert beide Dauern in `messwerte.md`.
 3. Mehr als zwei Pakete warten zugleich auf Prüfung oder Nachprüfung.
 
-**Wieder hochfahren,** um einen Bau-Agenten, nach einem vollen Durchlauf eines Pakets (vom Start bis zum Zusammenführen) ohne diese Zeichen. Jede Änderung der Besetzung steht mit Grund und Uhrzeit in `docs/STATUS.md`.
+Jede Änderung der Besetzung steht mit Grund und Uhrzeit in `docs/STATUS.md`.
+
+**Bis zum Ende von v0.1a galt:** bis zu vier Bau-Agenten zugleich, mit Zurückfahren um einen bei jedem dieser Zeichen und Hochfahren nach einem vollen Durchlauf ohne Zeichen (Entscheidung des Nutzers vom 21.12.2026, Nr. 63). Was daraus wurde, steht in `docs/plan/v0.1a/auswertung.md`: Vier liefen nie zugleich; mit drei und mit zwei scheiterten Testläufe an Zeitgrenzen; die Leitung hielt die Regel zum Zurück- und Hochfahren nicht immer ein. Eine feste Zahl ist leichter einzuhalten als eine Regel, die mitten in der Arbeit ein Urteil verlangt.
 
 Was über die Grenzen bekannt ist, und warum die Regel so aussieht:
 
@@ -277,7 +285,7 @@ Was über die Grenzen bekannt ist, und warum die Regel so aussieht:
 3. **Prüfen ist der Engpass.** Jedes Paket braucht Eingangskontrolle, Prüfung, Stichprobe der Leitung und einen eigenen Durchgang durch den vollen Lauf; Pakete gehen einzeln durch den vollen Lauf und das Zusammenführen (Abschnitt 6). Mehr Bau-Agenten erzeugen sonst eine Schlange ungeprüfter Arbeit und größere Konflikte. Deshalb Prüf-Agenten nach Bedarf, und Zeichen 3.
 4. **Programmierarbeit lässt sich schlechter aufteilen als Recherche**, weil die Teile voneinander abhängen (R28). Deshalb nur so viele Bau-Agenten, wie die Abhängigkeiten im Plan erlauben, und die Manager-Ebene zuerst als Probe an einem Paket.
 
-Ob vier richtig ist, zeigt die Auswertung am Ende von v0.1a nach vorher festgelegten Maßstäben (Abschnitt 14).
+Ob vier richtig ist, sollte die Auswertung am Ende von v0.1a nach vorher festgelegten Maßstäben zeigen (Abschnitt 14). Sie hat es gezeigt: Der Rechner der Sitzung (gemessen 4 Kerne, 15 GB) war der Engpass, nicht die Nutzungsgrenze. Die Vermutung in Punkt 2 hat sich bestätigt, schon mit zwei und drei Bau-Agenten.
 
 ### 7.2 Was wirklich nebeneinander laufen kann
 
@@ -496,6 +504,8 @@ Empfehlung der Vorbereitung war: zwei Bau-Agenten und ein weiterer.
 
 **Entschieden am 21.12.2026, anders als empfohlen:** bis zu vier Bau-Agenten mit Opus 5.5, so viele, wie die Abhängigkeiten erlauben, dazu Prüf-, Mess- und Skizzen-Agenten nach Bedarf; von selbst zurückfahren nach Abschnitt 7.1. Dazu die Manager-Ebene als Probe bei AP10 (Abschnitt 6, Sonderfall). Nach v0.1a wird mit Zahlen entschieden (Abschnitt 14).
 
+**Entschieden am 24.12.2026, nach der Auswertung von v0.1a:** ein Bau-Agent zugleich, dazu eine Probe mit zweien; kein Manager-Agent, solange ein Manager keine Agenten starten kann (Abschnitte 7.1 und 14.7; Nr. 90 im Konzept-Dokument).
+
 ### W7 Mac-Tests bei GitHub oder auf dem Mac des Nutzers
 
 Eine Cloud-Sitzung kann über die Desktop-App Befehle auf dem Mac des Nutzers ausführen (R6). Das spart die Minuten des Mac bei GitHub und misst auf echter Grafikhardware.
@@ -516,7 +526,7 @@ Seit der Übergabe-Prüfung steht in `CLAUDE.md`: Nach der Abnahme führt die le
 
 | Nr. | Risiko | Woran man es merkt | Was dagegen getan wird |
 | --- | --- | --- | --- |
-| 1 | Nutzungsgrenze wird mitten in der Arbeit erreicht | Agenten enden mit Fehler | Höchstens vier Bau-Agenten, von selbst zurückfahren (Abschnitt 7.1). Hochladen alle 45 Minuten. Fortsetzen über die Kennung. Abschnitt 10 |
+| 1 | Nutzungsgrenze wird mitten in der Arbeit erreicht | Agenten enden mit Fehler | Ein Bau-Agent zugleich (Abschnitt 7.1; in v0.1a: höchstens vier, von selbst zurückfahren). Hochladen alle 45 Minuten. Fortsetzen über die Kennung. Abschnitt 10 |
 | 2 | Nicht Hochgeladenes geht verloren | Zweig bei GitHub älter als der Bericht behauptet | 45-Minuten-Regel im Auftrag. Eingangskontrolle arbeitet nur mit Hochgeladenem |
 | 3 | Zusammenfassung des Gesprächs verliert Regeln oder Stand | Die Leitung fragt nach etwas, das in `docs/STATUS.md` steht | Stand in Dateien. `CLAUDE.md` wird neu geladen. Einblenden des Stands |
 | 4 | Ein Agent berichtet Falsches | Bericht und Nachlauf stimmen nicht überein | Belege im Bericht. Eingangskontrolle. Prüf-Agent prüft Aussagen. Stichprobe der Leitung. In der Architektur-Sitzung fiel eine falsche Angabe und ein unwirksamer Vorschlag nur so auf (E7) |
@@ -579,6 +589,7 @@ Nachdem das letzte Arbeitspaket zusammengeführt ist und bevor der Nutzer die Te
 
 - **Vier Bau-Agenten bleiben,** wenn in den Wellen mit drei oder vier Bau-Agenten die Nutzungsgrenze höchstens einmal erreicht wurde und dabei kein Testlauf an einer Zeitgrenze scheiterte. Sonst gilt die Zahl, bei der beides zuletzt gehalten hat.
 - **Die Manager-Ebene wird für die nächste Stufe ausgeweitet,** wenn AP10 nicht mehr Korrekturrunden brauchte als der Durchschnitt der anderen großen Pakete (AP5, AP6 Teil b, AP9) **und** der Prüf-Agent keinen Befund hatte, der auf die Aufteilung zurückgeht: doppelt Gebautes, Teile, die nicht zusammenpassen, ein Architekturverstoß an einer Nahtstelle. Sonst bleibt es bei einem Bau-Agenten je Paket. In späteren Stufen gilt derselbe Maßstab für jedes Paket mit Manager.
+- **Für v0.1b, festgelegt am 24.12.2026 vor Beginn der Stufe (Entscheidung Nr. 90):** Die Auswertung empfiehlt zwei Bau-Agenten zugleich nur, wenn während der Probe mit zweien kein Testlauf an einer Zeitgrenze scheiterte, weder ein voller Lauf der Leitung noch ein Lauf eines Bau-Agenten, und die Nutzungsgrenze nicht erreicht wurde. Sonst bleibt es bei einem. Fand die Probe nicht statt, sagt die Auswertung das zuerst, und es bleibt bei einem. Dieser Satz gehört hinein: Eine einzelne Probe ist ein Hinweis, kein Beweis. Die beiden Maßstäbe darüber waren die von v0.1a; der zur Manager-Ebene gilt wieder, sobald es ein Paket mit Manager gibt.
 - Verbrauch und Dauer stehen daneben. Ihre Bewertung ist ein Urteil und wird in der Auswertung als Urteil bezeichnet, nicht als Ergebnis eines Maßstabs.
 - Lief AP10 auf dem Ausweichweg (Abschnitt 6, Sonderfall), sagt die Auswertung das zuerst. Der zweite Maßstab gilt dann für die Aufteilung durch die Leitung, oder er entfällt, wenn ein einzelner Bau-Agent gebaut hat.
 
@@ -630,3 +641,38 @@ Stand der Befunde aus der Vorbereitung:
 | B12 | Eine neue Sitzung holt den Hauptzweig. Dessen `docs/STATUS.md` zeigt während einer Stufe den alten Stand | – | Die Startnachricht für eine neue Sitzung mitten in der Stufe nennt den Zweig der Stufe | übernommen am 21.12.2026 (`startnachrichten/PROMPT-neue-sitzung-mitten-in-v0.1a.txt`) |
 | B13 | Ein Agent auf einem anderen Modell als die Sitzung erbt deren Denkstufe nicht. Ohne Festlegung liefen Bau-Agenten auf „mittel“ | R3, R4 | Agenten-Dateien mit Modell und Denkstufe | übernommen am 21.12.2026 (`.claude/agents/`) |
 | B14 | Der Plan sagt für AP7 „Design-Tokens … aus `docs/design.md`“. Die Vorbereitung der Design-Runde legt die benannten Werte voraussichtlich in `docs/design/tokens/` ab und den Stand der Runde in `docs/design/STAND.md` | Vorbereitung der Design-Runde; im Repository in `docs/plan/v0.1a.md` (Abschnitt 1, Zeile „Rahmen“, AP7) und `CLAUDE.md`, Abschnitt 1 | Die Startnachricht hier ist so geschrieben, dass sie mit beiden Ausgängen arbeitet. Die Änderungen am Plan schlägt die Vorbereitung der Design-Runde vor; hier wird nichts Abweichendes vorgeschlagen | übernommen am 21.12.2026, zusammen mit der Vorbereitung der Design-Runde |
+
+## 16. Erfahrungen aus v0.1a
+
+Eingetragen von der leitenden Sitzung am Ende von v0.1a (24.12.2026). Belege: `docs/plan/v0.1a/auswertung.md`, `auswertung-pruefung.md`, `messwerte.md`, die Dateien `apNN-leitung.md` („Für die Auswertung“) und `docs/STATUS.md` von v0.1a. Die leitende Sitzung jeder Stufe ergänzt diesen Abschnitt an ihrem Ende.
+
+### Was sich bewährt hat
+
+| Nr. | Was | Beleg |
+| --- | --- | --- |
+| 1 | Ein Prüf-Agent je Paket, dazu Eingangskontrolle und Stichprobe der Leitung | Rund 40 Befunde „muss“, sechs gegen die Architektur; kein Paket kam ohne Korrektur durch. Ein Bau-Bericht nannte zwei Verstöße gegen die Architektur „keine Abweichung“ |
+| 2 | Der volle Lauf auf Linux, Mac und Windows auf genau dem Stand, der zusammengeführt wird | Zwei Fehler einer Korrekturrunde zeigte nur der Lauf bei GitHub (einer unter Windows, einer am Mac) |
+| 3 | Auftrag und Bericht als Datei; für Korrekturen denselben Agenten fortsetzen | 23 Korrekturrunden ohne neuen Anlauf |
+| 4 | `docs/STATUS.md` als einzige Quelle für den Zustand, eingeblendet nach jeder Zusammenfassung | Fünf Zusammenfassungen, zwei Neustarts des Rechners und ein Wechsel der Sitzung ohne verlorene Arbeit |
+| 5 | Geplanter Wechsel der leitenden Sitzung, sobald das letzte Paket zusammengeführt ist | Die zweite Sitzung übernahm allein aus den Dateien; der Abgleich mit GitHub fand keine Abweichung |
+| 6 | Vertrag zuerst: Protokoll vor Dienst und Oberfläche, mit einem Ersatz-Dienst | Oberfläche und Dienst wurden nebeneinander gebaut und passten zusammen |
+| 7 | Skizze nur, wenn etwas neu ist (Entscheidung Nr. 87) | Kein Paket wartete auf ein Ja zu einer Skizze |
+| 8 | Die Auswertung von einem Agenten ohne Vorwissen nachrechnen lassen, und die berichtigte Fassung noch einmal | Die erste Fassung war an mehreren Stellen zu günstig; die zweite Prüfung fand noch fünf Punkte |
+| 9 | Das öffentliche Repository | 357 Läufe, berechnet 0; zu Privatpreisen 137,43 US-Dollar |
+
+### Was sich nicht bewährt hat, und was stattdessen gilt
+
+| Nr. | Was | Stattdessen |
+| --- | --- | --- |
+| 1 | Mehr als ein Bau-Agent auf dem einen Rechner der Sitzung: Mit drei scheiterten Testläufe mindestens sechsmal in rund 3 bis 4 Stunden, mit zweien mindestens fünfmal in rund 10 Stunden, jedes Mal nur wegen der Last | Ein Bau-Agent zugleich; eine Probe mit zweien hinter einer Sperre (Abschnitt 7.1) |
+| 2 | Eine Regel zum Zurück- und Hochfahren, die mitten in der Arbeit ein Urteil verlangt: Die Leitung hielt sie nicht immer ein | Eine feste Zahl; über mehr entscheidet der Nutzer |
+| 3 | Kontrollen der Leitung neben arbeitenden Agenten | Volle Läufe nie zugleich (Abschnitt 7.1) |
+| 4 | Zeitgrenzen nach einem roten Lauf anheben: eine Grenze wurde an einem Tag dreimal gefasst, drei weitere stiegen nach einem roten Lauf | Eine Zeitgrenze ändert die Leitung erst, nachdem ein Prüf-Agent die neue Grenze gegen die Messwerte gelesen hat; die Begründung steht in `05-teststrategie.md` |
+| 5 | Der Test der ganzen Anwendung entstand erst im letzten Paket: Drei Fehler früherer Pakete fielen erst dort auf, zwei davon nur am Mac | Er wächst mit jedem Paket mit Oberfläche mit und läuft früh am Mac |
+| 6 | Abgebrochene Mac-Aufträge ungeprüft als „ohne Rechner“ zählen: Zwei Versuche waren in ihre Zeitgrenze gelaufen | Bei jedem abgebrochenen Auftrag den Grund bei GitHub nachsehen. Ohne Rechner: nur die gescheiterten Aufträge neu starten, nie einen alten Lauf, wenn der Zweig weitergerückt ist |
+| 7 | Der Zähler der Tokens je Agent zählt nach einer Zusammenfassung beim Agenten oder einem Neustart neu | Den Zählerstand bei jeder Meldung eines Agenten in `messwerte.md` notieren; die Summe als „mindestens“ führen |
+| 8 | `docs/STATUS.md` als Tagebuch: Die Datei wuchs auf rund 265.000 Zeichen und ließ sich nicht mehr in einem Stück lesen | Die Datei nennt nur den Zustand; der Ablauf steht je Paket in `apNN-leitung.md` und in `verlauf.md` (L-54) |
+| 9 | Der Manager-Agent: Ein Manager kann in der Sitzung keine Agenten starten (Probe K7) | Keiner; die Probe K7 zu Beginn jeder Stufe wiederholen (Abschnitt 14.7) |
+| 10 | Die Schätzung „15 bis 30 US-Dollar“ für die Läufe einer Stufe bei GitHub (Abschnitt 7.7): Es waren 137 US-Dollar zu Privatpreisen, vor allem wegen der Mac-Minuten und der vielen Neustarts | Das Repository bleibt öffentlich, bis die Läufe sparsamer sind; vor einem Wechsel auf privat neu rechnen |
+| 11 | Uhrzeiten aus dem Gedächtnis: Die zweite Sitzung trug zuerst Zeiten ein, die der Uhr voraus waren | Jede Uhrzeit mit `date -u` holen |
+| 12 | Ein Knopf als Antwort auf „Wie ist die Prüfung ausgegangen?“: Der Nutzer wählte „Alles wie beschrieben“, bevor er die Testversion geöffnet hatte | Bei der Abnahme zuerst fragen, an welchen Rechnern die Prüfliste durchgegangen wurde, und die Abnahme ausdrücklich und einzeln fragen. Kein Knopf, der wie ein Prüfergebnis aussieht |

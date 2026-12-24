@@ -165,7 +165,7 @@ Wenn du v0.1a abgenommen hast, gibt dir die leitende Sitzung die Startnachricht 
 - [ ] Öffne eine **neue** Sitzung wie in Schritt 2.
 - [ ] Füge `PROMPT-leitende-sitzung-v0.1b.txt` ein.
 
-Für eine noch spätere Stufe ändert sich in der Nachricht nur ein Wort: der Name der Stufe. In `PROMPT-leitende-sitzung-v0.1b.txt` steht **`v0.1b`** an zehn Stellen. Ersetze es an allen zehn durch den Namen der neuen Stufe, zum Beispiel `v0.1c`. Am einfachsten mit „Suchen und Ersetzen“ in einem Textprogramm. Sonst ändert sich nichts.
+Für eine noch spätere Stufe gibt dir die leitende Sitzung am Ende ihrer Stufe wieder den fertigen Text; nimm den. Er unterscheidet sich im Namen der Stufe und in dem Satz, wie viele Bau-Agenten zugleich bauen, denn der folgt deiner Entscheidung nach der Auswertung (seit dem 24.12.2026: einer, dazu eine Probe mit zweien). Musst du den Namen selbst ersetzen: In `PROMPT-leitende-sitzung-v0.1b.txt` steht **`v0.1b`** an elf Stellen. Ersetze es an allen elf durch den Namen der neuen Stufe, zum Beispiel `v0.1c`. Am einfachsten mit „Suchen und Ersetzen“ in einem Textprogramm.
 
 Dasselbe gilt für eine neue Sitzung mitten in einer späteren Stufe: In `PROMPT-neue-sitzung-mitten-in-v0.1a.txt` steht **`v0.1a`** an 14 Stellen. Ersetze es an allen 14 durch den Namen der laufenden Stufe.
 
