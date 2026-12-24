@@ -285,3 +285,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 23.12. 13:32 Die fünf Punkte der Nachprüfung eingearbeitet; Auswertung dem Nutzer vorgelegt (Frage: einer; einer mit einer Probe mit zweien; höchstens zwei)
 - 24.12. 07:40 Nutzer entscheidet zur Auswertung: „Einer mit Probe“ (ein Bau-Agent zugleich, dazu eine Probe mit zweien); eingetragen als Entscheidung Nr. 90 im Konzept-Dokument und in `docs/arbeitsweise/README.md`, 14.7
 - 24.12. 07:44 Testversion 4 und Prüfliste dem Nutzer gegeben; die Abnahme läuft
+- 24.12. 08:10 Nutzer antwortet auf die Prüfliste: Teil P beantwortet (Entscheidung Nr. 91: Spaltenbreite je Spalte, im Baum ziehen, Nachfrage bei „5.000“, Linien bald ändern, Suche in langen Namen ändern, P6 bis P13 passt); die Liste selbst ist er noch nicht durchgegangen („gar nicht“); Abnahme: „Noch nicht“
