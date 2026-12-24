@@ -603,7 +603,12 @@ Erzwingen lässt es sich technisch nicht. Es steht an vier voneinander unabhäng
 
 ### 14.7 Entscheidungen nach der Auswertung
 
-Noch keine. Bis eine hier steht, gilt: bis zu vier Bau-Agenten nach Abschnitt 7.1, Manager-Agent nur bei AP10 von v0.1a, Messen und Auswerten nach diesem Abschnitt in jeder Stufe.
+**Nach v0.1a.** Entscheidung des Nutzers vom 24.12.2026 („Einer mit Probe“; Nr. 90 in der Tabelle „Entscheidungen“ des Konzept-Dokuments). Grundlage: `docs/plan/v0.1a/auswertung.md`, gegengeprüft in `docs/plan/v0.1a/auswertung-pruefung.md`. Sie gilt für v0.1b:
+
+1. **Ein Bau-Agent zugleich.** Das ergibt der Maßstab aus 14.3: Der Rechner der Sitzung hat weder drei noch zwei Bau-Agenten getragen, ohne dass Testläufe an Zeitgrenzen scheiterten; die Nutzungsgrenze wurde nie erreicht. Die Obergrenze „bis zu vier“ aus Abschnitt 7.1 gilt damit nicht mehr.
+2. **Dazu eine Probe mit zweien.** Das erste Arbeitspaket von v0.1b baut eine Sperre, die auf dem Rechner der Sitzung nur einen vollen Testlauf zugleich zulässt, und Messungen der Geschwindigkeit, die sich am Tempo des Rechners eichen. Danach bauen einmal zwei unabhängige Arbeitspakete zugleich. Scheitert dabei ein Testlauf an einer Zeitgrenze, bleibt es für den Rest der Stufe bei einem. Hält es, entscheidet der Nutzer nach der Auswertung von v0.1b neu. Für ihre Dauer weicht die Probe vom Maßstab ab; ihr Ergebnis ist ein einzelner Hinweis, kein Beweis, und steht in der Auswertung von v0.1b.
+3. **Kein Manager-Agent,** solange ein Manager keine Agenten starten kann. Die leitende Sitzung von v0.1b wiederholt die Probe K7 am Anfang. Die Probe mit einem Manager am größten Paket wird nachgeholt, sobald ein Manager Agenten starten kann und zwei Bau-Agenten zugleich wieder erlaubt sind.
+4. Messen und Auswerten nach diesem Abschnitt gilt weiter in jeder Stufe.
 
 ## 15. Befunde am bisherigen Stand
 

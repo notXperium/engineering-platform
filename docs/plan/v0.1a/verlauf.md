@@ -283,3 +283,5 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 23.12. 13:27 Auswertung nach der Gegenprüfung neu gefasst, `messwerte.md` berichtigt; Empfehlung geändert (einer, dazu eine Probe mit zweien)
 - 23.12. 13:31 Nachprüfung der berichtigten Auswertung durch denselben Prüf-Agenten: „stimmt mit Berichtigungen“ (geschätzte Dauer je Besetzung zu grob; zwei Stellen der Empfehlung zu günstig)
 - 23.12. 13:32 Die fünf Punkte der Nachprüfung eingearbeitet; Auswertung dem Nutzer vorgelegt (Frage: einer; einer mit einer Probe mit zweien; höchstens zwei)
+- 24.12. 07:40 Nutzer entscheidet zur Auswertung: „Einer mit Probe“ (ein Bau-Agent zugleich, dazu eine Probe mit zweien); eingetragen als Entscheidung Nr. 90 im Konzept-Dokument und in `docs/arbeitsweise/README.md`, 14.7
+- 24.12. 07:44 Testversion 4 und Prüfliste dem Nutzer gegeben; die Abnahme läuft
