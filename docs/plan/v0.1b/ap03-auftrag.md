@@ -1,0 +1,117 @@
+# Auftrag AP3 Linien weichen Kästen aus
+
+| | |
+| --- | --- |
+| Stufe | v0.1b |
+| Zweig, den du anlegst | `ap/v0.1b/03-linien` |
+| Basis | Zweig `stufe-v0.1b`; den Commit nennt dir die leitende Sitzung in der Startnachricht |
+| Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
+| Dein Bericht | `docs/plan/v0.1b/ap03-bericht.md` in deinem Zweig |
+| Runde | 0 (erster Auftrag) |
+
+## 1. Ziel
+
+Im Systemgraph läuft heute eine Linie auf dem kürzesten rechtwinkligen Weg von Kasten zu Kasten, auch mitten durch einen dritten Kasten hindurch. Der Nutzer hat entschieden, dass Linien den Kästen ausweichen sollen (Entscheidung Nr. 91, P4). Am Ende dieses Pakets läuft keine Linie mehr durch einen Kasten, den sie nicht verbindet, und der Graph ist dabei so schnell wie vorher.
+
+Dieses Paket baut zur Probe zugleich mit AP5b (Entscheidung Nr. 90 des Nutzers). Es berührt keine Datei, die AP5b berührt.
+
+## 2. Zuerst lesen
+
+Pflicht, in dieser Reihenfolge:
+
+1. `CLAUDE.md`
+2. `docs/plan/v0.1b.md`, Abschnitt AP3 und Abschnitt 4 („Die Probe mit zweien“)
+3. `docs/design.md`, Abschnitt 9 ganz, vor allem 9.4 (Linien, mit dem neuen Absatz „Ausweichen“), 9.5 (zusammengefasste Linie), 9.6 (Knotenpunkt), 9.9 (Ebenen), 9.12 (Bewegung und Rückfall); dazu „Änderungen seit der Design-Runde“, die Zeilen vom 22.12. und 28.12.2026 zu 9.4
+4. `docs/architecture/05-teststrategie.md`, Abschnitt 6: die vier Zeilen zum Systemgraph und die drei Hinweise darunter
+5. `docs/spikes/01-graph-editor.md`: was der Versuch über Bildzeiten und Linien gefunden hat
+6. `docs/architecture/01-datenschema.md`, Abschnitt 7.6: die Regeln für die Lage, für Linien an zugeklappten Kästen und für den Knotenpunkt
+7. `docs/plan/v0.1a/status-am-ende.md`, Entscheidung L-39 (Beschriftungen) und in „Was offen bleibt“ die Zeile zum Namen eines Knotenpunkts, der an einen Kasten stößt
+
+Bei Bedarf:
+
+- `docs/plan/v0.1a/ap10-bericht.md` und `ap10-pruefung.md`: wie der Graph gebaut wurde, was die Prüfung an Linien und Beschriftungen fand
+- `docs/plan/v0.1a/ap12-messwerte.md` und `zeitgrenzen.md`: die gemessenen Bildzeiten auf Linux, Mac und Windows
+- `docs/design/muster/03-systemgraph.html`: das freigegebene Muster
+
+## 3. Umfang
+
+Enthalten: der Inhalt von AP3 im Plan, mit diesen Festlegungen der leitenden Sitzung:
+
+1. **Die Regel** steht in `docs/design.md`, 9.4, „Ausweichen“. Kurz: Eine Linie läuft nicht durch einen Kasten, den sie nicht verbindet, und nicht an dessen Rand entlang; sie führt rechtwinklig um ihn herum, mit mindestens `graph.edge.clearance` (8 px) Abstand. Von den freien Wegen gilt der mit den wenigsten Ecken, bei gleich vielen der kürzeste. Ein Subsystem, in dem eines ihrer Enden liegt, darf sie durchqueren; ein fremdes Subsystem ist ein Kasten wie jeder andere. Linien dürfen einander kreuzen. Gibt es keinen freien Weg, läuft sie wie bisher.
+2. **Was ein Kasten ist:** jeder Kasten eines Elements, jedes zugeklappte und jedes fremde aufgeklappte Subsystem, jeder Knoten einer Ebene („Functions“, „Requirements“), der Knotenpunkt einer Schnittstelle mit seinem Namen. Der Name eines Knotenpunkts stößt heute manchmal an einen Kasten; das behebst du mit, wenn es sich aus der Führung ergibt, sonst nennst du es im Bericht.
+3. **Was bleibt, wie es ist:** Eine Linie setzt in der Mitte einer Seite an (9.4); mehrere Linien zwischen denselben zwei Kästen laufen nebeneinander und nie aufeinander; die zusammengefasste Linie (9.5); Linien an zugeklappten Subsystemen (`01-datenschema.md`, 7.6); die Beschriftung liegt auf ihrer Linie, ist nie breiter als die freie Strecke und liegt nie unter einem Kasten (L-39). An welcher Seite eine Linie ansetzt, darfst du ändern, wenn sie sonst nicht frei wegkommt; begründe die Regel dafür im Bericht.
+4. **Beim Ziehen** folgen die Linien dem gezogenen Kasten, in jedem Bild. Auch Linien, die den gezogenen Kasten nicht verbinden, weichen ihm aus. Hält das die Zeitgrenze nicht, hältst du an und meldest es mit Messwerten und Möglichkeiten (Abschnitt 9); du lockerst keine Grenze und lässt keine Regel still weg.
+5. **Die automatische Anordnung** („Arrange“) bleibt, wie sie ist; sie ordnet Kästen, nicht Linien. Nach ihr gilt dieselbe Führung.
+6. **Der benannte Wert** `graph.edge.clearance` (8 px) kommt in `docs/design/tokens/base.tokens.json`, mit deutscher Beschreibung wie die Nachbarn; daraus erzeugst du neu: `docs/design/tokens/tokens.css`, die Blöcke in `docs/design.md` (`node docs/design/tokens/build-doc.mjs`), `packages/ui/src/tokens/tokens.css` und `values.ts` (Skript `design` in `apps/desktop`).
+7. **Das Verfahren** wählst du. Es ist eine reine Funktion ohne React und ohne Bibliothek: Kästen und Enden hinein, Wege heraus, bei gleicher Eingabe dasselbe Ergebnis. Es sitzt hinter der Stelle, an der heute `routes.ts` die Wege bildet, damit es sich austauschen lässt. Was sich beim Ziehen nicht ändert, wird nicht neu gerechnet.
+
+Nicht enthalten, auch wenn es naheliegt:
+
+- Linien auseinanderziehen, die sich kreuzen oder ein Stück gemeinsam laufen, über das hinaus, was heute gilt.
+- Linien von Hand führen (Knickpunkte ziehen). Das Datenformat bekommt nichts Neues; gespeichert wird weiter nur die Lage der Kästen.
+- Die Ebene „Files“ (AP8) und alles zu Dateien.
+- `packages/core`, `packages/host`, `packages/store`, `packages/protocol`, `tools/`, `.github/`.
+
+## 4. Dateien
+
+| Du darfst anlegen und ändern | Du darfst nur lesen | Gemeinsame Dateien |
+| --- | --- | --- |
+| `packages/ui/src/graph/**` | alles andere | `docs/design/tokens/base.tokens.json`: nur der eine neue Wert |
+| `packages/modules/architecture/src/ui/**`, soweit der Graph es verlangt | | `docs/design/tokens/tokens.css`, `packages/ui/src/tokens/tokens.css`, `packages/ui/src/tokens/values.ts`: nur neu erzeugt, nie von Hand |
+| `apps/desktop/e2e/graph*.test.ts`, `arranged-label.test.ts`, `graph-bench.ts` und neue Dateien dort für die Geometrie und die Bilder | | `docs/design.md`: nur die erzeugten Blöcke, über `build-doc.mjs` |
+| `docs/plan/v0.1b/ap03-bericht.md`, `docs/plan/v0.1b/ap03-messwerte.md` (Rohdaten), Bilder unter `docs/plan/v0.1b/bilder/` | | |
+
+AP5b baut zur selben Zeit in `packages/store/`, `packages/core/src/ports/` und `packages/testing/`. Du fasst dort nichts an. `pnpm-lock.yaml` ändert sich in diesem Paket nicht.
+
+## 5. Was schon da ist
+
+| Wo | Was es bietet | Aus |
+| --- | --- | --- |
+| `packages/ui/src/graph/routes.ts` | Der Weg jeder Linie: von der Mitte einer Seite zur Mitte einer anderen, rechtwinklig; mehrere Linien zwischen denselben Kästen auf eigenen Bahnen; ein Weg wird wiederverwendet, solange sich seine zwei Kästen nicht bewegt haben | AP10 von v0.1a |
+| `packages/ui/src/graph/step-path.ts` | Die eine Stelle, an der die Ableitung des Graphen React Flow benutzt (der rechtwinklige Weg) | AP10 |
+| `packages/ui/src/graph/labels.ts` | Wo die Beschriftung einer Linie steht: mittig, nie breiter als die freie Strecke, nie unter einem Kasten | AP10, Nachprüfung |
+| `packages/ui/src/graph/structure.ts`, `placement.ts`, `geometry.ts` | Was der Graph zeigt (Kästen, Linien, Ebenen), wo jeder Kasten auf der Zeichenfläche liegt, Punkte und Rechtecke | AP10 |
+| `packages/ui/src/graph/line-views.tsx`, `merged-links.tsx` | Die Linien und was auf ihnen steht; die zusammengefasste Linie | AP10 |
+| `packages/ui/src/graph/routes.test.ts`, `labels.test.ts`, `placement.test.ts` | Die Tests dazu | AP10 |
+| `apps/desktop/e2e/graph-speed.test.ts`, `graph-bench.ts` | Die Bildzeiten im echten Fenster: 500 sichtbare Kästen, 141 Kästen im großen Projekt, erste Darstellung; seit AP1 mit der Eichung am Tempo des Rechners | AP10, AP12, AP1 von v0.1b |
+| `apps/desktop/e2e/graph-look.test.ts`, `arranged-label.test.ts` | Bilder des Graphen und die Lage der Beschriftungen an der gebauten Anwendung | AP10, AP12 |
+| `docs/handmodell/projekt/` | Das Beispielprojekt mit 22 Elementen und 13 Schnittstellen, fünf davon mit mehr als zwei Enden; dicht genug, dass heute Linien durch Kästen laufen | Stufe 0 |
+
+Seit AP1 dieser Stufe laufen `pnpm test` und `pnpm test:app` über eine Sperre: Auf dem Rechner läuft nur ein voller Lauf zugleich. Während dieses Pakets baut AP5b daneben; dein voller Lauf wartet, wenn seiner läuft. Nenne im Bericht je vollem Lauf: Beginn, Wartezeit an der Sperre, Dauer.
+
+## 6. Abnahmepunkte
+
+Maßgeblich ist der Wortlaut in `docs/plan/v0.1b.md`, AP3, Punkte 1 bis 4. Dazu gilt für jedes Arbeitspaket: `pnpm check` und `pnpm test` sind sauber, und jede Fehlerbehebung beginnt mit einem Test, der den Fehler zeigt.
+
+Hinweise der leitenden Sitzung zu einzelnen Punkten:
+
+- **Zuerst der Test, der den Fehler zeigt:** Ein Test an der Geometrie lädt das volle Beispielprojekt in der Lage, in der es im Repository liegt, und zählt die Linien, die einen Kasten kreuzen, den sie nicht verbinden. Er scheitert vor deiner Änderung; nenne die Zahl im Bericht.
+- **Punkt 1 (Geometrie):** Derselbe Test zeigt danach null, und zwar für das Beispielprojekt aufgeklappt, mit zugeklappten Subsystemen, mit beiden Ebenen eingeschaltet und nach „Arrange“. Dazu ein Eigenschaftstest mit festem Startwert: Für zufällig gelegte Kästen, die einander nicht überdecken, kreuzt kein Weg einen fremden Kasten, hält den Abstand ein, und es gibt keinen freien Weg mit weniger Ecken. Überdecken sich Kästen, gilt der alte Weg, und nichts stürzt ab.
+- **Punkt 2 (Zeitgrenzen):** `graph-speed` besteht auf dem Rechner der Sitzung, und der Bericht zeigt mit Rohdaten in `ap03-messwerte.md` die Bildzeiten vorher und nachher für: Verschieben, Zoomen, Ziehen eines Kastens und eines Subsystems bei 500 sichtbaren Kästen; die 141 Kästen im großen Projekt; die erste Darstellung. Auf Mac und Windows misst der Lauf bei GitHub mit dem Etikett `voll`, den die leitende Sitzung anstößt. Miss zusätzlich die reine Funktion allein: 500 Kästen mit ihren Linien, einmal ganz und einmal nach dem Verschieben eines Kastens.
+- **Punkt 3 (Beschriftungen):** Die Tests zu L-39 bestehen unverändert; `arranged-label.test.ts` besteht.
+- **Punkt 4 (Bild für den Nutzer):** Zwei Bilder des vollen Beispielprojekts bei 1440 × 900 in doppelter Auflösung, hell: einmal vom Stand vor deiner Änderung (von der Basis gebaut), einmal danach, derselbe Ausschnitt. Lege sie unter `docs/plan/v0.1b/bilder/ap03-vorher.png` und `ap03-nachher.png` ab und sieh sie dir selbst an: Folgt man jeder Linie mit dem Auge von Ende zu Ende?
+- **Beim Ziehen:** Ein Test an der gebauten Anwendung zieht einen Kasten quer über den Graph und prüft in mehreren Zwischenlagen, dass keine Linie einen fremden Kasten kreuzt.
+- **Am Ende** fährst du `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test` und `pnpm test:app` einmal ganz und nennst die Dauern im Bericht.
+
+## 7. Festlegungen seit dem Plan
+
+- Die Regel und der neue benannte Wert stehen in `docs/design.md`, 9.4 (Zeile vom 28.12.2026). Trägt der Wert von 8 px am Bildschirm nicht, änderst du ihn nicht still: Du meldest es mit einem Bild und einem Vorschlag.
+- Die Zeitgrenzen des Graphen gelten unverändert (`05-teststrategie.md`, Abschnitt 6). Keine wird angehoben.
+- Kein neues Paket. Eine Bibliothek für die Führung von Linien ist nicht erlaubt, auch nicht ELK im Arbeiter dafür: Die Führung muss in jedem Bild beim Ziehen mitlaufen.
+
+## 8. Erlaubte neue Abhängigkeiten
+
+Keine.
+
+## 9. Wann du anhältst und meldest
+
+- Die Architektur oder das Design passt nicht zu dem, was du bauen sollst.
+- Du brauchst eine Datei außerhalb von Abschnitt 4 oder irgendeine neue Abhängigkeit.
+- Ein Abnahmepunkt ist so nicht erfüllbar.
+- Die Zeitgrenze beim Ziehen hält nicht. Dann meldest du mit Messwerten, was geht: zum Beispiel die Führung beim Ziehen nur für die Linien des gezogenen Kastens in jedem Bild und für die übrigen beim Loslassen. Die leitende Sitzung entscheidet oder fragt den Nutzer; du baust nicht von selbst die schwächere Fassung.
+- Das Ergebnis sieht im Beispielprojekt schlechter aus als vorher (mehr Ecken, Linien schwerer zu verfolgen). Dann meldest du es mit beiden Bildern.
+- Ein voller Testlauf scheitert an einer Zeitgrenze, während AP5b daneben baut. Dann meldest du es sofort mit Uhrzeit (`date -u`) und der Ausgabe; das ist ein Zeichen für die Probe mit zweien.
+
+## 10. Fertig
+
+Wie in deiner Agenten-Datei beschrieben. Deine Abschlussmeldung: höchstens 15 Zeilen.
