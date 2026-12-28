@@ -11,3 +11,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC, jede mit
 - 28.12. 18:29 Auftrag für AP1 und Auftrag für die Skizzen 1 bis 3 geschrieben; Skizzen-Agent gestartet
 - 28.12. 18:40 Skizzen 1 bis 3 geliefert (`98d3703`), von der Leitung angesehen, eine Korrekturrunde an 2 und 3 (`a30cdfb`, L-60), in den Zweig der Stufe übernommen. K4 am Pull Request Nr. 20 ohne Ergebnis (Lauf grün, kein Ereignis); wird an AP1 wiederholt
 - 28.12. 18:58 Architektur für Dateien genau gefasst (`docs/architecture/` 01 bis 07 und README, L-61 bis L-67), Plan um Abschnitt 0 ergänzt, Beispielprojekt beschrieben; `pnpm check` sauber. Als Nächstes: Prüf-Agent liest die Architektur
+- 28.12. 19:04 Prüf-Agent für die Architektur gestartet (`aaa6ad88580cb16d9`). Die Regeln zu Nr. 91 in `docs/design.md` und im Konzept-Dokument (Revision 482) eingetragen

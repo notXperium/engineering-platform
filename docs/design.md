@@ -26,7 +26,7 @@ Regeln für den Umgang:
 
 ## Änderungen seit der Design-Runde
 
-Kein benannter Wert ist geändert. Die Zeilen ändern, womit gebaut wird, stellen Regeln klar, ergänzen einen Dialog, den der Nutzer freigegeben hat, und füllen Kleinigkeiten, die das Design offen ließ (Entscheidung Nr. 87: Solche entscheidet die leitende Sitzung und meldet sie):
+Kein benannter Wert ist geändert. Mit v0.1b kommen benannte Werte dazu (Zeilen vom 28.12.2026: Breite einer Spalte je Datentyp, Abstand einer Linie zu einem Kasten). Die Zeilen ändern, womit gebaut wird, stellen Regeln klar, ergänzen einen Dialog, den der Nutzer freigegeben hat, und füllen Kleinigkeiten, die das Design offen ließ (Entscheidung Nr. 87: Solche entscheidet die leitende Sitzung und meldet sie):
 
 | Datum | Stelle | Änderung | Grund |
 | --- | --- | --- | --- |
@@ -41,6 +41,10 @@ Kein benannter Wert ist geändert. Die Zeilen ändern, womit gebaut wird, stelle
 | 22.12.2026 | 11.4, 17.1 (Regel 10) und 8.3 | Genauer gefasst, weil zwei Regeln einander im Weg standen: Die Anzeige schreibt Tausender mit Komma („5,000“), bei der Eingabe gilt das Komma als Dezimalzeichen; wer „5,000“ tippte, bekam still 5. Jetzt gilt: Eine Eingabe, die genau wie ein angezeigter Tausenderwert aussieht (ein bis drei Ziffern, dann ein- oder mehrmals Komma und genau drei Ziffern, ohne Punkt), wird abgelehnt, mit einem Satz am Feld, der sagt, was man stattdessen tippt. In einem Feld für ganze Zahlen wird jedes Dezimalzeichen abgelehnt. „1,5“, „0,25“, „5,00“ bleiben Dezimalzahlen. Ebenso bei Einheiten: Die Einheit gilt in genauer Schreibweise („5 MW“ wird nie 5 mW); ganz klein Getipptes wird nur angenommen, wenn genau eine Einheit des Felds passt | 8.3 verlangt: nie ein Wert, der stillschweigend verändert wird. Befunde 3 und 4 der Prüfung von AP9 (L-37) |
 | 22.12.2026 | 9.4 | Genauer gefasst: Die Beschriftung einer Linie ist höchstens 140 breit und nie breiter als die freie Strecke, auf der sie liegt; sie liegt nie unter einem Kasten. Reicht der Platz nicht, entfällt sie an der Linie und steht in deren Tooltip | Im dichten Beispielprojekt lagen Kästen über Beschriftungen, der Anfang des Texts fehlte (Befund 6 der Prüfung von AP10; L-39) |
 | 22.12.2026 | 9.x, 14.4 und 11.4 | Ergänzt, weil kein Weg per Tastatur genannt war: Ein Element löst man per Tastatur aus der Einordnung mit dem Eintrag „None“ unter „Link to“, „Part of“ (so heißt der leere Eintrag einer Auswahl). Mit der Maus zieht man es auf die freie Fläche | Abschnitt 14 verlangt für jede Geste einen Weg per Tastatur (Prüfung von AP10, G11; L-39) |
+| 28.12.2026 | 10.1, 10.7 | Eine Spalte ohne gespeicherte Breite öffnet mit einer Breite je Datentyp statt überall mit `size.table.column-width`; der Titel bekommt 240. Elf neue benannte Werte (`size.table.column.*`), Tabelle in 10.1. Sie stehen ab AP2 von v0.1b in den Token-Dateien | Entscheidung Nr. 91 (P1): passende Breite je Spalte, der Name bekommt mehr Platz. Die Werte folgen dem freigegebenen Muster der Tabelle (84, 180, 110, 256, 52, 84, 150) und sind so gewählt, dass „Elements“ bei 1440 × 900 ohne Querrollen passt |
+| 28.12.2026 | 11.4, 17.1 (Regel 10) | Eine Eingabe, die wie eine deutsche Tausenderzahl aussieht („5.000“, „1.250.000“), wird abgelehnt, mit einem Satz am Feld. Sie ergänzt die Regel vom 22.12.2026 für „5,000“ | Entscheidung Nr. 91 (P3): „5.000“ wurde still zu 5 |
+| 28.12.2026 | 9.4 | Neuer Absatz „Ausweichen“: Eine Linie läuft nicht durch einen Kasten, den sie nicht verbindet. Ein neuer benannter Wert, `graph.edge.clearance` (8 px); er steht ab AP3 von v0.1b in den Token-Dateien | Entscheidung Nr. 91 (P4) |
+| 28.12.2026 | 8.19 | Ein Treffer mit langem Titel zeigt den Teil mit der Fundstelle | Entscheidung Nr. 91 (P5) |
 
 ## 1. Leitlinie
 
@@ -984,7 +988,7 @@ Ein Kürzel in `text.small`, zurückgenommen, in einem Rahmen (`color.border.def
 
 ### 8.19 Suche
 
-Die Suche ist die Befehlspalette, sobald getippt wird. Treffer stehen in Gruppen je Typ in der Reihenfolge Elements, Functions, Interfaces, Requirements, Notes, darüber passende Befehle unter „Commands“. Ein Treffer ist ein Objekt-Verweis; rechts steht zurückgenommen, wo es liegt (das übergeordnete Element) oder sein Zustand, bei Notizen das Datum. Der gefundene Teil ist hervorgehoben: Gewicht 600 auf `color.accent.soft` (`.match`). Gesucht wird in Kennung, Titel, Beschreibung und Notiztext; Objekte ausgeblendeter Module fehlen. Je Gruppe höchstens fünf Treffer; weiteres Tippen grenzt ein. `↵` führt „Open“ aus, `⌘↵` „Show in graph“; die Fußzeile nennt beides. Kein Treffer: „No results for “…”. The search covers keys, titles, descriptions and notes.“ Die Suche **in einer Ansicht** (Lupe in der Kopfzeile, `⌘F`; Tooltip „Find in graph“ oder „Find in this table“): Ein Klick macht aus der Lupe ein Eingabefeld von 200 Breite in der Kopfzeile, mit Lupe links und einem Kreuz rechts, das die Suche beendet; `Esc` beendet sie ebenfalls. Im Graph markiert sie (Abschnitt 9.11): rechts im Feld steht zurückgenommen „2 of 5“, `↵` geht zum nächsten, `⇧↵` zum vorigen Treffer. In der Tabelle filtert sie beim Tippen: Es bleiben die Zeilen, deren Kennung oder Titel den Text enthält, der gefundene Teil ist hervorgehoben wie oben; sie ist keine Bedingung der Ansicht und wird nicht gespeichert. Muster: `muster/06-meldungen.html#suche`.
+Die Suche ist die Befehlspalette, sobald getippt wird. Treffer stehen in Gruppen je Typ in der Reihenfolge Elements, Functions, Interfaces, Requirements, Notes, darüber passende Befehle unter „Commands“. Ein Treffer ist ein Objekt-Verweis; rechts steht zurückgenommen, wo es liegt (das übergeordnete Element) oder sein Zustand, bei Notizen das Datum. Der gefundene Teil ist hervorgehoben: Gewicht 600 auf `color.accent.soft` (`.match`). Passt ein Titel nicht in die Zeile und läge die Fundstelle im abgeschnittenen Teil, zeigt der Treffer den Teil mit der Fundstelle: Der Text beginnt mit „…“ kurz vor ihr, an einer Wortgrenze, höchstens zwölf Zeichen davor (seit v0.1b, Entscheidung Nr. 91). Die Kennung bleibt immer sichtbar. Gesucht wird in Kennung, Titel, Beschreibung und Notiztext; Objekte ausgeblendeter Module fehlen. Je Gruppe höchstens fünf Treffer; weiteres Tippen grenzt ein. `↵` führt „Open“ aus, `⌘↵` „Show in graph“; die Fußzeile nennt beides. Kein Treffer: „No results for “…”. The search covers keys, titles, descriptions and notes.“ Die Suche **in einer Ansicht** (Lupe in der Kopfzeile, `⌘F`; Tooltip „Find in graph“ oder „Find in this table“): Ein Klick macht aus der Lupe ein Eingabefeld von 200 Breite in der Kopfzeile, mit Lupe links und einem Kreuz rechts, das die Suche beendet; `Esc` beendet sie ebenfalls. Im Graph markiert sie (Abschnitt 9.11): rechts im Feld steht zurückgenommen „2 of 5“, `↵` geht zum nächsten, `⇧↵` zum vorigen Treffer. In der Tabelle filtert sie beim Tippen: Es bleiben die Zeilen, deren Kennung oder Titel den Text enthält, der gefundene Teil ist hervorgehoben wie oben; sie ist keine Bedingung der Ansicht und wird nicht gespeichert. Muster: `muster/06-meldungen.html#suche`.
 
 ### 8.20 Warten (waiting, progress)
 
@@ -1117,6 +1121,7 @@ Alle Linien haben eine Farbe (`color.graph.edge`), laufen rechtwinklig mit schar
 - **Beschriftung:** Auf einer Schnittstelle steht mittig ihre Kurzangabe (`spec`), sonst ihr Titel, in `text.small`, zurückgenommen, auf einem Stück in der Farbe der Zeichenfläche, höchstens `graph.edge.label-max-width` breit, dann gekürzt. Der Name einer anderen Beziehung erscheint nur unter dem Zeiger und bei Auswahl.
 - **Zustände:** unter dem Zeiger Farbe `color.text.default`; ausgewählt Farbe `color.accent.default` und Stärke `graph.edge.width-selected` (die dicke und die zusammengefasste Linie behalten ihre Stärke), Beschriftung in `color.text.link`. Die Klickfläche einer Linie ist breiter als die Linie (mindestens 12).
 - **Unvollständige Schnittstelle** (weniger als zwei Enden): Die Linie endet nach kurzem Stück in einem hohlen Ring (`graph.junction.size`, Rahmen `color.tone.attention.fg`).
+- **Ausweichen** (seit v0.1b, Entscheidung Nr. 91): Eine Linie läuft nicht durch einen Kasten, den sie nicht verbindet, und nicht an dessen Rand entlang. Sie führt rechtwinklig um ihn herum, mit mindestens `graph.edge.clearance` (8 px) Abstand zum Rand. Von den freien Wegen gilt der mit den wenigsten Ecken, bei gleich vielen der kürzeste. Ein Subsystem, in dem eines ihrer Enden liegt, darf sie durchqueren; ein fremdes Subsystem ist ein Kasten wie jeder andere. Linien dürfen einander kreuzen. Das gilt auch für frei gelegte Kästen und während des Ziehens: Die Linien folgen dem gezogenen Kasten. Gibt es keinen freien Weg, etwa weil Kästen einander überdecken, läuft die Linie auf dem direkten rechtwinkligen Weg wie bisher. Die Beschriftung liegt weiter auf ihrer Linie und nie unter einem Kasten.
 - **Muster:** `#linien`; Vorlage `.g-edge`, `.g-edge-label`, `.g-open-end`.
 
 ### 9.5 Zusammengefasste Linie
@@ -1165,12 +1170,31 @@ Jede Liste der Anwendung ist diese Tabelle: Elemente, Funktionen, Schnittstellen
 - **Kopf:** `size.table.header-height`, Fläche `color.surface.header`, Schrift `text.table-header`, zurückgenommen, unten eine Linie in `color.border.default`. Er bleibt beim Rollen stehen.
 - **Zeile:** feste Höhe `size.table.row-height`; unten eine Linie in `color.border.subtle`. Es gibt nur waagrechte Linien, keine senkrechten.
 - **Zelle:** Innenrand links und rechts `space.4`; Inhalt einzeilig, gekürzt; Abstand zwischen Teilen `space.3`.
-- **Spalte:** ohne gespeicherte Breite `size.table.column-width`, mindestens `size.table.column-min-width`. Die erste Spalte ist bei Objekten die Kennung, die zweite der Titel.
+- **Spalte:** mindestens `size.table.column-min-width`; ohne gespeicherte Breite die Breite ihres Datentyps (Tabelle am Ende dieses Abschnitts). Die erste Spalte ist bei Objekten die Kennung, die zweite der Titel.
 - **Spalten der Vorgabe** („All …“), in dieser Reihenfolge; sortiert ist nach der Kennung aufsteigend, bei Notizen nach dem Datum absteigend: Elements: Key, Title, Label, Disciplines, Qty, Mass, Manufacturer. Functions: Key, Title, Description. Interfaces: Key, Title, Kind, Spec. Requirements: Key, Title, Status, Kind, Priority, Verification. Notes: Date, Title. Eine Spalte kann nur ein Feld zeigen (`docs/architecture/01-datenschema.md`, Abschnitt 7.6, „Feldpfade“). Die Spalte „Interfaces“ im Muster zeigt eine Beziehung; dafür fehlt der Architektur noch ein Feldpfad. Sie gehört deshalb nicht zur Vorgabe und kommt, wenn die leitende Sitzung den Feldpfad ergänzt; ihre Zelle sieht dann aus wie „Verweis auf Objekte“ in Abschnitt 10.7.
 - **Ausgeblendete Objekte:** Verweist eine Zelle auf Objekte ausgeblendeter Module, stehen sie nicht einzeln da, sondern am Ende der Zelle als „2 hidden“ mit dem Symbol `view`, zurückgenommen.
 - **Kein Kontrollkästchen je Zeile.** Ausgewählt wird durch Klick, `⇧` plus Klick (Bereich) und `⌘` plus Klick (einzeln dazu).
 - **Fläche:** `color.surface.content`. Keine Streifen.
 - **Muster:** `#tabelle`; Vorlage `.table`.
+
+**Breite einer Spalte ohne gespeicherte Breite** (seit v0.1b, Entscheidung Nr. 91):
+
+| Spalte | Benannter Wert | Breite |
+| --- | --- | --- |
+| Kennung | `size.table.column.key` | 84 px |
+| Titel | `size.table.column.title` | 240 px |
+| Text, eine Zeile | `size.table.column.text` | 128 px |
+| Markdown-Text | `size.table.column.long-text` | 240 px |
+| Ganzzahl; Ja oder Nein | `size.table.column.narrow` | 56 px |
+| Zahl; Größe mit Einheit; Größe einer Datei | `size.table.column.number` | 84 px |
+| Auswahl; Bearbeitungsstand und jeder Zustand; Phase | `size.table.column.choice` | 120 px |
+| Mehrfachauswahl | `size.table.column.multi` | 176 px |
+| Datum | `size.table.column.date` | 96 px |
+| Zeitpunkt | `size.table.column.datetime` | 136 px |
+| Verweis auf Objekte | `size.table.column.reference` | 176 px |
+| alles andere | `size.table.column-width` | 160 px |
+
+Eine Breite, die der Nutzer zieht, gilt wie bisher für die Ansicht und wird mit ihr gespeichert. Der Doppelklick am Rand des Kopfs passt die Breite weiter dem Inhalt an (Abschnitt 10.3).
 
 ### 10.2 Zustände von Zeile und Zelle
 
@@ -1277,7 +1301,7 @@ Ein Wert wird übernommen, wenn das Feld den Fokus verliert oder mit `↵`; `Esc
 | --- | --- | --- |
 | Text, eine Zeile | Eingabefeld | |
 | Markdown-Text | Texteditor über die ganze Breite, mindestens `size.editor.min-height`; gelesen als Markdown (Abschnitt 4.3) | übernehmen mit `⌘↵` oder beim Verlassen |
-| Ganzzahl, Zahl | Eingabefeld, rechtsbündig | Komma und Punkt gelten beide als Dezimalzeichen; angezeigt wird der Punkt |
+| Ganzzahl, Zahl | Eingabefeld, rechtsbündig | Komma und Punkt gelten beide als Dezimalzeichen; angezeigt wird der Punkt. Sieht die Eingabe wie eine Tausenderzahl aus („5,000“, „5.000“), wird sie abgelehnt, mit einem Satz am Feld (Abschnitt 17.1, Regel 10) |
 | Größe mit Einheit | Eingabefeld für die Zahl mit der Einheit als Auswahl am rechten Rand; darunter der Schalter „Total value“ | gelesen: Zahl, Einheit und bei einem Gesamtwert das Etikett „Total“ |
 | Auswahl | Auswahl | der leere Eintrag heißt „None“ |
 | Bearbeitungsstand | Auswahl, Einträge als Statusanzeige | |
@@ -1627,7 +1651,7 @@ Die Oberfläche ist englisch. Jeder Text steht in `packages/texts`; welchen Schl
 7. **Meldungen:** zuerst, was geschehen ist, dann, was der Nutzer tun kann. Ein oder zwei Sätze. Das betroffene Objekt wird genannt. Keine Schuld, keine Fehlernummer; Einzelheiten stehen in der Diagnosedatei.
 8. **Schaltflächen** nennen die Aktion mit Verb und Gegenstand („Delete element“, „Create project“, „Restore backup“). Nie „OK“, „Yes“, „No“. Abbrechen heißt immer „Cancel“; nur schließen heißt „Close“; ein Hinweisband schließen heißt „Dismiss“.
 9. **Ein Wort je Sache.** Es gelten die Tabellen unten; Synonyme gibt es nicht. Besonders: „Delete“ für alles, was danach im Projekt nicht mehr da ist (Objekt, Verknüpfung, Ansicht). „Remove“ für etwas, das nur aus einer Liste genommen wird und bestehen bleibt (ein Projekt aus der Liste, ein Filter, ein Wert aus einer Mehrfachauswahl). „Create“ und „New“: Der Eintrag zum Anlegen heißt „New element“, die ausführende Schaltfläche im Dialog „Create project“. „Add“ für etwas, das zu einem Objekt hinzukommt (eine Verknüpfung, eine Notiz, ein Filter).
-10. **Zahlen:** immer Ziffern („3 elements“). Einzahl und Mehrzahl stimmen („1 element“, „2 elements“); die Textsammlung hat beide Formen. Dezimalzeichen ist der Punkt („57.4“), Tausender mit Komma („5,000“). Bei der Eingabe gelten Komma und Punkt beide als Dezimalzeichen. Zahlen, die der Nutzer in einen Text geschrieben hat, bleiben, wie sie sind.
+10. **Zahlen:** immer Ziffern („3 elements“). Einzahl und Mehrzahl stimmen („1 element“, „2 elements“); die Textsammlung hat beide Formen. Dezimalzeichen ist der Punkt („57.4“), Tausender mit Komma („5,000“). Bei der Eingabe gelten Komma und Punkt beide als Dezimalzeichen. Eine Eingabe, die wie eine Tausenderzahl aussieht, ist nicht eindeutig und wird abgelehnt: ein bis drei Ziffern, die nicht mit 0 beginnen, dann ein- oder mehrmals dasselbe Zeichen (Komma oder Punkt) und genau drei Ziffern („5,000“, „5.000“, „1.250.000“). Der Satz am Feld sagt, was man stattdessen tippt („Enter 5000 or 5.0. “5.000” can be read both ways.“; bei mehr als einem Trennzeichen nur die ganze Zahl). „5.5“, „0.125“, „5.0000“ und „5000“ gelten wie getippt. Zahlen, die der Nutzer in einen Text geschrieben hat, bleiben, wie sie sind.
 11. **Einheiten:** Leerzeichen zwischen Zahl und Einheit, auch vor dem Prozentzeichen („150 g“, „3.3 V“, „100 %“). Mal ist „×“ („×2“, „57.4 × 101.1 mm“), Minus ist „−“.
 12. **Datum und Zeit:** `2026-12-19` und `2026-12-19 14:05`, Ortszeit, 24 Stunden.
 13. **Kennungen:** in Festbreitenschrift, mit Bindestrich: `EL-003`. Ein Objekt wird als Kennung und Titel genannt. Zwischen zwei Enden steht ein Halbgeviertstrich mit Leerzeichen („Mainboard – Faceplate“).
