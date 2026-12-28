@@ -9,3 +9,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC, jede mit
 - 28.12. 18:15 Proben: K1, K2, K3 (Pull Request Nr. 20, `548341e`), K5 und K6 bestanden; K7 nein (ein Manager kann keine Agenten starten); K4 wartet auf den Lauf am Pull Request Nr. 20
 - 28.12. 18:15 Design geprüft (17 Werte gleich), Bausteine nachgelesen (Electron 46 noch Beta). Plan dem Nutzer gezeigt und nach der Testversion gefragt; warte auf sein Ja
 - 28.12. 18:29 Auftrag für AP1 und Auftrag für die Skizzen 1 bis 3 geschrieben; Skizzen-Agent gestartet
+- 28.12. 18:40 Skizzen 1 bis 3 geliefert (`98d3703`), von der Leitung angesehen, eine Korrekturrunde an 2 und 3 (`a30cdfb`, L-60), in den Zweig der Stufe übernommen. K4 am Pull Request Nr. 20 ohne Ergebnis (Lauf grün, kein Ereignis); wird an AP1 wiederholt
