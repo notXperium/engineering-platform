@@ -289,3 +289,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 24.12. 08:20 Vorbereitung der Übergabe im Stufen-Zweig: `docs/plan/v0.1b.md` angelegt, Arbeitsweise an Nr. 90 angepasst und um die Erfahrungen aus v0.1a ergänzt, Startnachricht für v0.1b angepasst; die Abnahme steht weiter aus
 - 28.12. 17:51 Nutzer: kann gerade nicht prüfen, will aber, dass weitergemacht wird. Rückfrage der Leitung: Abnahme unter Vorbehalt (Empfehlung) oder ohne Abnahme auf dem Zweig der Stufe weiterbauen
 - 28.12. 17:53 Nutzer antwortet „A“: Abnahme von v0.1a unter Vorbehalt (Entscheidung Nr. 92). Übergabe in `docs/STATUS.md` geschrieben; Plan und Startnachricht für v0.1b um den Vorbehalt ergänzt
+- 28.12. 17:59 Endstand `1fee0da` geprüft (`pnpm check`, 5.086 Tests, sauber); Zweig `stufe-v0.1a` in den Hauptzweig zusammengeführt; Tabelle „Stand“ im Konzept-Dokument ergänzt; Startnachricht für v0.1b an den Nutzer
