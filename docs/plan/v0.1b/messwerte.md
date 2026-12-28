@@ -5,6 +5,13 @@ Eine Zeile je Arbeitspaket, eingetragen beim Zusammenführen, ergänzt, wenn sp�
 | AP | Besetzung | Gleichzeitig | Arbeitszeit | Tokens Bauen | Tokens Prüfen | Tokens Manager | Runden | Befunde muss / sollte, davon Architektur | Später gefunden | Konflikte | Nutzungsgrenze (Zahl, verlorene Zeit) | Testlauf | GitHub (Minuten, US-Dollar) |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 
+## Schritt 0 (kein Arbeitspaket, zur Einordnung)
+
+| Agent | Aufgabe | Tokens (Zählerstand bei der Meldung) | Dauer |
+| --- | --- | --- | --- |
+| Skizzen-Agent `a934fcf09f171edd7` | Skizzen 1 bis 3, eine Korrekturrunde | 296.757 | 4 min 8 s und 26 s |
+| Prüf-Agent `aaa6ad88580cb16d9` | Architektur für Dateien gegen Konzept und Code | 334.931 | 16 min 32 s |
+
 ## Änderungen der Besetzung
 
 - 28.12.2026, 18:08 UTC: Beginn der Stufe mit einem Bau-Agenten zugleich (Entscheidung Nr. 90).
@@ -17,6 +24,6 @@ Mit Uhrzeit: Nutzungsgrenze erreicht; Testläufe mehr als doppelt so lang wie al
 
 ## Die Probe mit zweien
 
-Geplant: AP3 und AP5 (`docs/plan/v0.1b.md`, Abschnitt 4). Hier stehen: Dauer der Testläufe allein und zu zweit auf demselben Commit, jedes Scheitern mit Uhrzeit und Last, die Wartezeiten an der Sperre.
+Geplant: AP3 und AP5b (`docs/plan/v0.1b.md`, Abschnitt 4; bis zum 28.12. war AP5 der Partner, seit der Teilung der Pakete ist es AP5b). Hier stehen: Dauer der Testläufe allein und zu zweit auf demselben Commit, jedes Scheitern mit Uhrzeit und Last, die Wartezeiten an der Sperre.
 
 - noch nicht begonnen

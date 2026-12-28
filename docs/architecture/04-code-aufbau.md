@@ -134,7 +134,7 @@ Das Paket `ui` kennt kein einzelnes Modul. `apps/desktop` meldet die Oberfläche
 | Aufgabe des Hauptprozesses | Wofür |
 | --- | --- |
 | Papierkorb, jetzt auch für eine einzelne Datei | `files.delete` |
-| Eine Datei im zugehörigen Programm öffnen. Der Hauptprozess prüft selbst noch einmal, dass der Pfad im Ordner der Projekte liegt und die Endung nicht auf der Liste der ausführbaren Dateien steht | `files.open` |
+| Eine Datei im zugehörigen Programm öffnen. Der Hauptprozess prüft selbst noch einmal, dass der Pfad im Ordner der Projekte liegt (den Ort liest er selbst aus `settings.json`) und dass die Datei nicht ausführbar ist (die Liste und die Regel stehen in `06-speicher.md`, Abschnitt 8, „Öffnen, zeigen, lesen“) | `files.open` |
 | Eine Adresse im Browser öffnen, nur `https://` und `http://`; auch das prüft der Hauptprozess selbst | `files.open` an einem Verweis |
 | Im Dateiverwalter zeigen (gibt es seit v0.1a) | `files.reveal` |
 | Einen Pfad als Text in die Zwischenablage legen | `files.copyPath` |

@@ -45,6 +45,7 @@ Kein benannter Wert ist geändert. Mit v0.1b kommen benannte Werte dazu (Zeilen 
 | 28.12.2026 | 11.4, 17.1 (Regel 10) | Eine Eingabe, die wie eine deutsche Tausenderzahl aussieht („5.000“, „1.250.000“), wird abgelehnt, mit einem Satz am Feld. Sie ergänzt die Regel vom 22.12.2026 für „5,000“ | Entscheidung Nr. 91 (P3): „5.000“ wurde still zu 5 |
 | 28.12.2026 | 9.4 | Neuer Absatz „Ausweichen“: Eine Linie läuft nicht durch einen Kasten, den sie nicht verbindet. Ein neuer benannter Wert, `graph.edge.clearance` (8 px); er steht ab AP3 von v0.1b in den Token-Dateien | Entscheidung Nr. 91 (P4) |
 | 28.12.2026 | 8.19 | Ein Treffer mit langem Titel zeigt den Teil mit der Fundstelle | Entscheidung Nr. 91 (P5) |
+| 28.12.2026 | 10.7, 17.6 | Für Dateien (v0.1b) ergänzt, aus den Regeln abgeleitet: die Schreibweise der Größe einer Datei („640 kB“, „2.4 MB“) und der Text je Befehl für Dateien. Ein Verweis auf eine Netzadresse heißt in der Oberfläche „web link“, nicht nur „link“, weil „Links“ im Inspector schon die Verknüpfungen zwischen Objekten sind. Der übrige Teil für Dateien (Bereich „Files“, drei neue Zustände, Symbole, Kürzel) folgt, sobald der Nutzer die Skizzen bestätigt hat. Im Konzept-Dokument wird beides zusammen nachgezogen | Das erste Arbeitspaket mit Dateien braucht die Texte je Befehl und darf keine erfinden (Prüfung der Architektur, Befund 17) |
 
 ## 1. Leitlinie
 
@@ -1242,6 +1243,7 @@ In der Kopfzeile der Ansicht steht links, nach dem Knopf der Ansicht, „Add fil
 | Markdown-Text | die erste Zeile, ohne Zeichen der Auszeichnung, gekürzt | links |
 | Ganzzahl, Zahl | Ziffern | rechts |
 | Größe mit Einheit | Zahl, Leerzeichen, Einheit zurückgenommen: „150 g“. Ein Gesamtwert trägt dahinter das Etikett „Total“ | rechts |
+| Größe einer Datei (ab v0.1b) | wie eine Größe mit Einheit, in Schritten von 1.000: „512 B“, „640 kB“, „2.4 MB“, „1.2 GB“; ab MB mit einer Nachkommastelle, darunter ohne | rechts |
 | Auswahl | der englische Text des Werts | links |
 | Bearbeitungsstand und jeder Zustand | Statusanzeige: Zeichen und Wort | links |
 | Mehrfachauswahl | Etiketten; passen nicht alle, steht am Ende „+2“ | links |
@@ -1824,6 +1826,11 @@ Die Lesart ist die Überschrift der Gruppe im Inspector und der Eintrag im Menü
 | `element.delete` | Delete element | |
 | `interface.connect` | Connect elements | |
 | `requirement.derive` | Derive requirement | |
+| `artifact.register` (ab v0.1b) | Add file | bei mehreren, als `batch`: Add 14 files |
+| `artifact.addReference` (ab v0.1b) | Add web link | |
+| `artifact.updateReference` (ab v0.1b) | Edit web link | Rename web link (nur der Titel) |
+| `artifact.relink` (ab v0.1b) | Move file | Rename file (nur der Name hat sich geändert) |
+| `artifact.updateFromDisk` (ab v0.1b) | Update file | |
 | `batch` | der Text, den der Auslöser mitgibt (`label`), etwa „Edit 3 elements“ bei einer Änderung an mehreren Objekten | ohne Angabe: Several changes |
 
 **Meldung nach einer Aktion,** wo man das Ergebnis nicht ohnehin sieht: Vergangenheit, mit dem Namen, ganzer Satz: „Deleted “Faceplate” and 2 child elements.“, „Backup from 2026-12-18 restored.“, „Key copied.“

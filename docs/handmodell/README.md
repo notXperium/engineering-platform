@@ -58,7 +58,7 @@ Inhalte des Modells sind englisch, wie die Vorlage und die Oberfläche.
 
 ### Dateien seit v0.1b
 
-Festgelegt von der leitenden Sitzung von v0.1b am 28.12.2026; angelegt werden sie mit AP4. Bis dahin gilt die Tabelle oben (60 Objekte, 110 Verknüpfungen).
+Festgelegt von der leitenden Sitzung von v0.1b am 28.12.2026; angelegt werden sie mit AP6, weil erst dann der Test, der das Beispielprojekt über das Protokoll nachbaut, Dateien anlegen kann (`docs/architecture/05-teststrategie.md`, Abschnitt 5). Bis dahin gilt die Tabelle oben (60 Objekte, 110 Verknüpfungen); ab AP4a steht in `project.json` die Formatversion 2.
 
 **Es liegen keine Dateien der Vorlage im Repository, auch jetzt nicht.** Die Arbeitsdateien des Beispielprojekts sind selbst erzeugt, klein und ohne fremden Inhalt: Sie tragen die Namen und Arten, die das Projekt hätte, aber nicht die Schaltpläne und Gehäuseteile von Tangara. Gründe: Das Repository ist öffentlich; echte Dateien der Vorlage brächten die Pflichten der CERN-OHL-S mit (Lizenzdatei, Herkunftsangabe, Weitergabe unter derselben Lizenz) und rund 15 MB, und die Tests brauchen nur Dateien bestimmter Art, nicht bestimmten Inhalts. Die Tabelle der echten Dateien in Abschnitt 5 bleibt als Vorrat stehen, etwa für die Integration von KiCad in v0.5.
 
@@ -75,7 +75,7 @@ Festgelegt von der leitenden Sitzung von v0.1b am 28.12.2026; angelegt werden si
 | FILE-009 | Verweis „Tangara hardware repository“ auf `https://git.sr.ht/~jacqueline/tangara-hw` | Art `url` | Tangara (Dokument) | Verweis statt Datei |
 | FILE-010 | `documentation/bom.md` | eigener Text mit einer Tabelle | Tangara (Dokument) | Textvorschau; Tabelle im gelesenen Markdown |
 
-Damit hat das Beispielprojekt ab v0.1b 70 Objekte und 121 Verknüpfungen, Formatversion 2. Größe und Hash in den Artefakten sind die der Dateien, wie sie im Repository liegen; das Prüfwerkzeug rechnet sie nach. Die Dateien entstehen aus einem kleinen Programm mit festem Ergebnis, damit jeder Lauf dieselben Bytes liefert.
+Damit hat das Beispielprojekt ab v0.1b 70 Objekte und 121 Verknüpfungen, Formatversion 2. Größe und Hash in den Artefakten sind die der Dateien, wie sie im Repository liegen; das Prüfwerkzeug rechnet sie nach. Die Dateien entstehen aus einem kleinen Programm mit festem Ergebnis, damit jeder Lauf dieselben Bytes liefert. Damit Git sie beim Einchecken nicht verändert (Zeilenenden), liegt neben dem Projekt eine Datei `docs/handmodell/.gitattributes` mit der Zeile `projekt/files/** -text`.
 
 ### Prüfen
 

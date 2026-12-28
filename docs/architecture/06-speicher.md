@@ -29,7 +29,7 @@ Unter Windows ist es bewusst der lokale Teil, nicht der mitwandernde: Der Pfad i
 - `<kurzname>`: der Name des Projekts in Kleinbuchstaben, nur `a–z`, `0–9` und Bindestrich, höchstens 24 Zeichen. `<6 Zeichen>`: das Ende der Projekt-`id`. Der Ordnername ändert sich nie, auch wenn das Projekt umbenannt wird.
 - Die Liste der Projekte entsteht, indem die Anwendung `projects/` durchsieht und je Ordner `project.json` liest. Eine eigene Liste gibt es nicht. Ausgenommen sind Projekte, die der Nutzer mit `projects.remove` ohne `deleteFiles` aus der Liste genommen hat (`02-befehle.md`, Abschnitt 8): Ihre Kennungen stehen in `settings.json`, und die Liste lässt sie weg. Je Projekt nennt die Liste außerdem, wann es hier zuletzt geöffnet wurde (aus `local/state.json`), und die Zahl seiner Objekte, je Sicherungskopie ebenfalls die Zahl der Objekte; beide Zahlen werden beim Auflisten gezählt, nicht gespeichert (`02-befehle.md`, Abschnitt 8, „Angaben in `projects.list`“).
 - Der Ort ist als Einstellung gedacht: Als Ausweg soll er sich auf einen sichtbaren Ordner legen lassen, ohne dass sich am Code etwas ändert. In v0.1a steht er fest (`packages/store/src/data-folder.ts`); verlegen lässt er sich nur über das Startargument `--user-data-dir` (`apps/desktop/src/main/data-folder.ts`), das die Tests benutzen, eine Einstellung in der Oberfläche gibt es nicht, weil der Nutzer dort noch keine Dateien ins Projekt legt; einstellbar wird er mit v0.1b (Entscheidung der leitenden Sitzung L-51 vom 23.12.2026).
-- **Der Ort der Projekte ist ab v0.1b einstellbar** (genau gefasst am 28.12.2026; L-51). Verlegt wird nur der Ordner `projects/`; Sicherungskopien, Protokoll und Einstellungen bleiben im Datenverzeichnis. Der Ort steht als `projectsFolder` in `settings.json`; fehlt die Angabe, gilt `<Datenverzeichnis>/projects`. Der Nutzer wählt den neuen Ordner in den Einstellungen über den Dialog des Systems (`02-befehle.md`, Abschnitt 8, `app.moveProjects`); ein Pfad steht dabei in keiner Nachricht des Fensters. Regeln: Es geht nur, wenn kein Projekt geöffnet ist. Der neue Ordner ist leer oder noch nicht vorhanden, liegt nicht im alten und umschließt ihn nicht, und er ist beschreibbar. Die Anwendung kopiert jedes Projekt vollständig an den neuen Ort, prüft Zahl und Größe der Dateien, schreibt dann die Einstellung und legt erst danach die alten Projektordner in den Papierkorb. Scheitert etwas vor dem Schreiben der Einstellung, entfernt sie die begonnenen Kopien, und alles bleibt, wie es war. Die Einstellungen nennen den Ort und sagen dazu, dass ein Ordner, den ein Cloud-Dienst abgleicht (iCloud, OneDrive, Dropbox), sich mit dem späteren Sichern bei GitHub nicht verträgt. Wozu das Ganze: Öffnet ein Programm des Nutzers Dateien aus dem versteckten Ordner nicht klaglos, legt er die Projekte in einen sichtbaren Ordner (`08-klaerungen.md`, Punkt 26; Prüfpunkt der Abnahme von v0.1b).
+- **Der Ort der Projekte ist ab v0.1b einstellbar** (genau gefasst am 28.12.2026; L-51). Verlegt wird nur der Ordner `projects/`; Sicherungskopien, Protokoll und Einstellungen bleiben im Datenverzeichnis. Der Ort steht als `projectsFolder` in `settings.json`; fehlt die Angabe, gilt `<Datenverzeichnis>/projects`. Der Nutzer wählt den neuen Ordner in den Einstellungen über den Dialog des Systems (`02-befehle.md`, Abschnitt 8, `app.moveProjects`); ein Pfad steht dabei in keiner Nachricht des Fensters. Zum Anzeigen in den Einstellungen gibt es den Aufruf `app.projectsFolder`; sein Ergebnis steht in keinem Protokoll und nicht in der Diagnosedatei. Regeln: Es geht nur, wenn kein Projekt geöffnet ist. Der neue Ordner ist leer oder noch nicht vorhanden, liegt nicht im alten und umschließt ihn nicht, und er ist beschreibbar. Die Anwendung kopiert alles, was unter `projects/` liegt, vollständig an den neuen Ort (auch Projekte, die aus der Liste genommen oder nicht zu öffnen sind), mit den Änderungszeiten der Dateien, damit danach nicht alles neu gehasht wird. Sie prüft Zahl und Größe der Dateien, schreibt dann die Einstellung und legt erst danach die alten Projektordner in den Papierkorb. Scheitert etwas vor dem Schreiben der Einstellung oder bricht der Nutzer ab, legt sie die begonnenen Kopien in den Papierkorb, und alles bleibt, wie es war. Währenddessen meldet sie den Fortschritt (`app.moveProgress`). Den Ort kennt außer dem Dienst auch der Hauptprozess: Er liest `projectsFolder` selbst aus `settings.json`, weil er vor dem Öffnen einer Datei prüft, dass sie im Ordner der Projekte liegt. Die Einstellungen nennen den Ort und sagen dazu, dass ein Ordner, den ein Cloud-Dienst abgleicht (iCloud, OneDrive, Dropbox), sich mit dem späteren Sichern bei GitHub nicht verträgt. Wozu das Ganze: Öffnet ein Programm des Nutzers Dateien aus dem versteckten Ordner nicht klaglos, legt er die Projekte in einen sichtbaren Ordner (`08-klaerungen.md`, Punkt 26; Prüfpunkt der Abnahme von v0.1b).
 - `window.json` (festgelegt am 22.12.2026 vor AP7a) hält, was der Hauptprozess schon vor dem ersten Bild braucht: Hell, Dunkel oder System, die Größe der Oberfläche, Größe und Lage des Fensters (`docs/design.md`, 2.1, 2.3 und 2.4). Nur der Hauptprozess liest und schreibt sie, atomar; so schreibt nie mehr als ein Prozess in dieselbe Datei. Fehlt die Datei oder ist sie unlesbar, gelten die Vorgaben. Was der Rechner sich je Projekt merkt (etwa die Breite der Leisten), liegt weiter in `local/` des Projekts (`local.get`, `local.set`).
 
 **Pfadlänge unter Windows:** Der feste Teil bleibt bei rund 80 Zeichen. Die Anwendung warnt, wenn der Pfad einer Datei innerhalb des Projekts länger als 150 Zeichen wird (ab v0.1b: In v0.1a legt der Nutzer keine Dateien ins Projekt, es kann nicht vorkommen, und die Warnung ist noch nicht gebaut). Die Anwendung selbst nutzt die langen Pfade des Systems; ob ein fremdes Programm das auch kann, liegt an diesem Programm.
@@ -229,8 +229,8 @@ Was das Modell eingetragen hat und was auf der Platte liegt, kann auseinanderfal
 | Zustand | Bedeutung | Wort in der Oberfläche |
 | --- | --- | --- |
 | vorhanden | Artefakt und Datei, Inhalt wie eingetragen | keines. Die Wörter „On this computer“ und „Only on GitHub“ kommen erst mit v0.1c, wenn es beides gibt |
-| fehlt | Es gibt das Artefakt, aber keine Datei, und keine Kandidatin, die es sein könnte | „Missing“, Befund der Stufe „Warnung“ |
-| unklar | Es gibt das Artefakt, seine Datei fehlt, und eine oder mehrere andere Dateien könnten es sein | „Unclear“, Befund der Stufe „Warnung“, mit der Rückfrage |
+| fehlt | Es gibt das Artefakt, aber seine Datei liegt nicht an ihrem Platz, und keine Datei kommt dafür in Frage | „Missing“, Befund der Stufe „Warnung“ |
+| unklar | Es gibt das Artefakt, aber die Anwendung kann nicht sicher sagen, welche Datei seine ist: Seine Datei fehlt und andere könnten es sein, oder an seinem Platz liegt vielleicht eine andere Datei | „Unclear“, Befund der Stufe „Warnung“, mit der Rückfrage |
 | nicht aufgenommen | Es gibt die Datei, aber kein Artefakt | „Not added“, kein Befund |
 | noch nicht fertig | Die Datei wird gerade geschrieben (Regel „fertig“, unten) | keines; ihr voriger Zustand gilt, bis sie fertig ist |
 
@@ -238,30 +238,54 @@ Zeichen, Ton und Wortlaut stehen in `docs/design.md`, Abschnitt 13, sobald der N
 
 ### Abgleich
 
-Der Abgleich läuft beim Öffnen eines Projekts, nach jedem Hinweis der Dateiüberwachung, wenn das Fenster nach vorn kommt, und nach jeder Dateiaktion der Anwendung selbst. Es ist immer derselbe Ablauf.
+Der Abgleich läuft beim Öffnen eines Projekts, nach jedem Hinweis der Dateiüberwachung, wenn das Fenster nach vorn kommt, und nach jeder Dateiaktion der Anwendung selbst. Es ist immer derselbe Ablauf, und je Projekt läuft immer nur einer (unten, „Eine Reihe je Projekt“).
 
-1. **Lesen** (`artifacts`): alle Dateien unter `files/` auflisten. Je Datei Größe und Änderungszeit mit `local/files-index.json` vergleichen. Stimmen beide, gilt der gespeicherte Hash. Nur neue und abweichende Dateien werden gehasht, und nur, wenn sie „fertig“ sind.
-2. **Vergleichen** (`resources`, reine Funktion `reconcile`): die Artefakte der Art `file` aus dem Modell gegen die gefundenen Dateien. Eingaben sind nur Werte: je Artefakt `path`, `size`, `hash`; je Datei `path`, `size`, `hash`, die Kennung im Dateisystem; dazu, was der Index vor diesem Lesen je Pfad wusste, und die Liste `rejected`. Ausgangspunkt für den Code ist `docs/spikes/code/rename/src/reconcile.ts`.
-3. **Handeln** (`host`): Was eindeutig ist, trägt der Dienst sofort ein, als ein Änderungssatz. Alles andere steht danach im Dateizustand.
+1. **Lesen** (`artifacts`): alle Dateien unter `files/` auflisten. Je Datei Größe und Änderungszeit mit `local/files-index.json` vergleichen. Stimmen beide, gilt der gespeicherte Hash. Nur neue und abweichende Dateien werden gehasht, und nur, wenn sie „fertig“ sind. Eine Datei, die noch nicht fertig ist, nimmt an diesem Lauf nicht teil; ihr Artefakt behält seinen Zustand.
+2. **Vergleichen** (`resources`, reine Funktion `reconcile`): die Artefakte der Art `file` aus dem Modell gegen die gefundenen Dateien, mit dem Gedächtnis aus dem Index. Eingaben und Ergebnis sind nur Werte. Ausgangspunkt für den Code ist `docs/spikes/code/rename/src/reconcile.ts`.
+3. **Handeln** (`host`): Was eindeutig ist, trägt der Dienst sofort ein, als ein Änderungssatz. Alles andere steht danach im Dateizustand. Das neue Gedächtnis gibt der Dienst an `artifacts` zurück; es steht danach im Index.
 
-Die Fälle:
+**Namen.** Der Pfad einer Datei im Modell ist ihr Name auf der Platte in NFC. Trägt die Platte den Namen in anderer Form (am Mac bei Umlauten üblich), ist das kein Verstoß: `artifacts` merkt sich die Form der Platte und greift damit zu. Zwei Dateien, deren Namen in NFC gleich sind oder sich nur in Groß- und Kleinschreibung unterscheiden, heißen hier **Zwillinge**; sie lassen sich über ihren Pfad nicht unterscheiden.
 
-| Befund des Vergleichs | Was geschieht |
-| --- | --- |
-| Bekannter Pfad, gleicher Hash | nichts |
-| Bekannter Pfad, anderer Hash | Geändert. Der Dienst trägt `size` und `hash` nach (`artifact.updateFromDisk`). Ausnahme ist der Sonderfall unten |
-| Artefakt ohne Datei, und genau eine Datei ohne Artefakt hat denselben Hash, und kein anderes fehlendes Artefakt hat diesen Hash | Umbenannt oder verschoben. Der Dienst trägt den neuen Pfad nach (`artifact.relink`) |
-| Artefakt ohne Datei, und mehrere Dateien ohne Artefakt haben denselben Hash; oder mehrere fehlende Artefakte haben denselben Hash | Unklar. Rückfrage mit diesen Kandidatinnen |
-| Artefakt ohne Datei, keine Datei mit demselben Hash, aber Dateien ohne Artefakt, die ihm ähnlich sind (gleiche Endung und ähnlicher Name, derselbe Ordner oder dieselbe Kennung im Dateisystem; die Bewertung stammt aus dem Versuch) | Unklar: umbenannt und zugleich geändert. Rückfrage mit diesen Kandidatinnen |
-| Artefakt ohne Datei, keine Kandidatin; oder alle Kandidatinnen stehen in `rejected` | Fehlt |
-| Datei ohne Artefakt, die keine Kandidatin ist | Nicht aufgenommen |
-| Datei ohne Artefakt, deren Name die Regeln für `path` verletzt oder die sich von einer anderen nur in Groß- und Kleinschreibung unterscheidet | Nicht aufgenommen, mit dem Grund; sie lässt sich erst nach dem Umbenennen aufnehmen |
+**Was der Abgleich weiß.** Aus dem Modell je Artefakt: Pfad, Größe, Hash; das ist der Stand, bei dem Modell und Platte zuletzt übereinstimmten, denn nur der Abgleich ändert ihn. Von der Platte je Datei: Pfad, Größe, Hash und die Kennung im Dateisystem. Aus dem Gedächtnis (`01-datenschema.md`, Abschnitt 10): eine Zählung der Läufe; je Datei der Lauf, bei dem sie an ihrem Pfad zuerst gesehen wurde; je Artefakt der letzte Lauf, bei dem seine Datei mit seinem Hash an seinem Pfad lag, und deren Kennung im Dateisystem. Dazu `rejected`.
 
-**Der Sonderfall aus dem Versuch** („Falle 1“): Am Pfad eines Artefakts liegt eine Datei mit anderem Inhalt und anderer Kennung im Dateisystem als beim letzten Lesen, und zugleich gibt es im selben Ordner eine neue Datei gleicher Endung. Das kann heißen: geändert und sicher gespeichert, daneben eine neue Datei. Oder: umbenannt, und am alten Namen liegt eine neue Datei. Von außen ist das nicht zu unterscheiden. Der Vergleich meldet es deshalb als unklar, mit beiden Dateien als Kandidatinnen, und trägt nichts von selbst ein. Abnahmepunkt in AP4: Der Zufallstest zeigt null falsche Zuordnungen.
+Begriffe:
 
-**Die Rückfrage** (`docs/skizzen/v0.1b/02-dateien-dialoge`): Sie nennt das Artefakt und je Kandidatin Ordner, Größe und Datum der letzten Änderung. Wählt der Nutzer eine Datei, trägt der Dienst Pfad, Größe und Hash nach (`artifact.relink`). Wählt er „None of these“, kommen die Kandidatinnen in `rejected`, und das Artefakt gilt als fehlend. Bricht er ab, bleibt es unklar. Die Anwendung öffnet die Rückfrage nie von selbst über die Arbeit des Nutzers; sie steht an der Zeile der Datei und am Befund.
+- **Frei** ist eine Datei, die in diesem Lauf (noch) keinem Artefakt gehört.
+- **Neu für ein Artefakt** ist eine Datei, die an ihrem Pfad erst nach dem letzten Lauf gesehen wurde, bei dem das Artefakt seine Datei hatte. Eine solche Datei kann die bewegte Datei des Artefakts sein; eine Datei, die schon daneben lag, als das Artefakt seine Datei noch hatte, kann es nicht. Fehlt die Angabe (Index gelöscht, erster Lauf), gilt eine Datei für Rückfragen als neu, für das Zuordnen von selbst nicht.
+- **Derselbe Inhalt** heißt: gleicher Hash und Größe über 0. Leere Dateien haben alle denselben Hash; über ihn allein wird nie zugeordnet.
+- **Abgelehnt** für ein Artefakt ist eine Datei, deren Pfad in `rejected` bei diesem Artefakt steht. Sie ist für dieses Artefakt nie Kandidatin, weder von selbst noch in einer Rückfrage.
 
-**Solange die Anwendung läuft,** liefert die Dateiüberwachung nur den Hinweis, dass sich etwas geändert hat. 150 ms nach dem letzten Hinweis läuft der Abgleich. Er darf sich auf die betroffenen Ordner beschränken, wenn das Ergebnis dasselbe ist wie beim Abgleich über alles; ein Test belegt das. Kommt während des Abgleichs ein neuer Hinweis, wird das Ergebnis verworfen und neu gelesen. Startet die Überwachung nicht (etwa auf einem Netzlaufwerk), arbeitet die Anwendung ohne sie weiter: Der Abgleich läuft dann, wenn das Fenster nach vorn kommt und nach jeder eigenen Dateiaktion; das Protokoll des Dienstes hält es fest.
+**Die Regeln, in dieser Reihenfolge.** Jede Regel sieht nur Artefakte und Dateien, die die Regeln davor noch nicht vergeben haben.
+
+| Nr. | Lage | Ergebnis |
+| --- | --- | --- |
+| 1 | Am Pfad des Artefakts liegt eine Datei mit seinem Hash | Vorhanden. Nichts zu tun; das Gedächtnis merkt sich den Lauf und die Kennung |
+| 2 | Am Pfad des Artefakts liegt keine freie Datei (dort liegt nichts, oder eine Datei, die schon einem anderen Artefakt gehört oder für dieses abgelehnt ist). Genau eine freie, nicht abgelehnte Datei hat denselben Inhalt; kein anderes Artefakt, das seine Datei noch nicht hat, trägt diesen Hash; und die Datei ist neu für das Artefakt oder trägt die gemerkte Kennung im Dateisystem | **Bewegt.** Der Dienst trägt den neuen Pfad nach (`artifact.relink`). Die Datei darf auch an einem Pfad liegen, den ein anderes Artefakt hält, dessen eigene Datei nicht mehr dort liegt |
+| 2a | Wie 2, aber mehrere Artefakte, die ihre Datei noch nicht haben und an deren Pfad keine freie Datei liegt, tragen denselben Hash, ebenso viele freie neue Dateien haben diesen Inhalt, und die Dateinamen (letzter Teil des Pfads) ordnen sie eindeutig eins zu eins zu | **Bewegt**, je Paar. Das ist der umbenannte Ordner mit gleichen Dateien darin |
+| 3 | Am Pfad liegt eine freie, nicht abgelehnte Datei mit anderem Hash, und eine der folgenden Lagen trifft zu: (a) eine andere freie Datei hat den Inhalt, den das Artefakt bisher hatte; (b) die Datei am Pfad hat eine andere Kennung im Dateisystem als gemerkt, und die gemerkte Kennung trägt eine andere freie Datei; (c) die Datei am Pfad ist neu für das Artefakt (dazwischen lag dort nichts); (d) die Datei am Pfad trägt die gemerkte Kennung oder den bisherigen Inhalt eines anderen Artefakts, das seine Datei noch nicht hat; (e) die Datei am Pfad hat eine andere Kennung als gemerkt oder eine der beiden Kennungen ist unbekannt, und es gibt eine freie Datei gleicher Endung, die neu für das Artefakt ist | **Unklar, Art „ersetzt“.** Rückfrage: Kandidatinnen sind die Datei am Pfad und die genannten anderen Dateien. Nichts wird von selbst eingetragen |
+| 4 | Am Pfad liegt eine freie, nicht abgelehnte Datei mit anderem Hash, und keine Lage aus Regel 3 trifft zu | **Geändert.** Der Dienst trägt Größe und Hash nach (`artifact.updateFromDisk`) |
+| 5 | Das Artefakt hat keine Datei. Es gibt freie, nicht abgelehnte Dateien, die es sein könnten: mit demselben Inhalt (gleich ob neu); oder neu für das Artefakt und ihm ähnlich (gleiche Endung und ähnlicher Name, derselbe Ordner oder die gemerkte Kennung; die Bewertung stammt aus dem Versuch, höchstens fünf) | **Unklar, Art „fehlt“.** Rückfrage mit diesen Kandidatinnen |
+| 6 | Das Artefakt hat keine Datei und keine Kandidatin | **Fehlt** |
+| 7 | Am Pfad des Artefakts liegen Zwillinge | **Unklar, Art „Zwilling“**, ohne Auswahl: Die Zeile sagt, dass zwei Dateien denselben Namen tragen; der Nutzer benennt eine im Dateiverwalter um |
+| 8 | Jede Datei, die danach noch frei ist | **Nicht aufgenommen.** Verletzt ihr Name die Regeln für `path` oder ist sie ein Zwilling, steht der Grund dabei; sie lässt sich erst nach dem Umbenennen aufnehmen |
+
+Regel 3 enthält den **Sonderfall aus dem Versuch** („Falle 1“: umbenannt, am alten Namen eine neue Datei, die umbenannte Datei danach neu gespeichert). Von außen ist nicht zu unterscheiden, ob die Datei am alten Platz die geänderte ist oder eine andere. Lage (a) und (b) sind die Regeln des Versuchs; Lage (e) ist sein Vorschlag, hier ohne die Beschränkung auf denselben Ordner, weil eine Datei auch in einen anderen Ordner verschoben worden sein kann. Abnahmepunkt in AP4b: Der Zufallstest zeigt null falsche Zuordnungen, und der Bericht nennt, welcher Anteil der Fälle von selbst zugeordnet wird (im Versuch 94 bis 97 %) und wie oft Lage (e) fragt, obwohl nur gespeichert wurde.
+
+Warum die Rückfragen selten bleiben: Solange die Anwendung läuft, kommt der Abgleich kurz nach jeder Änderung; „neu für das Artefakt“ ist dann nur, was im selben Augenblick dazukam. Mehr sammelt sich nur an, während die Anwendung geschlossen war.
+
+**Zwei Artefakte mit demselben Pfad** sind im Modell erlaubt. Sie entstehen, wenn eine Datei an den Platz einer fehlenden tritt (Regel 2), oder durch Undo. Die Datei gehört dem Artefakt, dem die Regeln sie geben; das andere ist fehlend oder unklar. Ein fehlendes Artefakt hält also keinen Platz frei: Eine andere Datei darf dorthin, in der Anwendung wie außerhalb.
+
+**Eine offene Rückfrage bleibt offen.** Die Regeln 3 und 5 stützen sich nur auf das Modell und das Gedächtnis, und beide ändern sich für ein Artefakt erst, wenn es seine Datei wieder hat oder der Nutzer geantwortet hat. Ein weiterer Abgleich und ein Neustart ergeben dieselbe Rückfrage (Gesetz in `05-teststrategie.md`, Abschnitt 3).
+
+**Die Rückfrage** (`docs/skizzen/v0.1b/02-dateien-dialoge`): Sie nennt das Artefakt und je Kandidatin Ordner, Größe und Datum der letzten Änderung; die Datei am alten Platz ist als solche benannt. Wählt der Nutzer eine Datei, trägt der Dienst Pfad, Größe und Hash nach (`artifact.relink`, am alten Platz `artifact.updateFromDisk`); die übrigen Kandidatinnen bleiben frei. Wählt er „None of these“, kommen alle Kandidatinnen in `rejected`, und das Artefakt gilt als fehlend; lag eine davon an seinem Platz, steht sie danach als eigene, nicht aufgenommene Datei da. Bricht er ab, bleibt es unklar. Die Anwendung öffnet die Rückfrage nie von selbst über die Arbeit des Nutzers; sie steht an der Zeile der Datei und am Befund.
+
+**Heilen.** Stimmt bei einem vorhandenen Artefakt der Titel nicht mit dem Dateinamen überein (das kann nur von außen oder ab v0.1c durch das Zusammenführen kommen), trägt der Dienst den Titel beim Abgleich nach (`artifact.relink` auf denselben Pfad).
+
+**Vormerkung für v0.1c:** Der Abgleich erkennt dann Platzhalter nicht geladener großer Dateien (Zeigerdateien, Abschnitt 9) und hält sie nicht für geändert.
+
+**Solange die Anwendung läuft,** liefert die Dateiüberwachung nur den Hinweis, dass sich etwas geändert hat. 150 ms nach dem letzten Hinweis läuft der Abgleich, spätestens aber 1 s nach dem ersten (Versuch 3), damit ein Programm, das laufend schreibt, ihn nicht für immer aufschiebt. Er darf sich auf die betroffenen Ordner beschränken, wenn das Ergebnis dasselbe ist wie beim Abgleich über alles; ein Test belegt das. Kommt während des Lesens ein Hinweis zu einem Ordner, der schon gelesen ist, wird neu gelesen, höchstens dreimal hintereinander; danach gilt das letzte Ergebnis, und der nächste Hinweis stößt den nächsten Lauf an. Startet die Überwachung nicht (etwa auf einem Netzlaufwerk), arbeitet die Anwendung ohne sie weiter: Der Abgleich läuft dann, wenn das Fenster nach vorn kommt und nach jeder eigenen Dateiaktion; das Protokoll des Dienstes hält es fest.
+
+**Eine Reihe je Projekt.** Alles, was der Dateidienst an einem Projekt tut, läuft nacheinander: Abgleich, Aufnehmen, Umbenennen, Verschieben, Löschen, Anlegen, die Antwort auf eine Rückfrage. Kopiert die Anwendung gerade einen Ordner hinein, wartet der Abgleich, bis die Dateien eingetragen sind; er sieht also nie halb aufgenommene Dateien. Befehle am Modell warten darauf nicht: Der Nutzer arbeitet weiter. Wird das Projekt geschlossen, während kopiert wird, bricht das Kopieren ab wie bei `files.cancel` (unten, „Aufnehmen“).
 
 **Beim Öffnen wartet niemand auf den Abgleich.** `projects.open` antwortet sofort mit dem Modell. Der Dateizustand trägt `scanning: true`, bis der erste Abgleich fertig ist; erst danach zeigt die Oberfläche Zustände an Dateien.
 
@@ -274,13 +298,17 @@ interface FileStatus {
   scanning: boolean;                 // der erste Abgleich läuft noch
   watching: boolean;                 // die Dateiüberwachung läuft
   folders: string[];                 // alle Ordner unter files/, auch leere, als Pfade
-  missing: Id[];                     // Artefakte ohne Datei
-  unclear: Array<{ artifact: Id; candidates: Array<{ path: string; size: number; modified: string }> }>;
-  unregistered: Array<{ path: string; size: number; modified: string; problem?: 'name' | 'case' }>;
+  missing: Id[];                     // Artefakte ohne Datei und ohne Kandidatin
+  unclear: Array<{
+    artifact: Id;
+    kind: 'missing' | 'replaced' | 'twin';
+    candidates: Array<{ path: string; size: number; modified: string; inPlace?: boolean }>;
+  }>;
+  unregistered: Array<{ path: string; size: number; modified: string; problem?: 'name' | 'twin' }>;
 }
 ```
 
-`modified` ist die Änderungszeit als Zeitpunkt in UTC, auf Sekunden genau, nur zum Anzeigen. Der Dateizustand enthält nur Pfade innerhalb des Projekts, nie einen Pfad des Rechners.
+`modified` ist die Änderungszeit als Zeitpunkt in UTC, auf Sekunden genau, nur zum Anzeigen. `inPlace` kennzeichnet die Kandidatin, die am Pfad des Artefakts liegt. Eine Kandidatin steht nicht zugleich unter `unregistered`. Der Dateizustand enthält nur Pfade innerhalb des Projekts, nie einen Pfad des Rechners.
 
 ### Was von selbst geschieht und was nicht
 
@@ -293,6 +321,10 @@ interface FileStatus {
 | Ein Programm legt eine neue Datei unter `files/` ab | zeigt sie als „Not added“. Sie wird nicht von selbst aufgenommen |
 
 Warum eine neue Datei nicht von selbst aufgenommen wird: Programme legen neben ihre Dateien Hilfsdateien, die keine Ausnahmeliste vollständig kennt. Würde jede davon ein Artefakt, bekäme sie ein Kürzel, stünde in jeder Liste und ließe sich nur über einen Befehl wieder entfernen. So entscheidet der Nutzer mit einem Klick, was zum Projekt gehört; der Versuch 3 hat neue Dateien ebenso als Zustand geführt. Ab v0.1c werden auch nicht aufgenommene Dateien gesichert; sie gehen also nicht verloren.
+
+**Das ist eine Frage an den Nutzer, keine fertige Festlegung.** Das Konzept sagt, vom Nutzer bestätigt: „Eine neue Datei aus einem Programm zieht der Nutzer in die Anwendung, oder er speichert sie über ‚Im Dateimanager zeigen‘ direkt in den Ordner.“ Mit „Not added“ bleibt das möglich, kostet aber einen Klick mehr. Die Leitung hat ihn mit der Skizze 1 gefragt (28.12.2026). Sagt er „sofort von selbst“, ändert sich nur eines: Der Dienst nimmt eine Datei der Regel 8 ohne Namensproblem sofort auf (`artifact.register` mit der Herkunft `external`, kein Undo-Schritt); „Not added“ bleibt dann nur für Dateien, deren Name nicht geht, und für Zwillinge.
+
+Wo eine nicht aufgenommene Datei erscheint: im Ordnerbaum an ihrem Platz, und in der Ansicht „Unlinked“ als eigene Gruppe über der Tabelle (das Konzept verlangt „eine Liste zeigt Dateien ohne Zuordnung“). Nicht in „All files“ und nicht in der Suche: Beide zeigen Objekte, und eine nicht aufgenommene Datei ist keines. An ihr hängt keine Verknüpfung und keine Notiz, und sie hat keinen Inspector; aufnehmen, öffnen, im Dateiverwalter zeigen, umbenennen und löschen gehen.
 
 ### Aufnehmen
 
@@ -308,7 +340,7 @@ Regeln für das Kopieren:
 - **Vorschau bei einem Ordner** (`08-klaerungen.md`, Punkt 31): Zahl der Dateien, Gesamtgröße, wie viele die Ausnahmeliste auslässt. Einzelne Dateien nimmt die Anwendung ohne Rückfrage auf.
 - **Gleicher Name am Ziel.** Liegt dort schon eine Datei mit demselben Inhalt, wird nichts kopiert; ist sie nicht aufgenommen, wird sie aufgenommen. Liegt dort eine Datei mit anderem Inhalt, bekommt die neue eine Zahl vor der Endung (`case-2.step`). Nichts wird überschrieben.
 - **Atomar je Datei.** Die Kopie entsteht unter einem Hilfsnamen im Zielordner (Endung `.platform-part`, steht in der Ausnahmeliste), wird auf die Platte gezwungen und dann umbenannt. Bricht etwas ab, liegt nie eine halbe Datei unter dem endgültigen Namen. Findet der Abgleich beim Öffnen eine liegengebliebene Hilfsdatei, löscht er sie; das ist die einzige Datei, die die Anwendung endgültig löscht, und sie hat sie selbst angelegt.
-- **Abbruch.** Scheitert eine Datei (kein Platz, nicht lesbar), entfernt die Anwendung die schon kopierten Dateien dieses Vorgangs wieder, über den Papierkorb, und das Modell bleibt, wie es war.
+- **Abbruch.** Scheitert eine Datei (kein Platz, nicht lesbar), bricht der Nutzer ab (`files.cancel`) oder wird das Projekt währenddessen geschlossen, entfernt die Anwendung die schon kopierten Dateien dieses Vorgangs wieder, über den Papierkorb, und das Modell bleibt, wie es war. Eingetragen wird erst, wenn alle Dateien da sind.
 - **Namen.** Ein Name wird in NFC gebracht. Verletzt er die Regeln für `path` (`01-datenschema.md`, 7.9), nennt die Anwendung die Datei mit dem Grund und nimmt sie nicht auf; die übrigen kommen an.
 - Symbolische Verknüpfungen in einem gezogenen Ordner werden ausgelassen und mitgezählt.
 
@@ -342,7 +374,7 @@ Reihenfolge immer: erst die Platte, dann das Modell. Gelingt der Schritt an der 
 | Eintrag einer fehlenden Datei löschen | nichts | `object.delete` |
 | Datei im Zustand „Not added“ löschen | in den Papierkorb | nichts |
 
-- Ein Ziel, an dem schon etwas liegt, lehnt die Anwendung ab; sie überschreibt nie. Das gilt auch, wenn sich die Namen nur in Groß- und Kleinschreibung unterscheiden. Ausnahme: Dieselbe Datei nur in der Schreibweise umbenennen (`Case.step` → `case.step`) geht.
+- Ein Ziel, an dem auf der Platte schon etwas liegt, lehnt die Anwendung ab; sie überschreibt nie. Das gilt auch, wenn sich die Namen nur in Groß- und Kleinschreibung oder in der Normalform unterscheiden. Ausnahme: Dieselbe Datei nur in der Schreibweise umbenennen (`Case.step` → `case.step`) geht. Geprüft wird vor dem Schritt an der Platte, gegen die Platte. Ein fehlendes Artefakt hält seinen Platz nicht frei: Eine Datei darf dorthin, und danach tragen zwei Artefakte denselben Pfad (oben, „Zwei Artefakte mit demselben Pfad“).
 - Vor dem Löschen zeigt die Rückfrage, was mitgeht: die Zahl der Verknüpfungen, bei einem Ordner die Zahl der Dateien (`session.preview` mit `object.delete`).
 - Den Papierkorb erreicht der Dienst über die Schnittstelle, die `apps/desktop` bereitstellt, wie bei `projects.remove`. Nimmt der Papierkorb die Datei nicht an, bleibt alles, wie es war.
 - Unter Windows kann eine Datei, die ein anderes Programm geöffnet hat, gesperrt sein. Die Anwendung sagt dann, dass die Datei gerade benutzt wird, und ändert nichts.
@@ -363,10 +395,22 @@ Warum Umbenennen und Verschieben keine Undo-Schritte sind: Der Pfad im Modell tr
 
 ### Öffnen, zeigen, lesen
 
-- **Öffnen:** Ein Doppelklick öffnet die Datei im Programm, das das System dafür vorsieht. Das tut der Hauptprozess; der Pfad des Rechners kommt nie ins Fenster. Die Anwendung startet dabei selbst kein Programm mit einer Befehlszeile. **Ausführbare Dateien öffnet sie nie:** Bei einer Endung aus einer festen Liste in `apps/desktop` (Programme, Skripte, Verknüpfungen, etwa `exe`, `msi`, `bat`, `cmd`, `com`, `scr`, `ps1`, `vbs`, `js`, `jar`, `lnk`, `url`, `app`, `command`, `sh`, `desktop`) zeigt sie die Datei stattdessen im Dateiverwalter.
+- **Öffnen:** Ein Doppelklick öffnet die Datei im Programm, das das System dafür vorsieht. Das tut der Hauptprozess; der Pfad des Rechners kommt nie ins Fenster. Die Anwendung startet dabei selbst kein Programm mit einer Befehlszeile. **Ausführbare Dateien öffnet sie nie;** sie zeigt sie stattdessen im Dateiverwalter. Als ausführbar gilt, geprüft im Hauptprozess am Namen, wie er im Augenblick des Öffnens auf der Platte steht, ohne Rücksicht auf Groß- und Kleinschreibung:
+  - unter Windows üblich: `exe`, `com`, `scr`, `pif`, `cpl`, `msi`, `msp`, `msc`, `bat`, `cmd`, `ps1`, `psm1`, `vbs`, `vbe`, `js`, `jse`, `wsf`, `wsh`, `hta`, `reg`, `scf`, `lnk`, `url`, `inf`, `jar`, `application`, `appref-ms`, `gadget`;
+  - am Mac üblich: `app`, `command`, `tool`, `action`, `workflow`, `scpt`, `scptd`, `applescript`, `osax`, `prefpane`, `pkg`, `mpkg`, `dmg`, `terminal`, `inetloc`, `webloc`, `fileloc`;
+  - unter Linux und überall: `sh`, `bash`, `zsh`, `fish`, `csh`, `ksh`, `run`, `bin`, `desktop`, `appimage`, `deb`, `rpm`, `py`, `pyw`, `pl`, `rb`, `php`;
+  - am Mac und unter Linux außerdem jede Datei ohne Endung, die das Ausführungsrecht trägt.
+
+  Die Liste steht fest an einer Stelle in `apps/desktop` und gilt auf jedem System ganz; ein Test prüft jeden Eintrag.
 - **Verweis öffnen:** Eine Adresse öffnet der Hauptprozess im Browser des Nutzers, und nur, wenn sie mit `https://` oder `http://` beginnt. Geprüft wird beim Anlegen und noch einmal vor dem Öffnen.
 - **Im Dateiverwalter zeigen** und **Pfad kopieren** (`08-klaerungen.md`, Punkt 26): ebenfalls über den Hauptprozess.
-- **Lesen für die Vorschau:** Das Fenster bekommt den Inhalt einer aufgenommenen Datei in Stücken über das Protokoll (`files.read`). Es lädt nie selbst eine Datei von der Platte, und die Inhaltsrichtlinie des Fensters bleibt, wie sie ist.
+- **Lesen für die Vorschau:** Das Fenster bekommt den Inhalt einer aufgenommenen Datei in Stücken über das Protokoll (`files.read`). Es lädt nie selbst eine Datei von der Platte, und die Inhaltsrichtlinie des Fensters bleibt, wie sie ist. Was eine Vorschau hat, entscheidet die Endung:
+  - **Bild** (`png`, `jpg`, `jpeg`, `gif`, `webp`, `bmp`): bis 25 MB; darüber steht „No preview“ mit „Open file“.
+  - **PDF** (`pdf`): ohne Obergrenze; geladen werden nur die Stücke, die die gezeigte Seite braucht.
+  - **Text** (`txt`, `md`, `markdown`, `csv`, `tsv`, `json`, `xml`, `yaml`, `yml`, `toml`, `ini`, `log`, `tex`, `c`, `h`, `cpp`, `hpp`, `ino`, `py`, `js`, `ts`, `html`, `css`, `sh`, `scad`, `gcode`, `kicad_sch`, `kicad_pcb`, `kicad_pro`, `net`): die ersten 256 KiB, gelesen als UTF-8 (mit oder ohne BOM; UTF-16 nur mit BOM); `md` und `markdown` gelesen als Markdown, alles andere in Festbreitenschrift. Enthält der Anfang ein Null-Byte, gilt die Datei nicht als Text.
+  - **Alles andere:** keine Vorschau in v0.1b („No preview for this file type“), mit Name, Größe und „Open file“.
+
+  Jedes Stück trägt ein Kennzeichen aus Größe und Änderungszeit der Datei; ändert es sich zwischen zwei Stücken, beginnt die Vorschau neu. `files.read` und `files.progress` schreiben keine Zeile je Aufruf ins Protokoll des Dienstes, nur Fehler.
 
 ### Ausnahmeliste
 

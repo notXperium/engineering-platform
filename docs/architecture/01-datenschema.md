@@ -353,17 +353,17 @@ Genau gefasst von der leitenden Sitzung von v0.1b am 28.12.2026, vor dem ersten 
 
 Regeln:
 
-1. **Je Art genau ihre Felder.** Ein Artefakt trägt die Felder seiner Art aus der Tabelle und keines der anderen. Der Kern prüft das nach jedem Befehl.
-2. **Der Titel einer Datei ist ihr Dateiname.** Bei `file` ist `title` immer der letzte Teil von `path`, mit Endung. Es gibt für eine Datei also einen Namen, nicht zwei. Umbenennen heißt: die Datei umbenennen. Bei `url` und `cloud` ist der Titel frei. Grund: Der Nutzer soll in der Dateiansicht, im Inspector und im Dateiverwalter denselben Namen sehen. Für mehr Worte gibt es die Beschreibung.
-3. **Verwaltete Felder.** `title` und alle Eigenschaften eines Artefakts sind verwaltet (`managed`, Abschnitt 12): Die allgemeinen Befehle `object.create` und `object.update` setzen sie nicht. Nur die Befehle des Moduls `resources` tun es (`02-befehle.md`, Abschnitt 7). `description` und `variants` ändert weiter `object.update`. So kann niemand einen Pfad eintragen, zu dem es keine Datei gibt.
+1. **Je Art genau ihre Felder.** Ein Artefakt trägt die Felder seiner Art aus der Tabelle und keines der anderen. Das Schema kann das nicht ausdrücken (es kennt Pflichtfelder nur ohne Bedingung), und es bekommt dafür kein neues Mittel. Es gilt so: Die Befehle von `resources` sind die einzigen, die diese Felder setzen (Regel 3), und jeder prüft seine Eingabe und schreibt genau die Felder der Art. Für eine Zeile, die von außen kommt, meldet eine Regel von `resources` den Befund „fehlerhaftes Artefakt“ (Stufe „Problem“): ein Feld der Art fehlt, ein Feld einer anderen Art ist da, `path`, `hash` oder `url` haben nicht ihre Form. Ein solches Artefakt nimmt am Abgleich nicht teil.
+2. **Der Titel einer Datei ist ihr Dateiname.** Bei `file` ist `title` immer der letzte Teil von `path`, mit Endung. Es gibt für eine Datei also einen Namen, nicht zwei. Umbenennen heißt: die Datei umbenennen. Bei `url` und `cloud` ist der Titel frei. Grund: Der Nutzer soll in der Dateiansicht, im Inspector und im Dateiverwalter denselben Namen sehen. Für mehr Worte gibt es die Beschreibung. **Das ist eine benannte Ausnahme von der verbindlichen Regel 3** (Abgeleitetes wird nicht gespeichert): Der Titel wiederholt, was im Pfad steht. Sie ist nötig, weil `title` das Pflichtfeld jedes Objekts ist und Suche, Tabellen und Verweise ihn lesen, ohne den Typ zu kennen. Eingehalten wird sie von den Befehlen; weicht der Titel nach einer Änderung von außen ab, zieht der Abgleich ihn nach (`06-speicher.md`, Abschnitt 8, „Heilen“).
+3. **Verwaltete Felder.** `title` und alle Eigenschaften eines Artefakts sind verwaltet (`managed`, Abschnitt 12): Die allgemeinen Befehle `object.create` und `object.update` setzen sie nicht. Nur die Befehle des Moduls `resources` tun es (`02-befehle.md`, Abschnitt 7). `description` und `variants` ändert weiter `object.update`. So kann niemand einen Pfad eintragen, zu dem es keine Datei gibt. Verwaltet heißt nicht in jedem Fall schreibgeschützt für den Nutzer: Den Namen einer Datei und Titel, Adresse und Art eines Verweises ändert er in der Oberfläche; die Oberflächen-Seite von `resources` gibt dafür den Schreibweg vor (`03-module.md`, Abschnitt 4a).
 4. **Regeln für `path`.**
-   - Beginnt mit `files/`, Teile getrennt mit `/`, mindestens ein Teil dahinter. Unicode-Normalform NFC.
+   - Beginnt mit `files/`, Teile getrennt mit `/`, mindestens ein Teil dahinter. Unicode-Normalform NFC; trägt die Platte den Namen in einer anderen Normalform, ist der Pfad im Modell trotzdem die NFC-Form (`06-speicher.md`, Abschnitt 8, „Namen“).
    - Kein Teil ist leer, `.` oder `..`. Kein Teil beginnt oder endet mit einem Leerzeichen, keiner endet mit einem Punkt.
    - Keines der Zeichen `< > : " | ? * \` und kein Steuerzeichen (U+0000 bis U+001F, U+007F).
    - Kein Teil ist, mit oder ohne Endung und ohne Rücksicht auf Groß- und Kleinschreibung, ein unter Windows reservierter Name: `CON`, `PRN`, `AUX`, `NUL`, `COM1` bis `COM9`, `LPT1` bis `LPT9`.
    - Jeder Teil hat höchstens 255 Bytes in UTF-8.
    - Die Regeln gelten auf jedem System gleich, damit ein Projekt vom Mac auch unter Windows geht. Eine Datei auf der Platte, deren Name sie verletzt, lässt sich nicht aufnehmen; die Dateiansicht sagt, warum (`06-speicher.md`, Abschnitt 8).
-5. **Ein Pfad, ein Artefakt.** Zwei Artefakte haben nie denselben `path`, auch nicht, wenn sich die Pfade nur in Groß- und Kleinschreibung unterscheiden (verglichen nach Umwandlung in Kleinbuchstaben ohne Spracheinstellung). Der Kern lehnt einen Befehl ab, der das herstellen würde. Kommt es durch eine Änderung von außen doch vor, ist es ein Befund der Stufe „Problem“ an beiden Artefakten.
+5. **Ein Pfad, höchstens eine Datei.** Zu einem Pfad gibt es auf der Platte höchstens eine Datei, und sie gehört höchstens einem Artefakt. Im Modell dürfen trotzdem zwei Artefakte denselben `path` tragen: Dann hat höchstens eines die Datei, das andere ist fehlend. Das entsteht, wenn eine Datei an den Platz einer fehlenden tritt, oder durch Undo. Wem die Datei gehört, sagt der Abgleich (`06-speicher.md`, Abschnitt 8). Der Dateidienst nimmt keine Datei auf, die schon einem Artefakt gehört, und überschreibt auf der Platte nie etwas; das gilt auch, wenn sich zwei Namen nur in Groß- und Kleinschreibung oder in der Normalform unterscheiden.
 6. **Länge.** Das Format kennt keine Grenze für die Länge von `path`. Ist ein Pfad länger als 150 Zeichen, meldet eine Regel von `resources` einen Befund der Stufe „Warnung“ (`06-speicher.md`, Abschnitt 1, „Pfadlänge unter Windows“).
 7. **Keine Zeiten.** Änderungszeiten stehen nicht im Artefakt. Sie sind je Rechner verschieden und liegen in `local/files-index.json` (Abschnitt 10).
 8. **Nicht jede Datei hat ein Artefakt.** Eine Datei, die ein anderes Programm unter `files/` ablegt, bekommt nicht von selbst ein Artefakt. Die Dateiansicht zeigt sie als „Not added“, bis der Nutzer sie aufnimmt (`06-speicher.md`, Abschnitt 8). Umgekehrt kann ein Artefakt ohne Datei dastehen („Missing“). Beides steht nicht im Modell; der Dienst berechnet es aus dem, was auf der Platte liegt.
@@ -514,20 +514,30 @@ Eigene Objekttypen, Statuslisten und Textfelder kommen erst mit dem Schema-Edito
 
 ```json
 {
+  "artifacts": {
+    "01MA82GVV8E0EFM5SV2ZTCZ3FA": {"fileId":"4301873","seen":41}
+  },
   "files": {
-    "files/mechanical/case-front.step": {"fileId":"4301873","hash":"sha256:5b0c…","mtimeNs":"1766945000123456789","size":2516582}
+    "files/mechanical/case-front.step": {"first":12,"hash":"sha256:5b0c…","mtimeNs":"1766945000123456789","size":2516582}
   },
   "rejected": {
     "01MA82GVV8E0EFM5SV2ZTCZ3FA": ["files/mechanical/old/holder.step"]
   },
+  "scan": 41,
   "version": 1
 }
 ```
 
-- `files`: je Datei unter `files/`, ob sie ein Artefakt hat oder nicht, was beim letzten Abgleich galt. `mtimeNs` ist die Änderungszeit in Nanosekunden als Zeichenkette, `fileId` die Kennung der Datei im Dateisystem als Zeichenkette (unter Windows passt sie nicht in eine Zahl); sie fehlt, wo das System keine nennt. Stimmen Größe und Änderungszeit, gilt der gespeicherte Hash; nur sonst wird neu gehasht. Die Kennung der Datei ist nur ein Hinweis für den Abgleich, nie ein Beweis (`docs/spikes/03-umbenannte-dateien.md`).
-- `rejected`: je Artefakt die Kandidaten, zu denen der Nutzer in der Rückfrage „None of these“ gesagt hat. Für sie fragt die Anwendung nicht noch einmal. Der Eintrag fällt weg, sobald das Artefakt wieder eine Datei hat oder gelöscht ist.
-- Schlüssel stehen alphabetisch, geschrieben wird atomar. Nur das Paket `artifacts` liest und schreibt die Datei; `local.get` und `local.set` weisen den Namen ab.
-- Die Datei darf fehlen oder gelöscht werden. Dann wird beim nächsten Start alles neu gehasht, und eine schon beantwortete Rückfrage kann wiederkommen. Am Modell ändert das nichts.
+Die Datei hat zwei Aufgaben: Sie spart das Hashen, und sie ist das Gedächtnis des Abgleichs (`06-speicher.md`, Abschnitt 8).
+
+- `scan`: zählt die Läufe des Abgleichs.
+- `files`: je Datei unter `files/`, ob sie ein Artefakt hat oder nicht. `size`, `mtimeNs` (Änderungszeit in Nanosekunden als Zeichenkette) und `hash`: Stimmen Größe und Änderungszeit mit der Platte, gilt der gespeicherte Hash; nur sonst wird neu gehasht. `first`: der Lauf, bei dem an diesem Pfad zuerst eine Datei gesehen wurde; der Wert bleibt, solange dort bei jedem Lauf eine Datei liegt, auch wenn sie ersetzt wird, und fällt weg, sobald dort keine mehr liegt. Weicht der Name auf der Platte vom Pfad ab (andere Normalform), steht er als `name` dabei.
+- `artifacts`: je Artefakt der Art `file`, was galt, als Modell und Platte zuletzt übereinstimmten: `seen` ist der letzte Lauf, bei dem seine Datei mit seinem Hash an seinem Pfad lag; `fileId` ist die Kennung dieser Datei im Dateisystem als Zeichenkette (unter Windows passt sie nicht in eine Zahl); sie fehlt, wo das System keine nennt. Beides ändert sich nur, wenn das Artefakt seine Datei hat. Die Kennung ist ein Hinweis, nie allein ein Beweis (`docs/spikes/03-umbenannte-dateien.md`).
+- `rejected`: je Artefakt die Pfade der Kandidatinnen, zu denen der Nutzer in der Rückfrage „None of these“ gesagt hat. Der Eintrag fällt weg, sobald das Artefakt wieder eine Datei hat oder gelöscht ist.
+- Schlüssel stehen alphabetisch, geschrieben wird atomar. Nur das Paket `artifacts` liest und schreibt die Datei; `artifacts`, `rejected` und `scan` gibt ihm der Dienst nach jedem Abgleich. `local.get` und `local.set` weisen den Namen ab.
+- Die Datei darf fehlen oder gelöscht werden. Dann wird beim nächsten Start alles neu gehasht, eine schon beantwortete Rückfrage kann wiederkommen, und der Abgleich ordnet bei diesem Lauf nichts von selbst zu, was er nur mit dem Gedächtnis beweisen könnte. Am Modell ändert das nichts.
+
+**Bild im Markdown-Text** (ab v0.1b). Ein Bild in einer Beschreibung oder Notiz nennt ein Artefakt über dessen `id`: `![Front view](01MA82GVV8E0EFM5SV2ZTCZ3FA)`. Verweise zeigen immer auf die `id`; ein Kürzel oder ein Pfad im gespeicherten Text bräche beim Umbenennen oder Umnummerieren. Beim Eingeben darf der Nutzer das Kürzel (`FILE-012`) oder den Pfad schreiben; die Oberfläche setzt beim Übernehmen die `id` ein, wenn es genau ein Artefakt mit einem Bild dazu gibt, und lässt den Text sonst, wie er ist. Gibt es das Artefakt nicht mehr oder ist es kein Bild, steht an der Stelle der Ersatztext. Eine Adresse im Netz wird nie geladen. Das Schema kennt diese Verweise nicht; `object.delete` entfernt sie nicht aus Texten.
 
 Sicherungskopien vor einer Migration liegen bis v0.1c außerhalb des Projektordners im Datenverzeichnis der Anwendung (siehe `06-speicher.md`).
 

@@ -167,7 +167,7 @@ Festgelegt von der leitenden Sitzung von v0.1b am 28.12.2026. `resources` ist ei
 
 | Seite | Inhalt |
 | --- | --- |
-| `model` | Typ `artifact`, Beziehung `has-file` (`01-datenschema.md`, 7.9 und 8). Reine Funktionen: `reconcile` (der Abgleich von Artefakten und gefundenen Dateien), die Regeln für `path`, der Standardordner und die Vorgabe der Rolle je Dateityp, die Befunde aus einem Dateizustand. Regel „Pfad länger als 150 Zeichen“ (Warnung) und „zwei Artefakte mit demselben Pfad“ (Problem) |
+| `model` | Typ `artifact`, Beziehung `has-file` (`01-datenschema.md`, 7.9 und 8). Reine Funktionen: `reconcile` (der Abgleich von Artefakten und gefundenen Dateien), die Regeln für `path`, der Standardordner und die Vorgabe der Rolle je Dateityp, die Befunde aus einem Dateizustand. Regeln „Pfad länger als 150 Zeichen“ (Warnung) und „fehlerhaftes Artefakt“ (Problem) |
 | `engine` | Befehle `artifact.addReference`, `artifact.updateReference` und die internen `artifact.register`, `artifact.relink`, `artifact.updateFromDisk` (`02-befehle.md`, Abschnitt 7). Der Migrationsschritt von Formatversion 1 nach 2 |
 | `ui` | Bereich „Files“ mit den Ansichten „Folders“ (Ordnerbaum), „All files“ und „Unlinked“ (gemeinsame Tabelle); im Inspector der Abschnitt „Files“ am Objekt, „Preview“ und „Used by“ an der Datei; die Ebene „Files“ im Systemgraph; die Dialoge zum Aufnehmen eines Ordners, zur unklaren Zuordnung und zum Löschen; Annehmen gezogener Dateien |
 
@@ -178,7 +178,7 @@ Festgelegt von der leitenden Sitzung von v0.1b am 28.12.2026. `resources` ist ei
 | Datei fehlt (`resources.file-missing`) | `warning` | das Artefakt | Dateizustand |
 | Zuordnung unklar (`resources.file-unclear`) | `warning` | das Artefakt | Dateizustand |
 | Pfad länger als 150 Zeichen (`resources.path-too-long`) | `warning` | das Artefakt | Regel von `resources` |
-| Zwei Artefakte mit demselben Pfad (`resources.path-twice`) | `problem` | beide Artefakte | Regel von `resources` |
+| Fehlerhaftes Artefakt (`resources.artifact-fields`): Einem Artefakt fehlt ein Feld seiner Art, es trägt ein Feld einer anderen Art, oder `path`, `hash` oder `url` haben nicht ihre Form (`01-datenschema.md`, 7.9, Regel 1) | `problem` | das Artefakt | Regel von `resources` |
 
 **Der Dienst kennt dieses Modul beim Namen.** Der Dateidienst in `host` bindet den Einstieg `model` von `resources` ein (Typen und `reconcile`) und führt dessen Befehle aus. Das erlaubt die Tabelle der Importgrenzen (`04-code-aufbau.md`, Abschnitt 3: `host` darf die Einstiege `model`, `engine` und `host` der Module einbinden). Fehlt das Modul in einer Zusammenstellung, etwa in einem Test, läuft kein Dateidienst. Das Paket `ui` kennt das Modul weiter nicht beim Namen.
 
@@ -190,11 +190,11 @@ Festgelegt von der leitenden Sitzung von v0.1b am 28.12.2026. `resources` ist ei
 | Der Baum als allgemeiner Baustein in `ui` (Zeilen mit Einzug, Auf- und Zuklappen, Ziehen), getrennt vom Strukturbaum der Elemente | Der Ordnerbaum und der Strukturbaum sind derselbe Baustein (Entscheidung 26). Heute ist der Baum fest an `element` und `contains` gebunden |
 | Spalte über Verknüpfungen in der gemeinsamen Tabelle (`links.<Beziehung>.<out oder in>`, `01-datenschema.md`, Abschnitt 7.6) | „Used by“ in der Tabelle der Dateien; die Ansicht „Unlinked“ ist ein Filter darauf |
 | `GraphLayerDef` bekommt `side` (`left` oder `right`) und `only: 'linked'` | Bisher wechseln die Ebenen nach ihrer Reihenfolge die Seite; die dritte läge links. Dateien stehen rechts, in einer eigenen Spalte außen neben den Anforderungen. `only: 'linked'` zeigt nur Objekte, die mit einem sichtbaren Element verknüpft sind; ein Projekt hat sonst schnell Hunderte Knoten |
-| Ein Beitrag zum Umbenennen je Typ | Ist der Titel eines Typs verwaltet, kann der Inspector ihn nicht mit `object.update` ändern. Er fragt dann die Oberflächen-Seite des Moduls: Für eine Datei ruft sie `files.rename`, für einen Verweis `artifact.updateReference` |
+| Ein Beitrag „Schreibweg für ein verwaltetes Feld“ | Ein verwaltetes Feld (`title`, `props.url`, `props.kind` am Artefakt) kann der Inspector nicht mit `object.update` ändern. Er fragt die Oberflächen-Seite des Moduls: Der Beitrag nennt je Typ und Feld, ob der Nutzer es an diesem Objekt ändern darf, und führt die Änderung aus. Für den Namen einer Datei ruft er `files.rename`; für Titel, Adresse und Art eines Verweises `artifact.updateReference`. Ohne Beitrag, oder wenn er Nein sagt, steht das Feld schreibgeschützt da, mit dem Schloss (Pfad, Größe, Art einer Datei). Dasselbe gilt für die Zelle in der Tabelle |
 | Ein Beitrag zum Löschen je Typ | Eine Datei löscht die Oberfläche über `files.delete`, nicht über `object.delete`; so wie ein Element über `element.delete` |
 | Ein Beitrag für gezogene Dateien | Zieht der Nutzer Dateien aus dem Dateiverwalter auf eine Zeile, einen Kasten oder die Arbeitsfläche, holt `ui` das Token von der Brücke und gibt es mit dem Zielobjekt an den Beitrag des Moduls weiter. `ui` kennt dabei kein Modul beim Namen |
 | Aufrufe des Dienstes aus einer Oberflächen-Seite, und der Dateizustand als Teil des Zustands der Sitzung in `ui` | Die Ansichten rufen `files.*` und zeigen Zustände an Zeilen, Kästen und im Inspector |
-| Verwaltete Felder im Inspector schreibgeschützt, mit dem Schloss; ein `integer` mit `format: 'bytes'` als Größe | `01-datenschema.md`, Abschnitt 12 |
+| Ein `integer` mit `format: 'bytes'` als Größe | `01-datenschema.md`, Abschnitt 12; `docs/design.md`, 10.7 |
 | Die Vorschau als Baustein in `ui` (Bild, PDF, Text) | Sie läuft im Fenster und bekommt den Inhalt in Stücken über `files.read`. Die Bibliothek für PDF sitzt hinter einer eigenen Schnittstelle (`07-pakete.md`) |
 
 Die Suche braucht keine Ergänzung: Der Titel einer Datei ist ihr Dateiname, und Titel durchsucht sie schon.

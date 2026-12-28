@@ -72,15 +72,17 @@ Diese Punkte gehen über den Grundriss hinaus oder weichen von ihm ab; jeder ist
 | Punkt | Grundriss | Genaue Fassung | Begründung in |
 | --- | --- | --- | --- |
 | Formatversion | offen | Version 2 mit Migration | `01-datenschema.md`, 9.2 |
-| Datei ohne Artefakt | „Jede Arbeitsdatei hat im Modell ein Artefakt“ | Eine Datei, die ein anderes Programm ablegt, steht als „Not added“ da, bis der Nutzer sie aufnimmt | `06-speicher.md`, 8, „Was von selbst geschieht und was nicht“ |
-| Name einer Datei | Titel frei neben dem Pfad | Der Titel einer Datei ist ihr Dateiname | `01-datenschema.md`, 7.9, Regel 2 |
-| Wer Felder eines Artefakts setzt | offen | Verwaltete Felder (`managed`) und interne Befehle: nur das Modul und nur der Dienst | `01-datenschema.md`, 12; `02-befehle.md`, 2 |
+| Datei ohne Artefakt | „Jede Arbeitsdatei hat im Modell ein Artefakt“ | Eine Datei, die ein anderes Programm ablegt, steht als „Not added“ da, bis der Nutzer sie aufnimmt. **Offen:** Das berührt einen vom Nutzer bestätigten Satz des Konzepts (eine neue Datei „speichert er … direkt in den Ordner“); er ist mit der Skizze 1 gefragt, ob sie erst nach einem Klick oder sofort dazugehört | `06-speicher.md`, 8, „Was von selbst geschieht und was nicht“ |
+| Name einer Datei | Titel frei neben dem Pfad | Der Titel einer Datei ist ihr Dateiname. Das ist eine benannte Ausnahme von der Regel, dass nichts Abgeleitetes gespeichert wird | `01-datenschema.md`, 7.9, Regel 2 |
+| Zwei Artefakte mit demselben Pfad | nicht behandelt | Erlaubt; höchstens eines hat die Datei. Ein fehlendes Artefakt hält seinen Platz nicht frei | `01-datenschema.md`, 7.9, Regel 5; `06-speicher.md`, 8, „Abgleich“ |
+| Abgleich | fünf Fälle | Acht Regeln in fester Reihenfolge, mit einem Gedächtnis im Index: was „neu“ ist, was das Artefakt zuletzt hatte, was abgelehnt wurde. Der Sonderfall des Versuchs führt zur Rückfrage | `06-speicher.md`, 8, „Abgleich“; `01-datenschema.md`, 10 |
+| Wer Felder eines Artefakts setzt | offen | Verwaltete Felder (`managed`) und interne Befehle: nur das Modul und nur der Dienst; die Sperre für interne Befehle sitzt im Kern | `01-datenschema.md`, 12; `02-befehle.md`, 2 |
 | Undo und Dateien | „Undo betrifft nur das Modell“ | Aufnehmen und Löschen sind Undo-Schritte am Modell; Umbenennen und Verschieben sind keine; Nachtragungen werden in die Stapel eingearbeitet | `06-speicher.md`, 8, „Undo und Dateien“; `02-befehle.md`, 6 |
 | Paket `artifacts` | „Datei-Registry, Hashes, Vorschau-Bausteine“ | Reiner Adapter zur Platte. Der Abgleich liegt als reine Funktion im Modul `resources`, die Vorschau als Baustein in `ui` | `04-code-aufbau.md`, 2 |
 | Gezogene Dateien | offen | Die Brücke tauscht die Dateien gegen ein Token; die Pfade gehen vom Hauptprozess zum Dienst, nie durch das Fenster | `04-code-aufbau.md`, 4 |
 | Ort der Projekte | „als Einstellung gedacht“ | Einstellbar; die Anwendung verlegt die Projekte selbst | `06-speicher.md`, 1 |
 
-Keiner dieser Punkte widerspricht einer Entscheidung aus der Tabelle „Entscheidungen“ oder einer verbindlichen Regel. Ein Prüf-Agent hat die geänderten Dateien gegen das Konzept gelesen; sein Bericht liegt in `docs/plan/v0.1b/architektur-pruefung.md`.
+Keiner dieser Punkte widerspricht einer Entscheidung aus der Tabelle „Entscheidungen“. Zwei berühren Verbindliches und sind deshalb ausdrücklich benannt: der Titel einer Datei (Ausnahme von der Regel zu abgeleiteten Werten) und „Not added“ (Frage an den Nutzer, offen). Ein Prüf-Agent hat die geänderten Dateien am 28.12.2026 gegen das Konzept und den Code gelesen; sein Bericht mit 25 Befunden und was daraus wurde liegt in `docs/plan/v0.1b/architektur-pruefung.md`.
 
 ## Wie dieses Verzeichnis gepflegt wird
 
