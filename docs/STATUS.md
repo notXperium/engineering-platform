@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1b
 
-Zuletzt geändert: 28.12.2026, 19:30 UTC. Zweig: `stufe-v0.1b`.
+Zuletzt geändert: 28.12.2026, 19:31 UTC. Zweig: `stufe-v0.1b`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand am Ende von v0.1a steht unverändert in `docs/plan/v0.1a/status-am-ende.md` (dort auch die Entscheidungen L-1 bis L-54). Der Ablauf dieser Stufe steht in `docs/plan/v0.1b/verlauf.md`, je Paket später in `docs/plan/v0.1b/apNN-leitung.md`.
 
@@ -53,7 +53,7 @@ Schritt 0 nach `docs/arbeitsweise/README.md`, Abschnitt 5, und `docs/plan/v0.1b.
 | 9 | Auftrag für AP1 schreiben (`docs/plan/v0.1b/ap01-auftrag.md`) | erledigt am 28.12. (`9bcbff5`); gestartet wird erst nach dem Ja des Nutzers |
 | 10 | Auftrag für AP2 vorab schreiben (`docs/plan/v0.1b/ap02-auftrag.md`) | erledigt am 28.12.; die Basis nennt die Startnachricht, sobald AP1 zusammengeführt ist |
 
-Der Skizzen-Agent (`sketcher`, Kennung `a934fcf09f171edd7`, Zweig `ap/v0.1b/00-skizzen`, Basis `aeb77b2`) lief am 28.12. von 18:28 bis 18:33 UTC und hat die Skizzen 1 bis 3 geliefert (`98d3703`). Eine Korrekturrunde an den Skizzen 2 und 3 (L-60) lief von 18:37 bis 18:38 UTC (`a30cdfb`). Die Skizzen liegen seit 18:40 UTC im Zweig der Stufe unter `docs/skizzen/v0.1b/`. Der Prüf-Agent für die Architektur (`reviewer`, Kennung `aaa6ad88580cb16d9`) lief am 28.12. von kurz vor 18:59 bis 19:21 UTC auf dem Stand `14a9829`; für die Nachprüfung wird er fortgesetzt. Kein Pull Request ist offen (Nr. 20, die Probe K3, ist zusammengeführt: `548341e`). **Vor dem Ja des Nutzers startet kein Bau-Agent.** Bis dahin arbeitet die Leitung an den Schritten 8 und 9.
+Der Skizzen-Agent (`sketcher`, Kennung `a934fcf09f171edd7`, Zweig `ap/v0.1b/00-skizzen`, Basis `aeb77b2`) lief am 28.12. von 18:28 bis 18:33 UTC und hat die Skizzen 1 bis 3 geliefert (`98d3703`). Eine Korrekturrunde an den Skizzen 2 und 3 (L-60) lief von 18:37 bis 18:38 UTC (`a30cdfb`). Die Skizzen liegen seit 18:40 UTC im Zweig der Stufe unter `docs/skizzen/v0.1b/`. Der Prüf-Agent für die Architektur (`reviewer`, Kennung `aaa6ad88580cb16d9`) lief am 28.12. von kurz vor 18:59 bis 19:21 UTC auf dem Stand `14a9829`. **Er läuft seit 19:31 UTC noch einmal** (fortgesetzt, Stand `c71a72e`): Nachprüfung der vier Pflichtpunkte und des neuen Abgleichs. Dem Nutzer ist um 19:31 UTC gemeldet: zwölf statt neun Pakete, und dass Frage 3 zur Skizze 1 einen von ihm bestätigten Satz des Konzepts berührt. Kein Pull Request ist offen (Nr. 20, die Probe K3, ist zusammengeführt: `548341e`). **Vor dem Ja des Nutzers startet kein Bau-Agent.** Bis dahin arbeitet die Leitung an den Schritten 8 und 9.
 
 ## Arbeitspakete
 
