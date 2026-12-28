@@ -25,7 +25,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 **Vorbehalt aus v0.1a (deine Entscheidung Nr. 92):** Deine eigene Prüfung von „Test version 4“ steht noch aus. Was du dabei findest, wird in dieser Stufe behoben. Lässt sich die Testversion an deinem Mac nicht öffnen, geht das allem anderen vor.
 
-**Geld bei GitHub im Dezember:** 0 US-Dollar. Das Repository ist öffentlich, die Läufe kosten nichts (Nr. 72). Zu den Preisen eines privaten Repositorys wären es bisher 137,43 US-Dollar (Stand 24.12.; wird nach dem ersten Zusammenführen neu gerechnet).
+**Geld bei GitHub im Dezember:** 0 US-Dollar. Das Repository ist öffentlich, die Läufe kosten nichts (Nr. 72). Zu den Preisen eines privaten Repositorys wären es bisher 137,43 US-Dollar (359 Läufe, Stand 28.12.).
 
 **Unterbrechungen:** keine.
 
@@ -49,7 +49,7 @@ Schritt 0 nach `docs/arbeitsweise/README.md`, Abschnitt 5, und `docs/plan/v0.1b.
 | 8 | Schritt 0 des Plans: Architektur für Dateien genau fassen (`01`, `02`, `03`, `04`, `05`, `06`, `07`), Beispielprojekt um Dateien ergänzen, Design für „Files“ mit Skizzen, die Werte zu Nr. 91 in `docs/design.md`; danach liest ein Prüf-Agent die geänderten Dateien gegen das Konzept | offen. AP1 hängt nicht daran und kann nach dem Ja zum Plan starten |
 | 9 | Auftrag für AP1 schreiben (`docs/plan/v0.1b/ap01-auftrag.md`) | offen |
 
-Kein Agent läuft. Kein Pull Request ist offen (Nr. 20, die Probe K3, ist zusammengeführt: `548341e`). **Vor dem Ja des Nutzers startet kein Bau-Agent.** Bis dahin arbeitet die Leitung an den Schritten 8 und 9.
+Es läuft ein Skizzen-Agent (Kennung in der Tabelle „Skizzen“ nachgetragen, sobald er läuft). Kein Pull Request ist offen (Nr. 20, die Probe K3, ist zusammengeführt: `548341e`). **Vor dem Ja des Nutzers startet kein Bau-Agent.** Bis dahin arbeitet die Leitung an den Schritten 8 und 9.
 
 ## Arbeitspakete
 
@@ -63,7 +63,9 @@ Entscheidung Nr. 87: Der Nutzer sieht eine Skizze nur, wenn ein Bildschirm etwas
 
 | Nr. | Bildschirm | Für | Zustand |
 | --- | --- | --- | --- |
-| – | noch keine beauftragt | – | – |
+| 1 | Bereich „Files“, Ansicht „Folders“, mit dem Inspector einer Datei und der Vorschau | AP7, AP8 | beauftragt am 28.12. (`docs/plan/v0.1b/skizzen-auftrag.md`); Skizzen-Agent läuft |
+| 2 | Drei Dialoge: Ordner aufnehmen, unklare Zuordnung, Datei löschen | AP7 | wie Nr. 1 |
+| 3 | Dateien am Element (Abschnitt „Files“ im Inspector) und die Ebene „Files“ im Systemgraph | AP8 | wie Nr. 1 |
 
 ## Offene Fragen an den Nutzer
 
@@ -112,7 +114,7 @@ Diese Sitzung: Modell Fable 5.2 (`claude-fable-5-2`, eingestellt und zuletzt bed
 
 | Was | Wert | Woher |
 | --- | --- | --- |
-| GitHub, Dezember | 0 US-Dollar berechnet (Repository öffentlich). Stand 24.12.: 357 Läufe, zu Privatpreisen 137,43 US-Dollar | `docs/plan/v0.1a/status-am-ende.md`; neu gerechnet wird nach dem ersten Zusammenführen dieser Stufe |
+| GitHub, Dezember | 0 US-Dollar berechnet (Repository öffentlich). Stand 28.12., 18:19 UTC: 359 Läufe (Linux 1.705, Windows 1.802, macOS 1.761 Minuten), zu Privatpreisen 137,43 US-Dollar; über der Schwelle von 9 US-Dollar, dem Nutzer in v0.1a gemeldet | `tools/dev/ci-cost 2026-12` am 28.12., 18:19 UTC |
 | Nutzungsgrenze | nicht erreicht. 28.12., 18:07 UTC: Fenster von fünf Stunden „allowed“, kein Zusatz-Guthaben | Abfrage der Sitzung (`get_session`) |
 
 ## Unterbrechungen und Zusammenfassungen

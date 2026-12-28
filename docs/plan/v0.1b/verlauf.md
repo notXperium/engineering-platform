@@ -8,3 +8,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC, jede mit
 - 28.12. 18:10 Proben K1, K2 und K7 gestartet (Mess-Agent, Manager-Agent). Probe K3: Diese Zeile kommt als Pull Request `ap/v0.1b/00-start`
 - 28.12. 18:15 Proben: K1, K2, K3 (Pull Request Nr. 20, `548341e`), K5 und K6 bestanden; K7 nein (ein Manager kann keine Agenten starten); K4 wartet auf den Lauf am Pull Request Nr. 20
 - 28.12. 18:15 Design geprüft (17 Werte gleich), Bausteine nachgelesen (Electron 46 noch Beta). Plan dem Nutzer gezeigt und nach der Testversion gefragt; warte auf sein Ja
+- 28.12. 18:29 Auftrag für AP1 und Auftrag für die Skizzen 1 bis 3 geschrieben; Skizzen-Agent gestartet
