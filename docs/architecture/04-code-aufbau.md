@@ -1,6 +1,6 @@
 # Aufbau des Codes
 
-Stand: Ergebnis der Architektur-Sitzung (Stufe 0), vom Nutzer freigegeben am 20.12.2026. Dieser Aufbau gilt ab dem ersten Arbeitspaket von v0.1a. Jede Abweichung wird hier nachgetragen und dem Nutzer gemeldet (Entscheidung 31).
+Stand: Ergebnis der Architektur-Sitzung (Stufe 0), vom Nutzer freigegeben am 20.12.2026. Dieser Aufbau gilt ab dem ersten Arbeitspaket von v0.1a. Jede Abweichung wird hier nachgetragen und dem Nutzer gemeldet (Entscheidung 31). Seit dem 28.12.2026 steht hier auch, wohin der Code für Dateien gehört (v0.1b): Abschnitt 2, Abschnitt 4 („Dateien und die Schale“) und Abschnitt 6.
 
 ## 1. Schichten und Richtung
 
@@ -32,7 +32,7 @@ packages/
 │   └── src/
 │       ├── model/      Schema-Beschreibung, Graph, Lesefunktionen, deterministische Schreibweise
 │       ├── engine/     Befehle ausführen, Transaktion, Undo, Prüfung, Zusammenführen, Migrationslogik
-│       └── ports/      Schnittstellen nach außen: Projektspeicher, Uhr, Kennungen, später Versionierung und Artefakte
+│       └── ports/      Schnittstellen nach außen: Projektspeicher, Uhr, Kennungen, seit v0.1b Arbeitsdateien, später Versionierung
 ├── protocol/           Nachrichten zwischen Oberfläche und Dienst: Typen und Prüfregeln
 ├── extension-api/      Schnittstelle der Module: Einstiege model, engine, ui, host
 ├── store/              Datendateien lesen und schreiben, atomar; Schreibvormerkung; Sicherungskopien; Migration ausführen; Änderungen von außen erkennen
@@ -40,11 +40,12 @@ packages/
 ├── modules/
 │   ├── kernel/         src/model, src/engine und src/ui
 │   ├── architecture/
-│   └── requirements/   weitere Module mit ihren Stufen
+│   ├── requirements/
+│   └── resources/      seit v0.1b: Artefakt, Abgleich, Dateiansicht; weitere Module mit ihren Stufen
 ├── ui/                 Rahmen der Oberfläche: Fensteraufbau, Arbeitsfläche, Inspector-Rahmen, gemeinsame Tabelle, Graph-Fläche, Bausteine, Design-Tokens, Kopie des Modells
 ├── texts/              Alle Texte der Oberfläche an einer Stelle (englisch)
 ├── testing/            Hilfen für Tests: feste Uhr, feste Kennungen, Speicher im Arbeitsspeicher, Probeprojekte
-├── artifacts/          ab v0.1b: Datei-Registry, Hashes, Vorschau-Bausteine
+├── artifacts/          seit v0.1b: Arbeitsdateien auf der Platte (auflisten, hashen, Index, überwachen, kopieren, verschieben, lesen)
 ├── vcs/                ab v0.1c: Git-Schnittstelle und dugite-Adapter
 └── integrations/       ab v0.5: github, kicad, vscode, fusion, …
 tools/                  Entwicklungswerkzeuge, kein Produktcode: checks (pnpm check und seine Wächter-Tests),
@@ -64,6 +65,8 @@ docs/                   Architektur, Plan, Stand, Versuche, Beispielprojekt
 | `core` innen dreigeteilt | `model` darf auch in der Oberfläche laufen (nur lesen), `engine` nur im Dienst |
 | Kern-Seite eines Moduls mit zwei Einstiegen | Aus demselben Grund: `model` (Typen, Regeln, Abfragen) darf die Oberfläche laden, `engine` (Befehle) nicht |
 | Migration: Logik in `core`, Ausführung in `store` | Die Umrechnung ist eine reine Funktion und damit ohne Dateien testbar |
+| `artifacts` ohne Vorschau-Bausteine und ohne „Registry“ (seit v0.1b, 28.12.2026) | Das Konzept nannte für `artifacts` „Datei-Registry, Hashes, Vorschau-Bausteine“. Die Registry ist das Modell selbst (der Typ `artifact` im Modul `resources`); ein zweites Verzeichnis daneben wäre ein gespeicherter abgeleiteter Wert. Die Vorschau läuft im Fenster, und das Fenster darf `artifacts` nicht laden (Abschnitt 3); sie ist deshalb ein Baustein von `ui` und bekommt den Inhalt über das Protokoll. `artifacts` ist damit ein reiner Adapter zur Platte, wie `store` |
+| Der Abgleich liegt im Modul `resources`, nicht in `artifacts` (seit v0.1b) | Er ist eine reine Funktion über Werte und kennt die Felder des Artefakts. `artifacts` darf kein Modul einbinden, und ein Modul darf keine Dateien lesen. Der Dienst (`host`) bringt beide zusammen |
 
 ## 3. Wer wen importieren darf
 
@@ -100,6 +103,7 @@ Drei Stellen nennt die Tabelle nicht, obwohl der Aufbau sie braucht. Sie gelten 
 - Fremde Pakete werden nur über ihren Namen und ihre `exports` eingebunden. Ein relativer Import, der das eigene Paket verlässt, ist verboten.
 - Die Zeile für den Code des Fensters gilt auch für `apps/desktop/src/shared`, weil das Fenster diese Dateien mitlädt.
 - `host` bekommt nicht nur Dateien, sondern auch Zeitgeber, `console` und `process` nur über einen Zugang von außen. Im Fachkern und in `host` sind auch die Umwege über `globalThis` und gleichwertige Namen verboten.
+- **Seit v0.1b:** `host` erreicht Arbeitsdateien nur über den Port für Arbeitsdateien aus `core/ports`; `artifacts` setzt ihn um, `apps/desktop` gibt ihn dem Dienst beim Start mit, wie den Projektspeicher. Pfade des Rechners gehen dabei als Werte durch `host` (vom Hauptprozess zum Port), stehen aber in keiner Nachricht an das Fenster und in keinem Protokoll. `artifacts` bindet weder `store` noch ein Modul ein. Die Dateiüberwachung (`@parcel/watcher`) sitzt in `artifacts` hinter einer eigenen kleinen Schnittstelle; nur eine Datei bindet die Bibliothek ein.
 - Ausgelieferter Code bindet nur Pakete aus `dependencies` ein, keine aus `devDependencies` (Ausnahme: Electron und reine Typen). Nur so ist die Liste der Lizenzen aus dem Bau vollständig.
 - Quelldateien enden auf `.ts` oder `.tsx`. Andere Endungen (`.mts`, `.cts`, `.jsx`, in den Ordnern `src` auch `.js`, `.mjs`, `.cjs`) lassen `pnpm check` scheitern, weil die Verbote dort sonst nicht gälten.
 - Kein Test wird übersprungen: `pnpm check` verbietet die Schreibweisen dafür, und `pnpm test` und `pnpm test:app` scheitern zusätzlich, sobald ein Test nicht gelaufen ist.
@@ -125,6 +129,29 @@ Das Paket `ui` kennt kein einzelnes Modul. `apps/desktop` meldet die Oberfläche
 - Ein Projekt kann auf einem Rechner nur von einer laufenden Anwendung geöffnet sein (Sperrdatei in `local/`).
 - **Kanal für die Schale** (festgelegt am 22.12.2026 vor AP7a): Das freigegebene Design verlangt Dinge, die nur der Hauptprozess kann: das Menü der Anwendung (am Mac in der Menüleiste), Hell, Dunkel und System, die Größe der Oberfläche, die eigene Titelleiste, Größe und Lage des Fensters. Dafür gibt die Brücke dem Fenster einen zweiten, schmalen Kanal zum Hauptprozess. Regeln: Die Nachrichten sind eine feste, kleine Liste mit Prüfregeln in `apps/desktop/src/shared`, geprüft auf beiden Seiten. Vom Fenster zum Hauptprozess: der Zustand des Menüs (welche Einträge gehen, welche einen Haken tragen, der Zusatz bei Undo und Redo) und die gewählte Darstellung. Vom Hauptprozess zum Fenster: welcher Menüeintrag gewählt wurde und welche Darstellung gilt. Dazu seit AP7b (22.12.2026) eine Nachricht `end` in beide Richtungen: Vor jedem Beenden der Anwendung fragt der Hauptprozess das Fenster, ob es bereit ist; das Fenster nimmt zuerst dem Feld, in dem gerade getippt wird, den Fokus (die Eingabe wird übernommen), wartet auf laufende Befehle und antwortet mit genau einer Angabe, bereit oder nicht (`isReady`). Erst danach schreibt der Hauptprozess und beendet. Der Hauptprozess wartet auf die Antwort nur eine feste, kurze Zeit; ein hängendes Fenster verhindert das Beenden nicht. Die Nachricht trägt keinen Text und keinen Pfad. Seit der Runde 2 von AP7b nennt die Frage ihr Ziel (`target`: `application` oder `window`): Am Mac schließt der rote Knopf nur das Fenster, die Anwendung und der Dienst laufen weiter; dann übernimmt das Fenster nur, was gerade getippt wird, und stellt keine Rückfrage zum Verwerfen. Ein wieder geöffnetes Fenster fragt den Dienst, welches Projekt offen ist (`projects.list`, `isOpen`), und nimmt es wieder auf. Kein Inhalt des Modells, kein Pfad und keine Zugangsdaten laufen über diesen Kanal; alles Fachliche bleibt beim Dienst. Der Hauptprozess enthält weiter keine Fachlogik: Was ein Menüeintrag tut, entscheidet die Oberfläche. **Eine Ausnahme seit dem 22.12.2026, für „Copy key“** (`docs/design.md`, 8.10): Das Fenster darf nicht in die Zwischenablage schreiben, und das bleibt so. Dafür gibt es vom Fenster zum Hauptprozess eine Nachricht mit genau einer Kennung in der festen Form der Kürzel (`01-datenschema.md`, Abschnitt 4: Präfix in Großbuchstaben, Bindestrich, mindestens drei Ziffern). Der Hauptprozess prüft die Form und legt die Kennung als Text in die Zwischenablage; alles andere weist er ab. Das ist der einzige Inhalt des Modells, der über diesen Kanal läuft.
 
+**Dateien und die Schale (seit v0.1b, festgelegt am 28.12.2026).** Für Arbeitsdateien braucht der Dienst vom Hauptprozess mehr als bisher. Der Weg bleibt derselbe wie beim Papierkorb: Der Dienst bittet den Hauptprozess über ihren eigenen Kanal; das Fenster ist nicht beteiligt und sieht keinen Pfad.
+
+| Aufgabe des Hauptprozesses | Wofür |
+| --- | --- |
+| Papierkorb, jetzt auch für eine einzelne Datei | `files.delete` |
+| Eine Datei im zugehörigen Programm öffnen. Der Hauptprozess prüft selbst noch einmal, dass der Pfad im Ordner der Projekte liegt und die Endung nicht auf der Liste der ausführbaren Dateien steht | `files.open` |
+| Eine Adresse im Browser öffnen, nur `https://` und `http://`; auch das prüft der Hauptprozess selbst | `files.open` an einem Verweis |
+| Im Dateiverwalter zeigen (gibt es seit v0.1a) | `files.reveal` |
+| Einen Pfad als Text in die Zwischenablage legen | `files.copyPath` |
+| Den Dialog des Systems zum Wählen von Dateien oder eines Ordners öffnen und die gewählten Pfade dem Dienst geben | `files.pick`, `app.moveProjects` |
+| Die Pfade zu einem Token für gezogene Dateien herausgeben, genau einmal | `files.dropped` |
+
+**Gezogene Dateien.** Die Frage war, wie der Pfad einer Datei, die der Nutzer aus dem Dateiverwalter ins Fenster zieht, zum Dienst kommt, ohne dass das Fenster mehr darf als heute (L-27, L-36). So:
+
+1. Das Fenster bekommt beim Loslassen die Dateien als Objekte des Browsers (`File`). Einen Pfad tragen sie dort nicht.
+2. Das Fenster gibt diese Objekte an eine Funktion der Brücke. Nur die Brücke kann zu einem solchen Objekt den Pfad erfragen (`webUtils.getPathForFile`). Sie schickt die Pfade direkt an den Hauptprozess und gibt dem Fenster nur ein zufälliges Token zurück.
+3. Der Hauptprozess hält die Pfade unter dem Token fest: für höchstens fünf Minuten, für genau eine Abfrage, höchstens 16 offene Token.
+4. Das Fenster ruft `files.dropped` mit dem Token. Der Dienst holt die Pfade über seinen Kanal vom Hauptprozess.
+
+Was das Fenster dadurch kann: den Dienst bitten, genau die Dateien aufzunehmen, die der Nutzer selbst hineingezogen hat. Was es weiter nicht kann: einen Pfad nennen, lesen oder erfinden. Ein `File`, das ein Skript im Fenster selbst baut, hat keinen Pfad; die Brücke lässt es weg. Die Brücke bleibt wenige Zeilen: Sie prüft nichts und entscheidet nichts.
+
+**Vorschau ohne gelockerte Inhaltsrichtlinie.** Das Fenster lädt weiter nichts außer dem eigenen Code. Bilder zeichnet es aus den Bytes von `files.read` auf eine Zeichenfläche (`canvas`), PDF-Seiten ebenso; Text zeigt es als Text. Es entstehen keine Adressen der Arten `blob:`, `data:` oder `file:`, und die Inhaltsrichtlinie ändert sich nicht (L-23). Ein Bild, das sich so nicht zeigen lässt (etwa SVG), hat in v0.1b keine Vorschau.
+
 Sicherheitseinstellungen des Fensters, von Anfang an: Kontext-Isolation an, Sandbox an, kein Node im Fenster, strenge Inhaltsrichtlinie, keine fremden Inhalte, keine Navigation aus dem Fenster heraus. Externe Adressen öffnet nur der Hauptprozess im Browser des Nutzers.
 
 ## 5. Weg einer Änderung durch die Schichten
@@ -148,6 +175,8 @@ Beispiel: Der Nutzer zieht im Systemgraph ein Element in ein anderes.
 | Neue Seite, Tabelle, Ebene im Graph | Oberflächen-Seite des Moduls, aus den gemeinsamen Bausteinen von `ui` |
 | Neuer gemeinsamer Baustein der Oberfläche | `ui`, nach den Vorgaben in `docs/design.md` |
 | Zugriff auf Dateien, Git, Netz, fremde Programme | Adapter-Paket hinter einem Port, den `core/ports` vorgibt |
+| Etwas an Arbeitsdateien (seit v0.1b) | Was die Platte anfasst: `artifacts`, hinter dem Port für Arbeitsdateien in `core/ports`; der Ersatz im Arbeitsspeicher für Tests liegt in `testing`, und dieselbe Testreihe läuft gegen beide (T5). Was aus Werten etwas folgert (Abgleich, Pfadregeln, Standardordner): Einstieg `model` von `resources`. Was das Modell ändert: Befehl im Einstieg `engine` von `resources`. Der Ablauf dazwischen (lesen, vergleichen, eintragen, melden): der Dateidienst in `host`. Was nur das System kann: `apps/desktop`, über die Schnittstelle `Shell` des Dienstes |
+| Vorschau für einen weiteren Dateityp | Baustein in `ui` (`preview`), hinter dessen eigener Schnittstelle |
 | Neuer Text | `texts`, nie als Zeichenkette in einer Komponente |
 | Neuer Aufruf zwischen Oberfläche und Dienst | `protocol`, dann `host` und `ui` |
 

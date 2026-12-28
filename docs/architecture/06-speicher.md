@@ -1,6 +1,6 @@
 # Speicher, Dateien und Abgleich
 
-Stand: Ergebnis der Architektur-Sitzung (Stufe 0), vom Nutzer freigegeben am 20.12.2026. Abschnitt 1 bis 7 sind genau für v0.1a. Abschnitt 8 ist der Grundriss für Dateien (v0.1b), Abschnitt 9 der Grundriss für den Abgleich mit GitHub (v0.1c). Die Grundrisse stützen sich auf die Versuche in `docs/spikes/`.
+Stand: Ergebnis der Architektur-Sitzung (Stufe 0), vom Nutzer freigegeben am 20.12.2026. Abschnitt 1 bis 7 sind genau für v0.1a. Abschnitt 8 ist seit dem 28.12.2026 genau für Dateien (v0.1b), Abschnitt 9 der Grundriss für den Abgleich mit GitHub (v0.1c). Die Grundrisse stützen sich auf die Versuche in `docs/spikes/`.
 
 ## 1. Wo ein Projekt liegt
 
@@ -29,6 +29,7 @@ Unter Windows ist es bewusst der lokale Teil, nicht der mitwandernde: Der Pfad i
 - `<kurzname>`: der Name des Projekts in Kleinbuchstaben, nur `a–z`, `0–9` und Bindestrich, höchstens 24 Zeichen. `<6 Zeichen>`: das Ende der Projekt-`id`. Der Ordnername ändert sich nie, auch wenn das Projekt umbenannt wird.
 - Die Liste der Projekte entsteht, indem die Anwendung `projects/` durchsieht und je Ordner `project.json` liest. Eine eigene Liste gibt es nicht. Ausgenommen sind Projekte, die der Nutzer mit `projects.remove` ohne `deleteFiles` aus der Liste genommen hat (`02-befehle.md`, Abschnitt 8): Ihre Kennungen stehen in `settings.json`, und die Liste lässt sie weg. Je Projekt nennt die Liste außerdem, wann es hier zuletzt geöffnet wurde (aus `local/state.json`), und die Zahl seiner Objekte, je Sicherungskopie ebenfalls die Zahl der Objekte; beide Zahlen werden beim Auflisten gezählt, nicht gespeichert (`02-befehle.md`, Abschnitt 8, „Angaben in `projects.list`“).
 - Der Ort ist als Einstellung gedacht: Als Ausweg soll er sich auf einen sichtbaren Ordner legen lassen, ohne dass sich am Code etwas ändert. In v0.1a steht er fest (`packages/store/src/data-folder.ts`); verlegen lässt er sich nur über das Startargument `--user-data-dir` (`apps/desktop/src/main/data-folder.ts`), das die Tests benutzen, eine Einstellung in der Oberfläche gibt es nicht, weil der Nutzer dort noch keine Dateien ins Projekt legt; einstellbar wird er mit v0.1b (Entscheidung der leitenden Sitzung L-51 vom 23.12.2026).
+- **Der Ort der Projekte ist ab v0.1b einstellbar** (genau gefasst am 28.12.2026; L-51). Verlegt wird nur der Ordner `projects/`; Sicherungskopien, Protokoll und Einstellungen bleiben im Datenverzeichnis. Der Ort steht als `projectsFolder` in `settings.json`; fehlt die Angabe, gilt `<Datenverzeichnis>/projects`. Der Nutzer wählt den neuen Ordner in den Einstellungen über den Dialog des Systems (`02-befehle.md`, Abschnitt 8, `app.moveProjects`); ein Pfad steht dabei in keiner Nachricht des Fensters. Regeln: Es geht nur, wenn kein Projekt geöffnet ist. Der neue Ordner ist leer oder noch nicht vorhanden, liegt nicht im alten und umschließt ihn nicht, und er ist beschreibbar. Die Anwendung kopiert jedes Projekt vollständig an den neuen Ort, prüft Zahl und Größe der Dateien, schreibt dann die Einstellung und legt erst danach die alten Projektordner in den Papierkorb. Scheitert etwas vor dem Schreiben der Einstellung, entfernt sie die begonnenen Kopien, und alles bleibt, wie es war. Die Einstellungen nennen den Ort und sagen dazu, dass ein Ordner, den ein Cloud-Dienst abgleicht (iCloud, OneDrive, Dropbox), sich mit dem späteren Sichern bei GitHub nicht verträgt. Wozu das Ganze: Öffnet ein Programm des Nutzers Dateien aus dem versteckten Ordner nicht klaglos, legt er die Projekte in einen sichtbaren Ordner (`08-klaerungen.md`, Punkt 26; Prüfpunkt der Abnahme von v0.1b).
 - `window.json` (festgelegt am 22.12.2026 vor AP7a) hält, was der Hauptprozess schon vor dem ersten Bild braucht: Hell, Dunkel oder System, die Größe der Oberfläche, Größe und Lage des Fensters (`docs/design.md`, 2.1, 2.3 und 2.4). Nur der Hauptprozess liest und schreibt sie, atomar; so schreibt nie mehr als ein Prozess in dieselbe Datei. Fehlt die Datei oder ist sie unlesbar, gelten die Vorgaben. Was der Rechner sich je Projekt merkt (etwa die Breite der Leisten), liegt weiter in `local/` des Projekts (`local.get`, `local.set`).
 
 **Pfadlänge unter Windows:** Der feste Teil bleibt bei rund 80 Zeichen. Die Anwendung warnt, wenn der Pfad einer Datei innerhalb des Projekts länger als 150 Zeichen wird (ab v0.1b: In v0.1a legt der Nutzer keine Dateien ins Projekt, es kann nicht vorkommen, und die Warnung ist noch nicht gebaut). Die Anwendung selbst nutzt die langen Pfade des Systems; ob ein fremdes Programm das auch kann, liegt an diesem Programm.
@@ -192,34 +193,184 @@ Alles Genauere, nichts Widersprechendes. Grundsatz für das atomare Schreiben: *
 | 6 | Der Tag gilt in Weltzeit; die Tageskopie entsteht nach dem gelungenen Öffnen, und misslingt sie, öffnet das Projekt trotzdem (`backupProblem`). Ordnername einer Kopie: `2026-03-01T08-00-00Z-daily`, bei mehreren in derselben Sekunde mit `-2`, `-3`; der Inhalt von `.platform/` liegt direkt darin. Nach dem Anlegen einer Kopie werden auch die Ordner darüber gezwungen. Scheitert eine Migration wiederholt, gibt es je Stand nur eine Kopie |
 | Sperre | Inhalt in `01-datenschema.md`, Abschnitt 10. Ob der Prozess aus der Sperre noch läuft, fragt der Speicher das System (Linux: `/proc`; macOS: `ps`; Windows: PowerShell, mit 20 s Frist); ohne Antwort gilt das Projekt als geöffnet. Der Dienst setzt dafür keine kürzere Frist |
 
-## 8. Dateien (Grundriss für v0.1b)
+## 8. Dateien (genau für v0.1b)
 
-Einzelheiten und Messwerte: Versuch 3 in `docs/spikes/`.
+Genau gefasst von der leitenden Sitzung von v0.1b am 28.12.2026, vor dem ersten Arbeitspaket mit Dateien; vorher stand hier ein Grundriss. Einzelheiten und Messwerte des Versuchs: `docs/spikes/03-umbenannte-dateien.md`. Das Format steht in `01-datenschema.md` (Abschnitte 7.9, 8 und 10), Befehle und Aufrufe stehen in `02-befehle.md` (Abschnitte 7 und 8), die Verteilung auf die Pakete in `04-code-aufbau.md`.
 
-### Artefakt und Datei
+### Grundsätze
 
-- Jede Arbeitsdatei hat im Modell ein Artefakt mit fester Kennung. Verknüpfungen zeigen auf das Artefakt, nie auf den Pfad.
-- Das Artefakt hält `path`, `size` und `hash` (SHA-256 des Inhalts). Derselbe Hash ist die Kennung des Inhalts in Git LFS; die Anwendung kann daran erkennen, ob ein Inhalt schon auf dem Rechner liegt.
-- Änderungszeit und alles Weitere, was je Rechner verschieden ist, liegt in `local/files-index.json`.
-- Pfade sind relativ zum Projekt, mit Schrägstrich, in Unicode-Normalform NFC. Zwei Namen, die sich nur in Groß- und Kleinschreibung unterscheiden, sind im selben Ordner verboten.
+1. **Die Platte sagt, was da ist.** Ob es eine Datei gibt, wo sie liegt, wie groß sie ist und was in ihr steht, liest die Anwendung von der Platte. Das Modell hält davon nur fest, was die Verknüpfungen brauchen: je aufgenommener Datei ein Artefakt mit `path`, `size` und `hash`.
+2. **Verknüpfungen zeigen auf das Artefakt, nie auf den Pfad.** Darum bricht Umbenennen und Verschieben keine Verknüpfung.
+3. **Auch Nachtragen ist ein Befehl.** Stellt die Anwendung fest, dass sich eine Datei geändert hat oder woanders liegt, ändert sie das Modell über einen Befehl, wie jede andere Änderung (verbindliche Regel 1).
+4. **Im Zweifel fragen.** Eine Datei wird einem Artefakt nur dann von selbst zugeordnet, wenn der Inhalt sie eindeutig bestimmt. Sonst fragt die Anwendung.
+5. **Nie endgültig löschen.** Die Anwendung legt Dateien in den Papierkorb des Betriebssystems.
+6. **Undo fasst die Platte nie an.** Undo und Redo ändern das Modell, keine Datei. Was das für die einzelnen Aktionen heißt, steht unter „Undo und Dateien“.
 
-### Abgleich beim Start
+### Wer was tut
 
-1. Alle Dateien unter `files/` auflisten, ohne die Ausnahmeliste.
-2. Je Datei Größe und Änderungszeit mit `local/files-index.json` vergleichen. Stimmen beide, gilt die Datei als unverändert.
-3. Nur neue und abweichende Dateien werden gehasht.
-4. Zuordnen:
-   - Bekannter Pfad, anderer Hash: geändert. Ab v0.1c erkennt die Anwendung Platzhalter nicht geladener großer Dateien (Zeigerdateien, Abschnitt 9) und hält sie nicht für geändert.
-   - Bekanntes Artefakt fehlt, und genau eine neue Datei hat denselben Hash: umbenannt oder verschoben. Automatisch zugeordnet.
-   - Mehrere Kandidaten, oder umbenannt und zugleich geändert: Rückfrage mit Kandidaten. Nie eine automatische Zuordnung im Zweifel.
-   - Neue Datei ohne passendes fehlendes Artefakt: neu, ohne Zuordnung.
-   - Artefakt ohne Datei: fehlt.
+| Teil | Aufgabe |
+| --- | --- |
+| Paket `artifacts` | Alles an der Platte: auflisten, Größe, Änderungszeit und Kennung lesen, hashen, `local/files-index.json` führen, überwachen, kopieren, verschieben, anlegen, Stücke einer Datei lesen. Es kennt das Modell nicht |
+| Modul `resources`, Einstieg `model` | Der Abgleich als reine Funktion, die Regeln für Pfade, der Standardordner je Dateityp, die Befunde zu Dateien |
+| Modul `resources`, Einstieg `engine` | Die Befehle für Artefakte |
+| `host` | Der Dateidienst je geöffnetem Projekt: lässt die Platte lesen, ruft den Abgleich, führt die Befehle aus, hält den Dateizustand und meldet ihn dem Fenster |
+| `apps/desktop` | Was nur das System kann: Papierkorb, Öffnen im zugehörigen Programm, Dateiverwalter, der Dialog zum Wählen von Dateien, gezogene Dateien annehmen |
 
-Solange die Anwendung läuft, liefert die Dateiüberwachung Hinweise auf Änderungen; zugeordnet wird nach derselben Regel.
+### Was gelesen wird
+
+Alles unter `files/` der Arbeitskopie, mit allen Unterordnern. Ausgelassen werden: was die Ausnahmeliste nennt, symbolische Verknüpfungen, und alles, was keine gewöhnliche Datei ist. Dateien, deren Name mit einem Punkt beginnt, zählen mit, wenn die Ausnahmeliste sie nicht nennt.
+
+Ordner gibt es nur auf der Platte; sie stehen in keiner Datendatei. Die Dateiansicht zeigt jeden Ordner unter `files/`, auch einen leeren. Ein Ordner entsteht, wenn der Nutzer ihn anlegt oder wenn die erste Datei hineinkommt (Entscheidung 23). Hinweis für v0.1c: Git kennt keine leeren Ordner; ein leerer Ordner kommt auf dem zweiten Rechner nicht an.
+
+### Zustände einer Datei
+
+Was das Modell eingetragen hat und was auf der Platte liegt, kann auseinanderfallen. Der Dienst berechnet daraus je Datei einen Zustand. Er wird nie gespeichert (verbindliche Regel 3).
+
+| Zustand | Bedeutung | Wort in der Oberfläche |
+| --- | --- | --- |
+| vorhanden | Artefakt und Datei, Inhalt wie eingetragen | keines. Die Wörter „On this computer“ und „Only on GitHub“ kommen erst mit v0.1c, wenn es beides gibt |
+| fehlt | Es gibt das Artefakt, aber keine Datei, und keine Kandidatin, die es sein könnte | „Missing“, Befund der Stufe „Warnung“ |
+| unklar | Es gibt das Artefakt, seine Datei fehlt, und eine oder mehrere andere Dateien könnten es sein | „Unclear“, Befund der Stufe „Warnung“, mit der Rückfrage |
+| nicht aufgenommen | Es gibt die Datei, aber kein Artefakt | „Not added“, kein Befund |
+| noch nicht fertig | Die Datei wird gerade geschrieben (Regel „fertig“, unten) | keines; ihr voriger Zustand gilt, bis sie fertig ist |
+
+Zeichen, Ton und Wortlaut stehen in `docs/design.md`, Abschnitt 13, sobald der Nutzer die Skizzen bestätigt hat (`docs/skizzen/v0.1b/`).
+
+### Abgleich
+
+Der Abgleich läuft beim Öffnen eines Projekts, nach jedem Hinweis der Dateiüberwachung, wenn das Fenster nach vorn kommt, und nach jeder Dateiaktion der Anwendung selbst. Es ist immer derselbe Ablauf.
+
+1. **Lesen** (`artifacts`): alle Dateien unter `files/` auflisten. Je Datei Größe und Änderungszeit mit `local/files-index.json` vergleichen. Stimmen beide, gilt der gespeicherte Hash. Nur neue und abweichende Dateien werden gehasht, und nur, wenn sie „fertig“ sind.
+2. **Vergleichen** (`resources`, reine Funktion `reconcile`): die Artefakte der Art `file` aus dem Modell gegen die gefundenen Dateien. Eingaben sind nur Werte: je Artefakt `path`, `size`, `hash`; je Datei `path`, `size`, `hash`, die Kennung im Dateisystem; dazu, was der Index vor diesem Lesen je Pfad wusste, und die Liste `rejected`. Ausgangspunkt für den Code ist `docs/spikes/code/rename/src/reconcile.ts`.
+3. **Handeln** (`host`): Was eindeutig ist, trägt der Dienst sofort ein, als ein Änderungssatz. Alles andere steht danach im Dateizustand.
+
+Die Fälle:
+
+| Befund des Vergleichs | Was geschieht |
+| --- | --- |
+| Bekannter Pfad, gleicher Hash | nichts |
+| Bekannter Pfad, anderer Hash | Geändert. Der Dienst trägt `size` und `hash` nach (`artifact.updateFromDisk`). Ausnahme ist der Sonderfall unten |
+| Artefakt ohne Datei, und genau eine Datei ohne Artefakt hat denselben Hash, und kein anderes fehlendes Artefakt hat diesen Hash | Umbenannt oder verschoben. Der Dienst trägt den neuen Pfad nach (`artifact.relink`) |
+| Artefakt ohne Datei, und mehrere Dateien ohne Artefakt haben denselben Hash; oder mehrere fehlende Artefakte haben denselben Hash | Unklar. Rückfrage mit diesen Kandidatinnen |
+| Artefakt ohne Datei, keine Datei mit demselben Hash, aber Dateien ohne Artefakt, die ihm ähnlich sind (gleiche Endung und ähnlicher Name, derselbe Ordner oder dieselbe Kennung im Dateisystem; die Bewertung stammt aus dem Versuch) | Unklar: umbenannt und zugleich geändert. Rückfrage mit diesen Kandidatinnen |
+| Artefakt ohne Datei, keine Kandidatin; oder alle Kandidatinnen stehen in `rejected` | Fehlt |
+| Datei ohne Artefakt, die keine Kandidatin ist | Nicht aufgenommen |
+| Datei ohne Artefakt, deren Name die Regeln für `path` verletzt oder die sich von einer anderen nur in Groß- und Kleinschreibung unterscheidet | Nicht aufgenommen, mit dem Grund; sie lässt sich erst nach dem Umbenennen aufnehmen |
+
+**Der Sonderfall aus dem Versuch** („Falle 1“): Am Pfad eines Artefakts liegt eine Datei mit anderem Inhalt und anderer Kennung im Dateisystem als beim letzten Lesen, und zugleich gibt es im selben Ordner eine neue Datei gleicher Endung. Das kann heißen: geändert und sicher gespeichert, daneben eine neue Datei. Oder: umbenannt, und am alten Namen liegt eine neue Datei. Von außen ist das nicht zu unterscheiden. Der Vergleich meldet es deshalb als unklar, mit beiden Dateien als Kandidatinnen, und trägt nichts von selbst ein. Abnahmepunkt in AP4: Der Zufallstest zeigt null falsche Zuordnungen.
+
+**Die Rückfrage** (`docs/skizzen/v0.1b/02-dateien-dialoge`): Sie nennt das Artefakt und je Kandidatin Ordner, Größe und Datum der letzten Änderung. Wählt der Nutzer eine Datei, trägt der Dienst Pfad, Größe und Hash nach (`artifact.relink`). Wählt er „None of these“, kommen die Kandidatinnen in `rejected`, und das Artefakt gilt als fehlend. Bricht er ab, bleibt es unklar. Die Anwendung öffnet die Rückfrage nie von selbst über die Arbeit des Nutzers; sie steht an der Zeile der Datei und am Befund.
+
+**Solange die Anwendung läuft,** liefert die Dateiüberwachung nur den Hinweis, dass sich etwas geändert hat. 150 ms nach dem letzten Hinweis läuft der Abgleich. Er darf sich auf die betroffenen Ordner beschränken, wenn das Ergebnis dasselbe ist wie beim Abgleich über alles; ein Test belegt das. Kommt während des Abgleichs ein neuer Hinweis, wird das Ergebnis verworfen und neu gelesen. Startet die Überwachung nicht (etwa auf einem Netzlaufwerk), arbeitet die Anwendung ohne sie weiter: Der Abgleich läuft dann, wenn das Fenster nach vorn kommt und nach jeder eigenen Dateiaktion; das Protokoll des Dienstes hält es fest.
+
+**Beim Öffnen wartet niemand auf den Abgleich.** `projects.open` antwortet sofort mit dem Modell. Der Dateizustand trägt `scanning: true`, bis der erste Abgleich fertig ist; erst danach zeigt die Oberfläche Zustände an Dateien.
+
+### Der Dateizustand
+
+Der Dienst hält je Sitzung, was der letzte Abgleich ergeben hat, und gibt es dem Fenster (`files.status`, Ereignis `files.changed`; `02-befehle.md`, Abschnitt 8):
+
+```ts
+interface FileStatus {
+  scanning: boolean;                 // der erste Abgleich läuft noch
+  watching: boolean;                 // die Dateiüberwachung läuft
+  folders: string[];                 // alle Ordner unter files/, auch leere, als Pfade
+  missing: Id[];                     // Artefakte ohne Datei
+  unclear: Array<{ artifact: Id; candidates: Array<{ path: string; size: number; modified: string }> }>;
+  unregistered: Array<{ path: string; size: number; modified: string; problem?: 'name' | 'case' }>;
+}
+```
+
+`modified` ist die Änderungszeit als Zeitpunkt in UTC, auf Sekunden genau, nur zum Anzeigen. Der Dateizustand enthält nur Pfade innerhalb des Projekts, nie einen Pfad des Rechners.
+
+### Was von selbst geschieht und was nicht
+
+| Ereignis | Die Anwendung |
+| --- | --- |
+| Eine aufgenommene Datei wurde außerhalb geändert | trägt Größe und Hash nach |
+| Eine aufgenommene Datei wurde außerhalb umbenannt oder verschoben, Inhalt gleich | trägt den Pfad nach; der Titel folgt dem Dateinamen |
+| Umbenannt und zugleich geändert, oder mehrere Kandidatinnen | fragt |
+| Eine aufgenommene Datei wurde außerhalb gelöscht | zeigt „Missing“. Das Artefakt und seine Verknüpfungen bleiben, bis der Nutzer es löscht. Taucht die Datei wieder auf, ist der Zustand weg |
+| Ein Programm legt eine neue Datei unter `files/` ab | zeigt sie als „Not added“. Sie wird nicht von selbst aufgenommen |
+
+Warum eine neue Datei nicht von selbst aufgenommen wird: Programme legen neben ihre Dateien Hilfsdateien, die keine Ausnahmeliste vollständig kennt. Würde jede davon ein Artefakt, bekäme sie ein Kürzel, stünde in jeder Liste und ließe sich nur über einen Befehl wieder entfernen. So entscheidet der Nutzer mit einem Klick, was zum Projekt gehört; der Versuch 3 hat neue Dateien ebenso als Zustand geführt. Ab v0.1c werden auch nicht aufgenommene Dateien gesichert; sie gehen also nicht verloren.
+
+### Aufnehmen
+
+Drei Wege führen zu einem Artefakt. Jeder ist für das Modell ein Undo-Schritt.
+
+1. **Von außerhalb: ziehen oder wählen.** Der Nutzer zieht Dateien oder einen Ordner ins Fenster oder wählt sie über „Add files“. Die Anwendung kopiert sie nach `files/`; die Originale bleiben, wo sie sind. Danach führt der Dienst einen `batch` aus: je Datei `artifact.register`, und wenn auf ein Objekt gezogen wurde, je Datei eine Verknüpfung `has-file`.
+2. **Schon im Projekt:** eine Datei im Zustand „Not added“ aufnehmen. Nichts wird kopiert.
+3. **Neu anlegen:** eine leere Datei mit einem Namen, den der Nutzer eingibt (Konzept, „Dateiverwaltung“: „Neue Dateien und Ordner lassen sich direkt in der Anwendung anlegen“).
+
+Regeln für das Kopieren:
+
+- **Wohin.** Auf eine Ordnerzeile gezogen: in diesen Ordner. Sonst schlägt die Anwendung je Datei den Standardordner ihres Typs vor (unten). Bei einem ganzen Ordner wählt der Nutzer in der Vorschau: den Ordner behalten (`files/<Name des Ordners>/…`, mit seinen Unterordnern) oder die Dateien nach Typ einsortieren.
+- **Vorschau bei einem Ordner** (`08-klaerungen.md`, Punkt 31): Zahl der Dateien, Gesamtgröße, wie viele die Ausnahmeliste auslässt. Einzelne Dateien nimmt die Anwendung ohne Rückfrage auf.
+- **Gleicher Name am Ziel.** Liegt dort schon eine Datei mit demselben Inhalt, wird nichts kopiert; ist sie nicht aufgenommen, wird sie aufgenommen. Liegt dort eine Datei mit anderem Inhalt, bekommt die neue eine Zahl vor der Endung (`case-2.step`). Nichts wird überschrieben.
+- **Atomar je Datei.** Die Kopie entsteht unter einem Hilfsnamen im Zielordner (Endung `.platform-part`, steht in der Ausnahmeliste), wird auf die Platte gezwungen und dann umbenannt. Bricht etwas ab, liegt nie eine halbe Datei unter dem endgültigen Namen. Findet der Abgleich beim Öffnen eine liegengebliebene Hilfsdatei, löscht er sie; das ist die einzige Datei, die die Anwendung endgültig löscht, und sie hat sie selbst angelegt.
+- **Abbruch.** Scheitert eine Datei (kein Platz, nicht lesbar), entfernt die Anwendung die schon kopierten Dateien dieses Vorgangs wieder, über den Papierkorb, und das Modell bleibt, wie es war.
+- **Namen.** Ein Name wird in NFC gebracht. Verletzt er die Regeln für `path` (`01-datenschema.md`, 7.9), nennt die Anwendung die Datei mit dem Grund und nimmt sie nicht auf; die übrigen kommen an.
+- Symbolische Verknüpfungen in einem gezogenen Ordner werden ausgelassen und mitgezählt.
+
+**Verweise** (`url`, `cloud`) haben keine Datei. Sie entstehen mit dem Befehl `artifact.addReference`, ohne Platte.
+
+### Standardordner je Dateityp
+
+Der Vorschlag hängt nur an der Endung, ohne Rücksicht auf Groß- und Kleinschreibung. Die Liste ist ein Anfang und wächst mit den Integrationen.
+
+| Ordner | Endungen |
+| --- | --- |
+| `electronics` | `kicad_pro`, `kicad_sch`, `kicad_pcb`, `kicad_sym`, `kicad_mod`, `kicad_dru`, `kicad_wks`, `sch`, `brd`, `lbr`, `gbr`, `gtl`, `gbl`, `gts`, `gbs`, `gto`, `gbo`, `gko`, `gm1`, `drl`, `xln`, `net`, `cir`, `asc` |
+| `mechanical` | `step`, `stp`, `iges`, `igs`, `stl`, `3mf`, `amf`, `obj`, `ply`, `f3d`, `f3z`, `fcstd`, `sldprt`, `sldasm`, `slddrw`, `x_t`, `sat`, `scad`, `dxf`, `dwg`, `gcode`, `bgcode`, `blend` |
+| `documentation` | `pdf`, `md`, `markdown`, `txt`, `rtf`, `doc`, `docx`, `odt`, `xls`, `xlsx`, `ods`, `csv`, `ppt`, `pptx`, `odp`, `html`, `htm`, `tex` |
+| `assets` | Bilder, Ton und Film (`png`, `jpg`, `jpeg`, `gif`, `webp`, `bmp`, `tif`, `tiff`, `svg`, `heic`, `ico`, `psd`, `xcf`, `ai`, `mp3`, `wav`, `mp4`, `mov`, `webm`) und alles, was keine der anderen Zeilen nennt |
+| `tests` | keine. Diesen Ordner wählt der Nutzer selbst |
+
+Dieselbe Liste gibt die Vorgabe für die Rolle einer neuen Verknüpfung: `document`, wenn der Standardordner `documentation` ist, sonst `original`. Der Nutzer ändert sie im Inspector.
+
+### Umbenennen, Verschieben und Löschen in der Anwendung
+
+Reihenfolge immer: erst die Platte, dann das Modell. Gelingt der Schritt an der Platte nicht, ändert sich nichts, und der Aufruf antwortet mit dem Fehler.
+
+| Aktion | An der Platte | Im Modell |
+| --- | --- | --- |
+| Datei umbenennen | umbenennen | `artifact.relink`: neuer Pfad, der Titel folgt |
+| Dateien verschieben | verschieben; mehrere als Ganzes oder gar nicht | je Datei `artifact.relink`, zusammen ein Änderungssatz |
+| Ordner umbenennen oder verschieben | den Ordner | `artifact.relink` für jedes Artefakt darin, ein Änderungssatz |
+| Datei löschen | in den Papierkorb | `object.delete` |
+| Ordner löschen | den ganzen Ordner in den Papierkorb | `object.delete` für alle Artefakte darin, ein Änderungssatz |
+| Eintrag einer fehlenden Datei löschen | nichts | `object.delete` |
+| Datei im Zustand „Not added“ löschen | in den Papierkorb | nichts |
+
+- Ein Ziel, an dem schon etwas liegt, lehnt die Anwendung ab; sie überschreibt nie. Das gilt auch, wenn sich die Namen nur in Groß- und Kleinschreibung unterscheiden. Ausnahme: Dieselbe Datei nur in der Schreibweise umbenennen (`Case.step` → `case.step`) geht.
+- Vor dem Löschen zeigt die Rückfrage, was mitgeht: die Zahl der Verknüpfungen, bei einem Ordner die Zahl der Dateien (`session.preview` mit `object.delete`).
+- Den Papierkorb erreicht der Dienst über die Schnittstelle, die `apps/desktop` bereitstellt, wie bei `projects.remove`. Nimmt der Papierkorb die Datei nicht an, bleibt alles, wie es war.
+- Unter Windows kann eine Datei, die ein anderes Programm geöffnet hat, gesperrt sein. Die Anwendung sagt dann, dass die Datei gerade benutzt wird, und ändert nichts.
+
+### Undo und Dateien
+
+Die Regel: **Undo und Redo ändern das Modell und fassen die Platte nie an.** Daraus folgt je Aktion:
+
+| Aktion | Auf dem Undo-Stapel | Was Undo bewirkt |
+| --- | --- | --- |
+| Aufnehmen (ziehen, wählen, „Add to project“, neue Datei), mit den Verknüpfungen eines Ziehens auf ein Objekt | ja, ein Schritt | Artefakte und Verknüpfungen verschwinden. Die Dateien bleiben unter `files/` und stehen als „Not added“ da. Redo nimmt sie wieder auf |
+| Verknüpfen, Rolle ändern, Beschreibung ändern, Verweis anlegen oder ändern | ja | wie bei jedem Objekt |
+| Löschen | ja, ein Schritt | Artefakt und Verknüpfungen kommen zurück. Die Datei liegt im Papierkorb; bis der Nutzer sie von dort zurücklegt, steht „Missing“ da. Die Rückfrage vor dem Löschen sagt das |
+| Umbenennen und Verschieben in der Anwendung | nein | – |
+| Was die Anwendung nachträgt, weil sich außerhalb etwas geändert hat (Pfad, Größe, Hash), auch nach der Antwort auf eine Rückfrage | nein | – |
+
+Warum Umbenennen und Verschieben keine Undo-Schritte sind: Der Pfad im Modell trägt nur nach, wo die Datei liegt. Nähme Undo ihn zurück, läge die Datei weiter am neuen Ort, und der nächste Abgleich trüge den neuen Pfad sofort wieder ein. Ein Undo, das auch die Datei zurückbewegt, müsste scheitern können, wenn sich an der Platte inzwischen etwas getan hat, und stünde dann allen älteren Schritten im Weg. Zurücknehmen heißt hier: noch einmal umbenennen. Alles, was nur den Stand der Platte nachträgt, läuft mit der Herkunft `external` (`02-befehle.md`, Abschnitt 6).
+
+### Öffnen, zeigen, lesen
+
+- **Öffnen:** Ein Doppelklick öffnet die Datei im Programm, das das System dafür vorsieht. Das tut der Hauptprozess; der Pfad des Rechners kommt nie ins Fenster. Die Anwendung startet dabei selbst kein Programm mit einer Befehlszeile. **Ausführbare Dateien öffnet sie nie:** Bei einer Endung aus einer festen Liste in `apps/desktop` (Programme, Skripte, Verknüpfungen, etwa `exe`, `msi`, `bat`, `cmd`, `com`, `scr`, `ps1`, `vbs`, `js`, `jar`, `lnk`, `url`, `app`, `command`, `sh`, `desktop`) zeigt sie die Datei stattdessen im Dateiverwalter.
+- **Verweis öffnen:** Eine Adresse öffnet der Hauptprozess im Browser des Nutzers, und nur, wenn sie mit `https://` oder `http://` beginnt. Geprüft wird beim Anlegen und noch einmal vor dem Öffnen.
+- **Im Dateiverwalter zeigen** und **Pfad kopieren** (`08-klaerungen.md`, Punkt 26): ebenfalls über den Hauptprozess.
+- **Lesen für die Vorschau:** Das Fenster bekommt den Inhalt einer aufgenommenen Datei in Stücken über das Protokoll (`files.read`). Es lädt nie selbst eine Datei von der Platte, und die Inhaltsrichtlinie des Fensters bleibt, wie sie ist.
 
 ### Ausnahmeliste
 
-Diese Muster werden nie als Artefakt aufgenommen und nie gesichert. Die Anwendung legt sie ab v0.1c als `.gitignore` ins Projekt. Integrationen ergänzen ihre eigenen Muster.
+Diese Muster werden nie als Artefakt aufgenommen, nie in der Dateiansicht gezeigt und nie gesichert. Ein Muster gilt für jeden Teil eines Pfads; ohne Rücksicht auf Groß- und Kleinschreibung, weil Windows und der Mac sie bei Namen nicht unterscheiden. `*.platform-part` ist seit v0.1b dabei (Hilfsname beim Kopieren, Abschnitt „Aufnehmen“). Die Anwendung legt sie ab v0.1c als `.gitignore` ins Projekt. Integrationen ergänzen ihre eigenen Muster.
 
 ```gitignore
 # Betriebssystem
@@ -264,6 +415,7 @@ _autosave-*
 .platform/local/
 .platform/pending.json
 .platform/**/*.next
+*.platform-part
 ```
 
 Belege je Eintrag: Bericht des Agenten, zusammengefasst in `08-klaerungen.md`, Punkt 24. Drei Einträge stammen nur aus Sammlungen der Gemeinschaft und nicht vom Hersteller: `.~lock.*#`, `*-backups/`, `_autosave-*`.
@@ -284,13 +436,16 @@ Diese eine Regel gilt überall. Sie hat zwei Stufen, weil Erkennen und Sichern v
 - Beim Schließen des Projekts fragt die Anwendung, wenn neben einer geänderten Datei noch eine Sperrdatei liegt oder eine Datei gerade nicht lesbar ist: trotzdem sichern, warten, oder ohne Sichern schließen.
 - Verwaiste Sperrdateien löscht die Anwendung nie; sie zeigt sie an.
 
-### Arbeitsdateien löschen
-
-Die Anwendung löscht Arbeitsdateien über den Papierkorb des Betriebssystems, nie endgültig (gilt ab v0.1b). Bis v0.1c gibt es für Dateien keinen Verlauf, und die Sicherungskopien enthalten nur das Modell; ohne Papierkorb wäre eine gelöschte Datei verloren. Den Papierkorb erreicht der Dienst über eine Schnittstelle, die `apps/desktop` bereitstellt, wie bei `projects.remove` (`02-befehle.md`, Abschnitt 8).
-
 ### Mehrere Dateien als ein Eintrag
 
-Ein Artefakt der Art `bundle` führt seine Dateien als Liste. Welche Dateien zusammengehören, sagt die Integration des Programms. Ohne Integration ist jede Datei ein eigenes Artefakt.
+Ein Artefakt der Art `bundle` führt seine Dateien als Liste. Welche Dateien zusammengehören, sagt die Integration des Programms (v0.5). In v0.1b ist jede Datei ein eigenes Artefakt; ein KiCad-Projekt erscheint als seine einzelnen Dateien.
+
+### Was in v0.1b nicht gebaut wird
+
+- Fassungen, Verlauf und Wiederherstellen je Datei, große Dateien nur bei Bedarf, „Changed“, „Only on GitHub“ (v0.1c).
+- Die Prüfmarkierung an verknüpften Objekten, wenn sich eine Datei ändert (v0.2). Bis dahin trägt die Anwendung eine Änderung still nach.
+- Eine fehlende Datei durch eine andere ersetzen, die außerhalb des Projekts liegt („Replace file“). Wer die Datei noch hat, legt sie zurück an ihren Platz oder aus dem Papierkorb zurück; dann ist „Missing“ weg.
+- Beim Aufnehmen eine vorhandene Datei gleichen Namens ersetzen. Die neue bekommt eine Zahl am Namen.
 
 ## 9. Abgleich mit GitHub (Grundriss für v0.1c)
 

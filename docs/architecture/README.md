@@ -13,13 +13,13 @@ So liest man es: mit den Docs-Werkzeugen öffnen, als Markdown exportieren, die 
 
 | Datei | Inhalt | Genauigkeit |
 | --- | --- | --- |
-| `01-datenschema.md` | Dateien, Schreibweise, Kennungen, Objekt- und Beziehungstypen, Varianten, Formatversion | Feldgenau für v0.1a und das Beispielprojekt, Grundriss für später |
-| `02-befehle.md` | Form und Körnung der Befehle, Prüfung, Änderungssatz, Undo, Liste der Befehle, Protokoll zwischen Oberfläche und Dienst | Genau für v0.1a |
-| `03-module.md` | Schnittstelle der Module mit Kern-, Oberflächen- und Dienst-Seite, Ausblenden, Integrationen, KI-Anbindung | Genau für v0.1a, Grundriss für Integrationen und KI |
+| `01-datenschema.md` | Dateien, Schreibweise, Kennungen, Objekt- und Beziehungstypen, Varianten, Formatversion | Feldgenau für v0.1a, v0.1b und das Beispielprojekt, Grundriss für später |
+| `02-befehle.md` | Form und Körnung der Befehle, Prüfung, Änderungssatz, Undo, Liste der Befehle, Protokoll zwischen Oberfläche und Dienst | Genau für v0.1a und für Dateien (v0.1b) |
+| `03-module.md` | Schnittstelle der Module mit Kern-, Oberflächen- und Dienst-Seite, Ausblenden, Integrationen, KI-Anbindung | Genau für v0.1a und das Modul `resources` (v0.1b), Grundriss für Integrationen und KI |
 | `04-code-aufbau.md` | Pakete, Importgrenzen, Prozesse, Regeln für den Code | Gilt ab dem ersten Arbeitspaket |
 | `05-teststrategie.md` | Testarten, Gesetze für Eigenschaftstests, Probedaten, Zeitgrenzen, wo Tests laufen | Gilt ab dem ersten Arbeitspaket |
-| `06-speicher.md` | Speichern auf der Platte in v0.1a; Grundriss für Dateien (v0.1b) und Abgleich mit GitHub (v0.1c) | Genau für v0.1a, Grundriss für v0.1b und v0.1c |
-| `07-pakete.md` | Geprüfte Bausteine mit Version, Lizenz und Urteil | Stand 19.12.2026 |
+| `06-speicher.md` | Speichern auf der Platte in v0.1a; Arbeitsdateien (v0.1b); Grundriss für den Abgleich mit GitHub (v0.1c) | Genau für v0.1a und v0.1b, Grundriss für v0.1c |
+| `07-pakete.md` | Geprüfte Bausteine mit Version, Lizenz und Urteil | Stand 19.12.2026; die Bausteine für Dateien neu geprüft am 28.12.2026 |
 | `08-klaerungen.md` | Antwort oder Vorschlag zu jedem Punkt der Listen „Für die Architektur-Sitzung“ und „Ungeprüft“ | Vollständig |
 | `09-gegenpruefung.md` | Befunde des unabhängigen Prüf-Agenten und wie jeder erledigt wurde | Stand 20.12.2026 |
 
@@ -31,7 +31,7 @@ Dazu gehören außerhalb dieses Verzeichnisses:
 | `docs/spikes/` | Die drei technischen Versuche mit Messwerten, Überblick in `docs/spikes/README.md` |
 | `docs/handmodell/` | Das Beispielprojekt als Probedaten, mit Quelle und Lizenz |
 | `docs/testversionen.md` | Wie der Nutzer Testversionen für Mac und Windows bekommt |
-| `docs/plan/v0.1a.md` | Arbeitspakete der ersten Baustufe |
+| `docs/plan/v0.1a.md`, `docs/plan/v0.1b.md` | Arbeitspakete der Baustufen |
 | `docs/design.md`, `docs/design/` | Designvorgaben, sobald die Design-Sitzung sie festgelegt hat. Im Ordner: was sie festlegen muss, die benannten Werte, die Musterseiten |
 | `tools/handmodell-check/` | Das Schema als Code und ein Prüfwerkzeug für das Beispielprojekt |
 
@@ -45,7 +45,7 @@ Dazu gehören außerhalb dieses Verzeichnisses:
 6. Ein Modul liefert Typen, Befehle und Regeln auf seiner Kern-Seite und Ansichten auf seiner Oberflächen-Seite. Module kennen einander nur über das Schema.
 7. Abgeleitete Werte werden berechnet, nie gespeichert. Auch eine Prüfmarkierung ist ein Vergleich, keine gespeicherte Flagge.
 8. Zwei Rechner werden zusammengeführt, indem die Anwendung je Objekt und Feld den gemeinsamen Ausgangsstand mit beiden Seiten vergleicht. Git bewahrt nur die Stände auf.
-9. Große Dateien liegen in Git LFS und kommen erst bei Bedarf auf den Rechner. Jede Datei hat im Modell ein Artefakt mit fester Kennung und Hash, sodass Umbenennen keine Verknüpfung bricht.
+9. Große Dateien liegen in Git LFS und kommen erst bei Bedarf auf den Rechner. Jede aufgenommene Datei hat im Modell ein Artefakt mit fester Kennung und Hash, sodass Umbenennen keine Verknüpfung bricht. Was auf der Platte liegt, liest die Anwendung von der Platte; das Modell trägt es über Befehle nach.
 10. Importgrenzen, Probedaten und Tests auf Linux, Mac und Windows sorgen dafür, dass die Architektur beim Bau eingehalten wird.
 
 ## Was gegenüber dem Konzept verfeinert wurde
@@ -62,6 +62,25 @@ Das Konzept erlaubt der Architektur-Sitzung, das Datenmodell und die Vorschläge
 | Schutz vor Datenverlust vor v0.1c | offen | Sicherungskopien, kein lokales Git | `08-klaerungen.md`, Punkt 6 |
 
 Keine dieser Verfeinerungen widerspricht einer Entscheidung aus der Tabelle „Entscheidungen“ oder einer der acht verbindlichen Regeln.
+
+## Was v0.1b genau gefasst hat
+
+Für Dateien gab es nach Stufe 0 nur einen Grundriss. Die leitende Sitzung von v0.1b hat ihn am 28.12.2026 genau gefasst, bevor das erste Arbeitspaket mit Dateien begann. Wo was steht: das Format in `01-datenschema.md` (7.9, 8, 9.2, 10, 12), Befehle und Protokoll in `02-befehle.md` (2, 6, 7, 8), das Modul in `03-module.md` (4a), Pakete und Prozesse in `04-code-aufbau.md` (2, 3, 4, 6), Tests und Zeitgrenzen in `05-teststrategie.md` (2 bis 6), das Verhalten an der Platte in `06-speicher.md` (1 und 8), die Bausteine in `07-pakete.md` (Hinweise 7, 15, 16).
+
+Diese Punkte gehen über den Grundriss hinaus oder weichen von ihm ab; jeder ist an seiner Stelle begründet:
+
+| Punkt | Grundriss | Genaue Fassung | Begründung in |
+| --- | --- | --- | --- |
+| Formatversion | offen | Version 2 mit Migration | `01-datenschema.md`, 9.2 |
+| Datei ohne Artefakt | „Jede Arbeitsdatei hat im Modell ein Artefakt“ | Eine Datei, die ein anderes Programm ablegt, steht als „Not added“ da, bis der Nutzer sie aufnimmt | `06-speicher.md`, 8, „Was von selbst geschieht und was nicht“ |
+| Name einer Datei | Titel frei neben dem Pfad | Der Titel einer Datei ist ihr Dateiname | `01-datenschema.md`, 7.9, Regel 2 |
+| Wer Felder eines Artefakts setzt | offen | Verwaltete Felder (`managed`) und interne Befehle: nur das Modul und nur der Dienst | `01-datenschema.md`, 12; `02-befehle.md`, 2 |
+| Undo und Dateien | „Undo betrifft nur das Modell“ | Aufnehmen und Löschen sind Undo-Schritte am Modell; Umbenennen und Verschieben sind keine; Nachtragungen werden in die Stapel eingearbeitet | `06-speicher.md`, 8, „Undo und Dateien“; `02-befehle.md`, 6 |
+| Paket `artifacts` | „Datei-Registry, Hashes, Vorschau-Bausteine“ | Reiner Adapter zur Platte. Der Abgleich liegt als reine Funktion im Modul `resources`, die Vorschau als Baustein in `ui` | `04-code-aufbau.md`, 2 |
+| Gezogene Dateien | offen | Die Brücke tauscht die Dateien gegen ein Token; die Pfade gehen vom Hauptprozess zum Dienst, nie durch das Fenster | `04-code-aufbau.md`, 4 |
+| Ort der Projekte | „als Einstellung gedacht“ | Einstellbar; die Anwendung verlegt die Projekte selbst | `06-speicher.md`, 1 |
+
+Keiner dieser Punkte widerspricht einer Entscheidung aus der Tabelle „Entscheidungen“ oder einer verbindlichen Regel. Ein Prüf-Agent hat die geänderten Dateien gegen das Konzept gelesen; sein Bericht liegt in `docs/plan/v0.1b/architektur-pruefung.md`.
 
 ## Wie dieses Verzeichnis gepflegt wird
 

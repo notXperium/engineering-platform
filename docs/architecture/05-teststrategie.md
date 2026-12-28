@@ -1,6 +1,6 @@
 # Teststrategie
 
-Stand: Ergebnis der Architektur-Sitzung (Stufe 0), vom Nutzer freigegeben am 20.12.2026.
+Stand: Ergebnis der Architektur-Sitzung (Stufe 0), vom Nutzer freigegeben am 20.12.2026. Seit dem 28.12.2026 mit den Tests, Probedaten und Zeitgrenzen für Dateien (v0.1b) in den Abschnitten 2 bis 6.
 
 ## 1. Warum Tests hier mehr tragen als sonst
 
@@ -30,6 +30,18 @@ Daraus folgen drei Grundsätze:
 
 Playwright nennt seine Electron-Unterstützung „experimentell“. T8 bleibt deshalb schmal: wenige, lange Abläufe statt vieler kleiner. Die Breite liegt in T1 bis T7.
 
+**Was v0.1b in diesen Arten ergänzt** (festgelegt am 28.12.2026):
+
+| Art | Für Dateien |
+| --- | --- |
+| T1, T2 | Die Befehle von `resources` und der Abgleich als reine Funktion, mit den Gesetzen aus Abschnitt 3. Hier liegt die Breite: Jeder Fall der Tabelle „Abgleich“ in `06-speicher.md`, Abschnitt 8, hat einen eigenen Test |
+| T4 | `artifacts` auf echter Platte, auf allen drei Systemen: umbenennen und verschieben außerhalb, nur die Schreibweise ändern (`Case.step` → `case.step`), Namen in NFC und NFD (Mac), Umlaute, lange Pfade, eine Datei, die gerade geschrieben wird, die Ausnahmeliste, eine gesperrte Datei (Windows), Abbruch mitten im Kopieren, ein Ordner mit symbolischen Verknüpfungen |
+| T5 | Der Port für Arbeitsdateien: dieselbe Testreihe gegen den Ersatz im Arbeitsspeicher (`testing`) und gegen `artifacts` |
+| T6 | Die Aufrufe `files.*` über das Protokoll, mit dem Ersatz im Arbeitsspeicher: aufnehmen, außerhalb ändern, umbenennen, die Rückfrage beantworten, löschen, Undo und Redo; die Reihenfolge der Ereignisse; ein Ersatz für Papierkorb, Öffnen und Dialog, der mitschreibt und nie etwas wirklich löscht oder startet |
+| T7 | Ordnerbaum, Tabelle der Dateien, Abschnitte im Inspector, Dialoge, Vorschau je Art mit festen Probedateien |
+| T8 | Abschnitt 5 |
+| T9 | Die Sicherheitseinstellungen des Fensters und die Inhaltsrichtlinie sind unverändert; kein Pfad des Rechners steht in einer Nachricht (ein Test geht alle Nachrichten eines Ablaufs durch) |
+
 ## 3. Gesetze für die Eigenschaftstests
 
 Diese Gesetze gelten für zufällig erzeugte Modelle und zufällige Folgen von Befehlen. Der Zufall hat einen festen Startwert; ein Fehlschlag lässt sich wiederholen.
@@ -46,7 +58,10 @@ Diese Gesetze gelten für zufällig erzeugte Modelle und zufällige Folgen von B
 | Ein abgelehnter Befehl ändert nichts | v0.1a |
 | Die Kopie der Oberfläche, aus Änderungssätzen nachgeführt, gleicht einem frischen Abzug | v0.1a |
 | Zusammenführen: ändert nur eine Seite, gewinnt diese Seite. Ändern beide dasselbe gleich, bleibt es so. Nicht überlappende Änderungen gehen nie verloren. Das Ergebnis hängt nicht davon ab, welcher Rechner zusammenführt | v0.1c |
-| Wiedererkennung von Dateien: nie eine falsche automatische Zuordnung | v0.1b |
+| Wiedererkennung von Dateien: nie eine falsche automatische Zuordnung. Geprüft an einer gedachten Platte: Für jede zufällige Folge aus Anlegen, Ändern, sicherem Speichern (neue Datei an alter Stelle), Umbenennen, Verschieben, Kopieren und Löschen, mit und ohne Abgleich dazwischen, bindet der Abgleich ein Artefakt von selbst nur an die Datei, die aus seiner eigenen hervorgegangen ist. Der Sonderfall aus Versuch 3 (umbenannt, am alten Namen eine neue Datei, die umbenannte danach neu gespeichert) führt zur Rückfrage: null falsche Zuordnungen in allen Läufen | v0.1b |
+| Der Abgleich ist beständig: Was er von selbst einträgt, einmal angewendet und noch einmal abgeglichen, ergibt nichts Neues. Der Abgleich über einen Ausschnitt (nach einem Hinweis der Überwachung) ergibt dasselbe wie der Abgleich über alles | v0.1b |
+| Nachtragungen stören Undo nicht: Für jede Folge aus Befehlen und Nachtragungen (`artifact.relink`, `artifact.updateFromDisk`) gelingt jedes Undo, das ohne die Nachtragungen gelungen wäre (`02-befehle.md`, Abschnitt 6) | v0.1b |
+| Kein Befehl und keine Folge von Befehlen stellt zwei Artefakte mit demselben Pfad her, auch nicht bei anderer Groß- und Kleinschreibung; der Titel einer Datei ist nach jedem Befehl ihr Dateiname | v0.1b |
 
 Neben dem Zufall gibt es feste Probefälle für die Schreibweise. Einer davon sind Schlüssel, die wie Zahlen aussehen: `{"10":1,"9":2}` ist die richtige Reihenfolge, `{"9":2,"10":1}` die falsche (`01-datenschema.md`, Abschnitt 3).
 
@@ -54,11 +69,13 @@ Neben dem Zufall gibt es feste Probefälle für die Schreibweise. Einer davon si
 
 | Probe | Ort | Zweck |
 | --- | --- | --- |
-| Beispielprojekt Tangara | `docs/handmodell/projekt/` | Maßstab für T3, T6, T8 und die Abnahme. Wird mit jeder Stufe um deren Typen erweitert. Bleibt die Abbildung der Vorlage mit 60 Objekten und 110 Verknüpfungen; ergänzt ist nur, was an Zahl und Aussage nichts ändert: mindestens ein Zeichen außerhalb von ASCII und ein Zeilenumbruch in der Beschreibung einer eigenen Notiz |
+| Beispielprojekt Tangara | `docs/handmodell/projekt/` | Maßstab für T3, T6, T8 und die Abnahme. Wird mit jeder Stufe um deren Typen erweitert. Bleibt die Abbildung der Vorlage mit 60 Objekten und 110 Verknüpfungen, seit v0.1b mit zehn Dateien und Verweisen dazu 70 Objekte und 121 Verknüpfungen (`docs/handmodell/README.md`, „Dateien seit v0.1b“); ergänzt ist nur, was an Zahl und Aussage nichts ändert: mindestens ein Zeichen außerhalb von ASCII und ein Zeilenumbruch in der Beschreibung einer eigenen Notiz |
 | Probeprojekt „Grenzfälle“ | `packages/testing/fixtures/edge-cases/`, legt AP2 an | Heikle Fälle der Schreibweise und des Modells, die das Beispielprojekt nicht zeigt. Für T3 (lesen und bytegleich wieder schreiben) und die Tests des Kerns. Inhalt siehe unten |
 | Großes Projekt | zur Laufzeit erzeugt, fester Startwert: 5.000 Objekte, 15.000 Verknüpfungen | T10 |
 | Kaputte Projekte | `packages/testing/fixtures/broken/` | Beschädigte Zeile, doppelte Kennung, Verknüpfung ins Leere, neuere Formatversion, halb geschriebene Datei und die übrigen Fälle der Tabelle unten |
-| Migrationen | `packages/testing/fixtures/migrations/<von>-<nach>/`, ab der ersten Migration; bis dahin steht die Probe in `packages/testing/src/sample-migration.ts` | Dateien vorher und nachher |
+| Migrationen | `packages/testing/fixtures/migrations/<von>-<nach>/`, ab der ersten Migration; bis dahin steht die Probe in `packages/testing/src/sample-migration.ts` | Dateien vorher und nachher. Seit v0.1b gibt es die erste echte Migration: `1-2/` mit dem Beispielprojekt und dem Probeprojekt „Grenzfälle“ im Stand von v0.1a als „vorher“. Die Probe-Migration zieht eine Version weiter (von 2 nach 3), damit weiter belegt ist, dass eine Kette aus zwei Schritten läuft |
+| Arbeitsdateien des Beispielprojekts (seit v0.1b) | `docs/handmodell/projekt/files/`: wenige, kleine, selbst erzeugte Dateien (`docs/handmodell/README.md`, „Dateien“) | T3, T6, T8 und die Abnahme: je eine Datei für jede Art der Vorschau und für „keine Vorschau“, dazu ein Verweis |
+| Viele Dateien | zur Laufzeit erzeugt, fester Startwert: 2.000 Dateien in 40 Ordnern, zusammen rund 200 MB, aus wiederholbarem Zufall | T10: Abgleich beim Start |
 
 **Probeprojekt „Grenzfälle“** (Auftrag an AP2, gilt ab v0.1a). Es ist gültig und enthält mindestens:
 
@@ -115,6 +132,17 @@ Was der Vergleich umfasst, weil v0.1a nicht alles über die Oberfläche anlegen 
 
 Derselbe Ablauf läuft ein zweites Mal ohne Fenster über das Protokoll (T6). Schlägt nur T8 fehl, liegt der Fehler in der Oberfläche.
 
+**Für v0.1b** lautet „Fertig, wenn“: Eine im Dateimanager umbenannte CAD-Datei behält ihre Verknüpfungen. Der Ablauf von v0.1a bleibt; dazu kommt (festgelegt am 28.12.2026):
+
+1. Die gebaute Anwendung öffnet das Beispielprojekt. Das Skript nimmt über das Fenster eine Datei und einen Ordner auf (der Dialog des Systems ist durch einen Ersatz vertreten, der feste Pfade liefert), verknüpft eine CAD-Datei mit einem Element und legt einen Verweis an.
+2. Das Skript benennt die CAD-Datei auf der Platte um, außerhalb der Anwendung, während sie läuft. Im Fenster steht der neue Name, die Verknüpfung hängt noch am Element.
+3. Die Anwendung wird beendet. Das Skript benennt die Datei noch einmal um und verschiebt sie in einen anderen Ordner. Nach dem Neustart steht der neue Ort im Fenster, und die Verknüpfung hängt noch daran. Das ist das Kriterium der Stufe, einmal im Betrieb und einmal über einen Neustart.
+4. Das Skript ändert den Inhalt einer Datei, legt eine Datei daneben, die als Kandidatin gilt, löscht eine dritte und prüft: Größe nachgetragen, Rückfrage beantwortbar, „Missing“ und der Befund in der Prüfleiste.
+5. Umbenennen, Verschieben und Löschen in der Anwendung; der Papierkorb ist durch einen Ersatz vertreten und enthält danach die Datei. Vorschau für Bild, PDF und Text ist zu sehen.
+6. Beenden, neu starten, vergleichen: das Modell mit dem erwarteten Stand, die Dateien auf der Platte mit dem Modell. Lesen und wieder Schreiben der Datendateien: bytegleich.
+
+Derselbe Ablauf ohne Fenster läuft über das Protokoll (T6), dort mit dem Ersatz für die Platte und zusätzlich einmal mit `artifacts` auf echter Platte.
+
 ## 6. Zeitgrenzen (T10)
 
 Gemessen am großen Projekt. Die Werte waren Vorschläge der Architektur-Sitzung; mit den Messungen von AP12 am 23.12.2026 auf Linux, Mac und Windows (`docs/plan/v0.1a/zeitgrenzen.md`) sind acht bestätigt und zwei begründet geändert (unter der Tabelle). Jede Grenze gilt für den Median mehrerer Messungen ohne Nebenlast, wo nichts anderes dabeisteht.
@@ -131,6 +159,20 @@ Gemessen am großen Projekt. Die Werte waren Vorschläge der Architektur-Sitzung
 | Systemgraph mit 150 sichtbaren Kästen, auch wenn das Projekt 5.000 Elemente hat und der Rest zugeklappt ist | Median höchstens 20 ms je Bild |
 | Systemgraph, erste Darstellung bei 500 sichtbaren Kästen | 1,5 s |
 | Automatische Anordnung von 500 sichtbaren Kästen, im Arbeiter | 2 s; das Fenster bleibt dabei bedienbar |
+
+**Zeitgrenzen für Dateien (v0.1b, festgelegt am 28.12.2026).** Vorschläge wie die übrigen in Stufe 0; die Messungen von AP5 und AP9 auf Linux, Mac und Windows bestätigen oder ändern sie, mit Begründung.
+
+| Messung | Grenze | Woher |
+| --- | --- | --- |
+| Abgleich beim Öffnen bei 2.000 Dateien, wenn sich nichts geändert hat: vom Start bis der Dateizustand feststeht | 1 s | Versuch 3 |
+| Eine Datei wird außerhalb umbenannt, während die Anwendung läuft: bis der neue Pfad im Modell steht, gemessen ab dem Zeitpunkt, an dem die Datei „fertig“ ist | 1 s | 150 ms Wartezeit nach dem letzten Hinweis, dann Lesen und Vergleichen |
+| `projects.open` mit 2.000 Dateien | wie ohne Dateien: Der Abgleich hält das Öffnen nicht auf | `06-speicher.md`, Abschnitt 8 |
+| Der Abgleich als reine Funktion bei 2.000 Artefakten und 2.000 Dateien | 50 ms | damit er nach jedem Hinweis laufen kann |
+| Ordnerbaum und Tabelle mit 2.000 Dateien blättern | wie die Tabelle mit 5.000 Zeilen | dieselben Bausteine |
+| Systemgraph mit eingeschalteter Ebene „Files“ | die Grenzen des Graphen gelten unverändert | AP8, Abnahmepunkt 4 |
+| Erste Seite eines PDF mit 2 MB und ein Bild mit 5 MB: bis die Vorschau steht | 1 s | Vorschlag; gemessen mit AP8 |
+
+Hashen hat keine Grenze je Datei: Es hängt an der Größe und läuft neben der Bedienung. Gemessen und im Bericht genannt wird der Durchsatz.
 
 **Geändert mit den Messungen von AP12** (Entscheidungen der leitenden Sitzung vom 23.12.2026, L-49 und L-50):
 

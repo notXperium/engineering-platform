@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1b
 
-Zuletzt geändert: 28.12.2026, 18:38 UTC. Zweig: `stufe-v0.1b`.
+Zuletzt geändert: 28.12.2026, 18:58 UTC. Zweig: `stufe-v0.1b`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand am Ende von v0.1a steht unverändert in `docs/plan/v0.1a/status-am-ende.md` (dort auch die Entscheidungen L-1 bis L-54). Der Ablauf dieser Stufe steht in `docs/plan/v0.1b/verlauf.md`, je Paket später in `docs/plan/v0.1b/apNN-leitung.md`.
 
@@ -10,7 +10,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 | Arbeitspaket | In einem Satz | Stand |
 | --- | --- | --- |
-| Schritt 0 der Sitzung | Genau festlegen, wie Dateien gespeichert und gezeigt werden; dir die neuen Bildschirme als Skizze zeigen | läuft |
+| Schritt 0 der Sitzung | Genau festlegen, wie Dateien gespeichert und gezeigt werden; dir die neuen Bildschirme als Skizze zeigen | Festlegungen geschrieben, werden gegengelesen; drei Skizzen fertig, die erste liegt dir vor |
 | AP1 Werkzeuge | Testläufe stören einander nicht mehr; Messungen hängen nicht mehr am Tempo des Rechners | wartet auf dein Ja zum Plan |
 | AP2 Nacharbeit | Was aus v0.1a an der Oberfläche offen ist, wird behoben | wartet |
 | AP3 Linien | Linien im Systemgraph weichen Kästen aus | wartet |
@@ -21,7 +21,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | AP8 Vorschau | Bilder, PDF und Text ansehen; Dateien an Objekte hängen | wartet |
 | AP9 Abnahme | Test der ganzen Anwendung, Testversion, Prüfliste für dich | wartet |
 
-**Wartet auf dich:** zwei Dinge. (1) Dein Ja zum Plan (gezeigt am 28.12.); vorher wird nichts gebaut. (2) Die Frage, ob du „Test version 4“ inzwischen geöffnet und geprüft hast. Danach kommen einzeln die Skizzen der neuen Bildschirme.
+**Wartet auf dich:** drei Dinge. (1) Dein Ja zum Plan (gezeigt am 28.12.); vorher wird nichts gebaut. (2) Die Frage, ob du „Test version 4“ inzwischen geöffnet und geprüft hast. (3) Die Skizze 1 (Bereich „Files“); die Skizzen 2 und 3 folgen einzeln.
 
 **Vorbehalt aus v0.1a (deine Entscheidung Nr. 92):** Deine eigene Prüfung von „Test version 4“ steht noch aus. Was du dabei findest, wird in dieser Stufe behoben. Lässt sich die Testversion an deinem Mac nicht öffnen, geht das allem anderen vor.
 
@@ -46,7 +46,7 @@ Schritt 0 nach `docs/arbeitsweise/README.md`, Abschnitt 5, und `docs/plan/v0.1b.
 | 5 | `docs/design.md` und `docs/design/` lesen; zehn Werte selbst mit dem Konzept-Dokument vergleichen | erledigt am 28.12., 18:16 UTC (Abschnitt „Bausteine nachgelesen“) |
 | 6 | Bausteine nachlesen: Electron 46, TypeScript 7 mit `typescript-eslint`, Werkzeuge von Claude Code | erledigt am 28.12., 18:17 UTC (L-58) |
 | 7 | Den Plan `docs/plan/v0.1b.md` gegen `docs/architecture/` und das Konzept prüfen; dem Nutzer als kurze Liste zeigen; auf sein Ja warten. In eigener Nachricht fragen, ob er „Test version 4“ geprüft hat | Plan geprüft (L-56, L-57) und dem Nutzer am 28.12. gezeigt; **wartet auf sein Ja**. Frage zur Testversion gestellt |
-| 8 | Schritt 0 des Plans: Architektur für Dateien genau fassen (`01`, `02`, `03`, `04`, `05`, `06`, `07`), Beispielprojekt um Dateien ergänzen, Design für „Files“ mit Skizzen, die Werte zu Nr. 91 in `docs/design.md`; danach liest ein Prüf-Agent die geänderten Dateien gegen das Konzept | offen. AP1 hängt nicht daran und kann nach dem Ja zum Plan starten |
+| 8 | Schritt 0 des Plans: Architektur für Dateien genau fassen (`01`, `02`, `03`, `04`, `05`, `06`, `07`), Beispielprojekt um Dateien ergänzen, Design für „Files“ mit Skizzen, die Werte zu Nr. 91 in `docs/design.md`; danach liest ein Prüf-Agent die geänderten Dateien gegen das Konzept | **Architektur geschrieben am 28.12., 18:58 UTC** (L-61 bis L-67; Übersicht in `docs/architecture/README.md`, „Was v0.1b genau gefasst hat“; Plan ergänzt um Abschnitt 0; Beispielprojekt beschrieben in `docs/handmodell/README.md`). `pnpm check` sauber. **Offen:** Prüf-Agent liest die Architektur (Bericht nach `docs/plan/v0.1b/architektur-pruefung.md`); die Werte zu Nr. 91 und, nach dem Ja zu den Skizzen, der Bereich „Files“ in `docs/design.md` und im Konzept-Dokument. AP1 hängt nicht daran |
 | 9 | Auftrag für AP1 schreiben (`docs/plan/v0.1b/ap01-auftrag.md`) | erledigt am 28.12. (`9bcbff5`); gestartet wird erst nach dem Ja des Nutzers |
 
 Der Skizzen-Agent (`sketcher`, Kennung `a934fcf09f171edd7`, Zweig `ap/v0.1b/00-skizzen`, Basis `aeb77b2`) lief am 28.12. von 18:28 bis 18:33 UTC und hat die Skizzen 1 bis 3 geliefert (`98d3703`). Eine Korrekturrunde an den Skizzen 2 und 3 (L-60) lief von 18:37 bis 18:38 UTC (`a30cdfb`). Die Skizzen liegen seit 18:40 UTC im Zweig der Stufe unter `docs/skizzen/v0.1b/`. Es läuft kein Agent. Kein Pull Request ist offen (Nr. 20, die Probe K3, ist zusammengeführt: `548341e`). **Vor dem Ja des Nutzers startet kein Bau-Agent.** Bis dahin arbeitet die Leitung an den Schritten 8 und 9.
@@ -88,6 +88,13 @@ Die Entscheidungen L-1 bis L-54 aus v0.1a gelten weiter (`docs/plan/v0.1a/status
 | L-58 | 28.12. | Electron bleibt bei 45.8.2, TypeScript bei 6.0.3. AP1 zieht Electron nur nach, wenn Version 46 bei seinem Start stabil ist; sonst prüft die Leitung vor AP9 noch einmal | npm-Registry am 28.12.: Electron `latest` 45.8.2, `beta` 46.0.0-beta.7 (stabil geplant für den 05.01.2027); `typescript-eslint` 8.78.0 verlangt weiter `typescript` unter 6.1.0 | nein (reine Technik) |
 | L-59 | 28.12. | Kein Manager-Agent in dieser Stufe | Probe K7: Ein Agent vom Typ `manager` hat kein Werkzeug, um Agenten zu starten. So hat es der Nutzer für diesen Fall entschieden (Nr. 90) | mit dem Plan, kurz |
 | L-60 | 28.12. | Aus der Durchsicht der Skizzen: (a) Die Rückfrage „Which file is …?“ erscheint nur, wenn der Inhalt die Datei nicht eindeutig bestimmt; jede Kandidatin zeigt Ordner, Größe und Datum der letzten Änderung. Bei „None of these“ heißt die Hauptschaltfläche „Mark as missing“. (b) Eine fehlende Datei trägt ihr Warnzeichen überall, auch am Knoten im Systemgraph. (c) Eine STEP-Datei hat in v0.1b keine Vorschau („No preview for this file type“) | (a) Konzept, „Dateiverwaltung“: gleicher Inhalt wird von selbst erkannt; `docs/design.md`, 8.12: Die Schaltfläche nennt die Aktion. (b) `docs/design.md`, Abschnitt 13, Regel 1. (c) Roadmap: v0.1b „Vorschau für Bilder, PDF und Text“, die drehbare 3D-Vorschau kommt mit v0.5 | mit den Skizzen |
+| L-61 | 28.12. | Eine Datei, die ein anderes Programm in den Projektordner legt, wird nicht von selbst aufgenommen. Sie steht als „Not added“ da, bis der Nutzer sie mit einem Klick aufnimmt | Programme legen Hilfsdateien ab, die keine Liste vollständig kennt; jede bekäme ein Kürzel und stünde in jeder Liste. Der Versuch 3 hat neue Dateien ebenso als Zustand geführt. `06-speicher.md`, Abschnitt 8 | mit Skizze 1 |
+| L-62 | 28.12. | Eine Datei hat einen Namen, nicht zwei: Ihr Titel ist immer ihr Dateiname. Umbenennen in der Anwendung benennt die Datei um | Derselbe Name in der Dateiansicht, im Inspector und im Dateiverwalter. `01-datenschema.md`, 7.9 | mit Skizze 1 |
+| L-63 | 28.12. | Undo ändert nie eine Datei auf der Platte. Aufnehmen und Löschen sind Undo-Schritte am Modell (nach Undo des Aufnehmens steht die Datei als „Not added“ da; nach Undo des Löschens liegt sie im Papierkorb und steht als „Missing“ da, bis sie zurückgelegt ist). Umbenennen und Verschieben sind keine Undo-Schritte | Konzept: „Undo betrifft nur das Modell.“ Ein Undo, das Dateien bewegt, müsste scheitern können und stünde dann allen älteren Schritten im Weg. `06-speicher.md`, Abschnitt 8, „Undo und Dateien“ | mit Skizze 2 |
+| L-64 | 28.12. | Im Kern neu: verwaltete Felder (nur das Modul setzt sie), interne Befehle (nur der Dienst führt sie aus), und was die Anwendung zu Dateien nachträgt, wird in Undo und Redo eingearbeitet. Einen Undo-Schritt überspringen bietet die Oberfläche nicht an (in v0.1a offen gelassen) | Niemand soll einen Pfad eintragen können, zu dem es keine Datei gibt; „Aufnehmen“ soll sich auch dann zurücknehmen lassen, wenn die Datei inzwischen gespeichert wurde. `02-befehle.md`, 2 und 6 | nein (reine Technik) |
+| L-65 | 28.12. | Aufteilung: Das Paket `artifacts` fasst nur die Platte an; der Abgleich ist eine reine Funktion im Modul `resources`; die Vorschau ist ein Baustein der Oberfläche. Gezogene Dateien: Die Brücke tauscht sie gegen ein Token, die Pfade gehen vom Hauptprozess zum Dienst und nie durch das Fenster. Ausführbare Dateien öffnet die Anwendung nie, sie zeigt sie im Dateiverwalter | Importgrenzen; das Fenster darf nicht mehr als in v0.1a (L-27, L-36, L-23). `04-code-aufbau.md`, 2 und 4 | nein (reine Technik) |
+| L-66 | 28.12. | Der Ort der Projekte wird in den Einstellungen verlegbar; die Anwendung kopiert die Projekte selbst, prüft und legt die alten in den Papierkorb (führt L-51 aus). Liegt beim Aufnehmen schon eine Datei gleichen Namens mit anderem Inhalt da, bekommt die neue eine Zahl am Namen; nichts wird ersetzt | `06-speicher.md`, 1 und 8. Zum zweiten Punkt wird der Nutzer mit Skizze 2 gefragt, ob er lieber ersetzen will | mit Skizze 2 |
+| L-67 | 28.12. | Das Beispielprojekt bekommt zehn selbst erzeugte, kleine Dateien und Verweise; es liegen weiter keine Dateien der Vorlage im Repository | Öffentliches Repository; echte Dateien brächten die Pflichten der CERN-OHL-S und rund 15 MB; die Tests brauchen die Art der Datei, nicht ihren Inhalt. `docs/handmodell/README.md` | nein |
 
 ## Fähigkeiten der Sitzung (Schritt 0)
 

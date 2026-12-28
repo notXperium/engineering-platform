@@ -1,6 +1,6 @@
 # Befehle, Ereignisse und Protokoll
 
-Stand: Ergebnis der Architektur-Sitzung (Stufe 0), vom Nutzer freigegeben am 20.12.2026. Feldgenau für v0.1a, Grundriss für später.
+Stand: Ergebnis der Architektur-Sitzung (Stufe 0), vom Nutzer freigegeben am 20.12.2026. Feldgenau für v0.1a, Grundriss für später. Seit dem 28.12.2026 auch feldgenau für Dateien (v0.1b): interne Befehle (Abschnitt 2), Undo und Nachtragungen (Abschnitt 6), die Befehle von `resources` (Abschnitt 7), die Aufrufe und Ereignisse für Dateien (Abschnitt 8).
 
 Verbindliche Regel 1 des Konzepts: Jede Änderung am Modell ist ein Befehl. Daraus entstehen Undo/Redo, Änderungsübersicht und Testbarkeit. Oberfläche, KI, Importer und Module nutzen denselben Weg.
 
@@ -28,6 +28,7 @@ interface CommandDef<Input, Result> {
   run(tx: Transaction, input: Input): Result;
   label(input: Input, result: Result, before: GraphReader): TextRef; // Text für "Rückgängig: …" und die Änderungsübersicht;
                                 // before ist der Stand vor dem Befehl, etwa um den Typ des geänderten Objekts zu nennen
+  internal?: boolean;           // seit v0.1b: nur der Dienst selbst darf den Befehl ausführen (siehe unten)
 }
 
 interface Transaction {
@@ -69,6 +70,8 @@ Regeln für `run`:
 3. Ein Befehl darf andere Befehle desselben oder eines anderen Moduls nicht direkt aufrufen. Zusammengesetzte Absichten schreiben über `tx` oder laufen als `batch`.
 4. Schlägt etwas fehl, lehnt `run` ab (im Code: `refuse`, das eine Ausnahme mit dem `CommandError` wirft). Dann bleibt das Modell unverändert. Nach außen kommt der Fehler immer als Wert, nie als Ausnahme.
 
+**Interne Befehle (seit v0.1b, 28.12.2026).** Manche Befehle brauchen Angaben, die nur der Dienst kennt, weil er sie von der Platte gelesen hat: den Pfad, die Größe und den Hash einer Datei. Ein solcher Befehl trägt `internal: true`. Er ist ein Befehl wie jeder andere (rein, geprüft, mit Änderungssatz), aber nur der Dienst führt ihn aus. Kommt sein Name über `session.execute` oder `session.preview` vom Fenster, auch innerhalb eines `batch`, antwortet der Dienst wie auf einen unbekannten Befehl. Später gilt dasselbe für die Werkzeuge der KI und für Importer. So kann niemand ein Artefakt mit einem Pfad anlegen, zu dem es keine Datei gibt. Der Dienst darf interne Befehle in einem eigenen `batch` mit öffentlichen mischen (aufnehmen und verknüpfen als ein Undo-Schritt).
+
 ## 3. Körnung
 
 1. **Eine Absicht des Nutzers ist ein Befehl und ein Undo-Schritt.** „Element in ein anderes ziehen“ ist `element.move`, nicht „Verknüpfung löschen“ plus „Verknüpfung anlegen“.
@@ -104,7 +107,7 @@ type CommandError = {
 };
 ```
 
-`read-only` meldet importierte, schreibgeschützte Felder und alte Versionen. `conflict` meldet, dass ein Befehl auf einem veralteten Stand beruht (Abschnitt 8).
+`read-only` meldet importierte, schreibgeschützte Felder, alte Versionen und seit v0.1b verwaltete Felder (`managed`, `01-datenschema.md`, Abschnitt 12), wenn ein allgemeiner Befehl sie setzen will. `conflict` meldet, dass ein Befehl auf einem veralteten Stand beruht (Abschnitt 8).
 
 ## 5. Ereignis: der Änderungssatz
 
@@ -124,6 +127,8 @@ type Change =
   | { kind: 'link'; id: Id; before: Link | null; after: Link | null; missing?: Id[] }
   | { kind: 'project'; before: Project; after: Project };
 ```
+
+Zur Herkunft `external` seit v0.1b: Sie steht auch an dem, was der Dienst einträgt, um den Stand der Platte nachzutragen (Pfad, Größe, Hash einer Datei), gleich ob ein anderes Programm die Datei bewegt hat oder der Nutzer in der Anwendung. Ein solcher Änderungssatz nennt seinen Befehl in `command`.
 
 `before: null` heißt angelegt, `after: null` heißt gelöscht. `missing` nennt Kennungen, auf die die Zeile vorher oder nachher verwies, obwohl es das Objekt schon damals nicht gab. Das kommt nur in beschädigten Projekten vor; sonst fehlt die Angabe. Mit ihr unterscheidet Undo einen alten Fehler, der bleiben darf, von einem neuen Verweis ins Leere, der abgelehnt wird (Abschnitt 6; ergänzt am 22.12.2026 nach AP3).
 
@@ -152,14 +157,15 @@ Der Änderungssatz wird **nicht** dauerhaft gespeichert. Der Verlauf über Sitzu
 - Ein neuer Befehl leert den Redo-Stapel. Ausnahme: Ein Schritt, der nur einen Zähler erhöht hat (etwa Anlegen und Löschen im selben `batch`), kommt nicht auf den Undo-Stapel und lässt Redo stehen; er hat trotzdem eine Revision, weil er gespeichert werden muss.
 - Undo eines Anlegens löscht nur, was unverändert ist. Hat sich das Objekt inzwischen in irgendeinem Feld geändert, lehnt Undo ab; Löschen nähme sonst die fremde Änderung mit.
 - Undo, Redo und das erneute Anwenden prüfen den Zusammenhang, aber keine alten Fehler: Kommt eine Zeile mit einem Fehler zurück, den sie schon hatte, oder mit einem Kürzel, das inzwischen doppelt ist, wird sie nicht abgelehnt; sie wäre sonst verloren, und beides bleibt ein Befund. Abgelehnt wird, was das Modell zerreißen würde: eine Verknüpfung ins Leere, ein Kreis, ein zweites übergeordnetes Element, und jeder Verweis in einem Feld auf ein Objekt, das es jetzt nicht mehr gibt (auch `variants`, `scope` und die Lage in Ansichten).
-- Lehnt Undo ab, bleibt der Schritt oben auf dem Stapel, und nichts ändert sich. Ältere Schritte sind erst wieder erreichbar, wenn er gelingt. In v0.1a kommt das praktisch nicht vor, weil nach einer Änderung von außen beide Stapel geleert werden; ob die Oberfläche später anbietet, einen solchen Schritt zu überspringen, wird mit v0.1b entschieden.
+- **Nachtragungen werden in die Stapel eingearbeitet (seit v0.1b, 28.12.2026).** Ein Änderungssatz der Herkunft `external`, den der Dienst über einen Befehl einträgt (`artifact.relink`, `artifact.updateFromDisk`), kommt nicht auf den Undo-Stapel und leert Redo nicht. Stattdessen führt der Kern beide Stapel nach: Hält ein Schritt für ein Feld, das die Nachtragung geändert hat, den Stand fest, den das Feld bis eben hatte, hält er danach den neuen Stand fest. So gilt die Nachtragung beim Undo nicht als fremde Änderung. Beispiel: Der Nutzer nimmt eine Datei auf und speichert sie danach im CAD-Programm; die Anwendung trägt den neuen Hash nach. Undo des Aufnehmens gelingt weiter und nimmt das Artefakt heraus; Redo legt es mit dem nachgetragenen Hash wieder an. Ohne diese Regel stünde der Schritt „Aufnehmen“ allen älteren Schritten im Weg, sobald die Datei einmal gespeichert wurde. Pflichttest: Für jede Folge aus Befehlen und Nachtragungen gelingt jedes Undo, das ohne die Nachtragungen gelungen wäre, und das Ergebnis ist der Stand ohne den zurückgenommenen Schritt, mit den Nachtragungen an allem, was es noch gibt.
+- Lehnt Undo ab, bleibt der Schritt oben auf dem Stapel, und nichts ändert sich. Ältere Schritte sind erst wieder erreichbar, wenn er gelingt. Das kommt praktisch nicht vor: Nach einer Änderung an den Datendateien von außen werden beide Stapel geleert, und Nachtragungen zu Dateien werden eingearbeitet (voriger Punkt). Einen solchen Schritt zu überspringen bietet die Oberfläche deshalb nicht an (entschieden mit v0.1b am 28.12.2026; vorher offen).
 - Beide Stapel gelten für die laufende Sitzung. Sie werden geleert, wenn das Projekt geschlossen wird, wenn die Datendateien von außen geändert wurden (vorher werden die noch nicht gespeicherten Schritte auf den neuen Stand übernommen, `06-speicher.md`, Abschnitt 5) oder wenn ein Abgleich mit GitHub neue Stände gebracht hat.
-- Undo betrifft nur das Modell. Dateien und Sicherungspunkte lassen sich nur über den Verlauf wiederherstellen (Festlegung des Konzepts).
+- Undo betrifft nur das Modell. Dateien und Sicherungspunkte lassen sich nur über den Verlauf wiederherstellen (Festlegung des Konzepts). Was das für das Aufnehmen, Löschen, Umbenennen und Verschieben von Arbeitsdateien heißt, steht in `06-speicher.md`, Abschnitt 8, „Undo und Dateien“.
 - Zähler für Kürzel gehen nie zurück. Beim Anwenden eines Änderungssatzes, vorwärts wie rückwärts, gilt je Zähler der größere aus dem jetzigen und dem festgehaltenen Wert. Undo nimmt ein angelegtes Objekt zurück, aber nicht den Zähler. Auch Redo setzt keinen Zähler zurück: Wer A und B anlegt, beide zurücknimmt, A wiederholt und dann C anlegt, bekommt für C eine Nummer nach der von B. So trägt nie ein neues Objekt ein Kürzel, das im Verlauf schon ein anderes hatte. Redo stellt das Objekt mit seinem ursprünglichen Kürzel wieder her.
 
 Pflichttest: Für jeden Befehl gilt „ausführen, dann Undo ergibt bytegleich den Ausgangszustand“, mit der einzigen Ausnahme der Zähler in `project.json`, und „Undo, dann Redo ergibt bytegleich den Zustand nach dem Befehl“. Dazu: Undo nach einer fremden Änderung an einem anderen Feld desselben Objekts lässt diese Änderung stehen.
 
-## 7. Befehle der Stufe v0.1a
+## 7. Befehle der Stufen v0.1a und v0.1b
 
 Eingaben als JSON. `Id` ist eine ULID. Ein `?` heißt freiwillig.
 
@@ -209,6 +215,24 @@ Ein weiteres Ende eines Interface ist `link.create` mit `type: "connects"`. Änd
 | --- | --- | --- | --- |
 | `requirement.derive` | `{ from: Id, title, props?, description?, id? }` | `{ id, key }` | Legt eine Anforderung an, die von einer anderen abgeleitet ist |
 
+### Resources (ab v0.1b)
+
+Festgelegt am 28.12.2026. Das Artefakt und seine Felder: `01-datenschema.md`, Abschnitt 7.9. Was an der Platte geschieht und in welcher Reihenfolge: `06-speicher.md`, Abschnitt 8.
+
+| Befehl | Eingabe | Ergebnis | Wirkung |
+| --- | --- | --- | --- |
+| `artifact.addReference` | `{ title, url, kind?: 'url' \| 'cloud', id? }` | `{ id, key }` | Legt einen Verweis an: eine Netzadresse oder ein Cloud-Dokument. Ohne `kind` gilt `url`. Lehnt ab, wenn die Adresse nicht mit `https://` oder `http://` beginnt oder länger als 2.000 Zeichen ist |
+| `artifact.updateReference` | `{ id, title?, url?, kind?: 'url' \| 'cloud' }` | – | Ändert Titel, Adresse oder Art eines Verweises. Lehnt ab, wenn das Artefakt eine Datei ist (`constraint`): Eine Datei wird umbenannt, indem man die Datei umbenennt (`files.rename`, Abschnitt 8) |
+| `artifact.register` (intern) | `{ path, size, hash, id? }` | `{ id, key }` | Nimmt eine Datei auf, die unter `path` liegt: legt ein Artefakt der Art `file` an. Der Titel ist der letzte Teil von `path`. Lehnt ab, wenn `path` die Regeln verletzt (`invalid-input`) oder wenn ein Artefakt schon diesen Pfad hat, auch bei anderer Groß- und Kleinschreibung (`constraint`) |
+| `artifact.relink` (intern) | `{ id, path, size?, hash? }` | – | Trägt nach, dass die Datei jetzt unter `path` liegt; der Titel folgt dem Dateinamen. Mit `size` und `hash` zugleich einen neuen Inhalt (umbenannt und geändert, nach der Antwort auf die Rückfrage). Lehnt ab wie `artifact.register`, und wenn das Artefakt keine Datei ist |
+| `artifact.updateFromDisk` (intern) | `{ id, size, hash }` | – | Trägt nach, dass sich der Inhalt geändert hat |
+
+- **Verknüpfen** geht mit den allgemeinen Befehlen: `link.create` mit `type: "has-file"`, dem Objekt als `source`, dem Artefakt als `target` und `props: { role }`; die Rolle ändert `link.update`. Die Vorgabe für die Rolle gibt die Oberfläche mit (`06-speicher.md`, Abschnitt 8, „Standardordner je Dateityp“).
+- **Löschen** ist `object.delete`. Der Befehl löscht das Artefakt und seine Verknüpfungen, nie eine Datei. Die Oberfläche löscht eine vorhandene Datei über `files.delete` (Abschnitt 8); der Dienst legt sie erst in den Papierkorb und führt dann `object.delete` aus. Einen Verweis und den Eintrag einer fehlenden Datei löscht die Oberfläche direkt mit `object.delete`.
+- **Beschreibung und Varianten** ändert `object.update`, wie bei jedem Objekt. Titel und Eigenschaften eines Artefakts setzt `object.update` nicht, und `object.create` legt kein Artefakt an (`read-only`): Beides sind verwaltete Felder.
+- **Herkunft.** `artifact.register` läuft mit der Herkunft `user` und ist ein Undo-Schritt, zusammen mit den Verknüpfungen desselben `batch`. `artifact.relink` und `artifact.updateFromDisk` laufen immer mit der Herkunft `external` und kommen nie auf den Undo-Stapel (Abschnitt 6), auch wenn der Nutzer in der Anwendung umbenannt hat.
+- **Texte.** Der Text je Befehl (`label`) nennt den Dateinamen, etwa „Add file “case-front.step”“; bei einem `batch` aus mehreren gibt der Dienst den Text mit („Add 14 files“). Wortlaut in `docs/design.md`, Abschnitt 17.6.
+
 ### Vorschau vor dem Ausführen
 
 `preview` führt Befehle probeweise aus und liefert den Änderungssatz, ohne ihn zu übernehmen. Die Oberfläche nutzt das vor dem Löschen („3 Unterelemente, 5 Verknüpfungen, 1 Schnittstelle“; die Schnittstellen sind die, die `element.delete` mitlöscht). Ab v0.6 beruhen darauf die Vorschläge der KI: Ein Werkzeugaufruf der KI erzeugt einen Vorschlag, der Nutzer sieht die Vorschau und übernimmt ihn. Erst dann wird daraus ein Änderungssatz mit `origin: 'ai'`.
@@ -217,7 +241,7 @@ Ein weiteres Ende eines Interface ist `link.create` mit `type: "connects"`. Änd
 
 | Stufe | Beispiele |
 | --- | --- |
-| v0.1b | `artifact.register`, `artifact.relink` (umbenannte Datei zuordnen), `artifact.updateFromDisk` |
+| v0.1b | Stehen seit dem 28.12.2026 genau im Abschnitt „Resources“ oben |
 | v0.2 | `review.confirm` (Prüfmarkierung bestätigen, auch gesammelt), `testRun.record` |
 | v0.3 | `issue.fromRisk`, `task.fromIssue`, `phase.advance`, `metric.define` |
 | v0.4 | `variant.split`, `baseline.create`, `object.restore` |
@@ -290,7 +314,7 @@ type Event    = { v: 1; kind: 'event'; topic: string; payload: unknown };
 
 ### Regeln
 
-1. Der Hintergrundprozess arbeitet die Aufrufe einer Sitzung streng nacheinander ab.
+1. Der Hintergrundprozess arbeitet die Aufrufe einer Sitzung streng nacheinander ab. Ausnahme seit v0.1b: Die Aufrufe `files.dropped`, `files.pick`, `files.add` und `files.read` lesen und kopieren neben dieser Reihe, weil sie lange dauern können; nur der Befehl, mit dem `files.add` am Ende die Dateien einträgt, reiht sich ein. Der Nutzer kann also weiterarbeiten, während ein großer Ordner kopiert wird.
 2. `rev` steigt mit jedem `session.changed` um genau 1. Fehlt der Oberfläche eine Revision, fordert sie mit `session.snapshot` den ganzen Stand neu an.
 3. Die Oberfläche ändert ihre Kopie nie selbst. Sie wartet auf `session.changed`. Für flüssige Bedienung zeigt sie während einer Geste einen Zwischenstand, der nur in der Oberfläche lebt.
 4. `baseRev` ist freiwillig. Ist es gesetzt und weicht es von der aktuellen Revision ab, lehnt der Dienst mit `conflict` ab. Das brauchen Befehle, deren Eingabe aus einem bestimmten Stand berechnet wurde, etwa wenn später ein zweites Fenster dasselbe Projekt zeigt.
@@ -302,3 +326,54 @@ type Event    = { v: 1; kind: 'event'; topic: string; payload: unknown };
 ### Abfragen
 
 Die Oberfläche braucht für Tabellen und Graph das ganze Modell ohnehin vor Ort. Abgeleitete Werte (etwa „noch nicht eingeordnet“, später Erfüllungsstatus und Summen) berechnet sie mit denselben reinen Funktionen des Fachkerns auf ihrer Kopie. So gibt es jede Fachregel genau einmal im Code, und die Oberfläche bleibt ohne eigene Fachlogik. Abfragen, die einen Index oder Dateien brauchen (Suche, später Verlauf), laufen als Aufruf an den Dienst.
+
+### Aufrufe für Dateien (v0.1b)
+
+Festgelegt am 28.12.2026; gebaut werden sie mit AP6. Bis dahin vergleicht der Test der Nachrichten (`packages/testing/src/protocol-document.test.ts`) nur die Tabellen „Aufrufe der Stufe v0.1a“ und „Ereignisse“ mit dem Code; AP6 nimmt diese Tabelle und die nächste in den Test auf. Jeder Aufruf trägt `sessionId`; sie steht unten nicht noch einmal dabei. Was an der Platte geschieht, steht in `06-speicher.md`, Abschnitt 8.
+
+| Methode | Eingabe | Ergebnis |
+| --- | --- | --- |
+| `files.status` | – | Der Dateizustand (`FileStatus`, `06-speicher.md`, Abschnitt 8): Ordner, fehlende und unklare Artefakte, nicht aufgenommene Dateien |
+| `files.dropped` | `{ token }` | `{ selection }`. Nimmt an, was der Nutzer ins Fenster gezogen hat. `token` hat das Fenster von der Brücke bekommen (`04-code-aufbau.md`, Abschnitt 4, „Gezogene Dateien“); der Dienst holt sich die Pfade dazu vom Hauptprozess. Liest Namen und Größen, kopiert noch nichts. Fehler: `not-found`, wenn das Token unbekannt, verbraucht oder abgelaufen ist |
+| `files.pick` | `{ what: 'files' \| 'folder' }` | `{ selection }` oder `{ selection: null }`, wenn der Nutzer abbricht. Öffnet über den Hauptprozess den Dialog des Systems zum Wählen von Dateien oder eines Ordners |
+| `files.add` | `{ selection, placement, linkTo?, role? }` | `{ added, skipped }`. Kopiert die Auswahl nach `files/` und nimmt sie auf, als ein Undo-Schritt. `selection` ist das Token der Auswahl. `placement`: `'by-type'` (je Datei der Standardordner), `'keep-folder'` (ein gezogener Ordner bleibt als Ordner) oder `{ folder }` (alles in diesen Ordner). Mit `linkTo` wird jede Datei mit diesem Objekt verknüpft, mit der Rolle `role` oder der Vorgabe. `added` nennt die Kennungen der neuen Artefakte, `skipped` je ausgelassener Datei Name und Grund. Währenddessen meldet der Dienst `files.progress` |
+| `files.discard` | `{ selection }` | –. Vergisst eine Auswahl, die nicht aufgenommen wird. Eine Auswahl verfällt sonst nach zehn Minuten |
+| `files.register` | `{ paths, linkTo?, role? }` | `{ added }`. Nimmt Dateien auf, die schon unter `files/` liegen („Not added“), als ein Undo-Schritt. Fehler: `not-found`, wenn ein Pfad im Dateizustand nicht als nicht aufgenommen steht; `constraint`, wenn sein Name die Regeln verletzt |
+| `files.create` | `{ folder, name }` | `{ id }`. Legt eine leere Datei an und nimmt sie auf |
+| `files.createFolder` | `{ path }` | –. Legt einen Ordner an. Das Modell ändert sich nicht |
+| `files.rename` | `{ path, name }` | –. Benennt eine Datei oder einen Ordner um; trägt die neuen Pfade nach |
+| `files.move` | `{ paths, folder }` | –. Verschiebt Dateien und Ordner in einen Ordner, alle oder keinen; trägt die neuen Pfade nach |
+| `files.delete` | `{ paths }` | `{ links }`. Legt Dateien und Ordner in den Papierkorb und löscht die Artefakte dazu samt ihren Verknüpfungen, als ein Undo-Schritt. `links` zählt die gelöschten Verknüpfungen |
+| `files.resolve` | `{ artifact, choice }` | –. Antwort auf die Rückfrage zu einem unklaren Artefakt. `choice` ist `{ path }` (diese Datei ist es) oder `'none'` (keine davon; das Artefakt gilt dann als fehlend) |
+| `files.open` | `{ id }` oder `{ path }` | `{ how }`. Öffnet eine Datei im zugehörigen Programm (`'program'`), einen Verweis im Browser (`'browser'`), oder zeigt eine ausführbare Datei nur im Dateiverwalter (`'shown'`) |
+| `files.reveal` | `{ id }` oder `{ path }` | –. Zeigt die Datei oder den Ordner im Dateiverwalter des Systems |
+| `files.copyPath` | `{ id }` oder `{ path }` | –. Legt den vollen Pfad auf dem Rechner in die Zwischenablage. Das tut der Hauptprozess; der Pfad kommt nie ins Fenster |
+| `files.read` | `{ id, offset?, length? }` | `{ data, size, hash, end }`. Ein Stück des Inhalts einer aufgenommenen Datei für die Vorschau: `data` in Base64, höchstens 512 KiB je Aufruf; `size` und `hash` der Datei, wie sie jetzt auf der Platte liegt; `end` sagt, ob das Stück bis zum Ende reicht |
+| `app.moveProjects` | – | `{ moved }`. Verlegt den Ordner der Projekte: Der Nutzer wählt den neuen Ort im Dialog des Systems (`06-speicher.md`, Abschnitt 1). Trägt keine `sessionId`. Fehler: `conflict`, wenn ein Projekt geöffnet ist; `constraint`, wenn der Ordner nicht taugt |
+
+`app.info` nennt seit v0.1b zusätzlich `projectsFolder`, den Ort der Projekte auf diesem Rechner, nur zum Anzeigen in den Einstellungen.
+
+**Die Auswahl** (`selection`), wie `files.dropped` und `files.pick` sie liefern:
+
+```ts
+interface Selection {
+  token: string;                                  // benennt die Auswahl im Dienst, für genau ein files.add
+  files: number;                                  // Zahl der Dateien, die aufgenommen würden
+  bytes: number;                                  // ihre Gesamtgröße
+  skipped: number;                                // ausgelassen: Ausnahmeliste und symbolische Verknüpfungen
+  rejected: Array<{ name: string; reason: 'name' | 'unreadable' }>;
+  folder?: string;                                // der Name, wenn genau ein Ordner gewählt ist
+  byType: Array<{ folder: string; files: number }>; // wie 'by-type' sie verteilen würde
+}
+```
+
+**Pfade in diesen Aufrufen** sind immer Pfade im Projekt (`files/…`), wie sie im Modell und im Dateizustand stehen. Der Dienst prüft jeden: Er folgt den Regeln aus `01-datenschema.md`, Abschnitt 7.9, liegt unter `files/` und bezeichnet etwas, das der letzte Abgleich gesehen hat. Ein Pfad des Rechners steht in keiner Nachricht vom Fenster (wie in v0.1a) und in keiner zum Fenster, mit der einen Ausnahme `projectsFolder`.
+
+### Ereignisse für Dateien (v0.1b)
+
+| Thema | Inhalt |
+| --- | --- |
+| `files.changed` | `{ sessionId, status }`: der ganze Dateizustand, sobald er sich geändert hat. Ändert derselbe Abgleich auch das Modell, geht `session.changed` zuerst hinaus |
+| `files.progress` | `{ sessionId, selection, files, bytes }`: wie viele Dateien und Bytes von `files.add` schon kopiert sind; höchstens zehnmal je Sekunde |
+
+Die Befunde zu Dateien („Missing“, „Unclear“, Pfad zu lang) stehen in `session.findings` bei den übrigen; ändert sie ein Abgleich, meldet der Dienst `session.findingsChanged`.

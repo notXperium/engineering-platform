@@ -56,6 +56,27 @@ Inhalte des Modells sind englisch, wie die Vorlage und die Oberfläche.
 
 **Systemgraph:** Der Knotenpunkt des I2C-Busses (IF-001) gehört zum Kasten des Geräts, weil seine Enden auf Hauptplatine und Frontplatine liegen. Er liegt in der freien Lücke zwischen beiden Platinen, nicht auf einem Unterkasten (Prüfung nach Stufe 0, L9). Die anderen vier Schnittstellen mit mehr als zwei Enden haben keine gespeicherte Lage; die Anwendung ordnet sie selbst an.
 
+### Dateien seit v0.1b
+
+Festgelegt von der leitenden Sitzung von v0.1b am 28.12.2026; angelegt werden sie mit AP4. Bis dahin gilt die Tabelle oben (60 Objekte, 110 Verknüpfungen).
+
+**Es liegen keine Dateien der Vorlage im Repository, auch jetzt nicht.** Die Arbeitsdateien des Beispielprojekts sind selbst erzeugt, klein und ohne fremden Inhalt: Sie tragen die Namen und Arten, die das Projekt hätte, aber nicht die Schaltpläne und Gehäuseteile von Tangara. Gründe: Das Repository ist öffentlich; echte Dateien der Vorlage brächten die Pflichten der CERN-OHL-S mit (Lizenzdatei, Herkunftsangabe, Weitergabe unter derselben Lizenz) und rund 15 MB, und die Tests brauchen nur Dateien bestimmter Art, nicht bestimmten Inhalts. Die Tabelle der echten Dateien in Abschnitt 5 bleibt als Vorrat stehen, etwa für die Integration von KiCad in v0.5.
+
+| Kürzel | Datei unter `projekt/files/` | Art des Inhalts | Verknüpft mit (Rolle) | Zeigt |
+| --- | --- | --- | --- | --- |
+| FILE-001 | `electronics/mainboard.kicad_sch` | kleine Textdatei in der Form eines KiCad-Schaltplans | Mainboard (Original) | Datei ohne Vorschau, die Text ist |
+| FILE-002 | `electronics/mainboard.kicad_pcb` | ebenso, Platine | Mainboard (Original) | zwei Dateien am selben Element |
+| FILE-003 | `electronics/faceplate.kicad_pcb` | ebenso | Faceplate (Original) | |
+| FILE-004 | `mechanical/case-front.step` | kleiner Quader als STEP | Enclosure (Original) | CAD-Datei für „Fertig, wenn“: umbenennen, Verknüpfung bleibt |
+| FILE-005 | `mechanical/case-back.step` | ebenso | Enclosure (Original) | |
+| FILE-006 | `mechanical/battery-holder.step` | ebenso | Battery (3-pin) (Original) | |
+| FILE-007 | `documentation/mainboard-schematic.pdf` | drei Seiten mit gezeichneten Kästen und Linien | Mainboard (Export), REQ-011 (Dokument) | PDF-Vorschau mit Blättern; eine Datei an zwei Objekten mit verschiedener Rolle |
+| FILE-008 | `assets/tangara-front.png` | selbst gezeichnetes Bild | Tangara (Dokument) | Bildvorschau |
+| FILE-009 | Verweis „Tangara hardware repository“ auf `https://git.sr.ht/~jacqueline/tangara-hw` | Art `url` | Tangara (Dokument) | Verweis statt Datei |
+| FILE-010 | `documentation/bom.md` | eigener Text mit einer Tabelle | Tangara (Dokument) | Textvorschau; Tabelle im gelesenen Markdown |
+
+Damit hat das Beispielprojekt ab v0.1b 70 Objekte und 121 Verknüpfungen, Formatversion 2. Größe und Hash in den Artefakten sind die der Dateien, wie sie im Repository liegen; das Prüfwerkzeug rechnet sie nach. Die Dateien entstehen aus einem kleinen Programm mit festem Ergebnis, damit jeder Lauf dieselben Bytes liefert.
+
 ### Prüfen
 
 ```bash

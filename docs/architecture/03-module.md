@@ -1,6 +1,6 @@
 # Schnittstelle der Module
 
-Stand: Ergebnis der Architektur-Sitzung (Stufe 0), vom Nutzer freigegeben am 20.12.2026. Genau für die Module der Stufe v0.1a, Grundriss für Fachmodule, Integrationen und KI.
+Stand: Ergebnis der Architektur-Sitzung (Stufe 0), vom Nutzer freigegeben am 20.12.2026. Genau für die Module der Stufe v0.1a und, seit dem 28.12.2026, für das Modul `resources` der Stufe v0.1b (Abschnitt 4a); Grundriss für Fachmodule, Integrationen und KI.
 
 Ein Modul ist ein Paket, das dem Kern über eine feste Schnittstelle Beiträge liefert. Kernmodule, Fachmodule und Integrationen nutzen dieselbe Schnittstelle. Bis ein Berechtigungsmodell steht, werden alle Module mit der Anwendung gebaut; fremder Code wird nicht nachgeladen.
 
@@ -122,7 +122,7 @@ interface ModuleUi {
   states?: StateLook[];               // welche Regel welchen Zustand unter dem Titel zeigt (seit AP8)
   suggestions?: Suggestions[];        // Wörter für ein freies Textfeld (seit AP8)
   tables?: TableDef[];                // Vorgabe-Spalten je Typ
-  graphLayers?: GraphLayerDef[];      // einblendbare Ebene im Systemgraph
+  graphLayers?: GraphLayerDef[];      // einblendbare Ebene im Systemgraph; seit v0.1b mit Seite und „nur Verknüpftes“ (Abschnitt 4a)
   actions?: ActionDef[];              // späteren Stufen vorbehalten, in v0.1a ungenutzt (siehe unten)
   // dashboard?: WidgetDef[];         // Baustein für das Dashboard, kommt mit v0.3; steht noch nicht im Code
 }
@@ -159,7 +159,45 @@ Regeln:
 | `architecture` | Kernmodul, immer sichtbar | `element`, `function`, `interface`; `contains`, `realizes`, `connects`, `runs-on`; Kenngrößen `mass`, `power`, `cost`; Befehle `element.*`, `interface.connect`; Regeln „nicht eingeordnet“, „Interface-Enden“ | Systemgraph, Strukturbaum, Tabellen für Elemente, Funktionen, Schnittstellen |
 | `requirements` | Kernmodul, ausblendbar | `requirement`; `satisfies`, `derives-from`; Befehl `requirement.derive` | Anforderungs-Tabelle, Ebene „Anforderungen“ im Systemgraph, Abschnitt „Anforderungen“ im Inspector eines Elements |
 
-Die übrigen Kernmodule kommen mit ihren Stufen: `resources` (v0.1b), `configuration` (v0.1c), `verification` (v0.2), `planning`, `issues-risks`, `engineering-log`, `dashboard` (v0.3).
+Die übrigen Kernmodule kommen mit ihren Stufen: `resources` (v0.1b, Abschnitt 4a), `configuration` (v0.1c), `verification` (v0.2), `planning`, `issues-risks`, `engineering-log`, `dashboard` (v0.3).
+
+## 4a. Das Modul `resources` (v0.1b)
+
+Festgelegt von der leitenden Sitzung von v0.1b am 28.12.2026. `resources` ist ein Kernmodul, immer sichtbar, nicht ausblendbar. Es braucht `kernel` und `architecture`.
+
+| Seite | Inhalt |
+| --- | --- |
+| `model` | Typ `artifact`, Beziehung `has-file` (`01-datenschema.md`, 7.9 und 8). Reine Funktionen: `reconcile` (der Abgleich von Artefakten und gefundenen Dateien), die Regeln für `path`, der Standardordner und die Vorgabe der Rolle je Dateityp, die Befunde aus einem Dateizustand. Regel „Pfad länger als 150 Zeichen“ (Warnung) und „zwei Artefakte mit demselben Pfad“ (Problem) |
+| `engine` | Befehle `artifact.addReference`, `artifact.updateReference` und die internen `artifact.register`, `artifact.relink`, `artifact.updateFromDisk` (`02-befehle.md`, Abschnitt 7). Der Migrationsschritt von Formatversion 1 nach 2 |
+| `ui` | Bereich „Files“ mit den Ansichten „Folders“ (Ordnerbaum), „All files“ und „Unlinked“ (gemeinsame Tabelle); im Inspector der Abschnitt „Files“ am Objekt, „Preview“ und „Used by“ an der Datei; die Ebene „Files“ im Systemgraph; die Dialoge zum Aufnehmen eines Ordners, zur unklaren Zuordnung und zum Löschen; Annehmen gezogener Dateien |
+
+**Befunde zu Dateien.** „Datei fehlt“ und „Zuordnung unklar“ hängen an der Platte, nicht nur am Modell. Eine Regel (`RuleDef`) sieht nur den Graph und kann sie nicht finden. Sie entstehen deshalb so: `resources` liefert im Einstieg `model` die reine Funktion, die aus dem Dateizustand Befunde bildet; der Dienst ruft sie nach jedem Abgleich und reicht ihr Ergebnis mit den Befunden der Regeln weiter (`session.findings`). Für die Oberfläche sind es Befunde wie alle anderen:
+
+| Befund | Stufe | Bezug | Woher |
+| --- | --- | --- | --- |
+| Datei fehlt (`resources.file-missing`) | `warning` | das Artefakt | Dateizustand |
+| Zuordnung unklar (`resources.file-unclear`) | `warning` | das Artefakt | Dateizustand |
+| Pfad länger als 150 Zeichen (`resources.path-too-long`) | `warning` | das Artefakt | Regel von `resources` |
+| Zwei Artefakte mit demselben Pfad (`resources.path-twice`) | `problem` | beide Artefakte | Regel von `resources` |
+
+**Der Dienst kennt dieses Modul beim Namen.** Der Dateidienst in `host` bindet den Einstieg `model` von `resources` ein (Typen und `reconcile`) und führt dessen Befehle aus. Das erlaubt die Tabelle der Importgrenzen (`04-code-aufbau.md`, Abschnitt 3: `host` darf die Einstiege `model`, `engine` und `host` der Module einbinden). Fehlt das Modul in einer Zusammenstellung, etwa in einem Test, läuft kein Dateidienst. Das Paket `ui` kennt das Modul weiter nicht beim Namen.
+
+**Was die Oberflächen-Seite dafür Neues braucht** (Ergänzungen an `extension-api` und `ui`; maßgeblich ist danach der Code):
+
+| Ergänzung | Wozu |
+| --- | --- |
+| Der Bereich `files` in der Navigation, zwischen „Engineering“ und „History“ | Die Bereiche sind in `ui` eine feste Liste; ein Modul kann keinen hinzufügen. „Files“ bekommt `⌘4`, „History“ rückt auf `⌘5` (`docs/design.md`, Abschnitt 14.4) |
+| Der Baum als allgemeiner Baustein in `ui` (Zeilen mit Einzug, Auf- und Zuklappen, Ziehen), getrennt vom Strukturbaum der Elemente | Der Ordnerbaum und der Strukturbaum sind derselbe Baustein (Entscheidung 26). Heute ist der Baum fest an `element` und `contains` gebunden |
+| Spalte über Verknüpfungen in der gemeinsamen Tabelle (`links.<Beziehung>.<out oder in>`, `01-datenschema.md`, Abschnitt 7.6) | „Used by“ in der Tabelle der Dateien; die Ansicht „Unlinked“ ist ein Filter darauf |
+| `GraphLayerDef` bekommt `side` (`left` oder `right`) und `only: 'linked'` | Bisher wechseln die Ebenen nach ihrer Reihenfolge die Seite; die dritte läge links. Dateien stehen rechts, in einer eigenen Spalte außen neben den Anforderungen. `only: 'linked'` zeigt nur Objekte, die mit einem sichtbaren Element verknüpft sind; ein Projekt hat sonst schnell Hunderte Knoten |
+| Ein Beitrag zum Umbenennen je Typ | Ist der Titel eines Typs verwaltet, kann der Inspector ihn nicht mit `object.update` ändern. Er fragt dann die Oberflächen-Seite des Moduls: Für eine Datei ruft sie `files.rename`, für einen Verweis `artifact.updateReference` |
+| Ein Beitrag zum Löschen je Typ | Eine Datei löscht die Oberfläche über `files.delete`, nicht über `object.delete`; so wie ein Element über `element.delete` |
+| Ein Beitrag für gezogene Dateien | Zieht der Nutzer Dateien aus dem Dateiverwalter auf eine Zeile, einen Kasten oder die Arbeitsfläche, holt `ui` das Token von der Brücke und gibt es mit dem Zielobjekt an den Beitrag des Moduls weiter. `ui` kennt dabei kein Modul beim Namen |
+| Aufrufe des Dienstes aus einer Oberflächen-Seite, und der Dateizustand als Teil des Zustands der Sitzung in `ui` | Die Ansichten rufen `files.*` und zeigen Zustände an Zeilen, Kästen und im Inspector |
+| Verwaltete Felder im Inspector schreibgeschützt, mit dem Schloss; ein `integer` mit `format: 'bytes'` als Größe | `01-datenschema.md`, Abschnitt 12 |
+| Die Vorschau als Baustein in `ui` (Bild, PDF, Text) | Sie läuft im Fenster und bekommt den Inhalt in Stücken über `files.read`. Die Bibliothek für PDF sitzt hinter einer eigenen Schnittstelle (`07-pakete.md`) |
+
+Die Suche braucht keine Ergänzung: Der Titel einer Datei ist ihr Dateiname, und Titel durchsucht sie schon.
 
 ## 5. Ausblenden und Abhängigkeiten
 

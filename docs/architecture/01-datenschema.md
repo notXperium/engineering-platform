@@ -1,6 +1,6 @@
 # Datenschema und Dateiformat
 
-Stand: Ergebnis der Architektur-Sitzung (Stufe 0), vom Nutzer freigegeben am 20.12.2026. Formatversion 1. Feldgenau für alles, was v0.1a und das Beispielprojekt brauchen. Spätere Stufen stehen als Grundriss in Abschnitt 11.
+Stand: Ergebnis der Architektur-Sitzung (Stufe 0), vom Nutzer freigegeben am 20.12.2026. Feldgenau für alles, was v0.1a, v0.1b und das Beispielprojekt brauchen. Spätere Stufen stehen als Grundriss in Abschnitt 11. Seit v0.1b gilt Formatversion 2 (Abschnitt 9.2): Dazugekommen sind Dateien (Abschnitte 7.9, 8 und 10), genau gefasst von der leitenden Sitzung am 28.12.2026.
 
 Bezeichner in den Dateien sind englisch. Dieses Dokument erklärt sie deutsch. Die maschinenlesbare Fassung des Schemas liegt in `tools/handmodell-check/src/schema.ts`; sie prüft das Beispielprojekt in `docs/handmodell/`. Weichen Text und Code voneinander ab, ist das ein Fehler, der sofort behoben wird.
 
@@ -30,10 +30,11 @@ Bezeichner in den Dateien sind englisch. Dieses Dokument erklärt sie deutsch. D
 │   │   ├── notes.jsonl
 │   │   ├── views.jsonl
 │   │   ├── variants.jsonl
+│   │   ├── artifacts.jsonl         Dateien und Verweise, ab v0.1b (Abschnitt 7.9)
 │   │   ├── links.jsonl             alle Verknüpfungen, eine Zeile je Verknüpfung
 │   │   └── …                       weitere Typen mit späteren Stufen (Abschnitt 11)
 │   └── local/                      nur dieser Rechner, wird nie gesichert (Abschnitt 10)
-├── files/                          Arbeitsdateien (ab v0.1b)
+├── files/                          Arbeitsdateien (ab v0.1b); Ordner darin legt der Nutzer frei an
 ├── .gitattributes                  ab v0.1c
 └── .gitignore                      ab v0.1c
 ```
@@ -185,7 +186,7 @@ Regeln für alle Beziehungstypen:
 - Wird ein Objekt gelöscht, verschwinden alle Verknüpfungen, an denen es beteiligt ist (Entscheidung 36).
 - Eine Verknüpfung gilt für eine Variante nur, wenn sie selbst, ihr Ausgangsobjekt und ihr Zielobjekt für diese Variante gelten.
 
-## 7. Objekttypen der Stufe v0.1a
+## 7. Objekttypen der Stufen v0.1a und v0.1b
 
 Übersicht:
 
@@ -198,6 +199,7 @@ Regeln für alle Beziehungstypen:
 | `note` | `notes.jsonl` | keines | keine | kernel |
 | `view` | `views.jsonl` | keines | keine | kernel |
 | `variant` | `variants.jsonl` | keines | keine | kernel |
+| `artifact` (ab v0.1b) | `artifacts.jsonl` | `FILE` | keine | resources |
 
 Der Typ `variant` liegt im Kern, weil das gemeinsame Feld `variants` darauf verweist. Die Bedienung der Varianten bringt das Modul Configuration in v0.4.
 
@@ -280,7 +282,7 @@ Gemeinsam: `props.kind` ist `graph` oder `table`.
 | `kind` | `graph` | |
 | `scope` | Element-`id` | Wurzel des Diagramms. Fehlt sie, gilt das Wurzelelement des Projekts |
 | `nodes` | Objekt: Objekt-`id` → Knotenlage | Lage der Knoten |
-| `layers` | Menge aus `requirements`, `functions` | Eingeblendete Zusatzebenen. Mit späteren Stufen kommen `files`, `tasks` dazu |
+| `layers` | Menge aus `requirements`, `functions`, ab v0.1b auch `files` | Eingeblendete Zusatzebenen. Mit späteren Stufen kommt `tasks` dazu |
 | `relations` | Menge von Beziehungskennungen | Wenn gesetzt, werden nur diese Beziehungstypen als Linien gezeigt |
 | `disciplines` | Menge von Fachgebieten | Wenn gesetzt, werden nur Elemente dieser Fachgebiete gezeigt |
 
@@ -296,7 +298,7 @@ Regeln für die Lage:
 - Liegt ein Ende einer Linie in einem zugeklappten Kasten, wird die Linie auf die Ebene gehoben, auf der beide Seiten nebeneinander liegen: Sie verbindet die zwei Kästen direkt unter dem gemeinsamen übergeordneten Kasten. Mehrere solche Linien zwischen denselben zwei Kästen zeigt die Anwendung als eine Linie mit Anzahl. Linien zwischen zwei sichtbaren Elementen bleiben unverändert. Das ist reine Darstellung und wird nicht gespeichert (Ergebnis des Versuchs 1, `docs/spikes/01-graph-editor.md`).
 - **Knotenpunkt einer Schnittstelle mit drei und mehr Enden** (gilt ab v0.1a): Der Punkt gehört zum innersten Kasten, der alle Enden der Schnittstelle enthält. Seine gespeicherte Lage (Eintrag der Schnittstelle in `nodes`) bezieht sich auf die linke obere Ecke dieses Kastens. Ist dieser Kasten zugeklappt, ist der Punkt unsichtbar. Liegt ein Ende in einem zugeklappten Unterkasten, endet die Linie an diesem Unterkasten.
 - Ändert sich der innerste gemeinsame Kasten, etwa durch Umhängen eines Elements, durch ein neues oder ein entferntes Ende, entfällt die gespeicherte Lage des Punktes in allen Graph-Ansichten, wie bei einem umgehängten Element. Das erledigt der Befehl, der die Änderung bewirkt.
-- **Knoten der Ebenen „Funktionen“ und „Anforderungen“** gehören zu keinem Kasten. Ihre Lage bezieht sich auf die Zeichenfläche; sie liegen außerhalb des äußersten Kastens. Ihre Linien zu Elementen in zugeklappten Kästen enden am zugeklappten Kasten.
+- **Knoten der Ebenen „Funktionen“, „Anforderungen“ und, ab v0.1b, „Dateien“** gehören zu keinem Kasten. Ihre Lage bezieht sich auf die Zeichenfläche; sie liegen außerhalb des äußersten Kastens. Ihre Linien zu Elementen in zugeklappten Kästen enden am zugeklappten Kasten.
 
 Ausschnitt und Zoomstufe gehören nicht zur Ansicht. Sie sind Sache des Rechners (Abschnitt 10).
 
@@ -312,6 +314,8 @@ Ausschnitt und Zoomstufe gehören nicht zur Ansicht. Sie sind Sache des Rechners
 | `group` | Feldpfad | Gruppierung |
 
 Feldpfade benennen ein Feld des Objekts: `key`, `title`, `status`, `props.<name>`, `props.metrics.<kenngröße>`.
+
+**Spalte über Verknüpfungen (ab v0.1b, Formatversion 2):** Der Feldpfad `links.<Beziehung>.out` oder `links.<Beziehung>.in` benennt die Objekte, die über diese Beziehung am Objekt hängen: `out` von ihm weg, `in` zu ihm hin. In der Tabelle der Dateien zeigt `links.has-file.in`, wovon eine Datei benutzt wird. Die Zelle zeigt die Objekte als Verweise; sortiert wird nach ihrer Zahl, gefiltert mit `empty` und `not-empty` (die Ansicht „Unlinked“ ist der Filter `empty` auf dieser Spalte). Gruppieren nach einer solchen Spalte gibt es nicht. Gespeichert wird nichts Abgeleitetes: Die Ansicht hält nur den Feldpfad.
 
 ### 7.7 `variant`
 
@@ -329,7 +333,42 @@ Eine Kenngröße ist im Schema definiert:
 
 Ein Wert steht am Element als `{"unit":"g","value":185}`. Gespeichert wird in der Einheit, in der der Nutzer eingegeben hat. Freiwillig trägt er `"basis":"total"`: Dann steht er für das ganze Element samt Inhalt. Ohne die Angabe ist er ein Eigenanteil (`own`, wird weggelassen). Das Feld gehört schon zur Formatversion 1; gerechnet wird damit ab v0.3 (Abschnitt 11.4). Eigene Kenngrößen legt der Nutzer ab v0.3 in `schema.json` an.
 
-## 8. Beziehungstypen der Stufe v0.1a
+### 7.9 `artifact` (ab v0.1b, Formatversion 2)
+
+Genau gefasst von der leitenden Sitzung von v0.1b am 28.12.2026, vor dem ersten Arbeitspaket mit Dateien; vorher stand hier nur ein Grundriss (Abschnitt 11.3). In der Oberfläche heißt ein Artefakt „File“, ein Verweis „Link“ (`docs/design.md`, Abschnitt 17). Modul `resources`, verknüpfbar wie ein Element.
+
+```json
+{"id":"…","type":"artifact","key":"FILE-007","title":"mainboard-schematic.pdf","props":{"hash":"sha256:9c1f…","kind":"file","path":"files/documentation/mainboard-schematic.pdf","size":655360}}
+{"id":"…","type":"artifact","key":"FILE-009","title":"Tangara case in Fusion","props":{"kind":"cloud","url":"https://a360.co/…"}}
+```
+
+| Eigenschaft | Datentyp | Pflicht | Bedeutung |
+| --- | --- | --- | --- |
+| `kind` | `enum`: `file`, `bundle`, `url`, `cloud`, `repo` | ja | Art des Artefakts. `file`: eine Arbeitsdatei unter `files/`. `url`: eine Netzadresse. `cloud`: ein Dokument bei einem Cloud-Dienst, etwa Fusion. Bedienung in v0.1b nur für diese drei. `bundle` (mehrere Dateien als ein Eintrag, mit den Integrationen in v0.5) und `repo` (Software-Repository, v0.4) stehen im Format, damit es sich später nicht ändert; in v0.1b legt sie niemand an |
+| `path` | `string` | bei `file` und `bundle` | Ort der Datei, relativ zur Arbeitskopie. Regeln unten |
+| `size` | `integer`, mindestens 0, Darstellung `bytes` | bei `file` | Größe in Bytes |
+| `hash` | `string` | bei `file` | `sha256:` und 64 kleine Hex-Zeichen: SHA-256 über den Inhalt. Derselbe Wert, den Git LFS als Kennung nutzt |
+| `url` | `string`, höchstens 2.000 Zeichen | bei `url`, `cloud`, `repo` | Adresse. Sie beginnt mit `https://` oder `http://`; etwas anderes lehnt der Befehl ab, und die Anwendung öffnet es nie |
+| `members` | `list` aus `object` mit `hash`, `path`, `size` | bei `bundle` | Die Dateien des Bündels, nach `path` geordnet. Bedienung ab v0.5 |
+
+Regeln:
+
+1. **Je Art genau ihre Felder.** Ein Artefakt trägt die Felder seiner Art aus der Tabelle und keines der anderen. Der Kern prüft das nach jedem Befehl.
+2. **Der Titel einer Datei ist ihr Dateiname.** Bei `file` ist `title` immer der letzte Teil von `path`, mit Endung. Es gibt für eine Datei also einen Namen, nicht zwei. Umbenennen heißt: die Datei umbenennen. Bei `url` und `cloud` ist der Titel frei. Grund: Der Nutzer soll in der Dateiansicht, im Inspector und im Dateiverwalter denselben Namen sehen. Für mehr Worte gibt es die Beschreibung.
+3. **Verwaltete Felder.** `title` und alle Eigenschaften eines Artefakts sind verwaltet (`managed`, Abschnitt 12): Die allgemeinen Befehle `object.create` und `object.update` setzen sie nicht. Nur die Befehle des Moduls `resources` tun es (`02-befehle.md`, Abschnitt 7). `description` und `variants` ändert weiter `object.update`. So kann niemand einen Pfad eintragen, zu dem es keine Datei gibt.
+4. **Regeln für `path`.**
+   - Beginnt mit `files/`, Teile getrennt mit `/`, mindestens ein Teil dahinter. Unicode-Normalform NFC.
+   - Kein Teil ist leer, `.` oder `..`. Kein Teil beginnt oder endet mit einem Leerzeichen, keiner endet mit einem Punkt.
+   - Keines der Zeichen `< > : " | ? * \` und kein Steuerzeichen (U+0000 bis U+001F, U+007F).
+   - Kein Teil ist, mit oder ohne Endung und ohne Rücksicht auf Groß- und Kleinschreibung, ein unter Windows reservierter Name: `CON`, `PRN`, `AUX`, `NUL`, `COM1` bis `COM9`, `LPT1` bis `LPT9`.
+   - Jeder Teil hat höchstens 255 Bytes in UTF-8.
+   - Die Regeln gelten auf jedem System gleich, damit ein Projekt vom Mac auch unter Windows geht. Eine Datei auf der Platte, deren Name sie verletzt, lässt sich nicht aufnehmen; die Dateiansicht sagt, warum (`06-speicher.md`, Abschnitt 8).
+5. **Ein Pfad, ein Artefakt.** Zwei Artefakte haben nie denselben `path`, auch nicht, wenn sich die Pfade nur in Groß- und Kleinschreibung unterscheiden (verglichen nach Umwandlung in Kleinbuchstaben ohne Spracheinstellung). Der Kern lehnt einen Befehl ab, der das herstellen würde. Kommt es durch eine Änderung von außen doch vor, ist es ein Befund der Stufe „Problem“ an beiden Artefakten.
+6. **Länge.** Das Format kennt keine Grenze für die Länge von `path`. Ist ein Pfad länger als 150 Zeichen, meldet eine Regel von `resources` einen Befund der Stufe „Warnung“ (`06-speicher.md`, Abschnitt 1, „Pfadlänge unter Windows“).
+7. **Keine Zeiten.** Änderungszeiten stehen nicht im Artefakt. Sie sind je Rechner verschieden und liegen in `local/files-index.json` (Abschnitt 10).
+8. **Nicht jede Datei hat ein Artefakt.** Eine Datei, die ein anderes Programm unter `files/` ablegt, bekommt nicht von selbst ein Artefakt. Die Dateiansicht zeigt sie als „Not added“, bis der Nutzer sie aufnimmt (`06-speicher.md`, Abschnitt 8). Umgekehrt kann ein Artefakt ohne Datei dastehen („Missing“). Beides steht nicht im Modell; der Dienst berechnet es aus dem, was auf der Platte liegt.
+
+## 8. Beziehungstypen der Stufen v0.1a und v0.1b
 
 | Kennung | Von → Nach | Lesart vorwärts / rückwärts | Besondere Regeln | Eigenschaften | Modul |
 | --- | --- | --- | --- | --- | --- |
@@ -342,10 +381,13 @@ Ein Wert steht am Element als `{"unit":"g","value":185}`. Gespeichert wird in de
 | `depends-on` | beliebig → beliebig | depends on / required by | | keine | kernel |
 | `relates-to` | beliebig → beliebig | relates to / relates to | Symmetrisch | keine | kernel |
 | `concerns` | `note` → jedes Objekt | about / notes | | keine | kernel |
+| `has-file` (ab v0.1b) | beliebig → `artifact` | files / used by | | `role` (Pflicht): `original`, `export`, `document` | resources |
 
 „Beliebig“ meint jeden Objekttyp außer `view` und `variant`. „Jedes Objekt“ bei `concerns` schließt auch diese beiden ein: Das Konzept legt fest, dass Notizen an beliebigen Objekten hängen können, und Ansicht und Variante sind Objekte. Entschieden bei der Prüfung nach Stufe 0 am 20.12.2026 (`docs/pruefung/README.md`, S2).
 
 Die Lesarten sind Texte der Oberfläche und liegen in der Textsammlung, nicht in den Daten. Maßgeblich für den angezeigten Wortlaut ist `docs/design.md`, Abschnitt 17.5 (dort mit großem Anfangsbuchstaben, etwa „Part of“); die Spalte hier dient der Orientierung. Am 21.12.2026 an die freigegebenen Bezeichnungen angeglichen (Entscheidung 85): „interfaces“ statt „has interface“, „about / notes“ statt „concerns / has note“. Das Konzept nennt für `depends-on` zwei Gegenrichtungen („wird benötigt von“, „blockiert“). Technisch ist es eine Gegenrichtung mit zwei Wörtern für die Anzeige.
+
+**`has-file` (ab v0.1b).** Die Rolle sagt, was die Datei für das Objekt ist: `original` (die Quelle, an der gearbeitet wird), `export` (aus einer Quelle erzeugt, etwa ein PDF des Schaltplans) oder `document` (Unterlage, etwa ein Datenblatt). Sie ist Pflicht; eine Verknüpfung ohne Rolle aus einer Änderung von außen ist ein fehlerhaftes Feld. Dieselbe Datei kann an mehreren Objekten hängen, mit je eigener Rolle. Die Wörter der Oberfläche („Files“ am Objekt, „Used by“ an der Datei) stehen in `docs/design.md`, Abschnitt 17.5.
 
 Beziehungstypen späterer Stufen stehen in Abschnitt 11.1.
 
@@ -431,6 +473,15 @@ Im Beispiel sind die Phasen gekürzt. Unterhalb der obersten Ebene stehen Schlü
 
 Folge für zwei Rechner: Hat ein Rechner das Projekt mit einer neueren Anwendung geöffnet, braucht der andere dieselbe oder eine neuere Anwendung. Die ältere Anwendung erkennt das und verändert nichts.
 
+**Die Formatversionen:**
+
+| Version | Stufe | Was neu ist | Migration von der Version davor |
+| --- | --- | --- | --- |
+| 1 | v0.1a | Ausgangsstand | – |
+| 2 | v0.1b | Typ `artifact` mit `artifacts.jsonl`, Beziehung `has-file`; in einer Graph-Ansicht die Ebene `files`; in einer Tabellen-Ansicht Spalten über Verknüpfungen (`links.<Beziehung>.<out oder in>`, Abschnitt 7.6) | Setzt nur `formatVersion` auf 2. Keine Datendatei ändert sich: Ein Projekt der Version 1 enthält nichts, was Version 2 anders liest. Probedateien vorher und nachher gibt es trotzdem (`05-teststrategie.md`, Abschnitt 4) |
+
+Warum Version 2 (Entscheidung der leitenden Sitzung L-56 vom 28.12.2026): Eine Anwendung aus v0.1a kennt weder den Typ noch die Beziehung. Sie würde `artifacts.jsonl` als unbekannte Datendatei melden und jede Verknüpfung `has-file` beiseitelegen; der Nutzer sähe ein Projekt voller Befunde und ohne seine Dateien. „Neue Typen“ nennt dieser Abschnitt ausdrücklich als Grund für eine neue Version. Mit Version 2 sagt die ältere Anwendung stattdessen, dass eine neuere Fassung nötig ist, und ändert nichts.
+
 ### 9.3 `schema.json`
 
 Ergänzungen des Projekts zum Schema der Module. In v0.1a ist die Datei leer: `{}`.
@@ -456,8 +507,27 @@ Eigene Objekttypen, Statuslisten und Textfelder kommen erst mit dem Schema-Edito
 | `frame.json`, `graph.json`, `table-<Typ>.json`, `inspector-sections.json`, `inspector-drafts.json` | Je Thema eine Einstellung dieses Rechners, geschrieben über `local.set` (der Schlüssel ist der Dateiname ohne Endung): geöffnete Reiter, der aktive Reiter, die zuletzt benutzte Ansicht je Bereich, welche Leisten offen sind und ihre Breite und Höhe (`frame`); die zuletzt benutzte Graph-Ansicht und je Ansicht Ausschnitt und Zoom (`graph`); die zuletzt benutzte Ansicht je Tabelle (`table-<Typ>`); auf- und zugeklappte Abschnitte des Inspectors (`inspector-sections`); begonnene Notizen (`inspector-drafts`). Das zuletzt gewählte Objekt merkt sich niemand. (Berichtigt am 23.12.2026 nach AP12; vorher stand hier eine einzige Datei `ui.json`) | v0.1a |
 | `lock` | Sperre, damit nicht zwei Fenster dasselbe Projekt gleichzeitig beschreiben. Inhalt (festgelegt mit AP5, 22.12.2026): `{"process":…,"started":…,"number":…}`, unter Linux dazu `"boot"`, die Kennung des Hochfahrens; `started` zählt dort ab dem Hochfahren, sonst ab 1970, in Millisekunden. Die Sperre gilt nur dann wegen des Hochfahrens als verwaist, wenn beide Seiten eines nennen und es verschieden ist | v0.1a |
 | `state.json` | Wann das Projekt auf diesem Rechner zuletzt geöffnet wurde: `{"lastOpened":"2026-12-21T20:15:00Z"}`. Der Speicher schreibt die Datei beim Öffnen; die Liste der Projekte liest sie (`02-befehle.md`, Abschnitt 8, `projects.list`) | v0.1a |
-| `files-index.json` | Größe, Änderungszeit und Hash je Arbeitsdatei für den schnellen Abgleich beim Start | v0.1b |
+| `files-index.json` | Was dieser Rechner über die Arbeitsdateien weiß, für den schnellen Abgleich beim Start. Form und Regeln unter der Tabelle | v0.1b |
 | `device.json` | Einstellungen dieses Rechners, etwa „Alles auf diesem Rechner bereithalten“ | v0.1c |
+
+**`files-index.json`** (genau gefasst am 28.12.2026 für v0.1b):
+
+```json
+{
+  "files": {
+    "files/mechanical/case-front.step": {"fileId":"4301873","hash":"sha256:5b0c…","mtimeNs":"1766945000123456789","size":2516582}
+  },
+  "rejected": {
+    "01MA82GVV8E0EFM5SV2ZTCZ3FA": ["files/mechanical/old/holder.step"]
+  },
+  "version": 1
+}
+```
+
+- `files`: je Datei unter `files/`, ob sie ein Artefakt hat oder nicht, was beim letzten Abgleich galt. `mtimeNs` ist die Änderungszeit in Nanosekunden als Zeichenkette, `fileId` die Kennung der Datei im Dateisystem als Zeichenkette (unter Windows passt sie nicht in eine Zahl); sie fehlt, wo das System keine nennt. Stimmen Größe und Änderungszeit, gilt der gespeicherte Hash; nur sonst wird neu gehasht. Die Kennung der Datei ist nur ein Hinweis für den Abgleich, nie ein Beweis (`docs/spikes/03-umbenannte-dateien.md`).
+- `rejected`: je Artefakt die Kandidaten, zu denen der Nutzer in der Rückfrage „None of these“ gesagt hat. Für sie fragt die Anwendung nicht noch einmal. Der Eintrag fällt weg, sobald das Artefakt wieder eine Datei hat oder gelöscht ist.
+- Schlüssel stehen alphabetisch, geschrieben wird atomar. Nur das Paket `artifacts` liest und schreibt die Datei; `local.get` und `local.set` weisen den Namen ab.
+- Die Datei darf fehlen oder gelöscht werden. Dann wird beim nächsten Start alles neu gehasht, und eine schon beantwortete Rückfrage kann wiederkommen. Am Modell ändert das nichts.
 
 Sicherungskopien vor einer Migration liegen bis v0.1c außerhalb des Projektordners im Datenverzeichnis der Anwendung (siehe `06-speicher.md`).
 
@@ -467,9 +537,10 @@ Dieser Abschnitt legt fest, wohin spätere Daten gehören, damit v0.1a nichts ve
 
 ### 11.1 Weitere Typen und Beziehungen
 
+Der Typ `artifact` und die Beziehung `has-file` standen bis v0.1b hier; seit dem 28.12.2026 stehen sie genau in den Abschnitten 7.9 und 8.
+
 | Typ | Datei | Präfix | Statusliste | Ab |
 | --- | --- | --- | --- | --- |
-| `artifact` | `artifacts.jsonl` | `FILE` | keine | v0.1b |
 | `test-case` | `test-cases.jsonl` | `TC` | `draft`, `approved` | v0.2 |
 | `test-run` | `test-runs.jsonl` | `TR` | keine | v0.2 |
 | `task` | `tasks.jsonl` | `TASK` | `open`, `in-progress`, `done` | v0.3 |
@@ -484,7 +555,6 @@ Dieser Abschnitt legt fest, wohin spätere Daten gehören, damit v0.1a nichts ve
 
 | Beziehung | Von → Nach | Eigenschaften | Ab |
 | --- | --- | --- | --- |
-| `has-file` | beliebig → `artifact` | `role`: `original`, `export`, `document` | v0.1b |
 | `verifies` | `test-case` → `requirement`, `element` | keine | v0.2 |
 | `run-of` | `test-run` → `test-case` | keine. Genau eine je Testlauf | v0.2 |
 | `uses` | `element` → `part` | `quantity`, `designators` | v0.3 |
@@ -546,17 +616,7 @@ Bis v0.2 schreibt die Anwendung kein `review`. Die Migration zu v0.2 setzt für 
 
 ### 11.3 Artefakt (v0.1b)
 
-```json
-{"id":"…","type":"artifact","key":"FILE-007","title":"Gehäuse Unterteil","props":{"hash":"sha256:9c1f…","kind":"file","path":"files/mechanical/case-bottom.step","size":182734}}
-```
-
-- `kind`: `file`, `bundle` (mehrere Dateien, etwa ein KiCad-Projekt), `url`, `cloud`, `repo`.
-- `path`: relativ zur Arbeitskopie, mit Schrägstrich, NFC.
-- `hash`: SHA-256 über den Inhalt. Derselbe Wert, den Git LFS als Kennung nutzt.
-- `bundle` zusätzlich `members`: Liste aus `path`, `size`, `hash` je Datei.
-- Änderungszeiten stehen nicht im Artefakt. Sie unterscheiden sich je Rechner und liegen in `local/files-index.json`.
-
-Einzelheiten nach dem Versuch zu umbenannten Dateien in `docs/spikes/`.
+Genau gefasst in Abschnitt 7.9 (28.12.2026). Offen für später bleiben: das Bündel aus mehreren Dateien (`bundle` mit `members`; welche Dateien zusammengehören, sagt die Integration des Programms, v0.5) und der Verweis auf ein Software-Repository (`repo`, mit Adresse und Stand, v0.4).
 
 ### 11.4 Kenngrößen, Summen und Obergrenzen (v0.3)
 
@@ -600,6 +660,11 @@ Das Datenmodell trägt Varianten ab der ersten Stufe: Typ `variant`, Feld `varia
 | `list` | Liste | Mit `set`: sortiert, ohne Doppelte |
 | `map` | Objekt | Schlüssel sind Zeichenketten oder `id` |
 | `object` | Objekt | Feste Unterfelder laut Schema |
+
+**Zwei Angaben am Schema seit v0.1b** (28.12.2026):
+
+- `managed` am Typ: eine Liste von Feldern (`title`, `props.<Name>`), die nur die Befehle des Moduls setzen, dem der Typ gehört. `object.create` und `object.update` lehnen eine Eingabe ab, die ein solches Feld setzt (`read-only`). Undo, Redo und das Einlesen von Änderungen von außen sind davon nicht berührt. In der Oberfläche steht ein solches Feld schreibgeschützt da, mit dem Schloss (`docs/design.md`, 11.3). Vom `origin` eines importierten Objekts (Abschnitt 5) unterscheidet es sich so: `origin.fields` gilt für ein einzelnes Objekt und kommt aus einem Import, `managed` gilt für alle Objekte eines Typs.
+- `format: 'bytes'` an einem `integer`: Die Oberfläche zeigt die Zahl als Größe (`640 kB`, `2.4 MB`; `docs/design.md`, 10.7). Am gespeicherten Wert ändert das nichts.
 
 Das Prüfwerkzeug der Stufe 0 (`tools/handmodell-check`) meldet einen `string` mit mehr als 500 Zeichen und einen Projekttitel mit mehr als 200 Zeichen. Das ist eine Eigenheit des Werkzeugs, keine Regel des Formats; der Fachkern kennt diese Grenzen nicht (festgehalten am 21.12.2026 nach AP2).
 
