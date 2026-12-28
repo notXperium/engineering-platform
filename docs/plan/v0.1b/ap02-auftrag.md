@@ -1,0 +1,122 @@
+# Auftrag AP2 Nacharbeit an der Oberfläche
+
+| | |
+| --- | --- |
+| Stufe | v0.1b |
+| Zweig, den du anlegst | `ap/v0.1b/02-nacharbeit` |
+| Basis | Zweig `stufe-v0.1b`; den Commit nennt dir die leitende Sitzung in der Startnachricht |
+| Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
+| Dein Bericht | `docs/plan/v0.1b/ap02-bericht.md` in deinem Zweig |
+| Runde | 0 (erster Auftrag) |
+
+## 1. Ziel
+
+Aus v0.1a sind an der Oberfläche Kleinigkeiten offen: fünf Stellen, die der Nutzer mit seiner Entscheidung Nr. 91 geändert haben will, und einige Fehler, die die Prüfung von v0.1a gefunden hat. Am Ende dieses Pakets sind sie behoben. Mit Dateien hat das Paket nichts zu tun; es räumt auf, bevor der Bereich „Files“ gebaut wird.
+
+## 2. Zuerst lesen
+
+Pflicht, in dieser Reihenfolge:
+
+1. `CLAUDE.md`
+2. `docs/plan/v0.1b.md`, Abschnitt 2 („Aus v0.1a übernommen“) und Abschnitt AP2
+3. `docs/design.md`: „Änderungen seit der Design-Runde“ (die vier Zeilen vom 28.12.2026), 10.1 (die Tabelle „Breite einer Spalte ohne gespeicherte Breite“), 10.3, 10.8, 11.4, 17.1 (Regel 10), 8.19, 8.11, 8.12, Abschnitt 16 (Bewegung), Abschnitt 14 (Tastatur) und „Hinweise für den Bau“ am Ende
+4. `docs/plan/v0.1a/status-am-ende.md`, Abschnitt „Was offen bleibt“: die Zeilen zu Leertaste im Graph, „Link to“, `Esc` nach einem Dialog, Tooltip einer gekürzten Zelle, `use-editing.ts`, `use-kept-focus.ts`
+5. `docs/architecture/04-code-aufbau.md`, Abschnitt 3 (Importgrenzen; `ui` nennt kein Modul beim Namen)
+
+Bei Bedarf:
+
+- `docs/plan/v0.1a/ap12-bericht.md`, Abschnitte 5.2 und 5.3: wie die Fehler gefunden wurden und wie man sie nachstellt
+- `docs/plan/v0.1a/ap09-pruefung.md` und `ap10-pruefung.md`: die Nachprüfungen, aus denen einzelne Punkte stammen
+- `docs/design/muster/04-tabelle.html`: das freigegebene Muster der Tabelle
+
+## 3. Umfang
+
+Jeder Punkt beginnt mit einem Test, der das alte Verhalten zeigt und scheitert (`CLAUDE.md`, Abschnitt 4). Nenne im Bericht je Punkt diesen Test.
+
+**Aus der Entscheidung Nr. 91 des Nutzers:**
+
+1. **Breite der Spalten (P1).** Eine Spalte ohne gespeicherte Breite öffnet mit der Breite ihres Datentyps aus `docs/design.md`, 10.1. Die elf neuen benannten Werte `size.table.column.*` trägst du in `docs/design/tokens/base.tokens.json` ein, mit deutscher Beschreibung wie die Nachbarn, und erzeugst daraus neu: `docs/design/tokens/tokens.css`, die Blöcke in `docs/design.md` (`node docs/design/tokens/build-doc.mjs`), `packages/ui/src/tokens/tokens.css` und `values.ts` (Skript `design` in `apps/desktop`). Eine gespeicherte Breite gilt wie bisher. `size.table.column-width` (160) bleibt der Wert für alles, was die Tabelle nicht nennt. Der Datentyp einer Spalte kommt aus dem Schema; `ui` nennt dabei kein Feld und keinen Typ eines Moduls beim Namen.
+2. **Aus der Einordnung ziehen (P2).** Im Strukturbaum lässt sich ein Element mit der Maus aus seiner Einordnung lösen: Wer es auf die Gruppe „Not placed“ oder, wenn es die Gruppe noch nicht gibt, auf die freie Fläche unter dem Baum zieht, löst es (`element.move` mit `parent: null`), als ein Undo-Schritt. Das Ziel zeigt sich beim Ziehen wie jedes andere Ziel im Baum (`docs/design.md`, 10.8). Der Weg per Tastatur bleibt, wie er ist.
+3. **„5.000“ (P3).** Die Regel steht in `docs/design.md`, 17.1, Regel 10, und 11.4: Eine Eingabe, die wie eine Tausenderzahl aussieht, wird abgelehnt, mit dem Satz am Feld; für das Komma gibt es das schon (`packages/ui/src/fields/value-text.ts`, Text `thousands` in `packages/texts`), für den Punkt kommt es dazu. „5.5“, „0.125“, „5.0000“, „5000“, „5,5“ gelten wie getippt. Gilt im Inspector und in der Zelle einer Tabelle, bei Zahl, Ganzzahl und Größe mit Einheit.
+4. **Treffer bei langem Titel (P5).** `docs/design.md`, 8.19: Passt der Titel nicht in die Zeile und läge die Fundstelle im abgeschnittenen Teil, zeigt der Treffer den Teil mit der Fundstelle. Die Kennung bleibt sichtbar; die Hervorhebung bleibt, wie sie ist.
+
+**Fehler aus der Prüfung von v0.1a:**
+
+5. **Leertaste im Graph.** Im Graph fügt die Leertaste den Kasten zur Auswahl hinzu. War vorher in einer Tabelle etwas gewählt, das der Graph nicht zeigt, sind danach zwei Objekte gewählt, und „Delete“ und „Link to“ meinen beide. Richtig ist: Eine Aktion im Graph meint nie ein Objekt, das der Graph nicht zeigt. Wie du das herstellst (die Leertaste ersetzt eine Auswahl, die der Graph nicht zeigt; oder die Aktionen des Graphen sehen nur, was er zeigt), entscheidest du und begründest es im Bericht; der Inspector und die Auswahl mit der Maus dürfen sich dabei nicht anders verhalten als heute.
+6. **`Esc` nach einem beantworteten Dialog.** In den 220 ms, in denen ein beantworteter Dialog ausblendet, fängt er `Esc` noch ab. Richtig ist: Sobald der Dialog beantwortet ist, gehört die Tastatur der Ansicht darunter. Danach nimmst du im Abnahme-Test von v0.1a das Abwarten an dieser Stelle heraus (`apps/desktop/e2e/`; die Stelle ist dort kommentiert); er muss ohne es bestehen.
+7. **Bewegungen.** Eine Fläche, die beim Erscheinen sofort wieder geschlossen wird, verschwindet ohne Ausblenden: Die Bibliothek vergleicht die Namen der Bewegungen, und „disappear“ enthält „appear“. Gib den Bewegungen Namen, bei denen keiner den anderen enthält, in allen Bausteinen (Dialog, Menü, Popover, Palette, Meldung, Tooltip, Listen der Felder). Sieh dir danach jede Fläche an der gebauten Anwendung an: Dauer und Kurve bleiben die aus `docs/design.md`, Abschnitt 16.
+8. **Erster Buchstabe nach „New interface“.** Tippt ein Skript sofort nach dem Menüpunkt, geht der erste Buchstabe verloren. Finde die Ursache; nimmt das Feld den Fokus zu spät, behebe es dort.
+9. **„Link to“ außerhalb des Fensters.** Liegt der gewählte Kasten nicht im sichtbaren Ausschnitt, öffnet „Link to“ sein Menü dort, wo der Kasten liegt (`placeOnScreen` in `packages/ui/src/graph/graph-actions.tsx`). Richtig ist: Das Menü öffnet immer im Fenster; liegt der Kasten außerhalb, holt der Graph ihn zuerst in den Ausschnitt oder das Menü öffnet am Rand der Zeichenfläche. Entscheide dich für eines und begründe es.
+10. **Tooltip einer gekürzten Zelle per Tastatur.** Er wartet nach jedem Schritt die volle Zeit und wiederholt rund 15 Zeilen des Tooltip-Bausteins (`packages/ui/src/table/cursor-tooltip.tsx`), weil der Baustein sich von außen nicht öffnen lässt. Gib dem Baustein diesen Weg und nimm die Wiederholung heraus; das Verhalten folgt `docs/design.md`, 8.11.
+11. **Aufräumen.** In `packages/ui/src/inspector/use-editing.ts` ändert der Teil „der Fokus steht woanders in derselben Zeile“ in keinem gefundenen Fall etwas: Belege ihn mit einem Fall und einem Test, oder streiche ihn. `packages/ui/src/graph/use-kept-focus.ts` beobachtet jede Änderung an der Seite, solange der Graph offen ist: Beschränke es auf das, was es braucht.
+
+Nicht enthalten, auch wenn es naheliegt:
+
+- **Linien im Graph** (P4): eigenes Paket AP3. Auch der Name eines Knotenpunkts, der an einen Kasten stößt, gehört dorthin.
+- **„Undo“ in der Meldung nach dem Löschen:** bleibt, wie es ist; es bräuchte einen neuen Aufruf im Protokoll.
+- **Alles zu Dateien:** der Bereich „Files“, neue Typen, das Protokoll.
+- Electron, `tools/`, `.github/`, `packages/core`, `packages/host`, `packages/store`, `packages/protocol`.
+
+## 4. Dateien
+
+| Du darfst anlegen und ändern | Du darfst nur lesen | Gemeinsame Dateien |
+| --- | --- | --- |
+| `packages/ui/**` | alles andere | `docs/design/tokens/base.tokens.json`: nur die elf neuen Werte |
+| `packages/modules/*/src/ui/**` | | `docs/design/tokens/tokens.css`, `packages/ui/src/tokens/tokens.css`, `packages/ui/src/tokens/values.ts`: nur neu erzeugt, nie von Hand |
+| `packages/texts/**` | | `docs/design.md`: nur die erzeugten Blöcke (zwischen `ERZEUGT:… START` und `ENDE`), über `build-doc.mjs` |
+| `apps/desktop/e2e/**` | | |
+| `docs/plan/v0.1b/ap02-bericht.md` | | |
+
+Brauchst du eine Änderung an `packages/extension-api` (etwa damit die Tabelle den Datentyp einer Spalte kennt), halte an und melde es, bevor du sie machst.
+
+## 5. Was schon da ist
+
+| Wo | Was es bietet | Aus |
+| --- | --- | --- |
+| `packages/ui/src/table/view-config.ts` (um Zeile 117), `list-table.tsx` | Die Breite einer Spalte: gespeichert oder `size.table.column-width` | AP9 von v0.1a |
+| `packages/ui/src/table/structure-tree.tsx`, `tree-rows.ts` | Der Strukturbaum mit Ziehen und dem Weg per Tastatur | AP9 |
+| `packages/ui/src/fields/value-text.ts` und sein Test; `packages/texts/src/tables.ts` (`thousands`) | Zahlen lesen und ablehnen, mit dem Satz für „5,000“ | AP9, Nachprüfung |
+| `packages/ui/src/palette/` (`search.ts`, `command-list.tsx`) | Treffer mit Hervorhebung | AP11 |
+| `packages/ui/src/graph/use-graph-keys.ts`, `graph-actions.tsx` | Tasten im Graph; „Link to“ und `placeOnScreen` | AP10, AP11 |
+| `packages/ui/src/components/*.css` (`dialog.css`, `popover.css`, `menu.css`, `tooltip.css`, `notice.css`), `palette/palette.css`, `fields/fields.css` | Die Bewegungen `appear` und `disappear` | AP7a |
+| `packages/ui/src/components/tooltip.tsx`, `table/cursor-tooltip.tsx` | Der Tooltip und seine Wiederholung in der Tabelle | AP7a, AP9 |
+| `apps/desktop/e2e/` | Der Abnahme-Test von v0.1a und die übrigen Tests an der gebauten Anwendung; `apps/desktop/e2e/time-limits.ts` und die Messtests nach AP1 | AP12, AP1 von v0.1b |
+| `docs/design/tokens/build-css.mjs`, `build-doc.mjs`, `apps/desktop/design.config.ts` | Aus den Token-Dateien entstehen die CSS-Datei, die Tabellen in `docs/design.md` und die Dateien in `packages/ui/src/tokens/` | Design-Runde, AP7a |
+
+Seit AP1 dieser Stufe laufen `pnpm test` und `pnpm test:app` über eine Sperre: Auf dem Rechner läuft nur ein voller Lauf zugleich; deiner wartet, wenn ein anderer läuft.
+
+## 6. Abnahmepunkte
+
+Maßgeblich ist der Wortlaut in `docs/plan/v0.1b.md`, AP2, Punkte 1 bis 7. Dazu gilt für jedes Arbeitspaket: `pnpm check` und `pnpm test` sind sauber, neue Texte stehen in `packages/texts`, und jede Fehlerbehebung beginnt mit einem Test, der den Fehler zeigt.
+
+Hinweise der leitenden Sitzung zu einzelnen Punkten:
+
+- **Punkt 2 (`Esc`):** Der Test, der den Fehler zeigt, drückt `Esc` sofort nach der Antwort auf den Dialog, ohne zu warten. Er scheitert vor deiner Änderung und besteht danach, auch zwanzigmal hintereinander.
+- **Punkt 4 (Breiten):** Ein Test an der gebauten Anwendung öffnet „Elements“ im Beispielprojekt bei 1440 × 900 mit beiden Leisten offen und prüft: kein Querrollen, die Spalte „Title“ ist 240 breit. Lege ein Bild davon in `apps/desktop/dist/pictures/` und nenne es im Bericht; die leitende Sitzung zeigt es dem Nutzer. Prüfe außerdem `node docs/design/tokens/build-doc.mjs --check` und `node docs/design/tokens/kontrast.mjs`.
+- **Punkt 5 (Baum):** Ein Test zieht ein Element aus einem Subsystem auf „Not placed“ und prüft: Es ist gelöst, ein Undo holt es zurück. Dazu der Fall, dass es die Gruppe noch nicht gibt.
+- **Punkt 6 („5.000“):** Der Test deckt mindestens ab: „5.000“, „1.250.000“, „-5.000“ (abgelehnt, mit dem Satz), „5.5“, „0.125“, „5.0000“, „5000“, „5,5“ (angenommen), je im Inspector und in der Zelle.
+- **Punkt 7 (Treffer):** Titel mit 120 Zeichen, Fundstelle bei Zeichen 100.
+- **Bewegungen (Festlegung 7):** Ein Test belegt für mindestens Dialog und Menü: Öffnen und sofort Schließen läuft die Ausblendung durch (die Fläche ist für die Dauer der Bewegung noch im Baum der Seite). Im Bericht steht, welche Flächen du an der gebauten Anwendung angesehen hast.
+- **Am Ende** fährst du `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test` und `pnpm test:app` einmal ganz und nennst die Dauern im Bericht.
+
+## 7. Festlegungen seit dem Plan
+
+- Die Werte und Regeln zu Nr. 91 stehen in `docs/design.md` (Zeilen vom 28.12.2026). Weichst du davon ab, weil ein Wert am Bildschirm nicht trägt, änderst du ihn nicht still: Du meldest es mit einem Bild und einem Vorschlag.
+- Die Zeitgrenzen gelten unverändert; die Tabelle mit 5.000 Zeilen blättert nach deiner Änderung so flüssig wie vorher (`05-teststrategie.md`, Abschnitt 6).
+- `ui` nennt kein Modul, keinen Typ und kein Feld beim Namen; der Grenztest dafür ist seit AP1 strenger.
+
+## 8. Erlaubte neue Abhängigkeiten
+
+Keine.
+
+## 9. Wann du anhältst und meldest
+
+- Die Architektur oder das Design passt nicht zu dem, was du bauen sollst.
+- Du brauchst eine Datei außerhalb von Abschnitt 4 oder irgendeine neue Abhängigkeit.
+- Ein Abnahmepunkt ist so nicht erfüllbar.
+- Ein Punkt aus Abschnitt 3 lässt sich nicht nachstellen. Dann beschreibst du, was du versucht hast, und lässt den Code, wie er ist.
+- Eine Behebung ändert sichtbar mehr als den Fehler (etwa wie die Auswahl im Graph aussieht). Dann meldest du es mit einem Bild, bevor du weiterbaust.
+
+## 10. Fertig
+
+Wie in deiner Agenten-Datei beschrieben. Deine Abschlussmeldung: höchstens 15 Zeilen.
