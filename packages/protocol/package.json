@@ -1,0 +1,15 @@
+{
+  "name": "@platform/protocol",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "dependencies": {
+    "@platform/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@platform/testing": "workspace:*"
+  }
+}

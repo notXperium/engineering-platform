@@ -1,0 +1,11 @@
+// Entry for editors. "pnpm check" checks each of these on its own.
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig/pure.json" },
+    { "path": "./tsconfig/node.json" },
+    { "path": "./tsconfig/web.json" },
+    { "path": "./tsconfig/preload.json" },
+    { "path": "./tsconfig/test.json" }
+  ]
+}

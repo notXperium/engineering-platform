@@ -1,0 +1,4 @@
+# Same bytes on every system: data files are compared byte by byte.
+* text=auto eol=lf
+# Sample files stay exactly as they are, also those with CRLF or a BOM.
+packages/testing/fixtures/** -text

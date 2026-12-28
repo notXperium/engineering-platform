@@ -1,0 +1,87 @@
+/* docs/design.md, 8.10 */
+.menu {
+  z-index: var(--z-menu);
+  display: flex;
+  flex-direction: column;
+  min-width: var(--size-menu-min-width);
+  max-width: var(--size-menu-max-width);
+  max-height: var(--radix-popper-available-height);
+  padding: var(--space-2) 0;
+  overflow-y: auto;
+  border: var(--border-width-thin) solid var(--color-border-default);
+  border-radius: var(--radius-md);
+  background: var(--color-surface-raised);
+  box-shadow: var(--shadow-menu);
+  animation: appear var(--motion-duration-normal) var(--motion-easing-standard);
+}
+.menu[data-state='closed'] {
+  animation: disappear var(--motion-duration-fast) var(--motion-easing-exit);
+}
+.menu__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex: none;
+  height: var(--size-row-md);
+  padding: 0 var(--space-5);
+  white-space: nowrap;
+  outline: none;
+}
+.menu__item > .icon {
+  color: var(--color-text-muted);
+}
+.menu__item[data-highlighted],
+.menu__item[data-state='open'] {
+  background: var(--color-state-hover);
+}
+.menu__item--danger,
+.menu__item--danger > .icon {
+  color: var(--color-tone-negative-fg);
+}
+.menu__item[data-disabled],
+.menu__item[data-disabled] > .icon,
+.menu__item[data-disabled] > .menu__shortcut {
+  color: var(--color-text-disabled);
+}
+.menu__check {
+  display: grid;
+  flex: none;
+  width: var(--size-icon-md);
+  color: var(--color-text-link);
+}
+.menu__item[data-disabled] > .menu__check {
+  color: inherit;
+}
+.menu__text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.menu__shortcut {
+  margin-left: auto;
+  padding-left: var(--space-6);
+  color: var(--color-text-muted);
+}
+.menu__arrow {
+  display: grid;
+  margin-left: auto;
+  padding-left: var(--space-6);
+  color: var(--color-text-muted);
+}
+.menu__separator {
+  flex: none;
+  height: var(--border-width-thin);
+  margin: var(--space-2) 0;
+  background: var(--color-border-subtle);
+}
+.menu__label {
+  padding: var(--space-2) var(--space-5);
+  color: var(--color-text-muted);
+  font: var(--text-label);
+}
+@media (forced-colors: active) {
+  .menu__item[data-highlighted] {
+    outline: var(--border-width-thin) solid Highlight;
+    outline-offset: calc(-1 * var(--border-width-thin));
+  }
+}

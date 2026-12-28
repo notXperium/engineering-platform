@@ -1,0 +1,4 @@
+/* Only there to know what a menu is asked for; it takes no part in the layout. */
+.object-menu {
+  display: contents;
+}

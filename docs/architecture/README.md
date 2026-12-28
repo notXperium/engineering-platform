@@ -39,7 +39,7 @@ Dazu gehören außerhalb dieses Verzeichnisses:
 
 1. Das Modell ist ein Graph aus Objekten und Verknüpfungen. Welche Typen es gibt, bestimmt ein Schema, das selbst ein Datenobjekt ist.
 2. Es liegt als wenige Textdateien im versteckten Ordner `.platform`: eine Datei je Objekttyp, eine Datei für alle Verknüpfungen, eine Zeile je Eintrag, in deterministischer Schreibweise.
-3. Jede Änderung ist ein Befehl. Der Kern prüft das Ergebnis jedes Befehls gegen das Schema und bildet daraus einen Änderungssatz. Undo, Speichern, Suche und Oberfläche hängen am Änderungssatz.
+3. Jede Änderung ist ein Befehl. Der Kern prüft das Ergebnis jedes Befehls gegen das Schema und bildet daraus einen Änderungssatz. Undo, Speichern und Oberfläche hängen am Änderungssatz. (Die Suche führt in v0.1a keinen Index nach, sondern geht bei jeder Frage die Objekte durch; `02-befehle.md`, Abschnitt 5.)
 4. Der Fachkern ist reines TypeScript ohne Dateien, Netz, Uhr und Zufall. Was er von außen braucht, verlangt er über Schnittstellen, die er selbst vorgibt.
 5. Der Kern läuft in einem Hintergrundprozess. Die Oberfläche ist ein Client, hält eine Kopie des Modells und führt sie anhand der Änderungssätze nach.
 6. Ein Modul liefert Typen, Befehle und Regeln auf seiner Kern-Seite und Ansichten auf seiner Oberflächen-Seite. Module kennen einander nur über das Schema.

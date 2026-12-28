@@ -1,0 +1,240 @@
+// How fast the system graph is, against the limits of
+// docs/architecture/05-teststrategie.md, section 6: with real input in the real
+// window. The computers of the automatic runs have no graphics card, so what
+// they reach is less than what the user gets. Numbers come out with the log.
+
+import { writeProject } from '@platform/core/model';
+import { createGraphProject, type GraphProjectSize } from '@platform/testing';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { GraphBench, type Place } from './graph-bench.ts';
+import { openShowcase } from './showcase/open-showcase.ts';
+
+/** For each gesture; as long as in docs/spikes/code/graph/bench. */
+const LONG_ENOUGH = 1500;
+
+interface Frames {
+  readonly count: number;
+  readonly median: number;
+  /** 95 of 100 frames took this long at most. */
+  readonly p95: number;
+  readonly longest: number;
+}
+
+let bench: GraphBench;
+
+async function open(size: GraphProjectSize) {
+  // The test runner says "test", and then the showcase would be built with the
+  // slow React for developers. The application ships the other one.
+  vi.stubEnv('NODE_ENV', 'production');
+  bench = new GraphBench(
+    await openShowcase({
+      projects: [{ files: writeProject(createGraphProject(size)) }],
+      size: { width: 1600, height: 1000 },
+    }),
+  );
+  await bench.box('EL-001').waitFor();
+  await bench.settled();
+}
+const close = async () => {
+  expect(bench.showcase.complaints).toEqual([]);
+  await bench.showcase.close();
+};
+
+const report = (what: string, numbers: object) => {
+  const system = `${process.platform} ${process.arch}`;
+  console.log(`[speed] ${system} | ${what} | ${JSON.stringify(numbers)}`);
+};
+
+/** The times between the frames of the page while `work` goes on. */
+async function framesDuring(work: () => Promise<void>): Promise<Frames> {
+  await bench.page.evaluate(() => {
+    const times: number[] = [];
+    const note = (time: number) => {
+      times.push(time);
+      if (!Object.hasOwn(globalThis, 'framesEnd')) requestAnimationFrame(note);
+    };
+    Object.assign(globalThis, { frames: times });
+    requestAnimationFrame(note);
+  });
+  await work();
+  const times = await bench.page.evaluate(() => {
+    const page = globalThis as unknown as { frames: number[]; framesEnd?: true };
+    page.framesEnd = true;
+    const { frames } = page;
+    return new Promise<number[]>((resolve) => {
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          delete page.framesEnd;
+          resolve(frames);
+        });
+      });
+    });
+  });
+  const lengths = times
+    .slice(1)
+    .map((time, index) => time - (times[index] ?? 0))
+    .toSorted((a, b) => a - b);
+  const at = (share: number) =>
+    Math.round((lengths[Math.floor((lengths.length - 1) * share)] ?? 0) * 10) / 10;
+  return { count: lengths.length, median: at(0.5), p95: at(0.95), longest: at(1) };
+}
+
+/** Moves the pressed pointer around in a closed curve and ends where it began. */
+async function pullAround(from: Place, button: 'left' | 'middle', wide: number, high: number) {
+  const { mouse } = bench.page;
+  await mouse.move(from.x, from.y);
+  await mouse.down({ button });
+  const start = performance.now();
+  for (let time = 0; time < LONG_ENOUGH; time = performance.now() - start) {
+    const angle = (2 * Math.PI * time) / LONG_ENOUGH;
+    await mouse.move(
+      from.x + (wide * (1 - Math.cos(angle))) / 2,
+      from.y + (high * Math.sin(angle)) / 2,
+    );
+  }
+  await mouse.move(from.x, from.y);
+}
+
+/** Lets go, and takes the step back: the next gesture finds everything where it was. */
+async function letGo() {
+  const { rev } = await bench.history();
+  await bench.page.mouse.up();
+  await bench.settled();
+  if ((await bench.history()).rev !== rev) await bench.step('undo');
+}
+
+/** Closer and back again, with the wheel. */
+async function zoomInAndOut(at: Place) {
+  const { mouse, keyboard } = bench.page;
+  await mouse.move(at.x, at.y);
+  await keyboard.down('Control');
+  const start = performance.now();
+  for (let time = 0; time < LONG_ENOUGH; time = performance.now() - start) {
+    await mouse.wheel(0, time < LONG_ENOUGH / 2 ? -30 : 30);
+  }
+  await keyboard.up('Control');
+}
+
+async function gestures(what: string, box: string, frame: string) {
+  await bench.canvas.focus();
+  await bench.press('Shift+Digit1');
+  const middle = await bench.middle(bench.canvas);
+  const { mouse } = bench.page;
+  const measured: Record<string, Frames> = {};
+  measured['pan'] = await framesDuring(() => pullAround(middle, 'middle', 400, 180));
+  await mouse.up({ button: 'middle' });
+  await bench.settled();
+  measured['zoom'] = await framesDuring(() => zoomInAndOut(middle));
+  await bench.settled();
+  await bench.press('Shift+Digit1');
+  const leaf = await bench.free(bench.box(box));
+  measured['box'] = await framesDuring(() => pullAround(leaf, 'left', 140, 60));
+  expect(await bench.box(box).getAttribute('class')).toContain('dragging');
+  await letGo();
+  // Near the edge the canvas moves along, the farther the faster the computer is.
+  await bench.press('Shift+Digit1');
+  const grip = await bench.free(bench.box(frame).locator('.g-sub__head'));
+  measured['subsystem'] = await framesDuring(() => pullAround(grip, 'left', 140, 60));
+  expect(await bench.box(frame).getAttribute('class')).toContain('dragging');
+  await letGo();
+  const lines = await bench.page.locator('.react-flow__edge').count();
+  const boxes = await bench.page.locator('.g-node, .g-sub').count();
+  for (const [gesture, frames] of Object.entries(measured)) {
+    report(`${what}: ${gesture}`, { boxes, lines, ...frames });
+  }
+  return { boxes, measured };
+}
+
+/** Where the canvas is, and whether the worker still has the graph. */
+const canvasNow = () =>
+  bench.page.evaluate(() => {
+    const viewport = document.querySelector('.react-flow__viewport');
+    const { m41: x } = new DOMMatrix(viewport ? getComputedStyle(viewport).transform : '');
+    return { x, isArranging: document.querySelector('.g-header [role="status"]') !== null };
+  });
+
+describe('500 boxes', () => {
+  beforeAll(() => open({ elements: 500 }));
+  afterAll(close);
+
+  it('can be seen for the first time within 1.5 seconds', async () => {
+    await bench.page.getByRole('button', { name: 'Elements', exact: true }).click();
+    await bench.canvas.waitFor({ state: 'detached' });
+    const time = await bench.page.evaluate(async () => {
+      const button = [...document.querySelectorAll('nav button, [data-zone] button')].find(
+        (one) => one.textContent === 'System graph',
+      );
+      const start = performance.now();
+      (button as HTMLElement | undefined)?.click();
+      const isThere = () => {
+        const boxes = document.querySelectorAll<HTMLElement>('.react-flow__node');
+        return boxes.length >= 500 && [...boxes].every((box) => box.style.visibility !== 'hidden');
+      };
+      while (!isThere()) await new Promise((resolve) => requestAnimationFrame(resolve));
+      // Until it is on the screen.
+      await new Promise((resolve) => requestAnimationFrame(resolve));
+      await new Promise((resolve) => setTimeout(resolve));
+      return Math.round(performance.now() - start);
+    });
+    report('500 boxes: first picture', { ms: time });
+    expect(time).toBeLessThanOrEqual(1500);
+  });
+
+  it('follow the pointer at 30 frames a second or more', async () => {
+    const { boxes, measured } = await gestures('500 boxes', 'EL-300', 'EL-040');
+    expect(boxes).toBeGreaterThanOrEqual(500);
+    for (const [gesture, { median, p95 }] of Object.entries(measured)) {
+      expect.soft(median, `${gesture}, median`).toBeLessThanOrEqual(33.4);
+      expect.soft(p95, `${gesture}, 95 of 100`).toBeLessThanOrEqual(50.5);
+    }
+  });
+
+  it('are arranged within 2 seconds, while the window stays usable', async () => {
+    await bench.canvas.focus();
+    const middle = await bench.middle(bench.canvas);
+    let time = 0;
+    const frames = await framesDuring(async () => {
+      const done = bench.page.evaluate(async () => {
+        const start = performance.now();
+        const button = [...document.querySelectorAll<HTMLElement>('.g-header button')].find(
+          (one) => one.textContent === 'Arrange',
+        );
+        button?.click();
+        // The header says that it goes on, until the answer is here.
+        const isRunning = () => document.querySelector('.g-header [role="status"]') !== null;
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+        while (isRunning()) await new Promise((resolve) => requestAnimationFrame(resolve));
+        return Math.round(performance.now() - start);
+      });
+      // Meanwhile the user goes on working, and sees that it works.
+      await bench.page.mouse.move(middle.x, middle.y);
+      const before = await canvasNow();
+      for (let step = 0; step < 10; step++) await bench.page.mouse.wheel(20, 0);
+      const during = await canvasNow();
+      expect(during.isArranging).toBe(true);
+      expect(during.x).toBeLessThan(before.x - 50);
+      for (let step = 0; step < 10; step++) await bench.page.mouse.wheel(-20, 0);
+      time = await done;
+    });
+    report('500 boxes: arrange', { ms: time, ...frames });
+    await bench.page.locator('.banner').waitFor();
+    expect(time).toBeLessThanOrEqual(2000);
+    expect(frames.median).toBeLessThanOrEqual(33.4);
+    await bench.showcase.picture('graph-500-arranged');
+  });
+});
+
+describe('150 boxes out of 5,000 elements', () => {
+  beforeAll(() => open({ elements: 5000, visible: 150 }));
+  afterAll(close);
+
+  it('follow the pointer at 50 frames a second or more', async () => {
+    const { boxes, measured } = await gestures('150 of 5,000', 'EL-080', 'EL-002');
+    expect(boxes).toBeGreaterThan(130);
+    expect(boxes).toBeLessThanOrEqual(150);
+    await bench.showcase.picture('graph-150-of-5000');
+    for (const [gesture, { median }] of Object.entries(measured)) {
+      expect.soft(median, `${gesture}, median`).toBeLessThanOrEqual(20);
+    }
+  });
+});

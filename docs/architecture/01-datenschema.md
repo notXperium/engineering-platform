@@ -78,7 +78,9 @@ Gilt für alle `.jsonl`-Dateien:
 
 **Hinweis für die Schreibfunktion:** Sie setzt die Zeichenkette selbst in der verlangten Reihenfolge zusammen. Sie verlässt sich nicht auf die Reihenfolge der Schlüssel in einem JavaScript-Objekt: Die ordnet Schlüssel, die wie ganze Zahlen aussehen (etwa `"9"` und `"10"`), von selbst nach vorn und nach Zahlenwert. `JSON.stringify` eines solchen Objekts ergibt deshalb nicht die Reihenfolge aus der Tabelle.
 
-**Lesen** ist nachsichtiger: BOM, CRLF, Leerzeilen, beliebige Feld- und Zeilenreihenfolge werden angenommen. Beim nächsten Schreiben der Datei entsteht die strenge Form. Eine Datei wird nur neu geschrieben, wenn sich ihr Inhalt fachlich ändert.
+**Lesen** ist nachsichtiger: BOM, CRLF, Leerzeilen, beliebige Feld- und Zeilenreihenfolge werden angenommen. Als Leerzeile gilt nur eine Zeile, die leer ist oder nur aus Leerzeichen, Tabulatoren und CR besteht; ein BOM wird nur am Anfang der Datei entfernt. Eine Zeile reicht bis zum LF; alle CR unmittelbar davor gehören zum Zeilenende. Beginnt eine beiseitegelegte Zeile selbst mit einem BOM und steht sie beim Schreiben am Anfang der Datei, schreibt der Kern einen BOM davor, damit ihr Wortlaut beim nächsten Lesen erhalten bleibt. Das ist der einzige Fall, in dem eine geschriebene Datei mit einem BOM beginnt (ergänzt am 22.12.2026 nach AP2). Beim nächsten Schreiben der Datei entsteht die strenge Form. Eine Datei wird nur neu geschrieben, wenn sich ihr Inhalt fachlich ändert.
+
+**Beiseitegelegte Zeilen und spätere Befehle** (festgelegt am 22.12.2026 vor AP6b). Eine beiseitegelegte Zeile bleibt unverändert in ihrer Datei. Ob sie gilt, entscheidet jedes Lesen neu. Ein Befehl kann den Grund wegnehmen, aus dem sie beiseitegelegt wurde: Das Objekt mit derselben Kennung wird gelöscht, oder das Element verliert sein erstes übergeordnetes Element. Dann würde die Anwendung die Zeile beim nächsten Öffnen als gültig lesen, und der Stand im Arbeitsspeicher wiche von dem auf der Platte ab. Deshalb gilt: Hat ein Projekt beiseitegelegte Zeilen, vergleicht der Dienst nach jedem Befehl den Stand im Arbeitsspeicher mit dem, was sich aus den Dateien lesen lässt, die er daraus schreibt. Weichen beide ab, gilt das Gelesene: Der Dienst übernimmt es, meldet `session.reloaded` und leert Undo und Redo, wie nach einer Änderung von außen (`06-speicher.md`, Abschnitt 5). So zeigt die Anwendung nie etwas anderes, als auf der Platte steht. In einem Projekt ohne beiseitegelegte Zeilen entfällt der Vergleich; dort sichern die Eigenschaftstests, dass Schreiben und Lesen denselben Stand ergeben.
 
 **Probe:** Lesen und sofort wieder Schreiben einer streng geschriebenen Datei ergibt dieselben Bytes. Das ist ein Pflichttest (siehe Teststrategie).
 
@@ -92,10 +94,13 @@ Verbindliche Regel 5 verlangt, dass eine beschädigte Zeile das Projekt nicht bl
 | `id` kommt in der Datei doppelt vor | Die erste Zeile gilt. Jede weitere wird wie eine undurchsichtige Zeile behandelt |
 | Zeile ist ein Objekt mit gültiger `id`, verletzt aber das Schema (falscher Datentyp, unbekannter Wert einer Auswahlliste) | Das Objekt wird geladen. Das fehlerhafte Feld bleibt im Wortlaut erhalten und wird als Befund gemeldet. Der Inspector zeigt es als fehlerhaft mit seinem Wortlaut. Der Nutzer kann es durch einen gültigen Wert ersetzen oder leeren; alle anderen Felder des Objekts bleiben normal änderbar (siehe `02-befehle.md`, Abschnitt 4) |
 | Verknüpfung zeigt auf ein Objekt, das es nicht gibt | Die Verknüpfung wird wie eine undurchsichtige Zeile aufbewahrt und gemeldet. Beim Laden ist nicht bekannt, warum das Ziel fehlt, deshalb wird nichts entfernt |
-| Ein Element hat zwei übergeordnete Elemente, oder `contains` bildet einen Kreis | Von den beteiligten Verknüpfungen wird die mit der größten `id` (die jüngste) wie eine undurchsichtige Zeile aufbewahrt und gemeldet, bis die Regel wieder gilt |
+| Ein Element hat zwei übergeordnete Elemente, oder `contains` bildet einen Kreis | Von den beteiligten Verknüpfungen wird die mit der größten `id` (die jüngste) wie eine undurchsichtige Zeile aufbewahrt und gemeldet, bis die Regel wieder gilt. Genauer: Die Verknüpfungen werden aufsteigend nach `id` betrachtet; herausgenommen wird jede, die mit den bis dahin geltenden die Regel verletzt. So bleibt so viel wie möglich bestehen. Dasselbe gilt für einen Kreis in jeder anderen Beziehung, die nach Abschnitt 8 keinen Kreis bilden darf (`runs-on`, `derives-from`) |
+| Eine Verknüpfung hat dasselbe Objekt als Ausgang und Ziel, oder sie gibt dem Wurzelelement ein übergeordnetes Element | Die Verknüpfung wird wie eine undurchsichtige Zeile aufbewahrt und gemeldet (ergänzt am 21.12.2026 nach AP2; erlaubt waren beide nach Abschnitt 6 und 8 nie) |
+| Eine Zeile enthält eine Zahl, die sich nicht unverändert halten lässt (mehr Stellen, als eine Zahl in JavaScript trägt, oder außerhalb ihres Bereichs; gleich in welcher Schreibweise), sie nennt in einem Objekt denselben Schlüssel zweimal, oder sie ist tiefer als 100 Ebenen verschachtelt | Die ganze Zeile wird wie eine undurchsichtige Zeile aufbewahrt und gemeldet. Sonst stünde nach dem Schreiben etwas anderes da als vorher (ergänzt am 21.12.2026 nach AP2). Kommazahlen mit überflüssigen Stellen sind kein solcher Fall; sie werden beim Schreiben gekürzt. Trifft einer dieser Fälle `project.json` oder `schema.json`, gilt die Datei als nicht lesbar (`06-speicher.md`, Abschnitt 2) |
+| Unter `data/` liegt eine Datei, zu der das wirksame Schema keinen Typ kennt | Die Datei bleibt, wie sie ist: Sie wird nie geschrieben und nie gelöscht. Ihr Inhalt erscheint nicht im Modell. Ein Befund nennt die Datei, ohne Zeile (ergänzt am 21.12.2026 nach AP2) |
 | Dieselbe Verknüpfung (Typ, Ausgang, Ziel; bei symmetrischen Typen in beliebiger Richtung) steht doppelt da, und ihre Varianten überschneiden sich (ohne Vermerk: alle Varianten; Regel in Abschnitt 6) | Die mit der kleineren `id` gilt. Die andere wird wie eine undurchsichtige Zeile aufbewahrt und gemeldet. Zwei solche Verknüpfungen mit getrennten Varianten-Mengen sind kein Fall dieser Zeile; beide gelten |
-| Dieselbe `id` steht in zwei verschiedenen Dateien | Beide Zeilen werden wie undurchsichtige Zeilen aufbewahrt und gemeldet. Das Projekt öffnet |
-| Die Zeile des Wurzelelements (`root` in `project.json`) ist beschädigt oder fehlt | Eine beschädigte Zeile wird wie jede undurchsichtige Zeile aufbewahrt. Das Projekt öffnet. Vor der Prüfung des Zusammenhangs setzt die Anwendung einen Ersatz ein: ein Element mit der `id` aus `root`, dem Titel des Projekts und dem nächsten Kürzel. Weil die `id` dieselbe ist, gelten die Verknüpfungen des Wurzelelements weiter, und der Aufbau bleibt erhalten; verloren sind nur die eigenen Angaben des Wurzelelements. Der Ersatz gilt als Eintrag der Anwendung: Sein Änderungssatz trägt `origin: 'external'` (`02-befehle.md`, Abschnitt 5); das Feld `origin` am Objekt bleibt leer. Er wird mit dem nächsten Speichern geschrieben und steht nicht auf dem Undo-Stapel (`02-befehle.md`, Abschnitt 6). Die Anwendung meldet das als Befund der Stufe „Problem“ und bietet an, das Projekt zu schließen und die letzte Sicherungskopie einzuspielen (`06-speicher.md`, Abschnitt 6) |
+| Dieselbe `id` steht in zwei verschiedenen Dateien | Beide Zeilen werden wie undurchsichtige Zeilen aufbewahrt und gemeldet. Das Projekt öffnet. Ausnahme: die `id` aus `root`, siehe letzte Zeile |
+| Die Zeile des Wurzelelements (`root` in `project.json`) ist beschädigt oder fehlt | Eine beschädigte Zeile wird wie jede undurchsichtige Zeile aufbewahrt. Das Projekt öffnet. Vor der Prüfung des Zusammenhangs setzt die Anwendung einen Ersatz ein: ein Element mit der `id` aus `root`, dem Titel des Projekts und dem nächsten Kürzel. Weil die `id` dieselbe ist, gelten die Verknüpfungen des Wurzelelements weiter, und der Aufbau bleibt erhalten; verloren sind nur die eigenen Angaben des Wurzelelements. Der Ersatz gilt als Eintrag der Anwendung: Sein Änderungssatz trägt `origin: 'external'` (`02-befehle.md`, Abschnitt 5); das Feld `origin` am Objekt bleibt leer. Er wird mit dem nächsten Speichern geschrieben und steht nicht auf dem Undo-Stapel (`02-befehle.md`, Abschnitt 6). Die Anwendung meldet das als Befund der Stufe „Problem“ und bietet an, das Projekt zu schließen und die letzte Sicherungskopie einzuspielen (`06-speicher.md`, Abschnitt 6). **Trägt noch etwas anderes die `id` aus `root`** (eine Zeile in einer anderen Datei, eine Verknüpfung, eine weitere Zeile in `elements.jsonl`), gilt die erste Elementzeile mit dieser `id` in `elements.jsonl` als Wurzelelement. Alles andere mit dieser `id` wird wie eine undurchsichtige Zeile aufbewahrt und gemeldet, und zwar bevor die Regel „dieselbe `id` in zwei Dateien“ greift. Gibt es keine solche Elementzeile, entsteht der Ersatz einmal und ist von da an diese Zeile. Öffnen, Speichern und wieder Öffnen ergibt so nie einen zweiten Ersatz (ergänzt am 21.12.2026 nach AP2; ohne diesen Zusatz kam mit jedem Öffnen und Speichern ein weiterer Ersatz dazu) |
 
 Jeder Fall erzeugt einen Befund für die Prüfliste. Nichts wird stillschweigend gelöscht.
 
@@ -108,6 +113,7 @@ Jeder Fall erzeugt einen Befund für die Prüfliste. Nichts wird stillschweigend
 - Die `id` ändert sich nie und wird nie wiederverwendet.
 - Objekte, Verknüpfungen und das Projekt selbst haben Kennungen aus demselben Raum.
 - Der Zeitpunkt des Anlegens lässt sich aus der `id` lesen. Ein eigenes Feld dafür gibt es nicht.
+- **Eine Ausnahme: die Vorgabe-Ansicht einer Tabelle** (Abschnitt 7.6; festgehalten am 22.12.2026 nach der Prüfung von AP9). Ihre Kennung wird nicht erzeugt, sondern folgt aus dem Projekt und dem Typ: die ersten 10 Zeichen der Kennung des Projekts, dann 16 Zeichen, die aus dem Text „‹Kennung des Projekts› table ‹Typ›“ berechnet werden (`firstViewId` in `packages/ui/src/table/view-config.ts`; ohne Uhr und Zufall). Sie hat dieselbe Form wie jede Kennung. Ihr vorderer Teil nennt deshalb den Zeitpunkt, an dem das Projekt angelegt wurde, nicht den der Ansicht; so steht sie vor allen anderen Ansichten.
 
 ### Kürzel `key`
 
@@ -261,6 +267,8 @@ Der Bezug zu Objekten entsteht über Verknüpfungen `concerns`, beliebig viele o
 
 ### 7.6 `view`
 
+**Vorgabe-Ansicht einer Tabelle** (festgelegt am 22.12.2026 mit AP9): Die erste Ansicht einer Tabelle („All elements“ und die anderen) steht in keinem neuen Projekt in den Dateien. Die Oberfläche zeigt sie aus den Vorgaben, ohne etwas zu schreiben, und legt sie erst mit der ersten Änderung daran als Objekt `view` an, als ein Undo-Schritt. Wer nur schaut, ändert das Projekt nicht. Ihre Kennung folgt aus Projekt und Typ (Abschnitt 4, „Eine Ausnahme“): Zwei Fenster oder zwei Rechner, die die erste Änderung zugleich machen, legen deshalb dasselbe Objekt an und nie zwei; beim Abgleich zweier Rechner gilt für dieses Objekt die gewöhnliche Regel je Feld (`06-speicher.md`). Dass diese Ansicht die erste ist und nicht gelöscht bleibt (nach dem Löschen oder nach Undo zeigt die Tabelle wieder die Vorgabe, die nächste Änderung legt sie mit derselben Kennung neu an), hängt allein an dieser Kennung. **Folge für spätere Stufen:** Wer ein Projekt kopiert und ihm eine neue Kennung gibt, muss die Kennungen der Vorgabe-Ansichten neu ableiten; sonst stehen die alten als zweite Ansicht „All …“ da.
+
 Eine gespeicherte Ansicht. Sie hält Darstellung getrennt vom Modell (verbindliche Regel 7).
 
 Gemeinsam: `props.kind` ist `graph` oder `table`.
@@ -327,17 +335,17 @@ Ein Wert steht am Element als `{"unit":"g","value":185}`. Gespeichert wird in de
 | --- | --- | --- | --- | --- | --- |
 | `contains` | `element` → `element` | contains / part of | Jedes Element hat höchstens ein übergeordnetes Element. Kein Kreis | keine | architecture |
 | `realizes` | `element` → `function` | realizes / realized by | | keine | architecture |
-| `connects` | `interface` → `element` | connects / has interface | Siehe 8.2 | `port`, `role` | architecture |
+| `connects` | `interface` → `element` | connects / interfaces | Siehe 8.2 | `port`, `role` | architecture |
 | `runs-on` | `element` → `element` | runs on / hosts | Kein Kreis | keine | architecture |
 | `satisfies` | `element`, `function` → `requirement` | satisfies / satisfied by | | keine | requirements |
 | `derives-from` | `requirement` → `requirement` | derived from / refined by | Kein Kreis | keine | requirements |
 | `depends-on` | beliebig → beliebig | depends on / required by | | keine | kernel |
 | `relates-to` | beliebig → beliebig | relates to / relates to | Symmetrisch | keine | kernel |
-| `concerns` | `note` → jedes Objekt | concerns / has note | | keine | kernel |
+| `concerns` | `note` → jedes Objekt | about / notes | | keine | kernel |
 
 „Beliebig“ meint jeden Objekttyp außer `view` und `variant`. „Jedes Objekt“ bei `concerns` schließt auch diese beiden ein: Das Konzept legt fest, dass Notizen an beliebigen Objekten hängen können, und Ansicht und Variante sind Objekte. Entschieden bei der Prüfung nach Stufe 0 am 20.12.2026 (`docs/pruefung/README.md`, S2).
 
-Die Lesarten sind Texte der Oberfläche und liegen in der Textsammlung, nicht in den Daten. Das Konzept nennt für `depends-on` zwei Gegenrichtungen („wird benötigt von“, „blockiert“). Technisch ist es eine Gegenrichtung mit zwei Wörtern für die Anzeige.
+Die Lesarten sind Texte der Oberfläche und liegen in der Textsammlung, nicht in den Daten. Maßgeblich für den angezeigten Wortlaut ist `docs/design.md`, Abschnitt 17.5 (dort mit großem Anfangsbuchstaben, etwa „Part of“); die Spalte hier dient der Orientierung. Am 21.12.2026 an die freigegebenen Bezeichnungen angeglichen (Entscheidung 85): „interfaces“ statt „has interface“, „about / notes“ statt „concerns / has note“. Das Konzept nennt für `depends-on` zwei Gegenrichtungen („wird benötigt von“, „blockiert“). Technisch ist es eine Gegenrichtung mit zwei Wörtern für die Anzeige.
 
 Beziehungstypen späterer Stufen stehen in Abschnitt 11.1.
 
@@ -441,12 +449,13 @@ Eigene Objekttypen, Statuslisten und Textfelder kommen erst mit dem Schema-Edito
 
 ## 10. Was nur auf dem Rechner liegt
 
-`.platform/local/` wird nie gesichert und nie übertragen. Der Ordner darf gelöscht werden, ohne dass Projektinhalt verloren geht. Die Schreibvormerkung liegt deshalb bewusst nicht hier, sondern als `.platform/pending.json` daneben (siehe `06-speicher.md`, Abschnitt 4).
+`.platform/local/` wird nie gesichert und nie übertragen. Der Ordner darf gelöscht werden, ohne dass Projektinhalt verloren geht. Seit AP8 (22.12.2026) liegt dort auch Text des Nutzers, der noch kein Projektinhalt ist: begonnene, noch nicht angelegte Notizen (Schlüssel `inspector-drafts`, je Kennung des Objekts; Einträge gelöschter Objekte fallen beim Laden weg). Wer den Ordner löscht, verliert solche Entwürfe; die Diagnosedatei lässt den Ordner aus. Die Schreibvormerkung liegt deshalb bewusst nicht hier, sondern als `.platform/pending.json` daneben (siehe `06-speicher.md`, Abschnitt 4).
 
 | Datei | Inhalt | Ab |
 | --- | --- | --- |
-| `ui.json` | Geöffnete Reiter, Breiten der Leisten, Ausschnitt und Zoom je Ansicht, zuletzt gewähltes Objekt | v0.1a |
-| `lock` | Sperre, damit nicht zwei Fenster dasselbe Projekt gleichzeitig beschreiben | v0.1a |
+| `frame.json`, `graph.json`, `table-<Typ>.json`, `inspector-sections.json`, `inspector-drafts.json` | Je Thema eine Einstellung dieses Rechners, geschrieben über `local.set` (der Schlüssel ist der Dateiname ohne Endung): geöffnete Reiter, der aktive Reiter, die zuletzt benutzte Ansicht je Bereich, welche Leisten offen sind und ihre Breite und Höhe (`frame`); die zuletzt benutzte Graph-Ansicht und je Ansicht Ausschnitt und Zoom (`graph`); die zuletzt benutzte Ansicht je Tabelle (`table-<Typ>`); auf- und zugeklappte Abschnitte des Inspectors (`inspector-sections`); begonnene Notizen (`inspector-drafts`). Das zuletzt gewählte Objekt merkt sich niemand. (Berichtigt am 23.12.2026 nach AP12; vorher stand hier eine einzige Datei `ui.json`) | v0.1a |
+| `lock` | Sperre, damit nicht zwei Fenster dasselbe Projekt gleichzeitig beschreiben. Inhalt (festgelegt mit AP5, 22.12.2026): `{"process":…,"started":…,"number":…}`, unter Linux dazu `"boot"`, die Kennung des Hochfahrens; `started` zählt dort ab dem Hochfahren, sonst ab 1970, in Millisekunden. Die Sperre gilt nur dann wegen des Hochfahrens als verwaist, wenn beide Seiten eines nennen und es verschieden ist | v0.1a |
+| `state.json` | Wann das Projekt auf diesem Rechner zuletzt geöffnet wurde: `{"lastOpened":"2026-12-21T20:15:00Z"}`. Der Speicher schreibt die Datei beim Öffnen; die Liste der Projekte liest sie (`02-befehle.md`, Abschnitt 8, `projects.list`) | v0.1a |
 | `files-index.json` | Größe, Änderungszeit und Hash je Arbeitsdatei für den schnellen Abgleich beim Start | v0.1b |
 | `device.json` | Einstellungen dieses Rechners, etwa „Alles auf diesem Rechner bereithalten“ | v0.1c |
 
@@ -577,7 +586,7 @@ Das Datenmodell trägt Varianten ab der ersten Stufe: Typ `variant`, Feld `varia
 
 | Datentyp im Schema | In JSON | Regel |
 | --- | --- | --- |
-| `string` | Zeichenkette | Eine Zeile, NFC, ohne Leerraum am Rand |
+| `string` | Zeichenkette | Eine Zeile, NFC, ohne Leerraum am Rand. Das Format kennt keine Längengrenze |
 | `text` | Zeichenkette | Markdown, mehrzeilig, LF |
 | `integer` | Zahl | Ganzzahl |
 | `number` | Zahl | Endliche Zahl |
@@ -586,10 +595,13 @@ Das Datenmodell trägt Varianten ab der ersten Stufe: Typ `variant`, Feld `varia
 | `datetime` | Zeichenkette | `JJJJ-MM-TTThh:mm:ssZ`, immer UTC, auf Sekunden genau. Mit der Vorgabe `now` setzt `object.create` den aktuellen Zeitpunkt, wenn die Angabe fehlt |
 | `enum` | Zeichenkette | Ein Wert aus der Liste des Schemas |
 | `ref` | Zeichenkette | `id` eines Objekts der erlaubten Typen |
+| `phase` | Zeichenkette | Kennung einer Phase aus `phases` in `project.json` (ergänzt am 21.12.2026: Abschnitt 7.1 und das Vergleichsschema nutzen den Datentyp schon) |
 | `quantity` | `{"unit":…,"value":…}` | Zahl mit Einheit aus der Kenngröße. Freiwillig `"basis":"total"` |
 | `list` | Liste | Mit `set`: sortiert, ohne Doppelte |
 | `map` | Objekt | Schlüssel sind Zeichenketten oder `id` |
 | `object` | Objekt | Feste Unterfelder laut Schema |
+
+Das Prüfwerkzeug der Stufe 0 (`tools/handmodell-check`) meldet einen `string` mit mehr als 500 Zeichen und einen Projekttitel mit mehr als 200 Zeichen. Das ist eine Eigenheit des Werkzeugs, keine Regel des Formats; der Fachkern kennt diese Grenzen nicht (festgehalten am 21.12.2026 nach AP2).
 
 Verweise in Eigenschaften (`ref`, Schlüssel einer `map` mit `id`) kennt das Schema. Wird ein Objekt gelöscht, entfernt der Befehl auch diese Verweise, etwa die Lage des Objekts in allen Ansichten.
 

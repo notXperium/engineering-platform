@@ -1,0 +1,21 @@
+packages:
+  - apps/*
+  - packages/*
+  - packages/modules/*
+  - packages/integrations/*
+  - tools/handmodell-check
+
+# Install scripts of dependencies never run unless they are listed here with
+# "true". The font and icon packages from IBM start a measuring program
+# (telemetry) when they are installed; "false" keeps it from ever starting, on
+# every machine, without an environment variable (07-pakete.md, section 7.1).
+allowBuilds:
+  '@carbon/icons': false
+  '@ibm/plex-mono': false
+  '@ibm/plex-sans': false
+  # Only needed for the Windows installer type "Squirrel", which is not used.
+  electron-winstaller: false
+
+# A dependency that wants to run an install script and is not listed above
+# stops the installation. The decision then belongs in this file.
+strictDepBuilds: true

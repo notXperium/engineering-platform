@@ -1,0 +1,35 @@
+/* docs/design.md, 8.11 and 8.17 */
+.tooltip {
+  z-index: var(--z-tooltip);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: var(--size-toast-max-width);
+  padding: var(--space-2) var(--space-4);
+  /* Only the high contrast of the system gives it a color. */
+  border: var(--border-width-thin) solid transparent;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface-tooltip);
+  color: var(--color-text-on-tooltip);
+  font: var(--text-small);
+  overflow-wrap: anywhere;
+  animation: appear var(--motion-duration-normal) var(--motion-easing-standard);
+}
+.tooltip[data-state='closed'] {
+  animation: disappear var(--motion-duration-fast) var(--motion-easing-exit);
+}
+.kbd {
+  flex: none;
+  min-width: var(--size-icon-lg);
+  padding: 0 var(--space-2);
+  border: var(--border-width-thin) solid var(--color-border-default);
+  border-radius: var(--radius-sm);
+  color: var(--color-text-muted);
+  font: var(--text-small);
+  text-align: center;
+  white-space: nowrap;
+}
+.tooltip > .kbd {
+  border-color: currentColor;
+  color: inherit;
+}

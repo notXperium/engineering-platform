@@ -1,0 +1,66 @@
+/* Drawn by the application, so that it looks the same everywhere (docs/design.md, 8.16).
+   It lies over the content and takes no room. */
+.scroll-area {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+.scroll-area__viewport {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  overflow: auto;
+  scrollbar-width: none;
+}
+.scroll-area__viewport::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar {
+  position: absolute;
+  z-index: var(--z-sticky);
+  opacity: 0;
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-exit);
+}
+.scrollbar--vertical {
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: var(--size-scrollbar-width);
+}
+.scrollbar--horizontal {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--size-scrollbar-width);
+}
+.scroll-area:hover > .scrollbar,
+.scroll-area[data-scrolling] > .scrollbar,
+.scrollbar[data-dragging] {
+  opacity: 1;
+}
+.scrollbar__thumb {
+  position: absolute;
+  border-radius: var(--radius-sm);
+  background: var(--color-scrollbar-thumb);
+  transition: background-color var(--motion-duration-fast);
+}
+.scrollbar--vertical > .scrollbar__thumb {
+  left: calc((var(--size-scrollbar-width) - var(--size-scrollbar-thumb)) / 2);
+  width: var(--size-scrollbar-thumb);
+}
+.scrollbar--horizontal > .scrollbar__thumb {
+  top: calc((var(--size-scrollbar-width) - var(--size-scrollbar-thumb)) / 2);
+  height: var(--size-scrollbar-thumb);
+}
+.scrollbar:hover > .scrollbar__thumb,
+.scrollbar[data-dragging] > .scrollbar__thumb {
+  background: var(--color-scrollbar-thumb-hover);
+}
+@media (forced-colors: active) {
+  .scrollbar__thumb {
+    background: ButtonText;
+  }
+}

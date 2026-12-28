@@ -1,0 +1,119 @@
+// What the store needs from a file system. Only node-disk.ts talks to the real
+// one, so a test can stop the work at every single step.
+
+import path from 'node:path';
+
+export interface DiskEntry {
+  readonly name: string;
+  readonly isFolder: boolean;
+}
+
+/** All paths are absolute. A failure throws an error with the "code" of the system. */
+export interface Disk {
+  /** undefined if there is no such file. */
+  read(file: string): Promise<Uint8Array | undefined>;
+  /**
+   * Changes whenever the file is written or replaced; found without reading it.
+   * undefined if there is no such file.
+   */
+  stamp(file: string): Promise<string | undefined>;
+  /** Files and folders, nothing else. Empty if there is no such folder. */
+  list(folder: string): Promise<readonly DiskEntry[]>;
+
+  /** The folder above has to be there. false if the folder is there already. */
+  makeFolder(folder: string): Promise<boolean>;
+  /** Creates the file or replaces its content. A power failure can still undo it. */
+  write(file: string, content: Uint8Array): Promise<void>;
+  /** Like "write", but gives false and changes nothing if the file is there already. */
+  create(file: string, content: Uint8Array): Promise<boolean>;
+  /** A file takes the place of the file that has the new name. */
+  rename(from: string, to: string): Promise<void>;
+  /** A file, or a folder with everything in it. Fine if there is none. */
+  remove(path: string): Promise<void>;
+  /** Forces the content of a file to the disk, so it survives a power failure. */
+  syncFile(file: string): Promise<void>;
+  /** The same for the names in a folder: what was created, renamed or removed there. */
+  syncFolder(folder: string): Promise<void>;
+}
+
+/**
+ * The code of the system or of Node, such as "ENOSPC"; undefined if the error
+ * is a mistake in the program. The message is never passed on: it names the
+ * folders of the user.
+ */
+export function systemCode(error: unknown): string | undefined {
+  const code = error instanceof Error && 'code' in error ? error.code : undefined;
+  return typeof code === 'string' ? code : undefined;
+}
+
+/** With all the folders above it. Their names survive a power failure. */
+export async function makeFolders(disk: Disk, folder: string): Promise<void> {
+  const above = path.dirname(folder);
+  let isNew: boolean;
+  try {
+    isNew = await disk.makeFolder(folder);
+  } catch (error) {
+    // At the top there is nothing above: the drive is missing.
+    if (systemCode(error) !== 'ENOENT' || above === folder) throw error;
+    await makeFolders(disk, above);
+    isNew = await disk.makeFolder(folder);
+  }
+  if (isNew) await disk.syncFolder(above);
+}
+
+/**
+ * Forces the names in a folder to the disk, and those of the folder itself and
+ * of so many above it. An application that crashed can have made them without
+ * getting as far as that.
+ */
+export async function forceNames(disk: Disk, folder: string, above: number): Promise<void> {
+  await disk.syncFolder(folder);
+  if (above > 0) await forceNames(disk, path.dirname(folder), above - 1);
+}
+
+/** A single file that is either old or new, also after a power failure. */
+export async function replaceFile(disk: Disk, file: string, content: Uint8Array): Promise<void> {
+  await makeFolders(disk, path.dirname(file));
+  await disk.write(`${file}.next`, content);
+  await disk.syncFile(`${file}.next`);
+  await disk.rename(`${file}.next`, file);
+}
+
+/** Waits for so many milliseconds. */
+export type Pause = (milliseconds: number) => Promise<void>;
+
+const pauses = [20, 50, 100, 200, 400];
+/** What Windows says while a virus scanner or the search index holds a file. */
+const heldCodes: ReadonlySet<string | undefined> = new Set([
+  'EPERM',
+  'EACCES',
+  'EBUSY',
+  'ENOTEMPTY',
+]);
+
+/** Renames and removes again, up to five times, while another program holds the file. */
+export function patientDisk(disk: Disk, pause: Pause): Disk {
+  const patiently = async (action: () => Promise<void>): Promise<void> => {
+    for (const milliseconds of pauses) {
+      try {
+        return await action();
+      } catch (error) {
+        if (!heldCodes.has(systemCode(error))) throw error;
+        await pause(milliseconds);
+      }
+    }
+    return action();
+  };
+  return {
+    read: (file) => disk.read(file),
+    stamp: (file) => disk.stamp(file),
+    list: (folder) => disk.list(folder),
+    makeFolder: (folder) => disk.makeFolder(folder),
+    write: (file, content) => disk.write(file, content),
+    create: (file, content) => disk.create(file, content),
+    rename: (from, to) => patiently(() => disk.rename(from, to)),
+    remove: (path) => patiently(() => disk.remove(path)),
+    syncFile: (file) => disk.syncFile(file),
+    syncFolder: (folder) => disk.syncFolder(folder),
+  };
+}

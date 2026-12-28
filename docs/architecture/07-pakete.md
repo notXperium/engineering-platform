@@ -1,6 +1,6 @@
 # Geprüfte Bausteine: Wartung und Lizenz
 
-Stand: 19.12.2026, ergänzt am 21.12.2026. Geprüft wurde jeder Baustein aus dem Abschnitt „Technology Stack“ des Konzepts. Am 21.12.2026 kamen die Werkzeuge für Stil und Bau dazu, die AP1 braucht (Bereich „Werkzeuge“ in Abschnitt 2), geprüft in der Paket-Registratur von npm. Ebenfalls am 21.12.2026 kamen Schrift und Symbolsatz aus der Design-Runde dazu (Abschnitt 7).
+Stand: 19.12.2026, ergänzt am 21.12.2026. Geprüft wurde jeder Baustein aus dem Abschnitt „Technology Stack“ des Konzepts. Am 21.12.2026 kamen die Werkzeuge für Stil und Bau dazu, die AP1 braucht (Bereich „Werkzeuge“ in Abschnitt 2), geprüft in der Paket-Registratur von npm. Ebenfalls am 21.12.2026 kamen Schrift und Symbolsatz aus der Design-Runde dazu (Abschnitt 7). Am selben Tag hat die leitende Sitzung der Stufe v0.1a die Testhilfen für Bausteine der Oberfläche ergänzt (Bereich „Tests der Oberfläche“ in Abschnitt 2), geprüft in der Paket-Registratur von npm: Version, Lizenz und Datum der letzten Veröffentlichung. Nach AP1 von v0.1a (21.12.2026) steht TypeScript auf 6.0.3 (Hinweis 1), und die Typ-Pakete zu Node und React sind eingetragen.
 
 **Wie geprüft wurde:** Ein Agent hat Version, Datum der letzten Veröffentlichung und Lizenz aus der npm-Registry gelesen, die Lizenzdateien in den Repositorys geöffnet und die Abhängigkeiten der Pakete untereinander verglichen. Die Sitzung hat Version und Lizenz aller Pakete danach selbst gegen die npm-Registry nachgeprüft; die Angaben stimmen überein.
 
@@ -14,11 +14,17 @@ Alle vorgeschlagenen Bausteine sind brauchbar. Zwei brauchen einen Ausweg (STEP-
 
 | Bereich | Paket | Version | Letzte Veröffentlichung | Lizenz | Urteil |
 | --- | --- | --- | --- | --- | --- |
-| Sprache | `typescript` | 7.1.2 | 17.12.2026 | Apache-2.0 | ok mit Hinweis 1 |
+| Sprache | `typescript` | 6.0.3 | 16.04.2026 | Apache-2.0 | ok mit Hinweis 1 |
+| Typen (Ergänzung aus AP1) | `@types/node` | 22.20.8 | 10.12.2026 | MIT | ok |
+| Typen (Ergänzung aus AP1) | `@types/react` | 19.3.4 | 14.12.2026 | MIT | ok |
+| Typen (Ergänzung aus AP1) | `@types/react-dom` | 19.3.0 | 09.09.2026 | MIT | ok |
 | Desktop-Schale | `electron` | 45.8.2 | 18.12.2026 | MIT | ok mit Hinweis 2 |
 | Oberfläche | `react`, `react-dom` | 19.3.1 | 14.10.2026 | MIT | ok |
 | Oberfläche | `vite` | 8.4.4 | 15.12.2026 | MIT | ok |
 | Graph-Editor | `@xyflow/react` | 13.1.0 | 10.12.2026 | MIT | ok |
+| Graph-Editor, mittelbar (Ergänzung mit AP10) | `react-compiler-runtime` | 1.0.0 | 07.10.2025 | MIT | ok. Abhängigkeit von `@xyflow/react`, aus dem Repository facebook/react. Das Paket bringt auf npm keine Lizenzdatei mit; der Text liegt deshalb unter `apps/desktop/resources/licences/` und kommt von dort in die Lizenzliste (in der npm-Registry geprüft am 22.12.2026) |
+| Graph-Editor, mittelbar (Ergänzung mit AP10) | `@xyflow/system` 1.0.2, `classcat` 5.0.5 (beide MIT); `d3-color` 3.1.1, `d3-dispatch` 3.0.2, `d3-drag` 3.0.1, `d3-interpolate` 3.0.2, `d3-selection` 3.0.1, `d3-timer` 3.0.2, `d3-transition` 3.0.2, `d3-zoom` 3.0.1 (alle ISC); `d3-ease` 3.0.2 (BSD-3-Clause) | | | MIT, ISC, BSD-3-Clause | ok. Kommen mit `@xyflow/react` 13.1.0; alle mit Lizenztext in der Lizenzliste der gebauten Anwendung. Dazu sechs Pakete `@types/d3-*` (MIT, nur Typen, nicht im Programm), die `@xyflow/system` unter `dependencies` führt. Vom Prüf-Agenten von AP10 am 22.12.2026 geprüft; `elkjs` steht mit EPL-Text und Bezugsquelle in der Liste |
+| Tabelle, mittelbar (Ergänzung mit AP9) | `@tanstack/table-core` 9.3.1, `@tanstack/virtual-core` 3.22.2, `@tanstack/react-store` 0.11.4, `@tanstack/store` 0.11.3, `use-sync-external-store` 1.7.0 | | | MIT | ok. Kommen mit `@tanstack/react-table` 9.3.1 und `@tanstack/react-virtual` 3.15.4; alle mit Lizenztext in der Lizenzliste der gebauten Anwendung, keines mit einem Skript für die Installation (vom Prüf-Agenten von AP9 am 22.12.2026 geprüft). `@tanstack/react-table` bringt Anleitungen für KI-Werkzeuge mit, die `pnpm install` als wartend meldet; ihnen wurde nicht zugestimmt, nichts davon wird installiert oder ausgeliefert |
 | Automatische Anordnung | `elkjs` | 0.12.2 | 25.11.2026 | EPL-2.0 | ok mit Hinweis 3 |
 | Tabellen | `@tanstack/react-table` | 9.3.1 | 12.10.2026 | MIT | ok |
 | Tabellen | `@tanstack/react-virtual` | 3.15.4 | 18.12.2026 | MIT | ok |
@@ -28,13 +34,15 @@ Alle vorgeschlagenen Bausteine sind brauchbar. Zwei brauchen einen Ausweg (STEP-
 | Arbeitsbereich, später | `dockview` | 8.11.1 | 03.12.2026 | MIT | ok |
 | Zustand der Oberfläche | `zustand` | 5.1.0 | 06.11.2026 | MIT | ok |
 | Validierung | `zod` | 4.6.7 | 12.10.2026 | MIT | ok |
+| Diagnosedatei (Ergänzung vor AP6b) | `fflate` | 0.8.4 | 07.12.2026 | MIT | ok. Reines JavaScript ohne Abhängigkeiten und ohne Node; packt die Diagnosedatei als ZIP (`04-code-aufbau.md`, Abschnitt 8). In der npm-Registry geprüft am 22.12.2026. Sitzt im Einstieg des Dienstes in `apps/desktop` und wird `host` als Zugang übergeben; `host` selbst bindet kein npm-Paket ein |
 | Texteditor | CodeMirror 6 (`@codemirror/view` 6.44.3) | | 10.12.2026 | MIT | ok |
+| Texteditor (Ergänzung vor AP8) | `@codemirror/state` 6.7.6, `@codemirror/commands` 6.11.2, `@codemirror/language` 6.13.1, `@codemirror/lang-markdown` 6.5.3 | | 22.09. bis 28.11.2026 | MIT | ok. Dazu mittelbar `@lezer/markdown`, `@lezer/highlight`, `@lezer/common`, `style-mod`, `w3c-keyname`, `crelt` (alle MIT). In der npm-Registry geprüft am 22.12.2026. Der Editor sitzt hinter dem einen Baustein für Markdown in `packages/ui`; er darf zur Laufzeit keinen `<style>`-Block anlegen (Inhaltsrichtlinie). **So gebaut in AP8:** Die Bibliothek `style-mod` (4.1.5) schreibt ihre Regeln als `<style>`-Block, außer die Seite hat kein `<head>`; dann übergibt sie ein Stylesheet-Objekt, das die Richtlinie erlaubt. `markdown-editor.tsx` verbirgt `document.head` deshalb genau für den ersten Aufruf. Das hängt an einer inneren Bedingung der Bibliothek: **Bei jedem Wechsel der Version von CodeMirror oder `style-mod` muss der Test „brings no style block along“ (`apps/desktop/e2e/inspector.test.ts`) laufen;** scheitert er, gilt der Wechsel nicht. Nur diese eine Datei legt einen Editor an (Test im Paket). Mittelbar kommen mit: `@codemirror/autocomplete`, `lang-css`, `lang-html`, `lang-javascript`, `lint`, `@lezer/lr`, `css`, `html`, `javascript`, `@marijn/find-cluster-break` (alle MIT, alle mit Lizenztext; die Parser für HTML, CSS und JavaScript landen nicht im gebauten Fenster; vom Prüf-Agenten von AP8 geprüft). Das Bündel des Fensters wächst von 1,90 auf 2,61 MB |
 | Git | `dugite` | 3.3.4 | 14.12.2026 | MIT, Git selbst GPL-2.0 | ok mit Hinweis 5 |
 | GitHub | `@octokit/rest` | 22.0.1 | 31.10.2025 | MIT | ok mit Hinweis 6 |
 | GitHub-Anmeldung | `@octokit/auth-oauth-device` | 8.0.5 | 30.08.2026 | MIT | ok mit Hinweis 6 |
 | Zugangsdaten | `safeStorage` (Teil von Electron) | | | MIT | ok |
 | Dateiüberwachung | `@parcel/watcher` | 2.6.0 | 20.07.2026 | MIT | ok mit Hinweis 7 |
-| Suche | `minisearch` | 7.2.0 | 16.09.2025 | MIT | ok |
+| Suche | `minisearch` | 7.2.0 | 16.09.2025 | MIT | ok; in v0.1a nicht benutzt und nicht eingebunden: Die Suche geht alle Objekte durch und hält die Zeitgrenze (`02-befehle.md`, Abschnitt 5). Vorgemerkt für den Fall, dass ein Index nötig wird |
 | PDF-Vorschau | `pdfjs-dist` | 6.5.438 | 01.11.2026 | Apache-2.0 | ok |
 | 3D-Vorschau | `three` | 0.187.0 | 30.10.2026 | MIT | ok |
 | STEP-Vorschau | `occt-import-js` | 0.0.23 | 03.12.2024 | LGPL-2.1 | **Risiko**, siehe Abschnitt 4 |
@@ -42,6 +50,10 @@ Alle vorgeschlagenen Bausteine sind brauchbar. Zwei brauchen einen Ausweg (STEP-
 | Tests | `vitest` | 5.1.2 | 25.11.2026 | MIT | ok |
 | Tests | `fast-check` | 5.0.1 | 17.12.2026 | MIT | ok mit Hinweis 8 |
 | Tests | `playwright` | 1.66.1 | 17.12.2026 | Apache-2.0 | ok mit Hinweis 9 |
+| Tests der Oberfläche | `@testing-library/react` | 16.3.3 | 27.08.2026 | MIT | ok mit Hinweis 14 |
+| Tests der Oberfläche | `@testing-library/dom` | 10.4.2 | 13.09.2026 | MIT | ok, Gegenstück zu `@testing-library/react` |
+| Tests der Oberfläche | `@testing-library/user-event` | 14.6.15 | 10.12.2026 | MIT | ok mit Hinweis 14 |
+| Tests der Oberfläche | `jsdom` | 31.3.0 | 13.12.2026 | MIT | ok mit Hinweis 14 |
 | Pakete verwalten | `pnpm` | 12.30.1 | 17.12.2026 | MIT | ok |
 | Bauen | `electron-vite` | 6.0.0 | 14.10.2026 | MIT | ok mit Hinweis 10 |
 | Verteilen | `electron-builder` | 26.18.0 | 20.10.2026 | MIT | ok |
@@ -51,7 +63,8 @@ Alle vorgeschlagenen Bausteine sind brauchbar. Zwei brauchen einen Ausweg (STEP-
 | Werkzeuge | `typescript-eslint` | 8.76.0 | 20.12.2026 | MIT | ok mit Hinweis 1 |
 | Werkzeuge | `prettier` | 3.10.3 | 14.12.2026 | MIT | ok |
 | Werkzeuge | `@vitejs/plugin-react` | 6.3.1 | 02.12.2026 | MIT | ok |
-| Kennungen (Ergänzung) | `ulid` | 3.0.2 | 30.11.2025 | MIT | ok |
+| Werkzeuge (Ergänzung vor AP7a) | `eslint-plugin-react-hooks` | 7.1.1 | 17.04.2026 | MIT | ok. Von der React-Gruppe gepflegt; verträgt ESLint 10 (in der npm-Registry geprüft am 22.12.2026). Prüft die Regeln der Hooks, sobald die Oberfläche wächst |
+| Kennungen (Ergänzung) | `ulid` | 3.0.2 | 30.11.2025 | MIT | ok; in v0.1a nicht eingebunden: eine eigene kleine Fassung erzeugt die Kennungen (`apps/desktop/src/service/ids.ts`), hinter demselben Port |
 | Schrift (Design-Runde) | `@ibm/plex-sans` | 2.0.0 | 18.11.2026 | OFL-1.1 | ok mit Hinweis 12 |
 | Schrift (Design-Runde) | `@ibm/plex-mono` | 2.5.0 | 11.06.2026 | OFL-1.1 | ok mit Hinweis 12 |
 | Symbole (Design-Runde) | `@carbon/icons` | 11.94.0 | 16.12.2026 | Apache-2.0 | ok mit Hinweis 13 |
@@ -62,7 +75,7 @@ Die Liste der Lizenzen aus dem Bau erzeugt `pnpm licenses list`; dafür ist kein
 
 ## 3. Hinweise
 
-1. **TypeScript 7** ist eine neue Hauptversion. Ob alle Werkzeuge (ESLint mit typescript-eslint, dependency-cruiser, Vitest) damit sauber laufen, ist nicht geprüft. Stand 21.12.2026 nennt `typescript-eslint` 8.76.0 als verträglich nur `typescript` ab 4.8.4 und unter 6.1.0 (Angabe `peerDependencies`). TypeScript 7 gehört nicht dazu; die neueste Version der Reihe 6 ist 6.0.3. Das erste Arbeitspaket von v0.1a probiert es trotzdem aus. Läuft es nicht, bleibt es bei der letzten verträglichen Version von TypeScript, denn die Verbote in `pnpm check` (etwa ein Versprechen ohne `await`) brauchen `typescript-eslint`.
+1. **TypeScript 7** ist eine neue Hauptversion. Ob alle Werkzeuge (ESLint mit typescript-eslint, dependency-cruiser, Vitest) damit sauber laufen, ist nicht geprüft. Stand 21.12.2026 nennt `typescript-eslint` 8.76.0 als verträglich nur `typescript` ab 4.8.4 und unter 6.1.0 (Angabe `peerDependencies`). TypeScript 7 gehört nicht dazu; die neueste Version der Reihe 6 ist 6.0.3. Das erste Arbeitspaket von v0.1a probiert es trotzdem aus. Läuft es nicht, bleibt es bei der letzten verträglichen Version von TypeScript, denn die Verbote in `pnpm check` (etwa ein Versprechen ohne `await`) brauchen `typescript-eslint`. **Ergebnis aus AP1 (21.12.2026):** Mit TypeScript 7.1.2 liefen `tsc`, dependency-cruiser und Vitest, ESLint brach ab („typescript-eslint does not support TS 7.0“). Festgelegt ist deshalb TypeScript 6.0.3. Nachgezogen wird, sobald `typescript-eslint` TypeScript 7 unterstützt; das prüft die leitende Sitzung zu Beginn jeder Stufe.
 2. **Electron** unterstützt nur die drei neuesten Hauptversionen und bringt etwa alle acht Wochen eine neue. Version 46 ist für den 05.01.2027 geplant. Jede Stufe beginnt deshalb mit der Frage, ob Electron nachgezogen wird.
 3. **elkjs** steht unter EPL-2.0. Unverändert mitliefern ist erlaubt, wenn Lizenztext und Bezugsquelle beiliegen. Der eigene Code bleibt davon unberührt.
 4. **cmdk** hatte 2026 keine Veröffentlichung. Es ist klein und stabil. Die Befehlspalette wird so gekapselt, dass eine eigene Lösung auf Basis von Radix sie ersetzen kann.
@@ -75,6 +88,7 @@ Die Liste der Lizenzen aus dem Bau erzeugt `pnpm licenses list`; dafür ist kein
 11. **Automatisches Update** auf dem Mac setzt eine signierte und notarisierte Anwendung voraus, also ein Entwicklerkonto bei Apple. Für Testversionen entfällt es (siehe `docs/testversionen.md`).
 12. **IBM Plex** trägt den geschützten Namen „Plex“. Die Schriftdateien werden deshalb unverändert mitgeliefert, nicht zugeschnitten und nicht umgebaut. Einzelheiten in Abschnitt 7.
 13. **Carbon Icons** bereitet die Hauptversion 12 vor; Namen von Symbolen können sich dort ändern. Die Anwendung spricht Symbole nur über die Bedeutung aus `docs/design/muster/symbole.json` an, damit ein Wechsel an einer Stelle bleibt. Einzelheiten in Abschnitt 7.
+14. **Testhilfen für Bausteine der Oberfläche** (T7 in `05-teststrategie.md`; „Testing Library“ in `04-code-aufbau.md`, Abschnitt 3): `@testing-library/react` mit `@testing-library/dom` und `@testing-library/user-event`, dazu `jsdom` als Umgebung für Vitest. Sie stehen nur in Testdateien und werden nie mit der Anwendung ausgeliefert. Das freiwillige Gegenstück `@napi-rs/canvas` von `jsdom` wird nicht installiert. Gebraucht ab AP7.
 
 ## 4. Zwei Bausteine mit Ausweg
 
@@ -87,10 +101,11 @@ Die Liste der Lizenzen aus dem Bau erzeugt `pnpm licenses list`; dafür ist kein
 | Punkt | Festlegung |
 | --- | --- |
 | Datei-Hash | SHA-256 aus Node (`node:crypto`), ohne weiteres Paket. Geschwindigkeit: siehe Versuch 3 in `docs/spikes/` |
-| Kennungen | `ulid` 3.x, hinter dem Port für Kennungen |
+| Kennungen | eine eigene kleine Fassung nach dem Verfahren von ULID (`apps/desktop/src/service/ids.ts`), hinter dem Port für Kennungen; das Paket `ulid` 3.x bleibt die geprüfte Alternative (berichtigt am 23.12.2026 nach AP12) |
 | Übersetzbarkeit | Eigene kleine Funktion `t(key, params)` mit den Texten aus `packages/texts`. Eine Bibliothek ist für eine Sprache nicht nötig und lässt sich später ergänzen |
 | Bedienelemente | Radix bleibt. Die Pflege wurde 2026 angezweifelt, das Paket hatte aber 17 Veröffentlichungen. Ausweg: Base UI (MIT) |
 | Altes Paket `reactflow` | Nicht verwenden. Der aktuelle Name ist `@xyflow/react`. React Flow Pro ist ein Abo für Beispiele und Support und wird nicht gebraucht |
+| Herkunftshinweis von React Flow (ergänzt am 22.12.2026 mit AP10) | Die Bibliothek zeigt von Haus aus unten rechts im Graph einen kleinen Hinweis „React Flow“. Er lässt sich mit `hideAttribution` ausblenden; die Lizenz (MIT) erlaubt das. Der Hersteller schreibt dazu (reactflow.dev, „Remove Attribution“, gelesen am 22.12.2026): „we ask you to subscribe if you want to remove the attribution“ und „Only remove this attribution, if you are subscribed to React Flow Pro.“ Ein Abo kostet Geld. **Entschieden vom Nutzer am 22.12.2026 (Entscheidung Nr. 89):** Der Hinweis bleibt ausgeblendet. Ein Abo gibt es nicht; ohne eine neue Entscheidung des Nutzers wird keines abgeschlossen |
 
 ## 6. Lizenzpflichten beim Verteilen
 

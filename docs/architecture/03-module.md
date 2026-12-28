@@ -66,6 +66,7 @@ interface Finding {
   rule: string;
   severity: 'info' | 'warning' | 'problem';
   objects: Id[];
+  source?: { file: string; line?: number };   // Befund zu einer Zeile einer Datendatei: Dateiname und Zeilennummer
   message: TextRef;
 }
 
@@ -93,7 +94,20 @@ Das wirksame Schema ist ein JSON-Wert. Die Oberfläche erhält es mit dem `snaps
 ### Regeln und Befunde
 
 - Regeln sind reine Funktionen über den Graph. Sie liefern Befunde, sie ändern nichts und lehnen nichts ab.
-- Die Prüfliste der Oberfläche zeigt alle Befunde. In v0.1a gibt es diese Regeln: beschädigte Zeile, unbekanntes Feld, Element nicht eingeordnet, Interface mit weniger als zwei Enden.
+- Die Prüfliste der Oberfläche zeigt alle Befunde. Die Befunde der Stufe v0.1a und ihre Stufe stehen in der Tabelle unten. Am 21.12.2026 mit dem freigegebenen Design abgeglichen (`docs/design.md`, Abschnitte 12 und 15.4); zuvor nannte dieser Punkt nur vier davon, obwohl `01-datenschema.md`, Abschnitt 3, schon das fehlerhafte Feld und das ersetzte Wurzelelement als Befund verlangt.
+
+| Befund | Stufe | Bezug | Woher |
+| --- | --- | --- | --- |
+| Beschädigte Zeile. Dazu zählt jede Zeile, die beim Laden beiseitegelegt wird (`01-datenschema.md`, Abschnitt 3): kein JSON-Objekt, keine gültige `id`, fremder `type`; doppelte `id` in einer oder in zwei Dateien; Verknüpfung ins Leere; unerlaubte Beziehung; Verknüpfung mit sich selbst oder eine, die dem Wurzelelement ein übergeordnetes Element gibt; zweites übergeordnetes Element oder Kreis (`contains`, `runs-on`, `derives-from`); doppelte Verknüpfung; Zahl oder Verschachtelung, die sich nicht unverändert halten lässt | `problem` | Datei und Zeile (`source`), kein Objekt. Das gilt auch für beiseitegelegte Verknüpfungen: Das freigegebene Design verweist bei diesem Befund auf die Datei, nicht auf Objekte (`docs/design.md`, 15.4) | Laden; Regel von `kernel` |
+| Unbekannte Datendatei: unter `data/` liegt eine Datei, zu der das wirksame Schema keinen Typ kennt (ergänzt am 21.12.2026 nach AP2) | `problem` | die Datei (`source` ohne Zeile), kein Objekt | Laden; Regel von `kernel` |
+| Wurzelelement beschädigt und ersetzt | `problem` | das Wurzelelement | Laden; Regel von `kernel` |
+| Fehlerhaftes Feld (falscher Datentyp, unbekannter Wert einer Auswahl) | `problem` | das Objekt. Liegt das Feld an einer geltenden Verknüpfung: ihre beiden Enden, und die Kennung der Verknüpfung in den Angaben des Textes (`link`). Ebenso beim unbekannten Feld | Regel von `kernel` |
+| Doppeltes Kürzel | `warning` | die Objekte mit diesem Kürzel | Regel von `kernel` |
+| Interface mit weniger als zwei Enden | `warning` | die Schnittstelle | Regel von `architecture` |
+| Element nicht eingeordnet | `warning` | das Element | Regel von `architecture` |
+| Unbekanntes Feld | `info` | das Objekt | Regel von `kernel` |
+
+  Aussehen und Wortlaut stehen in `docs/design.md`, Abschnitt 15.4. Für Fälle, die dort keinen eigenen Satz haben (doppeltes Kürzel, unerlaubte Beziehung, dieselbe `id` in zwei Dateien, Kreis), bildet der Bau den Satz nach dem Muster der Nachbarzeilen und den Schreibregeln in Abschnitt 17.1.
 - Die Ausbreitung von Prüfmarkierungen (v0.2) ist keine Regel eines einzelnen Moduls. Sie ist am Beziehungstyp beschrieben (welche Enden überwacht werden) und wird vom Kern für alle Module gleich ausgewertet.
 
 ## 3. Oberflächen-Seite
@@ -104,10 +118,13 @@ interface ModuleUi {
   navigation?: NavEntry[];            // Eintrag in einem Navigationsbereich
   pages?: PageDef[];                  // Inhalt eines Reiters der Arbeitsfläche
   inspector?: InspectorSection[];     // Abschnitt im Inspector für bestimmte Typen
+  links?: LinkLook[];                 // je Beziehung: Platz, Angabe am Zeilenende, Befehl zum Umhängen (seit AP8)
+  states?: StateLook[];               // welche Regel welchen Zustand unter dem Titel zeigt (seit AP8)
+  suggestions?: Suggestions[];        // Wörter für ein freies Textfeld (seit AP8)
   tables?: TableDef[];                // Vorgabe-Spalten je Typ
   graphLayers?: GraphLayerDef[];      // einblendbare Ebene im Systemgraph
-  dashboard?: WidgetDef[];            // Baustein für das Dashboard (ab v0.3)
-  actions?: ActionDef[];              // Befehlspalette und Kontextmenü
+  actions?: ActionDef[];              // späteren Stufen vorbehalten, in v0.1a ungenutzt (siehe unten)
+  // dashboard?: WidgetDef[];         // Baustein für das Dashboard, kommt mit v0.3; steht noch nicht im Code
 }
 
 interface Contribution {
@@ -118,9 +135,15 @@ interface Contribution {
 }
 ```
 
-Alle Beiträge der Oberfläche erweitern `Contribution`.
+Alle Beiträge der Oberfläche erweitern `Contribution`. Die Skizze ist am 23.12.2026 an den Code angeglichen (`packages/extension-api/src/ui/index.ts`, dort maßgeblich).
 
 Regeln:
+
+**Ergänzt mit AP8 (22.12.2026):** `ModuleUi` hat drei weitere freiwillige Einträge. `links`: je Beziehung und Richtung der Platz der Gruppe im Inspector, an welchen Typen sie auch leer dasteht, welches Feld der Verknüpfung am Zeilenende steht, und für eine Beziehung, die ein Objekt nur einmal haben kann, der Befehl zum Umhängen. `states`: welche Regel welchen Zustand unter dem Titel zeigt (etwa „Not placed“). `suggestions`: Wörter für ein freies Textfeld je Typ oder Beziehung (etwa „Label“ und „Role“). `types` an `InspectorSection` ist freiwillig; ohne Angabe gilt der Abschnitt für jeden Typ. Das Paket `ui` kennt Namen von Beziehungen, Regeln und Feldern nur aus diesen Beiträgen; die Wörter stehen in `texts`. Maßgeblich ist der Code in `packages/extension-api/src/ui/index.ts`.
+
+**Ergänzt mit AP11 (22.12.2026):** Einträge einer Ansicht im Kontextmenü eines Objekts meldet die Ansicht selbst an, mit `useObjectMenu` aus `@platform/ui` (im Graph „Collapse“ und „Expand“, in der Tabelle der Anforderungen „Derive requirement“). Sie gelten nur im Menü dieser Ansicht, solange sie zu sehen ist, stehen zwischen den gemeinsamen Einträgen und „Delete“ und weder in der Befehlspalette noch im Menü der Anwendung. Ein Modul ändert das Modell auch hier nur über Befehle. Der Eintrag `actions` an `ModuleUi` (in der Skizze oben: „späteren Stufen vorbehalten“) ist in v0.1a von niemandem benutzt und bleibt späteren Stufen vorbehalten: Die Liste der Aktionen der Schale ist in `ui` geschlossen, und eine Ansicht muss nach ihrem Befehl noch etwas tun können (auswählen, umbenennen), was `ActionContext.execute` nicht kann.
+
+**Ebenfalls mit AP11 (22.12.2026):** `PageDef` hat den freiwilligen Eintrag `creates?: { action?: string }`. Eine Seite mit der Tabelle eines Typs sagt damit, dass sich Objekte dieses Typs von überall anlegen lassen: „New ‹Typ›“ steht dann in der Befehlspalette unter „Create“, in der Reihenfolge der Seiten, und öffnet diese Seite mit der Schreibmarke in einer neuen Zeile; `action` nennt den Eintrag im Menü der Anwendung, der dasselbe tut, wo es einen gibt. Das Paket `ui` führt keine eigene Liste der Typen, die sich anlegen lassen. Maßgeblich ist der Code in `packages/extension-api/src/ui/index.ts`.
 
 1. Eine Oberflächen-Seite ändert das Modell ausschließlich, indem sie Befehle an den Dienst schickt.
 2. Sie liest aus der Kopie des Modells und nutzt dafür die Lesefunktionen des Kerns (`core/model`) und den Einstieg `model` des eigenen Moduls. Den Einstieg `engine` lädt sie nie.
@@ -132,7 +155,7 @@ Regeln:
 
 | Modul | Art | Kern-Seite | Oberflächen-Seite |
 | --- | --- | --- | --- |
-| `kernel` | Kern | Projekt, `note`, `view`, `variant`; Beziehungen `depends-on`, `relates-to`, `concerns`; allgemeine Befehle und `note.create`; Regeln für beschädigte Zeilen und unbekannte Felder | Inspector mit den Abschnitten „Eigenschaften“, „Verknüpfungen“, „Notizen“; Notizen-Tabelle; Suche; Befehlspalette. Der Rahmen des Fensters und die Projektliste gehören zum Paket `ui` |
+| `kernel` | Kern | Projekt, `note`, `view`, `variant`; Beziehungen `depends-on`, `relates-to`, `concerns`; allgemeine Befehle und `note.create`; Regeln für beschädigte Zeilen und unbekannte Felder | Abschnitt „Notizen“ im Inspector; Notizen-Tabelle. Suche und Befehlspalette gehören zum Paket `ui` (`packages/ui/src/palette`): Sie sind allgemein, fragen den Dienst (`session.search`) und lesen von den Modulen nur, was diese beitragen (berichtigt am 23.12.2026 nach AP12; vorher standen sie bei `kernel`). Der Rahmen des Fensters, die Projektliste und der Inspector selbst mit den Abschnitten „Eigenschaften“ und „Verknüpfungen“ gehören zum Paket `ui`: Sie sind allgemein und lesen alles aus dem Schema (berichtigt am 22.12.2026 nach AP8; vorher stand der ganze Inspector bei `kernel`). Was nur ein Modul weiß (Zustände wie „nicht eingeordnet“, die Reihenfolge seiner Beziehungen, die Angaben am Ende einer Schnittstelle, Vorschläge für ein Feld, seine Befehle), gibt das Modul über seine Oberflächen-Seite hinein; `ui` nennt kein Modul beim Namen (`04-code-aufbau.md`, Abschnitt 3) |
 | `architecture` | Kernmodul, immer sichtbar | `element`, `function`, `interface`; `contains`, `realizes`, `connects`, `runs-on`; Kenngrößen `mass`, `power`, `cost`; Befehle `element.*`, `interface.connect`; Regeln „nicht eingeordnet“, „Interface-Enden“ | Systemgraph, Strukturbaum, Tabellen für Elemente, Funktionen, Schnittstellen |
 | `requirements` | Kernmodul, ausblendbar | `requirement`; `satisfies`, `derives-from`; Befehl `requirement.derive` | Anforderungs-Tabelle, Ebene „Anforderungen“ im Systemgraph, Abschnitt „Anforderungen“ im Inspector eines Elements |
 

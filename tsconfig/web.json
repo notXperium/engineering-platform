@@ -1,0 +1,13 @@
+// Code that runs in the window.
+{
+  "extends": "./base.json",
+  "compilerOptions": { "lib": ["ES2024", "DOM", "DOM.Iterable"], "types": [] },
+  "include": [
+    "../packages/ui/src",
+    "../packages/extension-api/src/ui",
+    "../packages/modules/*/src/ui",
+    "../packages/integrations/*/src/ui",
+    "../apps/desktop/src/renderer"
+  ],
+  "exclude": ["../**/*.test.ts", "../**/*.test.tsx"]
+}

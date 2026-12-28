@@ -4,6 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "description": "Stufe 0: Referenzschema (Formatversion 1) und Pruefung des Beispielprojekts. Kein Produktcode.",
+  "exports": {
+    "./schema": "./src/schema.ts"
+  },
   "scripts": {
     "build": "node src/build.ts",
     "check": "node src/check.ts ../../docs/handmodell/projekt",

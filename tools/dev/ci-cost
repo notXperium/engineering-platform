@@ -1,0 +1,4 @@
+#!/bin/bash
+# What the runs at GitHub have used this month, in US dollars. Only reads.
+# Usage: tools/dev/ci-cost [YYYY-MM]
+exec node "$(dirname "$0")/ci-cost.ts" "$@"

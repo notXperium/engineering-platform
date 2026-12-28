@@ -1,0 +1,292 @@
+# Verlauf v0.1a
+
+Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
+
+- 21.12. 20:38 Sitzung begonnen. Konzept-Dokument (Revision 469) und Repository gelesen, Voraussetzungen erfüllt
+- 21.12. 20:44 Stufe begonnen, Zweig `stufe-v0.1a` vom Hauptzweig (`6f4b44a`) angelegt
+- 21.12. 20:48 Stand, Messwerte und Verlauf angelegt (`ec0929d`). Etiketten `voll` und `regeln` bei GitHub angelegt
+- 21.12. 20:48 Proben K1 und K2 gestartet (Mess-Agent). Probe K3: Diese Zeilen kommen als Pull Request `ap/v0.1a/00-start`
+- 21.12. 20:49 Probe K1 und K2 bestanden: Mess-Agent lief (Sonnet 5.6), eigenes Arbeitsverzeichnis auf dem Stand des Stufen-Zweigs
+- 21.12. 20:49 Probe K3 bestanden: Pull Request Nr. 1 zusammengeführt (`4de72e7`)
+- 21.12. 20:52 Probe K7: Ein Manager-Agent kann keine Agenten starten. AP10 läuft auf dem Ausweichweg (L-4)
+- 21.12. 20:54 Auftrag für AP1 geschrieben. Plan dem Nutzer gezeigt; warte auf sein Ja
+- 21.12. 20:56 Nutzer hat dem Plan zugestimmt („Plan freigeben“)
+- 21.12. 20:59 AP1 gestartet (Bau `a47ecdced74bc0803`, Basis `72231bb`)
+- 21.12. 20:59 Skizzen 1 bis 3 gestartet (Skizzen-Agent `af4eeac3ce2a7abbf`)
+- 21.12. 21:01 Architektur an das Design angeglichen (D-1 bis D-3, L-6); Testhilfen der Oberfläche in `07-pakete.md` (L-7)
+- 21.12. 21:03 Pull Request Nr. 2 für AP1 angelegt, Etikett `regeln` gesetzt, Benachrichtigung eingeschaltet
+- 21.12. 21:05 Skizzen 1 bis 3 fertig gemeldet (`98a0ab7`), von der Leitung angesehen und in `stufe-v0.1a` zusammengeführt (`87e7572`)
+- 21.12. 21:05 Skizze 3 zur Änderung zurück an den Skizzen-Agenten (Element „Enclosure“). Skizze 1 von 6 dem Nutzer gezeigt
+- 21.12. 21:06 Skizze 3 geändert (`a840e51`) und zusammengeführt
+- 21.12. 21:17 Nutzer fragt, ob die Design-Sitzung die Designs nicht schon bearbeitet hat. Rückfrage: Skizzen wie geplant, nur Neues, oder keine
+- 21.12. 21:20 Nutzer entscheidet „b“: Skizzen nur noch für Neues (Entscheidung Nr. 87, im Konzept-Dokument eingetragen). `CLAUDE.md`, Arbeitsweise und Plan nachgezogen. Festgelegt: L-9, L-10
+- 21.12. 21:24 AP1: erster Linux-Lauf grün (`ba39310`), Ereignis kam in die Sitzung (K4 ja). Etikett `voll` gesetzt
+- 21.12. 21:26 AP1: erster voller Lauf grün auf Linux, Mac und Windows (`2976449`), Zwischenstand
+- 21.12. 21:30 Gespräch zum ersten Mal zusammengefasst; `docs/STATUS.md` wurde danach eingeblendet (K5 ja) und ganz gelesen
+- 21.12. 21:35 AP1: voller Lauf grün auf `ed1d259`
+- 21.12. 21:40 AP1 fertig gemeldet (`9a862ab`; Bau-Agent 366.126 Tokens, 41,5 Minuten)
+- 21.12. 21:42 AP1: Eingangskontrolle bestanden (247 Tests, Anwendung gestartet, Bild angesehen). Prüf-Agent gestartet
+- 21.12. 21:42 AP1 in den Zweig `testversion` hochgeladen; 21:45 Testversion 1 gebaut (Mac und Windows, Entwurf `testversion-1`)
+- 21.12. 21:43 bis 21:50 Probe-Pull-Request Nr. 3 für die Abnahmepunkte 6 und 8: beide erfüllt; geschlossen, nicht zusammengeführt
+- 21.12. 21:54 Erste Testversion dem Nutzer angeboten (Öffnen am Mac und am PC)
+- 21.12. 22:02 AP1: Prüfbericht da, „nicht bestanden“ (5 „muss“, 14 „sollte“, kein Verstoß gegen die Architektur; Prüf-Agent 234.722 Tokens, 19,8 Minuten)
+- 21.12. 22:06 AP1: Stichprobe der Leitung gemacht, Korrektur-Auftrag Runde 1 geschrieben, Bau-Agent fortgesetzt
+- 21.12. 22:23 AP1: Runde 1 fertig gemeldet (`40c0b90`; Angabe der Sitzung zum Bau-Agenten: 472.557 Tokens, 16,8 Minuten in dieser Runde)
+- 21.12. 22:25 AP1: Eingangskontrolle der Runde 1 bestanden (309 Tests). Prüf-Agent fortgesetzt, Testversion neu gebaut
+- 21.12. 22:34 Testversion 3 gebaut (`40c0b90`): Name `Platform.app` stimmt, abgebrochener Bau räumt seinen Entwurf weg; voller Lauf auf `40c0b90` grün
+- 21.12. 22:38 AP1: Nachprüfung der Runde 1 da, „nicht bestanden“: 1 neuer Befund „muss“ (A), 6 „sollte“; alle alten Befunde zu bis auf Befund 3 (Prüf-Agent bisher 333.372 Tokens, diese Runde 12,7 Minuten)
+- 21.12. 22:40 AP1: Korrektur-Auftrag Runde 2 (A mit G, B, F), Bau-Agent fortgesetzt
+- 21.12. 22:52 AP1: Runde 2 fertig gemeldet (`05a38b1`; Bau-Agent bisher 498.738 Tokens, diese Runde 13,2 Minuten)
+- 21.12. 22:55 AP1: Eingangskontrolle der Runde 2 bestanden; Prüf-Agent prüft A, B, G nach
+- 21.12. 23:00 AP1: Nachprüfung der Runde 2 bestanden; voller Lauf auf `05a38b1` grün
+- 21.12. 23:01 AP1 zusammengeführt (`1d348d3`); `pnpm check` und `pnpm test` auf dem Stufen-Zweig sauber; GitHub im Dezember: 28 Läufe, 1,93 US-Dollar zu Privatpreisen, berechnet 0
+- 21.12. 23:04 AP2 gestartet (Bau-Agent, Basis `941c044`). AP1 dem Nutzer fertig gemeldet, mit L-1, L-2, L-11 bis L-13
+- 21.12. 23:09 Pull Request Nr. 4 für AP2 angelegt, Benachrichtigung eingeschaltet
+- 21.12. 23:39 AP2 fertig gemeldet (`a7f463c`; Bau-Agent 370.896 Tokens, 35,7 Minuten)
+- 21.12. 23:41 AP2: Eingangskontrolle bestanden (531 Tests). Prüf-Agent gestartet
+- 21.12. 23:45 AP2: voller Lauf auf `a7f463c` grün auf Linux, Mac und Windows (Etikett `voll` gesetzt um 23:43)
+- 21.12. 23:56 AP2: Prüfbericht da, „bestanden mit Auflagen“ (3 „muss“, 6 „sollte“; Prüf-Agent 283.940 Tokens, 14,4 Minuten)
+- 21.12. 23:59 AP2: Stichprobe der Leitung, Architektur nachgetragen (L-14), Korrektur-Auftrag Runde 1, Bau-Agent fortgesetzt
+- 22.12. 00:05 AP2: Rückfrage des Bau-Agenten beantwortet; Satz in `03-module.md` berichtigt (`ecf3198`)
+- 22.12. 00:11 AP2: Runde 1 fertig gemeldet (`95643f0`; Bau-Agent bisher 461.614 Tokens, diese Runde 12,5 Minuten)
+- 22.12. 00:13 AP2: Eingangskontrolle der Runde 1 bestanden (579 Tests). Prüf-Agent prüft nach; Bau-Agent berichtigt einen Zufallstest
+- 22.12. 00:20 AP2: Nachprüfung der Runde 1 bestanden (Prüf-Agent bisher 372.407 Tokens, diese Runde 6,6 Minuten)
+- 22.12. 00:22 AP2: voller Lauf auf `c35ece3` grün
+- 22.12. 00:23 AP2 zusammengeführt (`eeb16eb`); `pnpm check` und `pnpm test` auf dem Stufen-Zweig sauber; GitHub im Dezember: 46 Läufe, 2,75 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 00:26 AP3 und AP5 gestartet (zwei Bau-Agenten, `xhigh`, Basis `bb56c22`). AP2 dem Nutzer fertig gemeldet, mit Hochrechnung und L-14
+- 22.12. 00:27 Frage an den Nutzer gestellt: Zod in `protocol` (A ja, B nein; Empfehlung A)
+- 22.12. 00:31 AP5: Rückfrage zum Port `ProjectStore`; 00:34 beantwortet (ja, mit vier Anmerkungen; L-15), `06-speicher.md` ergänzt
+- 22.12. 00:34 Pull Requests Nr. 5 (AP3) und Nr. 6 (AP5, Etikett `voll`) angelegt, Benachrichtigungen eingeschaltet
+- 22.12. 00:47 AP5: Rückfrage zum Wächter-Test beantwortet (L-16), Etikett `regeln` am Pull Request Nr. 6 gesetzt
+- 22.12. 01:06 Frage zu Zod in `protocol` zurückgezogen: `core/model` gibt den Baustein heraus (L-17), Auftrag dazu an den Bau-Agenten von AP3; `04-code-aufbau.md` angepasst
+- 22.12. 01:14 AP5: Windows-Lauf rot (Test der Sperre), Zwischenstand des Bau-Agenten
+- 22.12. 01:18 AP3 fertig gemeldet (`b8d8d9b`; Bau-Agent 604.918 Tokens, 52,7 Minuten)
+- 22.12. 01:21 AP3: Eingangskontrolle bestanden (883 Tests; `pnpm check` 23,1 s und `pnpm test` 55,0 s, mit einem Bau-Agenten daneben). Etikett `voll`, Prüf-Agent gestartet
+- 22.12. 01:36 AP5 fertig gemeldet (`13a6f91`; Bau-Agent 526.766 Tokens, 70,8 Minuten)
+- 22.12. 01:39 AP5: Eingangskontrolle bestanden (832 Tests; `pnpm test` 60,4 s mit einem Prüf-Agenten daneben). Prüf-Agent gestartet
+- 22.12. 01:39 AP5: voller Lauf auf `13a6f91` auf Windows rot (zwei Tests; Zeitgrenze von 5 s). 01:41 zurück an den Bau-Agenten: Runde 1
+- 22.12. 01:42 AP3: Prüfbericht da, „bestanden mit Auflagen“ (1 „muss“: Mac-Lauf abgebrochen; 6 „sollte“; Prüf-Agent 274.003 Tokens, 20,8 Minuten)
+- 22.12. 01:45 AP3: `02-befehle.md` nachgetragen (L-18), Korrektur-Auftrag Runde 1, Bau-Agent fortgesetzt
+- 22.12. 02:02 AP5: Prüfbericht da, „nicht bestanden“ (4 „muss“, 5 „sollte“; Prüf-Agent 249.624 Tokens, 21,7 Minuten)
+- 22.12. 02:02 AP5: Stichprobe der Leitung an vier Stellen, Korrektur-Auftrag Runde 1 um die neun Befunde ergänzt, an den Bau-Agenten
+- 22.12. 02:12 AP3: Runde 1 fertig gemeldet (`941ab82`; Bau-Agent bisher 702.794 Tokens, diese Runde 27,3 Minuten); voller Lauf grün
+- 22.12. 02:15 AP3: Eingangskontrolle der Runde 1 bestanden (913 Tests). Prüf-Agent prüft nach
+- 22.12. 02:29 AP3: Nachprüfung der Runde 1 bestanden (Prüf-Agent bisher 361.878 Tokens, diese Runde 14,0 Minuten)
+- 22.12. 02:30 AP3 zusammengeführt (`766c753`); `pnpm check` und `pnpm test` auf dem Stufen-Zweig sauber (913 Tests); GitHub im Dezember: 84 Läufe, 7,91 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 02:34 AP4 und AP6a gestartet (zwei Bau-Agenten, `high`, Basis `8d24360`); AP5 ist weiter in Korrektur: drei Bau-Agenten zugleich. AP3 dem Nutzer fertig gemeldet, mit L-18
+- 22.12. 02:37 AP4: Rückfrage zu einer zweiten Importregel beantwortet (ja, L-19); `04-code-aufbau.md` ergänzt
+- 22.12. 02:40 Pull Requests Nr. 7 (AP4, `regeln`) und Nr. 8 (AP6a) angelegt; Benachrichtigungen über Läufe ausgeschaltet (zu viele Zwischenmeldungen), Abfrage bei Eingangskontrolle und Zusammenführen
+- 22.12. 02:59 AP6a fertig gemeldet (`9418383`; Bau-Agent 353.962 Tokens, 24,6 Minuten)
+- 22.12. 03:01 AP6a: Eingangskontrolle bestanden (2.313 Tests; `pnpm test` 68,9 s mit zwei Bau-Agenten daneben). Etikett `voll`, Prüf-Agent gestartet
+- 22.12. 03:01 AP4 fertig gemeldet (`82cf1f0`; Bau-Agent 400.800 Tokens, 27,2 Minuten)
+- 22.12. 03:05 AP4: Eingangskontrolle bestanden (1.210 Tests; `pnpm test` 128,6 s unter Last). Etikett `voll`, Prüf-Agent gestartet. Besetzung: höchstens drei Bau-Agenten zugleich (Zeichen 2, Testlauf mehr als doppelt so lang)
+- 22.12. 03:14 AP6a: Prüfbericht da, „bestanden mit Auflagen“ (1 „muss“ in einer geschützten Datei, 7 „sollte“; Prüf-Agent 247.199 Tokens, 13,9 Minuten); voller Lauf auf `9418383` grün
+- 22.12. 03:16 Rechner der Sitzung neu gestartet; Dateien erhalten, zwei Agenten von selbst fortgesetzt
+- 22.12. 03:18 AP6a: Protokoll in `02-befehle.md` ergänzt (L-20), Korrektur-Auftrag Runde 1, Etikett `regeln`, Bau-Agent fortgesetzt
+- 22.12. 03:21 AP4: Prüfbericht da, „bestanden mit Auflagen“ (1 „muss“: fehlender Test, 4 „sollte“; Prüf-Agent 298.045 Tokens, 16,5 Minuten); voller Lauf auf `82cf1f0` grün
+- 22.12. 03:24 AP4: Korrektur-Auftrag Runde 1 (mit Texten zu Speicher und Protokoll, Vorgabenamen, Phasen; L-21), Bau-Agent fortgesetzt
+- 22.12. 03:32 AP7 in zwei Aufträge geschnitten (L-22); Entwurf `ap07a-auftrag.md`; Architektur: Kanal für die Schale, `window.json`; `eslint-plugin-react-hooks` in `07-pakete.md`
+- 22.12. 03:32 AP5: Runde 1 fertig gemeldet (`efb1b80`; Bau-Agent insgesamt 761.643 Tokens); Eingangskontrolle gestartet
+- 22.12. 03:36 AP5: Eingangskontrolle Runde 1 bestanden (1.245 Tests; `pnpm test` 132,1 s mit zwei Bau-Agenten daneben); zwei volle Läufe grün; Prüf-Agent für die Nachprüfung fortgesetzt
+- 22.12. 03:47 AP4: Runde 1 fertig gemeldet (`e4606ac`; Bau-Agent insgesamt 471.091 Tokens)
+- 22.12. 03:50 AP6a: Runde 1 fertig gemeldet (`cc3c600`; Bau-Agent insgesamt 447.789 Tokens)
+- 22.12. 03:52 AP4: Eingangskontrolle Runde 1 bestanden (1.255 Tests; `pnpm test` 82,9 s); eigene Gegenprobe zu Befund 1 schlägt an; Prüf-Agent für die Nachprüfung fortgesetzt. AP6a: Eingangskontrolle gestartet
+- 22.12. 03:57 AP6a: Eingangskontrolle Runde 1 bestanden (2.556 Tests; `pnpm test` 174,2 s neben drei Prüf-Agenten); eigene Gegenprobe zur neuen Importregel schlägt an; Prüf-Agent für die Nachprüfung fortgesetzt
+- 22.12. 03:59 AP4: Nachprüfung bestanden (zwei neue „sollte“ gehen an AP6b und AP7a)
+- 22.12. 03:59 AP4 zusammengeführt (`89c6a12`)
+- 22.12. 04:00 AP5: Nachprüfung „bestanden mit Auflagen“ (4 neue „sollte“); Runde 2 für N1 bis N3, zusammen mit dem Holen des Stufen-Zweigs
+- 22.12. 04:01 AP6a: Nachprüfung bestanden (3 neue „sollte“, klein); Runde 2 zusammen mit dem Holen des Stufen-Zweigs
+- 22.12. 04:03 Stufen-Zweig mit AP4 geprüft (1.255 Tests, sauber); Messwerte und `ap04-leitung.md`; Verbrauch bei GitHub: 124 Läufe, 11,29 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 04:24 AP6a: Runde 2 fertig gemeldet (`3b34b26`; Bau-Agent insgesamt 491.250 Tokens); Mac-Auftrag des Laufs bekam keinen Rechner, von der Leitung um 04:24 neu gestartet
+- 22.12. 04:25 AP5: Runde 2 fertig gemeldet (`a4dbd3a`; Bau-Agent insgesamt 818.551 Tokens); voller Lauf grün
+- 22.12. 04:25 Beide Prüf-Agenten für die kurze Nachprüfung fortgesetzt; Reihenfolge festgelegt: erst AP6a, dann AP5
+- 22.12. 04:27 AP6a: Eingangskontrolle Runde 2 bestanden (2.915 Tests); Mac-Lauf im zweiten Versuch grün
+- 22.12. 04:29 AP6a und AP5: kurze Nachprüfung der Runde 2 bestanden (Prüf-Agenten insgesamt 361.300 und 404.819 Tokens)
+- 22.12. 04:29 AP6a zusammengeführt (`340709c`)
+- 22.12. 04:30 AP5: Eingangskontrolle Runde 2 bestanden (1.594 Tests; 150,1 s unter Last); Bau-Agent holt den Stufen-Zweig mit AP6a
+- 22.12. 04:31 AP7a: Auftrag fertig, Bau-Agent startet
+- 22.12. 04:32 AP7a: Bau-Agent gestartet (`a244b85ed74da8496`)
+- 22.12. 04:34 AP7a: Rückfrage zum Rollbalken (Radix setzt einen `<style>`-Block); entschieden: eigener Baustein (L-23)
+- 22.12. 04:36 Stufen-Zweig mit AP6a geprüft (2.915 Tests, sauber); Messwerte und `ap06a-leitung.md`; Verbrauch bei GitHub: 130 Läufe, 13,16 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 04:38 AP7a: zwei Rückfragen entschieden: Aufruf `session.save` für „Try again“ (L-24, baut AP6b); Kürzel mit Buchstaben nach der Aufschrift der Taste (L-25)
+- 22.12. 04:41 Entwurf `ap06b-auftrag.md`; Architektur: Regel für beiseitegelegte Zeilen (L-26), Diagnosedatei ohne Pfad und `fflate` (L-27)
+- 22.12. 04:43 AP5: Stufen-Zweig mit AP6a geholt, voller Lauf grün (`263139b`; Bau-Agent insgesamt 844.072 Tokens)
+- 22.12. 04:47 AP5: Eingangskontrolle bestanden (3.266 Tests; 185,6 s unter Last); der Commit nach der Nachprüfung eigens geprüft, bestanden; Architektur zum Speicher nachgetragen
+- 22.12. 04:47 AP5 zusammengeführt (`b3abc11`)
+- 22.12. 04:48 AP6b: Auftrag fertig, Bau-Agent startet
+- 22.12. 04:49 AP6b: Bau-Agent gestartet (`ab173f6a712c8a2f9`)
+- 22.12. 04:52 Stufen-Zweig mit AP5 geprüft (3.266 Tests, sauber); Messwerte und `ap05-leitung.md`; Verbrauch bei GitHub: 136 Läufe, 13,59 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 04:54 AP6b: zwei Rückfragen entschieden (L-28: `fflate` als Zugang aus `apps/desktop`; L-29: Schließen bei gescheitertem Schreiben); Pull Request Nr. 10 mit `voll`
+- 22.12. 05:09 AP6b: darf den Aufbau des Lizenz-Tests berichtigen (L-30); Etikett `regeln`
+- 22.12. 05:49 AP7a fertig gemeldet (`21254ec`; Bau-Agent 800.086 Tokens, 78,7 Minuten)
+- 22.12. 05:51 AP7a: Etikett `voll`, Eingangskontrolle gestartet, Prüf-Agent gestartet (`aae54a66aebeda628`)
+- 22.12. 05:57 AP7a: Eingangskontrolle bestanden (3.689 Tests, 47 an der gebauten Anwendung; `pnpm test` 258,6 s unter Last); Bilder mit Skizze 1 verglichen: gleiche Anordnung
+- 22.12. 06:01 Entwürfe `ap09-auftrag.md` und `ap10-auftrag.md`; Reihenfolge nach AP7a und Ausweichweg für AP10 festgelegt (L-31)
+- 22.12. 06:05 AP6b fertig gemeldet (`663e794`; Bau-Agent 618.462 Tokens, 75,8 Minuten); voller Lauf grün
+- 22.12. 06:06 AP6b: Eingangskontrolle gestartet, Prüf-Agent gestartet (`aca99d312906c5d17`)
+- 22.12. 06:07 AP7a: voller Lauf auf dem Mac rot (Kontextmenü per `Shift+F10` öffnet am Mac nicht); Runde 1, Bau-Agent fortgesetzt
+- 22.12. 06:11 AP6b: Eingangskontrolle bestanden (3.628 Tests, 13 an der gebauten Anwendung; `pnpm test` 272,1 s unter Last)
+- 22.12. 06:17 AP7a: Prüfbericht da, „nicht bestanden“ (5 „muss“, 6 „sollte“); Korrektur-Auftrag Runde 1 an den Bau-Agenten
+- 22.12. 06:39 AP6b: Prüfbericht da, „bestanden mit Auflagen“ (2 „muss“, 11 „sollte“; Prüf-Agent 361.125 Tokens, 31,3 Minuten); Korrektur-Auftrag Runde 1; B16 für v0.1a hingenommen (L-32)
+- 22.12. 06:42 Nutzer: „Dialog so bauen“ (Rückfrage „Close without saving?“); Entscheidung Nr. 88 im Konzept-Dokument (Revision 472) und in `docs/design.md`
+- 22.12. 06:55 AP7a: Runde 1 fertig gemeldet (`d43a7b3`); voller Lauf grün; Eingangskontrolle gestartet, Prüf-Agent für die Nachprüfung fortgesetzt
+- 22.12. 07:04 AP7a: Eingangskontrolle Runde 1 bestanden (3.761 Tests, 49 an der gebauten Anwendung; `pnpm test` 389,5 s unter Last)
+- 22.12. 07:11 AP7a: Nachprüfung „bestanden mit Auflagen“ (alle elf Befunde geschlossen; N1 bis N3 neu); zusammenführen, danach Runde 2 für N1 bis N3
+- 22.12. 07:11 AP7a zusammengeführt (`10238e6`); Runde 2 für N1 bis N3 an den Bau-Agenten
+- 22.12. 07:12 AP10: Auftrag fertig, Bau-Agent startet (`xhigh`); AP9 wartet auf einen freien Bau-Agenten
+- 22.12. 07:13 AP10: Bau-Agent gestartet (`a2345f36d5bf127aa`)
+- 22.12. 07:22 Stufen-Zweig mit AP7a geprüft (3.761 Tests, 49 an der gebauten Anwendung, sauber); Messwerte, `ap07a-leitung.md`, Bilder an den Nutzer; Pull Request Nr. 11 für AP10; N4 an AP7a; Verbrauch bei GitHub: 174 Läufe, 18,61 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 07:26 AP6b: Runde 1 fertig gemeldet (`fbc6599`; Bau-Agent insgesamt 715.626 Tokens); voller Lauf grün; Eingangskontrolle und Nachprüfung gestartet
+- 22.12. 07:29 AP7a: Runde 2 hochgeladen (`512351b`); Pull Request Nr. 12 mit `regeln` und `voll`
+- 22.12. 07:29 AP9: Bau-Agent startet
+- 22.12. 07:30 AP9: Bau-Agent gestartet (`a558fc1dd38fa6c9a`)
+- 22.12. 07:35 AP9: fünf Rückfragen zum Design entschieden (L-33); `docs/design.md` und `01-datenschema.md`, 7.6, ergänzt
+- 22.12. 07:36 AP10: darf den Lizenztext von `elkjs` beilegen und das Skript für die Lizenzliste ergänzen (L-34); Etikett `regeln`
+- 22.12. 07:37 AP10: Berichtigung: der Lizenztext fehlt bei `react-compiler-runtime`, nicht bei `elkjs`; Erlaubnis entsprechend (L-34), Paket in `07-pakete.md` eingetragen
+- 22.12. 07:38 AP7a: Runde 2 fertig gemeldet (`512351b`); voller Lauf grün
+- 22.12. 07:38 AP6b: Eingangskontrolle Runde 1: 4.185 von 4.186 Tests; ein Wächter-Test lief unter Last in die Zeitgrenze (180 s). Besetzung: höchstens zwei Bau-Agenten (Zeichen 2)
+- 22.12. 07:41 AP6b: der Wächter-Test läuft allein durch (57,1 s); Eingangskontrolle Runde 1 bestanden
+- 22.12. 07:41 AP7a: Eingangskontrolle Runde 2 gestartet; kurze Nachprüfung läuft
+- 22.12. 07:48 AP7a: Eingangskontrolle Runde 2 bestanden (3.828 Tests, 50 an der gebauten Anwendung); Nachprüfung „bestanden mit Auflagen“ (R2-1, R2-3 gehen an AP9; R2-2 im Design eingetragen, L-35); Runde 2 wird zusammengeführt
+- 22.12. 07:48 AP7a: Runde 2 zusammengeführt (`49c5886`); AP9 und AP10 holen den Stufen-Zweig
+- 22.12. 07:51 AP6b: Nachprüfung bestanden (N1, N2 neu, klein); Runde 2 (Stufen-Zweig holen, N1, N2) wartet auf einen freien Bau-Agenten
+- 22.12. 07:54 Entwürfe `ap08-auftrag.md` und `ap07b-auftrag.md`; Pakete für den Editor in `07-pakete.md`; Stufen-Zweig mit AP7a Runde 2 geprüft, sauber
+- 22.12. 08:19 AP10: Zwischenstand (`4817eae`, 3.912 Tests); darf eine Zeile in einem vorhandenen Test am Schaufenster ändern (Suche nicht mehr eindeutig)
+- 22.12. 08:21 AP9: Messtest steht (Linux laut Bau-Agent: Median 16,7 ms); Pull Request Nr. 13 mit `voll`
+- 22.12. 08:48 AP10: Messtest steht (Linux laut Bau-Agent: Median 16,7 ms bei 500 Kästen); Etikett `voll`
+- 22.12. 09:30 AP9 fertig gemeldet (`1ff205b`; Bau-Agent 767.293 Tokens, 119,3 Minuten); Mac-Auftrag ohne Rechner, von der Leitung neu gestartet; Eingangskontrolle gestartet
+- 22.12. 09:30 AP6b: Runde 2 gestartet (Stufen-Zweig holen, N1, N2)
+- 22.12. 09:38 Gespräch zum dritten Mal zusammengefasst; Wechsel der Sitzung am nächsten ruhigen Punkt vorschlagen
+- 22.12. 09:42 AP9: Eingangskontrolle bestanden (4.036 Tests, 69 an der Anwendung); Prüf-Agent gestartet
+- 22.12. 09:46 Entwurf `ap11-auftrag.md`; L-36 („Copy key“ über eine Nachricht der Schale); eigene Gegenprobe zu AP9 (Kreis im Baum) scheitert wie erwartet
+- 22.12. 10:02 AP6b: Runde 2 fertig gemeldet (`676973e`; Lauf 51026063989 auf allen drei Systemen grün, abgefragt); Eingangskontrolle gestartet
+- 22.12. 10:06 AP9: Prüfbericht „nicht bestanden“ (2 muss, 11 sollte; Prüf-Agent 373.359 Tokens, 23,0 Minuten); Runde 1 beauftragt (10:09); L-37, L-38
+- 22.12. 10:10 AP6b: Eingangskontrolle Runde 2 bestanden (4.264 Tests, 53 an der Anwendung; kein Zeichen 2); eigene Gegenprobe zu N2 scheitert wie erwartet; kurze Nachprüfung angefordert
+- 22.12. 10:13 AP6b: Nachprüfung der Runde 2 bestanden (Prüf-Agent insgesamt 495.126 Tokens)
+- 22.12. 10:14 AP6b zusammengeführt (`818046a`); 8 von 14 Paketen fertig; Verbrauch 214 Läufe, 28,92 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 10:23 Stufen-Zweig mit AP6b geprüft (`818046a`: 4.264 Tests, 53 an der Anwendung, sauber); Messwerte eingetragen
+- 22.12. 10:53 AP10 fertig gemeldet (`af0dc69`; Lauf 51036664606 auf allen drei Systemen grün, abgefragt; Bau-Agent 220,8 Minuten); Eingangskontrolle gestartet
+- 22.12. 10:57 Frage an den Nutzer: Herkunftshinweis von React Flow im Graph (sichtbar, Abo oder ausgeblendet); Wortlaut des Herstellers in `07-pakete.md`
+- 22.12. 11:03 AP10: Eingangskontrolle bestanden (4.389 Tests, 123 an der Anwendung); Bilder mit dem Muster verglichen; Prüf-Agent gestartet
+- 22.12. 11:03 AP10: Prüf-Agent gestartet
+- 22.12. 11:04 AP9: Runde 1 fertig gemeldet (`200321c`; Bau-Agent insgesamt 872.177 Tokens); Mac-Auftrag ohne Rechner, von der Leitung neu gestartet; Eingangskontrolle gestartet
+- 22.12. 11:13 AP9: Eingangskontrolle Runde 1 bestanden (4.515 Tests, 76 an der Anwendung); Nachprüfung angefordert
+- 22.12. 11:22 AP9: Nachprüfung „bestanden mit Auflagen“ (kein „muss“; Prüf-Agent insgesamt 465.089 Tokens)
+- 22.12. 11:23 AP9 zusammengeführt (`a285819`); 9 von 14 Paketen fertig
+- 22.12. 11:24 AP8 und AP7b starten (zwei Bau-Agenten)
+- 22.12. 11:29 Stufen-Zweig mit AP9 geprüft (`a285819`: 4.515 Tests, 76 an der Anwendung, sauber); Verbrauch 222 Läufe, 34,60 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 11:30 AP10: Prüfbericht „nicht bestanden“ (3 muss, 10 sollte; Prüf-Agent 383.090 Tokens, 25,9 Minuten); Runde 1 beauftragt (11:32); L-39; wieder drei Bau-Agenten
+- 22.12. 11:33 Pull Requests Nr. 14 (AP8) und Nr. 15 (AP7b, mit `voll`) angelegt; Rückfrage von AP8 zu N4 entschieden
+- 22.12. 12:37 AP8 fertig gemeldet (`9459846`; Lauf 51057406101 auf allen drei Systemen grün, abgefragt; Bau-Agent 691.734 Tokens, 71,6 Minuten); Eingangskontrolle gestartet
+- 22.12. 12:48 AP8: Eingangskontrolle bestanden (4.621 Tests, 90 an der Anwendung); Prüf-Agent gestartet. Nutzer fragt nach dem Schriftzug und dem Stand: Bild geschickt
+- 22.12. 13:02 AP7b fertig gemeldet (`1a5c668`; Bau-Agent 625.902 Tokens, 97,0 Minuten); Mac-Auftrag ohne Rechner, von der Leitung neu gestartet; Eingangskontrolle gestartet
+- 22.12. 13:10 AP7b: Eingangskontrolle bestanden (4.588 Tests, 94 an der Anwendung); Bilder angesehen; Prüf-Agent gestartet
+- 22.12. 13:15 Nutzer entscheidet: Der Schriftzug „React Flow“ bleibt ausgeblendet (Entscheidung Nr. 89, Konzept-Dokument Revision 473)
+- 22.12. 13:16 AP8: Prüfbericht „nicht bestanden“ (3 muss, 9 sollte; Prüf-Agent 333.992 Tokens, 27,4 Minuten); Runde 1 beauftragt (13:18); `03-module.md` und `07-pakete.md` nachgetragen
+- 22.12. 13:31 AP10: Runde 1 fertig gemeldet (`f5507da`; Lauf 51066066115 auf allen drei Systemen grün, abgefragt); Eingangskontrolle gestartet
+- 22.12. 13:35 AP7b: Prüfbericht „bestanden mit Auflagen“ (2 muss am Code, 6 sollte; Prüf-Agent 268.069 Tokens, 25,6 Minuten); Runde 1 beauftragt (13:37); L-40; `04-code-aufbau.md` nachgetragen; Mac-Auftrag ein drittes Mal gestartet
+- 22.12. 13:43 AP10: Eingangskontrolle Runde 1 bestanden (4.660 Tests, 168 an der Anwendung, Messtests bestanden); Nachprüfung angefordert
+- 22.12. 13:53 AP10: Nachprüfung bestanden (Prüf-Agent insgesamt 456.623 Tokens)
+- 22.12. 13:54 AP10 zusammengeführt (`422f581`); 10 von 14 Paketen fertig
+- 22.12. 13:55 AP11 startet (dritter Bau-Agent neben AP7b Runde 1 und AP8 Runde 1)
+- 22.12. 14:09 Stufen-Zweig mit AP10 geprüft (`422f581`: 4.660 Tests, 168 an der Anwendung, sauber, bei Last 20); Verbrauch 258 Läufe, 46,37 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 14:42 AP7b: Runde 1 fertig gemeldet (`844dca4`; Bau-Agent insgesamt 723.085 Tokens); Mac-Auftrag ohne Rechner, von der Leitung neu gestartet; Eingangskontrolle gestartet
+- 22.12. 14:54 AP7b: Eingangskontrolle Runde 1 bestanden (4.744 Tests, 190 an der Anwendung); Nachprüfung angefordert; der Mac-Auftrag wartet auf einen Rechner
+- 22.12. 15:13 AP7b: Nachprüfung „bestanden mit einer Auflage“ (grüner Mac-Lauf; Prüf-Agent insgesamt 343.651 Tokens); der Mac-Auftrag bekam zweimal keinen Rechner; die Leitung lässt ihn neu starten und wartet (15:14)
+- 22.12. 15:30 AP7b: Mac grün im dritten Versuch (Lauf 51081703607)
+- 22.12. 15:31 AP7b zusammengeführt (`79caebd`); 11 von 14 Paketen fertig; Runde 2 für drei Punkte am Mac gestartet; AP8 und AP11 holen den Stufen-Zweig
+- 22.12. 15:50 Stufen-Zweig mit AP7b geprüft (`79caebd`: 4.744 Tests sauber; an der Anwendung 188 von 190, der Messtest des Graphen scheitert bei Last 26); Besetzung wieder höchstens zwei Bau-Agenten; der Messtest läuft allein nach, sobald der Rechner ruhig ist
+- 22.12. 16:01 Messtest des Graphen allein auf dem Stufen-Zweig `79caebd`: bestanden (Last unter 3)
+- 22.12. 16:02 AP7b Runde 2 hochgeladen; Pull Request Nr. 17 mit `voll`
+- 22.12. 16:19 L-43: Zeitgrenze der Läufe bei GitHub von 20 auf 40 Minuten (der Auftrag erreichte 20 Minuten); AP8 und AP11 ändern die eine Zeile, Etikett `regeln`
+- 22.12. 16:20 AP8: Runde 1 fertig gemeldet (`4c12341`; Lauf 51103111781 auf allen drei Systemen grün, abgefragt; Bau-Agent insgesamt 883.164 Tokens); Eingangskontrolle gestartet
+- 22.12. 16:45 AP8: Eingangskontrolle Runde 1 bei Last 16 bis 18: nur Zeitgrenzen gerissen (drei Tests, zwei Messungen); die Dateien laufen allein nach, sobald der Rechner ruhig ist; Nachprüfung angefordert
+- 22.12. 16:55 AP8: die drei Dateien, die unter Last an Zeitgrenzen scheiterten, allein auf `4c12341` bestanden (62 und 4 Tests); Eingangskontrolle damit bestanden
+- 22.12. 16:59 AP8: Nachprüfung „bestanden mit Auflagen“ (kein „muss“; Prüf-Agent insgesamt 425.753 Tokens); L-44
+- 22.12. 17:01 AP8 zusammengeführt (`3d466d0`); 12 von 14 Paketen fertig; AP11 holt den Stufen-Zweig
+- 22.12. 17:07 AP7b: Runde 2 gemeldet (`a0fc48f`; Mac ohne Rechner); holt den Stufen-Zweig mit AP8, dann der volle Lauf auf dem neuen Stand
+- 22.12. 17:11 Verbrauch bei GitHub: 302 Läufe, 70,07 US-Dollar zu Privatpreisen, berechnet 0; Messwerte für AP8 eingetragen; vierte Zusammenfassung des Gesprächs vermerkt
+- 22.12. 17:22 Stufen-Zweig mit AP8 geprüft (`3d466d0`: 4.887 Tests sauber; an der Anwendung 217 von 219, der Messtest des Graphen scheitert bei Last 11 und läuft allein nach)
+- 22.12. 17:26 Messtest des Graphen allein auf dem Stufen-Zweig `3d466d0`: bestanden; Stufen-Zweig mit AP8 ganz geprüft
+- 22.12. 18:12 AP11 fertig gemeldet (`c870206`; Lauf 51125710479 auf allen drei Systemen grün, abgefragt; Bau-Agent insgesamt 802.862 Tokens); Eingangskontrolle gestartet; Prüf-Agent gestartet (18:13)
+- 22.12. 18:21 AP7b Runde 2: unter Windows zweimal rot an einem Test von AP7a (Farbschema binnen 1 s); der Bau-Agent sucht die Ursache
+- 22.12. 18:32 AP11: Eingangskontrolle bestanden (4.958 Tests, 337 an der Anwendung); Gegenprobe zu „Copy key“ bemerkt
+- 22.12. 18:40 AP11: Prüfbericht „nicht bestanden“ (2 muss, 7 sollte; Prüf-Agent 315.273 Tokens, 24,2 Minuten); Runde 1 beauftragt; L-46, L-47; `03-module.md` nachgetragen
+- 22.12. 18:55 AP7b Runde 2 fertig gemeldet (`21c887e`): der rote Windows-Test war ein Fehler aus Runde 2 (zwei Sitzungen desselben Projekts), behoben; Mac-Auftrag ohne Rechner, wird neu gestartet; Eingangskontrolle und Nachprüfung gestartet
+- 22.12. 19:12 AP7b Runde 2: Eingangskontrolle bestanden (4.907 Tests; an der Anwendung 220 von 221, ein Test von AP8 hängt vom Zeitpunkt ab und läuft allein viermal grün: Rest für AP12)
+- 22.12. 19:20 AP7b Runde 2: Mac-Lauf rot (die Anwendung endet bei hängendem Fenster nicht); der Bau-Agent sucht die Ursache
+- 22.12. 19:21 AP7b: Nachprüfung der Runde 2 „nicht bestanden“ (M4: am Mac endet die Anwendung bei hängendem Fenster nie; ein zweiter Weg endet ohne zu schreiben); Runde 3 beauftragt, die letzte
+- 22.12. 19:41 AP11: Runde 1 fertig gemeldet (`bc0da28`; Linux und Windows grün, Mac ohne Rechner, wird neu gestartet; Bau-Agent insgesamt 897.629 Tokens); Eingangskontrolle und Nachprüfung gestartet; `03-module.md` um `PageDef.creates` ergänzt
+- 22.12. 19:52 AP11: Nachprüfung der Runde 1 „nicht bestanden, wegen eines kleinen Rests“ (der Grenztest bemerkt fünf Schreibweisen nicht); Runde 2 beauftragt
+- 22.12. 19:56 AP7b: Runde 3 fertig gemeldet (`a502858`; Linux und Windows grün, Mac ohne Rechner, wird neu gestartet; Bau-Agent insgesamt 894.159 Tokens); Nachprüfung gestartet
+- 22.12. 20:11 AP7b: Nachprüfung der Runde 3 „bestanden“; Mac-Lauf rot nur an einem zeitabhängigen Test von AP8 (die Tests von AP7b am Mac grün), Mac-Auftrag neu gestartet; der Test geht an AP11 Runde 2
+- 22.12. 20:17 AP7b Runde 3: Eingangskontrolle bestanden (4.918 Tests, 221 an der Anwendung); Gegenprobe bemerkt; wartet auf den Mac
+- 22.12. 20:45 AP11: Runde 2 gemeldet (`d7f98cc`); Windows rot an der Zeitgrenze eines Tests von AP6b (L-48: 180 s); ein Fehler aus AP8 gefunden (`use-editing.ts`), AP11 behebt ihn in dieser Runde
+- 22.12. 21:36 AP11: Runde 2 fertig gemeldet (`ddf11fc`; Linux und Windows grün, Mac ohne Rechner); Eingangskontrolle und kurze Nachprüfung gestartet. Mac-Rechner bei GitHub sind knapp: AP7b seit 20:11 fünfmal ohne Rechner
+- 22.12. 21:44 AP11: Nachprüfung der Runde 2 „bestanden mit Auflagen“ (kein „muss“); zwei kleine Reste an AP12; wartet auf Eingangskontrolle und Mac
+- 22.12. 21:45 Mac-Rechner knapp: AP11 holt den geprüften Stand von AP7b in seinen Zweig; ein gemeinsamer Lauf prüft beide
+- 22.12. 21:56 AP11 Runde 2: Eingangskontrolle bestanden (5.017 Tests, 354 an der Anwendung, ruhiger Rechner); Gegenprobe bemerkt
+- 22.12. 21:59 AP11: der Mac ist grün (Lauf 51171750770, zweiter Versuch)
+- 22.12. 22:00 AP11 zusammengeführt (`e4e1f68`); 13 von 14 Paketen fertig; AP7b holt den Stufen-Zweig
+- 22.12. 22:05 Verbrauch bei GitHub: 326 Läufe, 98,72 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 22:20 Stufen-Zweig mit AP11 geprüft (`e4e1f68`: 5.017 Tests, 354 an der Anwendung): sauber im ersten Versuch
+- 22.12. 22:51 AP7b: auf dem Stand mit AP11 (`702ac68`); Produktänderungen vor und nach dem Zusammenführen gleich (nachgerechnet); Linux und Windows grün, Mac ohne Rechner, wird neu gestartet; Eingangskontrolle läuft
+- 22.12. 23:08 AP7b auf dem Stand mit AP11: Eingangskontrolle bestanden (5.050 Tests, 358 an der Anwendung); wartet auf den Mac
+- 22.12. 23:21 AP7b: der Mac ist grün (Lauf 51187190956, zweiter Versuch); Runden 2 und 3 zusammengeführt (`0d17bac`). Alle 13 Pakete vor der Abnahme sind im Stufen-Zweig; kein Agent läuft
+- 22.12. 23:23 AP12 startet (ein Bau-Agent, allein); Wechsel der Sitzung für den Punkt nach AP12 vorgeschlagen
+- 22.12. 23:41 Stufen-Zweig mit allen 13 Paketen geprüft (`0d17bac`: 5.050 Tests, 358 an der Anwendung): sauber. Verbrauch: 330 Läufe, 103,49 US-Dollar zu Privatpreisen, berechnet 0
+- 22.12. 23:42 AP12: erster Stand hochgeladen; Pull Request Nr. 18 mit `voll`
+- 23.12. 00:16 AP12: T6, T8 und die kleinen Reste stehen; ein Fehler aus AP10 gefunden (Beschriftung einer Linie nach „Arrange“ in einem kleinen Projekt); der Bau-Agent von AP12 behebt ihn mit Erlaubnis
+- 23.12. 01:36 AP12: Mac-Lauf rot an zwei Tests (der Abnahme-Test beim Auswählen im Graph; ein Test der Bausteine); der Bau-Agent sucht die Ursachen
+- 23.12. 02:36 Rechner der Sitzung neu gestartet (zweites Mal); nichts verloren, der Bau-Agent von AP12 läuft weiter; der wartende Befehl für den Mac neu gestartet (02:37)
+- 23.12. 02:47 AP12: zweiter Mac-Lauf: der Abnahme-Test scheitert fest an derselben Stelle (nach `Esc` und Leertaste ist nichts ausgewählt); zwei Erklärungen an den Bau-Agenten
+- 23.12. 03:24 AP12: dritter Mac-Lauf zeigt die Ursache: ein Dialog, der sich schließt, hält Tasten auf (Animation am Mac; Linux und Windows mit reduzierter Bewegung); der Bau-Agent bestätigt und behebt mit Erlaubnis in `components/dialog.tsx`
+- 23.12. 03:26 AP12: Ursache bestätigt und auf Linux nachgestellt: ein ganz erschienener Dialog blendet aus und hält so lange Tasten auf (alle Systeme); zweiter Fund: der Fokus kommt zu spät zurück; beides wird in `components/dialog.tsx` behoben
+- 23.12. 04:46 AP12 fertig gemeldet (`0d0e7bc`, Code `51a7a15`); der Mac ist grün (Lauf 51244709724, erster Versuch); zwei Fehler früherer Pakete behoben (AP10, AP7a); Eingangskontrolle und Prüf-Agent gestartet (04:47)
+- 23.12. 05:09 AP12: Eingangskontrolle bestanden (5.086 Tests, 370 an der Anwendung, Abnahme-Test 64,5 s); zwei Gegenproben bemerkt
+- 23.12. 05:15 AP12: Prüfbericht „bestanden mit Auflagen“ (2 kleine muss, 7 sollte); Runde 1 beauftragt; Zeitgrenzen entschieden (L-49, L-50), `05-teststrategie.md` geändert; L-51
+- 23.12. 05:27 Nutzer: „Nach Paket wechseln“ (Wechsel der Sitzung, sobald AP12 zusammengeführt ist)
+- 23.12. 05:30 Leitung: 16 Abweichungen zwischen Code und `docs/architecture/` nachgetragen (acht Dateien)
+- 23.12. 06:06 AP12: Runde 1 hochgeladen (`e1620b8`); Eingangskontrolle und Nachprüfung gestartet
+- 23.12. 06:27 AP12 Runde 1: Eingangskontrolle bestanden (5.086 Tests, 372 an der Anwendung; Zeitgrenzen werden geprüft)
+- 23.12. 06:34 AP12: Nachprüfung der Runde 1 „bestanden“; alle 16 Abweichungen stimmen laut Prüf-Agent mit dem Code; vier Kleinigkeiten in den Dokumenten berichtigt; wartet auf den Mac
+- 23.12. 07:16 AP12: Lauf 51262222103 auf `e1620b8` auf Linux, Mac und Windows grün (Mac im dritten Versuch)
+- 23.12. 08:53 AP12: Lauf 51274369694 auf `ab1c877` auf Linux, Mac und Windows grün (Mac im vierten Versuch)
+- 23.12. 08:54 AP12 zusammengeführt (`23afe8d`). Alle 14 Pakete sind im Stufen-Zweig; kein Agent läuft
+- 23.12. 08:59 Verbrauch bei GitHub: 350 Läufe, 131,69 US-Dollar zu Privatpreisen, berechnet 0
+- 23.12. 09:00 Übergabe an die neue Sitzung in `docs/STATUS.md` geschrieben
+- 23.12. 09:18 Stufen-Zweig mit allen 14 Paketen geprüft (`23afe8d`): 5.086 Tests sauber, Abnahme-Test grün; `service-speed.test.ts` scheitert auf dem Rechner der Sitzung an zwei knappen Grenzen (auch allein, dreimal); der Rechner ist seit dem Neustart langsamer
+- 23.12. 09:22 L-52: Grenze für Befehle an großen Ansichten neu gefasst; die Grenzen des Dienstes werden bei GitHub geprüft; Runde 2 an AP12 beauftragt
+- 23.12. 09:53 AP12 Runde 2 hochgeladen (`bb02fce`); Pull Request Nr. 19 mit `voll`; Eingangskontrolle und Nachprüfung gestartet
+- 23.12. 10:18 AP12 Runde 2: Eingangskontrolle bestanden (5.086 Tests, 377 an der Anwendung)
+- 23.12. 10:19 AP12 Runde 2: bei GitHub auf Linux scheitert T8 (zwei `Esc` vom ausblendenden Dialog abgefangen, die Leertaste wählt ab); der Helfer des Tests wird berichtigt
+- 23.12. 10:22 AP12: Nachprüfung der Runde 2: bestanden; Kritik an L-52 (großzügiger als nötig) angenommen: L-53 (15 ms je 1.000 Lagen; grobes Netz auf jedem Rechner); T8 wird im Helfer berichtigt
+- 23.12. 10:56 AP12 Runde 2 mit Nachtrag hochgeladen (`b2515d6`): T8 wartet jede Wirkung ab; 15 ms je 1.000 Lagen; grobes Netz; Eingangskontrolle und Nachprüfung gestartet
+- 23.12. 11:06 AP12: letzte Nachprüfung „bestanden“; die Regel sagt jetzt „mindestens 10 ms“; wartet auf Eingangskontrolle und Lauf
+- 23.12. 11:23 AP12 Runde 2: Eingangskontrolle auf `b2515d6` bestanden (5.086 Tests, 378 an der Anwendung; T8 dreimal extra grün); Linux und Windows bei GitHub grün, Mac läuft
+- 23.12. 11:49 AP12 Runde 2: Lauf 51314707955 auf `b2515d6` auf Linux, Mac und Windows grün
+- 23.12. 11:50 AP12 Runde 2 zusammengeführt (`e6af9a4`); kein Agent läuft, kein Pull Request offen
+- 23.12. 11:55 Verbrauch bei GitHub: 356 Läufe, 137,20 US-Dollar zu Privatpreisen, berechnet 0
+- 23.12. 11:55 Übergabe an die neue Sitzung in `docs/STATUS.md` an den Anfang gestellt
+- 23.12. 12:11 Stufen-Zweig `e6af9a4` zum Schluss geprüft: `pnpm check`, 5.086 Tests, 378 an der Anwendung, alles sauber im ersten Versuch. Diese Sitzung übergibt an eine neue Sitzung (Entscheidung des Nutzers vom 23.12.)
+- 23.12. 12:44 Zweite leitende Sitzung beginnt (Wechsel der Sitzung wie vom Nutzer entschieden). Konzept-Dokument (Revision 473) mit den drei Schaubildern und das Repository gelesen
+- 23.12. 12:50 Stand mit GitHub verglichen: keine Abweichung (Stufen-Zweig `1ed456c`, kein Pull Request offen, Lauf 51314707955 grün, 356 Läufe, 137,20 US-Dollar zu Privatpreisen, berechnet 0). Proben K1, K2, K5, K6 bestanden
+- 23.12. 12:52 Prüfung des Stufen-Zweigs `1ed456c` im neu angelegten Prüfstand gestartet
+- 23.12. 12:54 `docs/STATUS.md` neu gefasst: der ausführliche Ablauf der ersten Sitzung steht jetzt in `leitung-bis-uebergabe.md` (L-54)
+- 23.12. 12:55 Stand `ee91dc6` in den Zweig `testversion` hochgeladen: Bau der Testversion für Mac und Windows gestartet (Lauf 51337409415)
+- 23.12. 13:02 Messwerte abgeschlossen (Summen, „Später gefunden“); `auswertung.md` geschrieben
+- 23.12. 13:02 Testversion gebaut: Entwurf „Test version 4“ mit den Dateien für Mac (Apple-Chip) und Windows, Lauf im ersten Versuch grün
+- 23.12. 13:05 Gegenprüfung der Auswertung gestartet (Prüf-Agent ohne Vorwissen)
+- 23.12. 13:14 Stufen-Zweig `1ed456c` im Prüfstand der zweiten Sitzung geprüft: `pnpm check`, 5.086 Tests, Bau, Selbsttest, 378 Tests an der Anwendung, alles sauber im ersten Versuch
+- 23.12. 13:17 Gegenprüfung der Auswertung fertig: „stimmt mit Berichtigungen“ (alle Summen stimmen; gescheiterte Testläufe je Besetzung zu niedrig gezählt; der Maßstab ergibt einen Bau-Agenten; ein Eintrag in `messwerte.md` falsch); Bericht in `auswertung-pruefung.md`
+- 23.12. 13:19 Gespräch der zweiten leitenden Sitzung zum ersten Mal zusammengefasst; Stand danach eingeblendet, `docs/STATUS.md` ganz gelesen
+- 23.12. 13:27 Auswertung nach der Gegenprüfung neu gefasst, `messwerte.md` berichtigt; Empfehlung geändert (einer, dazu eine Probe mit zweien)
+- 23.12. 13:31 Nachprüfung der berichtigten Auswertung durch denselben Prüf-Agenten: „stimmt mit Berichtigungen“ (geschätzte Dauer je Besetzung zu grob; zwei Stellen der Empfehlung zu günstig)
+- 23.12. 13:32 Die fünf Punkte der Nachprüfung eingearbeitet; Auswertung dem Nutzer vorgelegt (Frage: einer; einer mit einer Probe mit zweien; höchstens zwei)
+- 24.12. 07:40 Nutzer entscheidet zur Auswertung: „Einer mit Probe“ (ein Bau-Agent zugleich, dazu eine Probe mit zweien); eingetragen als Entscheidung Nr. 90 im Konzept-Dokument und in `docs/arbeitsweise/README.md`, 14.7
+- 24.12. 07:44 Testversion 4 und Prüfliste dem Nutzer gegeben; die Abnahme läuft
+- 24.12. 08:10 Nutzer antwortet auf die Prüfliste: Teil P beantwortet (Entscheidung Nr. 91: Spaltenbreite je Spalte, im Baum ziehen, Nachfrage bei „5.000“, Linien bald ändern, Suche in langen Namen ändern, P6 bis P13 passt); die Liste selbst ist er noch nicht durchgegangen („gar nicht“); Abnahme: „Noch nicht“
+- 24.12. 08:20 Vorbereitung der Übergabe im Stufen-Zweig: `docs/plan/v0.1b.md` angelegt, Arbeitsweise an Nr. 90 angepasst und um die Erfahrungen aus v0.1a ergänzt, Startnachricht für v0.1b angepasst; die Abnahme steht weiter aus
+- 28.12. 17:51 Nutzer: kann gerade nicht prüfen, will aber, dass weitergemacht wird. Rückfrage der Leitung: Abnahme unter Vorbehalt (Empfehlung) oder ohne Abnahme auf dem Zweig der Stufe weiterbauen
+- 28.12. 17:53 Nutzer antwortet „A“: Abnahme von v0.1a unter Vorbehalt (Entscheidung Nr. 92). Übergabe in `docs/STATUS.md` geschrieben; Plan und Startnachricht für v0.1b um den Vorbehalt ergänzt
+- 28.12. 17:59 Endstand `1fee0da` geprüft (`pnpm check`, 5.086 Tests, sauber); Zweig `stufe-v0.1a` in den Hauptzweig zusammengeführt; Tabelle „Stand“ im Konzept-Dokument ergänzt; Startnachricht für v0.1b an den Nutzer

@@ -1,0 +1,378 @@
+/* The zones below the top bar (docs/design.md, 7.2 to 7.8 and 12) */
+.layout {
+  display: flex;
+  min-width: 0;
+  min-height: 0;
+}
+.layout__main {
+  flex: 1 1 0;
+  min-width: 0;
+}
+.layout__column {
+  height: 100%;
+}
+/* Switching a panel on and off moves; pulling it does not lag behind. */
+[data-group][data-switching] > [data-panel] {
+  transition: flex-grow var(--motion-duration-slow) var(--motion-easing-standard);
+}
+
+/* The line between two zones is the border of the zone; this lies on top of it. */
+.edge {
+  position: relative;
+  z-index: var(--z-panel);
+  flex: none;
+}
+.edge--horizontal {
+  width: 0;
+  cursor: col-resize;
+}
+.edge--vertical {
+  height: 0;
+  cursor: row-resize;
+}
+.edge--off {
+  visibility: hidden;
+}
+.edge::before,
+.edge::after {
+  content: '';
+  position: absolute;
+}
+.edge--horizontal::before {
+  inset: 0 calc(var(--size-handle-width) / -2);
+}
+.edge--vertical::before {
+  inset: calc(var(--size-handle-width) / -2) 0;
+}
+.edge--horizontal::after {
+  inset: 0 calc(var(--border-width-thick) / -2);
+}
+.edge--vertical::after {
+  inset: calc(var(--border-width-thick) / -2) 0;
+}
+.edge:hover::after,
+.edge[data-separator='hover']::after,
+.edge[data-separator='active']::after,
+.edge:focus-visible::after {
+  background: var(--color-accent-default);
+}
+/* The ring is the line itself: one pixel on each side of an element without any width. */
+.edge:focus-visible {
+  outline-width: var(--border-width-thin);
+  outline-offset: 0;
+}
+
+/* Navigation */
+.nav {
+  display: flex;
+  flex-direction: column;
+  flex: none;
+  width: var(--size-nav-width);
+  min-height: 0;
+  overflow: hidden;
+  border-right: var(--border-width-thin) solid var(--color-border-default);
+  background: var(--color-surface-window);
+  transition: width var(--motion-duration-slow) var(--motion-easing-standard);
+}
+.nav--collapsed {
+  width: var(--size-nav-collapsed-width);
+}
+.nav__areas {
+  flex: 1 1 auto;
+}
+.nav__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nav__areas .scroll-area__viewport > .nav__list {
+  padding: var(--space-4);
+}
+.nav__views {
+  margin: var(--space-1) 0 var(--space-2);
+}
+.nav__item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  height: var(--size-row-md);
+  padding: 0 var(--space-4);
+  border-radius: var(--radius-sm);
+  white-space: nowrap;
+  transition: background-color var(--motion-duration-fast);
+}
+.nav__item > .icon {
+  color: var(--color-text-muted);
+}
+.nav__item:hover {
+  background: var(--color-state-hover);
+}
+.nav__item:active {
+  background: var(--color-state-pressed);
+}
+.nav__item--open {
+  font-weight: var(--font-weight-medium);
+}
+.nav__item--open > .icon {
+  color: var(--color-text-default);
+}
+.nav__views .nav__item {
+  padding-left: calc(var(--space-4) + var(--size-icon-md) + var(--space-4));
+  color: var(--color-text-muted);
+}
+.nav__item--active,
+.nav__item--active:hover,
+.nav__views .nav__item--active {
+  background: var(--color-state-selected);
+  box-shadow: inset var(--border-width-thick) 0 0 var(--color-accent-default);
+  color: var(--color-text-link);
+  font-weight: var(--font-weight-medium);
+}
+.nav__item--active > .icon {
+  color: inherit;
+}
+.nav__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.nav__foot {
+  flex: none;
+  margin: 0 var(--space-4);
+  padding: var(--space-4) 0;
+  border-top: var(--border-width-thin) solid var(--color-border-subtle);
+}
+.nav--collapsed .nav__item {
+  justify-content: center;
+  width: var(--size-control-md);
+  height: var(--size-control-md);
+  padding: 0;
+}
+.nav--collapsed .nav__foot .nav__item {
+  margin: 0 auto;
+}
+
+/* Workspace and tabs */
+.workspace {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  background: var(--color-surface-content);
+}
+.workspace__view {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+}
+.view-bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  flex: none;
+  height: var(--size-viewbar-height);
+  padding: 0 var(--space-5);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+  white-space: nowrap;
+}
+.tab-bar {
+  display: flex;
+  flex: none;
+  min-width: 0;
+  height: var(--size-tab-height);
+  border-bottom: var(--border-width-thin) solid var(--color-border-default);
+  background: var(--color-surface-window);
+}
+.tab-bar__tabs {
+  display: flex;
+  min-width: 0;
+}
+.tab {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  flex: 0 1 auto;
+  min-width: var(--size-tab-min-width);
+  max-width: var(--size-tab-max-width);
+  padding-right: var(--space-3);
+  border-right: var(--border-width-thin) solid var(--color-border-subtle);
+  color: var(--color-text-muted);
+  transition: background-color var(--motion-duration-fast);
+}
+.tab:hover {
+  background: var(--color-state-hover);
+  color: var(--color-text-default);
+}
+.tab__main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 0 var(--space-3) 0 var(--space-5);
+}
+.tab__main > .icon {
+  color: var(--color-text-muted);
+}
+.tab__title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.tab__close {
+  display: grid;
+  place-items: center;
+  align-self: center;
+  flex: none;
+  width: var(--size-control-sm);
+  height: var(--size-control-sm);
+  border-radius: var(--radius-sm);
+  visibility: hidden;
+}
+.tab:hover > .tab__close,
+.tab--active > .tab__close {
+  visibility: visible;
+}
+.tab__close:hover {
+  background: var(--color-state-pressed);
+}
+.tab--active,
+.tab--active:hover {
+  margin-bottom: calc(-1 * var(--border-width-thin));
+  background: var(--color-surface-content);
+  box-shadow: inset 0 var(--border-width-thick) 0 var(--color-accent-default);
+  color: var(--color-text-default);
+  font-weight: var(--font-weight-medium);
+}
+.tab--active > .tab__main > .icon {
+  color: inherit;
+}
+.tab-bar__more {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  flex: none;
+  margin-left: auto;
+  padding: 0 var(--space-4);
+  border-left: var(--border-width-thin) solid var(--color-border-subtle);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+}
+.tab-bar__more:hover,
+.tab-bar__more[data-state='open'] {
+  background: var(--color-state-hover);
+  color: var(--color-text-default);
+}
+
+/* Inspector */
+.inspector {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: var(--size-inspector-min-width);
+  overflow: hidden;
+  border-left: var(--border-width-thin) solid var(--color-border-default);
+  background: var(--color-surface-panel);
+}
+.inspector__head {
+  display: flex;
+  align-items: center;
+  flex: none;
+  height: var(--size-tab-height);
+  padding: 0 var(--space-5);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+.inspector__title {
+  margin: 0;
+  font: var(--text-section-title);
+}
+
+/* Review */
+.review {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-width: 0;
+  overflow: hidden;
+  border-top: var(--border-width-thin) solid var(--color-border-default);
+  background: var(--color-surface-panel);
+}
+.review__head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-6);
+  flex: none;
+  /* The line above belongs to the height of the closed bar. */
+  height: calc(var(--size-review-collapsed-height) - var(--border-width-thin));
+  padding: 0 var(--space-2) 0 var(--space-5);
+  white-space: nowrap;
+}
+.review__title {
+  margin: 0;
+  font: var(--text-section-title);
+}
+.review__toggle {
+  margin-left: auto;
+}
+.review__head .status {
+  gap: var(--space-2);
+}
+.review__list {
+  flex: 1 1 0;
+  border-top: var(--border-width-thin) solid var(--color-border-subtle);
+}
+/* One grid for all rows, so that their columns stay in line. In a narrow window the
+   reference gives way as well, so that some of the sentence is left. */
+.review__rows {
+  display: grid;
+  grid-template-columns:
+    /* The margin of a row lies in its first column. */
+    calc(var(--space-5) + var(--size-review-level-width))
+    minmax(0, var(--size-review-ref-width))
+    minmax(25%, 1fr) auto;
+  column-gap: var(--space-5);
+}
+.finding {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+  align-items: center;
+  height: var(--size-row-md);
+  padding: 0 var(--space-4) 0 var(--space-5);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+  white-space: nowrap;
+  transition: background-color var(--motion-duration-fast);
+}
+.finding:hover {
+  background: var(--color-state-hover);
+}
+.finding--selected,
+.finding--selected:hover {
+  background: var(--color-state-selected);
+  box-shadow: inset var(--border-width-thick) 0 0 var(--color-accent-default);
+}
+/* What is selected stays selected when the focus leaves the zone (14.2, rule 4). */
+[data-zone]:not(:focus-within) .finding--selected {
+  background: var(--color-state-selected-inactive);
+}
+.finding > .link-button {
+  justify-self: end;
+}
+.finding__ref {
+  display: flex;
+  min-width: 0;
+}
+@media (forced-colors: active) {
+  .nav__item--active,
+  .tab--active,
+  .finding--selected {
+    outline: var(--border-width-thin) solid Highlight;
+    outline-offset: calc(-1 * var(--border-width-thin));
+  }
+}

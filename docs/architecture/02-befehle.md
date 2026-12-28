@@ -24,9 +24,10 @@ Jedes Modul meldet seine Befehle mit dieser Form an (Skizze in TypeScript, maßg
 interface CommandDef<Input, Result> {
   name: string;                 // "<bereich>.<verb>", z. B. "element.move"
   module: string;               // "kernel", "architecture", "requirements"
-  input: Schema<Input>;         // Form der Eingabe, mit Zod geprüft
+  input: Schema<Input>;         // Form der Eingabe, beschrieben mit dem Baustein z aus core/model (Zod)
   run(tx: Transaction, input: Input): Result;
-  label(input: Input, result: Result): TextRef; // Text für "Rückgängig: …" und die Änderungsübersicht
+  label(input: Input, result: Result, before: GraphReader): TextRef; // Text für "Rückgängig: …" und die Änderungsübersicht;
+                                // before ist der Stand vor dem Befehl, etwa um den Typ des geänderten Objekts zu nennen
 }
 
 interface Transaction {
@@ -38,10 +39,14 @@ interface Transaction {
   putLink(link: Link): void;
   deleteLink(id: Id): void;
   patchProject(patch: ProjectPatch): void;
+  patchObject(id: Id, patch: ObjectPatch): void;   // wie patchProject als JSON Merge Patch; nur so lassen sich
+  patchLink(id: Id, patch: LinkPatch): void;       // Platzhalter eines batch auflösen, bevor zusammengeführt wird
   // Hilfen, die den Kern frei von Zufall und Uhr halten
   newId(): Id;
   nextKey(prefix: string): string;
   now(): string; // Zeitpunkt in UTC
+  // die Module der Anwendung; der Kern kennt sie nicht selbst, der Dienst gibt sie beim Anlegen hinein
+  readonly modules: ReadonlyArray<{ id: string; hideable?: boolean }>;
 }
 
 type TextRef = { key: string; params?: Record<string, string | number> };
@@ -62,7 +67,7 @@ Regeln für `run`:
 1. Kein Zugriff auf Dateien, Netz, Uhr oder Zufall. Nur über `tx`.
 2. Gleicher Ausgangszustand und gleiche Eingabe ergeben denselben Änderungssatz. Kennungen und Zeit liefert `tx`; in Tests sind sie fest.
 3. Ein Befehl darf andere Befehle desselben oder eines anderen Moduls nicht direkt aufrufen. Zusammengesetzte Absichten schreiben über `tx` oder laufen als `batch`.
-4. Schlägt etwas fehl, wirft `run` einen `CommandError`. Dann bleibt das Modell unverändert.
+4. Schlägt etwas fehl, lehnt `run` ab (im Code: `refuse`, das eine Ausnahme mit dem `CommandError` wirft). Dann bleibt das Modell unverändert. Nach außen kommt der Fehler immer als Wert, nie als Ausnahme.
 
 ## 3. Körnung
 
@@ -71,7 +76,7 @@ Regeln für `run`:
 3. **Eigene Befehle nur, wo eine Absicht mehrere Zeilen mit Fachregeln berührt.** Beispiel: Löschen eines Elements mit der Frage, was mit den Unterelementen geschieht.
 4. **Fortlaufende Gesten senden einen Befehl am Ende.** Beim Ziehen eines Knotens oder beim Tippen hält die Oberfläche den Zwischenstand selbst und sendet beim Loslassen, beim Verlassen des Feldes oder bei Enter.
 5. **`batch` fasst mehrere Befehle zu einem Undo-Schritt zusammen.** Für Mehrfachauswahl, Einfügen, Import und übernommene KI-Vorschläge.
-6. **Was nur die Darstellung auf diesem Rechner betrifft, ist kein Befehl**: Auswahl, geöffnete Reiter, Ausschnitt, Zoom. Es steht in `local/ui.json`.
+6. **Was nur die Darstellung auf diesem Rechner betrifft, ist kein Befehl**: Auswahl, geöffnete Reiter, Ausschnitt, Zoom. Es steht in den Einstellungen dieses Rechners unter `local/` (je Thema eine Datei, `01-datenschema.md`, Abschnitt 10; berichtigt am 23.12.2026, vorher `local/ui.json`). Die Auswahl selbst wird nicht gespeichert.
 
 ## 4. Prüfung
 
@@ -84,6 +89,10 @@ Regeln für `run`:
 Die Stufe 3 gilt für jeden Befehl gleich, auch für Befehle künftiger Module und für Änderungen der KI. So kann kein Befehl das Modell in einen ungültigen Zustand bringen.
 
 **Ein Befehl darf keinen neuen Verstoß erzeugen. Einen vorhandenen muss er nicht beheben.** War ein Feld schon vor dem Befehl fehlerhaft (etwa nach einer Änderung von außen) und lässt der Befehl es unverändert, lehnt Stufe 3 deshalb nicht ab. Der Verstoß bleibt ein Befund. So lässt sich ein Objekt mit einem fehlerhaften Feld weiter bearbeiten, und das fehlerhafte Feld selbst lässt sich durch einen gültigen Wert ersetzen oder leeren. Technisch: Stufe 3 vergleicht die Verstöße der Zeile vor und nach dem Befehl und lehnt nur ab, wenn nachher einer dabei ist, den es vorher an derselben Stelle nicht gab.
+
+**Kein Befehl legt ein Feld an, das das Schema nicht kennt** (ergänzt am 22.12.2026 nach AP3). Lesen ist nachsichtig, Schreiben ist streng: Unbekannte Felder, die schon da sind, bleiben erhalten und lassen sich ändern und entfernen; neu anlegen lässt sich keines. Undo, Redo und das erneute Anwenden prüfen das absichtlich nicht, damit eine Zeile mit unbekannten Feldern zurückkehren kann.
+
+**Vorgegebene Kennungen.** Gibt ein Aufrufer die `id` eines neuen Objekts vor, lehnt der Kern ab, wenn sie im Modell vergeben ist, auch durch eine beiseitegelegte Zeile oder einen Verweis ins Leere. Ob eine Kennung früher einmal vergeben war und gelöscht wurde, sieht der Kern nicht; dass keine Kennung wiederkehrt (`01-datenschema.md`, Abschnitt 4), sichert die Quelle der Kennungen. Für das Zusammenführen in v0.1c ist das noch einmal anzusehen.
 
 **Fehler sind selten, Befunde häufig.** Der Titel ist das einzige Pflichtfeld. Unvollständige Angaben (Interface mit einem Ende, Element ohne Einordnung) sind kein Fehler. Sie werden gespeichert und als Befund gezeigt.
 
@@ -111,12 +120,14 @@ type ChangeSet = {
 };
 
 type Change =
-  | { kind: 'object'; id: Id; before: ModelObject | null; after: ModelObject | null }
-  | { kind: 'link'; id: Id; before: Link | null; after: Link | null }
+  | { kind: 'object'; id: Id; before: ModelObject | null; after: ModelObject | null; missing?: Id[] }
+  | { kind: 'link'; id: Id; before: Link | null; after: Link | null; missing?: Id[] }
   | { kind: 'project'; before: Project; after: Project };
 ```
 
-`before: null` heißt angelegt, `after: null` heißt gelöscht.
+`before: null` heißt angelegt, `after: null` heißt gelöscht. `missing` nennt Kennungen, auf die die Zeile vorher oder nachher verwies, obwohl es das Objekt schon damals nicht gab. Das kommt nur in beschädigten Projekten vor; sonst fehlt die Angabe. Mit ihr unterscheidet Undo einen alten Fehler, der bleiben darf, von einem neuen Verweis ins Leere, der abgelehnt wird (Abschnitt 6; ergänzt am 22.12.2026 nach AP3).
+
+Ändert ein Befehl nichts, gibt es keinen Änderungssatz: Die Revision bleibt, Undo und Redo auch, und es gibt kein `session.changed`; `session.execute` antwortet mit der alten Revision (ergänzt am 22.12.2026 nach AP3). Sonst nähme ein Undo nichts zurück.
 
 Der Änderungssatz hält ganze Zeilen vorher und nachher fest. Angewendet wird er beim Undo, beim Redo und nach einer Änderung von außen (`06-speicher.md`, Abschnitt 5) aber nur als Unterschied je Feld: Es zählen nur die Felder, die sich zwischen `before` und `after` unterscheiden (Abschnitt 6).
 
@@ -126,7 +137,7 @@ Wer zuhört:
 | --- | --- |
 | Speicher | Schreibt die betroffenen Dateien (siehe `06-speicher.md`) |
 | Undo-Stapel | Merkt sich den Änderungssatz. Was die Anwendung selbst einträgt, weil sich außerhalb etwas geändert hat, merkt er sich nie (Abschnitt 6) |
-| Suche | Führt den Suchindex nach |
+| Suche | In v0.1a kein nachgeführter Index: Jede Suche geht alle Objekte durch und merkt sich je Objekt den durchsuchbaren Text (`packages/core/src/model/search.ts`); das hält die Zeitgrenze (im großen Projekt 5 bis 9 ms). Ein Index kommt, wenn die Grenze es verlangt (berichtigt am 23.12.2026 nach AP12) |
 | Regeln der Module | Berechnen Befunde neu |
 | Oberfläche | Führt ihre Kopie des Modells nach |
 
@@ -138,7 +149,10 @@ Der Änderungssatz wird **nicht** dauerhaft gespeichert. Der Verlauf über Sitzu
 - **Undo** nimmt den obersten Änderungssatz zurück und meldet das als neuen Änderungssatz mit `origin: 'undo'`. Redo entsprechend, mit `origin: 'redo'`.
 - Zurückgenommen werden nur die Felder, die der Befehl geändert hat: Je solchem Feld wird der Stand vor dem Befehl wieder eingesetzt. Alle anderen Felder des Objekts bleiben, wie sie sind, auch wenn sie sich inzwischen geändert haben. Sind genau die Felder, die der Befehl geändert hat, inzwischen anders als nach dem Befehl, lehnt Undo ab, sagt, warum, und ändert nichts. Für Redo gilt dasselbe mit vertauschten Rollen.
 - Was die Anwendung selbst einträgt, weil sich außerhalb etwas geändert hat (ab v0.1b zum Beispiel die Prüfsumme einer Datei über `artifact.updateFromDisk`), kommt nie auf den Undo-Stapel. Gilt ab v0.1a für den Bau des Undo; wirksam wird es ab v0.1b.
-- Ein neuer Befehl leert den Redo-Stapel.
+- Ein neuer Befehl leert den Redo-Stapel. Ausnahme: Ein Schritt, der nur einen Zähler erhöht hat (etwa Anlegen und Löschen im selben `batch`), kommt nicht auf den Undo-Stapel und lässt Redo stehen; er hat trotzdem eine Revision, weil er gespeichert werden muss.
+- Undo eines Anlegens löscht nur, was unverändert ist. Hat sich das Objekt inzwischen in irgendeinem Feld geändert, lehnt Undo ab; Löschen nähme sonst die fremde Änderung mit.
+- Undo, Redo und das erneute Anwenden prüfen den Zusammenhang, aber keine alten Fehler: Kommt eine Zeile mit einem Fehler zurück, den sie schon hatte, oder mit einem Kürzel, das inzwischen doppelt ist, wird sie nicht abgelehnt; sie wäre sonst verloren, und beides bleibt ein Befund. Abgelehnt wird, was das Modell zerreißen würde: eine Verknüpfung ins Leere, ein Kreis, ein zweites übergeordnetes Element, und jeder Verweis in einem Feld auf ein Objekt, das es jetzt nicht mehr gibt (auch `variants`, `scope` und die Lage in Ansichten).
+- Lehnt Undo ab, bleibt der Schritt oben auf dem Stapel, und nichts ändert sich. Ältere Schritte sind erst wieder erreichbar, wenn er gelingt. In v0.1a kommt das praktisch nicht vor, weil nach einer Änderung von außen beide Stapel geleert werden; ob die Oberfläche später anbietet, einen solchen Schritt zu überspringen, wird mit v0.1b entschieden.
 - Beide Stapel gelten für die laufende Sitzung. Sie werden geleert, wenn das Projekt geschlossen wird, wenn die Datendateien von außen geändert wurden (vorher werden die noch nicht gespeicherten Schritte auf den neuen Stand übernommen, `06-speicher.md`, Abschnitt 5) oder wenn ein Abgleich mit GitHub neue Stände gebracht hat.
 - Undo betrifft nur das Modell. Dateien und Sicherungspunkte lassen sich nur über den Verlauf wiederherstellen (Festlegung des Konzepts).
 - Zähler für Kürzel gehen nie zurück. Beim Anwenden eines Änderungssatzes, vorwärts wie rückwärts, gilt je Zähler der größere aus dem jetzigen und dem festgehaltenen Wert. Undo nimmt ein angelegtes Objekt zurück, aber nicht den Zähler. Auch Redo setzt keinen Zähler zurück: Wer A und B anlegt, beide zurücknimmt, A wiederholt und dann C anlegt, bekommt für C eine Nummer nach der von B. So trägt nie ein neues Objekt ein Kürzel, das im Verlauf schon ein anderes hatte. Redo stellt das Objekt mit seinem ursprünglichen Kürzel wieder her.
@@ -154,7 +168,7 @@ Eingaben als JSON. `Id` ist eine ULID. Ein `?` heißt freiwillig.
 | Befehl | Eingabe | Ergebnis | Wirkung |
 | --- | --- | --- | --- |
 | `project.update` | `{ title?, description? }` | – | Ändert Name oder Beschreibung des Projekts |
-| `project.setModules` | `{ hidden?: string[], enabled?: string[] }` | – | Blendet Kernmodule aus oder ein, aktiviert Fachmodule. Löscht nie Daten |
+| `project.setModules` | `{ hidden?: string[], enabled?: string[] }` | – | Blendet Kernmodule aus oder ein, aktiviert Fachmodule. Löscht nie Daten. Lehnt ein Modul ab, das die Anwendung nicht kennt, und das Ausblenden eines Moduls, das sich nicht ausblenden lässt (`03-module.md`, Abschnitt 5); was schon in der Liste des Projekts steht, darf bleiben |
 | `object.create` | `{ type, title, status?, variants?, props?, description?, id? }` | `{ id, key? }` | Legt ein Objekt an. Vergibt Kennung, Kürzel, Anfangsstatus und Vorgaben des Schemas, etwa den Zeitpunkt einer Notiz |
 | `object.update` | `{ id, patch }` | – | Ändert Felder eines Objekts. `patch` ist ein JSON Merge Patch (RFC 7386) über `title`, `status`, `variants`, `props`, `description`: `null` entfernt ein Feld, Objekte werden zusammengeführt, Listen ersetzt |
 | `object.delete` | `{ ids: Id[] }` | `{ links: number }` | Löscht Objekte samt ihren Verknüpfungen, ihrer Lage in allen Ansichten und allen Verweisen auf sie in Eigenschaften. Hat ein Element Unterelemente, lehnt der Befehl ab; dafür gibt es `element.delete`. Die Oberfläche löscht Elemente nie hierüber, sondern immer über `element.delete`. Eine Variante, auf die noch ein Objekt oder eine Verknüpfung verweist, lässt sich nicht löschen; die Rückfrage dazu kommt mit der Bedienung in v0.4 (`01-datenschema.md`, Abschnitt 11.5). Das Wurzelelement lässt sich nicht löschen |
@@ -162,7 +176,7 @@ Eingaben als JSON. `Id` ist eine ULID. Ein `?` heißt freiwillig.
 | `link.update` | `{ id, patch }` | – | Ändert `props` oder `variants` einer Verknüpfung |
 | `link.delete` | `{ ids: Id[] }` | – | Löscht Verknüpfungen |
 | `view.setNodes` | `{ view: Id, nodes: { [id]: Lage \| null } }` | – | Setzt oder entfernt die Lage von Knoten in einer Graph-Ansicht. Ein Ziehen, auch mehrerer Knoten, ist ein Befehl |
-| `note.create` | `{ text, about?: Id[], date? }` | `{ id }` | Legt eine Notiz an: Die erste Zeile wird zum Titel, der Rest zum Text. Verknüpft sie über `concerns` mit den Objekten aus `about` |
+| `note.create` | `{ text, about?: Id[], date?, id? }` | `{ id }` | Legt eine Notiz an: Die erste Zeile wird zum Titel, der Rest zum Text. Verknüpft sie über `concerns` mit den Objekten aus `about`. `id` wie bei jedem Befehl, der etwas anlegt („Kennungen vorgeben“ unten). Leerraum am Rand fällt weg; eine erste Zeile mit mehr als 200 Zeichen wird dort geteilt, der Rest beginnt den Text; ein Text ohne Inhalt wird abgelehnt (ergänzt am 22.12.2026 nach AP4) |
 | `batch` | `{ commands: [{ name, input }], label? }` | `{ results: [], ids: { [name]: Id } }` | Führt mehrere Befehle als einen Undo-Schritt aus. Schlägt einer fehl, geschieht nichts. Platzhalter für neue Kennungen: siehe unten |
 
 Ansichten werden mit `object.create` und `object.update` angelegt und geändert, `view.setNodes` gibt es nur wegen der häufigen Geste.
@@ -184,7 +198,7 @@ Ansichten werden mit `object.create` und `object.update` angelegt und geändert,
 | --- | --- | --- | --- |
 | `element.create` | `{ title, parent?: Id, props?, description?, variants?, id?, position? }` | `{ id, key }` | Legt ein Element an und ordnet es ein. Ohne `parent` gilt es als „noch nicht eingeordnet“. `position` ist `{ view: Id, x, y }` und setzt die Lage in einer Graph-Ansicht |
 | `element.move` | `{ id, parent: Id \| null, position? }` | – | Hängt ein Element um. Die Verknüpfung `contains` bleibt dieselbe, nur ihr `source` ändert sich. `null` löst die Einordnung. Die bisherige Lage des Elements entfällt in allen Graph-Ansichten, ebenso die Lage jedes Knotenpunkts, dessen innerster gemeinsamer Kasten sich dadurch ändert (`01-datenschema.md`, Abschnitt 7.6); `position` setzt die neue Lage in einer Ansicht. Lehnt ab, wenn ein Kreis entstünde oder wenn das Wurzelelement umgehängt werden soll |
-| `element.delete` | `{ id, children: 'delete' \| 'lift' }` | `{ objects: number, links: number, interfaces: number }` | Löscht ein Element samt seinen Verknüpfungen, seiner Lage in allen Ansichten und allen Verweisen auf es. `delete`: Unterelemente mitlöschen. `lift`: Unterelemente eine Ebene höher hängen (Entscheidung 36). Schnittstellen, die dabei ein Ende verlieren und danach weniger als zwei Enden hätten, löscht der Befehl mit; eine Schnittstelle mit danach noch zwei oder mehr Enden verliert nur das Ende (Entscheidung 68; `01-datenschema.md`, Abschnitt 8.2). Alles zusammen ist ein Undo-Schritt. `objects` zählt die gelöschten Elemente, `interfaces` die mitgelöschten Schnittstellen. Das ist der einzige Weg, auf dem die Oberfläche Elemente löscht. Das Wurzelelement lässt sich nicht löschen |
+| `element.delete` | `{ id, children: 'delete' \| 'lift' }` | `{ objects: number, links: number, interfaces: number }` | Löscht ein Element samt seinen Verknüpfungen, seiner Lage in allen Ansichten und allen Verweisen auf es. `delete`: Unterelemente mitlöschen. `lift`: Unterelemente eine Ebene höher hängen (Entscheidung 36). Schnittstellen, die dabei ein Ende verlieren und danach weniger als zwei Enden hätten, löscht der Befehl mit; eine Schnittstelle mit danach noch zwei oder mehr Enden verliert nur das Ende (Entscheidung 68; `01-datenschema.md`, Abschnitt 8.2). Alles zusammen ist ein Undo-Schritt. `objects` zählt die gelöschten Elemente, `interfaces` die mitgelöschten Schnittstellen. Das ist der einzige Weg, auf dem die Oberfläche Elemente löscht. Das Wurzelelement lässt sich nicht löschen. `links` zählt die Verknüpfungen der gelöschten Elemente, so wie die Rückfrage vor dem Löschen sie nennt (`docs/design.md`, 15.3); Verknüpfungen, die nur an einer mitgelöschten Schnittstelle hängen, verschwinden mit ihr und zählen hier nicht mit (beim Mainboard des Beispielprojekts: 64 gezählt, 71 entfernt; ergänzt am 22.12.2026 nach AP4) |
 | `interface.connect` | `{ from: Id, to: Id, title, kind?, spec?, id? }` | `{ id, key }` | Legt ein Interface mit zwei Enden zwischen zwei Elementen an. Das ist die Geste „von Knoten zu Knoten ziehen“. Den Titel gibt immer die Oberfläche mit, auch einen Vorgabetitel aus der Textsammlung; fehlt er, lehnt der Befehl ab (`04-code-aufbau.md`, Abschnitt 7) |
 
 Ein weiteres Ende eines Interface ist `link.create` mit `type: "connects"`. Ändert sich durch ein neues oder ein entferntes Ende der innerste Kasten, der alle Enden enthält, entfällt die gespeicherte Lage des Knotenpunkts in allen Graph-Ansichten (`01-datenschema.md`, Abschnitt 7.6).
@@ -236,22 +250,33 @@ type Event    = { v: 1; kind: 'event'; topic: string; payload: unknown };
 | Methode | Eingabe | Ergebnis |
 | --- | --- | --- |
 | `app.info` | – | Version der Anwendung, Formatversion, Protokollversion, Betriebssystem |
-| `app.saveDiagnostics` | `{ path, sessionId?, includeProject? }` | Schreibt die Diagnosedatei nach `04-code-aufbau.md`, Abschnitt 8, an den gewählten Ort: das Protokoll des Dienstes und die Versionen. Mit `includeProject` kommt der Ordner `.platform/` des offenen Projekts ohne `local/` dazu |
-| `projects.list` | – | Projekte auf diesem Rechner: Kennung, Name, Formatversion, ob es sich öffnen lässt, und je Projekt die vorhandenen Sicherungskopien (Kennung, Zeitpunkt, Anlass) |
-| `projects.create` | `{ title, description?, modules?, viewTitle }` | `{ projectId }`. Legt Ordner, `project.json`, das Wurzelelement und eine erste Graph-Ansicht an. Den Titel der Ansicht (`viewTitle`) gibt die Oberfläche aus der Textsammlung mit; fehlt er, lehnt der Dienst mit `invalid-input` ab (`04-code-aufbau.md`, Abschnitt 7) |
+| `app.saveDiagnostics` | `{ sessionId?, includeProject? }` | `{ saved }`. Schreibt die Diagnosedatei nach `04-code-aufbau.md`, Abschnitt 8: ein ZIP mit dem Protokoll des Dienstes und den Versionen. Mit `includeProject` kommt der Ordner `.platform/` des offenen Projekts ohne `local/` dazu; dann ist `sessionId` nötig. Den Ort wählt der Nutzer in einem Dialog des Systems, den `apps/desktop` für den Dienst öffnet; so steht kein Pfad in einer Nachricht. Bricht der Nutzer ab, ist `saved` `false`, und es entsteht nichts (geändert am 22.12.2026 mit AP6b; zuvor gab die Oberfläche einen Pfad mit) |
+| `projects.list` | – | Projekte auf diesem Rechner: Kennung, Name, Formatversion, ob es sich öffnen lässt (wenn nicht: der Grund), wann es hier zuletzt geöffnet wurde, die Zahl seiner Objekte, und je Projekt die vorhandenen Sicherungskopien (Kennung, Zeitpunkt, Anlass, Zahl der Objekte). Einzelheiten unter der Tabelle. Die Reihenfolge trägt keine Bedeutung; die Oberfläche ordnet selbst. |
+| `projects.create` | `{ title, description?, modules?, viewTitle, phases }` | `{ projectId }`. Legt Ordner, `project.json`, das Wurzelelement und eine erste Graph-Ansicht an. `phases` ist die Liste der Phasen mit `id` und `title` in ihrer Reihenfolge; die Oberfläche gibt die neun Phasen der Vorgabe mit ihren Namen aus der Textsammlung mit, wie `viewTitle` (ergänzt am 22.12.2026 nach AP6a). `modules` wie bei `project.setModules`. Den Titel der Ansicht (`viewTitle`) gibt die Oberfläche aus der Textsammlung mit; fehlt er, lehnt der Dienst mit `invalid-input` ab (`04-code-aufbau.md`, Abschnitt 7) |
 | `projects.restoreBackup` | `{ projectId, backupId }` | –. Spielt die genannte Sicherungskopie ein (`backupId` aus `projects.list`). Vorher legt er eine Kopie des jetzigen Stands an (`06-speicher.md`, Abschnitt 6). Fehler: `not-found`, wenn Projekt oder Sicherungskopie unbekannt sind; `conflict`, wenn das Projekt gerade geöffnet ist. Schlägt die Kopie des jetzigen Stands fehl, wird nichts eingespielt |
 | `projects.remove` | `{ projectId, deleteFiles? }` | –. Ohne `deleteFiles` verschwindet das Projekt nur aus der Liste; seine Dateien bleiben (`06-speicher.md`, Abschnitt 1). Mit `deleteFiles` kommt der Projektordner in den Papierkorb des Betriebssystems, über eine Schnittstelle, die `apps/desktop` dem Dienst bereitstellt. Fehler: `not-found`, wenn das Projekt unbekannt ist; `conflict`, wenn es gerade geöffnet ist; `internal`, wenn der Papierkorb den Ordner nicht annimmt, dann bleibt alles, wie es war |
-| `projects.open` | `{ projectId }` | `{ sessionId, snapshot }` |
-| `projects.close` | `{ sessionId }` | – |
+| `projects.open` | `{ projectId }` | `{ sessionId, snapshot, backupProblem? }`. Ist das Projekt schon offen, gibt der Dienst dieselbe Sitzung noch einmal heraus. `backupProblem` (`{ code, message }`) nennt, dass die Tageskopie nicht gelang; das Projekt öffnet trotzdem (ergänzt am 22.12.2026 nach AP6a) |
+| `projects.reveal` | `{ projectId, file? }` | –. Zeigt den Ordner des Projekts im Dateiverwalter des Systems, mit `file` diese Datei darin: `file` ist der Name einer Datei, die direkt in `.platform/` oder in `.platform/data/` liegt (`project.json`, `elements.jsonl`), nie ein Pfad; gibt es sie nicht, antwortet der Dienst mit `not-found`. Über eine Schnittstelle, die `apps/desktop` dem Dienst bereitstellt, wie beim Papierkorb; der Pfad steht in keiner Nachricht. Für „Show in Finder“ in der Projektliste und an Befunden zu beschädigten Zeilen (`docs/design.md`, 7.7 und 15.4; ergänzt am 22.12.2026 nach AP6a) |
+| `projects.close` | `{ sessionId, discardUnsaved? }` | –. Schreibt vorher, was noch nicht auf der Platte liegt. Gelingt das nicht, antwortet der Dienst mit `conflict` (`error.conflict.unsaved-changes`), und das Projekt bleibt offen, mit allen Änderungen. Mit `discardUnsaved: true` schließt er auch dann; was nicht auf der Platte liegt, ist verworfen (ergänzt am 22.12.2026 mit AP6b) |
 | `session.snapshot` | `{ sessionId }` | `snapshot`. Der ganze Stand derselben Sitzung, ohne sie neu zu öffnen |
 | `session.execute` | `{ sessionId, command: { name, input }, baseRev? }` | `{ rev, result }` |
 | `session.preview` | `{ sessionId, commands }` | `{ changes, issues }` |
 | `session.undo`, `session.redo` | `{ sessionId }` | `{ rev }` |
+| `session.save` | `{ sessionId }` | –. Versucht sofort, alles noch nicht Gespeicherte zu schreiben. Gelingt es, folgt `session.saved`; scheitert es, antwortet der Aufruf mit dem Fehler. Für „Try again“ im Hinweisband (`docs/design.md`, 15.3; ergänzt am 22.12.2026 mit AP6b) |
 | `session.search` | `{ sessionId, text, types?, limit? }` | Treffer mit Kennung, Typ, Titel, Fundstelle |
 | `session.findings` | `{ sessionId }` | Liste der Befunde |
 | `local.get`, `local.set` | `{ sessionId, key, value? }` | Einstellungen dieses Rechners für das Projekt |
 
-`snapshot` ist `{ rev, project, schema, objects, links }`: das ganze Modell und das wirksame Schema.
+`snapshot` ist `{ rev, project, schema, objects, links, undo, redo }`: das ganze Modell, das wirksame Schema und, in der Form aus `session.changed`, was sich zurücknehmen und wiederholen lässt (`undo` und `redo` ergänzt am 22.12.2026 nach AP6a: Holt die Oberfläche den ganzen Stand neu, kennt sie beides sonst erst beim nächsten Ereignis).
+
+**Festgelegte Formen** (ergänzt am 22.12.2026 nach AP6a; maßgeblich ist der Code in `packages/protocol`): Ein Aufruf ohne Eingabe oder ohne Ergebnis trägt `null`. `projects.list` liefert je Projekt `{ id, name, formatVersion?, problem?: { code, message }, lastOpened?, objectCount?, isOpen?, backups: [{ id, time, reason, objectCount }] }`, und `isOpen: true`, wenn der Dienst das Projekt gerade offen hält (sonst fehlt das Feld; ergänzt am 22.12.2026 mit AP7b). `session.execute` liefert als `result` `null`, wenn der Befehl kein Ergebnis hat. `session.preview` liefert `changes` mit vollem Stand vorher und nachher; werden die Befehle abgelehnt, ist `changes` leer und `issues` nennt die Gründe. `session.search` liefert eine Liste von `{ id, type, title, matches: [{ field, start, length }] }`, das Beste zuerst. `session.findings` liefert Befunde in der Form aus `03-module.md`. `local.get` liefert den Wert oder `null`; `local.set` verlangt `value`, `null` entfernt; `key` ist ein Name aus Buchstaben, Ziffern und Bindestrich, höchstens 64 Zeichen. In `session.changed` steht je Änderung `{ kind, id, after }`, beim Projekt `{ kind, after }`.
+
+**Angaben in `projects.list`** (ergänzt am 21.12.2026, weil die freigegebene Liste der Projekte sie zeigt: `docs/design.md`, Abschnitt 7.7 und 15.3):
+
+- `lastOpened`: Zeitpunkt in UTC, zu dem das Projekt auf diesem Rechner zuletzt geöffnet wurde. Fehlt, solange es hier nie geöffnet war. Der Speicher hält ihn beim Öffnen in `.platform/local/state.json` fest (`01-datenschema.md`, Abschnitt 10). Die Angabe gehört zum Rechner, nicht zum Projekt.
+- `objectCount`: Zahl der Objekte ohne Verknüpfungen. Sie wird beim Auflisten gezählt und nie gespeichert (verbindliche Regel 3): die nicht leeren Zeilen aller Datendateien außer `links.jsonl`. Beschädigte Zeilen zählen mit; die Zahl ist eine Angabe für die Liste, keine Aussage über die Gültigkeit. Lässt sich das Projekt nicht öffnen, fehlt sie.
+- Je Sicherungskopie ebenfalls `objectCount`, auf dieselbe Weise in der Kopie gezählt.
+- Lässt sich ein Projekt nicht öffnen, nennt der Eintrag den Grund als Kennung, nie als Satz (Regel 5 unten). Ist `project.json` nicht lesbar, steht als Name der Name des Ordners.
 
 ### Ereignisse
 
@@ -261,7 +286,7 @@ type Event    = { v: 1; kind: 'event'; topic: string; payload: unknown };
 | `session.saved` | `{ sessionId, rev }`: bis zu dieser Revision liegt alles auf der Platte |
 | `session.saveFailed` | `{ sessionId, error }` |
 | `session.findingsChanged` | `{ sessionId }` |
-| `session.reloaded` | `{ sessionId, snapshot }`: Dateien wurden von außen geändert, das Modell ist neu geladen |
+| `session.reloaded` | `{ sessionId, reason, snapshot, skipped? }`: Das Modell ist ein anderes; seine Revision ist um 1 höher als die letzte. `reason` ist `outside` (Dateien wurden von außen geändert, das Projekt ist neu geladen) oder `damaged-lines` (nach einem Befehl gilt eine beiseitegelegte Zeile wieder, `01-datenschema.md`, Abschnitt 3; ergänzt am 22.12.2026 mit AP6b). `skipped` nennt mit `[{ label }]` die noch nicht gespeicherten Schritte, die sich nicht übernehmen ließen (`06-speicher.md`, Abschnitt 5; ergänzt am 22.12.2026 nach AP6a). Undo und Redo im `snapshot` sind danach leer |
 
 ### Regeln
 
@@ -271,6 +296,8 @@ type Event    = { v: 1; kind: 'event'; topic: string; payload: unknown };
 4. `baseRev` ist freiwillig. Ist es gesetzt und weicht es von der aktuellen Revision ab, lehnt der Dienst mit `conflict` ab. Das brauchen Befehle, deren Eingabe aus einem bestimmten Stand berechnet wurde, etwa wenn später ein zweites Fenster dasselbe Projekt zeigt.
 5. Der Dienst liefert nie fertige Sätze für den Bildschirm, nur `TextRef`. Die Texte liegen gesammelt in der Textsammlung der Oberfläche. Auch Texte, die gespeichert werden, erfindet der Dienst nicht; die Regel dazu steht in `04-code-aufbau.md`, Abschnitt 7.
 6. Die Protokollversion `v` steigt bei jeder unverträglichen Änderung. Oberfläche und Dienst stammen immer aus demselben Build und prüfen das beim Start.
+7. Ereignisse, die das Modell ändern (`session.changed`, `session.reloaded`), gehen vor der Antwort auf den Aufruf hinaus. Kommt die Antwort an, ist die Kopie der Oberfläche schon nachgeführt. `session.findingsChanged` und das von selbst gesendete `session.saved` und `session.saveFailed` können danach kommen; bei `session.save` und `projects.close` kommen sie davor (festgelegt am 22.12.2026 nach AP6a, genauer gefasst nach AP6b).
+8. Der Dienst beantwortet jede geprüfte Anfrage, auch nach einem Fehler in einem Befehl (dann mit `internal`). Eine Zeitgrenze für Aufrufe gibt es nicht; ein Aufruf endet sonst nur, wenn der Kanal schließt.
 
 ### Abfragen
 

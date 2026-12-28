@@ -1,0 +1,101 @@
+/* docs/design.md, 8.14 and 8.15 */
+.section {
+  display: flex;
+  flex-direction: column;
+  border-top: var(--border-width-thin) solid var(--color-border-subtle);
+}
+.section__head {
+  display: flex;
+  align-items: center;
+  height: var(--size-section-header-height);
+  padding-right: var(--space-2);
+  transition: background-color var(--motion-duration-fast);
+}
+.section__head:hover {
+  background: var(--color-state-hover);
+}
+.section__toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  padding-left: var(--space-4);
+  white-space: nowrap;
+}
+.section__toggle > .icon {
+  color: var(--color-text-muted);
+}
+.section__title {
+  font: var(--text-section-title);
+}
+.section__count {
+  color: var(--color-text-muted);
+}
+.section__content {
+  overflow: hidden;
+}
+.section__content[data-state='open'] {
+  animation: unfold var(--motion-duration-normal) var(--motion-easing-standard);
+}
+.section__content[data-state='closed'] {
+  animation: fold var(--motion-duration-normal) var(--motion-easing-exit);
+}
+.section__inner {
+  padding-bottom: var(--space-3);
+}
+@keyframes unfold {
+  from {
+    height: 0;
+  }
+  to {
+    height: var(--radix-collapsible-content-height);
+  }
+}
+@keyframes fold {
+  from {
+    height: var(--radix-collapsible-content-height);
+  }
+  to {
+    height: 0;
+  }
+}
+
+.mini-tabs {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.mini-tabs__list {
+  display: flex;
+  align-items: stretch;
+  flex: none;
+  height: var(--size-tab-height);
+  padding: 0 var(--space-2);
+  border-bottom: var(--border-width-thin) solid var(--color-border-subtle);
+}
+.mini-tab {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--space-4);
+  color: var(--color-text-muted);
+  white-space: nowrap;
+  transition: color var(--motion-duration-fast);
+}
+.mini-tab:hover {
+  color: var(--color-text-default);
+}
+.mini-tab[data-state='active'] {
+  box-shadow: inset 0 calc(-1 * var(--border-width-thick)) 0 var(--color-accent-default);
+  color: var(--color-text-default);
+  font-weight: var(--font-weight-semibold);
+}
+.mini-tabs__content {
+  min-height: 0;
+}
+@media (forced-colors: active) {
+  .mini-tab[data-state='active'] {
+    border-bottom: var(--border-width-thick) solid Highlight;
+  }
+}

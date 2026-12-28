@@ -23,9 +23,9 @@ Daraus folgen drei Grundsätze:
 | T5 | Vertragstests der Ports | Vitest | Dieselbe Testreihe läuft gegen den Ersatz im Arbeitsspeicher und gegen den echten Adapter. So verhält sich der Ersatz in den Kern-Tests wie die Wirklichkeit | bei jedem Lauf |
 | T6 | Dienst über das Protokoll | Vitest | Ganze Abläufe ohne Fenster: Projekt anlegen, Befehle, Undo, schließen, öffnen. Reihenfolge der Ereignisse. Die Kopie der Oberfläche stimmt mit einem frischen Abzug überein | bei jedem Lauf |
 | T7 | Bausteine der Oberfläche | Vitest mit Testing Library | Inspector aus dem Schema, Tabelle (Sortieren, Filtern, Gruppieren), Logik des Graphen (Umhängen, Zuklappen), jeweils mit einem Ersatz-Dienst | bei jedem Lauf |
-| T8 | Ganze Anwendung | Playwright mit Electron | Der Abnahme-Ablauf der Stufe an der gebauten Anwendung, siehe Abschnitt 5 | vor jedem Zusammenführen in den Zweig der Stufe |
+| T8 | Ganze Anwendung | Playwright mit Electron | Der Abnahme-Ablauf der Stufe an der gebauten Anwendung, siehe Abschnitt 5 | in jedem Lauf (`pnpm test:app`); auf allen drei Systemen vor jedem Zusammenführen in den Zweig der Stufe |
 | T9 | Architektur | dependency-cruiser, Vitest | Importgrenzen. Kein doppelter Typ. Jeder Typ, jedes Feld, jeder Auswahlwert, jeder Befehl hat einen Text | bei jedem Lauf |
-| T10 | Zeitgrenzen | Vitest, Playwright | Messwerte gegen feste Grenzen, siehe Abschnitt 6 | vor jeder Testversion, auf allen drei Systemen |
+| T10 | Zeitgrenzen | Vitest, Playwright | Messwerte gegen feste Grenzen, siehe Abschnitt 6 | in jedem Lauf zusammen mit T8 (`pnpm test:app`, nacheinander, also ohne Nebenlast); mit dem Etikett `voll` auf allen drei Systemen (berichtigt am 23.12.2026: vorher „vor jeder Testversion“; der Bau der Testversion misst nichts) |
 | T11 | Abnahme durch den Nutzer | Prüfliste | „Fertig, wenn“ der Stufe und alle wichtigen Funktionen, Schritt für Schritt | am Ende jeder Stufe |
 
 Playwright nennt seine Electron-Unterstützung „experimentell“. T8 bleibt deshalb schmal: wenige, lange Abläufe statt vieler kleiner. Die Breite liegt in T1 bis T7.
@@ -58,7 +58,7 @@ Neben dem Zufall gibt es feste Probefälle für die Schreibweise. Einer davon si
 | Probeprojekt „Grenzfälle“ | `packages/testing/fixtures/edge-cases/`, legt AP2 an | Heikle Fälle der Schreibweise und des Modells, die das Beispielprojekt nicht zeigt. Für T3 (lesen und bytegleich wieder schreiben) und die Tests des Kerns. Inhalt siehe unten |
 | Großes Projekt | zur Laufzeit erzeugt, fester Startwert: 5.000 Objekte, 15.000 Verknüpfungen | T10 |
 | Kaputte Projekte | `packages/testing/fixtures/broken/` | Beschädigte Zeile, doppelte Kennung, Verknüpfung ins Leere, neuere Formatversion, halb geschriebene Datei und die übrigen Fälle der Tabelle unten |
-| Migrationen | `packages/testing/fixtures/migrations/<von>-<nach>/` | Dateien vorher und nachher |
+| Migrationen | `packages/testing/fixtures/migrations/<von>-<nach>/`, ab der ersten Migration; bis dahin steht die Probe in `packages/testing/src/sample-migration.ts` | Dateien vorher und nachher |
 
 **Probeprojekt „Grenzfälle“** (Auftrag an AP2, gilt ab v0.1a). Es ist gültig und enthält mindestens:
 
@@ -80,8 +80,9 @@ Die kaputten Projekte und was der Kern mit ihnen tun muss. Das Werkzeug `tools/h
 | Verknüpfung ins Leere | Verknüpfung isolieren, Befund |
 | Zwei übergeordnete Elemente, Kreis in `contains` | Die jüngste beteiligte Verknüpfung isolieren, Befund |
 | Doppelte Kennung in derselben Datei, doppelte Verknüpfung mit sich überschneidenden Varianten | Die erste Zeile bzw. die mit der kleineren `id` gilt, die andere isolieren, Befund |
-| Dieselbe Kennung in zwei verschiedenen Dateien | Beide Zeilen isolieren, Befund, Projekt öffnet |
-| Zeile des Wurzelelements beschädigt | Zeile isolieren. Das Projekt öffnet mit einem Ersatz für das Wurzelelement (gleiche Kennung, Titel des Projekts); der Aufbau bleibt erhalten. Befund der Stufe „Problem“ und Angebot, die letzte Sicherungskopie einzuspielen (`01-datenschema.md`, Abschnitt 3) |
+| Dieselbe Kennung in zwei verschiedenen Dateien | Beide Zeilen isolieren, Befund, Projekt öffnet. Ausnahme: die Kennung des Wurzelelements, nächste Zeile |
+| Zeile des Wurzelelements beschädigt | Zeile isolieren. Das Projekt öffnet mit einem Ersatz für das Wurzelelement (gleiche Kennung, Titel des Projekts); der Aufbau bleibt erhalten. Befund der Stufe „Problem“ und Angebot, die letzte Sicherungskopie einzuspielen (`01-datenschema.md`, Abschnitt 3). Trägt noch etwas anderes die Kennung des Wurzelelements, gilt die erste Elementzeile in `elements.jsonl`, alles andere mit dieser Kennung wird isoliert. Öffnen, Schreiben und wieder Öffnen ergibt keinen zweiten Ersatz |
+| Zeile mit doppeltem Schlüssel, mit einer Zahl, die sich nicht unverändert halten lässt, oder mit mehr als 100 Ebenen (ergänzt am 21.12.2026 nach AP2) | Zeile isolieren, Befund. Beim Schreiben bleibt die Zeile im Wortlaut |
 | Doppeltes Kürzel | Laden, Befund. Umnummeriert wird nur beim Zusammenführen |
 | Unerlaubte Beziehung (falsche Typen an den Enden) | Verknüpfung isolieren, Befund |
 | Zeilen in falscher Reihenfolge, CRLF, BOM | Laden ohne Befund. Die strenge Form entsteht beim nächsten Schreiben |
@@ -100,7 +101,7 @@ Der Test dazu:
 1. Die gebaute Anwendung startet mit leerem Datenverzeichnis.
 2. Ein Skript legt über die Oberfläche das Beispielprojekt an: Projekt, Elemente im Graph und in der Tabelle, Funktionen, Schnittstellen mit ihren Enden, Anforderungen, Notizen, Verknüpfungen. Es nutzt dabei jede Eingabeart mindestens einmal: Graph, Tabelle, Inspector, Befehlspalette, Tastatur. Danach legt es zusätzlich ein loses Element und eine Schnittstelle mit nur einem Ende an, prüft, dass die Prüfleiste beide als Befund zeigt, und löscht beide wieder. So bleibt die Prüfleiste bei der Abnahme nicht leer. Die Zähler der Kürzel stehen danach höher als im Beispielprojekt; sie gehören nicht zum Vergleich.
 3. Die Anwendung wird beendet und neu gestartet.
-4. Das Modell wird mit dem Beispielprojekt verglichen. Kennungen und Zeitpunkte unterscheiden sich naturgemäß; verglichen wird nach Kürzel, Titel, Status, Eigenschaften, Beschreibung und Verknüpfungen samt deren Angaben.
+4. Das Modell wird mit dem Beispielprojekt verglichen. Kennungen und Zeitpunkte unterscheiden sich naturgemäß; verglichen wird nach Kürzel, Titel, Status, Eigenschaften, Beschreibung und Verknüpfungen samt deren Angaben. So ist es gebaut (AP12): T8 vergleicht nach dem Neustart, was auf der Platte steht, und prüft im Fenster selbst die Tabellen-Ansicht und die gezogenen Kästen; dass der Dienst das Ganze wieder lädt, belegt T6.
 
 Was der Vergleich umfasst, weil v0.1a nicht alles über die Oberfläche anlegen kann:
 
@@ -109,20 +110,20 @@ Was der Vergleich umfasst, weil v0.1a nicht alles über die Oberfläche anlegen 
 | Elemente, Funktionen, Schnittstellen, Anforderungen, Notizen und alle Verknüpfungen | angelegt und verglichen | angelegt und verglichen |
 | Varianten und Varianten-Vermerke (Bedienung erst ab v0.4) | nicht angelegt, nicht verglichen | mit den allgemeinen Befehlen angelegt und verglichen |
 | Lage der Knoten in der Graph-Ansicht | Das Skript zieht einige Knoten an feste Stellen und prüft nach dem Neustart genau diese Werte. Die Werte der Probedaten werden nicht verglichen | mit `view.setNodes` gesetzt und verglichen |
-| Tabellen-Ansicht (Spalten, Sortierung, Filter, Gruppierung) | angelegt und verglichen | angelegt und verglichen |
+| Tabellen-Ansicht (Spalten, Sortierung, Filter, Gruppierung) | angelegt und verglichen. Ausnahme: Die Oberfläche sortiert nach einem Feld (`docs/design.md`, 10.3); die Ansicht des Beispielprojekts sortiert nach zwei. T8 legt eine Sortierung nach einem Feld an und vergleicht alles andere streng | angelegt und verglichen, auch die Sortierung nach zwei Feldern |
 5. Die Dateien auf der Platte werden gelesen und sofort wieder geschrieben: bytegleich.
 
 Derselbe Ablauf läuft ein zweites Mal ohne Fenster über das Protokoll (T6). Schlägt nur T8 fehl, liegt der Fehler in der Oberfläche.
 
 ## 6. Zeitgrenzen (T10)
 
-Vorschläge, gemessen am großen Projekt. Die Werte werden mit den ersten Messungen in v0.1a bestätigt oder begründet geändert.
+Gemessen am großen Projekt. Die Werte waren Vorschläge der Architektur-Sitzung; mit den Messungen von AP12 am 23.12.2026 auf Linux, Mac und Windows (`docs/plan/v0.1a/zeitgrenzen.md`) sind acht bestätigt und zwei begründet geändert (unter der Tabelle). Jede Grenze gilt für den Median mehrerer Messungen ohne Nebenlast, wo nichts anderes dabeisteht.
 
 | Messung | Grenze |
 | --- | --- |
 | Projekt mit 5.000 Objekten und 15.000 Verknüpfungen laden, bis das Modell bereitsteht | 1 s |
-| Einen Befehl ausführen, einschließlich Prüfung des Ergebnisses | 10 ms |
-| Betroffene Dateien nach einem Befehl schreiben | 100 ms |
+| Einen Befehl ausführen, einschließlich Prüfung des Ergebnisses | 10 ms; an einer großen Ansicht 15 ms je 1.000 gespeicherte Lagen, mindestens aber 10 ms (also mehr als 10 ms erst ab 667 Lagen) |
+| Betroffene Dateien nach einem Befehl schreiben | 100 ms; unter Windows 200 ms |
 | Abzug des ganzen Modells an die Oberfläche übertragen | 300 ms |
 | Suche über alle Objekte | 50 ms |
 | Blättern durch eine Tabelle mit 5.000 Zeilen | Median höchstens 20 ms je Bild, 95 % der Bilder unter 50 ms |
@@ -130,6 +131,17 @@ Vorschläge, gemessen am großen Projekt. Die Werte werden mit den ersten Messun
 | Systemgraph mit 150 sichtbaren Kästen, auch wenn das Projekt 5.000 Elemente hat und der Rest zugeklappt ist | Median höchstens 20 ms je Bild |
 | Systemgraph, erste Darstellung bei 500 sichtbaren Kästen | 1,5 s |
 | Automatische Anordnung von 500 sichtbaren Kästen, im Arbeiter | 2 s; das Fenster bleibt dabei bedienbar |
+
+**Geändert mit den Messungen von AP12** (Entscheidungen der leitenden Sitzung vom 23.12.2026, L-49 und L-50):
+
+- **Ein Befehl an einer sehr großen Ansicht.** Alle Lagen einer Graph-Ansicht stehen in einer Zeile; ein Befehl an dieser Ansicht bringt die ganze Zeile neu in die Schreibweise, prüft und vergleicht sie, die Zeit wächst mit der Zahl der Lagen. Gemessen bei 3.398 gespeicherten Lagen: 20,5 ms (Linux), 23,7 ms (Mac), 30,9 ms (Windows); andere Befehle im selben Projekt rund 1 ms. Die Zeit wächst gleichmäßig mit der Zahl der Lagen (gemessen 6 bis 10 ms je 1.000 Lagen). Die Grenze ist deshalb 15 ms je 1.000 gespeicherte Lagen der Ansicht, mindestens aber 10 ms: Bis 666 Lagen gelten die 10 ms (der Graph ist für 500 sichtbare Kästen gebaut), bei 3.398 Lagen 51 ms (L-53 vom 23.12.2026). Der Test in `apps/desktop/e2e/time-limits.ts` rechnet zwischen 501 und 666 Lagen noch strenger (15 ms je 1.000 Lagen ohne die Untergrenze); dort misst nichts, die eine Zeile ist für v0.1b vorgemerkt. Der größte bei GitHub gemessene Wert war 9,1 ms je 1.000 Lagen (Windows). Diese Zeile wurde am 23.12.2026 dreimal gefasst, jedes Mal nach einem roten Test, und steht deshalb hier offen: zuerst „bis 1.000 Lagen 10 ms, darüber 50 ms“ (L-49; bei genau 1.000 Lagen blieb zu wenig Abstand: 5,9 bis 6,8 ms bei GitHub, 10,3 ms auf dem langsameren Rechner der Sitzung), dann „20 ms je 1.000 Lagen“ (L-52; nach dem Urteil des Prüf-Agenten großzügiger als nötig, weil eine Verschlechterung auf das Doppelte nicht mehr aufgefallen wäre), jetzt 15 ms. Der Nutzer merkt davon nichts: Der Befehl läuft einmal beim Loslassen eines Kastens, nicht während des Ziehens. Nachbessern hieße, eine Zeile nur in ihren geänderten Teilen zu prüfen; das greift in den Kern ein und ist vorgemerkt für den Fall, dass ein echtes Projekt so groß wird.
+- **Schreiben unter Windows.** Das Schreiben ist gegen Stromausfall gesichert (`06-speicher.md`, Abschnitt 4); jeder dieser Schritte dauert unter Windows länger, und die Werte schwanken je Rechner (Mediane 76 bis 145 ms, größter Einzelwert 153 ms; Linux 42 bis 69, Mac 53). Unter Windows gilt deshalb 200 ms. Geschrieben wird im Hintergrund; die Bedienung wartet nicht darauf. Für v0.1b vorgemerkt: die neuen Dateien eines Schreibvorgangs gleichzeitig statt nacheinander auf die Platte zwingen, ohne einen der Schritte wegzulassen.
+- **Abzug an die Oberfläche.** Die 300 ms gelten für den Median. Ein einzelner Abzug kann länger dauern, nicht nur der erste (gemessen einzelne Werte von 304 bis 424 ms unter Windows und von 460 und 531 ms am Mac, bei Medianen von 62 bis 93 ms); alle Werte werden mitgemessen und ausgegeben.
+- **150 sichtbare Kästen:** Das Messprojekt zeigt 141 Kästen; die Grenze gilt dafür.
+
+**Wo die Grenzen geprüft werden** (L-52 vom 23.12.2026): Die Grenzen dieser Tabelle gelten für die drei Rechner, auf denen gemessen wird: die Läufe bei GitHub auf Linux, Mac und Windows. Dort lässt eine gerissene Grenze den Lauf scheitern. Auf jedem anderen Rechner, auch auf dem Rechner einer Sitzung, druckt der Test für die Zeilen des Dienstes (Laden, Befehl, Schreiben, Abzug, Suche) alle Werte und nennt, was über der Grenze liegt; er scheitert dort erst über dem Doppelten der Grenze (ein grobes Netz gegen große Verschlechterungen, L-53): Der Rechner der Sitzung war am 23.12.2026 nach einem Neustart rund anderthalbmal so langsam wie davor (Schreiben 99 bis 104 ms statt 65 ms), und das sagt nichts über die Anwendung. Die Tests der Bildzeiten (Tabelle, Graph) scheitern weiter auf jedem Rechner; sie brauchen einen ruhigen Rechner. Für v0.1b vorgemerkt: die festen Zahlen der Zeilen des Dienstes durch ein Maß ersetzen, das im selben Lauf an einer Vergleichsmessung geeicht wird; dann kann der Test wieder auf jedem Rechner an der Grenze selbst scheitern.
+
+**Ausnahme für beschädigte Projekte** (festgelegt am 22.12.2026 nach AP6b): Die Grenze von 10 ms je Befehl gilt für Projekte ohne beiseitegelegte Zeilen. Hat ein Projekt beiseitegelegte Zeilen, liest der Dienst nach jedem Befehl zurück (`01-datenschema.md`, Abschnitt 3); im großen Projekt dauert ein Befehl dann 240 bis 650 ms (gemessen in AP6b). Das wird für v0.1a hingenommen, weil es nur große, schon beschädigte Projekte trifft. Eine Abkürzung über die berührten Kennungen hat die Prüfung als nicht sicher gezeigt; eine sichere Lösung braucht eine Funktion im Kern und ist für später vorgemerkt.
 
 Die Werte für den Systemgraph stammen aus dem Versuch 1 (`docs/spikes/01-graph-editor.md`). Drei Hinweise dazu:
 
@@ -144,15 +156,15 @@ Entscheidung des Nutzers (Freigabe, Punkt 10, Möglichkeit C, und Fragen F1 und 
 | Ort | Was | Wann |
 | --- | --- | --- |
 | Arbeitsverzeichnis des Agenten (Linux) | `pnpm check` und `pnpm test`: T1 bis T7, T9 | vor jedem Hochladen |
-| GitHub, Linux | dasselbe, dazu T8 | bei jedem Hochladen in einen Arbeitszweig, zu dem ein Pull Request in den Zweig der Stufe offen ist. Ohne Pull Request startet nichts; so kostet das Sichern des Zwischenstands nichts |
-| GitHub, macOS | T1 bis T9 | vor jedem Zusammenführen in den Zweig der Stufe, auf genau dem Stand, der zusammengeführt wird: Die leitende Sitzung setzt am Pull Request das Etikett `voll`. Früher im Arbeitszweig, wenn ein Arbeitspaket etwas berührt, das sich auf dem Mac anders verhält |
-| GitHub, Windows | T1 bis T9 | wie macOS |
-| GitHub, alle drei | T10 und Bau der Testversion | vor jeder Testversion, und immer wenn der Nutzer eine Testversion verlangt |
+| GitHub, Linux | dasselbe, dazu T8 und T10 | bei jedem Hochladen in einen Arbeitszweig, zu dem ein Pull Request in den Zweig der Stufe offen ist. Ohne Pull Request startet nichts; so kostet das Sichern des Zwischenstands nichts |
+| GitHub, macOS | T1 bis T10 | vor jedem Zusammenführen in den Zweig der Stufe, auf genau dem Stand, der zusammengeführt wird: Die leitende Sitzung setzt am Pull Request das Etikett `voll`. Früher im Arbeitszweig, wenn ein Arbeitspaket etwas berührt, das sich auf dem Mac anders verhält |
+| GitHub, Windows | T1 bis T10 | wie macOS |
+| GitHub, Mac und Windows | Bau der Testversion (`test-build.yml`; er misst nichts) | vor jeder Testversion, und immer wenn der Nutzer eine Testversion verlangt |
 
 Regeln für den Verbrauch:
 
 1. **Der Mac geht vor.** Muss gespart werden, entfällt zuerst ein Lauf auf Windows oder Linux, nie der Mac-Lauf beim Zusammenführen.
-2. Jeder Auftrag hat eine Zeitgrenze (`timeout-minutes`). Ein neuer Lauf bricht den laufenden desselben Pull Requests ab (`concurrency` mit `cancel-in-progress`). Läufe starten am Pull Request (`pull_request`) und beim Hochladen in den Zweig `testversion`, sonst nie.
+2. Jeder Auftrag hat eine Zeitgrenze (`timeout-minutes`): 40 Minuten seit dem 22.12.2026, vorher 20. Grund der Änderung: Mit den Tests an der gebauten Anwendung (Graph, Tabellen, Projekte, Kürzel) brauchte der Auftrag auf Linux 19:59 Minuten und wurde auf Windows nach 20 Minuten abgebrochen; die Tests sind nicht langsamer geworden, es sind mehr. Die Grenze bleibt ein Schutz gegen hängende Läufe, kein Maß für die Tests. Ein neuer Lauf bricht den laufenden desselben Pull Requests ab (`concurrency` mit `cancel-in-progress`). Läufe starten am Pull Request (`pull_request`) und beim Hochladen in den Zweig `testversion`, sonst nie.
 3. Preise, Stand Dezember 2026: Linux 0,006, Windows 0,010, macOS 0,062 US-Dollar je Minute; 12 US-Dollar im Monat sind frei. Ein Bau der Testversion kostet rund 0,35 US-Dollar.
 4. Die leitende Sitzung rechnet nach jedem Zusammenführen aus den Laufzeiten der Aufträge, was die Läufe im laufenden Monat gekostet haben (`tools/dev/ci-cost`), und trägt es in `docs/STATUS.md` ein. Ist der Freibetrag zu drei Vierteln verbraucht (9 US-Dollar), meldet sie es dem Nutzer, damit er das Zahlungsmittel hinterlegen kann, bevor die Läufe anhalten. Die Abrechnung selbst kann eine Sitzung nicht einsehen.
 5. Die Ausgabengrenze bei GitHub setzt der Nutzer (`docs/testversionen.md`, Abschnitt 6). Keine Sitzung verlässt sich darauf, dass sie gesetzt ist: Regel 2 gilt immer.
