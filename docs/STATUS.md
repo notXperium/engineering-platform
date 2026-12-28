@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1b
 
-Zuletzt geändert: 28.12.2026, 18:10 UTC. Zweig: `stufe-v0.1b`.
+Zuletzt geändert: 28.12.2026, 18:20 UTC. Zweig: `stufe-v0.1b`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand am Ende von v0.1a steht unverändert in `docs/plan/v0.1a/status-am-ende.md` (dort auch die Entscheidungen L-1 bis L-54). Der Ablauf dieser Stufe steht in `docs/plan/v0.1b/verlauf.md`, je Paket später in `docs/plan/v0.1b/apNN-leitung.md`.
 
@@ -21,7 +21,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | AP8 Vorschau | Bilder, PDF und Text ansehen; Dateien an Objekte hängen | wartet |
 | AP9 Abnahme | Test der ganzen Anwendung, Testversion, Prüfliste für dich | wartet |
 
-**Wartet auf dich:** noch nichts. Als Nächstes kommen: der Plan (dein Ja), die Frage, ob du „Test version 4“ inzwischen geprüft hast, und danach einzeln die Skizzen der neuen Bildschirme.
+**Wartet auf dich:** zwei Dinge. (1) Dein Ja zum Plan (gezeigt am 28.12.); vorher wird nichts gebaut. (2) Die Frage, ob du „Test version 4“ inzwischen geöffnet und geprüft hast. Danach kommen einzeln die Skizzen der neuen Bildschirme.
 
 **Vorbehalt aus v0.1a (deine Entscheidung Nr. 92):** Deine eigene Prüfung von „Test version 4“ steht noch aus. Was du dabei findest, wird in dieser Stufe behoben. Lässt sich die Testversion an deinem Mac nicht öffnen, geht das allem anderen vor.
 
@@ -42,14 +42,14 @@ Schritt 0 nach `docs/arbeitsweise/README.md`, Abschnitt 5, und `docs/plan/v0.1b.
 | 1 | Konzept-Dokument (Revision 477) samt den drei Schaubildern und das Repository gelesen; erste Antwort gegeben; Voraussetzungen erfüllt | erledigt am 28.12., 18:08 UTC |
 | 2 | Zweig `stufe-v0.1b` vom Hauptzweig (`30ddc26`) angelegt und hochgeladen | erledigt am 28.12., 18:08 UTC |
 | 3 | Diese Datei neu gefasst; `messwerte.md` und `verlauf.md` angelegt; die alte Fassung liegt als `docs/plan/v0.1a/status-am-ende.md` | erledigt mit diesem Commit |
-| 4 | Proben K1 bis K7 (Abschnitt „Fähigkeiten der Sitzung“) | K5 und K6 erledigt; K1, K2, K3, K7 als Nächstes; K4 am ersten Pull Request mit Lauf |
-| 5 | `docs/design.md` und `docs/design/` lesen; zehn Werte selbst mit dem Konzept-Dokument vergleichen | offen |
-| 6 | Bausteine nachlesen: Electron 46, TypeScript 7 mit `typescript-eslint`, Werkzeuge von Claude Code | offen |
-| 7 | Den Plan `docs/plan/v0.1b.md` gegen `docs/architecture/` und das Konzept prüfen; dem Nutzer als kurze Liste zeigen; auf sein Ja warten. In eigener Nachricht fragen, ob er „Test version 4“ geprüft hat | offen |
+| 4 | Proben K1 bis K7 (Abschnitt „Fähigkeiten der Sitzung“) | erledigt am 28.12., 18:13 UTC, bis auf K4 (wartet auf das Ergebnis des Laufs 52355108675 am Pull Request Nr. 20; kommt kein Ereignis, wird am Pull Request von AP1 noch einmal geprobt) |
+| 5 | `docs/design.md` und `docs/design/` lesen; zehn Werte selbst mit dem Konzept-Dokument vergleichen | erledigt am 28.12., 18:16 UTC (Abschnitt „Bausteine nachgelesen“) |
+| 6 | Bausteine nachlesen: Electron 46, TypeScript 7 mit `typescript-eslint`, Werkzeuge von Claude Code | erledigt am 28.12., 18:17 UTC (L-58) |
+| 7 | Den Plan `docs/plan/v0.1b.md` gegen `docs/architecture/` und das Konzept prüfen; dem Nutzer als kurze Liste zeigen; auf sein Ja warten. In eigener Nachricht fragen, ob er „Test version 4“ geprüft hat | Plan geprüft (L-56, L-57) und dem Nutzer am 28.12. gezeigt; **wartet auf sein Ja**. Frage zur Testversion gestellt |
 | 8 | Schritt 0 des Plans: Architektur für Dateien genau fassen (`01`, `02`, `03`, `04`, `05`, `06`, `07`), Beispielprojekt um Dateien ergänzen, Design für „Files“ mit Skizzen, die Werte zu Nr. 91 in `docs/design.md`; danach liest ein Prüf-Agent die geänderten Dateien gegen das Konzept | offen. AP1 hängt nicht daran und kann nach dem Ja zum Plan starten |
 | 9 | Auftrag für AP1 schreiben (`docs/plan/v0.1b/ap01-auftrag.md`) | offen |
 
-Kein Agent läuft. Kein Pull Request ist offen.
+Kein Agent läuft. Kein Pull Request ist offen (Nr. 20, die Probe K3, ist zusammengeführt: `548341e`). **Vor dem Ja des Nutzers startet kein Bau-Agent.** Bis dahin arbeitet die Leitung an den Schritten 8 und 9.
 
 ## Arbeitspakete
 
@@ -67,7 +67,10 @@ Entscheidung Nr. 87: Der Nutzer sieht eine Skizze nur, wenn ein Bildschirm etwas
 
 ## Offene Fragen an den Nutzer
 
-Keine gestellt. Vorgesehen: (1) Ja zum Plan; (2) ob er „Test version 4“ inzwischen geöffnet und geprüft hat, an welchen Rechnern, und was anders war (ohne Knopf, der wie ein Prüfergebnis aussieht; `docs/arbeitsweise/README.md`, Abschnitt 16, Nr. 12).
+Gestellt am 28.12., gegen 18:20 UTC, je in einer eigenen Nachricht, beide offen:
+
+1. **Der Plan:** eine Zeile je Arbeitspaket (Schritt 0, AP1 bis AP9 in der Reihenfolge des Plans), was er wann sieht, und die Frage „Passt der Plan so?“. Bis zum Ja wird nichts gebaut.
+2. **Die Testversion:** ob er „Test version 4“ inzwischen an Mac oder PC geöffnet hat, und wenn ja, an welchem Rechner und was anders war als erwartet. Ohne Knopf, der wie ein Prüfergebnis aussieht (`docs/arbeitsweise/README.md`, Abschnitt 16, Nr. 12). Hält nichts auf.
 
 Antworten des Nutzers in dieser Stufe, im Wortlaut: noch keine.
 
@@ -77,7 +80,11 @@ Die Entscheidungen L-1 bis L-54 aus v0.1a gelten weiter (`docs/plan/v0.1a/status
 
 | Nr. | Datum | Entscheidung | Grund | Dem Nutzer gemeldet |
 | --- | --- | --- | --- | --- |
-| L-55 | 28.12. | Die Zweige dieser Stufe heißen `ap/v0.1b/NN-name`, die Skizzen liegen auf `ap/v0.1b/00-skizzen`. Die Entscheidungen der Leitung zählen weiter ab L-55 | `docs/arbeitsweise/README.md`, Abschnitt 7.4; eine Zählung über die Stufen hinweg vermeidet doppelte Nummern | mit dem Plan |
+| L-55 | 28.12. | Die Zweige dieser Stufe heißen `ap/v0.1b/NN-name`, die Skizzen liegen auf `ap/v0.1b/00-skizzen`. Die Entscheidungen der Leitung zählen weiter ab L-55 | `docs/arbeitsweise/README.md`, Abschnitt 7.4; eine Zählung über die Stufen hinweg vermeidet doppelte Nummern | nein (reine Ordnung) |
+| L-56 | 28.12. | Der neue Typ `artifact` und die Beziehung `has-file` bringen die Formatversion 2, mit einer Umrechnung von 1 nach 2 und Probedateien vorher und nachher (AP4). Ein Projekt aus v0.1a wird beim ersten Öffnen umgerechnet, nach einer Sicherungskopie; eine Anwendung aus v0.1a öffnet ein Projekt aus v0.1b nicht mehr und sagt, dass eine neuere Fassung nötig ist | Der Plan ließ das offen. `01-datenschema.md`, Abschnitt 9.2, zählt „neue Typen“ ausdrücklich zu den Änderungen, die die Version erhöhen; `04-code-aufbau.md`, Abschnitt 6; `CLAUDE.md`, Abschnitt 3, Regel 4. Das ist Anwenden der Regel, keine Änderung der Architektur | mit dem Plan, kurz |
+| L-57 | 28.12. | Der Plan wird an einer Stelle ergänzt: AP7 bekommt „eine neue, leere Datei in der Anwendung anlegen“ | Das Konzept, „Dateiverwaltung“, Zeile „Aufnehmen“: „Neue Dateien und Ordner lassen sich direkt in der Anwendung anlegen.“ Der Plan nannte nur Ordner | mit dem Plan, kurz |
+| L-58 | 28.12. | Electron bleibt bei 45.8.2, TypeScript bei 6.0.3. AP1 zieht Electron nur nach, wenn Version 46 bei seinem Start stabil ist; sonst prüft die Leitung vor AP9 noch einmal | npm-Registry am 28.12.: Electron `latest` 45.8.2, `beta` 46.0.0-beta.7 (stabil geplant für den 05.01.2027); `typescript-eslint` 8.78.0 verlangt weiter `typescript` unter 6.1.0 | nein (reine Technik) |
+| L-59 | 28.12. | Kein Manager-Agent in dieser Stufe | Probe K7: Ein Agent vom Typ `manager` hat kein Werkzeug, um Agenten zu starten. So hat es der Nutzer für diesen Fall entschieden (Nr. 90) | mit dem Plan, kurz |
 
 ## Fähigkeiten der Sitzung (Schritt 0)
 
@@ -85,17 +92,21 @@ Diese Sitzung: Modell Fable 5.2 (`claude-fable-5-2`, eingestellt und zuletzt bed
 
 | Nr. | Ergebnis |
 | --- | --- |
-| K1 Agenten-Dateien | offen |
-| K2 Arbeitsverzeichnis auf Stand der Stufe | offen |
-| K3 Pull Request | offen |
-| K4 Ereignisse der Läufe | offen; am ersten Pull Request mit Lauf |
+| K1 Agenten-Dateien | ja. Ein Agent vom Typ `measurer` lief (28.12., 18:10 UTC, 6 Sekunden, Kennung `a271ff6ee64105beb`). Er nennt als Modell `claude-sonnet-5-6` (Sonnet 5.6), wie in v0.1a (L-5); die Denkstufe kennt er nicht |
+| K2 Arbeitsverzeichnis auf Stand der Stufe | ja. Eigenes Verzeichnis unter `.claude/worktrees/`, auf `738e19e`, dem Stand des Stufen-Zweigs beim Start |
+| K3 Pull Request | ja. Pull Request Nr. 20 (`ap/v0.1b/00-start`) angelegt, mit `git merge --no-ff` und Hochladen zusammengeführt (`548341e`); GitHub zeigt ihn als zusammengeführt (18:13 UTC) |
+| K4 Ereignisse der Läufe | offen. Die Benachrichtigung für Nr. 20 ist eingeschaltet; der Linux-Lauf 52355108675 läuft noch. Kommt sein Ergebnis nicht als Ereignis, wird am Pull Request von AP1 noch einmal geprobt; Ausweichweg ist die Abfrage im Hintergrund |
 | K5 Schutzvorrichtungen | ja: Ein Befehl mit `git push --dry-run origin main` wurde von der Vorrichtung blockiert (28.12., 18:08 UTC). Beim Start der Sitzung wurde der Stand eingeblendet. Ob er nach einer Zusammenfassung wieder erscheint, zeigt sich bei der ersten |
 | K6 Repository vollständig | zuerst nein (`git rev-parse --is-shallow-repository` ergab `true`); mit `tools/dev/git-remote.sh fetch --unshallow origin` behoben, danach `false`; alle Zweige geholt |
-| K7 Manager startet Agenten | offen |
+| K7 Manager startet Agenten | nein, wie in v0.1a. Ein Agent vom Typ `manager` (Fable 5.2, Kennung `a1dda58a768fe8c3c`) hat weder `Agent` noch `Task`; die gezielte Abfrage ergab „No matching deferred tools found“. Folge: L-59 |
 
 ## Bausteine nachgelesen (Schritt 0, Punkt 8)
 
-Offen.
+- **Design:** `docs/design.md` Zeile für Zeile mit dem Abschnitt „Designkonzept“ des Konzept-Dokuments (Revision 477) verglichen, per Programm nach Angleichen von Überschriftenstufen und Leerraum: Die Abschnitte 1 bis 21 sind gleich; verschieden sind nur der Kopf („Wie diese Datei zu lesen ist“, „Änderungen seit der Design-Runde“) und der Schluss („Hinweise für den Bau“), die es nur im Repository gibt; beide gelesen. 17 benannte Werte aus dem Dokument gegen `docs/design/tokens/` gehalten (sieben Farben hell und dunkel, zehn Maße): alle gleich. `node build-doc.mjs --check` und `node kontrast.mjs` sind sauber (11 Blöcke aktuell, 67 Paare erreichen ihr Ziel). Aus `docs/design/` gelesen: `festlegungen.md` Teil 1 und 2, in `STAND.md` die neun Fragen, die Entscheidungen, „Auffälligkeiten“ und „Verschoben“; Teil 3 der Festlegungen und der Rest von `STAND.md` nur nach Überschriften und den Zeilen zu Dateien durchgesehen.
+- **Für v0.1b offen laut Design** (`docs/design.md`, Abschnitt 20): der Aufbau des Bereichs „Files“ (F10), die Zeile einer Datei mit Vorschau (G24), Bilder und Tabellen im gelesenen Markdown. Zeichen und Wörter stehen schon in Abschnitt 13: „On this computer“ (v0.1b); „Only on GitHub“ und „Changed“ kommen erst mit v0.1c. Für „Datei fehlt“ und „Zuordnung unklar“ gibt es noch kein Zeichen und kein Wort: Das legt Schritt 0 fest und zeigt es dem Nutzer in der Skizze.
+- **Electron und TypeScript:** L-58.
+- **Werkzeuge von Claude Code:** Die fünf Agenten sind als Typen vorhanden; ein Aufruf kann Modell und Denkstufe mitgeben. Ein Manager kann keine Agenten starten (K7). Ereignisse eines Pull Requests lassen sich abonnieren (K4 läuft).
+- **Rechner der Sitzung:** 4 Kerne, 15 GB, wie in v0.1a. Etiketten `voll` und `regeln` gibt es bei GitHub schon.
 
 ## Verbrauch
 
