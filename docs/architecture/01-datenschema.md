@@ -347,9 +347,9 @@ Genau gefasst von der leitenden Sitzung von v0.1b am 28.12.2026, vor dem ersten 
 | `kind` | `enum`: `file`, `bundle`, `url`, `cloud`, `repo` | ja | Art des Artefakts. `file`: eine Arbeitsdatei unter `files/`. `url`: eine Netzadresse. `cloud`: ein Dokument bei einem Cloud-Dienst, etwa Fusion. Bedienung in v0.1b nur für diese drei. `bundle` (mehrere Dateien als ein Eintrag, mit den Integrationen in v0.5) und `repo` (Software-Repository, v0.4) stehen im Format, damit es sich später nicht ändert; in v0.1b legt sie niemand an |
 | `path` | `string` | bei `file` und `bundle` | Ort der Datei, relativ zur Arbeitskopie. Regeln unten |
 | `size` | `integer`, mindestens 0, Darstellung `bytes` | bei `file` | Größe in Bytes |
-| `hash` | `string` | bei `file` | `sha256:` und 64 kleine Hex-Zeichen: SHA-256 über den Inhalt. Derselbe Wert, den Git LFS als Kennung nutzt |
+| `hash` | `string` | bei `file` | `sha256:` und 64 kleine Hex-Zeichen: SHA-256 über den Inhalt. Derselbe Wert, den Git LFS als Kennung nutzt. In der Oberfläche nicht gezeigt (`hidden`, Abschnitt 12) |
 | `url` | `string`, höchstens 2.000 Zeichen | bei `url`, `cloud`, `repo` | Adresse. Sie beginnt mit `https://` oder `http://`; etwas anderes lehnt der Befehl ab, und die Anwendung öffnet es nie |
-| `members` | `list` aus `object` mit `hash`, `path`, `size` | bei `bundle` | Die Dateien des Bündels, nach `path` geordnet. Bedienung ab v0.5 |
+| `members` | `list` aus `object` mit `hash`, `path`, `size` | bei `bundle` | Die Dateien des Bündels, nach `path` geordnet. Bedienung ab v0.5; bis dahin nicht gezeigt (`hidden`) |
 
 Regeln:
 
@@ -671,10 +671,11 @@ Das Datenmodell trägt Varianten ab der ersten Stufe: Typ `variant`, Feld `varia
 | `map` | Objekt | Schlüssel sind Zeichenketten oder `id` |
 | `object` | Objekt | Feste Unterfelder laut Schema |
 
-**Zwei Angaben am Schema seit v0.1b** (28.12.2026):
+**Drei Angaben am Schema seit v0.1b** (28.12.2026):
 
 - `managed` am Typ: eine Liste von Feldern (`title`, `props.<Name>`), die nur die Befehle des Moduls setzen, dem der Typ gehört. `object.create` und `object.update` lehnen eine Eingabe ab, die ein solches Feld setzt (`read-only`). Undo, Redo und das Einlesen von Änderungen von außen sind davon nicht berührt. In der Oberfläche steht ein solches Feld schreibgeschützt da, mit dem Schloss (`docs/design.md`, 11.3). Vom `origin` eines importierten Objekts (Abschnitt 5) unterscheidet es sich so: `origin.fields` gilt für ein einzelnes Objekt und kommt aus einem Import, `managed` gilt für alle Objekte eines Typs.
 - `format: 'bytes'` an einem `integer`: Die Oberfläche zeigt die Zahl als Größe (`640 kB`, `2.4 MB`; `docs/design.md`, 10.7). Am gespeicherten Wert ändert das nichts.
+- `hidden` an einer Eigenschaft: Die Oberfläche zeigt sie nirgends (nicht im Inspector, nicht als wählbare Spalte, nicht im Filter). Sie steht weiter im Modell und in der Datei. Gedacht für Angaben, mit denen der Nutzer nichts anfangen kann; am Artefakt sind das `hash` und `members`. Einen Text braucht eine solche Eigenschaft nicht.
 
 Das Prüfwerkzeug der Stufe 0 (`tools/handmodell-check`) meldet einen `string` mit mehr als 500 Zeichen und einen Projekttitel mit mehr als 200 Zeichen. Das ist eine Eigenheit des Werkzeugs, keine Regel des Formats; der Fachkern kennt diese Grenzen nicht (festgehalten am 21.12.2026 nach AP2).
 
