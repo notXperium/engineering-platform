@@ -287,3 +287,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC.
 - 24.12. 07:44 Testversion 4 und Prüfliste dem Nutzer gegeben; die Abnahme läuft
 - 24.12. 08:10 Nutzer antwortet auf die Prüfliste: Teil P beantwortet (Entscheidung Nr. 91: Spaltenbreite je Spalte, im Baum ziehen, Nachfrage bei „5.000“, Linien bald ändern, Suche in langen Namen ändern, P6 bis P13 passt); die Liste selbst ist er noch nicht durchgegangen („gar nicht“); Abnahme: „Noch nicht“
 - 24.12. 08:20 Vorbereitung der Übergabe im Stufen-Zweig: `docs/plan/v0.1b.md` angelegt, Arbeitsweise an Nr. 90 angepasst und um die Erfahrungen aus v0.1a ergänzt, Startnachricht für v0.1b angepasst; die Abnahme steht weiter aus
+- 28.12. 17:51 Nutzer: kann gerade nicht prüfen, will aber, dass weitergemacht wird. Rückfrage der Leitung: Abnahme unter Vorbehalt (Empfehlung) oder ohne Abnahme auf dem Zweig der Stufe weiterbauen
