@@ -11,6 +11,7 @@ Eine Zeile je Arbeitspaket, eingetragen beim Zusammenführen, ergänzt, wenn sp�
 | --- | --- | --- | --- |
 | Skizzen-Agent `a934fcf09f171edd7` | Skizzen 1 bis 3, eine Korrekturrunde | 296.757 | 4 min 8 s und 26 s |
 | Prüf-Agent `aaa6ad88580cb16d9` | Architektur für Dateien gegen Konzept und Code | 334.931 | 16 min 32 s |
+| derselbe, fortgesetzt | Nachprüfung der Pflichtpunkte | 455.069 (Zählerstand, enthält den ersten Lauf) | 8 min 27 s |
 
 ## Änderungen der Besetzung
 

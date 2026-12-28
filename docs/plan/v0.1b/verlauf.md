@@ -13,3 +13,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC, jede mit
 - 28.12. 18:58 Architektur für Dateien genau gefasst (`docs/architecture/` 01 bis 07 und README, L-61 bis L-67), Plan um Abschnitt 0 ergänzt, Beispielprojekt beschrieben; `pnpm check` sauber. Als Nächstes: Prüf-Agent liest die Architektur
 - 28.12. 19:04 Prüf-Agent für die Architektur gestartet (`aaa6ad88580cb16d9`). Die Regeln zu Nr. 91 in `docs/design.md` und im Konzept-Dokument (Revision 482) eingetragen
 - 28.12. 19:30 Prüfbericht zur Architektur abgelegt (25 Befunde, 4 „muss“) und eingearbeitet: Abgleich neu gefasst, Gedächtnis im Index, Plan auf zwölf Pakete (L-68 bis L-70). Auftrag für AP2 vorab geschrieben. Skizze 1 liegt dem Nutzer vor
+- 28.12. 19:43 Nachprüfung der Architektur: vier Pflichtpunkte behoben, zehn neue Befunde (einer „muss“) eingearbeitet (L-71). Kein Agent läuft. Offen beim Nutzer: Plan, Testversion, Skizze 1
