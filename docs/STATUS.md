@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1b
 
-Zuletzt geändert: 28.12.2026, 19:06 UTC. Zweig: `stufe-v0.1b`.
+Zuletzt geändert: 28.12.2026, 19:07 UTC. Zweig: `stufe-v0.1b`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand am Ende von v0.1a steht unverändert in `docs/plan/v0.1a/status-am-ende.md` (dort auch die Entscheidungen L-1 bis L-54). Der Ablauf dieser Stufe steht in `docs/plan/v0.1b/verlauf.md`, je Paket später in `docs/plan/v0.1b/apNN-leitung.md`.
 
@@ -42,7 +42,7 @@ Schritt 0 nach `docs/arbeitsweise/README.md`, Abschnitt 5, und `docs/plan/v0.1b.
 | 1 | Konzept-Dokument (Revision 477) samt den drei Schaubildern und das Repository gelesen; erste Antwort gegeben; Voraussetzungen erfüllt | erledigt am 28.12., 18:08 UTC |
 | 2 | Zweig `stufe-v0.1b` vom Hauptzweig (`30ddc26`) angelegt und hochgeladen | erledigt am 28.12., 18:08 UTC |
 | 3 | Diese Datei neu gefasst; `messwerte.md` und `verlauf.md` angelegt; die alte Fassung liegt als `docs/plan/v0.1a/status-am-ende.md` | erledigt mit diesem Commit |
-| 4 | Proben K1 bis K7 (Abschnitt „Fähigkeiten der Sitzung“) | erledigt am 28.12., 18:13 UTC, bis auf K4 (am Pull Request Nr. 20 ohne Ergebnis, siehe K4; wird am Pull Request von AP1 noch einmal geprobt) |
+| 4 | Proben K1 bis K7 (Abschnitt „Fähigkeiten der Sitzung“) | erledigt am 28.12., 18:13 UTC, K4 zum Teil (Ereignisse kommen an, müssen aber abgeholt werden; das Ergebnis eines Laufs zeigt sich an AP1) |
 | 5 | `docs/design.md` und `docs/design/` lesen; zehn Werte selbst mit dem Konzept-Dokument vergleichen | erledigt am 28.12., 18:16 UTC (Abschnitt „Bausteine nachgelesen“) |
 | 6 | Bausteine nachlesen: Electron 46, TypeScript 7 mit `typescript-eslint`, Werkzeuge von Claude Code | erledigt am 28.12., 18:17 UTC (L-58) |
 | 7 | Den Plan `docs/plan/v0.1b.md` gegen `docs/architecture/` und das Konzept prüfen; dem Nutzer als kurze Liste zeigen; auf sein Ja warten. In eigener Nachricht fragen, ob er „Test version 4“ geprüft hat | Plan geprüft (L-56, L-57) und dem Nutzer am 28.12. gezeigt; **wartet auf sein Ja**. Frage zur Testversion gestellt |
@@ -108,7 +108,7 @@ Diese Sitzung: Modell Fable 5.2 (`claude-fable-5-2`, eingestellt und zuletzt bed
 | K1 Agenten-Dateien | ja. Ein Agent vom Typ `measurer` lief (28.12., 18:10 UTC, 6 Sekunden, Kennung `a271ff6ee64105beb`). Er nennt als Modell `claude-sonnet-5-6` (Sonnet 5.6), wie in v0.1a (L-5); die Denkstufe kennt er nicht |
 | K2 Arbeitsverzeichnis auf Stand der Stufe | ja. Eigenes Verzeichnis unter `.claude/worktrees/`, auf `738e19e`, dem Stand des Stufen-Zweigs beim Start |
 | K3 Pull Request | ja. Pull Request Nr. 20 (`ap/v0.1b/00-start`) angelegt, mit `git merge --no-ff` und Hochladen zusammengeführt (`548341e`); GitHub zeigt ihn als zusammengeführt (18:13 UTC) |
-| K4 Ereignisse der Läufe | offen. Die Benachrichtigung für Nr. 20 war eingeschaltet. Der Linux-Lauf 52355108675 endete am 28.12., 18:28 UTC, mit Erfolg (18 Minuten); bis 18:37 UTC kam kein Ereignis in der Sitzung an. Das sagt wenig, weil der Pull Request da schon zusammengeführt war. Am Pull Request von AP1 wird noch einmal geprobt; Ausweichweg ist die Abfrage im Hintergrund |
+| K4 Ereignisse der Läufe | zum Teil ja. Am Pull Request Nr. 20 kamen zwei Ereignisse an: „Benachrichtigung eingeschaltet“ (18:10 UTC) und „zusammengeführt“ (18:13 UTC, dabei schaltet sich die Benachrichtigung von selbst ab). Sie lagen in einer Warteschlange und wurden erst um 19:07 UTC gelesen, weil die Sitzung sie abholen muss (`ReadNotifications`); von selbst unterbrechen sie die Arbeit nicht. Das Ergebnis des Laufs 52355108675 (Erfolg, 18:28 UTC) kam nicht, weil der Pull Request da schon zusammengeführt war. **Folge:** Solange ein Pull Request auf einen Lauf wartet, holt die Leitung die Warteschlange regelmäßig ab und fragt den Lauf zusätzlich selbst ab. Ob das Ergebnis eines Laufs an einem offenen Pull Request als Ereignis kommt, zeigt sich an AP1 |
 | K5 Schutzvorrichtungen | ja: Ein Befehl mit `git push --dry-run origin main` wurde von der Vorrichtung blockiert (28.12., 18:08 UTC). Beim Start der Sitzung wurde der Stand eingeblendet. Ob er nach einer Zusammenfassung wieder erscheint, zeigt sich bei der ersten |
 | K6 Repository vollständig | zuerst nein (`git rev-parse --is-shallow-repository` ergab `true`); mit `tools/dev/git-remote.sh fetch --unshallow origin` behoben, danach `false`; alle Zweige geholt |
 | K7 Manager startet Agenten | nein, wie in v0.1a. Ein Agent vom Typ `manager` (Fable 5.2, Kennung `a1dda58a768fe8c3c`) hat weder `Agent` noch `Task`; die gezielte Abfrage ergab „No matching deferred tools found“. Folge: L-59 |
