@@ -26,16 +26,17 @@ import type { ElectronApplication, Page } from 'playwright';
 export type Work = 'calculating' | 'calculating in a window' | 'writing' | 'drawing';
 
 /**
- * Milliseconds on a computer that is as quick as those at GitHub, with nothing
- * beside: medians, for drawing the mean time from one picture to the next. From
- * the computer of a session on 31 December 2026, on which the measured lines took
- * as long as at GitHub on Linux (docs/plan/v0.1b/ap01-messwerte.md).
+ * Milliseconds on a computer that is as quick as those at GitHub with Linux, with
+ * nothing beside: medians, for drawing the mean time from one picture to the next
+ * (docs/plan/v0.1b/ap01-messwerte.md, sections 2 and 11). Drawing took 25.2 to 26.5
+ * there. The others are from the computer of a session at a time when it was as
+ * quick; there they took a little less, which makes the limits a little stricter.
  */
 export const usual: Readonly<Record<Work, number>> = {
   calculating: 18,
   'calculating in a window': 13.5,
   writing: 48,
-  drawing: 29,
+  drawing: 26,
 };
 
 export interface Speed {
