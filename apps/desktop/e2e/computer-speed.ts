@@ -26,7 +26,7 @@ export type Work = 'calculating' | 'calculating in a window' | 'writing' | 'draw
 export const usual: Readonly<Record<Work, number>> = {
   calculating: 18,
   'calculating in a window': 13.5,
-  writing: 42,
+  writing: 43,
   drawing: 29,
 };
 
@@ -94,8 +94,9 @@ export const calculateOnce = (): number => calculate(ROWS).time;
  */
 export async function write(): Promise<number> {
   const folder = await mkdtemp(path.join(await realpath(tmpdir()), 'computer-speed-'));
-  const force = async (place: string, flags: string) => {
-    const file = await open(place, flags);
+  const force = async (place: string) => {
+    // Windows asks for the right to write, and other systems give a folder only for reading.
+    const file = await open(place, process.platform === 'win32' ? 'r+' : 'r');
     await file.sync();
     await file.close();
   };
@@ -104,10 +105,9 @@ export async function write(): Promise<number> {
     const { text } = calculate(count);
     const place = path.join(folder, createHash('sha256').update(text).digest('hex'));
     await writeFile(`${place}.next`, text);
-    await force(`${place}.next`, 'r+');
+    await force(`${place}.next`);
     await rename(`${place}.next`, place);
-    // Windows does not force a folder to the disk.
-    if (process.platform !== 'win32') await force(folder, 'r');
+    await force(folder);
   }
   const time = performance.now() - start;
   await rm(folder, { recursive: true, force: true, maxRetries: 5 });
