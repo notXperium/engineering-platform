@@ -245,6 +245,10 @@
   font: var(--text-small);
   white-space: nowrap;
 }
+.table__cell--at-end > .table__cell-message {
+  right: 0;
+  left: auto;
+}
 .table__cell--above > .table__cell-message {
   top: auto;
   bottom: 100%;

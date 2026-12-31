@@ -338,6 +338,31 @@ describe('a number in a narrow column (10.1)', () => {
   });
 });
 
+it('a number that looks like thousands is refused where it was typed (17.1, rule 10)', async () => {
+  await open('Elements');
+  const sentence = 'Enter 5000 or 5.0. “5.000” can be read both ways.';
+  await cell('EL-018', 'props.metrics.mass').dblclick();
+  await type('5.000');
+  await press('Enter');
+  await poll(() => showcase.page.locator('.table__cell-message').textContent()).toBe(sentence);
+  await showcase.picture('table-cell-thousands');
+  // All of the sentence can be read: near the end of the table it hangs to the other side.
+  const [table, message] = [await box(grid()), await box(showcase.page.getByText(sentence))];
+  expect(message.x).toBeGreaterThanOrEqual(table.x);
+  expect(message.x + message.width).toBeLessThanOrEqual(table.x + table.width);
+  await press('Escape');
+
+  const property = showcase.page.locator('.prop[data-field="props.metrics.mass"]');
+  await property.locator('.prop__value').click();
+  await type('5.000');
+  await press('Enter');
+  await property.getByText(sentence).waitFor();
+  await showcase.picture('inspector-thousands');
+  await property.locator('input').fill('5,5');
+  await press('Enter');
+  await poll(() => cell('EL-018', 'props.metrics.mass').textContent()).toBe('5.5 g');
+});
+
 describe('a table looks like the pattern', () => {
   it('in its sizes, light and dark, with groups and a filter', async () => {
     await open('Requirements');

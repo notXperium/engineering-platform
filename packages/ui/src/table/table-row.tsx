@@ -22,6 +22,8 @@ export interface Editing {
   readonly sentence?: string | undefined;
   /** There is no room below: what hangs on the cell goes up. */
   readonly isAbove: boolean;
+  /** What hangs at the cell begins at its right edge, because there is more room to the left. */
+  readonly isAtEnd: boolean;
 }
 
 export interface EditingActions {
@@ -97,6 +99,7 @@ export const ObjectRow = memo(function ObjectRow(props: ObjectRowProps) {
               isEdited && field.kind === 'text' && 'table__cell--tall',
               isEdited && editing.sentence !== undefined && 'table__cell--error',
               isEdited && editing.isAbove && 'table__cell--above',
+              isEdited && editing.isAtEnd && 'table__cell--at-end',
             )}
             onPointerEnter={() => {
               setHovered(path);
@@ -134,7 +137,7 @@ interface CellInputProps {
   readonly objectName?: string | undefined;
   readonly value: JsonValue | undefined;
   readonly fault?: Fault | undefined;
-  readonly editing: Omit<Editing, 'row' | 'field'>;
+  readonly editing: Omit<Editing, 'row' | 'field' | 'isAtEnd'>;
   readonly actions: EditingActions;
 }
 
