@@ -3,14 +3,27 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1b/01-werkzeuge` |
-| Geprüfter Commit | `38548e7` (danach nur noch dieser Bericht und die Rohdaten) |
+| Geprüfter Commit | `a445bf4` (danach nur noch dieser Bericht und die Rohdaten) |
 | Basis | `stufe-v0.1b` bei `e5a7662` |
-| Runde | 1 |
+| Runde | 2 |
 | Modell | Claude Opus 5.6 (`claude-opus-5-6`); Denkstufe laut Auftrag hoch, von mir nicht nachprüfbar |
 
 ## 1. Ergebnis
 
-Fertig, auch die Korrektur aus Runde 1. Volle Testläufe laufen auf einem Rechner nacheinander, die Messtests eichen sich an fester Vergleichsarbeit, die von der Anwendung getrennt ist, die Untergrenze ist berichtigt, und beide Lücken im Grenztest sind geschlossen. Alle fünf Befehle sind auf `38548e7` sauber, und der volle Lauf bei GitHub ist dort auf Linux, Mac und Windows grün. In zwei Zahlen weiche ich von den Entscheidungen zur Korrektur ab, beide mit Messwerten: `TOO_BUSY` und der übliche Wert fürs Zeichnen (Abschnitt 5).
+Fertig, auch die Korrekturen aus den Runden 1 und 2. Volle Testläufe laufen auf einem Rechner nacheinander, die Messtests eichen sich an fester Vergleichsarbeit, die von der Anwendung getrennt ist, die Untergrenze ist berichtigt, und beide Lücken im Grenztest sind geschlossen. Alle fünf Befehle sind auf `a445bf4` sauber; bei GitHub ist dieser Stand noch nicht gelaufen (Abschnitt 8).
+
+**Ein Fall bleibt offen:** Von 14 Läufen der Bildzeiten neben vier rechnenden Prozessen scheitert einer um ein Bild (`r1-4-d`, Kasten ziehen, 95 % der Bilder: 83,3 ms bei erlaubten 78,7). Die leitende Sitzung nimmt das hin.
+
+## Runde 2: was sich geändert hat
+
+| Punkt | Was geändert | Test oder Beleg |
+| --- | --- | --- |
+| N1 `usual` fürs Zeichnen | Zurück auf 29. Der Kommentar nennt die vier Läufe bei GitHub; 29 ist ihre Mitte. `limitHere` und alle anderen Zahlen sind unverändert | `ap01-messwerte.md`, Abschnitt 11. Aus den Rohdaten der 14 Läufe nachgerechnet: mit 29 scheitert einer, mit 26 keiner |
+| N2 „strenger“ | Berichtigt in Abschnitt 5 und in `ap01-messwerte.md`, Abschnitt 11: Ein kleinerer üblicher Wert erlaubt mehr. 26 war eine Lockerung um 11,5 %, keine strengere Wahl | die beiden Stellen |
+| N3 ohne `ps` | Fehlt `ps` oder scheitert es, bekommt der Befehl selbst das Signal; nach fünf Sekunden wird er erzwungen beendet. Das Skript wartet auf sein Ende, endet mit 128 plus Nummer und schreibt seine Zeile. Was der Befehl gestartet hat, kann dann weiterlaufen; die Sperrdatei nennt es | `full-run.test.ts`: „reaches the command itself when "ps" is missing“ und „… fails“, je mit und ohne Sperre. Alle vier scheiterten vorher |
+| N4 Kommentar an `TOO_BUSY` | Gemessen ist die 4 an Rechnen und Schreiben; fürs Zeichnen ist über dem Dreifachen nichts gemessen | `time-limits.ts` |
+| N5 zweites Fenster | Kein Code. „Bei GitHub erst nach allen Messungen“ gilt für Graph und Tabelle. In `service-speed` entsteht das Fenster auch dort vor der Messung von „the whole model …“; während der Messung ist es versteckt | Kommentar in `comparison-drawing.ts`; berichtigt in „Runde 1“ und in den Abschnitten 4 und 5 |
+| N6 Liste am Grenztest | Vier Formen ergänzt: `Object.getOwnPropertyNames`, `Reflect.ownKeys`, `{ ...rest }`, ein Vergleich hinter einem Aufruf. Die Erkennung ist unverändert | `boundaries.test.ts`, nur der Kommentar |
 
 ## Runde 1: was sich geändert hat
 
@@ -20,11 +33,11 @@ Fertig, auch die Korrektur aus Runde 1. Volle Testläufe laufen auf einem Rechne
 | 1 Liste des Nichtgesehenen (Befund 8) | Geschlossen: gespeicherte Liste in einer Schleife, `entry[0]`, `function ([key])`, `let`. Nicht geschlossen und am Test aufgeführt: `FIELDS.date`, `new Map(…).get('date')`, `in`, `Object.hasOwn`, `Reflect.get`, `startsWith` und weitere | vier Beispiele „is found“, drei „is not seen“. Über alle 197 Dateien der Oberfläche weiter dieselben 17 Stellen |
 | 2 Eichung des Dienstes (Befund 2) | Rechnen und Schreiben laufen in einem eigenen Prozess (`comparison-process.ts`), auch beim Anordnen | `comparison.test.ts`: „calculating and writing are not slowed by the process of the test …“ (mit dem Schreiben im alten Prozess: 3.957 statt unter 1.000). Mit der Probe des Prüf-Agenten scheitert `service-speed` in allen sieben Läufen: allein alle vier Projekte, unter Last eines bis drei der vier (`ap01-messwerte.md`, Abschnitt 15) |
 | 3 Ausgang bei einem Signal (Befund 3) | Immer 128 plus Nummer | `full-run.test.ts`: „that ends the command is no success“ (SIGKILL, SIGTERM), „to the script reaches the command“ (SIGHUP, SIGINT, SIGTERM). Die beiden Gegenproben des Prüf-Agenten: vier und zehn Tests scheitern. Windows kennt solche Signale nicht; dort laufen diese 14 Tests nicht, und der Test sagt es. Deshalb sind es auf Windows 14 weniger als auf dem Mac (5.133 statt 5.147) |
-| 4 Mac | Bei GitHub gibt es das zweite Fenster erst, wenn alles gemessen ist: nichts zu sehen, kein Zeichnen davor, kein Aufräumen danach. Auf anderen Rechnern ist es nur beim Zeichnen zu sehen; danach verschwindet es, und es vergehen 300 ms. Vor jeder Geste prüft der Test, dass es nicht zu sehen ist | `comparison.test.ts`: „is on the screen only while something is drawn in it“, „does not exist at GitHub before everything is measured“. Mac: Lauf 52975890473 auf `38548e7`, grün. 95 % der Bilder: verschieben 31,4, zoomen 34,6, Kasten 36,2, Subsystem 20,3 (vorher bis 65,9; in v0.1a 17,9 bis 38,1). Der Kasten liegt 1,4 über den vier Werten aus v0.1a (33,3 bis 34,8), die Grenze ist 50,5 |
+| 4 Mac | Bei GitHub gibt es das zweite Fenster in den Tests für Graph und Tabelle erst, wenn alles gemessen ist: nichts zu sehen, kein Zeichnen davor, kein Aufräumen danach. Auf anderen Rechnern ist es nur beim Zeichnen zu sehen; danach verschwindet es, und es vergehen 300 ms. Vor jeder Geste prüft der Test, dass es nicht zu sehen ist | `comparison.test.ts`: „is on the screen only while something is drawn in it“, „does not exist at GitHub before everything is measured“. Mac: Lauf 52975890473 auf `38548e7`, grün. 95 % der Bilder: verschieben 31,4, zoomen 34,6, Kasten 36,2, Subsystem 20,3 (vorher bis 65,9; in v0.1a 17,9 bis 38,1). Der Kasten liegt 1,4 über den vier Werten aus v0.1a (33,3 bis 34,8), die Grenze ist 50,5 |
 | Befund 4 | Ein Signal am Skript beendet den Befehl mit allem, was er gestartet hat; was nach fünf Sekunden noch läuft, wird erzwungen beendet. Erst danach endet das Skript und schreibt das Protokoll. Die Sperrdatei nennt auch den, der etwas laufen ließ | „ends everything that the command has started, also behind a shell“, „ends also what does not listen to it“, „names a run that has ended, but has left something behind“, „is not waited for any longer by a run that was ended meanwhile“. Echt gesehen: `timeout 30 pnpm test:app graph-speed` und SIGTERM an `pnpm test`; nichts blieb laufen, Ausgang 143 im Protokoll |
 | Befund 5 | Die Stellvertreter enden, sobald ihr Test samt Ordner weg ist, spätestens nach zwei Minuten | „a command of these tests ends when the test has gone, whatever went wrong“. Nach allen Gegenproben blieb keiner übrig |
-| Befund 6, `TOO_BUSY` | **Bleibt 4, abweichend von der Entscheidung 3**, mit der dafür verlangten Messreihe | Abschnitt 5 und `ap01-messwerte.md`, Abschnitt 14 |
-| Befund 7, `usual` | **Schreiben 48 statt 43** (neu gemessen, strenger), **Zeichnen 26 statt 29** (der Wert der schnelleren Linux-Rechner bei GitHub, großzügiger) | Abschnitt 5 und `ap01-messwerte.md`, Abschnitt 11 |
+| Befund 6, `TOO_BUSY` | Bleibt 4 statt 3, mit der dafür verlangten Messreihe; von der leitenden Sitzung angenommen | Abschnitt 5 und `ap01-messwerte.md`, Abschnitt 14 |
+| Befund 7, `usual` | Schreiben 48 statt 43 (neu gemessen, strenger; angenommen). Zeichnen 26 statt 29: nicht angenommen, in Runde 2 zurück auf 29 | Abschnitt 5 und `ap01-messwerte.md`, Abschnitt 11 |
 | Lauf in einem Lauf | Läuft, ohne zu warten; im Protokoll steht `"inside":true`. Wer es nur behauptet, wartet | „is not waited for by a run inside of the run that has it“, „is waited for by a run that only says it was inside of one“ |
 
 **Berichtigte Aussagen aus Runde 0:** „Ohne Last lag der Faktor zwischen 0,85 und 1,3“ galt nur am Morgen; der Prüf-Agent maß allein 1,19 bis 1,64, ich am Nachmittag 0,88 bis 1,6. „Bis zu acht Prozessen liegen die Messreihen höchstens 11 % auseinander“ galt auch nur am Morgen; am Nachmittag waren es schon bei vier Prozessen bis zu 57 %. „Nichts mit der Anwendung zu tun“ stimmte für die Zeilen des Dienstes nicht; jetzt stimmt es.
@@ -42,22 +55,22 @@ Fertig, auch die Korrektur aus Runde 1. Volle Testläufe laufen auf einem Rechne
 
 ## 3. Prüfbefehle
 
-Alles auf Commit `38548e7`:
+Alles auf Commit `a445bf4`:
 
     $ pnpm check
-    ok     types (preload) (3.8 s)
-    ok     imports (8.5 s)
-    ok     types (pure) (11.2 s)
-    ok     types (node) (16.4 s)
-    ok     types (web) (20.5 s)
-    ok     format (24.8 s)
-    ok     types (test) (29.0 s)
-    ok     lint (71.3 s)
+    ok     types (preload) (2.9 s)
+    ok     imports (7.3 s)
+    ok     types (pure) (9.7 s)
+    ok     types (node) (13.4 s)
+    ok     types (web) (16.2 s)
+    ok     format (20.1 s)
+    ok     types (test) (24.2 s)
+    ok     lint (59.4 s)
 
     $ pnpm test
     Test Files  154 passed (154)
-         Tests  5160 passed (5160)
-      Duration  211.43s
+         Tests  5164 passed (5164)
+      Duration  180.22s
     … passed: 52, failed: 0
 
     $ pnpm app:build && pnpm app:self-test
@@ -66,14 +79,14 @@ Alles auf Commit `38548e7`:
     $ pnpm test:app
     Test Files  30 passed (30)
          Tests  387 passed (387)
-      Duration  924.54s
+      Duration  925.08s
 
-| Befehl | ruhig, `38548e7` | Runde 0, ruhig | Runde 0, neben vier rechnenden Prozessen |
+| Befehl | ruhig, `a445bf4` | Runde 0, ruhig | Runde 0, neben vier rechnenden Prozessen |
 | --- | --- | --- | --- |
-| `pnpm check` | 72 s | 50 und 60 s | nicht gemessen |
-| `pnpm test` | 215 s | 168 und 175 s | 306 s, alle bestanden |
-| `pnpm app:build` | 6 s | 5 s | – |
-| `pnpm app:self-test` | 1 s | 1 s | – |
+| `pnpm check` | 60 s | 50 und 60 s | nicht gemessen |
+| `pnpm test` | 184 s | 168 und 175 s | 306 s, alle bestanden |
+| `pnpm app:build` | 5 s | 5 s | – |
+| `pnpm app:self-test` | 2 s | 1 s | – |
 | `pnpm test:app` | 925 s | 854 s | 1.188 s, alle bestanden |
 
 In Runde 0 war `pnpm test:app` fünf Sekunden nach `pnpm test` gestartet und wartete 163 Sekunden auf ihn; beide bestanden. Der Prüf-Agent sah dasselbe aus zwei Arbeitsverzeichnissen (584 Sekunden gewartet).
@@ -99,7 +112,7 @@ In Runde 0 war `pnpm test:app` fünf Sekunden nach `pnpm test` gestartet und war
 | Laden, Befehle, Suche | Rechnen: Zeilen erzeugen, ordnen, in die Schreibweise und zurück; ein Faden, viel Speicher, wie im Dienst | vor jeder einzelnen Messung |
 | Schreiben | dasselbe Rechnen, dann Prüfsumme, Schreiben, auf die Platte zwingen, umbenennen; so viele Bytes wie beim gemessenen Schreiben | vor jeder einzelnen Messung |
 | Modell ins Fenster | dasselbe Rechnen in einem eigenen Fenster | neunmal davor, neunmal danach |
-| Bildzeiten, erste Darstellung | Zeichnen: 2.500 Kästen und Linien, je Bild bewegen sich zwischen keinem und allen; Mittel der Bildabstände | direkt davor und direkt danach; bei GitHub erst am Ende |
+| Bildzeiten, erste Darstellung | Zeichnen: 2.500 Kästen und Linien, je Bild bewegen sich zwischen keinem und allen; Mittel der Bildabstände | direkt davor und direkt danach; in den Tests für Graph und Tabelle bei GitHub erst am Ende |
 | Anordnen (rechnet im Arbeiter) | Rechnen | neunmal davor, neunmal danach |
 
 - **Sie sagt das Gemessene voraus, bis zum Vierfachen.** Jede Zeile des Dienstes über 15 ms, geteilt durch ihren Vergleich und bezogen auf das Verhältnis ohne Last: 0,70 bis 1,13 zwischen dem Zwei- und Dreifachen (51 Zeilen), 0,73 bis 1,21 zwischen dem Drei- und Vierfachen (16 Zeilen). 1,00 wäre genau; meist erlaubt der Vergleich etwas zu viel.
@@ -110,12 +123,12 @@ In Runde 0 war `pnpm test:app` fünf Sekunden nach `pnpm test` gestartet und war
 
 ## 5. Entscheidungen
 
-- **Der übliche Wert der Vergleichsarbeit** (`usual`: Rechnen 18, in einem Fenster 13,5, Schreiben 48, Zeichnen 26 ms). Bei GitHub auf Linux waren es in zwei Läufen 16,0 bis 19,4, 12,2 und 13,1, 40,0 bis 45,6, 25,2 bis 26,7. Die gewählten Werte liegen in diesem Bereich oder etwas darüber. **Die Linux-Rechner bei GitHub streuen aber selbst um rund das 1,6-Fache:** Im dritten Lauf brauchte einer 1,35- bis 1,38-mal so lang fürs Rechnen und 1,59- bis 1,65-mal fürs Zeichnen (41,2 bis 42,9). `usual` richtet sich nach den schnelleren; das macht die Grenzen hier strenger, nicht lockerer.
-  - Schreiben: Der Ort der Arbeit hat sich geändert, deshalb neu gemessen: 46,3 bis 49,2. Im selben Augenblick dauert die Arbeit im eigenen Prozess so lange wie im alten.
-  - **Zeichnen weicht von der Entscheidung „`usual` bleibt“ ab.** Mit 29 scheiterte einer von fünf Läufen unter der vereinbarten Last (95 % der Bilder beim Ziehen eines Kastens: 83,3 bei erlaubten 78,7). Das verletzt Abnahmepunkt 2. 26 ist, was die schnelleren Rechner bei GitHub brauchen. Danach bestanden sechs von sechs, und auch die fünf davor hätten bestanden.
-- **Überlastet heißt: mehr als viermal so lang wie üblich** (`TOO_BUSY`). Mit 3 scheiterte einer von drei Läufen neben den vereinbarten vier Prozessen mit 3,09 (am Nachmittag war der Rechner langsamer). Die Messreihe dazwischen: Das Schwanken einzelner Reihen taugt nicht als Maß, es ist schon bei vier Prozessen groß. Ob das Gemessene genauso viel langsamer wird, taugt: Das gilt zwischen drei und vier so gut wie zwischen zwei und drei. Darüber gibt es kaum Messungen. Wird der Test überlastet, sagt er: „This computer is too busy to measure anything … This says nothing about the application.“ Das gilt auch, wenn der gemessene Wert die feste Grenze hielte, wie im Auftrag verlangt.
+- **Der übliche Wert der Vergleichsarbeit** (`usual`: Rechnen 18, in einem Fenster 13,5, Schreiben 48, Zeichnen 29 ms). Erlaubt ist die Grenze mal (gemessen geteilt durch üblich): Ein kleinerer üblicher Wert erlaubt mehr. Die Linux-Rechner bei GitHub streuen selbst um rund das 1,6-Fache. In vier Läufen brauchten sie fürs Rechnen 16,0 bis 24,8, in einem Fenster 12,2 bis 20,2, fürs Schreiben 40,0 bis 63,2, fürs Zeichnen 25,2 bis 42,9. Die gewählten Werte liegen in diesen Bereichen.
+  - Schreiben: Der Ort der Arbeit hat sich geändert, deshalb neu gemessen: 46,3 bis 49,2. Im selben Augenblick dauert die Arbeit im eigenen Prozess so lange wie im alten. 48 statt 43 erlaubt weniger, ist also strenger.
+  - Zeichnen: 29 liegt in der Mitte der vier Läufe bei GitHub. In Runde 1 hatte ich nach einem roten Lauf 26 gewählt und das hier als strenger bezeichnet. Das war falsch herum: 26 ist der schnelle Rand und machte jede Bildgrenze außerhalb von GitHub um 11,5 % weiter. Mit 29 bleibt der eine Fall von 14 aus Abschnitt 1.
+- **Überlastet heißt: mehr als viermal so lang wie üblich** (`TOO_BUSY`). Mit 3 scheiterte einer von drei Läufen neben den vereinbarten vier Prozessen mit 3,09 (am Nachmittag war der Rechner langsamer). Die Messreihe dazwischen: Das Schwanken einzelner Reihen taugt nicht als Maß, es ist schon bei vier Prozessen groß. Ob das Gemessene genauso viel langsamer wird, taugt: Das gilt zwischen drei und vier so gut wie zwischen zwei und drei. Darüber gibt es kaum Messungen. Das ist an Rechnen und Schreiben gemessen; fürs Zeichnen kam höchstens rund das 2,5-Fache vor. Wird der Test überlastet, sagt er: „This computer is too busy to measure anything … This says nothing about the application.“ Das gilt auch, wenn der gemessene Wert die feste Grenze hielte, wie im Auftrag verlangt.
 - **Grenztest als Test am Text, nicht als Regel am Syntaxbaum.** Beide Lücken ließen sich am Text schließen. Über allen Dateien der Oberfläche finden die alte und die neue Fassung dieselben 17 Stellen, alle außerhalb der geprüften Orte; es kam kein Fehlalarm dazu. Eine Regel in `pnpm check` hätte die ganze vorhandene Erkennung neu bauen müssen. Gegenprobe: Mit der alten Fassung scheitern sechzehn der neuen Beispiele, und jede der drei Schreibweisen aus der Prüfung von AP11, in `notes-section.tsx` eingebaut, lässt „read no field of a module by its name“ scheitern. Was der Test weiter nicht sieht, steht vollständig am Test.
-- **Die Vergleichsarbeit läuft auch bei GitHub** und wird dort nur gedruckt (`[computer]`), das Zeichnen erst nach allen Messungen. So lässt sich an jedem Lauf sehen, ob die üblichen Werte noch stimmen. Kommt dort kein Bild, endet das Zeichnen nach 15 Sekunden ohne Folgen.
+- **Die Vergleichsarbeit läuft auch bei GitHub** und wird dort nur gedruckt (`[computer]`), das Zeichnen für Graph und Tabelle erst nach allen Messungen. Das Fenster, in dem für „the whole model …“ gerechnet wird, gibt es auch dort schon davor; während der Messung ist es versteckt. So lässt sich an jedem Lauf sehen, ob die üblichen Werte noch stimmen. Kommt dort kein Bild, endet das Zeichnen nach 15 Sekunden ohne Folgen.
 - **Ein Teil-Lauf wie `pnpm test:app graph-speed` nimmt die Sperre auch.** Ein Messtest braucht Ruhe. Einzelne Dateien über `vitest run <Datei>` laufen ohne Sperre.
 - **`check.test.ts` behält seine 180 s.** Je Test 51 bis 55 s allein, 84 bis 101 s unter Last, in `pnpm test` unter Last 120 und 133 s. Auf einem anderthalbmal so langsamen Rechner wie am 23.12. könnte das unter Last knapp werden; das ist gerechnet, nicht gemessen.
 
@@ -162,11 +175,12 @@ Keine.
 
 ## 8. Nicht geprüft
 
-- **Mac.** Bei GitHub grün, ein Lauf. Selbst auf einem Mac gesehen habe ich nichts. Das Warten und Übernehmen der Sperre prüft der Test nur auf Linux, weil es sie nur dort gibt.
+- **GitHub auf dem letzten Stand.** `a445bf4` ist dort noch nicht gelaufen; das Hochladen dieses Berichts startet den vollen Lauf. Auf `95b720b` war er auf Linux, Windows und Mac grün (Lauf 52980739665, von der leitenden Sitzung gemeldet; Mac, „500 boxes“, 95 % der Bilder: 36,5; 34,0; 33,1; 18,7). Selbst auf einem Mac gesehen habe ich nichts. Das Warten und Übernehmen der Sperre prüft der Test nur auf Linux, weil es sie nur dort gibt.
+- **Bildzeiten unter Last nach Runde 2.** Nicht neu gemessen; mit 29 aus den Rohdaten nachgerechnet.
 - **Woran es auf dem Mac genau lag:** am sichtbaren Fenster, am Zeichnen davor oder am Aufräumen. Alle drei sind bei GitHub weg; welches es war, habe ich nicht untersucht. Auf einem Mac außerhalb von GitHub bleibt das Zeichnen kurz vor der Geste.
 - **Ein langsamerer Rechner** wie am 23.12. Am Nachmittag war dieser hier rund 1,3-mal so langsam wie am Morgen; langsamer habe ich ihn nicht gesehen.
 - **Echte Last durch einen zweiten Bau-Agenten.** Näher dran war `pnpm check` in einer Schleife daneben (mit einer früheren Fassung des Vergleichs): Faktoren bis 1,9, alle zehn Tests bestanden.
-- **Volle Läufe unter Last nach der Korrektur.** `pnpm test` und `pnpm test:app` ganz neben vier Prozessen habe ich nur in Runde 0 gefahren; die drei Messtests auch danach.
+- **Volle Läufe unter Last nach der Korrektur.** `pnpm test` und `pnpm test:app` ganz neben vier Prozessen habe ich nur in Runde 0 gefahren; die drei Messtests auch in Runde 1.
 
 ## 9. Für die Nachbarn
 
@@ -198,3 +212,6 @@ Keine.
 - 13:46 `38548e7` Zahlen nach den neuen Messreihen; hochgeladen
 - 14:07 alle fünf Befehle auf `38548e7` sauber
 - 14:20 Lauf 52975890473 bei GitHub auf `38548e7`: Linux, Mac und Windows grün; Bericht fertig. Als Nächstes: Nachprüfung
+- 14:21 `95b720b` gemeldet; Nachprüfung bestanden mit Auflagen, Korrektur Runde 2
+- 15:13 `cbc0b72` ohne `ps` erreicht das Signal den Befehl; `a445bf4` Zeichnen wieder 29, Kommentare
+- 15:32 alle fünf Befehle auf `a445bf4` sauber; Bericht und Messwerte berichtigt, alles in einem Zug hochgeladen. Als Nächstes: der volle Lauf bei GitHub

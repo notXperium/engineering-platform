@@ -1421,11 +1421,12 @@ stays 60.4 55.4 56.2 50.0 49.2 50.8 45.4 49.6 45.0 46.2
 | Rechnen | 17,9 bis 19,4 | 16,0 bis 17,2 | 24,3 bis 24,8 | 18,0 bis 18,7 | 18,9 bis 23,3 | 15,9 bis 25,8 | 18 |
 | Rechnen in einem Fenster | 12,2 | 13,1 | 20,2 | 11,3 | 16,8 | 13,5 bis 20,1 | 13,5 |
 | Schreiben | 40,0 bis 44,6 | 42,0 bis 45,6 | 59,9 bis 63,2 | 77,5 bis 83,4 | 53,1 bis 84,2 | 46,3 bis 69,1 | 48 (vorher 43) |
-| Zeichnen | 25,2 bis 26,5 | 26,2 bis 26,7 | 41,2 bis 42,9 | 25,8 bis 28,5 | 23,8 bis 26,3 | 30,0 bis 46,2 | 26 (vorher 29) |
+| Zeichnen | 25,2 bis 26,5 | 26,2 bis 26,7 | 41,2 bis 42,9 | 25,8 bis 28,5 | 23,8 bis 26,3 | 30,0 bis 46,2 | 29 |
 
-- **Die Linux-Rechner bei GitHub streuen selbst** um rund das 1,6-Fache: Im dritten Lauf war einer dabei, der fürs Zeichnen 41 bis 43 brauchte statt 25 bis 27. „So schnell wie bei GitHub“ heißt hier: so schnell wie die beiden schnelleren. Das ist die strengere Wahl. Die festen Grenzen hielten auch auf dem langsamen.
-- **Schreiben 48:** neu gemessen im eigenen Prozess, in der ersten ruhigen Messreihe (46,3, 48,0, 49,2, 48,1), in der auch das Rechnen beim Üblichen lag. Auf den schnelleren Rechnern bei GitHub dauert es etwas kürzer; 48 ist also die strengere Seite.
-- **Zeichnen 26:** der Wert der schnelleren Rechner bei GitHub. Mit 29 scheiterte einer von fünf Läufen unter Last (Abschnitt 13, `r1-4-d`): 83,3 bei erlaubten 78,7.
+- **Die Linux-Rechner bei GitHub streuen selbst** um rund das 1,6-Fache. Fürs Zeichnen waren es in vier Läufen 25,2 bis 26,5, 26,2 bis 26,7, 41,2 bis 42,9 und 31,7 bis 33,3 (der vierte: Lauf 52980739665 auf `95b720b`). Die Mitte der vier liegt bei rund 29. Die festen Grenzen hielten auf allen vier.
+- **Die Richtung:** Erlaubt ist die Grenze mal (gemessen geteilt durch üblich). Ein kleinerer üblicher Wert erlaubt also mehr, ein größerer weniger.
+- **Schreiben 48:** neu gemessen im eigenen Prozess, in der ersten ruhigen Messreihe (46,3, 48,0, 49,2, 48,1), in der auch das Rechnen beim Üblichen lag. Auf den schnelleren Rechnern bei GitHub dauert es kürzer; 48 statt 43 erlaubt weniger, ist also strenger.
+- **Zeichnen 29** (berichtigt in Runde 2). In Runde 1 stand hier 26, der schnelle Rand von GitHub. Das machte jede Bildgrenze außerhalb von GitHub um 11,5 % weiter; hier stand fälschlich, es sei die strengere Wahl. Mit 29 scheitert von 14 Läufen neben vier rechnenden Prozessen (`final-4-a` bis `c`, `r1-4-a` bis `e`, `r1g-4-f` bis `k`) einer um ein Bild: `r1-4-d`, Kasten ziehen, 95 % der Bilder 83,3 bei erlaubten 78,7. Mit 26 scheitert keiner. Die leitende Sitzung nimmt den einen Fall hin.
 - Der Rechner der Sitzung war am Nachmittag langsamer als am Morgen und schwankte innerhalb von Minuten; die Vergleichsarbeit und das Gemessene gingen dabei gemeinsam mit (Abschnitt 12: Laden 194, 224, 258; Rechnen dabei 15,9, 19,2, 22,0).
 
 ## 12. Runde 1: allein auf dem ruhigen Rechner
@@ -1641,7 +1642,7 @@ exit 0
 
 ## 13. Runde 1: neben vier rechnenden Prozessen
 
-Von den ersten fünf Läufen scheiterten zwei: `r1-4-a` an „too busy“ mit 3,09 bei der Grenze 3, `r1-4-d` am Ziehen eines Kastens mit dem üblichen Wert 29. Mit den endgültigen Zahlen (4 und 26) hätten alle fünf bestanden. `r1-4-d` und `r1-4-e` liefen schon mit `TOO_BUSY = 4`.
+Von den ersten fünf Läufen scheiterten zwei: `r1-4-a` an „too busy“ mit 3,09 bei der Grenze 3, `r1-4-d` am Ziehen eines Kastens mit dem üblichen Wert 29. Mit den endgültigen Zahlen (4 und 29) hätte nur `r1-4-a` zusätzlich bestanden; `r1-4-d` bleibt der eine Fall von 14 (Abschnitt 11). `r1-4-d` und `r1-4-e` liefen schon mit `TOO_BUSY = 4`.
 
 ```text
 12:36:42 start r1-4-a hogs=4
@@ -1992,7 +1993,7 @@ exit 0
 13:20:14 end
 ```
 
-Danach `graph-speed` sechsmal mit den endgültigen Zahlen, alle bestanden:
+Danach `graph-speed` sechsmal, gelaufen mit 26 fürs Zeichnen; nachgerechnet bestehen alle sechs auch mit 29:
 
 ```text
 13:36:17 start r1g-4-f hogs=4
@@ -2207,7 +2208,7 @@ exit 0
 4-9: 7 Zeilen, gemessen / vorhergesagt von 0.79 bis 1.12, Median 0.81
 ```
 
-Zwischen drei und vier (16 Zeilen) trägt der Vergleich so gut wie zwischen zwei und drei (51 Zeilen). Über dem Vierfachen gibt es nur sieben Zeilen. Daraus die Grenze 4. Mit 3 scheiterte dagegen schon ein Lauf neben vier Prozessen (`r1-4-a`).
+Zwischen drei und vier (16 Zeilen) trägt der Vergleich so gut wie zwischen zwei und drei (51 Zeilen). Über dem Vierfachen gibt es nur sieben Zeilen. Daraus die Grenze 4. Gemessen ist das nur an Rechnen und Schreiben; fürs Zeichnen kam neben vier Prozessen höchstens rund das 2,5-Fache vor, darüber ist nichts gemessen. Mit 3 scheiterte dagegen schon ein Lauf neben vier Prozessen (`r1-4-a`).
 
 ```text
 12:56:45 start band-6-a hogs=6
@@ -2599,7 +2600,7 @@ exit 1
 13:26:10 end
 ```
 
-Unter Last (vier Prozesse), mit den endgültigen Zahlen. Neun scheitern an ihrer Grenze. Die Tabelle scheiterte hier an einem Klick nach 10 Sekunden, weil auch der Graph auf der Seite davor verlangsamt war:
+Unter Last (vier Prozesse), gelaufen mit 26 fürs Zeichnen; mit 29 wären die erlaubten Zeiten noch kleiner. Neun scheitern an ihrer Grenze. Die Tabelle scheiterte hier an einem Klick nach 10 Sekunden, weil auch der Graph auf der Seite davor verlangsamt war:
 
 ```text
 13:26:12 start r1slow-4-a hogs=4
@@ -2779,4 +2780,14 @@ Dahinter im Protokoll der Sperre:
 ```text
 {"start":"2026-12-31T13:47:56.834Z","waitedSeconds":0.005,"ranSeconds":214.743,"name":"pnpm test","command":"vitest run && pnpm --filter handmodell-check test && pnpm --filter handmodell-check check && node tools/dev/run-guards-test.ts","folder":"…/agent-a681c63ad135f1e9f","exit":0}
 {"start":"2026-12-31T13:51:38.966Z","waitedSeconds":0.005,"ranSeconds":924.853,"name":"pnpm test:app","command":"node scripts/with-display.ts vitest run --config ../../tools/checks/app-tests.config.ts","folder":"…/agent-a681c63ad135f1e9f","exit":0}
+```
+
+## 19. Runde 2: die fünf Befehle auf `a445bf4`
+
+```text
+check exit 0 60 s
+test exit 0 184 s
+app:build exit 0 5 s
+app:self-test exit 0 2 s
+test:app exit 0 925 s
 ```
