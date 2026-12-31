@@ -27,9 +27,11 @@ export const isAtGitHub = (environment: Environment = process.env): boolean =>
   environment['GITHUB_ACTIONS'] === 'true';
 
 /**
- * Up to here the comparison was seen to grow as the measured work does: between
- * three and four times as well as between two and three. What lies beyond was hardly
- * measured, so there it says nothing (docs/plan/v0.1b/ap01-messwerte.md, section 14).
+ * Up to here the comparison was seen to grow as the measured work does, at the
+ * calculating and the writing of the service: between three and four times as well
+ * as between two and three. Beyond that hardly anything was measured, and for
+ * drawing nothing beyond three times; so it says nothing there
+ * (docs/plan/v0.1b/ap01-messwerte.md, section 14).
  */
 export const TOO_BUSY = 4;
 

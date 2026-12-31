@@ -28,15 +28,15 @@ export type Work = 'calculating' | 'calculating in a window' | 'writing' | 'draw
 /**
  * Milliseconds on a computer that is as quick as those at GitHub with Linux, with
  * nothing beside: medians, for drawing the mean time from one picture to the next
- * (docs/plan/v0.1b/ap01-messwerte.md, sections 2 and 11). Drawing took 25.2 to 26.5
- * there. The others are from the computer of a session at a time when it was as
- * quick; there they took a little less, which makes the limits a little stricter.
+ * (docs/plan/v0.1b/ap01-messwerte.md, section 11). A smaller number here allows
+ * more on every other computer. Drawing took 25.2 to 26.5, 26.2 to 26.7, 41.2 to
+ * 42.9 and 31.7 to 33.3 in four runs at GitHub, and 29 is the middle of them.
  */
 export const usual: Readonly<Record<Work, number>> = {
   calculating: 18,
   'calculating in a window': 13.5,
   writing: 48,
-  drawing: 26,
+  drawing: 29,
 };
 
 export interface Speed {

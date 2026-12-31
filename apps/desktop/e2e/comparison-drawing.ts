@@ -20,8 +20,10 @@ export const isComparisonSeen = (app: ElectronApplication): Promise<boolean> =>
   );
 
 /**
- * At GitHub the limits are fixed and the comparison decides nothing. There it
- * comes only when everything is measured, and its window does not exist before.
+ * For the graph and the table. At GitHub the limits are fixed and the comparison
+ * decides nothing. There it comes only when everything is measured, and its window
+ * does not exist before. (service-speed.test.ts opens its window before it
+ * measures, at GitHub as well; while it measures, the window is hidden.)
  */
 export async function compareDrawing(app: ElectronApplication): Promise<DrawingComparison> {
   if (!isAtGitHub()) return openBoard(app);

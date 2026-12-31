@@ -157,8 +157,11 @@ function comparedWith(name: string, code: string, constants: ReadonlyMap<string,
  *   `[...Object.keys(x.props)]`, `{ ...x.props }.date`;
  * - other ways to ask for a name: `'date' in x.props`, `Object.hasOwn(x.props, 'date')`,
  *   `Reflect.get(x.props, 'date')`, and what follows a `map` over the names;
+ * - other ways to get all names: `Object.getOwnPropertyNames(x.props)`,
+ *   `Reflect.ownKeys(x.props)`;
+ * - what is left of the properties: `const { ...rest } = x.props; rest.date`;
  * - a comparison in other words than `===`, `switch` and `includes`, such as
- *   `name.startsWith('date')`.
+ *   `name.startsWith('date')`, or behind a call: `name.toLowerCase() === 'date'`.
  */
 function fieldsReadIn(text: string): readonly string[] {
   const code = codeOf(text);
