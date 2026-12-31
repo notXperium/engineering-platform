@@ -1,8 +1,9 @@
 // How long the service takes with a large project, and how long the window waits
 // for all of it: the lines of 05-teststrategie.md, section 6, that no other test
 // of the built application measures. "pnpm test" prints some of them as well,
-// but there other tests run beside; here nothing does. All times are printed,
-// and the median of each line is held against its limit (time-limits.ts).
+// but there other tests run beside; here nothing of the same run does. All times
+// are printed, and the median of each line is held against its limit, together
+// with what else this computer has to do meanwhile (time-limits.ts).
 
 import { mkdtempSync, readdirSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -23,6 +24,7 @@ import type { ElectronApplication, Page } from 'playwright';
 import { build } from 'vite';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { contentPolicy } from '../src/main/page-address.ts';
+import { calculate, calculateOften, speedOf, write } from './computer-speed.ts';
 import { launchApp } from './launch.ts';
 import { holdAgainstLimits, limitOfCommand, limits } from './time-limits.ts';
 
@@ -89,9 +91,15 @@ describe('the service on the disk of this computer', ON_REAL_DISK, () => {
       },
     });
     const times = new Map<string, number[]>();
+    const calculating: number[] = [];
+    const writing: number[] = [];
     const measure = async (name: string, work: () => Promise<unknown>) => {
       // Whatever the step before has left to do, such as looking for findings.
-      await new Promise((resolve) => setTimeout(resolve, 50));
+      const pause = () => new Promise((resolve) => setTimeout(resolve, 50));
+      await pause();
+      if (name === 'write') writing.push(await write());
+      else calculating.push(calculate());
+      await pause();
       const start = performance.now();
       await work();
       times.set(name, [...(times.get(name) ?? []), answered - start]);
@@ -138,6 +146,7 @@ describe('the service on the disk of this computer', ON_REAL_DISK, () => {
         what: `${what}: ${name}`,
         times: all,
         limit: limitOf(name),
+        speed: name === 'write' ? speedOf('writing', writing) : speedOf('calculating', calculating),
       })),
     );
   });
@@ -218,6 +227,7 @@ describe('from the service into the window', () => {
   });
 
   it('the whole model arrives, checked and ready to use, held against its limit', async () => {
+    const before = await calculateOften(RUNS);
     const { times, isOpen } = await page.evaluate(
       async ({ id, runs, pause }) => {
         const { app: handed } = globalThis as unknown as Handed;
@@ -238,7 +248,8 @@ describe('from the service into the window', () => {
     );
     expect(isOpen).toBe(true);
     expect(times).toHaveLength(RUNS);
+    const speed = speedOf('calculating', [...before, ...(await calculateOften(RUNS))]);
     const what = 'large project: the whole model from the service to the window';
-    holdAgainstLimits([{ what, times, limit: limits.snapshot }]);
+    holdAgainstLimits([{ what, times, limit: limits.snapshot, speed }]);
   });
 });
