@@ -1,6 +1,7 @@
 // "Delete" with its question, arranging, and the search in the system graph, at
 // the showcase with the real commands. Pictures land in dist/pictures.
 
+import type { Locator } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { poll } from './poll.ts';
 import { GraphBench, likeThePattern, sampleWithView } from './graph-bench.ts';
@@ -298,6 +299,94 @@ describe('what is selected but not shown in the graph', () => {
     await inspector().locator('.insp-actions').getByRole('button', { name: 'Delete' }).click();
     await dialog().waitFor();
     expect(await dialog().innerText()).toContain('Delete 2 objects?');
+    await bench.press('Escape');
+  });
+});
+
+describe('"Link to" for a box outside of what can be seen', () => {
+  beforeAll(() => open());
+  afterAll(close);
+  const inside = async (surface: Locator) => {
+    const { x, y, width, height } = await bench.rect(surface);
+    const size = await bench.page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
+    expect([x >= 0, y >= 0, x + width <= size.w, y + height <= size.h]).toEqual([
+      ...[true, true, true, true],
+    ]);
+  };
+  const isInSight = async (key: string) => {
+    const [area, box] = [await bench.rect(bench.canvas), await bench.rect(bench.box(key))];
+    return (
+      box.x >= area.x &&
+      box.y >= area.y &&
+      box.x + box.width <= area.x + area.width &&
+      box.y + box.height <= area.y + area.height
+    );
+  };
+
+  it.each([
+    ['far to the left and above', -3000, -2000],
+    ['far to the right and below', 3000, 2000],
+  ] as const)('opens at the box, which comes into sight: %s', async (_, right, down) => {
+    const { mouse } = bench.page;
+    await bench.box('EL-016').focus();
+    await bench.press('Escape');
+    await bench.box('EL-016').focus();
+    await bench.press('Space');
+    const area = await bench.rect(bench.canvas);
+    // The wheel moves the canvas against its own direction.
+    await mouse.move(area.x + 8, area.y + 8);
+    await mouse.wheel(-right, -down);
+    await bench.settled();
+    expect(await isInSight('EL-016')).toBe(false);
+
+    await bench.press('Meta+l');
+    const menu = bench.page.getByRole('menu');
+    await menu.waitFor();
+    await inside(menu);
+    expect(await isInSight('EL-016')).toBe(true);
+    // Below the box, as always.
+    const [at, there] = [await bench.rect(menu), await bench.rect(bench.box('EL-016'))];
+    expect(Math.abs(at.x - there.x)).toBeLessThan(8);
+    expect(Math.abs(at.y - there.y - there.height)).toBeLessThan(8);
+    if (down === 2000) await bench.showcase.picture('graph-link-to-outside');
+    await bench.page.getByRole('menuitem', { name: 'Depends on' }).click();
+    const picker = bench.page.locator('.picker');
+    await picker.waitFor();
+    await inside(picker);
+    await bench.press('Escape');
+  });
+
+  it('opens at the edge for a box that stands out over it, and nothing moves', async () => {
+    const { mouse } = bench.page;
+    await bench.press('Shift+1');
+    const [area, start] = [await bench.rect(bench.canvas), await bench.rect(bench.box('EL-016'))];
+    await mouse.move(area.x + 8, area.y + 8);
+    // The library moves the canvas by half of what the wheel says.
+    await mouse.wheel(
+      2 * (start.x + start.width / 2 - area.x),
+      2 * (start.y + start.height / 2 - area.y - area.height),
+    );
+    await bench.settled();
+    const before = await bench.rect(bench.box('EL-016'));
+    expect(before.x).toBeLessThan(area.x);
+    expect(before.y + before.height).toBeGreaterThan(area.y + area.height);
+    await bench.box('EL-016').focus();
+    await bench.press('Meta+l');
+    const menu = bench.page.getByRole('menu');
+    await menu.waitFor();
+    await inside(menu);
+    expect((await bench.rect(menu)).x).toBeGreaterThanOrEqual(area.x);
+    expect(await bench.rect(bench.box('EL-016'))).toEqual(before);
+    await bench.press('Escape');
+  });
+
+  it('opens at once where the box can be seen, and nothing moves', async () => {
+    await bench.press('Shift+1');
+    await bench.box('EL-016').focus();
+    const before = await bench.rect(bench.box('EL-016'));
+    await bench.press('Meta+l');
+    await bench.page.getByRole('menu').waitFor();
+    expect(await bench.rect(bench.box('EL-016'))).toEqual(before);
     await bench.press('Escape');
   });
 });

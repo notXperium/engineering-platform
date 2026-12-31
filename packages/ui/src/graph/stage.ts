@@ -39,7 +39,8 @@ export interface Zoom {
   readonly farther: () => void;
   readonly actualSize: () => void;
   readonly fit: () => void;
-  readonly showRect: (rect: Rect, how: 'center' | 'nearest') => void;
+  /** Done once the canvas is there. */
+  readonly showRect: (rect: Rect, how: 'center' | 'nearest') => Promise<void>;
 }
 
 export function useZoom(): Zoom {
@@ -72,7 +73,7 @@ export function useZoom(): Zoom {
       fit: () => {
         run(flow.fitView({ ...glide(), maxZoom: 1 }));
       },
-      showRect: (rect, how) => {
+      showRect: async (rect, how) => {
         const view = seen();
         const isSeen =
           contains(view, rect) && contains(view, { x: rect.x + rect.w, y: rect.y + rect.h });
@@ -80,8 +81,10 @@ export function useZoom(): Zoom {
         const zoom = flow.getZoom();
         const fits = rect.w + 2 * PADDING <= view.w && rect.h + 2 * PADDING <= view.h;
         const { x, y } = centerOf(rect);
-        if (fits) run(flow.setCenter(x, y, { ...glide(), zoom }));
-        else run(flow.fitBounds({ x: rect.x, y: rect.y, width: rect.w, height: rect.h }, glide()));
+        if (fits) await flow.setCenter(x, y, { ...glide(), zoom });
+        else {
+          await flow.fitBounds({ x: rect.x, y: rect.y, width: rect.w, height: rect.h }, glide());
+        }
       },
     };
   }, [flow, stores]);

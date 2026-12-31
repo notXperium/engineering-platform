@@ -14,7 +14,7 @@ import {
   type ModelObject,
 } from '@platform/core/model';
 import { createStore, type StoreApi } from 'zustand/vanilla';
-import type { Outcome, Session } from '../state/session.ts';
+import { leave, type Outcome, type Session } from '../state/session.ts';
 import { graphForElk, placesFromElk } from './arrange.ts';
 import type { Arranger } from './arranger.ts';
 import type { EarlyKeys } from './early-keys.ts';
@@ -157,7 +157,7 @@ export interface Edges {
 /** What only the drawing knows: the part of it that is on the screen. */
 export interface Stage {
   /** Brings it into view; "center" also if it can be seen already. */
-  readonly show: (rect: Rect, how: 'center' | 'nearest') => void;
+  readonly show: (rect: Rect, how: 'center' | 'nearest') => Promise<void>;
   readonly fit: () => void;
   /**
    * Without an id, the canvas itself. It happens a frame later, and only if it
@@ -242,6 +242,8 @@ export interface GraphEditor {
 
   /** Brings what is selected into view, or what hides it. Changes nothing. */
   readonly showSelection: () => void;
+  /** The same for this one; done once the canvas is there. */
+  readonly bringIntoView: (id: Id) => Promise<void>;
   /** Opens whatever hides these objects, selects them and brings them into view. */
   readonly reveal: (ids: readonly Id[]) => Promise<void>;
   /** The same without the middle and the focus, for "Show" at a finding. */
@@ -441,9 +443,13 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     return middle && { ...minus(middle, { x: boxSize.w / 2, y: boxSize.h / 2 }), ...boxSize };
   };
 
+  const showRect = (rect: Rect, how: 'center' | 'nearest') => {
+    if (stage) leave(stage.show(rect, how));
+  };
+
   const show = (ids: readonly string[], how: 'center' | 'nearest') => {
     const rect = around(ids.flatMap((id) => rectOf(id) ?? []));
-    if (rect) stage?.show(rect, how);
+    if (rect) showRect(rect, how);
   };
 
   /** Expands and turns on what is in the way. Only where the user asks for it. */
@@ -590,7 +596,7 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     draft = { parent, ...(at && { at }) };
     update({ naming: { id: DRAFT }, choice: undefined });
     const rect = store.getState().placement.onCanvas.get(DRAFT);
-    if (rect) stage?.show(rect, 'nearest');
+    if (rect) showRect(rect, 'nearest');
   };
 
   const endNaming = () => {
@@ -964,6 +970,10 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     showSelection: () => {
       show([...store.getState().selection], 'nearest');
     },
+    bringIntoView: async (id) => {
+      const rect = rectOf(id);
+      if (rect) await stage?.show(rect, 'nearest');
+    },
     reveal: async (ids) => {
       select(ids);
       await uncover(ids, 'center');
@@ -976,7 +986,7 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     const { placement, routes } = store.getState();
     const middle = routes.get(id)?.middle;
     const rect = placement.onCanvas.get(id) ?? (middle && { ...middle, w: 0, h: 0 });
-    if (rect) stage?.show(rect, 'nearest');
+    if (rect) showRect(rect, 'nearest');
   }
 }
 

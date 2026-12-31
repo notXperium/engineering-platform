@@ -1,7 +1,7 @@
 // The actions that the graph carries out while it is on the screen
 // (docs/design.md, section 14.4).
 
-import { ROOT_TYPE } from '@platform/core/model';
+import { ROOT_TYPE, type Id } from '@platform/core/model';
 import { graphTexts } from '@platform/texts';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import type { OwnAction } from '../actions/registry.ts';
@@ -9,6 +9,7 @@ import { DeleteShown } from '../delete/delete-selection.tsx';
 import { useAction, useApp, useGraph } from '../state/context.ts';
 import { leave } from '../state/session.ts';
 import { useEditor, useEditorState } from './editor-context.ts';
+import type { GraphEditor } from './editor.ts';
 import { around } from './geometry.ts';
 import { choicesFor } from './link-options.ts';
 import { useZoom } from './stage.ts';
@@ -64,7 +65,7 @@ export function GraphActions() {
           enabled: canLink,
           isPartial,
           run: () => {
-            if (only !== undefined) editor.startLinking(only, placeOnScreen(only));
+            if (only !== undefined) leave(startLinking(editor, only));
           },
         },
   );
@@ -93,7 +94,7 @@ export function GraphActions() {
     run: () => {
       const { placement } = editor.store.getState();
       const rect = around(chosen.flatMap(({ id }) => placement.onCanvas.get(id) ?? []));
-      if (rect) zoom.showRect(rect, 'center');
+      if (rect) leave(zoom.showRect(rect, 'center'));
     },
   });
   const fold = (kind: 'frame' | 'collapsed', isCollapsed: boolean) => ({
@@ -120,14 +121,38 @@ export function GraphActions() {
   return <DeleteShown ids={selection} isPartial={isPartial} />;
 }
 
-/** Below the box or the label of the line, where a menu for it opens. */
-export function placeOnScreen(id: string): { readonly x: number; readonly y: number } {
+/** The box, the label or the line itself that stands for this object, as it is drawn. */
+function drawnFor(id: string, canvas: Element): DOMRect | undefined {
   const name = CSS.escape(id);
-  const element = document.querySelector(
-    `.react-flow__node[data-id="${name}"], [data-line="${name}"], .react-flow__edge[data-id="${name}"]`,
-  );
-  const { left, bottom } = (element ?? document.body).getBoundingClientRect();
-  return { x: left, y: bottom };
+  return canvas
+    .querySelector(
+      `.react-flow__node[data-id="${name}"], [data-line="${name}"], .react-flow__edge[data-id="${name}"]`,
+    )
+    ?.getBoundingClientRect();
+}
+
+/**
+ * Asks what the object is to be linked with, in a menu right below it. An object
+ * that lies outside of what can be seen comes into sight first: the user has to
+ * see what he links. If only a part of it can be seen, nothing moves, and the
+ * menu opens at the edge of the canvas.
+ */
+async function startLinking(editor: GraphEditor, id: Id): Promise<void> {
+  const canvas = document.querySelector('.g-canvas');
+  if (!canvas) return;
+  const seen = canvas.getBoundingClientRect();
+  const isSeen = (rect: DOMRect) =>
+    rect.right > seen.left &&
+    rect.left < seen.right &&
+    rect.bottom > seen.top &&
+    rect.top < seen.bottom;
+  const before = drawnFor(id, canvas);
+  if (before && !isSeen(before)) await editor.bringIntoView(id);
+  const { left, bottom } = drawnFor(id, canvas) ?? seen;
+  editor.startLinking(id, {
+    x: Math.max(seen.left, Math.min(left, seen.right)),
+    y: Math.max(seen.top, Math.min(bottom, seen.bottom)),
+  });
 }
 
 /** For an action that is not in the menu of the stage: it brings its name along. */

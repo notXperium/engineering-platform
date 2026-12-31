@@ -32,3 +32,4 @@ In Arbeit.
 - 16:55 `76ea5c5`: Punkt 4 (Treffer) fertig. Als Nächstes Punkt 5 (Leertaste)
 - 17:07 `c1741ef`: Punkt 5 (Leertaste, „Delete“, „Link to“ im Graph) fertig. Als Nächstes Punkt 6 (Esc)
 - 17:27 `a78a378`: Punkte 6 (Esc) und 7 (Bewegungen) fertig, Abnahme-Test ohne Abwarten bestanden. Als Nächstes Punkt 8
+- 17:37 `2974d20`: Punkt 8 (erster Buchstabe) fertig. Als Nächstes Punkt 9 („Link to“)
