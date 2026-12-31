@@ -11,6 +11,9 @@ Auftrag `ap01-auftrag.md`, Bericht `ap01-bericht.md` und Rohdaten `ap01-messwert
 | 11:11 | Eingangskontrolle bestanden (siehe unten) |
 | 11:13 | Pull Request Nr. 21 angelegt, von Anfang an mit `regeln` und `voll`: Mac und Windows liefen noch nie, und der Linux-Auftrag zeigt, ob die üblichen Werte der Vergleichsarbeit bei GitHub stimmen. Benachrichtigung eingeschaltet |
 | 11:14 | Prüf-Agent gestartet (`ad40559d614ce74d7`, Fable 5.2, `high`) |
+| 11:26 | `pnpm test:app` der Leitung auf `32d96f0` sauber (383 Tests) |
+| 11:46 | Lauf 52954311750: Linux grün (11:32), Windows grün (11:39), **Mac rot**: `graph-speed.test.ts`, „500 boxes > follow the pointer at 30 frames a second or more“, Kasten ziehen: 95 % der Bilder 63,7 ms statt höchstens 50,5 (61 Bilder, Median 18,7, längstes 68,4). Das Ereignis kam als Benachrichtigung und hat die Sitzung geweckt (K4: ja) |
+| 11:47 | den gescheiterten Mac-Auftrag einmal neu gestartet (zweiter Versuch desselben Laufs), um zu sehen, ob es sich wiederholt |
 
 ## Eingangskontrolle (31.12., 11:06 bis 11:11 UTC, Prüfstand `/home/user/pruefstand` auf `32d96f0`)
 
@@ -23,6 +26,11 @@ Auftrag `ap01-auftrag.md`, Bericht `ap01-bericht.md` und Rohdaten `ap01-messwert
 ## Was die Leitung selbst geprüft hat
 
 - `tools/dev/full-run.ts` ganz gelesen; die Änderungen an `time-limits.ts` und an den beiden `package.json` gelesen. Die Befehle hinter `test` und `test:app` sind dieselben wie vorher; bei `GITHUB_ACTIONS=true` gibt `limitHere` die Grenze selbst zurück.
+
+- `pnpm app:build`, `pnpm app:self-test` und `pnpm test:app` auf `32d96f0` im Prüfstand, 11:12 bis 11:26 UTC: sauber, 29 Dateien, 383 Tests, 888 s. Der Bau-Agent hatte den ganzen Lauf nur auf `ab76842` gefahren. Daneben arbeitete der Prüf-Agent auf demselben Rechner; die Vergleichsarbeit lag beim 0,99- bis 1,37-Fachen des Üblichen (Zeilen `[computer]`), kein Test scheiterte.
+
+- Lauf 52954311750 bei GitHub selbst abgefragt und die drei Protokolle gelesen. Zeilen `[computer]`: Linux 0,87- bis 1,08-fach (die üblichen Werte stimmen dort, wie erwartet); Mac Zeichnen 0,91- bis 1,11-fach, Rechnen 1,09- bis 1,50-fach, Schreiben 1,31- bis 1,46-fach; Windows Zeichnen 1,32- bis 1,38-fach, Rechnen 1,59- bis 1,96-fach, Schreiben 2,39- bis 2,55-fach. Bei GitHub zählt der Faktor nicht; die Zahlen zeigen nur, dass „üblich“ der Linux-Rechner ist.
+- Zum roten Mac: In v0.1a lag „500 boxes: box“ auf dem Mac bei GitHub in vier aufgezeichneten Läufen bei 33,3 bis 34,8 ms für 95 % der Bilder, mit 69 bis 88 Bildern (`docs/plan/v0.1a/ap12-messwerte.md`); ein roter Mac an dieser Messung ist in den Aufzeichnungen von v0.1a nicht vermerkt. Neu ist an dieser Stelle das zweite Fenster für den Vergleich, das neben dem Fenster der Anwendung offen ist und zwischen den Gesten zeichnet. Linux und Windows zeigen im selben Lauf Werte wie in v0.1a.
 
 ## Für die Auswertung
 
