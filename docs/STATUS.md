@@ -1,17 +1,17 @@
 # Stand der Stufe v0.1b
 
-Zuletzt geändert: 31.12.2026, 07:46 UTC. Zweig: `stufe-v0.1b`.
+Zuletzt geändert: 31.12.2026, 11:13 UTC. Zweig: `stufe-v0.1b`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand am Ende von v0.1a steht unverändert in `docs/plan/v0.1a/status-am-ende.md` (dort auch die Entscheidungen L-1 bis L-54). Der Ablauf dieser Stufe steht in `docs/plan/v0.1b/verlauf.md`, je Paket später in `docs/plan/v0.1b/apNN-leitung.md`.
 
 ## Kurz
 
-**Die Stufe v0.1b „Dateien“ wird gebaut.** Du hast am 31.12. Ja zum Plan gesagt (zwölf Arbeitspakete) und Ja zur Skizze 1. Das erste Paket läuft.
+**Die Stufe v0.1b „Dateien“ wird gebaut.** Du hast am 31.12. Ja zum Plan gesagt (zwölf Arbeitspakete) und Ja zu allen drei Skizzen. Das erste Paket ist gebaut und wird geprüft.
 
 | Arbeitspaket | In einem Satz | Stand |
 | --- | --- | --- |
 | Schritt 0 der Sitzung | Genau festlegen, wie Dateien gespeichert und gezeigt werden; dir die neuen Bildschirme als Skizze zeigen | Festlegungen geschrieben und zweimal gegengelesen; fertig: alle drei Skizzen von dir bestätigt (31.12.), das Design für „Files“ ist eingetragen |
-| AP1 Werkzeuge | Testläufe stören einander nicht mehr; Messungen hängen nicht mehr am Tempo des Rechners | **wird gebaut** seit dem 31.12. |
+| AP1 Werkzeuge | Testläufe stören einander nicht mehr; Messungen hängen nicht mehr am Tempo des Rechners | gebaut am 31.12.; **wird geprüft** (Prüf-Agent, Läufe auf Linux, Mac und Windows) |
 | AP2 Nacharbeit | Was aus v0.1a an der Oberfläche offen ist, wird behoben | wartet |
 | AP3 Linien | Linien im Systemgraph weichen Kästen aus (zur Probe zugleich mit AP5b) | wartet |
 | AP4a Kern und Format | Das Modell kennt Dateien; alte Projekte werden beim Öffnen umgestellt | wartet |
@@ -38,7 +38,19 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 ## Nächster Schritt
 
-Schritt 0 nach `docs/arbeitsweise/README.md`, Abschnitt 5, und `docs/plan/v0.1b.md`, „Schritt 0 der Leitung“:
+**Jetzt: AP1 durch die Prüfung bringen** (`docs/arbeitsweise/README.md`, Abschnitt 6, Schritte 5 bis 12). Der Ablauf steht in `docs/plan/v0.1b/ap01-leitung.md`.
+
+| Nr. | Schritt | Stand |
+| --- | --- | --- |
+| A | Eingangskontrolle auf dem gemeldeten Commit `32d96f0` (Code zuletzt geändert in `d76f218`) | **bestanden am 31.12., 11:11 UTC:** `pnpm check` sauber, `pnpm test` sauber (5.122 Tests, 197 s), alle 13 Dateien im erlaubten Bereich, Bericht vollständig |
+| B | Pull Request in `stufe-v0.1b` anlegen, Etiketten `regeln` und `voll` (von Anfang an, weil Mac und Windows noch nie liefen), Benachrichtigung einschalten, Warteschlange abholen (K4) | **erledigt am 31.12., 11:13 UTC:** Pull Request Nr. 21, beide Etiketten gesetzt, Benachrichtigung eingeschaltet |
+| C | Prüf-Agent (`reviewer`) starten; Prüfbericht als `docs/plan/v0.1b/ap01-pruefung.md` ablegen | siehe „Laufende Agenten“ |
+| D | Eigene Stichprobe; `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` auf `32d96f0` im Prüfstand (`/home/user/pruefstand`) | läuft seit 11:12 UTC |
+| E | Voller Lauf grün auf Linux, Mac und Windows auf dem Stand, der zusammengeführt wird; im Linux-Auftrag die Zeilen `[computer]` ansehen (erwartet rund das 1,0-Fache) | offen |
+| F | Zusammenführen (`git merge --no-ff`), Verbrauch rechnen, Messwerte, `CLAUDE.md` Abschnitt 5 und `docs/arbeitsweise/README.md` Abschnitt 7.1 um die Sperre ergänzen (Abnahmepunkt 4; Text im Bericht, Abschnitt 9), `05-teststrategie.md` Abschnitt 6 um die Eichung; kurze Nachricht an den Nutzer | offen |
+| G | AP2 starten (`builder`, Auftrag `ap02-auftrag.md`, Basis ist der dann aktuelle Commit von `stufe-v0.1b`). In den Auftrag gehört der Hinweis aus dem Bericht von AP1: volle Läufe im Hintergrund und mit genug Zeit starten; neue Messtests nehmen `limitHere` und `speedOf` | offen |
+
+Davor, erledigt: Schritt 0 nach `docs/arbeitsweise/README.md`, Abschnitt 5, und `docs/plan/v0.1b.md`, „Schritt 0 der Leitung“:
 
 | Nr. | Schritt | Stand |
 | --- | --- | --- |
@@ -57,15 +69,15 @@ Schritt 0 nach `docs/arbeitsweise/README.md`, Abschnitt 5, und `docs/plan/v0.1b.
 
 Der Skizzen-Agent (`sketcher`, Kennung `a934fcf09f171edd7`, Zweig `ap/v0.1b/00-skizzen`, Basis `aeb77b2`) lief am 28.12. von 18:28 bis 18:33 UTC und hat die Skizzen 1 bis 3 geliefert (`98d3703`). Eine Korrekturrunde an den Skizzen 2 und 3 (L-60) lief von 18:37 bis 18:38 UTC (`a30cdfb`). Die Skizzen liegen seit 18:40 UTC im Zweig der Stufe unter `docs/skizzen/v0.1b/`. Der Prüf-Agent für die Architektur (`reviewer`, Kennung `aaa6ad88580cb16d9`) lief am 28.12. von kurz vor 18:59 bis 19:21 UTC auf dem Stand `14a9829`. Die Nachprüfung (fortgesetzt, Stand `c71a72e`) lief von 19:32 bis 19:40 UTC. Dem Nutzer ist am 28.12., 19:31 UTC, gemeldet: zwölf statt neun Pakete, und dass Frage 3 zur Skizze 1 einen von ihm bestätigten Satz des Konzepts berührt. Kein Pull Request ist offen (Nr. 20, die Probe K3, ist zusammengeführt: `548341e`).
 
-**Laufende Agenten (Stand 31.12., 07:31 UTC):** Bau-Agent von AP1 (`builder`, Kennung `a681c63ad135f1e9f`, gestartet am 31.12. um 07:31 UTC, Auftrag `docs/plan/v0.1b/ap01-auftrag.md`, Basis `e5a7662`, Zweig `ap/v0.1b/01-werkzeuge`). Sonst keiner.
+**Laufende Agenten (Stand 31.12., 11:13 UTC):** keiner. Der Bau-Agent von AP1 (`builder`, Kennung `a681c63ad135f1e9f`, Auftrag `docs/plan/v0.1b/ap01-auftrag.md`, Basis `e5a7662`, Zweig `ap/v0.1b/01-werkzeuge`) lief am 31.12. von 07:31 bis 11:05 UTC und hat fertig gemeldet (`32d96f0`); für Korrekturen wird er mit seiner Kennung fortgesetzt. Als Nächstes startet der Prüf-Agent für AP1; seine Kennung steht dann in der Tabelle „Arbeitspakete“.
 
-**Nach einer Unterbrechung:** Läuft der Bau-Agent von AP1 nicht mehr und liegt kein Bericht vor: seinen Zweig `ap/v0.1b/01-werkzeuge` bei GitHub ansehen, den Agenten mit seiner Kennung fortsetzen oder, wenn das nicht geht, einen neuen mit demselben Auftrag auf dem letzten Stand des Zweigs starten (`docs/arbeitsweise/README.md`, Abschnitt 12). Stand am 31.12.: Electron `latest` ist 45.8.3, Version 46 noch Beta (`46.0.0-beta.8`); es bleibt bei 45.8.2 (L-58). Nutzungsgrenze am 31.12., 07:30 UTC: Fenster von fünf Stunden „allowed“, kein Zusatz-Guthaben. Der Gesprächsverlauf der leitenden Sitzung ist zu rund 69 % gefüllt; eine Zusammenfassung ist in dieser Stufe zu erwarten.
+**Nach einer Unterbrechung:** bei der Tabelle oben (A bis G) weitermachen. Den Zustand des Pull Requests und seiner Läufe bei GitHub abfragen (`gh api`), die Warteschlange der Ereignisse abholen, den Prüfbericht suchen (`docs/plan/v0.1b/ap01-pruefung.md`; fehlt er, den Prüf-Agenten mit seiner Kennung fortsetzen oder neu starten). Der Prüfstand der Leitung liegt in `/home/user/pruefstand` (ohne Zweig); fehlt er nach einem Neustart des Rechners, mit `git worktree add --detach ../pruefstand <Commit>` neu anlegen. Das Protokoll der vollen Läufe liegt in `/tmp/platform-full-runs.jsonl`. Stand am 31.12.: Electron `latest` ist 45.8.3, Version 46 noch Beta (`46.0.0-beta.8`); es bleibt bei 45.8.2 (L-58). Nutzungsgrenze am 31.12., 07:30 UTC: Fenster von fünf Stunden „allowed“, kein Zusatz-Guthaben. Der Gesprächsverlauf der leitenden Sitzung wurde am 31.12. gegen 11:05 UTC zum ersten Mal zusammengefasst.
 
 ## Arbeitspakete
 
 | AP | Zustand | Zweig | Letzter Commit | Pull Request | Agent (Kennung) | Modell | Runde | Abnahmepunkte | Zusammengeführt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | wird gebaut | `ap/v0.1b/01-werkzeuge` | – | – | `a681c63ad135f1e9f` | Opus, hoch | 0 | 0 von 4 | – |
+| 1 | Eingangskontrolle bestanden (31.12., 11:11 UTC); in Prüfung | `ap/v0.1b/01-werkzeuge` | `32d96f0` | Nr. 21, Etiketten `regeln` und `voll` (seit 11:13 UTC) | Bau `a681c63ad135f1e9f`; Prüfung: wird gestartet | Opus, hoch (Bau); Fable, hoch (Prüfung) | 0 | laut Bericht 3 von 4 (Punkt 4 trägt die Leitung beim Zusammenführen nach); von der Leitung bestätigt: noch keiner | – |
 | 2, 3, 4a, 4b, 5a, 5b, 6a, 6b, 7, 8, 9 | geplant | – | – | – | – | – | – | – | – |
 
 ## Skizzen
@@ -76,11 +88,11 @@ Entscheidung Nr. 87: Der Nutzer sieht eine Skizze nur, wenn ein Bildschirm etwas
 | --- | --- | --- | --- |
 | 1 | Bereich „Files“, Ansicht „Folders“, mit dem Inspector einer Datei und der Vorschau | AP7, AP8 | gezeichnet (`98d3703`), von der Leitung hell und dunkel angesehen und gegen `docs/design.md` gehalten: in Ordnung. Dem Nutzer gezeigt am 28.12., 19:06 UTC; **bestätigt am 31.12.** (Antwort im Wortlaut unter „Offene Fragen“). Folgt: der Bereich „Files“ in `docs/design.md` und im Konzept-Dokument |
 | 2 | Drei Dialoge: Ordner aufnehmen, unklare Zuordnung, Datei löschen | AP7 | gezeichnet und korrigiert (`a30cdfb`), von der Leitung angesehen: in Ordnung. Dem Nutzer gezeigt am 31.12.; **bestätigt am 31.12.**, mit einer Änderung: Bei gleichem Namen fragt die Anwendung (ersetzen, abbrechen, beide behalten). Der Dialog dafür folgt dem freigegebenen Muster 8.12 und braucht keine eigene Skizze |
-| 3 | Dateien am Element (Abschnitt „Files“ im Inspector) und die Ebene „Files“ im Systemgraph | AP8 | gezeichnet und korrigiert (`a30cdfb`), von der Leitung angesehen: in Ordnung. Dem Nutzer gezeigt am 31.12.; **bestätigt am 31.12.** Offen für ihn: ob im Graph nur verknüpfte Dateien stehen (Empfehlung der Leitung: ja) |
+| 3 | Dateien am Element (Abschnitt „Files“ im Inspector) und die Ebene „Files“ im Systemgraph | AP8 | gezeichnet und korrigiert (`a30cdfb`), von der Leitung angesehen: in Ordnung. Dem Nutzer gezeigt am 31.12.; **bestätigt am 31.12.**; im Graph stehen nur verknüpfte Dateien (Nr. 96) |
 
 ## Offene Fragen an den Nutzer
 
-Gestellt am 28.12., je in einer eigenen Nachricht (Nr. 1 und 2 gegen 18:20 UTC); **Nr. 1 bis 3 beantwortet am 31.12.**, offen ist nur Nr. 4:
+Gestellt am 28.12., je in einer eigenen Nachricht (Nr. 1 und 2 gegen 18:20 UTC); **alle beantwortet am 31.12.** (Wortlaut darunter); zurzeit ist keine Frage offen:
 
 1. **Der Plan:** eine Zeile je Arbeitspaket (Schritt 0, AP1 bis AP9 in der Reihenfolge des Plans), was er wann sieht, und die Frage „Passt der Plan so?“. Bis zum Ja wird nichts gebaut.
 2. **Die Testversion:** ob er „Test version 4“ inzwischen an Mac oder PC geöffnet hat, und wenn ja, an welchem Rechner und was anders war als erwartet. Ohne Knopf, der wie ein Prüfergebnis aussieht (`docs/arbeitsweise/README.md`, Abschnitt 16, Nr. 12). Hält nichts auf.
@@ -132,7 +144,7 @@ Diese Sitzung: Modell Fable 5.2 (`claude-fable-5-2`, eingestellt und zuletzt bed
 | K2 Arbeitsverzeichnis auf Stand der Stufe | ja. Eigenes Verzeichnis unter `.claude/worktrees/`, auf `738e19e`, dem Stand des Stufen-Zweigs beim Start |
 | K3 Pull Request | ja. Pull Request Nr. 20 (`ap/v0.1b/00-start`) angelegt, mit `git merge --no-ff` und Hochladen zusammengeführt (`548341e`); GitHub zeigt ihn als zusammengeführt (18:13 UTC) |
 | K4 Ereignisse der Läufe | zum Teil ja. Am Pull Request Nr. 20 kamen zwei Ereignisse an: „Benachrichtigung eingeschaltet“ (18:10 UTC) und „zusammengeführt“ (18:13 UTC, dabei schaltet sich die Benachrichtigung von selbst ab). Sie lagen in einer Warteschlange und wurden erst um 19:07 UTC gelesen, weil die Sitzung sie abholen muss (`ReadNotifications`); von selbst unterbrechen sie die Arbeit nicht. Das Ergebnis des Laufs 52355108675 (Erfolg, 18:28 UTC) kam nicht, weil der Pull Request da schon zusammengeführt war. **Folge:** Solange ein Pull Request auf einen Lauf wartet, holt die Leitung die Warteschlange regelmäßig ab und fragt den Lauf zusätzlich selbst ab. Ob das Ergebnis eines Laufs an einem offenen Pull Request als Ereignis kommt, zeigt sich an AP1 |
-| K5 Schutzvorrichtungen | ja: Ein Befehl mit `git push --dry-run origin main` wurde von der Vorrichtung blockiert (28.12., 18:08 UTC). Beim Start der Sitzung wurde der Stand eingeblendet. Ob er nach einer Zusammenfassung wieder erscheint, zeigt sich bei der ersten |
+| K5 Schutzvorrichtungen | ja: Ein Befehl mit `git push --dry-run origin main` wurde von der Vorrichtung blockiert (28.12., 18:08 UTC). Beim Start der Sitzung wurde der Stand eingeblendet. Nach der ersten Zusammenfassung (31.12., gegen 11:05 UTC) erschien der Stand wieder |
 | K6 Repository vollständig | zuerst nein (`git rev-parse --is-shallow-repository` ergab `true`); mit `tools/dev/git-remote.sh fetch --unshallow origin` behoben, danach `false`; alle Zweige geholt |
 | K7 Manager startet Agenten | nein, wie in v0.1a. Ein Agent vom Typ `manager` (Fable 5.2, Kennung `a1dda58a768fe8c3c`) hat weder `Agent` noch `Task`; die gezielte Abfrage ergab „No matching deferred tools found“. Folge: L-59 |
 
@@ -153,7 +165,7 @@ Diese Sitzung: Modell Fable 5.2 (`claude-fable-5-2`, eingestellt und zuletzt bed
 
 ## Unterbrechungen und Zusammenfassungen
 
-Keine. Gespräch zusammengefasst: 0-mal.
+Keine Unterbrechung. Gespräch zusammengefasst: 1-mal (31.12., gegen 11:05 UTC, während der Bau-Agent von AP1 fertig meldete; nichts verloren, der Stand wurde eingeblendet).
 
 ## Was offen bleibt
 

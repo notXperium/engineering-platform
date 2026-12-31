@@ -18,3 +18,6 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC, jede mit
 - 31.12. 07:30 Antwort des Nutzers: Ja zum Plan (zwölf Pakete), „Test version 4“ noch nicht geöffnet, Ja zur Skizze 1. AP1 wird gestartet; Skizze 2 geht an den Nutzer
 - 31.12. 07:38 AP1 läuft seit 07:31 (`a681c63ad135f1e9f`). Skizze 2 bestätigt; bei gleichem Namen fragt die Anwendung (Entscheidung des Nutzers, Nr. 95). Skizze 3 geht an den Nutzer
 - 31.12. 07:45 Skizze 3 bestätigt (Nr. 96). Design für „Files“ in `docs/design.md` (10.9) und im Konzept-Dokument (Revision 495) eingetragen. AP1 läuft
+- 31.12. 11:05 AP1 fertig gemeldet (`32d96f0`), nur auf Linux ausgeführt. Gespräch der Leitung zum ersten Mal zusammengefasst; nichts verloren
+- 31.12. 11:11 AP1 Eingangskontrolle bestanden (5.122 Tests, 197 s)
+- 31.12. 11:13 Pull Request Nr. 21 für AP1, mit `regeln` und `voll`; Prüf-Agent wird gestartet
