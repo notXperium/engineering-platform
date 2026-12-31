@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1b
 
-Zuletzt geändert: 31.12.2026, 23:45 UTC. Zweig: `stufe-v0.1b`.
+Zuletzt geändert: 31.12.2026, 23:46 UTC. Zweig: `stufe-v0.1b`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand am Ende von v0.1a steht unverändert in `docs/plan/v0.1a/status-am-ende.md` (dort auch die Entscheidungen L-1 bis L-54). Der Ablauf dieser Stufe steht in `docs/plan/v0.1b/verlauf.md`, je Paket später in `docs/plan/v0.1b/apNN-leitung.md`.
 
@@ -38,7 +38,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 ## Nächster Schritt
 
-**Jetzt: die Probe mit zweien (Entscheidung Nr. 90): AP3 und AP5b bauen zugleich** (`docs/plan/v0.1b.md`, Abschnitt 4; `docs/arbeitsweise/README.md`, Abschnitt 7.1). Aufträge: `ap03-auftrag.md`, `ap05b-auftrag.md`; Basis ist der dann aktuelle Commit von `stufe-v0.1b`. Vor dem Start: die Regeln der Probe noch einmal lesen, die Aufträge um das ergänzen, was AP2 gezeigt hat (unten), Stand hochladen. Währenddessen misst die Leitung die Wartezeiten an der Sperre und bricht die Probe ab, wenn ein Testlauf an einer Zeitgrenze scheitert (so der Plan). Danach AP4a, AP4b, AP5a, AP6a, AP6b, AP7, AP8, AP9.
+**Jetzt: die Probe mit zweien (Entscheidung Nr. 90): AP3 und AP5b bauen zugleich** (`docs/plan/v0.1b.md`, Abschnitt 4; `docs/arbeitsweise/README.md`, Abschnitt 7.1). Aufträge: `ap03-auftrag.md`, `ap05b-auftrag.md`; Basis ist der dann aktuelle Commit von `stufe-v0.1b`. Vor dem Start erledigt (23:46 UTC): die Regeln der Probe gelesen, beide Aufträge um das ergänzt, was AP2 gezeigt hat, Stand hochgeladen; danach starten beide Bau-Agenten zugleich. Währenddessen misst die Leitung die Wartezeiten an der Sperre und bricht die Probe ab, wenn ein Testlauf an einer Zeitgrenze scheitert (so der Plan). Danach AP4a, AP4b, AP5a, AP6a, AP6b, AP7, AP8, AP9.
 
 Was AP2 für die nächsten Pakete gezeigt hat:
 
