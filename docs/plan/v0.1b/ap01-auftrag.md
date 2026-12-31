@@ -7,7 +7,7 @@
 | Basis | Zweig `stufe-v0.1b`; den Commit nennt dir die leitende Sitzung in der Startnachricht |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1b/ap01-bericht.md` in deinem Zweig |
-| Runde | 0 (erster Auftrag) |
+| Runde | 1 (Korrektur; der Abschnitt „Korrektur, Runde 1“ steht am Ende) |
 
 ## 1. Ziel
 
@@ -105,3 +105,29 @@ Keine.
 ## 10. Fertig
 
 Wie in deiner Agenten-Datei beschrieben. Deine Abschlussmeldung: höchstens 15 Zeilen.
+
+## Korrektur, Runde 1 (31.12.2026)
+
+Der Prüfbericht liegt in `docs/plan/v0.1b/ap01-pruefung.md` (Zweig `stufe-v0.1b`): nicht bestanden, drei Befunde der Stufe „muss“, fünf „sollte“. Die leitende Sitzung hat die drei Pflichtpunkte am Code nachgelesen; sie stimmen. Dazu kommt ein Fund aus dem ersten vollen Lauf bei GitHub (Punkt 4). Du arbeitest in deinem Zweig `ap/v0.1b/01-werkzeuge` weiter, ab `32d96f0`. Jede Behebung beginnt mit einem Test oder einem Beispiel, das den Fehler zeigt.
+
+### Pflicht
+
+1. **Grenztest (Befund 1).** `follow()` in `packages/ui/src/inspector/boundaries.test.ts` kehrt bei `Object.keys(` und `Object.entries(` zurück, bevor es liest, was hinter `props` steht. Damit findet der Test ein Feld nicht mehr, das die alte Fassung fand. Zuerst die Beispiele: die sechs Schreibweisen aus dem Prüfbericht, Befund 1 (sie liegen auch in `/tmp/claude-0/s/217207265439/scratchpad/probe2.txt`); jede muss mit dem Stand `32d96f0` scheitern und danach gefunden werden. Kein Beispiel, das die alte Fassung fand, darf verloren gehen: Belege das mit einem Lauf der alten Erkennung und der neuen über dieselben Beispiele. Dazu Befund 8: Die Liste am Test, was er nicht sieht, wird vollständig. Schließen musst du diese Formen nicht; tu es nur, wo es ohne Fehlalarm geht.
+2. **Eichung der Zeilen des Dienstes (Befund 2).** In `service-speed.test.ts` läuft die Vergleichsarbeit im selben Prozess und Faden wie der gemessene Dienst. Was der Dienst nebenher tut, bremst den Vergleich und hebt die Grenze: Mit der Probe des Prüf-Agenten (`/tmp/claude-0/s/217207265439/scratchpad/e1.diff`) besteht „write“ auf dem ruhigen Rechner mit 200,5 ms bei einer Grenze von 100 ms. Der Vergleich darf von der Anwendung nicht gebremst werden, so wie du es beim Fenster schon gelöst hast. Wie, entscheidest du (naheliegend: ein eigener Prozess oder ein eigener Faden für Rechnen und Schreiben). Belege: Mit der Probe des Prüf-Agenten scheitert der Test auf dem ruhigen Rechner und unter Last; ohne sie besteht er allein und unter Last. Ändert sich dabei, wo oder wie die Vergleichsarbeit läuft, misst du ihren üblichen Wert neu, mit Rohdaten.
+3. **Ausgang bei einem Abbruch (Befund 3).** Tests für `tools/dev/full-run.ts`: Ein Befehl, den ein Signal beendet, endet mit 128 plus der Nummer des Signals und nie mit 0; SIGTERM und SIGHUP am Skript erreichen den Befehl. Die beiden Gegenproben des Prüf-Agenten (`end(code ?? 0)`; Signale nicht weitergeben) müssen danach scheitern. Wo ein System keine solchen Signale kennt, läuft der Test dort nicht und sagt es.
+4. **Roter Mac im ersten vollen Lauf** (Lauf 52954311750 auf `32d96f0`; Linux und Windows grün). `graph-speed.test.ts`, „500 boxes > follow the pointer at 30 frames a second or more“: „box, 95 of 100: expected 63.7 to be less than or equal to 50.5“. Die Zeile: `500 boxes: box | count 61, median 18.7, p95 63.7, longest 68.4`. In v0.1a lag dieselbe Messung auf dem Mac bei GitHub in vier aufgezeichneten Läufen bei 33,3 bis 34,8 ms mit 69 bis 88 Bildern (`docs/plan/v0.1a/ap12-messwerte.md`); ein roter Mac an dieser Stelle ist aus v0.1a nicht vermerkt. Neu ist dort nur dein zweites Fenster: Es liegt sichtbar über einem Teil des Fensters der Anwendung und zeichnet zwischen den Gesten. Die Protokolle der drei Systeme liegen ohne Farbzeichen in `/tmp/claude-0/s/217207265439/scratchpad/ci/mac-1.txt`, `linux-1.txt` und `win-1.txt`. Der Mac-Auftrag läuft gerade ein zweites Mal auf demselben Stand; das Ergebnis bekommst du von der leitenden Sitzung, sobald es da ist.
+   - Die Grenze bleibt, wie sie ist. Kein Test wird übersprungen, und bei GitHub gelten weiter genau die festen Grenzen.
+   - Sorge dafür, dass der Vergleich das Gemessene nicht stören kann: Während einer gemessenen Geste ist vom zweiten Fenster nichts zu sehen und nichts zu tun, auf allen drei Systemen. Wie, entscheidest du. Der Vergleich muss dabei weiter dem Tempo des Rechners folgen (dein Beleg aus Runde 0 gilt nur, wenn sich am Zeichnen nichts ändert; sonst neu messen).
+   - Du kannst es auf dem Mac nicht selbst sehen. Jeder Stand, den du hochlädst, startet einen vollen Lauf auf Linux, Mac und Windows (rund 30 Minuten, der Mac wartet manchmal auf einen Rechner). Lade deshalb erst hoch, wenn die Punkte 1 bis 3 fertig sind und alles hier sauber ist, **frühestens um 12:45 UTC** (ein neuer Lauf bricht den laufenden zweiten Mac-Versuch ab). Die leitende Sitzung liest die Mac-Werte aus dem Protokoll und gibt sie dir.
+
+### Von der leitenden Sitzung entschieden
+
+- **Befund 4: beheben.** Ein Signal am Skript beendet den Befehl mit allem, was er gestartet hat, auch mit `--shell`; das Protokoll und die Sperrdatei sagen die Wahrheit über den, der die Sperre hält. Grund: Ein Aufruf eines Agenten, der in seine Zeitgrenze läuft, wird genau so beendet. Mit Test.
+- **Befund 5: beheben.** Die Stellvertreter-Programme im Test der Sperre enden auch dann, wenn ein Test scheitert.
+- **Befund 6: `TOO_BUSY` wird 3.** Die Rohdaten zeigen den Vergleich als stabil bis zum 2,8-Fachen und als unzuverlässig ab dem 3,5-Fachen; dazwischen ist nichts gemessen. Willst du bei 4 bleiben, brauchst du eine Messreihe dazwischen, die es trägt. Die Meldung nennt die Zahl aus der Konstante.
+- **Befund 7: `usual` bleibt.** Der erste Lauf bei GitHub bestätigt die Werte auf Linux: Rechnen 0,99- bis 1,08-fach, Rechnen in einem Fenster 0,90-fach, Schreiben 0,93- bis 1,04-fach, Zeichnen 0,87- bis 0,91-fach (Mac: Zeichnen 0,91 bis 1,11, Rechnen 1,09 bis 1,50, Schreiben 1,31 bis 1,46; Windows: Zeichnen 1,32 bis 1,38, Rechnen 1,59 bis 1,96, Schreiben 2,39 bis 2,55). Berichtige im Bericht den Satz „Ohne Last lag der Faktor zwischen 0,85 und 1,3“ (er galt nur am Morgen; der Prüf-Agent maß allein 1,19 bis 1,64) und nimm die Werte von GitHub auf. Gilt nur, solange Punkt 2 die Vergleichsarbeit nicht ändert.
+- **Hinweis des Prüf-Agenten: ein voller Lauf in einem vollen Lauf** wartet heute bis zu 60 Minuten auf sich selbst. Das Skript erkennt, dass es unter einem Lauf gestartet ist, der die Sperre schon hält, und läuft dann ohne zu warten. Mit Test.
+
+### Am Ende
+
+`pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test` und `pnpm test:app` einmal ganz, diesmal alle auf dem Stand, den du meldest. Volle Läufe im Hintergrund und mit genug Zeit. Im Bericht: ein Abschnitt „Runde 1“ mit einer Zeile je Punkt oben (was geändert, welcher Test), die berichtigten Aussagen, und die Tabelle der Abnahmepunkte auf dem neuen Stand. Rohdaten in `ap01-messwerte.md`. Abschlussmeldung: höchstens 15 Zeilen.

@@ -21,3 +21,6 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC, jede mit
 - 31.12. 11:05 AP1 fertig gemeldet (`32d96f0`), nur auf Linux ausgeführt. Gespräch der Leitung zum ersten Mal zusammengefasst; nichts verloren
 - 31.12. 11:11 AP1 Eingangskontrolle bestanden (5.122 Tests, 197 s)
 - 31.12. 11:13 Pull Request Nr. 21 für AP1, mit `regeln` und `voll`; Prüf-Agent wird gestartet
+- 31.12. 11:46 AP1 erster voller Lauf: Linux und Windows grün, Mac rot an einer Messung (Kasten ziehen bei 500 Kästen); der Mac-Auftrag läuft ein zweites Mal
+- 31.12. 11:57 AP1 Prüfung: nicht bestanden, 3 Befunde „muss“, 5 „sollte“ (Runde 1)
+- 31.12. 12:00 AP1 Korrekturauftrag geschrieben, Bau-Agent fortgesetzt

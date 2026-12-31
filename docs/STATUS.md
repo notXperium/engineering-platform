@@ -1,17 +1,17 @@
 # Stand der Stufe v0.1b
 
-Zuletzt geändert: 31.12.2026, 11:48 UTC. Zweig: `stufe-v0.1b`.
+Zuletzt geändert: 31.12.2026, 12:00 UTC. Zweig: `stufe-v0.1b`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand am Ende von v0.1a steht unverändert in `docs/plan/v0.1a/status-am-ende.md` (dort auch die Entscheidungen L-1 bis L-54). Der Ablauf dieser Stufe steht in `docs/plan/v0.1b/verlauf.md`, je Paket später in `docs/plan/v0.1b/apNN-leitung.md`.
 
 ## Kurz
 
-**Die Stufe v0.1b „Dateien“ wird gebaut.** Du hast am 31.12. Ja zum Plan gesagt (zwölf Arbeitspakete) und Ja zu allen drei Skizzen. Das erste Paket ist gebaut und wird geprüft.
+**Die Stufe v0.1b „Dateien“ wird gebaut.** Du hast am 31.12. Ja zum Plan gesagt (zwölf Arbeitspakete) und Ja zu allen drei Skizzen. Das erste Paket ist gebaut; die Prüfung hat drei Pflichtpunkte gefunden, es wird nachgebessert (Runde 1).
 
 | Arbeitspaket | In einem Satz | Stand |
 | --- | --- | --- |
 | Schritt 0 der Sitzung | Genau festlegen, wie Dateien gespeichert und gezeigt werden; dir die neuen Bildschirme als Skizze zeigen | Festlegungen geschrieben und zweimal gegengelesen; fertig: alle drei Skizzen von dir bestätigt (31.12.), das Design für „Files“ ist eingetragen |
-| AP1 Werkzeuge | Testläufe stören einander nicht mehr; Messungen hängen nicht mehr am Tempo des Rechners | gebaut am 31.12.; **wird geprüft** (Prüf-Agent, Läufe auf Linux, Mac und Windows) |
+| AP1 Werkzeuge | Testläufe stören einander nicht mehr; Messungen hängen nicht mehr am Tempo des Rechners | gebaut am 31.12.; geprüft: drei Pflichtpunkte an den Prüfwerkzeugen, dazu eine gescheiterte Messung auf dem Mac; **wird nachgebessert** (Runde 1 von höchstens 3) |
 | AP2 Nacharbeit | Was aus v0.1a an der Oberfläche offen ist, wird behoben | wartet |
 | AP3 Linien | Linien im Systemgraph weichen Kästen aus (zur Probe zugleich mit AP5b) | wartet |
 | AP4a Kern und Format | Das Modell kennt Dateien; alte Projekte werden beim Öffnen umgestellt | wartet |
@@ -44,7 +44,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | --- | --- | --- |
 | A | Eingangskontrolle auf dem gemeldeten Commit `32d96f0` (Code zuletzt geändert in `d76f218`) | **bestanden am 31.12., 11:11 UTC:** `pnpm check` sauber, `pnpm test` sauber (5.122 Tests, 197 s), alle 13 Dateien im erlaubten Bereich, Bericht vollständig |
 | B | Pull Request in `stufe-v0.1b` anlegen, Etiketten `regeln` und `voll` (von Anfang an, weil Mac und Windows noch nie liefen), Benachrichtigung einschalten, Warteschlange abholen (K4) | **erledigt am 31.12., 11:13 UTC:** Pull Request Nr. 21, beide Etiketten gesetzt, Benachrichtigung eingeschaltet |
-| C | Prüf-Agent (`reviewer`) starten; Prüfbericht als `docs/plan/v0.1b/ap01-pruefung.md` ablegen | Prüf-Agent läuft seit 11:14 UTC (Kennung unter „Laufende Agenten“) |
+| C | Prüf-Agent (`reviewer`) starten; Prüfbericht als `docs/plan/v0.1b/ap01-pruefung.md` ablegen | **Prüfbericht da um 11:57 UTC: nicht bestanden**, 3 „muss“, 5 „sollte“ (`docs/plan/v0.1b/ap01-pruefung.md`). Die Leitung hat die drei Pflichtpunkte am Code nachgelesen: Sie stimmen. Korrekturauftrag: `ap01-auftrag.md`, „Korrektur, Runde 1“ (Befunde 1 bis 5 beheben, `TOO_BUSY` wird 3, `usual` bleibt, dazu der rote Mac). Der Bau-Agent wird mit seiner Kennung fortgesetzt; danach wieder A (Eingangskontrolle), dann Nachprüfung durch denselben Prüf-Agenten (fortsetzen) |
 | D | Eigene Stichprobe; `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` auf `32d96f0` im Prüfstand (`/home/user/pruefstand`) | die drei Befehle sauber um 11:26 UTC (383 Tests, 888 s); die Stichprobe folgt nach dem Prüfbericht |
 | E | Voller Lauf grün auf Linux, Mac und Windows auf dem Stand, der zusammengeführt wird; im Linux-Auftrag die Zeilen `[computer]` ansehen (erwartet rund das 1,0-Fache) | Lauf 52954311750 auf `32d96f0`: Linux und Windows grün, **Mac rot** (11:46 UTC; eine Messung in `graph-speed.test.ts`, Kasten ziehen bei 500 Kästen: 95 % der Bilder 63,7 statt höchstens 50,5 ms). Zeilen `[computer]` auf Linux: 0,87- bis 1,08-fach, wie erwartet. Der Mac-Auftrag läuft seit 11:47 UTC ein zweites Mal (ein Neustart ist erlaubt, mehr nicht); danach geht der Fund mit beiden Messungen an den Bau-Agenten (Runde 1). Keine Grenze wird angehoben |
 | F | Zusammenführen (`git merge --no-ff`), Verbrauch rechnen, Messwerte, `CLAUDE.md` Abschnitt 5 und `docs/arbeitsweise/README.md` Abschnitt 7.1 um die Sperre ergänzen (Abnahmepunkt 4; Text im Bericht, Abschnitt 9), `05-teststrategie.md` Abschnitt 6 um die Eichung; kurze Nachricht an den Nutzer | offen |
@@ -69,7 +69,7 @@ Davor, erledigt: Schritt 0 nach `docs/arbeitsweise/README.md`, Abschnitt 5, und 
 
 Der Skizzen-Agent (`sketcher`, Kennung `a934fcf09f171edd7`, Zweig `ap/v0.1b/00-skizzen`, Basis `aeb77b2`) lief am 28.12. von 18:28 bis 18:33 UTC und hat die Skizzen 1 bis 3 geliefert (`98d3703`). Eine Korrekturrunde an den Skizzen 2 und 3 (L-60) lief von 18:37 bis 18:38 UTC (`a30cdfb`). Die Skizzen liegen seit 18:40 UTC im Zweig der Stufe unter `docs/skizzen/v0.1b/`. Der Prüf-Agent für die Architektur (`reviewer`, Kennung `aaa6ad88580cb16d9`) lief am 28.12. von kurz vor 18:59 bis 19:21 UTC auf dem Stand `14a9829`. Die Nachprüfung (fortgesetzt, Stand `c71a72e`) lief von 19:32 bis 19:40 UTC. Dem Nutzer ist am 28.12., 19:31 UTC, gemeldet: zwölf statt neun Pakete, und dass Frage 3 zur Skizze 1 einen von ihm bestätigten Satz des Konzepts berührt. Kein Pull Request ist offen (Nr. 20, die Probe K3, ist zusammengeführt: `548341e`).
 
-**Laufende Agenten (Stand 31.12., 11:13 UTC):** Prüf-Agent von AP1 (`reviewer`, Kennung `ad40559d614ce74d7`, gestartet am 31.12. um 11:14 UTC, prüft `32d96f0` gegen `origin/stufe-v0.1b`). Der Bau-Agent von AP1 (`builder`, Kennung `a681c63ad135f1e9f`, Auftrag `docs/plan/v0.1b/ap01-auftrag.md`, Basis `e5a7662`, Zweig `ap/v0.1b/01-werkzeuge`) lief am 31.12. von 07:31 bis 11:05 UTC und hat fertig gemeldet (`32d96f0`); für Korrekturen wird er mit seiner Kennung fortgesetzt. Sonst keiner.
+**Laufende Agenten (Stand 31.12., 12:00 UTC):** Bau-Agent von AP1 (`builder`, Kennung `a681c63ad135f1e9f`), fortgesetzt am 31.12. um 12:00 UTC für die Korrektur, Runde 1 (Auftrag `docs/plan/v0.1b/ap01-auftrag.md`, Abschnitt „Korrektur, Runde 1“; Zweig `ap/v0.1b/01-werkzeuge`, ab `32d96f0`; Arbeitsverzeichnis `.claude/worktrees/agent-a681c63ad135f1e9f`). Der Prüf-Agent von AP1 (`reviewer`, Kennung `ad40559d614ce74d7`) lief von 11:14 bis 11:57 UTC und wird für die Nachprüfung mit seiner Kennung fortgesetzt. Sonst keiner.
 
 **Nach einer Unterbrechung:** bei der Tabelle oben (A bis G) weitermachen. Den Zustand des Pull Requests und seiner Läufe bei GitHub abfragen (`gh api`), die Warteschlange der Ereignisse abholen, den Prüfbericht suchen (`docs/plan/v0.1b/ap01-pruefung.md`; fehlt er, den Prüf-Agenten mit seiner Kennung fortsetzen oder neu starten). Der Prüfstand der Leitung liegt in `/home/user/pruefstand` (ohne Zweig); fehlt er nach einem Neustart des Rechners, mit `git worktree add --detach ../pruefstand <Commit>` neu anlegen. Das Protokoll der vollen Läufe liegt in `/tmp/platform-full-runs.jsonl`. Stand am 31.12.: Electron `latest` ist 45.8.3, Version 46 noch Beta (`46.0.0-beta.8`); es bleibt bei 45.8.2 (L-58). Nutzungsgrenze am 31.12., 07:30 UTC: Fenster von fünf Stunden „allowed“, kein Zusatz-Guthaben. Der Gesprächsverlauf der leitenden Sitzung wurde am 31.12. gegen 11:05 UTC zum ersten Mal zusammengefasst.
 
@@ -77,7 +77,7 @@ Der Skizzen-Agent (`sketcher`, Kennung `a934fcf09f171edd7`, Zweig `ap/v0.1b/00-s
 
 | AP | Zustand | Zweig | Letzter Commit | Pull Request | Agent (Kennung) | Modell | Runde | Abnahmepunkte | Zusammengeführt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | Eingangskontrolle bestanden (31.12., 11:11 UTC); in Prüfung | `ap/v0.1b/01-werkzeuge` | `32d96f0` | Nr. 21, Etiketten `regeln` und `voll` (seit 11:13 UTC) | Bau `a681c63ad135f1e9f`; Prüfung `ad40559d614ce74d7` (gestartet am 31.12. um 11:14 UTC) | Opus, hoch (Bau); Fable, hoch (Prüfung) | 0 | laut Bericht 3 von 4 (Punkt 4 trägt die Leitung beim Zusammenführen nach); von der Leitung bestätigt: noch keiner | – |
+| 1 | in Korrektur (Runde 1) seit 31.12., 12:00 UTC | `ap/v0.1b/01-werkzeuge` | `32d96f0` | Nr. 21, Etiketten `regeln` und `voll` | Bau `a681c63ad135f1e9f`; Prüfung `ad40559d614ce74d7` | Opus, hoch (Bau); Fable, hoch (Prüfung) | 1 | Prüf-Agent: 1 und 3 erfüllt, 2 nicht erfüllt (Befund 2), Festlegung 3 erfüllt, Festlegung 4 nicht erfüllt (Befund 1); Punkt 4 trägt die Leitung beim Zusammenführen nach | – |
 | 2, 3, 4a, 4b, 5a, 5b, 6a, 6b, 7, 8, 9 | geplant | – | – | – | – | – | – | – | – |
 
 ## Skizzen
