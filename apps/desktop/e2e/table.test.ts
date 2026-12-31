@@ -681,6 +681,8 @@ describe('a table with real keys (point 4)', () => {
     await press('ArrowDown');
     await press('Space');
     await press('Enter');
+    // The field of the cell shows both already; the keys mean the table only after it.
+    await showcase.page.locator('.table__cell--editing').waitFor({ state: 'detached' });
     await poll(() => cell('EL-003', 'props.disciplines').textContent()).toBe(
       'ElectronicsMechanical',
     );
