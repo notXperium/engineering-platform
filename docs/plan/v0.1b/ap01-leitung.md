@@ -33,6 +33,10 @@ Auftrag `ap01-auftrag.md`, Bericht `ap01-bericht.md` und Rohdaten `ap01-messwert
 | 15:33 | Runde 2 fertig gemeldet und in einem Zug hochgeladen: `5a13696` (Code in `cbc0b72` und `a445bf4`). Zählerstand des Bau-Agenten: 663.655 Tokens (enthält die Runden davor), 10 Werkzeugaufrufe, 23 min |
 | 15:37 | Eingangskontrolle auf `5a13696` bestanden: `pnpm check` sauber, `pnpm test` sauber (154 Dateien, 5.164 Tests, 187 s, Schutzvorrichtungen 52 von 52). Unterschied `95b720b..5a13696` ganz gelesen. Eigene Proben: Signal hinter `--shell` 143, erfundene Marke wartet, ohne `ps` 143 und nichts läuft weiter |
 | 15:38 | Prüf-Agent für die kurze Nachprüfung von Runde 2 fortgesetzt; Lauf 52991451355 auf `5a13696` wartet bei GitHub auf Rechner |
+| 15:48 | GitHub bricht den Mac-Auftrag des Laufs 52991451355 ab, ohne dass er lief (kein Mac frei). Linux grün um 15:52, Windows um 15:57 |
+| 15:55 | Nachprüfung von Runde 2: **bestanden**, keine neuen Befunde. Zählerstand des Prüf-Agenten: 446.390 Tokens (enthält die Läufe davor), 11 Werkzeugaufrufe, 17 min |
+| 15:57 | Mac-Auftrag einmal neu gestartet (zweiter Versuch des Laufs); er bekommt um 16:07 einen Rechner |
+| 16:31 | **Mac grün.** Lauf 52991451355 auf `5a13696` damit grün auf Linux (5.164 und 387 Tests), Windows (5.133 und 387) und Mac (5.151 und 393). Mac, 500 Kästen, 95 % der Bilder: 35,1; 34,9; 33,2; 20,1 ms |
 
 ## Eingangskontrolle (31.12., 11:06 bis 11:11 UTC, Prüfstand `/home/user/pruefstand` auf `32d96f0`)
 

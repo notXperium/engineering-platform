@@ -34,3 +34,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC, jede mit
 - 31.12. 15:55 AP1 Nachprüfung Runde 2: bestanden, keine neuen Befunde; bei GitHub Linux grün, Mac ohne Rechner abgebrochen (wird neu gestartet)
 - 31.12. 15:57 AP1: Windows grün auf 5a13696; Mac-Auftrag neu gestartet, läuft seit 16:07
 - 31.12. 16:14 Rechner der Sitzung war angehalten und wurde fortgesetzt (zwischen 15:58 und 16:14); kein Agent lief, nichts verloren
+- 31.12. 16:31 AP1: Mac grün auf 5a13696 (zweiter Versuch nach Abbruch ohne Rechner); damit alle drei Systeme grün; Zusammenführen beginnt
