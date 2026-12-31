@@ -91,18 +91,20 @@ export interface Excerpt {
 
 /** How much stands before the found part, so that it can still be seen in a narrow row. */
 const BEFORE = 24;
+/** The same in a title that does not fit into its row (docs/design.md, 8.19). */
+export const BEFORE_IN_TITLE = 12;
 
 /**
  * The line of a longer text in which something was found. It begins at a word
  * shortly before it, or at least at a whole character.
  */
-export function excerptOf(text: string, start: number, length: number): Excerpt {
+export function excerptOf(text: string, start: number, length: number, before = BEFORE): Excerpt {
   const from = text.lastIndexOf('\n', start - 1) + 1;
   const end = text.indexOf('\n', start + length);
   const line = text.slice(from, end < 0 ? undefined : end);
   const place = start - from;
-  if (place <= BEFORE) return { text: line, start: place, length };
-  const earliest = place - BEFORE;
+  if (place <= before) return { text: line, start: place, length };
+  const earliest = place - before;
   const gap = line.indexOf(' ', earliest - 1);
   const cut = gap >= 0 && gap + 1 < place ? gap + 1 : characterFrom(line, earliest, place);
   return { text: `…${line.slice(cut)}`, start: place - cut + 1, length };

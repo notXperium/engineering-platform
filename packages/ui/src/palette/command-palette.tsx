@@ -8,7 +8,15 @@ import {
 import type { SearchHit } from '@platform/protocol';
 import { actionTexts, foundTitle, paletteTexts } from '@platform/texts';
 import { Dialog as Radix } from 'radix-ui';
-import { Fragment, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import {
+  Fragment,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import { useStore } from 'zustand';
 import { NewObjectActions } from '../actions/new-object.tsx';
 import {
@@ -36,7 +44,7 @@ import {
   goToEntries,
   type PaletteEntry,
 } from './palette-entries.ts';
-import { excerptOf, hintOf, useSearch } from './search.ts';
+import { BEFORE_IN_TITLE, excerptOf, hintOf, useSearch } from './search.ts';
 
 /** Always there: "Search or run a command", and what works with any object. */
 export function CommandPalette() {
@@ -320,7 +328,9 @@ interface HitContentProps {
 function HitContent({ graph, hit, object }: HitContentProps) {
   const matchIn = (field: string) => hit.matches.find((match) => match.field === field);
   const key = keyOf(object);
-  const inDescription = matchIn('key') || matchIn('title') ? undefined : matchIn('description');
+  const title = titleOf(object) ?? '';
+  const inTitle = matchIn('title');
+  const inDescription = matchIn('key') || inTitle ? undefined : matchIn('description');
   const excerpt = useMemo(
     () =>
       inDescription &&
@@ -335,9 +345,17 @@ function HitContent({ graph, hit, object }: HitContentProps) {
           <Marked text={key} {...matchIn('key')} />
         </span>
       )}
-      <span className="palette__title shortened">
-        <Marked text={titleOf(object) ?? ''} {...matchIn('title')} />
-      </span>
+      {inTitle ? (
+        <TitleWithMatch
+          // Measured anew for everything else that is found.
+          key={`${String(inTitle.start)} ${String(inTitle.length)} ${title}`}
+          title={title}
+          start={inTitle.start}
+          length={inTitle.length}
+        />
+      ) : (
+        <span className="palette__title shortened">{title}</span>
+      )}
       {excerpt && (
         // What was found is always to be seen: first what stands behind it gives
         // way, then the title.
@@ -352,6 +370,40 @@ function HitContent({ graph, hit, object }: HitContentProps) {
       )}
       <span className="palette__place">{hintOf(graph, object)}</span>
     </>
+  );
+}
+
+interface TitleWithMatchProps {
+  readonly title: string;
+  readonly start: number;
+  readonly length: number;
+}
+
+/**
+ * The title with the found part in it. If the row would cut that part off, the
+ * title begins shortly before it (docs/design.md, 8.19).
+ */
+function TitleWithMatch({ title, start, length }: TitleWithMatchProps) {
+  const element = useRef<HTMLSpanElement>(null);
+  const [isLate, setIsLate] = useState(false);
+  // Before anybody sees it: only the drawn row tells what has room.
+  useLayoutEffect(() => {
+    const { current } = element;
+    const match = current?.querySelector('.match');
+    if (!current || !match || current.scrollWidth <= current.clientWidth) return;
+    // The "…" at the end takes room as well, never more than its font is high.
+    const sign = Number.parseFloat(getComputedStyle(current).fontSize);
+    const end = current.getBoundingClientRect().right - sign;
+    setIsLate(match.getBoundingClientRect().right > end);
+  }, []);
+  return (
+    <span ref={element} className="palette__title shortened">
+      <Marked
+        {...(isLate
+          ? excerptOf(title, start, length, BEFORE_IN_TITLE)
+          : { text: title, start, length })}
+      />
+    </span>
   );
 }
 
