@@ -17,6 +17,7 @@ import { createStore, type StoreApi } from 'zustand/vanilla';
 import type { Outcome, Session } from '../state/session.ts';
 import { graphForElk, placesFromElk } from './arrange.ts';
 import type { Arranger } from './arranger.ts';
+import type { EarlyKeys } from './early-keys.ts';
 import { createLabels, type Labels } from './labels.ts';
 import {
   around,
@@ -163,6 +164,8 @@ export interface Stage {
    * is still wanted then.
    */
   readonly focus: (id?: string, isWanted?: () => boolean) => void;
+  /** From now on, what is typed belongs to a field that is not there yet. */
+  readonly holdKeys: () => EarlyKeys;
 }
 
 export interface GraphEditor {
@@ -202,6 +205,12 @@ export interface GraphEditor {
   readonly startNaming: (id: string) => void;
   readonly submitName: (text: string) => Promise<void>;
   readonly cancelNaming: () => void;
+  /** From now on, what is typed belongs to a name whose field is not there yet. */
+  readonly holdKeys: () => void;
+  /** What was typed before the field for the name was there. */
+  readonly earlyKeys: () => string;
+  /** The field has the focus now. */
+  readonly endEarlyKeys: () => void;
 
   /** What a link pulled from this box to this place would lead to; it is marked. */
   readonly aim: (from: string, pointer: Point, line?: string) => string | undefined;
@@ -258,6 +267,7 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
   let stage: Stage | undefined;
   let wantedView = options.view;
   let ownSelection: readonly Id[] | undefined;
+  let earlyKeys: EarlyKeys | undefined;
 
   // What lives only during a gesture
   let held:
@@ -644,14 +654,22 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     return found.length > 0 ? { to, options: found, mark: hit?.id === to ? to : line } : undefined;
   };
 
+  const hold = () => {
+    if (earlyKeys?.typed() === undefined) earlyKeys = stage?.holdKeys();
+  };
+
   const pickOption: GraphEditor['pickOption'] = async (option) => {
     update({ choice: undefined, target: undefined });
+    const isNamed = option.kind === 'interface';
+    if (isNamed) hold();
     const outcome = await send(linkStep(scene(), option));
     const id = outcome.ok ? createdId(outcome) : undefined;
-    if (id === undefined) return;
-    select([id]);
-    // It is called "New interface" until the user says something better.
-    if (option.kind === 'interface') update({ naming: { id } });
+    if (id !== undefined) {
+      select([id]);
+      // It is called "New interface" until the user says something better.
+      if (isNamed) update({ naming: { id } });
+    }
+    if (isNamed) earlyKeys?.endSoon();
   };
 
   /** Outside of the outermost box of a part, nothing could be seen. */
@@ -796,6 +814,11 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     },
     submitName,
     cancelNaming: endNaming,
+    holdKeys: hold,
+    earlyKeys: () => earlyKeys?.typed() ?? '',
+    endEarlyKeys: () => {
+      earlyKeys?.end();
+    },
 
     aim: (from, pointer, line) => {
       const mark = isLocked() ? undefined : aimAt(from, pointer, line)?.mark;

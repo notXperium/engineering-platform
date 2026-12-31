@@ -51,6 +51,8 @@ function Question({ choice }: { readonly choice: Exclude<Choice, { kind: 'object
                 kind: 'action',
                 label: labelOfOption(option),
                 icon: option.kind === 'interface' ? 'interface' : 'link',
+                // Its name can be typed from now on.
+                ...(option.kind === 'interface' && { onPick: editor.holdKeys }),
                 run: () => {
                   leave(editor.pickOption(option));
                 },

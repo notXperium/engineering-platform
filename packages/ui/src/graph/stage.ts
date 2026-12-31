@@ -4,6 +4,7 @@
 import { useReactFlow, useReactFlowStoreApi, useViewportStore } from '@xyflow/react';
 import { useEffect, useMemo, type RefObject } from 'react';
 import { tokens } from '../tokens/values.ts';
+import { holdKeys } from './early-keys.ts';
 import { useEditor } from './editor-context.ts';
 import { centerOf, contains, PADDING, type Rect } from './geometry.ts';
 
@@ -101,6 +102,7 @@ export function useStage(canvas: RefObject<HTMLElement | null>): void {
             requestAnimationFrame(zoom.fit);
           });
         },
+        holdKeys,
         focus: (id, isWanted = () => true) => {
           // The box may be on its way to the screen.
           requestAnimationFrame(() => {

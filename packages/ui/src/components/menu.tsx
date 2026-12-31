@@ -12,6 +12,8 @@ export interface MenuAction {
   readonly label: string;
   /** Runs once the menu is closed and the focus is back where it was. */
   readonly run: () => void;
+  /** Runs at once when it is picked, for what must not wait until the menu is gone. */
+  readonly onPick?: () => void;
   readonly icon?: IconName;
   /** As the system writes it. */
   readonly shortcut?: string;
@@ -115,6 +117,7 @@ function usePicked() {
   return {
     pick: (action: MenuAction) => {
       picked.current = action;
+      action.onPick?.();
     },
     runPicked: () => {
       const action = picked.current;

@@ -14,7 +14,8 @@ export interface NameFieldProps {
 export function NameField({ id, value }: NameFieldProps) {
   const editor = useEditor();
   const error = useEditorState(({ naming }) => (naming?.id === id ? naming.error : undefined));
-  const [text, setText] = useState(value);
+  // What was typed while the field was on its way replaces the name as well.
+  const [text, setText] = useState(() => editor.earlyKeys() || value);
   const input = useRef<HTMLInputElement>(null);
   /** Enter and leaving the field come one after the other. */
   const isBusy = useRef(false);
@@ -22,8 +23,9 @@ export function NameField({ id, value }: NameFieldProps) {
 
   useLayoutEffect(() => {
     input.current?.focus({ preventScroll: true });
-    input.current?.select();
-  }, []);
+    if (editor.earlyKeys() === '') input.current?.select();
+    editor.endEarlyKeys();
+  }, [editor]);
 
   const submit = async () => {
     if (isBusy.current) return;
