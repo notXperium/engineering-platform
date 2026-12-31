@@ -64,7 +64,7 @@ Dauern, alle über die neue Sperre, wo es sie gibt:
 | `pnpm app:self-test` | 1 s | – |
 | `pnpm test:app` | 854 s | 1.188 s, alle 383 Tests bestanden |
 
-`pnpm test:app` war fünf Sekunden nach `pnpm test` gestartet und wartete 163 Sekunden auf ihn; beide bestanden. Unter Last scheiterte außer den Messtests und `check.test.ts` auch sonst kein Test an einer Zeitgrenze.
+`pnpm test:app` war fünf Sekunden nach `pnpm test` gestartet und wartete 163 Sekunden auf ihn; beide bestanden. Unter Last scheiterte in beiden Läufen kein einziger Test.
 
 ## 4. Was gebaut wurde
 
