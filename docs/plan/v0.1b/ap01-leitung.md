@@ -10,6 +10,7 @@ Auftrag `ap01-auftrag.md`, Bericht `ap01-bericht.md` und Rohdaten `ap01-messwert
 | 11:05 | fertig gemeldet: `32d96f0`, Code zuletzt geändert in `d76f218`; nur auf Linux ausgeführt. Zählerstand des Agenten: 449.158 Tokens, 84 Werkzeugaufrufe, 3 h 35 min |
 | 11:11 | Eingangskontrolle bestanden (siehe unten) |
 | 11:13 | Pull Request Nr. 21 angelegt, von Anfang an mit `regeln` und `voll`: Mac und Windows liefen noch nie, und der Linux-Auftrag zeigt, ob die üblichen Werte der Vergleichsarbeit bei GitHub stimmen. Benachrichtigung eingeschaltet |
+| 11:14 | Prüf-Agent gestartet (`ad40559d614ce74d7`, Fable 5.2, `high`) |
 
 ## Eingangskontrolle (31.12., 11:06 bis 11:11 UTC, Prüfstand `/home/user/pruefstand` auf `32d96f0`)
 
