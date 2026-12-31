@@ -205,3 +205,74 @@ Mein Arbeitsverzeichnis `/home/user/engineering-platform/.claude/worktrees/agent
 - **Die Zahl 3.672 des Bau-Agenten:** nicht nachgestellt, sein Erzeuger liegt nicht im Zweig. Geprüft mit einem eigenen, größeren.
 
 Mein Arbeitsverzeichnis steht unverändert auf `95b720b`, die Probeverzeichnisse sind entfernt, es läuft kein Prozess von mir, die Sperre ist frei. Ausgaben meiner Läufe: `/tmp/claude-0/s/217207265439/scratchpad/r1/` (`check.log`, `test.log`, `speed-quiet.log`, `speed-load.log`, `speed-github.log`, `e1-quiet.log`, `e1-load.log`, `e1-none.log`, `e1-none-load.log`, `e3.diff`, `m7.log`, `band.js`, `draw.js`, `gen.txt`).
+
+---
+
+# Nachprüfung, Runde 2 (31.12.2026)
+
+| | |
+| --- | --- |
+| Geprüfter Commit | `5a13696` im Zweig `ap/v0.1b/01-werkzeuge` (Code in `cbc0b72` und `a445bf4`) |
+| Verglichen mit | meinem Stand der Runde 1, `95b720b`: acht Dateien, 134 Zeilen dazu, 59 weg |
+| Geprüft | 15:39 bis 15:55 UTC, auf dem Rechner der Sitzung (Linux) |
+| Modell | Fable 5.2 (`claude-fable-5-2`), Denkstufe mir nicht bekannt |
+
+## 1. Urteil
+
+**Bestanden.** Die Auflage N1 ist erfüllt und N2 bis N6 sind behoben; sonst ist nichts angefasst und keine Prüfung gelockert. Offen ist nur, was ich hier nicht sehen kann: der volle Lauf bei GitHub auf diesem Stand, vor allem der neue Weg unter Windows.
+
+## 2. Stand N1 bis N6
+
+| Nr. | Stand | Beleg |
+| --- | --- | --- |
+| N1 `usual.drawing` | behoben | `apps/desktop/e2e/computer-speed.ts`: `drawing: 29`; die drei anderen Zahlen (18; 13,5; 48) und `TOO_BUSY = 4` sind unverändert, in `time-limits.ts` ist nur der Kommentar geändert, `limitHere` nicht. Der Kommentar nennt die vier Läufe bei GitHub (25,2 bis 26,5; 26,2 bis 26,7; 41,2 bis 42,9; 31,7 bis 33,3), wie ich sie in Runde 1 aus den Protokollen gelesen habe, und sagt die Richtung richtig: „A smaller number here allows more on every other computer“ |
+| N2 „strenger“ | behoben | `ap01-bericht.md`, Abschnitt 5, und `ap01-messwerte.md`, Abschnitt 11: „Ein kleinerer üblicher Wert erlaubt mehr“; 26 ist als Lockerung um 11,5 % benannt. Der eine Fall von 14 (`r1-4-d`, 83,3 bei erlaubten 78,7) steht oben im Bericht unter „Ein Fall bleibt offen“, mit dem Satz, dass die Leitung ihn hinnimmt. Die Läufe, die mit 26 gefahren wurden, sind als solche bezeichnet |
+| N3 ohne `ps` | behoben | Von Hand, Pfad ohne `ps`: SIGTERM ergibt 143, der Befehl ist weg, Zeile im Protokoll; SIGINT 130. Mit einem `ps`, das scheitert, und einem Befehl, der SIGTERM überhört: nach der Frist erzwungen beendet, 143. Die vier neuen Tests scheitern bei jeder meiner drei Mutationen (Abschnitt 4) |
+| N4 Kommentar an `TOO_BUSY` | behoben | `time-limits.ts`: gemessen an Rechnen und Schreiben des Dienstes; fürs Zeichnen nichts über dem Dreifachen |
+| N5 zweites Fenster | behoben | Kommentar in `comparison-drawing.ts` und drei Stellen im Bericht: gilt für Graph und Tabelle; `service-speed` öffnet sein Fenster auch bei GitHub vor der Messung. Am gemessenen Weg ist nichts geändert: `service-speed.test.ts`, `graph-speed.test.ts`, `table-speed.test.ts` sind nicht im Unterschied |
+| N6 Liste am Grenztest | behoben | `boundaries.test.ts`: nur Kommentarzeilen, alle vier Formen stehen da. Keine Zeile der Erkennung und kein Beispiel ist geändert |
+
+### Zu N3 im Einzelnen
+
+- **Mit `ps` ist nichts anders als auf `95b720b`.** `runningBelow` gibt nur dann nichts zurück, wenn `ps` nicht mit 0 endet; sonst läuft dieselbe Schleife, und `endAlone` wird nicht erreicht (eine leere Menge gilt als fertig). Von Hand: SIGTERM an `--shell "sleep 41 && echo second"` ergibt 143, `sleep` ist weg, wie in Runde 1. Die 31 Tests von vorher bestehen unverändert.
+- **Ohne `ps` hinter einer Shell** bekommt nur die Shell das Signal; was sie gestartet hat, läuft weiter und hält die Sperre. Die Sperrdatei sagt das richtig („waiting for what … has left running“, von Hand gesehen). So steht es im Bericht.
+- **Windows: Ich sehe keinen Weg, auf dem das Skript hängen bleibt.** Vorher rief es `command.kill(signal)` und wartete dann ohnehin auf das Ende des Befehls, bevor es selbst endete. Jetzt tut `endAlone` dasselbe und wartet ausdrücklich: Ist der Befehl schon zu Ende, kehrt es sofort zurück; sonst hängt es sich an dessen Ende, bevor es das Signal schickt, und Windows beendet einen Prozess bei `kill` ohne Rückfrage. Der zweite Versuch nach der Frist ändert dort nichts. Das ist gelesen, nicht ausgeführt (Abschnitt 5).
+
+## 3. Sonst etwas angefasst? Eine Prüfung gelockert?
+
+Nein. Der Unterschied besteht aus acht Dateien:
+
+- `computer-speed.ts`: die eine Zahl und ihr Kommentar.
+- `time-limits.ts`, `comparison-drawing.ts`, `boundaries.test.ts`: nur Kommentare.
+- `full-run.ts`: nur `runningBelow`, `endAlone` und `endAll`.
+- `full-run.test.ts`: ein neuer Test in zwei Fassungen und zwei Umgebungen, dazu zwei Importe; kein Test und keine Erwartung entfernt.
+- Bericht und Rohdaten.
+
+Nichts unter `tools/checks/`, `.github/`, `apps/desktop/src/` und sonst nichts unter `packages/`. Die einzige geänderte Zahl macht die Grenzen außerhalb von GitHub strenger als auf `95b720b`.
+
+## 4. Was ich laufen ließ, und Gegenproben
+
+| Was | Ergebnis |
+| --- | --- |
+| `pnpm check` | acht Schritte ok, Ausgang 0 |
+| `pnpm test`, durch die Sperre | 154 Dateien, 5.164 Tests, Beispielprojekt gültig, 52 bestanden, Ausgang 0 |
+| `pnpm app:build`, dann `service-speed`, `graph-speed`, `table-speed`, `comparison`, `time-limits`, ruhig (15:52 bis 15:54) | 25 bestanden. Zeichnen 31,0 bis 37,5 ms, also das 1,07- bis 1,29-Fache von 29; Rechnen 0,95 bis 1,01; Schreiben 0,99 bis 1,20. „500 boxes“, 95 % der Bilder: 33,3; 16,7; 33,4; 16,8 |
+| dieselben fünf Dateien, während daneben meine Mutationsläufe an der Sperre liefen (15:44 bis 15:47) | 25 bestanden, Faktoren 1,06 bis 1,44 |
+| `tools/dev/full-run.test.ts` allein | 35 bestanden |
+| Mutation: ohne `ps` beendet niemand den Befehl (`if (!left) await endAlone(…)` entfernt) | „reaches the command itself when "ps" is missing“ und „… fails“ scheitern, je in beiden Umgebungen: vier Tests |
+| Mutation: einem `ps`, das scheitert, wird geglaubt (`if (status !== 0) return undefined` entfernt) | dieselben vier Tests scheitern |
+| Mutation: `endAlone` erzwingt das Ende nach der Frist nicht | dieselben vier Tests scheitern |
+| Nach den drei Mutationsläufen | kein Stellvertreter-Prozess übrig |
+
+## 5. Neue Befunde
+
+Keine.
+
+## 6. Nicht geprüft
+
+- **GitHub auf `5a13696`** (Lauf 52991451355 wartete noch auf Rechner). Damit fehlt mir für diesen Stand jeder Beleg von Mac und Windows. Das betrifft vor allem den geänderten Weg unter Windows in `endAll`: Dort gibt es keinen Test dafür (die Tests zu Signalen laufen auf Windows begründet nicht), ich habe ihn nur gelesen.
+- **Der Mac ohne `ps`:** Die vier neuen Tests laufen dort mit; ob sie bestehen, zeigt erst der Lauf bei GitHub. Auf Linux setzen sie `/usr/bin/flock` voraus; auf diesem Rechner liegt es dort.
+- **`pnpm test:app` ganz und `pnpm app:self-test`:** nicht von mir, nur die fünf Messdateien.
+- **Bildzeiten neben vier rechnenden Prozessen mit 29:** nicht neu gemessen. Aus den Rohdaten gilt weiter: einer von 14 scheitert um ein Bild.
+
+Mein Arbeitsverzeichnis steht unverändert auf `5a13696`, das Probeverzeichnis ist entfernt, es läuft kein Prozess von mir, die Sperre ist frei. Ausgaben: `/tmp/claude-0/s/217207265439/scratchpad/r2/` (`check.log`, `test.log`, `speed-quiet.log`, `speed-quiet-2.log`).
