@@ -29,3 +29,4 @@ In Arbeit.
 - 16:49 `5c9d8a0`: Punkt 1 (Breiten, Zahl in schmaler Zelle, Greiffläche der letzten Spalte) gebaut. Als Nächstes Punkt 2 (Baum)
 - 16:53 `6e12d06`: Punkt 2 (Baum) fertig
 - 16:53 `2e766ee`: Punkt 3 („5.000“) fertig. Als Nächstes Punkt 4 (Treffer)
+- 16:55 `76ea5c5`: Punkt 4 (Treffer) fertig. Als Nächstes Punkt 5 (Leertaste)

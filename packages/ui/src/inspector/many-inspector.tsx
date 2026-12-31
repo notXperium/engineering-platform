@@ -1,11 +1,12 @@
 import type { GraphReader, Id, JsonValue, ModelObject } from '@platform/core/model';
 import { actionTexts, countOf, inspectorTexts } from '@platform/texts';
 import { useState } from 'react';
+import { useStore } from 'zustand';
 import { Button } from '../components/button.tsx';
 import { ScrollArea } from '../components/scroll-area.tsx';
 import { faultOf, fieldsOf, valueAt, type Field } from '../fields/field.ts';
 import { isIconName } from '../icons/icon.tsx';
-import { useActionState, useApp, useGraph, useSession, useSessionState } from '../state/context.ts';
+import { useApp, useGraph, useSession, useSessionState } from '../state/context.ts';
 import { InspectorHead, MoreActions, ObjectActions } from './inspector-head.tsx';
 import { InspectorSection, SectionPlaceProvider } from './inspector-section.tsx';
 import { MOST_LINKED_AT_ONCE } from './link-choices.ts';
@@ -18,7 +19,9 @@ export function ManyInspector({ ids }: { readonly ids: readonly Id[] }) {
   const app = useApp();
   const graph = useGraph();
   const [isLinking, setIsLinking] = useState(false);
-  const deleting = useActionState('object.delete');
+  useStore(app.actions.store);
+  // All of them, also what the view on the screen does not show.
+  const { beside } = app.actions;
   const objects = ids.map((id) => graph.object(id)).filter((object) => object !== undefined);
   const types = [...new Set(objects.map(({ type }) => type))];
   const [only = 'object', ...others] = types;
@@ -86,9 +89,9 @@ export function ManyInspector({ ids }: { readonly ids: readonly Id[] }) {
           <Button
             icon="trash"
             label={actionTexts['object.delete']}
-            disabled={!deleting.enabled}
+            disabled={!beside.state('object.delete').enabled}
             onClick={() => {
-              app.actions.run('object.delete');
+              beside.run('object.delete');
             }}
           />
         </div>

@@ -18,6 +18,11 @@ export interface ActionHandler {
   readonly checked?: boolean;
   /** What "Undo" would take back. */
   readonly detail?: string;
+  /**
+   * The view on the screen shows only a part of what is selected, and only that
+   * part is meant. The panels beside the view leave such a handler out.
+   */
+  readonly isPartial?: boolean;
 }
 
 /** An action that is not in the menu of the stage brings its name and shortcuts along. */
@@ -40,7 +45,14 @@ interface RegistryState {
   readonly handlers: ReadonlyMap<string, readonly (ActionHandler | OwnAction)[]>;
 }
 
-export interface ActionRegistry {
+/** How an action stands, and the way to carry it out, for one place in the window. */
+export interface ActionAccess {
+  readonly state: (id: string) => ActionState;
+  /** Carries it out, if it is on. */
+  readonly run: (id: string) => boolean;
+}
+
+export interface ActionRegistry extends ActionAccess {
   readonly system: System;
   readonly store: StoreApi<RegistryState>;
   /**
@@ -51,12 +63,14 @@ export interface ActionRegistry {
   readonly register: (id: AppActionId, handler: ActionHandler) => () => void;
   readonly registerOwn: (id: string, action: OwnAction) => () => void;
   readonly setProjectOpen: (isOpen: boolean) => void;
-  readonly state: (id: string) => ActionState;
+  /**
+   * For inspector and review: they are about everything that is selected, also
+   * about what the view on the screen does not show.
+   */
+  readonly beside: ActionAccess;
   /** Every action that is known, for the palette. */
   readonly all: () => readonly ActionState[];
   readonly menuState: () => MenuState;
-  /** Carries it out, if it is on. */
-  readonly run: (id: string) => boolean;
   /** The action behind a pressed key, whether it is on or not. */
   find(press: KeyPress): { readonly id: string; readonly shortcut: Shortcut } | undefined;
 }
@@ -80,10 +94,15 @@ export function createActionRegistry(system: System): ActionRegistry {
     };
   };
 
-  const handlerOf = (id: string) => store.getState().handlers.get(id)?.at(-1);
+  type FindHandler = (id: string) => ActionHandler | OwnAction | undefined;
+  const handlerOf: FindHandler = (id) => store.getState().handlers.get(id)?.at(-1);
+  const handlerBeside: FindHandler = (id) =>
+    store
+      .getState()
+      .handlers.get(id)
+      ?.findLast(({ isPartial }) => isPartial !== true);
 
-  const state = (id: string): ActionState => {
-    const handler = handlerOf(id);
+  const stateOf = (id: string, handler: ActionHandler | OwnAction | undefined): ActionState => {
     const known = isAppAction(id) ? appActions[id] : undefined;
     const own = handler && 'title' in handler ? handler : undefined;
     const isBlocked = known?.needsProject === true && !store.getState().hasProject;
@@ -98,6 +117,16 @@ export function createActionRegistry(system: System): ActionRegistry {
     };
   };
 
+  const accessBy = (find: FindHandler): ActionAccess => ({
+    state: (id) => stateOf(id, find(id)),
+    run: (id) => {
+      const handler = find(id);
+      if (!stateOf(id, handler).enabled) return false;
+      handler?.run();
+      return true;
+    },
+  });
+  const { state, run } = accessBy(handlerOf);
   const ids = () => [...new Set([...Object.keys(appActions), ...store.getState().handlers.keys()])];
 
   return {
@@ -109,6 +138,7 @@ export function createActionRegistry(system: System): ActionRegistry {
       store.setState({ hasProject });
     },
     state,
+    beside: accessBy(handlerBeside),
     all: () => ids().map(state),
     menuState: () =>
       Object.fromEntries(
@@ -120,11 +150,7 @@ export function createActionRegistry(system: System): ActionRegistry {
           ];
         }),
       ),
-    run: (id) => {
-      if (!state(id).enabled) return false;
-      handlerOf(id)?.run();
-      return true;
-    },
+    run,
     find: (press) => {
       for (const id of ids()) {
         const shortcut = state(id).shortcuts.find((one) => matchesShortcut(press, one, system));

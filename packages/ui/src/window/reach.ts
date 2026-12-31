@@ -8,7 +8,7 @@
 // bar of a Mac gets them before the page does; there an entry has to be off for
 // the key to arrive (app-window.tsx).
 
-import type { ActionRegistry } from '../actions/registry.ts';
+import type { ActionAccess, ActionRegistry } from '../actions/registry.ts';
 import { worksInFields, type Shortcut } from '../actions/shortcuts.ts';
 import { isDialogOpen } from '../components/dialog.tsx';
 import { isTextField } from './text-field-undo.ts';
@@ -38,6 +38,13 @@ function isOnObject(action: string, focus: EventTarget | null): boolean {
 /** Whether this key means the action while the focus is there. */
 export function isKeyOf(action: string, shortcut: Shortcut, focus: EventTarget | null): boolean {
   return worksInFields(shortcut) || isOnObject(action, focus);
+}
+
+/** What an action means while the focus is there: in a panel beside the view, all that is selected. */
+export function actionsAt(actions: ActionRegistry, focus: EventTarget | null): ActionAccess {
+  const isBeside =
+    focus instanceof Element && focus.closest('[data-zone="inspector"], [data-zone="review"]');
+  return isBeside ? actions.beside : actions;
 }
 
 /** Whether a menu offers the action while the focus is there. Behind a dialog, nothing. */

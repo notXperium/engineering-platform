@@ -3,24 +3,35 @@
 
 import { ROOT_TYPE } from '@platform/core/model';
 import { graphTexts } from '@platform/texts';
-import { useLayoutEffect, useRef, useEffect } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import type { OwnAction } from '../actions/registry.ts';
+import { DeleteShown } from '../delete/delete-selection.tsx';
 import { useAction, useApp, useGraph } from '../state/context.ts';
 import { leave } from '../state/session.ts';
 import { useEditor, useEditorState } from './editor-context.ts';
 import { around } from './geometry.ts';
 import { choicesFor } from './link-options.ts';
 import { useZoom } from './stage.ts';
+import { shownIn } from './structure.ts';
 
 export function GraphActions() {
   const editor = useEditor();
   const graph = useGraph();
   const zoom = useZoom();
-  const selection = useEditorState((state) => state.selection);
+  const selected = useEditorState((state) => state.selection);
   const isLocked = useEditorState(({ arrangement }) => arrangement?.kind === 'shown');
   const isArranging = useEditorState(({ arrangement }) => arrangement?.kind === 'running');
-  const boxes = useEditorState(({ structure }) => structure.boxes);
+  const structure = useEditorState((state) => state.structure);
+  const { boxes } = structure;
 
+  // Selected elsewhere, a requirement can be among them that has no box here.
+  // No action of the graph means what the user does not see in it.
+  const selection = useMemo(() => {
+    if (selected.size === 0) return [];
+    const shown = shownIn(structure);
+    return [...selected].filter((id) => shown.has(id));
+  }, [selected, structure]);
+  const isPartial = selection.length < selected.size;
   const [first, ...others] = selection;
   const only = others.length === 0 ? first : undefined;
   const object = only === undefined ? undefined : graph.object(only);
@@ -29,7 +40,7 @@ export function GraphActions() {
     only !== undefined &&
     !isLocked &&
     choicesFor(graph, only, scope === undefined, scope).length > 0;
-  const chosen = [...selection].flatMap((id) => boxes.get(id) ?? []);
+  const chosen = selection.flatMap((id) => boxes.get(id) ?? []);
 
   useAction('object.new-element', {
     enabled: !isLocked,
@@ -39,6 +50,7 @@ export function GraphActions() {
   });
   useAction('object.rename', {
     enabled: object !== undefined && !isLocked,
+    isPartial,
     run: () => {
       if (object) editor.startNaming(object.id);
     },
@@ -46,10 +58,11 @@ export function GraphActions() {
   // Several at once are linked by the inspector, as in every other view.
   useAction(
     'object.link-to',
-    others.length > 0 && !isLocked
+    others.length > 0 && !isLocked && !isPartial
       ? undefined
       : {
           enabled: canLink,
+          isPartial,
           run: () => {
             if (only !== undefined) editor.startLinking(only, placeOnScreen(only));
           },
@@ -104,7 +117,7 @@ export function GraphActions() {
     shortcuts: { mac: ['Alt+ArrowRight'], windows: ['Alt+ArrowRight'] },
     ...fold('collapsed', false),
   });
-  return null;
+  return <DeleteShown ids={selection} isPartial={isPartial} />;
 }
 
 /** Below the box or the label of the line, where a menu for it opens. */

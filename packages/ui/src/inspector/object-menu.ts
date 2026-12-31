@@ -15,7 +15,7 @@ export interface OwnSteps {
  */
 export function objectMenu(app: App, { linkTo, rename }: OwnSteps): readonly MenuItem[] {
   const entry = (id: string, icon: IconName, own?: { run: (() => void) | undefined }) => {
-    const item = { ...actionItem(app, id), icon };
+    const item = { ...actionItem(app, id, app.actions.beside), icon };
     if (!own) return item;
     return { ...item, disabled: own.run === undefined, ...(own.run && { run: own.run }) };
   };
@@ -33,5 +33,6 @@ export function objectMenu(app: App, { linkTo, rename }: OwnSteps): readonly Men
 
 /** A link can only be deleted (11.7). */
 export function linkMenu(app: App): readonly MenuItem[] {
-  return [{ ...actionItem(app, 'object.delete'), icon: 'trash', danger: true }];
+  const item = actionItem(app, 'object.delete', app.actions.beside);
+  return [{ ...item, icon: 'trash', danger: true }];
 }

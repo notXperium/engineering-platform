@@ -107,6 +107,14 @@ export interface HiddenLink {
 
 export type SceneLine = SingleLine | MergedLine;
 
+/** All objects and links that can be seen: as a box, as a line, or behind a line for several. */
+export function shownIn({ boxes, lines }: Pick<Structure, 'boxes' | 'lines'>): ReadonlySet<Id> {
+  return new Set([
+    ...[...boxes.values()].flatMap(({ object }) => object?.id ?? []),
+    ...lines.flatMap(standsFor),
+  ]);
+}
+
 /** What a line stands for: one interface or link, or all those behind it. */
 export const standsFor = (line: SceneLine): readonly Id[] =>
   line.kind === 'merged' ? line.links.map(({ stands }) => stands) : [line.stands];

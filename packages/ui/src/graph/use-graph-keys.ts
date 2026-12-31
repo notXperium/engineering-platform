@@ -94,7 +94,7 @@ export function useGraphKeys(canvas: RefObject<HTMLElement | null>): void {
     const onKeyUp = ({ key, target }: KeyboardEvent) => {
       if (steps[key]) leave(editor.settle());
       if (key !== ' ' || pressedAt === undefined) return;
-      if (standsFor(target) === pressedAt) editor.toggleSelected(pressedAt);
+      if (standsFor(target) === pressedAt) editor.toggleAmongShown(pressedAt);
       pressedAt = undefined;
     };
     /** The space bar was there to pull the canvas. */

@@ -71,6 +71,7 @@ import {
   DRAFT,
   type Interfaces,
   readStructure,
+  shownIn,
   type Layer,
   type MergedLine,
   type SceneBox,
@@ -173,6 +174,11 @@ export interface GraphEditor {
 
   readonly select: (ids: readonly Id[]) => void;
   readonly toggleSelected: (id: Id) => void;
+  /**
+   * The same with the keys: what is selected but not shown here is given up.
+   * Nobody at the keys of the graph would know that he still has it.
+   */
+  readonly toggleAmongShown: (id: Id) => void;
   readonly selectAll: () => void;
 
   /** Boxes follow the pointer. Corners and pointer are places on the canvas. */
@@ -695,6 +701,12 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     toggleSelected: (id) => {
       const { selection } = store.getState();
       select(selection.has(id) ? [...selection].filter((one) => one !== id) : [...selection, id]);
+    },
+    toggleAmongShown: (id) => {
+      const { selection, structure } = store.getState();
+      const shown = shownIn(structure);
+      const kept = [...selection].filter((one) => one !== id && shown.has(one));
+      select(selection.has(id) ? kept : [...kept, id]);
     },
     selectAll: () => {
       const { structure } = store.getState();

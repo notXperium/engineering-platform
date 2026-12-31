@@ -12,7 +12,7 @@ import { createMessages, type Messages } from '../messages/messages.ts';
 import { createServiceClient, type ServiceClient } from '../service-client.ts';
 import { framePages } from '../projects/frame-pages.ts';
 import { createProjects, type Projects } from '../projects/projects.ts';
-import { isWithinReach } from '../window/reach.ts';
+import { actionsAt, isWithinReach } from '../window/reach.ts';
 import { createZones, type Zones } from '../window/zones.ts';
 import { createLeaving } from './leaving.ts';
 import { leave, openSession, type OpenedSession, type Session } from './session.ts';
@@ -258,7 +258,7 @@ export function createApp(options: AppOptions): App {
     store.setState({ appearance });
   });
   shell.onAction((id) => {
-    if (isWithinReach(actions, id)) actions.run(id);
+    if (isWithinReach(actions, id)) actionsAt(actions, document.activeElement).run(id);
   });
   /**
    * The service still holds a project that this window does not know, such as one

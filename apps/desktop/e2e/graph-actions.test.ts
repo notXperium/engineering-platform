@@ -145,7 +145,7 @@ describe('the "Undo" of the message after deleting', () => {
   it('takes back nothing of an object when something newer lies above it, and says so', async () => {
     await bench.execute('object.create', { type: 'function', title: 'Probe function' });
     await bench.selectIds(await bench.idOf('FN-008'));
-    await bench.run('object.delete');
+    await bench.runBeside('object.delete');
     await bench.page.locator('.toast', { hasText: 'Deleted “Probe function”.' }).waitFor();
     await bench.execute('object.update', {
       id: await bench.idOf('EL-016'),
@@ -187,7 +187,7 @@ describe('deleting a note', () => {
       return graph?.objects('note').find(({ title }) => title === 'Probe note')?.id ?? '';
     });
     await bench.selectIds(id);
-    await bench.isOneStep('Delete note', () => bench.run('object.delete'));
+    await bench.isOneStep('Delete note', () => bench.runBeside('object.delete'));
     expect(await dialog().count()).toBe(0);
     await bench.page.locator('.toast', { hasText: 'Deleted “Probe note”.' }).waitFor();
   });
@@ -207,6 +207,98 @@ describe('"Delete" in the graph', () => {
     const isInside = await bench.canvas.evaluate((area) => area.contains(document.activeElement));
     expect(isInside).toBe(true);
     await bench.step('undo');
+  });
+});
+
+describe('what is selected but not shown in the graph', () => {
+  beforeAll(() => open());
+  afterAll(close);
+  const inspector = () => bench.page.locator('[data-zone="inspector"]');
+  const entry = (name: string) => bench.page.getByRole('navigation').getByRole('button', { name });
+  /** In the table of the requirements; then back to the graph, where no requirement can be seen. */
+  const selectRequirement = async () => {
+    await entry('Engineering').click();
+    await bench.page.locator('[data-row]', { hasText: 'REQ-001' }).first().click();
+    await inspector().getByText('REQ-001', { exact: true }).waitFor();
+    await entry('System').click();
+    await bench.box('EL-016').waitFor();
+    await bench.settled();
+    expect(await bench.selection()).toEqual([await bench.idOf('REQ-001')]);
+  };
+  const isThere = async (key: string) => (await bench.content()).includes(`"key":"${key}"`);
+  const linkMenu = () => bench.page.getByRole('menu');
+
+  it('is not meant by the space bar, "Delete" and "Link to"', async () => {
+    await selectRequirement();
+    await bench.box('EL-016').focus();
+    await bench.press('Space');
+    expect(await bench.selection()).toEqual([await bench.idOf('EL-016')]);
+    await inspector().getByText('EL-016', { exact: true }).waitFor();
+    await bench.press('Meta+l');
+    await linkMenu().waitFor();
+    await bench.press('Escape');
+    await bench.press('Backspace');
+    await dialog().waitFor();
+    expect(await dialog().innerText()).toContain('Delete “Battery (3-pin)”?');
+    await dialog().getByRole('button', { name: 'Delete element' }).click();
+    await poll(() => isThere('EL-016')).toBe(false);
+    expect(await isThere('REQ-001')).toBe(true);
+    await bench.step('undo');
+  });
+
+  it('stays selected for the inspector, but no key of the graph reaches it', async () => {
+    await selectRequirement();
+    const { rev } = await bench.history();
+    await bench.box('EL-016').focus();
+    for (const key of ['Backspace', 'Delete', 'Meta+l', 'F2']) {
+      await bench.press(key);
+      expect(await dialog().count(), key).toBe(0);
+      expect(await linkMenu().count(), key).toBe(0);
+      // "F2" is about the box with the focus.
+      if (key === 'F2') await bench.press('Escape');
+    }
+    expect((await bench.history()).rev).toBe(rev);
+    await inspector().getByText('REQ-001', { exact: true }).waitFor();
+    // From there it can be linked and deleted as before.
+    await inspector().locator('.insp-head__title, h3').first().click();
+    await inspector().focus();
+    await bench.press('Meta+l');
+    await linkMenu().waitFor();
+    await bench.press('Escape');
+    await bench.isOneStep('Delete requirement', async () => {
+      await inspector().getByRole('button', { name: 'More actions' }).click();
+      await bench.page.getByRole('menuitem', { name: 'Delete' }).click();
+      await dialog().getByRole('button', { name: 'Delete requirement' }).click();
+      await dialog().waitFor({ state: 'detached' });
+    });
+    await bench.step('undo');
+  });
+
+  it('is added to with the mouse as before, and the graph still means only what it shows', async () => {
+    await selectRequirement();
+    const at = await bench.free(bench.box('EL-016'));
+    await bench.page.keyboard.down('Shift');
+    await bench.page.mouse.click(at.x, at.y);
+    await bench.page.keyboard.up('Shift');
+    await bench.settled();
+    expect(await bench.selection()).toHaveLength(2);
+    await inspector().getByText('2 objects selected').waitFor();
+    // The context menu of the box as well as the key.
+    await bench.page.mouse.click(at.x, at.y, { button: 'right' });
+    await bench.page.getByRole('menuitem', { name: 'Delete' }).click();
+    await dialog().waitFor();
+    expect(await dialog().innerText()).toContain('Delete “Battery (3-pin)”?');
+    await bench.press('Escape');
+    await bench.box('EL-016').focus();
+    await bench.press('Backspace');
+    await dialog().waitFor();
+    expect(await dialog().innerText()).toContain('Delete “Battery (3-pin)”?');
+    await bench.press('Escape');
+    // The inspector says two, and means two.
+    await inspector().locator('.insp-actions').getByRole('button', { name: 'Delete' }).click();
+    await dialog().waitFor();
+    expect(await dialog().innerText()).toContain('Delete 2 objects?');
+    await bench.press('Escape');
   });
 });
 

@@ -19,7 +19,7 @@ import { isIconName } from '../icons/icon.tsx';
 import { areas, type App, type Area } from '../state/app.ts';
 import type { Session } from '../state/session.ts';
 import type { ShellTask } from '../state/shell.ts';
-import { isWithinReach } from '../window/reach.ts';
+import { actionsAt, isWithinReach } from '../window/reach.ts';
 
 export interface PaletteEntry {
   /** The same for the same action, wherever it stands. */
@@ -177,7 +177,8 @@ function actionEntry(
   focus: Element | null,
   menu?: string,
 ): PaletteEntry {
-  const { label, shortcuts, enabled, checked } = app.actions.state(id);
+  const access = actionsAt(app.actions, focus);
+  const { label, shortcuts, enabled, checked } = access.state(id);
   const [shortcut] = shortcuts;
   const inside = (text: string) => (menu === undefined ? text : paletteTexts.inside(menu, text));
   return {
@@ -189,7 +190,7 @@ function actionEntry(
     ...(checked !== undefined && { checked }),
     ...(shortcut !== undefined && { shortcut: shortcutText(shortcut, app.system) }),
     run: () => {
-      app.actions.run(id);
+      access.run(id);
     },
   };
 }

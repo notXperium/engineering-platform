@@ -201,6 +201,14 @@ export class GraphBench {
     await this.settled();
   }
 
+  /** The same from the inspector: about all that is selected, also what the graph does not show. */
+  async runBeside(id: Parameters<App['actions']['run']>[0]): Promise<void> {
+    await this.page.evaluate((action) => {
+      (globalThis as Page).app.actions.beside.run(action);
+    }, id);
+    await this.settled();
+  }
+
   /** The id of the graph view that comes first. */
   viewId(): Promise<Id | undefined> {
     return this.page.evaluate(() => {
