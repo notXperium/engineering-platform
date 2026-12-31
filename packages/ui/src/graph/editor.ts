@@ -269,7 +269,13 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
   let stage: Stage | undefined;
   let wantedView = options.view;
   let ownSelection: readonly Id[] | undefined;
-  let earlyKeys: EarlyKeys | undefined;
+  // What is typed for the name of an interface that is still made. Each one has
+  // its own; only for the last one anything is kept.
+  let holding: EarlyKeys | undefined;
+  /** Begun when "New interface" was picked, until the step begins. */
+  let picked: EarlyKeys | undefined;
+  /** What was typed for the interface that is named now. */
+  let early: { readonly id: Id; readonly keys: EarlyKeys | undefined } | undefined;
 
   // What lives only during a gesture
   let held:
@@ -661,22 +667,33 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
   };
 
   const hold = () => {
-    if (earlyKeys?.typed() === undefined) earlyKeys = stage?.holdKeys();
+    holding?.end();
+    holding = picked = stage?.holdKeys();
   };
+  const takePicked = (): EarlyKeys | undefined => {
+    if (picked?.typed() === undefined) hold();
+    const keys = picked;
+    picked = undefined;
+    return keys;
+  };
+  const keysOfName = (): EarlyKeys | undefined =>
+    early !== undefined && early.id === store.getState().naming?.id ? early.keys : undefined;
 
   const pickOption: GraphEditor['pickOption'] = async (option) => {
     update({ choice: undefined, target: undefined });
     const isNamed = option.kind === 'interface';
-    if (isNamed) hold();
+    const keys = isNamed ? takePicked() : undefined;
     try {
       const outcome = await send(linkStep(scene(), option));
       const id = outcome.ok ? createdId(outcome) : undefined;
       if (id === undefined) return;
       select([id]);
       // It is called "New interface" until the user says something better.
-      if (isNamed) update({ naming: { id } });
+      if (!isNamed) return;
+      early = { id, keys };
+      update({ naming: { id } });
     } finally {
-      if (isNamed) earlyKeys?.endSoon();
+      keys?.endSoon();
     }
   };
 
@@ -823,9 +840,9 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     submitName,
     cancelNaming: endNaming,
     holdKeys: hold,
-    earlyKeys: () => earlyKeys?.typed() ?? '',
+    earlyKeys: () => keysOfName()?.typed() ?? '',
     endEarlyKeys: () => {
-      earlyKeys?.end();
+      keysOfName()?.end();
     },
 
     aim: (from, pointer, line) => {

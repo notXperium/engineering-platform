@@ -113,4 +113,46 @@ describe('what is typed while a new interface is made', () => {
     expect(made.store.getState().naming?.id).toBe(idOf('IF-001'));
     expect(made.earlyKeys()).toBe('');
   });
+
+  it('is for its own name if a second one is made before the first is answered', async () => {
+    vi.useFakeTimers();
+    const answers: ((outcome: Outcome) => void)[] = [];
+    const made = start(() => new Promise((resolve) => answers.push(resolve)));
+    const answer = (index: number, key: string) => {
+      answers[index]?.({ ok: true, result: { id: idOf(key) } } as unknown as Outcome);
+    };
+    const first = made.pickOption(option);
+    expect(isHeld('a')).toBe(true);
+    // The first one gets no answer for so long that its time is over.
+    vi.advanceTimersByTime(tokens['motion.delay.waiting']);
+    const second = made.pickOption(option);
+    expect(isHeld('b')).toBe(true);
+    answer(0, 'IF-001');
+    await first;
+    expect(made.store.getState().naming?.id).toBe(idOf('IF-001'));
+    expect(made.earlyKeys()).toBe('');
+    // Neither its field nor its end takes anything from the second one.
+    made.endEarlyKeys();
+    vi.advanceTimersByTime(100);
+    expect(isHeld('c')).toBe(true);
+    answer(1, 'IF-002');
+    await second;
+    expect(made.store.getState().naming?.id).toBe(idOf('IF-002'));
+    expect(made.earlyKeys()).toBe('bc');
+  });
+
+  it('is for the one that was picked last, also while the first is still waited for', async () => {
+    const answers: ((outcome: Outcome) => void)[] = [];
+    const made = start(() => new Promise((resolve) => answers.push(resolve)));
+    const first = made.pickOption(option);
+    expect(isHeld('a')).toBe(true);
+    made.holdKeys();
+    const second = made.pickOption(option);
+    expect(isHeld('b')).toBe(true);
+    for (const [index, key] of ['IF-001', 'IF-002'].entries()) {
+      answers[index]?.({ ok: true, result: { id: idOf(key) } } as unknown as Outcome);
+      await (index === 0 ? first : second);
+      expect(made.earlyKeys()).toBe(index === 0 ? '' : 'b');
+    }
+  });
 });

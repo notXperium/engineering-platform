@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type KeyboardEvent } from 'react';
 // Not meant for others by the library: with every other version of "radix-ui",
 // closing-dialog.test.ts and components.test.ts (apps/desktop/e2e) have to run.
 import { DismissableLayer } from 'radix-ui/internal';
@@ -23,18 +23,28 @@ export function LetsEscapeThrough() {
 export const isLeftEscape = (event: KeyboardEvent): boolean =>
   event.key === 'Escape' && !event.defaultPrevented && !event.nativeEvent.isComposing;
 
-/** Whether something is open, also where nobody outside keeps it. */
+/**
+ * Whether something is open. If somebody outside keeps it, he is asked for every
+ * other state; otherwise it is kept here, and he is only told what has become of
+ * it: several steps before the next picture are one change, or none.
+ */
 export function useOpen(
   open: boolean | undefined,
   onOpenChange: ((open: boolean) => void) | undefined,
 ) {
   const [isOwnOpen, setIsOwnOpen] = useState(false);
-  const isOpen = open ?? isOwnOpen;
+  const told = useRef(isOwnOpen);
+  const tell = useEffectEvent((isOpen: boolean) => onOpenChange?.(isOpen));
+  useEffect(() => {
+    if (told.current === isOwnOpen) return;
+    told.current = isOwnOpen;
+    tell(isOwnOpen);
+  }, [isOwnOpen]);
   const setOpen = (next: boolean) => {
-    setIsOwnOpen(next);
-    if (next !== isOpen) onOpenChange?.(next);
+    if (open === undefined) setIsOwnOpen(next);
+    else if (next !== open) onOpenChange?.(next);
   };
-  return [isOpen, setOpen] as const;
+  return [open ?? isOwnOpen, setOpen] as const;
 }
 
 /**

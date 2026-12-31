@@ -1,6 +1,6 @@
-# Messwerte AP2 (Runde 1)
+# Messwerte AP2 (Runde 1 und 2)
 
-Gemessen am 31.12.2026 zwischen 19:57 und 20:04 UTC auf dem Rechner der Sitzung (Linux, 4 Kerne), einzeln, ohne andere Last von mir. Jede Zeile ist die unveränderte Ausgabe.
+Abschnitte 1 bis 4 (Runde 1): gemessen am 31.12.2026 zwischen 19:57 und 20:04 UTC auf dem Rechner der Sitzung (Linux, 4 Kerne), einzeln, ohne andere Last von mir. Abschnitt 5 (Runde 2) nennt seine Zeit selbst. Jede Zeile ist die unveränderte Ausgabe.
 
 ## 1. Wie lange eine geschlossene Fläche noch da ist
 
@@ -253,3 +253,52 @@ it('the field for the name of a new interface', { timeout: 300_000 }, async () =
   await bench.showcase.close();
 });
 ```
+
+## 5. „asks before changes are lost that cannot be written (P12)“ (Runde 2, K7)
+
+### 5.1 Wer geschrieben hat
+
+12 Läufe des alten Tests auf `5193d26` (31.12.2026, 21:44 bis 21:46 UTC), je mit neuem Start. Statt zu scheitern, gab der Klick auf „Try again“ nach 4 s auf, und der Test druckte das Protokoll des Dienstes (`logs/service.log`): 10-mal kam der Klick an, 2-mal nicht. Je ein Beispiel; vorn stehen die Sekunden der Uhr (genauer schreibt das Protokoll nicht), `call session.save` ist eine Anfrage des Fensters:
+
+```text
+XX clicked true ## 19Z start   | 20Z save  changed-outside | 20Z reload  unreadable-file | 20Z reload  unreadable-file | 20Z call session.save internal | 21Z reload  unreadable-file | 21Z call projects.close conflict | 21Z reload  unreadable-file | 21Z reload  ok | 21Z save  ok | 21Z call session.save ok
+XX clicked false ## 23Z start   | 24Z save  changed-outside | 24Z reload  unreadable-file | 24Z reload  unreadable-file | 24Z call session.save internal | 25Z reload  unreadable-file | 25Z call projects.close conflict | 25Z reload  ok | 25Z save  ok
+```
+
+Ohne Klick fehlt am Ende die Anfrage `call session.save ok`: Der Dienst hat von selbst neu versucht und geschrieben. Mit Klick steht sie da; dort war der eigene Versuch des Dienstes gerade noch an der beschädigten Datei gescheitert (das letzte `unreadable-file` ohne Anfrage danach).
+
+### 5.2 Der neue Test, 26-mal hintereinander
+
+Mit dem Skript der Leitung, `p12-probe.sh <Arbeitsverzeichnis> 26 <Datei>`; es ruft je Lauf `vitest run … projects-service -t "asks before changes are lost"` auf:
+
+```text
+run 1: ok 13071ms 21:47:26
+run 2: ok 13027ms 21:47:40
+run 3: ok 13128ms 21:47:54
+run 4: ok 13115ms 21:48:08
+run 5: ok 13417ms 21:48:23
+run 6: ok 13238ms 21:48:37
+run 7: ok 13142ms 21:48:52
+run 8: ok 13513ms 21:49:07
+run 9: ok 13457ms 21:49:22
+run 10: ok 13000ms 21:49:36
+run 11: ok 12997ms 21:49:50
+run 12: ok 12915ms 21:50:04
+run 13: ok 12949ms 21:50:18
+run 14: ok 12985ms 21:50:32
+run 15: ok 12973ms 21:50:46
+run 16: ok 12958ms 21:51:00
+run 17: ok 12915ms 21:51:13
+run 18: ok 12977ms 21:51:27
+run 19: ok 13024ms 21:51:41
+run 20: ok 13011ms 21:51:55
+run 21: ok 12907ms 21:52:09
+run 22: ok 32932ms 21:52:43
+run 23: ok 12921ms 21:52:57
+run 24: ok 12932ms 21:53:11
+run 25: ok 13007ms 21:53:25
+run 26: ok 12885ms 21:53:39
+passed 26, failed 0 of 26
+```
+
+Der eine Lauf mit 32,9 s ist der seltene Fall, in dem der Dienst mitten in den fünf Klicks von selbst versucht hat; dann wartet der Test auf den nächsten eigenen Versuch, höchstens 30 s.

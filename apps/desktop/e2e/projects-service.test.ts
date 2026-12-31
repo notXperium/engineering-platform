@@ -106,6 +106,34 @@ const readProject = () =>
     readonly modules?: { readonly hidden?: readonly string[] };
   };
 
+/** So many tries in a row have to fail until the service waits longest before its next own one. */
+const FAILURES_TO_LONGEST_PAUSE = 5;
+/**
+ * What the log of the service says about the way to the disk: how often the
+ * damaged file could not be read, whoever wanted it, and how each request of the
+ * window to save has ended.
+ */
+const attempts = () => {
+  const lines = readFileSync(path.join(userData, 'logs', 'service.log'), 'utf8')
+    .split('\n')
+    // The last line may still be on its way.
+    .slice(0, -1)
+    .map(
+      (line) =>
+        JSON.parse(line) as {
+          readonly event: string;
+          readonly method?: string;
+          readonly outcome?: string;
+        },
+    );
+  return {
+    failed: lines.filter(({ event, outcome }) => event === 'reload' && outcome !== 'ok').length,
+    asked: lines.flatMap(({ method, outcome }) =>
+      method === 'session.save' && outcome !== undefined ? [outcome] : [],
+    ),
+  };
+};
+
 it('a project is created, closed, found again after a new start, renamed, and a module hidden', async () => {
   await start();
   await page.getByText('No projects yet').waitFor();
@@ -457,11 +485,26 @@ describe('the end of the application', () => {
     await cancel.click();
     await question.waitFor({ state: 'hidden' });
 
-    // "Try again", once the file is whole.
+    // "Try again" while the file is damaged: it is tried, and stays as it was.
+    const again = banner.getByRole('button', { name: 'Try again' });
+    const { asked: before } = attempts();
+    for (let count = 1; count <= FAILURES_TO_LONGEST_PAUSE; count++) {
+      await again.click();
+      await poll(() => attempts().asked.length).toBe(before.length + count);
+      expect(attempts().asked.at(-1)).not.toBe('ok');
+    }
+    // The service tries by itself as well, after so many failures only every 30 s
+    // (RETRY_AFTER_MS). Right after such a try, there is no other one for longer
+    // than anything waits in here.
+    const { failed } = attempts();
+    await poll(() => attempts().failed, { timeout: 40_000 }).toBeGreaterThan(failed);
+    // Once the file is whole, the button writes at once.
     writeFileSync(projectFile(), whole);
-    await banner.getByRole('button', { name: 'Try again' }).click();
+    await again.click();
     await poll(() => banner.filter({ hasText: 'JSON' }).count()).toBe(0);
-    await poll(() => readProject().title).toBe('Not on the disk');
+    await poll(() => attempts().asked.at(-1)).toBe('ok');
+    expect(attempts().asked).toHaveLength(before.length + FAILURES_TO_LONGEST_PAUSE + 1);
+    expect(readProject().title).toBe('Not on the disk');
 
     // Given up: the application ends, and the file is as the other program left it.
     writeFileSync(projectFile(), '{ damaged once more');
@@ -472,5 +515,5 @@ describe('the end of the application', () => {
     await question.getByRole('button', { name: 'Close without saving' }).click();
     await ended();
     expect(readFileSync(projectFile(), 'utf8')).toBe('{ damaged once more');
-  });
+  }, 120_000);
 });
