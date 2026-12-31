@@ -9,7 +9,7 @@ import { createHash } from 'node:crypto';
 import { mkdtemp, open, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import type { Page } from 'playwright';
+import type { ElectronApplication, Page } from 'playwright';
 
 export type Work = 'calculating' | 'writing' | 'drawing';
 
@@ -20,9 +20,9 @@ export type Work = 'calculating' | 'writing' | 'drawing';
  * as long as at GitHub on Linux (docs/plan/v0.1b/ap01-messwerte.md).
  */
 export const usual: Readonly<Record<Work, number>> = {
-  calculating: 17.5,
-  writing: 27,
-  drawing: 21,
+  calculating: 18,
+  writing: 28,
+  drawing: 29,
 };
 
 export interface Speed {
@@ -100,18 +100,55 @@ export async function write(): Promise<number> {
   return time;
 }
 
+export interface Board {
+  /**
+   * Milliseconds from one picture to the next while boxes and lines are drawn for
+   * about a second. Nothing if no pictures come at all.
+   */
+  readonly draw: () => Promise<readonly number[]>;
+  readonly close: () => Promise<void>;
+}
+
+/** Large enough to draw in, and never covers all of the other window. */
+const SIZE = { width: 800, height: 600 };
+/** So long at most; without a picture on the screen nobody would end the drawing. */
+const LONGEST_DRAWING_MS = 15_000;
+
 /**
- * Draws boxes and lines over the page for about a second, and takes them away
- * again. Milliseconds from each picture to the next. With every picture other
- * things move, from none of them to all: so some pictures are close to being late
- * on every computer, and the mean grows evenly with the time that they take.
+ * Opens a small window beside that of the application to draw in. The page in it
+ * is empty and has a process of its own: were it that of the application, whatever
+ * keeps that one busy would slow the comparison as well, and nobody would see it.
  */
-export function draw(page: Page): Promise<readonly number[]> {
-  return page.evaluate(async () => {
-    const COUNT = 1500;
+export async function openBoard(app: ElectronApplication): Promise<Board> {
+  const opened = app.waitForEvent('window');
+  const id = await app.evaluate(async ({ BrowserWindow }, size) => {
+    const board = new BrowserWindow({ ...size, useContentSize: true, show: false });
+    // The window of the application keeps the focus.
+    board.showInactive();
+    await board.loadURL('about:blank');
+    return board.id;
+  }, SIZE);
+  const page = await opened;
+  return {
+    draw: () => draw(page),
+    // Without asking the application, which has its own rules for the end of a window.
+    close: () =>
+      app.evaluate(({ BrowserWindow }, board) => {
+        BrowserWindow.fromId(board)?.destroy();
+      }, id),
+  };
+}
+
+/**
+ * With every picture other things move, from none of them to all: so some
+ * pictures are close to being late on every computer, and the mean grows evenly
+ * with the time that they take.
+ */
+async function draw(page: Page): Promise<readonly number[]> {
+  const drawing = page.evaluate(async () => {
+    const COUNT = 2500;
     const layer = document.createElement('div');
-    layer.style.cssText =
-      'position:fixed;inset:0;z-index:99999;overflow:hidden;contain:strict;background:white;pointer-events:none';
+    layer.style.cssText = 'position:fixed;inset:0;overflow:hidden;background:white';
     const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('width', '100%');
     svg.setAttribute('height', '100%');
@@ -123,20 +160,20 @@ export function draw(page: Page): Promise<readonly number[]> {
       const box = document.createElement('div');
       box.textContent = `Box number ${String(index)}`;
       box.style.cssText =
-        'position:absolute;width:52px;height:24px;border:1px solid;border-radius:4px;background:#eef;font-size:9px;overflow:hidden';
+        'position:absolute;width:24px;height:16px;border:1px solid;border-radius:4px;background:#eef;font-size:9px;overflow:hidden';
       return { box, line };
     });
     layer.append(svg, ...all.map(({ box }) => box));
     document.body.append(layer);
     const picture = (step: number, moving: number) => {
       for (const [index, { box, line }] of all.slice(0, moving).entries()) {
-        const x = (index % 28) * 56 + (step % 7);
-        const y = (Math.floor(index / 28) * 28) % 980;
+        const x = (index % 28) * 28 + (step % 7);
+        const y = (Math.floor(index / 28) * 20) % 580;
         box.style.left = `${String(x)}px`;
         box.style.top = `${String(y)}px`;
         line.setAttribute(
           'd',
-          `M ${String(x)} ${String(y)} c 90 0 0 90 99 ${String(80 + (step % 3))}`,
+          `M ${String(x)} ${String(y)} c 50 0 0 50 59 ${String(40 + (step % 3))}`,
         );
       }
     };
@@ -154,4 +191,11 @@ export function draw(page: Page): Promise<readonly number[]> {
     layer.remove();
     return times;
   });
+  const { promise: tooLong, resolve } = Promise.withResolvers<readonly number[]>();
+  const timer = setTimeout(resolve, LONGEST_DRAWING_MS, []);
+  try {
+    return await Promise.race([drawing, tooLong]);
+  } finally {
+    clearTimeout(timer);
+  }
 }
