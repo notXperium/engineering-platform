@@ -24,8 +24,9 @@ export function limitOfCommand(places = 0): number {
 type Environment = Readonly<Record<string, string | undefined>>;
 
 /**
- * From here on the comparison says nothing any more: its own times lie so far
- * apart that its median is chance (docs/plan/v0.1b/ap01-messwerte.md, section 4).
+ * Beyond this the comparison says nothing any more: what it gives then changes by
+ * a third from one minute to the next (docs/plan/v0.1b/ap01-messwerte.md,
+ * section 5).
  */
 export const TOO_BUSY = 4;
 
