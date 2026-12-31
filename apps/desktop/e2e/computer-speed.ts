@@ -94,20 +94,20 @@ export const calculateOnce = (): number => calculate(ROWS).time;
  */
 export async function write(): Promise<number> {
   const folder = await mkdtemp(path.join(await realpath(tmpdir()), 'computer-speed-'));
-  const force = async (place: string) => {
-    // A folder cannot be forced to the disk on Windows.
-    const file = await open(place, 'r+').catch(() => undefined);
-    await file?.sync();
-    await file?.close();
+  const force = async (place: string, flags: string) => {
+    const file = await open(place, flags);
+    await file.sync();
+    await file.close();
   };
   const start = performance.now();
   for (const count of [18_000, 6000, 1]) {
     const { text } = calculate(count);
     const place = path.join(folder, createHash('sha256').update(text).digest('hex'));
     await writeFile(`${place}.next`, text);
-    await force(`${place}.next`);
+    await force(`${place}.next`, 'r+');
     await rename(`${place}.next`, place);
-    await force(folder);
+    // Windows does not force a folder to the disk.
+    if (process.platform !== 'win32') await force(folder, 'r');
   }
   const time = performance.now() - start;
   await rm(folder, { recursive: true, force: true, maxRetries: 5 });
