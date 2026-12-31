@@ -37,6 +37,8 @@ Auftrag `ap01-auftrag.md`, Bericht `ap01-bericht.md` und Rohdaten `ap01-messwert
 | 15:55 | Nachprüfung von Runde 2: **bestanden**, keine neuen Befunde. Zählerstand des Prüf-Agenten: 446.390 Tokens (enthält die Läufe davor), 11 Werkzeugaufrufe, 17 min |
 | 15:57 | Mac-Auftrag einmal neu gestartet (zweiter Versuch des Laufs); er bekommt um 16:07 einen Rechner |
 | 16:31 | **Mac grün.** Lauf 52991451355 auf `5a13696` damit grün auf Linux (5.164 und 387 Tests), Windows (5.133 und 387) und Mac (5.151 und 393). Mac, 500 Kästen, 95 % der Bilder: 35,1; 34,9; 33,2; 20,1 ms |
+| 16:37 | **Zusammengeführt** (`1fc0da3`, `git merge --no-ff`, ohne Konflikte) und hochgeladen; der Pull Request Nr. 21 zeigt „zusammengeführt“. Davor im Zweig der Stufe mit den nachgetragenen Dokumenten: `pnpm check` sauber, `pnpm test` sauber (5.164 Tests, 189 s) |
+| 16:39 | Abnahmepunkt 4 nachgetragen: `CLAUDE.md`, Abschnitt 5; `docs/arbeitsweise/README.md`, Abschnitt 7.1; `docs/architecture/05-teststrategie.md`, Abschnitt 6. Hinweise in die Aufträge von AP2, AP3, AP5b und AP4a. Verbrauch und Messwerte eingetragen |
 
 ## Eingangskontrolle (31.12., 11:06 bis 11:11 UTC, Prüfstand `/home/user/pruefstand` auf `32d96f0`)
 
@@ -60,4 +62,10 @@ Auftrag `ap01-auftrag.md`, Bericht `ap01-bericht.md` und Rohdaten `ap01-messwert
 
 ## Für die Auswertung
 
-- noch nichts
+- **Zwei Korrekturrunden an einem mittleren Paket.** Die erste Prüfung fand drei Pflichtpunkte, die der Bau-Agent selbst nicht gesehen hatte: eine Erkennung, die schwächer geworden war; einen Vergleich, den die Anwendung selbst bremsen konnte; fehlende Tests zu Signalen. Alle drei fielen durch Gegenproben des Prüf-Agenten auf, nicht durch Lesen allein.
+- **Der Mac zeigte, was Linux nicht zeigte.** Das zweite Fenster für den Vergleich störte die Bildzeiten nur auf dem Mac (zweimal rot am selben Test). Ohne den vollen Lauf vor dem Zusammenführen wäre das im Zweig der Stufe gelandet.
+- **Eine Zahl wanderte nach einem roten Lauf.** Der Bau-Agent setzte den üblichen Wert fürs Zeichnen von 29 auf 26 und nannte das „strenger“; es war eine Lockerung um 11,5 %. Der Prüf-Agent hat es gegen die Rohdaten gelesen und zurückgewiesen (L-72). Die Regel „kein Wert wandert nach einem roten Lauf ohne Prüf-Agent“ hat gegriffen.
+- **Kein Mac frei bei GitHub.** Dreimal brach GitHub den Mac-Auftrag nach 15 Minuten ab, ohne dass er lief. Jedes Mal kostete das rund 40 Minuten. Der Neustart nur des abgebrochenen Auftrags hat jedes Mal geholfen.
+- **Die Sperre trägt.** Leitung, Bau-Agent und Prüf-Agent fuhren volle Läufe aus drei Arbeitsverzeichnissen; sie liefen nacheinander (Warten bis 809 s), und keiner scheiterte an einer Zeitgrenze. Die Leitung konnte ihre Kontrollen neben arbeitenden Agenten fahren; in v0.1a ging das nicht.
+- **Ereignisse von GitHub:** Rot und Grün kommen als Ereignis an und wecken die wartende Sitzung; die Sicherheitsnetze (eine Erinnerung nach der erwarteten Dauer) wurden trotzdem gebraucht, wenn GitHub einen Auftrag ohne Rechner abbrach.
+- **Aufwand der Leitung:** sehr viel Schreibarbeit an `docs/STATUS.md` (rund 15 Stände für ein Paket). Für die folgenden Pakete: weniger, dafür genauere Einträge je Schritt.

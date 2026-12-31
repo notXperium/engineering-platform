@@ -77,7 +77,9 @@ AP5b baut zur selben Zeit in `packages/store/`, `packages/core/src/ports/` und `
 | `apps/desktop/e2e/graph-look.test.ts`, `arranged-label.test.ts` | Bilder des Graphen und die Lage der Beschriftungen an der gebauten Anwendung | AP10, AP12 |
 | `docs/handmodell/projekt/` | Das Beispielprojekt mit 22 Elementen und 13 Schnittstellen, fünf davon mit mehr als zwei Enden; dicht genug, dass heute Linien durch Kästen laufen | Stufe 0 |
 
-Seit AP1 dieser Stufe laufen `pnpm test` und `pnpm test:app` über eine Sperre: Auf dem Rechner läuft nur ein voller Lauf zugleich. Während dieses Pakets baut AP5b daneben; dein voller Lauf wartet, wenn seiner läuft. Nenne im Bericht je vollem Lauf: Beginn, Wartezeit an der Sperre, Dauer.
+Seit AP1 dieser Stufe laufen `pnpm test` und `pnpm test:app` über eine Sperre: Auf dem Rechner läuft nur ein voller Lauf zugleich. Während dieses Pakets baut AP5b daneben; dein voller Lauf wartet, wenn seiner läuft. Nenne im Bericht je vollem Lauf: Beginn, Wartezeit an der Sperre, Dauer. Starte volle Läufe im Hintergrund und mit genug Zeit: Das Warten zählt mit (bis zu 60 Minuten), und ein Aufruf im Vordergrund endet nach höchstens 10 Minuten. Endet ein Lauf mit „NOT RUN“ (Ausgang 75), ist er nicht gelaufen: wiederholen, nicht als bestanden melden. Wie lange du gewartet hast, steht in `/tmp/platform-full-runs.jsonl`.
+
+Tests mit Zeitgrenzen eichen sich seit AP1 außerhalb von GitHub an fester Vergleichsarbeit (`docs/architecture/05-teststrategie.md`, Abschnitt 6). Schreibst du einen neuen Test mit Zeitgrenze, nimmt er `limitHere` und `speedOf` (`apps/desktop/e2e/time-limits.ts`, `computer-speed.ts`) und vergleicht mit `startComparison()` (Rechnen, Schreiben) oder `compareDrawing(app)` (Zeichnen), nie im Prozess oder Fenster der Anwendung; beide schließt er vor der Anwendung. Meldet ein Messtest „This computer is too busy to measure anything“, sagt das nichts über deinen Code: später wiederholen und im Bericht nennen. Keine Grenze und kein üblicher Wert (`usual`) wird geändert; scheitert eine Messung, die du nicht verursacht hast, meldest du sie mit ihren Werten.
 
 ## 6. Abnahmepunkte
 

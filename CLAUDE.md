@@ -87,6 +87,10 @@ PLATFORM_ALLOW_MAIN_PUSH=1 tools/dev/git-remote.sh push origin main
 
 `pnpm check` prüft Typen, Stil, Importgrenzen und die Verbote (`any`, `@ts-ignore`, `eslint-disable` ohne Begründung, `.skip` und `.only` in Tests, ein Versprechen ohne `await`, Uhr und Zufall im Fachkern, Texte in Komponenten, Default-Exporte). `pnpm test` führt alle Tests aus, dazu das Prüfwerkzeug für das Beispielprojekt mit seinem Selbsttest und, nur auf Linux, den Test der Schutzvorrichtungen. Festgelegt sind Node in `.node-version` und pnpm über `packageManager` in der `package.json`.
 
+`pnpm test` und `pnpm test:app` sind volle Läufe. Auf dem Rechner einer Sitzung läuft immer nur einer zugleich, gleich aus welchem Arbeitsverzeichnis; dafür sorgt eine Sperre (`tools/dev/full-run.ts`). Der zweite wartet, sagt, auf wen, und scheitert nach 60 Minuten mit „NOT RUN“ (Ausgang 75), ohne gelaufen zu sein. Wird ein Lauf abgebrochen, endet alles, was er gestartet hat. Wer einen vollen Lauf startet, startet ihn im Hintergrund und mit genug Zeit: Das Warten zählt mit. Jeder Lauf hinterlässt eine Zeile in `/tmp/platform-full-runs.jsonl`. `pnpm check` und einzelne Testdateien laufen ohne Sperre. Bei GitHub, auf dem Mac und unter Windows gibt es die Sperre nicht.
+
+Tests mit Zeitgrenzen halten bei GitHub die festen Grenzen. Auf jedem anderen Rechner messen sie im selben Lauf eine feste Vergleichsarbeit und erlauben so viel mehr, wie der Rechner gerade langsamer ist (`docs/architecture/05-teststrategie.md`, Abschnitt 6). Ein neuer Messtest nimmt dafür `limitHere` und `speedOf` aus `apps/desktop/e2e/`.
+
 Den Code in die Form bringen, die `pnpm check` verlangt:
 
 ```bash

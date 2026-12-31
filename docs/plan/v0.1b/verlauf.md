@@ -35,3 +35,5 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC, jede mit
 - 31.12. 15:57 AP1: Windows grün auf 5a13696; Mac-Auftrag neu gestartet, läuft seit 16:07
 - 31.12. 16:14 Rechner der Sitzung war angehalten und wurde fortgesetzt (zwischen 15:58 und 16:14); kein Agent lief, nichts verloren
 - 31.12. 16:31 AP1: Mac grün auf 5a13696 (zweiter Versuch nach Abbruch ohne Rechner); damit alle drei Systeme grün; Zusammenführen beginnt
+- 31.12. 16:37 AP1 zusammengeführt (1fc0da3), Pull Request Nr. 21 geschlossen; Zweig der Stufe: check und test sauber (5.164 Tests)
+- 31.12. 16:39 Abnahmepunkt 4 nachgetragen (CLAUDE.md, arbeitsweise 7.1, 05-teststrategie 6); Verbrauch Dezember: 373 Läufe, 0 US-Dollar berechnet (privat wären es 152,06)
