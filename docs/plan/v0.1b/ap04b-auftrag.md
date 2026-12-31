@@ -1,0 +1,141 @@
+# Auftrag AP4b Abgleich und Port
+
+| | |
+| --- | --- |
+| Stufe | v0.1b |
+| Zweig, den du anlegst | `ap/v0.1b/04b-abgleich` |
+| Basis | Zweig `stufe-v0.1b`; den Commit nennt dir die leitende Sitzung in der Startnachricht (AP4a ist dort zusammengeführt) |
+| Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
+| Dein Bericht | `docs/plan/v0.1b/ap04b-bericht.md` in deinem Zweig |
+| Runde | 0 (erster Auftrag) |
+
+## 1. Ziel
+
+Benennt der Nutzer eine Datei außerhalb der Anwendung um oder verschiebt er sie, soll die Anwendung sie wiedererkennen, ohne je die falsche Datei zuzuordnen. Im Zweifel fragt sie. Dieses Paket baut dafür zwei Dinge, beide ohne die echte Platte:
+
+1. **Den Abgleich** als reine Funktion (`reconcile`): Aus den Artefakten des Modells, den gefundenen Dateien und dem Gedächtnis folgt, was vorhanden, bewegt, geändert, unklar, fehlend und nicht aufgenommen ist. Dazu die Funktion, die aus dem Dateizustand Befunde bildet.
+2. **Die Schnittstelle zur Platte** (den Port für Arbeitsdateien), ihren Ersatz im Arbeitsspeicher mit einer gedachten Platte, und die Testreihe, gegen die AP5a später den echten Adapter prüft.
+
+An der echten Platte geschieht in diesem Paket nichts: Kein Code liest, hasht, kopiert oder überwacht eine Datei. Das Paket `artifacts` kommt mit AP5a, der Dienst mit AP6a.
+
+## 2. Zuerst lesen
+
+Pflicht, in dieser Reihenfolge:
+
+1. `CLAUDE.md`
+2. `docs/plan/v0.1b.md`, Abschnitt 0 und Abschnitt AP4b
+3. `docs/architecture/06-speicher.md`, Abschnitt 8, ganz; für dieses Paket vor allem „Wer was tut“, „Was gelesen wird“, „Zustände einer Datei“, „Abgleich“ (Namen, Begriffe, die Regeln 1 bis 8 und alles darunter bis „Beim Öffnen wartet niemand“), „Der Dateizustand“, „Aufnehmen“, „Umbenennen, Verschieben und Löschen in der Anwendung“, „Ausnahmeliste“, „Wann eine Datei ‚fertig‘ ist“
+4. `docs/architecture/01-datenschema.md`: Abschnitt 7.9 (Artefakt, die Regeln für `path`) und Abschnitt 10 (`files-index.json`, das Gedächtnis)
+5. `docs/architecture/05-teststrategie.md`: Abschnitt 2 (T5), Abschnitt 3 (die vier Gesetze mit „v0.1b“), Abschnitt 6 („Zeitgrenzen für Dateien“ und „Wo die Grenzen geprüft werden“ mit den Absätzen zur Vergleichsarbeit)
+6. `docs/architecture/03-module.md`, Abschnitt 4a (Zeile `model`, „Befunde zu Dateien“)
+7. `docs/architecture/04-code-aufbau.md`, Abschnitt 3 (Importgrenzen; die Zeile „Seit v0.1b“) und Abschnitt 6 („Etwas an Arbeitsdateien“)
+8. `docs/architecture/02-befehle.md`, Abschnitt 8, die Aufrufe `files.*`: nur lesen, damit du weißt, was der Dienst später vom Port braucht
+9. `docs/spikes/03-umbenannte-dateien.md` und der Code des Versuchs in `docs/spikes/code/rename/src/` (`reconcile.ts`, `types.ts`, `paths.ts`): der Ausgangspunkt, nicht die Vorlage. Die Regeln in `06-speicher.md` gehen dem Versuch vor
+
+Bei Bedarf:
+
+- `docs/plan/v0.1b/architektur-pruefung.md`: warum der Abgleich so gefasst ist (Befunde 1, 2, 5, 6 der Prüfung und N1, N6, N7 der Nachprüfung)
+- `docs/plan/v0.1b/ap04a-bericht.md`: was AP4a im Modul `resources` gebaut hat
+- `docs/plan/v0.1b/ap01-bericht.md`, Abschnitt 9 („Fallen“): wie ein neuer Messtest gebaut wird
+- `packages/core/src/ports/project-store.ts` mit `packages/testing/src/store-contract.ts` und `memory-store.ts`: das Muster für Port, Ersatz und Testreihe aus v0.1a
+
+## 3. Umfang
+
+Enthalten: der Inhalt von AP4b im Plan, mit diesen Festlegungen der leitenden Sitzung:
+
+1. **`reconcile` im Einstieg `model` von `resources`.** Eine reine Funktion: Eingaben und Ergebnis sind nur Werte, sie liest keine Uhr, keinen Zufall und keine Platte, und dieselbe Eingabe ergibt dieselbe Ausgabe. Eingaben: die Artefakte der Art `file` (Kennung, Pfad, Größe, Hash), die gefundenen Dateien (Pfad in NFC, Größe, Hash, Kennung im Dateisystem, „nicht fertig“, Zwilling oder nicht), das Gedächtnis (`scan`, je Datei `first`, je Artefakt `seen` und `fileId`, `rejected`), und, wenn nur ein Ausschnitt gelesen wurde, welcher. Ergebnis: je Artefakt sein Zustand; was von selbst einzutragen ist (bewegt: neuer Pfad; geändert: Größe und Hash; heilen: Titel), in einer festen Reihenfolge; die Rückfragen mit Art und Kandidatinnen; die nicht aufgenommenen Dateien mit ihrem Grund; und das neue Gedächtnis. Die Regeln 1 bis 8, die Begriffe (frei, neu für ein Artefakt, derselbe Inhalt, abgelehnt, Halter eines Pfads, nicht fertig) und die Reihenfolge stehen in `06-speicher.md`, Abschnitt 8; sie gelten wörtlich. Das Ergebnis hängt nie von der Reihenfolge der Eingaben ab.
+2. **Bündel** (`kind: 'bundle'`) nimmt der Abgleich in v0.1b nicht auf (`06-speicher.md`, „Mehrere Dateien als ein Eintrag“ und „Was in v0.1b nicht gebaut wird“). Der Code des Versuchs enthält sie; du übernimmst diesen Teil nicht.
+3. **Die Bewertung der Ähnlichkeit** für Regel 5 (gleiche Endung und ähnlicher Name, derselbe Ordner oder die gemerkte Kennung, höchstens fünf Kandidatinnen) stammt aus dem Versuch (`similarity`, `scoreCandidate`). Du übernimmst sie und belegst sie mit Tests; die Reihenfolge der Kandidatinnen ist fest (beste zuerst, bei Gleichstand nach Pfad).
+4. **Antworten auf eine Rückfrage** sind ebenfalls reine Funktionen im selben Einstieg: aus dem Ergebnis und der Wahl des Nutzers (eine Kandidatin, „None of these“) folgt, was einzutragen ist und wie sich `rejected` ändert. Abbrechen ändert nichts. Auch das Aufnehmen einer Datei, die für ein fragendes Artefakt Kandidatin ist, gilt für dieses als Ablehnung dieser Datei (`06-speicher.md`, „Der Dateizustand“). Befehle führt hier niemand aus; das tut der Dienst in AP6a.
+5. **Der Dateizustand** (`FileStatus`, `06-speicher.md`): Sein Typ steht im Einstieg `model`, zusammen mit der reinen Funktion, die ihn aus dem Ergebnis des Abgleichs und den gefundenen Ordnern bildet, und der reinen Funktion, die daraus die Befunde `resources.file-missing` und `resources.file-unclear` bildet (`03-module.md`, 4a). Er enthält nur Pfade innerhalb des Projekts.
+6. **Texte.** Die Sätze der zwei Befunde und der Name der Aktion „Choose file“ stehen in `docs/design.md`, 10.9 („Befunde“) und Abschnitt 13; sie kommen nach `packages/texts`, nach dem Muster der zwei Befunde aus AP4a. Fehlt dir ein Wort, hältst du an und fragst.
+7. **Der Port für Arbeitsdateien** in `packages/core/src/ports/` (eine neue Datei, in `index.ts` genannt). Er beschreibt, was der Dienst von der Platte braucht, ohne zu sagen, wie es geschieht. Er muss tragen, was AP5a baut und AP6a ruft (`docs/plan/v0.1b.md`, AP5a und AP6a; `02-befehle.md`, Abschnitt 8):
+   - lesen, was unter `files/` liegt: je Datei Pfad in NFC, Größe, Änderungszeit, Hash, Kennung im Dateisystem, „nicht fertig“, Zwilling; dazu alle Ordner, auch leere; ganz oder für einen Ausschnitt;
+   - das Gedächtnis lesen und nach einem Abgleich zurückgeben (`artifacts`, `rejected`, `scan`); `files` und das Hashen führt der Adapter selbst;
+   - Hinweise der Überwachung abonnieren und abbestellen; sagen, ob sie läuft;
+   - Dateien von außen hineinkopieren (ein Vorgang mit Fortschritt, abbrechbar, nichts wird überschrieben, nie eine halbe Datei unter dem endgültigen Namen); eine leere Datei und einen Ordner anlegen; umbenennen und verschieben, mehrere als Ganzes oder gar nicht; eine Auswahl von Pfaden des Rechners lesen (was liegt darin, wie groß);
+   - ein Stück einer Datei lesen (für die Vorschau), mit einer Obergrenze je Aufruf.
+   - **Nicht** im Port: Papierkorb, Öffnen im Programm, Dateiverwalter, Zwischenablage, Dialoge. Das kann nur der Hauptprozess (`04-code-aufbau.md`, „Dateien und die Schale“; AP6b).
+   - Pfade des Rechners kommen nur als Eingabe vor (Quelle beim Kopieren, Ort des Projekts). Jedes Ergebnis nennt Pfade innerhalb des Projekts.
+   - Fehler sind benannte Werte (etwa: Ziel gibt es schon, Quelle fehlt, kein Platz, kein Recht, Name geht nicht, abgebrochen), nie der Text einer Ausnahme mit einem Pfad des Rechners.
+   Wie du die Aufrufe schneidest und nennst, entscheidest du; begründe es im Bericht. Der Port ist danach ein Vertrag: AP5a und AP6a bauen darauf.
+8. **Der Ersatz im Arbeitsspeicher** in `packages/testing`: setzt den Port vollständig um, über einer **gedachten Platte**. Die gedachte Platte kennt je Datei Inhalt, Änderungszeit und eine Kennung im Dateisystem und kann, was Programme und Nutzer außerhalb der Anwendung tun: anlegen, ändern, sicher speichern (neue Datei an alter Stelle, also neue Kennung), umbenennen, verschieben, kopieren, löschen, Ordner umbenennen; dazu Namen in anderer Normalform, Zwillinge, eine Datei „wird gerade geschrieben“. Ihre Uhr und ihre Kennungen sind fest, nicht die des Rechners. Sie führt für jede Datei Buch, aus welcher sie hervorgegangen ist; daran misst der Zufallstest, ob eine Zuordnung richtig war.
+9. **Die Testreihe für den Port** (T5) in `packages/testing`, nach dem Muster von `store-contract.ts`: eine Funktion, die die Tests für einen beliebigen Adapter anlegt. Sie läuft in diesem Paket gegen den Ersatz. Sie prüft das Verhalten, das AP5a auf Linux, macOS und Windows nachweisen muss (die Abnahmepunkte 2, 4, 5 und 6 von AP5a geben vor, was hineingehört), und nichts, was nur der Ersatz kann.
+10. **Der Messtest** für „2.000 Artefakte gegen 2.000 Dateien: höchstens 50 ms“: eine neue Datei `apps/desktop/e2e/reconcile-speed.test.ts`. Er misst die reine Funktion (Median mehrerer Läufe, drei Lagen: nichts geändert; ein Zehntel bewegt; ein umbenannter Ordner mit 200 Dateien), druckt Zeilen `[speed]` wie die Nachbarn und hält sie mit `limitHere` gegen die Grenze, verglichen mit dem Rechnen aus `startComparison()`. Die Probedaten baut eine Hilfe in `packages/testing` (fester Startwert).
+
+Nicht enthalten, auch wenn es naheliegt:
+
+- **Die echte Platte:** kein `node:fs`, kein Hashen, keine Dateiüberwachung, kein `files-index.json` auf der Platte (AP5a). `core` und der Einstieg `model` von `resources` binden weiter kein `node:*` ein.
+- **Der Dateidienst:** Niemand ruft in diesem Paket `reconcile` aus dem Dienst, niemand führt `artifact.relink` oder `artifact.updateFromDisk` aus, keine Aufrufe `files.*` im Protokoll (AP6a).
+- **Die Oberfläche** (AP7, AP8) und die Schale (AP6b).
+- **Bündel, Zeigerdateien für große Dateien** (v0.1c und später).
+- **Änderungen an den Befehlen** aus AP4a. Fehlt dem Abgleich etwas an einem Befehl, hältst du an und meldest es.
+
+## 4. Dateien
+
+| Du darfst anlegen und ändern | Du darfst nur lesen | Gemeinsame Dateien |
+| --- | --- | --- |
+| `packages/modules/resources/src/model/**` | `packages/modules/resources/src/engine/**` | `packages/core/src/ports/index.ts`: nur die Zeile für den neuen Port |
+| `packages/core/src/ports/` (die neue Datei für den Port) | `packages/core/src/engine/**`, `packages/core/src/model/**` | `packages/testing/src/index.ts` und `packages/testing/package.json`: nur, was die neuen Hilfen verlangen |
+| `packages/testing/src/` (neue Dateien: Ersatz, gedachte Platte, Testreihe, Probedaten für den Messtest) | `packages/host/**`, `packages/store/**`, `packages/protocol/**`, `packages/ui/**` | `packages/texts/**`: nur die Texte aus Abschnitt 3, Punkt 6 |
+| `apps/desktop/e2e/reconcile-speed.test.ts` (neu) | `apps/desktop/e2e/` sonst, `apps/desktop/src/**` | |
+| `docs/plan/v0.1b/ap04b-bericht.md` | `docs/architecture/**`, `docs/design.md`, `docs/plan/v0.1b.md`, `docs/spikes/**` | |
+| | `tools/**`, `.github/**` | |
+
+Verlangt etwas eine Änderung an `.dependency-cruiser.mjs`, an `tools/checks/**` oder an einer anderen geschützten Datei (`tools/dev/protected-files.ts`), hältst du an und meldest es, bevor du sie machst.
+
+## 5. Was schon da ist
+
+| Wo | Was es bietet | Aus |
+| --- | --- | --- |
+| `packages/modules/resources/src/model/` | Typ `artifact`, Beziehung `has-file`, die Regeln für `path` als reine Funktion, Standardordner und Rolle je Dateiname, die Regeln `resources.path-too-long` und `resources.artifact-fields` | AP4a |
+| `packages/modules/resources/src/engine/` | Die Befehle, darunter die internen `artifact.register`, `artifact.relink`, `artifact.updateFromDisk` | AP4a |
+| `docs/spikes/code/rename/src/reconcile.ts`, `types.ts`, `paths.ts` | Der Abgleich des Versuchs 3 mit seinen Messwerten (`docs/spikes/03-umbenannte-dateien.md`); enthält Bündel und kennt das Gedächtnis noch nicht | Stufe 0 |
+| `packages/core/src/ports/project-store.ts` | Das Muster eines Ports: nur Typen, benannte Fehler, englische Kommentare | v0.1a, AP2 und AP5 |
+| `packages/testing/src/store-contract.ts`, `memory-store.ts`, `memory-disk.ts`, `disk-contract.ts` | Das Muster für Testreihe und Ersatz; `memory-disk.ts` ist die Platte des Projektspeichers, nicht die der Arbeitsdateien | v0.1a, AP5 |
+| `packages/testing/src/fixed-ports.ts` | Feste Uhr und feste Kennungen für Tests | v0.1a |
+| `packages/testing/src/large-project.ts`, `graph-project.ts` | Wie große Probedaten mit festem Startwert gebaut werden | v0.1a |
+| `apps/desktop/e2e/time-limits.ts`, `computer-speed.ts`, `service-speed.test.ts` | `limitHere`, `speedOf`, `startComparison()`, `describeSpeed`; wie ein Messtest misst, druckt und vergleicht | AP1 |
+| `packages/texts/src/findings.ts` | Die Texte der Befunde, mit dem Test, der für jeden Befund einen Text verlangt | v0.1a, AP4a |
+
+Seit AP1 dieser Stufe laufen `pnpm test` und `pnpm test:app` über eine Sperre: Auf dem Rechner läuft nur ein voller Lauf zugleich; deiner wartet, wenn ein anderer läuft. Starte volle Läufe im Hintergrund und mit genug Zeit: Das Warten zählt mit (bis zu 60 Minuten), und ein Aufruf im Vordergrund endet nach höchstens 10 Minuten. Endet ein Lauf mit „NOT RUN“ (Ausgang 75), ist er nicht gelaufen: wiederholen, nicht als bestanden melden. Wie lange du gewartet hast, steht in `/tmp/platform-full-runs.jsonl`.
+
+Tests mit Zeitgrenzen eichen sich seit AP1 außerhalb von GitHub an fester Vergleichsarbeit (`docs/architecture/05-teststrategie.md`, Abschnitt 6). Dein neuer Messtest nimmt `limitHere` und `speedOf` und vergleicht mit `startComparison()`, nie im Prozess des Gemessenen; er schließt den Vergleich am Ende. Meldet ein Messtest „This computer is too busy to measure anything“, sagt das nichts über deinen Code: später wiederholen und im Bericht nennen. Keine Grenze und kein üblicher Wert (`usual`) wird geändert; scheitert eine Messung, die du nicht verursacht hast, meldest du sie mit ihren Werten.
+
+## 6. Abnahmepunkte
+
+Maßgeblich ist der Wortlaut in `docs/plan/v0.1b.md`, AP4b, Punkte 1 bis 6. Dazu gilt für jedes Arbeitspaket: `pnpm check` und `pnpm test` sind sauber, neue Texte stehen in `packages/texts`, und jede Fehlerbehebung beginnt mit einem Test, der den Fehler zeigt.
+
+Hinweise der leitenden Sitzung zu einzelnen Punkten:
+
+- **Punkt 1 (nie eine falsche Zuordnung):** ein Eigenschaftstest mit fast-check im Modul `resources`, über der gedachten Platte, mit festem Startwert und so vielen Läufen, dass er im vollen Lauf unter 60 Sekunden bleibt; dazu im Bericht ein längerer Lauf (mindestens 20.000 Folgen), den du einmal von Hand fährst, mit Startwert, Zahl der Folgen und Ergebnis. Zwischen den Schritten läuft der Abgleich manchmal und manchmal nicht; was er von selbst einträgt, wird in das gedachte Modell eingetragen (ohne Befehle: Das Modell des Tests ist eine einfache Liste). „Falsch“ heißt genau, was `05-teststrategie.md`, Abschnitt 3, sagt. Jede falsche Zuordnung, die der Test findet, wird als fester Fall festgehalten, bevor du sie behebst. Ändert sich dafür eine Regel, hältst du an und meldest es: Die Regeln stehen in der Architektur, und die Leitung ändert sie dort.
+- **Punkt 2 (jede Regel, jede Lage):** je Regel 1 bis 8 ein eigener Test mit ihrem Namen; für Regel 2 auch „Platz wird frei“ (die Kette aus zwei Bewegungen) und „Datei liegt am Platz eines anderen fehlenden Artefakts“; für 2a der umbenannte Ordner mit gleichen Dateien; für Regel 3 je Lage (a) bis (e) ein Test, und der Sonderfall des Versuchs („Falle 1“) Schritt für Schritt; für den Halter eines Pfads jede Stufe der Reihenfolge; leere Dateien werden nie über den Hash zugeordnet; „nicht fertig“; Zwillinge; ein fehlendes Gedächtnis (nichts wird von selbst zugeordnet, was nur das Gedächtnis beweisen könnte).
+- **Punkt 3 (Beständigkeit):** die Gesetze aus `05-teststrategie.md`, Abschnitt 3, zweite Zeile, als Eigenschaftstests: zweiter Lauf ergibt nichts Neues; Ausschnitt gleich Ganzes; offene Rückfrage bleibt über weitere Läufe und über einen Neustart (Gedächtnis durch die Schreibweise von `files-index.json` und zurück); Reihenfolge der Eingaben egal; abgelehnt bleibt abgelehnt. Dazu die vierte Zeile, soweit sie ohne Befehle geht: Nach dem Abgleich gehört jede Datei höchstens einem Artefakt.
+- **Punkt 4 (Rohdaten):** Der Bericht nennt aus dem langen Lauf, mit Zahlen: wie viele Fälle von selbst zugeordnet wurden, wie viele gefragt, wie viele als fehlend gemeldet; wie oft Regel 3, Lage (e), fragte, obwohl nur gespeichert wurde; und zum Vergleich die Werte des Versuchs (94 bis 97 %). Liegt der Anteil der Fälle, die von selbst gehen, deutlich unter dem Versuch, sagst du, an welcher Regel es liegt.
+- **Punkt 5 (50 ms):** der Messtest aus Abschnitt 3, Punkt 10. Im Bericht: die Mediane auf dem Rechner der Sitzung und, sobald der volle Lauf bei GitHub lief, auf Linux, Mac und Windows (die Leitung schickt dir die Zeilen).
+- **Punkt 6 (Testreihe):** Sie besteht gegen den Ersatz. Gegenprobe im Bericht: Baue in den Ersatz nacheinander drei Fehler ein (überschreibt beim Kopieren; meldet eine halbe Datei; liefert eine Datei der Ausnahmeliste) und zeige, dass die Testreihe jeden findet. Die Fehler sind danach wieder draußen.
+- **Der Dateizustand und die Befunde:** je Zustand ein Test; eine Kandidatin, die nicht am Platz liegt, steht auch unter `unregistered`; `inPlace` stimmt; kein Pfad des Rechners kommt vor (ein Test sucht danach).
+- **Am Ende** fährst du `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test` und `pnpm test:app` einmal ganz und nennst die Dauern im Bericht.
+
+## 7. Festlegungen seit dem Plan
+
+- Die Architektur für Dateien ist am 28.12.2026 genau gefasst und zweimal gegengelesen (`docs/plan/v0.1b/architektur-pruefung.md`). Weicht dein Code davon ab, weil etwas nicht geht oder weil der Zufallstest eine Lücke in den Regeln zeigt, hältst du an und meldest es mit dem Fall; du baust nicht daran vorbei und änderst keine Regel still.
+- Der Nutzer hat am 31.12.2026 bestätigt: Eine neue Datei unter `files/` wird nicht von selbst aufgenommen; sie steht als „Not added“ da (Regel 8; Entscheidung Nr. 94).
+- Gleicher Name beim Aufnehmen: Die Anwendung fragt (ersetzen, abbrechen, beide behalten; Entscheidung Nr. 95; `06-speicher.md`, „Gleicher Name am Ziel“). Der Port muss dafür sagen können, dass es das Ziel schon gibt, und auf Wunsch ersetzen oder unter einem freien Namen ablegen können; von selbst überschreibt er nie.
+- Messtests seit AP1: Abschnitt 5, letzter Absatz.
+
+## 8. Erlaubte neue Abhängigkeiten
+
+Keine. `fast-check` ist als Testwerkzeug schon da.
+
+## 9. Wann du anhältst und meldest
+
+- Der Zufallstest findet eine falsche Zuordnung, die sich nur beheben lässt, indem eine Regel aus `06-speicher.md` geändert wird. Dann: den Fall als festen Test festhalten, melden, den Rest fertig bauen.
+- Zwei Stellen der Dokumente widersprechen sich, oder eine Regel ist für eine Lage nicht bestimmt.
+- Der Port lässt sich nicht so schneiden, dass er ohne Pfade des Rechners in seinen Ergebnissen auskommt.
+- Du brauchst eine Datei außerhalb von Abschnitt 4, eine geschützte Datei oder eine neue Abhängigkeit.
+- Die 50 ms sind auf dem ruhigen Rechner nicht zu halten. Dann nennst du die Messwerte und was die Zeit kostet; die Grenze änderst du nicht.
+
+## 10. Fertig
+
+Wie in deiner Agenten-Datei beschrieben. Deine Abschlussmeldung: höchstens 15 Zeilen.
