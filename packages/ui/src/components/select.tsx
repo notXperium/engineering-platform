@@ -182,7 +182,7 @@ function Choice(props: ChoiceProps) {
           }}
           onInteractOutside={(event) => {
             // The field opens and closes the list on its own.
-            if (trigger.current?.contains(event.target as Node)) event.preventDefault();
+            if (!isOpen || trigger.current?.contains(event.target as Node)) event.preventDefault();
           }}
         >
           {!isOpen && <LetsEscapeThrough />}

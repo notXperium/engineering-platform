@@ -6,6 +6,7 @@ import { mkdtempSync, readdirSync, realpathSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { tokens } from '@platform/ui/tokens';
 import react from '@vitejs/plugin-react';
 import type { ElectronApplication, Page } from 'playwright';
 import { build } from 'vite';
@@ -160,7 +161,7 @@ it('columns, order, filter and groups are the same after a new start', async () 
     order: ['Title ascending'],
     chips: ['Titlecontainsla'],
   });
-  expect(before.widths[1]).toBe(168);
+  expect(before.widths[1]).toBe(tokens['size.table.column.title'] + tokens['space.4']);
   expect(before.rows.slice(0, 3)).toEqual([
     'Status: Draft2',
     expect.stringContaining('Big display'),

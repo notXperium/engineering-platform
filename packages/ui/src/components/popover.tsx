@@ -1,6 +1,6 @@
 import { Popover as Radix } from 'radix-ui';
 import type { ReactElement, ReactNode } from 'react';
-import { LetsEscapeThrough, useOpen } from './fading.tsx';
+import { LetsEscapeThrough, useOpen, whileFading } from './fading.tsx';
 import { useOverlayRoot } from './overlay-root.ts';
 import { tokens } from '../tokens/values.ts';
 
@@ -36,6 +36,7 @@ export function Popover(props: PopoverProps) {
           sideOffset={tokens['space.1']}
           collisionPadding={tokens['space.2']}
           aria-label={title ?? label}
+          {...whileFading(open)}
           onKeyDown={(event) => {
             if (event.key !== 'Escape' || !open || event.defaultPrevented) return;
             // As in a dialog: a list in here is closed but still fades.

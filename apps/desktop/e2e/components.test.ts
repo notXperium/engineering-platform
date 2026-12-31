@@ -363,6 +363,31 @@ describe('what is closed while it still appears (16)', () => {
     await poll(() => showcase.page.locator('.toast').count()).toBe(count - 1);
   });
 
+  it('can be opened again while it still fades, and then stays', async () => {
+    const { page } = showcase;
+    for (const [name, selector] of [
+      ['Menu', '.menu'],
+      ['Popover', '.popover'],
+    ] as const) {
+      const open = page.locator(`${selector}[data-state="open"]`);
+      await button(name).click();
+      await open.waitFor();
+      await page.keyboard.press('Escape');
+      await page.locator(`${selector}[data-state="closed"]`).waitFor();
+      await button(name).click();
+      await open.waitFor();
+      await page.waitForTimeout(1300);
+      expect(await open.count(), name).toBe(1);
+      // Another click elsewhere has the focus, also after the last of it is gone.
+      await page.keyboard.press('Escape');
+      const field = page.getByRole('textbox', { name: 'Description' });
+      await field.click();
+      await poll(() => page.locator(selector).count()).toBe(0);
+      await page.waitForTimeout(100);
+      expect(await field.evaluate((one) => one === document.activeElement), name).toBe(true);
+    }
+  });
+
   it('because no name of a motion contains the name of another one', async () => {
     const names = await showcase.page.evaluate(() =>
       [...document.styleSheets]

@@ -23,3 +23,18 @@ export function useOpen(
     ...(onOpenChange && { onChange: onOpenChange }),
   });
 }
+
+/**
+ * For the content of a menu or a popover. While it only fades away, a click
+ * elsewhere no longer means it: a click on its own button opens it again, and
+ * must not close it in the same moment. And whoever has gone on by then keeps
+ * the focus.
+ */
+export const whileFading = (isOpen: boolean) => ({
+  onInteractOutside: (event: Event) => {
+    if (!isOpen) event.preventDefault();
+  },
+  onCloseAutoFocus: (event: Event) => {
+    if (document.activeElement !== document.body) event.preventDefault();
+  },
+});
