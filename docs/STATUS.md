@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1b
 
-Zuletzt geändert: 31.12.2026, 07:30 UTC. Zweig: `stufe-v0.1b`.
+Zuletzt geändert: 31.12.2026, 07:32 UTC. Zweig: `stufe-v0.1b`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand am Ende von v0.1a steht unverändert in `docs/plan/v0.1a/status-am-ende.md` (dort auch die Entscheidungen L-1 bis L-54). Der Ablauf dieser Stufe steht in `docs/plan/v0.1b/verlauf.md`, je Paket später in `docs/plan/v0.1b/apNN-leitung.md`.
 
@@ -91,6 +91,7 @@ Gestellt am 28.12., je in einer eigenen Nachricht (Nr. 1 und 2 gegen 18:20 UTC);
 Antworten des Nutzers in dieser Stufe, im Wortlaut:
 
 - **31.12.2026, gegen 07:28 UTC,** auf die Liste „Offen bei dir: 1. Dein Ja zum Plan (zwölf Pakete, Inhalt wie gezeigt). 2. Die Frage, ob du ‚Test version 4‘ schon geöffnet hast. 3. Die drei Fragen zur Skizze 1 (Bereich ‚Files‘)“ und die Frage „Soll ich mit Arbeitspaket 1 ‚Werkzeuge‘ beginnen?“: „1. ja 2. nein 3. ja weiter“.
+  - In der Tabelle „Entscheidungen“ des Konzept-Dokuments eingetragen am 31.12., 07:32 UTC, als Nr. 93 (Plan mit zwölf Paketen) und Nr. 94 (Dateiansicht „Files“, ein Name je Datei, drei Zustände, neue Dateien erst nach einem Klick); das Dokument steht bei Revision 483.
   - So gelesen: (1) Der Plan mit zwölf Paketen ist bestätigt; AP1 startet. (2) Er hat „Test version 4“ noch nicht geöffnet; der Vorbehalt bleibt. (3) Die Skizze 1 ist bestätigt: Der Aufbau passt, die drei Wörter sind verständlich. Die dritte Frage war ein Entweder-oder (neue Dateien im Projektordner erst nach einem Klick, wie gezeichnet und empfohlen, oder sofort von selbst); sein „ja“ gilt als Ja zur gezeichneten Fassung. Das ist ihm am 31.12. ausdrücklich so gesagt, mit dem Hinweis, dass es sich leicht umstellen lässt (L-61 gilt damit).
 
 ## Entscheidungen der leitenden Sitzung in dieser Stufe
