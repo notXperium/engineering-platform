@@ -1213,7 +1213,7 @@ Eine Zahl ist nie links angeschnitten: Ist eine Zelle schmaler als ihr Inhalt, w
 | Zeile ausgewählt, Tabelle ohne Fokus | `color.state.selected-inactive` | keine Kante |
 | Zelle mit Fokus | wie die Zeile | Ring innen, 2, `color.state.focus` |
 | Zelle wird bearbeitet | `color.surface.content` | Das Feld füllt die Zelle; Ring innen, 2, `color.state.focus`; Baustein je Datentyp wie im Inspector (Abschnitt 11.4) |
-| Zelle, Wert abgelehnt | wie bearbeitet | Ring innen in `color.tone.negative.border`; direkt unter der Zelle eine kleine Fläche (`color.surface.raised`, Rahmen `color.tone.negative.border`) mit Zeichen „Problem“ und einem Satz in `text.small`. Die Fläche beginnt an der linken Kante der Zelle; in der rechten Hälfte der Tabelle endet sie an der rechten Kante der Zelle, damit der Satz in der Tabelle bleibt |
+| Zelle, Wert abgelehnt | wie bearbeitet | Ring innen in `color.tone.negative.border`; direkt unter der Zelle, in der rechten Hälfte der Tabelle an ihrer rechten Kante ausgerichtet, sonst an ihrer linken, eine kleine Fläche (`color.surface.raised`, Rahmen `color.tone.negative.border`) mit Zeichen „Problem“ und einem Satz in `text.small` |
 | Zelle schreibgeschützt | wie die Zeile | lässt sich nicht bearbeiten; `↵` und Tippen beginnen kein Bearbeiten |
 | Zeile wird gezogen (Baum) | | Deckkraft `graph.search.dim-opacity` |
 | deaktiviert, lädt | entfällt | Lädt die Tabelle, steht das Wartezeichen mittig in der Fläche |
