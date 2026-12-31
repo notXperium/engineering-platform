@@ -64,7 +64,7 @@ export class Obstacles {
 }
 
 /** A junction has its key and its title to the right of the point and below it (9.6). */
-function withName({ x, y, w, h }: Rect, object: ModelObject | undefined): Rect {
+export function withName({ x, y, w, h }: Rect, object: ModelObject | undefined): Rect {
   const [key, title] = object ? [keyOf(object), titleOf(object)] : [];
   const name = (key?.length ?? 0) * LETTER + Math.min(WIDEST, (title?.length ?? 0) * LETTER);
   return { x, y, w: w + name + 4 * GAP, h: h + HEIGHT };
