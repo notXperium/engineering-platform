@@ -1,12 +1,16 @@
 // Scrolling through a table with 5,000 rows (05-teststrategie.md, section 6;
 // AP9, point 2): with the wheel at the pace of a quick hand, and with the bar
 // from one end to the other. The time from one picture to the next is taken in
-// the page. The computers at GitHub have no graphics card.
+// the page. The computers at GitHub have no graphics card. On any other computer
+// the limits are as much higher as it draws more slowly now (time-limits.ts).
 
 import { writeProject } from '@platform/core/model';
 import { createLargeProject } from '@platform/testing';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
+import { compareDrawing, isComparisonSeen, type DrawingComparison } from './comparison-drawing.ts';
+import { speedOf } from './computer-speed.ts';
 import { openShowcase, type Showcase } from './showcase/open-showcase.ts';
+import { describeSpeed, limitHere } from './time-limits.ts';
 
 const ROWS = 5000;
 const MEDIAN = 20;
@@ -17,14 +21,17 @@ const NEARLY_ALL = 50;
 const large = createLargeProject({ objects: 2 * ROWS + 400, links: 15_000 });
 
 let showcase: Showcase;
+let comparison: DrawingComparison;
 beforeAll(async () => {
   // The test runner says "test", and then the showcase would be built with the
   // slow React for developers. The application ships the other one.
   vi.stubEnv('NODE_ENV', 'production');
   showcase = await openShowcase({ projects: [{ files: writeProject(large) }] });
+  comparison = await compareDrawing(showcase.app);
 });
 afterAll(async () => {
   vi.unstubAllEnvs();
+  await comparison.close();
   await showcase.close();
 });
 
@@ -62,7 +69,9 @@ it('5,000 rows move evenly, and only those in sight are drawn', async () => {
   expect(Number(await grid.getAttribute('aria-rowcount'))).toBeGreaterThanOrEqual(ROWS);
   // The first round also pays for what is made only once.
   await measure('wheel');
+  let before = await comparison.draw();
   for (const way of ['wheel', 'ends'] as const) {
+    expect(await isComparisonSeen(showcase.app)).toBe(false);
     const { times, seen, room, drawn } = await measure(way);
     const [median, nearlyAll, longest] = [0.5, 0.95, 1].map((part) => share(times, part));
     console.log(
@@ -70,10 +79,14 @@ it('5,000 rows move evenly, and only those in sight are drawn', async () => {
         `median ${String(median?.toFixed(1))} ms, 95 % ${String(nearlyAll?.toFixed(1))} ms, ` +
         `longest ${String(longest?.toFixed(1))} ms`,
     );
+    const after = await comparison.draw();
+    const speed = speedOf('drawing', [...before, ...after]);
+    before = after;
+    console.log(describeSpeed(speed));
     expect(seen).toBeGreaterThanOrEqual(Math.floor(room / 26) - 1);
     expect(drawn).toBeLessThan(80);
-    expect(median).toBeLessThanOrEqual(MEDIAN);
-    expect(nearlyAll).toBeLessThan(NEARLY_ALL);
+    expect(median).toBeLessThanOrEqual(limitHere(MEDIAN, speed));
+    expect(nearlyAll).toBeLessThan(limitHere(NEARLY_ALL, speed));
   }
   expect(showcase.complaints).toEqual([]);
 });

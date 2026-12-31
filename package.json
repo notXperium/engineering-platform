@@ -9,7 +9,7 @@
   },
   "scripts": {
     "check": "node tools/checks/check.ts",
-    "test": "vitest run && pnpm --filter handmodell-check test && pnpm --filter handmodell-check check && node tools/dev/run-guards-test.ts",
+    "test": "node tools/dev/full-run.ts --shell \"vitest run && pnpm --filter handmodell-check test && pnpm --filter handmodell-check check && node tools/dev/run-guards-test.ts\"",
     "format": "prettier --write .",
     "app:dev": "pnpm --filter @platform/desktop dev",
     "app:build": "pnpm --filter @platform/desktop package:test",
