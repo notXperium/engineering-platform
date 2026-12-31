@@ -18,6 +18,9 @@ Auftrag `ap02-auftrag.md`, Bericht `ap02-bericht.md` (im Zweig `ap/v0.1b/02-nach
 | 18:55 | Der Mac-Auftrag des Laufs 53020220043 bekommt einen Rechner |
 | 19:07 | `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` der Leitung auf `3a2db04` sauber (30 Dateien, 411 Tests, 1.015 s), während der Prüf-Agent daneben arbeitete; Faktoren der Vergleichsarbeit 0,87 bis 1,09 |
 | 19:26 | **Lauf 53020220043 auf `3a2db04` grün auf Linux (19:11), Windows (19:17) und Mac (19:26), im ersten Versuch.** Tests: Linux 5.216 und 411, Windows 5.185 und 411, Mac 5.203 und 417. Mac, 500 Kästen, 95 % der Bilder: Schieben 19,2, Zoomen 35,4, Kasten ziehen 33,1, Subsystem ziehen 19,0 ms (Grenze 50,5). Der Erfolg kam als Ereignis an |
+| 19:40 | Prüfbericht: **bestanden mit Auflagen**, 0 „muss“, 6 „sollte“ (ein `Esc` beim Zusammensetzen eines Zeichens schließt Dialog und Popover; das Menü des Systems auf dem Mac richtet sich nicht nach dem Ort des Fokus; feste Zeitfenster in neuen Tests; Zahlen ohne Rohdaten; `radix-ui/internal` nirgends festgehalten; das Halten der Tasten endet nicht immer). 20 Gegenproben, alle bemerkt. Zählerstand des Prüf-Agenten: 349.608 Tokens, 113 Werkzeugaufrufe, 49 min |
+| 19:43 | Die Leitung hat die Befunde 1, 2 und 6 am Code nachgelesen (stimmen) und entschieden, alle sechs beheben zu lassen (L-74); Korrekturauftrag in `ap02-auftrag.md`, „Korrektur, Runde 1“ (K1 bis K6); Bau-Agent fortgesetzt |
+| bis 19:50 | Leitung: `docs/design.md` (10.8, 10.2, 16) und das Konzept-Dokument (Revision 501) um die drei Vorschläge des Bau-Agenten ergänzt; `07-pakete.md`, Hinweis 17 zu `radix-ui/internal`; `pnpm check` im Zweig der Stufe sauber |
 
 ## Eingangskontrolle (31.12., 18:46 bis 18:50 UTC, Prüfstand `/home/user/pruefstand` auf `3a2db04`)
 
