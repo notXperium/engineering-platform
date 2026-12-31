@@ -1,0 +1,32 @@
+# AP2 Nacharbeit an der Oberfläche: Aufzeichnungen der Leitung
+
+Auftrag `ap02-auftrag.md`, Bericht `ap02-bericht.md` (im Zweig `ap/v0.1b/02-nacharbeit`), Prüfbericht `ap02-pruefung.md` (folgt). Pull Request Nr. 22.
+
+## Ablauf
+
+| Wann (UTC) | Was |
+| --- | --- |
+| 31.12., 16:40 | Bau-Agent gestartet (`a4b44ab4be537e3da`, Opus 5.6, `high`), allein auf dem Rechner, Basis `0126bb6` |
+| bis 16:47 | Zwei Rückfragen des Bau-Agenten mit Bildern der echten Anwendung beantwortet (L-73): Die Spalte für Zahlen ist 100 statt 84 px breit, weil „150 g“ mit dem Etikett „Total“ links angeschnitten war; die Einheit nimmt beim Bearbeiten in der Zelle nur ihre eigene Breite; den erzeugten Block in `docs/design.md` erzeugt der Bau-Agent mit `build-doc.mjs`. `docs/design.md` (10.1, 11.4) und das Konzept-Dokument nachgezogen (`0212a0a`) |
+| danach | Dritte Rückfrage: Mit 100 passt „Elements“ genau (912), aber die Greiffläche der letzten Spalte ragt 2,5 px hinaus und erzeugt 3 px Querrollen. Antwort: Die Greiffläche liegt an der letzten Spalte innen, mit Tests; der Wert bleibt 100 |
+| 17:45 bis 18:11 | Erster ganzer Lauf des Bau-Agenten: `pnpm test` sauber (177 s); `pnpm test:app` mit zwei Fehlern (1.009 s): eine feste Breite in einem bestehenden Test und ein echter Fehler des neuen Standes (ein Menü, das noch ausblendet, schloss beim erneuten Öffnen sofort wieder). Beide behoben (`2498362`) |
+| 18:24 bis 18:45 | Zweiter ganzer Lauf des Bau-Agenten: `pnpm test` 170 s, `pnpm test:app` 1.039 s, beide sauber |
+| 18:45 | fertig gemeldet: `3a2db04`, Code zuletzt geändert in `2498362`; nur auf Linux ausgeführt. Zählerstand des Agenten: 711.749 Tokens, 180 Werkzeugaufrufe, 2 h 6 min |
+| 18:50 | Eingangskontrolle bestanden (siehe unten) |
+| 18:50 | Pull Request Nr. 22 angelegt, Etikett `voll` (keine geschützte Datei geändert, deshalb ohne `regeln`; der Lauf „Protected files“ ist grün). Benachrichtigung eingeschaltet. Lauf 53020220043 |
+| 18:51 | Prüf-Agent gestartet (`a47397641b05b9fc2`, Fable 5.2, `high`), mit neun Fragen der Leitung (unter anderem zum Einstieg `radix-ui/internal`, zu den geänderten bestehenden Tests und zu den Tasten in kurzer Folge) |
+
+## Eingangskontrolle (31.12., 18:46 bis 18:50 UTC, Prüfstand `/home/user/pruefstand` auf `3a2db04`)
+
+- `pnpm install --frozen-lockfile`: sauber, nichts geändert.
+- `pnpm check`: sauber, 8 Schritte, 57 s.
+- `pnpm test`: sauber, 157 Dateien, 5.216 Tests, Prüfwerkzeug „gueltig“, Schutzvorrichtungen 52 von 52; 164 s, nicht gewartet.
+- 80 Dateien geändert (2.345 Zeilen dazu, 257 weg), alle im erlaubten Bereich des Auftrags: `packages/ui/**`, `packages/texts/src/tables.ts`, `packages/modules/architecture/src/ui/structure-view.tsx`, `apps/desktop/e2e/**`, der Bericht, dazu die gemeinsamen Dateien (`base.tokens.json`, die beiden `tokens.css`, `values.ts`, `docs/design.md`).
+- `docs/design.md`: per Programm geprüft, dass alle geänderten Zeilen in erzeugten Blöcken liegen (`masse`, `verzeichnis`). `base.tokens.json`: nur die elf neuen Werte `size.table.column.*`; sie stimmen mit der Tabelle in 10.1 überein (Zahlen 100 nach L-73).
+- Bericht vollständig: Test je Abnahmepunkt und je Punkt des Auftrags, Prüfbefehle mit Dauer, Entscheidungen, geänderte bestehende Tests mit Grund, Nicht geprüft, Für die Nachbarn.
+
+## Was die Leitung selbst geprüft hat
+
+- **Geänderte bestehende Erwartungen**, alle Stellen im Unterschied der Testdateien gelesen (18 Testdateien, 1.184 Zeilen dazu, 23 weg): das Abwarten im Abnahme-Test ist entfernt (Auftrag, Punkt 6); feste Breiten 168 und 184 sind jetzt aus den benannten Werten gerechnet; „Status“ ist 120 statt 160 breit; zwei Tooltip-Tests prüfen die Beschreibung statt des Titels, weil der Titel jetzt Platz hat; „5.000“ wird nicht mehr 5; der Vorschlag zu „12,345“ ist „12.3450“, weil „12.345“ selbst abgelehnt würde; zwei Löschungen bei offenem Graph laufen wie aus dem Inspector, weil der Graph Funktion und Notiz nicht zeigt. Kein Test gelöscht, keiner übersprungen, keine Wartezeit eingebaut.
+- **Der Satz zu „5.000“** steht wörtlich so in `docs/design.md`, 17.1, Regel 10 („Enter 5000 or 5.0. “5.000” can be read both ways.“).
+- **Bild für den Nutzer** („Elements“ bei 1440 × 900): kein Querrollen, „150 g“ mit „Total“ ganz zu sehen.
