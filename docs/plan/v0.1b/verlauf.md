@@ -17,3 +17,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC, jede mit
 - 28.12. 19:48 Aufträge für AP4a, AP3 und AP5b vorab geschrieben. Schritt 0 ist bis auf das Design für „Files“ (wartet auf das Ja zu den Skizzen) fertig. Gebaut wird nach dem Ja des Nutzers zum Plan
 - 31.12. 07:30 Antwort des Nutzers: Ja zum Plan (zwölf Pakete), „Test version 4“ noch nicht geöffnet, Ja zur Skizze 1. AP1 wird gestartet; Skizze 2 geht an den Nutzer
 - 31.12. 07:38 AP1 läuft seit 07:31 (`a681c63ad135f1e9f`). Skizze 2 bestätigt; bei gleichem Namen fragt die Anwendung (Entscheidung des Nutzers, Nr. 95). Skizze 3 geht an den Nutzer
+- 31.12. 07:45 Skizze 3 bestätigt (Nr. 96). Design für „Files“ in `docs/design.md` (10.9) und im Konzept-Dokument (Revision 495) eingetragen. AP1 läuft

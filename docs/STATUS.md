@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1b
 
-Zuletzt geändert: 31.12.2026, 07:38 UTC. Zweig: `stufe-v0.1b`.
+Zuletzt geändert: 31.12.2026, 07:45 UTC. Zweig: `stufe-v0.1b`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand am Ende von v0.1a steht unverändert in `docs/plan/v0.1a/status-am-ende.md` (dort auch die Entscheidungen L-1 bis L-54). Der Ablauf dieser Stufe steht in `docs/plan/v0.1b/verlauf.md`, je Paket später in `docs/plan/v0.1b/apNN-leitung.md`.
 
@@ -10,7 +10,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 | Arbeitspaket | In einem Satz | Stand |
 | --- | --- | --- |
-| Schritt 0 der Sitzung | Genau festlegen, wie Dateien gespeichert und gezeigt werden; dir die neuen Bildschirme als Skizze zeigen | Festlegungen geschrieben und zweimal gegengelesen; Skizzen 1 und 2 von dir bestätigt, Skizze 3 liegt dir vor |
+| Schritt 0 der Sitzung | Genau festlegen, wie Dateien gespeichert und gezeigt werden; dir die neuen Bildschirme als Skizze zeigen | Festlegungen geschrieben und zweimal gegengelesen; fertig: alle drei Skizzen von dir bestätigt (31.12.), das Design für „Files“ ist eingetragen |
 | AP1 Werkzeuge | Testläufe stören einander nicht mehr; Messungen hängen nicht mehr am Tempo des Rechners | **wird gebaut** seit dem 31.12. |
 | AP2 Nacharbeit | Was aus v0.1a an der Oberfläche offen ist, wird behoben | wartet |
 | AP3 Linien | Linien im Systemgraph weichen Kästen aus (zur Probe zugleich mit AP5b) | wartet |
@@ -24,7 +24,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | AP8 Vorschau | Bilder, PDF und Text ansehen; Dateien an Objekte hängen | wartet |
 | AP9 Abnahme | Test der ganzen Anwendung, Testversion, Prüfliste für dich | wartet |
 
-**Wartet auf dich:** die Skizze 3 (Dateien am Element und im Systemgraph), gezeigt am 31.12. Sie hält den Bau nicht auf.
+**Wartet auf dich:** nichts. Alle drei Skizzen sind bestätigt.
 
 **Vorbehalt aus v0.1a (deine Entscheidung Nr. 92):** Deine eigene Prüfung von „Test version 4“ steht noch aus (deine Antwort vom 31.12.: noch nicht geöffnet). Was du dabei findest, wird in dieser Stufe behoben. Lässt sich die Testversion an deinem Mac nicht öffnen, geht das allem anderen vor.
 
@@ -76,7 +76,7 @@ Entscheidung Nr. 87: Der Nutzer sieht eine Skizze nur, wenn ein Bildschirm etwas
 | --- | --- | --- | --- |
 | 1 | Bereich „Files“, Ansicht „Folders“, mit dem Inspector einer Datei und der Vorschau | AP7, AP8 | gezeichnet (`98d3703`), von der Leitung hell und dunkel angesehen und gegen `docs/design.md` gehalten: in Ordnung. Dem Nutzer gezeigt am 28.12., 19:06 UTC; **bestätigt am 31.12.** (Antwort im Wortlaut unter „Offene Fragen“). Folgt: der Bereich „Files“ in `docs/design.md` und im Konzept-Dokument |
 | 2 | Drei Dialoge: Ordner aufnehmen, unklare Zuordnung, Datei löschen | AP7 | gezeichnet und korrigiert (`a30cdfb`), von der Leitung angesehen: in Ordnung. Dem Nutzer gezeigt am 31.12.; **bestätigt am 31.12.**, mit einer Änderung: Bei gleichem Namen fragt die Anwendung (ersetzen, abbrechen, beide behalten). Der Dialog dafür folgt dem freigegebenen Muster 8.12 und braucht keine eigene Skizze |
-| 3 | Dateien am Element (Abschnitt „Files“ im Inspector) und die Ebene „Files“ im Systemgraph | AP8 | gezeichnet und korrigiert (`a30cdfb`), von der Leitung angesehen: in Ordnung. **Dem Nutzer gezeigt am 31.12.; wartet auf sein Ja.** Offen für ihn: ob im Graph nur verknüpfte Dateien stehen (Empfehlung der Leitung: ja) |
+| 3 | Dateien am Element (Abschnitt „Files“ im Inspector) und die Ebene „Files“ im Systemgraph | AP8 | gezeichnet und korrigiert (`a30cdfb`), von der Leitung angesehen: in Ordnung. Dem Nutzer gezeigt am 31.12.; **bestätigt am 31.12.** Offen für ihn: ob im Graph nur verknüpfte Dateien stehen (Empfehlung der Leitung: ja) |
 
 ## Offene Fragen an den Nutzer
 
@@ -90,6 +90,8 @@ Gestellt am 28.12., je in einer eigenen Nachricht (Nr. 1 und 2 gegen 18:20 UTC);
 
 Antworten des Nutzers in dieser Stufe, im Wortlaut:
 
+- **31.12.2026, gegen 07:50 UTC,** auf die drei Fragen zur Skizze 3 („1. Ist der Platz rechts neben dem Gerät richtig für die Dateien? 2. Sollen im Graph nur Dateien stehen, die an einem Element hängen (so gezeichnet, meine Empfehlung), oder alle Dateien des Projekts? 3. Passt der Abschnitt ‚Files‘ am Element so?“): „1,2,3 ja“.
+  - So gelesen: Die Skizze 3 ist bestätigt; bei Frage 2 (Entweder-oder) gilt die gezeichnete Fassung, nur verknüpfte Dateien. Eingetragen als Nr. 96 im Konzept-Dokument. **Damit sind alle drei Skizzen bestätigt.** Das Design für „Files“ steht seit dem 31.12., 07:45 UTC, in `docs/design.md` (neuer Abschnitt 10.9, dazu 2.7, 6.2, 9.9, 13, 20 und die Zeile vom 31.12. unter „Änderungen seit der Design-Runde“) und gleichlautend im Abschnitt „Designkonzept“ des Konzept-Dokuments (Revision 495); dort stehen jetzt auch die zwei Zeilen zu 10.7 und 17.6 noch nicht. **Offen:** die Zeilen zu 10.7 (Größe einer Datei) und 17.6 (Text je Befehl für Dateien) im Konzept-Dokument nachziehen; ein Vergleich beider Fassungen per Programm nach einem neuen Export.
 - **31.12.2026, gegen 07:40 UTC,** auf die drei Fragen zur Skizze 2 („1. Soll bei einem Ordner ‚Ordner behalten‘ vorgewählt sein (so gezeichnet)? 2. Reichen Ordner, Größe und Datum, um die richtige Datei zu erkennen? 3. Gleicher Name: beide behalten, wie festgelegt (meine Empfehlung für diese Stufe), oder soll die Anwendung fragen ‚ersetzen oder beide behalten‘?“): „1. ja 2. ja 3. optionen ersetzen, stoppen und beide behalten“.
   - So gelesen und umgesetzt: Die Skizze 2 ist bestätigt. Bei gleichem Namen fragt die Anwendung mit drei Möglichkeiten: ersetzen, abbrechen, beide behalten (ändert L-66; `06-speicher.md`, Abschnitt 8, „Gleicher Name am Ziel“; `02-befehle.md`, `files.add`). Zur Auslegung der Frage 3 der Skizze 1 (erst nach einem Klick) hat er nichts eingewendet; sie gilt. Eingetragen als Nr. 95 im Konzept-Dokument.
 - **31.12.2026, gegen 07:28 UTC,** auf die Liste „Offen bei dir: 1. Dein Ja zum Plan (zwölf Pakete, Inhalt wie gezeigt). 2. Die Frage, ob du ‚Test version 4‘ schon geöffnet hast. 3. Die drei Fragen zur Skizze 1 (Bereich ‚Files‘)“ und die Frage „Soll ich mit Arbeitspaket 1 ‚Werkzeuge‘ beginnen?“: „1. ja 2. nein 3. ja weiter“.

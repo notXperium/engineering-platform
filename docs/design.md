@@ -26,7 +26,7 @@ Regeln für den Umgang:
 
 ## Änderungen seit der Design-Runde
 
-Kein benannter Wert ist geändert. Mit v0.1b kommen benannte Werte dazu (Zeilen vom 28.12.2026: Breite einer Spalte je Datentyp, Abstand einer Linie zu einem Kasten). Die Zeilen ändern, womit gebaut wird, stellen Regeln klar, ergänzen einen Dialog, den der Nutzer freigegeben hat, und füllen Kleinigkeiten, die das Design offen ließ (Entscheidung Nr. 87: Solche entscheidet die leitende Sitzung und meldet sie):
+Kein benannter Wert ist geändert. Mit v0.1b kommen benannte Werte dazu (Zeilen vom 28.12.2026: Breite einer Spalte je Datentyp, Abstand einer Linie zu einem Kasten) und der Bereich „Files“ (Zeile vom 31.12.2026). Die Zeilen ändern, womit gebaut wird, stellen Regeln klar, ergänzen einen Dialog, den der Nutzer freigegeben hat, und füllen Kleinigkeiten, die das Design offen ließ (Entscheidung Nr. 87: Solche entscheidet die leitende Sitzung und meldet sie):
 
 | Datum | Stelle | Änderung | Grund |
 | --- | --- | --- | --- |
@@ -46,6 +46,7 @@ Kein benannter Wert ist geändert. Mit v0.1b kommen benannte Werte dazu (Zeilen 
 | 28.12.2026 | 9.4 | Neuer Absatz „Ausweichen“: Eine Linie läuft nicht durch einen Kasten, den sie nicht verbindet. Ein neuer benannter Wert, `graph.edge.clearance` (8 px); er steht ab AP3 von v0.1b in den Token-Dateien | Entscheidung Nr. 91 (P4) |
 | 28.12.2026 | 8.19 | Ein Treffer mit langem Titel zeigt den Teil mit der Fundstelle | Entscheidung Nr. 91 (P5) |
 | 28.12.2026 | 10.7, 17.6 | Für Dateien (v0.1b) ergänzt, aus den Regeln abgeleitet: die Schreibweise der Größe einer Datei („640 kB“, „2.4 MB“) und der Text je Befehl für Dateien. Ein Verweis auf eine Netzadresse heißt in der Oberfläche „web link“, nicht nur „link“, weil „Links“ im Inspector schon die Verknüpfungen zwischen Objekten sind. Der übrige Teil für Dateien (Bereich „Files“, drei neue Zustände, Symbole, Kürzel) folgt, sobald der Nutzer die Skizzen bestätigt hat. Im Konzept-Dokument wird beides zusammen nachgezogen | Das erste Arbeitspaket mit Dateien braucht die Texte je Befehl und darf keine erfinden (Prüfung der Architektur, Befund 17) |
+| 31.12.2026 | 10.9 (neu), 2.7, 6.2, 9.9, 13, 20 | Der Bereich „Files“: Aufbau, Ordnerbaum, Inspector einer Datei, Dateien am Objekt, die Ebene „Files“, vier Dialoge, Befunde und Texte. Drei neue Zustände („Missing“, „Unclear“, „Not added“) mit zwei neuen Symbolen (`file-unclear`, `file-not-added`); „On this computer“ und „Only on GitHub“ kommen erst mit v0.1c. „Files“ liegt auf `⌘4`, „History“ rückt auf `⌘5`. Die Symbole stehen ab AP7 in `muster/symbole.json` | Vom Nutzer an drei Skizzen bestätigt (Entscheidungen Nr. 94 bis 96); Abschnitt 20 hatte den Aufbau für v0.1b offen gelassen |
 
 ## 1. Leitlinie
 
@@ -141,7 +142,7 @@ Am Mac in dieser Reihenfolge in der Menüleiste; unter Windows dieselben Menüs 
 | File | New element `⌘N`, New requirement, New note – New project, Switch project `⌘O`, Project settings, Close project – Close tab `⌘W`. Unter Windows dazu: Settings `Ctrl+,` – Exit `Alt+F4` |
 | Edit | Undo: ‹Aktion› `⌘Z`, Redo: ‹Aktion› `⇧⌘Z` – Cut `⌘X`, Copy `⌘C`, Paste `⌘V`, Select all `⌘A` – Find in view `⌘F` – Rename `F2`, Delete `⌫`, Link to `⌘L`, Copy key |
 | View | Navigation `⌘B`, Inspector `⇧⌘B`, Review `⌘J` (je mit Haken, wenn sichtbar) – Show in graph `⌘G` – Zoom in `⌘+`, Zoom out `⌘−`, Actual size `⌘0`, Zoom to fit `⇧1`, Arrange graph `⇧⌘L` – Theme ▸ System, Light, Dark; Interface size ▸ 90 %, 100 %, 110 %, 125 %, 150 % – Enter full screen `⌃⌘F` |
-| Go | Search or run a command `⌘K` – Projects `⌘1`, System `⌘2`, Engineering `⌘3`, History `⌘4` – Next tab `⌃⇥`, Previous tab `⌃⇧⇥` – Next pane `F6`, Previous pane `⇧F6` |
+| Go | Search or run a command `⌘K` – Projects `⌘1`, System `⌘2`, Engineering `⌘3`, Files `⌘4` (ab v0.1b), History `⌘5` (bis v0.1a `⌘4`) – Next tab `⌃⇥`, Previous tab `⌃⇧⇥` – Next pane `F6`, Previous pane `⇧F6` |
 | Window (nur Mac) | Minimize `⌘M`, Zoom – Bring All to Front. Wortlaut des Betriebssystems |
 | Help | Save diagnostics file. Unter Windows dazu: About Platform |
 
@@ -583,7 +584,8 @@ Symbolsatz: **Carbon Icons** (`@carbon/icons`, Lizenz in Abschnitt 18). Die Zuor
 | Gilt nur für bestimmte Varianten (v0.4) | `variant` | `branch` | Kasten, Zeile |
 | Nicht reproduzierbar (v0.2) | `not-reproducible` | `unlink` | Statusanzeige |
 | Geändert seit dem Sichern (v0.1c) | `changed` | `dot-mark` | obere Leiste, Zeile |
-| Liegt auf dem Rechner, nur bei GitHub, ohne Verbindung, Konflikt (v0.1b, v0.1c) | `on-computer`, `on-github`, `offline`, `conflict` | `laptop`, `cloud`, `cloud--offline`, `compare` | Zeile einer Datei, obere Leiste |
+| Datei unklar, Datei nicht aufgenommen (v0.1b) | `file-unclear`, `file-not-added` | `document--unknown`, `document--add` | Zeile einer Datei, Knoten im Graph |
+| Liegt auf dem Rechner, nur bei GitHub, ohne Verbindung, Konflikt (v0.1c) | `on-computer`, `on-github`, `offline`, `conflict` | `laptop`, `cloud`, `cloud--offline`, `compare` | Zeile einer Datei, obere Leiste |
 | **Aktionen** | | | |
 | Suchen | `search` | `search` | obere Leiste, Kopfzeile, Objektauswahl |
 | Rückgängig, Wiederholen | `undo`, `redo` | `undo`, `redo` | obere Leiste |
@@ -1145,6 +1147,8 @@ Ein Klick wählt aus, `⇧` plus Klick nimmt dazu oder heraus. Mit gedrückter `
 
 Die Kopfzeile schaltet die Ebenen „Functions“ und „Requirements“ ein und aus. Ihre Objekte erscheinen außerhalb des Geräts: Funktionen links, Anforderungen rechts, untereinander. Ein solcher Knoten (`.g-layer-node`) ist einzeilig: Symbol des Typs, Kennung, Titel; `graph.node.layer-width` × `graph.node.layer-height`; Fläche `color.graph.layer-node`; Rahmen 1 in `color.border.strong`. So ist er nicht mit einem Element zu verwechseln. Seine Linien zu den Elementen sind gepunktet mit Pfeil (Abschnitt 9.4). Sie werden nie zusammengefasst: Liegt das Element in einem zugeklappten Subsystem, endet jede einzeln an dessen Kasten. Ausgewählt wie ein Kasten. Muster: `#ebenen`.
 
+Ab v0.1b gibt es eine dritte Ebene, „Files“ (Abschnitt 10.9): Ihre Knoten stehen rechts vom Gerät, in einer eigenen Spalte außen neben den Anforderungen, je auf der Höhe ihres Elements. Gezeigt werden nur Dateien, die mit einem sichtbaren Element verknüpft sind.
+
 ### 9.10 Kleine Zoomstufe
 
 Unter der Zoomstufe `graph.lod.zoom-threshold` zeigt ein Kasten nur noch: den Rahmen, den Titel in `text.graph-lod-title` in höchstens zwei Zeilen, und den Zustand als breite Kante links (`graph.lod.status-bar`) mit getönter Fläche (`color.tone.attention.bg` oder `color.tone.negative.bg`). „In Ordnung“ bleibt ohne Farbe. Kennung, Etikett, Menge, Zeichen, Anschlusspunkte und die Beschriftungen der Linien entfallen. Die Kopfzeile eines Subsystems zeigt nur den Titel. Die Linien bleiben, mit ihrer Strichart. Muster: `#zoom`; Vorlage `.g-node--lod`.
@@ -1258,6 +1262,28 @@ Die Überschrift einer Zahlenspalte steht rechtsbündig wie ihre Werte. Eine Üb
 ### 10.8 Strukturbaum
 
 Der Baum zeigt, was was enthält. Eine Zeile (`size.row.md`): Pfeil zum Auf- und Zuklappen (fehlt bei Elementen ohne Unterelemente, der Platz bleibt), Objekt-Verweis, rechts zurückgenommen die Zahl der Unterelemente. Einzug je Ebene `size.tree.indent`. Zustände der Zeile wie in der Tabelle. Unter dem Gerät steht, wenn es welche gibt, eine Gruppe „Not placed“ mit den nicht eingeordneten Elementen. Umhängen durch Ziehen: Die gezogene Zeile wird blass; die Zeile, in die sie fallen würde, hat die Fläche `color.state.drop-target` und einen gestrichelten Rahmen in `color.accent.default`, dieselbe Darstellung wie das Ziel im Graph. Ein Ziel, das nicht erlaubt ist (das Element selbst oder eines seiner Unterelemente), wird nicht markiert. Muster: `#strukturbaum`; Vorlage `.tree`.
+
+### 10.9 Dateien (ab v0.1b)
+
+Der Bereich „Files“ zeigt die Arbeitsdateien des Projekts. Der Nutzer hat ihn am 31.12.2026 an drei Skizzen bestätigt (Entscheidungen Nr. 94 bis 96; im Code-Repository unter `docs/skizzen/v0.1b/`). Er besteht aus den vorhandenen Bausteinen; neu sind drei Zustände (Abschnitt 13) und die Vorschau.
+
+- **Ansichten:** „Folders“ (der Ordnerbaum, die erste Ansicht), „All files“ (die gemeinsame Tabelle über alle Dateien und Verweise; Spalten der Vorgabe: Key, Title, Kind, Size, Used by, Path) und „Unlinked“ (dieselbe Tabelle mit dem Filter „Used by is empty“; darüber, wenn es welche gibt, die Gruppe „Not added“ mit den nicht aufgenommenen Dateien).
+- **Ordnerbaum:** der Baum aus 10.8. Zeile eines Ordners: Pfeil, Symbol `files`, Name, rechts zurückgenommen die Zahl der Dateien darin („3 files“, „1 file“, „0 files“). In einem Ordner stehen zuerst die Unterordner, dann die Dateien, je alphabetisch. Zeile einer Datei: Symbol `artifact`, Kennung, Name; rechts in festen Spalten der Zustand als Statusanzeige (nur wenn es einen gibt) und die Größe. Eine nicht aufgenommene Datei hat keine Kennung; unter dem Zeiger und bei Fokus steht vor ihrem Zustand die Aktion „Add to project“ in `color.text.link`. Unter dem Baum steht, wenn es Verweise gibt, die Gruppe „Web links“ mit Anzahl (Gruppenzeile wie in 10.5), darin je Verweis eine Zeile mit Symbol, Kennung und Titel.
+- **Kopfzeile der Ansicht „Folders“:** links zurückgenommen „Files of ‹Name des Projekts›“; rechts die Lupe („Find in view“), „More actions“ (Add folder, New folder, New file, Add web link) und die Schaltfläche „Add files“.
+- **Bedienung:** Dateien und Ordner aus dem Dateiverwalter lassen sich hineinziehen: auf einen Ordner im Baum (dorthin), auf die freie Fläche (nach Art einsortiert), auf eine Zeile einer Tabelle oder des Strukturbaums oder auf einen Kasten im Graph (dann sind sie zugleich mit diesem Objekt verknüpft). Im Baum verschiebt Ziehen eine Datei in einen anderen Ordner; per Tastatur wie in 10.8 (`⌘X`, Pfeiltasten, `⌘V`). `F2` benennt um, `↵` und Doppelklick öffnen die Datei im zugehörigen Programm, `⌫` löscht nach der Rückfrage. Während Dateien kopiert werden, zeigt die Kopfzeile den Fortschritt (Abschnitt 8.20) mit „Adding 14 files…“ und „Cancel“.
+- **Zustände einer Datei** (Abschnitt 13): „Missing“, „Unclear“, „Not added“. Eine Datei ohne Besonderheit trägt keinen Zustand. An „Unclear“ öffnet ein Klick auf den Zustand die Rückfrage.
+- **Inspector einer Datei:** Der Titel ist der Dateiname; ihn zu ändern benennt die Datei um. Abschnitt „Properties“: Kind, Path und Size, schreibgeschützt mit Schloss, dazu Description; bei einem Verweis Kind und Address, beide änderbar. Abschnitt „Preview“: die Vorschau über die Breite der Leiste; bei einem PDF darunter „Page 1 of 3“ mit zwei Pfeilen; darunter die Schaltfläche „Open file“ und unauffällig „Show in Finder“ (Windows: „Show in File Explorer“). Ein PDF-Blatt bleibt auch im dunklen Modus hell. Ohne Vorschau steht der Satz „No preview for this file type“ mit „Open file“; ist die Datei zu groß: „This file is too large to preview“. Abschnitt „Links“ mit der Gruppe „Used by“: je Objekt eine Zeile, am Zeilenende die Rolle.
+- **Dateien am Objekt:** Im Inspector jedes Objekts, das keine Datei ist, steht der Abschnitt „Files“ mit Anzahl und Pluszeichen (Tooltip „Add file“; öffnet die Objektauswahl über die Dateien des Projekts). Je Datei eine Zeile: Objekt-Verweis, am Zeilenende die Rolle. Ein Klick klappt die Zeile auf: „Role“ als Auswahl (Original, Export, Document), darunter eine kleine Vorschau oder „No preview for this file type“, und „Open file“.
+- **Ebene „Files“ im Systemgraph:** Abschnitt 9.9. Eine fehlende oder unklare Datei trägt ihr Zeichen rechts im Knoten, mit Tooltip; der Titel kürzt davor.
+- **Dialoge** (Baustein 8.12):
+  - Einen Ordner aufnehmen: Titel „Add the folder “case-exports”?“; Tatsachen „14 files, 38.2 MB“ und „2 files are left out: system and temporary files“; Einfachauswahl „Keep the folder“ (vorgewählt; darunter „The files go to files/case-exports.“) und „Sort the files by type“ (darunter „9 go to mechanical, 3 to documentation, 2 to assets.“); der Satz „The files are copied. The originals stay where they are.“; Schaltflächen „Cancel“ und „Add 14 files“.
+  - Unklare Zuordnung: Titel „Which file is “battery-holder.step”?“; der Satz „FILE-006 is no longer at files/mechanical/battery-holder.step. One of these files could be it:“; Einfachauswahl mit einer Zeile je Kandidatin (Name; darunter Ordner, Größe und „changed 2026-12-27“; liegt sie am alten Platz: „same place, changed content“) und zuletzt „None of these“ (darunter „FILE-006 stays in the project and is marked as missing.“). Nichts ist vorgewählt; die ausführende Schaltfläche ist bis zur Wahl deaktiviert und heißt „Use this file“, bei „None of these“ „Mark as missing“.
+  - Eine Datei löschen: Titel „Delete “case-back.step”?“; „The file moves to the trash of your computer.“ (Windows: „Recycle Bin“); „This also affects:“ mit der Liste der Folgen („1 link“); „You can get the file back from the trash.“; Schaltflächen „Cancel“ und „Delete file“ (rot).
+  - Gleicher Name beim Aufnehmen (Entscheidung Nr. 95): Titel „Replace “case-back.step”?“, bei mehreren „Replace 3 files?“; der Satz „A file with this name is already in files/mechanical.“, bei mehreren „3 files with these names are already in the project.“; darunter „Replace: the current file moves to the trash; its links stay. Keep both: the new file is added as “case-back-2.step”.“; Schaltflächen „Cancel“, „Keep both“ und „Replace file“ (rot; bei mehreren „Replace 3 files“). Drei Schaltflächen sind die Obergrenze aus 8.12.
+- **Befunde** (Abschnitt 15.4), alle der Stufe „Warning“: „“faceplate.kicad_pcb” is missing. It is no longer at files/electronics/faceplate.kicad_pcb.“; „Platform is not sure which file “battery-holder.step” is.“ mit der Aktion „Choose file“; „The path of “…” has more than 150 characters. Some programs on Windows can’t open it.“
+- **Leerer Zustand** (Abschnitt 8.21): „No files yet. Drag files here or use “Add files”.“
+- **Texte:** Aktionen: Add files; Add folder; New folder; New file; Add web link; Add to project; Add file; Open file; Show in Finder / Show in File Explorer; Copy path; Choose file; Move projects. Felder und Werte: Kind (File, Web link, Cloud document), Path, Size, Address, Role (Original, Export, Document). Die Beziehung „hat Datei“ heißt am Objekt „Files“, an der Datei „Used by“.
+- **Einstellungen:** in „Settings“ die Zeile „Projects folder“ mit dem Ort und der Schaltfläche „Move projects“; darunter zurückgenommen „Don’t choose a folder that a cloud service syncs, such as iCloud, OneDrive or Dropbox.“
 
 ## 11. Inspector
 
@@ -1402,8 +1428,8 @@ Jeder Zustand, den das Konzept im Abschnitt „Zustände, die sichtbar sein müs
 | Herkunft | von der KI vorgeschlagen | `origin` | Suggested by AI | neutral | `ai` | Zeichen „AI“ im Rahmen | Kasten, Zeile, Inspector | v0.6 |
 | Herkunft | importiert und schreibgeschützt | `origin` | Imported, read-only | neutral | `imported`, `locked` | Dokument mit Pfeil und Schloss | Kasten, Zeile, Inspector | v0.5 |
 | Datei | geändert seit dem letzten Sichern | – | Changed | neutral | `changed` | gefüllter Punkt | Zeile der Datei, obere Leiste | v0.1c |
-| Datei | liegt auf dem Rechner | – | On this computer | neutral | `on-computer` | Rechner | Zeile der Datei | v0.1b |
-| Datei | liegt nur bei GitHub | – | Only on GitHub | neutral | `on-github` | Wolke | Zeile der Datei | v0.1b |
+| Datei | liegt auf dem Rechner | – | On this computer | neutral | `on-computer` | Rechner | Zeile der Datei | v0.1c |
+| Datei | liegt nur bei GitHub | – | Only on GitHub | neutral | `on-github` | Wolke | Zeile der Datei | v0.1c |
 | Projekt | gesichert und hochgeladen | – | Saved | positive | `ok` | Kreis mit Haken | obere Leiste | v0.1c |
 | Projekt | wird gesichert | – | Saving… | neutral | Wartezeichen | drehender Ring und Wort | obere Leiste | v0.1c |
 | Projekt | wartet auf Verbindung | – | Waiting for connection | neutral | `offline` | durchgestrichene Wolke | obere Leiste | v0.1c |
@@ -1413,6 +1439,9 @@ Jeder Zustand, den das Konzept im Abschnitt „Zustände, die sichtbar sein müs
 | Änderung | hinzugefügt | – | Added | `color.change.added.*` | Zeichen `+` | Pluszeichen vor dem Text | Änderungsübersicht | v0.1c |
 | Änderung | geändert | – | Changed | `color.change.changed.*` | Zeichen `~` | Tilde vor dem Text | Änderungsübersicht | v0.1c |
 | Änderung | entfernt | – | Removed | `color.change.removed.*` | Zeichen `−` | Minuszeichen, Text durchgestrichen | Änderungsübersicht | v0.1c |
+| Datei | fehlt | berechnet | Missing | attention | `warning` | Dreieck mit Ausrufezeichen | Zeile der Datei, Knoten im Graph, Inspector (unter dem Titel); dazu ein Befund „Warning“ | v0.1b |
+| Datei | Zuordnung unklar | berechnet | Unclear | attention | `file-unclear` | Blatt mit Fragezeichen | wie zuvor; ein Klick öffnet die Rückfrage | v0.1b |
+| Datei | nicht aufgenommen | berechnet | Not added | neutral | `file-not-added` | Blatt mit Pluszeichen | Zeile der Datei im Ordnerbaum und in „Unlinked“ | v0.1b |
 
 Regeln:
 
@@ -1906,8 +1935,8 @@ Was erst eine spätere Stufe festlegt. Sie leitet es aus den Regeln hier ab und 
 | Punkt | Was offen bleibt | Stufe |
 | --- | --- | --- |
 | Farben für Zeitachse und Kennzahlen im Dashboard (B18) | Farben für mehrere Reihen in einem Schaubild. Bis dahin gilt: keine neuen Farben; Grau und die vier Töne | v0.3 |
-| Bildschirme Portfolio, Dashboard, Planung, Dateien, Verlauf (F10) | ihr Aufbau; es gelten die Regeln aus Abschnitt 7.9 | v0.1b bis v0.3 |
-| Weitere Bausteine (G24) | Baustein des Dashboards; Zeile einer Datei mit Vorschau; Änderungsübersicht; Wahl bei einem Konflikt; Zelle der Traceability-Matrix; Nachricht und Vorschau im Assistenten. Farben, Zeichen und Wörter dafür stehen schon in Abschnitt 13 | v0.1b bis v0.6 |
+| Bildschirme Portfolio, Dashboard, Planung, Verlauf (F10) | ihr Aufbau; es gelten die Regeln aus Abschnitt 7.9. Der Bereich „Files“ steht seit v0.1b in Abschnitt 10.9 | v0.1c bis v0.3 |
+| Weitere Bausteine (G24) | Baustein des Dashboards; Änderungsübersicht; Wahl bei einem Konflikt; Zelle der Traceability-Matrix; Nachricht und Vorschau im Assistenten. Farben, Zeichen und Wörter dafür stehen schon in Abschnitt 13 | v0.1b bis v0.6 |
 | Auswirkungsmodus im Systemgraph (H18) | wie betroffene Kästen und Linien hervortreten. Vorgabe: wie die Suche im Graph (alles andere blass), dazu der Ton „attention“ | v0.2 |
 | Prüfleiste: Prüfmarkierungen bestätigen, auch gesammelt; Probleme; Synchronisation (K3) | Aufbau der zusätzlichen Zeilen und der Sammelaktion | v0.1c, v0.2 |
 | Umschalter der Variante in der oberen Leiste | Aussehen; der Platz neben dem Projektnamen ist frei gehalten | v0.4 |
