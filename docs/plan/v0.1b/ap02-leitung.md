@@ -31,6 +31,16 @@ Auftrag `ap02-auftrag.md`, Bericht `ap02-bericht.md` (im Zweig `ap/v0.1b/02-nach
 | 21:37 | Der Test allein, zehnmal auf `5193d26`: 3 grün (2,8 bis 3,0 s), 7 rot |
 | 21:39 | Derselbe Test allein, zehnmal auf dem Zweig der Stufe (Code wie vor dem Paket, eigens gebaut): 10 grün (1,9 bis 2,0 s). Also liegt es am Paket: Der Weg des Tests ist rund 0,9 s länger, weil beantwortete Dialoge und Menüs jetzt ausblenden, und trifft den eigenen neuen Versuch des Dienstes nach 1 s (`RETRY_AFTER_MS`) |
 | 21:42 | Korrekturauftrag Runde 2 (`ap02-auftrag.md`): K7 der Test, dazu K8 und K9 (die zwei kleinen Punkte der Nachprüfung, L-75 geändert); Bau-Agent fortgesetzt |
+| 22:27 | Der Bau-Agent lädt nach 45 Minuten den Zwischenstand `59d5555` hoch (Lauf 53048474670, beim nächsten Hochladen von selbst abgebrochen) |
+| 22:38 | Runde 2 fertig gemeldet: `a665d78`, Code zuletzt geändert in `59d5555`. K7: Der Test drückt „Try again“ erst fünfmal an der beschädigten Datei, wartet einen eigenen Versuch des Dienstes ab und prüft am Protokoll des Dienstes, dass die Anfrage des Fensters geschrieben hat; laut Bericht 26 von 26 grün. K8, K9 behoben. `pnpm test:app` des Bau-Agenten zweimal ganz sauber (im Protokoll der Sperre nachgesehen). Zählerstand: 874.785 Tokens (alle Runden), 25 Werkzeugaufrufe, 55 min. Lauf 53049738689 beginnt |
+| 22:39 | Die Leitung liest den Unterschied (drei Dateien ohne die neuen Tests); Prüf-Agent für die zweite kurze Nachprüfung fortgesetzt; Eingangskontrolle beginnt |
+| 22:43 | `pnpm test` der Leitung: **ein Fehler aus Überlast** (5.231 von 5.232): der erste Test von `object-table.test.tsx` lief in die allgemeine Grenze von 5 s (5,3 s statt 0,5 bis 0,8 s), während der Prüf-Agent daneben `pnpm check` und einen Bau fuhr |
+| 22:50 | Der Test P12 allein im Prüfstand: **25 von 25 grün** (13,0 bis 14,0 s) |
+| 22:52 | Zweite Nachprüfung: **bestanden**, 0 „muss“, 1 „sollte“ (der Test trägt zwei Annahmen über `RETRY_AFTER_MS` als eigene Zahlen; kommt in den Auftrag von AP6a). Zählerstand des Prüf-Agenten: 501.646 Tokens (alle Runden), 27 Werkzeugaufrufe, 13 min |
+| 23:03 | **Linux bei GitHub rot** an einer Messzeile des Dienstes (Schreiben im Median 103,9 ms bei Grenze 100; die Platte des Rechners war langsam: Vergleichsarbeit 1,41- und 2,38-fach). Das Paket fasst diesen Weg nicht an. Ein Kommentar am Pull Request erklärt es |
+| 23:09 | `pnpm test:app` der Leitung auf `a665d78` sauber (30 Dateien, 413 Tests, 1.136 s) |
+| 23:12 | `pnpm test` der Leitung allein wiederholt: sauber (159 Dateien, 5.232 Tests, 188 s). Windows (23:06) und Mac (23:11) bei GitHub grün; Mac, 500 Kästen: 19,4; 33,9; 50,3; 19,1 ms (Kasten ziehen knapp unter der Grenze 50,5; in den zwei Läufen davor 33,1 und 33,4) |
+| 23:13 | Den gescheiterten Linux-Auftrag einmal neu gestartet (zweiter Versuch des Laufs 53049738689) |
 
 ## Eingangskontrolle (31.12., 18:46 bis 18:50 UTC, Prüfstand `/home/user/pruefstand` auf `3a2db04`)
 
