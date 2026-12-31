@@ -47,6 +47,7 @@ Kein benannter Wert ist geändert. Mit v0.1b kommen benannte Werte dazu (Zeilen 
 | 28.12.2026 | 8.19 | Ein Treffer mit langem Titel zeigt den Teil mit der Fundstelle | Entscheidung Nr. 91 (P5) |
 | 28.12.2026 | 10.7, 17.6 | Für Dateien (v0.1b) ergänzt, aus den Regeln abgeleitet: die Schreibweise der Größe einer Datei („640 kB“, „2.4 MB“) und der Text je Befehl für Dateien. Ein Verweis auf eine Netzadresse heißt in der Oberfläche „web link“, nicht nur „link“, weil „Links“ im Inspector schon die Verknüpfungen zwischen Objekten sind. Der übrige Teil für Dateien (Bereich „Files“, drei neue Zustände, Symbole, Kürzel) folgt, sobald der Nutzer die Skizzen bestätigt hat. Im Konzept-Dokument wird beides zusammen nachgezogen | Das erste Arbeitspaket mit Dateien braucht die Texte je Befehl und darf keine erfinden (Prüfung der Architektur, Befund 17) |
 | 31.12.2026 | 10.9 (neu), 2.7, 6.2, 9.9, 13, 20 | Der Bereich „Files“: Aufbau, Ordnerbaum, Inspector einer Datei, Dateien am Objekt, die Ebene „Files“, vier Dialoge, Befunde und Texte. Drei neue Zustände („Missing“, „Unclear“, „Not added“) mit zwei neuen Symbolen (`file-unclear`, `file-not-added`); „On this computer“ und „Only on GitHub“ kommen erst mit v0.1c. „Files“ liegt auf `⌘4`, „History“ rückt auf `⌘5`. Die Symbole stehen ab AP7 in `muster/symbole.json` | Vom Nutzer an drei Skizzen bestätigt (Entscheidungen Nr. 94 bis 96); Abschnitt 20 hatte den Aufbau für v0.1b offen gelassen |
+| 31.12.2026 | 10.1, 11.4 | `size.table.column.number` ist 100 statt 84 px. Eine Zahl ist in der Tabelle nie links angeschnitten; ist die Zelle zu schmal, weicht zuerst das Etikett. Beim Bearbeiten in einer Zelle nimmt die Einheit nur ihre eigene Breite, höchstens `size.field.unit-width` | Beim Bau von AP2 (v0.1b) am Bildschirm gesehen: Bei 84 braucht „150 g“ mit dem Etikett „Total“ rund 95 px und war links angeschnitten („l50 g“); beim Bearbeiten blieben neben der festen Breite der Einheit 20 px für die Zahl. Mit 100 passt „Elements“ bei 1440 × 900 weiter ohne Querrollen (Summe der Spalten genau 912). Der Wert 84 war nie in einer Testversion |
 
 ## 1. Leitlinie
 
@@ -809,7 +810,7 @@ Jeder Steckbrief nennt Zweck, Aufbau, Maße, Zustände, Tastatur, was nie geschi
 
 - **Zweck:** einen Wert eingeben: Text einzeilig, Text mehrzeilig, Zahl, Zahl mit Einheit, Datum.
 - **Aufbau:** Rahmen, darin der Wert; davor wahlweise ein Symbol; bei „Zahl mit Einheit“ rechts, durch eine Linie abgeteilt, die Einheit als Auswahl. Im Formular steht die Beschriftung darüber in `text.label`, zurückgenommen; im Inspector steht sie links (Abschnitt 11.3). Der Platzhalter sagt, was man eintragen kann, und ist nie die einzige Beschriftung.
-- **Arten:** einzeilig; mehrzeilig (mindestens drei Zeilen, `size.field.min-height-multiline`, wächst mit dem Text); Zahl (rechtsbündig); Zahl mit Einheit (Breite der Einheit `size.field.unit-width`); Datum und Zeitpunkt (ein einziges Feld; Eingabe als Text in der Form `2026-12-19` oder `2026-12-19 14:05`; rechts das Symbol `calendar`, das den Datentyp zeigt. In v0.1a öffnet es nichts; ein Kalender zum Anklicken ist verschoben, Abschnitt 20. Passt die Eingabe nicht: „Enter a date like 2026-12-19 14:05.“).
+- **Arten:** einzeilig; mehrzeilig (mindestens drei Zeilen, `size.field.min-height-multiline`, wächst mit dem Text); Zahl (rechtsbündig); Zahl mit Einheit (Breite der Einheit `size.field.unit-width`; beim Bearbeiten in einer Tabellenzelle nimmt die Einheit nur ihre eigene Breite, höchstens diesen Wert, damit die Zahl Platz hat); Datum und Zeitpunkt (ein einziges Feld; Eingabe als Text in der Form `2026-12-19` oder `2026-12-19 14:05`; rechts das Symbol `calendar`, das den Datentyp zeigt. In v0.1a öffnet es nichts; ein Kalender zum Anklicken ist verschoben, Abschnitt 20. Passt die Eingabe nicht: „Enter a date like 2026-12-19 14:05.“).
 - **Maße:** Höhe `size.control.md`; Innenrand `space.4`; Rundung `radius.sm`; Schrift `text.body`.
 - **Speichern:** Der Wert wird übernommen, sobald das Feld den Fokus verliert oder `↵` gedrückt wird. Einen Knopf „Speichern“ gibt es nicht.
 
@@ -1191,7 +1192,7 @@ Jede Liste der Anwendung ist diese Tabelle: Elemente, Funktionen, Schnittstellen
 | Text, eine Zeile | `size.table.column.text` | 128 px |
 | Markdown-Text | `size.table.column.long-text` | 240 px |
 | Ganzzahl; Ja oder Nein | `size.table.column.narrow` | 56 px |
-| Zahl; Größe mit Einheit; Größe einer Datei | `size.table.column.number` | 84 px |
+| Zahl; Größe mit Einheit; Größe einer Datei | `size.table.column.number` | 100 px |
 | Auswahl; Bearbeitungsstand und jeder Zustand; Phase | `size.table.column.choice` | 120 px |
 | Mehrfachauswahl | `size.table.column.multi` | 176 px |
 | Datum | `size.table.column.date` | 96 px |
@@ -1199,7 +1200,7 @@ Jede Liste der Anwendung ist diese Tabelle: Elemente, Funktionen, Schnittstellen
 | Verweis auf Objekte | `size.table.column.reference` | 176 px |
 | alles andere | `size.table.column-width` | 160 px |
 
-Eine Breite, die der Nutzer zieht, gilt wie bisher für die Ansicht und wird mit ihr gespeichert. Der Doppelklick am Rand des Kopfs passt die Breite weiter dem Inhalt an (Abschnitt 10.3).
+Eine Zahl ist nie links angeschnitten: Ist eine Zelle schmaler als ihr Inhalt, weicht zuerst das Etikett daneben (etwa „Total“), die Zahl bleibt rechtsbündig stehen. Eine Breite, die der Nutzer zieht, gilt wie bisher für die Ansicht und wird mit ihr gespeichert. Der Doppelklick am Rand des Kopfs passt die Breite weiter dem Inhalt an (Abschnitt 10.3).
 
 ### 10.2 Zustände von Zeile und Zelle
 

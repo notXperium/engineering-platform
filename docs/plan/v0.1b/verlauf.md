@@ -39,3 +39,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC, jede mit
 - 31.12. 16:39 Abnahmepunkt 4 nachgetragen (CLAUDE.md, arbeitsweise 7.1, 05-teststrategie 6); Verbrauch Dezember: 373 Läufe, 0 US-Dollar berechnet (privat wären es 152,06)
 - 31.12. 16:40 AP2 gestartet (Bau-Agent, Basis 0126bb6)
 - 31.12. 16:43 Auftrag für AP4b geschrieben; `06-speicher.md` nennt die Entscheidung Nr. 94 an der Stelle zu neuen Dateien
+- 31.12. 16:47 AP2: zwei Rückfragen des Bau-Agenten beantwortet (L-73): Spalte für Zahlen 100 statt 84 px, Einheit in der Zelle schmal, Greiffläche der letzten Spalte innen; design.md und Konzept-Dokument (Revision 499) nachgezogen
