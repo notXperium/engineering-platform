@@ -20,15 +20,18 @@ export function limitOfCommand(places = 0): number {
   return Math.max(10, (15 * places) / 1000);
 }
 
-/** What GitHub sets in every step of every run, and what a session has. */
 type Environment = Readonly<Record<string, string | undefined>>;
 
+/** GitHub sets it in every step of every run. */
+export const isAtGitHub = (environment: Environment = process.env): boolean =>
+  environment['GITHUB_ACTIONS'] === 'true';
+
 /**
- * Beyond this the comparison says nothing any more: what it gives then changes by
- * a third from one minute to the next (docs/plan/v0.1b/ap01-messwerte.md,
- * section 5).
+ * Beyond this the comparison says nothing any more. Up to 2.8 times it was steady;
+ * from 3.5 times on it changed by a third from one minute to the next, and nothing
+ * was measured in between (docs/plan/v0.1b/ap01-messwerte.md, section 5).
  */
-export const TOO_BUSY = 4;
+export const TOO_BUSY = 3;
 
 /** How many times as long as usual this kind of work takes now. */
 const slownessOf = ({ work, now }: Speed) => now / usual[work];
@@ -55,14 +58,15 @@ export function limitHere(
   speed: Speed,
   environment: Environment = process.env,
 ): number {
-  if (environment['GITHUB_ACTIONS'] === 'true') return limit;
+  if (isAtGitHub(environment)) return limit;
   if (isTooBusy(speed)) throw new Error(complaintAbout(speed));
   return limit * Math.max(1, slownessOf(speed));
 }
 
 /** For the log, also at GitHub: there it shows whether `usual` is still right. */
 export function describeSpeed(speed: Speed): string {
-  return `[computer] ${process.platform} ${process.arch} | ${inWords(speed)}`;
+  const words = Number.isNaN(speed.now) ? `${speed.work} was not compared` : inWords(speed);
+  return `[computer] ${process.platform} ${process.arch} | ${words}`;
 }
 
 export interface Measured {

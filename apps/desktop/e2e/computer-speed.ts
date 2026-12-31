@@ -3,9 +3,17 @@
 // their measurements. How much longer than usual they take says how much slower
 // everything else of the same kind is at that time (time-limits.ts).
 //
+// None of this work is done where the application does its own: were it the same
+// process or the same page, whatever keeps the application busy would slow the
+// comparison as well and raise the limit, and nobody would see it. Calculating and
+// writing have a process of their own (comparison-process.ts), and what has to
+// happen in a window has a window of its own.
+//
 // Whoever changes a piece of work here has to measure its line in `usual` again.
 
+import { fork } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { once } from 'node:events';
 import { mkdtemp, open, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
@@ -73,9 +81,9 @@ export function calculate(count: number): { readonly time: number; readonly text
 }
 
 /** So many times in a row, each after a moment in which others can do their work. */
-export async function calculateOften(
+export async function repeat(
   times: number,
-  once: () => number | Promise<number> = calculateOnce,
+  once: () => Promise<number>,
 ): Promise<readonly number[]> {
   const all: number[] = [];
   for (let count = 0; count < times; count++) {
@@ -85,7 +93,7 @@ export async function calculateOften(
   return all;
 }
 
-/** Milliseconds in this process. */
+/** Milliseconds, in this process. */
 export const calculateOnce = (): number => calculate(ROWS).time;
 
 /**
@@ -114,14 +122,56 @@ export async function write(): Promise<number> {
   return time;
 }
 
+export interface Comparison {
+  /** Milliseconds for each, measured in the other process. */
+  readonly calculate: () => Promise<number>;
+  readonly write: () => Promise<number>;
+  readonly stop: () => Promise<void>;
+}
+
+/** What comparison-process.ts is asked for. */
+export type Asked = 'calculate' | 'write';
+
+/** Starts the process that calculates and writes for the comparison. */
+export async function startComparison(): Promise<Comparison> {
+  const child = fork(path.join(import.meta.dirname, 'comparison-process.ts'), { execArgv: [] });
+  const ended = new Promise<never>((_resolve, reject) => {
+    child.once('error', reject);
+    child.once('exit', (code) => {
+      reject(new Error(`The process of the comparison has ended with ${String(code)}`));
+    });
+  });
+  // Also nobody may be waiting when it ends.
+  ended.catch(() => undefined);
+  const ask = async (what: Asked): Promise<number> => {
+    const answer = once(child, 'message') as Promise<[number]>;
+    child.send(what);
+    const [time] = await Promise.race([answer, ended]);
+    return time;
+  };
+  // The first times also pay for what is made only once.
+  for (let count = 0; count < 3; count++) {
+    await ask('calculate');
+    await ask('write');
+  }
+  return {
+    calculate: () => ask('calculate'),
+    write: () => ask('write'),
+    stop: async () => {
+      child.disconnect();
+      await ended.catch(() => undefined);
+    },
+  };
+}
+
 export interface Board {
   /**
    * Milliseconds from one picture to the next while boxes and lines are drawn for
    * about a second. Nothing if no pictures come at all.
    */
   readonly draw: () => Promise<readonly number[]>;
-  /** Milliseconds for the same work as `calculateOnce`, in the window. */
-  readonly calculate: () => Promise<number>;
+  /** Milliseconds for the same work as `calculateOnce`, in the window, so many times. */
+  readonly calculate: (times: number) => Promise<readonly number[]>;
   readonly close: () => Promise<void>;
 }
 
@@ -131,28 +181,49 @@ const SIZE = { width: 800, height: 600 };
 const LONGEST_DRAWING_MS = 15_000;
 
 /**
- * Opens a small window beside that of the application for the comparison. The page
- * in it is empty and has a process of its own: were it that of the application, whatever
- * keeps that one busy would slow the comparison as well, and nobody would see it.
+ * Opens a small window beside that of the application for the comparison. It is on
+ * the screen only while something is drawn in it: in between there is nothing of
+ * it to see, and nothing for it to do.
  */
 export async function openBoard(app: ElectronApplication): Promise<Board> {
   const opened = app.waitForEvent('window');
   const id = await app.evaluate(async ({ BrowserWindow }, size) => {
     const board = new BrowserWindow({ ...size, useContentSize: true, show: false });
-    // The window of the application keeps the focus.
-    board.showInactive();
     await board.loadURL('about:blank');
     return board.id;
   }, SIZE);
   const page = await opened;
+  const setVisible = (isVisible: boolean) =>
+    app.evaluate(
+      ({ BrowserWindow }, [board, isShown]) => {
+        const window = BrowserWindow.fromId(board);
+        // The window of the application keeps the focus.
+        if (isShown) window?.showInactive();
+        else window?.hide();
+      },
+      [id, isVisible] as const,
+    );
+  const onTheScreen = async (work: () => Promise<readonly number[]>) => {
+    await setVisible(true);
+    try {
+      return await work();
+    } finally {
+      await setVisible(false);
+      // Until the other window is drawn again where this one was.
+      await new Promise((resolve) => setTimeout(resolve, 300));
+    }
+  };
   return {
-    draw: () => draw(page),
-    calculate: async () => {
-      const done = await page.evaluateHandle(calculate, ROWS);
-      const time = await done.evaluate((result) => result.time);
-      await done.dispose();
-      return time;
-    },
+    draw: () => onTheScreen(() => draw(page)),
+    calculate: (times) =>
+      onTheScreen(() =>
+        repeat(times, async () => {
+          const done = await page.evaluateHandle(calculate, ROWS);
+          const time = await done.evaluate((result) => result.time);
+          await done.dispose();
+          return time;
+        }),
+      ),
     // Without asking the application, which has its own rules for the end of a window.
     close: () =>
       app.evaluate(({ BrowserWindow }, board) => {

@@ -8,7 +8,8 @@
 import { writeProject } from '@platform/core/model';
 import { createGraphProject, type GraphProjectSize } from '@platform/testing';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { calculateOften, openBoard, speedOf, type Board, type Speed } from './computer-speed.ts';
+import { compareDrawing, type DrawingComparison } from './comparison-drawing.ts';
+import { repeat, speedOf, startComparison, type Comparison, type Speed } from './computer-speed.ts';
 import { GraphBench, type Place } from './graph-bench.ts';
 import { openShowcase } from './showcase/open-showcase.ts';
 import { describeSpeed, limitHere } from './time-limits.ts';
@@ -25,8 +26,8 @@ interface Frames {
 }
 
 let bench: GraphBench;
-/** Where the comparison is drawn. */
-let board: Board;
+let drawing: DrawingComparison;
+let comparison: Comparison;
 
 async function open(size: GraphProjectSize) {
   // The test runner says "test", and then the showcase would be built with the
@@ -38,12 +39,14 @@ async function open(size: GraphProjectSize) {
       size: { width: 1600, height: 1000 },
     }),
   );
-  board = await openBoard(bench.showcase.app);
+  comparison = await startComparison();
+  drawing = await compareDrawing(bench.showcase.app);
   await bench.box('EL-001').waitFor();
   await bench.settled();
 }
 const close = async () => {
-  await board.close();
+  await drawing.close();
+  await comparison.stop();
   expect(bench.showcase.complaints).toEqual([]);
   await bench.showcase.close();
 };
@@ -130,10 +133,10 @@ interface Gesture {
 }
 
 async function gestures(what: string, box: string, frame: string) {
-  let before = await board.draw();
+  let before = await drawing.draw();
   const measured: Record<string, Gesture> = {};
   const note = async (gesture: string, frames: Frames) => {
-    const after = await board.draw();
+    const after = await drawing.draw();
     measured[gesture] = { frames, speed: speedOf('drawing', [...before, ...after]) };
     before = after;
   };
@@ -185,7 +188,7 @@ describe('500 boxes', () => {
   it('can be seen for the first time within 1.5 seconds', async () => {
     await bench.page.getByRole('button', { name: 'Elements', exact: true }).click();
     await bench.canvas.waitFor({ state: 'detached' });
-    const before = await board.draw();
+    const before = await drawing.draw();
     const time = await bench.page.evaluate(async () => {
       const button = [...document.querySelectorAll('nav button, [data-zone] button')].find(
         (one) => one.textContent === 'System graph',
@@ -202,7 +205,7 @@ describe('500 boxes', () => {
       await new Promise((resolve) => setTimeout(resolve));
       return Math.round(performance.now() - start);
     });
-    const speed = speedOf('drawing', [...before, ...(await board.draw())]);
+    const speed = speedOf('drawing', [...before, ...(await drawing.draw())]);
     report('500 boxes: first picture', { ms: time });
     console.log(describeSpeed(speed));
     expect(time).toBeLessThanOrEqual(limitHere(1500, speed));
@@ -219,7 +222,10 @@ describe('500 boxes', () => {
   });
 
   it('are arranged within 2 seconds, while the window stays usable', async () => {
-    const [drawnBefore, calculatedBefore] = [await board.draw(), await calculateOften(9)];
+    const [drawnBefore, calculatedBefore] = [
+      await drawing.draw(),
+      await repeat(9, comparison.calculate),
+    ];
     await bench.canvas.focus();
     const middle = await bench.middle(bench.canvas);
     let time = 0;
@@ -249,8 +255,11 @@ describe('500 boxes', () => {
     report('500 boxes: arrange', { ms: time, ...frames });
     await bench.page.locator('.banner').waitFor();
     // The worker calculates, and the window draws.
-    const calculating = speedOf('calculating', [...calculatedBefore, ...(await calculateOften(9))]);
-    const drawingNow = speedOf('drawing', [...drawnBefore, ...(await board.draw())]);
+    const calculating = speedOf('calculating', [
+      ...calculatedBefore,
+      ...(await repeat(9, comparison.calculate)),
+    ]);
+    const drawingNow = speedOf('drawing', [...drawnBefore, ...(await drawing.draw())]);
     for (const speed of [calculating, drawingNow]) console.log(describeSpeed(speed));
     expect(time).toBeLessThanOrEqual(limitHere(2000, calculating));
     expect(frames.median).toBeLessThanOrEqual(limitHere(33.4, drawingNow));

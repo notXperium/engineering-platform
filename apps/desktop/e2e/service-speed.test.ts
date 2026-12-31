@@ -24,7 +24,7 @@ import type { ElectronApplication, Page } from 'playwright';
 import { build } from 'vite';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { contentPolicy } from '../src/main/page-address.ts';
-import { calculateOften, calculateOnce, openBoard, speedOf, write } from './computer-speed.ts';
+import { openBoard, speedOf, startComparison, type Comparison } from './computer-speed.ts';
 import { launchApp } from './launch.ts';
 import { holdAgainstLimits, limitOfCommand, limits } from './time-limits.ts';
 
@@ -67,6 +67,13 @@ const projects: readonly (readonly [string, ProjectFiles, Graph])[] = [
 ];
 
 describe('the service on the disk of this computer', ON_REAL_DISK, () => {
+  // Here the service runs in the process of the test, the comparison does not.
+  let comparison: Comparison;
+  beforeAll(async () => {
+    comparison = await startComparison();
+  });
+  afterAll(() => comparison.stop());
+
   it.each(projects)('%s: held against the limits', async (what, content, graph) => {
     const computer = new TestComputer({ folder: await newFolder(), disk: 'real' });
     await computer.addProject({ files: content, folder: 'measured' });
@@ -97,8 +104,8 @@ describe('the service on the disk of this computer', ON_REAL_DISK, () => {
       // Whatever the step before has left to do, such as looking for findings.
       const pause = () => new Promise((resolve) => setTimeout(resolve, 50));
       await pause();
-      if (name === 'write') writing.push(await write());
-      else calculating.push(calculateOnce());
+      if (name === 'write') writing.push(await comparison.write());
+      else calculating.push(await comparison.calculate());
       await pause();
       const start = performance.now();
       await work();
@@ -228,7 +235,7 @@ describe('from the service into the window', () => {
 
   it('the whole model arrives, checked and ready to use, held against its limit', async () => {
     const board = await openBoard(app);
-    const before = await calculateOften(RUNS, board.calculate);
+    const before = await board.calculate(RUNS);
     const { times, isOpen } = await page.evaluate(
       async ({ id, runs, pause }) => {
         const { app: handed } = globalThis as unknown as Handed;
@@ -249,7 +256,7 @@ describe('from the service into the window', () => {
     );
     expect(isOpen).toBe(true);
     expect(times).toHaveLength(RUNS);
-    const after = await calculateOften(RUNS, board.calculate);
+    const after = await board.calculate(RUNS);
     await board.close();
     const speed = speedOf('calculating in a window', [...before, ...after]);
     const what = 'large project: the whole model from the service to the window';
