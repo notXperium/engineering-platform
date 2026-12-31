@@ -6,20 +6,26 @@ import { compareDrawing, isComparisonSeen } from './comparison-drawing.ts';
 import { openBoard, startComparison } from './computer-speed.ts';
 import { openShowcase, type Showcase } from './showcase/open-showcase.ts';
 
-/** Nothing else happens in this process for so long. */
-function keepBusy(milliseconds: number): void {
-  const end = performance.now() + milliseconds;
-  while (performance.now() < end);
+/** Leaves this process only moments in between, as a service that is busy with much. */
+async function busyUntil(isDone: () => boolean): Promise<void> {
+  while (!isDone()) {
+    const end = performance.now() + 300;
+    while (performance.now() < end);
+    await new Promise((resolve) => setTimeout(resolve));
+  }
 }
 
-it('calculating and writing go on while the process of the test, with the service, is busy', async () => {
+it('calculating and writing are not slowed by the process of the test, where the service runs', async () => {
   const comparison = await startComparison();
   for (const work of [comparison.calculate, comparison.write]) {
-    const time = work();
-    await new Promise((resolve) => setImmediate(resolve));
-    keepBusy(3000);
-    // It has waited for its answer, but the work has not.
-    expect(await time).toBeLessThan(1500);
+    let time: number | undefined;
+    const working = work().then((answer) => {
+      time = answer;
+    });
+    await busyUntil(() => time !== undefined);
+    await working;
+    // Every step of the writing would have waited for 300 ms.
+    expect(time).toBeLessThan(1000);
   }
   await comparison.stop();
 });
