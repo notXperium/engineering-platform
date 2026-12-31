@@ -17,6 +17,7 @@ Auftrag `ap02-auftrag.md`, Bericht `ap02-bericht.md` (im Zweig `ap/v0.1b/02-nach
 | 18:51 | Prüf-Agent gestartet (`a47397641b05b9fc2`, Fable 5.2, `high`), mit neun Fragen der Leitung (unter anderem zum Einstieg `radix-ui/internal`, zu den geänderten bestehenden Tests und zu den Tasten in kurzer Folge) |
 | 18:55 | Der Mac-Auftrag des Laufs 53020220043 bekommt einen Rechner |
 | 19:07 | `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` der Leitung auf `3a2db04` sauber (30 Dateien, 411 Tests, 1.015 s), während der Prüf-Agent daneben arbeitete; Faktoren der Vergleichsarbeit 0,87 bis 1,09 |
+| 19:26 | **Lauf 53020220043 auf `3a2db04` grün auf Linux (19:11), Windows (19:17) und Mac (19:26), im ersten Versuch.** Tests: Linux 5.216 und 411, Windows 5.185 und 411, Mac 5.203 und 417. Mac, 500 Kästen, 95 % der Bilder: Schieben 19,2, Zoomen 35,4, Kasten ziehen 33,1, Subsystem ziehen 19,0 ms (Grenze 50,5). Der Erfolg kam als Ereignis an |
 
 ## Eingangskontrolle (31.12., 18:46 bis 18:50 UTC, Prüfstand `/home/user/pruefstand` auf `3a2db04`)
 
