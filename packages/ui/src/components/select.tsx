@@ -5,6 +5,7 @@ import type { IconName } from '../icons/icon-table.ts';
 import { Icon } from '../icons/icon.tsx';
 import { tokens } from '../tokens/values.ts';
 import { classes } from './classes.ts';
+import { LetsEscapeThrough } from './fading.tsx';
 import { FieldError, FormRow, ReadOnlySign } from './field.tsx';
 import { useOverlayRoot } from './overlay-root.ts';
 import { ScrollArea } from './scroll-area.tsx';
@@ -181,9 +182,10 @@ function Choice(props: ChoiceProps) {
           }}
           onInteractOutside={(event) => {
             // The field opens and closes the list on its own.
-            if (trigger.current?.contains(event.target as Node)) event.preventDefault();
+            if (!isOpen || trigger.current?.contains(event.target as Node)) event.preventDefault();
           }}
         >
+          {!isOpen && <LetsEscapeThrough />}
           <OptionList
             id={`${id}-list`}
             label={label}

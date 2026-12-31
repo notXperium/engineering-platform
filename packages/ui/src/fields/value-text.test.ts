@@ -52,18 +52,52 @@ describe('a number (17.1)', () => {
 
   it.each([
     ['5,000', 'Enter 5000 or 5.0. A comma counts as a decimal point.'],
-    ['12,345', 'Enter 12345 or 12.345. A comma counts as a decimal point.'],
+    ['12,345', 'Enter 12345 or 12.3450. A comma counts as a decimal point.'],
     ['−1,500', 'Enter −1500 or −1.5. A comma counts as a decimal point.'],
     ['1,000,000', 'Enter 1000000. A comma counts as a decimal point.'],
+    ['5.000', 'Enter 5000 or 5.0. “5.000” can be read both ways.'],
+    ['-5.000', 'Enter −5000 or −5.0. “−5.000” can be read both ways.'],
+    ['1.250', 'Enter 1250 or 1.25. “1.250” can be read both ways.'],
+    // What it says instead is never refused itself.
+    ['12.345', 'Enter 12345 or 12.3450. “12.345” can be read both ways.'],
+    ['1.250.000', 'Enter 1250000.'],
   ])('is not guessed from %j, which looks like thousands', (text, sentence) => {
     expect(readText(any('number'), text)).toEqual({ ok: false, sentence });
     expect(readText(mass, `${text} g`)).toEqual({ ok: false, sentence });
+    const instead = /^Enter ([−\d]+)(?: or ([−\d.]+\d))?\./.exec(sentence)?.slice(1) ?? [];
+    for (const one of instead.filter((part) => part !== undefined)) {
+      expect(readText(any('number'), one), one).toMatchObject({ ok: true });
+    }
+  });
+
+  it('is what it says as long as nobody has typed it', () => {
+    // Stored like this, and only the unit beside it was changed.
+    expect(readText(mass, '1.125', 'kg', true)).toEqual({
+      ok: true,
+      value: { unit: 'kg', value: 1.125 },
+    });
+    expect(readText(any('number'), '1.125', undefined, true)).toEqual({ ok: true, value: 1.125 });
+  });
+
+  it('is found by a condition however it is written', () => {
+    const object = {
+      id: 'x',
+      type: 'element',
+      props: { x: 1.125, metrics: { mass: { value: 1.125, unit: 'kg' } } },
+    };
+    const field = any('number');
+    expect(meets(field, { field: field.path, op: 'eq', value: '1.125' }, object, graph)).toBe(true);
+    expect(meets(mass, { field: mass.path, op: 'eq', value: '1.125 kg' }, object, graph)).toBe(
+      true,
+    );
   });
 
   it.each([
     ['0,500', 0.5],
     ['-0,250', -0.25],
     ['00,125', 0.125],
+    ['0.125', 0.125],
+    ['-0.250', -0.25],
   ])('is read from %j: thousands never begin with a zero', (text, number) => {
     expect(readText(any('number'), text)).toEqual({ ok: true, value: number });
     expect(readText(any('integer'), text)).toMatchObject({ ok: false });
@@ -74,20 +108,29 @@ describe('a number (17.1)', () => {
     ['0,25', 0.25],
     ['5,00', 5],
     ['1234,567', 1234.567],
-    ['5.000', 5],
-  ])('has a comma for the fraction in %j', (text, value) => {
+    ['5,5', 5.5],
+    ['5.5', 5.5],
+    ['5.0000', 5],
+    ['1234.567', 1234.567],
+    ['5000', 5000],
+  ])('has a comma or a point for the fraction in %j', (text, value) => {
     expect(readText(any('number'), text)).toEqual({ ok: true, value });
   });
 
   it('that is whole has no sign for a fraction at all', () => {
     const sentence = 'Enter a whole number of 1 or more.';
-    for (const text of ['2.0', '2,0', '2.', '5.000']) {
+    for (const text of ['2.0', '2,0', '2.', '5.0000', '0.125']) {
       expect(readText(quantity, text), text).toEqual({ ok: false, sentence });
     }
     expect(readText(quantity, '5,000')).toEqual({
       ok: false,
       sentence: 'Enter 5000. A comma counts as a decimal point.',
     });
+    expect(readText(quantity, '5.000')).toEqual({
+      ok: false,
+      sentence: 'Enter 5000. “5.000” can be read both ways.',
+    });
+    expect(readText(quantity, '1.250.000')).toEqual({ ok: false, sentence: 'Enter 1250000.' });
   });
 
   it('is whole where the schema says so', () => {

@@ -1,6 +1,5 @@
-import { Tooltip as Radix } from 'radix-ui';
 import { useEffect, useState } from 'react';
-import { tokens } from '../tokens/values.ts';
+import { Tooltip, useTooltipDelay } from '../components/tooltip.tsx';
 
 export interface CursorTooltipProps {
   /** Identifier of the cell or row with the cursor. */
@@ -25,7 +24,10 @@ interface Shown {
  * tooltip around the text never hears of it. This one is laid over the cell.
  */
 export function CursorTooltip({ target, isOn }: CursorTooltipProps) {
+  const delay = useTooltipDelay();
+  /** The last one stays until it has faded away. */
   const [shown, setShown] = useState<Shown>();
+  const [isOpen, setIsOpen] = useState(false);
   useEffect(() => {
     if (target === undefined || !isOn) return undefined;
     const rest = window.setTimeout(() => {
@@ -38,10 +40,11 @@ export function CursorTooltip({ target, isOn }: CursorTooltipProps) {
       if (!cell || !text || !isHere) return;
       const { top, left, width, height } = cell.getBoundingClientRect();
       setShown({ text: text.textContent, place: { top, left, width, height } });
-    }, tokens['motion.delay.tooltip']);
+      setIsOpen(true);
+    }, delay());
     const close = () => {
       window.clearTimeout(rest);
-      setShown(undefined);
+      setIsOpen(false);
     };
     const ends = ['keydown', 'pointerdown', 'scroll', 'focusout'];
     for (const end of ends) window.addEventListener(end, close, true);
@@ -49,24 +52,12 @@ export function CursorTooltip({ target, isOn }: CursorTooltipProps) {
       close();
       for (const end of ends) window.removeEventListener(end, close, true);
     };
-  }, [target, isOn]);
+  }, [target, isOn, delay]);
 
   if (!shown) return null;
   return (
-    <Radix.Root open>
-      <Radix.Trigger asChild>
-        <span className="cursor-place" style={shown.place} aria-hidden="true" />
-      </Radix.Trigger>
-      <Radix.Portal>
-        <Radix.Content
-          className="tooltip"
-          side="bottom"
-          sideOffset={tokens['space.2']}
-          collisionPadding={tokens['space.2']}
-        >
-          {shown.text}
-        </Radix.Content>
-      </Radix.Portal>
-    </Radix.Root>
+    <Tooltip text={shown.text} open={isOpen}>
+      <span className="cursor-place" style={shown.place} aria-hidden="true" />
+    </Tooltip>
   );
 }

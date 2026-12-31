@@ -6,9 +6,11 @@ import { RealWindow } from './real-window.ts';
 
 const window = new RealWindow();
 const palette = () => window.page.getByRole('dialog', { name: 'Search or run a command' });
-/** Without this, the tests would show nothing. */
-const stillFades = async () => {
-  expect(await window.page.locator('.dialog[data-state="closed"]').count()).toBe(1);
+/** Without this, the tests would show nothing. Gives how long ago it was answered, in milliseconds. */
+const stillFades = async (): Promise<number> => {
+  const closed = window.page.locator('.dialog[data-state="closed"]');
+  expect(await closed.count()).toBe(1);
+  return closed.evaluate((element) => Number(element.getAnimations().at(-1)?.currentTime));
 };
 const create = async (name: string) => {
   const form = await window.dialog('Create project');
@@ -88,3 +90,30 @@ it('a shortcut of the window works right after "Cancel", but not before', async 
   await palette().waitFor();
   await stillFades();
 });
+
+it('Escape means the graph right after "Create project", twenty times in a row', async () => {
+  const needed: number[] = [];
+  const selected = () => window.page.locator('.react-flow__node.selected').count();
+  for (let round = 1; round <= 20; round++) {
+    // Its button has the same name as the one that opens the next one.
+    await window.page.locator('.dialog').waitFor({ state: 'detached' });
+    await window.press('Main+o');
+    await window.button('Create project').first().click();
+    await create(`Round ${String(round)}`);
+    await window.box('EL-001').focus();
+    await window.press('Space');
+    expect(await selected(), `round ${String(round)}`).toBe(1);
+    await window.press('Escape');
+    needed.push(await stillFades());
+    expect(await selected(), `round ${String(round)}`).toBe(0);
+    // Nobody has to wait for the rest of it.
+    await window.page.evaluate(() => {
+      for (const motion of document.getAnimations()) {
+        if (motion instanceof CSSAnimation && motion.animationName === 'fade-out') motion.finish();
+      }
+    });
+  }
+  const times = needed.map((time) => time.toFixed(0)).join(', ');
+  console.log(`[motion] Escape came and was looked at after ${times} of 3000 ms`);
+  // Twenty projects are created and drawn.
+}, 180_000);

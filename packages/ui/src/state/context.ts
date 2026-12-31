@@ -79,7 +79,7 @@ export function useAction(id: AppActionId, handler: ActionHandler | undefined): 
     latest.current = handler;
   });
   const isThere = handler !== undefined;
-  const { enabled = true, checked, detail } = handler ?? {};
+  const { enabled = true, checked, detail, isPartial = false } = handler ?? {};
   useEffect(() => {
     if (!isThere) return undefined;
     return actions.register(id, {
@@ -87,6 +87,7 @@ export function useAction(id: AppActionId, handler: ActionHandler | undefined): 
       enabled,
       ...(checked !== undefined && { checked }),
       ...(detail !== undefined && { detail }),
+      ...(isPartial && { isPartial }),
     });
-  }, [actions, id, isThere, enabled, checked, detail]);
+  }, [actions, id, isThere, enabled, checked, detail, isPartial]);
 }

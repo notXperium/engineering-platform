@@ -637,6 +637,42 @@ describe('the properties (11.2 to 11.4)', () => {
   });
 });
 
+describe('a number that looks like thousands (17.1, rule 10; Nr. 91)', () => {
+  it.each<[string, string, string]>([
+    ['Mass', '5.000', 'Enter 5000 or 5.0. “5.000” can be read both ways.'],
+    ['Mass', '-5.000', 'Enter −5000 or −5.0. “−5.000” can be read both ways.'],
+    ['Mass', '1.250.000 kg', 'Enter 1250000.'],
+    ['Mass', '5,000', 'Enter 5000 or 5.0. A comma counts as a decimal point.'],
+    ['Quantity', '5.000', 'Enter 5000. “5.000” can be read both ways.'],
+    ['Quantity', '1.250.000', 'Enter 1250000.'],
+  ])('is refused at the field: %s %s', async (name, typed, sentence) => {
+    const { app, user } = await start('EL-018');
+    const { rev } = state(app);
+    await user.click(value(name));
+    await user.keyboard(`${typed}{Enter}`);
+    expect(below(name)).toContain(sentence);
+    expect(screen.getByRole<HTMLInputElement>('textbox').value).toBe(typed);
+    expect(state(app).rev).toBe(rev);
+  });
+
+  it.each<[string, string, JsonValue]>([
+    ['Mass', '5.5', { unit: 'g', value: 5.5 }],
+    ['Mass', '5,5', { unit: 'g', value: 5.5 }],
+    ['Mass', '0.125', { unit: 'g', value: 0.125 }],
+    ['Mass', '5.0000', { unit: 'g', value: 5 }],
+    ['Mass', '5000', { unit: 'g', value: 5000 }],
+    ['Quantity', '5000', 5000],
+  ])('is something else: %s %s', async (name, typed, after) => {
+    const { app, user } = await start('EL-018');
+    await user.click(value(name));
+    await user.keyboard(`${typed}{Enter}`);
+    const path = name === 'Mass' ? 'props.metrics.mass' : 'props.quantity';
+    await waitFor(() => {
+      expect(valueAt(byKey(app, 'EL-018'), path)).toEqual(after);
+    });
+  });
+});
+
 describe('the switch "Total value" (7.8)', () => {
   const mass = (app: App, key: string) => valueAt(byKey(app, key), 'props.metrics.mass');
 

@@ -78,7 +78,7 @@ function LinkToWithInspector() {
       session.frame.setState({ inspector: true });
       // The inspector has registered its own by then.
       window.setTimeout(() => {
-        app.actions.run('object.link-to');
+        app.actions.beside.run('object.link-to');
       });
     },
   });

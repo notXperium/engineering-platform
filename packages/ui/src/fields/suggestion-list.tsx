@@ -1,6 +1,7 @@
 import { Popover } from 'radix-ui';
 import { useId, useState, type KeyboardEvent, type ReactElement } from 'react';
 import { classes } from '../components/classes.ts';
+import { LetsEscapeThrough } from '../components/fading.tsx';
 import { useOverlayRoot } from '../components/overlay-root.ts';
 import { ScrollArea } from '../components/scroll-area.tsx';
 import { Icon } from '../icons/icon.tsx';
@@ -105,6 +106,7 @@ export function SuggestionList({ label, choice, onPick, children }: SuggestionLi
             event.preventDefault();
           }}
         >
+          {shown.length === 0 && <LetsEscapeThrough />}
           <ScrollArea>
             <div role="listbox" id={id} aria-label={label} className="choice-list__options">
               {shown.map((one) => (

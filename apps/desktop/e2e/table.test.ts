@@ -8,11 +8,12 @@ import {
   propsOf,
   readProject,
   titleOf,
+  writeProject,
   type Id,
   type JsonValue,
   type ModelObject,
 } from '@platform/core/model';
-import { loadSampleProject } from '@platform/testing';
+import { createLargeProject, loadSampleProject } from '@platform/testing';
 import { tokens } from '@platform/ui/tokens';
 import type { Locator } from 'playwright';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -173,6 +174,64 @@ describe('the five tables', () => {
     expect(await head('Date').getAttribute('aria-sort')).toBe('descending');
   });
 
+  it('open with a width for each data type; "Elements" needs no scrolling (10.1)', async () => {
+    await open('Elements');
+    // At 1440 x 900 with both panels open, as the application starts.
+    for (const zone of ['navigation', 'inspector', 'review']) {
+      expect(await showcase.page.locator(`[data-zone="${zone}"]`).isVisible()).toBe(true);
+    }
+    const widths = async () => {
+      const heads = await showcase.page.getByRole('columnheader').all();
+      return Object.fromEntries(
+        await Promise.all(
+          heads.map(async (one) => [await one.getAttribute('aria-label'), (await box(one)).width]),
+        ),
+      ) as Readonly<Record<string, number>>;
+    };
+    expect(await widths()).toMatchObject({
+      Mass: 100,
+      Key: tokens['size.table.column.key'],
+      Title: 240,
+      Disciplines: tokens['size.table.column.multi'],
+      Quantity: tokens['size.table.column.narrow'],
+      Manufacturer: tokens['size.table.column.text'],
+    });
+    expect(await sideways()).toBe(0);
+    // "150 g" and "Total" stand inside of their cell, with nothing cut off.
+    const mass = cell('EL-001', 'props.metrics.mass');
+    expect(await mass.textContent()).toBe('150 gTotal');
+    const { left, right } = await insideOf(mass, '.field-quantity', '.tag');
+    expect(left).toBeGreaterThanOrEqual(tokens['space.4']);
+    expect(right).toBeGreaterThanOrEqual(tokens['space.4']);
+    await showcase.page.mouse.move(700, 850);
+    await showcase.picture('table-widths-elements');
+
+    for (const [page, name, width] of [
+      ['Functions', 'Description', tokens['size.table.column.long-text']],
+      ['Interfaces', 'Kind', tokens['size.table.column.choice']],
+      ['Requirements', 'Status', tokens['size.table.column.choice']],
+      ['Notes', 'Date', tokens['size.table.column.datetime']],
+    ] as const) {
+      await go(page);
+      expect((await widths())[name]).toBe(width);
+      await showcase.picture(`table-widths-${page.toLowerCase()}`);
+    }
+  });
+
+  it('need no scrolling to the side either while the rows scroll (10.1, 8.16)', async () => {
+    const files = writeProject(createLargeProject({ objects: 600, links: 200 }));
+    await open('Elements', { projects: [{ files }] });
+    const bars = showcase.page.locator('.table > .scrollbar--vertical');
+    await bars.waitFor();
+    expect(await sideways()).toBe(0);
+    await grid().evaluate((element) => {
+      element.scrollTop = 3000;
+    });
+    await poll(() => grid().evaluate((element) => element.scrollTop)).toBe(3000);
+    expect(await sideways()).toBe(0);
+    await showcase.picture('table-widths-many-rows');
+  });
+
   it('make a note, and an element that is not placed yet (point 3)', async () => {
     await open('Notes');
     await button('New note').click();
@@ -200,6 +259,109 @@ const dateOf = (note: ModelObject): string => {
   const { date } = propsOf(note);
   return typeof date === 'string' ? date : '';
 };
+
+/** How far the table can be scrolled to the side; a bar for it belongs to it. */
+const sideways = async (): Promise<number> => {
+  const more = await grid().evaluate(({ scrollWidth, clientWidth }) => scrollWidth - clientWidth);
+  const bars = await showcase.page.locator('.table > .scrollbar--horizontal').count();
+  expect(bars).toBe(more > 0 ? 1 : 0);
+  return more;
+};
+/** The room between the edges of a cell and the first and the last of its parts. */
+const insideOf = async (place: Locator, first: string, last: string) => {
+  const [outer, start, end] = await Promise.all(
+    [place, place.locator(first), place.locator(last)].map(box),
+  );
+  if (!outer || !start || !end) throw new Error('Nothing to measure');
+  return { left: start.x - outer.x, right: outer.x + outer.width - end.x - end.width };
+};
+
+describe('a number in a narrow column (10.1)', () => {
+  const mass = () => cell('EL-001', 'props.metrics.mass');
+
+  it('is all to be seen while it is edited: the unit takes only what it needs', async () => {
+    await open('Elements');
+    await mass().dblclick();
+    const field = mass().locator('input');
+    expect(await field.inputValue()).toBe('150');
+    const room = await field.evaluate(({ scrollWidth, clientWidth }) => scrollWidth - clientWidth);
+    expect(room).toBe(0);
+    await showcase.picture('table-cell-number-edited');
+    const unit = await box(mass().locator('.field-unit'));
+    expect(unit.width).toBeLessThanOrEqual(tokens['size.field.unit-width']);
+    await press('Escape');
+    // In the inspector it is as wide as before.
+    await showcase.page.locator('.prop[data-field="props.metrics.mass"] .prop__value').click();
+    const inspector = showcase.page.locator('.prop[data-field="props.metrics.mass"] .field-unit');
+    expect((await box(inspector)).width).toBe(tokens['size.field.unit-width']);
+  });
+
+  it('gives way with "Total" first, and never loses its first digits', async () => {
+    await open('Elements');
+    const edge = head('Mass').locator('.table__resize');
+    const narrow = async (by: number) => {
+      const grip = await middle(edge);
+      const { width } = await box(head('Mass'));
+      await pull(edge, { x: grip.x - by, y: grip.y });
+      await poll(async () => (await box(head('Mass'))).width).toBe(
+        Math.max(width - by, tokens['size.table.column-min-width']),
+      );
+    };
+    const number = () => mass().locator('.field-quantity');
+    const isTagSeen = async () => {
+      const [outer, tag] = [await box(mass()), await box(mass().locator('.tag'))];
+      return tag.y < outer.y + outer.height && tag.x + tag.width <= outer.x + outer.width;
+    };
+    expect(await isTagSeen()).toBe(true);
+    const before = await box(number());
+    await narrow(20);
+    // The number stands at the right, all of it, and in the middle of its row as before.
+    expect(await isTagSeen()).toBe(false);
+    const { left, right } = await insideOf(mass(), '.field-quantity', '.field-quantity');
+    expect(left).toBeGreaterThanOrEqual(tokens['space.4']);
+    expect(right).toBe(tokens['space.4']);
+    const middleOf = ({ y, height }: { y: number; height: number }) => y + height / 2;
+    expect(middleOf(await box(number()))).toBeCloseTo(middleOf(before), 0);
+    await showcase.picture('table-number-narrow');
+
+    // Too long even without "Total": the end is left out, not the beginning.
+    await run('object.update', {
+      id: idOf('EL-001'),
+      patch: { props: { metrics: { mass: { value: 1234567.25, unit: 'g', basis: 'total' } } } },
+    });
+    await poll(() => number().textContent()).toBe('1,234,567.25 g');
+    await narrow(40);
+    const place = await insideOf(mass(), '.field-quantity', '.field-quantity');
+    expect(place.left).toBeGreaterThanOrEqual(tokens['space.4']);
+    expect(await style(number(), 'text-overflow')).toBe('ellipsis');
+    await showcase.picture('table-number-narrowest');
+  });
+});
+
+it('a number that looks like thousands is refused where it was typed (17.1, rule 10)', async () => {
+  await open('Elements');
+  const sentence = 'Enter 5000 or 5.0. “5.000” can be read both ways.';
+  await cell('EL-018', 'props.metrics.mass').dblclick();
+  await type('5.000');
+  await press('Enter');
+  await poll(() => showcase.page.locator('.table__cell-message').textContent()).toBe(sentence);
+  await showcase.picture('table-cell-thousands');
+  // All of the sentence can be read: near the end of the table it hangs to the other side.
+  const [table, message] = [await box(grid()), await box(showcase.page.getByText(sentence))];
+  expect(message.x).toBeGreaterThanOrEqual(table.x);
+  expect(message.x + message.width).toBeLessThanOrEqual(table.x + table.width);
+  await press('Escape');
+
+  const property = showcase.page.locator('.prop[data-field="props.metrics.mass"]');
+  await property.locator('.prop__value').click();
+  await type('5.000');
+  await press('Enter');
+  await property.getByText(sentence).waitFor();
+  await showcase.picture('inspector-thousands');
+  await property.locator('input').fill('5,5');
+  await press('Enter');
+  await poll(() => cell('EL-018', 'props.metrics.mass').textContent()).toBe('5.5 g');
+});
 
 describe('a table looks like the pattern', () => {
   it('in its sizes, light and dark, with groups and a filter', async () => {
@@ -236,7 +398,7 @@ describe('a table looks like the pattern', () => {
     );
     expect((await box(cell('REQ-001', 'title'))).x).toBe((await box(head('Title'))).x);
     expect((await box(head('Title'))).width).toBe(380);
-    expect((await box(head('Status'))).width).toBe(tokens['size.table.column-width']);
+    expect((await box(head('Status'))).width).toBe(tokens['size.table.column.choice']);
     const chip = showcase.page.locator('.view-bar > .chip');
     expect((await box(chip)).height).toBe(tokens['size.control.sm']);
     expect(await style(group, 'background-color')).toBe(await colorOf('--color-surface-header'));
@@ -410,15 +572,65 @@ describe('the head of a table with the pointer (10.3)', () => {
     ]);
   });
 
+  it('keeps the grip of the last column inside of the table, where it still works', async () => {
+    await open('Elements');
+    // The columns are together exactly as wide as the place for them.
+    const heads = await showcase.page.getByRole('columnheader').all();
+    const widths = await Promise.all(heads.map(async (one) => (await box(one)).width));
+    const room = await grid().evaluate(({ clientWidth }) => clientWidth);
+    expect(widths.reduce((sum, width) => sum + width, 0)).toBe(room);
+    expect(await sideways()).toBe(0);
+
+    const last = head('Manufacturer');
+    const edge = last.locator('.table__resize');
+    const start = await box(last);
+    const at = await box(edge);
+    expect(at.x + at.width).toBe(start.x + start.width);
+    // The edge of the inspector lies over the end of it; enough is left to grip.
+    const seen = await edge.evaluate((element) => {
+      const { left, right, top } = element.getBoundingClientRect();
+      const steps = Array.from({ length: 2 * (right - left) }, (_, step) => left + step / 2);
+      return steps.filter((x) => document.elementFromPoint(x, top + 10) === element).length / 2;
+    });
+    expect(seen).toBeGreaterThanOrEqual(4);
+    const pullBy = async (by: number) => {
+      const { x, y } = await box(edge);
+      const { width } = await box(last);
+      const { mouse } = showcase.page;
+      await mouse.move(x + 2, y + 10);
+      await mouse.down();
+      await mouse.move(x + 2 + by, y + 10, { steps: 6 });
+      if (by < 0) await showcase.picture('table-last-column-pulled');
+      await mouse.up();
+      await poll(async () => (await box(last)).width).toBe(width + by);
+    };
+    await pullBy(-30);
+    await pullBy(50);
+    expect(await last.getAttribute('aria-sort')).toBeNull();
+    expect(await sideways()).toBe(20);
+    // As wide as "Texas Instruments" needs it.
+    await grid().evaluate((element) => {
+      element.scrollLeft = element.scrollWidth;
+    });
+    await edge.dblclick({ position: { x: 2, y: 10 } });
+    await poll(async () => (await box(last)).width).toBeLessThan(start.width);
+    const name = await insideOf(cell('EL-006', 'props.manufacturer'), '.shortened', '.shortened');
+    expect(name.right).toBeGreaterThanOrEqual(tokens['space.4']);
+    const isShortened = await cell('EL-006', 'props.manufacturer')
+      .locator('.shortened')
+      .evaluate(({ scrollWidth, clientWidth }) => scrollWidth > clientWidth);
+    expect(isShortened).toBe(false);
+  });
+
   it('shows the whole text of a cell that is too narrow for it', async () => {
     await open('Functions');
-    await cell('FN-002', 'title').hover();
+    await cell('FN-002', 'description').hover();
     // A hand never moves in a single jump.
-    const { x, y } = await middle(cell('FN-002', 'title'));
+    const { x, y } = await middle(cell('FN-002', 'description'));
     await showcase.page.mouse.move(x + 3, y + 1, { steps: 3 });
     const tooltip = showcase.page.locator('.tooltip');
     await tooltip.waitFor();
-    expect(await tooltip.textContent()).toContain('Navigate by touchwheel and buttons');
+    expect(await tooltip.textContent()).toContain('Scroll and select on the touchwheel');
     // What has room needs none.
     await cell('FN-002', 'key').hover();
     await tooltip.waitFor({ state: 'detached' });
@@ -469,7 +681,11 @@ describe('a table with real keys (point 4)', () => {
     await press('ArrowDown');
     await press('Space');
     await press('Enter');
-    await poll(() => cell('EL-003', 'props.disciplines').textContent()).toBe('Electronics+1');
+    // The field of the cell shows both already; the keys mean the table only after it.
+    await showcase.page.locator('.table__cell--editing').waitFor({ state: 'detached' });
+    await poll(() => cell('EL-003', 'props.disciplines').textContent()).toBe(
+      'ElectronicsMechanical',
+    );
 
     // Head: sort and width.
     await press('Meta+ArrowUp');
@@ -553,12 +769,13 @@ describe('a table with real keys (point 4)', () => {
     await press('ArrowDown');
     await press('ArrowDown');
     await press('ArrowRight');
+    await press('ArrowRight');
     const tooltip = showcase.page.locator('.tooltip');
     await tooltip.waitFor();
-    expect(await tooltip.textContent()).toContain('Navigate by touchwheel and buttons');
+    expect(await tooltip.textContent()).toContain('Scroll and select on the touchwheel');
     await press('ArrowLeft');
     await tooltip.waitFor({ state: 'detached' });
-    // The key has room.
+    // The title has room.
     await showcase.page.waitForTimeout(2 * tokens['motion.delay.tooltip']);
     expect(await tooltip.count()).toBe(0);
   });
@@ -579,6 +796,7 @@ describe('a table with real keys (point 4)', () => {
 
 describe('the structure tree (10.8)', () => {
   const place = (key: string) => showcase.page.getByRole('treeitem', { name: key });
+  const heading = () => showcase.page.locator('.tree__row--heading');
 
   it('shows all elements, those that nobody has placed below, light and dark', async () => {
     await open('Structure', { projects: [withUnplaced()] });
@@ -598,9 +816,8 @@ describe('the structure tree (10.8)', () => {
     // Not placed: at the level of the device, with a sign of its own.
     expect(await inner('EL-017')).toBe(await inner('EL-001'));
     expect(await place('EL-017').locator('[data-icon="unplaced"]').count()).toBe(1);
-    const heading = showcase.page.locator('.tree__row--heading');
-    expect(await heading.textContent()).toBe('Not placed1');
-    expect((await box(heading)).y).toBeLessThan((await box(place('EL-017'))).y);
+    expect(await heading().textContent()).toBe('Not placed1');
+    expect((await box(heading())).y).toBeLessThan((await box(place('EL-017'))).y);
     expect(await place('EL-002').locator('.tree__count').textContent()).toBe(
       String(graph.neighbors(idOf('EL-002'), { type: 'contains', direction: 'out' }).length),
     );
@@ -630,6 +847,76 @@ describe('the structure tree (10.8)', () => {
     expect(await look('EL-002')).toMatchObject({ parent: 'EL-001' });
     expect(await look('EL-001')).toMatchObject({ parent: undefined });
     expect(await place('EL-002').getAttribute('class')).not.toContain('dragging');
+  });
+
+  it('takes an element out of its place with the pointer, as one step (Nr. 91, P2)', async () => {
+    await open('Structure', { projects: [withUnplaced()] });
+    // Out of the enclosure, onto the group.
+    await pull(place('EL-019'), await middle(heading()), async () => {
+      expect(await style(heading(), 'outline-style')).toBe('dashed');
+      expect(await style(heading(), 'background-color')).toBe(
+        await colorOf('--color-state-drop-target'),
+      );
+      await showcase.picture('tree-taking-out');
+    });
+    await poll(() => look('EL-019')).toMatchObject({ parent: undefined });
+    expect(await heading().textContent()).toBe('Not placed2');
+    await poll(() => place('EL-019').getAttribute('aria-selected')).toBe('true');
+    expect((await box(place('EL-019'))).y).toBeGreaterThan((await box(heading())).y);
+    await undo();
+    await poll(() => look('EL-019')).toMatchObject({ parent: 'EL-018' });
+    expect(await heading().textContent()).toBe('Not placed1');
+
+    // What is not placed anyway has nothing to gain there, and the device never goes.
+    for (const key of ['EL-017', 'EL-001']) {
+      await pull(place(key), await middle(heading()), async () => {
+        expect(await style(heading(), 'outline-style')).toBe('none');
+      });
+    }
+    expect(await place('EL-017').getAttribute('class')).not.toContain('dragging');
+    expect(await heading().textContent()).toBe('Not placed1');
+  });
+
+  it('takes an element out of its place where nothing is unplaced yet', async () => {
+    await open('Structure');
+    expect(await heading().count()).toBe(0);
+    const area = await box(view());
+    const below = { x: area.x + area.width / 2, y: area.y + area.height - 60 };
+    await pull(place('EL-019'), below, async () => {
+      expect(await style(heading(), 'outline-style')).toBe('dashed');
+      await showcase.picture('tree-taking-out-first');
+    });
+    await poll(() => look('EL-019')).toMatchObject({ parent: undefined });
+    expect(await heading().textContent()).toBe('Not placed1');
+    await undo();
+    await poll(() => look('EL-019')).toMatchObject({ parent: 'EL-018' });
+    await poll(() => heading().count()).toBe(0);
+
+    // The group comes while something is pulled, and goes with a pull that ends elsewhere.
+    await pull(place('EL-019'), await middle(button('New element')), async () => {
+      expect(await heading().count()).toBe(1);
+      expect(await style(heading(), 'outline-style')).toBe('none');
+    });
+    await poll(() => heading().count()).toBe(0);
+    expect(await look('EL-019')).toMatchObject({ parent: 'EL-018' });
+  });
+
+  it('takes an element out of a tree that leaves no free place below it', async () => {
+    await open('Structure', { size: { width: 1024, height: 640 } });
+    await view().evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+    const [low, edge] = [await box(place('EL-019')), await box(view())];
+    const { mouse } = showcase.page;
+    await mouse.move(low.x + low.width / 2, low.y + low.height / 2);
+    await mouse.down();
+    // Near the edge the tree moves on until the group is there.
+    for (let step = 0; step < 6; step++) {
+      await mouse.move(low.x + low.width / 2 + step, edge.y + edge.height - 6);
+    }
+    await poll(() => style(heading(), 'outline-style')).toBe('dashed');
+    await mouse.up();
+    await poll(() => look('EL-019')).toMatchObject({ parent: undefined });
   });
 
   it('moves an element with the keys, and says why a circle is refused', async () => {

@@ -12,7 +12,7 @@ import { StartPage } from '../projects/start-page.tsx';
 import type { App } from '../state/app.ts';
 import { AppProvider, SessionProvider, useApp } from '../state/context.ts';
 import { Layout } from './layout.tsx';
-import { isWithinReach } from './reach.ts';
+import { actionsAt, isWithinReach } from './reach.ts';
 import { TopBar, type MenuPlace } from './top-bar.tsx';
 import { ErrorBoundary, UnexpectedErrorDialog } from './unexpected-error.tsx';
 import { useShortcuts } from './use-shortcuts.ts';
@@ -114,8 +114,10 @@ function useMenuOfTheSystem() {
 
 /** An entry that is out of reach is off, and then the menu leaves its key alone. */
 function reachable(actions: ActionRegistry): MenuState {
+  // What a key or an entry carries out from there (state/app.ts), it also shows.
+  const access = actionsAt(actions, document.activeElement);
   return Object.fromEntries(
-    Object.entries(actions.menuState()).map(([id, item]) => [
+    Object.entries(actions.menuState(access)).map(([id, item]) => [
       id,
       isWithinReach(actions, id) ? item : { ...item, enabled: false },
     ]),

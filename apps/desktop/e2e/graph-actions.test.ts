@@ -1,6 +1,8 @@
 // "Delete" with its question, arranging, and the search in the system graph, at
 // the showcase with the real commands. Pictures land in dist/pictures.
 
+import type { App } from '@platform/ui';
+import type { Locator } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { poll } from './poll.ts';
 import { GraphBench, likeThePattern, sampleWithView } from './graph-bench.ts';
@@ -145,7 +147,7 @@ describe('the "Undo" of the message after deleting', () => {
   it('takes back nothing of an object when something newer lies above it, and says so', async () => {
     await bench.execute('object.create', { type: 'function', title: 'Probe function' });
     await bench.selectIds(await bench.idOf('FN-008'));
-    await bench.run('object.delete');
+    await bench.runBeside('object.delete');
     await bench.page.locator('.toast', { hasText: 'Deleted “Probe function”.' }).waitFor();
     await bench.execute('object.update', {
       id: await bench.idOf('EL-016'),
@@ -187,7 +189,7 @@ describe('deleting a note', () => {
       return graph?.objects('note').find(({ title }) => title === 'Probe note')?.id ?? '';
     });
     await bench.selectIds(id);
-    await bench.isOneStep('Delete note', () => bench.run('object.delete'));
+    await bench.isOneStep('Delete note', () => bench.runBeside('object.delete'));
     expect(await dialog().count()).toBe(0);
     await bench.page.locator('.toast', { hasText: 'Deleted “Probe note”.' }).waitFor();
   });
@@ -207,6 +209,212 @@ describe('"Delete" in the graph', () => {
     const isInside = await bench.canvas.evaluate((area) => area.contains(document.activeElement));
     expect(isInside).toBe(true);
     await bench.step('undo');
+  });
+});
+
+describe('what is selected but not shown in the graph', () => {
+  beforeAll(() => open());
+  afterAll(close);
+  const inspector = () => bench.page.locator('[data-zone="inspector"]');
+  const entry = (name: string) => bench.page.getByRole('navigation').getByRole('button', { name });
+  /** In the table of the requirements; then back to the graph, where no requirement can be seen. */
+  const selectRequirement = async () => {
+    await entry('Engineering').click();
+    await bench.page.locator('[data-row]', { hasText: 'REQ-001' }).first().click();
+    await inspector().getByText('REQ-001', { exact: true }).waitFor();
+    await entry('System').click();
+    await bench.box('EL-016').waitFor();
+    await bench.settled();
+    expect(await bench.selection()).toEqual([await bench.idOf('REQ-001')]);
+  };
+  const isThere = async (key: string) => (await bench.content()).includes(`"key":"${key}"`);
+  const linkMenu = () => bench.page.getByRole('menu');
+
+  it('is not meant by the space bar, "Delete" and "Link to"', async () => {
+    await selectRequirement();
+    await bench.box('EL-016').focus();
+    await bench.press('Space');
+    expect(await bench.selection()).toEqual([await bench.idOf('EL-016')]);
+    await inspector().getByText('EL-016', { exact: true }).waitFor();
+    await bench.press('Meta+l');
+    await linkMenu().waitFor();
+    await bench.press('Escape');
+    await bench.press('Backspace');
+    await dialog().waitFor();
+    expect(await dialog().innerText()).toContain('Delete “Battery (3-pin)”?');
+    await dialog().getByRole('button', { name: 'Delete element' }).click();
+    await poll(() => isThere('EL-016')).toBe(false);
+    expect(await isThere('REQ-001')).toBe(true);
+    await bench.step('undo');
+  });
+
+  it('stays selected for the inspector, but no key of the graph reaches it', async () => {
+    await selectRequirement();
+    const { rev } = await bench.history();
+    await bench.box('EL-016').focus();
+    for (const key of ['Backspace', 'Delete', 'Meta+l', 'F2']) {
+      await bench.press(key);
+      expect(await dialog().count(), key).toBe(0);
+      expect(await linkMenu().count(), key).toBe(0);
+      // "F2" is about the box with the focus.
+      if (key === 'F2') await bench.press('Escape');
+    }
+    expect((await bench.history()).rev).toBe(rev);
+    await inspector().getByText('REQ-001', { exact: true }).waitFor();
+    // From there it can be linked and deleted as before.
+    await inspector().locator('.insp-head__title, h3').first().click();
+    await inspector().focus();
+    await bench.press('Meta+l');
+    await linkMenu().waitFor();
+    await bench.press('Escape');
+    await bench.isOneStep('Delete requirement', async () => {
+      await inspector().getByRole('button', { name: 'More actions' }).click();
+      await bench.page.getByRole('menuitem', { name: 'Delete' }).click();
+      await dialog().getByRole('button', { name: 'Delete requirement' }).click();
+      await dialog().waitFor({ state: 'detached' });
+    });
+    await bench.step('undo');
+  });
+
+  it('is in the menu of the system as soon as the focus is in the inspector', async () => {
+    await bench.page.evaluate(() => {
+      const { app } = globalThis as unknown as { app: App };
+      const shell: { reportMenu: App['shell']['reportMenu'] } = app.shell;
+      const report = shell.reportMenu;
+      // What the main process is told: a Mac draws its menu from it.
+      shell.reportMenu = (state) => {
+        const isOn = String(state['object.link-to']?.enabled);
+        document.documentElement.dataset['linkTo'] = isOn;
+        report(state);
+      };
+    });
+    const isOn = () => bench.page.locator('html').getAttribute('data-link-to');
+    await selectRequirement();
+    await inspector().focus();
+    await poll(isOn).toBe('true');
+    await bench.box('EL-016').focus();
+    await poll(isOn).toBe('false');
+    await inspector().focus();
+    await poll(isOn).toBe('true');
+    // What is shown is meant from everywhere.
+    await bench.box('EL-016').focus();
+    await bench.press('Space');
+    await poll(isOn).toBe('true');
+  });
+
+  it('is added to with the mouse as before, and the graph still means only what it shows', async () => {
+    await selectRequirement();
+    const at = await bench.free(bench.box('EL-016'));
+    await bench.page.keyboard.down('Shift');
+    await bench.page.mouse.click(at.x, at.y);
+    await bench.page.keyboard.up('Shift');
+    await bench.settled();
+    expect(await bench.selection()).toHaveLength(2);
+    await inspector().getByText('2 objects selected').waitFor();
+    // The context menu of the box as well as the key.
+    await bench.page.mouse.click(at.x, at.y, { button: 'right' });
+    await bench.page.getByRole('menuitem', { name: 'Delete' }).click();
+    await dialog().waitFor();
+    expect(await dialog().innerText()).toContain('Delete “Battery (3-pin)”?');
+    await bench.press('Escape');
+    await bench.box('EL-016').focus();
+    await bench.press('Backspace');
+    await dialog().waitFor();
+    expect(await dialog().innerText()).toContain('Delete “Battery (3-pin)”?');
+    await bench.press('Escape');
+    // The inspector says two, and means two.
+    await inspector().locator('.insp-actions').getByRole('button', { name: 'Delete' }).click();
+    await dialog().waitFor();
+    expect(await dialog().innerText()).toContain('Delete 2 objects?');
+    await bench.press('Escape');
+  });
+});
+
+describe('"Link to" for a box outside of what can be seen', () => {
+  beforeAll(() => open());
+  afterAll(close);
+  const inside = async (surface: Locator) => {
+    const { x, y, width, height } = await bench.rect(surface);
+    const size = await bench.page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
+    expect([x >= 0, y >= 0, x + width <= size.w, y + height <= size.h]).toEqual([
+      ...[true, true, true, true],
+    ]);
+  };
+  const isInSight = async (key: string) => {
+    const [area, box] = [await bench.rect(bench.canvas), await bench.rect(bench.box(key))];
+    return (
+      box.x >= area.x &&
+      box.y >= area.y &&
+      box.x + box.width <= area.x + area.width &&
+      box.y + box.height <= area.y + area.height
+    );
+  };
+
+  it.each([
+    ['far to the left and above', -3000, -2000],
+    ['far to the right and below', 3000, 2000],
+  ] as const)('opens at the box, which comes into sight: %s', async (_, right, down) => {
+    const { mouse } = bench.page;
+    await bench.box('EL-016').focus();
+    await bench.press('Escape');
+    await bench.box('EL-016').focus();
+    await bench.press('Space');
+    const area = await bench.rect(bench.canvas);
+    // The wheel moves the canvas against its own direction.
+    await mouse.move(area.x + 8, area.y + 8);
+    await mouse.wheel(-right, -down);
+    await bench.settled();
+    expect(await isInSight('EL-016')).toBe(false);
+
+    await bench.press('Meta+l');
+    const menu = bench.page.getByRole('menu');
+    await menu.waitFor();
+    await inside(menu);
+    expect(await isInSight('EL-016')).toBe(true);
+    // Below the box, as always.
+    const [at, there] = [await bench.rect(menu), await bench.rect(bench.box('EL-016'))];
+    expect(Math.abs(at.x - there.x)).toBeLessThan(8);
+    expect(Math.abs(at.y - there.y - there.height)).toBeLessThan(8);
+    if (down === 2000) await bench.showcase.picture('graph-link-to-outside');
+    await bench.page.getByRole('menuitem', { name: 'Depends on' }).click();
+    const picker = bench.page.locator('.picker');
+    await picker.waitFor();
+    await inside(picker);
+    await bench.press('Escape');
+  });
+
+  it('opens at the edge for a box that stands out over it, and nothing moves', async () => {
+    const { mouse } = bench.page;
+    await bench.press('Shift+1');
+    const [area, start] = [await bench.rect(bench.canvas), await bench.rect(bench.box('EL-016'))];
+    await mouse.move(area.x + 8, area.y + 8);
+    // The library moves the canvas by half of what the wheel says.
+    await mouse.wheel(
+      2 * (start.x + start.width / 2 - area.x),
+      2 * (start.y + start.height / 2 - area.y - area.height),
+    );
+    await bench.settled();
+    const before = await bench.rect(bench.box('EL-016'));
+    expect(before.x).toBeLessThan(area.x);
+    expect(before.y + before.height).toBeGreaterThan(area.y + area.height);
+    await bench.box('EL-016').focus();
+    await bench.press('Meta+l');
+    const menu = bench.page.getByRole('menu');
+    await menu.waitFor();
+    await inside(menu);
+    expect((await bench.rect(menu)).x).toBeGreaterThanOrEqual(area.x);
+    expect(await bench.rect(bench.box('EL-016'))).toEqual(before);
+    await bench.press('Escape');
+  });
+
+  it('opens at once where the box can be seen, and nothing moves', async () => {
+    await bench.press('Shift+1');
+    await bench.box('EL-016').focus();
+    const before = await bench.rect(bench.box('EL-016'));
+    await bench.press('Meta+l');
+    await bench.page.getByRole('menu').waitFor();
+    expect(await bench.rect(bench.box('EL-016'))).toEqual(before);
+    await bench.press('Escape');
   });
 });
 

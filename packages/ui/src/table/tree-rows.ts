@@ -61,6 +61,11 @@ export function canMove(graph: GraphReader, id: Id, target: Id): boolean {
   );
 }
 
+/** Whether an element lies in another one, and so can be taken out of it. */
+export function canTakeOut(graph: GraphReader, id: Id): boolean {
+  return parentsOf(graph, id).length > 0;
+}
+
 export function treeLines(
   graph: GraphReader,
   unplaced: readonly ModelObject[],

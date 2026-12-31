@@ -198,6 +198,31 @@ it('Popover takes the focus, closes with Escape and gives it back (8.11)', async
   expect(document.querySelectorAll('style')).toHaveLength(0);
 });
 
+/** Gives up a sign that is put together from several keys. The key means nothing else then. */
+const composeAndEscape = (field: HTMLElement) => {
+  const init = { key: 'Escape', isComposing: true, bubbles: true, cancelable: true };
+  act(() => {
+    field.dispatchEvent(new KeyboardEvent('keydown', init));
+  });
+};
+
+it('Popover stays when Escape only gives up a sign that is being put together', async () => {
+  const onOpenChange = vi.fn();
+  const user = show(
+    <Popover title="Add filter" trigger={<Button label="Filter" />} {...{ onOpenChange }}>
+      <TextField label="Value" value="" onCommit={vi.fn()} />
+    </Popover>,
+  );
+  await user.click(screen.getByRole('button', { name: 'Filter' }));
+  onOpenChange.mockClear();
+  composeAndEscape(screen.getByRole('textbox', { name: 'Value' }));
+  expect(onOpenChange).not.toHaveBeenCalled();
+  expect(screen.getByRole('dialog', { name: 'Add filter' })).toBeTruthy();
+  await user.keyboard('{Escape}');
+  expect(onOpenChange).toHaveBeenCalledExactlyOnceWith(false);
+  expect(screen.queryByRole('dialog')).toBeNull();
+});
+
 describe('Dialog (8.12)', () => {
   function Example({ children, ...props }: Partial<DialogProps>) {
     const [isOpen, setIsOpen] = useState(false);
@@ -314,6 +339,18 @@ describe('Dialog (8.12)', () => {
     await user.keyboard('{Enter}');
     await user.click(screen.getAllByRole('button', { name: 'Close' })[0] as HTMLElement);
     expect(onClose).toHaveBeenCalledTimes(2);
+  });
+
+  it('stays when Escape only gives up a sign that is being put together', async () => {
+    const onClose = vi.fn();
+    await open(
+      <Example onClose={onClose}>
+        <TextField label="Name" value="" onCommit={vi.fn()} />
+      </Example>,
+    );
+    composeAndEscape(screen.getByRole('textbox', { name: 'Name' }));
+    expect(onClose).not.toHaveBeenCalled();
+    expect(screen.getByRole('dialog')).toBeTruthy();
   });
 
   describe('while it fades away', () => {

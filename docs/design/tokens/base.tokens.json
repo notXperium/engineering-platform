@@ -916,6 +916,96 @@
         },
         "$description": "Kleinste Breite einer Spalte"
       },
+      "column": {
+        "key": {
+          "$type": "dimension",
+          "$value": {
+            "value": 84,
+            "unit": "px"
+          },
+          "$description": "Breite der Spalte für die Kennung, wenn nichts gespeichert ist"
+        },
+        "title": {
+          "$type": "dimension",
+          "$value": {
+            "value": 240,
+            "unit": "px"
+          },
+          "$description": "Breite der Spalte für den Titel, wenn nichts gespeichert ist"
+        },
+        "text": {
+          "$type": "dimension",
+          "$value": {
+            "value": 128,
+            "unit": "px"
+          },
+          "$description": "Breite einer Spalte mit Text in einer Zeile, wenn nichts gespeichert ist"
+        },
+        "long-text": {
+          "$type": "dimension",
+          "$value": {
+            "value": 240,
+            "unit": "px"
+          },
+          "$description": "Breite einer Spalte mit Markdown-Text, wenn nichts gespeichert ist"
+        },
+        "narrow": {
+          "$type": "dimension",
+          "$value": {
+            "value": 56,
+            "unit": "px"
+          },
+          "$description": "Breite einer Spalte mit Ganzzahlen oder mit Ja und Nein, wenn nichts gespeichert ist"
+        },
+        "number": {
+          "$type": "dimension",
+          "$value": {
+            "value": 100,
+            "unit": "px"
+          },
+          "$description": "Breite einer Spalte mit Zahlen, Größen mit Einheit oder Dateigrößen, wenn nichts gespeichert ist"
+        },
+        "choice": {
+          "$type": "dimension",
+          "$value": {
+            "value": 120,
+            "unit": "px"
+          },
+          "$description": "Breite einer Spalte mit Auswahl, Bearbeitungsstand, anderem Zustand oder Phase, wenn nichts gespeichert ist"
+        },
+        "multi": {
+          "$type": "dimension",
+          "$value": {
+            "value": 176,
+            "unit": "px"
+          },
+          "$description": "Breite einer Spalte mit Mehrfachauswahl, wenn nichts gespeichert ist"
+        },
+        "date": {
+          "$type": "dimension",
+          "$value": {
+            "value": 96,
+            "unit": "px"
+          },
+          "$description": "Breite einer Spalte mit Datum, wenn nichts gespeichert ist"
+        },
+        "datetime": {
+          "$type": "dimension",
+          "$value": {
+            "value": 136,
+            "unit": "px"
+          },
+          "$description": "Breite einer Spalte mit Zeitpunkt, wenn nichts gespeichert ist"
+        },
+        "reference": {
+          "$type": "dimension",
+          "$value": {
+            "value": 176,
+            "unit": "px"
+          },
+          "$description": "Breite einer Spalte mit Verweisen auf Objekte, wenn nichts gespeichert ist"
+        }
+      },
       "group-indent": {
         "$type": "dimension",
         "$description": "Einzug der Zeilen unter einer Gruppe",

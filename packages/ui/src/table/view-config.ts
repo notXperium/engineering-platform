@@ -10,7 +10,7 @@ import {
   type JsonValue,
   type ModelObject,
 } from '@platform/core/model';
-import { isObject } from '../fields/field.ts';
+import { isObject, type Field, type FieldKind } from '../fields/field.ts';
 import {
   conditionKinds,
   needsValue,
@@ -42,6 +42,8 @@ export interface TableConfig {
 export type ConfigChange = { readonly [Part in keyof TableConfig]?: TableConfig[Part] | undefined };
 
 export const VIEW = 'view';
+/** Names the object. A text like others, but with more room. */
+const TITLE = 'title';
 
 /** The saved views of this table, the oldest first. */
 export function viewsOf(graph: GraphReader, type: string): readonly ModelObject[] {
@@ -54,7 +56,7 @@ export function viewsOf(graph: GraphReader, type: string): readonly ModelObject[
 /** Columns that a table always has: what names the object (10.6). */
 export function fixedColumns(graph: Pick<GraphReader, 'schema'>, type: string): readonly string[] {
   const def = schemaIndex(graph.schema).types.get(type);
-  return def?.keyPrefix === undefined ? ['title'] : ['key', 'title'];
+  return def?.keyPrefix === undefined ? [TITLE] : ['key', TITLE];
 }
 
 /** What stands in the file, as far as it fits. A view from outside may hold anything. */
@@ -113,8 +115,30 @@ export function conditionOf(field: string, op: ConditionKind, value: string): Co
   return needsValue(op) ? { field, op, value } : { field, op };
 }
 
-export const widthOf = ({ width }: ColumnConfig): number =>
-  Math.max(tokens['size.table.column-min-width'], width ?? tokens['size.table.column-width']);
+/** The width that a column begins with, by what stands in it (docs/design.md, 10.1). */
+const widths: Readonly<Record<FieldKind, number>> = {
+  key: tokens['size.table.column.key'],
+  string: tokens['size.table.column.text'],
+  text: tokens['size.table.column.long-text'],
+  integer: tokens['size.table.column.narrow'],
+  boolean: tokens['size.table.column.narrow'],
+  number: tokens['size.table.column.number'],
+  quantity: tokens['size.table.column.number'],
+  choice: tokens['size.table.column.choice'],
+  state: tokens['size.table.column.choice'],
+  phase: tokens['size.table.column.choice'],
+  choices: tokens['size.table.column.multi'],
+  date: tokens['size.table.column.date'],
+  datetime: tokens['size.table.column.datetime'],
+  object: tokens['size.table.column.reference'],
+  objects: tokens['size.table.column.reference'],
+  other: tokens['size.table.column-width'],
+};
+
+export function widthOf({ width }: ColumnConfig, { path, kind }: Field): number {
+  const start = path === TITLE ? tokens['size.table.column.title'] : widths[kind];
+  return Math.max(tokens['size.table.column-min-width'], width ?? start);
+}
 
 const signs = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
 

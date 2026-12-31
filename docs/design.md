@@ -423,6 +423,17 @@ Regeln:
 | `size.table.header-height` | Höhe des Tabellenkopfs | 28 px |
 | `size.table.column-width` | Breite einer Spalte, wenn nichts gespeichert ist | 160 px |
 | `size.table.column-min-width` | Kleinste Breite einer Spalte | 56 px |
+| `size.table.column.key` | Breite der Spalte für die Kennung, wenn nichts gespeichert ist | 84 px |
+| `size.table.column.title` | Breite der Spalte für den Titel, wenn nichts gespeichert ist | 240 px |
+| `size.table.column.text` | Breite einer Spalte mit Text in einer Zeile, wenn nichts gespeichert ist | 128 px |
+| `size.table.column.long-text` | Breite einer Spalte mit Markdown-Text, wenn nichts gespeichert ist | 240 px |
+| `size.table.column.narrow` | Breite einer Spalte mit Ganzzahlen oder mit Ja und Nein, wenn nichts gespeichert ist | 56 px |
+| `size.table.column.number` | Breite einer Spalte mit Zahlen, Größen mit Einheit oder Dateigrößen, wenn nichts gespeichert ist | 100 px |
+| `size.table.column.choice` | Breite einer Spalte mit Auswahl, Bearbeitungsstand, anderem Zustand oder Phase, wenn nichts gespeichert ist | 120 px |
+| `size.table.column.multi` | Breite einer Spalte mit Mehrfachauswahl, wenn nichts gespeichert ist | 176 px |
+| `size.table.column.date` | Breite einer Spalte mit Datum, wenn nichts gespeichert ist | 96 px |
+| `size.table.column.datetime` | Breite einer Spalte mit Zeitpunkt, wenn nichts gespeichert ist | 136 px |
+| `size.table.column.reference` | Breite einer Spalte mit Verweisen auf Objekte, wenn nichts gespeichert ist | 176 px |
 | `size.table.group-indent` | Einzug der Zeilen unter einer Gruppe | 24 px |
 | `size.topbar.height` | Höhe der oberen Leiste | 40 px |
 | `size.topbar.inset-mac` | Freier Platz links in der oberen Leiste für die Fensterknöpfe von macOS | 76 px |
@@ -2019,7 +2030,7 @@ Jeder Name mit Bedeutung und Wert. Quelle sind die Dateien in `docs/design/token
 | `color.change.removed.fg` | Zeichen und Text für „entfernt“ | `#c4221b` | `#ff7068` |
 | `color.change.removed.bg` | Fläche für „entfernt“ | `#fce5e3` | `#40201d` |
 
-**Werte, die in Hell und Dunkel gleich sind** (145 Namen)
+**Werte, die in Hell und Dunkel gleich sind** (156 Namen)
 
 | Name | Bedeutung | Wert |
 | --- | --- | --- |
@@ -2056,6 +2067,17 @@ Jeder Name mit Bedeutung und Wert. Quelle sind die Dateien in `docs/design/token
 | `size.table.header-height` | Höhe des Tabellenkopfs | 28 px |
 | `size.table.column-width` | Breite einer Spalte, wenn nichts gespeichert ist | 160 px |
 | `size.table.column-min-width` | Kleinste Breite einer Spalte | 56 px |
+| `size.table.column.key` | Breite der Spalte für die Kennung, wenn nichts gespeichert ist | 84 px |
+| `size.table.column.title` | Breite der Spalte für den Titel, wenn nichts gespeichert ist | 240 px |
+| `size.table.column.text` | Breite einer Spalte mit Text in einer Zeile, wenn nichts gespeichert ist | 128 px |
+| `size.table.column.long-text` | Breite einer Spalte mit Markdown-Text, wenn nichts gespeichert ist | 240 px |
+| `size.table.column.narrow` | Breite einer Spalte mit Ganzzahlen oder mit Ja und Nein, wenn nichts gespeichert ist | 56 px |
+| `size.table.column.number` | Breite einer Spalte mit Zahlen, Größen mit Einheit oder Dateigrößen, wenn nichts gespeichert ist | 100 px |
+| `size.table.column.choice` | Breite einer Spalte mit Auswahl, Bearbeitungsstand, anderem Zustand oder Phase, wenn nichts gespeichert ist | 120 px |
+| `size.table.column.multi` | Breite einer Spalte mit Mehrfachauswahl, wenn nichts gespeichert ist | 176 px |
+| `size.table.column.date` | Breite einer Spalte mit Datum, wenn nichts gespeichert ist | 96 px |
+| `size.table.column.datetime` | Breite einer Spalte mit Zeitpunkt, wenn nichts gespeichert ist | 136 px |
+| `size.table.column.reference` | Breite einer Spalte mit Verweisen auf Objekte, wenn nichts gespeichert ist | 176 px |
 | `size.table.group-indent` | Einzug der Zeilen unter einer Gruppe | 24 px |
 | `size.topbar.height` | Höhe der oberen Leiste | 40 px |
 | `size.topbar.inset-mac` | Freier Platz links in der oberen Leiste für die Fensterknöpfe von macOS | 76 px |

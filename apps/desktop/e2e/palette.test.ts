@@ -368,6 +368,57 @@ describe('the search', () => {
     await bench.showcase.picture('palette-found-long');
   });
 
+  it('shows the part of a long title in which something was found (Nr. 91, P5)', async () => {
+    await open();
+    const words =
+      'Bracket for the long flat cable between the board and the front of the housing, ';
+    const title = `${words}revision with qwertzuiop and a clip`.padEnd(120, '!');
+    expect([title.length, title.indexOf('qwertzuiop')]).toEqual([120, 94]);
+    await bench.execute('object.update', { id: await bench.idOf('EL-005'), patch: { title } });
+    // Character 100 as well, which lies inside of a word.
+    const found = [
+      { text: 'qwertzuiop', shown: '…with qwertzuiop and a clip' },
+      { text: title.slice(100, 104), shown: '…with qwertzuiop and a clip' },
+    ];
+    await openPalette();
+    const shownTitle = marked().locator('.palette__title');
+    for (const { text, shown } of found) {
+      await palette().getByRole('combobox').fill(text);
+      const match = palette().locator('.match');
+      await poll(() => match.allInnerTexts()).toEqual([text]);
+      expect((await shownTitle.innerText()).slice(0, shown.length)).toBe(shown);
+      const [part, row] = [await bench.rect(match), await bench.rect(shownTitle)];
+      expect(part.x).toBeGreaterThanOrEqual(row.x);
+      expect(part.x + part.width).toBeLessThanOrEqual(row.x + row.width);
+      expect(await match.evaluate((one) => getComputedStyle(one).fontWeight)).toBe('600');
+      expect(await marked().locator('.key').innerText()).toBe('EL-005');
+      await bench.showcase.picture(`palette-found-late-${text}`);
+    }
+    // Where it can be seen anyway, the title begins as it is called.
+    await palette().getByRole('combobox').fill('flat cable between');
+    await poll(() => palette().locator('.match').first().innerText()).toBe('flat cable between');
+    expect((await shownTitle.innerText()).startsWith('Bracket for')).toBe(true);
+    // Half of it would be hidden by the "…" at the end of the row.
+    const beginning = await shownTitle.evaluate((element) => {
+      const { right } = element.getBoundingClientRect();
+      const range = document.createRange();
+      const [node] = [...element.childNodes].filter(({ nodeType }) => nodeType === 3).slice(-1);
+      const texts = node?.textContent ?? '';
+      let end = 0;
+      while (node && end < texts.length) {
+        range.setStart(node, end);
+        range.setEnd(node, end + 1);
+        if (range.getBoundingClientRect().right > right) break;
+        end++;
+      }
+      return element.textContent.length - texts.length + end;
+    });
+    const last = title.slice(beginning - 6, beginning);
+    await palette().getByRole('combobox').fill(last);
+    await poll(() => palette().locator('.match').first().innerText()).toBe(last.trim());
+    expect((await shownTitle.innerText()).startsWith('…')).toBe(true);
+  });
+
   it('closes with a click elsewhere, which then has the focus', async () => {
     await open();
     await openPalette();

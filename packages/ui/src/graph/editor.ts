@@ -14,9 +14,10 @@ import {
   type ModelObject,
 } from '@platform/core/model';
 import { createStore, type StoreApi } from 'zustand/vanilla';
-import type { Outcome, Session } from '../state/session.ts';
+import { leave, type Outcome, type Session } from '../state/session.ts';
 import { graphForElk, placesFromElk } from './arrange.ts';
 import type { Arranger } from './arranger.ts';
+import type { EarlyKeys } from './early-keys.ts';
 import { createLabels, type Labels } from './labels.ts';
 import {
   around,
@@ -71,6 +72,7 @@ import {
   DRAFT,
   type Interfaces,
   readStructure,
+  shownIn,
   type Layer,
   type MergedLine,
   type SceneBox,
@@ -155,13 +157,15 @@ export interface Edges {
 /** What only the drawing knows: the part of it that is on the screen. */
 export interface Stage {
   /** Brings it into view; "center" also if it can be seen already. */
-  readonly show: (rect: Rect, how: 'center' | 'nearest') => void;
+  readonly show: (rect: Rect, how: 'center' | 'nearest') => Promise<void>;
   readonly fit: () => void;
   /**
    * Without an id, the canvas itself. It happens a frame later, and only if it
    * is still wanted then.
    */
   readonly focus: (id?: string, isWanted?: () => boolean) => void;
+  /** From now on, what is typed belongs to a field that is not there yet. */
+  readonly holdKeys: () => EarlyKeys;
 }
 
 export interface GraphEditor {
@@ -173,6 +177,11 @@ export interface GraphEditor {
 
   readonly select: (ids: readonly Id[]) => void;
   readonly toggleSelected: (id: Id) => void;
+  /**
+   * The same with the keys: what is selected but not shown here is given up.
+   * Nobody at the keys of the graph would know that he still has it.
+   */
+  readonly toggleAmongShown: (id: Id) => void;
   readonly selectAll: () => void;
 
   /** Boxes follow the pointer. Corners and pointer are places on the canvas. */
@@ -196,6 +205,12 @@ export interface GraphEditor {
   readonly startNaming: (id: string) => void;
   readonly submitName: (text: string) => Promise<void>;
   readonly cancelNaming: () => void;
+  /** From now on, what is typed belongs to a name whose field is not there yet. */
+  readonly holdKeys: () => void;
+  /** What was typed before the field for the name was there. */
+  readonly earlyKeys: () => string;
+  /** The field has the focus now. */
+  readonly endEarlyKeys: () => void;
 
   /** What a link pulled from this box to this place would lead to; it is marked. */
   readonly aim: (from: string, pointer: Point, line?: string) => string | undefined;
@@ -227,6 +242,8 @@ export interface GraphEditor {
 
   /** Brings what is selected into view, or what hides it. Changes nothing. */
   readonly showSelection: () => void;
+  /** The same for this one; done once the canvas is there. */
+  readonly bringIntoView: (id: Id) => Promise<void>;
   /** Opens whatever hides these objects, selects them and brings them into view. */
   readonly reveal: (ids: readonly Id[]) => Promise<void>;
   /** The same without the middle and the focus, for "Show" at a finding. */
@@ -252,6 +269,13 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
   let stage: Stage | undefined;
   let wantedView = options.view;
   let ownSelection: readonly Id[] | undefined;
+  // What is typed for the name of an interface that is still made. Each one has
+  // its own; only for the last one anything is kept.
+  let holding: EarlyKeys | undefined;
+  /** Begun when "New interface" was picked, until the step begins. */
+  let picked: EarlyKeys | undefined;
+  /** What was typed for the interface that is named now. */
+  let early: { readonly id: Id; readonly keys: EarlyKeys | undefined } | undefined;
 
   // What lives only during a gesture
   let held:
@@ -425,9 +449,13 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     return middle && { ...minus(middle, { x: boxSize.w / 2, y: boxSize.h / 2 }), ...boxSize };
   };
 
+  const showRect = (rect: Rect, how: 'center' | 'nearest') => {
+    if (stage) leave(stage.show(rect, how));
+  };
+
   const show = (ids: readonly string[], how: 'center' | 'nearest') => {
     const rect = around(ids.flatMap((id) => rectOf(id) ?? []));
-    if (rect) stage?.show(rect, how);
+    if (rect) showRect(rect, how);
   };
 
   /** Expands and turns on what is in the way. Only where the user asks for it. */
@@ -574,7 +602,7 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     draft = { parent, ...(at && { at }) };
     update({ naming: { id: DRAFT }, choice: undefined });
     const rect = store.getState().placement.onCanvas.get(DRAFT);
-    if (rect) stage?.show(rect, 'nearest');
+    if (rect) showRect(rect, 'nearest');
   };
 
   const endNaming = () => {
@@ -638,14 +666,35 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     return found.length > 0 ? { to, options: found, mark: hit?.id === to ? to : line } : undefined;
   };
 
+  const hold = () => {
+    holding?.end();
+    holding = picked = stage?.holdKeys();
+  };
+  const takePicked = (): EarlyKeys | undefined => {
+    if (picked?.typed() === undefined) hold();
+    const keys = picked;
+    picked = undefined;
+    return keys;
+  };
+  const keysOfName = (): EarlyKeys | undefined =>
+    early !== undefined && early.id === store.getState().naming?.id ? early.keys : undefined;
+
   const pickOption: GraphEditor['pickOption'] = async (option) => {
     update({ choice: undefined, target: undefined });
-    const outcome = await send(linkStep(scene(), option));
-    const id = outcome.ok ? createdId(outcome) : undefined;
-    if (id === undefined) return;
-    select([id]);
-    // It is called "New interface" until the user says something better.
-    if (option.kind === 'interface') update({ naming: { id } });
+    const isNamed = option.kind === 'interface';
+    const keys = isNamed ? takePicked() : undefined;
+    try {
+      const outcome = await send(linkStep(scene(), option));
+      const id = outcome.ok ? createdId(outcome) : undefined;
+      if (id === undefined) return;
+      select([id]);
+      // It is called "New interface" until the user says something better.
+      if (!isNamed) return;
+      early = { id, keys };
+      update({ naming: { id } });
+    } finally {
+      keys?.endSoon();
+    }
   };
 
   /** Outside of the outermost box of a part, nothing could be seen. */
@@ -695,6 +744,12 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     toggleSelected: (id) => {
       const { selection } = store.getState();
       select(selection.has(id) ? [...selection].filter((one) => one !== id) : [...selection, id]);
+    },
+    toggleAmongShown: (id) => {
+      const { selection, structure } = store.getState();
+      const shown = shownIn(structure);
+      const kept = [...selection].filter((one) => one !== id && shown.has(one));
+      select(selection.has(id) ? kept : [...kept, id]);
     },
     selectAll: () => {
       const { structure } = store.getState();
@@ -784,6 +839,11 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     },
     submitName,
     cancelNaming: endNaming,
+    holdKeys: hold,
+    earlyKeys: () => keysOfName()?.typed() ?? '',
+    endEarlyKeys: () => {
+      keysOfName()?.end();
+    },
 
     aim: (from, pointer, line) => {
       const mark = isLocked() ? undefined : aimAt(from, pointer, line)?.mark;
@@ -929,6 +989,10 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     showSelection: () => {
       show([...store.getState().selection], 'nearest');
     },
+    bringIntoView: async (id) => {
+      const rect = rectOf(id);
+      if (rect) await stage?.show(rect, 'nearest');
+    },
     reveal: async (ids) => {
       select(ids);
       await uncover(ids, 'center');
@@ -941,7 +1005,7 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     const { placement, routes } = store.getState();
     const middle = routes.get(id)?.middle;
     const rect = placement.onCanvas.get(id) ?? (middle && { ...middle, w: 0, h: 0 });
-    if (rect) stage?.show(rect, 'nearest');
+    if (rect) showRect(rect, 'nearest');
   }
 }
 

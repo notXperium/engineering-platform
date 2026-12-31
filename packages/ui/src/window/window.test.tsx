@@ -29,6 +29,7 @@ import type { Appearance, Shell } from '../state/shell.ts';
 import { completeBrowser } from '../test-browser.ts';
 import { AppWindow } from './app-window.tsx';
 import { objectArea } from './reach.ts';
+import type { Zone } from './zones.ts';
 
 const moduleUis: readonly ModuleUi[] = [
   {
@@ -681,6 +682,41 @@ describe('panels', () => {
 describe('the menu bar of a Mac, which gets some keys before the page', () => {
   const report = ({ reportMenu }: ReturnType<typeof createShell>['shell']) =>
     reportMenu.mock.lastCall?.[0];
+
+  it('has what the panel with the focus means: there all that is selected (AP2, K2)', async () => {
+    const { app, shell, pick } = await start();
+    const [all, shown] = [vi.fn(), vi.fn()];
+    act(() => {
+      app.actions.register('object.link-to', { run: all });
+      // As the graph does it, if it shows nothing of what is selected.
+      app.actions.register('object.link-to', { run: shown, enabled: false, isPartial: true });
+      session(app).frame.setState({ review: true });
+    });
+    const focus = (zone: Zone) => {
+      act(() => {
+        app.zones.focus(zone);
+      });
+      expect(zoneOfFocus()).toBe(zone);
+    };
+    for (const [zone, enabled] of [
+      ['workspace', false],
+      ['inspector', true],
+      ['workspace', false],
+      ['review', true],
+    ] as const) {
+      focus(zone);
+      await waitFor(() => {
+        expect(report(shell)?.['object.link-to'], zone).toEqual({ enabled });
+      });
+      all.mockClear();
+      // It carries out what it shows.
+      act(() => {
+        pick('object.link-to');
+      });
+      expect(all, zone).toHaveBeenCalledTimes(enabled ? 1 : 0);
+    }
+    expect(shown).not.toHaveBeenCalled();
+  });
 
   it('leaves the keys of a text field alone while the user types in one', async () => {
     const { app, shell, pick } = await start();

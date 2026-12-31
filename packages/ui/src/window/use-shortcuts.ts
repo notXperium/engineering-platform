@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { worksInFields } from '../actions/shortcuts.ts';
 import { isDialogOpen } from '../components/dialog.tsx';
 import { useApp } from '../state/context.ts';
-import { isKeyOf } from './reach.ts';
+import { actionsAt, isKeyOf } from './reach.ts';
 import { isTextField, textStep } from './text-field-undo.ts';
 
 /** Carries out the shortcuts of all registered actions (docs/design.md, 14). */
@@ -34,7 +34,7 @@ export function useShortcuts(openMenu: () => void): void {
         textStep(found.id === 'edit.undo' ? 'undo' : 'redo');
         return;
       }
-      const isDone = app.actions.run(found.id);
+      const isDone = actionsAt(app.actions, event.target).run(found.id);
       // Even switched off, a shortcut does nothing else, such as print or reload.
       if (isDone || worksInFields(found.shortcut)) event.preventDefault();
     };

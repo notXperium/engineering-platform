@@ -167,31 +167,38 @@ function readNumber(text: string): number | undefined {
 }
 
 /**
- * "5,000": exactly as thousands are shown. Read as a fraction, it would silently
- * become 5. Thousands never begin with a zero, so "0,500" is a fraction.
+ * "5,000" as thousands are shown, "5.000" as they are written in German. Read as
+ * a fraction, both would silently become 5. Thousands never begin with a zero,
+ * so "0,500" is a fraction.
  */
 function thousandsIn(text: string, canBeFraction: boolean): string | undefined {
-  const [, sign = '', digits] = /^([+−-]?)([1-9]\d{0,2}(?:,\d{3})+)$/.exec(text) ?? [];
-  if (digits === undefined) return undefined;
-  return valueTexts.thousands(sign.replace('-', '−'), digits.split(','), canBeFraction);
+  const [, sign = '', digits, mark] =
+    /^([+−-]?)([1-9]\d{0,2}(?:([,.])\d{3})(?:\3\d{3})*)$/.exec(text) ?? [];
+  if (digits === undefined || (mark !== ',' && mark !== '.')) return undefined;
+  return valueTexts.thousands(sign.replace('-', '−'), digits.split(mark), mark, canBeFraction);
 }
 
-/** What the user has typed, as the value to store. Never guesses: what does not fit is refused. */
-export function readText(field: Field, typed: string, unit?: string): Reading {
+/**
+ * What the user has typed, as the value to store. Never guesses: what does not
+ * fit is refused. `isStored`: nobody has typed it, it is `editText` of the value.
+ */
+export function readText(field: Field, typed: string, unit?: string, isStored = false): Reading {
   const text = field.kind === 'text' ? typed : typed.trim();
   if (text.trim() === '') return read(null);
   switch (field.kind) {
     case 'integer':
     case 'number': {
       const isWhole = field.kind === 'integer';
-      const thousands = thousandsIn(text, !isWhole);
+      const thousands = isStored ? undefined : thousandsIn(text, !isWhole);
       if (thousands !== undefined) return refused(thousands);
       const number = isWhole && /[.,]/.test(text) ? undefined : readNumber(text);
       if (number !== undefined && (!isWhole || Number.isSafeInteger(number))) return read(number);
       return refused(refText({ key: 'error.constraint.wrong-type', params: limitsOf(field) }));
     }
-    case 'quantity':
-      return readQuantity(field, text, unit);
+    case 'quantity': {
+      const thousands = isStored ? undefined : thousandsIn(partsOf(text).digits, true);
+      return thousands === undefined ? readQuantity(field, text, unit) : refused(thousands);
+    }
     case 'date':
     case 'datetime':
       return readMoment(text, field.kind === 'datetime');
@@ -210,14 +217,17 @@ export function readText(field: Field, typed: string, unit?: string): Reading {
   }
 }
 
+/** The number of a quantity, and what stands behind it. */
+function partsOf(text: string): { readonly digits: string; readonly letters: string } {
+  const [, digits = '', letters = ''] = /^([^\p{L}%°]*)(.*)$/u.exec(text) ?? [];
+  return { digits: digits.trim(), letters: letters.trim() };
+}
+
 /** A unit behind the number counts: "1.5 kg" in a field that stood at "g". */
 function readQuantity(field: Field, text: string, chosen: string | undefined): Reading {
-  const [, digits = '', letters = ''] = /^([^\p{L}%°]*)(.*)$/u.exec(text) ?? [];
-  const thousands = thousandsIn(digits.trim(), true);
-  if (thousands !== undefined) return refused(thousands);
-  const number = readNumber(digits.trim());
+  const { digits, letters: typedUnit } = partsOf(text);
+  const number = readNumber(digits);
   if (number === undefined) return refused(valueTexts.notANumber);
-  const typedUnit = letters.trim();
   const unit = typedUnit === '' ? (chosen ?? field.units[0] ?? '') : unitOf(field, typedUnit);
   if (unit === undefined) {
     return refused(

@@ -56,12 +56,17 @@ body {
   outline-offset: calc(-1 * var(--border-width-thick));
 }
 
-@keyframes appear {
+/* No name of a motion may contain the name of another one. The library behind
+   menus and dialogs looks for the one in the other to see whether the motion has
+   changed; if not, what is closed while it still appears is gone at once.
+   What is closed keeps "fade-in", but paused: so "fade-out", which names no
+   beginning, goes on from what can be seen at that moment and never flashes. */
+@keyframes fade-in {
   from {
     opacity: 0;
   }
 }
-@keyframes disappear {
+@keyframes fade-out {
   to {
     opacity: 0;
   }

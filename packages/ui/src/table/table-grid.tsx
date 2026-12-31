@@ -116,7 +116,8 @@ export function TableGrid(props: TableGridProps) {
       config.columns.flatMap(({ field: path, ...column }): ShownColumn[] => {
         const field = fields.find((one) => one.path === path);
         if (!field) return [];
-        const width = draft?.field === path ? draft.width : widthOf({ field: path, ...column });
+        const width =
+          draft?.field === path ? draft.width : widthOf({ field: path, ...column }, field);
         return [{ field, width }];
       }),
     [config.columns, fields, draft],
@@ -219,16 +220,28 @@ export function TableGrid(props: TableGridProps) {
     const top = HEAD + at * ROW - current.scrollTop;
     return top + (1 + lineCount) * ROW > current.clientHeight && top - lineCount * ROW > HEAD;
   };
+  /** Whether the cell lies in the right half of what can be seen. */
+  const isAtEnd = (inColumn: number): boolean => {
+    const { current } = viewport;
+    const target = columns[inColumn];
+    if (!current || !target) return false;
+    const left = columns.slice(0, inColumn).reduce((sum, { width }) => sum + width, 0);
+    return left + target.width / 2 - current.scrollLeft > current.clientWidth / 2;
+  };
   const edit = (key: Id, path: string, start?: string) => {
     const target = fields.find((one) => one.path === path);
     const at = places.get(key);
     if (!target || target.readOnly || at === undefined) return;
-    reveal(
-      at,
-      columns.findIndex((one) => one.field.path === path),
-    );
+    const inColumn = columns.findIndex((one) => one.field.path === path);
+    reveal(at, inColumn);
     setCreating(undefined);
-    setEditing({ row: key, field: path, start, isAbove: isAbove(at, TALL) });
+    setEditing({
+      row: key,
+      field: path,
+      start,
+      isAbove: isAbove(at, TALL),
+      isAtEnd: isAtEnd(inColumn),
+    });
   };
 
   /** The table can go away while the service still thinks about a value. */

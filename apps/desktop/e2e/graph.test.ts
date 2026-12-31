@@ -4,6 +4,7 @@
 import { tokens } from '@platform/ui/tokens';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { defaultNameTexts } from '@platform/texts';
+import { poll } from './poll.ts';
 import { GraphBench, likeThePattern, sampleWithView } from './graph-bench.ts';
 import { openShowcase } from './showcase/open-showcase.ts';
 
@@ -236,6 +237,51 @@ describe('a gesture with the pointer', () => {
     });
     expect(await bench.line('Button signal').count()).toBe(1);
     await bench.step('undo');
+    await bench.step('undo');
+  });
+
+  it('loses no letter that is typed before the name of a new interface is there', async () => {
+    const field = bench.page.locator('.g-name__input');
+    for (let round = 1; round <= 10; round++) {
+      await bench.pull(await handle('EL-012', 'left'), await bench.middle(bench.box('EL-010')));
+      await bench.page.getByRole('menuitem', { name: 'New interface' }).click();
+      // As a script does it: at once. The interface is only made while this is typed.
+      await bench.page.keyboard.type('I2S audix');
+      await bench.page.keyboard.press('Backspace');
+      await bench.page.keyboard.type('o 2');
+      await field.waitFor();
+      await poll(() => field.inputValue(), { message: `round ${String(round)}` }).toBe(
+        'I2S audio 2',
+      );
+      await bench.press('Enter');
+      expect(await bench.line('I2S audio 2').count()).toBe(1);
+      await bench.step('undo');
+      await bench.step('undo');
+    }
+    // Afterwards every key means the graph again.
+    await bench.box('EL-012').focus();
+    await bench.press('Space');
+    expect(await bench.selection()).toEqual([await bench.idOf('EL-012')]);
+  });
+
+  it('gives the keys back to the graph if no answer comes for a new interface', async () => {
+    const release = bench.showcase.service.hold('session.execute');
+    await bench.pull(await handle('EL-012', 'left'), await bench.middle(bench.box('EL-010')));
+    await bench.page.getByRole('menuitem', { name: 'New interface' }).click();
+    await bench.page.keyboard.type('lost');
+    await bench.selectIds();
+    await bench.box('EL-012').focus();
+    // Once the time is over, the space bar selects the box as always.
+    await poll(async () => {
+      await bench.page.keyboard.press('Space');
+      return bench.selection();
+    }).toEqual([await bench.idOf('EL-012')]);
+    release();
+    // The answer comes after all: its name is the one it was given.
+    const field = bench.page.locator('.g-name__input');
+    await field.waitFor();
+    expect(await field.inputValue()).toBe('New interface');
+    await bench.press('Escape');
     await bench.step('undo');
   });
 

@@ -3,11 +3,12 @@
 
 import { menuTexts, systemItemTexts } from '@platform/texts';
 import { appMenus, type MenuEntry, type SystemRole } from '../actions/app-menu.ts';
+import type { ActionAccess } from '../actions/registry.ts';
 import { shortcutText } from '../actions/shortcuts.ts';
 import type { MenuAction, MenuItem } from '../components/menu.tsx';
 import type { App } from '../state/app.ts';
 import type { ShellTask } from '../state/shell.ts';
-import { isWithinReach } from './reach.ts';
+import { actionsAt, isWithinReach } from './reach.ts';
 
 const systemShortcuts: Readonly<Partial<Record<SystemRole, string>>> = {
   cut: 'Mod+X',
@@ -45,13 +46,13 @@ function itemOf(app: App, entry: MenuEntry, focus: Element | null): MenuItem {
       },
     };
   }
-  const item = actionItem(app, entry.id);
+  const item = actionItem(app, entry.id, actionsAt(app.actions, focus));
   return isWithinReach(app.actions, entry.id, focus) ? item : { ...item, disabled: true };
 }
 
 /** An entry for an action, as it stands right now, for a menu that belongs to its objects. */
-export function actionItem(app: App, id: string): MenuAction {
-  const { label, shortcuts, enabled, checked } = app.actions.state(id);
+export function actionItem(app: App, id: string, access: ActionAccess = app.actions): MenuAction {
+  const { label, shortcuts, enabled, checked } = access.state(id);
   const [shortcut] = shortcuts;
   return {
     kind: 'action',
@@ -60,7 +61,7 @@ export function actionItem(app: App, id: string): MenuAction {
     ...(checked !== undefined && { checked }),
     ...(shortcut !== undefined && { shortcut: shortcutText(shortcut, app.system) }),
     run: () => {
-      app.actions.run(id);
+      access.run(id);
     },
   };
 }

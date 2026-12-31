@@ -9,7 +9,7 @@ import { Dialog, FactList } from '../components/dialog.tsx';
 import { RadioGroup } from '../components/toggles.tsx';
 import type { App } from '../state/app.ts';
 import { findGraphPage, type StructureOwner } from '../graph/graph-pages.ts';
-import { useApp, useSelection, useSession } from '../state/context.ts';
+import { useAction, useApp, useSelection, useSession } from '../state/context.ts';
 import { leave, type Session } from '../state/session.ts';
 import {
   commandsOf,
@@ -35,26 +35,45 @@ interface Question {
 }
 
 export function DeleteSelection() {
+  const { dialog, ...deletion } = useDeletion(useSelection());
+  useStandingAction('object.delete', deletion);
+  return dialog;
+}
+
+/**
+ * For a view that shows only some of the selected objects, as the graph: as long
+ * as there are others, "Delete" there means those that it shows.
+ */
+export function DeleteShown({
+  ids,
+  isPartial,
+}: {
+  readonly ids: readonly Id[];
+  readonly isPartial: boolean;
+}) {
+  const { dialog, ...deletion } = useDeletion(ids);
+  useAction('object.delete', isPartial ? { ...deletion, isPartial } : undefined);
+  return dialog;
+}
+
+/** Deletes these objects and links, and asks first where the user has to know something. */
+function useDeletion(ids: readonly Id[]) {
   const app = useApp();
   const session = useSession();
-  const selection = useSelection();
   const [question, setQuestion] = useState<Question>();
   // The module that owns the structure says how an element is deleted.
   const owner = findGraphPage(app);
 
-  useStandingAction('object.delete', {
-    enabled: owner !== undefined && selection.length > 0 && question === undefined,
-    run: () => {
-      if (!owner) return;
-      leave(
-        ask(app, session, owner, selection).then((asked) => {
-          if (asked) setQuestion(asked);
-        }),
-      );
-    },
-  });
-  if (!question) return null;
-  return (
+  const enabled = owner !== undefined && ids.length > 0 && question === undefined;
+  const run = () => {
+    if (!owner) return;
+    leave(
+      ask(app, session, owner, ids).then((asked) => {
+        if (asked) setQuestion(asked);
+      }),
+    );
+  };
+  const dialog = question && (
     <DeleteDialog
       question={question}
       onClose={() => {
@@ -66,6 +85,7 @@ export function DeleteSelection() {
       }}
     />
   );
+  return { enabled, run, dialog };
 }
 
 /** Deletes at once what takes nothing along. Otherwise gives what the user has to be asked. */

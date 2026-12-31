@@ -6,6 +6,7 @@ import { objectMenuTexts } from '@platform/texts';
 import { useRef, type MouseEvent, type ReactNode } from 'react';
 import { useStore } from 'zustand';
 import { canShowInGraph, openObjects } from '../actions/object-actions.tsx';
+import type { ActionAccess } from '../actions/registry.ts';
 import { shortcutText } from '../actions/shortcuts.ts';
 import { ContextMenu, type MenuItem } from '../components/menu.tsx';
 import type { IconName } from '../icons/icon-table.ts';
@@ -46,7 +47,7 @@ export function ObjectMenu({ isObject, kind = 'page', carryOut, children }: Obje
     ),
     // What deletes is always the last one, after a line.
     { kind: 'separator' },
-    { ...actionItem(app, 'object.delete'), icon: 'trash', danger: true },
+    { ...actionItem(app, 'object.delete', accessOf(app, kind)), icon: 'trash', danger: true },
   ];
   const place = useMenuPlace();
   const carried = (item: MenuItem): MenuItem =>
@@ -77,13 +78,20 @@ export function ObjectMenu({ isObject, kind = 'page', carryOut, children }: Obje
   );
 }
 
+/** A panel is about all that is selected, also about what the view beside it does not show. */
+const accessOf = ({ actions }: App, kind: ObjectMenuProps['kind']): ActionAccess =>
+  kind === 'panel' ? actions.beside : actions;
+
 function objectItems(
   app: App,
   session: Session,
   ids: readonly Id[],
   kind: ObjectMenuProps['kind'],
 ): readonly MenuItem[] {
-  const item = (id: string, icon: IconName): MenuItem => ({ ...actionItem(app, id), icon });
+  const item = (id: string, icon: IconName): MenuItem => ({
+    ...actionItem(app, id, accessOf(app, kind)),
+    icon,
+  });
   const inGraph = actionItem(app, 'object.show-in-graph');
   // The action takes what the graph can show of a selection; the menu means all of it.
   const canAllBeShown = ids.every((id) => canShowInGraph(app, session, id));

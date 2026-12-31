@@ -78,16 +78,29 @@ export const valueTexts = {
   no: 'No',
   unit: 'Unit',
   /**
-   * "5,000" looks like the way thousands are shown, but a comma counts as a
-   * decimal point. `parts` are the digits between the commas.
+   * "5,000" looks like the way thousands are shown, "5.000" like the way they
+   * are written in German, but both signs count as the decimal point. `parts`
+   * are the digits between them.
    */
-  thousands: (sign: string, parts: readonly string[], canBeFraction: boolean) => {
-    const [whole = '', fraction = ''] = parts;
-    const other = `${whole}.${fraction.replace(/0+$/, '') || '0'}`;
-    const isOneComma = canBeFraction && parts.length === 2;
-    return `Enter ${sign}${parts.join('')}${
-      isOneComma ? ` or ${sign}${other}` : ''
-    }. A comma counts as a decimal point.`;
+  thousands: (
+    sign: string,
+    parts: readonly string[],
+    mark: ',' | '.',
+    canBeFraction: boolean,
+  ): string => {
+    const [whole = '', digits = ''] = parts;
+    const isOneMark = parts.length === 2;
+    const fraction = digits.replace(/0+$/, '');
+    // With three digits it would look like thousands again; one zero more says the same.
+    const other = `${whole}.${fraction.length === digits.length ? `${fraction}0` : fraction || '0'}`;
+    const instead = isOneMark && canBeFraction ? ` or ${sign}${other}` : '';
+    const reason =
+      mark === ','
+        ? ' A comma counts as a decimal point.'
+        : isOneMark
+          ? ` “${sign}${parts.join(mark)}” can be read both ways.`
+          : '';
+    return `Enter ${sign}${parts.join('')}${instead}.${reason}`;
   },
   /** An input was lost with its field, because its value was refused. `name`: of the object. */
   notChanged: (field: string, reason: string, name = '') =>

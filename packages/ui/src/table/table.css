@@ -66,6 +66,18 @@
 .table__cell--number {
   justify-content: flex-end;
 }
+/* In a column that is too narrow, what stands beside the number goes first: it
+   falls into a second line, which the cell does not show. Then the end of the
+   number is left out, never its beginning: "150 g" must not become "50 g". */
+.table__row > .table__cell--number:not(.table__cell--editing) {
+  flex-wrap: wrap;
+}
+.table__row > .table__cell--number:not(.table__cell--editing) > span:not(.tag) {
+  max-width: 100%;
+  overflow: hidden;
+  line-height: var(--size-table-row-height);
+  text-overflow: ellipsis;
+}
 
 /* The heads: sorting, width, order (10.3) */
 .table__head > .table__cell {
@@ -110,6 +122,17 @@
   margin-left: calc(-0.5 * var(--border-width-thick));
   background: var(--color-accent-default);
 }
+/* Nothing stands out over the end of the table: it would make room to scroll
+   there. If the table ends at the inspector, the edge of that panel lies over
+   half of the grip; so much more there is of it on the inside. */
+.table__cell:last-child > .table__resize {
+  right: 0;
+  width: calc(1.5 * var(--size-handle-width));
+}
+.table__cell:last-child > .table__resize::after {
+  right: 0;
+  left: auto;
+}
 
 /* Rows and cells (10.2) */
 .table__row:hover {
@@ -149,6 +172,11 @@
 /* The unit reaches the edge of the cell. */
 .table__cell--editing > .field-edit:has(> .field-unit) {
   padding-right: 0;
+}
+/* Here the unit leaves the rest to the number, which has little room anyway. */
+.table__cell--editing .field-unit {
+  min-width: 0;
+  max-width: var(--size-field-unit-width);
 }
 /* A choice fills the cell; the edge is the one of the cell. */
 .table__cell--editing .field-edit:has(.field) {
@@ -216,6 +244,10 @@
   color: var(--color-tone-negative-fg);
   font: var(--text-small);
   white-space: nowrap;
+}
+.table__cell--at-end > .table__cell-message {
+  right: 0;
+  left: auto;
 }
 .table__cell--above > .table__cell-message {
   top: auto;

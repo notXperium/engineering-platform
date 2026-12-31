@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'rea
 import { createStore } from 'zustand/vanilla';
 import { Button, IconButton } from './button.tsx';
 import { classes } from './classes.ts';
+import { isLeftEscape, LetsEscapeThrough } from './fading.tsx';
 import { OverlayRootProvider } from './overlay-root.ts';
 
 /**
@@ -114,11 +115,16 @@ export function Dialog(props: DialogProps) {
             event.preventDefault();
           }}
           onKeyDown={(event) => {
+            if (open && isLeftEscape(event)) {
+              event.preventDefault();
+              onClose();
+            }
             if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey)) return;
             event.preventDefault();
             if (canRun) action.run();
           }}
         >
+          {!open && <LetsEscapeThrough />}
           <div className="dialog__head">
             <Radix.Title className="dialog__title">{title}</Radix.Title>
             <IconButton icon="close" label={closeLabel} onClick={onClose} />

@@ -64,6 +64,13 @@ describe('the part of a longer text', () => {
     expect(long).toBe(`…${'x'.repeat(24)}here`);
   });
 
+  it('stands closer to the beginning where there is less room', () => {
+    const title = 'Bracket for the flat cable between the board and the front';
+    const { text, start } = excerptOf(title, title.indexOf('front'), 5, 12);
+    expect([text, start]).toEqual(['…and the front', 9]);
+    expect(excerptOf(title, 8, 3, 12)).toEqual({ text: title, start: 8, length: 3 });
+  });
+
   it('never begins inside of a character, and marks what was found', () => {
     const family = '👩‍👩‍👧‍👦';
     for (const before of [

@@ -43,6 +43,25 @@ describe('the list of actions', () => {
     expect(actions.state('edit.undo').label).toBe('Undo: Rename element');
   });
 
+  it('means only what the view shows, except for the panels beside it', () => {
+    const actions = createActionRegistry('mac');
+    actions.setProjectOpen(true);
+    const [all, shown] = [vi.fn(), vi.fn()];
+    actions.register('object.delete', { run: all });
+    const stop = actions.register('object.delete', { run: shown, enabled: false, isPartial: true });
+    expect(actions.state('object.delete').enabled).toBe(false);
+    expect(actions.run('object.delete')).toBe(false);
+    expect(actions.beside.state('object.delete').enabled).toBe(true);
+    expect(actions.beside.run('object.delete')).toBe(true);
+    stop();
+    expect(actions.run('object.delete')).toBe(true);
+    expect([all.mock.calls.length, shown.mock.calls.length]).toEqual([2, 0]);
+    // What takes over all of it counts beside the view as well.
+    actions.register('object.delete', { run: shown });
+    actions.beside.run('object.delete');
+    expect(shown).toHaveBeenCalledOnce();
+  });
+
   it('lets a view take an action over while it is on the screen', () => {
     const actions = createActionRegistry('mac');
     actions.setProjectOpen(true);
