@@ -19,6 +19,14 @@ Auftrag `ap01-auftrag.md`, Bericht `ap01-bericht.md` und Rohdaten `ap01-messwert
 | 12:02 | GitHub bricht den zweiten Mac-Versuch ab, ohne dass er lief: kein Mac frei („The job was not acquired by Runner of type hosted even after multiple attempts“) |
 | 12:20 | dritter Versuch gestartet; diesmal bekommt er einen Rechner. Dem Bau-Agenten gesagt: hochladen frühestens um 13:00 UTC |
 | 12:50 | **Mac wieder rot, am selben Test, an einer anderen Geste:** Zoomen, 95 % der Bilder 65,9 statt höchstens 50,5 ms (60 Bilder); Kasten ziehen 47,9, Subsystem ziehen 50,0. In v0.1a lagen diese Werte bei 33 bis 35 ms. Es liegt also am Paket (das zweite Fenster), nicht am Zufall. Werte beider Läufe dem Bau-Agenten geschickt; er darf ab jetzt hochladen |
+| 13:11 | Runde 1: Der Bau-Agent lädt hoch (`3ac4a1c`, `1167f73`). Lauf 52970779256 auf `1167f73`: Linux und Windows grün; den Mac-Auftrag bricht GitHub nach 15 Minuten ab, ohne dass er lief (kein Mac frei) |
+| 13:47 | `ba088f7`, `38548e7` hochgeladen; Lauf 52975890473 beginnt, der Mac-Auftrag um 13:52 |
+| 14:19 | **Lauf 52975890473 auf `38548e7` grün auf Linux, Windows und Mac.** Mac, 500 Kästen, 95 % der Bilder: Schieben 31,4, Zoomen 34,6, Kasten ziehen 36,2, Subsystem ziehen 20,3 ms (Grenze 50,5). Der Erfolg kam als Ereignis an (K4). Werte an den Bau-Agenten geschickt |
+| 14:21 | Runde 1 fertig gemeldet: `95b720b` (seit `38548e7` nur Bericht und Rohdaten). Zählerstand des Agenten: 630.262 Tokens (enthält Runde 0), 60 Werkzeugaufrufe, 2 h 20 min |
+| 14:25 | Eingangskontrolle auf `95b720b` bestanden: `pnpm check` sauber (58 s), `pnpm test` sauber (154 Dateien, 5.160 Tests, 181 s, Prüfwerkzeug „gueltig“, Schutzvorrichtungen 52 von 52); 16 Dateien, alle im erlaubten Bereich |
+| 14:26 | Prüf-Agent für die Nachprüfung fortgesetzt (`ad40559d614ce74d7`), Stand `95b720b` |
+| 14:27 | Eigene Probe der Leitung an der Sperre (eigene Sperrdatei): SIGTERM an das Skript hinter `--shell` mit einem Befehl im Hintergrund: Ausgang 143, nichts läuft weiter, Protokoll und Sperrdatei sagen es; ein Lauf mit einer erfundenen Marke `PLATFORM_FULL_RUN_INSIDE` wartet wie jeder andere (5 s) |
+| 14:41 | `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` der Leitung auf `95b720b` sauber (30 Dateien, 387 Tests, 885 s), während der Prüf-Agent daneben arbeitete; Faktoren der Vergleichsarbeit 0,85 bis 1,27 |
 
 ## Eingangskontrolle (31.12., 11:06 bis 11:11 UTC, Prüfstand `/home/user/pruefstand` auf `32d96f0`)
 
