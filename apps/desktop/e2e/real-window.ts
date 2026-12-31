@@ -217,8 +217,7 @@ export class RealWindow {
     return within.getByRole('button', { name, exact: true });
   }
   /**
-   * A dialog that is all there, as for everybody who reads it first. Closed
-   * while it still appears it would be gone at once, and would not fade.
+   * A dialog that is all there, as for everybody who reads it first.
    */
   async dialog(name: string): Promise<Locator> {
     const dialog = this.page.getByRole('dialog', { name });
@@ -232,8 +231,8 @@ export class RealWindow {
     return this.page.keyboard.press(keys.replace('Main', this.main));
   }
   /**
-   * Presses Escape until this is there, or is gone. As for a user: what fades
-   * away or a tooltip can take one press for itself, and then it needs another.
+   * Presses Escape until this is there, or is gone. As for a user: a tooltip can
+   * take one press for itself, and then it needs another.
    */
   async escape(sign: Locator, state: 'visible' | 'detached'): Promise<void> {
     const isSo = async () => (await sign.count()) > 0 === (state === 'visible');

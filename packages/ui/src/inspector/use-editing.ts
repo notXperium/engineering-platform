@@ -80,10 +80,7 @@ export function useEditing(options: EditingOptions): Editing {
     goal.current = undefined;
     // The user has gone somewhere else while the service was thinking. The list of
     // this field is gone with its input, so an open one belongs to another field.
-    const { activeElement } = document;
-    const isElsewhere =
-      activeElement !== document.body && row.current?.contains(activeElement) === false;
-    if (isElsewhere) return;
+    if (document.activeElement !== document.body) return;
     if (target === 'rest') rest.current?.focus();
     else if (target === 'total')
       row.current?.querySelector<HTMLElement>('[role="switch"]')?.focus();

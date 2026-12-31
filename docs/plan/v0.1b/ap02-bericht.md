@@ -34,3 +34,4 @@ In Arbeit.
 - 17:27 `a78a378`: Punkte 6 (Esc) und 7 (Bewegungen) fertig, Abnahme-Test ohne Abwarten bestanden. Als Nächstes Punkt 8
 - 17:37 `2974d20`: Punkt 8 (erster Buchstabe) fertig. Als Nächstes Punkt 9 („Link to“)
 - 17:39 `27eaac0`: Punkt 9 („Link to“) fertig. Als Nächstes Punkt 10 (Tooltip)
+- 17:42 `bfdd891`: Punkt 10 (Tooltip) fertig. Als Nächstes Punkt 11 (Aufräumen)

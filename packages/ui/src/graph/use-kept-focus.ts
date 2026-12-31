@@ -65,9 +65,12 @@ export function useKeptFocus(canvas: RefObject<HTMLElement | null>): void {
       if (box === undefined || structure === before.structure) return;
       if (structure.standIn(box) !== undefined) last = chainOf(box);
     });
-    // The library takes an element out of the page some time after the change.
+    // The library takes an element out of the page some time after the change. What
+    // else has the focus of the graph lies above the window: a menu, a list, a
+    // dialog. Each of them hangs right at the end of the page.
     const changes = new MutationObserver(keep);
-    changes.observe(document.body, { childList: true, subtree: true });
+    if (canvas.current) changes.observe(canvas.current, { childList: true, subtree: true });
+    changes.observe(document.body, { childList: true });
     document.addEventListener('focusin', follow);
     document.addEventListener('pointerdown', elsewhere, true);
     return () => {
