@@ -3,14 +3,14 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1b/02-nacharbeit` |
-| Geprüfter Commit | `c39414d` (Runde 0: `6f008b5`) |
+| Geprüfter Commit | `59d5555` (Runde 1: `c39414d`, Runde 0: `6f008b5`) |
 | Basis | `stufe-v0.1b` bei `0126bb6` |
-| Runde | 1 |
+| Runde | 2 |
 | Modell | Opus 5.6, Denkstufe hoch |
 
 ## 1. Ergebnis
 
-Fertig: Alle elf Punkte des Auftrags sind gebaut und alle sieben Abnahmepunkte erfüllt. Die fünf Prüfbefehle sind auf Linux sauber; Mac und Windows sind nicht gelaufen. Drei Entscheidungen der Leitung zu den Spaltenbreiten sind eingearbeitet (Abschnitt 5).
+Fertig: Alle elf Punkte des Auftrags sind gebaut und alle sieben Abnahmepunkte erfüllt. Die fünf Prüfbefehle sind auf Linux sauber. Auf Mac und Windows war der Stand der Runde 1 (`5193d26`) bei GitHub grün, sagt die Leitung; den Stand der Runde 2 habe ich dort nicht gesehen. Drei Entscheidungen der Leitung zu den Spaltenbreiten sind eingearbeitet (Abschnitt 5).
 
 ## 2. Abnahmepunkte
 
@@ -252,7 +252,54 @@ Nacheinander am 31.12.2026 ab 20:35 UTC, ohne Warten auf die Sperre. Danach ist 
 
 **Nicht geprüft in dieser Runde:** Mac und Windows (der Lauf bei GitHub startet mit dem Hochladen); eine echte Eingabemethode (nur das Ereignis mit `isComposing` nachgestellt); das gezeichnete Menü eines Macs (nur, was ihm gemeldet wird). Gebremst wurde nur das Fenster, nicht der ganze Rechner.
 
-## 11. Stand
+## 11. Runde 2
+
+Auftrag: `ap02-auftrag.md`, „Korrektur, Runde 2“; Anlass: ein roter Test im Lauf der Leitung und die Nachprüfung in `ap02-pruefung.md`. K7 bis K9 sind erledigt, sonst ist nichts angefasst. `packages/host` ist nicht geändert.
+
+| Nr. | Test, der vorher scheiterte | Was geändert ist |
+| --- | --- | --- |
+| K7 | `projects-service.test.ts`: „asks before changes are lost that cannot be written (P12)“, bei der Leitung 7 von 10 rot | Nur der Test, siehe unten |
+| K8 | `packages/ui/src/components/fading.test.tsx` (neu), vier von sieben Folgen: „open twice“, „open and closed at once“, „open, closed, open“ und „tells every change after the next picture“ | `useOpen` meldet ungesteuert erst, was aus mehreren Schritten vor dem nächsten Bild geworden ist, wie die Bibliothek. Gesteuert fragt es wie sie bei jedem abweichenden Aufruf |
+| K9 | `packages/ui/src/graph/editor.test.ts`: „is for its own name if a second one is made before the first is answered“ und „is for the one that was picked last, also while the first is still waited for“ | Jede neue Schnittstelle hat ihren eigenen Halter; das `finally` beendet nur ihn, und ein Feld bekommt nur, was für seinen Namen getippt wurde. Beginnt eine zweite, solange die erste noch hält, ist das für die erste Getippte vergessen |
+
+**K7, die Ursache.** Die Lesart der Leitung stimmt. Im Protokoll des Dienstes steht bei einem Klick, der nicht ankam, keine Anfrage des Fensters zum Speichern: Der Dienst hat von selbst neu versucht und geschrieben, die Leiste war weg (2 von 12 Läufen bei mir; `ap02-messwerte.md`, Abschnitt 5.1). In den übrigen Läufen war sein Versuch in derselben Sekunde gerade noch gescheitert, bevor der Test die Datei heil machte. Die Anwendung ist richtig.
+
+**K7, der Test jetzt.** Er drückt „Try again“ zuerst fünfmal, solange die Datei beschädigt ist, und prüft im Protokoll des Dienstes, dass jedes Mal versucht wurde und nicht gelang. Nach so vielen Fehlern wartet der Dienst vor seinem nächsten eigenen Versuch 30 s (`RETRY_AFTER_MS`). Der Test wartet einen eigenen Versuch ab und macht erst dann die Datei heil: Jetzt kommt 30 s lang keiner. „Try again“ muss die Leiste in höchstens 20 s verschwinden lassen, die Anfrage muss im Protokoll mit „ok“ enden, und es darf genau diese eine dazugekommen sein. Er ist damit strenger als vorher. Preis: rund 13 statt 3 s, selten 33 s.
+
+- 26 von 26 Läufen hintereinander grün, jeder mit neuem Start (`ap02-messwerte.md`, Abschnitt 5.2).
+- Gegenprobe 1, „Try again“ tut nichts: scheitert beim ersten Klick.
+- Gegenprobe 2, „Try again“ tut vom sechsten Mal an nichts, also genau dann, wenn die Datei heil ist: scheitert, die Leiste ist nach 20 s noch da.
+
+**K7, was ich sonst durchgesehen habe** (alle Dateien unter `apps/desktop/e2e/`):
+
+| Was | Ergebnis |
+| --- | --- |
+| Dieselbe Datei, „Given up“ | Die Datei wird nicht mehr heil; jeder Versuch des Dienstes scheitert. Kein Zeitpunkt |
+| Dieselbe Datei, „Typed at the end“ (nur Mac) | Die Datei wird heil, dann endet die Anwendung. Ob der Dienst vorher selbst schreibt oder das Beenden es tut: erwartet wird dasselbe Ergebnis. Gelesen, nicht ausgeführt (kein Mac) |
+| Dieselbe Datei, „a project that does not open …“ | Das Projekt ist nicht offen, es gibt keinen eigenen Versuch |
+| `service.test.ts`, „From outside“; `app.test.ts`, „falls back to the defaults …“ | Die Datei bleibt lesbar, oder die Anwendung ist zu. Keine Leiste |
+| Andere Stellen mit `.banner` (`graph-actions`, `graph-speed`, `projects`) | Hinweise zum Anordnen und die verlorene Verbindung; sie verschwinden nicht von selbst |
+| Feste Wartezeiten (`waitForTimeout`, `setTimeout`) in allen Dateien | Sie prüfen, dass etwas ausbleibt, oder stehen neben einer Bedingung, auf die der Test ohnehin wartet. Keine wird durch das Ausblenden knapp |
+| Zeiten der Anwendung, auf die ein Test treffen kann: neuer Versuch (ab 1 s), Meldung (6 s), Anordnen (5 s), Halten der Tasten (1 s), Tooltip (0,5 s), Speichern (0,25 s) | Nur der neue Versuch hängt an einem Weg mit Dialogen. Auf eine Meldung warten die Tests gleich nach der Aktion, die sie auslöst |
+
+**Prüfbefehle auf `59d5555`:**
+
+Nacheinander am 31.12.2026 ab 21:57 UTC, ohne Warten auf die Sperre. Danach ist nur dieser Bericht geändert.
+
+| Befehl | Ergebnis | Dauer |
+| --- | --- | --- |
+| `pnpm check` | sauber | 57 s |
+| `pnpm test` | 5.232 Tests in 159 Dateien, dazu `handmodell-check` und die Schutzvorrichtungen | 172 s |
+| `pnpm app:build` | sauber | 5 s |
+| `pnpm app:self-test` | `SELF-TEST-OK` | 1 s |
+| `pnpm test:app`, erster Lauf | 413 Tests in 30 Dateien, auch alle Messtests | 1.100 s |
+| `pnpm test:app`, zweiter Lauf | 413 Tests in 30 Dateien, auch alle Messtests | 1.110 s |
+
+Der Test aus K7 brauchte darin 32,9 und 12,9 s.
+
+**Nicht geprüft in dieser Runde:** Mac und Windows (der Lauf bei GitHub startet mit dem Hochladen); der seltene Weg mit 33 s auf einem langsamen Rechner. Der Test hat dafür 120 s.
+
+## 12. Stand
 
 - 16:49 `5c9d8a0`: Punkt 1 (Breiten, Zahl in schmaler Zelle, Greiffläche der letzten Spalte) gebaut. Als Nächstes Punkt 2 (Baum)
 - 16:53 `6e12d06`: Punkt 2 (Baum) fertig
@@ -270,3 +317,5 @@ Nacheinander am 31.12.2026 ab 20:35 UTC, ohne Warten auf die Sperre. Danach ist 
 - 20:05 `1ebdf08`: Runde 1, K1 bis K6 gebaut, Messwerte abgelegt (um 20:29 als Zwischenstand hochgeladen)
 - 20:35 `c39414d`: Test der Tasten in der Tabelle berichtigt; danach alle fünf Prüfbefehle
 - 20:59 `c39414d`: alle fünf Prüfbefehle sauber, Bericht um Runde 1 ergänzt; als Nächstes die Nachprüfung
+- 21:57 `59d5555`: Runde 2, K7 bis K9 erledigt (um 22:27 als Zwischenstand hochgeladen); danach alle Prüfbefehle, `pnpm test:app` zweimal
+- 22:38 `59d5555`: alle Prüfbefehle sauber, Bericht um Runde 2 ergänzt; als Nächstes die Prüfung der Leitung
