@@ -7,7 +7,7 @@
 | Basis | Zweig `stufe-v0.1b`; den Commit nennt dir die leitende Sitzung in der Startnachricht |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1b/ap02-bericht.md` in deinem Zweig |
-| Runde | 1 (Korrektur; der Abschnitt „Korrektur, Runde 1“ steht am Ende und gilt) |
+| Runde | 2 (Korrektur; die Abschnitte „Korrektur, Runde 1“ und „Korrektur, Runde 2“ stehen am Ende; es gilt der letzte) |
 
 ## 1. Ziel
 
@@ -157,5 +157,51 @@ Wie in Abschnitt 4, dazu `docs/plan/v0.1b/ap02-messwerte.md`. `apps/desktop/e2e/
 - `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` einmal ganz, volle Läufe im Hintergrund; Dauern in den Bericht.
 - Der Bericht bekommt einen Abschnitt „Runde 1“: je K-Nummer der Test, der vorher scheiterte, und was geändert ist. Die Zeile „Runde“ im Kopf wird 1, „Geprüfter Commit“ der neue.
 - Lade alles in einem Zug hoch, wenn du fertig bist (jeder Upload startet einen vollen Lauf auf drei Systemen); dauert es länger als 45 Minuten, lade nach 45 Minuten den Zwischenstand hoch.
+- Abschlussmeldung: höchstens 12 Zeilen.
+
+## Korrektur, Runde 2 (31.12.2026)
+
+Runde 1 ist geprüft: **bestanden** (`docs/plan/v0.1b/ap02-pruefung.md` im Zweig `stufe-v0.1b`, Abschnitt „Nachprüfung AP2, Runde 1“; lies ihn ganz). Der Lauf bei GitHub auf `5193d26` ist auf Linux, Windows und Mac grün (Lauf 53037357708). Trotzdem kann das Paket so nicht zusammengeführt werden: Im Lauf der Leitung ist ein Test an der gebauten Anwendung rot, und das liegt am Paket.
+
+Du arbeitest im selben Zweig `ap/v0.1b/02-nacharbeit` weiter, ab `5193d26`.
+
+### K7 (muss): ein Test, der seit dem Paket vom Zeitpunkt abhängt
+
+`apps/desktop/e2e/projects-service.test.ts`, „the end of the application > asks before changes are lost that cannot be written (P12)“.
+
+Was die Leitung gemessen hat (Prüfstand `/home/user/pruefstand`, ruhiger Rechner, der Test allein, mit `-t "asks before changes are lost"`):
+
+| Stand | Ergebnis | Dauer eines grünen Laufs |
+| --- | --- | --- |
+| `stufe-v0.1b` (Code wie vor dem Paket) | 10 von 10 grün | 1,9 bis 2,0 s |
+| `5193d26` | 3 von 10 grün, 7 rot; dazu rot im ganzen `pnpm test:app` der Leitung (21:05 bis 21:27 UTC) | 2,8 bis 3,0 s |
+
+Die Fehlermeldung, jedes Mal dieselbe: Zeile 462, `banner.getByRole('button', { name: 'Try again' }).click()`: „element was detached from the DOM, retrying“, danach 20 s Warten und Abbruch. Rohdaten: `/tmp/claude-0/s/217207265439/scratchpad/p12-new.txt`, `p12-base.txt`, das Skript `p12-probe.sh` und je Lauf eine Datei `p12-new.txt.runN.log`.
+
+So liest es die Leitung; prüfe es nach, bevor du etwas änderst: Seit dem Paket blenden beantwortete Dialoge und Menüs aus, statt sofort zu verschwinden. Der Weg des Tests bis zu „Try again“ dauert dadurch rund 0,9 s länger und trifft jetzt den eigenen neuen Versuch des Dienstes (`RETRY_AFTER_MS` in `packages/host/src/project-session.ts`, der erste nach 1 s). Läuft dieser Versuch, kurz nachdem der Test die Datei wieder heil gemacht hat, schreibt der Dienst von selbst, die Leiste verschwindet, und der Klick wartet auf eine Schaltfläche, die nicht wiederkommt. Die Anwendung verhält sich richtig; der Test hängt davon ab, wer zuerst kommt. Dass dein ganzer Lauf auf `c39414d` und die Läufe bei GitHub grün waren, ist dann Zufall des Zeitpunkts.
+
+Verlangt:
+
+- Der Test hängt nicht mehr davon ab, ob der Dienst gerade selbst neu versucht. Er zeigt weiter, was er zeigen soll: „Try again“ schreibt sofort, sobald die Datei heil ist, und nicht erst beim nächsten Versuch des Dienstes. Ein Test, der nur noch prüft, dass die Leiste irgendwann verschwindet, wäre schwächer und ist nicht erlaubt.
+- `packages/host` änderst du nicht. Brauchst du dort etwas, hältst du an und meldest es.
+- Beleg: der Test allein mindestens 25-mal hintereinander grün auf diesem Rechner (das Skript der Leitung darfst du nehmen), dazu eine Gegenprobe, dass er scheitert, wenn „Try again“ nichts tut.
+- Sieh nach, ob andere Tests an der gebauten Anwendung dieselbe Annahme machen (eine Datei reparieren oder beschädigen und dann auf die Leiste oder auf „Try again“ warten; im selben Test weiter unten „Given up“, im Test davor „Typed at the end“) und ob sich durch das Ausblenden an anderer Stelle ein Weg um so viel verlängert hat, dass er eine Zeitannahme trifft. Nenne im Bericht, was du durchgesehen hast.
+
+### K8 und K9 (aus der Nachprüfung, klein)
+
+Weil ohnehin eine Runde läuft, werden die beiden kleinen Punkte der Nachprüfung mit behoben (das ändert L-75 der Leitung):
+
+| Nr. | Befund der Nachprüfung | Was verlangt ist |
+| --- | --- | --- |
+| K8 | 1: `components/fading.tsx:33-36` | `useOpen` meldet wie die Bibliothek, auch bei mehreren Aufrufen vor dem nächsten Bild: zweimal dasselbe meldet einmal; „auf“ und gleich „zu“ meldet nichts Falsches. Mit Test für die Folgen, die der Prüf-Agent nennt |
+| K9 | 2: `graph/editor.ts:663-680` | Das `finally` beendet den Halter, den dieser Aufruf selbst begonnen hat, nicht den, der gerade gilt. Mit Test: zwei „New interface“ zugleich, die erste bleibt ohne Antwort; was für die zweite getippt wird, landet nicht im Feld der ersten |
+
+Nicht in dieser Runde: Befund 3 der Nachprüfung (eine Taste kurz nach `↵` in der Liste einer Zelle geht verloren). Er ist seit v0.1a so und kommt in den Auftrag von AP7.
+
+### Am Ende
+
+- `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` einmal ganz, volle Läufe im Hintergrund; Dauern in den Bericht. Fahre `pnpm test:app` in dieser Runde zweimal ganz: Ein Test, der vom Zeitpunkt abhängt, zeigt sich nicht in jedem Lauf.
+- Der Bericht bekommt einen Abschnitt „Runde 2“ wie für Runde 1; die Zeile „Runde“ im Kopf wird 2.
+- Lade alles in einem Zug hoch, wenn du fertig bist; nach 45 Minuten spätestens den Zwischenstand.
 - Abschlussmeldung: höchstens 12 Zeilen.
 
