@@ -88,3 +88,25 @@ it('a shortcut of the window works right after "Cancel", but not before', async 
   await palette().waitFor();
   await stillFades();
 });
+
+it('Escape means the graph right after "Create project", twenty times in a row', async () => {
+  // Still four times as long as it is, but not three seconds in each round.
+  await window.page.evaluate(() => {
+    document.documentElement.style.setProperty('--motion-duration-slow', '1s');
+  });
+  const selected = () => window.page.locator('.react-flow__node.selected').count();
+  for (let round = 1; round <= 20; round++) {
+    // Its button has the same name as the one that opens the next one.
+    await window.page.locator('.dialog').waitFor({ state: 'detached' });
+    await window.press('Main+o');
+    await window.button('Create project').first().click();
+    await create(`Round ${String(round)}`);
+    await window.box('EL-001').focus();
+    await window.press('Space');
+    expect(await selected(), `round ${String(round)}`).toBe(1);
+    await window.press('Escape');
+    await stillFades();
+    expect(await selected(), `round ${String(round)}`).toBe(0);
+  }
+  // Twenty projects are created and drawn.
+}, 180_000);

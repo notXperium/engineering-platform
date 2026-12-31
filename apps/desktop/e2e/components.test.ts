@@ -263,6 +263,121 @@ it('a dialog darkens the window; nothing behind it scrolls or reacts', async () 
   await poll(() => dialog.count()).toBe(0);
 });
 
+describe('what is closed while it still appears (16)', () => {
+  /** Slow enough that no computer is too late to close it in the middle of it. */
+  const setSlow = (isSlow: boolean) =>
+    showcase.page.evaluate((wanted) => {
+      const { style } = document.documentElement;
+      for (const name of ['normal', 'slow', 'fast']) {
+        const variable = `--motion-duration-${name}`;
+        if (wanted) style.setProperty(variable, '1s');
+        else style.removeProperty(variable);
+      }
+    }, isSlow);
+  beforeAll(() => setSlow(true));
+  afterAll(() => setSlow(false));
+
+  /** Opens it, closes it at once, and gives how long it still was there, in milliseconds. */
+  const lingers = async (
+    selector: string,
+    open: () => Promise<void>,
+    close = () => showcase.page.keyboard.press('Escape'),
+  ) => {
+    const { page } = showcase;
+    await open();
+    const surface = page.locator(selector);
+    await surface.waitFor();
+    const playState = () =>
+      surface.evaluate((element) => element.getAnimations().map(({ playState }) => playState));
+    expect(await playState(), 'it still appears').toEqual(['running']);
+    // Its end is seen in the page itself; from here it would be seen too late.
+    await page.evaluate((wanted) => {
+      const seen = globalThis as unknown as { lingered: Promise<number>; brightest: number };
+      const opacityOf = (element: Element) => Number(getComputedStyle(element).opacity);
+      /** How much more could be seen after closing than at that moment. */
+      seen.brightest = 0;
+      let before = 0;
+      seen.lingered = new Promise((resolve) => {
+        let start: number | undefined;
+        const look = () => {
+          const element = document.querySelector(wanted);
+          if (element?.matches('[data-state="closed"]')) {
+            start ??= performance.now();
+            seen.brightest = Math.max(seen.brightest, opacityOf(element) - before);
+          } else if (element) before = opacityOf(element);
+          if (element) requestAnimationFrame(look);
+          else resolve(start === undefined ? 0 : performance.now() - start);
+        };
+        look();
+      });
+    }, selector);
+    await close();
+    const time = await page.evaluate(
+      () => (globalThis as unknown as { lingered: Promise<number> }).lingered,
+    );
+    const flash = await page.evaluate(
+      () => (globalThis as unknown as { brightest: number }).brightest,
+    );
+    expect(flash, 'it does not flash').toBeLessThan(0.1);
+    return time;
+  };
+  const enter = (name: string) => async () => {
+    await button(name).focus();
+    await showcase.page.keyboard.press('Enter');
+  };
+  const expectFading = (time: number) => {
+    expect(time).toBeGreaterThan(850);
+    expect(time).toBeLessThan(1500);
+  };
+
+  it('fades away all the same: a dialog and a menu', async () => {
+    expectFading(await lingers('.dialog', enter('Dialog')));
+    expectFading(await lingers('.menu', enter('Menu')));
+  });
+
+  it('so does a popover, a list of choices and a tooltip', async () => {
+    expectFading(await lingers('.popover', enter('Popover')));
+    const unit = showcase.page.getByRole('combobox', { name: 'Unit' });
+    expectFading(
+      await lingers('.choice-list', async () => {
+        await unit.focus();
+        await showcase.page.keyboard.press('Enter');
+      }),
+    );
+    const { mouse } = showcase.page;
+    const away = () => mouse.move(700, 5);
+    await away();
+    expectFading(await lingers('.tooltip', () => button('Add link').first().hover(), away));
+  });
+
+  it('and a toast', async () => {
+    const newest = '.toast:last-child';
+    await enter('Toasts')();
+    const toast = showcase.page.locator('.toast').last();
+    await toast.waitFor();
+    const count = await showcase.page.locator('.toast').count();
+    expect(await toast.getAttribute('data-state')).toBe('open');
+    await toast.getByRole('button', { name: 'Close' }).click({ force: true });
+    expect(await showcase.page.locator('.toast').count(), newest).toBe(count);
+    expect(await toast.getAttribute('data-state')).toBe('closed');
+    await poll(() => showcase.page.locator('.toast').count()).toBe(count - 1);
+  });
+
+  it('because no name of a motion contains the name of another one', async () => {
+    const names = await showcase.page.evaluate(() =>
+      [...document.styleSheets]
+        .flatMap(({ cssRules }) => [...cssRules])
+        .filter((rule) => rule instanceof CSSKeyframesRule)
+        .map(({ name }) => name),
+    );
+    expect(names.length).toBeGreaterThan(3);
+    const inside = names.flatMap((one) =>
+      names.filter((other) => other !== one && other.includes(one)).map((other) => [one, other]),
+    );
+    expect(inside).toEqual([]);
+  });
+});
+
 it('toasts stand at the bottom right, the newest one below', async () => {
   const { page } = showcase;
   await button('Toasts').click();

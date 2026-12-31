@@ -9,6 +9,7 @@ import {
 } from 'react';
 import { tokens } from '../tokens/values.ts';
 import { classes } from './classes.ts';
+import { LetsEscapeThrough } from './fading.tsx';
 import { Kbd } from './kbd.tsx';
 
 /** Once around everything: a second tooltip appears at once after the first. */
@@ -58,6 +59,7 @@ export function Tooltip({ text, shortcut, side = 'bottom', children, isNeeded }:
           sideOffset={tokens['space.2']}
           collisionPadding={tokens['space.2']}
         >
+          {!isOpen && <LetsEscapeThrough />}
           {text}
           {shortcut !== undefined && <Kbd>{shortcut}</Kbd>}
         </Radix.Content>

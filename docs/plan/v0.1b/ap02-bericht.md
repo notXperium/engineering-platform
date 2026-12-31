@@ -30,3 +30,4 @@ In Arbeit.
 - 16:53 `6e12d06`: Punkt 2 (Baum) fertig
 - 16:53 `2e766ee`: Punkt 3 („5.000“) fertig. Als Nächstes Punkt 4 (Treffer)
 - 16:55 `76ea5c5`: Punkt 4 (Treffer) fertig. Als Nächstes Punkt 5 (Leertaste)
+- 17:07 `c1741ef`: Punkt 5 (Leertaste, „Delete“, „Link to“ im Graph) fertig. Als Nächstes Punkt 6 (Esc)

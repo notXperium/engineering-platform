@@ -13,10 +13,12 @@
   border-radius: var(--radius-md);
   background: var(--color-surface-raised);
   box-shadow: var(--shadow-dialog);
-  animation: appear var(--motion-duration-normal) var(--motion-easing-standard);
+  animation: fade-in var(--motion-duration-normal) var(--motion-easing-standard);
 }
 .palette[data-state='closed'] {
-  animation: disappear var(--motion-duration-fast) var(--motion-easing-exit);
+  animation:
+    fade-in var(--motion-duration-normal) var(--motion-easing-standard) paused,
+    fade-out var(--motion-duration-fast) var(--motion-easing-exit);
 }
 .palette__command {
   outline: none;

@@ -1,9 +1,10 @@
 import { ContextMenu as RadixContext, DropdownMenu as RadixDropdown } from 'radix-ui';
-import { useRef, type KeyboardEvent, type ReactElement, type ReactNode } from 'react';
+import { useRef, useState, type KeyboardEvent, type ReactElement, type ReactNode } from 'react';
 import type { IconName } from '../icons/icon-table.ts';
 import { Icon } from '../icons/icon.tsx';
 import { tokens } from '../tokens/values.ts';
 import { classes } from './classes.ts';
+import { LetsEscapeThrough, useOpen } from './fading.tsx';
 import { useOverlayRoot } from './overlay-root.ts';
 
 export interface MenuAction {
@@ -133,15 +134,12 @@ export interface MenuProps {
   readonly onOpenChange?: (open: boolean) => void;
 }
 
-export function Menu({ items, children, align = 'start', open, onOpenChange }: MenuProps) {
+export function Menu({ items, children, align = 'start', ...props }: MenuProps) {
+  const [open, setOpen] = useOpen(props.open, props.onOpenChange);
   const { pick, runPicked } = usePicked();
   const overlayRoot = useOverlayRoot();
   return (
-    <RadixDropdown.Root
-      modal={false}
-      {...(open !== undefined && { open })}
-      {...(onOpenChange && { onOpenChange })}
-    >
+    <RadixDropdown.Root modal={false} open={open} onOpenChange={setOpen}>
       <RadixDropdown.Trigger asChild>{children}</RadixDropdown.Trigger>
       <RadixDropdown.Portal {...overlayRoot}>
         <RadixDropdown.Content
@@ -152,6 +150,7 @@ export function Menu({ items, children, align = 'start', open, onOpenChange }: M
           loop
           onCloseAutoFocus={runPicked}
         >
+          {!open && <LetsEscapeThrough />}
           <MenuItems items={items} parts={RadixDropdown} pick={pick} />
         </RadixDropdown.Content>
       </RadixDropdown.Portal>
@@ -170,10 +169,11 @@ export interface ContextMenuProps {
  * Mac also with a click while Ctrl is held; that one comes from the system.
  */
 export function ContextMenu({ items, children }: ContextMenuProps) {
+  const [isOpen, setIsOpen] = useState(false);
   const { pick, runPicked } = usePicked();
   const overlayRoot = useOverlayRoot();
   return (
-    <RadixContext.Root modal={false}>
+    <RadixContext.Root modal={false} onOpenChange={setIsOpen}>
       <RadixContext.Trigger asChild onKeyDown={askForMenu}>
         {children}
       </RadixContext.Trigger>
@@ -184,6 +184,7 @@ export function ContextMenu({ items, children }: ContextMenuProps) {
           loop
           onCloseAutoFocus={runPicked}
         >
+          {!isOpen && <LetsEscapeThrough />}
           <MenuItems items={items} parts={RadixContext} pick={pick} />
         </RadixContext.Content>
       </RadixContext.Portal>

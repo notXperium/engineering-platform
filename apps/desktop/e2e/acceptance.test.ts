@@ -134,9 +134,6 @@ async function createProject() {
   await form.getByRole('textbox', { name: 'Description' }).fill(typed(description));
   await window.button('Create project', form).click();
   await window.box('EL-001').waitFor();
-  // Until it has faded away it takes every Escape for itself. That the other keys
-  // work at once is for closing-dialog.test.ts to see.
-  await window.page.locator('.dialog').waitFor({ state: 'detached' });
 }
 
 const elements = byKey('element');

@@ -144,10 +144,12 @@
   outline: none;
   background: var(--color-surface-raised);
   box-shadow: var(--shadow-menu);
-  animation: appear var(--motion-duration-normal) var(--motion-easing-standard);
+  animation: fade-in var(--motion-duration-normal) var(--motion-easing-standard);
 }
 .choice-list[data-state='closed'] {
-  animation: disappear var(--motion-duration-fast) var(--motion-easing-exit);
+  animation:
+    fade-in var(--motion-duration-normal) var(--motion-easing-standard) paused,
+    fade-out var(--motion-duration-fast) var(--motion-easing-exit);
 }
 .choice-list__search {
   display: flex;

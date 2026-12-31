@@ -4,6 +4,7 @@ import { Popover } from 'radix-ui';
 import { useId, useRef, useState, type KeyboardEvent, type ReactElement } from 'react';
 import { classes } from '../components/classes.ts';
 import { ObjectRef } from '../components/object-ref.tsx';
+import { LetsEscapeThrough } from '../components/fading.tsx';
 import { useOverlayRoot } from '../components/overlay-root.ts';
 import { ScrollArea } from '../components/scroll-area.tsx';
 import { Icon } from '../icons/icon.tsx';
@@ -46,6 +47,7 @@ export function ObjectPicker({ children, open, onOpenChange, ...list }: ObjectPi
           collisionPadding={tokens['space.2']}
           aria-label={list.placeholder}
         >
+          {!open && <LetsEscapeThrough />}
           <Candidates
             {...list}
             onClose={() => {

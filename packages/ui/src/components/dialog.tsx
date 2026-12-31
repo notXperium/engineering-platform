@@ -4,6 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'rea
 import { createStore } from 'zustand/vanilla';
 import { Button, IconButton } from './button.tsx';
 import { classes } from './classes.ts';
+import { LetsEscapeThrough } from './fading.tsx';
 import { OverlayRootProvider } from './overlay-root.ts';
 
 /**
@@ -114,11 +115,17 @@ export function Dialog(props: DialogProps) {
             event.preventDefault();
           }}
           onKeyDown={(event) => {
+            if (event.key === 'Escape' && open && !event.defaultPrevented) {
+              // A list in here is closed but still fades, so the library left the key alone.
+              event.preventDefault();
+              onClose();
+            }
             if (event.key !== 'Enter' || !(event.metaKey || event.ctrlKey)) return;
             event.preventDefault();
             if (canRun) action.run();
           }}
         >
+          {!open && <LetsEscapeThrough />}
           <div className="dialog__head">
             <Radix.Title className="dialog__title">{title}</Radix.Title>
             <IconButton icon="close" label={closeLabel} onClick={onClose} />
