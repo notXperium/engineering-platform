@@ -1,18 +1,18 @@
 # Stand der Stufe v0.1b
 
-Zuletzt geändert: 31.12.2026, 18:13 UTC. Zweig: `stufe-v0.1b`.
+Zuletzt geändert: 31.12.2026, 18:53 UTC. Zweig: `stufe-v0.1b`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand am Ende von v0.1a steht unverändert in `docs/plan/v0.1a/status-am-ende.md` (dort auch die Entscheidungen L-1 bis L-54). Der Ablauf dieser Stufe steht in `docs/plan/v0.1b/verlauf.md`, je Paket später in `docs/plan/v0.1b/apNN-leitung.md`.
 
 ## Kurz
 
-**Die Stufe v0.1b „Dateien“ wird gebaut.** Du hast am 31.12. Ja zum Plan gesagt (zwölf Arbeitspakete) und Ja zu allen drei Skizzen. Das erste Paket (Werkzeuge) ist fertig und seit dem 31.12., 16:37 UTC, zusammengeführt. Als Nächstes wird das zweite Paket gebaut (Nacharbeit an der Oberfläche).
+**Die Stufe v0.1b „Dateien“ wird gebaut.** Du hast am 31.12. Ja zum Plan gesagt (zwölf Arbeitspakete) und Ja zu allen drei Skizzen. Das erste Paket (Werkzeuge) ist fertig und seit dem 31.12., 16:37 UTC, zusammengeführt. Das zweite Paket (Nacharbeit an der Oberfläche) ist gebaut und wird seit dem 31.12., 18:46 UTC, geprüft.
 
 | Arbeitspaket | In einem Satz | Stand |
 | --- | --- | --- |
 | Schritt 0 der Sitzung | Genau festlegen, wie Dateien gespeichert und gezeigt werden; dir die neuen Bildschirme als Skizze zeigen | Festlegungen geschrieben und zweimal gegengelesen; fertig: alle drei Skizzen von dir bestätigt (31.12.), das Design für „Files“ ist eingetragen |
 | AP1 Werkzeuge | Testläufe stören einander nicht mehr; Messungen hängen nicht mehr am Tempo des Rechners | **fertig, zusammengeführt am 31.12.** Zwei Korrekturrunden; geprüft; auf Linux, Mac und Windows grün |
-| AP2 Nacharbeit | Was aus v0.1a an der Oberfläche offen ist, wird behoben | **wird gebaut** seit 31.12. |
+| AP2 Nacharbeit | Was aus v0.1a an der Oberfläche offen ist, wird behoben | **gebaut, wird geprüft** seit 31.12. |
 | AP3 Linien | Linien im Systemgraph weichen Kästen aus (zur Probe zugleich mit AP5b) | wartet |
 | AP4a Kern und Format | Das Modell kennt Dateien; alte Projekte werden beim Öffnen umgestellt | wartet |
 | AP4b Abgleich | Umbenannte Dateien werden sicher wiedererkannt; im Zweifel fragt die Anwendung | wartet |
@@ -38,7 +38,18 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 ## Nächster Schritt
 
-**Jetzt: AP2 bauen lassen und begleiten** (`docs/arbeitsweise/README.md`, Abschnitt 6): Bau-Agent mit `docs/plan/v0.1b/ap02-auftrag.md`; wenn er fertig meldet: Eingangskontrolle im Prüfstand, Pull Request in `stufe-v0.1b` (Etikett `voll` für den vollen Lauf; `regeln`, wenn geschützte Dateien geändert sind), Prüf-Agent, eigene Stichprobe mit Bild der echten Anwendung, voller Lauf grün auf drei Systemen, zusammenführen, kurze Nachricht an den Nutzer mit Bild. Danach die Probe mit zweien: AP3 und AP5b zugleich (Aufträge liegen bereit). Währenddessen schreibt die Leitung die noch fehlenden Aufträge, jeweils bevor sie gebraucht werden: **AP4b ist geschrieben** (`ap04b-auftrag.md`, 31.12.). AP5a, AP6a und AP6b hängen an der Schnittstelle zur Platte, die AP4b festlegt; ihre Aufträge entstehen, während AP4b baut. AP7, AP8 und AP9 folgen danach.
+**Jetzt: AP2 prüfen und zusammenführen** (`docs/arbeitsweise/README.md`, Abschnitt 6). Der Bau-Agent hat am 31.12. um 18:45 UTC fertig gemeldet. Die Schritte:
+
+| Nr. | Schritt | Stand |
+| --- | --- | --- |
+| A | Eingangskontrolle auf dem gemeldeten Commit `3a2db04` (Code zuletzt geändert in `2498362`) im Prüfstand | **bestanden am 31.12., 18:50 UTC:** `pnpm check` sauber (57 s), `pnpm test` sauber (5.216 Tests, 164 s, Schutzvorrichtungen 52 von 52); 80 Dateien, alle im erlaubten Bereich; `docs/design.md` nur in erzeugten Blöcken geändert, `base.tokens.json` nur um die elf neuen Werte; Bericht vollständig, mit dem Test je Punkt, den geänderten bestehenden Tests (sechs Dateien, je mit Grund) und dem, was nicht geprüft ist |
+| B | Pull Request in `stufe-v0.1b`, Etikett `voll`, Benachrichtigung einschalten | **erledigt am 31.12., 18:50 UTC:** Pull Request Nr. 22, Etikett `voll` gesetzt (keine geschützte Datei geändert, also ohne `regeln`), Benachrichtigung eingeschaltet |
+| C | Prüf-Agent (`reviewer`) starten; Prüfbericht als `docs/plan/v0.1b/ap02-pruefung.md` ablegen. Besonders: `components/fading.tsx` nutzt den Einstieg `radix-ui/internal`; die sechs geänderten Testdateien; Tasten in kurzer Folge; ob eine Aktion im Graph noch etwas meint, das er nicht zeigt | wird gestartet |
+| D | Eigene Stichprobe; `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` auf `3a2db04` im Prüfstand; Bilder der echten Anwendung ansehen (`apps/desktop/dist/pictures/`) | die drei Befehle laufen seit 18:50 UTC |
+| E | Voller Lauf grün auf Linux, Mac und Windows auf dem Stand, der zusammengeführt wird. Bricht GitHub den Mac-Auftrag ohne Rechner ab: warten, bis der Lauf fertig ist, dann die gescheiterten Aufträge neu starten | läuft mit dem Etikett seit 18:50 UTC |
+| F | Zusammenführen (`git merge --no-ff`; `docs/design.md` ist auf beiden Seiten geändert, an verschiedenen Stellen), kurze Kontrolle im Zweig der Stufe, Verbrauch, Messwerte, die Vorschläge des Berichts zu `docs/design.md` (10.2, 10.8, 16) entscheiden und nachtragen, kurze Nachricht an den Nutzer mit Bild (dabei L-73 nennen) | offen |
+
+Danach die Probe mit zweien: AP3 und AP5b zugleich (Aufträge liegen bereit). Währenddessen schreibt die Leitung die noch fehlenden Aufträge, jeweils bevor sie gebraucht werden: **AP4b ist geschrieben** (`ap04b-auftrag.md`, 31.12.). AP5a, AP6a und AP6b hängen an der Schnittstelle zur Platte, die AP4b festlegt; ihre Aufträge entstehen, während AP4b baut. AP7, AP8 und AP9 folgen danach.
 
 **AP1 ist erledigt** (zusammengeführt am 31.12., 16:37 UTC, `1fc0da3`). Seine Schritte, zum Nachlesen; der Ablauf steht in `docs/plan/v0.1b/ap01-leitung.md`:
 
@@ -71,16 +82,16 @@ Davor, erledigt: Schritt 0 nach `docs/arbeitsweise/README.md`, Abschnitt 5, und 
 
 Der Skizzen-Agent (`sketcher`, Kennung `a934fcf09f171edd7`, Zweig `ap/v0.1b/00-skizzen`, Basis `aeb77b2`) lief am 28.12. von 18:28 bis 18:33 UTC und hat die Skizzen 1 bis 3 geliefert (`98d3703`). Eine Korrekturrunde an den Skizzen 2 und 3 (L-60) lief von 18:37 bis 18:38 UTC (`a30cdfb`). Die Skizzen liegen seit 18:40 UTC im Zweig der Stufe unter `docs/skizzen/v0.1b/`. Der Prüf-Agent für die Architektur (`reviewer`, Kennung `aaa6ad88580cb16d9`) lief am 28.12. von kurz vor 18:59 bis 19:21 UTC auf dem Stand `14a9829`. Die Nachprüfung (fortgesetzt, Stand `c71a72e`) lief von 19:32 bis 19:40 UTC. Dem Nutzer ist am 28.12., 19:31 UTC, gemeldet: zwölf statt neun Pakete, und dass Frage 3 zur Skizze 1 einen von ihm bestätigten Satz des Konzepts berührt. Kein Pull Request ist offen (Nr. 20, die Probe K3, ist zusammengeführt: `548341e`).
 
-**Laufende Agenten (Stand 31.12., 18:13 UTC):** Bau-Agent von AP2 (`builder`, Kennung `a4b44ab4be537e3da`), gestartet am 31.12. um 16:40 UTC, Auftrag `docs/plan/v0.1b/ap02-auftrag.md`, Basis `0126bb6`, Zweig `ap/v0.1b/02-nacharbeit`, Arbeitsverzeichnis `.claude/worktrees/agent-a4b44ab4be537e3da`; er arbeitet (zuletzt hochgeladen um 17:50 UTC, `deffc1f`, zwölf Commits, drei Rückfragen beantwortet: L-73; um 18:11 UTC endete sein Lauf `pnpm test:app` mit einem Fehler, daran arbeitet er). Sonst keiner. Beendet: Bau-Agent von AP1 (`a681c63ad135f1e9f`; Arbeitsverzeichnis `.claude/worktrees/agent-a681c63ad135f1e9f`) und Prüf-Agent von AP1 (`ad40559d614ce74d7`); beide lassen sich mit ihrer Kennung fortsetzen, falls zu AP1 später etwas auffällt.
+**Laufende Agenten (Stand 31.12., 18:53 UTC):** Der Prüf-Agent von AP2 wird gestartet (Kennung folgt hier). Der Bau-Agent von AP2 (`builder`, Kennung `a4b44ab4be537e3da`, Zweig `ap/v0.1b/02-nacharbeit`, Arbeitsverzeichnis `.claude/worktrees/agent-a4b44ab4be537e3da`) hat am 31.12. um 18:45 UTC fertig gemeldet (gestartet 16:40 UTC, 2 h 6 min, 711.749 Tokens, 180 Aufrufe); er lässt sich für eine Korrektur mit seiner Kennung fortsetzen. Beendet: Bau-Agent von AP1 (`a681c63ad135f1e9f`; Arbeitsverzeichnis `.claude/worktrees/agent-a681c63ad135f1e9f`) und Prüf-Agent von AP1 (`ad40559d614ce74d7`); beide lassen sich mit ihrer Kennung fortsetzen, falls zu AP1 später etwas auffällt.
 
-**Nach einer Unterbrechung:** Diese Datei ganz lesen. Dann: Läuft der Bau-Agent von AP2 noch (Kennung oben; sein Zweig `ap/v0.1b/02-nacharbeit` bei GitHub, sein Bericht `docs/plan/v0.1b/ap02-bericht.md` dort)? Fehlt die Kennung, wurde er noch nicht gestartet: mit `ap02-auftrag.md` und dem aktuellen Commit von `stufe-v0.1b` als Basis starten. Die Warteschlange der Ereignisse abholen (`ReadNotifications`), offene Pull Requests und ihre Läufe bei GitHub abfragen (`gh api`). Der Prüfstand der Leitung liegt in `/home/user/pruefstand` (ohne Zweig); fehlt er nach einem Neustart des Rechners, mit `git worktree add --detach ../pruefstand <Commit>` neu anlegen. Das Protokoll der vollen Läufe liegt in `/tmp/platform-full-runs.jsonl` (bis 31.12., 16:40 UTC, abgeschrieben in `messwerte.md`). Stand am 31.12.: Electron `latest` ist 45.8.3, Version 46 noch Beta (`46.0.0-beta.8`); es bleibt bei 45.8.2 (L-58). Nutzungsgrenze am 31.12., 07:30 UTC: Fenster von fünf Stunden „allowed“, kein Zusatz-Guthaben. Der Rechner der Sitzung wird angehalten, wenn die Sitzung wartet, und beim nächsten Ereignis fortgesetzt (gesehen am 31.12., 16:14 und 16:31 UTC); Dateien und Arbeitsverzeichnisse bleiben dabei erhalten. Der Gesprächsverlauf der leitenden Sitzung wurde am 31.12. gegen 11:05 UTC zum ersten, gegen 13:50 UTC zum zweiten und gegen 18:10 UTC zum dritten Mal zusammengefasst.
+**Nach einer Unterbrechung:** Diese Datei ganz lesen. Dann: Wo steht AP2 in der Tabelle der Schritte oben (A bis F)? Läuft der Prüf-Agent noch (Kennung oben; sein Prüfbericht kommt in den Notizordner der Sitzung als `ap02-pruefung.md`)? Fehlt die Kennung, wurde er noch nicht gestartet. Die Warteschlange der Ereignisse abholen (`ReadNotifications`), offene Pull Requests und ihre Läufe bei GitHub abfragen (`gh api`). Der Prüfstand der Leitung liegt in `/home/user/pruefstand` (ohne Zweig); fehlt er nach einem Neustart des Rechners, mit `git worktree add --detach ../pruefstand <Commit>` neu anlegen. Das Protokoll der vollen Läufe liegt in `/tmp/platform-full-runs.jsonl` (bis 31.12., 16:40 UTC, abgeschrieben in `messwerte.md`). Stand am 31.12.: Electron `latest` ist 45.8.3, Version 46 noch Beta (`46.0.0-beta.8`); es bleibt bei 45.8.2 (L-58). Nutzungsgrenze am 31.12., 07:30 UTC: Fenster von fünf Stunden „allowed“, kein Zusatz-Guthaben. Der Rechner der Sitzung wird angehalten, wenn die Sitzung wartet, und beim nächsten Ereignis fortgesetzt (gesehen am 31.12., 16:14 und 16:31 UTC); Dateien und Arbeitsverzeichnisse bleiben dabei erhalten. Der Gesprächsverlauf der leitenden Sitzung wurde am 31.12. gegen 11:05 UTC zum ersten, gegen 13:50 UTC zum zweiten und gegen 18:10 UTC zum dritten Mal zusammengefasst.
 
 ## Arbeitspakete
 
 | AP | Zustand | Zweig | Letzter Commit | Pull Request | Agent (Kennung) | Modell | Runde | Abnahmepunkte | Zusammengeführt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | **fertig** | `ap/v0.1b/01-werkzeuge` | `5a13696` | Nr. 21, zusammengeführt | Bau `a681c63ad135f1e9f`; Prüfung `ad40559d614ce74d7` | Opus, hoch (Bau); Fable, hoch (Prüfung) | 2 | 1 bis 3 erfüllt (Prüf-Agent, Nachprüfung Runde 2), 4 erfüllt (Leitung, 31.12.), Festlegungen 3 und 4 erfüllt | 31.12., 16:37 UTC, `1fc0da3` |
-| 2 | wird gebaut seit 31.12., 16:40 UTC | `ap/v0.1b/02-nacharbeit` | – | – | Bau `a4b44ab4be537e3da` | Opus, hoch (Bau) | 0 | – | – |
+| 2 | gebaut, in Prüfung seit 31.12., 18:46 UTC | `ap/v0.1b/02-nacharbeit` | `3a2db04` | Nr. 22 | Bau `a4b44ab4be537e3da` | Opus, hoch (Bau) | 0 | laut Bericht 1 bis 7 erfüllt; Prüfung läuft | – |
 | 3, 4a, 4b, 5a, 5b, 6a, 6b, 7, 8, 9 | geplant | – | – | – | – | – | – | – | – |
 
 ## Skizzen
