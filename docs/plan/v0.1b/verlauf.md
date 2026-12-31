@@ -15,3 +15,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC, jede mit
 - 28.12. 19:30 Prüfbericht zur Architektur abgelegt (25 Befunde, 4 „muss“) und eingearbeitet: Abgleich neu gefasst, Gedächtnis im Index, Plan auf zwölf Pakete (L-68 bis L-70). Auftrag für AP2 vorab geschrieben. Skizze 1 liegt dem Nutzer vor
 - 28.12. 19:43 Nachprüfung der Architektur: vier Pflichtpunkte behoben, zehn neue Befunde (einer „muss“) eingearbeitet (L-71). Kein Agent läuft. Offen beim Nutzer: Plan, Testversion, Skizze 1
 - 28.12. 19:48 Aufträge für AP4a, AP3 und AP5b vorab geschrieben. Schritt 0 ist bis auf das Design für „Files“ (wartet auf das Ja zu den Skizzen) fertig. Gebaut wird nach dem Ja des Nutzers zum Plan
+- 31.12. 07:30 Antwort des Nutzers: Ja zum Plan (zwölf Pakete), „Test version 4“ noch nicht geöffnet, Ja zur Skizze 1. AP1 wird gestartet; Skizze 2 geht an den Nutzer
