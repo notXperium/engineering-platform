@@ -8,6 +8,8 @@ const missingCodes: ReadonlySet<string | undefined> = new Set(['ENOENT', 'ENOTDI
 
 /** The list of projects reads thousands of files, and a Mac lets a program open only 256. */
 const limited = limitTo(32);
+/** The same for the files of a write, which are forced to the disk together. */
+const limitedForcing = limitTo(16);
 /** Some file systems cannot force a folder to the disk. "/proc" on Linux is one of them. */
 const cannotForceCodes: ReadonlySet<string | undefined> = new Set(['EINVAL', 'ENOTSUP']);
 
@@ -65,7 +67,7 @@ export const nodeDisk: Disk = {
   remove: (path) => fs.rm(path, { recursive: true, force: true }),
 
   // On a Mac, Node asks for F_FULLFSYNC here, which also empties the memory of the drive.
-  syncFile: (file) => sync(file, 'r+'),
+  syncFile: (file) => limitedForcing(() => sync(file, 'r+')),
   async syncFolder(folder) {
     try {
       // Windows forces a folder to the disk only for those who may write to it.

@@ -2,7 +2,7 @@
 // either all of them are old or all of them are new (06-speicher.md, section 4).
 //
 // 1. Every new content goes into a file with the ending ".next" beside the old
-//    one and is forced to the disk.
+//    one and is forced to the disk, all of them at the same time.
 // 2. "pending.json" is put in place. From here on the new state counts.
 // 3. The ".next" files take the place of the old ones, and removed files go.
 // 4. "pending.json" goes.
@@ -48,16 +48,13 @@ export async function writeFiles(disk: Disk, root: string, changes: FileChanges)
 
   const folders = foldersOf(swap);
   for (const folder of folders) await makeFolders(disk, placeOf(root, folder));
-  const next = async (name: string, bytes: Uint8Array): Promise<void> => {
-    await disk.write(placeOf(root, name) + NEXT, bytes);
-    await disk.syncFile(placeOf(root, name) + NEXT);
-  };
-  for (const name of swap) await next(name, changes.get(name)?.bytes ?? new Uint8Array());
+  await writeNext(disk, root, new Map(swap.map((name) => [name, changes.get(name)?.bytes])));
   // Otherwise "pending.json" could survive a power failure and the names of
   // these files not.
   for (const folder of folders) await disk.syncFolder(placeOf(root, folder));
 
-  await next(PENDING_FILE, jsonFile({ files, removed } satisfies PendingWrite));
+  const pending = jsonFile({ files, removed } satisfies PendingWrite);
+  await writeNext(disk, root, new Map([[PENDING_FILE, pending]]));
   await disk.rename(placeOf(root, PENDING_FILE) + NEXT, placeOf(root, PENDING_FILE));
   await disk.syncFolder(root);
 
@@ -65,6 +62,32 @@ export async function writeFiles(disk: Disk, root: string, changes: FileChanges)
   const changing = foldersOf([...swap, ...remove]);
   const work = { swap, remove, discard: [], folders: changing, hasPendingFile: true };
   await finishWrite(disk, root, work);
+}
+
+/**
+ * Writes the ".next" files one after the other and forces them to the disk at the same time,
+ * because that takes longest. It ends only when no file is being forced any more, also if it
+ * fails: whoever puts things in order afterwards removes these files.
+ */
+async function writeNext(
+  disk: Disk,
+  root: string,
+  contents: ReadonlyMap<string, Uint8Array | undefined>,
+): Promise<void> {
+  const forcing: Promise<void>[] = [];
+  try {
+    for (const [name, bytes = new Uint8Array()] of contents) {
+      const file = placeOf(root, name) + NEXT;
+      await disk.write(file, bytes);
+      const forced = disk.syncFile(file);
+      // It can fail while the next file is written. That is told below.
+      forced.catch(() => undefined);
+      forcing.push(forced);
+    }
+  } finally {
+    await Promise.allSettled(forcing);
+  }
+  await Promise.all(forcing);
 }
 
 /** Steps 3 and 4. They can be interrupted and started again as often as needed. */
