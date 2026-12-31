@@ -1,23 +1,23 @@
 # Stand der Stufe v0.1b
 
-Zuletzt geändert: 31.12.2026, 23:46 UTC. Zweig: `stufe-v0.1b`.
+Zuletzt geändert: 31.12.2026, 23:47 UTC. Zweig: `stufe-v0.1b`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand am Ende von v0.1a steht unverändert in `docs/plan/v0.1a/status-am-ende.md` (dort auch die Entscheidungen L-1 bis L-54). Der Ablauf dieser Stufe steht in `docs/plan/v0.1b/verlauf.md`, je Paket später in `docs/plan/v0.1b/apNN-leitung.md`.
 
 ## Kurz
 
-**Die Stufe v0.1b „Dateien“ wird gebaut.** Du hast am 31.12. Ja zum Plan gesagt (zwölf Arbeitspakete) und Ja zu allen drei Skizzen. Das erste Paket (Werkzeuge) ist fertig und seit dem 31.12., 16:37 UTC, zusammengeführt. Das zweite Paket (Nacharbeit an der Oberfläche) ist fertig und seit dem 31.12., 23:43 UTC, zusammengeführt. Als Nächstes bauen zur Probe zwei Pakete zugleich: AP3 (Linien im Systemgraph) und AP5b (Speicherort).
+**Die Stufe v0.1b „Dateien“ wird gebaut.** Du hast am 31.12. Ja zum Plan gesagt (zwölf Arbeitspakete) und Ja zu allen drei Skizzen. Das erste Paket (Werkzeuge) ist fertig und seit dem 31.12., 16:37 UTC, zusammengeführt. Das zweite Paket (Nacharbeit an der Oberfläche) ist fertig und seit dem 31.12., 23:43 UTC, zusammengeführt. Seit dem 31.12., 23:47 UTC, bauen zur Probe zwei Pakete zugleich: AP3 (Linien im Systemgraph) und AP5b (Speicherort).
 
 | Arbeitspaket | In einem Satz | Stand |
 | --- | --- | --- |
 | Schritt 0 der Sitzung | Genau festlegen, wie Dateien gespeichert und gezeigt werden; dir die neuen Bildschirme als Skizze zeigen | Festlegungen geschrieben und zweimal gegengelesen; fertig: alle drei Skizzen von dir bestätigt (31.12.), das Design für „Files“ ist eingetragen |
 | AP1 Werkzeuge | Testläufe stören einander nicht mehr; Messungen hängen nicht mehr am Tempo des Rechners | **fertig, zusammengeführt am 31.12.** Zwei Korrekturrunden; geprüft; auf Linux, Mac und Windows grün |
 | AP2 Nacharbeit | Was aus v0.1a an der Oberfläche offen ist, wird behoben | **fertig, zusammengeführt am 31.12.** Zwei Korrekturrunden; dreimal geprüft; auf Linux, Mac und Windows grün |
-| AP3 Linien | Linien im Systemgraph weichen Kästen aus (zur Probe zugleich mit AP5b) | als Nächstes |
+| AP3 Linien | Linien im Systemgraph weichen Kästen aus (zur Probe zugleich mit AP5b) | **wird gebaut** seit 31.12., 23:47 UTC |
 | AP4a Kern und Format | Das Modell kennt Dateien; alte Projekte werden beim Öffnen umgestellt | wartet |
 | AP4b Abgleich | Umbenannte Dateien werden sicher wiedererkannt; im Zweifel fragt die Anwendung | wartet |
 | AP5a Platte | Dateien lesen, kopieren, überwachen | wartet |
-| AP5b Speicherort | Der Ordner der Projekte lässt sich verlegen | als Nächstes (zugleich mit AP3) |
+| AP5b Speicherort | Der Ordner der Projekte lässt sich verlegen | **wird gebaut** seit 31.12., 23:47 UTC (zugleich mit AP3) |
 | AP6a Dienst | Fenster und Hintergrund sprechen über Dateien | wartet |
 | AP6b Schale | Öffnen im Programm, Papierkorb, Dateien hineinziehen | wartet |
 | AP7 Dateiansicht | Der neue Bereich „Files“ | wartet |
@@ -92,7 +92,7 @@ Davor, erledigt: Schritt 0 nach `docs/arbeitsweise/README.md`, Abschnitt 5, und 
 
 Der Skizzen-Agent (`sketcher`, Kennung `a934fcf09f171edd7`, Zweig `ap/v0.1b/00-skizzen`, Basis `aeb77b2`) lief am 28.12. von 18:28 bis 18:33 UTC und hat die Skizzen 1 bis 3 geliefert (`98d3703`). Eine Korrekturrunde an den Skizzen 2 und 3 (L-60) lief von 18:37 bis 18:38 UTC (`a30cdfb`). Die Skizzen liegen seit 18:40 UTC im Zweig der Stufe unter `docs/skizzen/v0.1b/`. Der Prüf-Agent für die Architektur (`reviewer`, Kennung `aaa6ad88580cb16d9`) lief am 28.12. von kurz vor 18:59 bis 19:21 UTC auf dem Stand `14a9829`. Die Nachprüfung (fortgesetzt, Stand `c71a72e`) lief von 19:32 bis 19:40 UTC. Dem Nutzer ist am 28.12., 19:31 UTC, gemeldet: zwölf statt neun Pakete, und dass Frage 3 zur Skizze 1 einen von ihm bestätigten Satz des Konzepts berührt. Kein Pull Request ist offen (Nr. 20, die Probe K3, ist zusammengeführt: `548341e`).
 
-**Laufende Agenten (Stand 31.12., 23:45 UTC):** keiner. Als Nächstes starten die Bau-Agenten von AP3 und AP5b (Kennungen folgen hier). Beendet: Bau-Agent von AP2 (`a4b44ab4be537e3da`; Arbeitsverzeichnis `.claude/worktrees/agent-a4b44ab4be537e3da`) und Prüf-Agent von AP2 (`a47397641b05b9fc2`); beide lassen sich mit ihrer Kennung fortsetzen, falls zu AP2 später etwas auffällt. Davor beendet: Bau-Agent von AP1 (`a681c63ad135f1e9f`; Arbeitsverzeichnis `.claude/worktrees/agent-a681c63ad135f1e9f`) und Prüf-Agent von AP1 (`ad40559d614ce74d7`); beide lassen sich mit ihrer Kennung fortsetzen, falls zu AP1 später etwas auffällt.
+**Laufende Agenten (Stand 31.12., 23:47 UTC):** zwei Bau-Agenten zugleich (die Probe mit zweien), beide gestartet am 31.12. um 23:47 UTC auf der Basis `5b25737`: **AP3** (`builder`, Kennung `a1b6b985c015f0015`, Auftrag `docs/plan/v0.1b/ap03-auftrag.md`, Zweig `ap/v0.1b/03-linien`, Arbeitsverzeichnis `.claude/worktrees/agent-a1b6b985c015f0015`) und **AP5b** (`builder`, Kennung `a7e7d8c1e62aa26b3`, Auftrag `docs/plan/v0.1b/ap05b-auftrag.md`, Zweig `ap/v0.1b/05b-speicherort`, Arbeitsverzeichnis `.claude/worktrees/agent-a7e7d8c1e62aa26b3`). Sonst keiner. Beendet: Bau-Agent von AP2 (`a4b44ab4be537e3da`; Arbeitsverzeichnis `.claude/worktrees/agent-a4b44ab4be537e3da`) und Prüf-Agent von AP2 (`a47397641b05b9fc2`); beide lassen sich mit ihrer Kennung fortsetzen, falls zu AP2 später etwas auffällt. Davor beendet: Bau-Agent von AP1 (`a681c63ad135f1e9f`; Arbeitsverzeichnis `.claude/worktrees/agent-a681c63ad135f1e9f`) und Prüf-Agent von AP1 (`ad40559d614ce74d7`); beide lassen sich mit ihrer Kennung fortsetzen, falls zu AP1 später etwas auffällt.
 
 **Nach einer Unterbrechung:** Diese Datei ganz lesen. Dann: Laufen die Bau-Agenten von AP3 und AP5b (Kennungen oben; ihre Zweige `ap/v0.1b/03-…` und `ap/v0.1b/05b-…` bei GitHub, ihre Berichte dort)? Fehlen die Kennungen, wurden sie noch nicht gestartet. Die Warteschlange der Ereignisse abholen (`ReadNotifications`), offene Pull Requests und ihre Läufe bei GitHub abfragen (`gh api`). Der Prüfstand der Leitung liegt in `/home/user/pruefstand` (ohne Zweig); fehlt er nach einem Neustart des Rechners, mit `git worktree add --detach ../pruefstand <Commit>` neu anlegen. Das Protokoll der vollen Läufe liegt in `/tmp/platform-full-runs.jsonl` (bis 31.12., 23:45 UTC, abgeschrieben in `messwerte.md`). Stand am 31.12.: Electron `latest` ist 45.8.3, Version 46 noch Beta (`46.0.0-beta.8`); es bleibt bei 45.8.2 (L-58). Nutzungsgrenze am 31.12., 07:30 UTC: Fenster von fünf Stunden „allowed“, kein Zusatz-Guthaben. Der Rechner der Sitzung wird angehalten, wenn die Sitzung wartet, und beim nächsten Ereignis fortgesetzt (gesehen am 31.12., 16:14 und 16:31 UTC); Dateien und Arbeitsverzeichnisse bleiben dabei erhalten. Der Gesprächsverlauf der leitenden Sitzung wurde am 31.12. gegen 11:05 UTC zum ersten, gegen 13:50 UTC zum zweiten und gegen 18:10 UTC zum dritten Mal zusammengefasst. Der Rechner wurde am 31.12. auch zwischen 23:15 und 23:38 UTC angehalten und vom Ergebnis des Laufs bei GitHub geweckt.
 
@@ -102,7 +102,9 @@ Der Skizzen-Agent (`sketcher`, Kennung `a934fcf09f171edd7`, Zweig `ap/v0.1b/00-s
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | 1 | **fertig** | `ap/v0.1b/01-werkzeuge` | `5a13696` | Nr. 21, zusammengeführt | Bau `a681c63ad135f1e9f`; Prüfung `ad40559d614ce74d7` | Opus, hoch (Bau); Fable, hoch (Prüfung) | 2 | 1 bis 3 erfüllt (Prüf-Agent, Nachprüfung Runde 2), 4 erfüllt (Leitung, 31.12.), Festlegungen 3 und 4 erfüllt | 31.12., 16:37 UTC, `1fc0da3` |
 | 2 | **fertig** | `ap/v0.1b/02-nacharbeit` | `a665d78` | Nr. 22, zusammengeführt | Bau `a4b44ab4be537e3da`; Prüfung `a47397641b05b9fc2` | Opus, hoch (Bau); Fable, hoch (Prüfung) | 2 | 1 bis 7 erfüllt (Prüf-Agent, mit 20 Gegenproben; Nachprüfungen der Runden 1 und 2 bestanden) | 31.12., 23:43 UTC, `103454a` |
-| 3, 4a, 4b, 5a, 5b, 6a, 6b, 7, 8, 9 | geplant | – | – | – | – | – | – | – | – |
+| 3 | wird gebaut seit 31.12., 23:47 UTC (Probe mit zweien) | `ap/v0.1b/03-linien` | – | – | Bau `a1b6b985c015f0015` | Opus, hoch (Bau) | 0 | – | – |
+| 5b | wird gebaut seit 31.12., 23:47 UTC (Probe mit zweien) | `ap/v0.1b/05b-speicherort` | – | – | Bau `a7e7d8c1e62aa26b3` | Opus, hoch (Bau) | 0 | – | – |
+| 4a, 4b, 5a, 6a, 6b, 7, 8, 9 | geplant | – | – | – | – | – | – | – | – |
 
 ## Skizzen
 
