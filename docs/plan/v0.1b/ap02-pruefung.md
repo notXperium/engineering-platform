@@ -169,3 +169,63 @@ Nichts. Alle 18 Dateien gehören zu einer K-Nummer oder sind der Tabellentest. `
 - Meine Zeiten in Abschnitt 4 entstanden, während bei dir Läufe liefen; ein erster Durchgang unter mehr Last (nicht aufbewahrt) ergab 149 bis 363 ms auf dem neuen Stand und 163 bis 270 ms in v0.1a.
 
 Vorgehen: Zweig und Hauptverzeichnis unberührt; meine drei Kopien im Notizordner sind entfernt. Kein Aufruf aller Tests an der gebauten Anwendung. Von mir im Notizordner: `ap02-nachpruefung.md`, `ap02-np-check-test.log`, `ap02-np-mutX.py`, `ap02-np-mutY.py`, `ap02-np-probe-table.tail.ts`, `ap02-np-tasten-nach-enter.txt`.
+
+# Nachprüfung AP2, Runde 2
+
+| | |
+| --- | --- |
+| Geprüfter Commit | `a665d78` im Zweig `ap/v0.1b/02-nacharbeit` (Code zuletzt in `59d5555`, danach nur der Bericht) |
+| Verglichen mit | `5193d26` (Stand der letzten Nachprüfung); sieben Dateien |
+| Modell | Fable 5.2, hoch |
+| Geprüft | 31.12.2026, 22:39 bis 22:52 UTC, nur Linux; nur der Unterschied |
+
+## 1. Urteil
+
+**Bestanden.** K7, K8 und K9 sind behoben; der Test P12 hängt nicht mehr davon ab, wer zuerst kommt, und ist strenger als vorher. Alle vier Gegenproben wurden bemerkt. Kein Befund der Stufe „muss“, einer der Stufe „sollte“ (klein). Außerhalb von K7 bis K9 ist nichts geändert: sieben Dateien, nämlich der Test P12, `fading.tsx` und `editor.ts` mit ihren Tests, Bericht und Messwerte.
+
+Selbst ausgeführt auf `a665d78`: `pnpm check` sauber; `pnpm test` 5.232 Tests in 159 Dateien, `handmodell-check` 52 bestanden, Ausgang 0 (242 s nach 122 s Warten). An der gebauten Anwendung einzeln, unverändert: P12 viermal grün (13,2 bis 13,6 s); `components.test.ts` und `context-menu.test.ts` ganz; aus `graph.test.ts` „makes a new interface …“, „loses no letter …“ und „gives the keys back …“: alle grün.
+
+## 2. Je K-Nummer
+
+| Nr. | Urteil | Beleg |
+| --- | --- | --- |
+| K7 | behoben, Test strenger | Abschnitt 3. `packages/host` ist unberührt |
+| K8 | behoben | Meine sieben Folgen gegen `useControllableState` wiederholt: alle sieben gleich, gesteuert und ungesteuert; dazu ein gesteuerter Fall mit einem Besitzer, der folgt: gleich. Ungesteuert meldet es jetzt wie die Bibliothek erst nach dem nächsten Bild. Menü und Popover an der gebauten Anwendung unverändert: `components.test.ts` (auch „can be opened again while it still fades“) und `context-menu.test.ts` grün |
+| K9 | behoben | Jeder Aufruf nimmt seinen Halter mit (`takePicked`) und beendet im `finally` nur ihn; ein Feld bekommt nur den Text, der zu seiner Kennung gehört (`keysOfName`). Zwei zugleich: Das für die zweite Getippte steht im Feld der zweiten, im Feld der ersten steht nichts davon (`editor.test.ts`, zwei neue Tests). Der gewöhnliche Weg an der gebauten Anwendung ist unverändert (zehn Runden „loses no letter“). Neue Wege: Das Halten endet weiter immer (jeder Halter hat seine Zeitgrenze; ein neuer beendet den alten). Verloren geht nur, was der Bericht nennt: Beginnt eine zweite Schnittstelle, solange die erste noch hält, ist das für die erste Getippte vergessen; das ist gewollt. Ein alter Text kann nicht wiederkehren: Er ist mit dem Ende des Halters gelöscht, auch wenn `early` stehen bleibt |
+
+## 3. K7 nachgerechnet
+
+Der Dienst wartet nach dem n-ten Fehlschlag in Folge 1, 2, 5, 10, dann immer 30 s; ein früherer Termin bleibt stehen, ein späterer wird vorgezogen (`project-session.ts:216-230`, `:308-315`).
+
+- **Vor dem Warten** liegen mindestens die fünf Fehlschläge der fünf Klicks, im gemessenen Lauf neun (erster eigener Versuch, Beenden, Schließen, eigener Versuch nach 1 s, fünf Klicks; Protokoll des Dienstes ausgegeben). Der eigene Versuch, auf den der Test wartet, ist also mindestens der sechste Fehlschlag: Nach ihm ist die Pause immer 30 s, gleich wie viele vorher lagen.
+- **Fällt ein eigener Versuch in die fünf Klicks,** zählt er vor dem Lesen des Standes mit, und der nächste kommt 30 s später (der Weg mit 33 s). Fällt er zwischen den fünften Klick und das Lesen, ebenso. Fällt er kurz danach, wird er als der abgewartete erkannt; auch nach ihm sind es 30 s.
+- **Das Warten** dauert höchstens 30 s, weil immer ein Termin steht, der höchstens 30 s nach einem Fehlschlag liegt. 40 s lassen 10 s Luft; zu kurz wäre das nur, wenn der Zeitgeber des Dienstes mehr als 10 s zu spät käme.
+- **Das ruhige Fenster** danach ist 30 s. Gebraucht wird hier unter 1 s (eigener Versuch und „ok“ der Anfrage stehen in derselben Sekunde im Protokoll). Das lässt reichlich Luft für einen langsamen Rechner.
+- **120 s** sind begründet: Die Grenze sonst ist 60 s, der Test braucht hier 13 s, auf dem seltenen Weg 33 s, und ein langsamer Rechner käme mit dem Warten von bis zu 40 s an die 60.
+- **Strenger als vorher:** Der alte Test bestand auch, wenn der Dienst kurz nach dem Klick selbst schrieb. Der neue verlangt fünf abgelehnte Anfragen bei beschädigter Datei, dann genau eine weitere mit „ok“, und das in einer Zeit, in der der Dienst nichts von selbst tut.
+
+## 4. Gegenproben (in einer eigenen Kopie, danach entfernt)
+
+| Zu | Was ich verändert habe | Ergebnis |
+| --- | --- | --- |
+| K7 | `projects-root.tsx`: „Try again“ tut nichts | P12 scheitert beim ersten Klick (Zeile 493, keine Anfrage im Protokoll) |
+| K7 | `projects-root.tsx`: „Try again“ tut vom sechsten Mal an nichts, also wenn die Datei heil ist | P12 scheitert (Zeile 504): Die Leiste ist nach 20 s noch da, weil der Dienst erst nach 30 s selbst schreibt. Der alte Test hätte das nicht sicher bemerkt |
+| K8 | `fading.tsx` auf den Stand `5193d26` | vier Tests in `fading.test.tsx` scheitern |
+| K9 | `editor.ts` auf den Stand `5193d26` | beide neuen Tests in `editor.test.ts` scheitern („b“ und „ab“ statt nichts) |
+
+## 5. Andere Tests mit derselben Annahme (deine Frage 2)
+
+Die Aussage stimmt. Durchgesehen: alle Stellen unter `apps/desktop/e2e/`, die eine Datei schreiben, und alle mit „Try again“, „damaged“ oder der Leiste zu JSON. „Given up“: Die Datei bleibt beschädigt, jeder Versuch scheitert. „Typed at the end“ (nur Mac): Nach dem Reparieren endet die Anwendung; wer schreibt, ist gleich. „a project that does not open …“: Die Anwendung ist zu, während die Datei beschädigt wird. `service.test.ts`, „From outside“: keine ungeschriebene Änderung, kein neuer Versuch. `projects.test.ts`: nachgestellter Dienst ohne eigene Versuche.
+
+## 6. Neuer Befund
+
+| Nr. | Stufe | Ort | Befund | Beleg |
+| --- | --- | --- | --- | --- |
+| 1 | sollte, klein | `apps/desktop/e2e/projects-service.test.ts:109-110`, `:499-504` | Der Test trägt zwei Annahmen über `RETRY_AFTER_MS` als eigene Zahlen: fünf Fehlschläge bis zur längsten Pause, und diese Pause ist länger als die 20 s, die er auf das Verschwinden der Leiste wartet. Ändert jemand die Liste in `packages/host`, merkt es niemand; wird die längste Pause kürzer als 20 s, besteht der Test wieder auch dann, wenn die Schaltfläche nichts tut. Abhilfe: die Zahl aus der exportierten Liste nehmen und die Pause gegen das Warten prüfen, oder die Annahme in einem Test in `host` festhalten | Code gelesen; zweite Gegenprobe zu K7 zeigt, dass genau diese 30 s den Test tragen |
+
+## 7. Nicht geprüft
+
+- `pnpm test:app` ganz und P12 25-mal (fährt die Leitung); Mac, Windows, die Läufe bei GitHub.
+- Die Zahlen in `ap02-messwerte.md`, Abschnitt 5, habe ich gelesen, nicht nachgerechnet.
+- Rest bei P12: Bekäme das Fenster in der Zeit zwischen Reparieren und Klick den Fokus neu, schriebe der Dienst von selbst (`browser-window-focus`). Im Protokoll meines Laufs kam das nicht vor; das Fenster ist hier unter 1 s.
+- Vorgehen: Zweig und Hauptverzeichnis unberührt, meine zwei Kopien im Notizordner entfernt, kein Aufruf aller Tests an der gebauten Anwendung. Von mir im Notizordner: `ap02-nachpruefung-2.md`, `ap02-n2-check-test.log`.
