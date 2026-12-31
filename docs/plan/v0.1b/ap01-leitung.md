@@ -16,6 +16,9 @@ Auftrag `ap01-auftrag.md`, Bericht `ap01-bericht.md` und Rohdaten `ap01-messwert
 | 11:47 | den gescheiterten Mac-Auftrag einmal neu gestartet (zweiter Versuch desselben Laufs), um zu sehen, ob es sich wiederholt |
 | 11:57 | Prüfbericht: **nicht bestanden**, 3 „muss“ (Grenztest an einer Stelle schwächer als vorher; die Eichung lässt beim Schreiben einen Messtest bestehen, der scheitern müsste; kein Test für den Ausgang bei einem Abbruch), 5 „sollte“. Zählerstand des Prüf-Agenten: 223.684 Tokens, 68 Werkzeugaufrufe, 43 min 30 s |
 | 12:00 | Die Leitung hat die drei Pflichtpunkte am Code nachgelesen (stimmen) und den Korrekturauftrag geschrieben (`ap01-auftrag.md`, „Korrektur, Runde 1“); Bau-Agent fortgesetzt |
+| 12:02 | GitHub bricht den zweiten Mac-Versuch ab, ohne dass er lief: kein Mac frei („The job was not acquired by Runner of type hosted even after multiple attempts“) |
+| 12:20 | dritter Versuch gestartet; diesmal bekommt er einen Rechner. Dem Bau-Agenten gesagt: hochladen frühestens um 13:00 UTC |
+| 12:50 | **Mac wieder rot, am selben Test, an einer anderen Geste:** Zoomen, 95 % der Bilder 65,9 statt höchstens 50,5 ms (60 Bilder); Kasten ziehen 47,9, Subsystem ziehen 50,0. In v0.1a lagen diese Werte bei 33 bis 35 ms. Es liegt also am Paket (das zweite Fenster), nicht am Zufall. Werte beider Läufe dem Bau-Agenten geschickt; er darf ab jetzt hochladen |
 
 ## Eingangskontrolle (31.12., 11:06 bis 11:11 UTC, Prüfstand `/home/user/pruefstand` auf `32d96f0`)
 

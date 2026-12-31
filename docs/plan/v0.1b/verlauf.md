@@ -24,3 +24,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC, jede mit
 - 31.12. 11:46 AP1 erster voller Lauf: Linux und Windows grün, Mac rot an einer Messung (Kasten ziehen bei 500 Kästen); der Mac-Auftrag läuft ein zweites Mal
 - 31.12. 11:57 AP1 Prüfung: nicht bestanden, 3 Befunde „muss“, 5 „sollte“ (Runde 1)
 - 31.12. 12:00 AP1 Korrekturauftrag geschrieben, Bau-Agent fortgesetzt
+- 31.12. 12:50 AP1: Mac auch im zweiten Lauf, der lief, rot am selben Test (ein Versuch dazwischen ohne Rechner abgebrochen); es liegt am Paket; Werte beim Bau-Agenten
