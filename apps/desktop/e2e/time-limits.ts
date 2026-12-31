@@ -27,11 +27,11 @@ export const isAtGitHub = (environment: Environment = process.env): boolean =>
   environment['GITHUB_ACTIONS'] === 'true';
 
 /**
- * Beyond this the comparison says nothing any more. Up to 2.8 times it was steady;
- * from 3.5 times on it changed by a third from one minute to the next, and nothing
- * was measured in between (docs/plan/v0.1b/ap01-messwerte.md, section 5).
+ * Up to here the comparison was seen to grow as the measured work does: between
+ * three and four times as well as between two and three. What lies beyond was hardly
+ * measured, so there it says nothing (docs/plan/v0.1b/ap01-messwerte.md, section 14).
  */
-export const TOO_BUSY = 3;
+export const TOO_BUSY = 4;
 
 /** How many times as long as usual this kind of work takes now. */
 const slownessOf = ({ work, now }: Speed) => now / usual[work];

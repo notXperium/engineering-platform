@@ -7,7 +7,7 @@
 import { writeProject } from '@platform/core/model';
 import { createLargeProject } from '@platform/testing';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
-import { compareDrawing, type DrawingComparison } from './comparison-drawing.ts';
+import { compareDrawing, isComparisonSeen, type DrawingComparison } from './comparison-drawing.ts';
 import { speedOf } from './computer-speed.ts';
 import { openShowcase, type Showcase } from './showcase/open-showcase.ts';
 import { describeSpeed, limitHere } from './time-limits.ts';
@@ -71,6 +71,7 @@ it('5,000 rows move evenly, and only those in sight are drawn', async () => {
   await measure('wheel');
   let before = await comparison.draw();
   for (const way of ['wheel', 'ends'] as const) {
+    expect(await isComparisonSeen(showcase.app)).toBe(false);
     const { times, seen, room, drawn } = await measure(way);
     const [median, nearlyAll, longest] = [0.5, 0.95, 1].map((part) => share(times, part));
     console.log(

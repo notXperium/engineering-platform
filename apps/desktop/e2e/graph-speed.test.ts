@@ -8,7 +8,7 @@
 import { writeProject } from '@platform/core/model';
 import { createGraphProject, type GraphProjectSize } from '@platform/testing';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
-import { compareDrawing, type DrawingComparison } from './comparison-drawing.ts';
+import { compareDrawing, isComparisonSeen, type DrawingComparison } from './comparison-drawing.ts';
 import { repeat, speedOf, startComparison, type Comparison, type Speed } from './computer-speed.ts';
 import { GraphBench, type Place } from './graph-bench.ts';
 import { openShowcase } from './showcase/open-showcase.ts';
@@ -58,6 +58,7 @@ const report = (what: string, numbers: object) => {
 
 /** The times between the frames of the page while `work` goes on. */
 async function framesDuring(work: () => Promise<void>): Promise<Frames> {
+  expect(await isComparisonSeen(bench.showcase.app)).toBe(false);
   await bench.page.evaluate(() => {
     const times: number[] = [];
     const note = (time: number) => {

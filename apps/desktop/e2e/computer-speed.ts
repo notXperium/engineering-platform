@@ -34,7 +34,7 @@ export type Work = 'calculating' | 'calculating in a window' | 'writing' | 'draw
 export const usual: Readonly<Record<Work, number>> = {
   calculating: 18,
   'calculating in a window': 13.5,
-  writing: 43,
+  writing: 48,
   drawing: 29,
 };
 

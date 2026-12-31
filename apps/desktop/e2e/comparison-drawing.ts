@@ -11,6 +11,14 @@ export interface DrawingComparison {
   readonly close: () => Promise<void>;
 }
 
+/** Whether a window of the comparison is on the screen. Never while something is measured. */
+export const isComparisonSeen = (app: ElectronApplication): Promise<boolean> =>
+  app.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows().some(
+      (window) => window.webContents.getURL() === 'about:blank' && window.isVisible(),
+    ),
+  );
+
 /**
  * At GitHub the limits are fixed and the comparison decides nothing. There it
  * comes only when everything is measured, and its window does not exist before.
