@@ -32,3 +32,5 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC, jede mit
 - 31.12. 15:08 AP1 Nachprüfung: bestanden mit Auflagen (eine Auflage: Zeichnen zurück auf 29; fünf kleinere Punkte); 15:10 Korrekturauftrag Runde 2, Bau-Agent fortgesetzt (L-72)
 - 31.12. 15:33 AP1 Runde 2 fertig gemeldet (5a13696); 15:37 Eingangskontrolle bestanden (5.164 Tests); 15:38 kurze Nachprüfung gestartet
 - 31.12. 15:55 AP1 Nachprüfung Runde 2: bestanden, keine neuen Befunde; bei GitHub Linux grün, Mac ohne Rechner abgebrochen (wird neu gestartet)
+- 31.12. 15:57 AP1: Windows grün auf 5a13696; Mac-Auftrag neu gestartet, läuft seit 16:07
+- 31.12. 16:14 Rechner der Sitzung war angehalten und wurde fortgesetzt (zwischen 15:58 und 16:14); kein Agent lief, nichts verloren
