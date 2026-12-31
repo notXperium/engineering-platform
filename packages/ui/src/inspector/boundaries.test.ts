@@ -107,27 +107,110 @@ function startOf(code: string, end: number): number {
   }
 }
 
+/** `const DATE = 'date';`: what stands in the constants of this file, by their names. */
+function constantsIn(code: string): ReadonlyMap<string, string> {
+  const all = code.matchAll(
+    /\bconst\s+([\w$]+)(?:\s*:[^=;]*)?\s*=\s*(['"`])([\w-]+)\2(?=\s*(?:as\s+const\s*)?;)/g,
+  );
+  return new Map([...all].map(([, name = '', , value = '']) => [name, value]));
+}
+
+/** With what `name` is compared in this code: `name === 'date'`, `case 'date':`, ... */
+function comparedWith(name: string, code: string, constants: ReadonlyMap<string, string>) {
+  const own = `(?<![\\w.$])${name.replaceAll('$', String.raw`\$`)}(?![\\w$])`;
+  const word = /['"`]([\w-]+)['"`]|(?<![\w.$'"`-])([A-Za-z_$][\w$]*)(?![\w$'"`(-])/g;
+  const texts = [
+    ...code.matchAll(new RegExp(`${own}\\s*[!=]==?\\s*([\\w$]+|(['"\`])[\\w-]+\\2)`, 'g')),
+    ...code.matchAll(new RegExp(`([\\w$]+|(['"\`])[\\w-]+\\2)\\s*[!=]==?\\s*${own}`, 'g')),
+    ...code.matchAll(new RegExp(`\\[([^\\[\\]]*)\\]\\s*\\.includes\\(\\s*${own}\\s*\\)`, 'g')),
+  ].map(([, text = '']) => text);
+  for (const { 0: head, index } of code.matchAll(
+    new RegExp(`\\bswitch\\s*\\(\\s*${own}\\s*\\)\\s*\\{`, 'g'),
+  )) {
+    const from = index + head.length;
+    const cases = code.slice(from, pastBracket(code, from)).matchAll(/\bcase\s+([^:]+):/g);
+    texts.push(...[...cases].map(([, text = '']) => text));
+  }
+  return texts.flatMap((text) =>
+    [...text.matchAll(word)].map(([, quoted, constant = '']) => quoted ?? constants.get(constant)),
+  );
+}
+
 /**
  * The fields that are read by their name out of the properties of an object:
  * `propsOf(x).date`, `['date']`, `const { date } = propsOf(x)`, the same behind a
  * cast or a variable, and the same for `x.props`, whatever stands in front of it,
- * and for `const { props } = x`. A path that comes from outside is none.
+ * and for `const { props } = x`. The name can stand in a constant of the file, or
+ * be compared with those that `Object.entries` and `Object.keys` give. A path that
+ * comes from outside is none.
  *
  * What it cannot see, because it reads text and no syntax tree: a name that is
- * put together, or that stands in a constant of the same file; properties that
- * are handed on to a function in another file; and `Object.entries(x.props)`.
+ * put together, or that stands in a constant of another file; and properties, or
+ * a list of their names, that are handed on to another function.
  */
 function fieldsReadIn(text: string): readonly string[] {
   const code = codeOf(text);
   const found: string[] = [];
+  const constants = constantsIn(code);
+  /** Lists of names, and lists of pairs of name and value. */
+  const lists = new Map<string, 'keys' | 'entries'>();
+  /** What is called on such a list, one call behind the other: `.find(([name]) => …)`. */
+  const followList = (kind: 'keys' | 'entries', from: number) => {
+    let at = from;
+    for (;;) {
+      const [head, method = ''] = /^\s*(?:\?\.|\.)\s*(\w+)\s*\(/.exec(code.slice(at)) ?? [];
+      if (head === undefined) return;
+      const inside = at + head.length;
+      at = pastBracket(code, inside);
+      const given = code.slice(inside, at - 1);
+      if (kind === 'keys' && /^(?:includes|indexOf|lastIndexOf)$/.test(method)) {
+        const [, , quoted, constant = ''] = /^\s*(?:(['"`])([\w-]+)\1|([\w$]+))/.exec(given) ?? [];
+        found.push(quoted ?? constants.get(constant) ?? '');
+      }
+      const parameter = kind === 'keys' ? /^\s*\(?\s*([\w$]+)/ : /^\s*\(\s*\[\s*([\w$]+)/;
+      const name = given.includes('=>') ? parameter.exec(given)?.[1] : undefined;
+      if (name !== undefined) {
+        found.push(...comparedWith(name, given, constants).map((word) => word ?? ''));
+      }
+      // Behind these it is another list.
+      if (/^(?:map|flatMap|reduce)$/.test(method)) return;
+    }
+  };
   const variables = new Set<string>();
   const follow = (start: number, end: number) => {
-    // Before it: `const { date: moment } = (`, or a variable that takes it on.
     const before = code.slice(0, start);
+    // `Object.entries(` around it, or `for (const name in `
+    const [call, kind] = /\bObject\.(keys|entries)\(\s*\(*$/.exec(before) ?? [];
+    const names = call === undefined ? before : before.slice(0, -call.length);
+    const [, first, single] =
+      (kind === undefined
+        ? /\bfor\s*\(\s*(?:const|let)\s+(?:\[\s*([\w$]+)[^\]]*\]|([\w$]+))\s+in\s+$/
+        : /\bfor\s*\(\s*(?:const|let)\s+(?:\[\s*([\w$]+)[^\]]*\]|([\w$]+))\s+of\s+$/
+      ).exec(names) ?? [];
+    const looped = kind === 'entries' ? first : single;
+    if (looped !== undefined) {
+      const head = pastBracket(code, kind === undefined ? end : pastBracket(code, end));
+      const isBlock = /^\s*\{/.exec(code.slice(head))?.[0].length;
+      const to =
+        isBlock === undefined ? code.indexOf(';', head) : pastBracket(code, head + isBlock);
+      const body = code.slice(head, to < 0 ? undefined : to);
+      found.push(...comparedWith(looped, body, constants).map((word) => word ?? ''));
+    }
+    if (kind === 'keys' || kind === 'entries') {
+      const list = /(?:const|let)\s+([\w$]+)(?:\s*:[^=;]*)?\s*=\s*$/.exec(names)?.[1];
+      const behind = pastBracket(code, end);
+      if (list !== undefined && !/^\s*\??\./.test(code.slice(behind))) lists.set(list, kind);
+      followList(kind, behind);
+      return;
+    }
+    // Before it: `const { date: moment } = (`, or a variable that takes it on.
     const [, pattern, variable] =
       /(?:const|let)\s+(?:\{([^{}]*)\}|(\w+))(?:\s*:[^=;]*)?\s*=\s*\(*$/.exec(before) ?? [];
     if (pattern !== undefined) {
-      found.push(...pattern.split(',').map((one) => /[\w$]+/.exec(one)?.[0] ?? ''));
+      for (const one of pattern.split(',')) {
+        const word = /[\w$]+/.exec(one)?.[0] ?? '';
+        found.push(/^\s*\[/.test(one) ? (constants.get(word) ?? word) : word);
+      }
     }
     // Behind it: brackets, "!", a cast with the names in its type, then the name.
     let at = end;
@@ -147,9 +230,11 @@ function fieldsReadIn(text: string): readonly string[] {
       } else if (space > 0) at += space;
       else break;
     }
-    const [, dotted, inBrackets] =
-      /^(?:\?\.|\.)?(?:(\w+)|\[\s*['"`](\w+)['"`]\s*\])/.exec(code.slice(at)) ?? [];
-    const name = /^[?.[]/.test(code.charAt(at)) ? (dotted ?? inBrackets) : undefined;
+    const [, dotted, inBrackets, constant = ''] =
+      /^(?:\?\.|\.)?(?:(\w+)|\[\s*(?:['"`](\w+)['"`]|([\w$]+))\s*\])/.exec(code.slice(at)) ?? [];
+    const name = /^[?.[]/.test(code.charAt(at))
+      ? (dotted ?? inBrackets ?? constants.get(constant))
+      : undefined;
     if (name !== undefined) found.push(name);
     else if (variable !== undefined) variables.add(variable);
   };
@@ -180,6 +265,11 @@ function fieldsReadIn(text: string): readonly string[] {
   for (const variable of variables) {
     for (const { index } of code.matchAll(new RegExp(`(?<![\\w.])${variable}\\b`, 'g'))) {
       follow(index, index + variable.length);
+    }
+  }
+  for (const [list, kind] of lists) {
+    for (const { index } of code.matchAll(new RegExp(`(?<![\\w.])${list}\\b`, 'g'))) {
+      followList(kind, index + list.length);
     }
   }
   return found.filter((name) => fieldNames.has(name));
@@ -241,6 +331,24 @@ describe('a name of a module', () => {
     'function momentOf(at: number, { id, props: own }: ModelObject) {\n  return own.date;\n}',
     'function momentOf<T extends ModelObject>({ props: { date } }: T): unknown { return date; }',
     'const momentOf = function ({ props }: ModelObject) { return props.date; };',
+    // The name in a constant
+    "const DATE = 'date';\nreturn propsOf(other)[DATE];",
+    "const DATE = 'date' as const;\nreturn other.props[DATE];",
+    "const field: string = 'date';\nconst { props } = other;\nreturn props[field];",
+    "const DATE = 'date';\nconst { [DATE]: moment } = propsOf(other);",
+    // The name out of a list of all names
+    "Object.entries(other.props).find(([name]) => name === 'date')",
+    "Object.entries(propsOf(other)).filter(([, value]) => value).find(([key]) => 'date' === key)",
+    "Object.entries(propsOf(other) as Props).filter(([key]) => ['date', 'x'].includes(key))",
+    "Object.keys(propsOf(other)).includes('date')",
+    "Object.keys(propsOf(other)).some((name) => name !== 'date')",
+    "Object.keys(propsOf(other)).some((name) => {\n  switch (name) {\n    case 'date':\n  }\n})",
+    "const DATE = 'date';\nObject.keys(propsOf(other)).indexOf(DATE)",
+    "const names = Object.keys(other.props);\nif (names.includes('date')) return;",
+    "const { props } = other;\nconst all = Object.entries(props);\nall.find(([key]) => key === 'date');",
+    "for (const [key, value] of Object.entries(propsOf(other))) {\n  if (key === 'date') use(value);\n}",
+    "for (const key of Object.keys(other.props)) if (key === 'date') return;",
+    "for (const key in propsOf(other)) if (key === 'date') return;",
   ])('is found as a field in %s', (code) => {
     expect(new Set(fieldsReadIn(code))).toEqual(new Set(['date']));
   });
@@ -255,6 +363,15 @@ describe('a name of a module', () => {
     'graph.object(id)?.props[name]; entry.date',
     'function Row({ field, props }: RowProps) { return props[field.path] ?? field.date; }',
     'function Row(props: RowProps) { return props.date; }',
+    // Not the name is compared, but the value, or something else
+    "Object.entries(propsOf(object)).filter(([, value]) => value === 'date')",
+    "Object.entries(propsOf(object)).map(([name, value]) => ({ name, value, kind: 'date' }))",
+    "Object.entries(propsOf(object)).map(([, value]) => value).includes('date')",
+    "Object.entries(propsOf(object)).filter(([name]) => name !== field.path); kind === 'date'",
+    "Object.keys(propsOf(object)).filter((name) => known.has(name)); names.includes('date')",
+    "Object.keys(field).includes('date')",
+    "for (const [name] of Object.entries(propsOf(object))) {\n  use(name);\n}\nif (name === 'date') return;",
+    "const name = readName();\nconst DATE = 'date';\nreturn propsOf(object)[name];",
   ])('is not seen as a field in %s', (code) => {
     expect(fieldsReadIn(code)).toEqual([]);
   });
