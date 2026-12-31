@@ -116,7 +116,8 @@ export function TableGrid(props: TableGridProps) {
       config.columns.flatMap(({ field: path, ...column }): ShownColumn[] => {
         const field = fields.find((one) => one.path === path);
         if (!field) return [];
-        const width = draft?.field === path ? draft.width : widthOf({ field: path, ...column });
+        const width =
+          draft?.field === path ? draft.width : widthOf({ field: path, ...column }, field);
         return [{ field, width }];
       }),
     [config.columns, fields, draft],

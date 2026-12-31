@@ -2,9 +2,11 @@ import { isId, readProject, type ModelObject } from '@platform/core/model';
 import { fixedId, loadSampleProject, referenceSchema } from '@platform/testing';
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import { fieldAt, fieldsOf, type FieldKind } from '../fields/field.ts';
+import { tokens } from '../tokens/values.ts';
 import { nextSort } from './table-head.tsx';
 import { roomFor } from './view-bar.tsx';
-import { configOf, firstViewId, fixedColumns, propsFor, viewsOf } from './view-config.ts';
+import { configOf, firstViewId, fixedColumns, propsFor, viewsOf, widthOf } from './view-config.ts';
 
 const read = readProject(loadSampleProject(), referenceSchema);
 if (!read.ok) throw new Error(read.problem.code);
@@ -75,6 +77,48 @@ describe('a saved view', () => {
     expect(propsFor({ sort: [{ field: 'key', dir: 'asc' }] })).toEqual({
       sort: [{ field: 'key', dir: 'asc' }],
     });
+  });
+});
+
+describe('the width of a column (10.1)', () => {
+  const [title] = fieldsOf(graph, 'element').filter(({ path }) => path === 'title');
+  if (!title) throw new Error('No title');
+  const of = (kind: FieldKind, path = 'props.x') =>
+    widthOf({ field: path }, { ...title, path, kind });
+
+  it('is the one of its data type as long as nobody has changed it', () => {
+    expect(widthOf({ field: 'title' }, title)).toBe(240);
+    const widths: Readonly<Record<FieldKind, number>> = {
+      key: 84,
+      string: 128,
+      text: 240,
+      integer: 56,
+      boolean: 56,
+      number: 100,
+      quantity: 100,
+      choice: 120,
+      state: 120,
+      phase: 120,
+      choices: 176,
+      date: 96,
+      datetime: 136,
+      object: 176,
+      objects: 176,
+      other: tokens['size.table.column-width'],
+    };
+    for (const [kind, width] of Object.entries(widths)) {
+      expect([kind, of(kind as FieldKind)]).toEqual([kind, width]);
+    }
+    // What the schema no longer knows.
+    const gone = fieldAt([], 'props.gone', 'element');
+    expect(widthOf({ field: gone.path }, gone)).toBe(tokens['size.table.column-width']);
+  });
+
+  it('is the saved one as soon as there is one, but never too small to grip', () => {
+    expect(widthOf({ field: 'title', width: 380 }, title)).toBe(380);
+    expect(widthOf({ field: 'title', width: 3 }, title)).toBe(
+      tokens['size.table.column-min-width'],
+    );
   });
 });
 

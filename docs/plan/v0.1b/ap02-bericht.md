@@ -1,0 +1,28 @@
+# Bericht AP2 Nacharbeit an der Oberfläche
+
+| | |
+| --- | --- |
+| Zweig | `ap/v0.1b/02-nacharbeit` |
+| Geprüfter Commit | noch offen |
+| Basis | `stufe-v0.1b` bei `0126bb6` |
+| Runde | 0 |
+| Modell | Opus, Denkstufe hoch |
+
+## 1. Ergebnis
+
+In Arbeit.
+
+## 2. Abnahmepunkte
+
+| Nr. | Punkt, in Stichworten | Test (Datei und Name), geplant | Stand |
+| --- | --- | --- | --- |
+| 1 | Leertaste im Graph | `apps/desktop/e2e/graph-actions.test.ts` | offen |
+| 2 | `Esc` nach einem beantworteten Dialog | `apps/desktop/e2e/closing-dialog.test.ts`; Abnahme-Test ohne Abwarten | offen |
+| 3 | „Link to“ öffnet im Fenster | `apps/desktop/e2e/graph-actions.test.ts` | offen |
+| 4 | Breiten je Spalte | `packages/ui/src/table/view-config.test.ts`, `apps/desktop/e2e/table.test.ts` | offen |
+| 5 | Im Baum lösen | `apps/desktop/e2e/table.test.ts` | offen |
+| 6 | „5.000“ | `packages/ui/src/fields/value-text.test.ts`, Inspector und Zelle | offen |
+| 7 | Treffer bei langem Titel | `packages/ui/src/palette/`, `apps/desktop/e2e/palette.test.ts` | offen |
+
+## 10. Stand
+

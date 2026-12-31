@@ -24,6 +24,7 @@ import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp, type App } from '../state/app.ts';
 import { completeBrowser } from '../test-browser.ts';
+import { tokens } from '../tokens/values.ts';
 import { AppWindow } from '../window/app-window.tsx';
 import { ObjectTable } from './object-table.tsx';
 import { firstViewId } from './view-config.ts';
@@ -1214,7 +1215,10 @@ describe('with the keyboard alone (point 4)', () => {
       expect(state(app).rev).toBe(rev + 1);
     });
     const view = firstView(app, 'element');
-    expect(view && propsOf(view)['columns']).toContainEqual({ field: 'title', width: 184 });
+    expect(view && propsOf(view)['columns']).toContainEqual({
+      field: 'title',
+      width: tokens['size.table.column.title'] + 3 * tokens['space.4'],
+    });
     await user.keyboard('{ArrowDown}');
     expect(current()?.getAttribute('role')).toBe('gridcell');
   });

@@ -113,6 +113,17 @@
   --size-table-header-height: 28px;
   --size-table-column-width: 160px;
   --size-table-column-min-width: 56px;
+  --size-table-column-key: 84px;
+  --size-table-column-title: 240px;
+  --size-table-column-text: 128px;
+  --size-table-column-long-text: 240px;
+  --size-table-column-narrow: 56px;
+  --size-table-column-number: 100px;
+  --size-table-column-choice: 120px;
+  --size-table-column-multi: 176px;
+  --size-table-column-date: 96px;
+  --size-table-column-datetime: 136px;
+  --size-table-column-reference: 176px;
   --size-table-group-indent: 24px;
   --size-topbar-height: 40px;
   --size-topbar-inset-mac: 76px;
