@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1b/02-nacharbeit` |
-| Geprüfter Commit | `6f008b5` |
+| Geprüfter Commit | `c39414d` (Runde 0: `6f008b5`) |
 | Basis | `stufe-v0.1b` bei `0126bb6` |
-| Runde | 0 |
+| Runde | 1 |
 | Modell | Opus 5.6, Denkstufe hoch |
 
 ## 1. Ergebnis
@@ -38,7 +38,7 @@ Jeder Test lief zuerst auf dem alten Verhalten und scheiterte dort.
 | 4 Treffer | `palette.test.ts` | der Titel begann am Anfang, die Fundstelle war abgeschnitten |
 | 5 Leertaste | `graph-actions.test.ts`, drei Tests | zwei Objekte gewählt; „Delete“ fragte nach der Anforderung, auch ohne Leertaste |
 | 6 `Esc` | `closing-dialog.test.ts` | Runde 1: Auswahl blieb |
-| 7 Bewegungen | `components.test.ts`: „what is closed while it still appears (16)“, vier Tests | Dialog nach 16 ms weg statt nach der vollen Dauer |
+| 7 Bewegungen | `components.test.ts`: „what is closed while it still appears (16)“, vier Tests | Dialog, Menü und Tooltip sofort weg statt nach der vollen Dauer |
 | 8 Erster Buchstabe | `graph.test.ts`: „loses no letter that is typed before the name of a new interface is there“ | „2S audio 2“ statt „I2S audio 2“ |
 | 9 „Link to“ | `graph-actions.test.ts` | Menü links und oben außerhalb des Fensters |
 | 10 Tooltip | `packages/ui/src/table/cursor-tooltip.test.tsx`: „comes at once in the next cell if one was open just before“ | nach dem ersten Tooltip wieder volle Wartezeit |
@@ -106,17 +106,19 @@ Tabelle mit 5.000 Zeilen in diesem Lauf: mit dem Rad Median 16,7 ms, 95 % 16,7 m
 
 ### Bewegungen, an der gebauten Anwendung gemessen
 
-Mit den gewöhnlichen Dauern, je einmal ganz geöffnet und einmal sofort wieder geschlossen. Name, Dauer und Kurve hat das Fenster selbst genannt: „fade-in“ 220 ms (Dialog) oder 140 ms, „fade-out“ 220 ms (Dialog) oder 80 ms, Kurven wie in `docs/design.md`, 16.
+Rohdaten, Skript und Befehl: `ap02-messwerte.md` (Runde 1 neu gemessen, je fünf Runden). Zeit in Millisekunden, bis die geschlossene Fläche aus der Seite ist; bis zu zwei Bilder (33 ms) kommen zur Dauer der Bewegung dazu.
 
-| Fläche | Nach dem Schließen noch da, ganz geöffnet | Sofort geschlossen |
-| --- | --- | --- |
-| Dialog | 241 ms | 240 ms (vorher 16) |
-| Menü | 100 ms | 97 ms |
-| Kontextmenü | 92 ms | 100 ms |
-| Popover | 100 ms | 100 ms |
-| Liste einer Auswahl | 100 ms | 100 ms |
-| Tooltip | 100 ms | 100 ms |
-| Befehlspalette | nicht gemessen | 146 ms, vom Tastendruck an |
+| Fläche | Dauer im Design | Ganz geöffnet, dann geschlossen | Sofort geschlossen | Sofort geschlossen, vorher (`0126bb6`) |
+| --- | --- | --- | --- | --- |
+| Dialog | 220 | 213 bis 236 | 236 bis 245 | 17 bis 24, zweimal rund 243 |
+| Menü | 80 | 95 bis 101 | 94 bis 101 | 17, zweimal rund 117 |
+| Kontextmenü | 80 | 87 bis 101 | 91 bis 101 | einmal 16, sonst 97 bis 108 |
+| Popover | 80 | 98 bis 103 | 97 bis 101 | 99 bis 101 |
+| Liste einer Auswahl | 80 | 97 bis 100 | 97 bis 100 | 97 bis 101 |
+| Tooltip | 80 | 100 bis 101 | 99 bis 100 | 100 bis 101 |
+| Befehlspalette | 80 | 78 bis 98 | 85 bis 99 | 8 bis 34 |
+
+Die Einzelwerte aus Runde 0 (241, 240, „vorher 16“, 146 ms und so weiter) sind gestrichen; ihre Ausgabe ist nicht erhalten. Vorher verschwand eine Fläche nicht jedes Mal sofort, sondern nur, wenn die Bewegung im Browser schon begonnen hatte.
 
 Die Meldung ist nur im Test mit verlängerter Dauer geprüft. Vorschlagsliste und Objektauswahl haben dieselbe Regel, sind aber nicht einzeln gemessen. Dass nichts aufblitzt, prüft der Test an Dialog, Menü, Popover, Liste und Tooltip.
 
@@ -148,7 +150,7 @@ Alle in `apps/desktop/dist/pictures/` (entstehen mit `pnpm test:app`), die wicht
 5. **Bewegungen (Punkt 7):** Mit neuen Namen allein sprang eine sofort geschlossene Fläche erst auf volle Deckkraft und blendete dann aus, ein kurzes Aufblitzen (in AP12 von v0.1a beschrieben). Deshalb läuft „fade-out“ von dem aus, was gerade zu sehen ist. Dauer und Kurve sind unverändert.
 6. **Meldung:** Sie blendete beim Schließen nie aus, weil sie sofort aus der Liste fiel. Jetzt tut sie es (`docs/design.md`, 16).
 7. **`Esc` (Punkt 6) gilt für alle Flächen,** nicht nur den Dialog: Seit sie immer ausblenden, hätte sonst eine Liste im Dialog das nächste `Esc` geschluckt.
-8. **Erster Buchstabe (Punkt 8), Ursache:** Das Feld für den Namen kann erst erscheinen, wenn der Dienst die Schnittstelle angelegt hat (hier 40 bis 140 ms nach dem Klick). Bis dahin gingen die Tasten an den Kasten mit dem Fokus. Sie werden jetzt gehalten und stehen dann im Feld. Ein Klick beendet das Warten.
+8. **Erster Buchstabe (Punkt 8), Ursache:** Das Feld für den Namen kann erst erscheinen, wenn der Dienst die Schnittstelle angelegt hat (hier 42 bis 84 ms nach dem Klick, 20 Runden, `ap02-messwerte.md`; die „40 bis 140“ aus Runde 0 sind gestrichen, der höhere Wert ist nicht belegt). Bis dahin gingen die Tasten an den Kasten mit dem Fokus. Sie werden jetzt gehalten und stehen dann im Feld. Ein Klick beendet das Warten.
 
 9. **Menü beim Ausblenden wieder öffnen:** Seit ein Menü immer ausblendet, schloss ein Klick auf seinen Knopf in diesen 80 ms das gerade geöffnete Menü sofort wieder (der erste ganze Lauf von `pnpm test:app` hat es an „Remove project“ gezeigt). Behoben im Baustein; der gewählte Eintrag davor geht nicht verloren. Test: `components.test.ts`, „can be opened again while it still fades, and then stays“.
 10. **Satz an einer abgelehnten Zelle:** In der Spalte „Mass“ lief der Satz zu „5.000“ rechts aus der Tabelle. In der rechten Hälfte der Tabelle hängt er jetzt an der rechten Kante der Zelle (Bild `table-cell-thousands.png`).
@@ -169,7 +171,7 @@ Keine. `packages/extension-api` ist nicht geändert.
 
 ## 7. Neue Abhängigkeiten
 
-Keine. `fading.tsx` nutzt den Einstieg `radix-ui/internal` des vorhandenen Pakets `radix-ui`; der Name sagt, dass er sich mit einer neuen Fassung ändern kann. Er steht nur in dieser Datei.
+Keine. `fading.tsx` nutzt aus dem Einstieg `radix-ui/internal` des vorhandenen Pakets `radix-ui` nur noch `DismissableLayer` (seit Runde 1); der Name sagt, dass er sich mit einer neuen Fassung ändern kann. Er steht nur in dieser Datei, mit den Tests, die dann laufen müssen.
 
 ## 8. Nicht geprüft
 
@@ -185,10 +187,72 @@ Keine. `fading.tsx` nutzt den Einstieg `radix-ui/internal` des vorhandenen Paket
 - **Neue Ansichten, die nur einen Teil der Auswahl zeigen** (etwa „Files“): „Delete“ mit `DeleteShown` und andere Aktionen mit `isPartial` melden. Menüs und Knöpfe neben der Ansicht nehmen `actions.beside`.
 - **Neue Datentypen einer Spalte** (Größe einer Datei): Die Breite steht in `view-config.ts`, `widths`; der Typ erzwingt einen Eintrag.
 - **Neue Flächen, die ausblenden:** im geschlossenen Zustand beide Bewegungen nennen („fade-in … paused, fade-out …“) und `LetsEscapeThrough` hineinlegen. Ein Test prüft, dass kein Name einer Bewegung einen anderen enthält.
+- **Während die Tasten für einen Namen gehalten werden,** gehen `↵`, `Tab` und `Esc` weiter an den Kasten mit dem Fokus, wie vor dem Paket: Ein sofortiges `↵` nach „New interface“ öffnet den Inspector (Prüfung, Antwort e).
 - **Beobachtet, nicht geändert:** (a) Der Dialog „Delete …?“ und das Menü nach dem Verbinden zweier Kästen werden beim Beantworten sofort aus der Seite genommen und blenden nie aus, anders als `docs/design.md`, Abschnitt 16, es sagt. Das war schon so und hat eine andere Ursache als Punkt 7; `closing-dialog.test.ts` verlässt sich beim Löschen darauf. (b) Ein offener Tooltip nimmt das erste `Esc` für sich. (c) Eine Zahl, die in der schmalsten Spalte gekürzt ist, hat keinen Tooltip; den ganzen Wert zeigt der Inspector.
-- **Vorschlag zum Nachtragen in `docs/design.md` (Leitung):** 10.8: „Not placed“ erscheint mit 0, solange ein eingeordnetes Element gezogen wird. 10.2: In der rechten Hälfte der Tabelle hängt der Satz an der rechten Kante der Zelle. 16: Eine Fläche, die beim Erscheinen schließt, blendet von ihrer augenblicklichen Deckkraft aus. Der erzeugte Block in Abschnitt 21 ist hier schon neu.
+- **Nachtrag in `docs/design.md`** (10.2, 10.8, 16) und der Hinweis in `docs/architecture/07-pakete.md`: trägt die Leitung ein.
 
-## 10. Stand
+## 10. Runde 1
+
+Auftrag: `ap02-auftrag.md`, „Korrektur, Runde 1“; Anlass: `ap02-pruefung.md`. Alle sechs Punkte sind erledigt. Sonst ist nur ein Test berichtigt, der vom Zeitpunkt abhing (unten).
+
+| Nr. | Test, der vorher scheiterte | Was geändert ist |
+| --- | --- | --- |
+| K1 | `packages/ui/src/components/overlays.test.tsx`: „Popover stays when Escape only gives up a sign that is being put together“ und, unter „Dialog (8.12)“, „stays when Escape only gives up a sign …“ | `isLeftEscape` in `fading.tsx` nimmt das Zusammensetzen aus; Dialog und Popover fragen nur noch danach. An anderer Stelle gibt es die Lücke nicht: Menü, Listen, Palette und Tooltip behandeln `Esc` nicht selbst, das Halten der Tasten nahm das Zusammensetzen schon aus |
+| K2 | `packages/ui/src/window/window.test.tsx`: „has what the panel with the focus means: there all that is selected“; `graph-actions.test.ts`: „is in the menu of the system as soon as the focus is in the inspector“ (echter Graph, gelesen wird, was das Fenster dem Hauptprozess meldet) | `menuState` nimmt den Stand für den Ort des Fokus (`actionsAt`), denselben, nach dem beim Wählen ausgeführt wird. Der erste Test wählt auch aus dem Menü und prüft, dass die richtige Aktion läuft |
+| K3 | `packages/ui/src/graph/editor.test.ts` (neu): „means the graph again at once if the step cannot be made at all“, „… after a while if no answer comes, and is in no later name“; `early-keys.test.ts`: „is kept for a while only …“; `graph.test.ts`: „gives the keys back to the graph if no answer comes for a new interface“ | `finally` in `pickOption`; eine Zeitgrenze in `early-keys.ts`, `motion.delay.waiting` (1.000 ms). Was gehalten wurde, ist mit dem Ende vergessen |
+| K4 | keiner; die Fenster waren hier grün | siehe unten |
+| K5 | – | `ap02-messwerte.md` mit Ausgabe, Skript und Befehl; die Zahlen im Bericht sind daraus, nicht belegte sind gestrichen (Abschnitt 4 und 5) |
+| K6 | keiner; das Verhalten bleibt gleich | `useOpen` in `fading.tsx` sind jetzt sechs eigene Zeilen. Aus `radix-ui/internal` bleibt `DismissableLayer`; darüber steht, welche Tests bei einer anderen Version laufen müssen |
+
+**Zur Zeitgrenze (K3):** Der Dienst braucht hier 42 bis 84 ms bis zum Feld, ein viermal langsamerer Rechner rund 340. 1.000 ms ist die Zeit, ab der die Anwendung selbst ein Warten anzeigt; wer dann noch tippt, meint kaum noch den Namen. Kommt die Antwort später, erscheint das Feld wie sonst mit „New interface“, markiert.
+
+**Zeitfenster (K4).** Jede Bewegung dauert in diesen Tests jetzt 3 s statt 1 s; die Grenzen im Verhältnis dazu sind dieselben (85 % bis 150 %). Der Test mit 20 Runden hat dasselbe Fenster wie die anderen seiner Datei; den Rest des Ausblendens überspringt er danach. Jeder Test gibt seinen Bedarf aus:
+
+| Fenster | Erlaubt | Hier gebraucht | Mit auf ein Viertel gebremstem Fenster |
+| --- | --- | --- | --- |
+| Die Fläche erscheint noch, wenn sie geschlossen wird | 3.000 ms | 0 bis 100 ms; Tooltip 317 | 33 bis 233 ms; Tooltip 333 |
+| Dauer des Ausblendens | 2.550 bis 4.500 ms | 3.019 bis 3.034 ms | 3.010 bis 3.043 ms |
+| Aufblitzen | unter 0,1 | 0,000 | 0,000 |
+| Meldung nach dem Schließen noch da | 3.000 ms | unter 17 ms | 33 ms |
+| Menü und Popover beim Ausblenden wieder geöffnet | 3.000 ms | rund 50 ms | rund 217 und 150 ms |
+| `Esc` nach der Antwort, 20 Runden | 3.000 ms | 67 bis 117 ms | 350 bis 617 ms |
+
+Das Aufblitzen misst der Test jetzt gegen den Wert, den das Erscheinen beim Schließen hatte, nicht gegen das letzte Bild davor: Auf einem Rechner mit seltenen Bildern hätte sonst das Erscheinen selbst als Aufblitzen gezählt. `limitHere` war nicht nötig.
+
+**Gegenproben der Prüfung, wiederholt** (`components.test.ts`, danach zurückgesetzt); alle scheitern weiter:
+
+| Verändert | Ergebnis |
+| --- | --- |
+| `menu.css`: Namen, von denen einer den anderen enthält | „fades away all the same“ (Aufblitzen 1) und der Namenstest scheitern |
+| `dialog.css`: ohne angehaltenes „fade-in“ | „fades away all the same“ scheitert (Aufblitzen 1) |
+| `toast.tsx`: sofort aus der Liste | „and a toast“ scheitert |
+| `menu.tsx`: Klick auf den Knopf nicht ausgenommen | „can be opened again …“ scheitert |
+
+**Dabei gefunden: ein Test, der vom Zeitpunkt abhing.** Der erste ganze Lauf dieser Runde (`1ebdf08`) scheiterte in `pnpm test:app` an „is worked with from the first row to the last without the pointer“ (`table.test.ts`). Ursache war meine Änderung aus Runde 0: Seit beide Etiketten in die Spalte passen, wartete der Test auf „ElectronicsMechanical“. Das zeigt aber schon das Feld in der Zelle, bevor der Wert gespeichert und der Fokus zurück in der Tabelle ist; die nächste Taste traf dann noch die Liste (nachgestellt in 2 von 25 Runden, mit Protokoll der Tasten). Der Test wartet jetzt, bis die Zelle nicht mehr bearbeitet wird: 75 von 75 Runden. An der Anwendung ist dafür nichts geändert.
+
+**Prüfbefehle auf `c39414d`:**
+
+Nacheinander am 31.12.2026 ab 20:35 UTC, ohne Warten auf die Sperre. Danach ist nur dieser Bericht geändert.
+
+| Befehl | Ergebnis | Dauer |
+| --- | --- | --- |
+| `pnpm check` | sauber | 60 s |
+| `pnpm test` | 5.223 Tests in 158 Dateien, dazu `handmodell-check` und die Schutzvorrichtungen | 186 s |
+| `pnpm app:build` | sauber | 6 s |
+| `pnpm app:self-test` | `SELF-TEST-OK` | 1 s |
+| `pnpm test:app` | 413 Tests in 30 Dateien, auch alle Messtests | 1.118 s |
+
+    $ pnpm test
+     Test Files  158 passed (158)
+          Tests  5223 passed (5223)
+
+    $ pnpm test:app
+     Test Files  30 passed (30)
+          Tests  413 passed (413)
+
+**Nicht geprüft in dieser Runde:** Mac und Windows (der Lauf bei GitHub startet mit dem Hochladen); eine echte Eingabemethode (nur das Ereignis mit `isComposing` nachgestellt); das gezeichnete Menü eines Macs (nur, was ihm gemeldet wird). Gebremst wurde nur das Fenster, nicht der ganze Rechner.
+
+## 11. Stand
 
 - 16:49 `5c9d8a0`: Punkt 1 (Breiten, Zahl in schmaler Zelle, Greiffläche der letzten Spalte) gebaut. Als Nächstes Punkt 2 (Baum)
 - 16:53 `6e12d06`: Punkt 2 (Baum) fertig
@@ -203,3 +267,6 @@ Keine. `fading.tsx` nutzt den Einstieg `radix-ui/internal` des vorhandenen Paket
 - 17:50 `ea3326a`: Satz an der Zelle bleibt im Fenster; Bilder zu „5.000“. Als Nächstes alle fünf Prüfbefehle ganz
 - 18:23 `2498362`: Erster ganzer Lauf: check, test, build, self-test sauber; test:app zwei Fehler, beide behoben (Menü beim erneuten Öffnen während des Ausblendens; Breite in table-restart). Als Nächstes alle fünf noch einmal
 - 18:45 `6f008b5`: Zweiter ganzer Lauf: alle fünf Prüfbefehle sauber. Bericht fertig; als Nächstes die Prüfung
+- 20:05 `1ebdf08`: Runde 1, K1 bis K6 gebaut, Messwerte abgelegt (um 20:29 als Zwischenstand hochgeladen)
+- 20:35 `c39414d`: Test der Tasten in der Tabelle berichtigt; danach alle fünf Prüfbefehle
+- 20:59 `c39414d`: alle fünf Prüfbefehle sauber, Bericht um Runde 1 ergänzt; als Nächstes die Nachprüfung
