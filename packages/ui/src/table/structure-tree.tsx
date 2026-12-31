@@ -34,7 +34,14 @@ import { leave, type Session } from '../state/session.ts';
 import { tokens } from '../tokens/values.ts';
 import { objectArea } from '../window/reach.ts';
 import { CursorTooltip } from './cursor-tooltip.tsx';
-import { canMove, NOT_PLACED, parentsOf, treeLines, type TreeLine } from './tree-rows.ts';
+import {
+  canMove,
+  canTakeOut,
+  NOT_PLACED,
+  parentsOf,
+  treeLines,
+  type TreeLine,
+} from './tree-rows.ts';
 
 interface Command {
   readonly name: string;
@@ -44,7 +51,8 @@ interface Command {
 export interface StructureTreeProps {
   /** Elements without a parent, except the device. The module knows the rule. */
   readonly unplaced: readonly ModelObject[];
-  readonly move: (id: Id, parent: Id) => Command;
+  /** null: out of its place, into none. */
+  readonly move: (id: Id, parent: Id | null) => Command;
   readonly create: (title: string) => Command;
   readonly newAction: AppActionId;
 }
@@ -62,6 +70,7 @@ interface Carried {
   readonly id: Id;
   /** With the keys, the cursor is the target; with the pointer, what lies under it. */
   readonly by: 'keys' | 'pointer';
+  /** An element, or `NOT_PLACED`: the group of those that nobody has placed. */
   readonly target?: Id | undefined;
 }
 
@@ -90,9 +99,11 @@ export function StructureTree({ unplaced, move, create, newAction }: StructureTr
   const wasPulled = useRef(false);
 
   const isNew = editing?.row === NEW;
+  // What is pulled can also be taken out of its place. For that the group is there.
+  const isTaking = carried?.by === 'pointer' && canTakeOut(graph, carried.id);
   const lines = useMemo(
-    () => treeLines(graph, unplaced, closed, isNew),
-    [graph, unplaced, closed, isNew],
+    () => treeLines(graph, unplaced, closed, isNew || isTaking),
+    [graph, unplaced, closed, isNew, isTaking],
   );
   const places = useMemo(
     () => new Map(lines.map((line, index) => [line.key, index] as const)),
@@ -170,13 +181,13 @@ export function StructureTree({ unplaced, move, create, newAction }: StructureTr
     });
   };
 
-  const put = async (id: Id, parent: Id) => {
+  const put = async (id: Id, parent: Id | null) => {
     setCarried(undefined);
-    if (parentsOf(graph, id)[0] === parent) return;
+    if ((parentsOf(graph, id)[0] ?? null) === parent) return;
     const { name, input } = move(id, parent);
     const outcome = await session.execute(name, input);
     if (!outcome.ok) return;
-    open(parent, true);
+    if (parent !== null) open(parent, true);
     anchor.current = id;
     select([id], id);
   };
@@ -340,17 +351,23 @@ export function StructureTree({ unplaced, move, create, newAction }: StructureTr
 
   // -------------------------------------------------------------- the pointer
 
-  const elementAt = (event: PointerEvent): Id | undefined => {
+  const targetAt = (event: PointerEvent): Id | undefined => {
     const under = document.elementFromPoint(event.clientX, event.clientY);
-    return under?.closest<HTMLElement>('[role="treeitem"]')?.dataset['row'];
+    if (!under || !viewport.current?.contains(under)) return undefined;
+    const row = under.closest<HTMLElement>('.tree__row');
+    // As long as the group has nothing in it, all the free place below belongs to it.
+    if (!row) return unplaced.length === 0 ? NOT_PLACED : undefined;
+    return row.dataset['row'] ?? NOT_PLACED;
   };
+  const isPossible = (id: Id, target: Id): boolean =>
+    target === NOT_PLACED ? canTakeOut(graph, id) : canMove(graph, id, target);
   const onPointerMove = (event: PointerEvent<HTMLElement>) => {
     const { current } = pull;
     if (!current) return;
     if (!wasPulled.current && Math.abs(event.clientY - current.y) < PULL) return;
     if (!wasPulled.current) event.currentTarget.setPointerCapture(event.pointerId);
     wasPulled.current = true;
-    setCarried({ id: current.id, by: 'pointer', target: elementAt(event) });
+    setCarried({ id: current.id, by: 'pointer', target: targetAt(event) });
     // Near the edge, the tree moves on.
     const { top, bottom } = event.currentTarget.getBoundingClientRect();
     if (event.clientY < top + ROW) event.currentTarget.scrollBy({ top: -ROW });
@@ -359,15 +376,16 @@ export function StructureTree({ unplaced, move, create, newAction }: StructureTr
   const endPull = (event: PointerEvent<HTMLElement>, isDropped: boolean) => {
     pull.current = undefined;
     if (carried?.by !== 'pointer') return;
-    const target = isDropped ? elementAt(event) : undefined;
+    const target = isDropped ? targetAt(event) : undefined;
     // A target that is not possible was never marked, and nothing happens on it.
-    if (target !== undefined && canMove(graph, carried.id, target)) {
-      leave(put(carried.id, target));
+    if (target !== undefined && isPossible(carried.id, target)) {
+      leave(put(carried.id, target === NOT_PLACED ? null : target));
     } else setCarried(undefined);
   };
 
   const activeRow = row !== undefined && place !== undefined ? `${treeId}-${row}` : undefined;
-  const isTarget = (id: Id): boolean => carried?.target === id && canMove(graph, carried.id, id);
+  const isTarget = (target: Id): boolean =>
+    carried?.target === target && isPossible(carried.id, target);
 
   return (
     <ObjectMenu isObject={(target) => target.closest('[role="treeitem"]') !== null}>
@@ -444,7 +462,10 @@ export function StructureTree({ unplaced, move, create, newAction }: StructureTr
                 <div
                   key={NOT_PLACED}
                   role="none"
-                  className="tree__row tree__row--heading"
+                  className={classes(
+                    'tree__row tree__row--heading',
+                    isTarget(NOT_PLACED) && 'tree__row--drop-target',
+                  )}
                   style={{ top: start }}
                 >
                   <span className="table__group-title">{tableTexts.notPlaced}</span>

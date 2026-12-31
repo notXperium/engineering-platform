@@ -769,6 +769,7 @@ describe('a table with real keys (point 4)', () => {
 
 describe('the structure tree (10.8)', () => {
   const place = (key: string) => showcase.page.getByRole('treeitem', { name: key });
+  const heading = () => showcase.page.locator('.tree__row--heading');
 
   it('shows all elements, those that nobody has placed below, light and dark', async () => {
     await open('Structure', { projects: [withUnplaced()] });
@@ -788,9 +789,8 @@ describe('the structure tree (10.8)', () => {
     // Not placed: at the level of the device, with a sign of its own.
     expect(await inner('EL-017')).toBe(await inner('EL-001'));
     expect(await place('EL-017').locator('[data-icon="unplaced"]').count()).toBe(1);
-    const heading = showcase.page.locator('.tree__row--heading');
-    expect(await heading.textContent()).toBe('Not placed1');
-    expect((await box(heading)).y).toBeLessThan((await box(place('EL-017'))).y);
+    expect(await heading().textContent()).toBe('Not placed1');
+    expect((await box(heading())).y).toBeLessThan((await box(place('EL-017'))).y);
     expect(await place('EL-002').locator('.tree__count').textContent()).toBe(
       String(graph.neighbors(idOf('EL-002'), { type: 'contains', direction: 'out' }).length),
     );
@@ -820,6 +820,76 @@ describe('the structure tree (10.8)', () => {
     expect(await look('EL-002')).toMatchObject({ parent: 'EL-001' });
     expect(await look('EL-001')).toMatchObject({ parent: undefined });
     expect(await place('EL-002').getAttribute('class')).not.toContain('dragging');
+  });
+
+  it('takes an element out of its place with the pointer, as one step (Nr. 91, P2)', async () => {
+    await open('Structure', { projects: [withUnplaced()] });
+    // Out of the enclosure, onto the group.
+    await pull(place('EL-019'), await middle(heading()), async () => {
+      expect(await style(heading(), 'outline-style')).toBe('dashed');
+      expect(await style(heading(), 'background-color')).toBe(
+        await colorOf('--color-state-drop-target'),
+      );
+      await showcase.picture('tree-taking-out');
+    });
+    await poll(() => look('EL-019')).toMatchObject({ parent: undefined });
+    expect(await heading().textContent()).toBe('Not placed2');
+    await poll(() => place('EL-019').getAttribute('aria-selected')).toBe('true');
+    expect((await box(place('EL-019'))).y).toBeGreaterThan((await box(heading())).y);
+    await undo();
+    await poll(() => look('EL-019')).toMatchObject({ parent: 'EL-018' });
+    expect(await heading().textContent()).toBe('Not placed1');
+
+    // What is not placed anyway has nothing to gain there, and the device never goes.
+    for (const key of ['EL-017', 'EL-001']) {
+      await pull(place(key), await middle(heading()), async () => {
+        expect(await style(heading(), 'outline-style')).toBe('none');
+      });
+    }
+    expect(await place('EL-017').getAttribute('class')).not.toContain('dragging');
+    expect(await heading().textContent()).toBe('Not placed1');
+  });
+
+  it('takes an element out of its place where nothing is unplaced yet', async () => {
+    await open('Structure');
+    expect(await heading().count()).toBe(0);
+    const area = await box(view());
+    const below = { x: area.x + area.width / 2, y: area.y + area.height - 60 };
+    await pull(place('EL-019'), below, async () => {
+      expect(await style(heading(), 'outline-style')).toBe('dashed');
+      await showcase.picture('tree-taking-out-first');
+    });
+    await poll(() => look('EL-019')).toMatchObject({ parent: undefined });
+    expect(await heading().textContent()).toBe('Not placed1');
+    await undo();
+    await poll(() => look('EL-019')).toMatchObject({ parent: 'EL-018' });
+    await poll(() => heading().count()).toBe(0);
+
+    // The group comes while something is pulled, and goes with a pull that ends elsewhere.
+    await pull(place('EL-019'), await middle(button('New element')), async () => {
+      expect(await heading().count()).toBe(1);
+      expect(await style(heading(), 'outline-style')).toBe('none');
+    });
+    await poll(() => heading().count()).toBe(0);
+    expect(await look('EL-019')).toMatchObject({ parent: 'EL-018' });
+  });
+
+  it('takes an element out of a tree that leaves no free place below it', async () => {
+    await open('Structure', { size: { width: 1024, height: 640 } });
+    await view().evaluate((element) => {
+      element.scrollTop = element.scrollHeight;
+    });
+    const [low, edge] = [await box(place('EL-019')), await box(view())];
+    const { mouse } = showcase.page;
+    await mouse.move(low.x + low.width / 2, low.y + low.height / 2);
+    await mouse.down();
+    // Near the edge the tree moves on until the group is there.
+    for (let step = 0; step < 6; step++) {
+      await mouse.move(low.x + low.width / 2 + step, edge.y + edge.height - 6);
+    }
+    await poll(() => style(heading(), 'outline-style')).toBe('dashed');
+    await mouse.up();
+    await poll(() => look('EL-019')).toMatchObject({ parent: undefined });
   });
 
   it('moves an element with the keys, and says why a circle is refused', async () => {
