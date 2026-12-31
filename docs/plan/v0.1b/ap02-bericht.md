@@ -27,3 +27,4 @@ In Arbeit.
 ## 10. Stand
 
 - 16:49 `5c9d8a0`: Punkt 1 (Breiten, Zahl in schmaler Zelle, Greiffläche der letzten Spalte) gebaut. Als Nächstes Punkt 2 (Baum)
+- 16:53 `6e12d06`: Punkt 2 (Baum) fertig

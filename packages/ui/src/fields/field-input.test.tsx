@@ -295,6 +295,9 @@ describe('a value in one line is edited as text', () => {
     ['quantity', 'two', 'Enter a number.'],
     ['date', 'soon', 'Enter a date like 2026-12-19.'],
     ['integer', '5,000', 'Enter 5000. A comma counts as a decimal point.'],
+    ['integer', '5.000', 'Enter 5000. “5.000” can be read both ways.'],
+    ['number', '5.000', 'Enter 5000 or 5.0. “5.000” can be read both ways.'],
+    ['quantity', '1.250.000', 'Enter 1250000.'],
     ['datetime', 'soon', 'Enter a date like 2026-12-19 14:05.'],
   ])('%s: %j is refused at the field, and the text stays', async (kind, typed, sentence) => {
     const { user, onFinish, problem } = edit(fieldOf(kind));
@@ -402,6 +405,19 @@ describe('a quantity', () => {
     expect(onFinish).toHaveBeenLastCalledWith('enter', { unit: 'kg', value: 2 });
     await user.keyboard('{ArrowDown}');
     expect(await screen.findByRole('menuitemcheckbox', { name: 'g' })).toBeTruthy();
+  });
+
+  it('changes the unit of a number with three digits behind the point', async () => {
+    // Nobody has typed the number, so there is nothing to ask about it.
+    const { user, onFinish, problem } = edit(fieldOf('quantity'), { unit: 'g', value: 1.125 });
+    await user.click(screen.getByRole('button', { name: 'Unit: g' }));
+    await user.click(await screen.findByRole('menuitemcheckbox', { name: 'kg' }));
+    await waitFor(() => {
+      expect(document.activeElement).toBe(input());
+    });
+    await user.keyboard('{Enter}');
+    expect(problem()).toBeUndefined();
+    expect(onFinish).toHaveBeenLastCalledWith('enter', { unit: 'kg', value: 1.125 });
   });
 
   it('stays a total', async () => {

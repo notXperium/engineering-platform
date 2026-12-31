@@ -117,7 +117,9 @@ function useTyping(props: FieldInputProps, unit?: string) {
     }
     // Refused already, and nothing has changed since.
     if (by === 'leave' && errorId !== undefined) return;
-    const reading = readText(field, instead, unit);
+    // Beside a number that nobody has touched, the unit can have changed.
+    const isStored = !fault && instead === before;
+    const reading = readText(field, instead, unit, isStored);
     if (!reading.ok) {
       // Without the field, there is no other place to say it.
       if (by === 'gone') {

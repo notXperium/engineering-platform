@@ -8,6 +8,7 @@ import {
   propsOf,
   titleOf,
   type JsonObject,
+  type JsonValue,
   type ModelObject,
 } from '@platform/core/model';
 import type { ModuleUi } from '@platform/extension-api/ui';
@@ -23,6 +24,7 @@ import { act, cleanup, render, screen, waitFor, within } from '@testing-library/
 import { userEvent } from '@testing-library/user-event';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createApp, type App } from '../state/app.ts';
+import { valueAt } from '../fields/field.ts';
 import { completeBrowser } from '../test-browser.ts';
 import { tokens } from '../tokens/values.ts';
 import { AppWindow } from '../window/app-window.tsx';
@@ -578,6 +580,48 @@ describe('order, filter, groups and search', () => {
     expect(screen.queryByRole('textbox', { name: 'Find in this table' })).toBeNull();
     expect(document.activeElement).toBe(grid());
     expect(views(app)).toHaveLength(1);
+  });
+});
+
+describe('a number in a cell that looks like thousands (17.1, rule 10; Nr. 91)', () => {
+  const type = async (
+    user: Awaited<ReturnType<typeof start>>['user'],
+    name: string,
+    text: string,
+  ) => {
+    await user.dblClick(cell('EL-018', name));
+    await user.keyboard(`${text}{Enter}`);
+  };
+
+  it.each<[string, string, string]>([
+    ['Mass', '5.000', 'Enter 5000 or 5.0. “5.000” can be read both ways.'],
+    ['Mass', '-5.000', 'Enter −5000 or −5.0. “−5.000” can be read both ways.'],
+    ['Mass', '1.250.000', 'Enter 1250000.'],
+    ['Quantity', '5.000', 'Enter 5000. “5.000” can be read both ways.'],
+    ['Quantity', '1.250.000', 'Enter 1250000.'],
+  ])('is refused there: %s %s', async (name, typed, sentence) => {
+    const { app, user } = await start();
+    const { rev } = state(app);
+    await type(user, name, typed);
+    expect(document.querySelector('.table__cell-message')?.textContent).toBe(sentence);
+    expect(screen.getByRole<HTMLInputElement>('textbox').value).toBe(typed);
+    expect(state(app).rev).toBe(rev);
+  });
+
+  it.each<[string, string, JsonValue]>([
+    ['Mass', '5.5', { unit: 'g', value: 5.5 }],
+    ['Mass', '5,5', { unit: 'g', value: 5.5 }],
+    ['Mass', '0.125', { unit: 'g', value: 0.125 }],
+    ['Mass', '5.0000', { unit: 'g', value: 5 }],
+    ['Mass', '5000', { unit: 'g', value: 5000 }],
+    ['Quantity', '5000', 5000],
+  ])('is something else: %s %s', async (name, typed, after) => {
+    const { app, user } = await start();
+    await type(user, name, typed);
+    const path = name === 'Mass' ? 'props.metrics.mass' : 'props.quantity';
+    await waitFor(() => {
+      expect(valueAt(byKey(app, 'EL-018'), path)).toEqual(after);
+    });
   });
 });
 
