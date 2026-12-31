@@ -3,26 +3,190 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1b/02-nacharbeit` |
-| Geprüfter Commit | noch offen |
+| Geprüfter Commit | `6f008b5` |
 | Basis | `stufe-v0.1b` bei `0126bb6` |
 | Runde | 0 |
-| Modell | Opus, Denkstufe hoch |
+| Modell | Opus 5.6, Denkstufe hoch |
 
 ## 1. Ergebnis
 
-In Arbeit.
+Fertig: Alle elf Punkte des Auftrags sind gebaut und alle sieben Abnahmepunkte erfüllt. Die fünf Prüfbefehle sind auf Linux sauber; Mac und Windows sind nicht gelaufen. Drei Entscheidungen der Leitung zu den Spaltenbreiten sind eingearbeitet (Abschnitt 5).
 
 ## 2. Abnahmepunkte
 
-| Nr. | Punkt, in Stichworten | Test (Datei und Name), geplant | Stand |
+Maßgeblich ist `docs/plan/v0.1b.md`, AP2. Alle Tests unter `apps/desktop/e2e/` laufen an der gebauten Anwendung.
+
+| Nr. | Punkt, in Stichworten | Test (Datei und Name) | Stand |
 | --- | --- | --- | --- |
-| 1 | Leertaste im Graph | `apps/desktop/e2e/graph-actions.test.ts` | offen |
-| 2 | `Esc` nach einem beantworteten Dialog | `apps/desktop/e2e/closing-dialog.test.ts`; Abnahme-Test ohne Abwarten | offen |
-| 3 | „Link to“ öffnet im Fenster | `apps/desktop/e2e/graph-actions.test.ts` | offen |
-| 4 | Breiten je Spalte | `packages/ui/src/table/view-config.test.ts`, `apps/desktop/e2e/table.test.ts` | offen |
-| 5 | Im Baum lösen | `apps/desktop/e2e/table.test.ts` | offen |
-| 6 | „5.000“ | `packages/ui/src/fields/value-text.test.ts`, Inspector und Zelle | offen |
-| 7 | Treffer bei langem Titel | `packages/ui/src/palette/`, `apps/desktop/e2e/palette.test.ts` | offen |
+| 1 | Leertaste im Graph; „Delete“ meint nur, was der Graph zeigt | `graph-actions.test.ts`: „what is selected but not shown in the graph“ (drei Tests, die Auswahl kommt aus der Tabelle „Requirements“); `packages/ui/src/actions/registry.test.ts`: „means only what the view shows, except for the panels beside it“ | erfüllt |
+| 2 | `Esc` direkt nach einem beantworteten Dialog | `closing-dialog.test.ts`: „Escape means the graph right after "Create project", twenty times in a row“; `acceptance.test.ts` ohne sein Abwarten | erfüllt |
+| 3 | „Link to“ immer im Fenster | `graph-actions.test.ts`: „"Link to" for a box outside of what can be seen“ (vier Tests) | erfüllt |
+| 4 | Breiten je Spalte; „Elements“ ohne Querrollen | `packages/ui/src/table/view-config.test.ts`: „the width of a column (10.1)“; `table.test.ts`: „open with a width for each data type; "Elements" needs no scrolling (10.1)“, „need no scrolling to the side either while the rows scroll“, „a number in a narrow column (10.1)“ (zwei Tests), „keeps the grip of the last column inside of the table, where it still works“ | erfüllt |
+| 5 | Im Baum mit der Maus lösen, mit Undo | `table.test.ts`: „takes an element out of its place with the pointer, as one step (Nr. 91, P2)“, „… where nothing is unplaced yet“, „takes an element out of a tree that leaves no free place below it“ | erfüllt |
+| 6 | „5.000“ abgelehnt, „5.5“ und „5,5“ gelten | `packages/ui/src/inspector/inspector.test.tsx` und `packages/ui/src/table/object-table.test.tsx`: „… that looks like thousands (17.1, rule 10; Nr. 91)“; `packages/ui/src/fields/value-text.test.ts` und `field-input.test.tsx` | erfüllt |
+| 7 | Fundstelle spät in einem langen Titel | `palette.test.ts`: „shows the part of a long title in which something was found (Nr. 91, P5)“ (120 Zeichen, Fundstelle bei 94 und bei 100); `packages/ui/src/palette/search.test.ts`: „stands closer to the beginning where there is less room“ | erfüllt |
+
+### Die elf Punkte des Auftrags und der Test, der den Fehler zeigte
+
+Jeder Test lief zuerst auf dem alten Verhalten und scheiterte dort.
+
+| Punkt | Test, der vorher scheiterte | Was er vorher meldete |
+| --- | --- | --- |
+| 1 Breiten | `view-config.test.ts`, `table.test.ts` (siehe oben) | 160 statt 240; später 3 px Querrollen, Zahl links angeschnitten |
+| 2 Baum | `table.test.ts`, drei Tests | „Not placed“ wurde nicht markiert; ohne Gruppe gab es kein Ziel |
+| 3 „5.000“ | 20 Fälle in vier Dateien | „5.000“ wurde 5 |
+| 4 Treffer | `palette.test.ts` | der Titel begann am Anfang, die Fundstelle war abgeschnitten |
+| 5 Leertaste | `graph-actions.test.ts`, drei Tests | zwei Objekte gewählt; „Delete“ fragte nach der Anforderung, auch ohne Leertaste |
+| 6 `Esc` | `closing-dialog.test.ts` | Runde 1: Auswahl blieb |
+| 7 Bewegungen | `components.test.ts`: „what is closed while it still appears (16)“, vier Tests | Dialog nach 16 ms weg statt nach der vollen Dauer |
+| 8 Erster Buchstabe | `graph.test.ts`: „loses no letter that is typed before the name of a new interface is there“ | „2S audio 2“ statt „I2S audio 2“ |
+| 9 „Link to“ | `graph-actions.test.ts` | Menü links und oben außerhalb des Fensters |
+| 10 Tooltip | `packages/ui/src/table/cursor-tooltip.test.tsx`: „comes at once in the next cell if one was open just before“ | nach dem ersten Tooltip wieder volle Wartezeit |
+| 11 Aufräumen | `packages/ui/src/graph/use-kept-focus.test.tsx` | eine Änderung im Inspector löste das Zurückholen des Fokus aus |
+
+Zu 11: Der Teil „der Fokus steht woanders in derselben Zeile“ in `use-editing.ts` ist gestrichen. Es gibt keinen Fall, in dem er etwas ändert: Schließt das Feld, bleibt von der Zeile nur der Schalter „Total value“ stehen, und nur, wenn der Fokus ohnehin dorthin soll. Alle 240 Tests des Inspectors bestehen ohne ihn.
+
+## 3. Prüfbefehle
+
+Ausgeführt auf Commit `6f008b5`, nacheinander, am 31.12.2026 ab 18:23 UTC. Danach ist nur dieser Bericht geändert. Keiner der Läufe musste auf die Sperre warten.
+
+| Befehl | Ergebnis | Dauer |
+| --- | --- | --- |
+| `pnpm check` | sauber | 55 s |
+| `pnpm test` | 5.216 Tests in 157 Dateien, dazu die beiden Läufe von `handmodell-check` und der Test der Schutzvorrichtungen | 171 s |
+| `pnpm app:build` | sauber | 5 s |
+| `pnpm app:self-test` | `SELF-TEST-OK` | 1 s |
+| `pnpm test:app` | 411 Tests in 30 Dateien, auch alle Messtests | 1.039 s |
+| `node docs/design/tokens/build-doc.mjs --check` | aktuell (11 Blöcke) | |
+| `node docs/design/tokens/kontrast.mjs` | alle 67 Paare erreichen ihr Ziel | |
+
+    $ pnpm check
+    ok     types (preload) (2.6 s)
+    ok     imports (5.8 s)
+    ok     types (pure) (7.8 s)
+    ok     types (node) (12.2 s)
+    ok     types (web) (15.4 s)
+    ok     format (19.4 s)
+    ok     types (test) (22.2 s)
+    ok     lint (54.8 s)
+
+    $ pnpm test
+     Test Files  157 passed (157)
+          Tests  5216 passed (5216)
+    …
+      variants: 2
+      views: 2
+    Ergebnis: gueltig, in deterministischer Schreibweise.
+    passed: 52, failed: 0
+
+    $ pnpm test:app
+     Test Files  30 passed (30)
+          Tests  411 passed (411)
+       Duration  1038.30s (tests 99%, import 1%)
+
+Ein erster ganzer Lauf auf `deffc1f` hatte in `pnpm test:app` zwei Fehler: eine feste Breite in `table-restart.test.ts` (Abschnitt 5, geänderte Tests) und einen echten Fehler des neuen Standes in `projects-service.test.ts` (Abschnitt 5, Nr. 9). Beide sind behoben.
+
+Tabelle mit 5.000 Zeilen in diesem Lauf: mit dem Rad Median 16,7 ms, 95 % 16,7 ms; mit dem Rollbalken 16,7 und 16,7 ms. Das sind die Werte aus `ap01-messwerte.md`.
+
+## 4. Was gebaut wurde
+
+| Wo | Was |
+| --- | --- |
+| `docs/design/tokens/base.tokens.json` | elf Werte `size.table.column.*`; daraus erzeugt: `tokens.css` (zweimal), `values.ts`, die Blöcke in `docs/design.md` |
+| `packages/ui/src/table/view-config.ts` | `widthOf(column, field)`: gespeicherte Breite, sonst die des Datentyps |
+| `packages/ui/src/table/table.css` | In einer zu schmalen Zahlenspalte weicht zuerst „Total“, dann das Ende der Zahl („1,23…“), nie ihr Anfang. Beim Bearbeiten in der Zelle nimmt die Einheit nur ihre eigene Breite. Die Greiffläche der letzten Spalte liegt innen |
+| `packages/ui/src/table/structure-tree.tsx`, `tree-rows.ts` | `StructureTree.move(id, parent)` nimmt jetzt auch `null` |
+| `packages/ui/src/fields/value-text.ts`, `packages/texts/src/tables.ts` | die Regel für Komma und Punkt; `readText(…, isStored)` für einen Text, den niemand getippt hat |
+| `packages/ui/src/actions/registry.ts` | `actions.beside`: dieselben Aktionen für Inspector und Prüfleiste, also für alles, was gewählt ist. `isPartial` an einer Aktion sagt: meint nur, was die Ansicht zeigt. `actionsAt(actions, focus)` in `window/reach.ts` wählt nach dem Ort des Fokus |
+| `packages/ui/src/graph/structure.ts`, `delete/delete-selection.tsx` | `shownIn(structure)`: alles, was der Graph zeigt; `DeleteShown`: „Delete“ für einen Teil der Auswahl |
+| `packages/ui/src/components/fading.tsx` | `LetsEscapeThrough`: lässt `Esc` durch eine Fläche hindurch, die nur noch ausblendet. In Dialog, Menü, Kontextmenü, Popover, Listen und Tooltip |
+| `packages/ui/src/graph/early-keys.ts` | hält fest, was getippt wird, bis das Feld für den Namen da ist |
+| `packages/ui/src/graph/editor.ts` | `bringIntoView(id)`; `showRect` meldet, wann der Ausschnitt angekommen ist |
+| `packages/ui/src/components/tooltip.tsx` | `open` öffnet den Tooltip von außen; `useTooltipDelay()` sagt, wie lange die Tasten ruhen müssen |
+
+### Bewegungen, an der gebauten Anwendung gemessen
+
+Mit den gewöhnlichen Dauern, je einmal ganz geöffnet und einmal sofort wieder geschlossen. Name, Dauer und Kurve hat das Fenster selbst genannt: „fade-in“ 220 ms (Dialog) oder 140 ms, „fade-out“ 220 ms (Dialog) oder 80 ms, Kurven wie in `docs/design.md`, 16.
+
+| Fläche | Nach dem Schließen noch da, ganz geöffnet | Sofort geschlossen |
+| --- | --- | --- |
+| Dialog | 241 ms | 240 ms (vorher 16) |
+| Menü | 100 ms | 97 ms |
+| Kontextmenü | 92 ms | 100 ms |
+| Popover | 100 ms | 100 ms |
+| Liste einer Auswahl | 100 ms | 100 ms |
+| Tooltip | 100 ms | 100 ms |
+| Befehlspalette | nicht gemessen | 146 ms, vom Tastendruck an |
+
+Die Meldung ist nur im Test mit verlängerter Dauer geprüft. Vorschlagsliste und Objektauswahl haben dieselbe Regel, sind aber nicht einzeln gemessen. Dass nichts aufblitzt, prüft der Test an Dialog, Menü, Popover, Liste und Tooltip.
+
+### Bilder
+
+Alle in `apps/desktop/dist/pictures/` (entstehen mit `pnpm test:app`), die wichtigsten zusätzlich in `/tmp/claude-0/s/217207265439/scratchpad/ap02-bilder/`.
+
+| Punkt | Bild |
+| --- | --- |
+| Breiten, „Elements“ bei 1440 × 900 (für den Nutzer) | `table-widths-elements.png`; Kopie `breiten-elements-100.png` |
+| Breiten der anderen Tabellen; viele Zeilen | `table-widths-functions.png`, `-interfaces`, `-requirements`, `-notes`, `table-widths-many-rows.png` |
+| Zahl beim Bearbeiten, in schmaler und schmalster Spalte; letzte Spalte beim Ziehen | `table-cell-number-edited.png`, `table-number-narrow.png`, `table-number-narrowest.png`, `table-last-column-pulled.png` |
+| Baum: auf „Not placed“; ohne Gruppe | `tree-taking-out.png`, `tree-taking-out-first.png` |
+| „5.000“ in der Zelle und im Inspector | `table-cell-thousands.png`, `inspector-thousands.png` |
+| Treffer | `palette-found-late-qwertzuiop.png` |
+| „Link to“, Kasten war außerhalb | `graph-link-to-outside.png` |
+| Vorher, zum Vergleich: Wert 84 und das Querrollen | nur Kopien: `breiten-elements-84.png`, `breiten-masse-bearbeiten-84.png`, `breiten-viele-zeilen-querrollen-3px.png` |
+
+## 5. Entscheidungen
+
+**Von der Leitung während des Baus entschieden:** `size.table.column.number` ist 100 statt 84 (bei 84 stand „l50 g“ in EL-001). Die Einheit nimmt beim Bearbeiten in der Zelle nur ihre eigene Breite. In schmaleren Spalten weicht zuerst „Total“. Die Greiffläche der letzten Spalte liegt innen: Mit 100 sind die Spalten genau so breit wie der Platz (912), und die Greiffläche ragte 2,5 px hinaus, so entstanden 3 px Querrollen (Bild oben). Weil die Kante des Inspectors darüber liegt, wären innen nur 2 px greifbar gewesen; die Fläche ist dort deshalb 7,5 statt 5 px breit, zu sehen ist nur die blaue Linie unter dem Zeiger.
+
+**Selbst entschieden:**
+
+1. **Leertaste (Punkt 5): beides.** Die Leertaste gibt auf, was der Graph nicht zeigt; dann sagt der Inspector dasselbe wie der Graph. Das allein reicht nicht: Schon ohne Leertaste fragte „Delete“ im Graph nach der Anforderung aus der Tabelle, und `⇧` plus Klick fügt weiter hinzu. Deshalb meinen auch die Aktionen des Graphen („Delete“, „Link to“, „Rename“, Taste, Kontextmenü, Menü, Palette) nur, was er zeigt. Klick und `⇧` plus Klick wählen wie bisher; Inspector und Prüfleiste meinen weiter die ganze Auswahl. Ein Element in einem zugeklappten Kasten zählt als nicht gezeigt, eine Verknüpfung hinter einer zusammengefassten Linie als gezeigt (die Linie ist dann markiert). „Copy key“ und „Show in graph“ sind unverändert.
+2. **„Link to“ (Punkt 9): Der Graph holt den Kasten zuerst in den Ausschnitt**, weil man sehen muss, was man verknüpft, und weil der Graph das bei „Show“ genauso tut. Ragt der Kasten nur hinaus, bewegt sich nichts, und das Menü rückt an den Rand der Zeichenfläche: Bei einem großen Subsystem würde das Herholen sonst die Zoomstufe ändern.
+3. **Baum (Punkt 2):** Gibt es „Not placed“ noch nicht, erscheint die Gruppe mit 0, solange ein eingeordnetes Element gezogen wird, und ist das markierte Ziel für die ganze freie Fläche. So ist das Ziel eine Zeile wie jedes andere, und es geht auch, wenn der Baum das Fenster füllt. Gibt es die Gruppe schon, zählt nur ihre Zeile, wie im Auftrag.
+4. **Zahlen (Punkt 3):** Der Vorschlag im Satz darf nie selbst abgelehnt werden. Bei „12.345“ und „12,345“ steht deshalb „12.3450“. Für mehrere Punkte steht nur „Enter 1250000.“. Wer an „1.125 g“ nur die Einheit ändert, wird nicht gefragt. Bedingungen in gespeicherten Ansichten vergleichen weiter mit „1.125“; „5,000 g“ in einer von Hand geschriebenen Bedingung heißt dort jetzt 5 g (vorher traf sie nichts), wie es bei Zahlen ohne Einheit schon war.
+5. **Bewegungen (Punkt 7):** Mit neuen Namen allein sprang eine sofort geschlossene Fläche erst auf volle Deckkraft und blendete dann aus, ein kurzes Aufblitzen (in AP12 von v0.1a beschrieben). Deshalb läuft „fade-out“ von dem aus, was gerade zu sehen ist. Dauer und Kurve sind unverändert.
+6. **Meldung:** Sie blendete beim Schließen nie aus, weil sie sofort aus der Liste fiel. Jetzt tut sie es (`docs/design.md`, 16).
+7. **`Esc` (Punkt 6) gilt für alle Flächen,** nicht nur den Dialog: Seit sie immer ausblenden, hätte sonst eine Liste im Dialog das nächste `Esc` geschluckt.
+8. **Erster Buchstabe (Punkt 8), Ursache:** Das Feld für den Namen kann erst erscheinen, wenn der Dienst die Schnittstelle angelegt hat (hier 40 bis 140 ms nach dem Klick). Bis dahin gingen die Tasten an den Kasten mit dem Fokus. Sie werden jetzt gehalten und stehen dann im Feld. Ein Klick beendet das Warten.
+
+9. **Menü beim Ausblenden wieder öffnen:** Seit ein Menü immer ausblendet, schloss ein Klick auf seinen Knopf in diesen 80 ms das gerade geöffnete Menü sofort wieder (der erste ganze Lauf von `pnpm test:app` hat es an „Remove project“ gezeigt). Behoben im Baustein; der gewählte Eintrag davor geht nicht verloren. Test: `components.test.ts`, „can be opened again while it still fades, and then stays“.
+10. **Satz an einer abgelehnten Zelle:** In der Spalte „Mass“ lief der Satz zu „5.000“ rechts aus der Tabelle. In der rechten Hälfte der Tabelle hängt er jetzt an der rechten Kante der Zelle (Bild `table-cell-thousands.png`).
+
+**Geänderte bestehende Tests und warum:**
+
+| Test | Änderung | Grund |
+| --- | --- | --- |
+| `table.test.ts`: Breite „Status“, Text von EL-003 „Disciplines“; zwei Tooltip-Tests | 120 statt 160; beide Etiketten haben Platz; die Tooltips prüfen die Beschreibung statt des Titels | neue Breiten (Nr. 91): Der Titel passt jetzt und braucht keinen Tooltip |
+| `table-restart.test.ts`, `object-table.test.tsx`: Breite des Titels nach Tastendrücken | aus dem benannten Wert plus 8 und plus 24 statt der festen Zahlen 168 und 184 | ebenso |
+| `value-text.test.ts`: „5.000“ wird 5; „5.000“ bei ganzen Zahlen; Vorschlag bei „12,345“ | abgelehnt, mit dem neuen Satz; „12.3450“ | genau das hat Nr. 91 geändert |
+| `graph-actions.test.ts`: Löschen einer Funktion und einer Notiz bei offenem Graph | die Aktion läuft wie aus dem Inspector (`runBeside`) | beide zeigt der Graph nicht; das ist Punkt 5 |
+| `acceptance.test.ts` | Abwarten nach dem Dialog entfernt | Auftrag, Punkt 6 |
+
+## 6. Abweichungen von docs/architecture/
+
+Keine. `packages/extension-api` ist nicht geändert.
+
+## 7. Neue Abhängigkeiten
+
+Keine. `fading.tsx` nutzt den Einstieg `radix-ui/internal` des vorhandenen Pakets `radix-ui`; der Name sagt, dass er sich mit einer neuen Fassung ändern kann. Er steht nur in dieser Datei.
+
+## 8. Nicht geprüft
+
+- **Mac und Windows.** Alles lief nur auf Linux. Besonders ansehen: `components.test.ts`, `closing-dialog.test.ts` und „loses no letter …“ hängen an Tasten in kurzer Folge.
+- **Bewegungen mit dem Auge.** Ich habe Dauer, Kurve und Deckkraft im Fenster gemessen, nicht als Film angesehen.
+- **Vorlesen (Screenreader)** nirgends.
+- **`Esc` während des Ausblendens** ist nur für den Dialog über dem Graph und für eine Liste im Dialog getestet. Bei Menüs steht der Fokus in diesen 80 ms noch im Menü; `Esc` tut dort dann nichts, wie bisher.
+- **Untermenüs** beim schnellen Schließen.
+- **Vergleich der Geschwindigkeit vorher und nachher** im selben Zug. Die Messtests bestehen mit den Werten unten.
+
+## 9. Für die Nachbarn
+
+- **Neue Ansichten, die nur einen Teil der Auswahl zeigen** (etwa „Files“): „Delete“ mit `DeleteShown` und andere Aktionen mit `isPartial` melden. Menüs und Knöpfe neben der Ansicht nehmen `actions.beside`.
+- **Neue Datentypen einer Spalte** (Größe einer Datei): Die Breite steht in `view-config.ts`, `widths`; der Typ erzwingt einen Eintrag.
+- **Neue Flächen, die ausblenden:** im geschlossenen Zustand beide Bewegungen nennen („fade-in … paused, fade-out …“) und `LetsEscapeThrough` hineinlegen. Ein Test prüft, dass kein Name einer Bewegung einen anderen enthält.
+- **Beobachtet, nicht geändert:** (a) Der Dialog „Delete …?“ und das Menü nach dem Verbinden zweier Kästen werden beim Beantworten sofort aus der Seite genommen und blenden nie aus, anders als `docs/design.md`, Abschnitt 16, es sagt. Das war schon so und hat eine andere Ursache als Punkt 7; `closing-dialog.test.ts` verlässt sich beim Löschen darauf. (b) Ein offener Tooltip nimmt das erste `Esc` für sich. (c) Eine Zahl, die in der schmalsten Spalte gekürzt ist, hat keinen Tooltip; den ganzen Wert zeigt der Inspector.
+- **Vorschlag zum Nachtragen in `docs/design.md` (Leitung):** 10.8: „Not placed“ erscheint mit 0, solange ein eingeordnetes Element gezogen wird. 10.2: In der rechten Hälfte der Tabelle hängt der Satz an der rechten Kante der Zelle. 16: Eine Fläche, die beim Erscheinen schließt, blendet von ihrer augenblicklichen Deckkraft aus. Der erzeugte Block in Abschnitt 21 ist hier schon neu.
 
 ## 10. Stand
 
@@ -38,3 +202,4 @@ In Arbeit.
 - 17:44 `4dfc07b`: Punkt 11 (Aufräumen) fertig. Als Nächstes alle fünf Prüfbefehle
 - 17:50 `ea3326a`: Satz an der Zelle bleibt im Fenster; Bilder zu „5.000“. Als Nächstes alle fünf Prüfbefehle ganz
 - 18:23 `2498362`: Erster ganzer Lauf: check, test, build, self-test sauber; test:app zwei Fehler, beide behoben (Menü beim erneuten Öffnen während des Ausblendens; Breite in table-restart). Als Nächstes alle fünf noch einmal
+- 18:46 `6f008b5`: Zweiter ganzer Lauf: alle fünf Prüfbefehle sauber. Bericht fertig; als Nächstes die Prüfung
