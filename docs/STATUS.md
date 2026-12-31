@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1b
 
-Zuletzt geändert: 31.12.2026, 07:32 UTC. Zweig: `stufe-v0.1b`.
+Zuletzt geändert: 31.12.2026, 07:38 UTC. Zweig: `stufe-v0.1b`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand am Ende von v0.1a steht unverändert in `docs/plan/v0.1a/status-am-ende.md` (dort auch die Entscheidungen L-1 bis L-54). Der Ablauf dieser Stufe steht in `docs/plan/v0.1b/verlauf.md`, je Paket später in `docs/plan/v0.1b/apNN-leitung.md`.
 
@@ -10,7 +10,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 | Arbeitspaket | In einem Satz | Stand |
 | --- | --- | --- |
-| Schritt 0 der Sitzung | Genau festlegen, wie Dateien gespeichert und gezeigt werden; dir die neuen Bildschirme als Skizze zeigen | Festlegungen geschrieben und zweimal gegengelesen; Skizze 1 von dir bestätigt, Skizze 2 liegt dir vor, Skizze 3 folgt |
+| Schritt 0 der Sitzung | Genau festlegen, wie Dateien gespeichert und gezeigt werden; dir die neuen Bildschirme als Skizze zeigen | Festlegungen geschrieben und zweimal gegengelesen; Skizzen 1 und 2 von dir bestätigt, Skizze 3 liegt dir vor |
 | AP1 Werkzeuge | Testläufe stören einander nicht mehr; Messungen hängen nicht mehr am Tempo des Rechners | **wird gebaut** seit dem 31.12. |
 | AP2 Nacharbeit | Was aus v0.1a an der Oberfläche offen ist, wird behoben | wartet |
 | AP3 Linien | Linien im Systemgraph weichen Kästen aus (zur Probe zugleich mit AP5b) | wartet |
@@ -24,7 +24,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | AP8 Vorschau | Bilder, PDF und Text ansehen; Dateien an Objekte hängen | wartet |
 | AP9 Abnahme | Test der ganzen Anwendung, Testversion, Prüfliste für dich | wartet |
 
-**Wartet auf dich:** die Skizze 2 (drei Dialoge), gezeigt am 31.12.; danach die Skizze 3. Nichts davon hält den Bau auf.
+**Wartet auf dich:** die Skizze 3 (Dateien am Element und im Systemgraph), gezeigt am 31.12. Sie hält den Bau nicht auf.
 
 **Vorbehalt aus v0.1a (deine Entscheidung Nr. 92):** Deine eigene Prüfung von „Test version 4“ steht noch aus (deine Antwort vom 31.12.: noch nicht geöffnet). Was du dabei findest, wird in dieser Stufe behoben. Lässt sich die Testversion an deinem Mac nicht öffnen, geht das allem anderen vor.
 
@@ -75,8 +75,8 @@ Entscheidung Nr. 87: Der Nutzer sieht eine Skizze nur, wenn ein Bildschirm etwas
 | Nr. | Bildschirm | Für | Zustand |
 | --- | --- | --- | --- |
 | 1 | Bereich „Files“, Ansicht „Folders“, mit dem Inspector einer Datei und der Vorschau | AP7, AP8 | gezeichnet (`98d3703`), von der Leitung hell und dunkel angesehen und gegen `docs/design.md` gehalten: in Ordnung. Dem Nutzer gezeigt am 28.12., 19:06 UTC; **bestätigt am 31.12.** (Antwort im Wortlaut unter „Offene Fragen“). Folgt: der Bereich „Files“ in `docs/design.md` und im Konzept-Dokument |
-| 2 | Drei Dialoge: Ordner aufnehmen, unklare Zuordnung, Datei löschen | AP7 | gezeichnet und korrigiert (`a30cdfb`), von der Leitung angesehen: in Ordnung. **Dem Nutzer gezeigt am 31.12.; wartet auf sein Ja** |
-| 3 | Dateien am Element (Abschnitt „Files“ im Inspector) und die Ebene „Files“ im Systemgraph | AP8 | gezeichnet und korrigiert (`a30cdfb`), von der Leitung angesehen: in Ordnung. Wird dem Nutzer nach Skizze 2 gezeigt. Offen für ihn: ob im Graph nur verknüpfte Dateien stehen (Empfehlung der Leitung: ja) |
+| 2 | Drei Dialoge: Ordner aufnehmen, unklare Zuordnung, Datei löschen | AP7 | gezeichnet und korrigiert (`a30cdfb`), von der Leitung angesehen: in Ordnung. Dem Nutzer gezeigt am 31.12.; **bestätigt am 31.12.**, mit einer Änderung: Bei gleichem Namen fragt die Anwendung (ersetzen, abbrechen, beide behalten). Der Dialog dafür folgt dem freigegebenen Muster 8.12 und braucht keine eigene Skizze |
+| 3 | Dateien am Element (Abschnitt „Files“ im Inspector) und die Ebene „Files“ im Systemgraph | AP8 | gezeichnet und korrigiert (`a30cdfb`), von der Leitung angesehen: in Ordnung. **Dem Nutzer gezeigt am 31.12.; wartet auf sein Ja.** Offen für ihn: ob im Graph nur verknüpfte Dateien stehen (Empfehlung der Leitung: ja) |
 
 ## Offene Fragen an den Nutzer
 
@@ -90,6 +90,8 @@ Gestellt am 28.12., je in einer eigenen Nachricht (Nr. 1 und 2 gegen 18:20 UTC);
 
 Antworten des Nutzers in dieser Stufe, im Wortlaut:
 
+- **31.12.2026, gegen 07:40 UTC,** auf die drei Fragen zur Skizze 2 („1. Soll bei einem Ordner ‚Ordner behalten‘ vorgewählt sein (so gezeichnet)? 2. Reichen Ordner, Größe und Datum, um die richtige Datei zu erkennen? 3. Gleicher Name: beide behalten, wie festgelegt (meine Empfehlung für diese Stufe), oder soll die Anwendung fragen ‚ersetzen oder beide behalten‘?“): „1. ja 2. ja 3. optionen ersetzen, stoppen und beide behalten“.
+  - So gelesen und umgesetzt: Die Skizze 2 ist bestätigt. Bei gleichem Namen fragt die Anwendung mit drei Möglichkeiten: ersetzen, abbrechen, beide behalten (ändert L-66; `06-speicher.md`, Abschnitt 8, „Gleicher Name am Ziel“; `02-befehle.md`, `files.add`). Zur Auslegung der Frage 3 der Skizze 1 (erst nach einem Klick) hat er nichts eingewendet; sie gilt. Eingetragen als Nr. 95 im Konzept-Dokument.
 - **31.12.2026, gegen 07:28 UTC,** auf die Liste „Offen bei dir: 1. Dein Ja zum Plan (zwölf Pakete, Inhalt wie gezeigt). 2. Die Frage, ob du ‚Test version 4‘ schon geöffnet hast. 3. Die drei Fragen zur Skizze 1 (Bereich ‚Files‘)“ und die Frage „Soll ich mit Arbeitspaket 1 ‚Werkzeuge‘ beginnen?“: „1. ja 2. nein 3. ja weiter“.
   - In der Tabelle „Entscheidungen“ des Konzept-Dokuments eingetragen am 31.12., 07:32 UTC, als Nr. 93 (Plan mit zwölf Paketen) und Nr. 94 (Dateiansicht „Files“, ein Name je Datei, drei Zustände, neue Dateien erst nach einem Klick); das Dokument steht bei Revision 483.
   - So gelesen: (1) Der Plan mit zwölf Paketen ist bestätigt; AP1 startet. (2) Er hat „Test version 4“ noch nicht geöffnet; der Vorbehalt bleibt. (3) Die Skizze 1 ist bestätigt: Der Aufbau passt, die drei Wörter sind verständlich. Die dritte Frage war ein Entweder-oder (neue Dateien im Projektordner erst nach einem Klick, wie gezeichnet und empfohlen, oder sofort von selbst); sein „ja“ gilt als Ja zur gezeichneten Fassung. Das ist ihm am 31.12. ausdrücklich so gesagt, mit dem Hinweis, dass es sich leicht umstellen lässt (L-61 gilt damit).
@@ -111,7 +113,7 @@ Die Entscheidungen L-1 bis L-54 aus v0.1a gelten weiter (`docs/plan/v0.1a/status
 | L-63 | 28.12. | Undo ändert nie eine Datei auf der Platte. Aufnehmen und Löschen sind Undo-Schritte am Modell (nach Undo des Aufnehmens steht die Datei als „Not added“ da; nach Undo des Löschens liegt sie im Papierkorb und steht als „Missing“ da, bis sie zurückgelegt ist). Umbenennen und Verschieben sind keine Undo-Schritte | Konzept: „Undo betrifft nur das Modell.“ Ein Undo, das Dateien bewegt, müsste scheitern können und stünde dann allen älteren Schritten im Weg. `06-speicher.md`, Abschnitt 8, „Undo und Dateien“ | mit Skizze 2 |
 | L-64 | 28.12. | Im Kern neu: verwaltete Felder (nur das Modul setzt sie), interne Befehle (nur der Dienst führt sie aus), und was die Anwendung zu Dateien nachträgt, wird in Undo und Redo eingearbeitet. Einen Undo-Schritt überspringen bietet die Oberfläche nicht an (in v0.1a offen gelassen) | Niemand soll einen Pfad eintragen können, zu dem es keine Datei gibt; „Aufnehmen“ soll sich auch dann zurücknehmen lassen, wenn die Datei inzwischen gespeichert wurde. `02-befehle.md`, 2 und 6 | nein (reine Technik) |
 | L-65 | 28.12. | Aufteilung: Das Paket `artifacts` fasst nur die Platte an; der Abgleich ist eine reine Funktion im Modul `resources`; die Vorschau ist ein Baustein der Oberfläche. Gezogene Dateien: Die Brücke tauscht sie gegen ein Token, die Pfade gehen vom Hauptprozess zum Dienst und nie durch das Fenster. Ausführbare Dateien öffnet die Anwendung nie, sie zeigt sie im Dateiverwalter | Importgrenzen; das Fenster darf nicht mehr als in v0.1a (L-27, L-36, L-23). `04-code-aufbau.md`, 2 und 4 | nein (reine Technik) |
-| L-66 | 28.12. | Der Ort der Projekte wird in den Einstellungen verlegbar; die Anwendung kopiert die Projekte selbst, prüft und legt die alten in den Papierkorb (führt L-51 aus). Liegt beim Aufnehmen schon eine Datei gleichen Namens mit anderem Inhalt da, bekommt die neue eine Zahl am Namen; nichts wird ersetzt | `06-speicher.md`, 1 und 8. Zum zweiten Punkt wird der Nutzer mit Skizze 2 gefragt, ob er lieber ersetzen will | mit Skizze 2 |
+| L-66 | 28.12. | **Zweiter Teil vom Nutzer am 31.12. geändert: Bei gleichem Namen fragt die Anwendung (ersetzen, abbrechen, beide behalten).** Der Ort der Projekte wird in den Einstellungen verlegbar; die Anwendung kopiert die Projekte selbst, prüft und legt die alten in den Papierkorb (führt L-51 aus). Liegt beim Aufnehmen schon eine Datei gleichen Namens mit anderem Inhalt da, bekommt die neue eine Zahl am Namen; nichts wird ersetzt | `06-speicher.md`, 1 und 8. Zum zweiten Punkt wird der Nutzer mit Skizze 2 gefragt, ob er lieber ersetzen will | mit Skizze 2 |
 | L-67 | 28.12. | Das Beispielprojekt bekommt zehn selbst erzeugte, kleine Dateien und Verweise (seit L-68: mit AP6a); es liegen weiter keine Dateien der Vorlage im Repository | Öffentliches Repository; echte Dateien brächten die Pflichten der CERN-OHL-S und rund 15 MB; die Tests brauchen die Art der Datei, nicht ihren Inhalt. `docs/handmodell/README.md` | nein |
 | L-68 | 28.12. | Der Plan hat zwölf statt neun Pakete: AP4 wird AP4a (Kern und Format) und AP4b (Abgleich und Port), AP5 wird AP5a (Platte) und AP5b (Speicherort und Schreiben), AP6 wird AP6a (Dienst und Protokoll) und AP6b (Schale). Die Probe mit zweien läuft mit AP3 und AP5b, direkt nach AP2. Das Beispielprojekt bekommt seine Dateien mit AP6a | Die genaue Architektur zeigt, wie viel in jedem Paket steckt; der Prüf-Agent hat AP4 als zu groß befunden (Befund 4). Kleinere Pakete lassen sich besser prüfen (Auswertung von v0.1a). AP5b hängt an nichts und ist deshalb der passende Partner für die Probe | mit dem Ergebnis der Prüfung |
 | L-69 | 28.12. | Der Abgleich ist neu gefasst: acht Regeln in fester Reihenfolge und ein Gedächtnis im Index (was „neu“ ist, was ein Artefakt zuletzt hatte, was abgelehnt wurde). Zwei Artefakte dürfen denselben Pfad tragen; ein fehlendes hält seinen Platz nicht frei. Der Sonderfall des Versuchs fragt auch, wenn die Datei in einen anderen Ordner gewandert ist | Befunde 1, 2, 5 und 6 der Prüfung; am Code des Versuchs nachgelesen. `06-speicher.md`, Abschnitt 8; `01-datenschema.md`, Abschnitt 10 | nein (reine Technik) |

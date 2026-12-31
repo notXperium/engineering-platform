@@ -342,7 +342,12 @@ Regeln für das Kopieren:
 
 - **Wohin.** Auf eine Ordnerzeile gezogen: in diesen Ordner. Sonst schlägt die Anwendung je Datei den Standardordner ihres Typs vor (unten). Bei einem ganzen Ordner wählt der Nutzer in der Vorschau: den Ordner behalten (`files/<Name des Ordners>/…`, mit seinen Unterordnern) oder die Dateien nach Typ einsortieren.
 - **Vorschau bei einem Ordner** (`08-klaerungen.md`, Punkt 31): Zahl der Dateien, Gesamtgröße, wie viele die Ausnahmeliste auslässt. Einzelne Dateien nimmt die Anwendung ohne Rückfrage auf.
-- **Gleicher Name am Ziel.** Trägt ein Artefakt ohne Datei genau diesen Pfad und denselben Inhalt, wird die Datei dorthin kopiert und nicht neu aufgenommen: Der Abgleich gibt sie dem fehlenden Artefakt zurück, mit allen seinen Verknüpfungen. Liegt dort schon eine Datei mit demselben Inhalt, wird nichts kopiert; ist sie nicht aufgenommen, wird sie aufgenommen. Liegt dort eine Datei mit anderem Inhalt, bekommt die neue eine Zahl vor der Endung (`case-2.step`). Nichts wird überschrieben.
+- **Gleicher Name am Ziel** (so entschieden vom Nutzer am 31.12.2026 mit der Skizze 2; vorher bekam die neue Datei still eine Zahl am Namen). Zuerst die Fälle ohne Rückfrage: Trägt ein Artefakt ohne Datei genau diesen Pfad und denselben Inhalt, wird die Datei dorthin kopiert und nicht neu aufgenommen; der Abgleich gibt sie dem fehlenden Artefakt zurück, mit allen seinen Verknüpfungen. Liegt dort schon eine Datei mit demselben Inhalt, wird nichts kopiert; ist sie nicht aufgenommen, wird sie aufgenommen. Liegt dort eine Datei mit anderem Inhalt, **fragt die Anwendung, bevor sie etwas kopiert**, mit drei Möglichkeiten, die für alle betroffenen Dateien dieses Vorgangs gelten:
+  - **Ersetzen:** Die vorhandene Datei kommt in den Papierkorb, die neue tritt an ihre Stelle. Ihr Artefakt bleibt dasselbe, mit Kürzel und allen Verknüpfungen; der Dienst trägt Größe und Hash nach (`artifact.updateFromDisk`). War die vorhandene Datei nicht aufgenommen, wird die neue aufgenommen. Ersetzen ist kein Undo-Schritt; die alte Fassung liegt im Papierkorb.
+  - **Beide behalten:** Die neue Datei bekommt eine Zahl vor der Endung (`case-2.step`) und wird als eigene Datei aufgenommen.
+  - **Abbrechen:** Der ganze Vorgang endet; nichts ist kopiert, nichts eingetragen.
+
+  Überschrieben wird auch beim Ersetzen nichts: Erst wenn die alte Datei im Papierkorb liegt, wird die neue an ihren Platz gebracht; nimmt der Papierkorb sie nicht an, bleibt alles, wie es war.
 - **Atomar je Datei.** Die Kopie entsteht unter einem Hilfsnamen im Zielordner (Endung `.platform-part`, steht in der Ausnahmeliste), wird auf die Platte gezwungen und dann umbenannt. Bricht etwas ab, liegt nie eine halbe Datei unter dem endgültigen Namen. Findet der Abgleich beim Öffnen eine liegengebliebene Hilfsdatei, löscht er sie; das ist die einzige Datei, die die Anwendung endgültig löscht, und sie hat sie selbst angelegt.
 - **Abbruch.** Scheitert eine Datei (kein Platz, nicht lesbar), bricht der Nutzer ab (`files.cancel`) oder wird das Projekt währenddessen geschlossen, entfernt die Anwendung die schon kopierten Dateien dieses Vorgangs wieder, über den Papierkorb, und das Modell bleibt, wie es war. Eingetragen wird erst, wenn alle Dateien da sind.
 - **Namen.** Ein Name wird in NFC gebracht. Verletzt er die Regeln für `path` (`01-datenschema.md`, 7.9), nennt die Anwendung die Datei mit dem Grund und nimmt sie nicht auf; die übrigen kommen an.
@@ -494,7 +499,6 @@ Ein Artefakt der Art `bundle` führt seine Dateien als Liste. Welche Dateien zus
 - Fassungen, Verlauf und Wiederherstellen je Datei, große Dateien nur bei Bedarf, „Changed“, „Only on GitHub“ (v0.1c).
 - Die Prüfmarkierung an verknüpften Objekten, wenn sich eine Datei ändert (v0.2). Bis dahin trägt die Anwendung eine Änderung still nach.
 - Eine fehlende Datei durch eine andere ersetzen, die außerhalb des Projekts liegt („Replace file“). Wer die Datei noch hat, legt sie zurück an ihren Platz oder aus dem Papierkorb zurück; dann ist „Missing“ weg.
-- Beim Aufnehmen eine vorhandene Datei gleichen Namens ersetzen. Die neue bekommt eine Zahl am Namen.
 
 ## 9. Abgleich mit GitHub (Grundriss für v0.1c)
 
