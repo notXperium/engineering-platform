@@ -25,3 +25,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC, jede mit
 - 31.12. 11:57 AP1 Prüfung: nicht bestanden, 3 Befunde „muss“, 5 „sollte“ (Runde 1)
 - 31.12. 12:00 AP1 Korrekturauftrag geschrieben, Bau-Agent fortgesetzt
 - 31.12. 12:50 AP1: Mac auch im zweiten Lauf, der lief, rot am selben Test (ein Versuch dazwischen ohne Rechner abgebrochen); es liegt am Paket; Werte beim Bau-Agenten
+- 31.12. 13:55 AP1 Runde 1: Bau-Agent hat hochgeladen (bis 38548e7); Lauf auf 1167f73: Linux und Windows grün, Mac von GitHub ohne Rechner abgebrochen; Lauf auf 38548e7 läuft
