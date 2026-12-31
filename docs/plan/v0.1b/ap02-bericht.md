@@ -36,3 +36,4 @@ In Arbeit.
 - 17:39 `27eaac0`: Punkt 9 („Link to“) fertig. Als Nächstes Punkt 10 (Tooltip)
 - 17:42 `bfdd891`: Punkt 10 (Tooltip) fertig. Als Nächstes Punkt 11 (Aufräumen)
 - 17:44 `4dfc07b`: Punkt 11 (Aufräumen) fertig. Als Nächstes alle fünf Prüfbefehle
+- 17:50 `ea3326a`: Satz an der Zelle bleibt im Fenster; Bilder zu „5.000“. Als Nächstes alle fünf Prüfbefehle ganz
