@@ -30,3 +30,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC, jede mit
 - 31.12. 14:21 AP1 Runde 1 fertig gemeldet (95b720b); 14:25 Eingangskontrolle bestanden (5.160 Tests); 14:26 Prüf-Agent für die Nachprüfung fortgesetzt
 - 31.12. 14:48 AP1: voller Lauf auf 95b720b grün auf Linux, Windows und Mac
 - 31.12. 15:08 AP1 Nachprüfung: bestanden mit Auflagen (eine Auflage: Zeichnen zurück auf 29; fünf kleinere Punkte); 15:10 Korrekturauftrag Runde 2, Bau-Agent fortgesetzt (L-72)
+- 31.12. 15:33 AP1 Runde 2 fertig gemeldet (5a13696); 15:37 Eingangskontrolle bestanden (5.164 Tests); 15:38 kurze Nachprüfung gestartet

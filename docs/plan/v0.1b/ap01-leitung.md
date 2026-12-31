@@ -30,6 +30,9 @@ Auftrag `ap01-auftrag.md`, Bericht `ap01-bericht.md` und Rohdaten `ap01-messwert
 | 14:48 | **Lauf 52980739665 auf `95b720b` grün auf Linux, Windows und Mac.** Mac, 500 Kästen, 95 % der Bilder: 36,5; 34,0; 33,1; 18,7 ms. Zeichnen bei GitHub auf Linux in vier Läufen: 25,2 bis 26,5; 26,2 bis 26,7; 41,2 bis 42,9; 31,7 bis 33,3 ms |
 | 15:08 | Nachprüfung: **bestanden mit Auflagen.** Alle Befunde der ersten Prüfung behoben (jede Gegenprobe scheitert jetzt an einem Test). Eine Auflage (N1): der übliche Wert fürs Zeichnen, 26 statt 29, ist eine Lockerung nach einem roten Lauf, die die Messwerte nicht tragen. Fünf kleinere Punkte (N2 bis N6). Zählerstand des Prüf-Agenten: 408.253 Tokens (enthält die erste Prüfung), 49 Werkzeugaufrufe, 41 min |
 | 15:10 | Entscheidung der Leitung (L-72): `TOO_BUSY` 4 und Schreiben 48 angenommen; Zeichnen zurück auf 29; kein Runden auf ganze Bilder; der eine Fall von 14 unter Last wird hingenommen und benannt. Korrekturauftrag Runde 2 geschrieben (`ap01-auftrag.md`); N5 ohne Änderung am Code |
+| 15:33 | Runde 2 fertig gemeldet und in einem Zug hochgeladen: `5a13696` (Code in `cbc0b72` und `a445bf4`). Zählerstand des Bau-Agenten: 663.655 Tokens (enthält die Runden davor), 10 Werkzeugaufrufe, 23 min |
+| 15:37 | Eingangskontrolle auf `5a13696` bestanden: `pnpm check` sauber, `pnpm test` sauber (154 Dateien, 5.164 Tests, 187 s, Schutzvorrichtungen 52 von 52). Unterschied `95b720b..5a13696` ganz gelesen. Eigene Proben: Signal hinter `--shell` 143, erfundene Marke wartet, ohne `ps` 143 und nichts läuft weiter |
+| 15:38 | Prüf-Agent für die kurze Nachprüfung von Runde 2 fortgesetzt; Lauf 52991451355 auf `5a13696` wartet bei GitHub auf Rechner |
 
 ## Eingangskontrolle (31.12., 11:06 bis 11:11 UTC, Prüfstand `/home/user/pruefstand` auf `32d96f0`)
 
