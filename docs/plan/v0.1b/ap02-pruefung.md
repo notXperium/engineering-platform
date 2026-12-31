@@ -98,3 +98,74 @@ Alle in einer eigenen Kopie des Standes, danach entfernt. „e2e“ heißt: geba
 - Der Zweig ist unberührt; mein Arbeitsverzeichnis steht wieder auf seinem Zweig und ist sauber, die Kopie für die Gegenproben ist entfernt.
 - Ein Versehen: Zwischen 19:32:54 und 19:37:35 UTC lief rund eine Minute lang ein Aufruf aller Tests an der gebauten Anwendung ohne Dateifilter und damit ohne die Sperre. Ich habe ihn abgebrochen (nur meine Prozesse). Lief bei dir in dieser Zeit ein Messtest, kann er davon gestört sein.
 - Im Notizordner liegen von mir: `ap02-pruefung.md`, `ap02-pruefung-check.log`, `-test.log`, `-testapp.log`, `-probeA.log`, `-probeB.log`, `-mutA.py`, `-mutB.py`, `-fenster-esc.txt`. Die Protokolle hießen zuerst `check.log`, `test.log`, `testapp.log`, `probeA.log`, `probeB.log`; lag dort schon eine Datei dieses Namens, habe ich sie überschrieben.
+
+# Nachprüfung AP2, Runde 1
+
+| | |
+| --- | --- |
+| Geprüfter Commit | `5193d26` im Zweig `ap/v0.1b/02-nacharbeit` (Code zuletzt in `c39414d`, danach nur der Bericht) |
+| Verglichen mit | `3a2db04` (Stand der ersten Prüfung); 18 Dateien |
+| Modell | Fable 5.2, hoch |
+| Geprüft | 31.12.2026, 21:01 bis 21:17 UTC, nur Linux; nur der Unterschied |
+
+## 1. Urteil
+
+**Bestanden.** Alle sechs Befunde der ersten Prüfung sind behoben, jede Behebung hat einen Test, der ohne sie scheitert (9 Gegenproben, alle bemerkt), und der geänderte Tabellentest ist zu Recht geändert. Kein Befund der Stufe „muss“; drei der Stufe „sollte“, zwei davon klein, einer stammt nicht aus diesem Paket.
+
+Selbst ausgeführt auf `5193d26`: `pnpm check` sauber; `pnpm test` 5.223 Tests in 158 Dateien, `handmodell-check` 52 bestanden, Ausgang 0 (231 s nach 125 s Warten). An der gebauten Anwendung einzeln, unverändert: die neuen und geänderten Tests aus `graph.test.ts`, `graph-actions.test.ts`, `components.test.ts` (Gruppe „what is closed …“), `closing-dialog.test.ts` ganz, der Tabellentest fünfmal: alle grün.
+
+## 2. Je K-Nummer
+
+| Nr. | Urteil | Beleg |
+| --- | --- | --- |
+| K1 | behoben | `fading.tsx`, `isLeftEscape` nimmt `isComposing` aus; Dialog und Popover fragen nur noch danach. Tests in `overlays.test.tsx` für beide. Sonst behandelt seit Runde 0 niemand `Esc` selbst (Unterschied von Runde 0 nachgelesen) |
+| K2 | behoben | `app-window.tsx:116-121` nimmt `actionsAt(actions, document.activeElement)`, dasselbe wie `state/app.ts` beim Ausführen. `window.test.tsx` prüft Stand und Ausführen in vier Wechseln; `graph-actions.test.ts` liest am echten Graph, was dem Hauptprozess gemeldet wird |
+| K3 | behoben | `editor.ts:678` `finally`; `early-keys.ts` Zeitgrenze aus `motion.delay.waiting` (1.000 ms), ein vorhandener benannter Wert. Nach der Grenze ist das Gehaltene vergessen; kommt die Antwort doch noch, steht im Feld „New interface“ (Test an der gebauten Anwendung und in `editor.test.ts`). Nichts kommt doppelt an: Gehaltenes wird nie nachgespielt. Rest: Befund 2 |
+| K4 | behoben, nichts schwächer | 3 s statt 1 s, Grenzen im selben Verhältnis (85 % bis 150 %). Das Aufblitzen wird jetzt gegen den errechneten Wert des Erscheinens im Augenblick des Schließens gemessen; das ist genauer als das letzte Bild davor und fällt bei einem fehlenden „fade-in“ auf 0, also auf den strengsten Vergleich. Alle vier Gegenproben scheitern weiter (Tabelle 3). Der Test mit 20 Runden beendet den Rest des Ausblendens erst nach seinen Prüfungen |
+| K5 | behoben | Jede Zahl, die in den Abschnitten 4, 5 und 10 des Berichts steht, mit `ap02-messwerte.md` verglichen: alle Spannen stimmen (auch „42 bis 84 ms“, „67 bis 117 ms“, „350 bis 617 ms“). Die Einzelwerte aus Runde 0 sind gestrichen. Skript und Befehl stehen dabei |
+| K6 | behoben | Aus `radix-ui/internal` bleibt `DismissableLayer`, mit dem Satz zu den Tests darüber. `useOpen` nutzen nur Menü und Popover (Auswahl und Tooltip haben eigenen Zustand). Gesteuert verhält es sich wie die Bibliothek, ungesteuert bei einem Aufruf je Bild auch. Unterschied: Befund 1 |
+
+## 3. Gegenproben
+
+In einer eigenen Kopie, danach entfernt.
+
+| Zu | Was ich verändert habe | Ergebnis |
+| --- | --- | --- |
+| K1 | `fading.tsx`: `isComposing` nicht mehr ausgenommen | beide neuen Tests in `overlays.test.tsx` scheitern |
+| K2 | `app-window.tsx`: wieder der Stand der Ansicht | `window.test.tsx` („inspector: expected enabled false to equal true“) und der Test an der gebauten Anwendung scheitern |
+| K3 | `editor.ts`: ohne `finally` | `editor.test.ts`, „… at once if the step cannot be made at all“ scheitert |
+| K3 | `early-keys.ts`: Zeitgrenze ohne Wirkung | `early-keys.test.ts`, `editor.test.ts` („after a while …“) und `graph.test.ts` („gives the keys back …“) scheitern |
+| K4 | `menu.css`: Namen, von denen einer den anderen enthält | „fades away all the same“ (Aufblitzen 1,000; 34 ms statt 3.000) und der Namenstest scheitern |
+| K4 | `dialog.css`: ohne angehaltenes „fade-in“ | „fades away all the same“ scheitert (Aufblitzen 1,000) |
+| K4 | `toast.tsx`: sofort aus der Liste | „and a toast“ scheitert |
+| K4 | `menu.tsx`: Klick auf den Knopf nicht ausgenommen | „can be opened again …“ scheitert |
+| Punkt 2 | `dialog.tsx`: `LetsEscapeThrough` entfernt | „twenty times in a row“ scheitert in Runde 1, auch mit dem Fenster von 3 s |
+
+## 4. Der geänderte Tabellentest (deine Frage 3)
+
+Die Änderung ist richtig: Der Test war falsch, nicht die Anwendung, und in v0.1a war es genauso. Gemessen mit demselben Skript auf `5193d26` und auf `0126bb6`, je acht Runden (`ap02-np-tasten-nach-enter.txt`):
+
+- Während des Bearbeitens steht in der Zelle auf beiden Ständen „ElectronicsMechanical“. Danach stand in v0.1a „Electronics+1“, jetzt „ElectronicsMechanical“. Der alte Test wartete also mit seinem Text nebenbei auf das Ende des Bearbeitens; seit Runde 0 nicht mehr.
+- Nach `↵` in der Liste wird die Zelle noch bearbeitet, bis die Liste ausgeblendet ist: jetzt 80 bis 163 ms, in v0.1a 81 bis 210 ms. Eine Pfeiltaste in dieser Zeit geht an die Liste und ist für die Tabelle verloren: jetzt in 7 von 8 Runden, in v0.1a in 7 von 8.
+- Das Paket hat daran nichts geändert. Die Änderung verdeckt keinen neuen Fehler; sie macht einen alten unsichtbar für diesen Test (Befund 3).
+
+## 5. Neue Befunde
+
+| Nr. | Stufe | Ort | Befund | Beleg |
+| --- | --- | --- | --- | --- |
+| 1 | sollte, klein | `packages/ui/src/components/fading.tsx:33-36` | `useOpen` vergleicht mit dem Wert des letzten Bildes. Ungesteuert und bei mehreren Aufrufen vor dem nächsten Bild meldet es anders als die Bibliothek: zweimal dasselbe ergibt zwei Meldungen; „auf“ und gleich „zu“ meldet „auf“, obwohl es zu bleibt. Einen Weg, auf dem Menü oder Popover das heute tun, habe ich nicht gefunden | Versuch gegen `useControllableState`, sieben Folgen: vier gleich, drei verschieden (nur ungesteuert, mehrere Aufrufe auf einmal) |
+| 2 | sollte, klein | `packages/ui/src/graph/editor.ts:663-680` | `finally` beendet den Halter, der gerade gilt, nicht den eigenen. Laufen zwei „New interface“ zugleich (die erste ohne Antwort über die Zeitgrenze, die zweite inzwischen begonnen), landet das für die zweite Getippte im Feld der ersten. Braucht einen hängenden Dienst; in Runde 0 gab es dasselbe ohne Zeitgrenze | Versuch mit dem Aufbau aus `editor.test.ts`: nach der ersten Antwort ist der Text für ihr Feld „b“, getippt nach dem zweiten Aufruf |
+| 3 | sollte (Leitung), nicht aus diesem Paket | `packages/ui/src/components/select.tsx:176-181`; `apps/desktop/e2e/table.test.ts:685` | Eine Taste in den ersten rund 0,1 bis 0,2 s nach `↵` in der Liste einer Zelle geht verloren, weil der Fokus erst nach dem Ausblenden zurückkommt. Seit v0.1a so. Ein schneller Mensch kann das treffen (`↵`, dann `↓`). Vorschlag: als offenen Punkt festhalten | Abschnitt 4 |
+
+## 6. Außerhalb von K1 bis K6
+
+Nichts. Alle 18 Dateien gehören zu einer K-Nummer oder sind der Tabellentest. `time-limits.ts`, `computer-speed.ts`, `tools/`, `package.json` und die Sperrdatei sind unberührt. In `components.test.ts` ist ein Klick durch Zeigen, Drücken und Loslassen ersetzt, um dazwischen zu messen; das prüft dasselbe.
+
+## 7. Nicht geprüft
+
+- `pnpm test:app` ganz (fährt die Leitung); die Zahl 413 habe ich nicht selbst gesehen, nur die zwei neuen Tests.
+- Mac, Windows, der Lauf bei GitHub, eine echte Eingabemethode, das gezeichnete Menü eines Macs.
+- Die Messung mit gebremstem Fenster (`ap02-messwerte.md`, Abschnitt 3) und „2 von 25 Runden rot“ habe ich nicht wiederholt; die Ursache des roten Tests habe ich bestätigt.
+- Meine Zeiten in Abschnitt 4 entstanden, während bei dir Läufe liefen; ein erster Durchgang unter mehr Last (nicht aufbewahrt) ergab 149 bis 363 ms auf dem neuen Stand und 163 bis 270 ms in v0.1a.
+
+Vorgehen: Zweig und Hauptverzeichnis unberührt; meine drei Kopien im Notizordner sind entfernt. Kein Aufruf aller Tests an der gebauten Anwendung. Von mir im Notizordner: `ap02-nachpruefung.md`, `ap02-np-check-test.log`, `ap02-np-mutX.py`, `ap02-np-mutY.py`, `ap02-np-probe-table.tail.ts`, `ap02-np-tasten-nach-enter.txt`.
