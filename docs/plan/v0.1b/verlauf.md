@@ -27,3 +27,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC, jede mit
 - 31.12. 12:50 AP1: Mac auch im zweiten Lauf, der lief, rot am selben Test (ein Versuch dazwischen ohne Rechner abgebrochen); es liegt am Paket; Werte beim Bau-Agenten
 - 31.12. 13:55 AP1 Runde 1: Bau-Agent hat hochgeladen (bis 38548e7); Lauf auf 1167f73: Linux und Windows grün, Mac von GitHub ohne Rechner abgebrochen; Lauf auf 38548e7 läuft
 - 31.12. 14:20 AP1 Runde 1: voller Lauf auf 38548e7 grün auf Linux, Windows und Mac (Mac 500 Kästen wieder bei 31 bis 36 ms); der Erfolg kam als Ereignis an (K4)
+- 31.12. 14:21 AP1 Runde 1 fertig gemeldet (95b720b); 14:25 Eingangskontrolle bestanden (5.160 Tests); 14:26 Prüf-Agent für die Nachprüfung fortgesetzt
