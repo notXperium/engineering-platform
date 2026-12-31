@@ -7,7 +7,7 @@
 | Basis | Zweig `stufe-v0.1b`; den Commit nennt dir die leitende Sitzung in der Startnachricht |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1b/ap01-bericht.md` in deinem Zweig |
-| Runde | 1 (Korrektur; der Abschnitt „Korrektur, Runde 1“ steht am Ende) |
+| Runde | 2 (Korrektur; die Abschnitte „Korrektur, Runde 1“ und „Korrektur, Runde 2“ stehen am Ende; es gilt der letzte) |
 
 ## 1. Ziel
 
@@ -131,3 +131,40 @@ Der Prüfbericht liegt in `docs/plan/v0.1b/ap01-pruefung.md` (Zweig `stufe-v0.1b
 ### Am Ende
 
 `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test` und `pnpm test:app` einmal ganz, diesmal alle auf dem Stand, den du meldest. Volle Läufe im Hintergrund und mit genug Zeit. Im Bericht: ein Abschnitt „Runde 1“ mit einer Zeile je Punkt oben (was geändert, welcher Test), die berichtigten Aussagen, und die Tabelle der Abnahmepunkte auf dem neuen Stand. Rohdaten in `ap01-messwerte.md`. Abschlussmeldung: höchstens 15 Zeilen.
+
+## Korrektur, Runde 2 (31.12.2026)
+
+Die Nachprüfung auf `95b720b` hat ergeben: **bestanden mit Auflagen** (`docs/plan/v0.1b/ap01-pruefung.md`, „Nachprüfung, Runde 1“). Alle Befunde der ersten Prüfung sind behoben. Offen sind eine Auflage (N1) und fünf kleinere Punkte (N2 bis N6). Diese Runde ist klein; sie ändert eine Zahl, eine Stelle in der Sperre, Kommentare und den Bericht. Sonst wird nichts angefasst.
+
+Du arbeitest im selben Zweig `ap/v0.1b/01-werkzeuge` weiter, ab `95b720b`.
+
+### Was die Leitung zu deinen zwei Abweichungen entschieden hat
+
+| Punkt | Entscheidung | Grund |
+| --- | --- | --- |
+| `TOO_BUSY` bleibt 4 | **angenommen** | Mit 3 erreicht die vereinbarte Last selbst die Schwelle (3,09 und 2,93). Der Prüf-Agent hat deine Tabelle aus den Rohdaten nachgerechnet: Zwischen 3 und 4 sagt der Vergleich das Gemessene nicht schlechter voraus als zwischen 2 und 3 |
+| `usual` fürs Schreiben 48 statt 43 | **angenommen** | neu gemessen, weil die Arbeit in einen eigenen Prozess gewandert ist; strenger; nahe der Mitte von GitHub |
+| `usual` fürs Zeichnen 26 statt 29 | **nicht angenommen: zurück auf 29** | Ein kleinerer üblicher Wert macht jede Bildgrenze außerhalb von GitHub weiter (um 11,5 %), nicht strenger. Bei GitHub auf Linux dauerte das Zeichnen in vier Läufen 25,2 bis 26,5; 26,2 bis 26,7; 41,2 bis 42,9; 31,7 bis 33,3 ms. Die Mitte liegt bei rund 29; 26 ist der schnelle Rand, gewählt nach einem roten Lauf. Keine Zeitgrenze wird nach einem roten Lauf gelockert, wenn die Messwerte den neuen Wert nicht tragen |
+
+**Der eine Fall bleibt stehen und wird benannt:** Mit 29 scheitert von 14 Läufen neben vier rechnenden Prozessen einer um ein Bild (`r1-4-d`: Kasten ziehen 83,3 ms bei erlaubten 78,7). Die Leitung nimmt das hin und schreibt es in `05-teststrategie.md`, Abschnitt 6. Das Erlaubte wird **nicht** auf ganze Bilder gerundet: Aufrunden gäbe schon einem Rechner, der 1 % langsamer ist, ein ganzes Bild mehr; die jetzige Rechnung ist die strengere.
+
+### Pflicht
+
+1. **N1:** `apps/desktop/e2e/computer-speed.ts`: `drawing` wieder 29. Der Kommentar nennt die vier Läufe bei GitHub und sagt, dass 29 ihre Mitte ist. Keine andere Zahl ändert sich. An `limitHere` ändert sich nichts.
+2. **N2:** Der Satz „das macht die Grenzen hier strenger“ ist für das Zeichnen falsch herum. Berichtige ihn in `docs/plan/v0.1b/ap01-bericht.md` (Abschnitt 5) und in `docs/plan/v0.1b/ap01-messwerte.md` (Abschnitt 11). Der Bericht nennt den einen Fall von 14 offen, mit dem Satz, dass die Leitung ihn hinnimmt.
+
+### Entschieden von der Leitung (kleinere Punkte)
+
+3. **N3, beheben:** `tools/dev/full-run.ts`: Fehlt `ps` oder scheitert es, darf das Skript bei einem Signal nicht mit einem Fehler abbrechen. Es schickt das Signal dann dem Befehl selbst, wartet auf dessen Ende, endet mit 128 plus Nummer und schreibt seine Zeile ins Protokoll. Ein Test belegt es (ein Pfad ohne `ps`).
+4. **N4, beheben:** Der Kommentar an `TOO_BUSY` in `apps/desktop/e2e/time-limits.ts` sagt, wofür es gemessen ist: für Rechnen und Schreiben. Fürs Zeichnen ist zwischen dem Drei- und dem Vierfachen nichts gemessen.
+5. **N5, kein Code:** In `service-speed.test.ts` („the whole model …“) entsteht das zweite Fenster auch bei GitHub vor der Messung; während der Messung ist es versteckt. Das bleibt so (Mediane 37 bis 114 ms bei einer Grenze von 300). Stell nur die Aussage richtig, wo sie zu allgemein ist: im Kommentar (`comparison-drawing.ts` oder an der Stelle selbst) und im Bericht. „Bei GitHub erst nach allen Messungen“ gilt für Graph und Tabelle.
+6. **N6, nur der Kommentar:** Ergänze die Liste dessen, was der Grenztest nicht sieht (`packages/ui/src/inspector/boundaries.test.ts`), um die vier Formen aus dem Prüfbericht: `Object.getOwnPropertyNames(x.props)`, `Reflect.ownKeys(x.props)`, `const { ...rest } = x.props; rest.date`, und ein Vergleich hinter einem Aufruf (`key.toLowerCase() === 'date'`). Die Erkennung selbst bleibt, wie sie ist.
+
+### Am Ende
+
+- `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test` und `pnpm test:app` auf dem Commit, den du meldest; volle Läufe im Hintergrund und mit genug Zeit.
+- Der Bericht bekommt oben einen Abschnitt „Runde 2: was sich geändert hat“ (eine Zeile je Punkt, mit Test oder Beleg); „Nicht geprüft“ und „Stand“ sind nachgeführt.
+- Lade erst hoch, wenn alles fertig ist, in einem Zug: Jedes Hochladen startet einen vollen Lauf auf drei Systemen, und die Macs bei GitHub sind heute knapp.
+- Melde in deiner letzten Nachricht: den Commit, was je Punkt geändert ist, die Ausgänge der fünf Befehle und was du nicht geprüft hast. Uhrzeiten aus `date -u`.
+
+Das ist Runde 2 von höchstens 3.

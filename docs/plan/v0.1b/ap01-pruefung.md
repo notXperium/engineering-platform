@@ -97,3 +97,111 @@ Mein Arbeitsverzeichnis `/home/user/engineering-platform/.claude/worktrees/agent
 - `/tmp/claude-0/s/217207265439/scratchpad/e1.diff` (die Probe zu Befund 2)
 - `/tmp/claude-0/s/217207265439/scratchpad/e2-here.log` (die Probe zum Zeichnen)
 - `/tmp/claude-0/s/217207265439/scratchpad/probe2.txt` (die Schreibweisen zu Befund 1)
+
+---
+
+# Nachprüfung, Runde 1 (31.12.2026)
+
+| | |
+| --- | --- |
+| Geprüfter Commit | `95b720b` im Zweig `ap/v0.1b/01-werkzeuge` (Code zuletzt in `38548e7`) |
+| Verglichen mit | meinem Stand vom Vormittag `32d96f0`; Zweig der Stufe, Abzweig bei `e5a7662` |
+| Geprüft | 14:27 bis 15:08 UTC, auf dem Rechner der Sitzung (Linux) |
+| Modell | Fable 5.2 (`claude-fable-5-2`), Denkstufe mir nicht bekannt |
+
+## 1. Urteil
+
+**Bestanden mit Auflagen.** Alle drei Pflichtbefunde und die Befunde 4 und 5 sind behoben; jede meiner Gegenproben vom Vormittag scheitert jetzt an einem Test, und `pnpm check` und `pnpm test` sind sauber. Eine Auflage vor dem Zusammenführen: Der übliche Wert fürs Zeichnen (26 statt 29) ist eine Lockerung nach einem roten Lauf, die die Messwerte nicht tragen, und ihre Begründung im Bericht ist falsch herum (Befund N1).
+
+## 2. Stand der Befunde vom Vormittag
+
+| Befund | Stand | Beleg (eigene Probe) |
+| --- | --- | --- |
+| 1 Grenztest, Feld in `Object.keys(…)` | behoben | Alle sechs Schreibweisen werden gefunden; in `notes-section.tsx` eingebaut scheitert „read no field of a module by its name“. Eigener Erzeuger, 96.444 Schreibweisen, alte Fassung (`e5a7662`) gegen neue: 1.620 gehen verloren, alle nur das Feld `filter` in `Object.keys/entries(…).filter(`, ein Fehlalarm der alten. Kein `date` geht verloren; Runde 0 hatte 56.852 verloren. Die Aussage des Bau-Agenten stimmt |
+| 8 Liste des Nichtgesehenen | zum größten Teil | Gespeicherte Liste in der Schleife, `entry[0]`, `function ([key])`, `let` werden jetzt gefunden. `FIELDS.date`, `new Map(…)`, `in`, `Object.hasOwn`, `Reflect.get`, `startsWith`, `map` stehen am Test. Rest: N6 |
+| 2 Vergleich vom Dienst gebremst | behoben | Meine Probe `e1.diff`, ruhig: alle vier Projekte scheitern an „write“ (145,8 bis 169,2 ms; Grenze 100 bis 113); der Vergleich bleibt bei 0,93 bis 1,13. Neben vier Prozessen: drei von vier scheitern. Ohne Probe: bestanden, ruhig und unter Last |
+| 3 Ausgang bei einem Signal | behoben | `end(code ?? 0)`: vier Tests scheitern. Signale nicht weitergeben: zehn Tests scheitern |
+| 4 Signal am Skript, Wahrheit in Sperrdatei und Protokoll | behoben | Von Hand: SIGTERM an `--shell "sleep 31 && echo second"`: Ausgang 143, `sleep` weg, ein fremder `sleep` daneben lebt, Sperrdatei mit `ended`, der nächste Lauf startet ohne Meldung. SIGINT: 130 |
+| 5 Stellvertreter bleiben liegen | behoben | Nach zehn gescheiterten Tests und nach einem abgebrochenen Testlauf: kein Prozess übrig |
+| 6 `TOO_BUSY` | Abweichung, siehe 5a | |
+| 7 `usual` | Abweichung, siehe 5b | Der Satz „Faktor 0,85 bis 1,3“ ist berichtigt |
+| Lauf im Lauf | behoben | Von Hand: läuft ohne Warten, im Protokoll `"inside":true`. Eine alte Marke wartet (Ausgang 75) |
+| Mac | bei GitHub grün | Protokolle der Läufe auf `38548e7` und `95b720b` gelesen: alle drei Systeme grün, in keiner Zeile `here` |
+
+## 3. Abnahmepunkte
+
+| Nr. | Urteil | Test, der es belegt | Bemerkung |
+| --- | --- | --- | --- |
+| 1 Zwei Läufe nacheinander | erfüllt | `full-run.test.ts`, „makes two runs that start at the same time run one after the other“ | Echt gesehen, über zwei Arbeitsverzeichnisse: Mein `pnpm test` wartete 809 s auf `pnpm test:app` aus `/home/user/pruefstand` und lief dann durch |
+| 2 Bestehen unter Last, Scheitern mit verlangsamtem Code | erfüllt | eigene Läufe; `comparison.test.ts` | Messtests ruhig 25 bestanden, neben vier Prozessen 25 bestanden (Faktoren 1,5 bis 2,1). Meine Probe scheitert ruhig und unter Last. Offen ist nur die Zahl aus N1 |
+| 3 Bei GitHub die festen Grenzen | erfüllt | `time-limits.test.ts`, „are exactly the same at GitHub …“, „are those of the document“ | Eigener Lauf mit `GITHUB_ACTIONS=true`: 25 bestanden, keine Zeile `here`. Protokolle von GitHub, zwei Läufe, drei Systeme: keine angehobene Grenze. Keine Zahl einer Grenze ist geändert; `time-limits.test.ts` ist seit dem Vormittag unverändert |
+| Festlegung 3 | erfüllt | unverändert seit dem Vormittag | |
+| Festlegung 4 | erfüllt | 32 Beispiele „is found“, elf „is not seen“ | siehe Befund 1 |
+| `pnpm check`, `pnpm test` | erfüllt | eigener Lauf | check: acht Schritte ok. test: 154 Dateien, 5.160 Tests, Beispielprojekt gültig, 52 bestanden, Ausgang 0 |
+
+`docs/architecture/` und `CLAUDE.md`: Nichts unter `packages/` außer dem Grenztest, nichts unter `apps/desktop/src/`, `tools/checks/` und `.github/` ist geändert. Die neuen Dateien liegen im erlaubten Ordner `apps/desktop/e2e/`. Kein `.skip`, kein `.only`.
+
+## 4. Gegenproben
+
+| Punkt | Was ich verändert habe | Ergebnis |
+| --- | --- | --- |
+| Signal | `end(code ?? 0)` | „that ends the command is no success“ scheitert viermal |
+| Signal | Signale am Skript nicht weitergeben | zehn Tests scheitern (je nach 60 s) |
+| Signal | Nach einem Signal der Ausgang des Befehls | zehn Tests scheitern |
+| Befund 4 | Nur der Befehl selbst wird beendet | „ends everything that the command has started, also behind a shell“ scheitert |
+| Befund 4 | Sperrdatei am Ende geleert | „names a run that has ended, but has left something behind“ scheitert |
+| Lauf im Lauf | Wer sagt, er sei innen, dem wird geglaubt | „is waited for by a run that only says it was inside of one“ scheitert |
+| Lauf im Lauf | Innen wartet wie jeder | „is not waited for by a run inside of the run that has it“ scheitert |
+| Befund 2 | Der Vergleich schreibt wieder im Prozess des Tests | „calculating and writing are not slowed …“ scheitert (4.258 statt unter 1.000) |
+| Mac | Das Fenster entsteht bei GitHub von Anfang an | „does not exist at GitHub before everything is measured“ scheitert |
+| Mac | Das Fenster bleibt sichtbar | „is on the screen only while something is drawn in it“ scheitert |
+| Befund 2 | `e1.diff`: 60 Stücke von 12 ms nach `element.create` | ruhig vier von vier, unter Last drei von vier Projekten scheitern |
+| Frage 2 | Der Dienst zwingt nebenher 60 Dateien auf die Platte | keine Wirkung: Vergleich 1,12 (ohne 1,18), „write“ 63,2 ms |
+| Befund 1 | sechs Schreibweisen und zwei in echtem Code | werden gefunden; der Test scheitert |
+
+## 5. Die zwei Abweichungen
+
+### 5a. `TOO_BUSY` bleibt 4: annehmen
+
+- **Mit 3 hält Abnahmepunkt 2 nicht.** Neben den vereinbarten vier Prozessen erreicht der Vergleich auf diesem Rechner selbst die Schwelle: 3,09 in `r1-4-a`, 2,93 in `r1g-4-g`; in den Reihen aus Abschnitt 14 bis 2,92.
+- **Die Messreihe trägt die 4 für Rechnen und Schreiben.** Ich habe die Tabelle aus Abschnitt 14 aus den Rohdaten nachgerechnet, mit demselben Ergebnis: zwischen 3 und 4 liegen 16 Zeilen, gemessen geteilt durch vorhergesagt 0,73 bis 1,21 (Mediane 0,98 und 1,00). Zwischen 2 und 3 sind es 64 Zeilen mit 0,70 bis 1,13. Der Vergleich sagt das Gemessene dort also nicht schlechter voraus.
+- **Mein Maß vom Vormittag taugt nicht.** Wie weit kurze Reihen auseinanderliegen, unterscheidet nichts: Am Nachmittag waren es schon bei vier Prozessen 49 bis 57 %. Ich ziehe „unzuverlässig ab 3,5“ zurück.
+- **Grenzen des Belegs:** Die 16 Zeilen stammen aus drei Läufen (acht, zehn und zwölf Prozesse) und nur aus den Zeilen des Dienstes. Fürs Zeichnen ist zwischen 3 und 4 nichts gemessen (unter vier Prozessen höchstens 2,47). Der Kommentar in `time-limits.ts:30-32` sollte das sagen (N4).
+
+### 5b. `usual` fürs Zeichnen 26 statt 29: nicht annehmen, zurück auf 29
+
+- **Die Richtung.** Die Grenze hier ist Grenze mal (jetzt geteilt durch `usual`). Ein kleineres `usual` macht jede Grenze fürs Zeichnen außerhalb von GitHub weiter, um 11,5 %. Der Bericht sagt das Gegenteil: „`usual` richtet sich nach den schnelleren; das macht die Grenzen hier strenger“ (Abschnitt 5; ebenso `ap01-messwerte.md`, Abschnitt 11). Sich nach den schnellsten Rechnern zu richten ist die großzügigste Wahl, nicht die strengste.
+- **Was die Daten tragen.** Linux bei GitHub, vier Läufe, aus den Protokollen gelesen: 25,2 bis 26,5; 26,2 bis 26,7; 41,2 bis 42,9; 31,7 bis 33,3. Die Mitte der vier liegt bei rund 29, der alte Wert. 26 ist der untere Rand. Die festen Grenzen hielten bei GitHub auf allen vier; mit 26 bekäme der dritte Rechner außerhalb von GitHub das 1,6-Fache, der vierte das 1,25-Fache. Die drei anderen Werte (18; 13,5; 48) liegen in der Mitte ihrer Bereiche oder darüber. Nur das Zeichnen liegt am schnellen Rand, und nur dort gab es den roten Lauf.
+- **Der Rechner der Sitzung, ruhig, in meinem Lauf:** Rechnen 0,86 bis 1,00, Schreiben 0,92 bis 0,98, aber Zeichnen 1,11 bis 1,36 (29,0 bis 35,4 ms). Mit 26 sind die Bildgrenzen hier also schon ohne jede Last 11 bis 36 % weiter, mit 29 0 bis 22 %.
+- **Ist 29 mit Abnahmepunkt 2 vereinbar?** Weitgehend. Aus den Rohdaten nachgerechnet: Von 14 Läufen neben vier Prozessen (Runden 0 und 1) scheitert mit 29 genau einer an einer Bildgrenze, `r1-4-d`, um ein Bild (83,3 bei erlaubten 78,7); mit 26 keiner. Mein eigener Lauf unter Last besteht mit beiden Werten (Kasten 66,8; erlaubt 95,2 oder 85,3).
+- **Empfehlung:** zurück auf 29, wie von der Leitung entschieden, und die beiden Sätze berichtigen. Will die Leitung den einen Fall von 14 nicht hinnehmen, liegt die saubere Stelle woanders: Bildzeiten fallen auf Vielfache von 16,7 ms; das Erlaubte ließe sich auf das nächste ganze Bild aufrunden. Das wäre eine offene Regel mit Eintrag in `05-teststrategie.md`, keine Zahl, die nach einem roten Lauf wandert. Bleibt es bei 26, dann als ausdrückliche Entscheidung der Leitung und im Bericht als Lockerung benannt.
+- **Schreiben 48 statt 43:** annehmen. Strenger, und nahe der Mitte von GitHub (40,0 bis 45,6; 59,9 bis 63,2; 47,9 bis 50,4).
+
+## 6. Neue Befunde
+
+| Nr. | Stufe | Ort | Befund | Beleg |
+| --- | --- | --- | --- | --- |
+| N1 | muss (Auflage) | `apps/desktop/e2e/computer-speed.ts:39` | `drawing: 26` lockert jede Bildgrenze außerhalb von GitHub um 11,5 %, nach einem roten Lauf, gegen die Entscheidung „`usual` bleibt“. Die Messwerte tragen 26 nur als schnellsten Rand | Abschnitt 5b |
+| N2 | sollte | `docs/plan/v0.1b/ap01-bericht.md:113`; `ap01-messwerte.md:1426` | „Das macht die Grenzen hier strenger“ ist für das Zeichnen falsch herum | `limitHere` in `time-limits.ts`: `limit * Math.max(1, now / usual)` |
+| N3 | sollte | `tools/dev/full-run.ts:191-193` | Fehlt `ps` oder scheitert es, bricht das Skript beim Signal mit einem Fehler ab: Ausgang 1 statt 143, keine Zeile im Protokoll, der Befehl läuft weiter. Am Vormittag erreichte das Signal den Befehl auch ohne `ps` | Von Hand mit einem Pfad ohne `ps`: „TypeError: Cannot read properties of undefined (reading 'trim')“, `sleep 35` lebt. Auf diesem Rechner und bei GitHub gibt es `ps` |
+| N4 | sollte | `apps/desktop/e2e/time-limits.ts:30-32` | Der Kommentar sagt allgemein, der Vergleich wachse zwischen 3 und 4 wie das Gemessene. Gemessen ist das nur für Rechnen und Schreiben | Abschnitt 5a |
+| N5 | sollte | `apps/desktop/e2e/service-speed.test.ts:237` | „Bei GitHub gibt es das zweite Fenster erst, wenn alles gemessen ist“ gilt für Graph und Tabelle, nicht hier: Für „the whole model …“ entsteht es auch bei GitHub vor der Messung und wird davor und danach gezeigt. Während der Messung ist es versteckt | `openBoard(app)` statt `compareDrawing`. Bei GitHub unkritisch: Mediane 37 bis 114 ms bei Grenze 300 |
+| N6 | sollte | `packages/ui/src/inspector/boundaries.test.ts:152-163` | In der Liste fehlen noch: `Object.getOwnPropertyNames(x.props)`, `Reflect.ownKeys(x.props)`, `const { ...rest } = x.props; rest.date`, und ein Vergleich hinter einem Aufruf (`key.toLowerCase() === 'date'`) | Alle vier ergeben `[]` |
+
+## 7. Fragen der Leitung
+
+- **Kann `endAll` einen fremden Prozess treffen?** Praktisch nein. Es verfolgt nur, was unter dem Befehl hängt (über `ps`, Elternprozess), nie Geschwister oder Eltern des Skripts; ein fremder `sleep` daneben überlebte. Denkbar ist nur eine wiederverwendete Prozessnummer innerhalb der fünf Sekunden Frist; dafür müssten in dieser Zeit alle 32.768 Nummern durchlaufen. Umgekehrt entgeht ihm, was sich vor dem Signal vom Befehl gelöst hat (`setsid`): Das läuft weiter und hält die Sperre, und der Nächste sagt richtig „waiting for what … has left running“ (von Hand gesehen).
+- **Lässt sich die Sperre mit einer Umgebungsvariable umgehen?** Mit einer alten nicht: Die Marke gilt nur, solange genau dieser Lauf (Prozess und Startzeit) die Sperre hält. Mit Absicht ja, auf drei Wegen: `GITHUB_ACTIONS=true` (schaltet die Sperre ab, wie am Vormittag), `PLATFORM_FULL_RUN_LOCK` auf eine andere Datei, oder die Marke aus der Sperrdatei abschreiben (von Hand gezeigt: Der zweite Lauf lief neben dem ersten). Für `CLAUDE.md`: Wer hier „wie bei GitHub“ misst, startet durch die Sperre und setzt `GITHUB_ACTIONS=true` erst dahinter.
+- **Kann die Anwendung ihren Vergleich noch bremsen?** Für Rechnen und Schreiben nicht mehr über den Faden des Dienstes (Probe oben). Über die Platte sah ich keine Wirkung. Fürs Zeichnen hielt meine Probe vom Vormittag. Was bleibt, ist grundsätzlich: Belegt die Anwendung selbst alle Kerne, sieht das für den Vergleich aus wie fremde Last. Das fängt nur GitHub.
+- **Ist bei GitHub etwas leichter geworden?** Nein. An den gemessenen Stellen ist nur die Prüfung „Fenster nicht zu sehen“ davor dazugekommen; Gesten, Dauer, Zahl der Messungen und alle Grenzen sind gleich. Mac auf `95b720b`: 36,5; 34,0; 33,1; 18,7 bei Grenze 50,5.
+- **Geänderte und neue Tests.** In `full-run.test.ts` und `boundaries.test.ts` ist kein Beispiel und keine Erwartung entfernt; `time-limits.test.ts` ist unverändert. Die 14 Tests zu Signalen fehlen auf Windows begründet (dort beendet ein Signal ohne Rückfrage, das Skript kann nichts weitergeben), und die Datei druckt es: „Windows ends no program by a signal, so nothing is shown for it“ (im Protokoll von GitHub gesehen; 5.133 statt 5.147).
+
+## 8. Nicht geprüft
+
+- **Mac und Windows:** nur aus den Protokollen der Leitung gelesen (`/tmp/claude-0/s/217207265439/scratchpad/ci/`), nichts selbst ausgeführt.
+- **`pnpm test:app` ganz und `pnpm app:self-test`:** nicht von mir. Die Zeile der Leitung im Protokoll der Sperre zeigt 885 s, Ausgang 0. Ich fuhr `pnpm app:build` und die fünf Dateien `service-speed`, `graph-speed`, `table-speed`, `comparison`, `time-limits`: ruhig, neben vier Prozessen und mit `GITHUB_ACTIONS=true`, je 25 bestanden.
+- **Volle Läufe unter Last:** nicht gefahren.
+- **Die Probe über die Platte:** nur eine Stärke (60 Dateien); eine stärkere könnte wirken.
+- **Die Zahl 3.672 des Bau-Agenten:** nicht nachgestellt, sein Erzeuger liegt nicht im Zweig. Geprüft mit einem eigenen, größeren.
+
+Mein Arbeitsverzeichnis steht unverändert auf `95b720b`, die Probeverzeichnisse sind entfernt, es läuft kein Prozess von mir, die Sperre ist frei. Ausgaben meiner Läufe: `/tmp/claude-0/s/217207265439/scratchpad/r1/` (`check.log`, `test.log`, `speed-quiet.log`, `speed-load.log`, `speed-github.log`, `e1-quiet.log`, `e1-load.log`, `e1-none.log`, `e1-none-load.log`, `e3.diff`, `m7.log`, `band.js`, `draw.js`, `gen.txt`).
