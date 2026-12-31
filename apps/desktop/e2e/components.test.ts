@@ -264,19 +264,37 @@ it('a dialog darkens the window; nothing behind it scrolls or reacts', async () 
 });
 
 describe('what is closed while it still appears (16)', () => {
-  /** Slow enough that no computer is too late to close it in the middle of it. */
+  /**
+   * How long each motion takes here, in milliseconds: so long that a computer that
+   * is four times slower still closes it in the middle of it. Every test says how
+   * much of this time it has needed.
+   */
+  const MOTION = 3000;
+  const tell = (what: string, needed: number) => {
+    console.log(`[motion] ${what}: ${needed.toFixed(0)} of ${String(MOTION)} ms`);
+  };
   const setSlow = (isSlow: boolean) =>
-    showcase.page.evaluate((wanted) => {
-      const { style } = document.documentElement;
-      for (const name of ['normal', 'slow', 'fast']) {
-        const variable = `--motion-duration-${name}`;
-        if (wanted) style.setProperty(variable, '1s');
-        else style.removeProperty(variable);
-      }
-    }, isSlow);
+    showcase.page.evaluate(
+      ([wanted, time]) => {
+        const { style } = document.documentElement;
+        for (const name of ['normal', 'slow', 'fast']) {
+          const variable = `--motion-duration-${name}`;
+          if (wanted) style.setProperty(variable, `${String(time)}ms`);
+          else style.removeProperty(variable);
+        }
+      },
+      [isSlow, MOTION] as const,
+    );
   beforeAll(() => setSlow(true));
   afterAll(() => setSlow(false));
 
+  /** What the page notes while something is closed. */
+  interface Seen {
+    lingered: Promise<number>;
+    /** The highest opacity after it was closed. */
+    brightest: number;
+    closedAt: number | undefined;
+  }
   /** Opens it, closes it at once, and gives how long it still was there, in milliseconds. */
   const lingers = async (
     selector: string,
@@ -287,24 +305,27 @@ describe('what is closed while it still appears (16)', () => {
     await open();
     const surface = page.locator(selector);
     await surface.waitFor();
-    const playState = () =>
-      surface.evaluate((element) => element.getAnimations().map(({ playState }) => playState));
-    expect(await playState(), 'it still appears').toEqual(['running']);
+    const motions = await surface.evaluate((element) =>
+      element.getAnimations().map(({ playState, currentTime }) => ({ playState, currentTime })),
+    );
+    expect(motions, 'it still appears').toEqual([
+      { playState: 'running', currentTime: expect.any(Number) as number },
+    ]);
     // Its end is seen in the page itself; from here it would be seen too late.
     await page.evaluate((wanted) => {
-      const seen = globalThis as unknown as { lingered: Promise<number>; brightest: number };
-      const opacityOf = (element: Element) => Number(getComputedStyle(element).opacity);
-      /** How much more could be seen after closing than at that moment. */
+      const seen = globalThis as unknown as Seen;
       seen.brightest = 0;
-      let before = 0;
+      seen.closedAt = undefined;
       seen.lingered = new Promise((resolve) => {
         let start: number | undefined;
         const look = () => {
           const element = document.querySelector(wanted);
           if (element?.matches('[data-state="closed"]')) {
+            // "fade-in" is paused from the moment on in which it was closed.
+            seen.closedAt ??= Number(element.getAnimations()[0]?.currentTime);
             start ??= performance.now();
-            seen.brightest = Math.max(seen.brightest, opacityOf(element) - before);
-          } else if (element) before = opacityOf(element);
+            seen.brightest = Math.max(seen.brightest, Number(getComputedStyle(element).opacity));
+          }
           if (element) requestAnimationFrame(look);
           else resolve(start === undefined ? 0 : performance.now() - start);
         };
@@ -312,22 +333,35 @@ describe('what is closed while it still appears (16)', () => {
       });
     }, selector);
     await close();
-    const time = await page.evaluate(
-      () => (globalThis as unknown as { lingered: Promise<number> }).lingered,
-    );
-    const flash = await page.evaluate(
-      () => (globalThis as unknown as { brightest: number }).brightest,
-    );
+    const time = await page.evaluate(() => (globalThis as unknown as Seen).lingered);
+    // How much more could be seen after closing than at that moment.
+    const { flash, closedAt } = await page.evaluate((duration) => {
+      const { brightest, closedAt } = globalThis as unknown as Seen;
+      const probe = document.body.appendChild(document.createElement('i'));
+      const easing = getComputedStyle(probe).getPropertyValue('--motion-easing-standard');
+      const appearing = probe.animate({ opacity: [0, 1] }, { duration, easing });
+      appearing.pause();
+      appearing.currentTime = closedAt ?? 0;
+      const before = Number(getComputedStyle(probe).opacity);
+      probe.remove();
+      return { flash: brightest - before, closedAt };
+    }, MOTION);
+    tell(`${selector} was closed after`, closedAt ?? NaN);
+    tell(`${selector} faded for`, time);
+    console.log(`[motion] ${selector} got brighter by ${flash.toFixed(3)} of 0.1`);
     expect(flash, 'it does not flash').toBeLessThan(0.1);
     return time;
   };
+  /** How far the fading is, in milliseconds since it was closed. */
+  const fadedFor = (surface: Locator) =>
+    surface.evaluate((element) => Number(element.getAnimations().at(-1)?.currentTime));
   const enter = (name: string) => async () => {
     await button(name).focus();
     await showcase.page.keyboard.press('Enter');
   };
   const expectFading = (time: number) => {
-    expect(time).toBeGreaterThan(850);
-    expect(time).toBeLessThan(1500);
+    expect(time).toBeGreaterThan(0.85 * MOTION);
+    expect(time).toBeLessThan(1.5 * MOTION);
   };
 
   it('fades away all the same: a dialog and a menu', async () => {
@@ -360,6 +394,7 @@ describe('what is closed while it still appears (16)', () => {
     await toast.getByRole('button', { name: 'Close' }).click({ force: true });
     expect(await showcase.page.locator('.toast').count(), newest).toBe(count);
     expect(await toast.getAttribute('data-state')).toBe('closed');
+    tell('a closed toast was looked at after', await fadedFor(toast));
     await poll(() => showcase.page.locator('.toast').count()).toBe(count - 1);
   });
 
@@ -373,10 +408,15 @@ describe('what is closed while it still appears (16)', () => {
       await button(name).click();
       await open.waitFor();
       await page.keyboard.press('Escape');
-      await page.locator(`${selector}[data-state="closed"]`).waitFor();
-      await button(name).click();
+      const closed = page.locator(`${selector}[data-state="closed"]`);
+      await closed.waitFor();
+      await button(name).hover();
+      const needed = await fadedFor(closed);
+      await page.mouse.down();
+      await page.mouse.up();
       await open.waitFor();
-      await page.waitForTimeout(1300);
+      tell(`${selector} was opened again after about`, needed);
+      await page.waitForTimeout(1.3 * MOTION);
       expect(await open.count(), name).toBe(1);
       // Another click elsewhere has the focus, also after the last of it is gone.
       await page.keyboard.press('Escape');

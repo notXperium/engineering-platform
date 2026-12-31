@@ -70,7 +70,8 @@ export interface ActionRegistry extends ActionAccess {
   readonly beside: ActionAccess;
   /** Every action that is known, for the palette. */
   readonly all: () => readonly ActionState[];
-  readonly menuState: () => MenuState;
+  /** Default: as the view on the screen has it. */
+  readonly menuState: (access?: ActionAccess) => MenuState;
   /** The action behind a pressed key, whether it is on or not. */
   find(press: KeyPress): { readonly id: string; readonly shortcut: Shortcut } | undefined;
 }
@@ -140,10 +141,10 @@ export function createActionRegistry(system: System): ActionRegistry {
     state,
     beside: accessBy(handlerBeside),
     all: () => ids().map(state),
-    menuState: () =>
+    menuState: (access = { state, run }) =>
       Object.fromEntries(
         Object.keys(appActions).map((id) => {
-          const { enabled, checked, detail } = state(id);
+          const { enabled, checked, detail } = access.state(id);
           return [
             id,
             { enabled, ...(checked !== undefined && { checked }), ...(detail && { detail }) },

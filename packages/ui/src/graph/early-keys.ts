@@ -1,3 +1,4 @@
+import { tokens } from '../tokens/values.ts';
 import { isTextField } from '../window/text-field-undo.ts';
 
 export interface EarlyKeys {
@@ -8,6 +9,13 @@ export interface EarlyKeys {
   /** The same once everything is drawn, for when the field never comes. */
   readonly endSoon: () => void;
 }
+
+/**
+ * The field is there long before, unless something has gone wrong. From this
+ * time on the application itself speaks of waiting (docs/design.md, 16), and
+ * nobody believes any more that he types into a name.
+ */
+const LONGEST = tokens['motion.delay.waiting'];
 
 /**
  * Keeps what is typed for a field that is still on its way: a new interface gets
@@ -30,9 +38,11 @@ export function holdKeys(): EarlyKeys {
   };
   const end = () => {
     text = undefined;
+    window.clearTimeout(limit);
     window.removeEventListener('keydown', keep, true);
     window.removeEventListener('pointerdown', end, true);
   };
+  const limit = window.setTimeout(end, LONGEST);
   window.addEventListener('keydown', keep, true);
   // Whoever clicks elsewhere does not mean the name any more.
   window.addEventListener('pointerdown', end, true);

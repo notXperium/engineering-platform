@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState, type ReactNode } from 'rea
 import { createStore } from 'zustand/vanilla';
 import { Button, IconButton } from './button.tsx';
 import { classes } from './classes.ts';
-import { LetsEscapeThrough } from './fading.tsx';
+import { isLeftEscape, LetsEscapeThrough } from './fading.tsx';
 import { OverlayRootProvider } from './overlay-root.ts';
 
 /**
@@ -115,8 +115,7 @@ export function Dialog(props: DialogProps) {
             event.preventDefault();
           }}
           onKeyDown={(event) => {
-            if (event.key === 'Escape' && open && !event.defaultPrevented) {
-              // A list in here is closed but still fades, so the library left the key alone.
+            if (open && isLeftEscape(event)) {
               event.preventDefault();
               onClose();
             }

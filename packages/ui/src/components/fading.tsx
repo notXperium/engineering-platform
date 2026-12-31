@@ -1,4 +1,7 @@
-import { DismissableLayer, useControllableState } from 'radix-ui/internal';
+import { useState, type KeyboardEvent } from 'react';
+// Not meant for others by the library: with every other version of "radix-ui",
+// closing-dialog.test.ts and components.test.ts (apps/desktop/e2e) have to run.
+import { DismissableLayer } from 'radix-ui/internal';
 
 /**
  * For what has been closed and only fades away: it lies in the content of a
@@ -12,16 +15,26 @@ export function LetsEscapeThrough() {
   return <DismissableLayer.Root hidden />;
 }
 
+/**
+ * Whether this is an Escape for a dialog or a popover that the library has left
+ * alone, because a list in it is closed but still fades. While a sign is put
+ * together from several keys, Escape only gives up the sign.
+ */
+export const isLeftEscape = (event: KeyboardEvent): boolean =>
+  event.key === 'Escape' && !event.defaultPrevented && !event.nativeEvent.isComposing;
+
 /** Whether something is open, also where nobody outside keeps it. */
 export function useOpen(
   open: boolean | undefined,
   onOpenChange: ((open: boolean) => void) | undefined,
 ) {
-  return useControllableState({
-    prop: open,
-    defaultProp: false,
-    ...(onOpenChange && { onChange: onOpenChange }),
-  });
+  const [isOwnOpen, setIsOwnOpen] = useState(false);
+  const isOpen = open ?? isOwnOpen;
+  const setOpen = (next: boolean) => {
+    setIsOwnOpen(next);
+    if (next !== isOpen) onOpenChange?.(next);
+  };
+  return [isOpen, setOpen] as const;
 }
 
 /**

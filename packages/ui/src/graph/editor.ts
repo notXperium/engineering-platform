@@ -668,14 +668,16 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     update({ choice: undefined, target: undefined });
     const isNamed = option.kind === 'interface';
     if (isNamed) hold();
-    const outcome = await send(linkStep(scene(), option));
-    const id = outcome.ok ? createdId(outcome) : undefined;
-    if (id !== undefined) {
+    try {
+      const outcome = await send(linkStep(scene(), option));
+      const id = outcome.ok ? createdId(outcome) : undefined;
+      if (id === undefined) return;
       select([id]);
       // It is called "New interface" until the user says something better.
       if (isNamed) update({ naming: { id } });
+    } finally {
+      if (isNamed) earlyKeys?.endSoon();
     }
-    if (isNamed) earlyKeys?.endSoon();
   };
 
   /** Outside of the outermost box of a part, nothing could be seen. */

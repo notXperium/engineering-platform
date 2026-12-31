@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { tokens } from '../tokens/values.ts';
 import { holdKeys, type EarlyKeys } from './early-keys.ts';
 
 let keys: EarlyKeys | undefined;
@@ -15,6 +16,22 @@ const press = (key: string, more: KeyboardEventInit = {}, target: Element = docu
 };
 
 describe('what is typed for a field that is still on its way', () => {
+  it('is kept for a while only, whoever has forgotten to end it', () => {
+    vi.useFakeTimers();
+    try {
+      keys = holdKeys();
+      press('a');
+      vi.advanceTimersByTime(tokens['motion.delay.waiting'] - 1);
+      expect(press('b')).toBe(true);
+      expect(keys.typed()).toBe('ab');
+      vi.advanceTimersByTime(1);
+      expect(keys.typed()).toBeUndefined();
+      expect(press(' ')).toBe(false);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('is kept, and nobody else gets it', () => {
     const others = vi.fn();
     window.addEventListener('keydown', others);

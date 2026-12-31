@@ -1,6 +1,7 @@
 // "Delete" with its question, arranging, and the search in the system graph, at
 // the showcase with the real commands. Pictures land in dist/pictures.
 
+import type { App } from '@platform/ui';
 import type { Locator } from 'playwright';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { poll } from './poll.ts';
@@ -273,6 +274,32 @@ describe('what is selected but not shown in the graph', () => {
       await dialog().waitFor({ state: 'detached' });
     });
     await bench.step('undo');
+  });
+
+  it('is in the menu of the system as soon as the focus is in the inspector', async () => {
+    await bench.page.evaluate(() => {
+      const { app } = globalThis as unknown as { app: App };
+      const shell: { reportMenu: App['shell']['reportMenu'] } = app.shell;
+      const report = shell.reportMenu;
+      // What the main process is told: a Mac draws its menu from it.
+      shell.reportMenu = (state) => {
+        const isOn = String(state['object.link-to']?.enabled);
+        document.documentElement.dataset['linkTo'] = isOn;
+        report(state);
+      };
+    });
+    const isOn = () => bench.page.locator('html').getAttribute('data-link-to');
+    await selectRequirement();
+    await inspector().focus();
+    await poll(isOn).toBe('true');
+    await bench.box('EL-016').focus();
+    await poll(isOn).toBe('false');
+    await inspector().focus();
+    await poll(isOn).toBe('true');
+    // What is shown is meant from everywhere.
+    await bench.box('EL-016').focus();
+    await bench.press('Space');
+    await poll(isOn).toBe('true');
   });
 
   it('is added to with the mouse as before, and the graph still means only what it shows', async () => {
