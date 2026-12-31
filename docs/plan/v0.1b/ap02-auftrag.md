@@ -7,7 +7,7 @@
 | Basis | Zweig `stufe-v0.1b`; den Commit nennt dir die leitende Sitzung in der Startnachricht |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1b/ap02-bericht.md` in deinem Zweig |
-| Runde | 0 (erster Auftrag) |
+| Runde | 1 (Korrektur; der Abschnitt „Korrektur, Runde 1“ steht am Ende und gilt) |
 
 ## 1. Ziel
 
@@ -122,3 +122,40 @@ Keine.
 ## 10. Fertig
 
 Wie in deiner Agenten-Datei beschrieben. Deine Abschlussmeldung: höchstens 15 Zeilen.
+
+## Korrektur, Runde 1 (31.12.2026)
+
+Die Prüfung auf `3a2db04` hat ergeben: **bestanden mit Auflagen** (`docs/plan/v0.1b/ap02-pruefung.md` im Zweig `stufe-v0.1b`; lies den Bericht ganz). Alle sieben Abnahmepunkte sind belegt, alle 20 Gegenproben wurden bemerkt, kein Befund der Stufe „muss“. Der volle Lauf bei GitHub auf `3a2db04` ist auf Linux, Windows und Mac grün (Lauf 53020220043). Die Leitung lässt die sechs Befunde der Stufe „sollte“ jetzt beheben, weil zwei davon kleine Rückschritte sind und einer Tasten verschlucken kann. Diese Runde ist klein. Sonst wird nichts angefasst.
+
+Du arbeitest im selben Zweig `ap/v0.1b/02-nacharbeit` weiter, ab `3a2db04`.
+
+### Was zu tun ist
+
+Jede Behebung beginnt mit einem Test, der den Fehler zeigt und vorher scheitert.
+
+| Nr. | Befund der Prüfung | Was verlangt ist |
+| --- | --- | --- |
+| K1 | 1: `components/dialog.tsx:118`, `popover.tsx:41` | Ein `Esc`, das nur das Zusammensetzen eines Zeichens abbricht (Eingabemethode, auf dem Mac auch Akzenttasten), schließt Dialog und Popover nicht. So war es vor dem Paket. Mit Test für beide Bausteine (der Prüf-Agent hat es mit `isComposing: true` in einem Feld nachgestellt). Sieh nach, ob dieselbe Lücke an einer anderen Stelle entstanden ist, an der du `Esc` jetzt selbst behandelst (Menü, Listen, Palette, Tooltip) |
+| K2 | 2: `actions/registry.ts:143-146`, `window/app-window.tsx:116-122` | Das Menü des Systems (Mac) richtet sich wie das Menü unter Windows und die Palette nach dem Ort des Fokus (`actionsAt`): Steht der Fokus im Inspector oder in der Prüfleiste, gilt deren Stand, also die ganze Auswahl. Mit Test: Der Graph zeigt nichts von der Auswahl, der Fokus steht im Inspector, „Link to“ ist im Menü des Systems an; steht der Fokus im Graph, ist es aus. Was das Menü beim Wählen ausführt, muss zum gezeigten Stand passen |
+| K3 | 6: `graph/editor.ts:670-678`, `graph/early-keys.ts` | Das Halten der Tasten endet immer: auch wenn `linkStep` wirft (`finally`) und auch, wenn die Antwort des Dienstes ausbleibt (eine Zeitgrenze; nimm einen benannten Wert aus dem Code, keinen neuen Design-Wert, und begründe die Zahl im Bericht). Nach dem Ende gehen die Tasten wieder dorthin, wo der Fokus steht. Mit Tests für beide Fälle. Was bis dahin gehalten wurde, darf nicht in einem späteren, anderen Feld landen |
+| K4 | 3: `e2e/components.test.ts:292`, `:328-330`; `e2e/closing-dialog.test.ts:95` | Die festen Zeitfenster sollen auf einem langsamen Rechner nicht scheitern. Im Test mit 20 Runden gilt dasselbe Fenster wie in den anderen Tests der Datei (3 s). In `components.test.ts` wählst du die verlängerte Dauer und die Fenster so, dass ein Rechner, der viermal langsamer ist als dieser, noch besteht; nichts darf dadurch bestehen, was heute scheitert (die Gegenproben des Prüfberichts, Zeilen „Bewegungen“ und „Meldung, Menü“, müssen weiter scheitern; führe sie aus). Nenne im Bericht je Fenster, wie viel hier gebraucht wird. Brauchst du dafür `limitHere`, nimm es; eine Grenze aus `05-teststrategie.md`, Abschnitt 6, ist keines dieser Fenster |
+| K5 | 4: Bericht, Zeilen 107 bis 119 und 151 | Die Zahlen der Tabelle „Bewegungen“ (241, 240, „vorher 16“, 100, 97, 92, 146 ms) und „40 bis 140 ms“ brauchen Rohdaten im Zweig: Lege `docs/plan/v0.1b/ap02-messwerte.md` an, mit der Ausgabe der Messung und dem Befehl oder Test, der sie erzeugt hat. Lässt sich eine Zahl nicht mehr erzeugen, streichst du sie im Bericht und sagst das |
+| K6 | 5: `components/fading.tsx:1` | `useControllableState` ersetzt du durch wenige eigene Zeilen; aus `radix-ui/internal` bleibt nur `DismissableLayer`. Über der Zeile steht in einem Satz, welche Tests bei einem Wechsel der Version von `radix-ui` laufen müssen. Den Hinweis in `docs/architecture/07-pakete.md` trägt die Leitung ein |
+
+### Nicht in dieser Runde
+
+- `↵`, `Tab` und `Esc` während des Haltens (Antwort e des Prüfberichts): bleibt, wie es ist; es war vor dem Paket nicht anders. Nenne es im Bericht unter „Für die Nachbarn“.
+- Der Dialog „Delete …?“ und das Menü nach dem Verbinden blenden nicht aus: bleibt offen, die Leitung hält es fest.
+- `docs/design.md`, 10.2, 10.8 und 16: Die Leitung trägt deine drei Vorschläge selbst ein. In 10.8 fällt dabei „wenn es welche gibt“ für die Zeit des Ziehens.
+
+### Dateien
+
+Wie in Abschnitt 4, dazu `docs/plan/v0.1b/ap02-messwerte.md`. `apps/desktop/e2e/time-limits.ts` und `computer-speed.ts` änderst du nicht.
+
+### Am Ende
+
+- `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` einmal ganz, volle Läufe im Hintergrund; Dauern in den Bericht.
+- Der Bericht bekommt einen Abschnitt „Runde 1“: je K-Nummer der Test, der vorher scheiterte, und was geändert ist. Die Zeile „Runde“ im Kopf wird 1, „Geprüfter Commit“ der neue.
+- Lade alles in einem Zug hoch, wenn du fertig bist (jeder Upload startet einen vollen Lauf auf drei Systemen); dauert es länger als 45 Minuten, lade nach 45 Minuten den Zwischenstand hoch.
+- Abschlussmeldung: höchstens 12 Zeilen.
+

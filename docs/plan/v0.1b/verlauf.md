@@ -41,3 +41,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC, jede mit
 - 31.12. 16:43 Auftrag für AP4b geschrieben; `06-speicher.md` nennt die Entscheidung Nr. 94 an der Stelle zu neuen Dateien
 - 31.12. 16:47 AP2: zwei Rückfragen des Bau-Agenten beantwortet (L-73): Spalte für Zahlen 100 statt 84 px, Einheit in der Zelle schmal, Greiffläche der letzten Spalte innen; design.md und Konzept-Dokument (Revision 499) nachgezogen
 - 31.12., 18:45 UTC: AP2 fertig gemeldet (`3a2db04`). Eingangskontrolle bestanden um 18:50 UTC (5.216 Tests). Pull Request Nr. 22 mit Etikett `voll`; Prüf-Agent wird gestartet.
+- 31.12., 19:40 UTC: AP2 Prüfbericht: bestanden mit Auflagen (0 „muss“, 6 „sollte“). Lauf bei GitHub auf `3a2db04` grün auf Linux, Windows und Mac (19:26 UTC). Die Leitung lässt die sechs Punkte in Korrekturrunde 1 beheben (K1 bis K6); Bau-Agent fortgesetzt um 19:42 UTC.
