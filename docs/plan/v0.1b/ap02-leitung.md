@@ -41,6 +41,9 @@ Auftrag `ap02-auftrag.md`, Bericht `ap02-bericht.md` (im Zweig `ap/v0.1b/02-nach
 | 23:09 | `pnpm test:app` der Leitung auf `a665d78` sauber (30 Dateien, 413 Tests, 1.136 s) |
 | 23:12 | `pnpm test` der Leitung allein wiederholt: sauber (159 Dateien, 5.232 Tests, 188 s). Windows (23:06) und Mac (23:11) bei GitHub grün; Mac, 500 Kästen: 19,4; 33,9; 50,3; 19,1 ms (Kasten ziehen knapp unter der Grenze 50,5; in den zwei Läufen davor 33,1 und 33,4) |
 | 23:13 | Den gescheiterten Linux-Auftrag einmal neu gestartet (zweiter Versuch des Laufs 53049738689) |
+| 23:38 | **Linux grün im zweiten Versuch** (5.232 und 413 Tests; dieselbe Zeile im Median 59,8 ms, Vergleichsarbeit 1,09-fach). Der Lauf 53049738689 auf `a665d78` ist damit auf Linux, Windows und Mac grün. Das Ereignis hat die angehaltene Sitzung geweckt |
+| 23:39 | Zusammengeführt (`103454a`, ohne Konflikte). Im Zweig der Stufe: `pnpm check` sauber, `pnpm test` sauber (5.232 Tests, 184 s) |
+| 23:43 | Hochgeladen; Pull Request Nr. 22 zusammengeführt. Verbrauch: 385 Läufe im Dezember, 12 davon für AP2 (Linux 134, Windows 151, macOS 154 Minuten; zu Privatpreisen 11,86 US-Dollar, berechnet nichts) |
 
 ## Eingangskontrolle (31.12., 18:46 bis 18:50 UTC, Prüfstand `/home/user/pruefstand` auf `3a2db04`)
 
@@ -58,3 +61,13 @@ Auftrag `ap02-auftrag.md`, Bericht `ap02-bericht.md` (im Zweig `ap/v0.1b/02-nach
 - **Ein Test, den sonst niemand rot sah** (Runde 1): Der ganze Lauf der Leitung an der gebauten Anwendung war rot, obwohl der ganze Lauf des Bau-Agenten auf demselben Code, die Nachprüfung und alle drei Systeme bei GitHub grün waren. Mit einem kleinen Skript (`p12-probe.sh` im Notizordner) den einen Test allein wiederholt: 3 von 10 grün auf dem neuen Stand, 10 von 10 auf dem alten. Rohdaten: `p12-new.txt`, `p12-base.txt` im Notizordner der Sitzung.
 - **Bild für den Nutzer** („Elements“ bei 1440 × 900): kein Querrollen, „150 g“ mit „Total“ ganz zu sehen.
 - **Bilder aus dem eigenen Lauf** (`apps/desktop/dist/pictures/` im Prüfstand): `tree-taking-out-first.png` (beim Ziehen erscheint „Not placed 0“ als markiertes Ziel unter dem Baum, das gezogene Element ist zurückgenommen); `table-cell-thousands.png` (der Satz hängt an der rechten Kante der Zelle und bleibt in der Tabelle); `palette-found-late-qwertzuiop.png` (der Titel beginnt mit „…with“, fünf Zeichen vor der Fundstelle, an einer Wortgrenze; das ist die Regel aus `docs/design.md`, 8.19: höchstens zwölf Zeichen davor).
+
+## Für die Auswertung
+
+- **Zwei Korrekturrunden, sieben Stunden** (16:40 bis 23:43 UTC), davon rund zweieinhalb Stunden Bau der elf Punkte. Der erste Bau war inhaltlich richtig: Die Prüfung fand keinen Pflichtpunkt, 20 Gegenproben wurden alle bemerkt.
+- **Den einzigen Pflichtpunkt fand der eigene Lauf der Leitung**, nicht der Bau-Agent (sein ganzer Lauf auf demselben Code war grün), nicht der Prüf-Agent (er fuhr in der Nachprüfung `pnpm test:app` nicht ganz, wie von der Leitung erlaubt) und nicht GitHub (alle drei Systeme grün): ein Test, der seit dem Paket vom Zeitpunkt abhing. Erst das Wiederholen des einen Tests (3 von 10 grün, vor dem Paket 10 von 10) hat es gezeigt. Lehre: Die Leitung fährt `pnpm test:app` bei jedem Stand selbst, und ein einzelner roter Lauf wird nachgemessen, nicht neu gestartet.
+- **Eine Behebung hat anderswo einen Test verschoben:** Flächen blenden jetzt aus (richtig nach `docs/design.md`, 16); dadurch dauerte ein fremder Test 0,9 s länger und traf eine Zeitannahme. Der Bau-Agent hatte denselben Effekt in Runde 0 schon an zwei anderen Tests bemerkt und behoben.
+- **Überlast ohne volle Läufe:** Die Sperre aus AP1 ordnet `pnpm test` und `pnpm test:app`. `pnpm check` und ein Bau laufen ohne Sperre; einmal ließ das einen Test der Bausteine in die allgemeine Grenze von 5 s laufen. Für die Probe mit zweien wichtig.
+- **GitHub:** einmal Linux rot an einer festen Schreib-Grenze auf einem Rechner mit langsamer Platte (die Vergleichsarbeit zeigte es: 1,41- und 2,38-fach); einmal neu gestartet, grün. Die Eichung gilt bei GitHub absichtlich nicht; die Zeilen `[computer]` haben aber sofort gezeigt, dass es am Rechner lag. Einmal Mac ohne Rechner abgebrochen.
+- **Zwischenstände kosten Läufe:** Die Regel „spätestens alle 45 Minuten hochladen“ hat bei beiden Korrekturrunden einen zusätzlichen vollen Lauf auf drei Systemen ausgelöst (rund 1 US-Dollar zu Privatpreisen je Lauf, berechnet nichts).
+- **Schreibaufwand der Leitung:** `docs/STATUS.md` wurde in diesem Paket rund 20-mal geändert und hochgeladen; dreimal stand zuerst eine Uhrzeit aus dem Kopf darin und musste berichtigt werden.
