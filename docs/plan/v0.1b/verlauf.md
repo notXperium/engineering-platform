@@ -37,3 +37,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC, jede mit
 - 31.12. 16:31 AP1: Mac grün auf 5a13696 (zweiter Versuch nach Abbruch ohne Rechner); damit alle drei Systeme grün; Zusammenführen beginnt
 - 31.12. 16:37 AP1 zusammengeführt (1fc0da3), Pull Request Nr. 21 geschlossen; Zweig der Stufe: check und test sauber (5.164 Tests)
 - 31.12. 16:39 Abnahmepunkt 4 nachgetragen (CLAUDE.md, arbeitsweise 7.1, 05-teststrategie 6); Verbrauch Dezember: 373 Läufe, 0 US-Dollar berechnet (privat wären es 152,06)
+- 31.12. 16:40 AP2 gestartet (Bau-Agent, Basis 0126bb6)
