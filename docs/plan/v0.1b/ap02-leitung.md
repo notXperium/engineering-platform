@@ -15,6 +15,8 @@ Auftrag `ap02-auftrag.md`, Bericht `ap02-bericht.md` (im Zweig `ap/v0.1b/02-nach
 | 18:50 | Eingangskontrolle bestanden (siehe unten) |
 | 18:50 | Pull Request Nr. 22 angelegt, Etikett `voll` (keine geschützte Datei geändert, deshalb ohne `regeln`; der Lauf „Protected files“ ist grün). Benachrichtigung eingeschaltet. Lauf 53020220043 |
 | 18:51 | Prüf-Agent gestartet (`a47397641b05b9fc2`, Fable 5.2, `high`), mit neun Fragen der Leitung (unter anderem zum Einstieg `radix-ui/internal`, zu den geänderten bestehenden Tests und zu den Tasten in kurzer Folge) |
+| 18:55 | Der Mac-Auftrag des Laufs 53020220043 bekommt einen Rechner |
+| 19:07 | `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` der Leitung auf `3a2db04` sauber (30 Dateien, 411 Tests, 1.015 s), während der Prüf-Agent daneben arbeitete; Faktoren der Vergleichsarbeit 0,87 bis 1,09 |
 
 ## Eingangskontrolle (31.12., 18:46 bis 18:50 UTC, Prüfstand `/home/user/pruefstand` auf `3a2db04`)
 
@@ -30,3 +32,4 @@ Auftrag `ap02-auftrag.md`, Bericht `ap02-bericht.md` (im Zweig `ap/v0.1b/02-nach
 - **Geänderte bestehende Erwartungen**, alle Stellen im Unterschied der Testdateien gelesen (18 Testdateien, 1.184 Zeilen dazu, 23 weg): das Abwarten im Abnahme-Test ist entfernt (Auftrag, Punkt 6); feste Breiten 168 und 184 sind jetzt aus den benannten Werten gerechnet; „Status“ ist 120 statt 160 breit; zwei Tooltip-Tests prüfen die Beschreibung statt des Titels, weil der Titel jetzt Platz hat; „5.000“ wird nicht mehr 5; der Vorschlag zu „12,345“ ist „12.3450“, weil „12.345“ selbst abgelehnt würde; zwei Löschungen bei offenem Graph laufen wie aus dem Inspector, weil der Graph Funktion und Notiz nicht zeigt. Kein Test gelöscht, keiner übersprungen, keine Wartezeit eingebaut.
 - **Der Satz zu „5.000“** steht wörtlich so in `docs/design.md`, 17.1, Regel 10 („Enter 5000 or 5.0. “5.000” can be read both ways.“).
 - **Bild für den Nutzer** („Elements“ bei 1440 × 900): kein Querrollen, „150 g“ mit „Total“ ganz zu sehen.
+- **Bilder aus dem eigenen Lauf** (`apps/desktop/dist/pictures/` im Prüfstand): `tree-taking-out-first.png` (beim Ziehen erscheint „Not placed 0“ als markiertes Ziel unter dem Baum, das gezogene Element ist zurückgenommen); `table-cell-thousands.png` (der Satz hängt an der rechten Kante der Zelle und bleibt in der Tabelle); `palette-found-late-qwertzuiop.png` (der Titel beginnt mit „…with“, fünf Zeichen vor der Fundstelle, an einer Wortgrenze; das ist die Regel aus `docs/design.md`, 8.19: höchstens zwölf Zeichen davor).
