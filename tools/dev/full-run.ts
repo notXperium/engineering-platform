@@ -186,9 +186,12 @@ async function takeLock(): Promise<number | undefined> {
   return file;
 }
 
-/** `ids` and everything below them that still runs. */
-function runningBelow(ids: ReadonlySet<number>): ReadonlySet<number> {
-  const { stdout } = spawnSync('ps', ['-A', '-o', 'pid=,ppid=,stat='], { encoding: 'utf8' });
+/** `ids` and everything below them that still runs. Nothing if "ps" cannot say it. */
+function runningBelow(ids: ReadonlySet<number>): ReadonlySet<number> | undefined {
+  const { status, stdout } = spawnSync('ps', ['-A', '-o', 'pid=,ppid=,stat='], {
+    encoding: 'utf8',
+  });
+  if (status !== 0) return undefined;
   const all = stdout
     .trim()
     .split('\n')
@@ -204,17 +207,23 @@ function runningBelow(ids: ReadonlySet<number>): ReadonlySet<number> {
   return found;
 }
 
+/** Ends the command itself, where nobody can say what it has started. */
+async function endAlone(command: ChildProcess, signal: NodeJS.Signals): Promise<void> {
+  if (command.exitCode !== null || command.signalCode !== null) return;
+  const ended = new Promise((resolve) => command.once('exit', resolve));
+  command.kill(signal);
+  const late = setTimeout(() => command.kill('SIGKILL'), 1000 * grace);
+  await ended;
+  clearTimeout(late);
+}
+
 /** Ends the command with everything that it has started, and is done when nothing of it runs. */
 async function endAll(command: ChildProcess, signal: NodeJS.Signals): Promise<void> {
   if (command.pid === undefined) return;
-  if (process.platform === 'win32') {
-    command.kill(signal);
-    return;
-  }
   const until = performance.now() + 1000 * grace;
   const told = new Set<number>();
-  let left = runningBelow(new Set([command.pid]));
-  while (left.size > 0) {
+  let left = process.platform === 'win32' ? undefined : runningBelow(new Set([command.pid]));
+  while (left && left.size > 0) {
     const isLate = performance.now() > until;
     for (const id of left) {
       if (told.has(id) && !isLate) continue;
@@ -228,6 +237,7 @@ async function endAll(command: ChildProcess, signal: NodeJS.Signals): Promise<vo
     await new Promise((resolve) => setTimeout(resolve, 50));
     left = runningBelow(left);
   }
+  if (!left) await endAlone(command, signal);
 }
 
 /** As a shell says it: never a success. */

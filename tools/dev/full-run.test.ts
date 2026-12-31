@@ -2,7 +2,15 @@
 // small commands in their place: the real ones would start themselves.
 
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -354,6 +362,28 @@ if (process.platform === 'win32') {
       const next = start(['--shell', 'exit 0'], environment);
       expect(await next.ended).toBe(0);
       expect(next.output()).not.toContain('[full run]');
+    });
+
+    it.each([
+      ['is missing', undefined],
+      ['fails', '#!/bin/sh\nexit 1\n'],
+    ])('reaches the command itself when "ps" %s', async (_what, ps) => {
+      const programs = path.join(folder, 'programs');
+      mkdirSync(programs);
+      if (process.platform === 'linux') symlinkSync('/usr/bin/flock', path.join(programs, 'flock'));
+      if (ps !== undefined) writeFileSync(path.join(programs, 'ps'), ps, { mode: 0o755 });
+      const deaf = `process.on('SIGTERM', () => appendFileSync('events', 'got SIGTERM\\n')); ${NOTE_PROCESS}`;
+      const run = start(program('a', 'false', deaf), {
+        ...environment,
+        PATH: programs,
+        PLATFORM_FULL_RUN_GRACE: '0.5',
+      });
+      await expect.poll(events, SOON).toContain('begin a');
+      run.kill('SIGTERM');
+      expect(await run.ended).toBe(143);
+      expect(events().slice(-2)).toEqual(['begin a', 'got SIGTERM']);
+      expect(processes().map(isRunning)).toEqual([false]);
+      expect(logged().map((line) => line['exit'])).toEqual([143]);
     });
 
     it('ends also what does not listen to it', async () => {
