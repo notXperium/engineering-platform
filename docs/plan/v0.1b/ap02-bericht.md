@@ -37,3 +37,4 @@ In Arbeit.
 - 17:42 `bfdd891`: Punkt 10 (Tooltip) fertig. Als Nächstes Punkt 11 (Aufräumen)
 - 17:44 `4dfc07b`: Punkt 11 (Aufräumen) fertig. Als Nächstes alle fünf Prüfbefehle
 - 17:50 `ea3326a`: Satz an der Zelle bleibt im Fenster; Bilder zu „5.000“. Als Nächstes alle fünf Prüfbefehle ganz
+- 18:23 `2498362`: Erster ganzer Lauf: check, test, build, self-test sauber; test:app zwei Fehler, beide behoben (Menü beim erneuten Öffnen während des Ausblendens; Breite in table-restart). Als Nächstes alle fünf noch einmal
