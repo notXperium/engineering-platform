@@ -11,7 +11,11 @@ import { tmpdir } from 'node:os';
 import path from 'node:path';
 import type { ElectronApplication, Page } from 'playwright';
 
-export type Work = 'calculating' | 'writing' | 'drawing';
+/**
+ * "in a window": the computer prefers the thread of a page to that of another
+ * program, so under load it does not become as slow.
+ */
+export type Work = 'calculating' | 'calculating in a window' | 'writing' | 'drawing';
 
 /**
  * Milliseconds on a computer that is as quick as those at GitHub, with nothing
@@ -21,7 +25,8 @@ export type Work = 'calculating' | 'writing' | 'drawing';
  */
 export const usual: Readonly<Record<Work, number>> = {
   calculating: 18,
-  writing: 28,
+  'calculating in a window': 13.5,
+  writing: 42,
   drawing: 29,
 };
 
@@ -42,37 +47,46 @@ export function speedOf(work: Work, times: readonly number[]): Speed {
   return { work, now: work === 'drawing' ? mean : medianOf(times) };
 }
 
-/** Rows as a project has them, in and out of their notation. */
-function rowsAsText(count: number): string {
+/** So many rows, unless said otherwise. */
+const ROWS = 12_000;
+
+/**
+ * Work in one thread as the service does it: rows as a project has them, in order,
+ * into their notation and out of it again. Also runs in a page, so it uses nothing
+ * from outside.
+ */
+export function calculate(count: number): { readonly time: number; readonly text: string } {
+  const start = performance.now();
   const rows = Array.from({ length: count }, (_, index) => ({
     id: `row-${String((index * 7919) % count)}`,
     title: `Row number ${String(index)}`,
     props: { x: 8 * index, y: index % 97, note: 'about as long as most lines' },
   }));
   rows.sort((a, b) => (a.id < b.id ? -1 : 1));
-  return rows.map((row) => JSON.stringify(row)).join('\n');
-}
-
-/** Milliseconds for work in one thread, as the service does it. */
-export function calculate(): number {
-  const start = performance.now();
-  const rows = rowsAsText(12_000)
+  const text = rows.map((row) => JSON.stringify(row)).join('\n');
+  const again = text
     .split('\n')
     .map((line) => JSON.parse(line) as { readonly id: string; readonly props: object });
-  const byId = new Map(rows.map((row) => [row.id, { ...row, props: { ...row.props } }]));
-  if (byId.size !== rows.length) throw new Error('Rows are missing');
-  return performance.now() - start;
+  const byId = new Map(again.map((row) => [row.id, { ...row, props: { ...row.props } }]));
+  if (byId.size !== count) throw new Error('Rows are missing');
+  return { time: performance.now() - start, text };
 }
 
 /** So many times in a row, each after a moment in which others can do their work. */
-export async function calculateOften(times: number): Promise<readonly number[]> {
+export async function calculateOften(
+  times: number,
+  once: () => number | Promise<number> = calculateOnce,
+): Promise<readonly number[]> {
   const all: number[] = [];
   for (let count = 0; count < times; count++) {
     await new Promise((resolve) => setTimeout(resolve, 50));
-    all.push(calculate());
+    all.push(await once());
   }
   return all;
 }
+
+/** Milliseconds in this process. */
+export const calculateOnce = (): number => calculate(ROWS).time;
 
 /**
  * Milliseconds to bring as much as a command changes in the large project into
@@ -88,7 +102,7 @@ export async function write(): Promise<number> {
   };
   const start = performance.now();
   for (const count of [18_000, 6000, 1]) {
-    const text = rowsAsText(count);
+    const { text } = calculate(count);
     const place = path.join(folder, createHash('sha256').update(text).digest('hex'));
     await writeFile(`${place}.next`, text);
     await force(`${place}.next`);
@@ -106,6 +120,8 @@ export interface Board {
    * about a second. Nothing if no pictures come at all.
    */
   readonly draw: () => Promise<readonly number[]>;
+  /** Milliseconds for the same work as `calculateOnce`, in the window. */
+  readonly calculate: () => Promise<number>;
   readonly close: () => Promise<void>;
 }
 
@@ -115,8 +131,8 @@ const SIZE = { width: 800, height: 600 };
 const LONGEST_DRAWING_MS = 15_000;
 
 /**
- * Opens a small window beside that of the application to draw in. The page in it
- * is empty and has a process of its own: were it that of the application, whatever
+ * Opens a small window beside that of the application for the comparison. The page
+ * in it is empty and has a process of its own: were it that of the application, whatever
  * keeps that one busy would slow the comparison as well, and nobody would see it.
  */
 export async function openBoard(app: ElectronApplication): Promise<Board> {
@@ -131,6 +147,12 @@ export async function openBoard(app: ElectronApplication): Promise<Board> {
   const page = await opened;
   return {
     draw: () => draw(page),
+    calculate: async () => {
+      const done = await page.evaluateHandle(calculate, ROWS);
+      const time = await done.evaluate((result) => result.time);
+      await done.dispose();
+      return time;
+    },
     // Without asking the application, which has its own rules for the end of a window.
     close: () =>
       app.evaluate(({ BrowserWindow }, board) => {

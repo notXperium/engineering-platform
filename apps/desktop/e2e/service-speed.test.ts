@@ -24,7 +24,7 @@ import type { ElectronApplication, Page } from 'playwright';
 import { build } from 'vite';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { contentPolicy } from '../src/main/page-address.ts';
-import { calculate, calculateOften, speedOf, write } from './computer-speed.ts';
+import { calculateOften, calculateOnce, openBoard, speedOf, write } from './computer-speed.ts';
 import { launchApp } from './launch.ts';
 import { holdAgainstLimits, limitOfCommand, limits } from './time-limits.ts';
 
@@ -98,7 +98,7 @@ describe('the service on the disk of this computer', ON_REAL_DISK, () => {
       const pause = () => new Promise((resolve) => setTimeout(resolve, 50));
       await pause();
       if (name === 'write') writing.push(await write());
-      else calculating.push(calculate());
+      else calculating.push(calculateOnce());
       await pause();
       const start = performance.now();
       await work();
@@ -227,7 +227,8 @@ describe('from the service into the window', () => {
   });
 
   it('the whole model arrives, checked and ready to use, held against its limit', async () => {
-    const before = await calculateOften(RUNS);
+    const board = await openBoard(app);
+    const before = await calculateOften(RUNS, board.calculate);
     const { times, isOpen } = await page.evaluate(
       async ({ id, runs, pause }) => {
         const { app: handed } = globalThis as unknown as Handed;
@@ -248,7 +249,9 @@ describe('from the service into the window', () => {
     );
     expect(isOpen).toBe(true);
     expect(times).toHaveLength(RUNS);
-    const speed = speedOf('calculating', [...before, ...(await calculateOften(RUNS))]);
+    const after = await calculateOften(RUNS, board.calculate);
+    await board.close();
+    const speed = speedOf('calculating in a window', [...before, ...after]);
     const what = 'large project: the whole model from the service to the window';
     holdAgainstLimits([{ what, times, limit: limits.snapshot, speed }]);
   });
