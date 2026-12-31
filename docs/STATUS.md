@@ -57,7 +57,7 @@ Schritt 0 nach `docs/arbeitsweise/README.md`, Abschnitt 5, und `docs/plan/v0.1b.
 
 Der Skizzen-Agent (`sketcher`, Kennung `a934fcf09f171edd7`, Zweig `ap/v0.1b/00-skizzen`, Basis `aeb77b2`) lief am 28.12. von 18:28 bis 18:33 UTC und hat die Skizzen 1 bis 3 geliefert (`98d3703`). Eine Korrekturrunde an den Skizzen 2 und 3 (L-60) lief von 18:37 bis 18:38 UTC (`a30cdfb`). Die Skizzen liegen seit 18:40 UTC im Zweig der Stufe unter `docs/skizzen/v0.1b/`. Der Prüf-Agent für die Architektur (`reviewer`, Kennung `aaa6ad88580cb16d9`) lief am 28.12. von kurz vor 18:59 bis 19:21 UTC auf dem Stand `14a9829`. Die Nachprüfung (fortgesetzt, Stand `c71a72e`) lief von 19:32 bis 19:40 UTC. Dem Nutzer ist am 28.12., 19:31 UTC, gemeldet: zwölf statt neun Pakete, und dass Frage 3 zur Skizze 1 einen von ihm bestätigten Satz des Konzepts berührt. Kein Pull Request ist offen (Nr. 20, die Probe K3, ist zusammengeführt: `548341e`).
 
-**Laufende Agenten (Stand 31.12.):** Der Bau-Agent von AP1 wird nach diesem Hochladen gestartet; seine Kennung steht im nächsten Commit hier.
+**Laufende Agenten (Stand 31.12., 07:31 UTC):** Bau-Agent von AP1 (`builder`, Kennung `a681c63ad135f1e9f`, gestartet am 31.12. um 07:31 UTC, Auftrag `docs/plan/v0.1b/ap01-auftrag.md`, Basis `e5a7662`, Zweig `ap/v0.1b/01-werkzeuge`). Sonst keiner.
 
 **Nach einer Unterbrechung:** Läuft der Bau-Agent von AP1 nicht mehr und liegt kein Bericht vor: seinen Zweig `ap/v0.1b/01-werkzeuge` bei GitHub ansehen, den Agenten mit seiner Kennung fortsetzen oder, wenn das nicht geht, einen neuen mit demselben Auftrag auf dem letzten Stand des Zweigs starten (`docs/arbeitsweise/README.md`, Abschnitt 12). Stand am 31.12.: Electron `latest` ist 45.8.3, Version 46 noch Beta (`46.0.0-beta.8`); es bleibt bei 45.8.2 (L-58). Nutzungsgrenze am 31.12., 07:30 UTC: Fenster von fünf Stunden „allowed“, kein Zusatz-Guthaben. Der Gesprächsverlauf der leitenden Sitzung ist zu rund 69 % gefüllt; eine Zusammenfassung ist in dieser Stufe zu erwarten.
 
@@ -65,7 +65,7 @@ Der Skizzen-Agent (`sketcher`, Kennung `a934fcf09f171edd7`, Zweig `ap/v0.1b/00-s
 
 | AP | Zustand | Zweig | Letzter Commit | Pull Request | Agent (Kennung) | Modell | Runde | Abnahmepunkte | Zusammengeführt |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| 1 | wird gebaut | `ap/v0.1b/01-werkzeuge` | – | – | siehe unter „Nächster Schritt“ | Opus, hoch | 0 | 0 von 4 | – |
+| 1 | wird gebaut | `ap/v0.1b/01-werkzeuge` | – | – | `a681c63ad135f1e9f` | Opus, hoch | 0 | 0 von 4 | – |
 | 2, 3, 4a, 4b, 5a, 5b, 6a, 6b, 7, 8, 9 | geplant | – | – | – | – | – | – | – | – |
 
 ## Skizzen
