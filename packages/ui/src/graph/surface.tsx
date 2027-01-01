@@ -28,7 +28,7 @@ import type { FlowEdge, FlowNode } from './flow.ts';
 import { plus, type Point } from './geometry.ts';
 import { Arrows, edgeTypes, LineLabels } from './line-views.tsx';
 import { LinkMenu } from './link-menu.tsx';
-import { FARTHEST, NEAREST, useIsFar, useIsReduced, useFarStep, useStage } from './stage.ts';
+import { FARTHEST, NEAREST, useIsFar, useFarStep, useStage } from './stage.ts';
 import { standsFor } from './structure.ts';
 import { useGraphKeys } from './use-graph-keys.ts';
 import { useKeptFocus } from './use-kept-focus.ts';
@@ -54,7 +54,6 @@ export function Surface({ label, viewport, onViewport }: SurfaceProps) {
   // Below this zoom only the class changes, and no box is drawn anew (AP10, rule 2).
   const isFar = useIsFar();
   const farStep = useFarStep();
-  const isReduced = useIsReduced();
   // While the space bar is down, the pointer pulls the canvas, also above a box.
   const isPulling = useKeyPress('Space', { target: window });
   const canvas = useRef<HTMLDivElement>(null);
@@ -130,7 +129,6 @@ export function Surface({ label, viewport, onViewport }: SurfaceProps) {
       className={classes(
         'g-canvas',
         isFar && 'g-canvas--far',
-        isReduced && 'g-canvas--reduced',
         isSearching && 'g-canvas--searching',
       )}
       {...objectArea(

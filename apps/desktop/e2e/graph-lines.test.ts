@@ -179,25 +179,19 @@ describe('the whole sample project', () => {
     expect(covered).toEqual([]);
   });
 
-  it('shows a merged line as a whole, and what runs on the same way above it', async () => {
-    const drawn = () =>
-      bench.page.evaluate(() => {
-        const edge = document.querySelector('.g-line--merged > .g-edge');
-        const kinds = [...document.querySelectorAll('.react-flow__edge')].map(
-          (one) => one.querySelector('.g-line--merged') !== null,
-        );
-        return {
-          rendering: edge && getComputedStyle(edge).shapeRendering,
-          areBelow: kinds.lastIndexOf(true) < kinds.indexOf(false),
-        };
-      });
-    // At full size on whole pixels; smaller, its edges would be gone in some places.
-    expect(await drawn()).toEqual({ rendering: 'crispedges', areBelow: true });
+  it('draws merged lines below the others, which would be gone on the same way', async () => {
+    const button = (name: string) => bench.page.getByRole('button', { name, exact: true });
     // Without the requirements, all of it fits at more than half the size.
-    await bench.page.getByRole('button', { name: 'Requirements', exact: true }).click();
+    await button('Requirements').click();
     await bench.canvas.focus();
     await bench.press('Shift+Digit1');
-    expect(await drawn()).toEqual({ rendering: 'auto', areBelow: true });
+    const isMerged = await bench.page.evaluate(() =>
+      [...document.querySelectorAll('.react-flow__edge')].map(
+        (edge) => edge.querySelector('.g-line--merged') !== null,
+      ),
+    );
+    expect(isMerged).toContain(true);
+    expect(isMerged.lastIndexOf(true)).toBeLessThan(isMerged.indexOf(false));
     await bench.page.mouse.move(1, 1);
     await bench.showcase.picture('graph-lines-merged');
     for (let step = 0; step < 3; step++) await bench.step('undo');

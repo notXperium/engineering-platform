@@ -437,12 +437,6 @@
   stroke-width: var(--graph-edge-width-merged-inner);
 }
 
-/* Its two edges are 1 wide. Drawn smaller and on whole pixels, they would be gone
-   in some places, and the line would end in the middle of nowhere. */
-.g-canvas--reduced .g-line--merged > .g-edge {
-  shape-rendering: auto;
-}
-
 /* What stands on a line */
 .g-on-line {
   position: absolute;
