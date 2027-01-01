@@ -340,9 +340,9 @@ describe('rule 3: at its path lies a file with another hash, and it may be anoth
       ['= files/a.step'],
     ],
     [
-      '(f) it lay somewhere else in the project before',
-      [a],
-      [place({ fileId: '2', from: 'files/b.step' })],
+      '(f) it lay where another artifact has its file',
+      [a, b],
+      [place({ fileId: '2', from: 'files/b.pdf' })],
       remember({ [A]: justNow('1') }),
       'came-from-elsewhere',
       ['= files/a.step'],
@@ -1110,34 +1110,60 @@ describe('step by step', () => {
     });
   });
 
-  it.each([
-    ['with identifiers', true],
-    ['without identifiers', false],
-  ])(
-    'another file of the project moved over it: a question that stays (%s)',
-    async (_, namesFiles) => {
-      const { write, rename, save, look } = await start({ 'a.step': 'one' }, { namesFiles });
-      write('b-v2.step', 'two');
-      await look();
-      rename('b-v2.step', 'a.step');
-      const asked = [{ kind: 'replaced', candidates: ['= files/a.step'] }];
-      expect((await look()).asked).toMatchObject([
-        { ...asked[0], doubts: ['came-from-elsewhere'] },
-      ]);
-      save('a.step', 'three');
-      expect(await look()).toMatchObject({ files: ['unclear'], asked, entered: [] });
-    },
-  );
+  describe('the file of another artifact, moved over the file of this one', () => {
+    const files = { 'a.step': 'one', 'b.step': 'two' };
+    const asked = [{ kind: 'replaced', candidates: ['= files/a.step'] }];
 
-  it('the same while it is being written there: a question once it is done', async () => {
-    const { write, rename, begin, finish, look } = await start({ 'a.step': 'one' });
-    write('b-v2.step', 'two');
-    await look();
-    rename('b-v2.step', 'a.step');
-    begin('a.step', 'three');
-    expect((await look()).files).toEqual(['unfinished files/a.step']);
-    finish('a.step');
-    expect((await look()).files).toEqual(['unclear']);
+    /** At the path of the other artifact lies a file, and it is asked whether it is its own. */
+    const withQuestion = async (namesFiles: boolean) => {
+      const project = await start(files, { namesFiles });
+      project.remove('b.step');
+      await project.look();
+      project.write('b.step', 'another part');
+      expect((await project.look()).files).toEqual(['present files/a.step', 'unclear']);
+      return project;
+    };
+
+    it('goes along with its artifact if that one still has it', async () => {
+      const { rename, look } = await start(files);
+      rename('b.step', 'a.step');
+      expect(await look()).toMatchObject({ files: ['missing', 'moved files/a.step'], asked: [] });
+    });
+
+    it.each([
+      ['with identifiers', true],
+      ['without identifiers', false],
+    ])(
+      'is a question that stays if that one was asked about itself (%s)',
+      async (_, namesFiles) => {
+        const { rename, save, look } = await withQuestion(namesFiles);
+        rename('b.step', 'a.step');
+        expect(await look()).toMatchObject({
+          files: ['unclear', 'missing'],
+          asked: [{ ...asked[0], doubts: ['came-from-elsewhere'] }],
+          entered: [],
+        });
+        save('a.step', 'three');
+        expect(await look()).toMatchObject({ files: ['unclear', 'missing'], asked, entered: [] });
+      },
+    );
+
+    it('is a question once it is done, if it is still being written there', async () => {
+      const { rename, begin, finish, look } = await withQuestion(true);
+      rename('b.step', 'a.step');
+      begin('a.step', 'three');
+      expect((await look()).files).toEqual(['unfinished files/a.step', 'missing']);
+      finish('a.step');
+      expect(await look()).toMatchObject({ files: ['unclear', 'missing'], asked });
+    });
+
+    it("is nobody's if the user has said that it is not the one of the other", async () => {
+      const { rename, reject, look } = await withQuestion(true);
+      await reject('b.step');
+      await look();
+      rename('b.step', 'a.step');
+      expect((await look()).files).toEqual(['changed files/a.step', 'missing']);
+    });
   });
 
   it.each<[string, (project: Started) => Promise<void> | void]>([
@@ -1170,6 +1196,33 @@ describe('step by step', () => {
         write('b.step', 'two');
         await look();
         copy('b.step', 'a.step');
+      },
+    ],
+    [
+      'a file of the project that no artifact has',
+      async ({ write, rename, look }) => {
+        write('a (1).step', 'two');
+        await look();
+        rename('a (1).step', 'a.step');
+      },
+    ],
+    [
+      'a file that no artifact has, and that is still being written there',
+      async ({ write, rename, begin, finish, look }) => {
+        write('a (1).step', 'two');
+        await look();
+        rename('a (1).step', 'a.step');
+        begin('a.step', 'three');
+        expect(await look()).toMatchObject({ files: ['unfinished files/a.step'], asked: [] });
+        finish('a.step');
+      },
+    ],
+    [
+      'the finished file through which a program saves',
+      async ({ write, rename, look }) => {
+        write('a.step.Xk3f9a', 'two');
+        await look();
+        rename('a.step.Xk3f9a', 'a.step');
       },
     ],
   ])('%s put in its place: changed, as before', async (_, happens) => {

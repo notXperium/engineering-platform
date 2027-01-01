@@ -733,12 +733,12 @@ class World {
     }
   }
 
-  /** Whether the file there was known under another path, as far as anybody can see that. */
-  #cameFromElsewhere(path: string): boolean {
+  /** Under which other path the file there was known, as far as anybody can see that. */
+  #cameFrom(path: string): string | undefined {
     const [before, now] = [this.#account.at(-2), this.#account.at(-1)];
     const file = now?.get(path);
-    if (!before || !file || this.#hasForgotten) return false;
-    return [...before].some(([at, old]) => {
+    if (!before || !file || this.#hasForgotten) return undefined;
+    const place = [...before].find(([at, old]) => {
       if (at === path || old.hash === undefined) return false;
       if (this.disk.namesFiles) return old.fileId === file.fileId;
       if (old.hash === EMPTY) return false;
@@ -746,6 +746,7 @@ class World {
       const isNew = before.get(path)?.hash !== file.hash;
       return old.line === file.line && old.hash === file.hash && isGone && isNew;
     });
+    return place?.[0];
   }
 
   #verdictOn(
@@ -776,8 +777,9 @@ class World {
       return { isRight: isNew, why };
     }
     if (this.#lost.has(known.id)) return { isRight: false, why: 'it had lost its file before' };
-    if (this.#cameFromElsewhere(path)) {
-      return { isRight: false, why: 'it lay elsewhere in the last run, and that can be seen' };
+    const from = this.#cameFrom(path);
+    if (from !== undefined && others.some((other) => other.known.path === from)) {
+      return { isRight: false, why: 'it was the file of another artifact, and that can be seen' };
     }
     const place = [...now].find(([, one]) => own !== undefined && one.line === own);
     const wasNeverEmpty = this.#account.slice(last, -1).every((seen) => seen.has(known.path));
@@ -785,6 +787,9 @@ class World {
     if (!place) {
       // From outside that is the same as saving: a new file takes the place of the old one.
       if (others.length === 0) return { isRight: true, why: 'put in the place of its own file' };
+      // It lay where its artifact did not look for it, so for all that can be seen it was nobody's.
+      if (from !== undefined)
+        count('special: (iii), and it was seen where no artifact has its path');
       const wasLost = others.every((one) => one.last < this.#account.length - 2);
       const which = wasLost ? `known file, ${LOST_BEFORE},` : 'known file';
       return { isRight: true, why: `${NOT_TO_TELL} (iii) another ${which} was put there` };

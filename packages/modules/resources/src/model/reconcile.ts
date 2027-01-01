@@ -49,7 +49,7 @@ export type Doubt =
   | 'new-in-place'
   /** (d) It is, or has in it, what another artifact is looking for. */
   | 'fits-another'
-  /** (f) It lay somewhere else in the project before, so it was moved here over the other one. */
+  /** (f) In the last run it was the file of another artifact, and was moved here over this one. */
   | 'came-from-elsewhere'
   /** (e) The file system has another name for it, and another file of this kind is new. */
   | 'another-is-new';
@@ -175,7 +175,9 @@ export function reconcile(
       return place ? [{ subject, place }] : [];
     });
   const carriers = groupBy(files, ({ fileId }) => fileId);
-  const doubts = () => doubtsAmong({ unclaimed, carriers, lost: subjects.filter(hasNoFile) });
+  const isOfAnother = filesOfOthers(subjects);
+  const doubts = () =>
+    doubtsAmong({ unclaimed, carriers, lost: subjects.filter(hasNoFile), isOfAnother });
   // Rules 2, 2a and 4, until nothing changes any more: whoever gets a file makes
   // room for another one, or is no longer a reason to ask about it. So the next
   // run finds nothing that this one could have found.
@@ -236,7 +238,7 @@ export function reconcile(
     unfinished: files
       .filter((file) => !file.twin && file.hash === undefined && !spokenFor.has(file))
       .map(({ path }) => path),
-    memory: nextMemory(subjects, memory),
+    memory: nextMemory(subjects, memory, isOfAnother),
   };
 }
 
@@ -478,16 +480,35 @@ function byName(
   return pairs.length === lost.length ? pairs : [];
 }
 
+type IsOfAnother = (subject: Subject, file: FoundFile) => boolean;
+
+/**
+ * Whether a file lay at the path of another artifact in the last run, and the user has
+ * not said that it is not the file of that one. A file that belongs to nobody can take
+ * the place of this one like any new version of it.
+ */
+function filesOfOthers(subjects: readonly Subject[]): IsOfAnother {
+  const byPath = groupBy(subjects, ({ known }) => known.path);
+  return (subject, file) =>
+    file.from !== undefined &&
+    !carriesId(subject, file) &&
+    (byPath.get(file.from) ?? []).some(
+      (other) => other !== subject && !other.rejected.files.has(file),
+    );
+}
+
 /** Rule 3: why the file at the place may be another one than before. */
 function doubtsAmong({
   unclaimed,
   carriers,
   lost,
+  isOfAnother,
 }: {
   readonly unclaimed: FreeFiles;
   /** All files by their identifiers, also those that belong to somebody. */
   readonly carriers: ReadonlyMap<string | undefined, readonly FoundFile[]>;
   readonly lost: readonly Subject[];
+  readonly isOfAnother: IsOfAnother;
 }) {
   const lostByHash = groupBy(lost, ({ known: { hash } }) => hash);
   const lostById = groupBy(lost, ({ fileId }) => fileId);
@@ -510,7 +531,7 @@ function doubtsAmong({
       ['id-elsewhere', withId.length > 0],
       ['new-in-place', subject.isLost || mayBeNew(subject, place)],
       ['fits-another', fitting.some((other) => other !== subject && hasNoFile(other))],
-      ['came-from-elsewhere', hasOtherId && place.from !== undefined],
+      ['came-from-elsewhere', isOfAnother(subject, place)],
       ['another-is-new', hasOtherId && unclaimed.hasNewOne(subject, place)],
     ];
     return {
@@ -550,10 +571,10 @@ function entryOf({ known: { id, title, path }, state, file }: Subject): readonly
  * What is at its place, or will be, may not be its own: it has no file there, or
  * there is more than a suspicion. One that is being written nobody has looked at.
  */
-const hasLostIt = (subject: Subject): boolean => {
+const hasLostIt = (subject: Subject, isOfAnother: IsOfAnother): boolean => {
   const { state, question, file } = subject;
-  // That it came from elsewhere is known only now, not any more when it is finished.
-  const isOther = state === 'unfinished' && file?.from !== undefined && !carriesId(subject, file);
+  // Whose file it was is known only now, not any more when it is finished.
+  const isOther = state === 'unfinished' && file !== undefined && isOfAnother(subject, file);
   return (
     isOther ||
     state === 'missing' ||
@@ -562,7 +583,11 @@ const hasLostIt = (subject: Subject): boolean => {
   );
 };
 
-function nextMemory(subjects: readonly Subject[], before: FilesMemory): FilesMemory {
+function nextMemory(
+  subjects: readonly Subject[],
+  before: FilesMemory,
+  isOfAnother: IsOfAnother,
+): FilesMemory {
   const scan = before.scan + 1;
   // Undo can bring back an artifact that is out of the model. In the meantime nobody
   // knows what comes to its place.
@@ -578,7 +603,7 @@ function nextMemory(subjects: readonly Subject[], before: FilesMemory): FilesMem
       artifacts[known.id] = { seen: scan, ...(fileId !== undefined && { fileId }) };
       continue;
     }
-    if (last && !hasLostIt(subject)) artifacts[known.id] = last;
+    if (last && !hasLostIt(subject, isOfAnother)) artifacts[known.id] = last;
     if (subject.rejected.memory.length > 0) rejected[known.id] = subject.rejected.memory;
   }
   return { scan, artifacts, rejected };
