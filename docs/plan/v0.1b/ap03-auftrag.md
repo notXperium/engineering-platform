@@ -212,3 +212,11 @@ Du arbeitest im selben Zweig `ap/v0.1b/03-linien` weiter, ab `44468ff`. Das ist 
 
 **Am Ende:** `pnpm check` und `pnpm test` einmal ganz; `pnpm app:build` und von `pnpm test:app` mindestens `graph-lines.test.ts` (der ganze Lauf nur, wenn du mehr als diese Testdateien geändert hast). Abschnitt „Runde 3“ im Bericht, mit den Gegenproben. In einem Zug hochladen. Eigene Ablage nur unter `/tmp/claude-0/s/217207265439/scratchpad/ap03/`. Abschlussmeldung höchstens 8 Zeilen.
 
+### Nachtrag zur Korrektur, Runde 3 (01.01.2027): K17
+
+Der Mac-Auftrag bei GitHub auf `44468ff` war im zweiten Versuch an `apps/desktop/e2e/window-errors.test.ts` rot („a component that throws while it is drawn is noticed, although the window goes on“). Der Prüf-Agent hat die Ursache gesucht (`/tmp/claude-0/s/217207265439/scratchpad/ap03-ursache-window-errors.md`): Sie liegt im Test, nicht im Paket. Gleich nachdem die Schale erscheint, zeichnet sie einmal neu (das erste Messen in `useReviewLimit`, `packages/ui/src/window/layout.tsx:228-244`), auf der Basis genauso; kommt der Eingriff des Tests davor an, ist der Dialog schon offen, bevor der Test klickt. Nachgestellt je 3 von 3 Malen auf der Basis und auf `44468ff`.
+
+| Nr. | Was verlangt ist |
+| --- | --- |
+| K17 (muss, nur der Test) | Der Test ersetzt nur den Inhalt der Seite, die er gleich öffnet („Elements“), nicht den jeder Seite; dann hängt er nicht mehr davon ab, wann die Schale neu zeichnet. Zuerst den Fehler zeigen (der heutige Test mit dem Eingriff im frühesten Augenblick scheitert), dann beheben; Zahlen in den Bericht. Die Erwartungen bleiben. Nicht ändern: `packages/ui/src/window/**` und `openShowcase()` |
+
