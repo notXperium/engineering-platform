@@ -1227,3 +1227,106 @@ Die 14 im Ersatz aus Runde 0 noch einmal: jeder wird bemerkt, mit denselben Zahl
 {"start":"2027-01-01T16:30:33.689Z","waitedSeconds":0.006,"ranSeconds":259.195,"name":"pnpm test","command":"vitest run && pnpm --filter handmodell-check test && pnpm --filter handmodell-check check && node tools/dev/run-guards-test.ts","folder":"/home/user/engineering-platform/.claude/worktrees/agent-a20ac2eb3cf518092","exit":0}
 {"start":"2027-01-01T16:35:01.016Z","waitedSeconds":0.005,"ranSeconds":1140.634,"name":"pnpm test:app","command":"node scripts/with-display.ts vitest run --config ../../tools/checks/app-tests.config.ts","folder":"/home/user/engineering-platform/.claude/worktrees/agent-a20ac2eb3cf518092","exit":0}
 ```
+
+## 12. Runde 2: Lage (f) in drei Fassungen
+
+Startwert 20261221, 20.000 Folgen mit Pausen und 4.000 mit einem Lauf nach jeder Änderung, auf dem Stand von `719790c`. „Ohne“ und „wie in Runde 1“ sind Kopien, in denen nur die Bedingung der Lage (f) anders ist; ihre Wahrheit zählt, statt zu scheitern. „special: (iii)“: Die Datei lag im vorigen Lauf erkennbar an einem anderen Pfad, den kein Artefakt trägt (in der Fassung „ohne“ auch Fälle, in denen ein Artefakt ihn trägt).
+
+### ohne (f)
+
+```
+20000 sequences
+    312  given: changed, WRONG, but not to be told from outside: (i) its own has another ending now
+     79  given: changed, WRONG, but not to be told from outside: (i) its own has another ending now [without identifiers]
+     28  given: changed, WRONG, but not to be told from outside: (ii) its own was moved to the place of another file
+      4  given: changed, WRONG, but not to be told from outside: (ii) its own was moved to the place of another file [without identifiers]
+     96  given: changed, WRONG, but not to be told from outside: (iii) another known file was put there
+     14  given: changed, WRONG, but not to be told from outside: (iii) another known file was put there [without identifiers]
+     31  given: changed, WRONG, but not to be told from outside: (iii) another known file, lost in a run before, was put there
+      5  given: changed, WRONG, but not to be told from outside: (iii) another known file, lost in a run before, was put there [without identifiers]
+  32760  result: asked, missing
+  23882  result: asked, replaced
+     29  special: (iii), and it was seen where no artifact has its path
+4000 sequences, with a run after each change
+      4  given: changed, WRONG, but not to be told from outside: (iii) another known file, lost in a run before, was put there
+  10465  result: asked, missing
+   4627  result: asked, replaced
+      4  special: (iii), and it was seen where no artifact has its path
+```
+
+### (f) wie in Runde 1
+
+```
+20000 sequences
+    230  asked only because of: came-from-elsewhere
+   1086  doubt: came-from-elsewhere
+    313  given: changed, WRONG, but not to be told from outside: (i) its own has another ending now
+     79  given: changed, WRONG, but not to be told from outside: (i) its own has another ending now [without identifiers]
+     27  given: changed, WRONG, but not to be told from outside: (ii) its own was moved to the place of another file
+      4  given: changed, WRONG, but not to be told from outside: (ii) its own was moved to the place of another file [without identifiers]
+     95  given: changed, WRONG, but not to be told from outside: (iii) another known file was put there
+     14  given: changed, WRONG, but not to be told from outside: (iii) another known file was put there [without identifiers]
+      7  given: changed, WRONG, but not to be told from outside: (iii) another known file, lost in a run before, was put there
+      1  given: changed, WRONG, but not to be told from outside: (iii) another known file, lost in a run before, was put there [without identifiers]
+  32823  result: asked, missing
+  24397  result: asked, replaced
+4000 sequences, with a run after each change
+    123  asked only because of: came-from-elsewhere
+    250  doubt: came-from-elsewhere
+  10649  result: asked, missing
+   5335  result: asked, replaced
+```
+
+### (f) wie jetzt
+
+```
+20000 sequences
+     37  asked only because of: came-from-elsewhere
+    593  doubt: came-from-elsewhere
+    313  given: changed, WRONG, but not to be told from outside: (i) its own has another ending now
+     79  given: changed, WRONG, but not to be told from outside: (i) its own has another ending now [without identifiers]
+     28  given: changed, WRONG, but not to be told from outside: (ii) its own was moved to the place of another file
+      4  given: changed, WRONG, but not to be told from outside: (ii) its own was moved to the place of another file [without identifiers]
+     95  given: changed, WRONG, but not to be told from outside: (iii) another known file was put there
+     14  given: changed, WRONG, but not to be told from outside: (iii) another known file was put there [without identifiers]
+     17  given: changed, WRONG, but not to be told from outside: (iii) another known file, lost in a run before, was put there
+      2  given: changed, WRONG, but not to be told from outside: (iii) another known file, lost in a run before, was put there [without identifiers]
+  32778  result: asked, missing
+  23969  result: asked, replaced
+     11  special: (iii), and it was seen where no artifact has its path
+4000 sequences, with a run after each change
+     16  asked only because of: came-from-elsewhere
+    106  doubt: came-from-elsewhere
+      2  given: changed, WRONG, but not to be told from outside: (iii) another known file, lost in a run before, was put there
+  10480  result: asked, missing
+   4713  result: asked, replaced
+      2  special: (iii), and it was seen where no artifact has its path
+```
+
+### Was der Abgleich im Lauf davor über die 11 und 2 verpassten Dateien wusste
+
+```
+      2  special: (iii) missed, asked, not a candidate, ids
+      4  special: (iii) missed, candidate of its artifact, ids
+      1  special: (iii) missed, candidate of its artifact, no ids
+      4  special: (iii) missed, no question, ids
+      1  special: (iii) missed, asked, not a candidate, ids
+      1  special: (iii) missed, no question, ids
+```
+
+## 13. Runde 2: Gegenproben
+
+| Eingebauter Fehler | fest | Zufall |
+| --- | --- | --- |
+| Lage (f) fehlt | 3 | ja |
+| (f) auch bei einer Datei ohne Artefakt | 4 | nein |
+| abgelehnt beim anderen zählt nicht | 1 | nein |
+| unfertig am Platz: vergessen | 1 | nein |
+| unfertig am Platz: auch ohne Artefakt | 1 | nein |
+
+## 14. Runde 2: Läufe
+
+```
+{"start":"2027-01-01T17:29:12.249Z","waitedSeconds":0.004,"ranSeconds":199.319,"name":"pnpm test","command":"vitest run && pnpm --filter handmodell-check test && pnpm --filter handmodell-check check && node tools/dev/run-guards-test.ts","folder":"/home/user/engineering-platform/.claude/worktrees/agent-a20ac2eb3cf518092","exit":0}
+{"start":"2027-01-01T17:32:38.028Z","waitedSeconds":0.004,"ranSeconds":1117.937,"name":"pnpm test:app","command":"node scripts/with-display.ts vitest run --config ../../tools/checks/app-tests.config.ts","folder":"/home/user/engineering-platform/.claude/worktrees/agent-a20ac2eb3cf518092","exit":0}
+```

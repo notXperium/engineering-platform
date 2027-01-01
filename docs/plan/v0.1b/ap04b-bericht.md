@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1b/04b-abgleich` |
-| Geprüfter Commit | Runde 0: `e140ec5`; Runde 1: `67d15bf` (danach nur Bericht und Messwerte) |
+| Geprüfter Commit | Runde 0: `e140ec5`; Runde 1: `67d15bf`; Runde 2: `719790c` (danach nur Bericht und Messwerte) |
 | Basis | `stufe-v0.1b` bei `f33309d` |
-| Runde | 1 (Abschnitt „Runde 1“ vor „Stand“) |
+| Runde | 2 (Abschnitte „Runde 1“ und „Runde 2“ vor „Stand“) |
 | Modell | Opus 5.6, Denkstufe hoch |
 
 ## 1. Ergebnis
@@ -388,6 +388,94 @@ Keiner musste an der Sperre warten, keiner wurde wiederholt.
 
 **Hinweis zu meinem Vorgehen:** Zweimal (gegen 15:36 und 15:46 UTC) habe ich eigene Testläufe mit `pkill -f` nach dem Namen der Testdatei beendet statt nach ihrer Nummer. Das hätte auch einen Lauf derselben Datei in einem anderen Arbeitsverzeichnis getroffen. Ich sehe keinen Hinweis darauf: Der volle Lauf, der ab 15:40 nebenher lief, lief danach weiter. Ist in dieser Zeit ein fremder Lauf von `reconcile-properties.test.ts` abgebrochen, lag es an mir.
 
+## Runde 2
+
+Korrektur K8 nach der Nachprüfung, 01.01.2027, 17:17 UTC bis 17:51 UTC. Abschnitt „Runde 1“ gilt weiter, außer für Lage (f).
+
+### Was jetzt gilt
+
+Lage (f) trifft nur zu, wenn die darübergeschobene Datei im vorigen Lauf am Pfad eines **anderen Artefakts** lag und der Nutzer nicht gesagt hat, dass sie nicht dessen Datei ist. Eine Datei ohne Artefakt, die über die Datei eines Artefakts geschoben wird, ist wieder „geändert“, ohne Rückfrage. Dasselbe gilt, wenn sie dort noch geschrieben wird.
+
+**Satz für die Architektur** (`06-speicher.md`, Regel 3; ersetzt Satz 4 aus Runde 1): „(f) die Datei am Pfad trägt nicht die gemerkte Kennung und lag im vorigen Lauf fertig am Pfad eines anderen Artefakts (Angabe `from` des Adapters), und sie ist für dieses nicht abgelehnt: Die Datei eines anderen Artefakts wurde über die eigene geschoben. Eine Datei, die an keinem Pfad eines Artefakts lag, zählt dagegen als neue Fassung (Regel 4).“
+
+**Wann (f) überhaupt noch zählt:** Hat das andere Artefakt seine Datei noch, greift schon vorher etwas anderes: unverändert zieht es nach Regel 2 mit um, und das überfahrene fehlt; verändert, aber mit derselben Kennung, fragt Lage (d). (f) zählt dann, wenn das andere Artefakt selbst in einer Rückfrage steht und an seinem Pfad eine Datei liegt.
+
+### Tests
+
+Alle in `model/reconcile.test.ts`. „Vorher“ heißt auf `e2a6f10`.
+
+| Test | vorher |
+| --- | --- |
+| „a file of the project that no artifact has put in its place: changed, as before“, mit und ohne Kennungen (S5, S5n) | scheitert |
+| „the finished file through which a program saves …“, mit und ohne Kennungen (F5) | scheitert |
+| „a file that no artifact has, and that is still being written there …“ | scheitert |
+| „is nobody's if the user has said that it is not the one of the other“ | scheitert |
+| „is a question that stays if that one was asked about itself“, mit und ohne Kennungen | besteht, bleibt so |
+| „is a question once it is done, if it is still being written there“ | besteht, bleibt so |
+| „goes along with its artifact if that one still has it“ | besteht, bleibt so |
+
+**Geänderte bestehende Tests:** „another file of the project moved over it: a question that stays“ und „the same while it is being written there“ nahmen eine Datei ohne Artefakt. Sie heißen jetzt wie in den Zeilen „bleibt so“ und nehmen die Datei eines anderen Artefakts, das in einer Rückfrage steht. In der Tabelle der Regel 3 gehört `from` zum Pfad eines zweiten Artefakts.
+
+**Die Wahrheit des Zufallstests:** „geändert“ ist falsch, wenn die Datei im vorigen Lauf fertig an einem anderen Pfad lag, der Pfad eines anderen Artefakts war und sie wirklich dessen Datei ist. Vorher genügte der andere Pfad. Liegt sie an keinem Pfad eines Artefakts, gehört aber in Wahrheit einem, ist das Lage (iii); der Test zählt diese Fälle jetzt in einer eigenen Zeile.
+
+### Zahlen
+
+Dieselben Folgen, Startwert 20261221 (Messwerte, Abschnitt 12):
+
+| | ohne (f) | (f) wie in Runde 1 | (f) wie jetzt |
+| --- | --- | --- | --- |
+| (iii), 20.000 Folgen mit Pausen | 146 | 117 | **128** |
+| Rückfragen „ersetzt“ | 23.882 | 24.397 (+515) | 23.969 (+87) |
+| davon allein wegen (f) | – | 230 | 37 |
+| (iii), 4.000 Folgen, ein Lauf nach jeder Änderung | 4 | 0 | **2** |
+| Rückfragen „ersetzt“ | 4.627 | 5.335 (+708) | 4.713 (+86) |
+| davon allein wegen (f) | – | 123 | 16 |
+
+### Zu melden: Die enge Fassung erkennt Fälle (iii) nicht mehr, die Runde 1 erkannte
+
+11 Fälle mit Pausen und 2 bei laufender Anwendung. Ich habe (f) dafür **nicht** geweitet. In allen hatte das andere Artefakt seine Datei schon in einem früheren Lauf verloren, und seine Datei lag unter einem Namen, den kein Artefakt trägt.
+
+**Beispiel** (nachgespielt, mit und ohne Kennungen gleich): `a.step` und `b.step` sind aufgenommen. `b.step` wird in `b-new.step` umbenannt und dort neu gespeichert, bevor ein Lauf kommt. `b` steht auf „Missing“, `b-new.step` auf „Not added“. Danach schiebt der Nutzer `b-new.step` über `a.step`. `a` ist still „geändert“, `b` bleibt „Missing“. Runde 1 fragte bei `a`.
+
+| Was der Abgleich im Lauf davor wusste | Fälle |
+| --- | --- |
+| Die Datei war Kandidatin in der offenen Rückfrage ihres Artefakts | 5 |
+| Ihr Artefakt stand in einer Rückfrage, sie war aber keine Kandidatin | 3 |
+| Zu ihrem Artefakt gab es keine Rückfrage: Es fehlte | 5 |
+
+**Mein Vorschlag: so lassen.** In 8 der 13 Fälle sieht die Datei für den Abgleich genauso aus wie eine, die niemandem gehört; sie zu erkennen hieße, wieder bei jeder Datei zu fragen. Das andere Artefakt hatte nach den Zählern in allen Fällen seine Datei schon vorher verloren, stand also auf „Missing“ oder in einer Rückfrage; der Verlust ist sichtbar. Für die 5 übrigen ginge eine engere Ergänzung: „oder war Kandidatin in der offenen Rückfrage eines anderen Artefakts“. Dafür müsste sich das Gedächtnis die Kandidatinnen merken. Wie viele Rückfragen das kostet, habe ich nicht gemessen.
+
+### Gegenproben
+
+Fünf Fehler einzeln eingebaut, alle bemerkt (Messwerte, Abschnitt 13). Vier davon bemerken nur die festen Tests; für 3.000 Folgen sind sie zu selten.
+
+### Prüfbefehle
+
+Auf Commit `719790c` (danach nur Bericht und Messwerte), je einmal, ohne Wartezeit an der Sperre:
+
+| Befehl | Aufruf (UTC) | Dauer | Ergebnis |
+| --- | --- | --- | --- |
+| `pnpm check` | 17:28:22 | 49 s | sauber |
+| `pnpm test` | 17:29:11 | 200 s | 184 Dateien, 6.238 Tests bestanden |
+| `pnpm app:build` | 17:32:31 | 5 s | gebaut |
+| `pnpm app:self-test` | 17:32:36 | 1 s | bestanden |
+| `pnpm test:app` | 17:32:37 | 1.118 s | 32 Dateien, 423 Tests bestanden |
+
+    $ pnpm check
+    ok     types (test) (25.9 s)
+    ok     lint (49.1 s)
+
+    $ pnpm test
+     Test Files  184 passed (184)
+          Tests  6238 passed (6238)
+       Duration  195.70s
+
+### Nicht geprüft
+
+- Mac und Windows: von mir nicht; maßgeblich ist der Lauf bei GitHub auf dem letzten Commit.
+- Die acht langen Läufe habe ich nicht wiederholt, wie im Auftrag vorgesehen. Die Zahlen stammen von einem Startwert.
+- Was eine Ergänzung um die Kandidatinnen kosten würde.
+
 ## Stand
 
 | Uhrzeit (UTC, 01.01.2027) | Teilschritt | Commit |
@@ -408,3 +496,6 @@ Keiner musste an der Sperre warten, keiner wurde wiederholt.
 | 16:19 | Lücke in K6, bei den Gegenproben gefunden | `67d15bf` |
 | 16:29 bis 16:54 | Prüfbefehle | `67d15bf` |
 | 16:54 | Bericht | der letzte Commit des Zweigs |
+| 17:19 | Runde 2: K8, Zahlen in drei Fassungen | `719790c` |
+| 17:28 bis 17:51 | Prüfbefehle | `719790c` |
+| 17:51 | Bericht | der letzte Commit des Zweigs |
