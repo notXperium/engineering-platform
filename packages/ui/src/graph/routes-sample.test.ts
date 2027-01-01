@@ -9,7 +9,7 @@ import { graphForElk, placesFromElk } from './arrange.ts';
 import { placeBoxes } from './placement.ts';
 import { routeLines } from './routes.ts';
 import { readStructure, type Layer } from './structure.ts';
-import { CLEARANCE, trespasses } from './test-lines.ts';
+import { alongHeaders, CLEARANCE, trespasses } from './test-lines.ts';
 import { isGraphView, settingsOf, type Place } from './view-settings.ts';
 
 const read = readProject(loadSampleProject(), referenceSchema);
@@ -57,7 +57,13 @@ function look(view: View) {
     trespasses(structure, placement, routes, gap).map(
       ({ line, box }) => `${nameOf(line)} at ${nameOf(box)}`,
     );
-  return { lines: structure.lines.length, through: named(0), close: named(CLEARANCE) };
+  const inHeaders = alongHeaders(structure, placement, routes);
+  return {
+    lines: structure.lines.length,
+    through: named(0),
+    close: named(CLEARANCE),
+    inHeaders: inHeaders.map(({ line, box }) => `${nameOf(line)} at ${nameOf(box)}`),
+  };
 }
 
 const collapsed = (...keys: readonly string[]): ReadonlyMap<Id, Place> =>
@@ -97,10 +103,11 @@ describe('the lines of the sample project keep out of the way of boxes', () => {
     ],
     ['with no place stored', { on: both, places: new Map() }],
   ])('%s', (_, view) => {
-    const { lines, through, close } = look(view);
+    const { lines, through, close, inHeaders } = look(view);
     expect(lines).toBeGreaterThan(5);
     expect(through).toEqual([]);
     expect(close).toEqual([]);
+    expect(inHeaders).toEqual([]);
   });
 
   it.each<readonly [string, View]>([
@@ -111,9 +118,10 @@ describe('the lines of the sample project keep out of the way of boxes', () => {
       { on: both, places: collapsed('EL-002', 'EL-013', 'EL-018') },
     ],
   ])('%s, after "Arrange"', async (_, view) => {
-    const { through, close } = look(await arranged(view));
+    const { through, close, inHeaders } = look(await arranged(view));
     expect(through).toEqual([]);
     expect(close).toEqual([]);
+    expect(inHeaders).toEqual([]);
   });
 });
 

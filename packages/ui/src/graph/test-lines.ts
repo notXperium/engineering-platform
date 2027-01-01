@@ -3,7 +3,7 @@
 // box, and uses nothing of what finds the ways.
 
 import { tokens } from '../tokens/values.ts';
-import { centerOf, contains, type Point, type Rect } from './geometry.ts';
+import { centerOf, contains, HEADER, type Point, type Rect } from './geometry.ts';
 import { withName } from './labels.ts';
 import type { Placement } from './placement.ts';
 import type { Route } from './routes.ts';
@@ -74,3 +74,22 @@ export function trespasses(
 }
 
 export const CLEARANCE = tokens['graph.edge.clearance'];
+
+/** Every line that runs along inside of the header of a subsystem, through its title. Crossing it is allowed. */
+export function alongHeaders(
+  { boxes, lines }: Structure,
+  { onCanvas }: Placement,
+  routes: ReadonlyMap<string, Route>,
+): readonly Trespass[] {
+  const frames = [...boxes.values()].filter(({ kind }) => kind === 'frame');
+  return lines.flatMap(({ id }) => {
+    const across = piecesOf(cornersOf(routes.get(id)?.path ?? '')).filter(({ w }) => w > 0);
+    return frames.flatMap((box) => {
+      const place = onCanvas.get(box.id);
+      const header = place && { ...place, h: HEADER };
+      return header && across.some((piece) => comesClose(piece, header, 0))
+        ? { line: id, box: box.id }
+        : [];
+    });
+  });
+}

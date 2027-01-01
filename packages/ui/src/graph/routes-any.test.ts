@@ -4,7 +4,7 @@
 
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { centerOf, contains, grown, type Point, type Rect } from './geometry.ts';
+import { centerOf, contains, grown, HEADER, type Point, type Rect } from './geometry.ts';
 import { moveBoxes, type Placement } from './placement.ts';
 import { routeBetween, routeLines, type Route } from './routes.ts';
 import type { SceneBox, SceneLine, Structure } from './structure.ts';
@@ -26,11 +26,13 @@ interface Made {
     readonly size: readonly [number, number];
     readonly inside: readonly boolean[];
   }[];
-  readonly gap: number;
+  /** Behind each column and each row, in turn. */
+  readonly gaps: readonly number[];
   readonly lines: readonly (readonly [number, number])[];
 }
 
 const COLUMNS = 4;
+const FRAME = { w: 192, h: 136 };
 const anyScene: fc.Arbitrary<Made> = fc.record({
   cells: fc.array(
     fc.record({
@@ -43,34 +45,57 @@ const anyScene: fc.Arbitrary<Made> = fc.record({
     }),
     { minLength: 6, maxLength: 16 },
   ),
-  gap: fc.constantFrom(8, 16, 24, 48),
+  gaps: fc.constantFrom([8], [16], [24], [48]),
   lines: fc.array(fc.tuple(fc.nat(), fc.nat()), { minLength: 1, maxLength: 6 }),
 });
 
-function sceneOf({ cells, gap, lines }: Made): Scene {
+/** Big boxes close together: most gaps let no line through, and the others lead here and there. */
+const anyDenseScene: fc.Arbitrary<Made> = fc.record({
+  cells: fc.array(
+    fc.record({
+      isThere: fc.integer({ min: 0, max: 7 }).map((one) => one > 0),
+      isFrame: fc.integer({ min: 0, max: 7 }).map((one) => one === 0),
+      // Mostly where the cell begins, so that the gaps stay narrow.
+      at: fc.tuple(fc.constantFrom(0, 0, 6), fc.constantFrom(0, 0, 6)),
+      size: fc.tuple(fc.constantFrom(12, 12, 9), fc.constantFrom(8, 8, 6)),
+      inside: fc.array(fc.boolean(), { minLength: 4, maxLength: 4 }),
+    }),
+    { minLength: 12, maxLength: 20 },
+  ),
+  gaps: fc.array(fc.constantFrom(-40, -40, -32, -24), { minLength: 3, maxLength: 5 }),
+  lines: fc.array(fc.tuple(fc.nat(), fc.nat()), { minLength: 4, maxLength: 8 }),
+});
+
+function sceneOf({ cells, gaps, lines }: Made): Scene {
   const boxes = new Map<string, SceneBox>();
   const onCanvas = new Map<string, Rect>();
   const add = (id: string, kind: SceneBox['kind'], rect: Rect, parent?: string) => {
     boxes.set(id, { id, kind, parent, object: undefined } as SceneBox);
     onCanvas.set(id, rect);
   };
-  const cell = { w: 12 * 16 + 6 * 8 + gap, h: 6 * 16 + 6 * 8 + gap };
+  const gapAt = (index: number) => gaps[index % gaps.length] ?? 0;
+  /** Where a column or a row of this size begins; each has room to lie here or there. */
+  const startOf = (index: number, size: number): number =>
+    Array.from({ length: index }, (_, before) => size + 6 * 8 + gapAt(before)).reduce(
+      (sum, one) => sum + one,
+      0,
+    );
   for (const [index, { isThere, isFrame, at, size, inside }] of cells.entries()) {
     if (!isThere) continue;
     const id = `box ${String(index)}`;
     const corner = {
-      x: (index % COLUMNS) * cell.w + at[0] * 8,
-      y: Math.floor(index / COLUMNS) * cell.h + at[1] * 8,
+      x: startOf(index % COLUMNS, FRAME.w) + at[0] * 8,
+      y: startOf(Math.floor(index / COLUMNS), FRAME.h) + at[1] * 8,
     };
     if (!isFrame) {
       add(id, 'box', { ...corner, w: size[0] * 16, h: size[1] * 16 });
       continue;
     }
-    add(id, 'frame', { ...corner, w: 192, h: 96 });
+    add(id, 'frame', { ...corner, ...FRAME });
     for (const [place, isInside] of inside.entries()) {
       if (!isInside) continue;
       const [column, row] = [place % 2, Math.floor(place / 2)];
-      const rect = { x: corner.x + 16 + column * 88, y: corner.y + 8 + row * 44, w: 64, h: 32 };
+      const rect = { x: corner.x + 16 + column * 88, y: corner.y + 40 + row * 44, w: 64, h: 32 };
       add(`${id}.${String(place)}`, 'box', rect, id);
     }
   }
@@ -129,7 +154,7 @@ function bestOf(scene: Scene, line: SceneLine, stub: number, only?: readonly [Si
       return isFree(port, out, blocks) ? [{ ...out, side, port }] : [];
     });
   const [first, last] = [starts(from, only?.[0]), starts(to, only?.[1])];
-  const places = [...blocks, ...homes, ...edges.flatMap((edge) => [grown(edge, CLEARANCE), edge])];
+  const places = [...blocks, ...homes, ...edges.map(({ area }) => area)];
   const listOf = (values: readonly number[]) => [...new Set(values)].toSorted((a, b) => a - b);
   const xs = listOf([
     ...[...first, ...last].map(({ x }) => x),
@@ -194,13 +219,17 @@ function surroundings({ structure, placement: { onCanvas } }: Scene, line: Scene
   const rect = (id: string): Rect => onCanvas.get(id) ?? { x: 0, y: 0, w: 0, h: 0 };
   const [from, to] = [rect(line.from), rect(line.to)];
   const blocks: Rect[] = [];
-  const edges: Rect[] = [];
+  const edges: Edge[] = [];
   for (const { id, kind } of structure.boxes.values()) {
     if (id === line.from || id === line.to) continue;
     const { x, y, w, h } = rect(id);
     if (kind === 'frame' && [from, to].some((end) => contains(rect(id), centerOf(end)))) {
-      edges.push({ x, y, w, h: 0 }, { x, y: y + h, w, h: 0 });
-      edges.push({ x, y, w: 0, h }, { x: x + w, y, w: 0, h });
+      const wide = 2 * CLEARANCE;
+      // The upper one with the header, in which the title stands.
+      edges.push({ isAcross: true, area: { x, y: y - CLEARANCE, w, h: CLEARANCE + HEADER + 4 } });
+      edges.push({ isAcross: true, area: { x, y: y + h - CLEARANCE, w, h: wide } });
+      edges.push({ isAcross: false, area: { x: x - CLEARANCE, y, w: wide, h } });
+      edges.push({ isAcross: false, area: { x: x + w - CLEARANCE, y, w: wide, h } });
     } else {
       blocks.push(grown(rect(id), CLEARANCE));
     }
@@ -208,15 +237,16 @@ function surroundings({ structure, placement: { onCanvas } }: Scene, line: Scene
   return { blocks, edges, from, to };
 }
 
-/** Whether a piece runs along one of these edges, closer than it may. */
-const runsOn = (piece: Rect, edges: readonly Rect[]): boolean =>
-  edges.some(({ x, y, w, h }) => {
-    const isAlong = (piece.w > 0 && w > 0) || (piece.h > 0 && h > 0);
-    const near =
-      w > 0
-        ? { x, y: y - CLEARANCE, w, h: 2 * CLEARANCE }
-        : { x: x - CLEARANCE, y, w: 2 * CLEARANCE, h };
-    return isAlong && comesClose(piece, near, 0);
+/** Around an edge that may be crossed: in there, nothing runs along it. */
+interface Edge {
+  readonly isAcross: boolean;
+  readonly area: Rect;
+}
+
+const runsOn = (piece: Rect, edges: readonly Edge[]): boolean =>
+  edges.some(({ isAcross, area }) => {
+    const isAlong = isAcross ? piece.w > 0 : piece.h > 0;
+    return isAlong && comesClose(piece, area, 0);
   });
 
 // ------------------------------------------------------------------- the rules
@@ -229,59 +259,83 @@ const pathsOf = (routes: ReadonlyMap<string, Route>) =>
   [...routes].map(([id, { path }]) => [id, path]);
 const SEED = 20_261_231;
 const RUNS = 150;
+const DENSE_RUNS = 80;
 const sideAt = (box: Rect, at: Point | undefined): Side | undefined =>
   sides.find((side) => {
     const port = portOf(box, side);
     return port.x === at?.x && port.y === at.y;
   });
 
+/** Every line of a scene against the other search. Counts the corners of those that go around something. */
+function checkLines(made: Made, count: (corners: number) => void): void {
+  const scene = sceneOf(made);
+  const { structure, placement } = scene;
+  // Two lines between the same boxes keep off each other, too: that is another rule.
+  const pairs = new Set<string>();
+  const lines = structure.lines.filter(({ from, to }) => {
+    const pair = [from, to].toSorted().join(' ');
+    return pairs.size < pairs.add(pair).size;
+  });
+  const one = { ...structure, lines };
+  const routes = routeLines(one, placement);
+  for (const line of lines) {
+    const [from, to] = [placement.onCanvas.get(line.from), placement.onCanvas.get(line.to)];
+    const route = routes.get(line.id);
+    if (!from || !to || !route) throw new Error('Nothing to look at');
+    const points = cornersOf(route.path);
+    const direct = routeBetween(from, to).path;
+    const best = bestOf(scene, line, CLEARANCE);
+    if (!best) {
+      expect(route.path).toBe(direct);
+      count(-1);
+      continue;
+    }
+    expect(trespasses({ ...one, lines: [line] }, placement, routes, CLEARANCE)).toEqual([]);
+    const { edges } = surroundings(scene, line);
+    expect(piecesOf(points).some((piece) => runsOn(piece, edges))).toBe(false);
+    const found = costOf(points);
+    if (route.path === direct) {
+      // It keeps the sides that face each other.
+      const [first, last] = [sideAt(from, points[0]), sideAt(to, points.at(-1))];
+      const beside = first && last && bestOf(scene, line, CLEARANCE, [first, last]);
+      if (beside) expect(found.corners).toBeLessThanOrEqual(beside.corners);
+      continue;
+    }
+    count(found.corners);
+    expect(found.corners).toBe(best.corners);
+    expect(found.length).toBeGreaterThanOrEqual(best.length);
+    // As long as there is room, it runs a little further before it turns.
+    const roomy = bestOf(scene, line, 2 * CLEARANCE);
+    if (roomy?.corners === best.corners) expect(found.length).toBe(roomy.length);
+  }
+}
+
 describe('wherever the boxes lie', () => {
   it('a line takes the free way with the fewest corners, and of these the shortest', async () => {
-    let detours = 0;
+    const seen = new Map<number, number>();
+    const count = (corners: number) => seen.set(corners, (seen.get(corners) ?? 0) + 1);
     await fc.assert(
       fc.property(anyScene, (made) => {
-        const scene = sceneOf(made);
-        const { structure, placement } = scene;
-        // Two lines between the same boxes keep off each other, too: that is another rule.
-        const pairs = new Set<string>();
-        const lines = structure.lines.filter(({ from, to }) => {
-          const pair = [from, to].toSorted().join(' ');
-          return pairs.size < pairs.add(pair).size;
-        });
-        const one = { ...structure, lines };
-        const routes = routeLines(one, placement);
-        for (const line of lines) {
-          const [from, to] = [placement.onCanvas.get(line.from), placement.onCanvas.get(line.to)];
-          const route = routes.get(line.id);
-          if (!from || !to || !route) throw new Error('Nothing to look at');
-          const points = cornersOf(route.path);
-          const direct = routeBetween(from, to).path;
-          const best = bestOf(scene, line, CLEARANCE);
-          // Nothing lies on anything else, so there always is one.
-          if (!best) throw new Error(`No way at all: ${route.path}`);
-          const bad = trespasses({ ...one, lines: [line] }, placement, routes, CLEARANCE);
-          expect(bad).toEqual([]);
-          const { edges } = surroundings(scene, line);
-          expect(piecesOf(points).some((piece) => runsOn(piece, edges))).toBe(false);
-          const found = costOf(points);
-          if (route.path === direct) {
-            // It keeps the sides that face each other.
-            const [first, last] = [sideAt(from, points[0]), sideAt(to, points.at(-1))];
-            const beside = first && last && bestOf(scene, line, CLEARANCE, [first, last]);
-            if (beside) expect(found.corners).toBeLessThanOrEqual(beside.corners);
-            continue;
-          }
-          detours++;
-          expect(found.corners).toBe(best.corners);
-          expect(found.length).toBeGreaterThanOrEqual(best.length);
-          // As long as there is room, it runs a little further before it turns.
-          const roomy = bestOf(scene, line, 2 * CLEARANCE);
-          if (roomy?.corners === best.corners) expect(found.length).toBe(roomy.length);
-        }
+        checkLines(made, count);
       }),
       { seed: SEED, numRuns: RUNS },
     );
-    expect(detours).toBeGreaterThan(80);
+    expect(Math.min(seen.get(1) ?? 0, seen.get(2) ?? 0)).toBeGreaterThan(10);
+    // With gaps as wide as that, there always is one.
+    expect(seen.get(-1)).toBeUndefined();
+  });
+
+  it('it does so between boxes that lie close together, with many corners', async () => {
+    const seen = new Map<number, number>();
+    const count = (corners: number) => seen.set(corners, (seen.get(corners) ?? 0) + 1);
+    await fc.assert(
+      fc.property(anyDenseScene, (made) => {
+        checkLines(made, count);
+      }),
+      { seed: SEED, numRuns: DENSE_RUNS },
+    );
+    expect(seen.get(3)).toBeGreaterThan(60);
+    expect(seen.get(4)).toBeGreaterThan(10);
   });
 
   const anyMoves = fc.array(
@@ -293,7 +347,7 @@ describe('wherever the boxes lie', () => {
     let kept = 0;
     let changed = 0;
     await fc.assert(
-      fc.property(anyScene, anyMoves, (made, moves) => {
+      fc.property(fc.oneof(anyScene, anyDenseScene), anyMoves, (made, moves) => {
         const { structure, placement } = sceneOf(made);
         const ids = [...structure.boxes.keys()];
         let routes = routeLines(structure, placement);
@@ -327,20 +381,81 @@ describe('wherever the boxes lie', () => {
     expect(Math.min(kept, changed)).toBeGreaterThan(80);
   });
 
+  /** Boxes at these places, and a line from the first one to the second one. */
+  function sceneAt(...all: readonly Rect[]): Scene & { readonly line: SceneLine } {
+    const ids = all.map((_, index) => `box ${String(index)}`);
+    const boxes = new Map(ids.map((id) => [id, { id, kind: 'box' } as SceneBox]));
+    const onCanvas = new Map(all.map((rect, index) => [ids[index] ?? '', rect]));
+    const line = { id: 'line', from: ids[0], to: ids[1] } as SceneLine;
+    const structure = { boxes, lines: [line] } as unknown as Structure;
+    return { structure, placement: { inFrame: onCanvas, onCanvas }, line };
+  }
+  const wayIn = ({ structure, placement }: Scene) =>
+    cornersOf(routeLines(structure, placement).get('line')?.path ?? '');
+  const at = (x: number, y: number, w = 160, h = 64): Rect => ({ x, y, w, h });
+
+  it.each<readonly [string, number, readonly Rect[]]>([
+    [
+      'out of a spiral',
+      7,
+      [
+        at(0, 0, 64, 32),
+        at(600, 0, 64, 32),
+        // Around the first box, open to its right.
+        ...[at(-56, -56, 176, 16), at(-56, 72, 176, 16), at(-56, -40, 16, 112)],
+        // Around that, open to the left.
+        ...[at(-136, -136, 336, 16), at(-136, 152, 336, 16), at(184, -120, 16, 272)],
+        ...[at(-136, -120, 16, 100), at(-136, 52, 16, 100)],
+      ],
+    ],
+    [
+      'between walls that are open at alternating ends',
+      6,
+      [
+        at(0, 0),
+        at(0, 400),
+        // All around, and three walls across.
+        ...[at(-320, -56, 800, 16), at(-320, 504, 800, 16)],
+        ...[at(-320, -40, 16, 544), at(464, -40, 16, 544)],
+        ...[at(-304, 104, 640, 16), at(-176, 200, 640, 16), at(-304, 296, 640, 16)],
+      ],
+    ],
+  ])('a line finds its way %s', (_, atLeast, rects) => {
+    const scene = sceneAt(...rects);
+    const way = wayIn(scene);
+    const best = bestOf(scene, scene.line, CLEARANCE);
+    const roomy = bestOf(scene, scene.line, 2 * CLEARANCE);
+    expect(best?.corners).toBeGreaterThanOrEqual(atLeast);
+    expect(costOf(way)).toEqual(roomy?.corners === best?.corners ? roomy : best);
+    expect(
+      trespasses(
+        scene.structure,
+        scene.placement,
+        routeLines(scene.structure, scene.placement),
+        CLEARANCE,
+      ),
+    ).toEqual([]);
+  });
+
+  it('a line runs as if there was nothing if no gap around its box is wide enough', () => {
+    // Nothing lies on anything else, but there are only 12 pixels between them.
+    const walls = [
+      at(-28, -28, 216, 16),
+      at(-28, 76, 216, 16),
+      at(-28, 0, 16, 64),
+      at(172, 0, 16, 64),
+    ];
+    const scene = sceneAt(at(0, 0), at(480, 0), ...walls);
+    expect(bestOf(scene, scene.line, CLEARANCE)).toBeUndefined();
+    expect(wayIn(scene)).toEqual(cornersOf(routeBetween(at(0, 0), at(480, 0)).path));
+  });
+
   it('a line runs as if there was nothing if a box lies on its end, and around boxes on each other', () => {
-    const at = (x: number, y: number, w = 160, h = 64): Rect => ({ x, y, w, h });
-    const pathAround = (...others: readonly Rect[]) => {
-      const all = [at(0, 0), at(480, 0), ...others];
-      const ids = all.map((_, index) => `box ${String(index)}`);
-      const boxes = new Map(ids.map((id) => [id, { id, kind: 'box' } as SceneBox]));
-      const onCanvas = new Map(ids.map((id, index) => [id, all[index] ?? at(0, 0)]));
-      const lines = [{ id: 'line', from: ids[0], to: ids[1] } as SceneLine];
-      const structure = { boxes, lines } as unknown as Structure;
-      return routeLines(structure, { inFrame: onCanvas, onCanvas }).get('line')?.path;
-    };
-    const direct = routeBetween(at(0, 0), at(480, 0)).path;
-    expect(pathAround(at(-40, -40, 240, 160))).toBe(direct);
-    expect(pathAround(at(0, 0))).toBe(direct);
-    expect(pathAround(at(240, 0), at(280, 24), at(240, 0))).not.toBe(direct);
+    const wayAround = (...others: readonly Rect[]) =>
+      wayIn(sceneAt(at(0, 0), at(480, 0), ...others));
+    const direct = cornersOf(routeBetween(at(0, 0), at(480, 0)).path);
+    expect(wayAround(at(-40, -40, 240, 160))).toEqual(direct);
+    expect(wayAround(at(0, 0))).toEqual(direct);
+    expect(wayAround(at(240, 0), at(280, 24), at(240, 0))).not.toEqual(direct);
   });
 });
