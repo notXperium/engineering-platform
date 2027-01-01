@@ -58,3 +58,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC, jede mit
 - 01.01., 14:02 UTC: **AP4b fertig gemeldet** (`ff472e6`), nach 3 h 40 min und 14 mit der Leitung abgestimmten Regeländerungen (L-85); die Architektur ist nachgezogen. Eine Frage an den Nutzer ist offen (Frage 6).
 - 01.01., 14:07 UTC: Der Mac-Lauf von AP4b scheitert, weil der Stilprüfung der Arbeitsspeicher ausgeht (das Repository ist an die Grenze des kleinsten Rechners gewachsen). Neues kleines Paket **AP1c** (L-86), gestartet.
 - 01.01., 15:38 UTC: **AP1c zusammengeführt** (`36080c3`; Pull Request Nr. 28): Die Stilprüfung läuft in Teilen; am Mac bei GitHub besteht `pnpm check` wieder. AP4b ist in der Korrekturrunde 1 und holt den Stand.
+- 01.01., 17:13 UTC: **AP4b, Runde 1 nachgeprüft: bestanden.** Zweite, kleine Korrekturrunde (nur K8, L-89): Die neue Rückfrage gilt nur, wenn die darübergeschobene Datei einem anderen Eintrag gehörte. Bau-Agent fortgesetzt um 17:17 UTC.
