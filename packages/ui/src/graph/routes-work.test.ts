@@ -53,7 +53,7 @@ it('comes to the same ways in pieces as at once', () => {
 });
 
 /** A line from the middle of the first of five rows to that of the last one. No row lets it through. */
-function rowsOf(count: number) {
+function rowsOf(count: number, ...more: readonly Rect[]) {
   const rects: Rect[] = [];
   for (let row = 0; row < 5; row++) {
     for (let column = 0; column < count; column++) {
@@ -63,6 +63,7 @@ function rowsOf(count: number) {
       rects.push({ x, y: row * 96, w: 180, h: 56 - lower });
     }
   }
+  rects.push(...more);
   const ids = rects.map((_, index) => `box ${String(index)}`);
   const boxes = new Map(ids.map((id) => [id, { id, kind: 'box' } as SceneBox]));
   const onCanvas = new Map(rects.map((rect, index) => [ids[index] ?? '', rect]));
@@ -114,6 +115,26 @@ it('gives up the same line whatever was moved before', () => {
   }
   expect(count.direct).toBeGreaterThan(10);
   expect(count.around).toBeGreaterThan(10);
+});
+
+it('gives up the same line whatever comes into a way that was only tried', () => {
+  const { structure, placement, direct } = rowsOf(12, { x: -2000, y: 0, w: 24, h: 24 });
+  const limits = { mostForOne: effortOf(routeLines(structure, placement)) };
+  const start = routeLines(structure, placement, undefined, limits);
+  const pathOf = (routes: ReadonlyMap<string, Route>) => routes.get('line')?.path;
+  let isSameWayGivenUp = 0;
+  for (let row = 0; row < 5; row++) {
+    for (let x = -500; x < 2900; x += 64) {
+      // Small, and in between the boxes of a row or upon them.
+      const now = moveBoxes(structure, placement, new Map([['box 60', { x, y: row * 96 + 16 }]]));
+      const anew = routeLines(structure, now, undefined, limits);
+      expect(pathOf(routeLines(structure, now, start, limits))).toBe(pathOf(anew));
+      // Without a limit, this line would not even notice.
+      const free = routeLines(structure, now, undefined, { mostForOne: Infinity });
+      if (pathOf(anew) === direct && pathOf(free) === pathOf(start)) isSameWayGivenUp++;
+    }
+  }
+  expect(isSameWayGivenUp).toBeGreaterThan(5);
 });
 
 it('lets lines that only pass by follow one step later if there are many, and never two', () => {
