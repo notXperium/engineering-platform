@@ -1,10 +1,8 @@
 // The real file system. Nothing else in this package touches it.
 
-import { execFile } from 'node:child_process';
 import { constants, type Dirent } from 'node:fs';
 import * as fs from 'node:fs/promises';
 import path from 'node:path';
-import { promisify } from 'node:util';
 import { systemCode, type Disk, type SurveyedEntry } from './disk.ts';
 import { limitTo } from './limit.ts';
 
@@ -59,18 +57,11 @@ async function copyLink(from: string, to: string): Promise<void> {
   await fs.symlink(await fs.readlink(from), to, leadsToFolder ? 'junction' : 'file');
 }
 
-/** Gives a copy the time of the original to the last digit: whoever compares both reads less. */
+/** Gives a copy the time of the original, as exactly as Node can: to the microsecond. */
 async function keepTime(from: string, to: string): Promise<void> {
   const { atimeNs, mtimeNs } = await fs.stat(from, { bigint: true });
-  const isKept = async (): Promise<boolean> =>
-    (await fs.stat(to, { bigint: true })).mtimeNs === mtimeNs;
-  // Windows copies the time with the file.
-  if (await isKept()) return;
-  // Node only sets whole microseconds.
-  if (!isWindows) {
-    await promisify(execFile)('touch', ['-r', from, to]).catch(() => undefined);
-    if (await isKept()) return;
-  }
+  // Windows copies the time with the file, and more exactly.
+  if ((await fs.stat(to, { bigint: true })).mtimeNs === mtimeNs) return;
   await fs.utimes(to, Number(atimeNs) / 1e9, Number(mtimeNs) / 1e9);
 }
 

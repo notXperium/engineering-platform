@@ -7,12 +7,11 @@ import {
   readlink,
   stat,
   symlink,
-  utimes,
   type FileHandle,
 } from 'node:fs/promises';
 import { createServer } from 'node:net';
 import path from 'node:path';
-import { describeDiskContract } from '@platform/testing/disk-contract';
+import { describeDiskContract, TIME_TOLERANCE } from '@platform/testing/disk-contract';
 import { describeOn } from '@platform/testing/systems';
 import { ON_REAL_DISK, temporaryFolders } from '@platform/testing/temporary-folder';
 import { describe, expect, it, vi } from 'vitest';
@@ -21,10 +20,19 @@ import { nodeDisk } from './node-disk.ts';
 
 const newFolder = temporaryFolders();
 
-it('is the only part of the store that reaches the file system', () => {
-  const sources = readdirSync(import.meta.dirname).filter(
-    (name) => name.endsWith('.ts') && !name.endsWith('.test.ts'),
+const sources = readdirSync(import.meta.dirname).filter(
+  (name) => name.endsWith('.ts') && !name.endsWith('.test.ts'),
+);
+
+it('starts no other program', () => {
+  const starting = sources.filter((name) =>
+    readFileSync(path.join(import.meta.dirname, name), 'utf8').includes('child_process'),
   );
+  // That one asks the system about a process that holds a lock.
+  expect(starting).toEqual(['processes.ts']);
+});
+
+it('is the only part of the store that reaches the file system', () => {
   expect(sources).toContain('node-disk.ts');
   const reaching = sources.filter((name) =>
     /from 'node:fs/.test(readFileSync(path.join(import.meta.dirname, name), 'utf8')),
@@ -125,7 +133,9 @@ describe('a copy', ON_REAL_DISK, () => {
     const copied = await stat(to, { bigint: true });
     expect(forced).toEqual([copied.ino]);
     expect(copied.mode & 0o222n).toBe(0n);
-    expect(copied.mtimeNs).toBe((await stat(from, { bigint: true })).mtimeNs);
+    const { mtimeNs } = await stat(from, { bigint: true });
+    expect(copied.mtimeNs - mtimeNs).toBeLessThanOrEqual(TIME_TOLERANCE);
+    expect(mtimeNs - copied.mtimeNs).toBeLessThanOrEqual(TIME_TOLERANCE);
     // Windows removes nothing that is only for reading.
     for (const file of [from, to]) await chmod(file, 0o644);
   });
@@ -157,20 +167,6 @@ describeOn(['linux', 'darwin'], 'copies where files have rights and links lead a
       await nodeDisk.copyFile(path.join(folder, name), path.join(folder, `${name} copy`));
       expect(await readlink(path.join(folder, `${name} copy`))).toBe(target);
     }
-  });
-
-  it('has nearly the same time if the system has no "touch"', async () => {
-    const folder = await newFolder();
-    const [from, to] = [path.join(folder, 'from'), path.join(folder, 'to')];
-    await nodeDisk.write(from, Buffer.from('x'));
-    await utimes(from, 1_700_000_000, 1_700_000_000.25);
-    vi.stubEnv('PATH', folder);
-    try {
-      await nodeDisk.copyFile(from, to);
-    } finally {
-      vi.unstubAllEnvs();
-    }
-    expect(Math.abs((await stat(to)).mtimeMs - (await stat(from)).mtimeMs)).toBeLessThan(1);
   });
 
   it('is not made of what has no content', async () => {

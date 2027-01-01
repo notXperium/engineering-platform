@@ -84,7 +84,7 @@ class DiskStore implements ProjectStore {
   readonly #backups: string;
   readonly #lockContext: LockContext;
   readonly #sessions = new Map<ProjectHandle, Session>();
-  /** For what concerns more than one project: new folders and the settings. */
+  /** For what concerns more than one project, or one that is not open: folders and the settings. */
   readonly #queue = new Queue();
 
   constructor(options: StoreOptions) {
@@ -309,7 +309,7 @@ class DiskStore implements ProjectStore {
   }
 
   restoreBackup(projectId: string, backupId: string): Promise<StoreResult> {
-    return asResult(async () => {
+    return this.#inQueue(async () => {
       const { root } = await this.#find(projectId);
       const backups = this.#backupsOf(projectId);
       const known = await findBackups(this.#disk, backups);
@@ -332,6 +332,11 @@ class DiskStore implements ProjectStore {
     });
   }
 
+  /** So it cannot happen while the projects are moved, which does not lock all of them. */
+  #inQueue<T>(action: () => Promise<T>): Promise<StoreResult<T>> {
+    return this.#queue.run(() => asResult(action));
+  }
+
   async #findClosed(projectId: string): Promise<FoundProject> {
     const project = await this.#find(projectId);
     const isOpen = await isLocked(this.#lockContext, path.join(project.root, LOCAL_FOLDER));
@@ -339,20 +344,18 @@ class DiskStore implements ProjectStore {
   }
 
   setListed(projectId: string, isListed: boolean): Promise<StoreResult> {
-    return this.#queue.run(() =>
-      asResult(async () => {
-        await this.#findClosed(projectId);
-        const unlisted = new Set(await readUnlisted(this.#disk, this.#folder));
-        if (unlisted.has(projectId) === !isListed) return;
-        if (isListed) unlisted.delete(projectId);
-        else unlisted.add(projectId);
-        await writeUnlisted(this.#disk, this.#folder, unlisted);
-      }),
-    );
+    return this.#inQueue(async () => {
+      await this.#findClosed(projectId);
+      const unlisted = new Set(await readUnlisted(this.#disk, this.#folder));
+      if (unlisted.has(projectId) === !isListed) return;
+      if (isListed) unlisted.delete(projectId);
+      else unlisted.add(projectId);
+      await writeUnlisted(this.#disk, this.#folder, unlisted);
+    });
   }
 
   locate(projectId: string): Promise<StoreResult<{ readonly folder: string }>> {
-    return asResult(async () => ({ folder: (await this.#findClosed(projectId)).folder }));
+    return this.#inQueue(async () => ({ folder: (await this.#findClosed(projectId)).folder }));
   }
 
   projectsFolder(): Promise<StoreResult<ProjectsFolder>> {

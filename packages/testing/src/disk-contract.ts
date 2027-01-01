@@ -15,6 +15,12 @@ export interface DiskPlace {
 
 const text = (value: string): Uint8Array => Buffer.from(value);
 
+/**
+ * How far the time of a copy can be from that of the original, in nanoseconds.
+ * Node sets whole microseconds, and a number in seconds is not exact either.
+ */
+export const TIME_TOLERANCE = 2_000n;
+
 export function describeDiskContract(
   name: string,
   makePlace: () => Promise<DiskPlace>,
@@ -107,11 +113,16 @@ export function describeDiskContract(
       const modifiedIn = async (folder: string, name: string): Promise<string | undefined> =>
         (await disk.survey(folder))?.find((entry) => entry.name === name)?.modified;
       const modified = await modifiedIn(at(), 'file');
+      const difference = (copied: string | undefined): bigint => {
+        const number = BigInt(copied ?? 0) - BigInt(modified ?? 0);
+        return number < 0n ? -number : number;
+      };
       await disk.write(at('other'), text('later'));
       await disk.copyFile(at('file'), at('folder', 'copy'));
       expect(await contentOf('folder', 'copy')).toBe('old');
       expect(await contentOf('file')).toBe('old');
-      expect(await modifiedIn(at('folder'), 'copy')).toBe(modified);
+      const copied = await modifiedIn(at('folder'), 'copy');
+      expect(difference(copied)).toBeLessThanOrEqual(TIME_TOLERANCE);
       await failsWith(disk.copyFile(at('other'), at('folder', 'copy')), 'EEXIST');
       expect(await contentOf('folder', 'copy')).toBe('old');
       await failsWith(disk.copyFile(at('none'), at('new')), 'ENOENT');

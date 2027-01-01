@@ -27,6 +27,26 @@ async function possible(disk: MemoryDisk): Promise<(string | undefined)[]> {
 
 describeDiskContract('in memory', async () => ({ disk: await newDisk(), folder }));
 
+describe('the time of a folder in memory', () => {
+  it('changes with the names in it, as on a real disk, and with nothing else', async () => {
+    const disk = await newDisk();
+    const above = path.dirname(folder);
+    const time = async (): Promise<string | undefined> =>
+      (await disk.survey(above))?.find(({ name }) => name === path.basename(folder))?.modified;
+    const times = [await time()];
+    await disk.write(file, text('new'));
+    times.push(await time());
+    await disk.remove(file);
+    times.push(await time());
+    expect(new Set(times).size).toBe(3);
+    await disk.write(file, text('once more'));
+    const last = await time();
+    await disk.write(file, text('another content'));
+    await disk.makeFolder(path.join(above, 'beside'));
+    expect(await time()).toBe(last);
+  });
+});
+
 describe('a power failure in memory', () => {
   it('can take away what was not forced to the disk', async () => {
     const disk = await newDisk();

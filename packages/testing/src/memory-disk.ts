@@ -23,12 +23,17 @@ interface NameChange {
   apply(tree: Tree): void;
 }
 
+/** In nanoseconds, like the times of a real disk: every change comes a millisecond later. */
+const BETWEEN_CHANGES = 1_000_000;
+
 export class MemoryDisk implements Disk {
   readonly #tree: Tree;
   /** What a power failure leaves. */
   #safeTree: Tree;
   #nameChanges: NameChange[] = [];
   #lastRevision: number;
+  /** The last change to the names in a folder. Without an entry nothing has changed there. */
+  readonly #folderTimes = new Map<string, number>();
 
   constructor(tree: Tree = new Map<string, Node>([[path.resolve('/'), 'folder']])) {
     this.#tree = tree;
@@ -67,9 +72,10 @@ export class MemoryDisk implements Disk {
         .filter(([name]) => path.dirname(name) === folder && name !== folder)
         .map(([place, node]): SurveyedEntry => {
           const name = path.basename(place);
-          if (node === 'folder') return { name, kind: 'folder', size: 0, modified: '0' };
-          const { content, modified } = node;
-          return { name, kind: 'file', size: content.length, modified: String(modified) };
+          const time = node === 'folder' ? (this.#folderTimes.get(place) ?? 0) : node.modified;
+          const modified = String(time * BETWEEN_CHANGES);
+          if (node === 'folder') return { name, kind: 'folder', size: 0, modified };
+          return { name, kind: 'file', size: node.content.length, modified };
         });
     });
   }
@@ -231,6 +237,7 @@ export class MemoryDisk implements Disk {
   #change(folders: readonly string[], apply: (tree: Tree) => void): void {
     for (const folder of folders) this.#requireFolder(folder);
     apply(this.#tree);
+    for (const folder of folders) this.#folderTimes.set(folder, ++this.#lastRevision);
     // A file that moves to another folder needs both of them to be forced.
     for (const folder of new Set(folders)) this.#nameChanges.push({ folder, apply });
   }

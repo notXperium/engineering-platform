@@ -2,6 +2,7 @@
 // every store does is in the contract; here are the files of a real computer,
 // and everything that can go wrong on the way.
 
+import { writeFileSync } from 'node:fs';
 import { mkdir, readFile, rm, stat, symlink, utimes, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { MoveControl, MoveResult, ProjectStore } from '@platform/core/ports';
@@ -18,6 +19,7 @@ import {
   systemError,
   type Interruption,
 } from '@platform/testing';
+import { TIME_TOLERANCE } from '@platform/testing/disk-contract';
 import { allFiles, quietly, valueOf } from '@platform/testing/store-contract';
 import { describeOn } from '@platform/testing/systems';
 import { ON_REAL_DISK, temporaryFolders } from '@platform/testing/temporary-folder';
@@ -76,7 +78,7 @@ describe('moving the projects on the disk of this computer', ON_REAL_DISK, () =>
     return files;
   }
 
-  /** Every file with its time, to the last digit. */
+  /** Every file with its time, in nanoseconds. */
   async function timesIn(folder: string): Promise<Record<string, bigint>> {
     const times = Object.keys(await allFiles(nodeDisk, folder)).map(
       async (name) =>
@@ -98,7 +100,13 @@ describe('moving the projects on the disk of this computer', ON_REAL_DISK, () =>
     const result = await store.moveProjects(to, quietly);
     expect(result).toEqual({ ok: true, forTrash: names.map((name) => path.join(from, name)) });
     expect(await allFiles(nodeDisk, to)).toEqual(files);
-    expect(await timesIn(to)).toEqual(times);
+    const copied = await timesIn(to);
+    expect(Object.keys(copied)).toEqual(Object.keys(times));
+    for (const [name, time] of Object.entries(times)) {
+      const difference = (copied[name] ?? 0n) - time;
+      expect(difference, name).toBeLessThanOrEqual(TIME_TOLERANCE);
+      expect(-difference, name).toBeLessThanOrEqual(TIME_TOLERANCE);
+    }
     expect(await nodeDisk.list(path.join(to, names[0] ?? '', 'files', 'an empty folder'))).toEqual(
       [],
     );
@@ -112,6 +120,24 @@ describe('moving the projects on the disk of this computer', ON_REAL_DISK, () =>
       expect(path.dirname(valueOf(await store.locate(id)).folder)).toBe(to);
     }
   });
+
+  it.each(['.DS_Store', 'desktop.ini', 'Thumbs.db', '._case.step'])(
+    'goes on if the system puts "%s" into the old folders meanwhile',
+    async (name) => {
+      const { above, store, project } = await begin();
+      await addFiles(project);
+      const result = await store.moveProjects(path.join(above, 'visible'), {
+        ...quietly,
+        onProgress: ({ files, totalFiles }) => {
+          if (files !== totalFiles) return;
+          for (const folder of [project, path.join(project, 'files')]) {
+            writeFileSync(path.join(folder, name), 'x');
+          }
+        },
+      });
+      expect(result.ok).toBe(true);
+    },
+  );
 
   it('takes along a link as a link', async () => {
     const { above, store, project, names } = await begin();
@@ -302,6 +328,29 @@ describe('moving that the caller stops', LONG, () => {
   });
 });
 
+describe('moving that the caller stops at the very end', () => {
+  it('leaves everything as it was, also during the last look at the old place', async () => {
+    const disk = await preparedDisk();
+    const files = await allFiles(disk, from);
+    const survey = disk.survey.bind(disk);
+    let [isCopied, isCancelled] = [false, false];
+    disk.survey = (folder) => {
+      // After this look nothing is asked any more but one last question.
+      if (isCopied && folder === from) isCancelled = true;
+      return survey(folder);
+    };
+    const result = await startStore(memoryFolder, disk).moveProjects(to, {
+      onProgress: (progress) => {
+        isCopied = progress.files === progress.totalFiles;
+      },
+      isCancelled: () => isCancelled,
+    });
+    expect(result).toMatchObject({ ok: false, problem: { code: 'cancelled' } });
+    expect(result.forTrash).toEqual(await topOf(disk, to));
+    expect(await placeAfter(disk, files)).toBe(from);
+  });
+});
+
 describe('moving that is interrupted', LONG, () => {
   async function interruptAt(
     disk: MemoryDisk,
@@ -456,6 +505,15 @@ describe('moving while something else happens', () => {
     expect(result.forTrash).toEqual(await topOf(disk, to));
   });
 
+  it('is given up if another program adds a folder with something in it', async () => {
+    const disk = await preparedDisk();
+    const result = await during(disk, async (place) => {
+      await disk.makeFolder(place(from, 'more'));
+      await disk.write(place(from, path.join('more', 'new.step')), Buffer.from('new'));
+    });
+    expect(result).toMatchObject({ ok: false, problem: { code: 'projects-changed' } });
+  });
+
   it('is given up if a file goes', async () => {
     const disk = await preparedDisk();
     const result = await during(disk, (place) => disk.remove(place(from, 'files')));
@@ -590,6 +648,77 @@ describe('moving while something else happens', () => {
   );
 });
 
+describe('another call while the projects are moved', () => {
+  /** Calls something after the last look at the old place, and lets it go as far as it can. */
+  const atTheEnd = async <T>(
+    disk: MemoryDisk,
+    store: ProjectStore,
+    call: () => Promise<T>,
+  ): Promise<{ readonly result: MoveResult; readonly answer: T }> => {
+    await disk.makeFolder(to);
+    const syncFolder = disk.syncFolder.bind(disk);
+    let answer: Promise<T> | undefined;
+    disk.syncFolder = async (folder) => {
+      if (folder === path.dirname(to) && !answer) {
+        answer = call();
+        await new Promise((resolve) => setImmediate(resolve));
+      }
+      return syncFolder(folder);
+    };
+    const result = await store.moveProjects(to, quietly);
+    if (!answer) throw new Error('Nothing was called');
+    return { result, answer: await answer };
+  };
+
+  it('puts a backup in place where the projects are afterwards', async () => {
+    const disk = await preparedDisk();
+    const store = startStore(memoryFolder, disk);
+    const id = (await store.list())[0]?.id ?? '';
+    await store.close(valueOf(await store.open(id)).handle);
+    const backup = (await store.list()).find((entry) => entry.id === id)?.backups[0]?.id ?? '';
+    const { folder } = valueOf(await store.locate(id));
+    // Nobody can open it, so moving does not lock it.
+    await disk.write(path.join(folder, '.platform', 'schema.json'), Buffer.from('{'));
+    const { result, answer } = await atTheEnd(disk, store, () => store.restoreBackup(id, backup));
+    expect(result.ok).toBe(true);
+    valueOf(answer);
+    for (const old of result.forTrash) await disk.remove(old);
+    await store.close(valueOf(await store.open(id)).handle);
+  });
+
+  it('tells the folder of a project where it is afterwards', async () => {
+    const disk = await preparedDisk();
+    const store = startStore(memoryFolder, disk);
+    const [folder = ''] = await topOf(disk, from);
+    const id = (await store.list())[0]?.id ?? '';
+    await disk.write(path.join(folder, '.platform', 'schema.json'), Buffer.from('{'));
+    const { answer } = await atTheEnd(disk, store, () => store.locate(id));
+    expect(valueOf(answer)).toEqual({ folder: path.join(to, path.basename(folder)) });
+  });
+});
+
+describe('the begun copies on a drive that writes letters with accents in two parts', () => {
+  it('are named all the same', async () => {
+    const disk = await preparedDisk();
+    const name = 'Ger\u00e4t';
+    await disk.makeFolder(path.join(from, name));
+    const survey = disk.survey.bind(disk);
+    disk.survey = async (folder) =>
+      (await survey(folder))?.map((entry) =>
+        folder === to ? { ...entry, name: entry.name.normalize('NFD') } : entry,
+      );
+    let files = 0;
+    const result = await startStore(memoryFolder, disk).moveProjects(to, {
+      onProgress: (progress) => {
+        files = progress.files;
+      },
+      isCancelled: () => files > 0,
+    });
+    expect(result).toMatchObject({ ok: false, problem: { code: 'cancelled' } });
+    expect(result.forTrash).toContain(path.join(to, name));
+  });
+});
+
 describe('the setting for the new folder', () => {
   const settings = path.join(memoryFolder, 'settings.json');
 
@@ -633,15 +762,89 @@ describe('the setting for the new folder', () => {
 });
 
 describe('a folder on a drive that belongs to the system', () => {
-  it('can be used, although nobody may force the names above it to the disk', async () => {
-    const disk = await preparedDisk();
+  /** Nobody may force the names in this folder to the disk. */
+  const protect = (disk: MemoryDisk, protectedFolder: string, code = 'EPERM'): void => {
     const syncFolder = disk.syncFolder.bind(disk);
     disk.syncFolder = (folder) =>
-      folder === path.dirname(to) ? Promise.reject(systemError('EPERM')) : syncFolder(folder);
-    await disk.makeFolder(to);
-    const store = startStore(memoryFolder, disk);
-    expect((await store.moveProjects(to, quietly)).ok).toBe(true);
+      folder === protectedFolder ? Promise.reject(systemError(code)) : syncFolder(folder);
+  };
+
+  /** The projects are complete where they are looked for, or at least at the old place. */
+  const expectNoLoss = async (disk: MemoryDisk, files: Record<string, string>): Promise<void> => {
+    const { folder } = valueOf(await startStore(memoryFolder, disk, 9).projectsFolder());
+    const places = [folder, from].map(async (place) => withoutLocks(await allFiles(disk, place)));
+    expect(await Promise.all(places)).toContainEqual(files);
+  };
+
+  it.each([
+    ['the user has just made', true],
+    ['is made for the projects', false],
+  ])('can be used, and nothing goes to the trash: one that %s', LONG, async (_, isThere) => {
+    const prepared = await preparedDisk();
+    const files = await allFiles(prepared, from);
+    const newDisk = async (): Promise<MemoryDisk> => {
+      const disk = prepared.copy();
+      protect(disk, path.dirname(to));
+      if (isThere) await disk.makeFolder(to);
+      return disk;
+    };
+
+    const disk = await newDisk();
+    const whole = interruptDisk(disk);
+    const result = await startStore(memoryFolder, whole).moveProjects(to, quietly);
+    for (const place of result.forTrash) await disk.remove(place);
+    for (const state of disk.afterPowerFailure()) await expectNoLoss(state, files);
+    expect(result).toEqual({ ok: true, forTrash: [] });
     await everyProjectOpens(disk);
+
+    const judged = new Set<string>();
+    for (const step of whole.steps.keys()) {
+      const interrupted = await newDisk();
+      const ending = interruptDisk(interrupted, { step, when: 'after' });
+      const { forTrash } = await startStore(memoryFolder, ending).moveProjects(to, quietly);
+      for (const place of forTrash) await interrupted.remove(place);
+      for (const state of interrupted.afterPowerFailure()) {
+        if (judged.has(state.fingerprint)) continue;
+        judged.add(state.fingerprint);
+        await expectNoLoss(state, files);
+      }
+    }
+    expect(judged.size).toBeGreaterThan(whole.steps.length);
+  });
+
+  // On Windows the topmost folder of a drive is like this for most people.
+  it('names the old folders if only a folder further up is protected', async () => {
+    const disk = await preparedDisk();
+    const files = await allFiles(disk, from);
+    const above = path.resolve('/documents');
+    await disk.makeFolder(above);
+    disk.syncAll();
+    protect(disk, path.dirname(above));
+    const target = path.join(above, 'new', 'visible');
+    const result = await startStore(memoryFolder, disk).moveProjects(target, quietly);
+    expect(result).toEqual({ ok: true, forTrash: await topOf(disk, from) });
+    for (const folder of result.forTrash) await disk.remove(folder);
+    for (const state of disk.afterPowerFailure()) {
+      expect(withoutLocks(await allFiles(state, target))).toEqual(files);
+    }
+  });
+
+  it('names nothing if the disk fails at a folder further up', async () => {
+    const disk = await preparedDisk();
+    const above = path.resolve('/documents');
+    await disk.makeFolder(above);
+    protect(disk, path.dirname(above), 'EIO');
+    const target = path.join(above, 'visible');
+    const result = await startStore(memoryFolder, disk).moveProjects(target, quietly);
+    expect(result).toEqual({ ok: true, forTrash: [] });
+  });
+
+  it('names nothing if it had to make a folder in a protected one', async () => {
+    const disk = await preparedDisk();
+    protect(disk, path.dirname(to));
+    const target = path.join(to, 'deep', 'deeper');
+    const result = await startStore(memoryFolder, disk).moveProjects(target, quietly);
+    expect(result).toEqual({ ok: true, forTrash: [] });
   });
 
   it.each(['make folder visible', 'create .unfinished-trial', 'remove .unfinished-trial'])(

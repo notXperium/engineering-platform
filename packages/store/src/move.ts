@@ -7,7 +7,7 @@
 import path from 'node:path';
 import type { MoveControl, MoveProblem, MoveResult } from '@platform/core/ports';
 import { UNFINISHED } from './backups.ts';
-import { makeFolders, systemCode, type Disk, type SurveyedEntry } from './disk.ts';
+import { systemCode, type Disk, type SurveyedEntry } from './disk.ts';
 import type { ProjectFormat } from './format.ts';
 import { isLocked, LOCK_FILE, takeLock, type LockContext } from './lock.ts';
 import { LOCAL_FOLDER, MODEL_FOLDER } from './model-files.ts';
@@ -70,6 +70,11 @@ export async function moveProjects(
   }
 }
 
+/** Some drives of a Mac write letters with accents in two parts. */
+function plain(name: string): string {
+  return name.normalize('NFC');
+}
+
 /** A file whose copy has failed can be there in part or not at all. */
 async function thoseThere(
   { lockContext: { disk } }: MoveContext,
@@ -80,9 +85,9 @@ async function thoseThere(
   if (named.length === 0) return named;
   const entries = await ifPossible(() => disk.survey(target));
   // Without an answer all of them are named: nothing else is in the way of another try.
-  return entries
-    ? named.filter((place) => entries.some(({ name }) => name === path.basename(place)))
-    : named;
+  if (!entries) return named;
+  const there = new Set(entries.map(({ name }) => plain(name)));
+  return named.filter((place) => there.has(plain(path.basename(place))));
 }
 
 async function move(
@@ -107,16 +112,16 @@ async function move(
 
   const release = await lockAll(context, folders);
   try {
-    await requireWritable(disk, to, begun);
+    const madeIn = await requireWritable(disk, to, begun);
     const items = await look();
     await copy(disk, { from, to, items, control, begun });
     await check(disk, { from, to, items, control, look });
     if (control.isCancelled()) stop('cancelled');
-    await forceFoldersAbove(disk, to);
-    const isSafe = await letCount(context, to, begun);
+    const isNameSafe = await forceFoldersAbove(disk, to, madeIn);
+    const isSettingSafe = await letCount(context, to, begun);
     const old = new Set(items.map(({ names }) => path.join(from, names[0] ?? '')));
-    // If the setting could still get lost, the old folders have to stay.
-    return isSafe ? [...old].sort() : [];
+    // If a power failure could still take the new folder or the setting, the old ones have to stay.
+    return isNameSafe && isSettingSafe ? [...old].sort() : [];
   } finally {
     await release();
   }
@@ -167,18 +172,41 @@ function isLeftBySystem({ name, kind }: SurveyedEntry): boolean {
   return kind === 'file' && leftBySystem.test(name);
 }
 
-/** Makes the folder if it is not there, and tries it out. */
-async function requireWritable(disk: Disk, folder: string, begun: Set<string>): Promise<void> {
+/** Makes a folder and those above it. Gives the folders in which it had to make one. */
+async function makeMissing(disk: Disk, folder: string): Promise<readonly string[]> {
+  const above = path.dirname(folder);
+  let madeIn: readonly string[] = [];
+  let isNew: boolean;
+  try {
+    isNew = await disk.makeFolder(folder);
+  } catch (error) {
+    if (systemCode(error) !== 'ENOENT' || above === folder) throw error;
+    madeIn = await makeMissing(disk, above);
+    isNew = await disk.makeFolder(folder);
+  }
+  return isNew ? [...madeIn, above] : madeIn;
+}
+
+/**
+ * Makes the folder if it is not there, and tries it out. Gives the folders in
+ * which a new name stands. They are forced to the disk before the folder counts.
+ */
+async function requireWritable(
+  disk: Disk,
+  folder: string,
+  begun: Set<string>,
+): Promise<readonly string[]> {
   const trial = path.join(folder, `${UNFINISHED}trial`);
   try {
-    await makeFolders(disk, folder);
+    const madeIn = await makeMissing(disk, folder);
     if (!(await disk.create(trial, new Uint8Array()))) stop('folder-not-empty');
     begun.add(trial);
     await disk.remove(trial);
     begun.delete(trial);
+    return madeIn;
   } catch (error) {
     if (systemCode(error) === undefined) throw error;
-    stop('folder-not-usable');
+    return stop('folder-not-usable');
   }
 }
 
@@ -304,9 +332,7 @@ async function check(
     });
   }
   // Last, because a file can change until then. It also explains why the copy differs.
-  if (!areSame(items, await look(), (item) => `${describe(item)} ${item.modified}`)) {
-    stop('projects-changed');
-  }
+  if (!areSame(items, await look(), describeWithTime)) stop('projects-changed');
   if (!isComplete) stop('copy-incomplete');
 }
 
@@ -316,8 +342,12 @@ function isDataFile({ names, kind }: Item): boolean {
 }
 
 function describe({ names, kind, size }: Item): string {
-  // Some drives of a Mac write letters with accents in two parts.
-  return JSON.stringify([names.map((name) => name.normalize('NFC')), kind, size]);
+  return JSON.stringify([names.map(plain), kind, size]);
+}
+
+/** The time of a folder tells nothing: it also changes with files that are not compared. */
+function describeWithTime(item: Item): string {
+  return item.kind === 'folder' ? describe(item) : `${describe(item)} ${item.modified}`;
 }
 
 function areSame(
@@ -338,12 +368,32 @@ function isUnimportant(name: string): boolean {
 
 // Letting the new folder count
 
-/** The user can have made the folder a moment ago, and its name need not be safe yet. */
-async function forceFoldersAbove(disk: Disk, folder: string): Promise<void> {
-  for (const above of foldersAbove(path.dirname(folder))) {
-    // Some of them belong to the system, and Windows does not let everybody force those.
-    await ifPossible(() => disk.syncFolder(above));
+/** What a system says about a folder that belongs to itself. */
+const notAllowedCodes: ReadonlySet<string | undefined> = new Set(['EPERM', 'EACCES']);
+
+/**
+ * The user can have made the folder a moment ago, and its name need not be safe
+ * yet. true once a power failure cannot take it away any more.
+ */
+async function forceFoldersAbove(
+  disk: Disk,
+  folder: string,
+  madeIn: readonly string[],
+): Promise<boolean> {
+  const direct = path.dirname(folder);
+  let isSafe = true;
+  for (const above of foldersAbove(direct)) {
+    try {
+      await disk.syncFolder(above);
+    } catch (error) {
+      // Windows does not let most people force the topmost folder of a drive. Where no new name
+      // is known to stand, that must not keep the old folders from the trash every time.
+      const isHarmless =
+        above !== direct && !madeIn.includes(above) && notAllowedCodes.has(systemCode(error));
+      if (!isHarmless) isSafe = false;
+    }
   }
+  return isSafe;
 }
 
 /** Changes the setting. true once not even a power failure can bring the old one back. */

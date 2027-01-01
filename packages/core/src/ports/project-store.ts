@@ -238,8 +238,8 @@ export interface ProjectStore {
   /**
    * Copies everything in the folder of the projects to another one, which is
    * empty or not there yet, checks the copy, and has it count from then on.
-   * Other calls that create a project or change the list wait for the end; one
-   * that opens a project is refused.
+   * A call that creates or locates a project, changes the list or puts a backup
+   * in place waits for the end; one that opens a project is refused.
    */
   moveProjects(folder: string, control: MoveControl): Promise<MoveResult>;
 
