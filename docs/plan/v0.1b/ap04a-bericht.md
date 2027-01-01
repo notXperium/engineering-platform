@@ -10,7 +10,7 @@
 
 ## 1. Ergebnis
 
-ERGEBNIS
+Fertig: Alle sieben Abnahmepunkte sind erfüllt, alle Prüfbefehle sauber, nur auf Linux. Das Modell kennt Dateien und Verweise mit ihren fünf Befehlen, das Dateiformat steht in Version 2, und Nachtragungen stören Undo und Redo nicht. An der Platte geschieht nichts Neues.
 
 ## 2. Abnahmepunkte
 
@@ -47,7 +47,38 @@ Der Test spielt jede Folge zweimal, mit und ohne Nachtragungen. Er verlangt, das
 
 ## 3. Prüfbefehle
 
-PRUEFBEFEHLE
+Ausgeführt auf Commit `c07c641`, Rechner der Sitzung, 01.01.2027:
+
+    $ pnpm check
+    ok     types (test) (34.9 s)
+    ok     lint (84.8 s)
+
+    $ pnpm test
+    Test Files  173 passed (173)
+         Tests  5664 passed (5664)
+      Duration  361.31s
+    51 bestanden, 0 fehlgeschlagen.
+    Ergebnis: gueltig, in deterministischer Schreibweise.
+    passed: 52, failed: 0
+
+    $ pnpm app:self-test
+    SELF-TEST-OK
+
+    $ pnpm test:app
+    Test Files  30 passed (30)
+         Tests  413 passed (413)
+      Duration  1129.71s
+
+| Befehl | Aufruf (UTC) | Wartezeit an der Sperre | Dauer ohne Warten | Ergebnis |
+| --- | --- | --- | --- | --- |
+| `pnpm test` | 08:29:40 | 41 s | 366 s | bestanden |
+| `pnpm check` | 08:39:35 | – | 85 s | sauber |
+| `pnpm app:build` | 08:41:00 | – | 7 s | gebaut |
+| `pnpm app:self-test` | 08:41:07 | – | 1 s | bestanden |
+| `pnpm test:app`, erster Lauf | 08:41:08 | 0 s | 1.130 s | bestanden |
+| `pnpm test:app`, zweiter Lauf | 09:02:01 | 0 s | 1.212 s | bestanden |
+
+Kein Test ist nur manchmal gescheitert, keine Messung war „too busy“. Während `pnpm test` liefen meine Gegenproben daneben; der zweite Lauf von `pnpm test:app` lief auf `1fb5dcb`, das sich nur in Bericht und Messwerten unterscheidet.
 
 ## 4. Was gebaut ist
 
@@ -156,3 +187,5 @@ Die Tests von v0.1a zur fremden Änderung (`model-state`, `apply-changes`, `engi
 | 08:19 | Kern, Modul, Formatversion 2, Texte, Probedaten | `f324579` |
 | 08:27 | Tests zu internen Befehlen, Nachtragungen, verwalteten Feldern, Migration; Prüfwerkzeug; „Link to“ | `e87468f` |
 | 08:29 | Stil der Tests; Stand der Prüfläufe | `c07c641` |
+| 08:52 | Bericht und Messwerte, Läufe noch unterwegs | `1fb5dcb` |
+| 09:22 | Alle Läufe bestanden; Bericht fertig | der letzte Commit des Zweigs |

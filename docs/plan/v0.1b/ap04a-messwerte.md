@@ -57,4 +57,23 @@ Steht `late-entries.test.ts` oder `internal-commands.test.ts` zweimal da, sind e
 
 ## 3. Läufe
 
-LAEUFE
+Zeilen aus `/tmp/platform-full-runs.jsonl` für dieses Arbeitsverzeichnis:
+
+```
+{"start":"2027-01-01T08:29:40.223Z","waitedSeconds":41.299,"ranSeconds":365.76,"name":"pnpm test","command":"vitest run && pnpm --filter handmodell-check test && pnpm --filter handmodell-check check && node tools/dev/run-guards-test.ts","folder":"/home/user/engineering-platform/.claude/worktrees/agent-ac774014afbe2d72f","exit":0}
+{"start":"2027-01-01T08:41:08.785Z","waitedSeconds":0.005,"ranSeconds":1130.04,"name":"pnpm test:app","command":"node scripts/with-display.ts vitest run --config ../../tools/checks/app-tests.config.ts","folder":"/home/user/engineering-platform/.claude/worktrees/agent-ac774014afbe2d72f","exit":0}
+{"start":"2027-01-01T09:02:01.388Z","waitedSeconds":0.006,"ranSeconds":1211.728,"name":"pnpm test:app","command":"node scripts/with-display.ts vitest run --config ../../tools/checks/app-tests.config.ts","folder":"/home/user/engineering-platform/.claude/worktrees/agent-ac774014afbe2d72f","exit":0}
+```
+
+Ohne Sperre, auf `c07c641`: `pnpm check` 08:39:35 bis 08:41:00, `pnpm app:build` bis 08:41:07, `pnpm app:self-test` bis 08:41:08. Zeilen von `pnpm check`:
+
+```
+ok     types (preload) (5.2 s)
+ok     imports (10.3 s)
+ok     types (pure) (12.9 s)
+ok     types (node) (19.3 s)
+ok     types (web) (23.1 s)
+ok     format (30.6 s)
+ok     types (test) (34.9 s)
+ok     lint (84.8 s)
+```
