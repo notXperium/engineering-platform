@@ -37,6 +37,19 @@ export type QuestionKind =
   /** Two files have the same name. Nothing can be chosen; one has to get another name. */
   | 'twin';
 
+/** Why the file in place may be another one, by the cases of rule 3. */
+export type Doubt =
+  /** (a) What the artifact had is in another file now. */
+  | 'content-elsewhere'
+  /** (b) Another file is the one that the file system knew here. */
+  | 'id-elsewhere'
+  /** (c) In between nothing was there. */
+  | 'new-in-place'
+  /** (d) It is, or has in it, what another artifact is looking for. */
+  | 'fits-another'
+  /** (e) The file system has another name for it, and another file of this kind is new. */
+  | 'another-is-new';
+
 export interface Candidate {
   readonly file: FoundFile;
   /** It lies where the model says. */
@@ -46,6 +59,8 @@ export interface Candidate {
 export interface Question {
   readonly artifact: KnownFile;
   readonly kind: QuestionKind;
+  /** Only if a file was replaced. For the log and for tests. */
+  readonly doubts: readonly Doubt[];
   /** The one in place first, then the most likely one. */
   readonly candidates: readonly Candidate[];
 }
@@ -159,11 +174,12 @@ export function reconcile(
     return place ? [{ subject, place }] : [];
   });
   for (const { subject, place } of inPlace) {
-    const others = reasonsToAsk(subject, place, free, [
-      ...(lostById.get(place.fileId) ?? []),
+    const { doubts, others } = doubtsAbout(subject, place, free, [
+      ...(place.fileId === undefined ? [] : (lostById.get(place.fileId) ?? [])),
       ...(hasContent(place) ? (lostBy.get(place.hash ?? '') ?? []) : []),
     ]);
-    if (others) ask(subject, 'replaced', [place, ...bestFirst(subject, others)]);
+    if (doubts.length === 0) continue;
+    ask(subject, 'replaced', [place, ...bestFirst(subject, others)], doubts);
   }
   for (const { subject, place } of inPlace) {
     if (subject.state === undefined) give(subject, 'changed', place);
@@ -366,35 +382,38 @@ function byName(
 }
 
 /**
- * Rule 3: whether the file at the place may be another one than before, and then
- * which others could be the one that is looked for. undefined if nothing says so.
+ * Rule 3: why the file at the place may be another one than before, and which
+ * others could then be the one that is looked for.
  */
-function reasonsToAsk(
+function doubtsAbout(
   subject: Subject,
   place: FoundFile,
   free: FreeFiles,
   /** The artifacts to which the file at the place would fit as well. */
   fitting: readonly Subject[],
-): readonly FoundFile[] | undefined {
+): { readonly doubts: readonly Doubt[]; readonly others: readonly FoundFile[] } {
   const { known, fileId } = subject;
   const isOther = (file: FoundFile): boolean => file !== place;
   const hasOtherId = fileId === undefined || place.fileId === undefined || fileId !== place.fileId;
-  // (a), (b) and (e)
-  const others = [
-    ...free.withContentOf(known).filter(isOther),
-    ...(place.fileId !== undefined && hasOtherId ? free.withId(fileId).filter(isOther) : []),
-    ...(hasOtherId
-      ? free.withEndingOf(known).filter((file) => isOther(file) && mayBeNew(subject, file))
-      : []),
+  const withContent = free.withContentOf(known).filter(isOther);
+  const withId = place.fileId !== undefined && hasOtherId ? free.withId(fileId) : [];
+  const fresh = hasOtherId
+    ? free.withEndingOf(known).filter((file) => isOther(file) && mayBeNew(subject, file))
+    : [];
+  const cases: readonly (readonly [Doubt, boolean])[] = [
+    ['content-elsewhere', withContent.length > 0],
+    ['id-elsewhere', withId.length > 0],
+    ['new-in-place', mayBeNew(subject, place)],
+    ['fits-another', fitting.some((other) => other !== subject && hasNoFile(other))],
+    ['another-is-new', fresh.length > 0],
   ];
-  const isAsked =
-    others.length > 0 ||
-    // (c)
-    mayBeNew(subject, place) ||
-    // (d)
-    fitting.some((other) => other !== subject && hasNoFile(other));
-  if (!isAsked) return undefined;
-  return [...new Set(others)].filter((file) => canBeEntered(subject, file));
+  return {
+    doubts: cases.filter(([, applies]) => applies).map(([doubt]) => doubt),
+    // One that is on no list of candidates is still a reason to ask.
+    others: [...new Set([...withContent, ...withId, ...fresh])].filter((file) =>
+      canBeEntered(subject, file),
+    ),
+  };
 }
 
 /** Rule 5 */
@@ -425,11 +444,16 @@ function bestFirst(subject: Subject, files: readonly FoundFile[]): readonly Foun
     .map(({ file }) => file);
 }
 
-function ask(subject: Subject, kind: QuestionKind, files: readonly FoundFile[]): void {
+function ask(
+  subject: Subject,
+  kind: QuestionKind,
+  files: readonly FoundFile[],
+  doubts: readonly Doubt[] = [],
+): void {
   const { known } = subject;
   const candidates = files.map((file) => ({ file, isInPlace: file.path === known.path }));
   subject.state = 'unclear';
-  subject.question = { artifact: known, kind, candidates };
+  subject.question = { artifact: known, kind, doubts, candidates };
 }
 
 function entryOf({ known: { id, title, path }, state, file }: Subject): readonly InternalCall[] {

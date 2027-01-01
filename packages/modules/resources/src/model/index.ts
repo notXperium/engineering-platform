@@ -30,6 +30,7 @@ export {
   reconcile,
   type Candidate,
   type ComparedFile,
+  type Doubt,
   type FileState,
   type InternalCall,
   type LateEntry,
