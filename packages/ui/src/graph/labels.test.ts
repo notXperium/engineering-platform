@@ -54,6 +54,14 @@ describe('a label', () => {
     expect(placed(box(0, 0), box(0, 160), [box(130, 90, 180, 40)])?.room).toBe(72);
   });
 
+  it('goes up or down on a line from top to bottom if something stands beside its middle', () => {
+    // The line runs from 56 to 456; its middle is at 256.
+    const place = placed(box(0, 0), box(0, 456), [box(100, 220, 180, 72)]);
+    expect(place).toEqual({ at: { x: 90, y: 208 }, room: 140 });
+    // Nowhere is enough room.
+    expect(placed(box(0, 0), box(0, 456), [box(100, 56, 180, 400)])).toBeUndefined();
+  });
+
   it('never lies below a box, wherever the boxes are', () => {
     const rects = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((index) =>
       box((index * 7919) % 900, (index * 104_729) % 700),

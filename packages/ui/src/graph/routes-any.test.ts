@@ -420,6 +420,19 @@ describe('wherever the boxes lie', () => {
         ...[at(-304, 104, 640, 16), at(-176, 200, 640, 16), at(-304, 296, 640, 16)],
       ],
     ],
+    [
+      'by the nearer one of two openings, twice',
+      6,
+      [
+        at(0, 0),
+        at(0, 400),
+        ...[at(-320, -56, 1120, 16), at(-320, 504, 1120, 16)],
+        ...[at(-320, -40, 16, 544), at(784, -40, 16, 544)],
+        // Open at both ends, farther away on the right; in between only in the middle.
+        ...[at(-176, 104, 816, 16), at(-176, 296, 816, 16)],
+        ...[at(-304, 200, 336, 16), at(128, 200, 656, 16)],
+      ],
+    ],
   ])('a line finds its way %s', (_, atLeast, rects) => {
     const scene = sceneAt(...rects);
     const way = wayIn(scene);
