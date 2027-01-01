@@ -19,6 +19,7 @@ import {
   pathFault,
   reconcile,
   rejectFiles,
+  type Doubt,
   type FileState,
   type FilesMemory,
   type FoundFile,
@@ -172,8 +173,8 @@ class World {
   readonly #account: Seen[] = [];
   #folder: WorkFolder;
   #last: Reconciled | undefined;
-  /** Those without a file in the last run that nobody was asked about. */
-  #missing: ReadonlySet<Id> = new Set();
+  /** Those that had no file in the last run, or that were asked about with good reason. */
+  #lost: ReadonlySet<Id> = new Set();
   #number = 0;
   #texts: string[] = [];
   #isOpen = false;
@@ -409,6 +410,7 @@ class World {
       }
       this.#enter(answered.lateEntry.commands, () => right.line);
       filesValueOf(await this.#folder.remember(answered.memory));
+      this.#lost = new Set([...this.#lost].filter((lost) => lost !== id));
       count('answered: this one');
     } else {
       const memory = rejectFiles(this.#last, id);
@@ -486,9 +488,13 @@ class World {
     }
     expect(before.size).toBe(this.#artifacts.size);
     filesValueOf(await this.#folder.remember(result.memory));
-    this.#missing = new Set(
-      result.files.filter(({ state }) => state === 'missing').map(({ id }) => id),
-    );
+    const isCertain = (doubt: Doubt) => doubt !== 'another-is-new';
+    this.#lost = new Set([
+      ...result.files.filter(({ state }) => state === 'missing').map(({ id }) => id),
+      ...result.questions
+        .filter(({ kind, doubts }) => kind === 'missing' || doubts.some(isCertain))
+        .map(({ artifact: { id } }) => id),
+    ]);
     this.#last = await this.#checkPersistence(result, found.folders);
   }
 
@@ -630,7 +636,7 @@ class World {
       const why = `an equal file, ${wasThere ? 'which had another name before' : 'which is new'}`;
       return { isRight: isNew, why };
     }
-    if (this.#missing.has(known.id)) return { isRight: false, why: 'it was missing before' };
+    if (this.#lost.has(known.id)) return { isRight: false, why: 'it had lost its file before' };
     const place = [...now].find(([, one]) => own !== undefined && one.line === own);
     const wasNeverEmpty = this.#account.slice(last, -1).every((seen) => seen.has(known.path));
     if (!wasNeverEmpty) return { isRight: false, why: 'the place was empty before' };
