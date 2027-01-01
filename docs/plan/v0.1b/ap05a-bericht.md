@@ -127,7 +127,7 @@ Kein Lauf musste an der Sperre warten, keine Messung war „too busy“. Die Tes
 ## 8. Für die Nachbarn
 
 - **AP6a:** `remember` immer nach `read`, sonst wird jedes Mal neu gehasht; gelesen wird nichts auf die Platte geschrieben. Nach `move` und `createFile` den nächsten Abgleich abwarten: Der Pfad kann die Großschreibung eines vorhandenen Ordners tragen. `isRunning` erst nach jedem Hinweis neu fragen. Beim Schließen `close()`; ein laufendes Kopieren endet dann mit `not-open`, ein laufendes Hashen auch.
-- **AP6b:** `@parcel/watcher` wird erst beim Überwachen geladen, mit `import()`. Die Binärdatei muss außerhalb des Archivs liegen; fehlt sie, läuft alles ohne Überwachung. Eine Kopie verliert die Zusatzangaben des Mac, auch das Kennzeichen „aus dem Netz geladen“ (Quarantäne); ob das für „Open file“ zählt, sollte AP6b entscheiden.
+- **AP6b:** `@parcel/watcher` wird erst beim Überwachen geladen, mit `import()`. Die Binärdatei muss außerhalb des Archivs liegen; fehlt sie, läuft alles ohne Überwachung. Eine Kopie verliert die Zusatzangaben des Mac, auch das Kennzeichen „aus dem Netz geladen“ (Quarantäne); Möglichkeiten in „Runde 1“, „K7: der Mac“.
 
 ## 9. Geänderte bestehende Dateien
 
@@ -184,15 +184,30 @@ In allen 380 verpassten Fällen wurde eine zweite Änderung, mindestens 100 ms s
 
 ### K7: der Mac
 
-Ohne neues Paket und ohne fremdes Programm geht es nicht. Node hat keinen Zugang zu diesen Zusatzangaben. Am Mac bei GitHub versucht: `fs.copyFile` bringt keine mit, und das Klonen der Datei durch das System lehnt Node dort ab (`ENOSYS`). Beim ersten Versuch habe ich nicht eigens ausgegeben, dass das Original das Kennzeichen trug. `fs.copyFile` ließe sich außerdem nicht abbrechen.
+Nicht gebaut, so mit der Leitung abgesprochen. Ohne neues Paket und ohne fremdes Programm geht es nicht: Node hat keinen Zugang zu den Zusatzangaben einer Datei.
 
-| Möglichkeit | Folge |
+**Versucht** am Mac bei GitHub (Lauf 53202920688, Node aus `.node-version`, Datei mit 200 MB; Zeilen in den Messwerten, Abschnitt 8):
+
+| Versuch | Ergebnis |
 | --- | --- |
-| A: in v0.1b so lassen | Eine aus dem Netz geladene Datei verliert in der Kopie die Warnung des Mac. Die Anwendung selbst startet nie ausführbare Dateien |
-| B: ein kleines Paket, das die Zusatzangaben liest und schreibt | behebt es; neue Abhängigkeit mit eigener Binärdatei. Welches, und mit welcher Lizenz und Pflege, habe ich nicht geprüft |
-| C: das Programm `xattr` des Systems aufrufen | behebt es; widerspricht L-76 |
+| `fs.copyFile` | kopiert in 337 ms; an der Kopie stehen keine Zusatzangaben |
+| `fs.copyFile` mit „klonen, wenn es geht“ | kopiert in 239 ms; ebenfalls keine |
+| `fs.copyFile` mit „nur klonen“ | scheitert mit `ENOSYS`, auch auf demselben Laufwerk: Node kann dort gar nicht klonen |
 
-**Vorschlag:** A für v0.1b, B als eigenen Punkt vormerken. Das Verpacken von Binärdateien baut AP6b ohnehin.
+Eine Lücke im Beleg: Das Kennzeichen hat der Versuch vorher mit `xattr -w` gesetzt, aber nicht ausgegeben, ob es am Original stand. Für die Entscheidung ändert das nichts, denn `fs.copyFile` meldet auch keinen Fortschritt und lässt sich nicht abbrechen.
+
+**Möglichkeiten:**
+
+| Möglichkeit | Preis |
+| --- | --- |
+| A: so lassen | Am Mac verliert die Kopie den Vermerk. Die Anwendung selbst startet nie ausführbare Dateien; andere Programme warnen aber nicht mehr |
+| B: ein fremdes Paket, das Zusatzangaben liest und schreibt | neue Abhängigkeit mit Binärdatei. Welches, mit welcher Lizenz und Pflege, ist nicht geprüft |
+| C: Die Schale überträgt den Vermerk mit einem Programm des Systems | `/usr/bin/xattr` mit festem Pfad, ohne Befehlszeile der Shell: einmal lesen, einmal schreiben, also bis zu zwei Programmstarts je Datei. Die Dauer ist nicht gemessen. L-76 müsste dafür eine Ausnahme bekommen |
+| D: Die Schale überträgt ihn mit einem eigenen kleinen Stück in der Sprache des Systems | zwei Aufrufe (`getxattr`, `setxattr`), schnell und ohne L-76 zu berühren. Dafür braucht der Bau einen Übersetzer für beide Mac-Fassungen (Apple-Chip, Intel), und das Stück muss mit verpackt und signiert werden |
+
+**Was der Port für C und D sagen müsste: nichts.** Im Port stehen keine Pfade des Rechners, und das soll so bleiben. Der Adapter hat die Stelle schon: `copyOrigin(Original, Kopie)` in `disk.ts`, aufgerufen für jede Datei, solange die Kopie noch ihren Hilfsnamen trägt. So erscheint nie eine Kopie ohne den Vermerk. `createWorkFiles` bekäme dafür eine weitere Angabe, die `apps/desktop` beim Start mitgibt, wie die Platte und die Uhr. Nachträglich, erst nach dem Kopieren, wäre schlechter: Der Dienst kennt den Platz des Originals nicht, und dazwischen läge die Datei ohne Vermerk da.
+
+**Vorschlag:** D, mit dem Auftrag von AP6b zu entscheiden; bis dahin A.
 
 ### Sätze für die Architektur
 
@@ -211,6 +226,7 @@ Zehn weitere Stellen einzeln weggenommen, darunter M07, M13, M17 und M19 der Pr�
 
 ### Bekannte Grenzen, zusätzlich zu Abschnitt 10
 
+- Am Mac verliert eine ins Projekt kopierte Datei den Vermerk „aus dem Netz geladen“.
 - Je Projekt darf es nur einen geöffneten `WorkFolder` geben: Das erste Lesen eines zweiten entfernt die laufenden Hilfsdateien des ersten.
 - An die Stelle der leeren Datei, die einen Platz hält, könnte in denselben Mikrosekunden auch jemand eine eigene Datei setzen; auch sie ginge verloren.
 - Auf einem Laufwerk, das nichts meldet, dauert der Start der Überwachung 10 s; so lange wartet auch `close()`.
@@ -243,14 +259,13 @@ Auf `e538f6f`, Rechner der Sitzung, je einmal:
 
 Kein Lauf musste warten.
 
-**GitHub, Lauf 53205605133 auf `e538f6f`:** Linux (6.453 und 424 Tests) und Windows (6.422 und 424) ganz bestanden. Der Mac lief um 22:32 UTC noch in `pnpm test:app`; `pnpm check` und `pnpm test` waren dort durch.
+**GitHub, Lauf 53205605133 auf `e538f6f`:** ganz bestanden auf Linux (6.453 und 424 Tests), Windows (6.422 und 424) und Mac (6.442 und 430). Der Graph-Test, der am Mac in Runde 0 rot war, lag diesmal bei 19,5 ms (erlaubt 50,5). 2.000 unveränderte Dateien lesen: 32, 80 und 59 ms (Linux, Windows, Mac); umbenannt bis gemeldet: 202, 204 und 273 ms.
 
 ### Nicht geprüft
 
 - Ob Office oder Windows vor der Kopie wirklich warnen. Geprüft ist, dass das Kennzeichen Zeichen für Zeichen mitkommt.
 - K7 am Mac über den genannten Versuch hinaus.
 - Die Überwachung auf einem echten Netzlaufwerk; die stumme ist nachgestellt.
-- Das Ergebnis von `pnpm test:app` am Mac auf `e538f6f`. Auch der Graph-Test, der dort in Runde 0 einmal rot war, ist seither am Mac nicht zu Ende gelaufen, soweit ich es gesehen habe.
 
 ## Stand
 

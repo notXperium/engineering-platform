@@ -234,4 +234,13 @@ Datei mit 200 MB, Kennzeichen `com.apple.quarantine` vorher mit `xattr -w` geset
 [limit] win32 x64 | 2,000 files, keep what was found | median 25.7 ms, longest 186.3 ms, no limit | 29.8 25.1 186.3 24.5 24.1 25.7 23.7 24.2 31.7 25.5 23.4 26.5 26.3 25.9 25.7
 [limit] win32 x64 | 2,000 files, one renamed outside, until it is told | median 203.8 ms, longest 221.0 ms, limit 1000 ms | 22.5 203.1 203.8 203.2 215.2 221.0 212.6 202.6 205.1 204.1 203.5
 [limit] win32 x64 | 2,000 files, read the folders that were told | median 11.7 ms, longest 14.3 ms, no limit | 12.7 13.6 14.3 11.7 11.7 11.9 11.7 11.4 11.5 11.3 11.6
+[limit] darwin arm64 | 2,000 files, open and read, nothing has changed | median 59.2 ms, longest 130.9 ms, limit 1000 ms | 90.6 51.6 54.0 61.4 49.0 79.6 130.9 48.3 82.2 93.2 59.2 45.0 49.3 39.9 70.8
+[limit] darwin arm64 | 2,000 files, read again, nothing has changed | median 43.2 ms, longest 105.0 ms, limit 1000 ms | 70.7 32.9 35.4 42.3 40.9 44.0 54.0 42.6 105.0 46.9 43.1 58.7 34.5 43.2 63.6
+[limit] darwin arm64 | 2,000 files, keep what was found | median 16.7 ms, longest 27.3 ms, no limit | 16.7 12.8 13.3 18.3 19.0 13.8 17.1 15.1 16.5 23.0 27.3 16.3 15.1 18.8 19.4
+[limit] darwin arm64 | 2,000 files, one renamed outside, until it is told | median 272.6 ms, longest 328.1 ms, limit 1000 ms | 161.9 299.2 272.6 237.1 314.4 317.9 267.6 275.3 223.0 227.6 328.1
+[limit] darwin arm64 | 2,000 files, read the folders that were told | median 13.1 ms, longest 17.3 ms, no limit | 13.1 11.6 17.3 13.0 13.5 11.9 15.5 8.3 13.1 16.5 8.8
 ```
+
+### Die zwei Grenzen aus Umfang 13, Mac auf `e538f6f`
+
+500 gespeichert und 500 neu: 39,1 und 36,0 ms; alle gespeichert und ebenso viele neu: 109,8 und 110,1 ms. Der langsamste Median bleibt 48,6 und 165,9 (AP4b).
