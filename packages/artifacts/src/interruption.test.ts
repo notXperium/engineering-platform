@@ -289,12 +289,15 @@ describe('copying into the project', ON_REAL_DISK, () => {
 
 // Not among the tests of the port: only here something can happen in between.
 describe('a file that comes to the place between the check and the new name', ON_REAL_DISK, () => {
-  /** Somebody else is quicker, at the last moment before the system gives the name. */
+  /**
+   * Somebody else is quicker, at the last moment before the name is taken. For folders on
+   * Windows that is before the file is made that keeps the place.
+   */
   const intruderAt = (to: string, world: World, isFolder = false): Before => {
     let isDone = false;
     return async (step, places) => {
-      const isNaming = step === 'addName' || step === 'rename';
-      if (isDone || !isNaming || places[1] !== world.inside.locate(to)) return;
+      const isNaming = ['addName', 'rename', 'create'].includes(step);
+      if (isDone || !isNaming || places.at(-1) !== world.inside.locate(to)) return;
       isDone = true;
       await world.inside.write(isFolder ? `${to}/somebody.step` : to, 'somebody else');
     };
@@ -342,6 +345,8 @@ describe('moving', ON_REAL_DISK, () => {
       const { world } = await stoppedAt(at, 'for good', withFilesToMove, moveThree);
       const contents = new Set<string | undefined>();
       for (const name of await world.inside.list()) contents.add(await world.inside.read(name));
+      // On Windows an empty file keeps the place for a folder, and can be left there.
+      if (process.platform === 'win32') contents.delete('');
       expect(contents).toEqual(new Set(movedBefore));
     }
   });

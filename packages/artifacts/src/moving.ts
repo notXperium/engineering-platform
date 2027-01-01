@@ -43,8 +43,9 @@ async function isSameEntry(disk: FileDisk, from: string, to: string): Promise<bo
 }
 
 /**
- * Some file systems know no second name, such as that of most memory sticks. An
- * empty file keeps the place until the other one comes.
+ * For folders on Windows, and for file systems that know no second name, such as that
+ * of most memory sticks. An empty file keeps the place until the other one comes. If
+ * the application ends in between, the empty file stays, and the other one where it was.
  */
 async function takeReserved(disk: FileDisk, from: string, to: string): Promise<void> {
   await (await disk.create(to)).close();
@@ -69,7 +70,7 @@ export async function giveBack(disk: FileDisk, from: string, to: string): Promis
 async function moveFile(disk: FileDisk, from: string, to: string): Promise<void> {
   // Windows gives a second name also to a file that another program holds, but does not take
   // the old one away. Renaming it to the name that it has changes nothing and fails then.
-  if (process.platform === 'win32') await disk.rename(from, from);
+  if (isWindows) await disk.rename(from, from);
   if (!(await claimName(disk, from, to))) return;
   try {
     await disk.removeFile(from);
@@ -80,22 +81,23 @@ async function moveFile(disk: FileDisk, from: string, to: string): Promise<void>
 }
 
 /**
- * No system puts a folder in the place of something else, but for an empty folder:
- * if one came there since the check, it is gone, and nothing with it.
+ * A folder has no second name. Linux and macOS put it only in the place of an empty
+ * folder, so nothing is lost if one came there since the check. Windows also puts it in
+ * the place of a file; there an empty one of its own keeps the place.
  */
 async function moveFolder(disk: FileDisk, from: string, to: string): Promise<void> {
-  const isTaken = async () =>
-    (await unlessMissing(disk.status(to))) !== undefined && !(await isSameEntry(disk, from, to));
+  if (await isSameEntry(disk, from, to)) return disk.rename(from, to);
+  const isTaken = async () => (await unlessMissing(disk.status(to))) !== undefined;
   if (await isTaken()) throw new NameTaken();
   try {
-    await disk.rename(from, to);
+    await (isWindows ? takeReserved(disk, from, to) : disk.rename(from, to));
   } catch (error) {
     if (await isTaken()) throw new NameTaken();
     // Windows says so if another program holds something in it.
-    const isHeld = process.platform === 'win32' && heldCodes.has(systemCode(error));
-    throw isHeld ? refusal({ code: 'in-use' }) : error;
+    throw isWindows && heldCodes.has(systemCode(error)) ? refusal({ code: 'in-use' }) : error;
   }
 }
+const isWindows = process.platform === 'win32';
 const heldCodes: ReadonlySet<string | undefined> = new Set(['EPERM', 'EACCES']);
 
 export interface Step {

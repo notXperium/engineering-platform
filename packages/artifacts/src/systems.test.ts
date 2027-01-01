@@ -1,8 +1,7 @@
 // What only one of the systems can do to the files.
 
-import { execFile, spawn } from 'node:child_process';
-import { once } from 'node:events';
-import { existsSync } from 'node:fs';
+import { execFile } from 'node:child_process';
+import { constants, existsSync } from 'node:fs';
 import * as fs from 'node:fs/promises';
 import path from 'node:path';
 import { promisify } from 'node:util';
@@ -21,33 +20,16 @@ const run = promisify(execFile);
 /** A minute ahead, so everything is finished. */
 const files = createWorkFiles({ time: { ...realTime, now: () => Date.now() + 60_000 } });
 
-/** Another program opens the file and lets nobody else near it, as Office and CAD programs do. */
-async function hold(file: string): Promise<() => Promise<void>> {
-  const command =
-    `$held = [IO.File]::Open('${file.replaceAll("'", "''")}', 'Open', 'Read', 'None'); ` +
-    `'held'; [Console]::In.ReadLine() | Out-Null`;
-  const program = spawn('powershell', ['-NoProfile', '-NonInteractive', '-Command', command], {
-    stdio: ['pipe', 'pipe', 'inherit'],
-  });
-  const ended = once(program, 'exit');
-  const [text] = (await Promise.race([
-    once(program.stdout, 'data'),
-    ended.then(() => ['']),
-  ])) as unknown[];
-  expect(String(text)).toContain('held');
-  return async () => {
-    program.stdin.end('\n');
-    await ended;
-  };
-}
+/** What libuv calls UV_FS_O_EXLOCK: nobody else may open, rename or delete the file. */
+const FOR_ITSELF = 0x10000000;
 
-describeOn(['win32'], 'a file that another program holds', () => {
+describeOn(['win32'], 'a file that another program holds for itself', () => {
   it('is there and stays where it is, and says that it is in use', ON_REAL_DISK, async () => {
     const hands = handsOn(await newFolder());
     await hands.write('files/sub/a.step', 'a');
     await hands.write('files/b.step', 'b');
     const folder = filesValueOf(await files.open(hands.locate('')));
-    const letGo = await hold(hands.locate('files/sub/a.step'));
+    const held = await fs.open(hands.locate('files/sub/a.step'), constants.O_RDWR | FOR_ITSELF);
     const inUse = { code: 'in-use' };
     const from = 'files/sub/a.step';
     try {
@@ -70,7 +52,7 @@ describeOn(['win32'], 'a file that another program holds', () => {
       const chosen = filesValueOf(await folder.select([hands.locate(from)]));
       expect(chosen).toMatchObject({ files: [], notReadable: ['a.step'] });
     } finally {
-      await letGo();
+      await held.close();
     }
     filesValueOf(await folder.move([{ from, to: 'files/c.step' }]));
     expect(await hands.list()).toEqual(['files/b.step', 'files/c.step']);
