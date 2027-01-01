@@ -104,12 +104,21 @@ export function nameOf({ object }: SceneBox): string {
 /** Not where it runs: each line asks for that itself (line-views.tsx). */
 type EdgeInputs = readonly [SceneLine, boolean, SceneBox | undefined, SceneBox | undefined];
 
+/**
+ * Merged lines lie below all others: their light core would cover whatever runs
+ * on the same way, and that line would end in the middle of nowhere.
+ */
+function inOrder(lines: Structure['lines']): Structure['lines'] {
+  const isMerged = ({ kind }: SceneLine) => kind === 'merged';
+  return [...lines.filter(isMerged), ...lines.filter((line) => !isMerged(line))];
+}
+
 function createEdgeCache(): (state: EditorState) => FlowEdge[] {
   let known = new Map<string, { readonly inputs: EdgeInputs; readonly edge: FlowEdge }>();
   let list: FlowEdge[] = [];
   return ({ structure, routes, selection, openLine }) => {
     const next: typeof known = new Map();
-    for (const line of structure.lines) {
+    for (const line of inOrder(structure.lines)) {
       if (!routes.has(line.id)) continue;
       const isSelected =
         line.kind === 'merged'
