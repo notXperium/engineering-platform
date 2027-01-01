@@ -465,17 +465,31 @@ export function describeFilesContract(
         await watch.stop();
       });
 
-      it('tells when a file that was being written can be read', async () => {
+      it('tells when a file that was being written can be read, and nobody has to ask', async () => {
         const { place, folder } = await begin();
-        const hints: (readonly string[])[] = [];
-        const watch = await folder.watch((folders) => hints.push(folders));
-        await place.inside.write('files/a/one.txt', '1');
-        const early = filesValueOf(await folder.read());
-        expect(fileAt(early, 'files/a/one.txt').hash).toBeUndefined();
+        await place.inside.write('files/old.txt', 'old');
         await place.settle();
-        expect(hints.at(-1)).toContain('files/a');
-        const late = filesValueOf(await folder.read(hints.at(-1)));
-        expect(fileAt(late, 'files/a/one.txt').hash).toBe(hashOfContent('1'));
+        filesValueOf(await folder.read());
+        // As the service does it: every hint makes it read again.
+        let reading: Promise<unknown> = Promise.resolve();
+        let found: FoundFiles | undefined;
+        const hashes: (string | undefined)[] = [];
+        const watch = await folder.watch((folders) => {
+          reading = reading.then(async () => {
+            found = filesValueOf(await folder.read(folders));
+            hashes.push(found.files.find(({ path }) => path === 'files/a/one.txt')?.hash);
+          });
+        });
+        await place.inside.write('files/a/one.txt', '1');
+        await place.settle();
+        await reading;
+        await place.settle();
+        await reading;
+        expect(hashes.at(-1)).toBe(hashOfContent('1'));
+        // And then it is quiet: nothing is left to look at.
+        const count = hashes.length;
+        await place.settle();
+        expect(hashes).toHaveLength(count);
         await watch.stop();
       });
 
@@ -860,6 +874,12 @@ export function describeFilesContract(
           { code: 'not-found', path: 'files/gone.step' },
         ],
         [
+          'belongs to a file that goes along with its folder',
+          'files/sub/x.step',
+          'files/c.step',
+          { code: 'not-found', path: 'files/sub/x.step' },
+        ],
+        [
           'was given already',
           'files/a.step',
           'files/first.step',
@@ -873,6 +893,7 @@ export function describeFilesContract(
         const before = await place.inside.list();
         const moves = [
           { from: 'files/one.step', to: 'files/first.step' },
+          ...(from === 'files/sub/x.step' ? [{ from: 'files/sub', to: 'files/new/sub' }] : []),
           { from, to },
         ];
         expect(filesProblemOf(await folder.move(moves))).toEqual(problem);

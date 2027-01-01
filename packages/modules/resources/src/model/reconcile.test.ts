@@ -355,14 +355,21 @@ describe('rule 3: at its path lies a file with another hash, and it may be anoth
 
   it.each<[string, FoundFile[]]>([
     [
-      'one of two twins',
+      'one of two twins, which has its content',
       [
-        fresh('files/Lid.step', 'a', { twin: true, fileId: '1' }),
-        found('files/lid.step', 'l', { twin: true }),
+        fresh('files/Lid.pdf', 'a', { twin: true, fileId: '5' }),
+        found('files/lid.pdf', 'l', { twin: true, fileId: '6' }),
       ],
     ],
-    ['a file that is being written', [beingWritten('files/lid.step', { fileId: '1' })]],
-    ['a file whose name is not possible', [fresh('files/aux.step', 'a', { fileId: '1' })]],
+    [
+      'one of two twins, which is new and has the same ending',
+      [
+        fresh('files/Lid.step', 'y', { twin: true, fileId: '5' }),
+        found('files/lid.step', 'l', { twin: true, fileId: '6' }),
+      ],
+    ],
+    ['a file that is being written', [beingWritten('files/lid.step', { fileId: '5' })]],
+    ['a file whose name is not possible', [fresh('files/aux.pdf', 'a', { fileId: '5' })]],
   ])('is asked about because of %s, which nobody can choose', (_, others) => {
     const files = [place({ fileId: '2' }), ...others];
     expect(outcome(reconcile([a], files, remember({ [A]: justNow('1') })))).toMatchObject({

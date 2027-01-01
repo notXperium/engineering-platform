@@ -48,7 +48,13 @@ const placeOn = (options: ImaginaryDiskOptions) => (): Promise<FilesPlace> =>
       files: createMemoryFiles(disk),
       inside: handsAt(disk, PROJECT),
       outside: handsAt(disk, DESK),
-      settle: () => atOnce(() => disk.wait(2000)),
+      // Whoever is told something has the time to do something, as on a real computer.
+      settle: async () => {
+        for (let count = 0; count < 20; count++) {
+          disk.wait(100);
+          await new Promise((resolve) => setImmediate(resolve));
+        }
+      },
     };
   });
 

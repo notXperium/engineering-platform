@@ -306,7 +306,12 @@ class MemoryFolder implements WorkFolder {
         place: () =>
           this.#do(() => {
             this.#renameAll(
-              copies.map(({ from, path }) => ({ from, to: this.#placeFor(path), target: path })),
+              copies.map(({ from, path }) => ({
+                from,
+                to: this.#placeFor(path),
+                target: path,
+                path,
+              })),
             );
             for (const { from } of copies.splice(0)) this.#prepared.delete(from);
             made.length = 0;
@@ -377,7 +382,7 @@ class MemoryFolder implements WorkFolder {
         checkPath(to);
         if (isInside(folderOf(folded(to)), folded(from)))
           refuse({ code: 'into-itself', path: from });
-        return { from: place, target: to };
+        return { from: place, target: to, path: from };
       });
       const made: string[] = [];
       try {
@@ -405,14 +410,20 @@ class MemoryFolder implements WorkFolder {
   }
 
   #renameAll(
-    steps: readonly { readonly from: string; readonly to: string; readonly target: string }[],
+    steps: readonly {
+      readonly from: string;
+      readonly to: string;
+      readonly target: string;
+      /** What is missing if it is not there. */
+      readonly path: string;
+    }[],
   ): void {
     this.#checkFree(steps);
     const done: (typeof steps)[number][] = [];
     try {
       for (const step of steps) {
         if (this.#disk.kindOf(step.from) === undefined) {
-          refuse({ code: 'not-found', path: step.target });
+          refuse({ code: 'not-found', path: step.path });
         }
         this.#disk.rename(step.from, step.to);
         done.unshift(step);

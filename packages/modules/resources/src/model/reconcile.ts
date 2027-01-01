@@ -397,8 +397,8 @@ function doubtsAmong({
   return ({ subject, place }: { readonly subject: Subject; readonly place: FoundFile }) => {
     const { known, fileId } = subject;
     const isOther = (file: FoundFile): boolean => file !== place;
-    const hasOtherId =
-      fileId === undefined || place.fileId === undefined || fileId !== place.fileId;
+    // Or nobody knows one of the two.
+    const hasOtherId = !carriesId(subject, place);
     // A file that lay there before cannot be the one that was moved. If it was moved over
     // that one, its identifier tells; where there is none, nobody can tell.
     const withContent = unclaimed

@@ -17,6 +17,7 @@ import {
   endingOfPath,
   fileStatus,
   nameOfPath,
+  pathFault,
   reconcile,
   rejectFiles,
   type FilesMemory,
@@ -488,15 +489,20 @@ class World {
     expect(new Set(taken).size).toBe(taken.length);
   }
 
-  /** What the user has rejected is neither given to the artifact nor offered again. */
+  /**
+   * What the user has rejected is neither given to the artifact nor offered
+   * again, and nothing ever is that the model would refuse.
+   */
   #checkRejected({ files, questions }: Reconciled, memory: FilesMemory): void {
     for (const { artifact, candidates } of questions) {
       const paths = candidates.map(({ file: { path } }) => path);
       for (const path of memory.rejected[artifact.id] ?? []) expect(paths).not.toContain(path);
+      expect(paths.filter(pathFault)).toEqual([]);
     }
     for (const { id, state, path } of files) {
       if (path === undefined || state === 'present' || state === 'unfinished') continue;
       expect(memory.rejected[id] ?? []).not.toContain(path);
+      expect(pathFault(path)).toBeUndefined();
     }
   }
 
@@ -601,9 +607,12 @@ class World {
     const before = this.#account[last] ?? new Map<string, never>();
     if (state === 'moved') {
       if (others.length > 0) return { isRight: false, why: 'the file of another artifact' };
-      // Between two runs nobody can see whether it came before its own file was gone.
-      const isNew = before.get(path)?.line !== line;
-      return { isRight: isNew, why: 'the same content, and it was not there before' };
+      // An equal file that came to this place after its own was last seen. Between two runs
+      // nobody can see which was first. It can have lain elsewhere before: then it was renamed.
+      const isNew = this.#account.slice(last, -1).some((seen) => seen.get(path)?.line !== line);
+      const wasThere = [...before.values()].some((one) => one.line === line);
+      const why = `an equal file, ${wasThere ? 'which had another name before' : 'which is new'}`;
+      return { isRight: isNew, why };
     }
     const place = [...now].find(([, one]) => own !== undefined && one.line === own);
     const wasNeverEmpty = this.#account.slice(last, -1).every((seen) => seen.has(known.path));
