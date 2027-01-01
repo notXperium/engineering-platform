@@ -10,7 +10,7 @@ import {
 import { ImaginaryDisk, type ImaginaryDiskOptions } from './imaginary-disk.ts';
 import { createMemoryFiles } from './memory-files.ts';
 
-const PROJECT = '/computer/Ann/Platform/projects/robot';
+const PROJECT = '/computer/Ann/projects/robot';
 const DESK = '/computer/Ann/Desktop';
 
 /** What happens at once on the thought disk, as if it took its time. */
