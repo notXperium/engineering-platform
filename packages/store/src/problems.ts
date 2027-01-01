@@ -36,6 +36,11 @@ export function refuse(problem: StoreProblem | PlainCode): never {
   throw new Refusal(typeof problem === 'string' ? plainProblem(problem) : problem);
 }
 
+/** As the disk itself would say it when it is asked for a folder that is not there. */
+export function refuseMissing(): never {
+  return refuse({ ...plainText('disk-failed'), system: 'ENOENT' });
+}
+
 /** undefined if the error is not one of the disk but a mistake in the program. */
 export function diskProblem(error: unknown): DiskProblem | undefined {
   const system = systemCode(error);

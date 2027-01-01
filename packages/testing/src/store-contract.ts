@@ -6,6 +6,8 @@
 import path from 'node:path';
 import { createGraph, dataFilePath, writeProject, type ProjectFiles } from '@platform/core/model';
 import type {
+  MoveControl,
+  MoveProgress,
   OpenedProject,
   ProjectEntry,
   ProjectStore,
@@ -61,6 +63,9 @@ export async function allFiles(disk: Disk, folder: string): Promise<Record<strin
   }
   return files;
 }
+
+/** Moves the projects without a word. */
+export const quietly: MoveControl = { onProgress: () => undefined, isCancelled: () => false };
 
 const notes = dataFilePath('notes');
 const elements = dataFilePath('elements');
@@ -769,6 +774,293 @@ export function describeStoreContract(
         expect(problemOf(await store.readLocal(handle, setting))).toBe('invalid-name');
         expect(problemOf(await store.writeLocal(handle, setting, '{}'))).toBe('invalid-name');
         expect(await allFiles(place.disk, place.folder)).toEqual(before);
+      });
+    });
+
+    describe('the folder of the projects', () => {
+      /** Beside the data folder. */
+      const besides = (place: StorePlace, name: string): string =>
+        path.join(path.dirname(place.folder), name);
+      const put = (place: StorePlace, file: string, text: string): Promise<void> =>
+        place.disk.write(file, Buffer.from(text));
+      const settingsOf = async ({ disk, folder }: StorePlace): Promise<unknown> => {
+        const bytes = await disk.read(path.join(folder, 'settings.json'));
+        return bytes && JSON.parse(Buffer.from(bytes).toString());
+      };
+
+      it('is the one in the data folder, also before there is any', async () => {
+        const { place, store, add } = await begin();
+        const usual = { folder: path.join(place.folder, 'projects') };
+        expect(valueOf(await store.projectsFolder())).toEqual(usual);
+        expect(await allFiles(place.disk, place.folder)).toEqual({});
+        await add();
+        expect(valueOf(await store.projectsFolder())).toEqual(usual);
+      });
+
+      it('moves with everything in it, and nothing is removed', async () => {
+        const { place, clock, store, add } = await begin();
+        const { disk } = place;
+        const id = await add();
+        const other = await add(loadSampleProject());
+        await store.close(valueOf(await store.open(id)).handle);
+        valueOf(await store.setListed(other, false));
+        const from = path.join(place.folder, 'projects');
+        // One that cannot be opened, one that was never finished, and a file beside them.
+        for (const name of ['broken', '.unfinished-lamp-000001', 'empty']) {
+          await disk.makeFolder(path.join(from, name));
+        }
+        await disk.makeFolder(path.join(from, 'broken', '.platform'));
+        await put(place, path.join(from, 'broken', '.platform', 'project.json'), '{');
+        await put(place, path.join(from, '.unfinished-lamp-000001', 'half'), 'x');
+        await put(place, path.join(from, 'read me.txt'), 'mine');
+        const list = await store.list();
+        expect(list.map((entry) => entry.id).sort()).toEqual([id, 'broken', 'empty'].sort());
+        const before = await allFiles(disk, from);
+        const names = (await disk.list(from)).map(({ name }) => name).sort();
+
+        const to = besides(place, 'visible');
+        const seen: MoveProgress[] = [];
+        const result = await store.moveProjects(to, {
+          ...quietly,
+          onProgress: (progress) => seen.push(progress),
+        });
+        expect(result).toEqual({ ok: true, forTrash: names.map((name) => path.join(from, name)) });
+        expect(await allFiles(disk, from)).toEqual(before);
+        expect(await allFiles(disk, to)).toEqual(before);
+        expect((await disk.list(to)).map(({ name }) => name).sort()).toEqual(names);
+        expect(await settingsOf(place)).toEqual({ unlistedProjects: [other], projectsFolder: to });
+
+        const totalFiles = Object.keys(before).length;
+        const totalBytes = Object.values(before).join('').length;
+        const total = { totalFiles, totalBytes };
+        expect(seen[0]).toEqual({ files: 0, bytes: 0, ...total });
+        expect(seen.at(-1)).toEqual({ files: totalFiles, bytes: totalBytes, ...total });
+        expect(seen.map(({ files }) => files)).toEqual([...Array(totalFiles + 1).keys()]);
+
+        // As if the caller had put them into the trash. Another application finds the same.
+        for (const folder of result.forTrash) await disk.remove(folder);
+        for (const from of [store, place.start({ clock })]) {
+          expect(valueOf(await from.projectsFolder())).toEqual({ folder: to });
+          expect(await from.list()).toEqual(list);
+        }
+        const third = await add({
+          ...loadSampleProject(),
+          'project.json':
+            loadSampleProject()['project.json']?.replace(
+              /"id": "[^"]+"/,
+              `"id": "${fixedId(7)}"`,
+            ) ?? '',
+        });
+        for (const project of [id, other, third]) {
+          const { handle } = valueOf(await store.open(project));
+          valueOf(await store.write(handle, { [notes]: undefined }));
+          await store.close(handle);
+          expect(path.dirname(valueOf(await store.locate(project)).folder)).toBe(to);
+        }
+        // What was never finished is cleared away there as it would have been here.
+        expect((await disk.list(to)).map(({ name }) => name)).not.toContain(
+          '.unfinished-lamp-000001',
+        );
+        expect(await disk.list(from)).toEqual([]);
+        expect((await disk.list(path.join(place.folder, 'backups'))).length).toBeGreaterThan(0);
+      });
+
+      it('moves back to the data folder, and to a folder that is there already', async () => {
+        const { place, store, add } = await begin();
+        const id = await add();
+        const usual = path.join(place.folder, 'projects');
+        const to = besides(place, 'visible');
+        await place.disk.makeFolder(to);
+        // A folder like this looks empty to everybody.
+        await put(place, path.join(to, '.DS_Store'), 'x');
+        await put(place, path.join(to, 'desktop.ini'), 'x');
+        const { ok, forTrash } = await store.moveProjects(to, quietly);
+        expect(ok).toBe(true);
+        for (const folder of forTrash) await place.disk.remove(folder);
+        const back = await store.moveProjects(usual, quietly);
+        expect(back.ok).toBe(true);
+        expect(back.forTrash.map((folder) => path.dirname(folder))).toEqual([to]);
+        expect(await settingsOf(place)).toEqual({});
+        expect(valueOf(await store.projectsFolder())).toEqual({ folder: usual });
+        await store.close(valueOf(await store.open(id)).handle);
+      });
+
+      it('can be chosen before there are any projects', async () => {
+        const { place, store, add } = await begin();
+        const to = path.join(besides(place, 'some'), 'where', 'else');
+        expect(await store.moveProjects(to, quietly)).toEqual({ ok: true, forTrash: [] });
+        const id = await add();
+        expect(path.dirname(valueOf(await store.locate(id)).folder)).toBe(to);
+      });
+
+      it('has a problem of its own if it is not there, and is not made', async () => {
+        const { place, store, add } = await begin();
+        const id = await add();
+        const to = besides(place, 'drive');
+        expect((await store.moveProjects(to, quietly)).ok).toBe(true);
+        const away = besides(place, 'unplugged');
+        await place.disk.rename(to, away);
+        const files = await allFiles(place.disk, path.dirname(place.folder));
+
+        const problem = { code: 'projects-folder-missing' };
+        expect(await store.list()).toEqual([]);
+        expect(valueOf(await store.projectsFolder())).toEqual({ folder: to, problem });
+        expect(problemOf(await store.open(id))).toBe('unknown-project');
+        const created = await store.create({ files: loadSampleProject() });
+        expect(created).toMatchObject({ problem: { code: 'disk-failed', system: 'ENOENT' } });
+        const moved = await store.moveProjects(besides(place, 'new'), quietly);
+        expect(moved).toEqual({ ok: false, problem, forTrash: [] });
+        expect(await allFiles(place.disk, path.dirname(place.folder))).toEqual(files);
+
+        // The drive is back.
+        await place.disk.rename(away, to);
+        expect((await store.list()).map((entry) => entry.id)).toEqual([id]);
+        expect(valueOf(await store.projectsFolder())).toEqual({ folder: to });
+      });
+
+      it.each(['relative/folder', 5, null, ''])(
+        'is not taken from the setting %j',
+        async (value) => {
+          const { place, store, add } = await begin();
+          const id = await add();
+          const file = path.join(place.folder, 'settings.json');
+          await put(place, file, JSON.stringify({ projectsFolder: value }));
+          expect((await store.list()).map((entry) => entry.id)).toEqual([id]);
+          const usual = path.join(place.folder, 'projects');
+          expect(valueOf(await store.projectsFolder())).toEqual({ folder: usual });
+        },
+      );
+
+      const refusals: readonly [
+        name: string,
+        code: string,
+        target: (place: StorePlace) => string | Promise<string>,
+      ][] = [
+        [
+          'is not empty',
+          'folder-not-empty',
+          async (place) => {
+            const folder = besides(place, 'full');
+            await place.disk.makeFolder(folder);
+            await put(place, path.join(folder, 'mine.txt'), 'x');
+            return folder;
+          },
+        ],
+        [
+          'has another folder in it',
+          'folder-not-empty',
+          async (place) => {
+            const folder = besides(place, 'full');
+            await place.disk.makeFolder(folder);
+            await place.disk.makeFolder(path.join(folder, '.DS_Store'));
+            return folder;
+          },
+        ],
+        ['is the present one', 'folder-overlaps', ({ folder }) => path.join(folder, 'projects')],
+        [
+          'is the present one in other words',
+          'folder-overlaps',
+          ({ folder }) => [folder, 'backups', '..', 'projects', ''].join(path.sep),
+        ],
+        [
+          'lies in the present one',
+          'folder-overlaps',
+          ({ folder }) => path.join(folder, 'projects', 'new', 'deep'),
+        ],
+        ['has the present one inside', 'folder-overlaps', ({ folder }) => path.dirname(folder)],
+        [
+          'belongs to the application',
+          'folder-overlaps',
+          ({ folder }) => path.join(folder, 'backups'),
+        ],
+        [
+          'is a file',
+          'folder-not-usable',
+          async (place) => {
+            const file = besides(place, 'file');
+            await put(place, file, 'x');
+            return file;
+          },
+        ],
+        ['begins nowhere', 'folder-not-usable', () => path.join('some', 'where')],
+      ];
+
+      it.each(refusals)('does not move to a folder that %s', async (_, code, targetIn) => {
+        const { place, store, add } = await begin();
+        await add();
+        // The application makes this one only when it needs it.
+        await place.disk.remove(path.join(place.folder, 'backups'));
+        const target = await targetIn(place);
+        const before = await allFiles(place.disk, path.dirname(place.folder));
+        const result = await store.moveProjects(target, quietly);
+        expect(result).toEqual({ ok: false, problem: { code }, forTrash: [] });
+        expect(JSON.stringify(result)).not.toContain(path.basename(place.folder));
+        expect(await allFiles(place.disk, path.dirname(place.folder))).toEqual(before);
+        expect(await store.list()).toHaveLength(1);
+      });
+
+      it('does not move while a project is open, here or in another application', async () => {
+        const { place, clock, store, add } = await begin();
+        const id = await add();
+        await add(loadSampleProject());
+        const { handle } = valueOf(await store.open(id));
+        const to = besides(place, 'visible');
+        const refused = { ok: false, problem: { code: 'project-open' }, forTrash: [] };
+        const before = await allFiles(place.disk, path.dirname(place.folder));
+        // It cannot tell whether the process with the lock is still running.
+        const startOf = (): Promise<'unknown'> => Promise.resolve('unknown');
+        const another = place.start({ clock, processes: { ...fixedProcesses(77), startOf } });
+        expect(await store.moveProjects(to, quietly)).toEqual(refused);
+        expect(await another.moveProjects(to, quietly)).toEqual(refused);
+        expect(await allFiles(place.disk, path.dirname(place.folder))).toEqual(before);
+        expect(await place.disk.identify(to)).toBeUndefined();
+        valueOf(await store.write(handle, { [notes]: undefined }));
+        await store.close(handle);
+        expect((await store.moveProjects(to, quietly)).ok).toBe(true);
+      });
+
+      it('lets nobody open a project meanwhile, and a new one comes to the new place', async () => {
+        const { place, clock, store, add } = await begin();
+        const id = await add();
+        const to = besides(place, 'visible');
+        const another = place.start({ clock });
+        const meanwhile: Promise<unknown>[] = [];
+        const result = await store.moveProjects(to, {
+          ...quietly,
+          onProgress: ({ files }) => {
+            if (files !== 1) return;
+            meanwhile.push(store.open(id).then(problemOf), another.open(id).then(problemOf));
+            meanwhile.push(store.create({ files: loadSampleProject() }).then(valueOf));
+          },
+        });
+        expect(result.ok).toBe(true);
+        const [here, there] = await Promise.all(meanwhile);
+        expect([here, there]).toEqual(['project-in-use', 'project-in-use']);
+        expect(await place.disk.list(to)).toHaveLength(2);
+        await store.close(valueOf(await store.open(id)).handle);
+      });
+
+      it('stays when the caller stops it, and the begun copies are named', async () => {
+        const { place, store, add } = await begin();
+        const id = await add();
+        const before = await allFiles(place.disk, place.folder);
+        const to = besides(place, 'visible');
+        let files = 0;
+        const result = await store.moveProjects(to, {
+          onProgress: (progress) => {
+            files = progress.files;
+          },
+          isCancelled: () => files > 2,
+        });
+        const [folder] = await place.disk.list(path.join(place.folder, 'projects'));
+        const copy = path.join(to, folder?.name ?? '');
+        expect(result).toEqual({ ok: false, problem: { code: 'cancelled' }, forTrash: [copy] });
+        expect(await allFiles(place.disk, place.folder)).toEqual(before);
+        expect(Object.keys(await allFiles(place.disk, copy)).length).toBeGreaterThan(2);
+        await place.disk.remove(copy);
+        await store.close(valueOf(await store.open(id)).handle);
+        // Nothing is in the way of another try.
+        expect((await store.moveProjects(to, quietly)).ok).toBe(true);
       });
     });
   });

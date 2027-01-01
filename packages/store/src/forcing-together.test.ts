@@ -119,11 +119,10 @@ describe('the new files of a write', () => {
   it('wait for each other as well if one of them cannot be written', async () => {
     const disk = new HeldDisk();
     await makeFolders(disk, path.join(root, 'data'));
-    const { write } = disk;
     disk.write = (file, content) =>
       file.endsWith('links.jsonl.next')
         ? Promise.reject(systemError('ENOSPC'))
-        : write.call(disk, file, content);
+        : MemoryDisk.prototype.write.call(disk, file, content);
     let outcome = 'under way';
     const changes = new Map(names.map((name) => [name, contentOfText(newText(name))]));
     const writing = writeFiles(disk, root, changes).catch((error: unknown) => {

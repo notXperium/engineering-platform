@@ -18,7 +18,7 @@ export interface LockContext {
   readonly pause: Pause;
 }
 
-const LOCK_FILE = 'lock';
+export const LOCK_FILE = 'lock';
 /** Two sources tell when a process started, and they differ a little. */
 const TOLERANCE = 10_000;
 /** So often the lock can be gone when looked at and there again when taken. */

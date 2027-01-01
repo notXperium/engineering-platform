@@ -15,7 +15,12 @@ export interface FailingDisk {
   readonly steps: readonly string[];
 }
 
-export function createFailingDisk(disk: Disk): FailingDisk {
+export interface FailingDiskOptions {
+  /** Steps that only look at the disk count as well: "read", "stamp", "list", "survey", "identify". */
+  readonly withLooking?: boolean;
+}
+
+export function createFailingDisk(disk: Disk, options: FailingDiskOptions = {}): FailingDisk {
   let choose: (step: string, number: number) => Error | undefined = () => undefined;
   let steps: string[] = [];
   const step = async <T>(name: string, file: string, action: () => Promise<T>): Promise<T> => {
@@ -25,14 +30,19 @@ export function createFailingDisk(disk: Disk): FailingDisk {
     if (error) throw error;
     return action();
   };
+  const look: typeof step = (name, file, action) =>
+    options.withLooking ? step(name, file, action) : action();
   return {
     disk: {
-      read: (file) => disk.read(file),
-      stamp: (file) => disk.stamp(file),
-      list: (folder) => disk.list(folder),
+      read: (file) => look('read', file, () => disk.read(file)),
+      stamp: (file) => look('stamp', file, () => disk.stamp(file)),
+      list: (folder) => look('list', folder, () => disk.list(folder)),
+      survey: (folder) => look('survey', folder, () => disk.survey(folder)),
+      identify: (folder) => look('identify', folder, () => disk.identify(folder)),
       makeFolder: (folder) => step('make folder', folder, () => disk.makeFolder(folder)),
       write: (file, content) => step('write', file, () => disk.write(file, content)),
       create: (file, content) => step('create', file, () => disk.create(file, content)),
+      copyFile: (from, to) => step('copy', from, () => disk.copyFile(from, to)),
       rename: (from, to) => step('rename', from, () => disk.rename(from, to)),
       remove: (target) => step('remove', target, () => disk.remove(target)),
       syncFile: (file) => step('force', file, () => disk.syncFile(file)),

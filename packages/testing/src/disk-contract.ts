@@ -78,6 +78,49 @@ export function describeDiskContract(
       expect(await disk.list(at('file'))).toEqual([]);
     });
 
+    it('surveys a folder, and tells that there is none', async () => {
+      const { disk, at } = await begin();
+      const entries = [...((await disk.survey(at())) ?? [])];
+      entries.sort((a, b) => (a.name < b.name ? -1 : 1));
+      expect(entries).toEqual([
+        { name: 'file', kind: 'file', size: 3, modified: expect.any(String) as string },
+        { name: 'folder', kind: 'folder', size: 0, modified: expect.any(String) as string },
+      ]);
+      expect(await disk.survey(at('none'))).toBeUndefined();
+      expect(await disk.survey(at('file'))).toBeUndefined();
+      await disk.makeFolder(at('empty'));
+      expect(await disk.survey(at('empty'))).toEqual([]);
+    });
+
+    it('knows a folder again, and only folders', async () => {
+      const { disk, at } = await begin();
+      const identity = await disk.identify(at('folder'));
+      expect(identity?.path).toBe(at('folder'));
+      expect(await disk.identify(at('folder', '..', 'folder'))).toEqual(identity);
+      expect((await disk.identify(at()))?.number).not.toBe(identity?.number);
+      expect(await disk.identify(at('file'))).toBeUndefined();
+      expect(await disk.identify(at('none'))).toBeUndefined();
+    });
+
+    it('copies a file with its time, and only where nothing is', async () => {
+      const { disk, at, contentOf } = await begin();
+      const modifiedIn = async (folder: string, name: string): Promise<string | undefined> =>
+        (await disk.survey(folder))?.find((entry) => entry.name === name)?.modified;
+      const modified = await modifiedIn(at(), 'file');
+      await disk.write(at('other'), text('later'));
+      await disk.copyFile(at('file'), at('folder', 'copy'));
+      expect(await contentOf('folder', 'copy')).toBe('old');
+      expect(await contentOf('file')).toBe('old');
+      expect(await modifiedIn(at('folder'), 'copy')).toBe(modified);
+      await failsWith(disk.copyFile(at('other'), at('folder', 'copy')), 'EEXIST');
+      expect(await contentOf('folder', 'copy')).toBe('old');
+      await failsWith(disk.copyFile(at('none'), at('new')), 'ENOENT');
+      await failsWith(disk.copyFile(at('file'), at('none', 'new')), 'ENOENT');
+      await disk.write(at('file'), text('new'));
+      expect(await contentOf('folder', 'copy')).toBe('old');
+      expect(await modifiedIn(at(), 'file')).not.toBe(modified);
+    });
+
     it('makes one folder, in a folder that is there', async () => {
       const { disk, at, names } = await begin();
       expect(await disk.makeFolder(at('new'))).toBe(true);

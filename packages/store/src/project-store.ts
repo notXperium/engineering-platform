@@ -6,10 +6,13 @@ import type {
   BackupReason,
   ChangedFiles,
   Clock,
+  MoveControl,
+  MoveResult,
   OpenedProject,
   ProjectEntry,
   ProjectHandle,
   ProjectInit,
+  ProjectsFolder,
   ProjectStore,
   StoreResult,
   Unsubscribe,
@@ -28,15 +31,16 @@ import { forceNames, patientDisk, replaceFile, type Disk, type Pause } from './d
 import type { ProjectFormat } from './format.ts';
 import { jsonFile, parseRecord } from './json.ts';
 import { isLocked, takeLock, type Lock, type LockContext } from './lock.ts';
+import { moveProjects } from './move.ts';
 import { isProjectFile, isReservedName, LOCAL_FOLDER, MODEL_FOLDER } from './model-files.ts';
 import { nodeDisk } from './node-disk.ts';
 import { countObjects } from './object-count.ts';
-import { asResult, failureProblem, ifPossible, refuse } from './problems.ts';
+import { asResult, failureProblem, ifPossible, refuse, refuseMissing } from './problems.ts';
 import { systemProcesses, type Processes } from './processes.ts';
 import { findProjects, folderNameFor, type FoundProject, type ProjectFolders } from './projects.ts';
 import { Queue } from './queue.ts';
 import { Session } from './session.ts';
-import { readUnlisted, writeUnlisted } from './settings.ts';
+import { readProjectsFolder, readUnlisted, writeUnlisted } from './settings.ts';
 import { decodeText, encodeText } from './utf8.ts';
 
 export interface StoreOptions {
@@ -72,7 +76,9 @@ class DiskStore implements ProjectStore {
   readonly #options: StoreOptions;
   readonly #disk: Disk;
   readonly #folder: string;
-  readonly #folders: ProjectFolders;
+  /** Where the projects are if the user has chosen no other folder. */
+  readonly #usualFolder: string;
+  readonly #backups: string;
   readonly #lockContext: LockContext;
   readonly #sessions = new Map<ProjectHandle, Session>();
   /** For what concerns more than one project: new folders and the settings. */
@@ -83,16 +89,26 @@ class DiskStore implements ProjectStore {
     this.#options = { ...options, clock: { now: () => inSeconds(options.clock.now()) } };
     this.#disk = patientDisk(disk, pause);
     this.#folder = path.resolve(options.folder);
-    this.#folders = {
-      projects: path.join(this.#folder, 'projects'),
-      backups: path.join(this.#folder, 'backups'),
-    };
+    this.#usualFolder = path.join(this.#folder, 'projects');
+    this.#backups = path.join(this.#folder, 'backups');
     this.#lockContext = { disk: this.#disk, processes, pause };
+  }
+
+  /** Asked every time: another running application can have moved the projects. */
+  async #folders(): Promise<ProjectFolders> {
+    const chosen = await readProjectsFolder(this.#disk, this.#folder);
+    return { projects: chosen ?? this.#usualFolder, backups: this.#backups };
+  }
+
+  /** The usual folder is made when it is needed. The chosen one is there, or its drive is not. */
+  async #isMissing({ projects }: ProjectFolders): Promise<boolean> {
+    return projects !== this.#usualFolder && !(await this.#disk.identify(projects));
   }
 
   async list(): Promise<readonly ProjectEntry[]> {
     const unlisted = await ifPossible(() => readUnlisted(this.#disk, this.#folder));
-    const projects = await this.#findProjects();
+    const folders = await ifPossible(() => this.#folders());
+    const projects = folders ? await this.#findProjects(folders) : [];
     return Promise.all(
       projects.filter(({ id }) => !unlisted?.has(id)).map((project) => this.#describe(project)),
     );
@@ -130,22 +146,31 @@ class DiskStore implements ProjectStore {
     return typeof time === 'string' && inSeconds(time) === time ? time : undefined;
   }
 
-  #findProjects(): Promise<FoundProject[]> {
-    return findProjects(this.#disk, this.#folders, this.#options.format);
+  #findProjects(folders: ProjectFolders): Promise<FoundProject[]> {
+    return findProjects(this.#disk, folders, this.#options.format);
   }
 
   async #find(projectId: string): Promise<FoundProject> {
-    const projects = await this.#findProjects();
+    const projects = await this.#findProjects(await this.#folders());
     return projects.find(({ id }) => id === projectId) ?? refuse('unknown-project');
   }
 
   #backupsOf(projectId: string): string {
-    return path.join(this.#folders.backups, projectId);
+    return path.join(this.#backups, projectId);
   }
 
   async #lock(root: string): Promise<Lock> {
-    const lock = await takeLock(this.#lockContext, path.join(root, LOCAL_FOLDER));
-    return lock ?? refuse('project-in-use');
+    const local = path.join(root, LOCAL_FOLDER);
+    const lock = (await takeLock(this.#lockContext, local)) ?? refuse('project-in-use');
+    try {
+      // Until now the projects can have been moved. Whoever moves them later finds the lock.
+      const { projects } = await this.#folders();
+      if (path.dirname(path.dirname(root)) !== projects) refuse('project-in-use');
+      return lock;
+    } catch (error) {
+      await ifPossible(() => lock.release(local));
+      throw error;
+    }
   }
 
   #startSession(projectId: string, root: string, lock: Lock): Session {
@@ -162,14 +187,16 @@ class DiskStore implements ProjectStore {
         if (!read.ok) refuse(read.problem);
         const { project } = read.graph;
         const folderName = folderNameFor(titleOf(project) ?? '', project.id);
-        for (const { id, folder } of await this.#findProjects()) {
+        const folders = await this.#folders();
+        if (await this.#isMissing(folders)) refuseMissing();
+        for (const { id, folder } of await this.#findProjects(folders)) {
           if (id === project.id || path.basename(folder) === folderName) refuse('project-exists');
         }
-        await this.#clearUnfinishedProjects();
+        await this.#clearUnfinishedProjects(folders);
 
         // It gets its real name only when everything is in it.
-        const unfinished = path.join(this.#folders.projects, UNFINISHED + folderName);
-        const finished = path.join(this.#folders.projects, folderName);
+        const unfinished = path.join(folders.projects, UNFINISHED + folderName);
+        const finished = path.join(folders.projects, folderName);
         const contents = Object.entries(files).filter(([, text]) => text !== '');
         const lock = await this.#lock(path.join(unfinished, MODEL_FOLDER));
         const session = this.#startSession(project.id, path.join(finished, MODEL_FOLDER), lock);
@@ -180,7 +207,7 @@ class DiskStore implements ProjectStore {
             new Map(contents.map(([name, text]) => [name, encodeText(text)])),
           );
           await this.#disk.rename(unfinished, finished);
-          await this.#forceNames();
+          await this.#forceNames(folders);
           await session.load();
         } catch (error) {
           await ifPossible(() => session.close());
@@ -197,15 +224,15 @@ class DiskStore implements ProjectStore {
    * Forces the names of the projects to the disk. The application that gave
    * them can have crashed before it did so, and nobody can tell.
    */
-  async #forceNames(): Promise<void> {
-    await forceNames(this.#disk, this.#folders.projects, 1);
+  async #forceNames({ projects }: ProjectFolders): Promise<void> {
+    // A folder the user has chosen was safe before it counted. Those above it are not ours.
+    await forceNames(this.#disk, projects, projects === this.#usualFolder ? 1 : 0);
     // The name of the data folder stands in a folder that need not belong to the user.
     await ifPossible(() => this.#disk.syncFolder(path.dirname(this.#folder)));
   }
 
   /** What an interrupted "create" has left behind, unless somebody is still at it. */
-  async #clearUnfinishedProjects(): Promise<void> {
-    const { projects } = this.#folders;
+  async #clearUnfinishedProjects({ projects }: ProjectFolders): Promise<void> {
     for (const { name } of await this.#disk.list(projects)) {
       const local = path.join(projects, name, MODEL_FOLDER, LOCAL_FOLDER);
       if (name.startsWith(UNFINISHED) && !(await isLocked(this.#lockContext, local))) {
@@ -222,7 +249,7 @@ class DiskStore implements ProjectStore {
       const session = this.#startSession(projectId, root, await this.#lock(root));
       try {
         // From here on the user works in it.
-        await this.#forceNames();
+        await this.#forceNames(await this.#folders());
         const loaded = await session.load();
         const backupProblem = await session.makeDailyBackup();
         const state = jsonFile({ lastOpened: this.#options.clock.now() });
@@ -323,6 +350,28 @@ class DiskStore implements ProjectStore {
 
   locate(projectId: string): Promise<StoreResult<{ readonly folder: string }>> {
     return asResult(async () => ({ folder: (await this.#findClosed(projectId)).folder }));
+  }
+
+  projectsFolder(): Promise<StoreResult<ProjectsFolder>> {
+    return asResult(async () => {
+      const folders = await this.#folders();
+      const isMissing = await this.#isMissing(folders);
+      return {
+        folder: folders.projects,
+        ...(isMissing && { problem: { code: 'projects-folder-missing' } as const }),
+      };
+    });
+  }
+
+  moveProjects(folder: string, control: MoveControl): Promise<MoveResult> {
+    const context = {
+      lockContext: this.#lockContext,
+      format: this.#options.format,
+      dataFolder: this.#folder,
+      usualFolder: this.#usualFolder,
+      findFolders: () => this.#folders(),
+    };
+    return this.#queue.run(() => moveProjects(context, folder, control));
   }
 
   readLocal(handle: ProjectHandle, name: string): Promise<StoreResult<string | undefined>> {
