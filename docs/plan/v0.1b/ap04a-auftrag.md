@@ -126,6 +126,8 @@ Hinweise der leitenden Sitzung zu einzelnen Punkten:
 - Das Schema bekommt für „je Art genau ihre Felder“ kein neues Mittel: Die Befehle prüfen, und die Regel `resources.artifact-fields` meldet Zeilen von außen (`01-datenschema.md`, 7.9, Regel 1).
 - Der Titel einer Datei ist ihr Dateiname. Das ist eine benannte Ausnahme davon, dass nichts Abgeleitetes gespeichert wird (`01-datenschema.md`, 7.9, Regel 2).
 - Vollständige Listen in bestehenden Tests (`approved-names.test.ts`, `texts.test.ts`, `modules.test.ts` in `host`, die Liste der Fehlercodes in `command-properties.test.ts`) dürfen um den neuen Typ, die Beziehung, das Modul und die Befehle ergänzt werden, nur ergänzt (01.01.2027). Das Modul heißt in der Oberfläche „Resources“ (`docs/design.md`, 17, Zeile „Project settings, Modules“).
+- Zahlen und Listen in bestehenden Tests, die aus den neuen Zeilen im Probeprojekt „Grenzfälle“ folgen, werden angepasst; `undo-bytes.test.ts` ändert bei Typen mit verwaltetem Titel die `description`; `projects.test.tsx` erwartet „always on“ zweimal (01.01.2027, L-82).
+- Die Oberfläche bietet eine Beziehung mit Pflichtangabe an der Verknüpfung (bei `has-file` die Rolle) nicht zum Anlegen an, bis AP8 die Angabe mitgibt: kleine Änderung in `packages/ui`, allgemein aus dem Schema, mit Test; geht das nicht klein und allgemein, bleibt „Files“ in „Link to“ bis AP8 sichtbar (01.01.2027, L-82).
 - Bestehende Tests, die Version 1 oder die Probe-Migration von 1 nach 2 fest nennen, beschreiben den alten Stand und dürfen an genau diesen Stellen geändert werden. Dein Bericht nennt jeden mit Datei und Zeile. Kein anderer bestehender Test wird geändert, gelöscht oder übersprungen.
 
 ## 8. Erlaubte neue Abhängigkeiten
