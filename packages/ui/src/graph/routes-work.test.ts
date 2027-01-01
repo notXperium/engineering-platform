@@ -136,6 +136,26 @@ it('gives up the same line whatever comes into a way that was only tried', () =>
   expect(isSameWayGivenUp).toBeGreaterThan(5);
 });
 
+it('takes up a line again whatever comes into a way that was only tried', () => {
+  const { structure, placement, direct } = rowsOf(10, { x: -2000, y: 0, w: 24, h: 24 });
+  // A little less than it takes: as it lies here, the line is given up.
+  const limits = { mostForOne: 0.9 * effortOf(routeLines(structure, placement)) };
+  const start = routeLines(structure, placement, undefined, limits);
+  const pathOf = (routes: ReadonlyMap<string, Route>) => routes.get('line')?.path;
+  expect(pathOf(start)).toBe(direct);
+  const found = { anew: 0, moved: 0 };
+  // Below the first row, where the line was tried in vain: now it gets by with less.
+  for (const y of [56, 72]) {
+    for (let x = -400; x < 2000; x += 16) {
+      const now = moveBoxes(structure, placement, new Map([['box 50', { x, y }]]));
+      if (pathOf(routeLines(structure, now, undefined, limits)) !== direct) found.anew++;
+      if (pathOf(routeLines(structure, now, start, limits)) !== direct) found.moved++;
+    }
+  }
+  expect(found.anew).toBeGreaterThan(20);
+  expect(found.moved).toBe(found.anew);
+});
+
 it('lets lines that only pass by follow one step later if there are many, and never two', () => {
   const graph = createGraphProject({ elements: 5000, visible: 150 });
   const { structure, placement } = sceneOf(graph);
