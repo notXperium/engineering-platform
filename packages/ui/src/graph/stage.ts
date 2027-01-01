@@ -16,6 +16,12 @@ export const NEAREST = 2;
 export const useIsFar = (): boolean =>
   useViewportStore(({ transform }) => transform[2] < tokens['graph.lod.zoom-threshold']);
 
+/** Whether everything is smaller than it is, but not yet so small. Thin edges then lie between two pixels. */
+export const useIsReduced = (): boolean =>
+  useViewportStore(
+    ({ transform }) => transform[2] < 1 && transform[2] >= tokens['graph.lod.zoom-threshold'],
+  );
+
 /**
  * How far everything is away: 0 from half the size on, then 1 more for each time
  * that the zoom gets smaller by a factor of 1.41. "graph.css" keeps lines
