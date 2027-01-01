@@ -5,8 +5,8 @@ import { tokens } from '../tokens/values.ts';
 import { grown, isInside, isSameRect, type Rect } from './geometry.ts';
 import { withName } from './labels.ts';
 import type { Placement } from './placement.ts';
-import type { Bar } from './way-room.ts';
 import type { SceneBox, Structure } from './structure.ts';
+import type { Bar } from './way-room.ts';
 
 export interface Blocker {
   readonly id: string;

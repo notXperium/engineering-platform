@@ -100,8 +100,8 @@ export function wayOf(
   const centers = [centerOf(ends.from), centerOf(ends.to)];
   const mayCross = ({ isFrame, rect }: Blocker) =>
     isFrame && centers.some((center) => contains(rect, center));
-  const isMet = (known: Iterable<Blocker>, way: readonly Point[]) => {
-    for (const one of known) {
+  const isMet = (some: Iterable<Blocker>, way: readonly Point[]) => {
+    for (const one of some) {
       if (mayCross(one) ? runsAlong(way, one.edges) : comesNear(way, one.rect, CLEARANCE)) {
         return true;
       }
