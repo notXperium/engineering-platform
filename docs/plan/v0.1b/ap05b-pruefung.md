@@ -88,3 +88,68 @@ Mac und Windows (nur Linux; die Tests „is no other folder“ und „is the sam
 **g. Unterschiede der Systeme.** Gelesen, nicht ausgeführt: (1) Befund 3 trifft Mac und Windows eher als Linux. (2) `move.ts:84` vergleicht Namen der begonnenen Kopien ohne NFC; auf einem Laufwerk, das Umlaute zerlegt, würden solche Kopien nicht genannt. (3) Mac: `F_FULLFSYNC` je kopierter Datei und je Ordner, dazu wohl `touch`; viele kleine Dateien dauern spürbar. (4) Windows: `C:\` lässt sich nicht zwingen; das ist der Fall von Befund 1. (5) Windows: eine Verknüpfung auf eine Datei braucht ein Sonderrecht; fehlt es, scheitert das ganze Verlegen mit `disk-failed`.
 
 **h. Vorschläge des Berichts.** Die Aussagen stimmen (Vertragstest und Code). Dazu für AP6a, AP6b, AP7: `create` und `setListed` warten bis zum Ende des Verlegens, also währenddessen ablehnen; ein Abbruch nach der letzten Frage kommt als `ok: true` zurück; `ok: true` mit leerem `forTrash` kann heißen, dass alte Ordner liegen bleiben, und dann scheitert der Weg zurück an „nicht leer“ (ebenso, wenn der Papierkorb scheitert); `onProgress` darf nicht werfen; die Kennungen der Dateien im Dateisystem in `files-index.json` sind nach dem Verlegen andere; AP6b: nur eine laufende Anwendung zulassen nähme Befund 6 und die Lücke aus dem Bericht weg.
+
+# Nachprüfung AP5b, Runde 1
+
+| | |
+| --- | --- |
+| Geprüfter Commit | `f4ef229` im Zweig `ap/v0.1b/05b-speicherort` (Code zuletzt in `e963ab9`) |
+| Verglichen mit | `4f58e89` (Stand der ersten Prüfung); für bestehende Tests auch mit `5b25737` |
+| Modell | Fable 5.2 |
+| Belege | `/tmp/claude-0/s/217207265439/scratchpad/ap05b-nachpruefung-*` |
+
+## 1. Urteil
+
+**Bestanden mit Auflagen.** K1 bis K7 sind behoben, beide Befunde „muss“ sind weg, und 15 von 16 Gegenproben wurden bemerkt. Drei Dinge der Stufe „sollte“ bleiben für die Leitung: der Rest der Ausnahme aus K1, eine Lücke im Test zu K6 und ein drittes hingenommenes Zwingen.
+
+Selbst ausgeführt auf `f4ef229`, Linux, 01.01.2027 UTC: `pnpm check` 02:39 bis 02:40, alle acht Teile „ok“, Ausgang 0. `pnpm test` aufgerufen 02:40:48, 502 s an der Sperre gewartet, dann 215 s: 162 Dateien, 5.348 Tests bestanden, „passed: 52, failed: 0“, Ausgang 0. Keine Zeitgrenze gerissen. Das deckt sich mit dem Bericht (5.348).
+
+## 2. Die Korrekturen
+
+| Nr. | Urteil | Beleg |
+| --- | --- | --- |
+| K1 | behoben | Probe P1 wiederholt (Ziel vom Nutzer frisch angelegt, Ordner darüber lässt sich nicht zwingen, danach Papierkorb und Stromausfall): `ok: true`, `forTrash` leer, in allen 60 Zuständen liegt alles am alten Ort. Ebenso mit `EIO` und wenn das Verlegen das Ziel selbst anlegt. Die genannte Folge stimmt nach dem Code und im Modell: Scheitert das Zwingen des Ordners direkt über dem Ziel, gleich mit welchem Fehler, bleiben die alten Ordner liegen. Ob Windows das Zwingen von `C:\` wirklich verweigert, habe ich nicht gesehen. Zur Ausnahme: Befund 1 |
+| K2 | behoben | Ohne die letzte Abbruch-Frage scheitert „leaves everything as it was, also during the last look at the old place“ |
+| K3 | behoben | Probe P4 auf echter Platte: `.DS_Store`, `desktop.ini`, `Thumbs.db`, `._case.step` im alten Ort: viermal „moved“. Echte Änderungen scheitern weiter mit `projects-changed`: Datei des Nutzers geändert bei gleicher Größe, neuer Ordner mit Datei, neuer leerer Ordner, Datei gelöscht. Die Platte im Arbeitsspeicher meldet jetzt Ordnerzeiten: Mit dem alten Vergleich scheitert dort „goes on if the system only notes how a folder is shown“ |
+| K4 | behoben, innerhalb einer Anwendung | Probe P2 wiederholt: `restoreBackup`, nach dem letzten Blick gerufen, wartet; die Sicherung liegt danach am neuen Ort („new place restored: true“). `locate` nennt den neuen Ordner. Die Reihe hängt nicht: neun Aufrufe durcheinander (zweimal Verlegen, dreimal `locate`, zweimal `restoreBackup`, zweimal `setListed`) enden alle mit `ok`; im Code ruft nichts, was in der Reihe läuft, wieder etwas aus der Reihe. Zwischen zwei laufenden Anwendungen bleibt das Fenster (die Reihe gilt je Anwendung); das gehört zu AP6b |
+| K5 | behoben | `touch` steht in keiner Quelldatei, keinem Test und keinem Kommentar von `store`, `testing` und `core/ports` mehr; `child_process` nur noch in `processes.ts` (Test „starts no other program“). Der Test zu den Zeiten ist sinnvoll: Ohne das Setzen der Zeit scheitern „takes along the files … with the times“ und der Plattenvertrag. Eigene Messung auf ext4, je 1.500 Dateien: Zeit vom System −1.034 bis +146 ns; ganze Mikrosekunden −1.000 bis 0 ns; ganze Sekunden genau. Gröbere Dateisysteme: Abschnitt 5 |
+| K6 | behoben; Test mit Lücke | Code vergleicht beide Seiten in NFC (`move.ts:86-90`). Befund 2 |
+| K7 | behoben | Die Zeilen `[limit]` zu „Median 43,2, größter Wert 45,0“ stehen in `ap05b-messwerte.md`, Abschnitt 3; die Liste der Gegenproben in Abschnitt 6 hat 20 Zeilen. Nachgerechnet: 85 gegen 79 ms und 115,4 bis 125,1 ms (Windows), 27 gegen 30 ms (Mac), 1,1 Mikrosekunden (−1.131 ns) stimmen mit den Rohdaten überein. Die Läufe der Runde stehen in `/tmp/platform-full-runs.jsonl` (565 s gewartet, 170 s; 1.119 s gewartet, 1.096 s). Abschnitt 6 des Berichts nennt jetzt die vier fehlenden Nachträge |
+
+**Außerhalb von K1 bis K7:** nichts am Code. Im Bericht genannt und in Ordnung: ein Kommentar in `core/ports/project-store.ts` (welche Aufrufe warten), `setListed` nutzt dieselbe kleine Hilfsfunktion, und ein Ziel, das es noch nicht gibt, in einem geschützten Ordner wird nicht mehr abgelehnt, sondern verlegt mit leerem `forTrash`.
+
+**Bestehende Tests:** Kein Test aus dem Stand der Stufe (`5b25737`) ist im Inhalt geändert oder gelöscht; bei „is the only part of the store that reaches the file system“ ist nur die Liste der Dateien vor den Test gezogen. `interruption.test.ts`, `pending-write.test.ts`, `write-failures.test.ts`, `apps/`, `docs/architecture/` sind unverändert. Geändert sind nur Tests dieses Pakets aus Runde 0, wie der Korrekturauftrag es verlangt: Der Test mit fehlendem `touch` ist gelöscht (K5), drei Vergleiche der Zeit haben statt „gleich“ die Schranke von 2 Mikrosekunden (K5, L-76), „can be used, although nobody may force …“ ist durch fünf Tests ersetzt (K1).
+
+## 3. Gegenproben
+
+Jede einzeln in einer Kopie von `f4ef229`, danach verworfen.
+
+| Zu | Was ich im Code verändert habe | Ergebnis |
+| --- | --- | --- |
+| K1 | `move.ts:124`: alte Ordner genannt, auch wenn der Name des Ziels nicht sicher ist | vier Tests scheitern |
+| K1 | `move.ts:391`: Ausnahme auch für den Ordner direkt über dem Ziel; auch für selbst angelegte Ordner; für jeden Fehler | je ein Test scheitert |
+| K2 | letzte Abbruch-Frage entfernt | der neue Test scheitert |
+| K3 | Ordnerzeiten wieder verglichen; gar keine Zeiten verglichen | fünf Tests scheitern (vier auf echter Platte, einer im Arbeitsspeicher); „changes a file, but not its size“ scheitert |
+| K3 | `memory-disk.ts`: Ordnerzeit ändert sich nie | „changes with the names in it …“ scheitert |
+| K4 | `restoreBackup` nicht in der Reihe; `locate` nicht in der Reihe | je der neue Test scheitert |
+| K5 | `node-disk.ts`: Zeit der Kopie nicht gesetzt | zwei Tests scheitern |
+| K6 | Namen auf keiner Seite in NFC | „are named all the same“ scheitert |
+| K6 | **nur die Namen am Ziel in NFC, die eigenen nicht (`move.ts:90`)** | **kein Test scheitert** (304 von 304 grün) |
+| Runde 0 | Datenverzeichnis nicht gezwungen; Ordner der Kopie nicht gezwungen; Fehler beim Schreiben der Einstellung immer als Scheitern | wie in der ersten Prüfung: je ein bis drei Tests scheitern |
+
+## 4. Neue Befunde
+
+| Nr. | Stufe | Ort | Befund | Beleg |
+| --- | --- | --- | --- | --- |
+| 1 | sollte (Entscheidung der Leitung) | `packages/store/src/move.ts:378-397` | Die Ausnahme ist im Modell des Projekts nicht ganz sicher. Verweigert das System das Zwingen eines Ordners weiter oben und hat der **Nutzer** darin gerade einen Ordner angelegt, werden die alten Ordner genannt, obwohl dieser Name nicht gezwungen ist. Das trifft zwei Fälle: zwei frische Ordner ineinander, der innere gewählt (steht im Bericht), und ein frischer Ordner, in dem das Verlegen das Ziel selbst anlegt (steht nicht im Bericht). Nach Papierkorb und Stromausfall liegt dann in 30 von 60 Zuständen alles nur noch in `forTrash`. In der Wirklichkeit unwahrscheinlich, weil übliche Dateisysteme den Namen beim Zwingen der Dateien darin mitsichern; ohne die Ausnahme blieben unter Windows die alten Ordner fast immer liegen. Ich halte die Ausnahme für vertretbar, wenn sie in `06-speicher.md` steht | Proben P1b, P1b-EACCES, P1c: `ok=true forTrash=3`, je 30 von 60 Zuständen „problem=projects-folder-missing, completeAtOld=false“ |
+| 2 | sollte | `packages/store/src/move.test.ts:701-718` | Der Test zu K6 nimmt einen Namen, der am alten Ort schon in NFC steht, und zerlegt ihn nur am Ziel. Dass auch der eigene Name in NFC gebracht wird, hält er nicht fest. Das ist der Fall eines Projekts vom Mac, dessen Dateinamen zerlegt sind. Der Code ist richtig; es fehlt ein zweiter Name in zerlegter Form (`'Gera\u0308t'`) | Gegenprobe, vorletzte Zeile; `ap05b-nachpruefung-probe-m9.log` |
+| 3 | sollte | `packages/store/src/node-disk.ts:16`, `:135-138` | Ein drittes hingenommenes Zwingen, das der Bericht unter „Zu K1“ nicht nennt: Kann ein Dateisystem Ordner gar nicht zwingen (`EINVAL`, `ENOTSUP`), meldet die Platte Erfolg. Das Verlegen hält dann jeden Namen am Ziel für sicher und nennt die alten Ordner. Die Regel stammt aus AP5 von v0.1a und ist dort richtig; beim Verlegen auf ein solches Laufwerk wäre „nichts nennen“ die vorsichtigere Antwort. Mindestens in `06-speicher.md` festhalten | Code gelesen; nicht ausgeführt (kein solches Laufwerk hier) |
+
+## 5. Nicht geprüft
+
+- Mac und Windows für den Stand der Runde 1; `pnpm app:build`, `app:self-test`, `test:app` (fährt die Leitung).
+- **Schranke von 2 Mikrosekunden auf gröberen Dateisystemen:** nur gerechnet. Bei ganzen Sekunden (FAT, altes Mac-Format) ist die Kopie genau. Bei Schritten von 10 ms (exFAT) kann die Kopie einen ganzen Schritt früher liegen, weil Node in rund einem Drittel der Fälle eine Mikrosekunde zu tief setzt (gemessen: −1.000 ns bei 495 von 1.500 Dateien mit ganzen 10 ms). Der Test liefe dort nicht durch; für die Anwendung ist es ohne Folge, weil nach dem Verlegen ohnehin einmal neu gehasht wird. Die Tests laufen nur auf ext4, APFS und NTFS.
+- K4 zwischen zwei laufenden Anwendungen (nicht nachgestellt; nach dem Code unverändert möglich).
+- Ein echter Stromausfall; andere Laufwerke; große Mengen.
+
+Am Zweig nichts geändert. Für die Läufe habe ich ein eigenes Arbeitsverzeichnis im Notizordner angelegt und wieder entfernt; `/home/user/engineering-platform` habe ich nicht angefasst.
