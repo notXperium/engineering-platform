@@ -1,5 +1,7 @@
 // Only for one run at GitHub: how often a change right after the start is missed.
 
+import { execFileSync } from 'node:child_process';
+import { constants } from 'node:fs';
 import * as fs from 'node:fs/promises';
 import path from 'node:path';
 import { Worker } from 'node:worker_threads';
@@ -66,4 +68,59 @@ it.each<[string, WatchFolder, number]>([
       `start: ${line(starts)} | until heard: ${line(hearing)}`,
   );
   expect(counts.heard + counts.missed).toBe(ROUNDS);
+});
+
+it('tries what a Mac takes along when Node asks it to copy', { timeout: 120_000 }, async () => {
+  if (process.platform !== 'darwin') return;
+  const folder = await newFolder();
+  const at = (name: string) => path.join(folder, name);
+  const run = (program: string, ...all: string[]) => {
+    try {
+      return execFileSync(program, all, { encoding: 'utf8' }).trim();
+    } catch (error) {
+      return `failed: ${String(error).split('\n')[0] ?? ''}`;
+    }
+  };
+  const say = (what: string, ...more: unknown[]) => {
+    console.log(`[mac copy] ${what} | ${more.map((one) => JSON.stringify(one)).join(' ')}`);
+  };
+  await fs.writeFile(at('source'), Buffer.alloc(200_000_000, 'x'));
+  run('xattr', '-w', 'com.apple.quarantine', '0083;5f000000;Safari;1234', at('source'));
+  for (const [name, flags] of [
+    ['plain', constants.COPYFILE_EXCL],
+    ['clone', constants.COPYFILE_EXCL | constants.COPYFILE_FICLONE],
+    ['clone or nothing', constants.COPYFILE_EXCL | constants.COPYFILE_FICLONE_FORCE],
+  ] as const) {
+    const start = performance.now();
+    const result = await fs.copyFile(at('source'), at(name), flags).then(
+      () => 'copied',
+      (error: unknown) => String(error),
+    );
+    const time = performance.now() - start;
+    say(name, result, `${time.toFixed(1)} ms`, run('xattr', '-l', at(name)));
+  }
+  const image = at('stick.dmg');
+  await fs.mkdir(at('stick'));
+  run('hdiutil', 'create', '-size', '300m', '-fs', 'APFS', '-volname', 'STICK', image);
+  run('hdiutil', 'attach', image, '-nobrowse', '-mountpoint', at('stick'));
+  const other = path.join(at('stick'), 'other');
+  const force = constants.COPYFILE_EXCL | constants.COPYFILE_FICLONE_FORCE;
+  const across = await fs.copyFile(at('source'), other, force).then(
+    () => 'copied',
+    (error: unknown) => String(error),
+  );
+  say('clone or nothing, to another drive', across);
+  run('hdiutil', 'detach', at('stick'), '-force');
+  // What the Finder calls "locked".
+  run('chflags', 'uchg', at('source'));
+  const locked = await fs.copyFile(at('source'), at('locked'), force).then(
+    () => 'copied',
+    (error: unknown) => String(error),
+  );
+  const removed = await fs.unlink(at('locked')).then(
+    () => 'removed',
+    (error: unknown) => String(error),
+  );
+  say('of a locked file', locked, run('ls', '-lO', at('locked')), removed);
+  run('chflags', 'nouchg', at('source'), at('locked'));
 });

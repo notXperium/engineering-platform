@@ -17,7 +17,8 @@ import type { FilesIndex } from './files-index.ts';
 import type { Identify } from './identifier.ts';
 import { isLeftOut } from './left-out.ts';
 import { removeMark } from './moving.ts';
-import { FILES, folderOf, isInside, normal, PLACE_MARK, UNFINISHED_COPY } from './paths.ts';
+import { FILES, PLACE_MARK, UNFINISHED_COPY } from './names.ts';
+import { folderOf, isInside, normal } from './paths.ts';
 import type { Places } from './places.ts';
 import { forEachTogether } from './together.ts';
 

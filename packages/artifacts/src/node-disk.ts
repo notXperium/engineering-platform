@@ -4,7 +4,7 @@
 import { constants, type BigIntStats, type Dirent } from 'node:fs';
 import * as fs from 'node:fs/promises';
 import { setTimeout as pause } from 'node:timers/promises';
-import { systemCode, type EntryKind, type FileDisk, type Status } from './disk.ts';
+import { systemCode, unlessMissing, type EntryKind, type FileDisk, type Status } from './disk.ts';
 
 const isWindows = process.platform === 'win32';
 /** A link that has just taken the place of a file leads nowhere. Windows has no such flag. */
@@ -22,6 +22,9 @@ const statusOf = (stat: BigIntStats): Status => ({
   birthtimeNs: stat.birthtimeNs,
   number: stat.ino,
 });
+
+/** What browsers and mail programs write on Windows, and what Office and the system ask for. */
+const ORIGIN = ':Zone.Identifier';
 
 const pauses = [20, 50, 100, 200, 400];
 /** What Windows says while a virus scanner or the search index holds a file. */
@@ -70,6 +73,13 @@ export const nodeDisk: FileDisk = {
       sync: () => handle.sync(),
       close: () => handle.close(),
     };
+  },
+
+  async copyOrigin(from, to) {
+    // On NTFS it is a second content of the file. A Mac keeps its note where Node cannot reach.
+    if (!isWindows) return;
+    const note = await unlessMissing(fs.readFile(`${from}${ORIGIN}`));
+    if (note) await fs.writeFile(`${to}${ORIGIN}`, note);
   },
 
   change: (file) => fs.writeFile(file, 'x'),

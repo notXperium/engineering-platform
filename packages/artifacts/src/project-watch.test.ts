@@ -241,6 +241,47 @@ describe('gathering changes', ON_REAL_DISK, () => {
     expect(hints.map(({ at }) => at)).toEqual([1000, 2000, 3000]);
   });
 
+  it.each<[string, () => unknown]>([
+    [
+      'throws',
+      () => {
+        throw new Error('The service has made a mistake');
+      },
+    ],
+    [
+      'gives a promise that fails',
+      () => Promise.reject(new Error('The service has made a mistake')),
+    ],
+  ])(
+    'goes on when whoever is told %s, and tells it again with the next change',
+    async (_, fail) => {
+      const rejected: unknown[] = [];
+      const note = (reason: unknown) => rejected.push(reason);
+      process.on('unhandledRejection', note);
+      try {
+        const { folder, change, pass } = await begin();
+        const told: (readonly string[])[] = [];
+        const watch = await folder.watch((folders) => {
+          told.push(folders);
+          if (told.length === 1) return fail() as undefined;
+        });
+        change('files/a/x.step');
+        await pass(200);
+        change('files/b/x.step');
+        await pass(200);
+        change('files/c/x.step');
+        await pass(200);
+        expect(told).toEqual([['files/a'], ['files/a', 'files/b'], ['files/c']]);
+        expect(watch.isRunning).toBe(true);
+        await folder.close();
+        await new Promise((resolve) => setImmediate(resolve));
+        expect(rejected).toEqual([]);
+      } finally {
+        process.off('unhandledRejection', note);
+      }
+    },
+  );
+
   it('begins anew and tells everything when the system has lost track', async () => {
     const { hints, watch, running, pass } = await begin();
     const [before] = running;

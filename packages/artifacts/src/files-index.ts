@@ -7,8 +7,9 @@ import path from 'node:path';
 import { compactJson, compareText, z, type JsonValue } from '@platform/core/model';
 import type { RememberedFiles } from '@platform/core/ports';
 import { ifPossible, readFrom, unlessMissing, type FileDisk } from './disk.ts';
+import { LOCAL_FOLDER, MODEL_FOLDER } from './names.ts';
 
-const LOCAL_FOLDERS = ['.platform', 'local'];
+const LOCAL_FOLDERS = [MODEL_FOLDER, LOCAL_FOLDER];
 const INDEX_FILE = 'files-index.json';
 /** The place of the new content until it is complete. */
 const NEXT = '.next';

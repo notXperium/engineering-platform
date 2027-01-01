@@ -4,8 +4,8 @@
 import path from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
 import { ifPossible, type FileDisk } from './disk.ts';
+import { WATCH_MARK } from './names.ts';
 import { nodeDisk } from './node-disk.ts';
-import { UNFINISHED_COPY } from './paths.ts';
 
 export interface FolderChange {
   /** The path of the computer, as the disk writes it. */
@@ -50,9 +50,6 @@ export const watchWithLibrary: WatchFolder = async (folder, ignored, listener) =
   );
   return () => subscription.unsubscribe();
 };
-
-/** Lies in the folder only while the watch begins. The name is on the list of exceptions. */
-export const WATCH_MARK = `.watch${UNFINISHED_COPY}`;
 
 export interface MarkOptions {
   readonly disk?: FileDisk;

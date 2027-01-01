@@ -7,13 +7,14 @@ import type { FilesWatch } from '@platform/core/ports';
 import { ifPossible, unlessMissing, type FileDisk } from './disk.ts';
 import type { FolderChange, WatchFolder } from './folder-watch.ts';
 import { leadsThroughLeftOut } from './left-out.ts';
-import { FILES, folderOf, isInside, normal } from './paths.ts';
+import { FILES, MODEL_FOLDER } from './names.ts';
+import { folderOf, isInside, normal } from './paths.ts';
 import type { Time } from './time.ts';
 
 export const QUIET_MS = 150;
 export const LONGEST_WAIT_MS = 1000;
 /** What the application and Git write there is no matter of the files. */
-const IGNORED = ['.platform', '.git'];
+const IGNORED = [MODEL_FOLDER, '.git'];
 
 export interface ProjectWatchOptions {
   readonly disk: FileDisk;
@@ -74,8 +75,11 @@ export class ProjectWatch implements FilesWatch {
     });
   }
 
+  /** Never fails. After a mistake in here nobody knows what was missed. */
   #then(action: () => Promise<void>): Promise<void> {
-    this.#work = this.#work.then(action);
+    this.#work = this.#work.then(action).catch(() => {
+      this.#hasLostTrack = true;
+    });
     return this.#work;
   }
 
@@ -156,6 +160,20 @@ export class ProjectWatch implements FilesWatch {
     for (const folder of await this.#options.findChanged()) this.#folders.add(folder);
     const told = this.#folders.has(FILES) ? [FILES] : [...this.#folders].sort(compareText);
     this.#folders.clear();
-    if (told.length > 0 && !this.#hasEnded) this.#options.listener(told);
+    if (told.length > 0 && !this.#hasEnded) this.#tellListener(told);
+  }
+
+  /** A mistake of the listener ends nothing here. It is told the same again with the next hint. */
+  #tellListener(folders: readonly string[]): void {
+    const keep = () => {
+      for (const folder of folders) this.#folders.add(folder);
+    };
+    try {
+      // It may give a promise, although nobody waits for it.
+      const given: unknown = this.#options.listener(folders);
+      if (given instanceof Promise) given.catch(keep);
+    } catch {
+      keep();
+    }
   }
 }

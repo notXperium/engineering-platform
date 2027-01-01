@@ -5,7 +5,8 @@
 import path from 'node:path';
 import { unlessMissing, type Entry, type EntryKind, type FileDisk } from './disk.ts';
 import { isLeftOut } from './left-out.ts';
-import { checkPath, FILES, folded, folderOf, nameOf, normal } from './paths.ts';
+import { FILES } from './names.ts';
+import { checkPath, folded, folderOf, nameOf, normal } from './paths.ts';
 import { refuse } from './problems.ts';
 
 export interface Place {

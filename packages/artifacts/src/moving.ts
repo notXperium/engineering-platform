@@ -7,7 +7,8 @@
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { ifPossible, isMissing, systemCode, unlessMissing, type FileDisk } from './disk.ts';
-import { folded, PLACE_MARK } from './paths.ts';
+import { PLACE_MARK } from './names.ts';
+import { folded } from './paths.ts';
 import { Places, type Target } from './places.ts';
 import { naming, refusal, refuse } from './problems.ts';
 

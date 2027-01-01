@@ -141,6 +141,34 @@ describe('a file that is being written', ON_REAL_DISK, () => {
   });
 });
 
+it(
+  'a file has no hash if another one took its place before it was read',
+  ON_REAL_DISK,
+  async () => {
+    const time = new Date('2026-05-01T10:00:00Z');
+    const put = async (place: string, content: string) => {
+      await fs.writeFile(place, content);
+      await fs.utimes(place, time, time);
+    };
+    let isReplacing = true;
+    const { hands, folder } = await begin((disk) => ({
+      openToRead: async (file) => {
+        if (isReplacing && file.endsWith('a.step')) {
+          isReplacing = false;
+          // As long and as old as the one that was listed. Only its number is another one.
+          await put(`${file}.tmp`, 'two');
+          await fs.rename(`${file}.tmp`, file);
+        }
+        return disk.openToRead(file);
+      },
+    }));
+    await hands.write('files/a.step', 'one');
+    await put(hands.locate('files/a.step'), 'one');
+    expect((await only(folder)).hash).toBeUndefined();
+    expect((await only(folder)).hash).toBe(hashOfContent('two'));
+  },
+);
+
 describe('a file that was hashed before', ON_REAL_DISK, () => {
   it('is not read again as long as it is the same, also after a restart', async () => {
     const { hands, folder, opened, again } = await begin();

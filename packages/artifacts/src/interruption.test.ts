@@ -155,6 +155,7 @@ describe('copying into the project', ON_REAL_DISK, () => {
     console.log(`[copying] ${String(steps.length)} steps: ${changing.join(', ')}`);
     expect(changing).toEqual([
       'addName',
+      'copyOrigin',
       'create',
       'create > close',
       'create > setTime',
@@ -168,9 +169,11 @@ describe('copying into the project', ON_REAL_DISK, () => {
       'removeFile of a helper',
       'syncFolder',
     ]);
-    // These cost nothing but the exactness of a time or the safety in a power failure, or are
-    // answered with another way.
-    const harmless = ['addName', 'create > setTime', 'removeFile of a helper', 'syncFolder'];
+    // These cost the exactness of a time, the note of the system or the safety in a power
+    // failure, or are answered with another way.
+    const harmless = ['addName', 'copyOrigin', 'create > setTime', 'syncFolder'].concat(
+      'removeFile of a helper',
+    );
     for (const [at, step] of steps.entries()) {
       const { world, result } = await stoppedAt(at, 'once', begin, copyBoth);
       const files = await world.inside.list();
@@ -358,6 +361,92 @@ describe('moving', ON_REAL_DISK, () => {
     }
   });
 });
+
+describe('keeping the memory', ON_REAL_DISK, () => {
+  const index = '.platform/local/files-index.json';
+  const artifact = '01MA82GVV8E0EFM5SV2ZTCZ3FA';
+  const old = { scan: 1, artifacts: { [artifact]: { seen: 1 } }, rejected: {} };
+  const next = { scan: 2, artifacts: { [artifact]: { seen: 2 } }, rejected: {} };
+  const withOld = async (): Promise<World> => {
+    const world = await begin();
+    const folder = await world.open();
+    filesValueOf(await folder.read());
+    filesValueOf(await folder.remember(old));
+    await folder.close();
+    return world;
+  };
+  const keep: Work = (_, folder) => folder.remember(next);
+  const rememberedIn = async (world: World) =>
+    filesValueOf(await (await world.open()).remembered());
+
+  it('writes beside the old one and forces it to the disk before it takes its place', async () => {
+    const steps = await stepsOf(withOld, keep);
+    expect(steps.filter((step) => !isLooking(step))).toEqual([
+      'removeFile',
+      'create',
+      'create > write',
+      'create > sync',
+      'create > close',
+      'rename',
+    ]);
+  });
+
+  it.each(['once', 'for good'] as const)(
+    'leaves the old one or the new one, whole, if a step fails (%s)',
+    async (how) => {
+      const steps = await stepsOf(withOld, keep);
+      for (const at of steps.keys()) {
+        const { world, result } = await stoppedAt(at, how, withOld, keep);
+        expect([at, await rememberedIn(world)]).toEqual([at, result.ok ? next : old]);
+        const content = await world.inside.read(index);
+        expect(content).toContain('"files/there.step"');
+      }
+    },
+  );
+
+  it('leaves the old one if the application ends in the middle of writing', async () => {
+    const world = await withOld();
+    const folder = await world.open(async (step, [file = '']) => {
+      if (step !== 'create > write') return;
+      await fs.writeFile(file, '{\n  "artifacts": {');
+      throw systemError('EIO');
+    });
+    expect((await folder.remember(next)).ok).toBe(false);
+    expect(await rememberedIn(world)).toEqual(old);
+  });
+});
+
+it(
+  'the names of everything that was made or moved are forced to the disk',
+  ON_REAL_DISK,
+  async () => {
+    const world = await withFilesToMove();
+    const forced = new Set<string>();
+    const folder = await world.open((step, [place = '']) => {
+      if (step === 'syncFolder') forced.add(path.relative(world.inside.locate(''), place));
+    });
+    const forcedBy = async (work: () => Promise<FilesResult<unknown>>) => {
+      forced.clear();
+      filesValueOf(await work());
+      return [...forced].map((one) => one.split(path.sep).join('/')).sort();
+    };
+    const from = 'files/folder/d.step';
+    const to = 'files/new/deep/d.step';
+    // Where it was, where it is now, and where the new folders are.
+    expect(await forcedBy(() => folder.move([{ from, to }]))).toEqual([
+      'files',
+      'files/folder',
+      'files/new',
+      'files/new/deep',
+    ]);
+    expect(await forcedBy(() => folder.createFile('files/made/a.txt'))).toEqual([
+      'files',
+      'files/made',
+    ]);
+    expect(await forcedBy(() => folder.createFolder('files/made/b'))).toEqual(['files/made']);
+    expect(await forcedBy(() => copyBoth(world, folder))).toEqual(['files', 'files/new']);
+  },
+);
 
 // On Windows an empty file keeps the place for a folder. The mark beside it is the same file.
 describe('an empty file that kept a place when the application ended', ON_REAL_DISK, () => {

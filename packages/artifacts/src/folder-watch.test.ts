@@ -9,13 +9,8 @@ import { filesValueOf } from '@platform/testing/files-contract';
 import { handsOn } from '@platform/testing/files-on-disk';
 import { ON_REAL_DISK, temporaryFolders } from '@platform/testing/temporary-folder';
 import { describe, expect, it, vi } from 'vitest';
-import {
-  onceItTells,
-  WATCH_MARK,
-  watchFolder,
-  watchWithLibrary,
-  type WatchFolder,
-} from './folder-watch.ts';
+import { onceItTells, watchFolder, watchWithLibrary, type WatchFolder } from './folder-watch.ts';
+import { WATCH_MARK } from './names.ts';
 import { createWorkFiles } from './index.ts';
 
 const newFolder = temporaryFolders();

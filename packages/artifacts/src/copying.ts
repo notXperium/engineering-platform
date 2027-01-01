@@ -21,7 +21,8 @@ import {
   removeEmpty,
   syncFolders,
 } from './moving.ts';
-import { checkNewPath, folded, UNFINISHED_COPY, withNumber } from './paths.ts';
+import { UNFINISHED_COPY } from './names.ts';
+import { checkNewPath, folded, withNumber } from './paths.ts';
 import { Places, type Target } from './places.ts';
 import { answer, naming, refuse } from './problems.ts';
 import { named, PIECE } from './reading.ts';
@@ -166,6 +167,8 @@ async function copyFile(
     const { mtimeNs } = await source.reading(() => reader.status());
     const writer = await disk.create(to);
     try {
+      // Before the time is set: on Windows it changes that.
+      await ifPossible(() => disk.copyOrigin(source.place, to));
       const hash = createHash('sha256');
       const piece = Buffer.allocUnsafe(PIECE);
       let size = 0;

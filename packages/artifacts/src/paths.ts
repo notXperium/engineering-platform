@@ -2,14 +2,8 @@
 // and in the normal form NFC, whatever the disk writes.
 
 import { leadsThroughLeftOut } from './left-out.ts';
+import { FILES } from './names.ts';
 import { refuse } from './problems.ts';
-
-/** All files of the user stand below this folder of the working copy. */
-export const FILES = 'files';
-/** The name of a copy until it is complete and has its own. */
-export const UNFINISHED_COPY = '.platform-part';
-/** The name of the mark for an empty file that keeps a place (moving.ts). */
-export const PLACE_MARK = `.place${UNFINISHED_COPY}`;
 
 export const normal = (name: string): string => name.normalize('NFC');
 /** Equal for names that a disk which does not see capital letters takes for the same. */

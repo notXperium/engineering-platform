@@ -33,7 +33,8 @@ import {
   type Step,
 } from './moving.ts';
 import { nodeDisk } from './node-disk.ts';
-import { checkNewPath, checkPath, FILES, folded, folderOf, isInside } from './paths.ts';
+import { FILES } from './names.ts';
+import { checkNewPath, checkPath, folded, folderOf, isInside } from './paths.ts';
 import { Places } from './places.ts';
 import { answer, naming, refuse } from './problems.ts';
 import { ProjectWatch } from './project-watch.ts';

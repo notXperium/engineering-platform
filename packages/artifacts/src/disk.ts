@@ -54,6 +54,11 @@ export interface FileDisk {
   openToRead(file: string): Promise<Reader>;
   /** Fails with EEXIST if anything has the name. */
   create(file: string): Promise<Writer>;
+  /**
+   * Takes along what the system notes about a file that came out of the network, so it
+   * warns of the copy as of the original. Nothing happens where there is no such note.
+   */
+  copyOrigin(from: string, to: string): Promise<void>;
   /** Makes a file, or writes into the one that is there, so the system has a change to tell. */
   change(file: string): Promise<void>;
   /** The folder above has to be there. Fails with EEXIST if anything has the name. */
@@ -76,7 +81,8 @@ export function systemCode(error: unknown): string | undefined {
   return typeof code === 'string' ? code : undefined;
 }
 
-const missingCodes: ReadonlySet<string | undefined> = new Set(['ENOENT', 'ENOTDIR']);
+/** "ELOOP": a link has taken the place of a file, and links count as nothing. */
+const missingCodes: ReadonlySet<string | undefined> = new Set(['ENOENT', 'ENOTDIR', 'ELOOP']);
 export const isMissing = (error: unknown): boolean => missingCodes.has(systemCode(error));
 
 export async function unlessMissing<T>(action: Promise<T>): Promise<T | undefined> {
