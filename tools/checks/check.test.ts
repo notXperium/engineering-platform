@@ -86,7 +86,18 @@ afterAll(() => {
   copy.remove();
 });
 
-describe('pnpm check', { timeout: 180_000 }, () => {
+/**
+ * A guard against a run that hangs, not a limit of the application. Each test runs
+ * "pnpm check" once, in full. The measure is the slower test on the slowest
+ * computer, macOS at GitHub: 88 to 207 s in 13 runs up to 2027-01-01, growing with
+ * the repository. The guard stays at twice the longest run or more.
+ * It cannot interrupt: the tests block their process, so a slow one fails only
+ * when its check has ended. What never ends is stopped by "timeout-minutes" of
+ * the job at GitHub.
+ */
+const longestCheck = 600_000;
+
+describe('pnpm check', { timeout: longestCheck }, () => {
   it('passes on the repository, also with everything that is allowed', () => {
     for (const [file, place] of allowed) {
       addToCopy(path.join('allowed', file), place);

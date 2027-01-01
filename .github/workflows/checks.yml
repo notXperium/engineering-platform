@@ -18,7 +18,7 @@ jobs:
   checks:
     name: Checks (${{ matrix.system }})
     runs-on: ${{ matrix.system }}
-    timeout-minutes: 40
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
