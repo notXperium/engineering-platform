@@ -141,6 +141,8 @@ export const textRefs: readonly TextRef[] = [
     // The module "resources"
     'path-too-long': { name: 'mainboard-schematic.pdf' },
     'artifact-fields': {},
+    'file-missing': { name: 'case.step', path: 'files/mechanical/case.step' },
+    'file-unclear': { name: 'case.step' },
   }),
   ...group('error.open-project', openProject),
   ...group('error.invalid-input', input),

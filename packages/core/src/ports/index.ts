@@ -23,3 +23,22 @@ export type {
   UnexpectedProblem,
   Unsubscribe,
 } from './project-store.ts';
+export type {
+  CopyControl,
+  CopyProgress,
+  CopyRequest,
+  FilePart,
+  FilesProblem,
+  FilesResult,
+  FilesWatch,
+  FoundFile,
+  FoundFiles,
+  Move,
+  NewFile,
+  PreparedCopies,
+  RememberedFiles,
+  SelectedFile,
+  Selection,
+  WorkFiles,
+  WorkFolder,
+} from './work-files.ts';

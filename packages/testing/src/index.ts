@@ -26,7 +26,15 @@ export {
   type Interruption,
 } from './interrupted-disk.ts';
 export { createFailingDisk, type FailingDisk, type FailingDiskOptions } from './failing-disk.ts';
+export {
+  hashOfContent,
+  ImaginaryDisk,
+  type FileLine,
+  type FileOnDisk,
+  type ImaginaryDiskOptions,
+} from './imaginary-disk.ts';
 export { MemoryDisk, systemError } from './memory-disk.ts';
+export { createMemoryFiles, INDEX_FILE } from './memory-files.ts';
 export {
   createMemoryStore,
   fixedProcesses,

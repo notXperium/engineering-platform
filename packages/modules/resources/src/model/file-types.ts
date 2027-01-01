@@ -1,6 +1,8 @@
 // What the ending of a file name suggests (06-speicher.md, section 8,
 // "Standardordner je Dateityp"). Both are only suggestions; the user decides.
 
+import { endingOfPath } from './paths.ts';
+
 const endings = {
   electronics:
     'kicad_pro kicad_sch kicad_pcb kicad_sym kicad_mod kicad_dru kicad_wks sch brd lbr gbr gtl ' +
@@ -22,10 +24,7 @@ const folderByEnding = new Map<string, StandardFolder>(
 
 /** The folder for a new file with this name. */
 export function standardFolder(name: string): StandardFolder {
-  const dot = name.lastIndexOf('.');
-  // ".pdf" is a name without an ending.
-  const ending = dot > 0 ? name.slice(dot + 1).toLowerCase() : '';
-  return folderByEnding.get(ending) ?? 'assets';
+  return folderByEnding.get(endingOfPath(name)) ?? 'assets';
 }
 
 export type FileRole = 'original' | 'export' | 'document';

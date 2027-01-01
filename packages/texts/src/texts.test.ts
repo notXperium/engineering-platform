@@ -10,6 +10,7 @@ import {
   countOf,
   fieldName,
   fieldTexts,
+  findingActionTexts,
   inputFieldTexts,
   messageText,
   messageTexts,
@@ -167,8 +168,13 @@ describe('texts that the service refers to', () => {
     const text = messageText(ref);
     expect(text).not.toBe(ref.key);
     expect(text).not.toMatch(/undefined|NaN|\[object|["'!]|please|sorry|oops|\b(we|I)\b|\.{3}/i);
-    // Whole sentences end with a full stop, the names of steps do not.
-    expect(text).toMatch(ref.key.startsWith('command.') ? /^[A-Z].*[^.]$/ : /^[A-Z].*\.$/);
+    // Whole sentences end with a full stop, the names of steps do not. A sentence can begin with
+    // the name of a file, in quotation marks and as the user writes it (section 10.9).
+    expect(text).toMatch(ref.key.startsWith('command.') ? /^[A-Z].*[^.]$/ : /^(?:[A-Z]|“).*\.$/);
+  });
+
+  it('has a name for what can be done about a finding (section 10.9)', () => {
+    expect(findingActionTexts).toEqual({ 'resources.file-unclear': 'Choose file' });
   });
 
   it('gives back a key that has no text', () => {
@@ -231,6 +237,16 @@ describe('approved texts', () => {
       'finding.path-too-long',
       { name: 'case-front.step' },
       'The path of “case-front.step” has more than 150 characters. Some programs on Windows can’t open it.',
+    ],
+    [
+      'finding.file-missing',
+      { name: 'faceplate.kicad_pcb', path: 'files/electronics/faceplate.kicad_pcb' },
+      '“faceplate.kicad_pcb” is missing. It is no longer at files/electronics/faceplate.kicad_pcb.',
+    ],
+    [
+      'finding.file-unclear',
+      { name: 'battery-holder.step' },
+      `${appName} is not sure which file “battery-holder.step” is.`,
     ],
     // Section 17.6
     [

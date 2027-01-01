@@ -1,3 +1,4 @@
+import { appName } from './app-name.ts';
 import { fieldName } from './fields.ts';
 import { quoted, type TextParams, type Texts } from './text.ts';
 
@@ -55,6 +56,14 @@ export const findingTexts = {
   'finding.unplaced-element': 'Not placed in the structure yet.',
   'finding.path-too-long': ({ name }) =>
     `The path of ${quoted(name)} has more than 150 characters. Some programs on Windows can’t open it.`,
+  'finding.file-missing': ({ name, path }) =>
+    `${quoted(name)} is missing. It is no longer at ${String(path)}.`,
+  'finding.file-unclear': ({ name }) => `${appName} is not sure which file ${quoted(name)} is.`,
   'finding.artifact-fields':
     'This file has a field that is missing or does not fit. It is kept unchanged.',
 } as const satisfies Texts;
+
+/** What can be done about a finding, where that is more than to show it (sections 10.9 and 15.4). */
+export const findingActionTexts = {
+  'resources.file-unclear': 'Choose file',
+} as const;
