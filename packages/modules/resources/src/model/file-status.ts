@@ -43,6 +43,9 @@ export interface FileStatus {
   readonly unregistered: readonly (ShownFile & { readonly problem?: 'name' | 'twin' })[];
 }
 
+/** More candidates are not shown. Who says "none of these" means the others as well. */
+const MOST_SHOWN = 5;
+
 /** Until the first comparison is done. */
 export const scanningStatus = (watching: boolean): FileStatus => ({
   scanning: true,
@@ -78,7 +81,7 @@ export function fileStatus(
       ...questions.map(({ artifact, kind, candidates }): UnclearFile => ({
         artifact: artifact.id,
         kind,
-        candidates: candidates.map(({ file, isInPlace }) => ({
+        candidates: candidates.slice(0, MOST_SHOWN).map(({ file, isInPlace }) => ({
           ...shown(file),
           ...(isInPlace && { inPlace: true }),
         })),

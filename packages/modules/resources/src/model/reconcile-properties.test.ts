@@ -14,7 +14,7 @@ import { describe, expect, it } from 'vitest';
 import {
   afterRegistering,
   chooseFile,
-  emptyMemory,
+  endingOfPath,
   fileStatus,
   nameOfPath,
   reconcile,
@@ -24,7 +24,8 @@ import {
   type Reconciled,
 } from './index.ts';
 
-const RUNS = Number(process.env['FILES_RUNS'] ?? 1500);
+const LONG = process.env['FILES_RUNS'] !== undefined;
+const RUNS = Number(process.env['FILES_RUNS'] ?? 2000);
 const SEED = process.env['FILES_SEED'];
 
 const PROJECT = '/computer/project';
@@ -82,7 +83,7 @@ const step: fc.Arbitrary<Step> = fc.oneof(
   { weight: 1, arbitrary: fc.record({ kind: only('begin'), file }) },
   { weight: 7, arbitrary: fc.record({ kind: only('rename', 'move', 'copy'), file, path }) },
   {
-    weight: 1,
+    weight: 2,
     arbitrary: fc.record({
       kind: only('folder'),
       folder: only('files/a', 'files/b', 'files/b/deep', 'files/c'),
@@ -103,6 +104,32 @@ const step: fc.Arbitrary<Step> = fc.oneof(
   { weight: 1, arbitrary: fc.record({ kind: only('take out', 'bring back'), artifact: file }) },
 );
 
+/** What the sequences have to reach, each at least twenty times. */
+const often = [
+  'result: present',
+  'result: moved',
+  'special: moved, by the name among equal files (rule 2a)',
+  'special: moved to the place of another artifact',
+  'result: asked, replaced',
+  'doubt: content-elsewhere',
+  'doubt: id-elsewhere',
+  'doubt: new-in-place',
+  'doubt: fits-another',
+  'doubt: another-is-new',
+  'asked only because of: content-elsewhere',
+  'asked only because of: another-is-new',
+  'result: changed',
+  'result: asked, missing',
+  'result: missing',
+  'result: asked, twin',
+  'result: unfinished',
+  'added',
+  'answered: this one',
+  'answered: none of these',
+  'without a memory',
+  'renamed, a new file at the old name, and the renamed one saved',
+];
+
 // ------------------------------------------------------------------- the account
 
 interface Artifact {
@@ -113,7 +140,10 @@ interface Artifact {
   readonly last: number;
 }
 
-type Seen = ReadonlyMap<string, { readonly line: FileLine; readonly hash: string | undefined }>;
+type Seen = ReadonlyMap<
+  string,
+  { readonly line: FileLine; readonly fileId: string; readonly hash: string | undefined }
+>;
 
 const counts = new Map<string, number>();
 const count = (what: string, times = 1): void => {
@@ -121,7 +151,8 @@ const count = (what: string, times = 1): void => {
 };
 
 interface Beginning {
-  readonly reusesIds: boolean;
+  /** After each single change the application looks, as it does while it is open. */
+  readonly isOpen?: boolean;
   readonly seesCapitals: boolean;
   readonly paths: readonly string[];
 }
@@ -136,6 +167,7 @@ class World {
   #last: Reconciled | undefined;
   #number = 0;
   #texts: string[] = [];
+  #isOpen = false;
 
   private constructor(disk: ImaginaryDisk, folder: WorkFolder) {
     this.disk = disk;
@@ -143,22 +175,26 @@ class World {
   }
 
   /** With some files that are in the model already. */
-  static async begin({ paths, ...options }: Beginning): Promise<World> {
+  static async begin({ paths, isOpen = false, ...options }: Beginning): Promise<World> {
     const disk = new ImaginaryDisk({ ...options, pace: 1000 });
     const world = new World(disk, filesValueOf(await createMemoryFiles(disk).open(PROJECT)));
-    for (const path of paths) await world.do({ kind: 'create', path, text: 'new' });
+    for (const [index, path] of paths.entries()) {
+      // Some files are equal, as data sheets are that lie in two places.
+      await world.do({ kind: 'create', path, text: index % 3 === 2 ? 'known' : 'new' });
+    }
     await world.run();
     for (const number of paths.keys()) await world.do({ kind: 'add', file: number });
+    world.#isOpen = isOpen;
     return world;
   }
 
   /** The paths of all files, as they are on the disk. */
-  get #files(): readonly string[] {
+  get files(): readonly string[] {
     return this.disk.filesBelow(onDisk('files')).map((place) => place.slice(PROJECT.length + 1));
   }
 
   #pick(number: number): string | undefined {
-    const files = this.#files;
+    const files = this.files;
     return files[number % Math.max(1, files.length)];
   }
 
@@ -166,6 +202,11 @@ class World {
     const text = `content ${String(++this.#number)}`;
     this.#texts.push(text);
     return text;
+  }
+
+  /** After one change. */
+  async #passes(): Promise<void> {
+    if (this.#isOpen) await this.run();
   }
 
   async do(step: Step): Promise<void> {
@@ -176,6 +217,7 @@ class World {
         const known = this.#texts[this.#number % Math.max(1, this.#texts.length)];
         const text = { new: this.#newText(), empty: '', known: known ?? '' }[step.text];
         disk.write(onDisk(step.path), text);
+        await this.#passes();
         return;
       }
       case 'edit':
@@ -187,6 +229,7 @@ class World {
         if (step.kind === 'delete') disk.remove(onDisk(at));
         else if (step.kind === 'save') disk.saveSafely(onDisk(at), this.#newText());
         else disk.write(onDisk(at), this.#newText(), step.kind === 'begin');
+        await this.#passes();
         return;
       }
       case 'rename':
@@ -201,6 +244,7 @@ class World {
           copy: step.path,
         }[step.kind];
         this.#bring(step.kind === 'copy' ? 'copy' : 'rename', at, to);
+        await this.#passes();
         return;
       }
       case 'folder':
@@ -211,19 +255,26 @@ class World {
         ) {
           disk.makeFolder(onDisk(step.to.slice(0, step.to.lastIndexOf('/'))));
           disk.rename(onDisk(step.folder), onDisk(step.to));
+          await this.#passes();
         }
         return;
       case 'swap': {
         const at = this.#pick(step.file);
         if (at === undefined || !this.#bring('rename', at, step.path)) return;
+        await this.#passes();
         if (disk.kindOf(onDisk(at)) !== undefined) return;
         disk.write(onDisk(at), this.#newText());
+        await this.#passes();
         if (step.then === 'edit') disk.write(onDisk(step.path), this.#newText());
-        if (step.then === 'save') disk.saveSafely(onDisk(step.path), this.#newText());
+        if (step.then === 'save') {
+          disk.saveSafely(onDisk(step.path), this.#newText());
+          count('renamed, a new file at the old name, and the renamed one saved');
+        }
+        await this.#passes();
         return;
       }
       case 'run':
-        for (const place of this.#files) {
+        for (const place of this.files) {
           // What was begun some time ago is done by now, but not always.
           const isLong = this.#number % 3 > 0;
           if (isLong && disk.file(onDisk(place))?.isBeingWritten) disk.finish(onDisk(place));
@@ -294,6 +345,20 @@ class World {
     await this.run();
   }
 
+  /** Everything that is there gets an artifact, as after a folder was added. */
+  async addAll(): Promise<void> {
+    await this.run();
+    const { unregistered = [] } = this.#last ?? {};
+    for (const [index, { file, problem }] of unregistered.entries()) {
+      const { path, size, hash } = file;
+      const line = this.#account.at(-1)?.get(path)?.line;
+      if (hash === undefined || problem) continue;
+      const known = { id: fixedId(5000 + index), title: nameOfPath(path), path, size, hash };
+      this.#artifacts.set(known.id, { known, own: line, last: this.#account.length - 1 });
+    }
+    await this.run();
+  }
+
   #ownersOf(line: FileLine | undefined): readonly Artifact[] {
     return [...this.#artifacts.values()].filter(({ own }) => own !== undefined && own === line);
   }
@@ -359,11 +424,11 @@ class World {
       found.files.some((one) => one.path === path && one.hash !== undefined);
     this.#account.push(
       new Map(
-        this.#files.map((path) => {
-          const { line } = this.disk.file(onDisk(path)) ?? {};
-          if (!line) throw new Error('A file without an account');
+        this.files.map((path) => {
+          const file = this.disk.file(onDisk(path));
+          if (!file) throw new Error('A file without an account');
           const { hash } = found.files.find((one) => one.path === path) ?? {};
-          return [path, { line, hash }];
+          return [path, { line: file.line, fileId: file.fileId, hash }];
         }),
       ),
     );
@@ -456,84 +521,251 @@ class World {
     memory: FilesMemory,
     isFinished: (path: string) => boolean,
   ): void {
-    const now = this.#account.at(-1) ?? new Map();
-    for (const { id, state, path } of files) {
+    const now: Seen = this.#account.at(-1) ?? new Map();
+    const moved = files.filter(({ state }) => state === 'moved').map(({ id }) => id);
+    const hashOf = (id: Id) => this.#artifacts.get(id)?.known.hash;
+    count('without a memory', files.filter(({ id }) => !memory.artifacts[id]).length);
+    for (const { id, state, path = '' } of files) {
       const artifact = this.#artifacts.get(id);
       if (!artifact) throw new Error('Nobody knows this artifact');
       const { known, own } = artifact;
-      const line = path === undefined ? undefined : now.get(path)?.line;
       const question = questions.find((one) => one.artifact.id === id);
-      const place = [...now].find(([, one]) => own !== undefined && one.line === own);
-      const truth =
-        place === undefined
-          ? 'gone'
-          : !isFinished(place[0])
-            ? 'being written'
-            : `${place[0] === known.path ? 'in place' : 'elsewhere'}, ${
-                place[1].hash === known.hash ? 'same content' : 'changed'
-              }`;
-      const why = question?.kind === 'replaced' ? ` (${question.doubts.join(', ')})` : '';
-      count(`state: ${state}${question ? ` ${question.kind}` : ''}`);
-      if (memory.artifacts[id] === undefined) count('without a memory');
+      const result = question ? `asked, ${question.kind}` : state;
+      count(`result: ${result}`);
+      count(`truth: ${truthAbout(artifact, now, isFinished)} -> ${result}`);
       for (const doubt of question?.doubts ?? []) count(`doubt: ${doubt}`);
-      count(`truth: ${truth} -> ${state}${question ? ` ${question.kind}` : ''}`);
-      if (truth === 'in place, changed' && why) count(`only saved, but asked:${why}`);
+      if (question?.kind === 'replaced') {
+        count(`asked only because of: ${question.doubts.join(', ')}`);
+        if (now.get(known.path)?.line === own) {
+          count(`only saved, but asked: ${question.doubts.join(', ')}`);
+        }
+      }
       if (state !== 'moved' && state !== 'changed') continue;
-      const verdict = this.#verdictOn(artifact, path ?? '', line, state);
+      // What only the memory could prove is asked without it.
+      expect(memory.artifacts[id]).toBeDefined();
+      if (state === 'moved') {
+        const isPaired = moved.some((other) => other !== id && hashOf(other) === known.hash);
+        if (isPaired) count('special: moved, by the name among equal files (rule 2a)');
+        if ([...this.#artifacts.values()].some((other) => other.known.path === path)) {
+          count('special: moved to the place of another artifact');
+        }
+      }
+      const line = now.get(path)?.line;
+      // Whoever has the same content at its place does not miss this file.
+      const hasFile = (other: Artifact) =>
+        files.some((one) => one.id === other.known.id && one.state === 'present');
+      const others = this.#ownersOf(line).filter(
+        (other) => other.known.id !== id && !(state === 'moved' && hasFile(other)),
+      );
+      const fileId = memory.artifacts[id]?.fileId;
+      const verdict = this.#verdictOn(artifact, { path, line, state, others, fileId });
       count(`given: ${state}, ${verdict.why}`);
       if (!verdict.isRight) {
-        throw new Error(
-          `FALSE: ${known.path} ${state} to ${String(path)}: ${verdict.why}; ${truth}`,
-        );
+        throw new Error(`FALSE: ${known.path} ${state} to ${path}: ${verdict.why}`);
       }
     }
   }
 
   #verdictOn(
     { known, own, last }: Artifact,
-    path: string,
-    line: FileLine | undefined,
-    state: 'moved' | 'changed',
+    given: {
+      readonly path: string;
+      readonly line: FileLine | undefined;
+      readonly state: 'moved' | 'changed';
+      /** To whom this file belongs, if it is not this artifact. */
+      readonly others: readonly Artifact[];
+      /** What was remembered. */
+      readonly fileId: string | undefined;
+    },
   ): { readonly isRight: boolean; readonly why: string } {
+    const { path, line, state, others, fileId } = given;
     if (line !== undefined && line === own) return { isRight: true, why: 'its own file' };
-    const others = this.#ownersOf(line).filter((one) => one.known.id !== known.id);
-    if (others.length > 0) return { isRight: false, why: 'the file of another artifact' };
-    const since = this.#account.slice(last, -1);
+    const now = this.#account.at(-1) ?? new Map<string, never>();
+    const before = this.#account[last] ?? new Map<string, never>();
     if (state === 'moved') {
+      if (others.length > 0) return { isRight: false, why: 'the file of another artifact' };
       // Between two runs nobody can see whether it came before its own file was gone.
-      const isNew = since[0]?.get(path)?.line !== line;
+      const isNew = before.get(path)?.line !== line;
       return { isRight: isNew, why: 'the same content, and it was not there before' };
     }
-    const isGone = ![...(this.#account.at(-1)?.values() ?? [])].some((one) => one.line === own);
-    const wasNeverEmpty = since.every((seen) => seen.has(known.path));
-    // From outside that is the same as saving: a new file takes the place of the old one.
-    if (isGone && wasNeverEmpty) return { isRight: true, why: 'put in the place of its own file' };
-    return { isRight: false, why: isGone ? 'the place was empty before' : 'its own is elsewhere' };
+    const place = [...now].find(([, one]) => own !== undefined && one.line === own);
+    const wasNeverEmpty = this.#account.slice(last, -1).every((seen) => seen.has(known.path));
+    if (!wasNeverEmpty) return { isRight: false, why: 'the place was empty before' };
+    if (!place) {
+      // From outside that is the same as saving: a new file takes the place of the old one.
+      return others.length === 0
+        ? { isRight: true, why: 'put in the place of its own file' }
+        : { isRight: true, why: `${NOT_TO_TELL} (iii) another known file was put there and saved` };
+    }
+    // Three things between two runs: renamed, a new file at the old name, and the renamed one
+    // saved as another file. On the disk that is the same as: saved, and something else
+    // happened beside it (docs/architecture/05-teststrategie.md, section 3).
+    const [elsewhere, file] = place;
+    if (file.hash === known.hash || file.fileId === fileId || fileId === undefined) {
+      return { isRight: false, why: 'its own is elsewhere, and that can be seen' };
+    }
+    if (endingOfPath(elsewhere) !== endingOfPath(known.path)) {
+      return { isRight: true, why: `${NOT_TO_TELL} (i) its own has another ending now` };
+    }
+    return before.has(elsewhere)
+      ? { isRight: true, why: `${NOT_TO_TELL} (ii) its own was moved over another file` }
+      : { isRight: false, why: 'its own is elsewhere, and is new there' };
   }
 }
 
-describe('for any order of what happens to files', () => {
-  it('no file is ever given to the wrong artifact, and no answer gets lost', async () => {
-    const beginning = fc.record({
-      reusesIds: fc.boolean(),
-      seesCapitals: fc.boolean(),
-      paths: fc.array(path, { maxLength: 6 }),
-    });
-    const steps = fc.array(step, { minLength: 8, maxLength: 40 });
-    await fc.assert(
-      fc.asyncProperty(beginning, steps, async (disk, all) => {
-        const world = await World.begin(disk);
-        for (const one of all) await world.do(one);
-        await world.run();
-      }),
-      { numRuns: RUNS, ...(SEED !== undefined && { seed: Number(SEED) }) },
-    );
-    console.log(
-      [...counts]
-        .sort(([a], [b]) => (a < b ? -1 : 1))
-        .map(([what, times]) => `${String(times).padStart(7)}  ${what}`)
-        .join('\n'),
-    );
-    expect(emptyMemory.scan).toBe(0);
-  }, 3_600_000);
+/** The only wrong decisions that are let through. They are counted. */
+const NOT_TO_TELL = 'WRONG, but not to be told from outside:';
+
+function truthAbout(
+  { known, own }: Artifact,
+  now: Seen,
+  isFinished: (path: string) => boolean,
+): string {
+  const place = [...now].find(([, one]) => own !== undefined && one.line === own);
+  if (!place) return 'gone';
+  const [path, { hash }] = place;
+  if (!isFinished(path)) return 'being written';
+  const where = path === known.path ? 'in place' : 'elsewhere';
+  return `${where}, ${hash === known.hash ? 'same content' : 'changed'}`;
+}
+
+// --------------------------------------------- as in the experiment of stage 0
+
+const endings = ['pdf', 'step', 'jpg', 'png', 'docx', 'xlsx', 'txt', 'csv', 'FCStd', 'dxf'];
+
+/** The same numbers for the same seed (mulberry32). */
+function createChance(seed: number): (below: number) => number {
+  let state = seed;
+  return (below) => {
+    state = (state + 0x6d2b79f5) | 0;
+    let mixed = Math.imul(state ^ (state >>> 15), 1 | state);
+    mixed = (mixed + Math.imul(mixed ^ (mixed >>> 7), 61 | mixed)) ^ mixed;
+    return Math.floor((((mixed ^ (mixed >>> 14)) >>> 0) / 4_294_967_296) * below);
+  };
+}
+
+/**
+ * docs/spikes/code/rename/bench/random.ts: many files with names of their own,
+ * then so many of fourteen kinds of actions, and only then one run.
+ */
+async function likeTheExperiment(seed: number, files: number, actions: number): Promise<void> {
+  const chance = createChance(seed);
+  let number = 0;
+  const ending = () => endings[chance(endings.length)] ?? '';
+  const name = (end: string) => `file_${String(++number)}_${chance(1e6).toString(36)}.${end}`;
+  const folder = () =>
+    `files/d${String(chance(12))}${chance(4) > 0 ? `/s${String(chance(3))}` : ''}`;
+  const world = await World.begin({ seesCapitals: true, paths: [] });
+  for (let count = 0; count < files; count++) {
+    const text = count > 50 && chance(100) < 3 ? 'known' : 'new';
+    await world.do({ kind: 'create', path: `${folder()}/${name(ending())}`, text });
+  }
+  await world.addAll();
+  counts.clear();
+  for (let count = 0; count < actions; count++) {
+    const at = world.files[chance(world.files.length)] ?? '';
+    const inside = at.slice(0, at.lastIndexOf('/'));
+    const own = at.slice(at.lastIndexOf('.') + 1);
+    const { disk } = world;
+    const text = () => `text ${String(++number)}`;
+    const go = (to: string) => {
+      disk.rename(onDisk(at), onDisk(to));
+    };
+    const kinds: readonly (() => void)[] = [
+      () => go(`${inside}/${name(own)}`),
+      () => go(`${folder()}/${nameOfPath(at)}`),
+      () => go(`${folder()}/${name(own)}`),
+      () => {
+        const to = `${inside.slice(0, inside.lastIndexOf('/'))}/r${String(++number)}`;
+        if (inside.split('/').length > 2) disk.rename(onDisk(inside), onDisk(to));
+      },
+      () => {
+        disk.write(onDisk(at), text());
+        go(at.replace('.', '_v2.'));
+      },
+      () => disk.copy(onDisk(at), onDisk(`${folder()}/${name(own)}`)),
+      () => disk.remove(onDisk(at)),
+      () => disk.write(onDisk(`${folder()}/${name(ending())}`), text()),
+      () => disk.write(onDisk(at), text()),
+      () => disk.saveSafely(onDisk(at), text()),
+      () => go(`${inside}/${nameOfPath(at).toUpperCase()}`),
+      () => disk.copy(onDisk(at), onDisk(`${folder()}/${name(own)}`)),
+      () => {
+        go(`${inside}/${name(own)}`);
+        disk.write(onDisk(at), text());
+      },
+      () => {
+        disk.copy(onDisk(at), onDisk(`${folder()}/${nameOfPath(at).replace('.', '_x.')}`));
+        disk.remove(onDisk(at));
+      },
+    ];
+    kinds[chance(kinds.length)]?.();
+  }
+  await world.run();
+}
+
+/** Prints what was counted since the last time, and gives it. */
+function report(title: string): ReadonlyMap<string, number> {
+  const all = new Map([...counts].sort(([a], [b]) => (a < b ? -1 : 1)));
+  counts.clear();
+  const lines = [...all].map(([what, times]) => `${String(times).padStart(7)}  ${what}`);
+  console.log([title, ...lines].join('\n'));
+  return all;
+}
+
+/** All kinds of files and folders with their steps, in any order. */
+async function play(runs: number, isOpen: boolean): Promise<void> {
+  const beginning = fc.record({
+    isOpen: fc.constant(isOpen),
+    seesCapitals: fc.boolean(),
+    paths: fc.array(path, { maxLength: 6 }),
+  });
+  const steps = fc.array(step, { minLength: 8, maxLength: 40 });
+  await fc.assert(
+    fc.asyncProperty(beginning, steps, async (start, all) => {
+      const world = await World.begin(start);
+      for (const one of all) await world.do(one);
+      await world.run();
+    }),
+    { numRuns: runs, ...(SEED !== undefined && { seed: Number(SEED) }) },
+  );
+}
+
+const TIME = { timeout: LONG ? 7_200_000 : 120_000 };
+
+describe('for any order of what happens to files', TIME, () => {
+  it('no file is given to the wrong artifact, and no answer gets lost', async () => {
+    await play(RUNS, false);
+    const all = report(`${String(RUNS)} sequences`);
+    // Without all of these, the test would prove nothing.
+    for (const what of often) {
+      const times = [...all].filter(([one]) => one.startsWith(what)).map(([, number]) => number);
+      expect([what, times.reduce((a, b) => a + b, 0) >= 20]).toEqual([what, true]);
+    }
+  });
+
+  it('while the application is open, not even those cases happen that nobody can tell', async () => {
+    await play(RUNS / 5, true);
+    const all = report(`${String(RUNS / 5)} sequences, with a run after each change`);
+    expect([...all.keys()].filter((what) => what.includes(NOT_TO_TELL))).toEqual([]);
+  });
+
+  it('most files that were only moved are found without a question', async () => {
+    const [seeds, files, actions] = LONG ? [10, 2000, 200] : [4, 300, 30];
+    const sums = new Map<string, number>();
+    for (let seed = 1; seed <= seeds; seed++) {
+      await likeTheExperiment(seed, files, actions);
+      for (const [what, times] of counts) sums.set(what, (sums.get(what) ?? 0) + times);
+    }
+    counts.clear();
+    for (const [what, times] of sums) count(what, times);
+    const title = `${String(seeds)} times ${String(files)} files and ${String(actions)} actions`;
+    const all = report(title);
+    const only = 'truth: elsewhere, same content -> ';
+    const moved = all.get(`${only}moved`) ?? 0;
+    const others = [...all].filter(([what]) => what.startsWith(only)).map(([, times]) => times);
+    expect(moved / others.reduce((a, b) => a + b, 0)).toBeGreaterThan(0.8);
+    expect(all.get(`${only}missing`)).toBeUndefined();
+    expect([...all.keys()].filter((what) => what.includes('WRONG'))).toEqual([]);
+  });
 });

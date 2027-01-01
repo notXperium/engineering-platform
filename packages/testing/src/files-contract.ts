@@ -230,6 +230,17 @@ export function describeFilesContract(
         }
       });
 
+      // Linux gives the number of a file that is gone to the next one that is made.
+      it('never gives the identifier of a file to another one', async () => {
+        const { place, run, look } = await begin();
+        await place.inside.write('files/a.step', 'a');
+        const { fileId } = fileAt(await run(), 'files/a.step');
+        await place.inside.remove('files/a.step');
+        await place.inside.write('files/b.step', 'b');
+        const other = fileAt(await look(), 'files/b.step').fileId;
+        expect(other === undefined || other !== fileId).toBe(true);
+      });
+
       it('finds another content, however it was saved', async () => {
         const { place, run, look } = await begin();
         await place.inside.write('files/a.txt', 'one');

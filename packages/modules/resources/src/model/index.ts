@@ -25,7 +25,14 @@ export {
   type KnownFile,
   type LastSeen,
 } from './files.ts';
-export { FILES_FOLDER, folderOfPath, nameOfPath, pathFault, type PathFault } from './paths.ts';
+export {
+  endingOfPath,
+  FILES_FOLDER,
+  folderOfPath,
+  nameOfPath,
+  pathFault,
+  type PathFault,
+} from './paths.ts';
 export {
   reconcile,
   type Candidate,

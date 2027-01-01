@@ -52,7 +52,7 @@ const placeOn = (options: ImaginaryDiskOptions) => (): Promise<FilesPlace> =>
     };
   });
 
-describeFilesContract('in memory, as on Linux', placeOn({ reusesIds: true }));
+describeFilesContract('in memory, as on Linux', placeOn({}));
 describeFilesContract('in memory, as on a Mac', placeOn({ seesCapitals: false }));
 
 describe('the disk in memory, when something is wrong with it', () => {

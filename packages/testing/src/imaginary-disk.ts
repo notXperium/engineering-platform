@@ -57,8 +57,6 @@ export interface FileOnDisk {
 export interface ImaginaryDiskOptions {
   /** Default: as on Linux. Otherwise as on a Mac: names differ only in more than that. */
   readonly seesCapitals?: boolean;
-  /** A new file gets the number of the one that was deleted last, as on Linux. Default: no. */
-  readonly reusesIds?: boolean;
   /** How long each change takes, in milliseconds. Default: no time at all. */
   readonly pace?: number;
 }
@@ -73,7 +71,6 @@ export class ImaginaryDisk {
   #now = START;
   #lastId = 4_301_000;
   #lastLine = 0;
-  readonly #freeIds: string[] = [];
   /**
    * What the system answers from now on when something is made or renamed, such
    * as "ENOSPC". undefined: nothing is wrong.
@@ -143,18 +140,19 @@ export class ImaginaryDisk {
 
   /** As most programs save: a new file, which then takes the place of the old one. */
   saveSafely(path: string, content: string): void {
-    const { line, fileId: old } = this.#need(path);
-    const fileId = this.#newId();
-    const node = { content: Buffer.from(content), modified: this.#now, fileId, line };
-    this.#put(path, { kind: 'file', ...node, isBeingWritten: false });
-    this.#freeIds.push(old);
+    this.#put(path, {
+      kind: 'file',
+      content: Buffer.from(content),
+      modified: this.#now,
+      fileId: this.#newId(),
+      line: this.#need(path).line,
+      isBeingWritten: false,
+    });
   }
 
   /** What the file calls its own goes along. A copy is as new as it is made, or keeps the time. */
   copy(from: string, to: string, keepsTime = false): void {
     const { content, modified, line } = this.#need(from);
-    const there = this.file(to);
-    if (there) this.#freeIds.push(there.fileId);
     this.#put(to, {
       kind: 'file',
       content,
@@ -170,12 +168,8 @@ export class ImaginaryDisk {
     const moved = this.#find(from);
     if (!moved) throw systemError('ENOENT');
     const there = this.#find(to);
-    if (there && there !== moved) {
-      if (there.node.kind === 'folder' || moved.node.kind === 'folder') {
-        throw systemError('ENOTEMPTY');
-      }
-      if (there.node.kind === 'file') this.#freeIds.push(there.node.fileId);
-    }
+    const isFolder = there?.node.kind === 'folder' || moved.node.kind === 'folder';
+    if (there && there !== moved && isFolder) throw systemError('ENOTEMPTY');
     this.#fail();
     this.#parentOf(from).entries.delete(this.#key(nameOf(from)));
     this.#put(to, moved.node, from);
@@ -183,12 +177,7 @@ export class ImaginaryDisk {
 
   /** A file, a link or a folder with everything in it. */
   remove(path: string): void {
-    const gone = this.#find(path);
-    if (!gone) throw systemError('ENOENT');
-    for (const file of gone.node.kind === 'folder' ? this.filesBelow(path) : [path]) {
-      const node = this.file(file);
-      if (node) this.#freeIds.push(node.fileId);
-    }
+    if (!this.#find(path)) throw systemError('ENOENT');
     this.#parentOf(path).entries.delete(this.#key(nameOf(path)));
     this.#changed(path);
   }
@@ -290,8 +279,7 @@ export class ImaginaryDisk {
   }
 
   #newId(): string {
-    const used = this.#options.reusesIds ? this.#freeIds.pop() : undefined;
-    return used ?? String(++this.#lastId);
+    return String(++this.#lastId);
   }
 }
 

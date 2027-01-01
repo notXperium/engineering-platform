@@ -63,7 +63,12 @@ export interface FoundFile {
   readonly hash?: string;
   /** In UTC, to the second: "2026-12-27T10:15:00Z". */
   readonly modified: string;
-  /** What the file system calls it, whatever its name. Missing where it does not say. */
+  /**
+   * What the file system calls it, whatever its name. A file that is made anew
+   * never has the one of an earlier file: where the system gives a number again,
+   * as Linux does at once, the moment at which the file was made belongs to it.
+   * Missing where that cannot be promised.
+   */
   readonly fileId?: string;
   /**
    * The run in which a file was first seen at this path. It stays as long as

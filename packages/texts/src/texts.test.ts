@@ -169,8 +169,10 @@ describe('texts that the service refers to', () => {
     expect(text).not.toBe(ref.key);
     expect(text).not.toMatch(/undefined|NaN|\[object|["'!]|please|sorry|oops|\b(we|I)\b|\.{3}/i);
     // Whole sentences end with a full stop, the names of steps do not. A sentence can begin with
-    // the name of a file, in quotation marks and as the user writes it (section 10.9).
-    expect(text).toMatch(ref.key.startsWith('command.') ? /^[A-Z].*[^.]$/ : /^(?:[A-Z]|“).*\.$/);
+    // the name of an object, in quotation marks and as the user writes it (section 10.9).
+    const name = `“${String(ref.params?.['name'])}”`;
+    const begun = text.startsWith(name) ? `A${text.slice(name.length)}` : text;
+    expect(begun).toMatch(ref.key.startsWith('command.') ? /^[A-Z].*[^.]$/ : /^[A-Z].*\.$/);
   });
 
   it('has a name for what can be done about a finding (section 10.9)', () => {
