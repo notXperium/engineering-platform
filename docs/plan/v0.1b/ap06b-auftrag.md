@@ -73,6 +73,7 @@ Aus den Paketen davor (Stand 01.01.2027):
 - **Tests, die auf ein Ereignis warten,** warten nie eine feste Zeit, sondern mit großzügiger Obergrenze, bis das Erwartete da ist; sie hängen nicht davon ab, wer zuerst kommt.
 - Neben dir arbeiten zeitweise ein Prüf-Agent und die Leitung am selben Rechner; volle Läufe im Hintergrund und mit genug Zeit; `pnpm test:app` am Ende zweimal ganz.
 - Eigene Ablage nur in `/tmp/claude-0/s/217207265439/scratchpad/ap06b/`. Rohdaten zu jeder Zahl des Berichts als Datei im Zweig. Jede Uhrzeit aus `date -u`.
+- Bei langen eigenen Läufen höchstens zwei Prozesse zugleich. Du beendest nur Prozesse, die du selbst gestartet hast, über ihre Nummer, nie über einen Namen.
 - Der Bericht nennt jede geänderte bestehende Datei unter den Tests und ihren Hilfen und jede Datei außerhalb von Abschnitt 4. Rückfragen: kurz, mit Vorschlag; bau inzwischen weiter.
 
 ## 6. Abnahmepunkte

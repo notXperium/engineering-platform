@@ -9,7 +9,7 @@
 | Dein Bericht | `docs/plan/v0.1b/ap06a-bericht.md` in deinem Zweig |
 | Runde | 0 (erster Auftrag) |
 
-Entwurf der leitenden Sitzung vom 01.01.2027, geschrieben, während AP4b baut. Die Leitung gleicht ihn mit dem ab, was AP4b und AP5a tatsächlich gebaut haben, bevor sie dich startet; bei Widerspruch gilt die Startnachricht.
+Entwurf der leitenden Sitzung vom 01.01.2027, abgeglichen mit dem zusammengeführten Stand von AP4b (`f15b880`). Die Leitung gleicht ihn noch mit dem ab, was AP5a tatsächlich gebaut hat, bevor sie dich startet; bei Widerspruch gilt die Startnachricht.
 
 ## 1. Ziel
 
@@ -34,10 +34,10 @@ Pflicht, in dieser Reihenfolge:
 
 Enthalten: der Inhalt von AP6a im Plan, mit diesen Festlegungen der leitenden Sitzung:
 
-1. **Der Dateidienst in `host`** mit einer eigenen Reihe je Projekt: lesen lassen (Port), vergleichen (`reconcile` aus dem Einstieg `model` von `resources`), eintragen (Befehle), melden (Ereignisse). Alles, was er an einem Projekt tut, läuft nacheinander; `projects.open` antwortet sofort und wartet nie auf den Abgleich. Ein Hinweis der Dateiüberwachung führt zu einem Lesen nur der betroffenen Ordner.
+1. **Der Dateidienst in `host`** mit einer eigenen Reihe je Projekt: lesen lassen (Port), vergleichen (`reconcile` aus dem Einstieg `model` von `resources`), eintragen (Befehle), melden (Ereignisse). Alles, was er an einem Projekt tut, läuft nacheinander; `projects.open` antwortet sofort und wartet nie auf den Abgleich. Ein Hinweis der Dateiüberwachung führt zu einem Lesen nur der betroffenen Ordner. **Ein Lauf** geht so (`ap04b-bericht.md`, „Für die Nachbarn“): `remembered`, `read`, `reconcile(knownFiles(graph), files, memory)`, die Nachtragung ausführen, und erst **danach** `remember(result.memory)`; scheitert der Befehl, wird das neue Gedächtnis nicht gespeichert. Mehrere Befehle eines Laufs gehen als ein `batch`, ein einzelner allein, damit sein Text stimmt. Beim Schließen des Projekts `forgetDeleted`, nach dem Aufnehmen `afterRegistering`. Was der Adapter je Datei liefert (`fileId`, `first`, `from`, `twin`), reichst du unverändert an `reconcile` weiter.
 2. **Herkunft und Erlaubnis.** `artifact.relink` und `artifact.updateFromDisk` führt der Dienst nur als Nachtragung aus (Herkunft `external`, mit der Erlaubnis für interne Befehle), nie mit der Herkunft `user`; ein Test hält das fest (L-84). `artifact.register` läuft mit `user` und ist ein Undo-Schritt, zusammen mit den Verknüpfungen desselben `batch`. Das Fenster kann weiterhin weder einen internen Befehl noch eine Herkunft mitgeben.
 3. **Die Aufrufe und Ereignisse** aus `02-befehle.md`, Abschnitt 8, in `protocol` und `host`, mit den Tabellen und dem Test, der Tabellen und Code vergleicht. Der Ersatz-Dienst der Oberflächen-Tests (`testing`) kann sie ebenfalls, damit AP7 und AP8 dagegen bauen können.
-4. **Rückfragen.** „None of these“ lehnt alle möglichen Kandidatinnen ab, auch nicht gezeigte; eine offene Rückfrage bleibt nach den Regeln vom 01.01.2027 (L-85). Gleicher Name am Ziel: Der Aufruf sagt es, und das Fenster wählt ersetzen, abbrechen oder beide behalten (Entscheidung Nr. 95).
+4. **Rückfragen.** Eine Rückfrage führt höchstens fünf Kandidatinnen. „None of these“ lehnt alle möglichen Kandidatinnen ab, auch nicht gezeigte; abgelehnt ist die Datei, nicht ihr Pfad (L-87), das Gedächtnis führt sie in jedem Lauf nach. Eine offene Rückfrage bleibt nach den Regeln vom 01.01.2027 (L-85, L-87, L-89). Eine Antwort gilt für den Stand des letzten Laufs: Vor dem Eintragen vergleichst du noch einmal und prüfst, dass die gewählte Datei noch denselben Hash hat; sonst lehnt der Aufruf ab, und das Fenster bekommt den neuen Dateizustand. Ein Pfad aus dem Fenster meint die Datei in `result.files[].path`. Gleicher Name am Ziel: Der Aufruf sagt es, und das Fenster wählt ersetzen, abbrechen oder beide behalten (Entscheidung Nr. 95).
 5. **Die Befunde zu Dateien** stehen in `session.findings`, aus der reinen Funktion des Moduls über den Dateizustand.
 6. **Die Schnittstelle `Shell`** des Dienstes bekommt die neuen Aufgaben (eine Datei in den Papierkorb, öffnen, Adresse öffnen, Pfad kopieren, Dateien wählen, gezogene Dateien abholen), in den Tests als Ersatz. Gebaut werden sie in AP6b.
 7. **Das Beispielprojekt** bekommt seine zehn Dateien und Verweise (`docs/handmodell/README.md`: selbst erzeugt, klein, keine Datei der Vorlage). Der Ablauf über das Protokoll (T6) legt sie an und vergleicht; das Prüfwerkzeug rechnet Größe und Hash nach. Dabei gleichst du das Prüfwerkzeug an den Befehl an: `https://` allein, ohne etwas dahinter, ist keine Adresse (L-84).
@@ -69,7 +69,7 @@ Verlangt etwas eine Änderung an einer anderen geschützten Datei (die Liste ste
 | --- | --- | --- |
 | `packages/modules/resources/src/model/` | `reconcile`, der Dateizustand und die Befunde daraus, die Antworten auf Rückfragen, Pfadregeln, Standardordner je Dateiname | AP4a, AP4b |
 | `packages/modules/resources/src/engine/` | Die fünf Befehle, drei davon intern | AP4a |
-| `packages/core/src/ports/work-files.ts`, `packages/testing/src/memory-files.ts`, `files-contract.ts` | Der Port für Arbeitsdateien, sein Ersatz im Arbeitsspeicher, die Testreihe | AP4b |
+| `packages/core/src/ports/work-files.ts`, `packages/testing/src/memory-files.ts`, `imaginary-disk.ts`, `files-contract.ts`, `computer-paths.ts` | Der Port für Arbeitsdateien, sein Ersatz im Arbeitsspeicher mit einer gedachten Platte, die Testreihe, die Suche nach Pfaden des Rechners in allem, was zurückkommt (für deinen Abnahmepunkt 5 brauchbar) | AP4b |
 | `packages/artifacts/` | Der echte Adapter auf der Platte, mit Index und Dateiüberwachung | AP5a |
 | `packages/store/` | Der Ort der Projekte und das Verlegen (`projectsFolder()`, `moveProjects`, `MoveProblem`) | AP5b |
 | `packages/host/src/project-session.ts`, `modules.ts` | Die Sitzung eines Projekts mit ihrer Reihe; das Modul `resources` ist angemeldet; `session.execute` gibt weder Herkunft noch Erlaubnis | v0.1a, AP4a |
@@ -83,6 +83,8 @@ Aus den Paketen davor (Stand 01.01.2027):
 - **Tests, die auf ein Ereignis warten,** warten nie eine feste Zeit, sondern mit großzügiger Obergrenze, bis das Erwartete da ist. Ein Test, der davon abhängt, wer zuerst kommt (der Dienst oder der Test), ist falsch gebaut; AP2 und AP3 haben je einen solchen gefunden.
 - Neben dir arbeiten zeitweise ein Prüf-Agent und die Leitung am selben Rechner; ein einzelner Test kann dann in die allgemeine Grenze von 5 s laufen. Das ist Überlast: Lauf wiederholen, im Bericht nennen, keine Grenze ändern. Ein eigener Test, der im vollen Lauf nahe an 5 s kommt, ist zu groß gebaut.
 - Starte volle Läufe im Hintergrund und mit genug Zeit; an der Sperre wird gewartet. Fahre `pnpm test:app` am Ende zweimal ganz.
+- Bei langen eigenen Läufen (Zufallstests mit vielen Folgen, Messreihen) höchstens zwei Prozesse zugleich; sie laufen außerhalb der Sperre und haben am 01.01. zwei volle Läufe eines anderen scheitern lassen. Du beendest nur Prozesse, die du selbst gestartet hast, über ihre Nummer, nie über einen Namen.
+- Tests des Dienstes hängen nicht an der echten Zeit: Der Ersatz für die Arbeitsdateien hat eine Uhr, die im Test stillsteht (`stopTime()`, `settle()`); die Wartezeiten des Dienstes (150 ms, 1 s) bekommt er von außen.
 - Eigene Ablage nur in `/tmp/claude-0/s/217207265439/scratchpad/ap06a/`. Alles, worauf sich eine Zahl des Berichts stützt, liegt am Ende als Datei im Zweig. Jede Uhrzeit aus `date -u`.
 - Der Bericht nennt jede geänderte bestehende Datei unter den Tests und ihren Hilfen, auch in `packages/testing`, und jede Datei außerhalb von Abschnitt 4.
 - Bestehende Tests änderst du nur, wo der Plan es erlaubt (der Vergleich mit dem Beispielprojekt; Tests, die die Zahl seiner Objekte fest nennen) oder nach einer Freigabe der Leitung. Rückfragen: kurz, mit Vorschlag; bau inzwischen weiter, was nicht davon abhängt.
@@ -103,7 +105,7 @@ Hinweise der leitenden Sitzung zu einzelnen Punkten:
 
 ## 7. Festlegungen seit dem Plan
 
-- Die Architektur für Dateien ist am 28.12.2026 genau gefasst und zweimal gegengelesen, und am 01.01.2027 aus dem Bau von AP4a und AP4b an mehreren Stellen genauer gefasst (`docs/STATUS.md`, L-81, L-84, L-85). Weicht dein Code davon ab, weil etwas nicht geht, hältst du an und meldest es; du baust nicht daran vorbei.
+- Die Architektur für Dateien ist am 28.12.2026 genau gefasst und zweimal gegengelesen, und am 01.01.2027 aus dem Bau von AP4a und AP4b an mehreren Stellen genauer gefasst (`docs/STATUS.md`, L-81, L-84, L-85, L-87, L-89, L-90). Weicht dein Code davon ab, weil etwas nicht geht, hältst du an und meldest es; du baust nicht daran vorbei.
 - Eine neue Datei unter `files/` wird nicht von selbst aufgenommen (Entscheidung Nr. 94). Undo fasst Dateien nicht an (L-63). Ausführbare Dateien öffnet die Anwendung nie (L-65); die Prüfung dafür sitzt im Hauptprozess (AP6b), der Dienst reicht nur weiter.
 - Nur eine laufende Anwendung je Rechner prüft AP6b (L-76); du setzt sie nicht voraus.
 
