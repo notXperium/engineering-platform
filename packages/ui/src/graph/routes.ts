@@ -84,13 +84,15 @@ export const effortOf = (routes: ReadonlyMap<string, Route>): number =>
  *
  * `most`: with so much work, it ends. Short lines come first, and those that
  * hang on something that has moved before them. The others run as before, or on
- * the direct way, until another call goes on with them.
+ * the direct way, until another call goes on with them. In the middle of a
+ * gesture, those that waited before it go on waiting.
  */
 export function routeLines(
   structure: Structure,
   placement: Placement,
   before?: ReadonlyMap<string, Route>,
   most = Infinity,
+  isGesture = false,
 ): ReadonlyMap<string, Route> {
   const { lines } = structure;
   const last = before && memory.get(before);
@@ -149,8 +151,8 @@ export function routeLines(
     const known = before?.get(line.id);
     const made = last?.made.get(line.id);
     const beside = besideOf(line);
-    if (effort > most) {
-      const isThere = known !== undefined && !isPulled(line);
+    const isThere = known !== undefined && !isPulled(line);
+    if (effort > most || (isGesture && isThere && !made)) {
       found.set(line.index, isThere ? known : routeOf(directWay(line.ends)));
       continue;
     }

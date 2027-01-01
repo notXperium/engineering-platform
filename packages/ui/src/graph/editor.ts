@@ -266,11 +266,13 @@ export interface GraphEditorOptions {
 
 /**
  * So much work for the ways of lines is done at once (see `effortOf`), some 60
- * milliseconds. A graph of 500 boxes needs half of it as a whole, and every step
- * of a gesture in it much less. In a much bigger graph, the lines that are left
- * follow in pieces, and the window answers in between.
+ * milliseconds. A graph of 500 boxes needs half of it as a whole. In a much
+ * bigger graph, the lines that are left follow in pieces, and the window answers
+ * in between.
  */
 export const AT_ONCE = 4_000_000;
+/** The same for one step of a gesture: with up to 500 boxes, every one is done as a whole. */
+const IN_A_FRAME = 1_500_000;
 const PIECE = 1_500_000;
 /** Before the first piece: what was just changed is drawn first. */
 const PAUSE_MS = 50;
@@ -362,7 +364,13 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     const routes =
       before?.placement === placement && before.structure === structure
         ? before.routes
-        : routeLines(structure, placement, moreRoutes ?? before?.routes, AT_ONCE);
+        : routeLines(
+            structure,
+            placement,
+            moreRoutes ?? before?.routes,
+            held ? IN_A_FRAME : AT_ONCE,
+            held !== undefined,
+          );
     const isStill = before?.routes === routes && before.placement === placement;
     const labels =
       isStill && before.selection === own.selection
