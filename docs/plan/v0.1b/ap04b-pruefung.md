@@ -149,3 +149,40 @@ Eigene Suche, Summen: 518.056-mal die eigene Datei, 9.429-mal gleicher Inhalt, 2
 - Der Zweig der Stufe, der im Zweig steckt (`509257d`), gehört nicht dazu.
 - `from`, die Uhr von außen und die Testreihe auf echter Platte: erst AP5a.
 - Arbeitskopien entfernt; am Zweig und im Hauptverzeichnis nichts geändert.
+
+## Nachprüfung, Runde 2 (01.01.2027)
+
+| | |
+| --- | --- |
+| Geprüfter Commit | `81805eb` im Zweig `ap/v0.1b/04b-abgleich` (Code `719790c`), nur gegen `e2a6f10` |
+| Modell | Fable 5.2 |
+| Zeit | 01.01.2027, 17:52 bis 18:02 UTC (`date -u`) |
+
+### 1. Urteil
+
+**Bestanden. Nichts hindert das Zusammenführen.** K8 ist erfüllt, die Zahlen stimmen, und in 280.000 eigenen Folgen gab es keinen Verstoß gegen ein Gesetz und keine falsche Zuordnung außerhalb von (i) bis (iii). Ein Punkt „sollte“ für das Dokument (Abschnitt 3).
+
+Selbst gefahren: `pnpm check` sauber (119 s). `reconcile.test.ts`, `reconcile-properties.test.ts`, `file-status.test.ts`: 127 Tests bestanden. Keine vollen Läufe, höchstens zwei Prozesse.
+
+### 2. Die sechs Fragen
+
+| Nr. | Urteil | Beleg |
+| --- | --- | --- |
+| 1, K8 | erfüllt | Eigene Fälle, je mit und ohne Kennungen (`zz-k8.test.ts`): neue Fassung ohne Artefakt über die alte geschoben (S5), fertig gesehene Hilfsdatei darüber umbenannt (F5), Datei ohne Artefakt darübergeschoben und dort noch geschrieben: alle „changed“, keine Rückfrage. Steht das andere Artefakt in einer Rückfrage zu der Datei an seinem Pfad und wird diese über `a.step` geschoben: Rückfrage allein aus (f), sie bleibt über weitere Läufe und nach erneutem Speichern. Hat der Nutzer für das andere Artefakt „None of these“ gesagt: „changed“; „für dieses nicht abgelehnt“ ist also richtig umgesetzt. Unfertig am Platz: mit Kennungen Rückfrage, sobald die Datei fertig ist. Fünf Gegenproben, alle bemerkt (ohne (f): 5 Tests, auch der Zufallstest; (f) bei jeder Projektdatei: 4; Ablehnung beim anderen zählt nicht: 1; unfertig vergessen: 1; unfertig auch ohne Artefakt: 1) |
+| 2, Wahrheit | in Ordnung | „Geändert“ gilt dem Test als falsch, wenn die Datei im vorigen Lauf fertig am Pfad ihres wahren Artefakts lag. Der Code fragt in mehr Fällen (bei jedem Artefakt mit diesem Pfad, das die Datei nicht abgelehnt hat), nie in weniger. Was der Test neu durchlässt, ist der Herkunft nach Lage (iii): die Datei eines anderen Artefakts über die eigene geschoben; er zählt es in eigener Zeile. Nichts außerhalb der drei Lagen. **Eigene Suche** (eigener Erzeuger, eigene Wahrheit, vier Läufe in gut sechs Minuten): 280.000 Folgen, 432.556-mal die eigene Datei, 6.521-mal gleicher Inhalt, 3.104-mal Datei am Platz ersetzt, (i) 55, (ii) 0, (iii) 143, außerhalb 0. Zweiter Lauf (Befehle, Zustände, Rückfragen), gemischte Reihenfolge, Abgelehntes, höchstens fünf Kandidatinnen: 0 Abweichungen |
+| 3, Zahlen | stimmen | Aus den Rohzeilen: (iii) 96+14+31+5 = 146, 95+14+7+1 = 117, 95+14+17+2 = 128; bei laufender Anwendung 4, 0, 2. Rückfragen 23.882 / 24.397 / 23.969 und 4.627 / 5.335 / 4.713; allein wegen (f) 230 → 37 und 123 → 16. **Meine Lage „laufende Anwendung, mit Kennungen“, 70.000 Folgen: 0 Rückfragen allein wegen (f)** (vorher 244, davon 242 bei Dateien ohne Artefakt). (f) kommt dort nur noch zusammen mit (d) vor, 24-mal, immer bei der Datei eines anderen Artefakts. In allen vier Läufen trifft keine Rückfrage allein wegen (f) eine Datei ohne Artefakt |
+| 4, die 13 | Beschreibung stimmt; nichts Zwingendes dagegen | Nach den Rohzeilen wächst nur die Zeile „lost in a run before“ (7 → 17 und 1 → 2 mit Pausen, 0 → 2 bei laufender Anwendung); die Zeile „seen where no artifact has its path“ zählt genau 11 und 2. Das Beispiel habe ich nachgespielt (G5, mit und ohne Kennungen): `b` steht vorher und nachher auf „Missing“, `a` wird „changed“. In meiner Suche blieben bei laufender Anwendung 11 Fälle (iii): 2 mit Kennungen, 9 ohne (dort teils leere Dateien, teils vorher verlorene). Dagegen spricht nichts Zwingendes: Der Verlust war schon sichtbar, der Nutzer hat die Datei selbst über die andere gelegt, und 8 der 13 sind für den Abgleich von einer Datei ohne Artefakt nicht zu trennen. Der Preis: In den 5 Fällen mit Kandidatin verliert die offene Rückfrage des anderen Artefakts still ihre Kandidatin (aus „Unclear“ wird „Missing“) |
+| 5, sonst | in Ordnung | Geändert sind genau drei Code-Dateien, dazu Bericht und Messwerte. Nichts gelöscht, nichts übersprungen. Zwei bestehende Tests nehmen jetzt die Datei eines anderen Artefakts statt einer ohne Artefakt (das ist der Auftrag), ein Tabellenfall ebenso; sonst nur die Wahrheit aus Frage 2. Der Satz für Lage (f) stimmt mit der Funktion `filesOfOthers` in `reconcile.ts` überein. Der Absatz „Wann (f) überhaupt noch zählt“ stimmt für Platten mit Kennungen: unverändert zieht das andere Artefakt um (G1), verändert mit derselben Kennung fragen (d) und (f) zusammen (G2), allein zählt (f), wenn das andere in einer Rückfrage steht (G3). Ohne Kennungen fragt bei unverändertem Inhalt (d) nach dem Inhalt; wird die Datei im selben Zug geändert, sagt nichts mehr, woher sie kam |
+| 6 | nichts hindert | Abschnitt 1 |
+
+### 3. Befund, „sollte“, hindert nicht
+
+| Ort | Befund | Beleg |
+| --- | --- | --- |
+| Sätze für `06-speicher.md` (Bericht, Runde 1, Satz 5 und 6) | Lage (iii) ist mit K8 wieder weiter, als Satz 5 sagt („über die eigene geschoben und dort neu gespeichert, beides zwischen zwei Läufen“). Es genügt jetzt das Darüberschieben allein, auch bei laufender Anwendung, wenn das andere Artefakt seine Datei schon verloren hatte und sie an einem Pfad lag, den kein Artefakt trägt. Ohne Kennungen dazu: wenn die Datei dort noch geschrieben wurde, als der Lauf kam. Der Bericht der Runde 2 nennt dafür keinen Wortlaut | `zz-k8.test.ts`, G5 (beide Platten) und G7 ohne Kennungen: „changed“. Vorschlag: „(iii) … oder, auch bei laufender Anwendung, ohne neues Speichern: Das andere Artefakt hatte seine Datei schon verloren, und sie lag an keinem Pfad eines Artefakts.“ |
+
+### 4. Nicht geprüft
+
+- `pnpm test`, `pnpm app:build`, `app:self-test`, `pnpm test:app`, Mac und Windows: nicht von mir.
+- Die drei Spalten des Bau-Agenten nicht neu gefahren (die Kopien „ohne (f)“ und „wie in Runde 1“ liegen nicht im Zweig); nur aus seinen Rohzeilen nachgerechnet. Die 13 Fälle nicht einzeln nachgespielt, nur das Beispiel und die Zählzeilen.
+- Arbeitskopien entfernt; am Zweig und im Hauptverzeichnis nichts geändert. Skripte und Protokolle: `/tmp/claude-0/s/217207265439/scratchpad/ap04b-nachpruefung2/notes/` und `/tmp/claude-0/s/217207265439/scratchpad/ap04b-nachpruefung2/mut/`.
