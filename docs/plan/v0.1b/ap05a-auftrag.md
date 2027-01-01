@@ -42,7 +42,9 @@ Enthalten: der Inhalt von AP5a im Plan, mit diesen Festlegungen der leitenden Si
 5. **Dateiüberwachung** hinter einer eigenen, kleinen Schnittstelle des Pakets: `@parcel/watcher` wird in genau einer Datei eingebunden. Sie meldet nur, dass sich etwas geändert hat (mit Sammelzeit und Obergrenze nach der Architektur); was sich geändert hat, ergibt das nächste Auflisten. Fehlt die fertige Binärdatei für ein System, scheitert dort der Test; aus dem Quelltext gebaut wird nie.
 6. **Hineinbringen und Bewegen.** Kopieren unter einem Hilfsnamen im Zielordner, dann umbenennen: Ein Abbruch hinterlässt nie eine halbe Datei unter dem endgültigen Namen, und nichts wird überschrieben (gleicher Name am Ziel: der Port sagt es, ersetzt auf Wunsch oder legt unter einem freien Namen ab; `06-speicher.md`, „Gleicher Name am Ziel“). Anlegen, Umbenennen und Verschieben mehrerer Dateien geschieht als Ganzes oder gar nicht. Kein fremdes Programm wird aufgerufen (L-76).
 7. **Lesen in Stücken** für die Vorschau (`06-speicher.md`, „Öffnen, zeigen, lesen“): nur der verlangte Bereich, nie die ganze Datei im Speicher.
-8. **Übernommen aus AP5b (L-78):** In `packages/store/src/move.test.ts`, „are named all the same“, fehlt ein zweiter Name in zerlegter Form: Brächte der Code nur die Namen am Ziel in NFC, bliebe der Test grün. Ergänze den Fall; am Code von `store` ändert sich nichts.
+8. **Die Kennung im Dateisystem** (aus AP4b, L-85) ist eine Zusage des Ports: Eine neu angelegte Datei trägt nie die Kennung einer früheren Datei, auch wenn das System die Nummer wiederverwendet (Linux vergibt eine frei gewordene Inode sofort neu). Gebaut aus der Nummer der Datei und ihrer Anlegezeit zusammen. Kann ein System oder ein Dateisystem das nicht zusagen, liefert der Port „unbekannt“; der Abgleich fragt dann lieber. Du belegst auf Linux, macOS und Windows: umbenennen und verschieben lässt die Kennung gleich; „sicheres Speichern“ (neue Datei ersetzt die alte) ändert sie; eine neue Datei am alten Namen trägt nie die alte Kennung. Nenne im Bericht je System, was die Kennung ist und wo sie „unbekannt“ wird.
+9. **Lesen in Ausschnitten** (aus AP4b, L-85): Der Port liest auf Wunsch nur einzelne Ordner neu und gibt immer das Ganze zurück.
+10. **Übernommen aus AP5b (L-78):** In `packages/store/src/move.test.ts`, „are named all the same“, fehlt ein zweiter Name in zerlegter Form: Brächte der Code nur die Namen am Ziel in NFC, bliebe der Test grün. Ergänze den Fall; am Code von `store` ändert sich nichts.
 
 Nicht enthalten:
 
@@ -57,7 +59,7 @@ Nicht enthalten:
 | --- | --- | --- |
 | `packages/artifacts/**` (neu) | `packages/core/**` (auch der Port), `packages/modules/**` | `pnpm-workspace.yaml`: nur der Eintrag für das Installationsskript von `@parcel/watcher` (`07-pakete.md`, Hinweis 7). Die Datei ist geschützt; die Leitung setzt am Pull Request das Etikett `regeln` |
 | `apps/desktop/e2e/files-speed.test.ts` (neu; die Messung aus Abnahmepunkt 3) | `packages/host/**`, `packages/protocol/**`, `packages/ui/**`, `packages/texts/**`, `apps/desktop/src/**` | `pnpm-lock.yaml`: nur, was das neue Paket und `@parcel/watcher` verlangen |
-| `docs/plan/v0.1b/ap05a-bericht.md`, `ap05a-messwerte.md` | `packages/store/**` außer dem einen Test aus Punkt 8 | `packages/testing/**`: nur, was die Testreihe des Ports braucht, um gegen den echten Adapter zu laufen; nichts an ihren Erwartungen |
+| `docs/plan/v0.1b/ap05a-bericht.md`, `ap05a-messwerte.md` | `packages/store/**` außer dem einen Test aus Punkt 10 | `packages/testing/**`: nur, was die Testreihe des Ports braucht, um gegen den echten Adapter zu laufen; nichts an ihren Erwartungen |
 | `packages/store/src/move.test.ts`: nur der eine Fall | `docs/architecture/**`, `docs/design.md`, `tools/**`, `.github/**` | `apps/desktop/package.json`: nur, falls die Messung das neue Paket als Abhängigkeit für Tests braucht |
 
 Verlangt etwas eine Änderung an `.dependency-cruiser.mjs`, an `tools/checks/**` oder an einer anderen geschützten Datei (die Liste steht in `tools/dev/protected-files.ts`), hältst du an und meldest es, bevor du sie machst.
@@ -93,6 +95,7 @@ Maßgeblich ist der Wortlaut in `docs/plan/v0.1b.md`, AP5a, Punkte 1 bis 7. Dazu
 Hinweise der leitenden Sitzung zu einzelnen Punkten:
 
 - **Punkt 1 (Testreihe):** Sie läuft unverändert gegen `artifacts`, auf einem echten Ordner je Test. Überspringt ein Test ein System, ist der Punkt dort nicht erfüllt; kann ein Fall auf einem System nicht vorkommen, steht das mit Grund im Bericht, und der Test prüft dort das Gegenstück.
+- **Kennung (Umfang, Punkt 8):** ein Test je Fall auf jedem der drei Systeme; dazu einer, der viele Dateien löscht und neu anlegt und prüft, dass keine neue die Kennung einer gelöschten trägt.
 - **Punkt 2 (umbenannt von außen):** mit dem Umbenennen des Systems, nicht über das Paket selbst; dazu Verschieben in einen anderen Ordner und „sicheres Speichern“ (neue Datei schreiben, alte ersetzen), bei dem sich die Kennung ändert.
 - **Punkt 3 (2.000 Dateien):** Probedaten zur Laufzeit aus wiederholbarem Zufall (`05-teststrategie.md`, Abschnitt 4, „Viele Dateien“); gemessen wird das zweite Lesen, wenn sich nichts geändert hat. Nenne die Werte aller drei Systeme aus den Läufen bei GitHub.
 - **Punkt 4 („fertig“):** ein Test, der eine Datei in Stücken schreibt, während gelesen wird, mit der hineingegebenen Uhr.
