@@ -136,3 +136,44 @@ it('a text lies on nothing, and the first one stays', async () => {
   );
   expect(Math.min(shown, hidden)).toBeGreaterThan(40);
 });
+
+it('the number on a merged line stands free wherever there is a place for it on its line', async () => {
+  let crowded = 0;
+  let free = 0;
+  await fc.assert(
+    fc.property(anyGraph, (made) => {
+      const { structure, placement, routes } = graphOf(made);
+      const merged = structure.lines.filter(({ kind }) => kind === 'merged');
+      const others = { routes, textOn, selection: new Set<string>() };
+      const labels = createLabels(structure, placement, undefined, others);
+      const taken = [...structure.boxes.values()].flatMap(({ id, kind, object }) => {
+        const rect = placement.onCanvas.get(id);
+        return rect ? [kind === 'junction' ? withName(rect, object) : rect] : [];
+      });
+      const areaAt = ({ x, y }: Point): Rect => ({ x: x - 11, y: y - 9, w: 22, h: 18 });
+      const isFree = (at: Point) => !taken.some((one) => areClose(areaAt(at), one, 0));
+      for (const { id } of merged) {
+        const route = routes.get(id);
+        if (!route) continue;
+        const place = labels.placeOf(id, route, 22);
+        // Every single pixel of the line.
+        const all = route.points.slice(1).flatMap((to, index) => {
+          const from = route.points[index] ?? to;
+          const length = Math.abs(to.x - from.x) + Math.abs(to.y - from.y);
+          const step = { x: Math.sign(to.x - from.x), y: Math.sign(to.y - from.y) };
+          return Array.from({ length: Math.floor(length) + 1 }, (_, away) => ({
+            x: from.x + step.x * away,
+            y: from.y + step.y * away,
+          }));
+        });
+        expect(place !== undefined).toBe(all.some(isFree));
+        if (place) expect(isFree(place.at)).toBe(true);
+        if (!all.every(isFree)) crowded++;
+        if (place) free++;
+        taken.push(areaAt(place?.at ?? route.middle));
+      }
+    }),
+    { seed: 20_270_101, numRuns: 200 },
+  );
+  expect(Math.min(crowded, free)).toBeGreaterThan(20);
+});

@@ -173,6 +173,44 @@ function downPlaces(
   });
 }
 
+/**
+ * For a number, which is there in any case: where it just touches nothing, as
+ * close to the middle as it can be. undefined: there is no such place on the line.
+ */
+export function placeTight(
+  { points, middle }: Route,
+  { w, h }: Size,
+  obstacles: Ground,
+): LabelPlace | undefined {
+  const around = ({ x, y }: Point): Rect => ({ x: x - w / 2, y: y - h / 2, w, h });
+  const isFree = (at: Point): boolean => obstacles.near(around(at)).length === 0;
+  const places = points.slice(1).flatMap((to, index): readonly Point[] => {
+    const from = points[index] ?? to;
+    const isDown = from.x === to.x;
+    const [start, end] = isDown ? inOrder(from.y, to.y) : inOrder(from.x, to.x);
+    const [first, last] = [around(from), around(to)];
+    const all = obstacles.near({
+      x: Math.min(first.x, last.x),
+      y: Math.min(first.y, last.y),
+      w: Math.abs(to.x - from.x) + w,
+      h: Math.abs(to.y - from.y) + h,
+    });
+    // Right before and right behind each of them; in between, nothing is better.
+    const along = all.flatMap((one) =>
+      isDown ? [one.y - h / 2, one.y + one.h + h / 2] : [one.x - w / 2, one.x + one.w + w / 2],
+    );
+    const close = isDown ? middle.y : middle.x;
+    return [...along, close, start, end]
+      .filter((place) => place >= start && place <= end)
+      .map((place) => (isDown ? { x: from.x, y: place } : { x: place, y: from.y }));
+  });
+  const awayOf = ({ x, y }: Point) => Math.abs(x - middle.x) + Math.abs(y - middle.y);
+  const at = places
+    .toSorted((a, b) => awayOf(a) - awayOf(b) || a.x - b.x || a.y - b.y)
+    .find(isFree);
+  return at && { at, room: w };
+}
+
 const inOrder = (a: number, b: number): Span => (a < b ? [a, b] : [b, a]);
 
 /** What is left of a span without these others. */
@@ -305,7 +343,7 @@ function write(
     const route = routes.get(line.id);
     if (!route || line.kind !== 'merged') continue;
     const size = { ...COUNT, w: Math.max(COUNT.w, widthOf(String(line.links.length)) + GAP) };
-    const place = placeLabel(route, size.w, ground, size.h);
+    const place = placeLabel(route, size.w, ground, size.h) ?? placeTight(route, size, ground);
     places.set(line.id, { route, place });
     put(place?.at ?? route.middle, size);
   }
