@@ -205,6 +205,14 @@ export class Bench {
     return { result: done.result, changeSet: done.changeSet };
   }
 
+  /** Runs it like the service does for a call that it made up itself: internal commands as well. */
+  runInternal(name: string, input: unknown, origin?: CommandOrigin): BenchRun {
+    const done = this.engine.execute(this.state, { name, input }, origin, { internal: true });
+    if (!done.ok) throw new Error(`${name}: ${JSON.stringify(done.error)}`, { cause: done.cause });
+    this.state = done.state;
+    return { result: done.result, changeSet: done.changeSet };
+  }
+
   /** Runs a command that must be refused, and says why it was. */
   refusal(name: string, input: unknown): CommandError {
     const before = JSON.stringify(writeProject(this.graph));

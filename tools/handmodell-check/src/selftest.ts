@@ -2,12 +2,13 @@
 // states what the checker must report. Run: node src/selftest.ts (or pnpm test).
 // Exit code 1 if any case fails.
 
-import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { canonLink, canonObject, serializeLines, serializePretty, stringifyCompact } from './canonical.ts';
-import { checkJunctionLayout, checkProject, type NodeLayout } from './check.ts';
+import { canonLink, canonObject, canonProject, serializeLines, serializePretty, stringifyCompact } from './canonical.ts';
+import { checkJunctionLayout, checkProject, checkSchema, type NodeLayout } from './check.ts';
+import { TYPES, type TypeDef } from './schema.ts';
 
 type Rec = Record<string, unknown>;
 
@@ -174,6 +175,74 @@ const duplicates = (errors: string[]): string[] => errors.filter((e) => e.includ
     writeFileSync(path, serializeLines(views.map(canonObject)));
   });
   expect('old I2C position on the mainboard is reported', old.errors.some((e) => e.includes('Knotenpunkt') && e.includes('EL-002')), old.errors.join(' | '));
+}
+
+// --- 5. Files: format version 2 (01-datenschema.md, sections 7.9, 8, 9.2 and 12) ----------------
+{
+  const project = (dir: string): string => join(dir, '.platform/project.json');
+  const version = (number: number) =>
+    withCopy((dir) => editText(project(dir), (text) => text.replace(/"formatVersion": \d+/, `"formatVersion": ${number}`)));
+  expect('format version 2 is the one that is valid', version(2).errors.length === 0, version(2).errors.join(' | '));
+  for (const other of [1, 3]) expect(`format version ${other} is reported`, version(other).errors.some((e) => e.includes('formatVersion')), 'not reported');
+
+  const fileId = `7${'Z'.repeat(21)}F001`;
+  const linkId = `7${'Z'.repeat(21)}F002`;
+  const hash = `sha256:${'0a'.repeat(32)}`;
+  const file = { kind: 'file', path: 'files/mechanical/case.step', size: 0, hash };
+  // The sample with one artifact more, and a link to it from the element EL-002.
+  const withFile = (props: Rec, more: Rec = {}, link: Rec = { props: { role: 'original' } }) =>
+    withCopy((dir) => {
+      const title = typeof props.path === 'string' ? props.path.split('/').at(-1) : 'Shop';
+      const path = dataFile(dir, 'artifacts');
+      const artifact = { id: fileId, type: 'artifact', key: 'FILE-900', title, props, ...more };
+      const old = existsSync(path) ? readRecords(path) : [];
+      writeFileSync(path, serializeLines([...old, artifact].map(canonObject)));
+      const record = { id: linkId, type: 'has-file', source: idOf('EL-002'), target: fileId, ...link };
+      writeFileSync(dataFile(dir, 'links'), serializeLines([...readRecords(dataFile(dir, 'links')), record].map(canonLink)));
+      editText(project(dir), (text) => serializePretty(canonProject({ ...JSON.parse(text), counters: { ...JSON.parse(text).counters, FILE: 900 } })));
+    }).errors;
+  const none = (name: string, errors: string[]): void => expect(name, errors.length === 0, errors.join(' | '));
+  const one = (name: string, errors: string[], part: string): void =>
+    expect(name, errors.length === 1 && errors[0]!.includes(part), `expected "${part}", got: ${errors.join(' | ') || 'none'}`);
+
+  const members = [{ hash, path: 'files/a', size: 0 }];
+  none('a file with a link and its role is valid', withFile(file));
+  for (const kind of ['url', 'cloud', 'repo']) none(`an artifact of the kind ${kind} is valid`, withFile({ kind, url: 'https://example.com' }));
+  none('an artifact of the kind bundle is valid', withFile({ kind: 'bundle', path: 'files/a', members }));
+  one('an unknown kind is reported', withFile({ ...file, kind: 'folder' }), 'kind');
+  one('a size below zero is reported', withFile({ ...file, size: -1 }), 'size');
+  one('a file without its hash is reported', withFile({ ...file, hash: undefined }), 'props.hash fehlt');
+  one('a file with an address is reported', withFile({ ...file, url: 'https://example.com' }), 'props.url gehoert nicht');
+  one('a hash of another form is reported', withFile({ ...file, hash: 'md5:0' }), 'sha256');
+  one('a path outside of files/ is reported', withFile({ ...file, path: 'case.step' }), 'files/');
+  one('another scheme of an address is reported', withFile({ kind: 'url', url: 'ftp://example.com' }), 'https://');
+  one('a title that is not the file name is reported', withFile(file, { title: 'Case' }), 'Dateiname');
+
+  one('has-file without a role is reported', withFile(file, {}, {}), 'props');
+  one('has-file with an unknown role is reported', withFile(file, {}, { props: { role: 'copy' } }), 'role');
+  one('has-file to an element is reported', withFile(file, {}, { target: idOf('EL-003'), props: { role: 'original' } }), 'nicht erlaubt');
+
+  const layers = (value: string[]) =>
+    withCopy((dir) => {
+      const views = readRecords(dataFile(dir, 'views')).map((v) => ((v.props as Rec).kind === 'graph' ? { ...v, props: { ...(v.props as Rec), layers: value } } : v));
+      writeFileSync(dataFile(dir, 'views'), serializeLines(views.map(canonObject)));
+    }).errors;
+  none('the layer "files" is valid', layers(['files', 'functions']));
+  one('an unknown layer is reported', layers(['folders']), 'layers');
+
+  const artifact = TYPES.find((type) => type.id === 'artifact')!;
+  none('the schema is sound', checkSchema(TYPES));
+  const changed = (change: Partial<TypeDef>): string[] => checkSchema([{ ...artifact, ...change }]);
+  const prop = (def: TypeDef['props'][string]): string[] => changed({ props: { ...artifact.props, size: def } });
+  one('managed: a field that does not exist is reported', changed({ managed: ['title', 'props.color'] }), 'props.color');
+  one('format: one that nobody knows is reported', prop({ type: 'integer', format: 'miles' } as never), 'Darstellung');
+  one('format: one on a text is reported', prop({ type: 'string', format: 'bytes' } as never), 'Darstellung');
+  one('hidden: a field that must be there but is never seen is reported', prop({ type: 'integer', hidden: true, required: true }), 'nirgends');
+  expect(
+    'hidden are exactly the hash and the members',
+    Object.entries(artifact.props).filter(([, def]) => def.hidden).map(([name]) => name).join() === 'hash,members',
+    JSON.stringify(artifact.props),
+  );
 }
 
 console.log(`\n${passed} bestanden, ${failures.length} fehlgeschlagen.`);

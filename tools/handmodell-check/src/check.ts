@@ -14,6 +14,7 @@ import {
   relationById,
   typeByFile,
   typeById,
+  type TypeDef,
 } from './schema.ts';
 import { linkSchema, objectSchema, projectSchema, type Context } from './validate.ts';
 
@@ -77,6 +78,48 @@ function findCycle(edges: Array<[string, string]>): string[] | undefined {
     }
   }
   return undefined;
+}
+
+// What the data types cannot say about the schema itself: every managed field exists, and
+// only a whole number is shown as a size. Returns one message per mistake.
+export function checkSchema(types: readonly TypeDef[]): string[] {
+  const errors: string[] = [];
+  for (const type of types) {
+    for (const field of type.managed ?? []) {
+      const known = field === 'title' || (field.startsWith('props.') && Object.hasOwn(type.props, field.slice('props.'.length)));
+      if (!known) errors.push(`Typ ${type.id}: das verwaltete Feld "${field}" gibt es nicht`);
+    }
+    for (const [name, def] of Object.entries(type.props)) {
+      if ('format' in def && (def.type !== 'integer' || def.format !== 'bytes')) errors.push(`Typ ${type.id}: props.${name} hat eine unbekannte Darstellung`);
+      if (def.hidden && def.required) errors.push(`Typ ${type.id}: props.${name} ist Pflicht, aber nirgends zu sehen`);
+    }
+  }
+  return errors;
+}
+
+// The fields that an artifact of each kind has (01-datenschema.md, section 7.9, rule 1).
+const ARTIFACT_FIELDS: Readonly<Record<string, readonly string[]>> = {
+  file: ['path', 'size', 'hash'],
+  bundle: ['path', 'members'],
+  url: ['url'],
+  cloud: ['url'],
+  repo: ['url'],
+};
+
+function checkArtifact(artifact: Rec): string[] {
+  const props = (artifact.props as Rec) ?? {};
+  const own = ARTIFACT_FIELDS[String(props.kind)];
+  if (!own) return []; // an unknown kind is reported with the line
+  const errors: string[] = [];
+  for (const field of new Set(Object.values(ARTIFACT_FIELDS).flat())) {
+    if (own.includes(field) && props[field] === undefined) errors.push(`props.${field} fehlt bei der Art ${String(props.kind)}`);
+    if (!own.includes(field) && props[field] !== undefined) errors.push(`props.${field} gehoert nicht zur Art ${String(props.kind)}`);
+  }
+  if (typeof props.path === 'string' && !props.path.startsWith('files/')) errors.push('props.path beginnt nicht mit files/');
+  if (props.hash !== undefined && !/^sha256:[0-9a-f]{64}$/.test(String(props.hash))) errors.push('props.hash hat nicht die Form sha256:…');
+  if (props.url !== undefined && !/^https?:\/\//.test(String(props.url))) errors.push('props.url beginnt nicht mit https:// oder http://');
+  if (props.kind === 'file' && artifact.title !== String(props.path).split('/').at(-1)) errors.push('title ist nicht der Dateiname');
+  return errors;
 }
 
 export function checkProject(dir: string): Report {
@@ -144,6 +187,7 @@ export function checkProject(dir: string): Report {
         const type = typeByFile.get(name)!;
         const result = objectSchema(type, ctx).safeParse(record);
         if (!result.success) errors.push(`${where}: ${formatIssues(result.error)}`);
+        if (type.id === 'artifact') errors.push(...checkArtifact(record).map((error) => `${where}: ${error}`));
         for (const key of Object.keys(record)) {
           if (!(OBJECT_FIELD_ORDER as readonly string[]).includes(key)) hints.push(`${where}: unbekanntes Feld "${key}" bleibt erhalten`);
         }

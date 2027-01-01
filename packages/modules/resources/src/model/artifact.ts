@@ -50,8 +50,7 @@ export function faultyFields(artifact: ModelObject): readonly string[] {
   const all = [...new Set<string>(Object.values(fieldsByKind).flat())];
   return all.filter((field) => {
     const value = props[field];
-    if (value === undefined || !own.includes(field))
-      return own.includes(field) !== (value !== undefined);
-    return hasForm[field]?.(value) === false;
+    if (own.includes(field) !== (value !== undefined)) return true;
+    return value !== undefined && hasForm[field]?.(value) === false;
   });
 }
