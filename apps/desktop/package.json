@@ -25,6 +25,7 @@
     "@platform/module-architecture": "workspace:*",
     "@platform/module-kernel": "workspace:*",
     "@platform/module-requirements": "workspace:*",
+    "@platform/module-resources": "workspace:*",
     "@platform/protocol": "workspace:*",
     "@platform/store": "workspace:*",
     "@platform/testing": "workspace:*",

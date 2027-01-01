@@ -73,3 +73,10 @@ export function nameOfPath(path: string): string {
 export function folderOfPath(path: string): string {
   return path.slice(0, path.length - nameOfPath(path).length - 1);
 }
+
+/** What stands after the last period of the name, in small letters. ".pdf" has no ending. */
+export function endingOfPath(path: string): string {
+  const name = nameOfPath(path);
+  const dot = name.lastIndexOf('.');
+  return dot > 0 ? name.slice(dot + 1).toLowerCase() : '';
+}

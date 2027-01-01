@@ -11,7 +11,7 @@ import {
   requireObject,
   type Transaction,
 } from '@platform/core/engine';
-import { propsOf, titleOf, z, type GraphReader, type Id } from '@platform/core/model';
+import { propsOf, z, type GraphReader, type Id } from '@platform/core/model';
 import {
   ARTIFACT,
   folderOfPath,
@@ -117,11 +117,11 @@ export const relink = defineCommand({
     tx.patchObject(id, { title: nameOfPath(path), props: { path, ...content } });
   },
   label({ id, path }, _, before) {
-    const artifact = before.object(id);
-    const old = artifact ? propsOf(artifact)['path'] : undefined;
-    const isRenamed = typeof old === 'string' && folderOfPath(old) === folderOfPath(path);
-    const key = isRenamed ? 'command.artifact.rename' : 'command.artifact.move';
-    return { key, params: { name: nameOfPath(path) } };
+    const params = { name: nameOfPath(path) };
+    const old = pathIn(before, id);
+    if (old === path) return { key: 'command.artifact.update-from-disk', params };
+    const isRenamed = old !== undefined && folderOfPath(old) === folderOfPath(path);
+    return { key: isRenamed ? 'command.artifact.rename' : 'command.artifact.move', params };
   },
 });
 
@@ -133,17 +133,21 @@ export const updateFromDisk = defineCommand({
   input: z.strictObject({ id: idInput, size, hash }),
   run(tx, { id, ...content }) {
     requireKind(tx, id, ['file'], 'not-a-file');
-    tx.patchObject(id, { props: content });
+    const path = pathIn(tx.graph, id);
+    // Whoever changed the title outside did not rename the file.
+    tx.patchObject(id, { ...(path !== undefined && { title: nameOfPath(path) }), props: content });
   },
   label: ({ id }, _, before) => ({
     key: 'command.artifact.update-from-disk',
-    params: { name: nameIn(before, id) },
+    params: { name: nameOfPath(pathIn(before, id) ?? '') },
   }),
 });
 
-function nameIn(graph: GraphReader, id: Id): string {
+/** A line from outside can lack it. */
+function pathIn(graph: GraphReader, id: Id): string | undefined {
   const artifact = graph.object(id);
-  return (artifact && titleOf(artifact)) ?? '';
+  const path = artifact && propsOf(artifact)['path'];
+  return typeof path === 'string' ? path : undefined;
 }
 
 function requireKind(

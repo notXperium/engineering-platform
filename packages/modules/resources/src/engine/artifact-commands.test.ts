@@ -2,7 +2,7 @@ import type { ChangeSet } from '@platform/core/engine';
 import { propsOf, writeProject } from '@platform/core/model';
 import { CommandBench, fixedId, loadSampleProject, openProject } from '@platform/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { faultyFields } from '../model/index.ts';
+import { emptyMemory, faultyFields, knownFiles, reconcile } from '../model/index.ts';
 import { resourcesEngine } from './index.ts';
 
 let bench: CommandBench;
@@ -134,6 +134,21 @@ describe('artifact.relink', () => {
     });
   });
 
+  it.each([
+    ['only the content', front.path, 'command.artifact.update-from-disk'],
+    ['the name as well', 'files/mechanical/b.step', 'command.artifact.rename'],
+    ['the folder as well', 'files/case-front.step', 'command.artifact.move'],
+    ['everything', 'files/b.step', 'command.artifact.move'],
+  ])('says what has changed with another content: %s', (_, path, key) => {
+    const change = bench.enter('artifact.relink', {
+      id: register(),
+      path,
+      size: 7,
+      hash: hashOf('7'),
+    });
+    expect(change.label).toEqual({ key, params: { name: path.split('/').at(-1) } });
+  });
+
   it('enters another content with it', () => {
     const id = register();
     const content = { path: 'files/b.step', size: 7, hash: hashOf('7') };
@@ -190,6 +205,19 @@ describe('artifact.updateFromDisk', () => {
         params: { name: 'case-front.step' },
       },
     });
+  });
+
+  // Another name can only come from outside (01-datenschema.md, section 7.9, rule 2).
+  it('gives the file its name again, if the title was another one', () => {
+    const id = register();
+    bench.runWithoutEffect('artifact.relink', { id, path: front.path });
+    const graph = bench.graph.with({
+      putObjects: [{ ...bench.find('FILE-001'), title: 'Other.step' }],
+    });
+    bench = new CommandBench({ graph, commands: resourcesEngine.commands ?? [] });
+    const change = bench.enter('artifact.updateFromDisk', { id, size: 7, hash: hashOf('7') });
+    expectFile(id);
+    expect(change.label).toMatchObject({ params: { name: 'case-front.step' } });
   });
 
   it('changes nothing if the content is the same', () => {
@@ -259,6 +287,7 @@ function wrongAddresses(): readonly string[] {
     'ftp://example.com',
     'file:///etc/passwd',
     'javascript:alert(1)',
+    'HTTPS://example.com',
     ' https://example.com',
     'https:/example.com',
     'https://',
@@ -298,6 +327,32 @@ describe('artifact.updateReference', () => {
     expect(refused({ title: '' })).toMatchObject({ issues: [{ code: 'required' }] });
     expect(refused({ kind: 'file' })).toMatchObject({ issues: [{ code: 'wrong-value' }] });
   });
+});
+
+it('what the comparison of the files has found is one late entry of internal commands', () => {
+  register(fixedId(800));
+  register(fixedId(801), { path: 'files/b.pdf', size: 1, hash: hashOf('1') });
+  const artifacts = { [fixedId(800)]: { seen: 1 }, [fixedId(801)]: { seen: 1 } };
+  const modified = '2026-12-27T10:00:00Z';
+  const { lateEntry } = reconcile(
+    knownFiles(bench.graph),
+    [
+      { ...front, path: 'files/Gehäuse.step', modified, first: 2 },
+      { path: 'files/b.pdf', size: 2, hash: hashOf('2'), modified, first: 1 },
+    ],
+    { ...emptyMemory, scan: 1, artifacts },
+  );
+  const names = lateEntry.commands.map(({ name }) => name);
+  expect(names).toEqual(['artifact.relink', 'artifact.updateFromDisk']);
+  const internal = (resourcesEngine.commands ?? []).filter((command) => command.internal);
+  expect(internal.map(({ name }) => name)).toEqual(expect.arrayContaining(names));
+  const change = bench.enter('batch', { commands: lateEntry.commands });
+  expect(change).toMatchObject({ origin: lateEntry.origin, command: { name: 'batch' } });
+  for (const id of [fixedId(800), fixedId(801)]) expectFile(id);
+  expect(knownFiles(bench.graph)).toMatchObject([
+    { id: fixedId(800), path: 'files/Gehäuse.step', size: front.size },
+    { id: fixedId(801), path: 'files/b.pdf', size: 2, hash: hashOf('2') },
+  ]);
 });
 
 describe('each command', () => {
