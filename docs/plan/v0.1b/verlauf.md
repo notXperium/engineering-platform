@@ -47,3 +47,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC, jede mit
 - 31.12., 23:47 UTC: Die Probe mit zweien beginnt: Bau-Agenten für AP3 und AP5b zugleich gestartet (Basis `5b25737`).
 - 01.01., 00:59 UTC: AP5b fertig gemeldet (`4f58e89`), nach 72 Minuten neben AP3; kein Warten an der Sperre, keine gerissene Zeitgrenze. Pull Request Nr. 23 mit Etikett `voll` (01:01 UTC); Prüf-Agent wird gestartet.
 - 01.01., 01:31 UTC: AP5b Prüfbericht: nicht bestanden (2 „muss“, 4 „sollte“). Korrekturrunde 1 (K1 bis K7); `touch` entfällt (L-76, `06-speicher.md` geändert). Bei GitHub auf `4f58e89`: Linux und Mac grün.
+- 01.01., 02:19 UTC: AP3 fertig gemeldet (`38551a4`), nach 2 h 32 min neben AP5b. Pull Request Nr. 24 mit Etikett `voll`; Eingangskontrolle läuft; Prüf-Agent wird gestartet. Die Probe mit zweien lief von 23:47 bis 02:19 UTC; kein Lauf scheiterte an einer Zeitgrenze, gewartet wurde an der Sperre bis zu 1.095 s.
