@@ -1,0 +1,124 @@
+# Auftrag AP5a Platte: das Paket `artifacts`
+
+| | |
+| --- | --- |
+| Stufe | v0.1b |
+| Zweig, den du anlegst | `ap/v0.1b/05a-platte` |
+| Basis | Zweig `stufe-v0.1b`; den Commit nennt dir die leitende Sitzung in der Startnachricht (AP4b ist dort zusammengeführt) |
+| Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
+| Dein Bericht | `docs/plan/v0.1b/ap05a-bericht.md` in deinem Zweig |
+| Runde | 0 (erster Auftrag) |
+
+Entwurf der leitenden Sitzung vom 01.01.2027, geschrieben, während AP4b baut. Die Namen des Ports und seiner Testreihe trägt die Leitung nach, sobald AP4b zusammengeführt ist (Abschnitt 5); bis dahin gilt die Startnachricht.
+
+## 1. Ziel
+
+Die Anwendung liest, hasht, überwacht, kopiert und bewegt Arbeitsdateien sicher. Das tut ein neues Paket, `artifacts`, hinter dem Port für Arbeitsdateien aus AP4b. Es ist der einzige Code, der Arbeitsdateien auf der Platte anfasst. Die Anwendung selbst lädt das Paket in diesem Arbeitspaket noch nicht: Der Dienst bindet es mit AP6a ein, das Verpacken der Binärdateien der Dateiüberwachung gehört zu AP6b. Du belegst alles mit Tests des Pakets, und zwar auf Linux, macOS und Windows.
+
+## 2. Zuerst lesen
+
+Pflicht, in dieser Reihenfolge:
+
+1. `CLAUDE.md`
+2. `docs/plan/v0.1b.md`, Abschnitt 0 und Abschnitt AP5a
+3. `docs/architecture/README.md`, „Was v0.1b genau gefasst hat“
+4. `docs/architecture/04-code-aufbau.md`: Abschnitt 2 (das Paket `artifacts`; warum es keine „Registry“ und keine Vorschau enthält), Abschnitt 3 (Importgrenzen: `artifacts` darf `core`, `node:*` und seine eigenen Bibliotheken einbinden, sonst nichts), Abschnitt 4 (wo was hingehört)
+5. `docs/architecture/06-speicher.md`, Abschnitt 8: „Grundsätze“, „Wer was tut“, „Was gelesen wird“, „Zustände einer Datei“, in „Abgleich“ die Absätze „Namen“ und „Solange die Anwendung läuft“, „Aufnehmen“, „Umbenennen, Verschieben und Löschen in der Anwendung“, „Öffnen, zeigen, lesen“, „Ausnahmeliste“, „Wann eine Datei ‚fertig‘ ist“, „Was in v0.1b nicht gebaut wird“. Dazu Abschnitt 1 samt „Nachträge aus AP5b von v0.1b“ (was beim Kopieren und bei Zeiten auf den drei Systemen gilt)
+6. `docs/architecture/01-datenschema.md`: Abschnitt 10 (`local/files-index.json`, Form und Regeln), 7.9, Regel 4 (Pfade)
+7. `docs/architecture/05-teststrategie.md`: Abschnitt 2 (T5: dieselbe Testreihe gegen den Ersatz und gegen den echten Adapter), Abschnitt 4 („Viele Dateien“), Abschnitt 6 (Grenzen; die Eichung außerhalb von GitHub)
+8. `docs/architecture/07-pakete.md`: die Zeile „Dateiüberwachung“ und Hinweis 7
+9. Der Port für Arbeitsdateien in `packages/core/src/ports/` und seine Testreihe in `packages/testing/src/` (beides aus AP4b), dazu `docs/plan/v0.1b/ap04b-bericht.md`, „Für die Nachbarn“
+
+Bei Bedarf: `packages/store/src/node-disk.ts` und `move.ts` (so schreibt und kopiert die Anwendung seit AP5b: Hilfsname, auf die Platte zwingen, umbenennen; Namen in NFC), `docs/spikes/` (Versuch 3 zum Umbenennen; der Versuch zur Dateiüberwachung), `docs/plan/v0.1b/ap05b-bericht.md`.
+
+## 3. Umfang
+
+Enthalten: der Inhalt von AP5a im Plan, mit diesen Festlegungen der leitenden Sitzung:
+
+1. **Das Paket** `packages/artifacts` (`@platform/artifacts`) setzt den Port aus AP4b um, ganz und ohne eigene Zusätze an seiner Schnittstelle. Passt der Port nicht zur Platte, hältst du an und meldest den Fall; du änderst den Port nicht still.
+2. **Auflisten.** Die Dateien unter `files/` mit Pfad (in NFC), Größe, Änderungszeit und Kennung im Dateisystem. Ein Name, den die Platte in zerlegter Form trägt, und Zwillinge (zwei Namen, die sich nur in Form oder Großschreibung unterscheiden) behandelst du, wie `06-speicher.md`, „Namen“, es sagt. Nichts aus der Ausnahmeliste erscheint je im Ergebnis, auf keinem Weg.
+3. **Hashen mit Gedächtnis.** `local/files-index.json` nach `01-datenschema.md`, Abschnitt 10: Eine Datei, deren Größe, Änderungszeit und Kennung gleich geblieben sind, wird nicht neu gehasht. Geschrieben wird der Index atomar wie jede Datei der Anwendung; ein fehlender oder beschädigter Index ist kein Fehler, dann wird neu gehasht.
+4. **„Fertig“.** Eine Datei, die gerade geschrieben wird, wird erst gehasht, wenn sie nach der Regel aus `06-speicher.md` „fertig“ ist. Die Uhr dafür gibst du von außen hinein, damit die Tests nicht an der echten Zeit hängen.
+5. **Dateiüberwachung** hinter einer eigenen, kleinen Schnittstelle des Pakets: `@parcel/watcher` wird in genau einer Datei eingebunden. Sie meldet nur, dass sich etwas geändert hat (mit Sammelzeit und Obergrenze nach der Architektur); was sich geändert hat, ergibt das nächste Auflisten. Fehlt die fertige Binärdatei für ein System, scheitert dort der Test; aus dem Quelltext gebaut wird nie.
+6. **Hineinbringen und Bewegen.** Kopieren unter einem Hilfsnamen im Zielordner, dann umbenennen: Ein Abbruch hinterlässt nie eine halbe Datei unter dem endgültigen Namen, und nichts wird überschrieben (gleicher Name am Ziel: der Port sagt es, ersetzt auf Wunsch oder legt unter einem freien Namen ab; `06-speicher.md`, „Gleicher Name am Ziel“). Anlegen, Umbenennen und Verschieben mehrerer Dateien geschieht als Ganzes oder gar nicht. Kein fremdes Programm wird aufgerufen (L-76).
+7. **Lesen in Stücken** für die Vorschau (`06-speicher.md`, „Öffnen, zeigen, lesen“): nur der verlangte Bereich, nie die ganze Datei im Speicher.
+8. **Übernommen aus AP5b (L-78):** In `packages/store/src/move.test.ts`, „are named all the same“, fehlt ein zweiter Name in zerlegter Form: Brächte der Code nur die Namen am Ziel in NFC, bliebe der Test grün. Ergänze den Fall; am Code von `store` ändert sich nichts.
+
+Nicht enthalten:
+
+- **Der Dienst** (Reihe je Projekt, Abgleich aufrufen, Befehle ausführen, Protokoll): AP6a.
+- **Die Schale:** Papierkorb, Öffnen im Programm, im Dateiverwalter zeigen, das Token für gezogene Dateien, das Verpacken der Binärdateien: AP6b.
+- **Oberfläche und Texte:** AP7 und AP8.
+- **Alles mit GitHub und großen Dateien** (Platzhalter, Sperrdateien): v0.1c.
+
+## 4. Dateien
+
+| Du darfst anlegen und ändern | Du darfst nur lesen | Gemeinsame Dateien |
+| --- | --- | --- |
+| `packages/artifacts/**` (neu) | `packages/core/**` (auch der Port), `packages/modules/**` | `pnpm-workspace.yaml`: nur der Eintrag für das Installationsskript von `@parcel/watcher` (`07-pakete.md`, Hinweis 7). Die Datei ist geschützt; die Leitung setzt am Pull Request das Etikett `regeln` |
+| `apps/desktop/e2e/files-speed.test.ts` (neu; die Messung aus Abnahmepunkt 3) | `packages/host/**`, `packages/protocol/**`, `packages/ui/**`, `packages/texts/**`, `apps/desktop/src/**` | `pnpm-lock.yaml`: nur, was das neue Paket und `@parcel/watcher` verlangen |
+| `docs/plan/v0.1b/ap05a-bericht.md`, `ap05a-messwerte.md` | `packages/store/**` außer dem einen Test aus Punkt 8 | `packages/testing/**`: nur, was die Testreihe des Ports braucht, um gegen den echten Adapter zu laufen; nichts an ihren Erwartungen |
+| `packages/store/src/move.test.ts`: nur der eine Fall | `docs/architecture/**`, `docs/design.md`, `tools/**`, `.github/**` | `apps/desktop/package.json`: nur, falls die Messung das neue Paket als Abhängigkeit für Tests braucht |
+
+Verlangt etwas eine Änderung an `.dependency-cruiser.mjs`, an `tools/checks/**` oder an einer anderen geschützten Datei (die Liste steht in `tools/dev/protected-files.ts`), hältst du an und meldest es, bevor du sie machst.
+
+## 5. Was schon da ist
+
+| Wo | Was | Seit |
+| --- | --- | --- |
+| `packages/core/src/ports/` | Der Port für Arbeitsdateien (Name der Datei: siehe Startnachricht) | AP4b |
+| `packages/testing/src/` | Der Ersatz im Arbeitsspeicher mit einer gedachten Platte und die Testreihe für den Port (T5), gegen die dein Adapter bestehen muss | AP4b |
+| `packages/modules/resources/src/model/` | `reconcile`, die Regeln für Pfade (`pathFault`), Standardordner je Dateiname. Du bindest das Modul nicht ein; der Dienst bringt beides zusammen | AP4a, AP4b |
+| `packages/store/src/node-disk.ts`, `move.ts` | Atomares Schreiben, Kopieren mit Zeiten, Namen in NFC, was auf Mac und Windows anders ist | v0.1a, AP5b |
+| `apps/desktop/e2e/time-limits.ts`, `computer-speed.ts` | `limitHere`, `speedOf`, `startComparison()` für Messtests | AP1 |
+
+Tests mit Zeitgrenzen eichen sich seit AP1 außerhalb von GitHub an fester Vergleichsarbeit (`docs/architecture/05-teststrategie.md`, Abschnitt 6). Deine Messung nimmt `limitHere` und `speedOf` und vergleicht mit `startComparison()` (Schreiben), nie im selben Prozess wie die Arbeit. Meldet ein Messtest „This computer is too busy to measure anything“, sagt das nichts über deinen Code: später wiederholen und im Bericht nennen. Keine Grenze und kein üblicher Wert wird geändert.
+
+Aus den Paketen davor (Stand 01.01.2027):
+
+- **Drei Systeme.** Du hast nur Linux. Mac und Windows siehst du allein über den Lauf bei GitHub, und der läuft erst, wenn es einen Pull Request gibt. Melde der Leitung deinen ersten hochgeladenen Zwischenstand, sobald die Testreihe des Ports auf Linux besteht; sie legt den Pull Request dann sofort an. Danach läuft jeder weitere Upload auf allen drei Systemen (rund 35 Minuten); die Ergebnisse liest du mit `gh api` (nur lesen) oder bekommst sie von der Leitung. Plane dafür zwei bis drei Uploads ein, nicht zwanzig.
+- **Was auf den anderen Systemen anders ist** (aus AP5b): Der Mac legt von selbst `.DS_Store` ab und trägt Namen in zerlegter Form; unter Windows lässt sich ein Ordner nicht auf die Platte zwingen, eine offene Datei nicht umbenennen, und Verknüpfungen auf Dateien brauchen ein Sonderrecht. Die Dateiüberwachung meldet je System verschieden schnell und verschieden oft.
+- **Tests der Überwachung** warten nie eine feste Zeit. Sie warten mit einer großzügigen Obergrenze, bis das Erwartete da ist, und sie vertragen mehr Meldungen als nötig.
+- Neben dir arbeiten zeitweise ein Prüf-Agent und die Leitung am selben Rechner. `pnpm check` und ein Bau laufen ohne Sperre; ein einzelner Test kann dann in die allgemeine Grenze von 5 s laufen. Das ist Überlast: Lauf wiederholen, im Bericht nennen, keine Grenze ändern. Ein eigener Test, der im vollen Lauf nahe an 5 s kommt, ist zu groß gebaut.
+- An der Sperre der vollen Läufe haben Agenten zuletzt bis zu 24 Minuten gewartet. Starte volle Läufe im Hintergrund und mit genug Zeit.
+- Fahre `pnpm test:app` am Ende zweimal ganz. Scheitert ein Test nur manchmal, wiederhole ihn allein, auf deinem Stand und auf der Basis, bevor du etwas änderst, und nenne die Zahlen.
+- Eigene Ablage nur in `/tmp/claude-0/s/217207265439/scratchpad/ap05a/`. Alles, worauf sich eine Zahl des Berichts stützt, liegt am Ende als Datei im Zweig (`ap05a-messwerte.md`), auch die Gegenproben in Kurzform. Jede Uhrzeit aus `date -u`.
+- Der Bericht nennt jede geänderte bestehende Datei unter den Tests und ihren Hilfen, auch in `packages/testing`.
+- Rückfragen an die Leitung: kurz, mit Vorschlag; bau inzwischen weiter, was nicht davon abhängt.
+
+## 6. Abnahmepunkte
+
+Maßgeblich ist der Wortlaut in `docs/plan/v0.1b.md`, AP5a, Punkte 1 bis 7. Dazu gilt für jedes Arbeitspaket: `pnpm check` und `pnpm test` sind sauber, und jede Fehlerbehebung beginnt mit einem Test, der den Fehler zeigt.
+
+Hinweise der leitenden Sitzung zu einzelnen Punkten:
+
+- **Punkt 1 (Testreihe):** Sie läuft unverändert gegen `artifacts`, auf einem echten Ordner je Test. Überspringt ein Test ein System, ist der Punkt dort nicht erfüllt; kann ein Fall auf einem System nicht vorkommen, steht das mit Grund im Bericht, und der Test prüft dort das Gegenstück.
+- **Punkt 2 (umbenannt von außen):** mit dem Umbenennen des Systems, nicht über das Paket selbst; dazu Verschieben in einen anderen Ordner und „sicheres Speichern“ (neue Datei schreiben, alte ersetzen), bei dem sich die Kennung ändert.
+- **Punkt 3 (2.000 Dateien):** Probedaten zur Laufzeit aus wiederholbarem Zufall (`05-teststrategie.md`, Abschnitt 4, „Viele Dateien“); gemessen wird das zweite Lesen, wenn sich nichts geändert hat. Nenne die Werte aller drei Systeme aus den Läufen bei GitHub.
+- **Punkt 4 („fertig“):** ein Test, der eine Datei in Stücken schreibt, während gelesen wird, mit der hineingegebenen Uhr.
+- **Punkt 5 (Ausnahmeliste):** jeder Eintrag der Liste hat einen Fall; dazu ein Zufallstest über Namen, der nie einen Eintrag der Liste im Ergebnis findet, und der im Bericht sagt, wie oft er jede Art getroffen hat.
+- **Punkt 6 (Kopieren):** Abbruch an jeder Stelle (vor dem Schreiben, mittendrin, vor dem Umbenennen) mit einer Platte, die auf Befehl scheitert, und mit einem echten Abbruch; danach liegt am Ziel entweder die ganze Datei oder nichts, und keine Hilfsdatei bleibt liegen, die das nächste Auflisten zeigt.
+- **Punkt 7 (Binärdatei):** ein Test, der die Überwachung wirklich startet und ein Ereignis empfängt, auf jedem der drei Systeme.
+- **Am Ende** fährst du `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test` und `pnpm test:app` und nennst die Dauern im Bericht.
+
+## 7. Festlegungen seit dem Plan
+
+- Die Architektur für Dateien ist am 28.12.2026 genau gefasst und zweimal gegengelesen (`docs/plan/v0.1b/architektur-pruefung.md`). Weicht dein Code davon ab, weil etwas auf einem System nicht geht, hältst du an und meldest es mit dem Fall; du baust nicht daran vorbei.
+- Zeiten setzt nur Node; weicht eine Änderungszeit in den letzten Stellen ab, wird einmal neu gehasht (L-76; `06-speicher.md`, Abschnitt 1).
+- Eine neue Datei unter `files/` wird nicht von selbst aufgenommen; sie steht als „Not added“ da (Entscheidung Nr. 94). Für dich heißt das: Das Paket meldet, was da ist; es entscheidet nichts.
+- Bei gleichem Namen fragt die Anwendung (ersetzen, abbrechen, beide behalten; Entscheidung Nr. 95). Von selbst überschreibt das Paket nie.
+
+## 8. Erlaubte neue Abhängigkeiten
+
+Genau eine: `@parcel/watcher` in der Version aus `docs/architecture/07-pakete.md` (Zeile „Dateiüberwachung“, Hinweis 7), mit ihren Binärpaketen je System. Sonst keine; gehasht wird mit `node:crypto`. Brauchst du eine weitere, hältst du an und meldest es.
+
+## 9. Wann du anhältst und meldest
+
+- Der Port aus AP4b passt nicht zu dem, was eine Platte kann, oder zwei Stellen der Dokumente widersprechen sich.
+- Du brauchst eine Datei außerhalb von Abschnitt 4, eine geschützte Datei außer der einen genannten Zeile oder eine weitere Abhängigkeit.
+- Die fertige Binärdatei der Dateiüberwachung fehlt für ein System, oder ihr Installationsskript läuft trotz des Eintrags.
+- Ein Abnahmepunkt ist auf einem der drei Systeme so nicht erfüllbar.
+
+## 10. Fertig
+
+Wie in deiner Agenten-Datei beschrieben. Deine Abschlussmeldung: höchstens 15 Zeilen.
