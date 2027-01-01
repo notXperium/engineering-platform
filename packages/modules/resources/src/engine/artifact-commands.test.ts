@@ -32,7 +32,8 @@ const expectFile = (id: string): void => {
   const file = bench.graph.object(id);
   if (!file) throw new Error('No file');
   expect(faultyFields(file)).toEqual([]);
-  expect(file.title).toBe(String(propsOf(file)['path']).split('/').at(-1));
+  const { path } = propsOf(file);
+  expect(file.title).toBe(typeof path === 'string' && path.split('/').at(-1));
 };
 
 /** Forms of an input that no command with these fields takes. */

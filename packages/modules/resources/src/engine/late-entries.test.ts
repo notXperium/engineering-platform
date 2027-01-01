@@ -231,6 +231,11 @@ const steps = fc
 
 const isLate = ({ kind }: Step): boolean =>
   kind === 'relink' || kind === 'update' || kind === 'folder';
+const textOf = (value: JsonValue | undefined): string => (typeof value === 'string' ? value : '');
+const pathOf = (graph: Graph, id: Id): string => {
+  const file = graph.object(id);
+  return textOf(file && propsOf(file)['path']);
+};
 const isFile = (graph: Graph, id: Id): boolean => {
   const artifact = graph.object(id);
   return artifact !== undefined && propsOf(artifact)['kind'] === 'file';
@@ -304,7 +309,7 @@ function callOf(graph: Graph, ever: readonly Id[], step: Step): CommandCall {
       const commands = there
         .filter((id) => isFile(graph, id))
         .map((id) => {
-          const name = String(graph.object(id)?.title);
+          const name = nameOfPath(pathOf(graph, id));
           return { name: 'artifact.relink', input: { id, path: `${step.folder}/${name}` } };
         });
       return { name: 'batch', input: { commands } };
@@ -348,13 +353,9 @@ function withEntries(graph: Graph, entries: ReadonlyMap<Id, JsonObject>): Graph 
   const putObjects = [...entries].flatMap(([id, props]) => {
     const artifact = graph.object(id);
     if (!artifact) return [];
-    const merged: Readonly<Record<string, JsonValue | undefined>> = {
-      ...propsOf(artifact),
-      ...props,
-    };
-    return [
-      { ...artifact, title: nameOfPath(String(merged['path'])), props: merged as JsonObject },
-    ];
+    const merged = { ...propsOf(artifact), ...props };
+    const title = nameOfPath(textOf(props['path'] ?? propsOf(artifact)['path']));
+    return [{ ...artifact, title, props: merged }];
   });
   return graph.with({ putObjects });
 }
@@ -415,14 +416,12 @@ describe('for any order of commands, undo, redo and late entries', () => {
             for (const artifact of done.state.graph.objects('artifact')) {
               const { path: where, size, hash } = propsOf(artifact);
               const old = propsOf(before.graph.object(artifact.id) ?? artifact);
-              const changed = Object.entries({ path: where, size, hash }).filter(
-                ([field, value]) => value !== old[field],
-              );
+              const now = { path: where, size, hash };
+              const changed = Object.entries(now).filter(([field, value]) => value !== old[field]);
               if (changed.length === 0) continue;
-              const known = entries.get(artifact.id) ?? {};
               entries.set(artifact.id, {
-                ...known,
-                ...(Object.fromEntries(changed) as JsonObject),
+                ...entries.get(artifact.id),
+                ...Object.fromEntries(changed),
               });
             }
           } else {
