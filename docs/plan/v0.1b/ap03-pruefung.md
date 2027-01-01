@@ -241,3 +241,34 @@ Am Stand `4c27d70` scheitert der neue Test zu K12 (18 Stellen ohne Rand). Die ne
 - **Ein Beweis** zu K10: geprüft an über 130.000 verglichenen Wegen, nicht bewiesen.
 
 Belege: `/tmp/claude-0/s/217207265439/scratchpad/ap03-nachpruefung-2/` (`gegenproben.txt`, `verlauf.log`, `versucht.log`, `gross.log`, `eine.log`, `speed-ruhig.log`, `fenster.log`, `zahlen.log`).
+
+# Nachprüfung AP3, Runde 3
+
+Geprüft: `1e9e7b3` im Zweig `ap/v0.1b/03-linien` gegen `44468ff`, am 01.01.2027, 10:17 bis 10:25 UTC. Modell: Fable 5.2, hoch.
+
+## 1. Urteil
+
+**Bestanden.** Die Auflage aus Runde 2 ist erfüllt, die drei offenen Punkte auch; geändert sind nur drei Testdateien, Bericht und Rohdaten. Aus meiner Sicht hindert nichts mehr das Zusammenführen, wenn der Lauf bei GitHub auf drei Systemen grün ist.
+
+`pnpm check`: 10:17:48 bis 10:19:48 UTC, sauber. Gefahren: `routes-work.test.ts` und alle Tests in `packages/ui/src/graph`; an der gebauten Anwendung `graph-lines.test.ts` und `window-errors.test.ts` (beide bestanden).
+
+## 2. Die vier Punkte
+
+| Nr. | Urteil | Beleg |
+| --- | --- | --- |
+| K14 | erfüllt | Mit meiner Gegenprobe an `line-way.ts:252` scheitert genau der neue Test („expected +0 to be 37“), die übrigen 156 in `packages/ui/src/graph` bestehen. Ohne Gegenprobe besteht er. Mit der Nachbar-Gegenprobe (`line-way.ts:247`, der gefundene Weg vergisst) besteht er auch und der ältere Test scheitert: Jede Richtung hat jetzt ihren eigenen Test. Dauer 0,2 s |
+| K15 | erfüllt | Alle Linien weich (`graph.css:442`): `graph-lines` scheitert („auto“ statt „crispedges“). Gelesen wird die Zeichenart der übrigen Linien bei 100 %, bei 51 % und in den sechs Stufen |
+| K16 | erfüllt | Streng genug: Am Stand `4c27d70` scheitert der Test mit der neuen Messung an 18 Stellen; dort misst der vorhandene Rand 1,00 und der fehlende 0,00. Unempfindlich genug: Am Stand besteht der Test auch, wenn ich die Schwelle von einem Drittel auf 0,5 und auf 0,7 hebe; erst bei 0,85 scheitert er. Jeder vorhandene Rand liegt also beim Doppelten der Schwelle oder darüber. Die Messung zählt die Dunkelheit über alle Bildpunkte des Randes zusammen; wie ein System den Rand verteilt, ändert die Summe nicht |
+| K17 | erfüllt | Der Test prüft dasselbe; geändert ist nur, welche Seite den werfenden Inhalt bekommt (`architecture.elements`), keine Erwartung. Mein früher Eingriff, jetzt auf diese Seite beschränkt: kein Dialog ohne Klick (3 von 3), Dialog nach dem Klick auf „Elements“ (3 von 3). Derselbe Eingriff für jede Seite, wie bisher: Dialog ohne Klick (3 von 3) |
+
+## 3. Sonst
+
+- **Umfang:** Fünf Dateien, wie angekündigt; kein Code der Anwendung. Nichts gelöscht, nichts übersprungen.
+- **Erwartungen:** Keine ist weiter geworden. Eine Zeile ist ersetzt und dabei strenger (`{ zoom, missing }` prüft jetzt auch die Zeichenart). Die Schwelle „dunkler als 235“ ist durch die neue Messung ersetzt; das war K16.
+- **Bericht, Abschnitt 12:** Seine Zahlen decken sich mit meinen (37; schwächster vorhandener Rand 0,73, bei mir zwischen 0,7 und 0,85; 18 Stellen am Stand `4c27d70`).
+
+## 4. Nicht geprüft
+
+- **Mac und Windows**, `pnpm test` und `pnpm test:app` ganz: fährt und liest die Leitung. Ob K16 und K17 dort tragen, zeigt erst dieser Lauf; hier spricht nichts dagegen. Andere Pixeldichten bei K16 (der Bau-Agent nennt 1,5- und 2-fach) habe ich nicht selbst gefahren.
+
+Offen bleiben die Punkte, die die Leitung schon führt (K6, Linien aufeinander, späteres Umspringen in sehr großen Graphen, kleinerer Spielraum oberhalb von 500 Kästen). Keiner davon hindert das Zusammenführen.

@@ -3,14 +3,15 @@
 // this ends whatever happens. Everything else about the editor is tested at the
 // real window (apps/desktop/e2e, graph*.test.ts).
 
-import { readProject, type Id } from '@platform/core/model';
-import { loadSampleProject, referenceSchema } from '@platform/testing';
+import { readProject, type Graph, type Id } from '@platform/core/model';
+import { createGraphProject, loadSampleProject, referenceSchema } from '@platform/testing';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createStore } from 'zustand/vanilla';
 import type { Outcome, Session } from '../state/session.ts';
 import { tokens } from '../tokens/values.ts';
 import { holdKeys } from './early-keys.ts';
 import { createGraphEditor, type GraphEditor } from './editor.ts';
+import { isComplete, routeLines } from './routes.ts';
 import type { StructureCommands } from './steps.ts';
 
 const read = readProject(loadSampleProject(), referenceSchema);
@@ -33,8 +34,13 @@ afterEach(() => {
   vi.useRealTimers();
 });
 
-function start(execute: Session['execute'], own: Partial<StructureCommands> = {}): GraphEditor {
-  const store = createStore(() => ({ visible: { graph }, selection: [] as readonly Id[] }));
+function start(
+  execute: Session['execute'],
+  own: Partial<StructureCommands> = {},
+  of: Graph = graph,
+): GraphEditor {
+  const visible = { graph: of };
+  const store = createStore(() => ({ visible, selection: [] as readonly Id[] }));
   const session = {
     store,
     select: (selection: readonly Id[]) => {
@@ -154,5 +160,37 @@ describe('what is typed while a new interface is made', () => {
       await (index === 0 ? first : second);
       expect(made.earlyKeys()).toBe(index === 0 ? '' : 'b');
     }
+  });
+});
+
+describe('a graph with more lines than can be looked at in one moment', () => {
+  const nothing = () => Promise.resolve({ ok: true } as unknown as Outcome);
+
+  it('is there at once, and the lines that are left follow', () => {
+    vi.useFakeTimers();
+    const big = createGraphProject({ elements: 1500 });
+    const made = start(nothing, {}, big);
+    const { structure, placement, routes } = made.store.getState();
+    expect(routes.size).toBe(structure.lines.length);
+    expect(isComplete(routes)).toBe(false);
+    vi.runAllTimers();
+    const now = made.store.getState().routes;
+    expect(isComplete(now)).toBe(true);
+    const all = routeLines(structure, placement);
+    for (const [id, { path }] of now) expect(path).toBe(all.get(id)?.path);
+  });
+
+  it('waits with them while a box is pulled, and goes on afterwards', async () => {
+    vi.useFakeTimers();
+    const big = createGraphProject({ elements: 1500 });
+    const made = start(nothing, {}, big);
+    const box = big.objectsWithKey('EL-900')[0]?.id ?? '';
+    const at = made.store.getState().placement.onCanvas.get(box) ?? { x: 0, y: 0 };
+    made.drag(box, new Map([[box, { x: at.x + 80, y: at.y }]]), at);
+    vi.advanceTimersByTime(1000);
+    expect(isComplete(made.store.getState().routes)).toBe(false);
+    await made.drop();
+    vi.runAllTimers();
+    expect(isComplete(made.store.getState().routes)).toBe(true);
   });
 });

@@ -21,6 +21,8 @@ import {
   type Rect,
   type Size,
 } from './geometry.ts';
+import { withName } from './labels.ts';
+import { Nearby } from './nearby.ts';
 import { DRAFT, type SceneBox, type Structure } from './structure.ts';
 import type { Place } from './view-settings.ts';
 
@@ -45,8 +47,10 @@ const LAYER_GAP = snapUp(boxSize.w);
 const LAYER_ROW = snapUp(layerNodeSize.h + tokens['space.5']);
 
 const JUNCTION = tokens['graph.junction.size'];
-/** Room that a junction and its name want for themselves. */
-const JUNCTION_CELL: Size = { w: 16 * GRID, h: 4 * GRID };
+/** In steps of this size, a free place for a junction is looked for. */
+const JUNCTION_STEP: Size = { w: 16 * GRID, h: 4 * GRID };
+/** Its lines, and those that pass by, get through on every side. */
+const JUNCTION_GAP = 2 * tokens['graph.edge.clearance'];
 
 export const smallestFrame: Size = {
   w: boxSize.w + 2 * PADDING,
@@ -117,7 +121,16 @@ export function placeBoxes(
       found.push(rect);
     };
     const openAt = new Map<string, number>();
-    const taken = new Set<string>();
+    // A junction with its name; those with a stored place have theirs already.
+    const taken = new Nearby<Rect>();
+    const take = (rect: Rect) => {
+      taken.add(rect, rect);
+    };
+    elements.forEach(take);
+    for (const { id, kind, object } of content) {
+      const at = kind === 'junction' ? places.get(id) : undefined;
+      if (at) take(withName(junctionRect(at), object));
+    }
     for (const box of content) {
       if (box.kind === 'open-end' && box.at !== undefined) {
         const from = known.get(box.at);
@@ -132,7 +145,10 @@ export function placeBoxes(
         );
         // On the canvas there is no edge that it has to stay away from.
         const corner = box.parent === undefined ? undefined : FIRST;
-        put(box.id, junctionRect(at ?? freePoint(between, elements, taken, corner)));
+        const sizeAt = (point: Point) => withName(junctionRect(point), box.object);
+        const point = at ?? freePoint(between, taken, sizeAt, corner);
+        if (!at) take(sizeAt(point));
+        put(box.id, junctionRect(point));
       }
     }
     return found;
@@ -371,41 +387,29 @@ function rectIn(
 /** In the middle of the ends, or as near to it as there is nothing else. */
 function freePoint(
   ends: readonly Rect[],
-  boxes: readonly Rect[],
-  taken: Set<string>,
+  taken: Nearby<Rect>,
+  /** What lies there if the point does, with its name. */
+  sizeAt: (point: Point) => Rect,
   corner: Point = { x: -Infinity, y: -Infinity },
 ): Point {
   const centers = ends.map(centerOf);
   const mean = (values: readonly number[]) =>
     snap(values.reduce((sum, value) => sum + value, 0) / Math.max(1, values.length));
   const wanted = { x: mean(centers.map(({ x }) => x)), y: mean(centers.map(({ y }) => y)) };
-  const cellOf = ({ x, y }: Point) => ({
-    column: Math.floor(x / JUNCTION_CELL.w),
-    row: Math.floor(y / JUNCTION_CELL.h),
-  });
-  const take = (point: Point): boolean => {
-    const { column, row } = cellOf(point);
-    const name = `${String(column)}:${String(row)}`;
-    const isFree =
-      point.x >= corner.x &&
-      point.y >= corner.y &&
-      !taken.has(name) &&
-      // The name stands to the right of the point.
-      !boxes.some((box) =>
-        areClose({ x: point.x - GRID, y: point.y - GRID, ...JUNCTION_CELL }, box, 0),
-      );
-    if (isFree) taken.add(name);
-    return isFree;
+  const isFree = (point: Point): boolean => {
+    if (point.x < corner.x || point.y < corner.y) return false;
+    return taken.isFree(sizeAt(point), JUNCTION_GAP);
   };
-  if (take(wanted)) return wanted;
-  const { column, row } = cellOf(wanted);
+  if (isFree(wanted)) return wanted;
+  const column = Math.floor(wanted.x / JUNCTION_STEP.w);
+  const row = Math.floor(wanted.y / JUNCTION_STEP.h);
   for (let distance = 0; distance < MOST_RINGS; distance++) {
     for (const [right, down] of ring(distance)) {
       const point = {
-        x: (column + right) * JUNCTION_CELL.w + 2 * GRID,
-        y: (row + down) * JUNCTION_CELL.h + 2 * GRID,
+        x: (column + right) * JUNCTION_STEP.w + 2 * GRID,
+        y: (row + down) * JUNCTION_STEP.h + 2 * GRID,
       };
-      if (take(point)) return point;
+      if (isFree(point)) return point;
     }
   }
   return wanted;

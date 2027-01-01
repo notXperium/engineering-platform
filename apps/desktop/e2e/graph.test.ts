@@ -108,7 +108,8 @@ describe('a gesture with the pointer', () => {
   it('creates an element where the canvas was clicked twice, under the name typed', async () => {
     const frame = await bench.rect(bench.box('EL-013'));
     await bench.isOneStep('Create element', async () => {
-      await bench.page.mouse.dblclick(frame.x + 110, frame.y + frame.height - 14);
+      // Beside the line that leaves the box above in its middle.
+      await bench.page.mouse.dblclick(frame.x + 50, frame.y + frame.height - 14);
       const field = bench.page.getByRole('textbox', { name: 'Title' });
       expect(await field.evaluate((element) => element === document.activeElement)).toBe(true);
       await field.fill('Light sensor');

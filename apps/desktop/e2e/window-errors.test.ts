@@ -67,7 +67,11 @@ it('a component that throws while it is drawn is noticed, although the window go
       const content = () => {
         throw new Error('Drawn wrongly by the test');
       };
-      handed.page = (id) => ({ ...pageOf(id), content });
+      // Only of the page that is opened next: the window may draw what is open at any time.
+      handed.page = (id) => {
+        const found = pageOf(id);
+        return id === 'architecture.elements' ? { ...found, content } : found;
+      };
     });
     await page.getByRole('button', { name: 'Elements', exact: true }).click();
     // What the user sees. No error of the page tells of it, the application has caught it.

@@ -38,6 +38,17 @@ export function contains({ x, y, w, h }: Rect, point: Point): boolean {
   return point.x >= x && point.x <= x + w && point.y >= y && point.y <= y + h;
 }
 
+export const isInside = (inner: Rect, outer: Rect): boolean =>
+  contains(outer, inner) && contains(outer, { x: inner.x + inner.w, y: inner.y + inner.h });
+
+/** Bigger by this much on every side. */
+export const grown = ({ x, y, w, h }: Rect, by: number): Rect => ({
+  x: x - by,
+  y: y - by,
+  w: w + 2 * by,
+  h: h + 2 * by,
+});
+
 /** Whether they come closer to each other than `gap`. */
 export function areClose(a: Rect, b: Rect, gap: number): boolean {
   return (

@@ -129,6 +129,7 @@ export const tokens = {
   'graph.edge.width-merged-inner': 5,
   'graph.edge.width-selected': 2,
   'graph.edge.label-max-width': 140,
+  'graph.edge.clearance': 8,
   'graph.handle.size': 7,
   'graph.search.dim-opacity': 0.35,
 } as const;
