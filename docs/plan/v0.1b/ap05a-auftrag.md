@@ -9,7 +9,7 @@
 | Dein Bericht | `docs/plan/v0.1b/ap05a-bericht.md` in deinem Zweig |
 | Runde | 0 (erster Auftrag) |
 
-Entwurf der leitenden Sitzung vom 01.01.2027, geschrieben, während AP4b baut. Die Namen des Ports und seiner Testreihe trägt die Leitung nach, sobald AP4b zusammengeführt ist (Abschnitt 5); bis dahin gilt die Startnachricht.
+Entwurf der leitenden Sitzung vom 01.01.2027, geschrieben, während AP4b baut. Die Namen in Abschnitt 5 stammen aus dem Zweig von AP4b vor seiner Prüfung; die Leitung gleicht sie ab, sobald AP4b zusammengeführt ist.
 
 ## 1. Ziel
 
@@ -68,8 +68,8 @@ Verlangt etwas eine Änderung an `.dependency-cruiser.mjs`, an `tools/checks/**`
 
 | Wo | Was | Seit |
 | --- | --- | --- |
-| `packages/core/src/ports/` | Der Port für Arbeitsdateien (Name der Datei: siehe Startnachricht) | AP4b |
-| `packages/testing/src/` | Der Ersatz im Arbeitsspeicher mit einer gedachten Platte und die Testreihe für den Port (T5), gegen die dein Adapter bestehen muss | AP4b |
+| `packages/core/src/ports/work-files.ts` | Der Port für Arbeitsdateien | AP4b |
+| `packages/testing/src/files-contract.ts`, `memory-files.ts`, `imaginary-disk.ts`, `many-files.ts`, `left-out.ts` | Die Testreihe für den Port (T5), gegen die dein Adapter bestehen muss; der Ersatz im Arbeitsspeicher mit einer gedachten Platte; Probedaten für viele Dateien; die Ausnahmeliste für Tests (Namen nach dem Stand von AP4b am 01.01.2027, 12:14 UTC; maßgeblich ist der zusammengeführte Stand) | AP4b |
 | `packages/modules/resources/src/model/` | `reconcile`, die Regeln für Pfade (`pathFault`), Standardordner je Dateiname. Du bindest das Modul nicht ein; der Dienst bringt beides zusammen | AP4a, AP4b |
 | `packages/store/src/node-disk.ts`, `move.ts` | Atomares Schreiben, Kopieren mit Zeiten, Namen in NFC, was auf Mac und Windows anders ist | v0.1a, AP5b |
 | `apps/desktop/e2e/time-limits.ts`, `computer-speed.ts` | `limitHere`, `speedOf`, `startComparison()` für Messtests | AP1 |
