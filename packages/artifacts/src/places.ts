@@ -48,8 +48,13 @@ export class Places {
 
   /** A file or a folder that a reading shows. undefined if there is none. */
   async find(wanted: string): Promise<Place | undefined> {
+    const [found, ...others] = await this.findAll(wanted);
+    return others.length > 0 ? refuse({ code: 'twin', path: wanted }) : found;
+  }
+
+  /** More than one if the disk keeps names apart that are the same in the normal form. */
+  async findAll(wanted: string): Promise<readonly Place[]> {
     const top = await this.top();
-    if (wanted === FILES) return top;
     let found = top ? [top] : [];
     for (const part of namesBelow(wanted)) {
       const inside: Place[] = [];
@@ -61,7 +66,7 @@ export class Places {
           nameOf(one) === part && kind !== 'other' && !isLeftOut(part, kind === 'folder'),
       );
     }
-    return found.length > 1 ? refuse({ code: 'twin', path: wanted }) : found[0];
+    return found;
   }
 
   async need(wanted: string): Promise<Place> {

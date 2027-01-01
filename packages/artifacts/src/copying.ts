@@ -12,7 +12,15 @@ import type {
   PreparedCopies,
 } from '@platform/core/ports';
 import { ifPossible, type FileDisk } from './disk.ts';
-import { checkFree, claimName, giveBack, makeFolders, removeEmpty, syncFolders } from './moving.ts';
+import {
+  checkFree,
+  claimName,
+  giveBack,
+  makeFolders,
+  missingNow,
+  removeEmpty,
+  syncFolders,
+} from './moving.ts';
 import { checkNewPath, folded, UNFINISHED_COPY, withNumber } from './paths.ts';
 import { Places, type Target } from './places.ts';
 import { answer, naming, refuse } from './problems.ts';
@@ -73,11 +81,10 @@ export async function prepareCopies(
 
   let bytes = 0;
   try {
-    for (const [index, { wanted, file }] of goals.entries()) {
+    for (const [index, { wanted, file, target: before }] of goals.entries()) {
       check();
       const source = sourceOf(file);
-      // An earlier copy can have brought the folder.
-      const target = await new Places(disk, root).targetAt(wanted);
+      const target = await missingNow(disk, root, wanted, before);
       made.push(...(await makeFolders(disk, target)));
       const helper = path.join(path.dirname(target.place), `${randomUUID()}${UNFINISHED_COPY}`);
       helpers.add(helper);

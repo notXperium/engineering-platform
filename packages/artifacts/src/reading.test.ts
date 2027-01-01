@@ -192,6 +192,17 @@ it('a folder that is named twice is read once', ON_REAL_DISK, async () => {
   expect(filesValueOf(await folder.read(twice))).toEqual(all);
 });
 
+// A Mac takes both for the same folder.
+it('two folders with the same name in two normal forms are both read', ON_REAL_DISK, async () => {
+  const { hands, folder } = await begin();
+  await hands.write('files/a\u0308/one.step', '1');
+  await hands.write('files/\u00e4/two.step', '2');
+  const all = await read(folder);
+  expect(all.files.map(({ path }) => path)).toEqual(['one', 'two'].map(withUmlaut));
+  expect(filesValueOf(await folder.read(['files/\u00e4']))).toEqual(all);
+});
+const withUmlaut = (name: string): string => `files/\u00e4/${name}.step`;
+
 it('closing ends the reading of a large file', ON_REAL_DISK, async () => {
   const closing: { now?: () => void } = {};
   let pieces = 0;

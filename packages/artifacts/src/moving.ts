@@ -7,7 +7,7 @@
 import path from 'node:path';
 import { ifPossible, isMissing, systemCode, unlessMissing, type FileDisk } from './disk.ts';
 import { folded } from './paths.ts';
-import type { Places, Target } from './places.ts';
+import { Places, type Target } from './places.ts';
 import { naming, refusal, refuse } from './problems.ts';
 
 /** Looks like the answer of the system. */
@@ -142,6 +142,15 @@ export async function moveAll(disk: FileDisk, steps: readonly Step[]): Promise<v
     throw error;
   }
 }
+
+/** The same target, after something before it can have brought the folders that it needs. */
+export const missingNow = async (
+  disk: FileDisk,
+  root: string,
+  wanted: string,
+  target: Target,
+): Promise<Target> =>
+  target.missing.length > 0 ? new Places(disk, root).targetAt(wanted) : target;
 
 /** Gives those that it has made. If one cannot be made, the others are removed again. */
 export async function makeFolders(disk: FileDisk, target: Target): Promise<readonly string[]> {

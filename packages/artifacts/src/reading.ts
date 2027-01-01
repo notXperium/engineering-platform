@@ -45,9 +45,20 @@ export interface KnownFile {
   readonly isClosed?: true | undefined;
 }
 
+/** A folder as it was last read, also "files" itself. */
+export interface KnownFolder {
+  readonly path: string;
+  readonly place: string;
+  /**
+   * When a name in it was last made, changed or removed. Missing if that was just now: it
+   * could have happened once more in the same step of the time.
+   */
+  readonly mtimeNs?: bigint | undefined;
+}
+
 export interface Known {
   readonly files: readonly KnownFile[];
-  readonly folders: readonly string[];
+  readonly folders: readonly KnownFolder[];
 }
 
 export interface Reading {
@@ -73,7 +84,7 @@ export async function readFolders(reading: Reading, wanted: readonly string[]): 
       )
     : [FILES];
   const isKept = (one: string) => !again.some((folder) => isInside(one, folder));
-  const folders = new Set(known?.folders.filter(isKept));
+  const folders = known?.folders.filter((folder) => isKept(folder.path)) ?? [];
   const kept = known?.files.filter((file) => isKept(file.path)) ?? [];
   const listed: Listed[] = [];
   /** What the system gives no answer for. */
@@ -81,16 +92,21 @@ export async function readFolders(reading: Reading, wanted: readonly string[]): 
 
   const walk = async (place: string, folder: string): Promise<void> => {
     let entries: readonly Entry[] = [];
+    let mtimeNs: bigint | undefined;
     try {
+      const age = BigInt(Math.floor(reading.now()) - REST_MS) * 1_000_000n;
+      const status = await disk.status(place);
+      if (status.mtimeNs <= age) ({ mtimeNs } = status);
       entries = await disk.list(place);
     } catch (error) {
       if (isMissing(error)) return;
       // Without an answer for "files" itself there is nothing to say at all.
       if (systemCode(error) === undefined || folder === FILES) throw error;
       silent.push(folder);
-      for (const one of known?.folders ?? []) if (isInside(one, folder)) folders.add(one);
+      const isBelow = (one: KnownFolder) => one.path !== folder && isInside(one.path, folder);
+      folders.push(...(known?.folders.filter(isBelow) ?? []));
     }
-    if (folder !== FILES) folders.add(folder);
+    folders.push({ path: folder, place, mtimeNs });
     for (const { name, kind } of entries) {
       const one = { place: path.join(place, name), path: `${folder}/${normal(name)}` };
       const isLeftBehind = name.endsWith(UNFINISHED_COPY) && !reading.isInWork(one.place);
@@ -103,8 +119,9 @@ export async function readFolders(reading: Reading, wanted: readonly string[]): 
     }
   };
   for (const folder of again) {
-    const found = await places.find(folder);
-    if (found?.kind === 'folder') await walk(found.place, folder);
+    for (const { kind, place } of await places.findAll(folder)) {
+      if (kind === 'folder') await walk(place, folder);
+    }
   }
 
   const files: KnownFile[] = [];
@@ -128,7 +145,7 @@ export async function readFolders(reading: Reading, wanted: readonly string[]): 
   });
   return {
     files: [...kept, ...files, ...silent.flatMap((one) => lastKnownAt(reading, one))],
-    folders: [...folders],
+    folders,
   };
 }
 
@@ -227,21 +244,39 @@ function lastKnownAt({ known, index }: Reading, path: string): readonly KnownFil
     .map((file) => ({ ...file, hash: undefined, isClosed: true }));
 }
 
+/**
+ * The folders in which a name has come or gone since they were read. The library that
+ * watches them leaves out a file that was replaced and then removed, or moved away, in
+ * the same moment.
+ */
+export async function changedFolders(
+  disk: FileDisk,
+  { folders }: Known,
+): Promise<readonly string[]> {
+  const changed: string[] = [];
+  await forEachTogether(folders, LOOKING, async ({ path: one, place, mtimeNs }) => {
+    let now: bigint | undefined;
+    await ifPossible(async () => {
+      now = (await disk.status(place)).mtimeNs;
+    });
+    if (now === undefined || now !== mtimeNs) changed.push(one);
+  });
+  return changed;
+}
+
 /** When to look again at files that nothing can be said about, if any, and in which folders. */
 export function waitingIn(
   { files }: Known,
   now: number,
 ): { readonly folders: readonly string[]; readonly resting: number; readonly hasClosed: boolean } {
-  const waiting = files.filter(({ hash }) => hash === undefined);
-  return {
-    folders: [...new Set(waiting.map((file) => folderOf(file.path)))],
-    resting: Math.max(
-      0,
-      ...waiting.map(({ since, mtimeNs }) => {
-        const rested = now - Math.min(since ?? now, Number(mtimeNs / 1_000_000n));
-        return REST_MS - rested;
-      }),
-    ),
-    hasClosed: waiting.some(({ isClosed }) => isClosed),
-  };
+  const folders = new Set<string>();
+  let [resting, hasClosed] = [0, false];
+  for (const { path: one, hash, since = now, mtimeNs, isClosed } of files) {
+    if (hash !== undefined) continue;
+    folders.add(folderOf(one));
+    const rested = now - Math.min(since, Number(mtimeNs / 1_000_000n));
+    resting = Math.max(resting, REST_MS - rested);
+    if (isClosed) hasClosed = true;
+  }
+  return { folders: [...folders], resting, hasClosed };
 }

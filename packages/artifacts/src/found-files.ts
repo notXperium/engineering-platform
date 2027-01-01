@@ -5,7 +5,7 @@ import { basename } from 'node:path';
 import { compareText } from '@platform/core/model';
 import type { FoundFile, FoundFiles } from '@platform/core/ports';
 import type { FilesIndex, IndexedFile } from './files-index.ts';
-import { folded, nameOf } from './paths.ts';
+import { FILES, folded, nameOf } from './paths.ts';
 import type { Known, KnownFile } from './reading.ts';
 
 export function foundFiles({ files, folders }: Known, index: FilesIndex): FoundFiles {
@@ -26,7 +26,9 @@ export function foundFiles({ files, folders }: Known, index: FilesIndex): FoundF
         };
       })
       .sort((a, b) => compareText(a.path, b.path)),
-    folders: [...folders].sort(compareText),
+    folders: [...new Set(folders.map(({ path }) => path))]
+      .filter((path) => path !== FILES)
+      .sort(compareText),
   };
 }
 

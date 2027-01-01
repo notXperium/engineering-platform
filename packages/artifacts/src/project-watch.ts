@@ -24,6 +24,8 @@ export interface ProjectWatchOptions {
   readonly listener: (folders: readonly string[]) => void;
   /** Called at once. */
   readonly onChange: (folders: readonly string[]) => void;
+  /** Folders that have changed since they were read, whether the system has told it or not. */
+  readonly findChanged: () => Promise<readonly string[]> | readonly string[];
   /** Default: this system. */
   readonly system?: typeof process.platform;
 }
@@ -113,8 +115,8 @@ export class ProjectWatch implements FilesWatch {
       }
       if (!isGone) this.#made.add(place);
     }
-    if (folders.size === 0) return;
     onChange([...folders]);
+    // Also if nothing of it is a matter of the files: the library can have left out something.
     this.#gather(folders);
   }
 
@@ -150,8 +152,10 @@ export class ProjectWatch implements FilesWatch {
       // Only now nothing is missed any more.
       this.#folders.add(FILES);
     }
+    if (this.#hasEnded) return;
+    for (const folder of await this.#options.findChanged()) this.#folders.add(folder);
     const told = this.#folders.has(FILES) ? [FILES] : [...this.#folders].sort(compareText);
     this.#folders.clear();
-    if (!this.#hasEnded) this.#options.listener(told);
+    if (told.length > 0 && !this.#hasEnded) this.#options.listener(told);
   }
 }

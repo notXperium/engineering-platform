@@ -23,13 +23,29 @@ import { formatIndex, parseIndex, readIndex, writeIndex, type FilesIndex } from 
 import { watchFolder, type WatchFolder } from './folder-watch.ts';
 import { foundFiles, indexedFiles } from './found-files.ts';
 import { identifierAt, type Identify } from './identifier.ts';
-import { checkFree, makeFolders, moveAll, removeEmpty, syncFolders, type Step } from './moving.ts';
+import {
+  checkFree,
+  makeFolders,
+  missingNow,
+  moveAll,
+  removeEmpty,
+  syncFolders,
+  type Step,
+} from './moving.ts';
 import { nodeDisk } from './node-disk.ts';
 import { checkNewPath, checkPath, FILES, folded, folderOf, isInside } from './paths.ts';
 import { Places } from './places.ts';
 import { answer, naming, refuse } from './problems.ts';
 import { ProjectWatch } from './project-watch.ts';
-import { hashOf, named, readFolders, REST_MS, waitingIn, type Known } from './reading.ts';
+import {
+  changedFolders,
+  hashOf,
+  named,
+  readFolders,
+  REST_MS,
+  waitingIn,
+  type Known,
+} from './reading.ts';
 import { Selections } from './selecting.ts';
 import { realTime, type Time } from './time.ts';
 
@@ -136,7 +152,9 @@ class FolderOnDisk implements WorkFolder {
       }
       const known = this.#known ?? (await this.#readOnce([]));
       this.#known = known;
-      this.#lookAgain(known);
+      const { hasClosed } = waitingIn(known, this.#time.now());
+      this.#failedReadings = hasClosed ? this.#failedReadings + 1 : 0;
+      for (const watch of this.#watches) this.#askToLookAgain(watch);
       return foundFiles(known, this.#index);
     });
   }
@@ -155,13 +173,13 @@ class FolderOnDisk implements WorkFolder {
     return readFolders(reading, folders);
   }
 
-  #lookAgain(known: Known): void {
-    const { folders, resting, hasClosed } = waitingIn(known, this.#time.now());
-    this.#failedReadings = hasClosed ? this.#failedReadings + 1 : 0;
+  /** If the last reading has found files that nothing can be said about yet. */
+  #askToLookAgain(watch: ProjectWatch): void {
+    if (!this.#known) return;
+    const { folders, resting, hasClosed } = waitingIn(this.#known, this.#time.now());
     // Nobody tells when another program lets go of a file, so the pauses become longer.
     const pause = Math.min(LONGEST_PAUSE_MS, REST_MS * 2 ** (this.#failedReadings - 1));
-    const wait = hasClosed ? Math.min(pause, resting > 0 ? resting : pause) : resting;
-    for (const watch of this.#watches) watch.lookAgain(folders, wait);
+    watch.lookAgain(folders, hasClosed ? Math.min(pause, resting || pause) : resting);
   }
 
   async watch(listener: (folders: readonly string[]) => void): Promise<FilesWatch> {
@@ -174,10 +192,12 @@ class FolderOnDisk implements WorkFolder {
       onChange: (folders) => {
         for (const folder of folders) this.#changed.add(folder);
       },
+      findChanged: () => (this.#known ? changedFolders(this.#disk, this.#known) : []),
     });
     if (this.#isOpen) {
       this.#watches.add(watch);
       await watch.start();
+      this.#askToLookAgain(watch);
     }
     return {
       get isRunning() {
@@ -267,8 +287,7 @@ class FolderOnDisk implements WorkFolder {
       const made: string[] = [];
       try {
         for (const [index, step] of steps.entries()) {
-          // An earlier one can have made the folder.
-          const target = await new Places(this.#disk, this.#root).targetAt(step.wanted);
+          const target = await missingNow(this.#disk, this.#root, step.wanted, step.target);
           made.push(...(await makeFolders(this.#disk, target)));
           steps[index] = { ...step, target };
         }

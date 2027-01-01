@@ -8,6 +8,7 @@ import type { FilesWatch } from '@platform/core/ports';
 import { filesValueOf } from '@platform/testing/files-contract';
 import { AdvancingTime, createFilesOnDisk, handsOn } from '@platform/testing/files-on-disk';
 import { ON_REAL_DISK, temporaryFolders } from '@platform/testing/temporary-folder';
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { watchFolder, type FolderChange } from './folder-watch.ts';
 import { createWorkFiles } from './index.ts';
@@ -77,10 +78,94 @@ describe('the watch of a project', ON_REAL_DISK, () => {
     await folder.close();
   });
 
+  // The library leaves a file out that comes and goes in the same moment, also if there was
+  // another one at its place before.
+  it('also tells of a file that was replaced and then removed', async () => {
+    const world = await begin();
+    const { inside, folder, watch, readTold } = world;
+    for (const name of ['a', 'b', 'c']) await inside.write(`files/${name}/0.step`, name);
+    await world.settle();
+    await folder.read();
+    await watch();
+    await inside.saveSafely('files/a/0.step', 'another');
+    await inside.remove('files/a/0.step');
+    await inside.write('files/b/0.step', 'changed');
+    await inside.saveSafely('files/c/0.step', 'another');
+    await inside.remove('files/c/0.step');
+    expect(await readTold()).toEqual(['files/b/0.step']);
+    await folder.close();
+  });
+
+  it('also tells of a file that was not finished in a reading before it began', async () => {
+    const world = await begin();
+    await world.stopTime();
+    await world.inside.write('files/sub/a.step', 'a');
+    expect(filesValueOf(await world.folder.read()).files[0]?.hash).toBeUndefined();
+    await world.watch();
+    await world.settle();
+    expect(world.told.size).toBeGreaterThan(0);
+    const [file] = filesValueOf(await world.folder.read([...world.told])).files;
+    expect(file?.hash).toBeDefined();
+    await world.folder.close();
+  });
+
+  it('tells enough, whatever happens: reading what is told is as good as reading all', async () => {
+    const world = await begin();
+    const { inside, files, folder, told, watch } = world;
+    const counts = { 'some folders': 0, 'all of them': 0 };
+    const change = fc.record({
+      what: fc.constantFrom('write', 'save', 'rename', 'move folder', 'remove', 'new folder'),
+      from: fc.nat(11),
+      to: fc.nat(11),
+    });
+    const folders = ['', 'a/', 'b/', 'a/deep/'];
+    const pathAt = (index: number) =>
+      `files/${folders[index % 4] ?? ''}${String(Math.floor(index / 4))}.step`;
+    const folderAt = (index: number) => `files/${folders[1 + (index % 3)] ?? ''}`.slice(0, -1);
+    await inside.write(pathAt(3), 'begin');
+    await folder.read();
+    await watch();
+    let content = 0;
+    const act = async ({ what, from, to }: { what: string; from: number; to: number }) => {
+      const isThere = async (path: string) => (await inside.read(path)) !== undefined;
+      content += 1;
+      if (what === 'write') await inside.write(pathAt(to), String(content));
+      else if (what === 'new folder') await inside.makeFolder(`${folderAt(to)}/new ${String(to)}`);
+      else if (what === 'move folder') {
+        // Such a folder is not always there, and the other one can be in the way.
+        await inside.rename(folderAt(from), `files/moved ${String(to)}`).catch(() => undefined);
+      } else if (await isThere(pathAt(from))) {
+        if (what === 'save') await inside.saveSafely(pathAt(from), String(content));
+        else if (what === 'remove') await inside.remove(pathAt(from));
+        else await inside.rename(pathAt(from), pathAt(to));
+      }
+    };
+    const rounds = await fc.sample(fc.array(change, { minLength: 1, maxLength: 5 }), {
+      numRuns: 40,
+      seed: 20_270_101,
+    });
+    for (const [round, changes] of rounds.entries()) {
+      for (const one of changes) await act(one);
+      await world.settle();
+      const asked = [...told];
+      told.clear();
+      counts[asked.includes('files') ? 'all of them' : 'some folders'] += 1;
+      const some = filesValueOf(await folder.read(asked));
+      const other = filesValueOf(await files.open(inside.locate('')));
+      expect([round, changes, some]).toEqual([round, changes, filesValueOf(await other.read())]);
+      await other.close();
+      filesValueOf(await folder.remember({ scan: round + 1, artifacts: {}, rejected: {} }));
+    }
+    console.log(`[watch] ${process.platform} | told in 40 rounds: ${JSON.stringify(counts)}`);
+    expect(counts['some folders']).toBeGreaterThan(5);
+    await folder.close();
+  });
+
   it('says nothing about what is no matter of the files', async () => {
     const world = await begin();
     const { inside, folder, told, watch } = world;
     await inside.write('files/a.step', 'a');
+    await inside.write('files/~$costs.xlsx', 'x');
     await world.settle();
     await folder.read();
     await watch();
@@ -89,8 +174,7 @@ describe('the watch of a project', ON_REAL_DISK, () => {
     await inside.write('.platform/local/state.json', '{}');
     await inside.write('.git/index', 'x');
     await inside.write('README.md', 'x');
-    await inside.write('files/~$costs.xlsx', 'x');
-    await inside.write('files/a.step.platform-part', 'x');
+    await inside.write('files/~$costs.xlsx', 'changed');
     filesValueOf(await folder.remember({ scan: 1, artifacts: {}, rejected: {} }));
     await world.settle();
     expect([...told]).toEqual([]);
