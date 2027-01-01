@@ -51,6 +51,7 @@ export interface FileDisk {
   /** Of what kind the file system is there. The numbers mean something else on each system. */
   fileSystemAt(place: string): Promise<number>;
 
+  /** Fails with ELOOP for a link. */
   openToRead(file: string): Promise<Reader>;
   /** Fails with EEXIST if anything has the name. */
   create(file: string): Promise<Writer>;
@@ -59,10 +60,7 @@ export interface FileDisk {
    * warns of the copy as of the original. Nothing happens where there is no such note.
    */
   copyOrigin(from: string, to: string): Promise<void>;
-  /**
-   * A file that is there, without changing anything yet. Windows follows a link here, so
-   * its number has to be compared with that of the place before anything is written.
-   */
+  /** A file that is there, without changing anything yet. Fails for a link, as "openToRead". */
   openToChange(file: string): Promise<Reader & Writer>;
   /** The folder above has to be there. Fails with EEXIST if anything has the name. */
   makeFolder(folder: string): Promise<void>;

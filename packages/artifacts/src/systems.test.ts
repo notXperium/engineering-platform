@@ -102,37 +102,6 @@ describeOn(['darwin'], 'a memory stick', () => {
   });
 });
 
-// Windows has no such way to open a file. There, hardly anybody may make a link to one.
-describeOn(['linux', 'darwin'], 'a link that takes the place of a file at the last moment', () => {
-  it('leads nowhere: nothing of what it means is read or copied', ON_REAL_DISK, async () => {
-    const hands = handsOn(await newFolder());
-    const secret = path.join(await newFolder(), 'secret.txt');
-    await fs.writeFile(secret, 'secret');
-    const swap = async (file: string) => {
-      await fs.rm(file);
-      await fs.symlink(secret, file);
-    };
-    let isSwapping = false;
-    const disk = {
-      ...nodeDisk,
-      openToRead: async (file: string) => {
-        if (isSwapping) await swap(file);
-        return nodeDisk.openToRead(file);
-      },
-    };
-    const folder = filesValueOf(await createWorkFiles({ disk, time }).open(hands.locate('')));
-    for (const name of ['a', 'b', 'c']) await hands.write(`files/${name}.step`, 'public');
-    const selection = filesValueOf(await folder.select([hands.locate('files/b.step')]));
-    isSwapping = true;
-    const part = await folder.readPart('files/a.step', { offset: 0, length: 9 });
-    expect(filesProblemOf(part)).toEqual({ code: 'not-found', path: 'files/a.step' });
-    const requests = [{ file: 0, to: 'files/copy.step' }];
-    const copies = await folder.prepareCopies(selection, requests, quietCopy);
-    expect(filesProblemOf(copies)).toEqual({ code: 'source-missing', name: 'b.step' });
-    expect(filesValueOf(await folder.read()).files).toEqual([]);
-  });
-});
-
 /** What Windows notes about a file that came out of the network, in a stream beside its content. */
 const note = '[ZoneTransfer]\r\nZoneId=3\r\nHostUrl=https://example.com/case.step\r\n';
 

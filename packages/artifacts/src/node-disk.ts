@@ -15,8 +15,25 @@ import {
 } from './disk.ts';
 
 const isWindows = process.platform === 'win32';
-/** A link that has just taken the place of a file leads nowhere. Windows has no such flag. */
+/** A link leads nowhere, also if it has just taken the place of a file. */
 const NO_LINKS = isWindows ? 0 : constants.O_NOFOLLOW;
+
+/** Windows has no such flag. There it is asked afterwards whether this is the file itself. */
+async function openItself(file: string, flags: number): Promise<fs.FileHandle> {
+  const handle = await fs.open(file, flags | NO_LINKS);
+  if (!isWindows) return handle;
+  try {
+    const [opened, there] = [
+      await handle.stat({ bigint: true }),
+      await fs.lstat(file, { bigint: true }),
+    ];
+    if (!there.isSymbolicLink() && there.ino === opened.ino) return handle;
+    throw Object.assign(new Error('A link'), { code: 'ELOOP' });
+  } catch (error) {
+    await handle.close();
+    throw error;
+  }
+}
 
 function kindOf(entry: Dirent | BigIntStats): EntryKind {
   if (entry.isDirectory()) return 'folder';
@@ -76,10 +93,10 @@ export const nodeDisk: FileDisk = {
   status: async (place) => statusOf(await fs.lstat(place, { bigint: true })),
   fileSystemAt: async (place) => (await fs.statfs(place)).type,
 
-  openToRead: async (file) => readerOf(await fs.open(file, constants.O_RDONLY | NO_LINKS)),
+  openToRead: async (file) => readerOf(await openItself(file, constants.O_RDONLY)),
   create: async (file) => writerOf(await patiently(() => fs.open(file, 'wx'))),
   async openToChange(file) {
-    const handle = await patiently(() => fs.open(file, constants.O_RDWR | NO_LINKS));
+    const handle = await patiently(() => openItself(file, constants.O_RDWR));
     return { ...readerOf(handle), ...writerOf(handle) };
   },
 

@@ -1,16 +1,17 @@
 // When a file is hashed and when not. The clock is that of the test.
 
 import * as fs from 'node:fs/promises';
+import path from 'node:path';
 import type { FoundFile, FoundFiles, WorkFolder } from '@platform/core/ports';
 import { hashOfContent } from '@platform/testing';
-import { filesProblemOf, filesValueOf } from '@platform/testing/files-contract';
+import { filesProblemOf, filesValueOf, quietCopy } from '@platform/testing/files-contract';
 import { handsOn } from '@platform/testing/files-on-disk';
 import { ON_REAL_DISK, temporaryFolders } from '@platform/testing/temporary-folder';
 import { describe, expect, it } from 'vitest';
 import type { FileDisk } from './disk.ts';
 import { createWorkFiles } from './index.ts';
 import { nodeDisk } from './node-disk.ts';
-import type { Time } from './time.ts';
+import { realTime, type Time } from './time.ts';
 
 const newFolder = temporaryFolders();
 const systemError = (code: string): Error => Object.assign(new Error(code), { code });
@@ -383,6 +384,39 @@ describe('links', ON_REAL_DISK, () => {
     await linkTo(desk.locate('elsewhere'), desk.locate('Bracket/link'));
     const selection = filesValueOf(await folder.select([desk.locate('Bracket')]));
     expect(selection).toMatchObject({ files: [{ name: 'Bracket/a.step' }], skipped: 1 });
+  });
+});
+
+describe('a link that takes the place of a file at the last moment', () => {
+  it('leads nowhere: nothing of what it means is read or copied', ON_REAL_DISK, async () => {
+    const hands = handsOn(await newFolder());
+    const secret = path.join(await newFolder(), 'secret.txt');
+    await fs.writeFile(secret, 'secret');
+    const swap = async (file: string) => {
+      await fs.rm(file);
+      await fs.symlink(secret, file, 'file');
+    };
+    const aheadOfTime = { ...realTime, now: () => Date.now() + 60_000 };
+    let isSwapping = false;
+    const disk = {
+      ...nodeDisk,
+      openToRead: async (file: string) => {
+        if (isSwapping) await swap(file);
+        return nodeDisk.openToRead(file);
+      },
+    };
+    const folder = filesValueOf(
+      await createWorkFiles({ disk, time: aheadOfTime }).open(hands.locate('')),
+    );
+    for (const name of ['a', 'b', 'c']) await hands.write(`files/${name}.step`, 'public');
+    const selection = filesValueOf(await folder.select([hands.locate('files/b.step')]));
+    isSwapping = true;
+    const part = await folder.readPart('files/a.step', { offset: 0, length: 9 });
+    expect(filesProblemOf(part)).toEqual({ code: 'not-found', path: 'files/a.step' });
+    const requests = [{ file: 0, to: 'files/copy.step' }];
+    const copies = await folder.prepareCopies(selection, requests, quietCopy);
+    expect(filesProblemOf(copies)).toEqual({ code: 'source-missing', name: 'b.step' });
+    expect(filesValueOf(await folder.read()).files).toEqual([]);
   });
 });
 
