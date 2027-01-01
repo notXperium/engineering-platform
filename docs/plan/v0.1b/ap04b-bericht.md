@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1b/04b-abgleich` |
-| Geprüfter Commit | `e140ec5` (danach nur Bericht und Messwerte) |
+| Geprüfter Commit | Runde 0: `e140ec5`; Runde 1: `67d15bf` (danach nur Bericht und Messwerte) |
 | Basis | `stufe-v0.1b` bei `f33309d` |
-| Runde | 0 |
+| Runde | 1 (Abschnitt „Runde 1“ vor „Stand“) |
 | Modell | Opus 5.6, Denkstufe hoch |
 
 ## 1. Ergebnis
@@ -246,6 +246,148 @@ Ein früherer Lauf von `pnpm test` (13:07, `1ea2d01`) scheiterte an zwei Tests: 
 - Wie oft die Rückfragen im Alltag eines Nutzers kommen. Die Folgen des Zufallstests sind absichtlich viel dichter.
 - Eine Lage mit sehr vielen gleichzeitig veränderten und umbenannten Dateien ist gemessen (Messwerte, Abschnitt 4), hat aber keine Grenze.
 
+## Runde 1
+
+Korrektur nach der Prüfung (`ap04b-pruefung.md`), 01.01.2027, 14:59 UTC bis 16:54 UTC. Zusammengeführt mit `stufe-v0.1b` bei `cf84ec3` (mit AP1c). Die Abschnitte oben beschreiben Runde 0; wo sich etwas geändert hat, gilt dieser.
+
+### Ergebnis je Auflage
+
+| Nr. | Stand | Was jetzt gilt | Test, der vorher scheiterte |
+| --- | --- | --- | --- |
+| K1 | erfüllt | Die Testreihe des Ports beobachtet **jeden** Aufruf: Alle Texte in Ergebnissen, Fehlern, Hinweisen und in dem, was ein Ergebnis später liefert (`PreparedCopies`, Überwachung), werden auf die Ordner des Rechners durchsucht (`testing/src/computer-paths.ts`). Kein Test kann es vergessen | Feld `source` in der Auswahl: 68 Tests scheitern, vorher keiner. Pfad in einem Fehler: 8. Dazu fünf Tests der Beobachtung selbst |
+| K2 | erfüllt | Hat der Halter eines Pfads seine Datei woanders, ist im selben Lauf das nächste Artefakt mit diesem Pfad der Halter. Es hatte dort bisher nichts Eigenes, also wird gefragt. „Der zweite Lauf ergibt nichts Neues“ gilt ohne Ausnahme | „is the next one as soon as the first has its file somewhere else, in the same run“ |
+| K3 | erfüllt | Abgelehnt ist die Datei, nicht der Pfad | „a file that was rejected stays so under another name“, „a rejected file that is gone for a while …“, „a file that moved over a rejected one is not the rejected one“ |
+| K4 | erfüllt | Unter mehreren gleichen freien Dateien ist die mit der gemerkten Kennung die bewegte | „has moved if one of several equal files carries the remembered identifier“, „a copy beside it, then renamed or moved …“ |
+| K5 | erfüllt | Neue Lage (f) in Regel 3 | „another file of the project moved over it: a question that stays“, „the same while it is being written there“; vier Gegenfälle bleiben „geändert“ |
+| K6 | erfüllt | 500 + 500 und 2.000 + 2.000 halten ihre Grenze, auch im Folgelauf | zwei neue Zeilen in `reconcile-speed.test.ts` |
+| K7 | erfüllt | `FilesPlace` hat `stopTime()`: Die Uhr des Adapters steht still bis `settle()`. Was der Test danach schreibt, wurde „eben“ geschrieben, gleich wie langsam der Rechner ist | dieselbe Testreihe auf einem „langsamen Rechner“, bei dem jeder Schritt 400 ms dauert; ohne `stopTime()` scheitert sie dort |
+
+### Zufallstest: erreicht er die Lagen?
+
+Acht Startwerte, 160.000 Folgen mit Pausen, 32.000 mit einem Lauf nach jeder Änderung (Messwerte, Abschnitt 7). Jede Zeile muss in einem gewöhnlichen Lauf mindestens zwanzigmal vorkommen, sonst scheitert der Test.
+
+| Was | mit Pausen | nach jeder Änderung |
+| --- | --- | --- |
+| K2: das erste hat seine Datei woanders, das nächste wird gefragt | 3.122 | 1.221 |
+| K3: eine abgelehnte Datei heißt jetzt anders | 7.905 | 2.114 |
+| K4: nach der Kennung bewegt, eine gleiche liegt daneben | 14.854 | 4.382 |
+| K5: Lage (f) | 8.838 | 2.020 |
+
+Für K2 gibt es einen eigenen zusammengesetzten Schritt („crowd“). Die Folgen sind deshalb nicht dieselben wie in Runde 0.
+
+**Die drei Lagen, vorher und nachher.** Runde 0 mit ihren Folgen, und zum genauen Vergleich dieselben Folgen von heute mit und ohne Lage (f) (ein Startwert, 20.000 und 4.000 Folgen):
+
+| | (i) | (ii) | (iii) | Rückfragen „ersetzt“ |
+| --- | --- | --- | --- | --- |
+| mit Pausen, Runde 0 (160.000) | 3.285 | 307 | 864 | 162.466 |
+| mit Pausen, Runde 1 (160.000) | 3.217 | 289 | 940 | 192.690 |
+| dieselben 20.000, ohne (f) | 391 | 32 | 146 | 23.882 |
+| dieselben 20.000, mit (f) | 392 | 31 | 117 | 24.397 (+2 %) |
+| nach jeder Änderung, Runde 0 (32.000) | 0 | 0 | 31 | 28.141 |
+| nach jeder Änderung, Runde 1 (32.000) | 0 | 0 | **10** | 43.422 |
+| dieselben 4.000, ohne (f) | 0 | 0 | 4 | 4.627 |
+| dieselben 4.000, mit (f) | 0 | 0 | 0 | 5.335 (+15 %) |
+
+- Der Anstieg von Runde 0 auf Runde 1 kommt größtenteils nicht von (f), sondern von den anderen Folgen und Regeln: Startwert 20261221 hatte in Runde 0 mit Pausen 20.107 Rückfragen „ersetzt“, heute ohne (f) 23.882 und mit (f) 24.397. Der neue Schritt „crowd“ stellt Rückfragen absichtlich her. Was (f) kostet, zeigen nur die Zeilen mit denselben Folgen.
+- **Mit Pausen hilft (f) wenig:** Ist die darübergeschobene Datei dort schon neu gespeichert, trägt sie eine neue Kennung und einen neuen Inhalt. Dann sagt nichts mehr, woher sie kam.
+- **Bei laufender Anwendung bleiben 10 statt 31.** 8 davon entstehen auf einem System ohne Kennungen. In den 2 übrigen hatte das andere Artefakt seine Datei schon in einem früheren Lauf verloren. Zwei Fälle habe ich einzeln nachgespielt, beide ohne Kennungen: Es sind leere Dateien.
+- Gefragt allein wegen (f): 1.741-mal mit Pausen, 935-mal nach jeder Änderung. Obwohl die eigene Datei nur gespeichert war, allein wegen (f): 9-mal mit Pausen, nie bei laufender Anwendung.
+
+**Eine Änderung an der Wahrheit des Zufallstests, die weiter erlaubt als vorher.** Lage (ii) heißt „die eigene Datei wurde über eine vorhandene geschoben“. Der Test sah nur nach, ob an dem Platz etwas lag, als das Artefakt seine Datei zuletzt hatte. Startwert 7 fand den Fall, dass die andere Datei erst dorthin kam, während die eigene geschrieben wurde. Jetzt zählt auch der vorige Lauf. Umgekehrt ist die Wahrheit strenger für (iii): Lag die Datei im vorigen Lauf fertig unter einem anderen Pfad, ist „geändert“ falsch und der Test scheitert.
+
+**Was der Zufallstest in dieser Runde gefunden hat,** je mit festem Test behoben: Eine Datei, die über eine abgelehnte geschoben wurde, galt als diese.
+
+**Möglich, nicht gebaut:** Auch Lage (ii) wäre bei weiterem Umbau teilweise zu erkennen (`first` müsste neu beginnen, wenn eine bekannte Datei an einen belegten Platz kommt). Das gehört zur offenen Frage an den Nutzer.
+
+### Sätze für die Architektur
+
+`06-speicher.md`, Abschnitt 8:
+
+1. **Halter eines Pfads** (K2), am Ende anfügen: „Hat der Halter seine Datei in diesem Lauf woanders gefunden und ist die Datei am Pfad noch frei, ist das nächste Artefakt mit diesem Pfad der Halter. Für es gilt Lage (c): Es hatte dort bisher nichts Eigenes.“
+2. **Abgelehnt** (K3), statt des bisherigen Satzes: „Abgelehnt für ein Artefakt ist eine Datei, zu der der Nutzer ‚None of these‘ gesagt hat oder die er für sich aufgenommen hat, während sie in Frage kam. Gemeint ist die Datei, nicht ihr Pfad: Wiedererkannt wird sie an ihrer Kennung. Fehlt die Kennung, ist es die Datei am gemerkten Pfad, wenn sie noch denselben Inhalt hat, sonst die am Pfad und jede mit dem gemerkten Inhalt. Ist die Kennung nirgends mehr da, gilt die Datei am gemerkten Pfad als neu gespeichert und bleibt abgelehnt, außer sie lag vorher woanders. Eine andere Datei, die später an diesen Pfad kommt, ist nicht abgelehnt. Regel 1 achtet nicht auf ‚abgelehnt‘: Liegt der eingetragene Inhalt am Pfad, gehört er dem Artefakt.“
+3. **Regel 2** (K4): statt „Genau eine freie, nicht abgelehnte Datei hat denselben Inhalt“: „Genau eine freie, nicht abgelehnte Datei hat denselben Inhalt, oder unter mehreren trägt genau eine die gemerkte Kennung“.
+4. **Regel 3, neue Lage (f)** (K5): „(f) die Datei am Pfad trägt nicht die gemerkte Kennung und lag im vorigen Lauf fertig unter einem anderen Pfad des Projekts (Angabe `from` des Adapters): Sie wurde über die Datei des Artefakts geschoben“. In „Eine offene Rückfrage bleibt offen“: „Beruht sie auf (a) bis (d) oder (f), bleibt sie …“. Eine Datei von außerhalb, eine neu entstandene und eine Kopie einer Projektdatei bleiben „geändert“.
+5. **Lage (iii)** (Befund 6), in „Stand 01.01.2027“: „(iii) die Datei eines anderen Artefakts **über** die eigene geschoben und dort neu gespeichert, beides zwischen zwei Läufen; die eigene gibt es dann nicht mehr.“ Der bisherige Wortlaut („umbenannt, … und dazu (iii)“) trifft das nicht: Die eigene Datei ist nicht umbenannt, sondern weg.
+6. **Ohne Kennungen** (Befund 6): „Nennt das Dateisystem keine Kennungen, reicht weniger: (i) entsteht schon, wenn die umbenannte Datei gewöhnlich geändert wurde oder leer ist, (ii) auch, wenn sie nach ihrem Inhalt einem anderen Artefakt gehört, (iii) auch ohne neues Speichern, wenn die Datei leer ist oder ihr Inhalt am alten Platz noch liegt.“
+7. **Regel 7** (Befund 6): „Am Pfad des Artefakts liegen Zwillinge; es genügt, dass sich sein Pfad von ihren nur in Groß- und Kleinschreibung unterscheidet.“
+8. **Auswahl der Kandidatinnen** (K6), zu den Regeln 3 und 5: „Kommen mehr als hundert Dateien aus demselben Grund in Frage, werden für ein Artefakt nur die hundert nächstliegenden verglichen: die fünfzig im Alphabet um seinen Namen und fünfzig aus seinem Ordner. Von langen Namen zählen die ersten 32 Zeichen.“
+
+`01-datenschema.md`, Abschnitt 10:
+
+- **`rejected`**: „je Artefakt die abgelehnten Dateien, je Datei `path` (wo sie im letzten Lauf lag; fehlt, wenn sie nicht da war), `fileId` und `hash` (fehlt bei leeren Dateien). Jeder Lauf führt sie nach.“ Beispiel: `"rejected": {"01MA…": [{"fileId":"4301999","hash":"sha256:77aa…","path":"files/mechanical/old/holder.step"}]}`. Der Dateizustand für das Fenster ändert sich nicht.
+- **`files`**: je Datei zusätzlich `fileId`, wo es eine gibt. Daraus berechnet der Adapter `from`, und ein gespeicherter Hash gilt nur, wenn auch die Kennung gleich ist: Eine gleich große Datei, die an den Platz geschoben wurde, kann dieselbe Änderungszeit haben.
+- **`from`** steht nicht im Index. Der Adapter liefert es je gefundener Datei: „der Pfad, unter dem diese Datei (gleiche Kennung) im zuletzt gemerkten Lauf fertig lag, wenn es ein anderer war; ohne Kennungen die mit demselben Inhalt, wenn sie dort weg ist und hier vorher etwas anderes lag“.
+
+### Zeit (K6)
+
+Mediane aus 15 Läufen in ms, Grenzen 50 und 200. „Vorher“ ist die Messung des Prüfers auf belastetem Rechner.
+
+| Lage | vorher | jetzt, erster Lauf | Folgelauf |
+| --- | --- | --- | --- |
+| 2.000 Dateien, nichts verändert | 16 | 7,7 | 6,8 |
+| 500 gespeichert, 500 neu | 150, Folgelauf 117 | 26,2 | 25,9 |
+| 2.000 gespeichert, 2.000 neu | 1.988 | 111,1 | 109,1 |
+
+Dafür geändert: höchstens fünf Kandidatinnen je Rückfrage (mehr zeigt das Fenster nicht), gemeinsame Listen für alle Artefakte mit demselben Grund, der Vergleich der Namen rechnet 32 Zeichen auf einmal. Ein Test mit 2.000 Zufallspaaren vergleicht ihn mit der gewöhnlichen Rechnung.
+
+**Was das kostet:** Bei mehr als hundert neuen Dateien gleicher Endung kann eine ähnliche Datei, die weder im Namen noch im Ordner nahe liegt, nicht unter den fünf stehen. Im Grenzfall steht das Artefakt dann auf „fehlt“ statt in einer Rückfrage. Still falsch zugeordnet wird dadurch nichts.
+
+### Gegenproben
+
+75 Fehler einzeln eingebaut (Messwerte, Abschnitt 10): 16 zu K2 bis K6, 6 am Port zu K1, K5 und K7, dazu die 39 und 14 aus Runde 0 noch einmal. Alle bis auf einen werden bemerkt. Der eine, Lage (f) auch bei der eigenen Kennung, ändert am Ergebnis nichts: Lag die eigene Datei im vorigen Lauf woanders, hatte das Artefakt sie schon verloren, und Lage (c) fragt ohnehin. Zwei Fehler in der Auswahl bei langen Listen bemerkte zuerst kein Test. Beim Ergänzen zeigte sich eine echte Lücke: Waren die hundert nächstliegenden Dateien alle abgelehnt, sah der Abgleich die übrigen nicht mehr an. Behoben, mit festem Test („none of these“ means all of them, and one that comes later is shown).
+
+### Geänderte bestehende Tests
+
+- `files-contract.ts`: die wirkungslose Zeile zu K1 ersetzt durch die Beobachtung aller Aufrufe; `stopTime()` im Test aus K7; Probewert für `rejected` in der neuen Form.
+- `file-status.test.ts`, `reconcile.test.ts`: `rejected` in der neuen Form. In einem Test fehlt jetzt die sechste Kandidatin, weil die Rückfrage selbst nur noch fünf führt; dass „None of these“ auch die übrigen meint, prüfen weiterhin eigene Tests.
+- `reconcile-speed.test.ts`: die drei alten Messungen mit ihren Grenzen unverändert, zwei neue dazu; „nothing has changed“ misst auch den Folgelauf.
+
+### Für AP5a
+
+Der Adapter führt `fileId` je Datei im Index, berechnet `from`, gibt `rejected` unverändert zurück und bekommt seine Uhr von außen (für `stopTime()`). Die Testreihe prüft alle vier. Längen des Hilfsnamens und das Platzieren im Wettlauf sind, wie entschieden, nicht gebaut.
+
+### Prüfbefehle
+
+Auf Commit `67d15bf` (danach nur Bericht und Messwerte), Rechner der Sitzung, 01.01.2027:
+
+    $ pnpm check
+    ok     types (test) (38.1 s)
+    ok     lint (68.2 s)
+
+    $ pnpm test
+     Test Files  184 passed (184)
+          Tests  6233 passed (6233)
+       Duration  254.58s
+    Ergebnis: gueltig, in deterministischer Schreibweise.
+    passed: 52, failed: 0
+
+    $ pnpm app:self-test
+    SELF-TEST-OK electron=45.8.2 platform=linux arch=x64 picture=yes …
+
+    $ pnpm test:app
+     Test Files  32 passed (32)
+          Tests  423 passed (423)
+       Duration  1140.28s
+
+| Befehl | Aufruf (UTC) | Dauer | Ergebnis |
+| --- | --- | --- | --- |
+| `pnpm check` | 16:29:24 | 69 s | sauber |
+| `pnpm test` | 16:30:33 | 259 s | bestanden |
+| `pnpm app:build` | 16:34:52 | 7 s | gebaut |
+| `pnpm app:self-test` | 16:34:59 | 1 s | bestanden |
+| `pnpm test:app` | 16:35:00 | 1.141 s | bestanden |
+
+Keiner musste an der Sperre warten, keiner wurde wiederholt.
+
+### Nicht geprüft
+
+- Mac und Windows: von mir nicht. Bei GitHub ist Linux auf `67d15bf` grün (Lauf 53166131378). Der Mac-Teil lief dort gar nicht an, weil GitHub keinen Rechner zuteilte; Windows war um 16:54 noch nicht fertig. Maßgeblich ist der Lauf auf dem letzten Commit.
+- Die langen Läufe liefen auf `6dee716`, Startwert 7 auf `62a8af3`. Danach kam nur noch die Änderung an Listen mit mehr als hundert Dateien; so lange Listen kommen im Zufallstest nicht vor. Auf dem letzten Stand lief er mit 3.000 Folgen in `pnpm test`.
+- `from` auf einer echten Platte (AP5a).
+- Wie oft Lage (f) im Alltag fragt. Gemessen sind nur dichte Folgen.
+
+**Hinweis zu meinem Vorgehen:** Zweimal (gegen 15:36 und 15:46 UTC) habe ich eigene Testläufe mit `pkill -f` nach dem Namen der Testdatei beendet statt nach ihrer Nummer. Das hätte auch einen Lauf derselben Datei in einem anderen Arbeitsverzeichnis getroffen. Ich sehe keinen Hinweis darauf: Der volle Lauf, der ab 15:40 nebenher lief, lief danach weiter. Ist in dieser Zeit ein fremder Lauf von `reconcile-properties.test.ts` abgebrochen, lag es an mir.
+
 ## Stand
 
 | Uhrzeit (UTC, 01.01.2027) | Teilschritt | Commit |
@@ -259,3 +401,10 @@ Ein früherer Lauf von `pnpm test` (13:07, `1ea2d01`) scheiterte an zwei Tests: 
 | 12:54 | schneller bei vielen Namen | `ac913c0` |
 | 13:15 | letzter Stand des Codes | `e140ec5` |
 | 14:00 | Schlussläufe, Bericht | der letzte Commit des Zweigs |
+| 15:09 | Runde 1: K2 bis K5 | `d0a89de` |
+| 15:18 | K1, K6, K7 | `6c20244` |
+| 15:47 | Lücke in K3, vom Zufallstest gefunden | `6dee716` |
+| 15:47 | `stufe-v0.1b` mit AP1c zusammengeführt | `509257d` |
+| 16:19 | Lücke in K6, bei den Gegenproben gefunden | `67d15bf` |
+| 16:29 bis 16:54 | Prüfbefehle | `67d15bf` |
+| 16:54 | Bericht | der letzte Commit des Zweigs |
