@@ -57,14 +57,7 @@ class Grid {
   readonly #to: readonly Entry[];
 
   constructor(from: readonly Ray[], to: readonly Ray[], room: Room) {
-    const places: readonly [number[], number[]] = [[], []];
-    for (const axis of AXES) {
-      const taken = room.taken(axis);
-      for (let at = 0; at < taken.length; at += 4) {
-        places[axis].push(numberAt(taken, at), numberAt(taken, at + 1));
-        places[otherAxis(axis)].push(numberAt(taken, at + 2), numberAt(taken, at + 3));
-      }
-    }
+    const places: readonly [number[], number[]] = [[...room.edges(ACROSS)], [...room.edges(DOWN)]];
     for (const ray of [...from, ...to]) {
       places[ray.axis].push(...turnsAfter(ray));
       places[otherAxis(ray.axis)].push(ray.row);
@@ -173,45 +166,47 @@ class Grid {
     this.#reached[axis].push(at);
   }
 
-  /**
-   * From what was reached last, along this axis, in both directions. Nearly all
-   * of the time of a search is spent in here, so it is written out.
-   */
+  /** From everything that was reached last, along this axis, in both directions. */
   #spread(axis: Axis, corners: number): void {
-    const other = otherAxis(axis);
-    const [step, rowStep] = [this.#steps[axis], this.#steps[other]];
+    // What is reached here joins the list, and has been followed already then.
+    const { length } = this.#reached[axis];
+    for (let index = 0; index < length; index++) {
+      const at = this.#reached[axis][index];
+      if (at === undefined) continue;
+      this.#follow(axis, at, corners, ONWARD);
+      this.#follow(axis, at, corners, BACK);
+    }
+  }
+
+  /** As far as it is free, and as long as nothing else is there that gets on better. */
+  #follow(axis: Axis, start: number, corners: number, direction: number): void {
+    const isBack = direction === BACK;
+    const step = isBack ? -this.#steps[axis] : this.#steps[axis];
     const places = this.#places[axis];
     const taken = this.#taken[axis];
     const known = this.#corners[axis];
     const costs = this.#costs[axis];
-    const reached = this.#reached[axis];
-    const rows = new Set<number>();
-    for (const at of reached) rows.add(this.#placeOf(other, at));
-    const sweep = (row: number, direction: number) => {
-      const isBack = direction === BACK;
-      const stride = isBack ? -step : step;
-      let at = row * rowStep + (isBack ? (places.length - 1) * step : 0);
-      for (let index = 1; index < places.length; index++) {
-        const before = at;
-        at += stride;
-        if (countAt(known, before) !== corners) continue;
-        // A piece has the number of the crossing at its beginning.
-        if ((takenAt(taken, isBack ? at : before) & direction) > 0) continue;
-        const there = countAt(known, at);
-        if (there < corners) continue;
-        const place = isBack ? places.length - index : index;
-        const length = numberAt(places, place) - numberAt(places, place - 1);
-        const cost = costAt(costs, before) + length * PIXEL;
-        if (there === corners && costAt(costs, at) <= cost) continue;
-        costs[at] = cost;
-        if (there === corners) continue;
+    let at = start;
+    let cost = costAt(costs, start);
+    const first = this.#placeOf(axis, start);
+    for (
+      let place = first + Math.sign(step);
+      places[place] !== undefined;
+      place += Math.sign(step)
+    ) {
+      // A piece has the number of the crossing at its beginning.
+      if ((takenAt(taken, isBack ? at + step : at) & direction) > 0) return;
+      at += step;
+      const there = countAt(known, at);
+      if (there < corners) return;
+      cost += Math.abs(numberAt(places, place) - numberAt(places, place - Math.sign(step))) * PIXEL;
+      if (there === corners) {
+        if (costAt(costs, at) <= cost) return;
+      } else {
         known[at] = corners;
-        reached.push(at);
+        this.#reached[axis].push(at);
       }
-    };
-    for (const row of rows) {
-      sweep(row, ONWARD);
-      sweep(row, BACK);
+      costs[at] = cost;
     }
   }
 
