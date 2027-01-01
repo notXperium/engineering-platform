@@ -7,7 +7,7 @@
 | Basis | Zweig `stufe-v0.1b`; den Commit nennt dir die leitende Sitzung in der Startnachricht (AP4a ist dort zusammengeführt) |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1b/ap04b-bericht.md` in deinem Zweig |
-| Runde | 0 (erster Auftrag) |
+| Runde | 1 (Korrektur; der Abschnitt „Korrektur, Runde 1“ steht am Ende und gilt) |
 
 ## 1. Ziel
 
@@ -164,3 +164,28 @@ Keine. `fast-check` ist als Testwerkzeug schon da.
 ## 10. Fertig
 
 Wie in deiner Agenten-Datei beschrieben. Deine Abschlussmeldung: höchstens 15 Zeilen.
+
+## Korrektur, Runde 1 (01.01.2027)
+
+Die Prüfung auf `ff472e6` hat ergeben: **bestanden mit Auflagen**, 2 „muss“, 5 „sollte“ (`docs/plan/v0.1b/ap04b-pruefung.md` im Zweig `stufe-v0.1b`; lies sie ganz; Belege und fertige Fälle unter `/tmp/claude-0/s/217207265439/scratchpad/ap04b-pruefung/notes/` und `…/mut/`). In 520.000 eigenen Folgen des Prüf-Agenten gab es keine falsche Zuordnung außerhalb von (i) bis (iii); alle Zahlen deines Berichts stimmen. Die Eingangskontrolle der Leitung auf `ff472e6` läuft; Linux und Windows laufen bei GitHub.
+
+**Zuerst:** Hol den Zweig `stufe-v0.1b` in deinen Zweig (`tools/dev/git-remote.sh fetch origin`, dann `git merge origin/stufe-v0.1b`). Dort liegt dann AP1c: Der Mac-Lauf deines Pull Requests scheiterte, weil der Stilprüfung der Arbeitsspeicher ausging; das lag nicht an deinem Code. Konflikte löst du selbst; `docs/**` außer deinem Bericht und deinen Messwerten bleibt, wie es im Zweig der Stufe steht.
+
+Du arbeitest im selben Zweig `ap/v0.1b/04b-abgleich` weiter. Jede Behebung beginnt mit einem Test, der den Fehler zeigt und vorher scheitert. Das ist die erste von höchstens drei Runden.
+
+| Nr. | Befund | Was verlangt ist |
+| --- | --- | --- |
+| K1 | 1 (muss): `packages/testing/src/files-contract.ts:530` | Die einzige Prüfung „kein Pfad des Rechners“ prüft nichts (der gesuchte Text endet mit einem Anführungszeichen). Sie sucht den Ordner des Rechners ohne die Anführungszeichen, und zwar in jedem Ergebnis, jedem Fehler und jedem Hinweis, die der Port zurückgibt. Sie muss scheitern, wenn der Ersatz in einer gewählten Datei den Pfad des Rechners mitgibt (Gegenprobe des Prüf-Agenten) |
+| K2 | 2 (muss): `reconcile.ts:279-299` mit `:336-349` | Das Gesetz „ein zweiter Lauf ergibt nichts Neues“ hat ein Gegenbeispiel: Zieht der Halter eines Pfads nach Regel 2 weg, gilt das zweite Artefakt mit diesem Pfad erst im nächsten Lauf als Halter. Der Halter wird in der Wiederholung der Regeln neu bestimmt. Fester Test aus dem Fall des Prüf-Agenten (`notes/zz-holder.test.ts`); der Zufallstest muss die Lage erreichen (zähle sie) |
+| K3 | 3 (sollte), Entscheidung der Leitung | **„Abgelehnt“ gilt für die Datei, nicht nur für den Pfad.** Heute wird eine abgelehnte Datei nach dem Umbenennen von selbst zugeordnet oder wieder angeboten (`notes/zz-rejected.test.ts`); das widerspricht der Antwort des Nutzers. Merke zur Ablehnung, was die Datei wiedererkennen lässt (die Kennung, wo es sie gibt; sonst den Inhalt), so dass eine umbenannte oder verschobene abgelehnte Datei für dieses Artefakt nie von selbst zugeordnet und nie wieder angeboten wird. Regel 1 bleibt: Liegt am Pfad des Artefakts wieder der eingetragene Inhalt, ist es vorhanden. Nenne im Bericht die Form im Gedächtnis und den Satz für `01-datenschema.md`, Abschnitt 10 |
+| K4 | 4 (b) (sollte) | Regel 2: Liegen mehrere freie Dateien mit demselben Inhalt da und trägt genau eine die gemerkte Kennung, ist es diese: „bewegt“, ohne Rückfrage (heute fragt die Anwendung, wenn eine gleiche Kopie daneben liegt und das Original umbenannt wird) |
+| K5 | Antwort 3 der Prüfung | **Die Lage (iii) bei laufender Anwendung erkennen.** Wird eine Datei, die das Gedächtnis aus dem Lauf davor unter einem anderen Pfad des Projekts kennt (nach Kennung; ohne Kennungen nach Inhalt), über die Datei eines Artefakts geschoben, ist das kein Speichern: Die Anwendung fragt, statt still „geändert“ einzutragen (neue Lage in Regel 3; die Rückfrage bleibt nach Punkt 13, bis geantwortet ist). Eine Datei, die von außerhalb des Projekts kommt oder neu entsteht, bleibt „geändert“. Gib `reconcile` dafür, was das Gedächtnis je Datei dazu wissen muss; nenne Form und Satz für die Architektur. Zahlen vorher und nachher: (iii) bei einem Lauf nach jeder Änderung (heute 31 in 32.000 Folgen), (i) bis (iii) in den dichten Folgen, und wie viele Rückfragen dazukommen |
+| K6 | 5 (sollte) | Viele Rückfragen kosten viel Zeit, und jeder Folgelauf zahlt wieder (2.000 gespeicherte und 2.000 neue Dateien: rund 2 s). Rechne vor, was sich vorab rechnen lässt (etwa je Endung, ob es eine freie neue Datei gibt), und begrenze die Arbeit je Rückfrage. Ziel: 500 gespeicherte und 500 neue Dateien gleicher Endung höchstens 50 ms, 2.000 und 2.000 höchstens 200 ms, je auch im Folgelauf; zwei Messzeilen dafür im Messtest. Reicht das nicht ohne größeren Umbau, melde, was erreichbar ist |
+| K7 | 7 (sollte), für AP5a | In `files-contract.ts`: Der Test „does not say what is in a file that was written just now“ hängt daran, dass zwischen Schreiben und Lesen weniger als 0,5 s liegen; auf einer echten Platte und einem langsamen Rechner ist das nicht sicher. Bau ihn so, dass er nicht an der echten Zeit hängt (die Uhr kommt von außen, wie der Port sie ohnehin braucht), ohne dass er weniger prüft. Die zwei anderen Hinweise (Länge des Hilfsnamens, Platzieren ohne Ersetzen im Wettlauf) gehen an AP5a; du musst dazu nichts bauen |
+
+**Dokumente:** Für Befund 6 schreibst du im Bericht die Sätze, wie sie in `06-speicher.md` stehen sollen: die Lage (iii), wie der Test sie zulässt; die Fassungen ohne Kennungen; dass Regel 7 auch gilt, wenn der Pfad sich nur in der Großschreibung von den Zwillingen unterscheidet; dass Regel 1 nicht auf „abgelehnt“ achtet. Die Leitung trägt sie ein.
+
+**Es bleibt bei Weg Y,** bis der Nutzer auf die Frage geantwortet hat. Befund 4 (a) (ein Programm speichert eine Datei und legt im selben Zug eine neue gleicher Endung an) gehört zu dieser Frage; du änderst Lage (e) nicht.
+
+**Am Ende:** alle fünf Prüfbefehle einmal ganz (`pnpm test:app` einmal genügt in dieser Runde), die langen Läufe des Zufallstests mit den Zahlen vorher und nachher, Abschnitt „Runde 1“ im Bericht, Rohdaten in `ap04b-messwerte.md`. In einem Zug hochladen; nach 45 Minuten spätestens den Zwischenstand. Eigene Ablage nur unter `/tmp/claude-0/s/217207265439/scratchpad/ap04b/`. Abschlussmeldung höchstens 15 Zeilen.
+

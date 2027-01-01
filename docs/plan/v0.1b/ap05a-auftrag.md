@@ -112,6 +112,7 @@ Hinweise der leitenden Sitzung zu einzelnen Punkten:
 - **Punkt 4 („fertig“):** ein Test, der eine Datei in Stücken schreibt, während gelesen wird, mit der hineingegebenen Uhr.
 - **Punkt 5 (Ausnahmeliste):** jeder Eintrag der Liste hat einen Fall; dazu ein Zufallstest über Namen, der nie einen Eintrag der Liste im Ergebnis findet, und der im Bericht sagt, wie oft er jede Art getroffen hat.
 - **Punkt 6 (Kopieren):** Abbruch an jeder Stelle (vor dem Schreiben, mittendrin, vor dem Umbenennen) mit einer Platte, die auf Befehl scheitert, und mit einem echten Abbruch; danach liegt am Ziel entweder die ganze Datei oder nichts, und keine Hilfsdatei bleibt liegen, die das nächste Auflisten zeigt.
+- **Aus der Prüfung von AP4b (Befund 7):** Der Hilfsname einer Kopie darf nicht von der Länge des endgültigen Namens abhängen: Ein erlaubter Name nahe 255 Bytes hat keinen Platz für eine angehängte Endung. Und: Dass beim Platzieren nichts überschrieben wird, zeigt die Testreihe nur ohne Wettlauf; dein Adapter braucht dafür ein Umbenennen, das nie ersetzt (auf allen drei Systemen), und einen Test, in dem zwischen Prüfen und Umbenennen eine Datei am Ziel auftaucht.
 - **Punkt 7 (Binärdatei):** ein Test, der die Überwachung wirklich startet und ein Ereignis empfängt, auf jedem der drei Systeme.
 - **Am Ende** fährst du `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test` und `pnpm test:app` und nennst die Dauern im Bericht.
 
