@@ -203,6 +203,23 @@ it('two folders with the same name in two normal forms are both read', ON_REAL_D
 });
 const withUmlaut = (name: string): string => `files/\u00e4/${name}.step`;
 
+it('a path of more than 260 characters is no trouble, also on Windows', ON_REAL_DISK, async () => {
+  const { hands, folder } = await begin();
+  const deep = `files/${Array.from({ length: 8 }, () => 'a folder with a long name'.repeat(2)).join('/')}`;
+  expect(hands.locate(deep).length).toBeGreaterThan(400);
+  await hands.write(`${deep}/a.step`, 'a');
+  const before = await only(folder);
+  expect(before).toMatchObject({ path: `${deep}/a.step`, hash: hashOfContent('a') });
+  filesValueOf(await folder.createFile(`${deep}/new folder/b.step`));
+  filesValueOf(await folder.move([{ from: before.path, to: `${deep}/new folder/c.step` }]));
+  const part = await folder.readPart(`${deep}/new folder/c.step`, { offset: 0, length: 9 });
+  expect(Buffer.from(filesValueOf(part).data).toString()).toBe('a');
+  expect((await read(folder)).files.map(({ path }) => path.slice(deep.length))).toEqual([
+    '/new folder/b.step',
+    '/new folder/c.step',
+  ]);
+});
+
 it('closing ends the reading of a large file', ON_REAL_DISK, async () => {
   const closing: { now?: () => void } = {};
   let pieces = 0;
