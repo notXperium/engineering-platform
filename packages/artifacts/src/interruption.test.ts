@@ -358,9 +358,12 @@ describe('on a disk that knows no second name for a file', ON_REAL_DISK, () => {
     const folder = await world.open(refuseNames);
     filesValueOf(await copyBoth(world, folder));
     filesValueOf(await folder.move([{ from: 'files/a.step', to: 'files/moved.step' }]));
-    expect(await world.inside.read('files/moved.step')).toBe('files/a.step');
+    filesValueOf(await folder.move([{ from: 'files/moved.step', to: 'files/Moved.step' }]));
+    expect(await world.inside.read('files/Moved.step')).toBe('files/a.step');
     expect(await world.inside.read('files/large.step')).toBe(large);
-    expect(await world.inside.list()).toHaveLength(6);
+    const files = await world.inside.list();
+    expect(files).toHaveLength(6);
+    expect(files).toContain('files/Moved.step');
   });
 
   it('replaces nothing that comes there in between', async () => {

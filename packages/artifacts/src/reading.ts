@@ -60,13 +60,17 @@ export interface Reading {
   readonly known: Known | undefined;
   /** Copies that are not placed yet. Others were left behind and are removed the first time. */
   readonly isInWork: (place: string) => boolean;
+  /** Ends the reading if the folder was closed in the meantime. */
+  readonly checkOpen: () => void;
 }
 
 /** Reads the folders with everything in them. The rest stands as it is known. */
 export async function readFolders(reading: Reading, wanted: readonly string[]): Promise<Known> {
   const { known, disk, places } = reading;
   const again = known
-    ? wanted.filter((folder) => !wanted.some((one) => one !== folder && isInside(folder, one)))
+    ? [...new Set(wanted)].filter(
+        (folder) => !wanted.some((one) => one !== folder && isInside(folder, one)),
+      )
     : [FILES];
   const isKept = (one: string) => !again.some((folder) => isInside(one, folder));
   const folders = new Set(known?.folders.filter(isKept));
@@ -167,12 +171,12 @@ function knownAt(known: Known): ReadonlyMap<string, KnownFile> {
 
 /** Nothing if the file is gone by now. */
 async function hashed(
-  { disk, now }: Reading,
+  { disk, now, checkOpen }: Reading,
   file: KnownFile,
   before: Status,
 ): Promise<readonly KnownFile[]> {
   try {
-    const hash = await hashOf(disk, file.place);
+    const hash = await hashOf(disk, file.place, checkOpen);
     const after = await disk.status(file.place);
     const isSame =
       after.kind === 'file' &&
@@ -187,12 +191,14 @@ async function hashed(
   }
 }
 
-export async function hashOf(disk: FileDisk, place: string): Promise<string> {
+/** `onPiece` is called before every piece, and can end it. */
+export async function hashOf(disk: FileDisk, place: string, onPiece: () => void): Promise<string> {
   const hash = createHash('sha256');
   const reader = await disk.openToRead(place);
   try {
     const piece = Buffer.allocUnsafe(PIECE);
     for (let position = 0; ;) {
+      onPiece();
       const length = await reader.read(piece, position);
       if (length === 0) return named(hash.digest('hex'));
       hash.update(piece.subarray(0, length));

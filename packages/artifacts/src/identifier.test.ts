@@ -25,6 +25,7 @@ async function begin() {
   };
   return {
     ...place,
+    folder,
     look,
     /** Gives the one at the path, and fails if this computer has none. */
     idAt: async (path: string): Promise<string> => {
@@ -63,6 +64,18 @@ describe(`the identifier of a file on ${process.platform}`, ON_REAL_DISK, () => 
     const before = await idAt(to.endsWith('c.step') ? 'files/folder/deep/c.step' : 'files/a.step');
     await change(inside);
     expect(await idAt(to)).toBe(before);
+  });
+
+  it('stays when the application moves it, and then it is known where it came from', async () => {
+    const { inside, folder, run, look } = await begin();
+    await inside.write('files/a.step', 'a');
+    const before = (await run()).get('files/a.step')?.fileId;
+    filesValueOf(await folder.move([{ from: 'files/a.step', to: 'files/new/b.step' }]));
+    expect(before).toBeDefined();
+    expect((await look()).get('files/new/b.step')).toMatchObject({
+      fileId: before,
+      from: 'files/a.step',
+    });
   });
 
   // Windows gives a file that takes such a name the moment at which the one before was made.

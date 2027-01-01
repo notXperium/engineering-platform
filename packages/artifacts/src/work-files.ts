@@ -150,6 +150,7 @@ class FolderOnDisk implements WorkFolder {
       now: () => this.#time.now(),
       known: this.#known,
       isInWork: (place: string) => this.#copying.inWork.has(place),
+      checkOpen: this.#copying.checkOpen,
     };
     return readFolders(reading, folders);
   }
@@ -196,7 +197,7 @@ class FolderOnDisk implements WorkFolder {
   hashSelected(selection: Selection, file: number): Promise<FilesResult<string>> {
     return this.#do(() => {
       const source = this.#selections.sourceOf(selection, file);
-      return source.reading(() => hashOf(this.#disk, source.place));
+      return source.reading(() => hashOf(this.#disk, source.place, this.#copying.checkOpen));
     });
   }
 

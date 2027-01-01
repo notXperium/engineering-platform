@@ -168,6 +168,41 @@ describe('a file that was hashed before', ON_REAL_DISK, () => {
   });
 });
 
+it('a folder that is named twice is read once', ON_REAL_DISK, async () => {
+  const { hands, folder } = await begin();
+  await hands.write('files/a/b/c.step', 'c');
+  const all = await read(folder);
+  const twice = ['files/a', 'files/a/b', 'files/a', 'files/a/b'];
+  expect(filesValueOf(await folder.read(twice))).toEqual(all);
+});
+
+it('closing ends the reading of a large file', ON_REAL_DISK, async () => {
+  const closing: { now?: () => void } = {};
+  let pieces = 0;
+  const { hands, folder } = await begin((disk) => ({
+    openToRead: async (file) => {
+      const reader = await disk.openToRead(file);
+      return {
+        ...reader,
+        read: (into, position) => {
+          pieces += 1;
+          closing.now?.();
+          return reader.read(into, position);
+        },
+      };
+    },
+  }));
+  await hands.write('files/large.step', 'x'.repeat(5_000_000));
+  pieces = 0;
+  let closed: Promise<void> | undefined;
+  closing.now = () => {
+    closed ??= folder.close();
+  };
+  expect(filesProblemOf(await folder.read())).toEqual({ code: 'not-open' });
+  await closed;
+  expect(pieces).toBe(1);
+});
+
 describe('what the system gives no answer for', ON_REAL_DISK, () => {
   it('a file that nobody may read is there, without a hash, until somebody may', async () => {
     const refused = new Set<string>();

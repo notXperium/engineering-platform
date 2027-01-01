@@ -25,20 +25,21 @@ export async function claimName(disk: FileDisk, from: string, to: string): Promi
     return true;
   } catch (error) {
     if (isMissing(error)) throw error;
-    if (systemCode(error) !== 'EEXIST') {
-      await takeReserved(disk, from, to);
-    } else if (await isSameEntry(disk, from, to)) {
-      await disk.rename(from, to);
-    } else throw error;
+    if (await isSameEntry(disk, from, to)) await disk.rename(from, to);
+    else if (systemCode(error) === 'EEXIST') throw error;
+    else await takeReserved(disk, from, to);
     return false;
   }
 }
 
-/** Where only the capital letters change, a Mac says that the new name is taken: by the file itself. */
+/**
+ * Where only the capital letters change, a disk that does not see them finds something
+ * at the new name already: the file itself.
+ */
 async function isSameEntry(disk: FileDisk, from: string, to: string): Promise<boolean> {
   if (folded(from) !== folded(to)) return false;
-  const [one, other] = [await disk.status(from), await disk.status(to)];
-  return one.number === other.number;
+  const there = await unlessMissing(disk.status(to));
+  return there?.number === (await disk.status(from)).number;
 }
 
 /**
