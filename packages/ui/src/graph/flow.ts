@@ -167,6 +167,10 @@ export function readingOf(relation: string): string {
   return reading.charAt(0).toLowerCase() + reading.slice(1);
 }
 
+/** What stands on a line, or would if it was selected. A leg of a junction has nothing to say. */
+export const textOn = ({ relation, label }: SingleLine): string | undefined =>
+  relation === undefined ? label : readingOf(relation);
+
 export function lineName(line: SceneLine, structure: Structure): string {
   const [from, to] = [titleIn(structure, line.from), titleIn(structure, line.to)];
   if (line.kind === 'merged') return graphTexts.linksBetween(line.links.length, from, to);

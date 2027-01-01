@@ -9,7 +9,7 @@ import { Shortened, Tooltip } from '../components/tooltip.tsx';
 import { useGraph } from '../state/context.ts';
 import { tokens } from '../tokens/values.ts';
 import { useDesk, useEditorState, useIsHovered } from './editor-context.ts';
-import { levelOf, readingOf, type MergedEdge, type SingleEdge } from './flow.ts';
+import { levelOf, textOn, type MergedEdge, type SingleEdge } from './flow.ts';
 import type { Point } from './geometry.ts';
 import { needOf } from './labels.ts';
 import { MergedCount } from './merged-links.tsx';
@@ -100,10 +100,6 @@ function HiddenLabel({ line, route }: { readonly line: SingleLine; readonly rout
     </Tooltip>
   );
 }
-
-/** What stands on a line, or would if it was selected. A leg of a junction has nothing to say. */
-const textOn = ({ relation, label }: SingleLine): string | undefined =>
-  relation === undefined ? label : readingOf(relation);
 
 const Merged = memo(function Merged({ id, data, selected }: EdgeProps<MergedEdge>) {
   const look = useLineLook(id);

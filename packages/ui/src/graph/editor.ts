@@ -18,6 +18,7 @@ import { leave, type Outcome, type Session } from '../state/session.ts';
 import { graphForElk, placesFromElk } from './arrange.ts';
 import type { Arranger } from './arranger.ts';
 import type { EarlyKeys } from './early-keys.ts';
+import { textOn } from './flow.ts';
 import { createLabels, type Labels } from './labels.ts';
 import {
   around,
@@ -362,10 +363,16 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
       before?.placement === placement && before.structure === structure
         ? before.routes
         : routeLines(structure, placement, moreRoutes ?? before?.routes, AT_ONCE);
+    const isStill = before?.routes === routes && before.placement === placement;
     const labels =
-      before?.routes === routes && before.placement === placement
+      isStill && before.selection === own.selection
         ? before.labels
-        : createLabels(structure, placement, before?.labels.known);
+        : createLabels(structure, placement, before?.labels.known, {
+            routes,
+            textOn,
+            selection: own.selection,
+            before: isStill ? before.labels : undefined,
+          });
     const search =
       own.search && (own.search !== before?.search || structure !== before.structure)
         ? findMatches(structure, graph, own.search)
@@ -411,9 +418,13 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
       }
       const done = moreRoutes;
       moreRoutes = undefined;
-      store.setState(({ labels }) => ({
+      store.setState(({ labels, selection }) => ({
         routes: done,
-        labels: createLabels(structure, placement, labels.known),
+        labels: createLabels(structure, placement, labels.known, {
+          routes: done,
+          textOn,
+          selection,
+        }),
       }));
     }, pause);
   };

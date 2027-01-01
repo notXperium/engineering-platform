@@ -6,9 +6,12 @@ import { loadSampleProject, referenceSchema } from '@platform/testing';
 import ELK from 'elkjs/lib/elk.bundled.js';
 import { describe, expect, it } from 'vitest';
 import { graphForElk, placesFromElk } from './arrange.ts';
-import { placeBoxes } from './placement.ts';
-import { routeLines } from './routes.ts';
-import { readStructure, type Layer } from './structure.ts';
+import { textOn } from './flow.ts';
+import { areClose, type Rect } from './geometry.ts';
+import { createLabels, needOf, withName } from './labels.ts';
+import { placeBoxes, type Placement } from './placement.ts';
+import { routeLines, type Route } from './routes.ts';
+import { readStructure, type Layer, type Structure } from './structure.ts';
 import { alongHeaders, CLEARANCE, trespasses } from './test-lines.ts';
 import { isGraphView, settingsOf, type Place } from './view-settings.ts';
 
@@ -58,12 +61,48 @@ function look(view: View) {
       ({ line, box }) => `${nameOf(line)} at ${nameOf(box)}`,
     );
   const inHeaders = alongHeaders(structure, placement, routes);
+  const { labels, hidden, covered } = labelsOf(structure, placement, routes);
   return {
+    labels,
+    hidden,
+    covered,
     lines: structure.lines.length,
     through: named(0),
     close: named(CLEARANCE),
     inHeaders: inHeaders.map(({ line, box }) => `${nameOf(line)} at ${nameOf(box)}`),
   };
+}
+
+/** Every label as wide as it may be, the texts that have no room, and what lies on each other. */
+function labelsOf(structure: Structure, placement: Placement, routes: ReadonlyMap<string, Route>) {
+  const placed = createLabels(structure, placement, undefined, {
+    routes,
+    textOn,
+    selection: new Set(),
+  });
+  const labels: { readonly text: string; readonly area: Rect }[] = [];
+  const hidden: string[] = [];
+  for (const line of structure.lines) {
+    const route = routes.get(line.id);
+    const text = line.kind === 'merged' ? String(line.links.length) : textOn(line);
+    if (!route || text === undefined || line.kind === 'relation') continue;
+    const place = placed.placeOf(line.id, route, needOf(text));
+    if (!place) hidden.push(text);
+    const isCount = line.kind === 'merged';
+    const { x, y } = place?.at ?? route.middle;
+    const [w, h] = isCount ? [22, 18] : [place?.room ?? 0, 16];
+    if (place || isCount) labels.push({ text, area: { x: x - w / 2, y: y - h / 2, w, h } });
+  }
+  const names = [...structure.boxes.values()].flatMap(({ id, kind, object }) => {
+    const rect = placement.onCanvas.get(id);
+    return rect && kind === 'junction' ? [{ text: id, area: withName(rect, object) }] : [];
+  });
+  const covered = labels.flatMap(({ text, area }, index) =>
+    [...labels.slice(index + 1), ...names]
+      .filter((other) => areClose(area, other.area, 0))
+      .map((other) => `${text} / ${other.text}`),
+  );
+  return { labels: labels.length, hidden, covered };
 }
 
 const collapsed = (...keys: readonly string[]): ReadonlyMap<Id, Place> =>
@@ -103,11 +142,13 @@ describe('the lines of the sample project keep out of the way of boxes', () => {
     ],
     ['with no place stored', { on: both, places: new Map() }],
   ])('%s', (_, view) => {
-    const { lines, through, close, inHeaders } = look(view);
+    const { lines, through, close, inHeaders, labels, covered } = look(view);
     expect(lines).toBeGreaterThan(5);
     expect(through).toEqual([]);
     expect(close).toEqual([]);
     expect(inHeaders).toEqual([]);
+    expect(labels).toBeGreaterThan(0);
+    expect(covered).toEqual([]);
   });
 
   it.each<readonly [string, View]>([
@@ -118,10 +159,12 @@ describe('the lines of the sample project keep out of the way of boxes', () => {
       { on: both, places: collapsed('EL-002', 'EL-013', 'EL-018') },
     ],
   ])('%s, after "Arrange"', async (_, view) => {
-    const { through, close, inHeaders } = look(await arranged(view));
+    const { through, close, inHeaders, labels, covered } = look(await arranged(view));
     expect(through).toEqual([]);
     expect(close).toEqual([]);
     expect(inHeaders).toEqual([]);
+    expect(labels).toBeGreaterThan(0);
+    expect(covered).toEqual([]);
   });
 });
 
