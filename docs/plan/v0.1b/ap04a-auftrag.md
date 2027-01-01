@@ -95,6 +95,16 @@ Seit AP1 dieser Stufe laufen `pnpm test` und `pnpm test:app` über eine Sperre: 
 
 Tests mit Zeitgrenzen eichen sich seit AP1 außerhalb von GitHub an fester Vergleichsarbeit (`docs/architecture/05-teststrategie.md`, Abschnitt 6). Schreibst du einen neuen Test mit Zeitgrenze, nimmt er `limitHere` und `speedOf` (`apps/desktop/e2e/time-limits.ts`, `computer-speed.ts`) und vergleicht mit `startComparison()` (Rechnen, Schreiben) oder `compareDrawing(app)` (Zeichnen), nie im Prozess oder Fenster der Anwendung; beide schließt er vor der Anwendung. Meldet ein Messtest „This computer is too busy to measure anything“, sagt das nichts über deinen Code: später wiederholen und im Bericht nennen. Keine Grenze und kein üblicher Wert (`usual`) wird geändert; scheitert eine Messung, die du nicht verursacht hast, meldest du sie mit ihren Werten.
 
+Aus den Paketen davor (AP2, AP3, AP5b; Stand 01.01.2027):
+
+- Neben dir arbeiten zeitweise ein Prüf-Agent und die Leitung am selben Rechner. `pnpm check` und ein Bau laufen ohne Sperre; fährt jemand sie gerade, kann ein einzelner Test in `pnpm test` in die allgemeine Grenze von 5 s laufen (einmal gesehen: 5,3 s statt 0,5 bis 0,8 s). Das ist Überlast, kein Fehler im Code: Wiederhole den Lauf und nenne im Bericht Uhrzeit, Test und Dauer; keine Grenze wird deshalb geändert.
+- An der Sperre der vollen Läufe haben Agenten zuletzt bis zu 18 Minuten gewartet, wenn Prüfungen liefen. Starte volle Läufe im Hintergrund, mit genug Zeit, und arbeite währenddessen weiter.
+- Fahre `pnpm test:app` am Ende zweimal ganz: Ein Test, der vom Zeitpunkt abhängt, zeigt sich nicht in jedem Lauf. Scheitert ein Test nur manchmal, wiederhole ihn allein, auf deinem Stand und auf der Basis, bevor du etwas änderst, und nenne die Zahlen.
+- Eigene Ablage (Protokolle, Messreihen, Zwischendateien) nur in deinem Unterordner `/tmp/claude-0/s/217207265439/scratchpad/ap04a/`; andere Ordner dort gehören anderen Agenten und der Leitung. Alles, worauf sich eine Zahl deines Berichts stützt, liegt am Ende als Datei im Zweig (`docs/plan/v0.1b/ap04a-messwerte.md` oder ein Ordner daneben), nicht nur im Notizordner.
+- Jede Zahl im Bericht hat Rohdaten, und der Bericht widerspricht ihnen nicht: Der Prüf-Agent rechnet nach. Jede Uhrzeit kommt aus `date -u`.
+- Die Eigenschaftstests müssen die schwierigen Fälle wirklich erreichen: Nenne im Bericht je Eigenschaftstest, wie oft er welchen Fall getroffen hat (etwa: Undo nach einer Nachtragung; Redo nach einer Nachtragung; Nachtragung an einem Artefakt, das Undo gerade herausgenommen hat). Der Prüf-Agent baut Fehler ein und sieht nach, ob ein Test sie bemerkt.
+- Der Test der Prüfregeln (`tools/checks/check.test.ts`) fährt `pnpm check` ganz auf einer Kopie und braucht auf diesem Rechner 90 bis 170 s; er hat seit AP1b eine Frist von 600 s. Das ist kein Hänger.
+
 ## 6. Abnahmepunkte
 
 Maßgeblich ist der Wortlaut in `docs/plan/v0.1b.md`, AP4a, Punkte 1 bis 7. Dazu gilt für jedes Arbeitspaket: `pnpm check` und `pnpm test` sind sauber, neue Texte stehen in `packages/texts`, und jede Fehlerbehebung beginnt mit einem Test, der den Fehler zeigt.
