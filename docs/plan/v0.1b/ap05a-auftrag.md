@@ -145,3 +145,14 @@ Genau eine: `@parcel/watcher` in der Version aus `docs/architecture/07-pakete.md
 ## 10. Fertig
 
 Wie in deiner Agenten-Datei beschrieben. Deine Abschlussmeldung: höchstens 15 Zeilen.
+
+## Korrektur, Runde 1 (01.01.2027)
+
+Begonnen um 21:02 UTC, noch während die Prüfung läuft, weil der Punkt Läufe unter Windows braucht. Die Befunde des Prüf-Agenten kommen in diese Runde dazu, sobald sein Bericht da ist; die Leitung schreibt sie hier darunter und sagt dir Bescheid. Du arbeitest im selben Zweig weiter. Jede Behebung beginnt mit einem Test, der den Fehler zeigt.
+
+| Nr. | Befund | Was verlangt ist |
+| --- | --- | --- |
+| K1 | Lauf 53197588604 auf `0b2b4be`, Windows: `packages/artifacts/src/folder-watch.test.ts:60`, „watching a folder on win32 x64 > starts and tells what has changed, until it is stopped“ | Nach `watchFolder(…)` schreibt der Test sofort `deep/a.step`; 45 s lang kommt kein Hinweis (`heard` bleibt leer). Derselbe Test bestand unter Windows in den vier Läufen davor, auf demselben Code. Die Überwachung verliert unter Windows also gelegentlich eine Änderung, die gleich nach ihrem Start geschieht. **Verlangt:** (a) die Ursache: Ist die Überwachung der Bibliothek unter Windows schon scharf, wenn ihr Start zurückkehrt (ihr Quelltext; der Ordner `deep` entsteht kurz vor dem Start)? (b) wie oft es auftritt: gemessen bei GitHub mit einer Schleife in einem Zwischenstand (etwa 200-mal starten, schreiben, mit kurzer Frist warten, zählen), nicht geschätzt; die Schleife bleibt danach nicht im Zweig. (c) der Adapter hält, was der Port zusagt: Nach dem Start der Überwachung geht keine Änderung verloren, oder der Start kehrt erst zurück, wenn sie scharf ist. Der Test bleibt so streng, wie er ist: kein längeres Warten, kein Wiederholen bis grün, kein Überspringen unter Windows. Lässt es sich im Adapter nicht sicher machen, meldest du die Möglichkeiten mit Vorschlag, bevor du baust (etwa: Der Dienst liest nach dem Start der Überwachung nach kurzer Frist noch einmal; das wäre ein Satz für `06-speicher.md` und ein Punkt für AP6a) |
+
+Protokoll: `/tmp/claude-0/s/217207265439/scratchpad/ci/ap05a-f-win.txt`, Zeilen 1859 bis 1871. Ergebnisse der Läufe liest du selbst (`gh api`, nur lesen). Das ist die erste von höchstens drei Runden. Am Ende: die fünf Prüfbefehle je einmal, Abschnitt „Runde 1“ im Bericht, Rohdaten in die Messwerte.
+
