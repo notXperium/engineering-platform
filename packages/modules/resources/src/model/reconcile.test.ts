@@ -338,7 +338,12 @@ describe('rule 3: at its path lies a file with another hash, and it may be anoth
       entered: [],
       free: candidates.filter((path) => !path.startsWith('= ')),
     });
-    expect(result.memory.artifacts[A]).toEqual(memory.artifacts[A]);
+    // Only a suspicion can pass again; a proof stays until there is an answer.
+    const isProof = doubt !== 'another-is-new';
+    expect(result.memory.artifacts[A]).toEqual({
+      ...memory.artifacts[A],
+      ...(isProof && { lost: true }),
+    });
   });
 
   it('shows the same content first, then what is most alike, then the order of the paths', () => {
@@ -700,17 +705,22 @@ async function start(
   for (const [path, text] of Object.entries(files)) disk.write(at(path), text);
   const artifacts = new Map<string, KnownFile>();
   /** One run, as the service makes it. */
-  const look = async (): Promise<ReturnType<typeof outcome>> => {
-    const memory = filesValueOf(await folder.remembered());
-    const { files: all } = filesValueOf(await folder.read());
-    const result = reconcile([...artifacts.values()], all, memory);
-    for (const { input } of result.lateEntry.commands) {
+  const enter = async ({ lateEntry, memory }: Pick<Reconciled, 'lateEntry' | 'memory'>) => {
+    for (const { input } of lateEntry.commands) {
       const before = artifacts.get(input.id);
       if (before) artifacts.set(input.id, { ...before, ...input });
     }
-    filesValueOf(await folder.remember(result.memory));
-    return outcome(result);
+    filesValueOf(await folder.remember(memory));
   };
+  let last: Reconciled | undefined;
+  const look = async (): Promise<ReturnType<typeof outcome>> => {
+    const memory = filesValueOf(await folder.remembered());
+    const { files: all } = filesValueOf(await folder.read());
+    last = reconcile([...artifacts.values()], all, memory);
+    await enter(last);
+    return outcome(last);
+  };
+  const idOf = (path: string) => fixedId(Object.keys(files).indexOf(path) + 1);
   await look();
   for (const [index, [path, text]] of Object.entries(files).entries()) {
     const id = fixedId(index + 1);
@@ -719,9 +729,19 @@ async function start(
   expect((await look()).files).toEqual(Object.keys(files).map((path) => `present files/${path}`));
   return {
     look,
+    /** As if the index of this computer was deleted. */
+    loseMemory: async () => {
+      filesValueOf(await folder.remember(emptyMemory));
+    },
     /** Takes the artifact out of the model that was made for this file. */
     forget: (path: string) => {
-      artifacts.delete(fixedId(Object.keys(files).indexOf(path) + 1));
+      artifacts.delete(idOf(path));
+    },
+    /** "This file is it", for the artifact that was made for the first file. */
+    choose: async (path: string, file: string) => {
+      const answered = last && chooseFile(last, idOf(path), `files/${file}`);
+      if (!answered) throw new Error('Nobody is asked about this file');
+      await enter(answered);
     },
     rename: (from: string, to: string) => {
       disk.rename(at(from), at(to));
@@ -790,6 +810,28 @@ describe('step by step', () => {
     expect((await look()).files).toEqual(['unclear']);
   });
 
+  it('renamed with another ending and a new one made: the question stays when it is saved', async () => {
+    const { rename, write, save, loseMemory, look } = await start({ 'case.step': 'one' });
+    rename('case.step', 'case.stp');
+    write('case.step', 'another part');
+    expect((await look()).files).toEqual(['unclear']);
+    // Now nothing on the disk tells any more where the file went.
+    save('case.stp', 'one, but changed');
+    const asked = { files: ['unclear'], asked: [{ kind: 'replaced' }], entered: [] };
+    for (let run = 0; run < 2; run++) expect(await look()).toMatchObject(asked);
+    await loseMemory();
+    expect(await look()).toMatchObject(asked);
+  });
+
+  it('a question that came only from a new file is gone when that file is', async () => {
+    const { write, save, remove, look } = await start({ 'case.step': 'one' });
+    save('case.step', 'two');
+    write('export.step', 'new');
+    expect((await look()).files).toEqual(['unclear']);
+    remove('export.step');
+    expect(await look()).toMatchObject({ files: ['changed files/case.step'], asked: [] });
+  });
+
   it('a copy beside it, and saved later: changed, without a question', async () => {
     const { copy, write, save, look } = await start({ 'case.step': 'one' });
     copy('case.step', 'case-old.step');
@@ -834,17 +876,36 @@ describe('step by step', () => {
     },
   );
 
-  it('another known file in its place, which then is nobody’s: a question, no silent change', async () => {
-    const { rename, save, forget, look } = await start({ 'lid.step': '1', 'b.step': '2' });
-    rename('b.step', 'lid.step');
-    expect((await look()).files).toEqual(['missing', 'moved files/lid.step']);
-    expect((await look()).files).toEqual(['missing', 'present files/lid.step']);
-    // As when adding it is undone. Its file stays where it is.
-    forget('b.step');
-    save('lid.step', 'changed');
-    expect(await look()).toMatchObject({
-      files: ['unclear'],
-      asked: [{ kind: 'replaced', doubts: ['new-in-place'], candidates: ['= files/lid.step'] }],
+  it.each<[string, (project: Started) => Promise<void> | void]>([
+    [
+      'its artifact is gone, as when adding it is undone',
+      ({ forget, save }) => {
+        forget('b.step');
+        save('lid.step', 'changed');
+      },
+    ],
+    [
+      'it moves away, and a new one is made',
+      async ({ rename, write, look, choose }) => {
+        rename('lid.step', 'c.step');
+        write('lid.step', 'another part');
+        // The artifact that had it last is asked, and the user knows where it is.
+        expect((await look()).files).toEqual(['unclear', 'unclear']);
+        await choose('b.step', 'c.step');
+      },
+    ],
+  ])('another known file in its place, and then %s: it asks', async (_, happens) => {
+    const project = await start({ 'lid.step': '1', 'b.step': '2' });
+    project.rename('b.step', 'lid.step');
+    expect((await project.look()).files).toEqual(['missing', 'moved files/lid.step']);
+    expect((await project.look()).files).toEqual(['missing', 'present files/lid.step']);
+    await happens(project);
+    const { files, asked } = await project.look();
+    expect(files[0]).toBe('unclear');
+    expect(asked[0]).toEqual({
+      kind: 'replaced',
+      doubts: ['new-in-place'],
+      candidates: ['= files/lid.step'],
     });
   });
 

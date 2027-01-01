@@ -43,7 +43,7 @@ export type Doubt =
   | 'content-elsewhere'
   /** (b) Another file is the one that the file system knew here, whoever it belongs to. */
   | 'id-elsewhere'
-  /** (c) In between nothing was there, or the file of another artifact. */
+  /** (c) It came there when its own was gone: nothing was there, or what was not its own. */
   | 'new-in-place'
   /** (d) It is, or has in it, what another artifact is looking for. */
   | 'fits-another'
@@ -480,6 +480,10 @@ function entryOf({ known: { id, title, path }, state, file }: Subject): readonly
   return isRight ? [] : [{ name: 'artifact.relink', input: { id, path: file.path } }];
 }
 
+/** More than a suspicion: what was at its place is elsewhere, or belongs to somebody else. */
+const isOther = (question: Question | undefined): boolean =>
+  question?.doubts.some((doubt) => doubt !== 'another-is-new') === true;
+
 function nextMemory(subjects: readonly Subject[], before: FilesMemory): FilesMemory {
   const scan = before.scan + 1;
   // Also of artifacts that are gone: undo can bring them back.
@@ -498,7 +502,7 @@ function nextMemory(subjects: readonly Subject[], before: FilesMemory): FilesMem
       continue;
     }
     const last = artifacts[id];
-    if (last && (state === 'missing' || question?.kind === 'missing')) {
+    if (last && (state === 'missing' || question?.kind === 'missing' || isOther(question))) {
       artifacts[id] = { ...last, lost: true };
     }
     if (paths.size > 0) rejected[id] = [...paths].sort(compareText);

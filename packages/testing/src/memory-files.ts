@@ -182,7 +182,8 @@ class MemoryFolder implements WorkFolder {
     const old = this.#index.files[path];
     const size = file.content.length;
     const mtimeNs = `${String(file.modified)}000000`;
-    const isFinished = !file.isBeingWritten && this.#disk.now - file.modified >= REST_MS;
+    const isFinished =
+      file.isReadable && !file.isBeingWritten && this.#disk.now - file.modified >= REST_MS;
     const isOld = old?.size === size && old.mtimeNs === mtimeNs;
     const hash = (isOld ? old.hash : undefined) ?? hashOfContent(file.content);
     return {
@@ -222,8 +223,9 @@ class MemoryFolder implements WorkFolder {
       let skipped = 0;
       const look = (place: string, name: string): void => {
         const kind = this.#disk.kindOf(place);
-        if (kind === undefined) notReadable.push(name);
-        else if (kind === 'link' || isLeftOut(nameOf(place), kind === 'folder')) skipped += 1;
+        if (kind === undefined || this.#disk.file(place)?.isReadable === false) {
+          notReadable.push(name);
+        } else if (kind === 'link' || isLeftOut(nameOf(place), kind === 'folder')) skipped += 1;
         else if (kind === 'folder') {
           for (const inside of [...this.#disk.list(place)].sort()) {
             look(`${place}/${inside}`, `${name}/${inside.normalize('NFC')}`);
@@ -255,7 +257,8 @@ class MemoryFolder implements WorkFolder {
   #source(selection: Selection, number: number): FileOnDisk {
     const place = this.#selections.get(selection)?.get(number) ?? '';
     const name = selection.files.find((file) => file.number === number)?.name ?? '';
-    return this.#disk.file(place) ?? refuse({ code: 'source-missing', name });
+    const file = this.#disk.file(place) ?? refuse({ code: 'source-missing', name });
+    return file.isReadable ? file : refuse({ code: 'source-not-readable', name });
   }
 
   prepareCopies(
@@ -380,8 +383,9 @@ class MemoryFolder implements WorkFolder {
       const steps = moves.map(({ from, to }) => {
         const place = this.#need(from);
         checkPath(to);
-        if (isInside(folderOf(folded(to)), folded(from)))
+        if (isInside(folderOf(folded(to)), folded(from))) {
           refuse({ code: 'into-itself', path: from });
+        }
         return { from: place, target: to, path: from };
       });
       const made: string[] = [];
@@ -437,6 +441,7 @@ class MemoryFolder implements WorkFolder {
   readPart(path: string, { offset, length }: { readonly offset: number; readonly length: number }) {
     return this.#do(() => {
       const file = this.#disk.file(this.#need(path)) ?? refuse({ code: 'not-found', path });
+      if (!file.isReadable) refuse({ code: 'in-use' });
       const end = offset + Math.min(length, MOST_IN_A_PART);
       const size = file.content.length;
       return {

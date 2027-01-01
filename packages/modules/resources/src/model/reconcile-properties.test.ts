@@ -402,6 +402,11 @@ class World {
     if (right) {
       const answered = chooseFile(this.#last, id, right.path);
       if (!answered) throw new Error('A candidate cannot be chosen');
+      // Two artifacts can come from one file, if one of them was out of the model for a while.
+      // By this answer the file is no longer that of the other one.
+      for (const other of this.#ownersOf(right.line)) {
+        this.#artifacts.set(other.known.id, { ...other, own: undefined });
+      }
       this.#enter(answered.lateEntry.commands, () => right.line);
       filesValueOf(await this.#folder.remember(answered.memory));
       count('answered: this one');
@@ -641,15 +646,17 @@ class World {
     // happened beside it (docs/architecture/05-teststrategie.md, section 3).
     const [elsewhere, file] = place;
     // If it took the place of an equal file, the artifact there has what it is looking for.
-    const isSeen = file.hash === known.hash && !taken.has(elsewhere);
+    // And the hash of an empty file says nothing.
+    const isSeen = known.size > 0 && file.hash === known.hash && !taken.has(elsewhere);
     if (isSeen || file.fileId === fileId) {
       return { isRight: false, why: 'its own is elsewhere, and that can be seen' };
     }
     if (endingOfPath(elsewhere) !== endingOfPath(known.path)) {
       return { isRight: true, why: `${NOT_TO_TELL} (i) its own has another ending now` };
     }
-    return before.has(elsewhere)
-      ? { isRight: true, why: `${NOT_TO_TELL} (ii) its own was moved over another file` }
+    // Without identifiers also if the artifact that is there now had an equal one.
+    return before.has(elsewhere) || (fileId === undefined && taken.has(elsewhere))
+      ? { isRight: true, why: `${NOT_TO_TELL} (ii) its own was moved to the place of another file` }
       : { isRight: false, why: 'its own is elsewhere, and is new there' };
   }
 }

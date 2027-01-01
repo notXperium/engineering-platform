@@ -45,8 +45,9 @@ export interface LastSeen {
   readonly seen: number;
   readonly fileId?: string | undefined;
   /**
-   * In a run since then nothing of its own lay at its path: there was nothing,
-   * or the file of another artifact. What lies there later is another file.
+   * In a run since then what lay at its path was not its own: there was nothing,
+   * or the file of another artifact, or what it had was found elsewhere. So it
+   * takes nothing that lies there without asking, until it has its file again.
    */
   readonly lost?: true | undefined;
 }

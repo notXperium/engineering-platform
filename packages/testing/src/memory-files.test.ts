@@ -91,3 +91,29 @@ describe('the disk in memory, when something is wrong with it', () => {
     expect(disk.list(`${PROJECT}/files`)).toEqual(['a.step']);
   });
 });
+
+it('a file that another program holds is there, but nobody can say what is in it', async () => {
+  const disk = new ImaginaryDisk();
+  const inside = `${PROJECT}/files/a.step`;
+  const outside = `${DESK}/b.step`;
+  disk.write(inside, 'a');
+  disk.write(outside, 'b');
+  disk.wait(1000);
+  const folder = filesValueOf(await createMemoryFiles(disk).open(PROJECT));
+  const chosen = filesValueOf(await folder.select([outside]));
+  disk.hold(inside, true);
+  disk.hold(outside, true);
+  const [file] = filesValueOf(await folder.read()).files;
+  expect(file).toMatchObject({ path: 'files/a.step', size: 1 });
+  expect(file?.hash).toBeUndefined();
+  const part = { offset: 0, length: 9 };
+  expect(filesProblemOf(await folder.readPart('files/a.step', part))).toEqual({ code: 'in-use' });
+  const late = filesValueOf(await folder.select([outside]));
+  expect(late).toMatchObject({ files: [], notReadable: ['b.step'] });
+  const problem = { code: 'source-not-readable', name: 'b.step' };
+  expect(filesProblemOf(await folder.hashSelected(chosen, 0))).toEqual(problem);
+  const requests = [{ file: 0, to: 'files/b.step' }];
+  expect(filesProblemOf(await folder.prepareCopies(chosen, requests, quietCopy))).toEqual(problem);
+  disk.hold(inside, false);
+  expect(filesValueOf(await folder.read()).files[0]?.hash).toMatch(/^sha256:/);
+});

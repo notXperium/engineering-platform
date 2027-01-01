@@ -28,6 +28,8 @@ interface FileNode {
   readonly fileId: string;
   readonly line: FileLine;
   readonly isBeingWritten: boolean;
+  /** false while another program holds it, as on Windows. */
+  readonly isReadable: boolean;
 }
 interface FolderNode {
   readonly kind: 'folder';
@@ -52,6 +54,7 @@ export interface FileOnDisk {
   readonly fileId: string;
   readonly line: FileLine;
   readonly isBeingWritten: boolean;
+  readonly isReadable: boolean;
 }
 
 export interface ImaginaryDiskOptions {
@@ -137,12 +140,18 @@ export class ImaginaryDisk {
       fileId: old?.fileId ?? this.#newId(),
       line: old?.line ?? { number: ++this.#lastLine },
       isBeingWritten,
+      isReadable: true,
     });
   }
 
   /** Nobody writes it any more. */
   finish(path: string): void {
     this.#put(path, { ...this.#need(path), modified: this.#now, isBeingWritten: false });
+  }
+
+  /** Another program holds the file, or lets go of it. Its name and its size can be seen anyway. */
+  hold(path: string, isHeld: boolean): void {
+    this.#put(path, { ...this.#need(path), isReadable: !isHeld });
   }
 
   /** As most programs save: a new file, which then takes the place of the old one. */
@@ -154,6 +163,7 @@ export class ImaginaryDisk {
       fileId: this.#newId(),
       line: this.#need(path).line,
       isBeingWritten: false,
+      isReadable: true,
     });
   }
 
@@ -167,6 +177,7 @@ export class ImaginaryDisk {
       fileId: this.#newId(),
       line: { number: ++this.#lastLine, copyOf: line },
       isBeingWritten: false,
+      isReadable: true,
     });
   }
 
