@@ -30,7 +30,34 @@ Zu Punkt 4: Windows hält 100 ms nicht (Mediane 115 bis 125 ms in der Anwendung,
 
 ### Runde 1
 
-Zwischenstand: `pnpm check`, `pnpm test`, `pnpm app:build` und `pnpm app:self-test` auf `e963ab9` bestanden; `pnpm test:app` wartet noch an der Sperre.
+Ausgeführt auf Commit `e963ab9`, Rechner der Sitzung, 01.01.2027, AP3 baute daneben:
+
+    $ pnpm check
+    ok     types (test) (27.7 s)
+    ok     lint (63.9 s)
+
+    $ pnpm test
+    Test Files  162 passed (162)
+         Tests  5348 passed (5348)
+      Duration  166.80s
+
+    $ pnpm app:self-test
+    SELF-TEST-OK
+
+    $ pnpm test:app
+    Test Files  30 passed (30)
+         Tests  413 passed (413)
+      Duration  1095.93s (tests 99%, import 1%)
+
+| Befehl | Aufruf (UTC) | Wartezeit an der Sperre | Dauer ohne Warten | Ergebnis |
+| --- | --- | --- | --- | --- |
+| `pnpm check` | 01:46:30 | – | 64 s | sauber |
+| `pnpm test` | 01:47:34 | 565 s | 170 s | bestanden |
+| `pnpm app:build` | 01:59:49 | – | 6 s | gebaut |
+| `pnpm app:self-test` | 01:59:55 | – | 1 s | bestanden |
+| `pnpm test:app` | 01:59:56 | 1119 s | 1096 s | bestanden |
+
+Beide vollen Läufe warteten auf `pnpm test:app` von AP3. Keine Zeitgrenze riss.
 
 ### Runde 0
 
@@ -189,3 +216,5 @@ Keine.
 - 00:35 `0cca90b` Bericht und Messwerte; darauf alle fünf Prüfbefehle
 - 00:59 Bericht abgeschlossen; offen: Lauf bei GitHub auf Mac und Windows
 - 01:46 `e963ab9` Runde 1: K1 bis K6 behoben, Gegenproben wiederholt
+- 02:17 `38efb8c` Zwischenstand hochgeladen
+- 02:37 `pnpm test:app` bestanden, Bericht abgeschlossen
