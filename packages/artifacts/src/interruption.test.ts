@@ -339,16 +339,49 @@ describe('moving', ON_REAL_DISK, () => {
     }
   });
 
-  it('loses nothing if the application ends at any of its steps', async () => {
+  it('loses nothing if the application ends at any of its steps, and leaves nothing', async () => {
     const steps = await stepsOf(withFilesToMove, moveThree);
     for (const at of steps.keys()) {
       const { world } = await stoppedAt(at, 'for good', withFilesToMove, moveThree);
+      const paths = await pathsIn(world);
       const contents = new Set<string | undefined>();
-      for (const name of await world.inside.list()) contents.add(await world.inside.read(name));
-      // On Windows an empty file keeps the place for a folder, and can be left there.
-      if (process.platform === 'win32') contents.delete('');
-      expect(contents).toEqual(new Set(movedBefore));
+      for (const name of paths) contents.add(await world.inside.read(name));
+      expect([at, contents]).toEqual([at, new Set(movedBefore)]);
+      expect(await world.inside.list()).toEqual(paths);
     }
+  });
+});
+
+// On Windows an empty file keeps the place for a folder. The mark beside it is the same file.
+describe('an empty file that kept a place when the application ended', ON_REAL_DISK, () => {
+  const mark = 'files/1b671a64.place.platform-part';
+  const begun = async (): Promise<World> => {
+    const world = await begin();
+    await world.inside.write(mark, '');
+    await fs.link(world.inside.locate(mark), world.inside.locate('files/other'));
+    await world.inside.write('files/empty.step', '');
+    return world;
+  };
+
+  it('is removed at the next start with its mark, and no other empty file', async () => {
+    const world = await begun();
+    expect(await pathsIn(world)).toEqual(['files/empty.step', 'files/there.step']);
+    expect(await world.inside.list()).toEqual(['files/empty.step', 'files/there.step']);
+  });
+
+  it('stays if somebody has written into it', async () => {
+    const world = await begun();
+    await world.inside.write('files/other', 'somebody else');
+    expect(await pathsIn(world)).toEqual(['files/empty.step', 'files/other', 'files/there.step']);
+    expect(await world.inside.read('files/other')).toBe('somebody else');
+    expect(await world.inside.list()).toHaveLength(3);
+  });
+
+  it('is not taken for a copy of an empty file that had got its name', async () => {
+    const world = await begun();
+    const helper = world.inside.locate('files/2c782b75.platform-part');
+    await fs.link(world.inside.locate('files/empty.step'), helper);
+    expect(await pathsIn(world)).toEqual(['files/empty.step', 'files/there.step']);
   });
 });
 

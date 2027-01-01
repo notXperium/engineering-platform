@@ -8,6 +8,8 @@ import { refuse } from './problems.ts';
 export const FILES = 'files';
 /** The name of a copy until it is complete and has its own. */
 export const UNFINISHED_COPY = '.platform-part';
+/** The name of the mark for an empty file that keeps a place (moving.ts). */
+export const PLACE_MARK = `.place${UNFINISHED_COPY}`;
 
 export const normal = (name: string): string => name.normalize('NFC');
 /** Equal for names that a disk which does not see capital letters takes for the same. */

@@ -4,9 +4,10 @@
 // than the check before. Then the old name goes. Whatever stops the work in between,
 // the whole file is there, under one of the two names or under both.
 
+import { randomUUID } from 'node:crypto';
 import path from 'node:path';
 import { ifPossible, isMissing, systemCode, unlessMissing, type FileDisk } from './disk.ts';
-import { folded } from './paths.ts';
+import { folded, PLACE_MARK } from './paths.ts';
 import { Places, type Target } from './places.ts';
 import { naming, refusal, refuse } from './problems.ts';
 
@@ -44,21 +45,69 @@ async function isSameEntry(disk: FileDisk, from: string, to: string): Promise<bo
 
 /**
  * For folders on Windows, and for file systems that know no second name, such as that
- * of most memory sticks. An empty file keeps the place until the other one comes. If
- * the application ends in between, the empty file stays, and the other one where it was.
+ * of most memory sticks. An empty file keeps the place until the other one comes.
  */
 async function takeReserved(disk: FileDisk, from: string, to: string): Promise<void> {
-  await (await disk.create(to)).close();
-  const isStillEmpty = async () => (await disk.status(to)).size === 0;
+  const mark = path.join(path.dirname(to), `${randomUUID()}${PLACE_MARK}`);
+  const removeIfEmpty = async (file: string) => {
+    if (await isEmpty(disk, file)) await disk.removeFile(file);
+  };
   try {
-    if (!(await isStillEmpty())) throw new NameTaken();
-    await disk.rename(from, to);
+    await createEmpty(disk, mark);
+    await keepPlace(disk, mark, to);
+    try {
+      if (!(await isEmpty(disk, to))) throw new NameTaken();
+      await disk.rename(from, to);
+    } catch (error) {
+      await ifPossible(() => removeIfEmpty(to));
+      throw error;
+    }
+  } finally {
+    await ifPossible(() => disk.removeFile(mark));
+  }
+}
+
+/**
+ * The empty file is a second name of the mark. If the application ends in between, the
+ * next one finds the mark and knows by it that the empty file is nobody else's. Without
+ * second names nothing tells that, and then the empty file stays.
+ */
+async function keepPlace(disk: FileDisk, mark: string, to: string): Promise<void> {
+  try {
+    await disk.addName(mark, to);
   } catch (error) {
-    await ifPossible(async () => {
-      if (await isStillEmpty()) await disk.removeFile(to);
-    });
+    if (systemCode(error) === 'EEXIST') throw error;
+    await createEmpty(disk, to);
+  }
+}
+
+const isEmpty = async (disk: FileDisk, file: string): Promise<boolean> =>
+  (await disk.status(file)).size === 0;
+
+/** Leaves nothing behind if it fails. */
+async function createEmpty(disk: FileDisk, file: string): Promise<void> {
+  const writer = await disk.create(file);
+  try {
+    await writer.close();
+  } catch (error) {
+    await ifPossible(() => disk.removeFile(file));
     throw error;
   }
+}
+
+/** Removes an empty file that kept a place when the application ended, with its mark. */
+export async function removeMark(
+  disk: FileDisk,
+  mark: string,
+  others: readonly string[],
+): Promise<void> {
+  const { number, size } = await disk.status(mark);
+  for (const file of size === 0 ? others : []) {
+    const status = await unlessMissing(disk.status(file));
+    // Once somebody has written into it, it is a file like any other.
+    if (status?.number === number && status.size === 0) await disk.removeFile(file);
+  }
+  await disk.removeFile(mark);
 }
 
 /** Takes the new name away again, if it is still the same file. */

@@ -16,7 +16,8 @@ import {
 import type { FilesIndex } from './files-index.ts';
 import type { Identify } from './identifier.ts';
 import { isLeftOut } from './left-out.ts';
-import { FILES, folderOf, isInside, normal, UNFINISHED_COPY } from './paths.ts';
+import { removeMark } from './moving.ts';
+import { FILES, folderOf, isInside, normal, PLACE_MARK, UNFINISHED_COPY } from './paths.ts';
 import type { Places } from './places.ts';
 import { forEachTogether } from './together.ts';
 
@@ -107,12 +108,9 @@ export async function readFolders(reading: Reading, wanted: readonly string[]): 
       folders.push(...(known?.folders.filter(isBelow) ?? []));
     }
     folders.push({ path: folder, place, mtimeNs });
+    if (!known) await removeLeftBehind(reading, place, entries);
     for (const { name, kind } of entries) {
       const one = { place: path.join(place, name), path: `${folder}/${normal(name)}` };
-      const isLeftBehind = name.endsWith(UNFINISHED_COPY) && !reading.isInWork(one.place);
-      if (!known && kind === 'file' && isLeftBehind) {
-        await ifPossible(() => disk.removeFile(one.place));
-      }
       if (isLeftOut(name, kind === 'folder')) continue;
       if (kind === 'folder') await walk(one.place, one.path);
       else if (kind === 'file') listed.push(one);
@@ -150,6 +148,23 @@ export async function readFolders(reading: Reading, wanted: readonly string[]): 
 }
 
 type Listed = Pick<KnownFile, 'place' | 'path'>;
+
+/** What an application that ended in the middle of its work has left in a folder. */
+async function removeLeftBehind(
+  { disk, isInWork }: Reading,
+  folder: string,
+  entries: readonly Entry[],
+): Promise<void> {
+  const files = entries.filter(({ kind }) => kind === 'file').map(({ name }) => name);
+  const places = (names: readonly string[]) => names.map((name) => path.join(folder, name));
+  const isOurs = (name: string) => name.endsWith(UNFINISHED_COPY);
+  const others = places(files.filter((name) => !isOurs(name)));
+  for (const place of places(files.filter(isOurs))) {
+    if (isInWork(place)) continue;
+    const isMark = place.endsWith(PLACE_MARK);
+    await ifPossible(() => (isMark ? removeMark(disk, place, others) : disk.removeFile(place)));
+  }
+}
 
 /** With its hash if it is as it was, or with `since` if it has to rest. */
 function describe(
