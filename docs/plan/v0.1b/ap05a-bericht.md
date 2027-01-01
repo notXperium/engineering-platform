@@ -10,7 +10,9 @@
 
 ## 1. Ergebnis
 
-Das Paket liest, hasht, überwacht, kopiert und bewegt Arbeitsdateien. Die Testreihe des Ports besteht unverändert auf Linux, Mac und Windows, und alle sieben Abnahmepunkte sind auf allen drei Systemen belegt (Lauf 53191669930). Der Auftrag des Mac in diesem Lauf ist trotzdem rot: Eine Bildzeit am Graphen lag bei 51,2 ms statt höchstens 50,5. Das Paket hat damit nichts zu tun, denn die Anwendung lädt es noch nicht; der Wert schwankt am Mac (Abschnitt 3).
+**Stand nach Runde 1 (`e538f6f`):** Alle Aufträge bei GitHub sind grün, auf Linux, Mac und Windows (Lauf 53205605133). K1 bis K6 sind erledigt, K7 unter Windows; am Mac ist K7 nicht gebaut, mit Möglichkeiten für AP6b (Abschnitt „Runde 1“).
+
+**Runde 0:** Das Paket liest, hasht, überwacht, kopiert und bewegt Arbeitsdateien. Die Testreihe des Ports besteht unverändert auf Linux, Mac und Windows, und alle sieben Abnahmepunkte sind auf allen drei Systemen belegt (Lauf 53191669930). Der Auftrag des Mac in diesem Lauf ist trotzdem rot: Eine Bildzeit am Graphen lag bei 51,2 ms statt höchstens 50,5. Das Paket hat damit nichts zu tun, denn die Anwendung lädt es noch nicht; der Wert schwankt am Mac (Abschnitt 3).
 
 An einer Stelle weicht der Bau mit Zustimmung der Leitung von der Architektur ab: Die Kennung ist unter Windows die Dateinummer allein (Abschnitt 4).
 
