@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1b
 
-Zuletzt geändert: 01.01.2027, 02:51 UTC. Zweig: `stufe-v0.1b`.
+Zuletzt geändert: 01.01.2027, 02:53 UTC. Zweig: `stufe-v0.1b`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand am Ende von v0.1a steht unverändert in `docs/plan/v0.1a/status-am-ende.md` (dort auch die Entscheidungen L-1 bis L-54). Der Ablauf dieser Stufe steht in `docs/plan/v0.1b/verlauf.md`, je Paket später in `docs/plan/v0.1b/apNN-leitung.md`.
 
@@ -48,7 +48,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | B | Pull Request in `stufe-v0.1b`, Etikett `voll`, Benachrichtigung | **erledigt am 01.01., 02:20 UTC:** Pull Request Nr. 24, Etikett `voll`, Benachrichtigung eingeschaltet; keine geschützte Datei geändert |
 | C | Prüf-Agent (`reviewer`, neu); Prüfbericht als `docs/plan/v0.1b/ap03-pruefung.md`. Besonders: im Bild „nachher“ überdecken sich zwei Beschriftungen („USB D+ / D-“ und „Stereo, amplifier gain 2“), im Bild „vorher“ nicht; Linien in derselben Gasse liegen aufeinander; das Ziehen eines Subsystems im großen Projekt ist langsamer geworden (58 statt 72 Bilder in 1,5 s); der geänderte Test | **gestartet am 01.01., 02:21 UTC** (Kennung unter „Laufende Agenten“) |
 | D | Eigene Stichprobe: die Bilder vorher und nachher angesehen (02:19 UTC): Keine Linie läuft mehr durch einen fremden Kasten; dafür laufen mehr Linien gebündelt durch die Gassen, und zwei Beschriftungen überdecken sich. Die Mac-Werte aus dem Lauf lesen (500 Kästen; großes Projekt, Subsystem ziehen) | Bilder angesehen; Rest offen |
-| E | Voller Lauf grün auf Linux, Mac und Windows auf dem Stand, der zusammengeführt wird | läuft mit dem Etikett seit 02:20 UTC |
+| E | Voller Lauf grün auf Linux, Mac und Windows auf dem Stand, der zusammengeführt wird | Lauf 53075046670 auf `38551a4`: Linux grün (02:42 UTC), Windows läuft, **Mac rot (02:50 UTC)** an `table-speed.test.ts`, „5,000 rows move evenly …“: Der erste Klick auf „Elements“ nach dem Öffnen des Projekts mit 5.000 Elementen und 15.000 Verknüpfungen kam in 10 s nicht an. **Das liegt wahrscheinlich am Paket:** Das Projekt öffnet im Systemgraph; derselbe Test dauert auf Linux bei GitHub 19,6 statt 16,2 s, auf dem Mac vorher 17,8 und 20,3 s für den ganzen Test. Die Bildzeiten bei 500 Kästen sind am Mac unverändert (19,5; 34,8; 19,1; 19,0 ms). Nicht neu gestartet; am Pull Request in einem Kommentar erklärt. Geht mit den Befunden der Prüfung in die Korrekturrunde: Die Suche nach Wegen braucht eine Obergrenze für sehr große Graphen, mit Messung vorher und nachher |
 | F | Zusammenführen; `docs/design.md`, 9.4, nachtragen (Bericht, Abschnitt 9, Punkt 7); Verbrauch, Messwerte; Nachricht an den Nutzer mit den Bildern vorher und nachher (Abnahmepunkt 4) | offen |
 
 **AP5b ist gebaut** (fertig gemeldet am 01.01., 00:59 UTC, nach 72 Minuten; AP3 baut noch). Seine Schritte:
