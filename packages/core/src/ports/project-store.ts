@@ -130,13 +130,81 @@ export type StoreResult<T = void> =
 
 export type Unsubscribe = () => void;
 
+/** Where the projects stand on this computer. */
+export interface ProjectsFolder {
+  /**
+   * A path of this computer, for the settings to show and for nothing else: it
+   * never appears in a message, a log or the diagnostics file.
+   */
+  readonly folder: string;
+  /**
+   * The folder the user has chosen is not there, such as on a drive that is not
+   * connected. The list of projects is empty then, and none can be created.
+   */
+  readonly problem?: { readonly code: 'projects-folder-missing' };
+}
+
+/** How far the projects have been copied. */
+export interface MoveProgress {
+  readonly files: number;
+  readonly bytes: number;
+  readonly totalFiles: number;
+  readonly totalBytes: number;
+}
+
+/** Whoever has the projects moved is told how far it is and can stop it. */
+export interface MoveControl {
+  /** Called at the beginning and after every file. */
+  onProgress(progress: MoveProgress): void;
+  /** Asked before every file, while copying and while checking. A file is never left halfway. */
+  isCancelled(): boolean;
+}
+
+/** Why the projects stay where they are. It names no folder. */
+export type MoveProblem =
+  | DiskProblem
+  | UnexpectedProblem
+  | {
+      readonly code:
+        /** A project is open, here or in another running application. */
+        | 'project-open'
+        /** The present folder is not there, so there is nothing to copy. */
+        | 'projects-folder-missing'
+        | 'folder-not-empty'
+        /** It is the present one, lies in it, has it inside, or belongs to the application. */
+        | 'folder-overlaps'
+        /** It is no folder, or nothing can be written into it. */
+        | 'folder-not-usable'
+        /** Another program has changed files of the projects in the meantime. */
+        | 'projects-changed'
+        /** The copy is not what it should be. */
+        | 'copy-incomplete'
+        | 'cancelled';
+    };
+
+export type MoveResult = (
+  | { readonly ok: true }
+  /** Everything is as it was before. */
+  | { readonly ok: false; readonly problem: MoveProblem }
+) & {
+  /**
+   * What the caller has to put into the trash, because the store removes
+   * nothing: the folders at the old place once the new one counts, otherwise the
+   * copies that were begun. Files that lie beside the folders are named as well.
+   */
+  readonly forTrash: readonly string[];
+};
+
 /**
  * The projects on this computer. Whatever goes wrong comes back as a value; no
  * function throws or gives a promise that is rejected. Calls for the same
  * project are carried out one after the other.
  */
 export interface ProjectStore {
-  /** Writes nothing. A project that cannot be read is in the list, with the reason. */
+  /**
+   * Writes nothing. A project that cannot be read is in the list, with the reason.
+   * If the whole folder is not there, the list is empty and "projectsFolder" tells why.
+   */
   list(): Promise<readonly ProjectEntry[]>;
   /** The project is open afterwards. It exists as a whole or not at all. */
   create(init: ProjectInit): Promise<StoreResult<ProjectHandle>>;
@@ -165,6 +233,15 @@ export interface ProjectStore {
   setListed(projectId: string, isListed: boolean): Promise<StoreResult>;
   /** The folder of a project that is not open, for the trash. It never appears in a message. */
   locate(projectId: string): Promise<StoreResult<{ readonly folder: string }>>;
+
+  projectsFolder(): Promise<StoreResult<ProjectsFolder>>;
+  /**
+   * Copies everything in the folder of the projects to another one, which is
+   * empty or not there yet, checks the copy, and has it count from then on.
+   * A call that creates or locates a project, changes the list or puts a backup
+   * in place waits for the end; one that opens a project is refused.
+   */
+  moveProjects(folder: string, control: MoveControl): Promise<MoveResult>;
 
   /**
    * Settings of this computer for the project, such as "ui". They stand in the

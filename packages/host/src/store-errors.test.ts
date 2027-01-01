@@ -103,6 +103,8 @@ function storeWith(changes: Partial<ProjectStore>): ProjectStore {
     restoreBackup: () => good(undefined),
     setListed: () => good(undefined),
     locate: () => good({ folder: secret }),
+    projectsFolder: () => good({ folder: secret }),
+    moveProjects: () => Promise.resolve({ ok: true, forTrash: [secret] }),
     readLocal: () => good(undefined),
     writeLocal: () => good(undefined),
     ...changes,

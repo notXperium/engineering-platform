@@ -8,6 +8,23 @@ export interface DiskEntry {
   readonly isFolder: boolean;
 }
 
+/** What there is to copy. A link is a name that stands for a file or a folder elsewhere. */
+export interface SurveyedEntry {
+  readonly name: string;
+  readonly kind: 'file' | 'folder' | 'link';
+  /** In bytes; 0 for anything but a file. */
+  readonly size: number;
+  /** The time of the last change, as exactly as the system tells it. */
+  readonly modified: string;
+}
+
+/** The same for every way to write the path of a folder. */
+export interface FolderIdentity {
+  /** Without links on the way. */
+  readonly path: string;
+  readonly number: string;
+}
+
 /** All paths are absolute. A failure throws an error with the "code" of the system. */
 export interface Disk {
   /** undefined if there is no such file. */
@@ -19,6 +36,14 @@ export interface Disk {
   stamp(file: string): Promise<string | undefined>;
   /** Files and folders, nothing else. Empty if there is no such folder. */
   list(folder: string): Promise<readonly DiskEntry[]>;
+  /**
+   * Like "list", but with links and with what tells whether a copy is complete.
+   * undefined if there is no such folder. Pipes and the like have no content and
+   * are left out.
+   */
+  survey(folder: string): Promise<readonly SurveyedEntry[] | undefined>;
+  /** undefined if there is no such folder. */
+  identify(folder: string): Promise<FolderIdentity | undefined>;
 
   /** The folder above has to be there. false if the folder is there already. */
   makeFolder(folder: string): Promise<boolean>;
@@ -26,6 +51,11 @@ export interface Disk {
   write(file: string, content: Uint8Array): Promise<void>;
   /** Like "write", but gives false and changes nothing if the file is there already. */
   create(file: string, content: Uint8Array): Promise<boolean>;
+  /**
+   * Copies a file with the time of its last change, or a link as a link, and
+   * forces the copy to the disk. Fails with EEXIST if the new name is taken.
+   */
+  copyFile(from: string, to: string): Promise<void>;
   /** A file takes the place of the file that has the new name. */
   rename(from: string, to: string): Promise<void>;
   /** A file, or a folder with everything in it. Fine if there is none. */
@@ -108,9 +138,12 @@ export function patientDisk(disk: Disk, pause: Pause): Disk {
     read: (file) => disk.read(file),
     stamp: (file) => disk.stamp(file),
     list: (folder) => disk.list(folder),
+    survey: (folder) => disk.survey(folder),
+    identify: (folder) => disk.identify(folder),
     makeFolder: (folder) => disk.makeFolder(folder),
     write: (file, content) => disk.write(file, content),
     create: (file, content) => disk.create(file, content),
+    copyFile: (from, to) => disk.copyFile(from, to),
     rename: (from, to) => patiently(() => disk.rename(from, to)),
     remove: (path) => patiently(() => disk.remove(path)),
     syncFile: (file) => disk.syncFile(file),

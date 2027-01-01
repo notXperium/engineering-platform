@@ -3,13 +3,15 @@
 
 import { createHash } from 'node:crypto';
 import path from 'node:path';
-import type { Disk, DiskEntry } from '@platform/store';
+import type { Disk, DiskEntry, FolderIdentity, SurveyedEntry } from '@platform/store';
 
 interface FileNode {
   content: Uint8Array;
   /** What a power failure leaves of the content. */
   safeContent: Uint8Array;
   revision: number;
+  /** The number of the last change to the content. A copy keeps it. */
+  modified: number;
 }
 
 type Node = FileNode | 'folder';
@@ -21,16 +23,23 @@ interface NameChange {
   apply(tree: Tree): void;
 }
 
+/** In nanoseconds, like the times of a real disk: every change comes a millisecond later. */
+const BETWEEN_CHANGES = 1_000_000;
+
 export class MemoryDisk implements Disk {
   readonly #tree: Tree;
   /** What a power failure leaves. */
   #safeTree: Tree;
   #nameChanges: NameChange[] = [];
-  #lastRevision = 0;
+  #lastRevision: number;
+  /** The last change to the names in a folder. Without an entry nothing has changed there. */
+  readonly #folderTimes = new Map<string, number>();
 
   constructor(tree: Tree = new Map<string, Node>([[path.resolve('/'), 'folder']])) {
     this.#tree = tree;
     this.#safeTree = new Map(tree);
+    const times = [...tree.values()].map((node) => (node === 'folder' ? 0 : node.modified));
+    this.#lastRevision = Math.max(0, ...times);
   }
 
   read(file: string): Promise<Uint8Array | undefined> {
@@ -56,6 +65,26 @@ export class MemoryDisk implements Disk {
     );
   }
 
+  survey(folder: string): Promise<readonly SurveyedEntry[] | undefined> {
+    return atOnce(() => {
+      if (this.#tree.get(folder) !== 'folder') return undefined;
+      return [...this.#tree]
+        .filter(([name]) => path.dirname(name) === folder && name !== folder)
+        .map(([place, node]): SurveyedEntry => {
+          const name = path.basename(place);
+          const time = node === 'folder' ? (this.#folderTimes.get(place) ?? 0) : node.modified;
+          const modified = String(time * BETWEEN_CHANGES);
+          if (node === 'folder') return { name, kind: 'folder', size: 0, modified };
+          return { name, kind: 'file', size: node.content.length, modified };
+        });
+    });
+  }
+
+  identify(folder: string): Promise<FolderIdentity | undefined> {
+    const isFolder = this.#tree.get(folder) === 'folder';
+    return Promise.resolve(isFolder ? { path: folder, number: folder } : undefined);
+  }
+
   makeFolder(folder: string): Promise<boolean> {
     return atOnce(() => {
       if (this.#tree.has(folder)) return false;
@@ -77,9 +106,15 @@ export class MemoryDisk implements Disk {
     if (node) {
       node.content = content.slice();
       node.revision = revision;
+      node.modified = revision;
       return;
     }
-    const created = { content: content.slice(), safeContent: new Uint8Array(), revision };
+    const created = {
+      content: content.slice(),
+      safeContent: new Uint8Array(),
+      revision,
+      modified: revision,
+    };
     this.#change([path.dirname(file)], (tree) => tree.set(file, created));
   }
 
@@ -88,6 +123,20 @@ export class MemoryDisk implements Disk {
       if (this.#tree.has(file)) return false;
       this.#write(file, content);
       return true;
+    });
+  }
+
+  copyFile(from: string, to: string): Promise<void> {
+    return atOnce(() => {
+      const node = this.#tree.get(from);
+      if (!node) throw systemError('ENOENT');
+      if (node === 'folder') throw systemError('EISDIR');
+      if (this.#tree.has(to)) throw systemError('EEXIST');
+      this.#write(to, node.content);
+      const copied = this.#tree.get(to);
+      if (!copied || copied === 'folder') return;
+      copied.modified = node.modified;
+      copied.safeContent = copied.content;
     });
   }
 
@@ -188,6 +237,7 @@ export class MemoryDisk implements Disk {
   #change(folders: readonly string[], apply: (tree: Tree) => void): void {
     for (const folder of folders) this.#requireFolder(folder);
     apply(this.#tree);
+    for (const folder of folders) this.#folderTimes.set(folder, ++this.#lastRevision);
     // A file that moves to another folder needs both of them to be forced.
     for (const folder of new Set(folders)) this.#nameChanges.push({ folder, apply });
   }
@@ -236,7 +286,7 @@ function remains(tree: Tree, arrived: number): Tree {
       if (node === 'folder') return [name, node];
       const part = node.content.slice(0, Math.floor(node.content.length * arrived));
       const content = isSafe(node) ? node.content : arrived === 0 ? node.safeContent : part;
-      return [name, { content, safeContent: content, revision: 0 }];
+      return [name, { content, safeContent: content, revision: 0, modified: node.modified }];
     }),
   );
 }

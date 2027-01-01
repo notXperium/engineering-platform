@@ -1,7 +1,17 @@
 import { constants, readdirSync, readFileSync } from 'node:fs';
-import { open, stat, type FileHandle } from 'node:fs/promises';
+import {
+  chmod,
+  lstat,
+  open,
+  readFile,
+  readlink,
+  stat,
+  symlink,
+  type FileHandle,
+} from 'node:fs/promises';
+import { createServer } from 'node:net';
 import path from 'node:path';
-import { describeDiskContract } from '@platform/testing/disk-contract';
+import { describeDiskContract, TIME_TOLERANCE } from '@platform/testing/disk-contract';
 import { describeOn } from '@platform/testing/systems';
 import { ON_REAL_DISK, temporaryFolders } from '@platform/testing/temporary-folder';
 import { describe, expect, it, vi } from 'vitest';
@@ -10,10 +20,19 @@ import { nodeDisk } from './node-disk.ts';
 
 const newFolder = temporaryFolders();
 
-it('is the only part of the store that reaches the file system', () => {
-  const sources = readdirSync(import.meta.dirname).filter(
-    (name) => name.endsWith('.ts') && !name.endsWith('.test.ts'),
+const sources = readdirSync(import.meta.dirname).filter(
+  (name) => name.endsWith('.ts') && !name.endsWith('.test.ts'),
+);
+
+it('starts no other program', () => {
+  const starting = sources.filter((name) =>
+    readFileSync(path.join(import.meta.dirname, name), 'utf8').includes('child_process'),
   );
+  // That one asks the system about a process that holds a lock.
+  expect(starting).toEqual(['processes.ts']);
+});
+
+it('is the only part of the store that reaches the file system', () => {
   expect(sources).toContain('node-disk.ts');
   const reaching = sources.filter((name) =>
     /from 'node:fs/.test(readFileSync(path.join(import.meta.dirname, name), 'utf8')),
@@ -101,6 +120,73 @@ describe('the disk of this computer', ON_REAL_DISK, () => {
     await nodeDisk.write(file, Buffer.from('x'));
     await expect(makeFolders(nodeDisk, path.join(file, 'a', 'b'))).rejects.toThrow();
     expect(await nodeDisk.read(file)).toEqual(Buffer.from('x'));
+  });
+});
+
+describe('a copy', ON_REAL_DISK, () => {
+  it('can be made of a file that is only for reading, and is only for reading as well', async () => {
+    const folder = await newFolder();
+    const [from, to] = [path.join(folder, 'from'), path.join(folder, 'to')];
+    await nodeDisk.write(from, Buffer.from('x'));
+    await chmod(from, 0o444);
+    const forced = await noteForced(() => nodeDisk.copyFile(from, to));
+    const copied = await stat(to, { bigint: true });
+    expect(forced).toEqual([copied.ino]);
+    expect(copied.mode & 0o222n).toBe(0n);
+    const { mtimeNs } = await stat(from, { bigint: true });
+    expect(copied.mtimeNs - mtimeNs).toBeLessThanOrEqual(TIME_TOLERANCE);
+    expect(mtimeNs - copied.mtimeNs).toBeLessThanOrEqual(TIME_TOLERANCE);
+    // Windows removes nothing that is only for reading.
+    for (const file of [from, to]) await chmod(file, 0o644);
+  });
+
+  it('of a link is a link, whatever it leads to', async () => {
+    const folder = await newFolder();
+    const at = (...names: string[]): string => path.join(folder, ...names);
+    for (const name of ['inside', 'copies']) await nodeDisk.makeFolder(at(name));
+    await nodeDisk.write(at('inside', 'file'), Buffer.from('x'));
+    // Everybody may make this kind on Windows. Elsewhere it is a link like any other.
+    await symlink(at('inside'), at('link'), 'junction');
+    await nodeDisk.copyFile(at('link'), at('copies', 'link'));
+    expect((await lstat(at('copies', 'link'))).isSymbolicLink()).toBe(true);
+    expect(await readlink(at('copies', 'link'))).toBe(await readlink(at('link')));
+    expect(await readFile(at('copies', 'link', 'file'), 'utf8')).toBe('x');
+    await expect(nodeDisk.copyFile(at('link'), at('copies', 'link'))).rejects.toThrow('EEXIST');
+    const [entry] = (await nodeDisk.survey(at('copies'))) ?? [];
+    expect(entry).toMatchObject({ name: 'link', kind: 'link', size: 0 });
+    // Everywhere else the store sees no links.
+    expect(await nodeDisk.list(at('copies'))).toEqual([]);
+  });
+});
+
+describeOn(['linux', 'darwin'], 'copies where files have rights and links lead anywhere', () => {
+  it('has the same link, also if it leads nowhere or only from its own folder', async () => {
+    const folder = await newFolder();
+    for (const [name, target] of Object.entries({ nowhere: '/none/at all', near: './file' })) {
+      await symlink(target, path.join(folder, name));
+      await nodeDisk.copyFile(path.join(folder, name), path.join(folder, `${name} copy`));
+      expect(await readlink(path.join(folder, `${name} copy`))).toBe(target);
+    }
+  });
+
+  it('is not made of what has no content', async () => {
+    const folder = await newFolder();
+    const server = createServer();
+    await new Promise<void>((resolve) => server.listen(path.join(folder, 's'), resolve));
+    expect(await nodeDisk.survey(folder)).toEqual([]);
+    await new Promise((resolve) => server.close(resolve));
+  });
+});
+
+// Elsewhere these are two different folders.
+describeOn(['darwin', 'win32'], 'a folder whose name is written in capital letters', () => {
+  it('is the same folder', async () => {
+    const folder = path.join(await newFolder(), 'visible');
+    await nodeDisk.makeFolder(folder);
+    const capital = path.join(path.dirname(folder), 'VISIBLE');
+    expect((await nodeDisk.identify(capital))?.number).toBe(
+      (await nodeDisk.identify(folder))?.number,
+    );
   });
 });
 

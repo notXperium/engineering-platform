@@ -4,7 +4,7 @@ import type { Disk } from '@platform/store';
 export interface Interruption {
   /** The number of the step, starting at 0. */
   readonly step: number;
-  /** "halfway" leaves half of a file that is written; other steps know no half. */
+  /** "halfway" leaves half of a file that is written or copied; other steps know no half. */
   readonly when: 'before' | 'halfway' | 'after';
 }
 
@@ -48,6 +48,8 @@ export function interruptDisk(disk: Disk, interruption?: Interruption): Interrup
     read: (file) => alive(() => disk.read(file)),
     stamp: (file) => alive(() => disk.stamp(file)),
     list: (folder) => alive(() => disk.list(folder)),
+    survey: (folder) => alive(() => disk.survey(folder)),
+    identify: (folder) => alive(() => disk.identify(folder)),
     makeFolder: (folder) => step('make folder', folder, () => disk.makeFolder(folder)),
     write: (file, content) =>
       step(
@@ -62,6 +64,13 @@ export function interruptDisk(disk: Disk, interruption?: Interruption): Interrup
         file,
         () => disk.create(file, content),
         () => disk.create(file, halfOf(content)),
+      ),
+    copyFile: (from, to) =>
+      step(
+        'copy',
+        from,
+        () => disk.copyFile(from, to),
+        async () => disk.write(to, halfOf((await disk.read(from)) ?? new Uint8Array())),
       ),
     rename: (from, to) => step('rename', from, () => disk.rename(from, to)),
     remove: (target) => step('remove', target, () => disk.remove(target)),
