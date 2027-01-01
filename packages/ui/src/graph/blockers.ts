@@ -2,7 +2,7 @@
 // box, and a junction with its name. Found by place, without looking at all.
 
 import { tokens } from '../tokens/values.ts';
-import { grown, isInside, isSameRect, type Point, type Rect } from './geometry.ts';
+import { grown, isInside, isSameRect, type Rect } from './geometry.ts';
 import { withName } from './labels.ts';
 import type { Placement } from './placement.ts';
 import type { Bar } from './way-room.ts';
@@ -61,6 +61,7 @@ const edgesOf = ({ x, y, w, h }: Rect): readonly Bar[] => [
 ];
 
 const CELL = 256;
+const cellAt = (place: number): number => Math.floor(place / CELL);
 /** More columns than any drawing has. */
 const COLUMNS = 1_000_003;
 
@@ -82,8 +83,8 @@ export class Blockers {
           : blockerOf(box, place, frame);
       this.#all.set(box.id, blocker);
       const { x, y, w, h } = blocker.rect;
-      for (let row = Math.floor(y / CELL); row <= Math.floor((y + h) / CELL); row++) {
-        for (let column = Math.floor(x / CELL); column <= Math.floor((x + w) / CELL); column++) {
+      for (let row = cellAt(y); row <= cellAt(y + h); row++) {
+        for (let column = cellAt(x); column <= cellAt(x + w); column++) {
           const there = this.#cells.get(row * COLUMNS + column);
           if (there) there.push(blocker);
           else this.#cells.set(row * COLUMNS + column, [blocker]);
@@ -96,28 +97,26 @@ export class Blockers {
     return this.#all.get(id);
   }
 
-  /** Those to which a way comes closer than `gap`. */
-  along(way: readonly Point[], gap: number): ReadonlySet<Blocker> {
-    const found = new Set<Blocker>();
-    for (let index = 1; index < way.length; index++) {
-      const [from, to] = [way[index - 1], way[index]];
-      if (!from || !to) continue;
-      const left = Math.min(from.x, to.x) - gap;
-      const right = Math.max(from.x, to.x) + gap;
-      const top = Math.min(from.y, to.y) - gap;
-      const bottom = Math.max(from.y, to.y) + gap;
-      for (let row = Math.floor(top / CELL); row <= Math.floor(bottom / CELL); row++) {
-        for (let column = Math.floor(left / CELL); column <= Math.floor(right / CELL); column++) {
-          const there = this.#cells.get(row * COLUMNS + column);
-          if (!there) continue;
-          for (const blocker of there) {
-            const { x, y, w, h } = blocker.rect;
-            if (left < x + w && right > x && top < y + h && bottom > y) found.add(blocker);
+  /** Everything that comes closer than `gap` to a piece of a line, or to an area. */
+  near({ x: left, y: top, w, h }: Rect, gap: number, found: Set<Blocker>): void {
+    const [right, bottom] = [left + w, top + h];
+    for (let row = cellAt(top - gap); row <= cellAt(bottom + gap); row++) {
+      for (let column = cellAt(left - gap); column <= cellAt(right + gap); column++) {
+        const there = this.#cells.get(row * COLUMNS + column);
+        if (!there) continue;
+        for (const blocker of there) {
+          const { rect } = blocker;
+          if (
+            left - gap < rect.x + rect.w &&
+            right + gap > rect.x &&
+            top - gap < rect.y + rect.h &&
+            bottom + gap > rect.y
+          ) {
+            found.add(blocker);
           }
         }
       }
     }
-    return found;
   }
 
   /** What is there now and was not there before, and what is no longer there. */

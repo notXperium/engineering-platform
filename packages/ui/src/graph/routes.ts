@@ -3,15 +3,7 @@
 
 import { Blockers, CLEARANCE } from './blockers.ts';
 import { areClose, isSamePoint, isSameRect, type Point, type Rect } from './geometry.ts';
-import {
-  comesNear,
-  directWay,
-  wayOf,
-  type Ends,
-  type FoundWay,
-  type OwnBox,
-  type Way,
-} from './line-way.ts';
+import { directWay, wayOf, type Ends, type FoundWay, type OwnBox, type Way } from './line-way.ts';
 import type { Placement } from './placement.ts';
 import type { Structure } from './structure.ts';
 
@@ -43,6 +35,8 @@ interface Made {
   readonly own: readonly [OwnBox, OwnBox];
   readonly beside: readonly Route[];
   readonly way: FoundWay;
+  /** Boxes that stood in the way again after they had moved: they will do so once more. */
+  readonly again: ReadonlySet<string>;
 }
 
 /** For the ways of a graph, what they were made from and what stood around them. */
@@ -100,8 +94,22 @@ export function routeLines(
       lane: others.length,
     };
     const points = beside.map((route) => route.points);
-    const way = wayOf(ends, own, points, blockers);
-    allMade.set(id, { ends, own, beside, way });
+    // What moves is mostly not in the way any more. Left out, it need not be looked at the next time.
+    const inTheWay = [...(made?.way.inTheWay ?? [])];
+    const stayed = inTheWay.flatMap((one) => {
+      const now = blockers.get(one.id);
+      return now && (now === one || made?.again.has(one.id)) ? now : [];
+    });
+    const isPlaced = made && isSameRect(made.ends.from, start) && isSameRect(made.ends.to, goal);
+    const way = wayOf(ends, own, points, blockers, {
+      inTheWay: stayed,
+      direct: isPlaced && made.ends.lane === ends.lane ? made.way.direct : undefined,
+    });
+    const back = inTheWay.filter((one) => {
+      const now = blockers.get(one.id);
+      return now !== one && now !== undefined && way.inTheWay.has(now);
+    });
+    allMade.set(id, { ends, own, beside, way, again: new Set(back.map((one) => one.id)) });
     routes.set(id, known && isSameWay(known, way) ? known : routeOf(way));
   }
   memory.set(routes, { blockers, made: allMade });
@@ -113,14 +121,15 @@ const isSameWay = (a: Way, b: Way): boolean =>
   isSamePoint(a.middle, b.middle) &&
   a.points.every((point, index) => isSamePoint(point, b.points[index] ?? a.middle));
 
-/** Whether something came into one of the ways that were tried, or left one. */
+/** Whether something came into the way, or something that was in the way has moved. */
 function concerns(
   { come, gone }: ReturnType<Blockers['changesSince']>,
-  { tried, inTheWay, area }: FoundWay,
+  { inTheWay, areas, whole }: FoundWay,
 ): boolean {
   if (gone.size > 0) for (const blocker of inTheWay) if (gone.has(blocker)) return true;
   return come.some(
-    ({ rect }) => areClose(rect, area, 0) && tried.some((way) => comesNear(way, rect, CLEARANCE)),
+    ({ rect }) =>
+      areClose(rect, whole, CLEARANCE) && areas.some((area) => areClose(rect, area, CLEARANCE)),
   );
 }
 

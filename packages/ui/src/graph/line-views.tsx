@@ -57,10 +57,20 @@ function useLineLook(id: string): string {
   });
 }
 
+/**
+ * While a box is pulled, hundreds of lines run somewhere else in every frame.
+ * Each asks the editor where; React Flow, which would go through all lines for
+ * that, is not told. The places that it works out itself are not used.
+ */
+const useRoute = (id: string): Route | undefined => useEditorState(({ routes }) => routes.get(id));
+const isSameLine = (before: EdgeProps, now: EdgeProps): boolean =>
+  before.id === now.id && before.data === now.data && before.selected === now.selected;
+
 const Single = memo(function Single({ id, data, selected }: EdgeProps<SingleEdge>) {
   const state = useLineLook(id);
-  if (!data) return null;
-  const { line, route } = data;
+  const route = useRoute(id);
+  if (!data || !route) return null;
+  const { line } = data;
   const style = line.style ?? 'relation';
   const look = `g-edge g-edge--${style}`;
   const isWhole = style === 'data' || style === 'power';
@@ -83,7 +93,7 @@ const Single = memo(function Single({ id, data, selected }: EdgeProps<SingleEdge
       <HiddenLabel line={line} route={route} />
     </g>
   );
-});
+}, isSameLine);
 
 /** What a line without room for its label says when the pointer rests on it. */
 function HiddenLabel({ line, route }: { readonly line: SingleLine; readonly route: Route }) {
@@ -108,8 +118,9 @@ const textOn = ({ relation, label }: SingleLine): string | undefined =>
 const Merged = memo(function Merged({ id, data, selected }: EdgeProps<MergedEdge>) {
   const look = useLineLook(id);
   const isOpen = useEditorState(({ openLine }) => openLine === id);
-  if (!data) return null;
-  const { path } = data.route;
+  const route = useRoute(id);
+  if (!data || !route) return null;
+  const { path } = route;
   return (
     <g
       className={classes('g-line g-line--merged', (selected || isOpen) && 'g-line--selected', look)}
@@ -119,7 +130,7 @@ const Merged = memo(function Merged({ id, data, selected }: EdgeProps<MergedEdge
       <path className="g-edge-hit" d={path} />
     </g>
   );
-});
+}, isSameLine);
 
 /** Outside of any component: new ones would draw every line anew. */
 export const edgeTypes: EdgeTypes = { single: Single, merged: Merged };

@@ -1,0 +1,346 @@
+// What holds for the lines of any graph, wherever its boxes lie (docs/design.md,
+// 9.4, "Ausweichen"): with a fixed start value, against a search that knows
+// nothing of the real one and looks at every place at which a line could turn.
+
+import * as fc from 'fast-check';
+import { describe, expect, it } from 'vitest';
+import { centerOf, contains, grown, type Point, type Rect } from './geometry.ts';
+import { moveBoxes, type Placement } from './placement.ts';
+import { routeBetween, routeLines, type Route } from './routes.ts';
+import type { SceneBox, SceneLine, Structure } from './structure.ts';
+import { CLEARANCE, comesClose, cornersOf, piecesOf, trespasses } from './test-lines.ts';
+
+interface Scene {
+  readonly structure: Structure;
+  readonly placement: Placement;
+}
+
+// ------------------------------------------------------------------- a scene
+
+interface Made {
+  /** In cells of a table, so that nothing lies on anything else. */
+  readonly cells: readonly {
+    readonly isThere: boolean;
+    readonly isFrame: boolean;
+    readonly at: readonly [number, number];
+    readonly size: readonly [number, number];
+    readonly inside: readonly boolean[];
+  }[];
+  readonly gap: number;
+  readonly lines: readonly (readonly [number, number])[];
+}
+
+const COLUMNS = 4;
+const anyScene: fc.Arbitrary<Made> = fc.record({
+  cells: fc.array(
+    fc.record({
+      isThere: fc.boolean(),
+      isFrame: fc.integer({ min: 0, max: 3 }).map((one) => one === 0),
+      // In steps of the grid; half of a side lies on it as well.
+      at: fc.tuple(fc.nat({ max: 6 }), fc.nat({ max: 6 })),
+      size: fc.tuple(fc.integer({ min: 2, max: 12 }), fc.integer({ min: 2, max: 6 })),
+      inside: fc.array(fc.boolean(), { minLength: 4, maxLength: 4 }),
+    }),
+    { minLength: 6, maxLength: 16 },
+  ),
+  gap: fc.constantFrom(8, 16, 24, 48),
+  lines: fc.array(fc.tuple(fc.nat(), fc.nat()), { minLength: 1, maxLength: 6 }),
+});
+
+function sceneOf({ cells, gap, lines }: Made): Scene {
+  const boxes = new Map<string, SceneBox>();
+  const onCanvas = new Map<string, Rect>();
+  const add = (id: string, kind: SceneBox['kind'], rect: Rect, parent?: string) => {
+    boxes.set(id, { id, kind, parent, object: undefined } as SceneBox);
+    onCanvas.set(id, rect);
+  };
+  const cell = { w: 12 * 16 + 6 * 8 + gap, h: 6 * 16 + 6 * 8 + gap };
+  for (const [index, { isThere, isFrame, at, size, inside }] of cells.entries()) {
+    if (!isThere) continue;
+    const id = `box ${String(index)}`;
+    const corner = {
+      x: (index % COLUMNS) * cell.w + at[0] * 8,
+      y: Math.floor(index / COLUMNS) * cell.h + at[1] * 8,
+    };
+    if (!isFrame) {
+      add(id, 'box', { ...corner, w: size[0] * 16, h: size[1] * 16 });
+      continue;
+    }
+    add(id, 'frame', { ...corner, w: 192, h: 96 });
+    for (const [place, isInside] of inside.entries()) {
+      if (!isInside) continue;
+      const [column, row] = [place % 2, Math.floor(place / 2)];
+      const rect = { x: corner.x + 16 + column * 88, y: corner.y + 8 + row * 44, w: 64, h: 32 };
+      add(`${id}.${String(place)}`, 'box', rect, id);
+    }
+  }
+  const ids = [...boxes.keys()];
+  const found = lines.flatMap(([one, other], index): readonly SceneLine[] => {
+    const [from, to] = [ids[one % ids.length], ids[other % ids.length]];
+    // From a frame to something in it is another matter: nothing stands outside.
+    if (!from || !to || from === to || from.startsWith(to) || to.startsWith(from)) return [];
+    return [{ id: `line ${String(index)}`, from, to } as SceneLine];
+  });
+  return {
+    structure: { boxes, lines: found } as unknown as Structure,
+    placement: { inFrame: onCanvas, onCanvas },
+  };
+}
+
+// ------------------------------------------------------------ the other search
+
+const sides = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+] as const;
+type Side = (typeof sides)[number];
+
+const portOf = ({ x, y, w, h }: Rect, [right, down]: Side): Point => ({
+  x: x + ((1 + right) * w) / 2,
+  y: y + ((1 + down) * h) / 2,
+});
+
+interface Cost {
+  readonly corners: number;
+  readonly length: number;
+}
+
+/**
+ * The fewest corners and, with so many, the shortest length of any way between
+ * these two boxes that is free. Every line leaves its box for at least `stub`.
+ */
+function bestOf(scene: Scene, line: SceneLine, stub: number, only?: readonly [Side, Side]) {
+  const { blocks, edges, from, to } = surroundings(scene, line);
+  const homes = [grown(from, CLEARANCE), grown(to, CLEARANCE)];
+  const isFree = (a: Point, b: Point, rects: readonly Rect[]): boolean => {
+    const [piece] = piecesOf([a, b]);
+    return (
+      piece !== undefined &&
+      !rects.some((rect) => comesClose(piece, rect, 0)) &&
+      !runsOn(piece, edges)
+    );
+  };
+  const starts = (rect: Rect, allowed: Side | undefined) =>
+    (allowed ? [allowed] : sides).flatMap((side) => {
+      const port = portOf(rect, side);
+      const out = { x: port.x + side[0] * stub, y: port.y + side[1] * stub };
+      return isFree(port, out, blocks) ? [{ ...out, side, port }] : [];
+    });
+  const [first, last] = [starts(from, only?.[0]), starts(to, only?.[1])];
+  const places = [...blocks, ...homes, ...edges.flatMap((edge) => [grown(edge, CLEARANCE), edge])];
+  const listOf = (values: readonly number[]) => [...new Set(values)].toSorted((a, b) => a - b);
+  const xs = listOf([
+    ...[...first, ...last].map(({ x }) => x),
+    ...places.flatMap(({ x, w }) => [x, x + w]),
+  ]);
+  const ys = listOf([
+    ...[...first, ...last].map(({ y }) => y),
+    ...places.flatMap(({ y, h }) => [y, y + h]),
+  ]);
+
+  // At each place, for both ways to run there, what is known to be enough.
+  const known = new Map<string, Cost>();
+  const nameOf = ({ x, y }: Point, isAcross: boolean) =>
+    `${String(x)} ${String(y)} ${String(isAcross)}`;
+  const isLess = (a: Cost, b: Cost | undefined) =>
+    !b || a.corners < b.corners || (a.corners === b.corners && a.length < b.length);
+  let open: (Point & { readonly isAcross: boolean })[] = [];
+  const reach = (at: Point, isAcross: boolean, cost: Cost) => {
+    if (!isLess(cost, known.get(nameOf(at, isAcross)))) return;
+    known.set(nameOf(at, isAcross), cost);
+    open.push({ ...at, isAcross });
+  };
+  for (const { side, x, y } of first) reach({ x, y }, side[0] !== 0, { corners: 0, length: stub });
+  /** Where a line leaves its box or enters the other one; nothing runs back there. */
+  const ends = [...first, ...last].flatMap(({ port, x, y }) => piecesOf([port, { x, y }]));
+  const runsBack = (a: Point, b: Point): boolean =>
+    ends.some(({ x, y, w, h }) =>
+      w > 0
+        ? a.y === y && b.y === y && Math.min(a.x, b.x) < x + w && Math.max(a.x, b.x) > x
+        : a.x === x && b.x === x && Math.min(a.y, b.y) < y + h && Math.max(a.y, b.y) > y,
+    );
+  const all = [...homes, ...blocks];
+  while (open.length > 0) {
+    const now = open;
+    open = [];
+    for (const { isAcross, ...at } of now) {
+      const cost = known.get(nameOf(at, isAcross));
+      if (!cost) continue;
+      reach(at, !isAcross, { ...cost, corners: cost.corners + 1 });
+      const list = isAcross ? xs : ys;
+      const index = list.indexOf(isAcross ? at.x : at.y);
+      for (const next of [list[index - 1], list[index + 1]]) {
+        if (next === undefined) continue;
+        const there = isAcross ? { x: next, y: at.y } : { x: at.x, y: next };
+        const length = cost.length + Math.abs(there.x - at.x) + Math.abs(there.y - at.y);
+        if (isFree(at, there, all) && !runsBack(at, there))
+          reach(there, isAcross, { ...cost, length });
+      }
+    }
+  }
+  let best: Cost | undefined;
+  for (const { side, x, y } of last) {
+    const cost = known.get(nameOf({ x, y }, side[0] !== 0));
+    const whole = cost && { ...cost, length: cost.length + stub };
+    if (whole && isLess(whole, best)) best = whole;
+  }
+  return best;
+}
+
+/** What a line must keep off, each with the clearance around it, and the edges that it may only cross. */
+function surroundings({ structure, placement: { onCanvas } }: Scene, line: SceneLine) {
+  const rect = (id: string): Rect => onCanvas.get(id) ?? { x: 0, y: 0, w: 0, h: 0 };
+  const [from, to] = [rect(line.from), rect(line.to)];
+  const blocks: Rect[] = [];
+  const edges: Rect[] = [];
+  for (const { id, kind } of structure.boxes.values()) {
+    if (id === line.from || id === line.to) continue;
+    const { x, y, w, h } = rect(id);
+    if (kind === 'frame' && [from, to].some((end) => contains(rect(id), centerOf(end)))) {
+      edges.push({ x, y, w, h: 0 }, { x, y: y + h, w, h: 0 });
+      edges.push({ x, y, w: 0, h }, { x: x + w, y, w: 0, h });
+    } else {
+      blocks.push(grown(rect(id), CLEARANCE));
+    }
+  }
+  return { blocks, edges, from, to };
+}
+
+/** Whether a piece runs along one of these edges, closer than it may. */
+const runsOn = (piece: Rect, edges: readonly Rect[]): boolean =>
+  edges.some(({ x, y, w, h }) => {
+    const isAlong = (piece.w > 0 && w > 0) || (piece.h > 0 && h > 0);
+    const near =
+      w > 0
+        ? { x, y: y - CLEARANCE, w, h: 2 * CLEARANCE }
+        : { x: x - CLEARANCE, y, w: 2 * CLEARANCE, h };
+    return isAlong && comesClose(piece, near, 0);
+  });
+
+// ------------------------------------------------------------------- the rules
+
+const costOf = (points: readonly Point[]): Cost => ({
+  corners: points.length - 2,
+  length: piecesOf(points).reduce((sum, { w, h }) => sum + w + h, 0),
+});
+const pathsOf = (routes: ReadonlyMap<string, Route>) =>
+  [...routes].map(([id, { path }]) => [id, path]);
+const SEED = 20_261_231;
+const RUNS = 150;
+const sideAt = (box: Rect, at: Point | undefined): Side | undefined =>
+  sides.find((side) => {
+    const port = portOf(box, side);
+    return port.x === at?.x && port.y === at.y;
+  });
+
+describe('wherever the boxes lie', () => {
+  it('a line takes the free way with the fewest corners, and of these the shortest', async () => {
+    let detours = 0;
+    await fc.assert(
+      fc.property(anyScene, (made) => {
+        const scene = sceneOf(made);
+        const { structure, placement } = scene;
+        // Two lines between the same boxes keep off each other, too: that is another rule.
+        const pairs = new Set<string>();
+        const lines = structure.lines.filter(({ from, to }) => {
+          const pair = [from, to].toSorted().join(' ');
+          return pairs.size < pairs.add(pair).size;
+        });
+        const one = { ...structure, lines };
+        const routes = routeLines(one, placement);
+        for (const line of lines) {
+          const [from, to] = [placement.onCanvas.get(line.from), placement.onCanvas.get(line.to)];
+          const route = routes.get(line.id);
+          if (!from || !to || !route) throw new Error('Nothing to look at');
+          const points = cornersOf(route.path);
+          const direct = routeBetween(from, to).path;
+          const best = bestOf(scene, line, CLEARANCE);
+          // Nothing lies on anything else, so there always is one.
+          if (!best) throw new Error(`No way at all: ${route.path}`);
+          const bad = trespasses({ ...one, lines: [line] }, placement, routes, CLEARANCE);
+          expect(bad).toEqual([]);
+          const { edges } = surroundings(scene, line);
+          expect(piecesOf(points).some((piece) => runsOn(piece, edges))).toBe(false);
+          const found = costOf(points);
+          if (route.path === direct) {
+            // It keeps the sides that face each other.
+            const [first, last] = [sideAt(from, points[0]), sideAt(to, points.at(-1))];
+            const beside = first && last && bestOf(scene, line, CLEARANCE, [first, last]);
+            if (beside) expect(found.corners).toBeLessThanOrEqual(beside.corners);
+            continue;
+          }
+          detours++;
+          expect(found.corners).toBe(best.corners);
+          expect(found.length).toBeGreaterThanOrEqual(best.length);
+          // As long as there is room, it runs a little further before it turns.
+          const roomy = bestOf(scene, line, 2 * CLEARANCE);
+          if (roomy?.corners === best.corners) expect(found.length).toBe(roomy.length);
+        }
+      }),
+      { seed: SEED, numRuns: RUNS },
+    );
+    expect(detours).toBeGreaterThan(80);
+  });
+
+  const anyMoves = fc.array(
+    fc.tuple(fc.nat(), fc.integer({ min: -60, max: 60 }), fc.integer({ min: -60, max: 60 })),
+    { minLength: 1, maxLength: 6 },
+  );
+
+  it('a line runs the same whether the way before was known or not, also where boxes lie on each other', async () => {
+    let kept = 0;
+    let changed = 0;
+    await fc.assert(
+      fc.property(anyScene, anyMoves, (made, moves) => {
+        const { structure, placement } = sceneOf(made);
+        const ids = [...structure.boxes.keys()];
+        let routes = routeLines(structure, placement);
+        let last = placement;
+        for (const [index, right, down] of moves) {
+          const id = ids[index % Math.max(1, ids.length)];
+          const rect = id === undefined ? undefined : last.onCanvas.get(id);
+          if (id === undefined || !rect) return;
+          const inside = ids.filter((one) => one === id || one.startsWith(`${id}.`));
+          const moved = new Map(
+            inside.flatMap((one) => {
+              const at = last.onCanvas.get(one);
+              return at ? [[one, { x: at.x + right * 8, y: at.y + down * 8 }] as const] : [];
+            }),
+          );
+          last = moveBoxes(structure, last, moved);
+          const now = routeLines(structure, last, routes);
+          expect(pathsOf(now)).toEqual(pathsOf(routeLines(structure, last)));
+          for (const [line, route] of now) {
+            if (route === routes.get(line)) kept++;
+            else changed++;
+            expect(piecesOf(cornersOf(route.path)).every(({ w, h }) => w === 0 || h === 0)).toBe(
+              true,
+            );
+          }
+          routes = now;
+        }
+      }),
+      { seed: SEED, numRuns: RUNS },
+    );
+    expect(Math.min(kept, changed)).toBeGreaterThan(80);
+  });
+
+  it('a line runs as if there was nothing if a box lies on its end, and around boxes on each other', () => {
+    const at = (x: number, y: number, w = 160, h = 64): Rect => ({ x, y, w, h });
+    const pathAround = (...others: readonly Rect[]) => {
+      const all = [at(0, 0), at(480, 0), ...others];
+      const ids = all.map((_, index) => `box ${String(index)}`);
+      const boxes = new Map(ids.map((id) => [id, { id, kind: 'box' } as SceneBox]));
+      const onCanvas = new Map(ids.map((id, index) => [id, all[index] ?? at(0, 0)]));
+      const lines = [{ id: 'line', from: ids[0], to: ids[1] } as SceneLine];
+      const structure = { boxes, lines } as unknown as Structure;
+      return routeLines(structure, { inFrame: onCanvas, onCanvas }).get('line')?.path;
+    };
+    const direct = routeBetween(at(0, 0), at(480, 0)).path;
+    expect(pathAround(at(-40, -40, 240, 160))).toBe(direct);
+    expect(pathAround(at(0, 0))).toBe(direct);
+    expect(pathAround(at(240, 0), at(280, 24), at(240, 0))).not.toBe(direct);
+  });
+});

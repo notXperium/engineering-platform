@@ -9,7 +9,7 @@
 // nearly every line, and takes some microseconds; while a box is pulled, every
 // frame needs hundreds. For more corners there is "way-grid.ts".
 
-import type { Point } from './geometry.ts';
+import type { Point, Rect } from './geometry.ts';
 import type { LineStart } from './step-path.ts';
 import { searchGrid } from './way-grid.ts';
 import {
@@ -35,8 +35,10 @@ export interface Task {
 }
 
 /**
- * The corners of the best way, with both ends; undefined if there is none.
- * Equal questions get equal answers.
+ * The corners of the best way, with both ends; undefined if there is none. Of
+ * ways that are equally good, always the same one is taken, by rules that only
+ * look at the ways themselves: the sides in their order, then the first turn as
+ * early as possible, and so on. So what stands far from it makes no difference.
  */
 export function findWay({ starts, goals, stub }: Task, room: Room): readonly Point[] | undefined {
   const raysFrom = (ends: readonly LineStart[]) =>
@@ -49,7 +51,7 @@ export function findWay({ starts, goals, stub }: Task, room: Room): readonly Poi
     withOneCorner(from, to) ??
     withTwoCorners(from, to, room) ??
     withMoreCorners(from, to, room);
-  return way && centered(straightened(way), room, stub.wanted);
+  return way && straightened(way);
 }
 
 function withMoreCorners(from: readonly Ray[], to: readonly Ray[], room: Room): Way {
@@ -86,6 +88,8 @@ const reaches = ({ low, high }: Ray, place: number): boolean => place >= low && 
 /** From here on, a line has left its box as it should. */
 const wantedOn = ({ start, step, wanted }: Ray): number => start + step * wanted;
 
+const nearestOn = ({ step, low, high }: Ray): number => (step === 1 ? low : high);
+
 /** What a way from one ray to the other costs if nothing is in between. */
 function shortest(a: Ray, b: Ray): number {
   const along = a.axis === b.axis ? Math.abs(a.start - b.start) : Math.abs(a.start - b.row);
@@ -119,17 +123,22 @@ function withTwoCorners(from: readonly Ray[], to: readonly Ray[], room: Room): W
       if (low > high) continue;
       const between = otherAxis(a.axis);
       const across = Math.abs(a.row - b.row) * PIXEL;
+      let first = Infinity;
       const turnAt = (place: number) => {
         if (place < low || place > high) return;
-        const cost = costOf(a, place) + costOf(b, place) + across;
-        if (cost >= least || !room.isFree(between, place, a.row, b.row)) return;
+        const turning = costOf(a, place);
+        const cost = turning + costOf(b, place) + across;
+        // Of equally good places, the one closest to the start.
+        if (cost > least || (cost === least && turning >= first)) return;
+        if (!room.isFree(between, place, a.row, b.row)) return;
         least = cost;
+        first = turning;
         way = [a.end, pointOn(a.axis, place, a.row), pointOn(a.axis, place, b.row), b.end];
       };
       turnAt(wantedOn(a));
       turnAt(wantedOn(b));
-      turnAt(low);
-      turnAt(high);
+      turnAt(nearestOn(a));
+      turnAt(nearestOn(b));
       for (const place of room.edges(a.axis)) turnAt(place);
     }
   }
@@ -170,7 +179,7 @@ function turnsOn(ray: Ray, room: Room): readonly Turn[] {
   const early: Turn[] = [];
   const wanted = wantedOn(ray);
   const add = (place: number) => {
-    if (!Number.isFinite(place) || !reaches(ray, place)) return;
+    if (!reaches(ray, place)) return;
     const isEarly = (place - wanted) * ray.step < 0;
     (isEarly ? early : turns).push(new Turn(ray, place, room));
   };
@@ -179,8 +188,7 @@ function turnsOn(ray: Ray, room: Room): readonly Turn[] {
   for (let index = 0; index < edges.length; index++) {
     add(numberAt(edges, ray.step === 1 ? index : edges.length - 1 - index));
   }
-  add(ray.step === 1 ? ray.high : ray.low);
-  add(ray.step === 1 ? ray.low : ray.high);
+  add(nearestOn(ray));
   return [...turns, ...early.sort((a, b) => a.cost - b.cost)];
 }
 type Turns = ReadonlyMap<Ray, readonly Turn[]>;
@@ -284,7 +292,13 @@ export function straightened(points: readonly Point[]): readonly Point[] {
  * A piece between two corners that turn into opposite directions can lie
  * anywhere between two boxes without a longer way. It lies in the middle.
  */
-function centered(points: readonly Point[], room: Room, stub: number): readonly Point[] {
+export function centered(
+  points: readonly Point[],
+  { wanted }: Stub,
+  room: Room,
+  /** Brings everything in this area into the room; false if it was all there. */
+  look: (area: Rect) => boolean,
+): readonly Point[] {
   const now = [...points];
   for (let index = 1; index + 2 < now.length; index++) {
     const [before, from, to, after] = [now[index - 1], now[index], now[index + 1], now[index + 2]];
@@ -294,28 +308,32 @@ function centered(points: readonly Point[], room: Room, stub: number): readonly 
     const step = Math.sign(from[along] - before[along]);
     if (step !== Math.sign(after[along] - to[along])) continue;
     // A line leaves its boxes straight, and no closer to them than it does already.
-    const keepOff = (other: Point) => step * Math.min(stub, Math.abs(from[along] - other[along]));
+    const keepOff = (other: Point) => step * Math.min(wanted, Math.abs(from[along] - other[along]));
     const start = before[along] + (index === 1 ? keepOff(before) : 0);
     const end = after[along] - (index + 3 === now.length ? keepOff(after) : 0);
     const axis = isDown ? ACROSS : DOWN;
-    const at = from[along];
-    const [first, second] = isDown ? [from.y, to.y] : [from.x, to.x];
-    // The two pieces beside it become longer or shorter.
-    const low = Math.max(
-      Math.min(start, end),
-      room.lowest(axis, first, at),
-      room.lowest(axis, second, at),
-      room.lowestBeside(axis, at, first, second),
-    );
-    const high = Math.min(
-      Math.max(start, end),
-      room.highest(axis, first, at),
-      room.highest(axis, second, at),
-      room.highestBeside(axis, at, first, second),
-    );
+    const rows = isDown ? ([from.y, to.y] as const) : ([from.x, to.x] as const);
+    let low: number;
+    let high: number;
+    do {
+      low = Math.max(Math.min(start, end), room.lowestBeside(axis, from[along], rows));
+      high = Math.min(Math.max(start, end), room.highestBeside(axis, from[along], rows));
+    } while (look(areaOf(isDown, low, high, rows)));
     const middle = Math.round((low + high) / 2);
     now[index] = isDown ? { x: middle, y: from.y } : { x: from.x, y: middle };
     now[index + 1] = isDown ? { x: middle, y: to.y } : { x: to.x, y: middle };
   }
   return now;
+}
+
+function areaOf(
+  isDown: boolean,
+  low: number,
+  high: number,
+  [first, second]: readonly [number, number],
+): Rect {
+  const [start, size] = [Math.min(first, second), Math.abs(first - second)];
+  return isDown
+    ? { x: low, y: start, w: high - low, h: size }
+    : { x: start, y: low, w: size, h: high - low };
 }

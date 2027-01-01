@@ -21,11 +21,13 @@ export const otherAxis = (axis: Axis): Axis => (axis === ACROSS ? DOWN : ACROSS)
 
 export const numberAt = (list: readonly number[], at: number): number => list[at] ?? Number.NaN;
 
-/** Into a rising list. Nearly every list in here is short. */
+/** Into a rising list, once. Nearly every list in here is short. */
 function insert(list: number[], value: number): void {
   let at = list.length;
   while (at > 0 && numberAt(list, at - 1) > value) at--;
-  if (at === 0 || numberAt(list, at - 1) !== value) list.splice(at, 0, value);
+  if (at > 0 && numberAt(list, at - 1) === value) return;
+  for (let last = list.length; last > at; last--) list[last] = numberAt(list, last - 1);
+  list[at] = value;
 }
 
 /** What is in the way of a line. */
@@ -35,10 +37,7 @@ export class Room {
    * and to along the axis, then from and to on the other one.
    */
   readonly #taken: readonly [number[], number[]] = [[], []];
-  /**
-   * For each axis the places at which something begins or ends that the other one
-   * must not run through: every place once, from the smallest to the largest.
-   */
+  /** For each axis every place at which something begins or ends, in order. */
   readonly #edges: readonly [number[], number[]] = [[], []];
   readonly #gap: number;
   readonly #homes: number;
@@ -55,19 +54,21 @@ export class Room {
 
   /** Nothing leads through it. Right at its edge is allowed. */
   block({ x, y, w, h }: Rect): void {
-    this.#take(ACROSS, x, x + w, y, y + h);
-    this.#take(DOWN, y, y + h, x, x + w);
+    this.#taken[ACROSS].push(x, x + w, y, y + h);
+    this.#taken[DOWN].push(y, y + h, x, x + w);
+    insert(this.#edges[ACROSS], x);
+    insert(this.#edges[ACROSS], x + w);
+    insert(this.#edges[DOWN], y);
+    insert(this.#edges[DOWN], y + h);
   }
 
   bar({ isAcross, at, from, to }: Bar): void {
-    this.#take(isAcross ? ACROSS : DOWN, from, to, at - this.#gap, at + this.#gap);
-  }
-
-  #take(axis: Axis, from: number, to: number, above: number, below: number): void {
-    this.#taken[axis].push(from, to, above, below);
-    const edges = this.#edges[otherAxis(axis)];
-    insert(edges, above);
-    insert(edges, below);
+    const axis = isAcross ? ACROSS : DOWN;
+    this.#taken[axis].push(from, to, at - this.#gap, at + this.#gap);
+    insert(this.#edges[axis], from);
+    insert(this.#edges[axis], to);
+    insert(this.#edges[otherAxis(axis)], at - this.#gap);
+    insert(this.#edges[otherAxis(axis)], at + this.#gap);
   }
 
   taken(axis: Axis): readonly number[] {
@@ -126,26 +127,26 @@ export class Room {
   }
 
   /**
-   * How far a piece that stands across this axis, between two rows, can be
-   * pushed back along it.
+   * How far a piece that stands across this axis, from one row to another, can
+   * be pushed back along it. The pieces on both rows grow or shrink with it.
    */
-  lowestBeside(axis: Axis, place: number, above: number, below: number): number {
+  lowestBeside(axis: Axis, place: number, [first, second]: readonly [number, number]): number {
     const taken = this.#taken[otherAxis(axis)];
-    let lowest = -Infinity;
+    let lowest = Math.max(this.lowest(axis, first, place), this.lowest(axis, second, place));
     for (let at = 0; at < taken.length; at += 4) {
-      if (numberAt(taken, at) >= Math.max(above, below)) continue;
-      if (numberAt(taken, at + 1) <= Math.min(above, below)) continue;
+      if (numberAt(taken, at) >= Math.max(first, second)) continue;
+      if (numberAt(taken, at + 1) <= Math.min(first, second)) continue;
       if (numberAt(taken, at + 3) <= place) lowest = Math.max(lowest, numberAt(taken, at + 3));
     }
     return lowest;
   }
 
-  highestBeside(axis: Axis, place: number, above: number, below: number): number {
+  highestBeside(axis: Axis, place: number, [first, second]: readonly [number, number]): number {
     const taken = this.#taken[otherAxis(axis)];
-    let highest = Infinity;
+    let highest = Math.min(this.highest(axis, first, place), this.highest(axis, second, place));
     for (let at = 0; at < taken.length; at += 4) {
-      if (numberAt(taken, at) >= Math.max(above, below)) continue;
-      if (numberAt(taken, at + 1) <= Math.min(above, below)) continue;
+      if (numberAt(taken, at) >= Math.max(first, second)) continue;
+      if (numberAt(taken, at + 1) <= Math.min(first, second)) continue;
       if (numberAt(taken, at + 2) >= place) highest = Math.min(highest, numberAt(taken, at + 2));
     }
     return highest;

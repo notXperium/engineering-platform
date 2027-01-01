@@ -3,8 +3,17 @@
 
 import { tokens } from '../tokens/values.ts';
 import { CLEARANCE, onPixels, type Blocker, type Blockers } from './blockers.ts';
-import { findWay } from './detour.ts';
-import { centerOf, contains, GRID, grown, isInside, type Point, type Rect } from './geometry.ts';
+import { centered, findWay, straightened } from './detour.ts';
+import {
+  around,
+  centerOf,
+  contains,
+  GRID,
+  grown,
+  isInside,
+  type Point,
+  type Rect,
+} from './geometry.ts';
 import { stepPath, type LineStart, type Side } from './step-path.ts';
 import { Room, type Bar } from './way-room.ts';
 
@@ -26,29 +35,44 @@ export interface Way {
 
 /** A way, and everything that it depends on besides its two boxes. */
 export interface FoundWay extends Way {
-  /** Every way that was tried, one after the other. */
-  readonly tried: readonly (readonly Point[])[];
-  /** What stood in one of them. */
+  /** What stood in the way: if none of this changes, no better way can come up. */
   readonly inTheWay: ReadonlySet<Blocker>;
-  /** Around all of `tried`. */
-  readonly area: Rect;
+  /** Where the line runs or could run just as well. What comes in here is in the way. */
+  readonly areas: readonly Rect[];
+  /** Around all of them. */
+  readonly whole: Rect;
+  /** The direct way, whether it is this one or not. */
+  readonly direct: DirectWay;
+}
+
+export interface DirectWay extends Way {
+  /** The sides from which it starts. */
+  readonly sides: readonly [Side, Side];
+}
+
+/** What is known from a moment ago. It makes the search faster, not different. */
+export interface Known {
+  /** Boxes that were in the way and can still be. */
+  readonly inTheWay: readonly Blocker[];
+  /** If both ends are where they were. */
+  readonly direct: DirectWay | undefined;
 }
 
 /** How far a line runs straight before it turns. */
 const STUB = tokens['space.6'];
 const LANE = 2 * GRID;
+/** A direct way never needs more. */
+const DIRECT_CORNERS = 2;
 /** The legs of a junction keep this away from its name, which stands close to the point. */
 const NAME_GAP = tokens['space.2'];
 
 /** As if there was nothing else. */
-export function directWay({ from, to, isFromPoint, isToPoint, lane }: Ends): Way & {
-  readonly sides: readonly [Side, Side];
-} {
+export function directWay({ from, to, isFromPoint, isToPoint, lane }: Ends): DirectWay {
   const [start, goal] = sidesOf(from, to, lane);
   const a = isFromPoint ? { ...start, ...centerOf(from) } : start;
   const b = isToPoint ? { ...goal, ...centerOf(to) } : goal;
   const { path, middle } = stepPath(a, b, STUB + Math.floor(lane / 3) * LANE);
-  return { points: pointsOf(path), middle, sides: [a.side, b.side] };
+  return { points: straightened(pointsOf(path)), middle, sides: [a.side, b.side] };
 }
 
 /** A box at an end of a line; a ring at an open end is none. */
@@ -58,8 +82,11 @@ export type OwnBox = Blocker | undefined;
  * The direct way if it is free. Otherwise the best way around everything that
  * stands in it; if something else stands in that one, around this as well, and
  * so on. As every way is the best one around only a part of all boxes, the
- * first one that is free is the best one of all. And it depends on nothing that
- * none of these ways has met.
+ * first one that is free is the best one of all.
+ *
+ * So it makes no difference with which part this begins, and while a box is
+ * pulled it begins with `known`, what was in the way a moment ago. Mostly
+ * nothing has to be added to it.
  */
 export function wayOf(
   ends: Ends,
@@ -67,79 +94,104 @@ export function wayOf(
   /** The ways of the lines before it between the same two boxes. */
   beside: readonly (readonly Point[])[],
   blockers: Blockers,
+  known?: Known,
 ): FoundWay {
-  const direct = directWay(ends);
-  const tried: (readonly Point[])[] = [direct.points];
-  const inTheWay = new Set<Blocker>();
-  const found = ({ points, middle }: Way) => {
-    const area = grown(aroundPoints(tried.flat()), CLEARANCE);
-    return { points, middle, tried, inTheWay, area };
-  };
+  const direct = known?.direct ?? directWay(ends);
   const centers = [centerOf(ends.from), centerOf(ends.to)];
   const mayCross = ({ isFrame, rect }: Blocker) =>
     isFrame && centers.some((center) => contains(rect, center));
-  /** What a way meets and must not. */
-  const met = (way: readonly Point[]): readonly Blocker[] => {
-    const near = blockers.along(way, CLEARANCE);
-    const isMet = (one: Blocker) => near.has(one) && !own.includes(one) && !mayCross(one);
-    return [...near].filter((one) => {
-      // Whatever lies in a box that is in the way is out of the way with it.
-      if (own.includes(one) || (one.within && isMet(one.within))) return false;
-      return !mayCross(one) || runsAlong(way, one.edges);
-    });
+  const isInWay = (one: Blocker, way: readonly Point[]) =>
+    mayCross(one) ? runsAlong(way, one.edges) : comesNear(way, one.rect, CLEARANCE);
+  const inTheWay = new Set(known?.inTheWay.filter((one) => !own.includes(one)));
+  /** What is not known yet, among all that is near. */
+  const newAmong = (near: ReadonlySet<Blocker>, counts: (one: Blocker) => boolean) => {
+    const isNew = (one: Blocker) => !own.includes(one) && counts(one);
+    // Whatever lies in a box that is in the way is out of the way with it.
+    const isHidden = ({ within }: Blocker) =>
+      within !== undefined && near.has(within) && isNew(within) && !mayCross(within);
+    return [...near].filter((one) => !inTheWay.has(one) && isNew(one) && !isHidden(one));
+  };
+  const newOn = (way: readonly Point[]): readonly Blocker[] => {
+    const near = new Set<Blocker>();
+    for (const piece of piecesOf(way)) blockers.near(piece, CLEARANCE, near);
+    return newAmong(near, (one) => isInWay(one, way));
   };
 
-  const next = met(direct.points);
   const { blocks, solid } = ownField(ends, own);
-  const isFree =
-    next.length === 0 &&
-    !beside.some((other) => runsAlong(direct.points, barsAlong(other, 0))) &&
-    !solid.some((rect) => comesNear(direct.points, rect, 0));
-  if (isFree) return found(direct);
+  const isBlocked =
+    // Close to each other, it runs in a loop.
+    direct.points.length - 2 > DIRECT_CORNERS ||
+    beside.some((other) => runsAlong(direct.points, barsAlong(other, 0))) ||
+    solid.some((rect) => comesNear(direct.points, rect, 0)) ||
+    [...inTheWay].some((one) => isInWay(one, direct.points));
+  const next = isBlocked ? [] : newOn(direct.points);
+  if (!isBlocked && next.length === 0) {
+    return foundWay(direct, direct, new Set(), piecesOf(direct.points));
+  }
+  for (const one of next) inTheWay.add(one);
 
   const task = {
     starts: startsAt(ends.from, ends.isFromPoint, direct.sides[0], isInside(ends.to, ends.from)),
     goals: startsAt(ends.to, ends.isToPoint, direct.sides[1], isInside(ends.from, ends.to)),
     stub: { least: CLEARANCE, wanted: STUB },
   };
-  const block = (room: Room, one: Blocker) => {
-    if (!mayCross(one)) room.block(one.kept);
-    else for (const edge of one.edges) room.bar(edge);
-  };
-  for (const one of next) inTheWay.add(one);
   // If there is no way beside the other lines, it may begin like one of them, and then lie on them.
   for (const shared of beside.length > 0 ? [0, CLEARANCE, Infinity] : [0]) {
     const room = new Room(blocks, CLEARANCE);
     for (const other of beside) for (const bar of barsAlong(other, shared)) room.bar(bar);
-    for (const one of inTheWay) block(room, one);
-    for (;;) {
-      const points = findWay(task, room);
-      if (!points) break;
-      tried.push(points);
-      const more = met(points).filter((one) => !inTheWay.has(one));
-      if (more.length === 0) return found({ points, middle: middleOf(points) });
+    const bring = (more: Iterable<Blocker>) => {
       for (const one of more) {
         inTheWay.add(one);
-        block(room, one);
+        if (!mayCross(one)) room.block(one.kept);
+        else for (const edge of one.edges) room.bar(edge);
       }
+    };
+    bring(inTheWay);
+    let way = findWay(task, room);
+    for (let more = way && newOn(way); way && more && more.length > 0; more = way && newOn(way)) {
+      bring(more);
+      way = findWay(task, room);
     }
+    if (!way) continue;
+    const areas = [...piecesOf(way)];
+    const points = centered(way, task.stub, room, (area) => {
+      const near = new Set<Blocker>();
+      blockers.near(area, CLEARANCE, near);
+      const isWhole = (one: Blocker) => isInside(grown(area, CLEARANCE), one.rect);
+      const more = newAmong(near, (one) => !mayCross(one) || !isWhole(one));
+      bring(more);
+      if (more.length === 0) areas.push(area);
+      return more.length > 0;
+    });
+    return foundWay({ points, middle: middleOf(points) }, direct, inTheWay, areas);
   }
-  return found(direct);
+  return foundWay(direct, direct, inTheWay, []);
 }
 
-function aroundPoints(points: readonly Point[]): Rect {
-  let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
-  for (const { x, y } of points) {
-    left = Math.min(left, x);
-    top = Math.min(top, y);
-    right = Math.max(right, x);
-    bottom = Math.max(bottom, y);
-  }
-  return { x: left, y: top, w: right - left, h: bottom - top };
+function foundWay(
+  { points, middle }: Way,
+  direct: DirectWay,
+  inTheWay: ReadonlySet<Blocker>,
+  areas: readonly Rect[],
+): FoundWay {
+  const whole = around(areas) ?? { x: 0, y: 0, w: 0, h: 0 };
+  return { points, middle, direct, inTheWay, areas, whole };
 }
+
+/** The straight pieces of a way, each as an area without an inside. */
+const piecesOf = (way: readonly Point[]): readonly Rect[] =>
+  way.slice(1).map((to, index) => {
+    const from = way[index] ?? to;
+    return {
+      x: Math.min(from.x, to.x),
+      y: Math.min(from.y, to.y),
+      w: Math.abs(to.x - from.x),
+      h: Math.abs(to.y - from.y),
+    };
+  });
 
 /** Whether a way comes closer to it than `gap`. */
-export function comesNear(way: readonly Point[], { x, y, w, h }: Rect, gap: number): boolean {
+function comesNear(way: readonly Point[], { x, y, w, h }: Rect, gap: number): boolean {
   for (let index = 1; index < way.length; index++) {
     const [from, to] = [way[index - 1], way[index]];
     if (!from || !to) continue;
