@@ -15,7 +15,9 @@ describe('the text of an error', () => {
     for (const ref of textRefs) {
       const text = refText(ref);
       expect(text).not.toContain(ref.key);
-      expect(text).toMatch(/^[A-Z]/);
+      // Or with the name of an object, in quotation marks and as the user writes it.
+      const begins = text.startsWith(`“${String(ref.params?.['name'])}”`) || /^[A-Z]/.test(text);
+      expect([text, begins]).toEqual([text, true]);
     }
   });
 
