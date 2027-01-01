@@ -124,6 +124,20 @@ Hinweise der leitenden Sitzung zu einzelnen Punkten:
 - Gleicher Name beim Aufnehmen: Die Anwendung fragt (ersetzen, abbrechen, beide behalten; Entscheidung Nr. 95; `06-speicher.md`, „Gleicher Name am Ziel“). Der Port muss dafür sagen können, dass es das Ziel schon gibt, und auf Wunsch ersetzen oder unter einem freien Namen ablegen können; von selbst überschreibt er nie.
 - Messtests seit AP1: Abschnitt 5, letzter Absatz.
 
+## 7a. Übernommen aus der Prüfung von AP4a (01.01.2027, L-84)
+
+Die Prüfung von AP4a (`docs/plan/v0.1b/ap04a-pruefung.md`) hat kleine Punkte im Modul `resources` gefunden, die du mit erledigst, weil du dort arbeitest. Dafür darfst du, abweichend von Abschnitt 4, genau diese Stellen ändern: `packages/modules/resources/src/engine/artifact-commands.ts` mit seinem Test, `packages/modules/resources/src/model/artifact.ts` nur für den Test, und in `packages/texts/src/errors.ts` die zwei genannten Sätze. Jede Behebung beginnt mit einem Test, der vorher scheitert; der Bericht bekommt dazu einen eigenen Abschnitt.
+
+| Nr. | Befund | Was verlangt ist |
+| --- | --- | --- |
+| Ü1 | 4: `artifact-commands.ts:136` | `artifact.updateFromDisk` setzt den Titel auf den Dateinamen, wie jeder Befehl an einer Datei (`02-befehle.md`, Abschnitt 7: „der Titel einer Datei ist danach ihr Dateiname“). Heute bleibt ein abweichender Titel stehen |
+| Ü2 | 3: `artifact-commands.ts:122-123` | `artifact.relink` mit gleichem Pfad und neuem Inhalt heißt heute „Rename file“. Der Text je Befehl richtet sich danach, was sich geändert hat (`docs/design.md`, 17.6): nur der Name, nur der Ordner, beides; ändert sich am Pfad nichts, nimmt er den Text von `artifact.updateFromDisk`. Mit Test je Fall |
+| Ü3 | 2: `artifact.ts:31` | Ein Test, dass `HTTPS://…` (Großschreibung im Schema der Adresse) abgelehnt wird, wie heute |
+| Ü4 | 7: `packages/texts/src/errors.ts:88-89` | Zwei Sätze neu, so: „The file must be in the files folder of the project.“ (ohne Anführungszeichen um den Ordner) und „The name uses characters in a form that does not work on every computer. Rename the file or its folder.“ (statt „Unicode form NFC“). Sie stehen so in `docs/design.md`, Abschnitt 17 |
+| Ü5 | 5: `packages/core/src/engine/model-state.ts:47-51` | Nur lesen und im Bericht beantworten, nichts im Kern ändern: Der Abgleich und der Port rufen `artifact.relink` und `artifact.updateFromDisk` nie mit der Herkunft `user` auf. Liefert `reconcile` Befehle, nennt er sie so, dass der Dienst (AP6a) sie nur als Nachtragung (`external`) ausführen kann |
+
+Dazu für deine Arbeit: `faultyFields(artifact)` und `pathFault(path)` aus AP4a sagen dir, welche Artefakte am Abgleich teilnehmen und was an einem Pfad nicht stimmt (Bericht AP4a, Abschnitt 4). Ein `batch` der Herkunft `external` gilt nur dann als Nachtragung, wenn er ausschließlich interne Befehle enthält (`02-befehle.md`, Abschnitte 5 und 6).
+
 ## 8. Erlaubte neue Abhängigkeiten
 
 Keine. `fast-check` ist als Testwerkzeug schon da.
