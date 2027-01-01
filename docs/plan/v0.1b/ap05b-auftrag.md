@@ -7,7 +7,7 @@
 | Basis | Zweig `stufe-v0.1b`; den Commit nennt dir die leitende Sitzung in der Startnachricht |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1b/ap05b-bericht.md` in deinem Zweig |
-| Runde | 0 (erster Auftrag) |
+| Runde | 1 (Korrektur; der Abschnitt „Korrektur, Runde 1“ steht am Ende und gilt) |
 
 ## 1. Ziel
 
@@ -118,3 +118,40 @@ Keine.
 ## 10. Fertig
 
 Wie in deiner Agenten-Datei beschrieben. Deine Abschlussmeldung: höchstens 15 Zeilen.
+
+## Korrektur, Runde 1 (01.01.2027)
+
+Die Prüfung auf `4f58e89` hat ergeben: **nicht bestanden** (`docs/plan/v0.1b/ap05b-pruefung.md` im Zweig `stufe-v0.1b`; lies den Bericht ganz, auch die Antworten a bis h). Die Architektur ist eingehalten, 21 von 22 Gegenproben wurden bemerkt, kein Schritt des atomaren Schreibens entfällt. Zwei Befunde der Stufe „muss“, vier der Stufe „sollte“. Die Eingangskontrolle der Leitung ist bestanden (alle fünf Prüfbefehle sauber); bei GitHub sind Linux und Mac auf `4f58e89` grün, Windows lief beim Schreiben dieses Auftrags noch.
+
+Du arbeitest im selben Zweig `ap/v0.1b/05b-speicherort` weiter, ab `4f58e89`. Jede Behebung beginnt mit einem Test, der den Fehler zeigt und vorher scheitert.
+
+### Was zu tun ist
+
+| Nr. | Befund der Prüfung | Was verlangt ist |
+| --- | --- | --- |
+| K1 | 1 (muss): `move.ts:342-347`, `:116-119` | Lässt sich der Ordner direkt über dem Ziel nicht auf die Platte zwingen, nennt das Ergebnis **nichts** für den Papierkorb, wie beim Datenverzeichnis. Mit Test: Zwingen scheitert, danach Stromausfall an jeder Stelle; in keinem Zustand liegen die Projekte nur noch in `forTrash`. Sieh nach, ob es ein zweites Zwingen gibt, dessen Scheitern heute hingenommen wird und nach dem trotzdem etwas für den Papierkorb genannt wird |
+| K2 | 2 (muss): `move.test.ts:284-286` | Der Test hält die letzte Abbruch-Frage vor dem Umstellen fest: Ohne sie scheitert er (Gegenprobe des Prüfberichts, Zeile 7 der Tabelle) |
+| K3 | 3: `move.ts:307`, `move.test.ts:518-525`, `testing/memory-disk.ts:70` | Der letzte Blick auf den alten Ort vergleicht Zeiten nur für Dateien und Verknüpfungen, nicht für Ordner: Legt das System während des Verlegens `.DS_Store`, `desktop.ini`, `Thumbs.db` oder `._…` ab, scheitert das Verlegen nicht. Mit einem Test auf echter Platte. Die Platte im Arbeitsspeicher meldet für Ordner eine Zeit, die sich ändert, wenn ein Eintrag dazukommt oder verschwindet, damit der Test dort etwas zeigt. Was sich wirklich geändert hat (eine Datei des Nutzers, ein neuer Ordner mit Inhalt), lässt das Verlegen weiter scheitern |
+| K4 | 4: `move.ts:205-207`, `project-store.ts:311-333`, `:354-356` | `restoreBackup` und `locate` laufen in derselben Reihe wie `create` und `setListed`; keines kann zwischen den letzten Blick und das Umstellen fallen. Mit Test (der Prüf-Agent hat es nachgestellt: „old place restored: true, new place restored: false, old place in forTrash: true“) |
+| K5 | 5 und Antwort b: `node-disk.ts:71` | **Entscheidung der Leitung (L-76): `touch` entfällt.** Die Zeit einer Kopie setzt nur Node (`fs.utimes`); kein fremdes Programm im Weg des Kopierens. Grund: Nach der Messung des Prüf-Agenten kostet der Aufruf gut 2 ms je Datei (1.000 kleine Dateien: 2,58 s statt 0,47 s), einmal neu hashen dagegen 0,17 s für dieselben Dateien; ein Programm aus dem `PATH` kann fehlen oder hängen; den Weg „Zeit passt nicht, neu hashen“ braucht AP5a ohnehin. Die Leitung ändert dafür `06-speicher.md`, Abschnitt 1 (die Zeiten bleiben so genau, wie Node sie setzt; nach dem Verlegen wird einmal neu gehasht). Dein Test zu den Zeiten prüft dann, was das hält: gleich bis auf das, was Node nicht setzen kann; nenne im Bericht die größte Abweichung, die du auf Linux siehst, und nimm eine Schranke, die auf Mac und Windows ebenso gilt (unter Windows kopiert das System die Zeit mit) |
+| K6 | Antwort g (2): `move.ts:84` | Die Namen der begonnenen Kopien werden in NFC verglichen, damit sie auch auf einem Laufwerk genannt werden, das Umlaute zerlegt. Mit Test (nachgestellt) |
+| K7 | Abschnitt 5 des Prüfberichts | Im Bericht: Rohdaten zu „Median 43,2, größter Wert 45,0“ (`service-speed`) und die Liste deiner zwölf Gegenproben in `ap05b-messwerte.md`, oder die Aussage streichen. Abschnitt 6 des Berichts nennt alles, was in `06-speicher.md` nachzutragen ist (es fehlen: das Sperren aller Projekte, `projects-changed`, Verknüpfungen, das Anlegen bei fehlendem Ordner) |
+
+### Nicht in dieser Runde (die Leitung trägt es in die Aufträge von AP6a und AP6b)
+
+- Befund 6 (zwei laufende Anwendungen schreiben `settings.json`; eine unlesbare `settings.json`): AP6b prüft, nur eine laufende Anwendung zuzulassen; bis dahin steht es unter „Was offen bleibt“.
+- Der Dienst lehnt Anlegen, Aus-der-Liste-Nehmen und das Einspielen einer Sicherung ab, solange verlegt wird (AP6a).
+- Ist der gewählte Ordner für immer weg: eine eigene Handlung „wieder den üblichen Ordner nehmen“ (AP6a, AP7).
+- Unter Windows braucht eine Verknüpfung auf eine Datei ein Sonderrecht; fehlt es, scheitert das Verlegen mit `disk-failed`: nenne es im Bericht unter „Für die Nachbarn“.
+
+### Dateien
+
+Wie in Abschnitt 4. `packages/core/src/ports/**` änderst du in dieser Runde nur, wenn K1 bis K6 es verlangen; dann sagst du es im Bericht.
+
+### Am Ende
+
+- `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` einmal ganz, volle Läufe im Hintergrund (AP3 baut noch daneben); Dauern und Wartezeiten in den Bericht.
+- Der Bericht bekommt einen Abschnitt „Runde 1“: je K-Nummer der Test, der vorher scheiterte, und was geändert ist. Die Zeile „Runde“ im Kopf wird 1, „Geprüfter Commit“ der neue.
+- Lade in einem Zug hoch, wenn du fertig bist (am Pull Request Nr. 23 startet jeder Upload einen vollen Lauf auf drei Systemen); nach 45 Minuten spätestens den Zwischenstand.
+- Abschlussmeldung: höchstens 12 Zeilen.
+
