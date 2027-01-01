@@ -96,6 +96,23 @@ describe(`watching a folder on ${process.platform} ${process.arch}`, ON_REAL_DIS
     await stop();
   });
 
+  // Where the library begins in time, nothing else would show that this was left out.
+  it('makes sure of it with a file of its own, which somebody beside it can see', async () => {
+    const folder = await newFolder();
+    const seen: string[] = [];
+    const beside = await watchWithLibrary(folder, ['ignored'], (changes) => {
+      for (const { place } of changes ?? []) seen.push(place);
+    });
+    // On Windows the one beside can begin late, too.
+    await vi.waitFor(async () => {
+      await (
+        await watchFolder(folder, [], () => undefined)
+      )();
+      expect(seen).toContain(path.join(folder, WATCH_MARK));
+    }, PATIENTLY);
+    await beside();
+  });
+
   it('fails where nothing is told, and leaves nothing behind', async () => {
     const folder = await newFolder();
     let isStopped = false;
