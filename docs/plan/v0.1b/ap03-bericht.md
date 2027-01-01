@@ -3,20 +3,22 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1b/03-linien` |
-| Geprüfter Commit | `68e9f90` |
+| Geprüfter Commit | `da1cff8` |
 | Basis | `stufe-v0.1b` bei `5b25737` |
-| Runde | 1 |
+| Runde | 2 |
 | Modell | Opus, Denkstufe hoch |
 
 ## 1. Ergebnis
 
-Im Beispielprojekt läuft keine Linie mehr durch einen Kasten, den sie nicht verbindet, auch nicht beim Ziehen, und keine Beschriftung liegt auf einer anderen. Das sehr große Projekt öffnet wieder so schnell wie vor dem Paket. Alle neun Punkte der Korrekturrunde sind bearbeitet; drei Dinge sind nicht so gut wie vorher:
+Im Beispielprojekt läuft keine Linie mehr durch einen Kasten, den sie nicht verbindet, auch nicht beim Ziehen, und keine Beschriftung liegt auf einer anderen. Das sehr große Projekt öffnet so schnell wie vor dem Paket. Dieselbe Lage ergibt immer dieselben Linien, was auch vorher gezogen wurde. Alle vier Punkte der Runde 2 sind erfüllt.
 
-1. Ein Subsystem im großen Projekt zu ziehen zeigt fast, aber nicht ganz so viele Bilder wie vorher (K6): im Mittel 59 statt 63 in 1,5 Sekunden.
-2. Linien liegen länger aufeinander als vorher, und K9 hat das noch einmal verstärkt (Abschnitt „Runde 1“, K9). Ob K9 das wert ist, entscheidet die Leitung.
-3. „Arrange“ (+8 %) und die erste Darstellung (+12 %) bei 500 Kästen dauern länger als vorher, innerhalb ihrer Grenzen.
+Nicht so gut wie vor dem Paket:
 
-Mac und Windows sind auf dem Zwischenstand `cadceff` grün. Für den Endstand zeigt es der nächste Lauf bei GitHub.
+1. Ein Subsystem im großen Projekt zu ziehen zeigt etwas weniger Bilder (K6; nach Entscheidung der Leitung offen für später).
+2. Linien liegen länger aufeinander als vorher (Abschnitt 10, K9).
+3. Im Projekt aus `table-speed` laufen 141 von 3.873 Linien durch einen Kasten: 47, weil es dort keinen freien Weg gibt, 94, weil ihre Suche zu lange dauern würde.
+
+Mac und Windows sind mit `4c27d70` (Runde 1) grün. Für den Endstand zeigt es der nächste Lauf bei GitHub.
 
 ## 2. Abnahmepunkte
 
@@ -24,8 +26,8 @@ Mac und Windows sind auf dem Zwischenstand `cadceff` grün. Für den Endstand ze
 | --- | --- | --- | --- |
 | 1 | Beispielprojekt: keine Linie kreuzt einen Kasten, den sie nicht verbindet | `packages/ui/src/graph/routes-sample.test.ts`, „the lines of the sample project keep out of the way of boxes“: elf Lagen (wie im Repository; alles aufgeklappt; beide Ebenen; beide Ebenen und alles aufgeklappt; Mainboard, Faceplate, alle Subsysteme zugeklappt; ohne gespeicherte Lage; drei davon nach „Arrange“ mit dem echten ELK). Je Lage null Linien durch einen Kasten, null näher als 8 px und null längs in einer Kopfzeile | erfüllt |
 | 1 | Eigenschaftstest: Abstand gehalten, kein freier Weg mit weniger Ecken | `routes-any.test.ts`, „a line takes the free way with the fewest corners, and of these the shortest“ (150 zufällige Lagen) und „it does so between boxes that lie close together, with many corners“ (80 dichte Lagen), beide mit festem Startwert, verglichen mit einer zweiten, unabhängig geschriebenen Suche über alle Stellen, an denen eine Linie abbiegen könnte; dazu drei feste Fälle mit sechs und sieben Ecken | erfüllt |
-| 1 | Überdecken sich Kästen: der alte Weg, kein Absturz | `routes-any.test.ts`, „a line runs as if there was nothing if a box lies on its end …“ und „a line runs the same whether the way before was known or not, also where boxes lie on each other“ | erfüllt |
-| 2 | Zeitgrenzen halten (Linux) | `apps/desktop/e2e/graph-speed.test.ts`, unverändert; Rohdaten in `ap03-messwerte.md` | erfüllt auf dem Rechner der Sitzung; auf Mac, Windows und Linux bei GitHub grün mit `cadceff`, offen für den Endstand |
+| 1 | Überdecken sich Kästen: der alte Weg, kein Absturz | `routes-any.test.ts`, „a line runs as if there was nothing if a box lies on its end …“ und „a line runs the same whether the way before was known or not, also where boxes lie on each other“; seit Runde 2 auch „it does so too where the search for a line is given up, and close to it“ | erfüllt |
+| 2 | Zeitgrenzen halten (Linux) | `apps/desktop/e2e/graph-speed.test.ts`, unverändert; Rohdaten in `ap03-messwerte.md` | erfüllt auf dem Rechner der Sitzung; auf Mac, Windows und Linux bei GitHub grün mit `4c27d70`, offen für den Endstand |
 | 3 | Beschriftungen (L-39) | `labels.test.ts`, `graph-look.test.ts` („puts every label where no box covers it …“), `arranged-label.test.ts`, alle bestehenden Fälle unverändert; neu `labels-any.test.ts` und Fälle in `labels.test.ts`, `routes-sample.test.ts`, `graph-lines.test.ts` | erfüllt |
 | 4 | Bild vorher und nachher | `bilder/ap03-vorher.png` (von der Basis `5b25737` gebaut), `bilder/ap03-nachher.png`; 1440 × 900 in doppelter Auflösung, hell, derselbe Ausschnitt (51 %). „Nachher“ ist neu vom Stand `68e9f90`; das Bild „vorher“ bleibt gültig | liegt bereit; der Nutzer hat es noch nicht gesehen |
 | – | Beim Ziehen | `apps/desktop/e2e/graph-lines.test.ts`, „has none either while a box is pulled across, not even of those that it does not connect“: `EL-022` quer über das Gerät, sechs Zwischenlagen; auch fremde Linien weichen aus; nach `Esc` läuft jede Linie wieder wie vorher | erfüllt |
@@ -33,17 +35,17 @@ Mac und Windows sind auf dem Zwischenstand `cadceff` grün. Für den Endstand ze
 
 ## 3. Prüfbefehle
 
-Alle fünf auf Commit `68e9f90`; danach kamen nur dieser Bericht, die Messwerte und die Bilder dazu. Zeiten in UTC, 01.01.2027.
+Alle fünf auf Commit `da1cff8`; danach kamen nur dieser Bericht, die Messwerte und die Bilder dazu. Zeiten in UTC, 01.01.2027.
 
 | Befehl | Beginn | Wartezeit an der Sperre | Dauer | Ergebnis |
 | --- | --- | --- | --- | --- |
-| `pnpm check` | 04:59 | – | 67 s | sauber |
-| `pnpm app:build` | 05:00 | – | 6 s | gebaut |
-| `pnpm app:self-test` | 05:01 | – | 1 s | bestanden |
-| `pnpm test` | 05:01 | 0 s | 211 s | 164 Dateien, 5.267 Tests bestanden |
-| `pnpm test:app` | 05:04 | 0 s | 1.113 s | 31 Dateien, 418 Tests bestanden |
+| `pnpm check` | 07:36 | – | 55 s | sauber |
+| `pnpm app:build` | 07:37 | – | 5 s | gebaut |
+| `pnpm app:self-test` | 07:37 | – | 1 s | bestanden |
+| `pnpm test` | 07:37 | 0 s | 164 s | 164 Dateien, 5.271 Tests bestanden |
+| `pnpm test:app` | 07:39 | 0 s | 1.074 s | 31 Dateien, 418 Tests bestanden |
 
-Davor in dieser Runde: auf `41ea713` ab 04:11 alle fünf, `pnpm test` mit zwei Fehlern an der Grenze von 5 s (siehe K3), die übrigen bestanden (`pnpm test:app` 418 Tests, 1.171 s); auf `a7cc54c` ab 04:41 `pnpm check` und `pnpm test` bestanden. Die Läufe der Runde 0 auf `54cb317` waren alle bestanden.
+Davor in Runde 2, auf `d3083ac` ab 07:27: `pnpm check` sauber; `pnpm test` mit einem Fehler (ein eigener Test brauchte 5,1 s, erlaubt sind 5; Abschnitt 11, K11); `pnpm test:app` habe ich nach 268 s selbst abgebrochen, weil ich daneben für eine Gegenprobe kurz eine Datei geändert hatte. In Runde 1 (`68e9f90`) und Runde 0 (`54cb317`) waren alle fünf bestanden.
 
     $ pnpm check
     ok     format
@@ -52,15 +54,15 @@ Davor in dieser Runde: auf `41ea713` ab 04:11 alle fünf, `pnpm test` mit zwei F
 
     $ pnpm test
      Test Files  164 passed (164)
-          Tests  5267 passed (5267)
-       Duration  207.60s
-    24 bestanden, 0 fehlgeschlagen.
-    Ergebnis: gueltig, in deterministischer Schreibweise.
-    passed: 52, failed: 0
+          Tests  5271 passed (5271)
+
+    $ pnpm test:app
+     Test Files  31 passed (31)
+          Tests  418 passed (418)
 
 ## 4. Was gebaut wurde
 
-Alles in `packages/ui/src/graph`. Was in Runde 1 dazukam, steht im Abschnitt „Runde 1“.
+Alles in `packages/ui/src/graph`. Was in Runde 1 und 2 dazukam, steht in den Abschnitten 10 und 11.
 
 | Datei | Inhalt |
 | --- | --- |
@@ -72,7 +74,7 @@ Alles in `packages/ui/src/graph`. Was in Runde 1 dazukam, steht im Abschnitt „
 
 Geändert: `placement.ts` (Platz für Knotenpunkte ohne gespeicherte Lage, Abschnitt 5, Punkt 5), `editor.ts` (zwischen zwei Rasterschritten wird nichts neu gerechnet), `merged-links.tsx` (die Zahl auf einer zusammengefassten Linie wird beim Bewegen nicht neu gezeichnet). Neu: `graph.edge.clearance` (8 px) in `base.tokens.json` und allem daraus Erzeugten.
 
-**Warum das Verfahren stimmt:** Es sucht den besten Weg zuerst nur um das, was im direkten Weg steht, und nimmt dazu, was in diesem Weg steht, bis einer frei ist. Jeder dieser Wege ist der beste um einen Teil der Kästen. Der erste, der frei ist, ist deshalb der beste um alle. Bei Gleichstand entscheiden feste Regeln, die nur den Weg selbst ansehen. So kommt beim Ziehen dasselbe heraus wie beim Neuberechnen; der Eigenschaftstest vergleicht beides nach jeder Bewegung.
+**Warum das Verfahren stimmt:** Es sucht den besten Weg zuerst nur um das, was im direkten Weg steht, und nimmt dazu, was in diesem Weg steht, bis einer frei ist. Jeder dieser Wege ist der beste um einen Teil der Kästen. Der erste, der frei ist, ist deshalb der beste um alle. Bei Gleichstand entscheiden feste Regeln, die nur den Weg selbst ansehen. So kommt beim Ziehen dasselbe heraus wie beim Neuberechnen; der Eigenschaftstest vergleicht beides nach jeder Bewegung. Warum das auch gilt, wo eine Linie aufgegeben wird, steht in Abschnitt 11, K10.
 
 ## 5. Entscheidungen
 
@@ -95,10 +97,11 @@ Keine.
 
 ## 8. Nicht geprüft
 
-- **Mac und Windows mit dem Endstand:** nicht gesehen. Grün war der Zwischenstand `cadceff`; danach kamen die vorbeilaufenden Linien, die ein Bild später folgen (K6), und Tests dazu.
+- **Mac und Windows mit dem Endstand:** nicht gesehen. Grün war `4c27d70`; danach kam Runde 2.
+- **Die zusammengefasste Linie im Fenster auf Mac und Windows:** Der neue Test liest Bildpunkte. Ob Mac und Windows weich gezeichnete Ränder gleich dunkel malen, zeigt erst der Lauf bei GitHub.
 - **Ein Rechner mit echter Grafikkarte.**
 - **Ziehen und Zoomen im Fenster bei mehr als 1.000 Kästen:** Der Messtest findet bei 2.000 Kästen keine freie Stelle zum Schieben, auch auf der Basis nicht. In Node gerechnet (`ap03-messwerte.md`, Abschnitt 7).
-- **Das dunkle Thema** habe ich nicht angesehen; an Farben ist nichts geändert.
+- **Das dunkle Thema** habe ich nicht angesehen; an Farben ist nichts geändert. Die weichen Ränder (K12) sind auch dort nur im hellen Thema geprüft.
 - **Ob der Nutzer die neuen Wege gut lesbar findet.** Mein eigener Eindruck steht in Abschnitt 9.
 
 ## 9. Für die Nachbarn und die Leitung
@@ -111,7 +114,7 @@ Keine.
 4. **Der Name eines Knotenpunkts:** Ohne gespeicherte Lage stößt er an keinen Kasten mehr. „I2C bus“ hat im Repository eine gespeicherte Lage dicht an der Faceplate; sein Name liegt weiter über „Display“.
 5. **Ein Test ist geändert:** `graph.test.ts`, „creates an element where the canvas was clicked twice …“. Er klickte 110 px neben dem linken Rand der Faceplate doppelt; dort läuft jetzt die Linie von „Touchwheel controller“ zu „3.3 V rail“, und ein Doppelklick auf eine Linie legt kein Element an. Er klickt jetzt daneben (50 px). Geprüft wird dasselbe.
 6. **Beobachtet, nicht geändert:** Ist ein aufgeklapptes Subsystem Ziel beim Hineinziehen, liegt seine getönte Fläche über allen Linien darin. 9.4 sagt, eine Linie liege nie unter der Fläche eines Subsystems. Auf der Basis ist es genauso.
-7. **Nachtrag in `docs/design.md`, 9.4,** falls die Leitung zustimmt: Abschnitt 5, Punkte 2, 3 und 5 (eigener Kasten und eigener Name, Rahmen nur kreuzen, Platz für Knotenpunkte). Aus Runde 1: die Kopfzeile nur kreuzen (K9), zusammengefasste Linien liegen unter den anderen (K8), und in sehr großen Graphen laufen Linien zuerst direkt (K1).
+7. **Nachtrag in `docs/design.md`, 9.4,** falls die Leitung zustimmt: Abschnitt 5, Punkte 2, 3 und 5 (eigener Kasten und eigener Name, Rahmen nur kreuzen, Platz für Knotenpunkte). Aus Runde 1: die Kopfzeile nur kreuzen (K9), zusammengefasste Linien liegen unter den anderen (K8), und in sehr großen Graphen laufen Linien zuerst direkt (K1). Aus Runde 2: zusammengefasste Linien sind unter 100 % weich gezeichnet (K12).
 
 **Zur Probe mit zweien (Runde 0):** kein Testlauf ist an einer Zeitgrenze gescheitert, auch nicht an der allgemeinen von 5 s. Der Ablageordner der Sitzung (`scratchpad`) ist für alle Agenten derselbe: Meine Kopie der Basis unter `scratchpad/base` war gegen 00:35 UTC verschwunden, vermutlich hat ein anderer Agent denselben Namen benutzt. Ich habe danach einen eigenen Unterordner genommen. Vorschlag: im Auftrag je Paket einen Unterordner nennen. Meine Messungen zwischen 00:16 und 00:59 liefen neben vollen Läufen des anderen; in `ap03-messwerte.md` stehen nur die ruhigen.
 
@@ -144,6 +147,8 @@ Der Wert der Runde 0 stammt aus einem anderen Durchgang; die Basis lag dort bei 
 
 ### K5: Obergrenze je Linie
 
+**In Runde 2 geändert:** andere Grenze und andere Zählung, siehe Abschnitt 11, K11.
+
 `MOST_WORK = 1.000.000` in `line-way.ts`; danach läuft die Linie direkt. Eine Linie quer durch fünf geschlossene Reihen kostet bei 25 / 50 / 100 / 400 Kästen je Reihe ohne Grenze 3,7 / 11,5 / 56,7 / 2.155 ms, mit Grenze 3,0 / 3,9 / 2,8 / 3,2 ms. Die Grenze liegt knapp über dem, was 25 Kästen je Reihe brauchen; ab 50 läuft diese Linie direkt. Alle 792 Linien bei 500 Kästen brauchen zusammen nur das Doppelte dieser Grenze. **Test:** „gives up a single line when it is too much work, and not before“; scheitert ohne.
 
 ### K2 und K7: Beschriftungen
@@ -154,7 +159,7 @@ Der Wert der Runde 0 stammt aus einem anderen Durchgang; die Basis lag dort bei 
 
 **Bei 500 Kästen** sind 472 von 477 zu sehen, zwei weniger als vor dem Paket (474). Damals lagen aber 60 Paare aufeinander, jetzt keines; die zwei kostet K2.
 
-**Ausnahme:** Die Zahl auf einer zusammengefassten Linie bleibt immer stehen, weil man sie anklickt. Findet sie keinen freien Platz, steht sie in der Mitte. Im großen Projekt trifft das 7 von 406; im Beispielprojekt und bei 500 Kästen keine.
+**Ausnahme:** Die Zahl auf einer zusammengefassten Linie bleibt immer stehen, weil man sie anklickt. Findet sie keinen freien Platz, steht sie in der Mitte. Im großen Projekt traf das 7 (seit Runde 2 noch eine); im Beispielprojekt und bei 500 Kästen keine.
 
 **Test:** `routes-sample.test.ts` (alle Lagen, auch nach „Arrange“), `labels-any.test.ts` (Eigenschaftstest), `graph-lines.test.ts` am Fenster, `labels.test.ts` für die weiteren Stellen. Ohne K2 scheitern sieben, ohne K7 einer.
 
@@ -185,7 +190,7 @@ Neu in `routes-any.test.ts`: dichte Lagen, eine Spirale mit sieben Ecken, zwei F
 
 **Geändert:** Zusammengefasste Linien werden zuerst gezeichnet, also unter allen anderen (`flow.ts`). Ihr Aussehen ist unverändert. Unter dem zugeklappten Mainboard läuft „Battery connection“ jetzt durchgehend. **Test:** `flow.test.ts` und `graph-lines.test.ts`, „draws merged lines below the others, which would be gone on the same way“; der erste scheiterte vorher.
 
-**Offen, mit Vorschlag:** Bei kleinerer Darstellung (50 bis unter 100 %) fehlen die dünnen Ränder der zusammengefassten Linie an manchen Stücken ganz, etwa an den senkrechten; auf der Basis ist es genauso. Die Ränder sind 1 px breit und werden auf ganze Bildpunkte gezeichnet (9.4). Abhilfe wäre, nur diese Linien dort weich zu zeichnen: `bilder/ap03-zusammengefasst.png`, oben heute, unten der Vorschlag. Das ändert ihr Aussehen und weicht von 9.4 ab. Ich hatte es gebaut (`7345e86`) und wieder zurückgenommen (`68e9f90`); ob es kommt, entscheidet die Leitung.
+**In Runde 2 so gebaut (K12). Damals offen, mit Vorschlag:** Bei kleinerer Darstellung (50 bis unter 100 %) fehlen die dünnen Ränder der zusammengefassten Linie an manchen Stücken ganz, etwa an den senkrechten; auf der Basis ist es genauso. Die Ränder sind 1 px breit und werden auf ganze Bildpunkte gezeichnet (9.4). Abhilfe wäre, nur diese Linien dort weich zu zeichnen: `bilder/ap03-zusammengefasst.png`, oben heute, unten der Vorschlag. Das ändert ihr Aussehen und weicht von 9.4 ab. Ich hatte es gebaut (`7345e86`) und wieder zurückgenommen (`68e9f90`); ob es kommt, entscheidet die Leitung.
 
 ### K9: Keine Linie längs durch eine Kopfzeile
 
@@ -199,7 +204,7 @@ Neu in `routes-any.test.ts`: dichte Lagen, eine Spirale mit sieben Ecken, zwei F
 | Mainboard zugeklappt | 1.741 px | 5.743 px | 5.743 px | 5.743 px |
 | beide Ebenen | 6.491 px | 16.855 px | 19.741 px | 16.855 px |
 
-Gegenüber der Zeit vor dem Paket sind das +81 %, das 3,3-Fache und das 3,0-Fache. Beim zugeklappten Mainboard nennt die Prüfung andere Zahlen (5.870 → 11.091); vermutlich zählen wir „gemeinsames Ende“ dort verschieden (`ap03-messwerte.md`, Abschnitt 10). K9 zurückzunehmen wäre eine Zeile Code samt der Prüfung im Test und spart 2.046 und 2.886 px; dann läuft wieder eine Linie durch „Tangara“.
+Gegenüber der Zeit vor dem Paket sind das +81 %, das 3,3-Fache und das 3,0-Fache. Die Nachprüfung hat die Zahlen bestätigt, auch beim zugeklappten Mainboard (1.610 → 5.742; die früheren 5.870 → 11.091 waren ein Fehler ihres Werkzeugs). K9 zurückzunehmen wäre eine Zeile Code samt der Prüfung im Test und spart 2.046 und 2.886 px; dann läuft wieder eine Linie durch „Tangara“.
 
 ### K4: Bericht und Messwerte
 
@@ -223,7 +228,62 @@ Gemessen auf `a7cc54c`. Der geprüfte Commit `68e9f90` unterscheidet sich davon 
 
 Kein bestehender Fall ist gelöscht, übersprungen oder gelockert. In `routes-any.test.ts` kennt die Vergleichssuche jetzt die Kopfzeile (K9) und rechnet schneller (K3).
 
-## 11. Stand
+## 11. Runde 2
+
+Rohdaten: `ap03-messwerte.md`, Abschnitte 13 bis 18. Gegenproben dort in Abschnitt 18.
+
+### K10: Aufgeben hängt nur von Kästen und Enden ab
+
+**Ursache:** Die Arbeit wurde über die ganze Suche gezählt, und mit dem Wissen von eben war die Suche kürzer.
+
+**Geändert** (`line-way.ts`): Gezählt wird nur noch die schwere Suche, also nach Wegen mit vier Ecken und mehr.
+
+- Endet eine Linie mit höchstens drei Ecken, kann sie nie schwer gesucht worden sein: Jeder Weg, der unterwegs versucht wird, ist höchstens so schlecht wie der letzte. Diese Linien dürfen das Wissen von eben weiter nutzen.
+- Alle anderen gehen immer denselben Gang von vorn. Gespart wird nur ein Schritt, der Kasten für Kasten gleich wäre, und seine Arbeit zählt mit. Eine solche Linie merkt sich auch, wo sie es vergeblich versucht hat; kommt dort etwas hin, wird sie neu gesucht.
+
+**Ergebnis:** Im Test der Nachprüfung, an die neue Grenze verschoben, ergeben 0 von 144 kleinen Bewegungen verschiedene Wege (vorher 49). Zeit kostet es am Fenster nichts Messbares: fünf Paare gleich nach der Änderung, 500 Kästen 87 gegen 89 und 85 gegen 83 Bilder, großes Projekt 91 gegen 90 und 60 gegen 58.
+
+**Test:** `routes-any.test.ts`, „it does so too where the search for a line is given up, and close to it“ (die Grenze ist dort so klein, dass viele Linien ihr nahe kommen), und `routes-work.test.ts`, „gives up the same line whatever was moved before“ (Grenze genau auf der Arbeit der Linie, 144 kleine Bewegungen). Beide scheiterten vorher. Dazu „… whatever comes into a way that was only tried“: Eine eigene Gegenprobe hatte gezeigt, dass dieser Fall noch keinen Test hatte.
+
+### K11: Die Grenze je Linie greift später
+
+**Die Grenze:** `MOST_WORK = 30.000.000` (vorher 1.000.000). Die Zahlen sind nicht vergleichbar, weil jetzt gezählt wird, was wirklich Zeit kostet; vorher zählte die Suche im Gitter fast nichts. Eine Einheit dauert hier rund eine Nanosekunde.
+
+**Eine Linie an der Grenze** dauert auf diesem Rechner 18 bis 27 ms, gleich ob 50 oder 400 Kästen in der Reihe stehen. Im Projekt aus `table-speed` dauerte die längste 35 ms. Die Linie über sechs Reihen zu 25 Kästen findet ihren Weg wieder, in 7,5 ms.
+
+| Projekt | aufgegeben, Runde 1 | aufgegeben, jetzt | durch einen Kasten, jetzt (ohne freien Weg) |
+| --- | --- | --- | --- |
+| 500, 1.000, 2.000 Kästen | 0 | 0 | 0 |
+| 5.000 Kästen | 0 | 0 | 12 (12) |
+| `table-speed` (3.873 Linien) | 156 | 94 | 141 (47) |
+
+Die 94 kosten ohne Grenze bis zu 240 ms je Linie. Sie zu finden hieße, das Fenster so lange anzuhalten oder das Verfahren für sehr dichte Lagen neu zu bauen.
+
+**Nebenbei schneller:** Hat ein Raum keinen Weg mit wenigen Ecken, wird danach nicht noch einmal danach gesucht; es kommen ja nur Kästen dazu.
+
+**K1 gilt weiter:** Das sehr große Projekt antwortet nach 4,6 und 4,8 s (Runde 1 im selben Durchgang: 4,9 und 4,8 s). Die Linien springen dort aber später um, nach 12,5 statt 10,8 s, weil mehr gesucht wird. Die Grenzen für einen Augenblick sind auf die neue Zählung umgerechnet.
+
+**Test:** „gives up a single line when it is too much work, and not before“, angepasst an die neue Grenze; scheitert mit der alten und ohne Grenze. Der Test „looks for the lines of 500 boxes at once …“ erlaubt je Linie jetzt die neue Grenze; das folgt aus der geänderten Vorgabe. Er baut jetzt 2.000 Kästen statt des Projekts aus `table-speed`: Im vollen Lauf war er mit 5,1 s über die Grenze von 5 s gekommen. Ohne die Grenze für einen Augenblick scheitert er weiter.
+
+### K12: Eine zusammengefasste Linie ist ganz zu sehen
+
+**Geändert** (`graph.css`, `stage.ts`, `surface.tsx`): wie im Vorschlag. Zwischen 50 und 100 % werden nur diese Linien weich gezeichnet; bei 100 % und darüber wie bisher. Unter 50 % werden sie schon länger breiter gezeichnet, dort fehlte nichts.
+
+**Test:** `graph-lines.test.ts`, „shows every merged line from end to end, also where others run on it“. Er liest am Bild alle 5 px entlang jeder zusammengefassten Linie, ob beide Ränder da sind: bei 100 %, bei 51 % und in sechs Stufen von 100 % bis unter 40 %. Vorher scheiterte er an den Stücken unter dem Mainboard. Er läuft wie die übrigen Graph-Tests an der Schauseite (`showcase`), nicht an der gepackten Anwendung.
+
+**Bilder:** `bilder/ap03-zugeklappt-vorher.png` (Stand `4c27d70`) und `bilder/ap03-zugeklappt-nachher.png`, Mainboard zugeklappt, 51 %. `ap03-zusammengefasst.png` bleibt als vergrößerter Ausschnitt.
+
+### K13: Die Zahl sucht auf ihrer ganzen Linie
+
+Sie suchte schon auf der ganzen Linie, verlangte aber ringsum 4 px Luft. **Geändert** (`labels.ts`, `placeTight`): Findet sie so nichts, nimmt sie die Stelle am nächsten zur Mitte, an der sie nichts berührt. Im großen Projekt steht danach noch **eine** Zahl ohne freien Platz in der Mitte (vorher 7); für sie gibt es auf der ganzen Linie keinen. Sie liegt auf einer anderen Zahl und auf einem Kasten (vorher 4 Paare aufeinander und eine Zahl auf einem Kasten).
+
+**Test:** `labels-any.test.ts`, „the number on a merged line stands free wherever there is a place for it on its line“; er vergleicht mit jedem einzelnen Bildpunkt der Linie und scheiterte vorher.
+
+### Bildzeiten gegen Runde 1
+
+Vier Paare: 500 Kästen unverändert (Kasten ziehen 94 gegen 92 Bilder, Subsystem 93 gegen 94, „Arrange“ 888 gegen 882 ms, erste Darstellung 262 gegen 258 ms). Großes Projekt, Subsystem ziehen: 68 gegen 72 Bilder; nach einer kleinen Korrektur in fünf weiteren Paaren 66 gegen 68. Die Läufe schwanken um mehr als diesen Unterschied; einen kleinen Verlust schließe ich nicht aus.
+
+## 12. Stand
 
 - 31.12.2026, 23:50 UTC, `5b25737`: Basis stimmt, Zweig angelegt, gelesen, Basis gemessen.
 - 31.12.2026, 23:53 UTC, `1e50197`: Test, der den Fehler zeigt (37 von 56 Linien); benannter Wert.
@@ -239,3 +299,6 @@ Kein bestehender Fall ist gelöscht, übersprungen oder gelockert. In `routes-an
 - 01.01.2027, 04:12 UTC, `41ea713`: fünf Prüfbefehle; `pnpm test` scheitert an der Grenze von 5 s (K3). 04:39 UTC, `a7cc54c`: behoben; 04:41 UTC hochgeladen.
 - 01.01.2027, 04:46 bis 04:58 UTC: ruhige Messungen. 04:59 UTC, `68e9f90`: Zeichenart aus K8 zurückgenommen; die fünf Prüfbefehle von vorn.
 - 01.01.2027, 05:23 UTC: alle fünf Prüfbefehle auf `68e9f90` bestanden. Fertig gemeldet.
+- 01.01.2027, 05:59 UTC: Runde 2 begonnen. 06:23 UTC, `2117604`: K10; 06:42 UTC hochgeladen. 07:06 UTC, `0461eaa`: K11. 07:08 UTC: K12. 07:10 UTC, `f4ee068`: K13.
+- 01.01.2027, 07:11 bis 07:24 UTC: Messungen; 07:24 UTC, `663a812` hochgeladen. 07:27 UTC, `d3083ac`: letzter Test; danach die fünf Prüfbefehle.
+- 01.01.2027, 07:36 UTC, `da1cff8`: `pnpm test` war an einem meiner Tests mit 5,1 s über die Grenze von 5 s gekommen; behoben, die fünf Prüfbefehle von vorn. 07:57 UTC: alle bestanden. Fertig gemeldet.

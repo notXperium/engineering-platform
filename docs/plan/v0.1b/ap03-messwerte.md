@@ -1,6 +1,6 @@
 # Messwerte AP3
 
-Die Abschnitte 1 bis 4 gehören zu Runde 0 (Stand `54cb317`), die Abschnitte 5 bis 12 zur Korrekturrunde 1. Was heute gilt, steht in 5 bis 12.
+Die Abschnitte 1 bis 4 gehören zu Runde 0 (Stand `54cb317`), die Abschnitte 5 bis 12 zur Korrekturrunde 1, die Abschnitte 13 bis 18 zur Korrekturrunde 2. Wo beide dasselbe messen, gilt Runde 2.
 
 Rechner der Sitzung (Linux, 4 Kerne). „Vorher“ ist die Basis `5b25737`, „nachher“ der Stand `54cb317`, beide für sich gebaut. Gemessen am 01.01.2027 zwischen 01:31 und 01:36 UTC, abwechselnd, ohne einen vollen Lauf daneben.
 
@@ -840,3 +840,257 @@ Die Vergleichssuche im Test wurde danach schneller gemacht. Alte und neue Fassun
 [computer] linux x64 | drawing takes 29.2 ms, 1.01 times as long as usual
       Tests  4 passed (4)
 ```
+
+# Korrekturrunde 2
+
+„Runde 1“ ist `4c27d70` (Ausgaben: BASE, r1, R1), „jetzt“ der Stand der Runde 2 (Ausgaben: NEW, `agent-…`). Alle Zeiten UTC, 01.01.2027.
+
+## 13. K10: dieselbe Lage, mit und ohne Wissen von vorher
+
+Der Test der Nachprüfung (`ap03-nachpruefung-grenze.test.ts`), unverändert bis auf die Zahl der Kästen je Reihe: 66 bis 80 statt 20 bis 30, weil die Grenze jetzt dort liegt (70 findet einen Weg, 74 gibt auf). Auf `4c27d70` waren es 49 von 144 (`ap03-nachpruefung-grenze-verlauf.log`).
+
+```text
+[grenze] one line over 3 rows of 25: boxes 125, median 3.0 ms, longest 4.3 ms, work 2082446, around with 4 corners, through a box: 0, closer than 8 px: 0
+[grenze] one line over 3 rows of 50: boxes 250, median 11.6 ms, longest 12.3 ms, work 11736201, around with 4 corners, through a box: 0, closer than 8 px: 0
+[grenze] one line over 3 rows of 100: boxes 500, median 26.7 ms, longest 28.8 ms, work 30010830, DIRECT, through a box: 3, closer than 8 px: 3
+[grenze] one line over 3 rows of 400: boxes 2000, median 26.9 ms, longest 28.3 ms, work 30010830, DIRECT, through a box: 3, closer than 8 px: 3
+[grenze] one line over 6 rows of 25: boxes 200, median 7.5 ms, longest 9.1 ms, work 10557007, around with 4 corners, through a box: 0, closer than 8 px: 0
+[grenze] one line over 6 rows of 50: boxes 400, median 19.5 ms, longest 20.4 ms, work 30012673, DIRECT, through a box: 10, closer than 8 px: 10
+[grenze] one line over 10 rows of 50: boxes 600, median 17.2 ms, longest 18.4 ms, work 30012039, DIRECT, through a box: 10, closer than 8 px: 10
+[grenze] 3 rows of 25: after a box went away and came back the line runs the same as the fresh one; in between the same; fresh 4 corners, with history 4 corners
+[grenze] 3 rows of 40: after a box went away and came back the line runs the same as the fresh one; in between the same; fresh 4 corners, with history 4 corners
+[grenze] 3 rows of 50: after a box went away and came back the line runs the same as the fresh one; in between the same; fresh 4 corners, with history 4 corners
+[grenze] 3 rows of 100: after a box went away and came back the line runs the same as the fresh one; in between the same; fresh 2 corners, with history 2 corners
+[grenze] 6 rows of 50: after a box went away and came back the line runs the same as the fresh one; in between the same; fresh 2 corners, with history 2 corners
+[grenze] near the limit: 0 of 144 small moves give a different line with history than anew
+      Tests  3 passed (3)
+```
+
+Die Eigenschaftstests mit drei anderen Startwerten, je 1.500 Lagen und 600 dichte Lagen:
+
+```text
+seed 1
+ ✓ packages/ui/src/graph/zz-any.test.ts (9 tests) 10216ms
+     ✓ a line takes the free way with the fewest corners, and of these the shortest 3658ms
+     ✓ it does so between boxes that lie close together, with many corners 3536ms
+     ✓ a line runs the same whether the way before was known or not, also where boxes lie on each other 1355ms
+     ✓ it does so too where the search for a line is given up, and close to it 1653ms
+      Tests  9 passed (9)
+seed 2
+ ✓ packages/ui/src/graph/zz-any.test.ts (9 tests) 10439ms
+     ✓ a line takes the free way with the fewest corners, and of these the shortest 3754ms
+     ✓ it does so between boxes that lie close together, with many corners 3671ms
+     ✓ a line runs the same whether the way before was known or not, also where boxes lie on each other 1329ms
+     ✓ it does so too where the search for a line is given up, and close to it 1673ms
+      Tests  9 passed (9)
+seed 3
+ ✓ packages/ui/src/graph/zz-any.test.ts (9 tests) 10219ms
+     ✓ a line takes the free way with the fewest corners, and of these the shortest 3665ms
+     ✓ it does so between boxes that lie close together, with many corners 3505ms
+     ✓ a line runs the same whether the way before was known or not, also where boxes lie on each other 1335ms
+     ✓ it does so too where the search for a line is given up, and close to it 1702ms
+      Tests  9 passed (9)
+```
+
+## 14. K11: die Grenze je Linie
+
+Was eine Einheit ist: eine angesehene Sache im Raum zählt 1, ein Paar von Abbiegestellen 50, eine Kreuzung im Gitter 100. Die Gewichte sind aus 678 Linien mit mehr als 4 ms bestimmt (kleinste Quadrate: 51 und 96 ms je Million). Vorher zählte das Gitter fast nichts; eine Linie mit 4,1 Millionen Einheiten brauchte 276 ms. Eine Einheit dauert jetzt rund eine Nanosekunde.
+
+Dauer einer Linie bei verschiedenen Anordnungen, mit der Zahl von Runde 1 und mit der gewählten Grenze, beide in der neuen Zählung:
+
+```text
+[c] limit 1000000 | 3 rows of 25: median 3.9 ms, first 12.6, work 1010496, corners 2 GIVEN UP
+[c] limit 1000000 | 3 rows of 50: median 1.7 ms, first 3.2, work 1010644, corners 2 GIVEN UP
+[c] limit 1000000 | 3 rows of 75: median 2.0 ms, first 2.0, work 1010644, corners 2 GIVEN UP
+[c] limit 1000000 | 3 rows of 100: median 1.5 ms, first 1.5, work 1010644, corners 2 GIVEN UP
+[c] limit 1000000 | 3 rows of 200: median 1.8 ms, first 1.5, work 1010644, corners 2 GIVEN UP
+[c] limit 1000000 | 3 rows of 400: median 2.0 ms, first 1.8, work 1010644, corners 2 GIVEN UP
+[c] limit 1000000 | 6 rows of 25: median 1.1 ms, first 1.1, work 1012684, corners 2 GIVEN UP
+[c] limit 1000000 | 6 rows of 50: median 1.1 ms, first 1.7, work 1012684, corners 2 GIVEN UP
+[c] limit 1000000 | 6 rows of 100: median 1.2 ms, first 1.3, work 1012684, corners 2 GIVEN UP
+[c] limit 1000000 | 6 rows of 400: median 1.5 ms, first 1.6, work 1012684, corners 2 GIVEN UP
+[c] limit 1000000 | 10 rows of 50: median 0.9 ms, first 4.2, work 1012464, corners 2 GIVEN UP
+[c] limit 1000000 | 10 rows of 200: median 1.3 ms, first 1.3, work 1012464, corners 2 GIVEN UP
+[c] limit 30000000 | 3 rows of 25: median 2.9 ms, first 2.9, work 2082446, corners 4
+[c] limit 30000000 | 3 rows of 50: median 11.9 ms, first 14.6, work 11736201, corners 4
+[c] limit 30000000 | 3 rows of 75: median 26.0 ms, first 27.2, work 30010462, corners 2 GIVEN UP
+[c] limit 30000000 | 3 rows of 100: median 26.2 ms, first 25.8, work 30010830, corners 2 GIVEN UP
+[c] limit 30000000 | 3 rows of 200: median 26.6 ms, first 26.6, work 30010830, corners 2 GIVEN UP
+[c] limit 30000000 | 3 rows of 400: median 26.4 ms, first 25.9, work 30010830, corners 2 GIVEN UP
+[c] limit 30000000 | 6 rows of 25: median 7.4 ms, first 7.5, work 10557007, corners 4
+[c] limit 30000000 | 6 rows of 50: median 19.3 ms, first 21.1, work 30012673, corners 2 GIVEN UP
+[c] limit 30000000 | 6 rows of 100: median 19.4 ms, first 19.4, work 30012673, corners 2 GIVEN UP
+[c] limit 30000000 | 6 rows of 400: median 20.0 ms, first 19.8, work 30012673, corners 2 GIVEN UP
+[c] limit 30000000 | 10 rows of 50: median 17.6 ms, first 17.2, work 30012039, corners 2 GIVEN UP
+[c] limit 30000000 | 10 rows of 200: median 17.7 ms, first 17.7, work 30012039, corners 2 GIVEN UP
+```
+
+Wie viele Linien aufgegeben werden. „first“: der erste Augenblick beim Öffnen; „pieces“: die Stücke danach; „given up“: Linien, die ohne Grenze anders liefen; „through a box“: am Ende durch einen Kasten, auch ohne Grenze, weil es dort keinen freien Weg gibt. Das zweite „again“ ist dieselbe Rechnung noch einmal in einem Zug:
+
+```text
+## jetzt
+[g] 500: 523 boxes, 792 lines | first 110 ms, 0 pieces, together 0 ms, longest 0 | given up: 0 (again: 0) | through a box: 0, without a limit 0, again 0 | all without limit 64 ms, work 14746877, with 14746877
+[g] 1,000: 1042 boxes, 1578 lines | first 67 ms, 8 pieces, together 151 ms, longest 32 | given up: 0 (again: 0) | through a box: 0, without a limit 0, again 0 | all without limit 196 ms, work 87589630, with 87589630
+[g] 2,000: 2088 boxes, 3158 lines | first 54 ms, 31 pieces, together 617 ms, longest 38 | given up: 0 (again: 0) | through a box: 0, without a limit 0, again 0 | all without limit 495 ms, work 316231032, with 316231032
+[g] 5,000: 5204 boxes, 7860 lines | first 87 ms, 162 pieces, together 3551 ms, longest 72 | given up: 0 (again: 0) | through a box: 12, without a limit 12, again 12 | all without limit 2121 ms, work 1706373985, with 1706373985
+[g] table-speed: 6101 boxes, 3873 lines | first 62 ms, 529 pieces, together 12047 ms, longest 68 | given up: 94 (again: 94) | through a box: 141, without a limit 47, again 141 | all without limit 13844 ms, work 14177269768, with 9839405730
+## Runde 1; der Vergleich „without a limit“ und „given up“ gilt hier nicht, weil sich die Grenze dort nicht abschalten ließ
+[g] 500: 523 boxes, 792 lines | first 89 ms, 0 pieces, together 0 ms, longest 0 | given up: 0 (again: 0) | through a box: 0, without a limit 0, again 0 | all without limit 53 ms, work 1948038
+[g] 1,000: 1042 boxes, 1578 lines | first 88 ms, 2 pieces, together 87 ms, longest 45 | given up: 0 (again: 0) | through a box: 0, without a limit 0, again 0 | all without limit 163 ms, work 6713031
+[g] 2,000: 2088 boxes, 3158 lines | first 76 ms, 12 pieces, together 484 ms, longest 62 | given up: 0 (again: 0) | through a box: 0, without a limit 0, again 0 | all without limit 514 ms, work 21780980
+[g] 5,000: 5204 boxes, 7860 lines | first 77 ms, 51 pieces, together 2675 ms, longest 83 | given up: 0 (again: 0) | through a box: 12, without a limit 12, again 12 | all without limit 2344 ms, work 83508600
+[g] table-speed: 6101 boxes, 3873 lines | first 77 ms, 232 pieces, together 11452 ms, longest 131 | given up: 0 (again: 0) | through a box: 203, without a limit 203, again 203 | all without limit 10468 ms, work 426799668
+```
+
+Die längste einzelne Linie, mit der Grenze und ohne sie („given up“ zählt hier auch die 12 und 47 ohne freien Weg):
+
+```text
+[k] 2,000 most 30000000 given up 0 longest line 16 over 33 ms 0 all 543 | without limit: max hard 6454334 max ms 7 over 33 ms 0
+[k] 5,000 most 30000000 given up 12 longest line 8 over 33 ms 0 all 2086 | without limit: max hard 10588785 max ms 12 over 33 ms 0
+[k] table-speed most 30000000 given up 143 longest line 35 over 33 ms 2 all 9167 | without limit: max hard 325032402 max ms 240 over 33 ms 84
+```
+
+## 15. K1 gilt weiter: das sehr große Projekt öffnen
+
+Abwechselnd, ab 07:11, ohne einen vollen Lauf daneben:
+
+```text
+== agent-a1b6b985c015f0015
+[open] {"opened":1258,"shown":4294,"answers":4595,"longest":[2568,459,151,133],"changed":12419,"later":[298,25,25,25,24,24],"late":["11404:207"]}
+== r1
+[open] {"opened":1435,"shown":4593,"answers":4939,"longest":[2641,513,168,147],"changed":10777,"later":[308,56,53,51,50,49],"late":["10381:190"]}
+== agent-a1b6b985c015f0015
+[open] {"opened":1405,"shown":4460,"answers":4789,"longest":[2576,470,175,143],"changed":12562,"later":[313,29,25,24,24,24],"late":["11816:138"]}
+== r1
+[open] {"opened":1427,"shown":4492,"answers":4828,"longest":[2567,489,167,137],"changed":10805,"later":[310,57,56,51,50,49],"late":["10143:255"]}
+```
+
+Bis das Fenster antwortet: jetzt 4.595 und 4.789 ms, Runde 1 4.939 und 4.828 ms. Alle Linien sind fertig nach 12,4 und 12,6 s, in Runde 1 nach 10,8 s.
+
+## 16. Bildzeiten
+
+Je Lauf (Bilder in 1,5 s, Median, 95 %) oder (ms). Fünf Paare gleich nach K10, 06:26 bis 06:34, Stand `2117604`:
+
+```text
+500 boxes: box NEW [(82, 16.7, 33.4), (87, 16.7, 33.4), (87, 16.7, 33.3), (88, 16.7, 33.3), (92, 16.7, 33.2)] mean 87
+500 boxes: box BASE [(86, 16.7, 33.4), (87, 16.7, 33.3), (89, 16.7, 33.3), (91, 16.7, 33.3), (90, 16.7, 33.3)] mean 89
+500 boxes: subsystem NEW [(79, 16.7, 33.4), (83, 16.7, 33.4), (84, 16.7, 33.4), (91, 16.7, 33.3), (88, 16.7, 33.3)] mean 85
+500 boxes: subsystem BASE [(81, 16.7, 33.4), (79, 16.7, 33.4), (90, 16.7, 33.3), (83, 16.7, 33.4), (83, 16.7, 33.3)] mean 83
+150 of 5,000: box NEW [(91, 16.7, 16.8), (91, 16.7, 16.7), (91, 16.7, 16.8), (91, 16.7, 16.7), (89, 16.7, 16.7)] mean 91
+150 of 5,000: box BASE [(91, 16.7, 16.7), (89, 16.7, 16.8), (91, 16.7, 16.7), (89, 16.7, 16.8), (90, 16.7, 16.8)] mean 90
+150 of 5,000: subsystem NEW [(58, 16.7, 50), (58, 16.7, 66.8), (63, 16.7, 50.1), (62, 16.7, 50), (61, 16.7, 50)] mean 60
+150 of 5,000: subsystem BASE [(60, 16.7, 50), (54, 16.7, 50.1), (61, 16.7, 50.1), (58, 16.7, 66.7), (59, 16.7, 50)] mean 58
+```
+
+Vier Paare, 07:13 bis 07:20, Stand `f4ee068`:
+
+```text
+500 boxes: first picture NEW [(254,), (260,), (259,), (276,)] mean 262
+500 boxes: first picture BASE [(258,), (250,), (266,), (258,)] mean 258
+500 boxes: pan NEW [(93, 16.7, 16.8), (94, 16.7, 16.8), (90, 16.7, 16.8), (89, 16.7, 16.8)] mean 92
+500 boxes: pan BASE [(94, 16.7, 16.7), (94, 16.7, 16.8), (92, 16.7, 16.8), (94, 16.7, 16.8)] mean 94
+500 boxes: zoom NEW [(93, 16.7, 16.8), (93, 16.7, 16.7), (93, 16.7, 16.7), (93, 16.7, 16.8)] mean 93
+500 boxes: zoom BASE [(94, 16.7, 16.7), (93, 16.7, 16.7), (93, 16.7, 16.8), (93, 16.7, 16.7)] mean 93
+500 boxes: box NEW [(94, 16.7, 16.8), (95, 16.7, 16.8), (93, 16.7, 16.8), (92, 16.7, 16.8)] mean 94
+500 boxes: box BASE [(94, 16.7, 16.7), (92, 16.7, 16.8), (92, 16.7, 16.8), (92, 16.7, 16.8)] mean 92
+500 boxes: subsystem NEW [(93, 16.7, 16.8), (95, 16.7, 16.7), (93, 16.7, 16.7), (90, 16.7, 33.3)] mean 93
+500 boxes: subsystem BASE [(94, 16.7, 16.7), (94, 16.7, 16.7), (93, 16.7, 16.8), (94, 16.7, 16.7)] mean 94
+500 boxes: arrange NEW [(886,), (851,), (926,), (888,)] mean 888
+500 boxes: arrange BASE [(874,), (929,), (848,), (875,)] mean 882
+150 of 5,000: pan NEW [(94, 16.7, 16.7), (94, 16.7, 16.7), (94, 16.7, 16.7), (94, 16.7, 16.8)] mean 94
+150 of 5,000: pan BASE [(94, 16.7, 16.7), (94, 16.7, 16.7), (94, 16.7, 16.7), (94, 16.7, 16.7)] mean 94
+150 of 5,000: zoom NEW [(92, 16.7, 16.8), (92, 16.7, 16.8), (92, 16.7, 16.7), (92, 16.7, 16.7)] mean 92
+150 of 5,000: zoom BASE [(92, 16.7, 16.7), (93, 16.7, 16.8), (92, 16.7, 16.8), (92, 16.7, 16.8)] mean 92
+150 of 5,000: box NEW [(89, 16.7, 16.7), (92, 16.7, 16.7), (92, 16.7, 16.8), (90, 16.7, 16.8)] mean 91
+150 of 5,000: box BASE [(89, 16.7, 16.7), (89, 16.7, 16.7), (90, 16.7, 16.7), (89, 16.7, 16.7)] mean 89
+150 of 5,000: subsystem NEW [(72, 16.7, 50), (68, 16.7, 50), (64, 16.7, 50), (68, 16.7, 50)] mean 68
+150 of 5,000: subsystem BASE [(74, 16.7, 33.4), (74, 16.7, 33.4), (70, 16.7, 50), (72, 16.7, 50)] mean 72
+```
+
+Fünf Paare nur für das große Projekt, 07:20 bis 07:24, Stand `663a812` (vorbeilaufende Linien warten früher):
+
+```text
+150 of 5,000: pan NEW [(94, 16.7, 16.8), (94, 16.7, 16.7), (94, 16.7, 16.8), (94, 16.7, 16.7), (94, 16.7, 16.7)] mean 94
+150 of 5,000: pan BASE [(94, 16.7, 16.7), (94, 16.7, 16.7), (94, 16.7, 16.7), (94, 16.7, 16.7), (94, 16.7, 16.7)] mean 94
+150 of 5,000: zoom NEW [(92, 16.7, 16.8), (92, 16.7, 16.8), (91, 16.7, 16.7), (92, 16.7, 16.8), (92, 16.7, 16.8)] mean 92
+150 of 5,000: zoom BASE [(92, 16.7, 16.7), (92, 16.7, 16.7), (92, 16.7, 16.7), (92, 16.7, 16.7), (92, 16.7, 16.8)] mean 92
+150 of 5,000: box NEW [(90, 16.7, 16.7), (90, 16.7, 16.7), (92, 16.7, 16.8), (92, 16.7, 16.8), (90, 16.7, 16.7)] mean 91
+150 of 5,000: box BASE [(89, 16.7, 16.8), (91, 16.7, 16.7), (91, 16.7, 16.7), (91, 16.7, 16.8), (91, 16.7, 16.8)] mean 91
+150 of 5,000: subsystem NEW [(71, 16.7, 33.4), (65, 16.7, 50), (62, 16.7, 50), (64, 16.7, 50), (68, 16.7, 50)] mean 66
+150 of 5,000: subsystem BASE [(77, 16.7, 33.4), (61, 16.7, 50.1), (65, 16.7, 50), (66, 16.7, 50), (70, 16.7, 33.4)] mean 68
+```
+
+## 17. K13 und Beschriftungen
+
+```text
+[l] sample stored: lines 56, corners 112, length 31741, labels wanted 8, shown 8 (merged without a place 0), pairs on each other 0
+[l] sample arranged: lines 56, corners 100, length 55519, labels wanted 8, shown 8 (merged without a place 0), pairs on each other 0
+[l] sample no places: lines 32, corners 55, length 17532, labels wanted 8, shown 8 (merged without a place 0), pairs on each other 0
+[l] 150/5000: lines 609, corners 1128, length 561264, labels wanted 406, shown 399 (merged without a place 1), pairs on each other 0
+[l] 500: lines 792, corners 1661, length 1202127, labels wanted 477, shown 472 (merged without a place 0), pairs on each other 0
+```
+
+Mit dem Werkzeug der Nachprüfung (`ap03-nachpruefung-labels.test.ts`):
+
+```text
+[labels] sample: wanted 8, shown 8 (numbers put in the middle without a free place: 0), on each other 0, on the name of a junction 0, on a box 0
+[labels] sample after 12 steps of pulling EL-008: wanted 8, shown 8 (numbers put in the middle without a free place: 0), on each other 0, on the name of a junction 0, on a box 0
+[labels] sample: over 12 steps, texts that came or went: 0
+[labels] 500 boxes: wanted 477, shown 472 (numbers put in the middle without a free place: 0), on each other 0, on the name of a junction 0, on a box 0
+[labels] 500 boxes after 12 steps of pulling EL-040: wanted 477, shown 472 (numbers put in the middle without a free place: 0), on each other 0, on the name of a junction 0, on a box 0
+[labels] 500 boxes: over 12 steps, texts that came or went: 2
+[labels] 150 of 5,000: wanted 406, shown 400 (numbers put in the middle without a free place: 1), on each other 1, on the name of a junction 0, on a box 1
+[labels] 150 of 5,000 after 12 steps of pulling EL-002: wanted 406, shown 399 (numbers put in the middle without a free place: 1), on each other 1, on the name of a junction 0, on a box 1
+[labels] 150 of 5,000: over 12 steps, texts that came or went: 1
+```
+
+## 18. Gegenproben der Runde 2
+
+```text
+## round 2
+## K10: a hard search begins with what was known
+   × gives up the same line whatever was moved before 10ms
+   × lets lines that only pass by follow one step later if there are many, and never two 316ms
+   × a line runs the same whether the way before was known or not, also where boxes lie on each other 904ms
+   × it does so too where the search for a line is given up, and close to it 2539ms
+   Tests  4 failed | 151 passed (155)
+## K10: where it was tried before does not count
+   Tests  155 passed (155)
+## K10: rounds are spared without looking
+   × gives up the same line whatever was moved before 11ms
+   × lets lines that only pass by follow one step later if there are many, and never two 280ms
+   × a line runs the same whether the way before was known or not, also where boxes lie on each other 3368ms
+   × it does so too where the search for a line is given up, and close to it 1095ms
+   Tests  4 failed | 151 passed (155)
+## K11: no limit for one line
+   × gives up a single line when it is too much work, and not before 2337ms
+   × gives up the same line whatever was moved before 270ms
+   Tests  2 failed | 153 passed (155)
+## K11: limit of round 1
+   × gives up a single line when it is too much work, and not before 12ms
+   Tests  1 failed | 154 passed (155)
+## K13: numbers only with the margin
+   × the number on a merged line stands free wherever there is a place for it on its line 122ms
+   Tests  1 failed | 154 passed (155)
+## K3: three corners, first instead of shortest
+   × it does so between boxes that lie close together, with many corners 459ms
+   Tests  1 failed | 154 passed (155)
+## K3: four corners, first instead of shortest
+   × gives up the same line whatever was moved before 95ms
+   × it does so between boxes that lie close together, with many corners 16367ms
+   Tests  2 failed | 153 passed (155)
+## K3: grid never finds a way
+   × it does so between boxes that lie close together, with many corners 14450ms
+   × a line finds its way out of a spiral 5ms
+   × a line finds its way between walls that are open at alternating ends 4ms
+   × a line finds its way by the nearer one of two openings, twice 3ms
+   Tests  4 failed | 151 passed (155)
+## K3: grid, length does not count
+   × a line finds its way by the nearer one of two openings, twice 15ms
+   Tests  1 failed | 154 passed (155)
+## afterwards, with the new test
+## K10: where it was tried before does not count
+   × gives up the same line whatever comes into a way that was only tried 45ms
+   Tests  1 failed | 155 passed (156)
+```
+
