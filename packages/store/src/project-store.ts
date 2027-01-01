@@ -44,7 +44,10 @@ import { readProjectsFolder, readUnlisted, writeUnlisted } from './settings.ts';
 import { decodeText, encodeText } from './utf8.ts';
 
 export interface StoreOptions {
-  /** Everything lies in here; dataFolder() gives the usual place. */
+  /**
+   * Everything lies in here, except for the projects if the user has chosen
+   * another folder for them. dataFolder() gives the usual place.
+   */
   readonly folder: string;
   readonly format: ProjectFormat;
   readonly clock: Clock;

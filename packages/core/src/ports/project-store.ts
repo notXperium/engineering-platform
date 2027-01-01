@@ -201,7 +201,10 @@ export type MoveResult = (
  * project are carried out one after the other.
  */
 export interface ProjectStore {
-  /** Writes nothing. A project that cannot be read is in the list, with the reason. */
+  /**
+   * Writes nothing. A project that cannot be read is in the list, with the reason.
+   * If the whole folder is not there, the list is empty and "projectsFolder" tells why.
+   */
   list(): Promise<readonly ProjectEntry[]>;
   /** The project is open afterwards. It exists as a whole or not at all. */
   create(init: ProjectInit): Promise<StoreResult<ProjectHandle>>;
