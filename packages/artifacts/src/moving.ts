@@ -101,8 +101,8 @@ export async function removeMark(
   mark: string,
   others: readonly string[],
 ): Promise<void> {
-  const { number, size } = await disk.status(mark);
-  for (const file of size === 0 ? others : []) {
+  const { number } = await disk.status(mark);
+  for (const file of others) {
     const status = await unlessMissing(disk.status(file));
     // Once somebody has written into it, it is a file like any other.
     if (status?.number === number && status.size === 0) await disk.removeFile(file);

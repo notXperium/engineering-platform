@@ -5,6 +5,7 @@
 import { rename } from 'node:fs/promises';
 import path from 'node:path';
 import type { FilesWatch } from '@platform/core/ports';
+import { hashOfContent } from '@platform/testing';
 import { filesValueOf } from '@platform/testing/files-contract';
 import { AdvancingTime, createFilesOnDisk, handsOn } from '@platform/testing/files-on-disk';
 import { ON_REAL_DISK, temporaryFolders } from '@platform/testing/temporary-folder';
@@ -61,6 +62,14 @@ describe('the watch of a project', ON_REAL_DISK, () => {
         .concat('renamed/deep/more', 'renamed/deep/one')
         .map((name) => `files/${name}.step`),
     );
+    // Writing into a file changes nothing at its folder, so only the system can tell it.
+    for (const name of first) await inside.write(`files/${name}.step`, `${name}, again`);
+    await readTold();
+    const { files } = filesValueOf(await folder.read([]));
+    for (const name of first) {
+      const file = files.find(({ path: one }) => one === `files/${name}.step`);
+      expect([name, file?.hash]).toEqual([name, hashOfContent(`${name}, again`)]);
+    }
     await folder.close();
   });
 
