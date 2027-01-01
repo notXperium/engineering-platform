@@ -7,7 +7,7 @@
 | Basis | Zweig `stufe-v0.1b`; den Commit nennt dir die leitende Sitzung in der Startnachricht |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1b/ap03-bericht.md` in deinem Zweig |
-| Runde | 1 (Korrektur; der Abschnitt „Korrektur, Runde 1“ steht am Ende und gilt) |
+| Runde | 2 (Korrektur; die Abschnitte „Korrektur, Runde 1“, ihr Nachtrag und „Korrektur, Runde 2“ stehen am Ende; es gilt der letzte) |
 
 ## 1. Ziel
 
@@ -178,4 +178,21 @@ Der Prüfbericht ist da: **nicht bestanden**, 2 „muss“, 6 „sollte“ (`doc
 **Nicht in dieser Runde:** Linien, die in derselben Gasse aufeinander liegen, nebeneinander zu legen (Befund 6, erster Teil: Die gemeinsame Strecke ist um 43 % bis 169 % gewachsen). Das war nicht im Auftrag; die Leitung legt es dem Nutzer mit den Bildern vor. Miss aber für den Bericht an deinem Endstand die Strecke, auf der Linien ohne gemeinsames Ende aufeinander liegen, vorher und nachher, in den drei Lagen des Prüfberichts.
 
 Reihenfolge: K1 mit K5, dann K2 mit K7, K3, K6, K8, K9, zuletzt K4 und die Bilder. Dauert die Runde länger als 45 Minuten, lade Zwischenstände hoch, wie bisher.
+
+## Korrektur, Runde 2 (01.01.2027)
+
+Die Nachprüfung auf `4c27d70` hat ergeben: **nicht bestanden**, 1 „muss“, 4 „sollte“ (`docs/plan/v0.1b/ap03-pruefung.md` im Zweig `stufe-v0.1b`, Abschnitt „Nachprüfung AP3, Runde 1“; lies ihn ganz; die Belege liegen unter `/tmp/claude-0/s/217207265439/scratchpad/ap03-nachpruefung-*`). Acht der neun Punkte aus Runde 1 sind behoben, alle Gegenproben scheitern jetzt. Der Lauf bei GitHub auf `4c27d70` ist auf Linux, Windows und Mac grün (Lauf 53094088739), die Eingangskontrolle der Leitung bestanden.
+
+Du arbeitest im selben Zweig `ap/v0.1b/03-linien` weiter, ab `4c27d70`. Jede Behebung beginnt mit einem Test, der den Fehler zeigt und vorher scheitert. Das ist die zweite von höchstens drei Runden.
+
+| Nr. | Befund der Nachprüfung | Was verlangt ist |
+| --- | --- | --- |
+| K10 | 1 (muss): `line-way.ts:75`, `:168-187`; `routes.ts:240-254`; `way-room.ts` (Zähler `#work`) | **Ob eine Linie aufgegeben wird, hängt nur von Kästen und Enden ab, nicht davon, was die Suche von vorher weiß.** Heute ergibt dieselbe Lage nahe der Grenze verschiedene Wege: mit dem Wissen von eben außen herum, neu gerechnet durch drei Kästen (49 von 144 kleinen Bewegungen im Beleg `ap03-nachpruefung-grenze-verlauf.log`). Der Nutzer sähe nach dem nächsten Öffnen eine andere Linie als am Ende des Ziehens. Mit Test: eine Linie nahe der Grenze, mit und ohne bekannten Weg, in vielen kleinen Bewegungen; dazu der Eigenschaftstest „whether the way before was known or not“ so, dass er Linien nahe der Grenze erreicht |
+| K11 | 2: `way-grid.ts:27-30`, `line-way.ts:75` | Die Grenze je Linie greift zu früh: Eine Linie über sechs Reihen zu 25 Kästen wird nach 1,8 ms aufgegeben (in Runde 0 fand sie in 7 bis 12 ms einen freien Weg); im Projekt aus `table-speed` laufen am Ende 203 statt 47 Linien durch einen Kasten. Wähle die Grenze so, dass eine Linie erst aufgegeben wird, wenn ihre Suche allein etwa ein bis zwei Bilder kostet (auf diesem Rechner 16 bis 33 ms; gezählt wird weiter Arbeit, nicht Zeit), und dass der schlimmste Fall begrenzt bleibt (400 Kästen je Reihe: heute 3 ms statt 2,2 s). Nenne im Bericht: die Grenze, die Dauer einer Linie an der Grenze, und wie viele Linien im Projekt aus `table-speed` und bei 500, 1.000, 2.000 und 5.000 Kästen aufgegeben werden. Das Öffnen des sehr großen Projekts bleibt so schnell wie in Runde 1 (K1 gilt weiter) |
+| K12 | 4 und dein Vorschlag (Bild `ap03-zusammengefasst.png`) | **Die Leitung nimmt deinen Vorschlag an** (`7345e86`, in `68e9f90` zurückgenommen): Die dünnen Ränder einer zusammengefassten Linie sind bei jeder Zoomstufe ganz zu sehen, auch auf senkrechten Stücken; dafür werden nur diese Linien unter 100 % weich gezeichnet. Die Abweichung von 9.4 („auf ganze Bildpunkte“) trägt die Leitung in `docs/design.md` ein. Verlangt ist: Eine zusammengefasste Linie ist von Ende zu Ende zu sehen, auch seit sie unter den anderen liegt (bei 51 %: die 176 px unter dem Mainboard und die 76 px unter „SAMD21 firmware“); bei 100 % sieht sie aus wie bisher. Mit Test an der gebauten Anwendung bei 51 % und 100 % |
+| K13 | 5: `labels.ts:304-311` | Die Zahl einer zusammengefassten Linie sucht auf ihrer ganzen Linie einen freien Platz, bevor sie in der Mitte stehen bleibt (wie die Beschriftungen seit K7). Im großen Projekt stehen heute 7 von 406 ohne Platz in der Mitte (4 Paare aufeinander, 1 auf einem Kasten); nenne die Zahl danach. Findet eine wirklich keinen Platz, bleibt sie in der Mitte stehen, weil man sie anklickt. Nur wenn es klein zu haben ist; sonst melde, was es kostet |
+
+**Nicht in dieser Runde:** K6 weiter (einzelne Linien direkt versetzen wie die zusammengefassten). Der Stand reicht für die Grenze; es kommt als offener Punkt in die Liste der Leitung. Ebenso bleibt: Linien in derselben Gasse nebeneinander legen (die Leitung fragt den Nutzer mit den Bildern).
+
+**Am Ende:** wie in Runde 1: alle fünf Prüfbefehle einmal ganz, Dauern und Wartezeiten im Bericht; Abschnitt „Runde 2“ im Bericht; die Bilder für den Nutzer neu, wenn sie sich ändern (`ap03-nachher.png`; dazu ein Bild des zugeklappten Mainboards bei 51 %, vorher und nachher, für K12). Lade in einem Zug hoch, wenn du fertig bist; nach 45 Minuten spätestens den Zwischenstand. Eigene Ablage nur unter `/tmp/claude-0/s/217207265439/scratchpad/ap03/`. Abschlussmeldung höchstens 12 Zeilen.
 

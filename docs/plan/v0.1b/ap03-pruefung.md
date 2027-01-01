@@ -88,3 +88,82 @@
 **h. Beschriftung ohne Platz.** „I2S, MCLK GPIO0, BCLK GPIO26, WS GPIO27, DATA GPIO5“ (ESP32 module – Audio DAC). Nach L-39 zulässig, aber vermeidbar: Auf demselben senkrechten Stück (x = 256) sind auf den Höhen 164 bis 188 und 268 bis 308 volle 140 px frei; versucht wird nur die Mitte, dort sind es 24 statt der nötigen 48 (`labels.ts:153-166`).
 
 Belege: `/tmp/claude-0/s/217207265439/scratchpad/`, alle mit dem Vorsatz `ap03-pruefung-`.
+
+# Nachprüfung AP3, Runde 1
+
+| | |
+| --- | --- |
+| Geprüfter Commit | `4c27d70` im Zweig `ap/v0.1b/03-linien` (Code zuletzt in `68e9f90`) |
+| Verglichen mit | Stand der ersten Prüfung `38551a4`; Basis `5b25737` |
+| Modell | Fable 5.2, hoch |
+
+## 1. Urteil
+
+**Nicht bestanden.** Acht der neun Punkte sind behoben oder so weit gebracht, wie der Auftrag es zulässt, und alle Gegenproben scheitern jetzt. Die neue Obergrenze je Linie macht aber das Ergebnis vom Verlauf abhängig: Dieselbe Lage ergibt nahe der Grenze verschiedene Wege, je nachdem, was vorher gezogen wurde (Befund 1).
+
+`pnpm check`: 05:25:55 bis 05:27:32 UTC, sauber. `pnpm test`: gerufen 05:27:32 UTC, 163 s an der Sperre, 239 s Lauf, 164 Dateien und 5.267 Tests bestanden, Ausgang 0. Wie im Bericht.
+
+## 2. Die neun Punkte
+
+| Nr. | Urteil | Beleg |
+| --- | --- | --- |
+| K1 | behoben | `table-speed.test.ts` an der gebauten Anwendung, je zwei Läufe (05:43 bis 05:45 UTC): Basis 20,7 und 20,4 s, jetzt 20,2 und 20,5 s. Der erste Augenblick kostet in Node 53 bis 143 ms, gleich ob 500 oder 6.101 Kästen. `routes-work.test.ts` und zwei Fälle in `editor.test.ts` scheitern ohne die Grenze und am Stand `38551a4` |
+| K2 | behoben | Am Bildschirm in drei Lagen (gespeichert, Mainboard zugeklappt, beide Ebenen): 0 Texte aufeinander, 0 auf dem Namen eines Knotenpunkts, 0 auf einem Kasten; alle 8 zu sehen. 500 Kästen: 0 Paare. Ausnahme: Befund 5 |
+| K3 | behoben | Alle vier Gegenproben scheitern (Abschnitt 3). Im vollen Lauf, während ich daneben maß: 0,63 s, 0,84 s und 0,35 s je Test; der längste neue Test 1,5 s |
+| K4 | behoben | Nachgerechnet: 5.705 / 6.354 / 11.285 ms; 59,1 gegen 62,9 Bilder; +12 % und +8 %; 472 von 477; die Tabelle zu K9. Die fünf Zahlen ohne Rohdaten sind entfallen, die Startwerte haben jetzt welche. Fünf der acht Paare zu K6 stammen vom Arbeitsstand vor `9d1810a`; das steht dabei |
+| K5 | behoben, mit Folgen | Eine Linie über drei Reihen mit 25 / 50 / 100 / 400 Kästen: 3,1 / 3,8 / 5,0 / 3,2 ms (erste Prüfung: 2,7 / 11,4 / 56,1 ms; bei 400 jetzt nachgemessen 2.172 ms). Folgen: Befunde 1 und 2 |
+| K6 | nicht erreicht | Drei eigene Paare, abwechselnd, 05:45 bis 05:50 UTC: Basis 78, 66, 69 Bilder, jetzt 61, 61, 56. Das sind 59 gegen 71, also 16 % weniger; der Bericht kommt auf 6 %. Der Median hält in allen Läufen (16,7 ms). Befund 3 |
+| K7 | behoben | „I2S, MCLK GPIO0 …“ steht im Bild. 500 Kästen: 472 von 477 zu sehen (Basis 474 mit 60 Paaren aufeinander). `labels.test.ts` scheitert, wenn nur die Mitte versucht wird |
+| K8 | behoben für die verdeckten Linien | „Battery connection“ läuft unter dem zugeklappten Mainboard durch (`ap03-nachpruefung-collapsed-crop.png`). Aussehen unverändert: `graph.css` ist nicht berührt, es sind dieselben drei Pfade. Rest: Befund 4 |
+| K9 | behoben | Am Bildschirm in drei Lagen 0 px längs in einer Kopfzeile (Runde 0: 1.682, 1.070 und 1.682 px; Basis 574, 398 und 1.162 px). `routes-sample` scheitert ohne die Regel in 8 Lagen |
+
+## 3. Gegenproben
+
+| Punkt | Was ich im Code verändert habe | Ergebnis |
+| --- | --- | --- |
+| K3 | `detour.ts`: drei Ecken, erster statt kürzester Weg | `routes-any`, „close together, with many corners“ scheitert |
+| K3 | `detour.ts`: vier Ecken, erster statt kürzester Weg | `routes-any` (zwei Tests) und `routes-work` scheitern |
+| K3 | `way-grid.ts`: findet nie einen Weg; getrennt: Länge zählt nicht | `routes-any` scheitert beide Male (dichte Lagen, Spirale, zwei Fälle mit sechs Ecken) |
+| K1 | `routes.ts:167`: keine Grenze für einen Augenblick | `routes-work` scheitert (zwei Fälle) |
+| K5 | `line-way.ts:75`: keine Grenze je Linie | `routes-work` scheitert (zwei Fälle) |
+| K6 | `routes.ts:166`: Vorbeilaufende warten nie; getrennt: dürfen länger warten | `routes-work` scheitert beide Male |
+| K2 | `labels.ts:322`: Texte sehen einander nicht | `routes-sample` und `labels-any` scheitern |
+| K7 | `labels.ts:163`: nur die Mitte | `labels.test` scheitert |
+| K8 | `flow.ts`: Reihenfolge des Projekts | `flow.test` scheitert |
+| K9 | `blockers.ts`: Kopfzeile wieder frei | `routes-sample` scheitert |
+
+## 4. Neue Befunde
+
+| Nr. | Stufe | Ort | Befund | Beleg |
+| --- | --- | --- | --- | --- |
+| 1 | muss | `packages/ui/src/graph/line-way.ts:75`, `:168-187`; `routes.ts:240-254`; `way-room.ts` (Zähler `#work`) | Ob eine Linie aufgegeben wird, hängt davon ab, was die Suche von vorher weiß. Gezählt wird die Arbeit über alle Runden, in denen sie Kästen dazunimmt; mit dem Wissen von eben braucht sie wenige Runden, ohne es viele. Nahe der Grenze findet sie deshalb mit Verlauf einen freien Weg und gibt ohne ihn auf. Das widerspricht dem Auftrag, 3.7 („bei gleicher Eingabe dasselbe Ergebnis“) und dem Satz in `routes.ts:86-89`. Für den Nutzer: Er schiebt einen Kasten um 8 px, die Linie läuft weiter außen herum; nach dem nächsten Öffnen läuft sie durch drei Kästen. Nötig: Das Aufgeben hängt nur von Kästen und Enden ab, nicht vom Verlauf; dazu ein Test mit einer Linie nahe der Grenze, mit und ohne bekannten Weg | `ap03-nachpruefung-grenze-verlauf.log`: drei Reihen zu 24 Kästen, ein Kasten 8 px nach oben: mit Verlauf 4 Ecken, Arbeit 79.664, durch 0 Kästen; neu gerechnet 2 Ecken, Arbeit 1.005.119, durch 3 Kästen. 49 von 144 solcher kleinen Bewegungen ergeben verschiedene Wege. Der Test „whether the way before was known or not“ erreicht keine Linie nahe der Grenze |
+| 2 | sollte | `way-grid.ts:27-30`, `line-way.ts:75` | Die Grenze greift früh, und der Bericht nennt nicht, wie viele Linien sie trifft. Das Gitter wird vorab mit dem Doppelten seiner Größe berechnet und abgelehnt, bevor es sucht. Eine Linie über sechs Reihen zu 25 Kästen (200 Kästen) läuft jetzt nach 1,8 ms direkt durch 10 Kästen; in Runde 0 fand sie in 7 bis 12 ms einen freien Weg | Projekt aus `table-speed`: am Ende 203 statt 47 Linien durch einen Kasten (von 3.873), also 156 aufgegeben. 500, 1.000, 2.000 und 5.000 Kästen: keine zusätzliche (`ap03-nachpruefung-gross-ruhig.log`, `-gross-alt.log`) |
+| 3 | sollte | Messung „150 of 5,000: subsystem“ | Das Ziel aus K6 ist nicht erreicht; die Grenze hält. Siehe Antwort 5 | Abschnitt 2, K6; `ap03-nachpruefung-speed.log` |
+| 4 | sollte | `packages/ui/src/graph/flow.ts` (Reihenfolge), `graph.css:435` (unverändert) | Jetzt ist es die zusammengefasste Linie selbst, deren Enden man nicht sieht. Bei 51 % zeigt „1 link between Mainboard and SAMD21 firmware“ nur ihr waagerechtes Stück; die 176 px unter dem Mainboard und die 76 px unter „SAMD21 firmware“ liegen unter anderen Linien, und ihre dünnen Ränder fehlen dort. Man sieht nicht, was sie verbindet. Die Ränder fehlten auf der Basis ebenso; neu ist, dass sie unten liegt | `ap03-nachpruefung-collapsed-crop.png`; Bild des Bau-Agenten `ap03-zusammengefasst.png`, oben |
+| 5 | sollte | `packages/ui/src/graph/labels.ts:304-311` | Die Zahl einer zusammengefassten Linie ohne freien Platz steht in der Mitte und dann auch auf anderem. Der Bericht nennt die 7, nicht die Folgen. Das Verhalten gab es schon vor dem Paket | Großes Projekt: 7 von 406 Zahlen ohne Platz, 4 Paare aufeinander, 1 Zahl auf einem Kasten (`ap03-nachpruefung-labels.log`) |
+
+## 5. Antworten auf die acht Fragen
+
+**1. Obergrenze.** Je Linie: ja, 1,3 bis 5,0 ms, gleich wie viele Kästen. Je Augenblick: der erste 53 bis 143 ms; die Stücke danach sind nicht ganz unabhängig von der Größe (längstes Stück 45 ms bei 1.000 Kästen, 84 ms bei 5.000, 129 ms im Projekt aus `table-speed`), weil jedes Stück alle Linien einmal durchgeht. Was der Nutzer sieht: bis 500 Kästen nichts. Bei 1.000 Kästen laufen zuerst 156 Linien durch Kästen und folgen nach rund 0,1 s (gerechnet; am Fenster war es vorbei, bevor ich hinsah). Bei 2.000 Kästen sind es 874 Linien, die nach 0,3 bis 0,6 s in einem einzigen Bild umspringen, bei 5.000 sind es 4.988 Linien nach 2 bis 3,3 s; das Fenster steht dabei einmal 0,15 und 0,47 s. Im Projekt aus `table-speed` dauert es in Node 11,8 s. Es flackert nicht: Am Fenster gab es genau einen Augenblick, in dem sich Linien änderten. Ein Zwischenzustand bleibt nur stehen, solange eine Geste gehalten wird: Wer gleich nach dem Öffnen zieht, sieht bis zum Loslassen bis zu 362 Linien (1.500 Kästen) direkt laufen. Am Ende stimmt das Bild in sechs Projekten mit dem überein, das in einem Zug entsteht, auch nach Ziehen, Abbrechen und Schieben mit den Pfeiltasten. Es stimmt nicht mit dem ohne Grenze überein, wo Linien aufgegeben werden (Befund 2), und es ist nahe der Grenze nicht eindeutig (Befund 1). Die Uhr entscheidet nur, wann gerechnet wird (`setTimeout` in `editor.ts`); gezählt wird Arbeit, nicht Zeit. Die Tests halten die Grenzen fest und scheitern am Stand `38551a4`.
+
+**2. Beschriftungen.** Ja, siehe K2 und K7. Die Reihenfolge ist fest: zuerst die Zahlen, dann die Schnittstellen in der Reihenfolge des Projekts, dann die ausgewählte Verknüpfung. Beim Ziehen über zwölf Schritte kamen oder gingen im Beispielprojekt 0, bei 500 Kästen 2, im großen Projekt 1 Text. Im Bild stehen alle acht frei. „I2S …“ und „USB D+ / D-“ stehen übereinander auf derselben Bahn, weil ihre Linien dort aufeinander liegen.
+
+**3.** Ja, alle vier scheitern; jeder Test bleibt weit unter 5 s (Abschnitt 2, K3).
+
+**4.** Ja. Meine Tabelle aus Abschnitt 5 der ersten Prüfung ist abgearbeitet.
+
+**5. K6.** Die Messung des Bau-Agenten stimmt mit seinen Rohdaten. Seine Basis lag aber niedrig (56 bis 78); in meinen drei Paaren liegt sie bei 66 bis 78 und der Stand bei 56 bis 61, wie nach Runde 0 (52 bis 60). Gewonnen ist also beim Zählen der Bilder wenig; gewonnen ist, dass der Median nicht mehr kippt. Für die Grenze reicht es, auch bei GitHub (72 / 72 / 64). Soll der Nutzer so viele Bilder sehen wie vorher, ist der nächste Schritt nötig; ich würde ihn als eigenes kleines Paket ansetzen, nicht als Bedingung für dieses.
+
+**6. K8.** Keine verdeckte Linie endet mehr im Leeren. Die zusammengefasste Linie sieht bei 100 % aus wie vorher. Zwischen 50 und 100 % fehlen ihre Ränder an manchen Stücken wie auf der Basis, und weil sie jetzt unten liegt, verschwinden solche Stücke ganz (Befund 4). Der Vorschlag des Bau-Agenten behebt das, weicht aber von 9.4 ab (weich statt auf ganze Bildpunkte); das sollte der Nutzer im Bild sehen.
+
+**7. K9.** Die Zahlen stimmen: bei mir 5.332 → 7.628 → 9.676 px und 6.115 → 16.461 → 19.349 px. Beim zugeklappten Mainboard hatte der Bau-Agent recht und ich nicht: Mein Werkzeug erkannte die Namen zusammengefasster Linien nicht. Richtig ist 1.610 → 5.742 → 5.742 px statt 5.870 → 11.091. Eine Stelle, an der K9 kostet, sehe ich: die senkrechte Bahn 88 px links vom Gerät. Dort laufen jetzt die drei Linien zu „Play music from microSD“ mit denen zu anderen Funktionen 120 bis 340 px gemeinsam (16 Paare). Die Bahn war schon vorher mehrfach belegt. Mehr Schaden als Nutzen sehe ich nirgends; K9 kann bleiben.
+
+**8.** Nichts außerhalb von K1 bis K9. Keine Grenze, kein `usual`, kein bestehender Test im Inhalt geändert oder gelöscht; `graph.test.ts`, `graph-speed`, `table-speed`, `time-limits.ts`, `computer-speed.ts`, `graph.css` und `docs/design.md` sind unberührt. Die Lage aller Kästen ist dieselbe wie in Runde 0. Erste Darstellung bei 500 Kästen: bei mir 261 → 284 ms (+9 %), „Arrange“ 984 → 1.028 ms (+4 %), je drei Läufe; der Bericht nennt +12 % und +8 %. Beides weit in den Grenzen.
+
+## 6. Nicht geprüft
+
+- **Mac und Windows**, `pnpm test:app` ganz, `pnpm app:self-test`: liest und fährt die Leitung. Einzeln gefahren: `graph-lines`, `graph-speed` (je dreimal, Basis und Stand), `table-speed` (je zweimal).
+- **Ziehen und Zoomen am Fenster über 1.000 Kästen**, das dunkle Thema, andere Zoomstufen als 51 %.
+- **Befund 1 an einem echten Projekt:** nur an gebauten Lagen mit dichten Reihen gezeigt, nicht im Projekt aus `table-speed`.
+
+Belege: `/tmp/claude-0/s/217207265439/scratchpad/`, alle mit dem Vorsatz `ap03-nachpruefung-`.
