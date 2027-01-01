@@ -70,19 +70,25 @@ export interface Wanted {
 const likenessOf = ({ known: { path, size }, fileId }: Wanted) =>
   likenessTo({ path, size, fileId });
 
-/** The most likely ones, if `isPossible` lets them through. */
+/** The most likely ones, without those that were rejected and the one in place. */
 export function bestOf(
-  wanted: Wanted,
+  wanted: Wanted & { readonly rejected: { readonly files: ReadonlySet<FoundFile> } },
   pools: readonly Pool[],
   most: number,
-  isPossible: (file: FoundFile) => boolean,
+  place?: FoundFile,
 ): readonly FoundFile[] {
-  const { known } = wanted;
+  const {
+    known,
+    rejected: { files: rejected },
+  } = wanted;
   const likeness = likenessOf(wanted);
+  const isPossible = (file: FoundFile) => file !== place && !rejected.has(file);
   // Kept in order all the time: hardly any file gets in among hundreds.
   const best: { readonly file: FoundFile; readonly score: number }[] = [];
   for (const { files, onlySimilar } of pools) {
-    for (const file of nearTo(known.path, files)) {
+    // Otherwise the nearest ones could all be rejected, and nobody would look any further.
+    const open = rejected.size > 0 ? files.filter(isPossible) : files;
+    for (const file of nearTo(known.path, open)) {
       const { isSimilar, score: alike } = likeness(file);
       if (onlySimilar && !isSimilar) continue;
       const score = alike + (hasContent(file) && file.hash === known.hash ? SAME_CONTENT : 0);

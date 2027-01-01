@@ -191,18 +191,12 @@ export function reconcile(
   }
   // Nobody gets a file any more, so these lists can serve everybody.
   const pools = poolsOf(free);
-  const isPossible = (subject: Subject) => (file: FoundFile) => !subject.rejected.files.has(file);
   // Rule 3: whoever is still in doubt
   const doubtsAbout = doubts();
   for (const { subject, place } of inPlace()) {
     const { reasons } = doubtsAbout({ subject, place });
     const others = pools.besides(subject, reasons);
-    const best = bestOf(
-      subject,
-      others,
-      MOST_CANDIDATES - 1,
-      (file) => file !== place && isPossible(subject)(file),
-    );
+    const best = bestOf(subject, others, MOST_CANDIDATES - 1, place);
     ask(subject, 'replaced', {
       files: [place, ...best],
       pools: [{ files: [place], onlySimilar: false }, ...others],
@@ -212,7 +206,7 @@ export function reconcile(
   // Rules 5 and 6
   for (const subject of waiting()) {
     const all = pools.instead(subject);
-    const best = bestOf(subject, all, MOST_CANDIDATES, isPossible(subject));
+    const best = bestOf(subject, all, MOST_CANDIDATES);
     if (best.length > 0) ask(subject, 'missing', { files: best, pools: all });
     else subject.state = 'missing';
   }

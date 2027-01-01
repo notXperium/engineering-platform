@@ -1064,6 +1064,40 @@ describe('step by step', () => {
     },
   );
 
+  describe('hundreds of new files at once', () => {
+    const begin = async () => {
+      const project = await start({ 'sub/motor.step': 'one' });
+      const { remove, write, look } = project;
+      remove('sub/motor.step');
+      for (let number = 100; number < 400; number++) write(`new/motor-${String(number)}.step`, 'x');
+      for (let number = 100; number < 200; number++) write(`new/plate-${String(number)}.step`, 'x');
+      return { remove, write, look, reject: project.reject };
+    };
+
+    it.each([
+      ['the same name', 'other/motor.step'],
+      // By its size, because it is in the same folder.
+      ['another name in the same folder', 'sub/zinc.step'],
+    ])('the likely one is still among the five: %s', async (_, path) => {
+      const { write, look } = await begin();
+      write(path, 'two');
+      const { asked } = await look();
+      expect(asked).toHaveLength(1);
+      expect(asked[0]?.candidates).toHaveLength(5);
+      expect(asked[0]?.candidates).toContain(`files/${path}`);
+    });
+
+    it('"none of these" means all of them, and one that comes later is shown', async () => {
+      const { write, look, reject } = await begin();
+      await look();
+      await reject('sub/motor.step');
+      expect(await look()).toMatchObject({ files: ['missing'], asked: [] });
+      write('later/motor-399b.step', 'two');
+      const { asked } = await look();
+      expect(asked).toMatchObject([{ candidates: ['files/later/motor-399b.step'] }]);
+    });
+  });
+
   it('a copy beside it, then renamed or moved: it has moved, without a question', async () => {
     const { copy, rename, look } = await start({ 'case.step': 'one' });
     copy('case.step', 'case - Copy.step');
