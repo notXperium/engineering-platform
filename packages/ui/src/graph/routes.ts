@@ -195,8 +195,8 @@ export function routeLines(
   return routes;
 }
 
-/** With less work than this, every line follows a gesture in the same frame: some 2 milliseconds. */
-const PASSING_AT_ONCE = 1_000_000;
+/** With less work than this, every line follows a gesture in the same frame: less than a millisecond. */
+const PASSING_AT_ONCE = 300_000;
 
 /** More than any line is long. */
 const FAR_AWAY = 1e9;
