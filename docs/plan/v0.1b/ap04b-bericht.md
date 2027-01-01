@@ -3,7 +3,7 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1b/04b-abgleich` |
-| Geprüfter Commit | `@COMMIT@` (danach nur Bericht und Messwerte) |
+| Geprüfter Commit | `e140ec5` (danach nur Bericht und Messwerte) |
 | Basis | `stufe-v0.1b` bei `f33309d` |
 | Runde | 0 |
 | Modell | Opus 5.6, Denkstufe hoch |
@@ -22,7 +22,7 @@ Fertig, mit einer offenen Entscheidung beim Nutzer. Der Abgleich und der Port st
 | 2 | Jede Regel, jede Lage, der Sonderfall | `model/reconcile.test.ts`, je Regel ein Block „rule 1“ bis „rule 8“, Regel 2 mit „goes on when a place becomes free“ und „may lie at the place of another artifact that is missing“, Regel 3 je Lage „(a)“ bis „(e)“, der Halter („several artifacts with the same path“), „a file that is being written …“, „is asked about without a memory …“; Sonderfall: „renamed, a new file at the old name, the renamed one saved: a question“ | erfüllt |
 | 3 | Beständigkeit | derselbe Eigenschaftstest prüft nach jedem Lauf alle Gesetze: zweiter Lauf nichts Neues und dieselbe Rückfrage, auch nach Neustart (`#checkPersistence`), Ausschnitt gleich Ganzes (`run`), vertauschte Reihenfolge (`#checkOrder`), Abgelehntes bleibt abgelehnt (`#checkRejected`), jede Datei höchstens einem Artefakt (`#checkOwners`), Titel gleich Dateiname (`run`) | erfüllt |
 | 4 | Rohdaten | Abschnitt 3; `ap04b-messwerte.md`, Abschnitte 1 und 2 | erfüllt |
-| 5 | 2.000 gegen 2.000 in 50 ms | `apps/desktop/e2e/reconcile-speed.test.ts`, drei Lagen | erfüllt auf Linux (5 bis 7 ms); Mac und Windows offen |
+| 5 | 2.000 gegen 2.000 in 50 ms | `apps/desktop/e2e/reconcile-speed.test.ts`, drei Lagen | erfüllt auf Linux (Mediane 8,2, 11,0 und 9,0 ms im ersten vollen Lauf); Mac und Windows offen |
 | 6 | Testreihe für den Port | `testing/files-contract.ts` gegen den Ersatz: `testing/memory-files.test.ts`, dreimal (wie Linux, wie Mac, ohne Kennungen) | erfüllt |
 | – | Dateizustand und Befunde | `model/file-status.test.ts`, „has each state once …“, „holds nothing but paths below "files" …“, „gives a finding for each file …“, „keeps what was said before about a file that is being written“ | erfüllt |
 | – | Texte | `packages/texts/src/texts.test.ts`, „finding.file-missing …“, „finding.file-unclear …“, „has a name for what can be done about a finding“ | erfüllt |
@@ -205,10 +205,41 @@ Kein Test ist gelöscht oder übersprungen.
 
 ## 13. Prüfbefehle
 
-@PRUEF@
+Auf Commit `e140ec5`, Rechner der Sitzung, 01.01.2027; während der Läufe von `pnpm test:app` kam nur ein Zwischenstand von Bericht und Messwerten dazu.
+
+    $ pnpm check
+    ok     types (test) (23.5 s)
+    ok     lint (65.8 s)
+
+    $ pnpm test
+     Test Files  178 passed (178)
+          Tests  6065 passed (6065)
+       Duration  195.61s
+    Ergebnis: gueltig, in deterministischer Schreibweise.
+    passed: 52, failed: 0
+
+    $ pnpm app:self-test
+    SELF-TEST-OK electron=45.8.2 platform=linux arch=x64 picture=yes …
+
+    $ pnpm test:app
+     Test Files  31 passed (31)
+          Tests  416 passed (416)
+       Duration  1110.86s
+
+| Befehl | Aufruf (UTC) | Wartezeit an der Sperre | Dauer | Ergebnis |
+| --- | --- | --- | --- | --- |
+| `pnpm check` | 13:15:57 | – | 67 s | sauber |
+| `pnpm test` | 13:17:04 | 0 s | 199 s | bestanden |
+| `pnpm app:build` | 13:20:23 | – | 6 s | gebaut |
+| `pnpm app:self-test` | 13:20:29 | – | 1 s | bestanden |
+| `pnpm test:app`, erster Lauf | 13:20:30 | 0 s | 1.111 s | bestanden |
+| `pnpm test:app`, zweiter Lauf | 13:39:01 | 0 s | 1.167 s | bestanden |
+
+Ein früherer Lauf von `pnpm test` (13:07, `1ea2d01`) scheiterte an zwei Tests: dem Namen der Anwendung in einem Testpfad (meiner, behoben) und der Textregel in `packages/ui` (Abschnitt 10). Kein Test ist nur manchmal gescheitert, keine Messung war „too busy“. Der Zufallstest braucht im vollen Lauf rund 31 s.
 
 ## 14. Nicht geprüft
 
+- Die acht langen Läufe liefen auf dem Stand vor `ac913c0`; auf dem letzten Stand sind nur einzelne Startwerte wiederholt, mit gleichen Zahlen (Messwerte, Abschnitt 1).
 - Mac und Windows: nichts davon ist dort gelaufen. Im neuen Code hängt nichts am Betriebssystem.
 - Ob die Testreihe auf einer echten Platte zu erfüllen ist. Ich habe sie so geschrieben, dass sie nichts verlangt, was nur der Ersatz kann; belegen kann es erst AP5a.
 - Anlegezeiten (`birthtimeNs`) auf ext4, APFS und NTFS, auch nach Kopieren und sicherem Speichern.
@@ -227,4 +258,4 @@ Kein Test ist gelöscht oder übersprungen.
 | 11:37 bis 12:24 | Punkte 12 bis 14, Gegenproben | `9c77189` |
 | 12:54 | schneller bei vielen Namen | `ac913c0` |
 | 13:15 | letzter Stand des Codes | `e140ec5` |
-| @ENDE@ | Schlussläufe, Bericht | der letzte Commit des Zweigs |
+| 14:00 | Schlussläufe, Bericht | der letzte Commit des Zweigs |

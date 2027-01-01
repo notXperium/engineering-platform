@@ -265,6 +265,20 @@ Falsche Zuordnungen, die der Test zulässt, je Startwert:
   124765  without a memory
 ```
 
+### Regel 8
+
+Diese Zeilen zählt der Test erst seit `e140ec5`; ein Lauf mit 20.000 Folgen, Startwert 20261221 (13:13 bis 13:15), alle übrigen Zahlen wie oben. Zuerst mit Pausen, dann 4.000 Folgen mit einem Lauf nach jeder Änderung, dann wie im Versuch:
+
+```
+ 259759  not added
+  81884  not added: name
+  10642  not added: twin
+  90343  not added
+  35105  not added: name
+   5020  not added: twin
+    953  not added
+```
+
 ## 2. Wie im Versuch 3
 
 Derselbe Test, „most files that were only moved are found without a question“, im langen Lauf: 2.000 Dateien, 200 Aktionen aus den vierzehn Arten des Versuchs, ein Lauf am Ende, zehn Startwerte (1 bis 10), zusammen:
@@ -597,7 +611,17 @@ SEQ | result: unfinished | 1627
 
 `apps/desktop/e2e/reconcile-speed.test.ts`, Grenze 50 ms, je 15 Läufe, im vollen Lauf:
 
-@SPEED@
+Erster Lauf von `pnpm test:app` (13:20), dann der zweite (13:39):
+
+```
+[speed] linux x64 | 2,000 files, nothing has changed | median 8.2 ms, longest 39.6 ms, limit 50 ms | 39.6 13.3 8.8 11.4 11.1 8.2 7.9 7.0 7.2 7.6 7.9 7.6 8.9 7.4 9.4
+[speed] linux x64 | 2,000 files, a tenth has moved | median 11.0 ms, longest 15.6 ms, limit 50 ms | 10.2 15.6 11.0 10.7 7.5 8.1 15.4 12.4 7.6 7.9 9.0 11.2 12.2 12.3 12.0
+[speed] linux x64 | 2,000 files, a folder with 200 files was renamed | median 9.0 ms, longest 14.0 ms, limit 50 ms | 14.0 9.0 8.6 8.9 10.7 7.9 8.0 7.3 8.9 8.9 10.9 11.6 13.7 11.3 10.2
+
+[speed] linux x64 | 2,000 files, nothing has changed | median 7.0 ms, longest 25.8 ms, limit 50 ms | 25.8 15.2 9.5 12.9 7.0 6.7 6.6 7.0 8.8 6.4 8.8 6.8 7.2 6.7 6.7
+[speed] linux x64 | 2,000 files, a tenth has moved | median 8.2 ms, longest 11.3 ms, limit 50 ms | 11.3 8.6 8.1 8.2 7.7 7.2 6.9 8.7 7.6 8.0 9.2 8.0 11.2 8.7 9.7
+[speed] linux x64 | 2,000 files, a folder with 200 files was renamed | median 9.8 ms, longest 14.2 ms, limit 50 ms | 9.8 9.0 11.4 7.6 8.3 14.0 9.8 10.5 7.7 7.6 14.2 11.1 11.7 11.9 9.7
+```
 
 Ohne Grenze, von Hand gemessen, neun Läufe je Zeile, in ms (2.000 Artefakte; `ac913c0`):
 
@@ -680,4 +704,24 @@ Im Ersatz für den Port, gegen die Testreihe („in memory, as on Linux“, 86 T
 
 ## 6. Läufe
 
-@LAEUFE@
+Zeilen aus `/tmp/platform-full-runs.jsonl` für dieses Arbeitsverzeichnis (die erste ist der gescheiterte Lauf):
+
+```
+{"start":"2027-01-01T13:07:30.772Z","waitedSeconds":0.005,"ranSeconds":220.818,"name":"pnpm test","command":"vitest run && pnpm --filter handmodell-check test && pnpm --filter handmodell-check check && node tools/dev/run-guards-test.ts","folder":"/home/user/engineering-platform/.claude/worktrees/agent-a20ac2eb3cf518092","exit":1}
+{"start":"2027-01-01T13:17:04.301Z","waitedSeconds":0.005,"ranSeconds":199.63,"name":"pnpm test","command":"vitest run && pnpm --filter handmodell-check test && pnpm --filter handmodell-check check && node tools/dev/run-guards-test.ts","folder":"/home/user/engineering-platform/.claude/worktrees/agent-a20ac2eb3cf518092","exit":0}
+{"start":"2027-01-01T13:20:30.719Z","waitedSeconds":0.005,"ranSeconds":1111.21,"name":"pnpm test:app","command":"node scripts/with-display.ts vitest run --config ../../tools/checks/app-tests.config.ts","folder":"/home/user/engineering-platform/.claude/worktrees/agent-a20ac2eb3cf518092","exit":0}
+{"start":"2027-01-01T13:39:02.357Z","waitedSeconds":0.005,"ranSeconds":1167.009,"name":"pnpm test:app","command":"node scripts/with-display.ts vitest run --config ../../tools/checks/app-tests.config.ts","folder":"/home/user/engineering-platform/.claude/worktrees/agent-a20ac2eb3cf518092","exit":0}
+```
+
+Ohne Sperre: `pnpm check` 13:15:57 bis 13:17:04, `pnpm app:build` 13:20:23 bis 13:20:29, `pnpm app:self-test` bis 13:20:30. Zeilen von `pnpm check`:
+
+```
+ok     types (preload) (2.6 s)
+ok     imports (5.9 s)
+ok     types (pure) (8.2 s)
+ok     types (node) (12.5 s)
+ok     types (web) (14.8 s)
+ok     format (20.5 s)
+ok     types (test) (23.5 s)
+ok     lint (65.8 s)
+```
