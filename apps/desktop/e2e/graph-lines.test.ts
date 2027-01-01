@@ -123,6 +123,10 @@ const CLEARANCE = tokens['graph.edge.clearance'];
  * Of every merged line, each place on the screen at which one of its two edges
  * cannot be seen. Places below boxes and texts do not count, and neither do its
  * corners.
+ *
+ * How a system spreads a thin edge over pixels is its own matter. So this adds up
+ * how much darker than the canvas all of them are together: a third of what an
+ * edge of this width and color makes is enough. Where there is none, it is nothing.
  */
 async function edgesOfMerged() {
   const found = await bench.page.evaluate(() => {
@@ -149,8 +153,10 @@ async function edgesOfMerged() {
       if (!edge || !core || !matrix) return [];
       const widthOf = (one: Element) =>
         Number.parseFloat(getComputedStyle(one).strokeWidth) * matrix.a;
+      const width = (widthOf(edge) - widthOf(core)) / 2;
       // The middle of an edge, as far from the middle of the line.
       const aside = (widthOf(edge) + widthOf(core)) / 4;
+      const color = Math.min(...(getComputedStyle(edge).stroke.match(/\d+/g) ?? []).map(Number));
       const numbers = [...(edge.getAttribute('d') ?? '').matchAll(/(-?[\d.]+)[ ,]+(-?[\d.]+)/g)];
       const corners = numbers.map(([, x, y]) =>
         new DOMPoint(Number(x), Number(y)).matrixTransform(matrix),
@@ -161,16 +167,27 @@ async function edgesOfMerged() {
         const [right, down] = [(to.x - from.x) / length, (to.y - from.y) / length];
         return Array.from({ length: Math.max(0, Math.floor((length - 16) / 5)) }, (_, step) => {
           const at = 8 + step * 5;
-          return { x: from.x + right * at, y: from.y + down * at, isDown: right === 0, aside };
+          return {
+            x: from.x + right * at,
+            y: from.y + down * at,
+            isDown: right === 0,
+            aside,
+            width,
+            color,
+          };
         }).filter(({ x, y }) => isSeen(x, y));
       });
     });
-    const rendering = new Set(
-      [...document.querySelectorAll('.g-line--merged > .g-edge')].map(
-        (edge) => getComputedStyle(edge).shapeRendering,
+    const renderingOf = (edges: string) => [
+      ...new Set(
+        [...document.querySelectorAll(edges)].map((edge) => getComputedStyle(edge).shapeRendering),
       ),
-    );
-    return { samples, rendering: [...rendering] };
+    ];
+    return {
+      samples,
+      rendering: renderingOf('.g-line--merged > .g-edge'),
+      others: renderingOf('.g-line:not(.g-line--merged) > .g-edge'),
+    };
   });
   const png = (await bench.page.screenshot({ scale: 'css' })).toString('base64');
   const missing = await bench.showcase.app.evaluate(
@@ -182,24 +199,34 @@ async function edgesOfMerged() {
         const at = (Math.floor(y) * width + Math.floor(x)) * 4;
         return Math.min(...[0, 1, 2].map((channel) => pixels[at + channel] ?? 255));
       };
-      return samples.flatMap(({ x, y, isDown, aside }) => {
-        // An edge can lie between two pixels; then both are a little darker.
-        const sides = [-1, 1].map((side) =>
-          Math.min(
-            ...[-0.5, 0, 0.5].map((more) => {
-              const away = side * (aside + more);
-              return isDown ? darkAt(x + away, y) : darkAt(x, y + away);
-            }),
-          ),
-        );
-        return sides.some((dark) => dark > 235)
-          ? [`${x.toFixed(0)}, ${y.toFixed(0)}: ${sides.join(' and ')}`]
+      // The canvas itself: the brightest that lies beside a line anywhere.
+      const beside = samples.map(({ x, y, isDown, aside }) =>
+        isDown ? darkAt(x + aside + 3, y) : darkAt(x, y + aside + 3),
+      );
+      const ground = Math.max(...beside);
+      return samples.flatMap(({ x, y, isDown, aside, width: thick, color }) => {
+        const found = [-1, 1].map((side) => {
+          const middle = (isDown ? x : y) + side * aside;
+          // Every pixel that the edge can touch, with half a one to spare.
+          const first = Math.floor(middle - thick / 2 - 0.5);
+          const last = Math.ceil(middle + thick / 2 + 0.5);
+          let sum = 0;
+          for (let at = first; at < last; at++) {
+            sum += Math.max(0, ground - (isDown ? darkAt(at, y) : darkAt(x, at)));
+          }
+          return sum / (thick * (ground - color));
+        });
+        return found.some((share) => share < 1 / 3)
+          ? [
+              `${x.toFixed(0)}, ${y.toFixed(0)}: ${found.map((one) => one.toFixed(2)).join(' and ')}`,
+            ]
           : [];
       });
     },
     { image: png, samples: found.samples },
   );
-  return { samples: found.samples.length, rendering: found.rendering, missing };
+  const { samples, rendering, others } = found;
+  return { samples: samples.length, rendering, others, missing };
 }
 
 describe('the whole sample project', () => {
@@ -273,6 +300,7 @@ describe('the whole sample project', () => {
     expect(whole.missing).toEqual([]);
     // At full size, every pixel is either in an edge or not.
     expect(whole.rendering).toEqual(['crispedges']);
+    expect(whole.others).toEqual(['crispedges']);
 
     // Without the requirements, all of it fits at just over half the size.
     await button('Requirements').click();
@@ -283,6 +311,8 @@ describe('the whole sample project', () => {
     expect(half.zoom).toBeLessThan(0.55);
     expect(half.samples).toBeGreaterThan(50);
     expect(half.missing).toEqual([]);
+    // Only the merged ones are drawn soft.
+    expect(half.others).toEqual(['crispedges']);
     await bench.page.mouse.move(1, 1);
     await bench.showcase.picture('graph-lines-merged');
 
@@ -291,10 +321,10 @@ describe('the whole sample project', () => {
     const zooms: number[] = [];
     for (let step = 0; step < 6; step++) {
       await bench.press('Meta+-');
-      const { zoom, samples, missing } = await merged();
+      const { zoom, samples, missing, others } = await merged();
       zooms.push(zoom);
       expect(samples).toBeGreaterThan(20);
-      expect({ zoom, missing }).toEqual({ zoom, missing: [] });
+      expect({ zoom, missing, others }).toEqual({ zoom, missing: [], others: ['crispedges'] });
     }
     expect(Math.min(...zooms)).toBeLessThan(0.4);
 
