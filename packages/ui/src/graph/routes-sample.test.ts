@@ -1,11 +1,11 @@
 // In the whole sample project, no line runs through a box that it does not
 // connect (docs/design.md, 9.4, "Ausweichen"; AP3 of v0.1b, point 1).
 
-import { propsOf, readProject, type Id } from '@platform/core/model';
+import { keyOf, propsOf, readProject, type Id } from '@platform/core/model';
 import { loadSampleProject, referenceSchema } from '@platform/testing';
 import ELK from 'elkjs/lib/elk.bundled.js';
 import { describe, expect, it } from 'vitest';
-import { graphForElk, placesFromElk, type ArrangedBox } from './arrange.ts';
+import { graphForElk, placesFromElk } from './arrange.ts';
 import { placeBoxes } from './placement.ts';
 import { routeLines } from './routes.ts';
 import { readStructure, type Layer } from './structure.ts';
@@ -37,7 +37,7 @@ const both = new Set(layers.map(({ id }) => id));
 const idOf = (key: string): Id => graph.objectsWithKey(key)[0]?.id ?? '';
 const nameOf = (id: string) => {
   const [object] = id.split(':').flatMap((part) => graph.object(part) ?? []);
-  return object ? `${String(object.key ?? object.type)} ${id}` : id;
+  return object ? `${keyOf(object) ?? object.type} ${id}` : id;
 };
 
 interface View {
@@ -78,7 +78,7 @@ const expanded = new Map(
 async function arranged(view: View): Promise<View> {
   const structure = structureOf(view);
   const answer = await new ELK().layout(graphForElk(structure, view.places));
-  return { ...view, places: placesFromElk(answer as ArrangedBox, structure, view.places) };
+  return { ...view, places: placesFromElk(answer, structure, view.places) };
 }
 
 describe('the lines of the sample project keep out of the way of boxes', () => {

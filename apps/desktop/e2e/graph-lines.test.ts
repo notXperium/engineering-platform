@@ -129,6 +129,7 @@ describe('the whole sample project', () => {
   it('can be seen as one picture', async () => {
     // Twice as many pixels, so that every line can be followed.
     const { page } = bench;
+    await page.mouse.move(1, 1);
     const devtools = await page.context().newCDPSession(page);
     const size = { width: 1440, height: 900, mobile: false };
     await devtools.send('Emulation.setDeviceMetricsOverride', { ...size, deviceScaleFactor: 2 });
