@@ -165,19 +165,6 @@ function bestOf(scene: Scene, line: SceneLine, stub: number, only?: readonly [Si
     ...places.flatMap(({ y, h }) => [y, y + h]),
   ]);
 
-  // At each place, for both ways to run there, what is known to be enough.
-  const known = new Map<string, Cost>();
-  const nameOf = ({ x, y }: Point, isAcross: boolean) =>
-    `${String(x)} ${String(y)} ${String(isAcross)}`;
-  const isLess = (a: Cost, b: Cost | undefined) =>
-    !b || a.corners < b.corners || (a.corners === b.corners && a.length < b.length);
-  let open: (Point & { readonly isAcross: boolean })[] = [];
-  const reach = (at: Point, isAcross: boolean, cost: Cost) => {
-    if (!isLess(cost, known.get(nameOf(at, isAcross)))) return;
-    known.set(nameOf(at, isAcross), cost);
-    open.push({ ...at, isAcross });
-  };
-  for (const { side, x, y } of first) reach({ x, y }, side[0] !== 0, { corners: 0, length: stub });
   /** Where a line leaves its box or enters the other one; nothing runs back there. */
   const ends = [...first, ...last].flatMap(({ port, x, y }) => piecesOf([port, { x, y }]));
   const runsBack = (a: Point, b: Point): boolean =>
@@ -187,27 +174,72 @@ function bestOf(scene: Scene, line: SceneLine, stub: number, only?: readonly [Si
         : a.x === x && b.x === x && Math.min(a.y, b.y) < y + h && Math.max(a.y, b.y) > y,
     );
   const all = [...homes, ...blocks];
+  // Places have numbers: this test looks at millions of them.
+  const [columns, rows] = [
+    new Map(xs.map((x, at) => [x, at])),
+    new Map(ys.map((y, at) => [y, at])),
+  ];
+  const placeOf = ({ x, y }: Point) => (columns.get(x) ?? 0) * ys.length + (rows.get(y) ?? 0);
+  const pointOf = (place: number): Point => ({
+    x: xs[Math.floor(place / ys.length)] ?? 0,
+    y: ys[place % ys.length] ?? 0,
+  });
+  /** How long the step from a place to the next one is, or undefined if nothing may run there. */
+  const steps = [new Map<number, number | undefined>(), new Map<number, number | undefined>()];
+  const stepFrom = (place: number, isAcross: boolean): number | undefined => {
+    const known = steps[isAcross ? 1 : 0];
+    if (known?.has(place)) return known.get(place);
+    const [a, b] = [pointOf(place), pointOf(place + (isAcross ? ys.length : 1))];
+    const length = b.x - a.x + b.y - a.y;
+    const found = isFree(a, b, all) && !runsBack(a, b) ? length : undefined;
+    known?.set(place, found);
+    return found;
+  };
+
+  // At each place, for both ways to run there, what is known to be enough.
+  const known = [new Map<number, Cost>(), new Map<number, Cost>()];
+  const costAt = (place: number, isAcross: boolean) => known[isAcross ? 1 : 0]?.get(place);
+  const isLess = (a: Cost, b: Cost | undefined) =>
+    !b || a.corners < b.corners || (a.corners === b.corners && a.length < b.length);
+  interface Reached {
+    readonly place: number;
+    readonly isAcross: boolean;
+  }
+  /** With as many corners as now, and with one more. */
+  const open: Reached[] = [];
+  let turned: Reached[] = [];
+  const reach = (place: number, isAcross: boolean, cost: Cost, into: Reached[]) => {
+    if (!isLess(cost, costAt(place, isAcross))) return;
+    known[isAcross ? 1 : 0]?.set(place, cost);
+    into.push({ place, isAcross });
+  };
+  for (const one of first)
+    reach(placeOf(one), one.side[0] !== 0, { corners: 0, length: stub }, open);
   while (open.length > 0) {
-    const now = open;
-    open = [];
-    for (const { isAcross, ...at } of now) {
-      const cost = known.get(nameOf(at, isAcross));
+    for (let now = open.pop(); now; now = open.pop()) {
+      const { place, isAcross } = now;
+      const cost = costAt(place, isAcross);
       if (!cost) continue;
-      reach(at, !isAcross, { ...cost, corners: cost.corners + 1 });
-      const list = isAcross ? xs : ys;
-      const index = list.indexOf(isAcross ? at.x : at.y);
-      for (const next of [list[index - 1], list[index + 1]]) {
-        if (next === undefined) continue;
-        const there = isAcross ? { x: next, y: at.y } : { x: at.x, y: next };
-        const length = cost.length + Math.abs(there.x - at.x) + Math.abs(there.y - at.y);
-        if (isFree(at, there, all) && !runsBack(at, there))
-          reach(there, isAcross, { ...cost, length });
-      }
+      turned.push(now);
+      const at = isAcross ? Math.floor(place / ys.length) : place % ys.length;
+      const wide = isAcross ? ys.length : 1;
+      const ahead = at + 1 < (isAcross ? xs : ys).length ? stepFrom(place, isAcross) : undefined;
+      const back = at > 0 ? stepFrom(place - wide, isAcross) : undefined;
+      if (ahead !== undefined)
+        reach(place + wide, isAcross, { ...cost, length: cost.length + ahead }, open);
+      if (back !== undefined)
+        reach(place - wide, isAcross, { ...cost, length: cost.length + back }, open);
     }
+    // Only now is the length to each of them the shortest one with so many corners.
+    for (const { place, isAcross } of turned) {
+      const cost = costAt(place, isAcross);
+      if (cost) reach(place, !isAcross, { ...cost, corners: cost.corners + 1 }, open);
+    }
+    turned = [];
   }
   let best: Cost | undefined;
   for (const { side, x, y } of last) {
-    const cost = known.get(nameOf({ x, y }, side[0] !== 0));
+    const cost = costAt(placeOf({ x, y }), side[0] !== 0);
     const whole = cost && { ...cost, length: cost.length + stub };
     if (whole && isLess(whole, best)) best = whole;
   }
