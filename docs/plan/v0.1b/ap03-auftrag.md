@@ -7,7 +7,7 @@
 | Basis | Zweig `stufe-v0.1b`; den Commit nennt dir die leitende Sitzung in der Startnachricht |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1b/ap03-bericht.md` in deinem Zweig |
-| Runde | 0 (erster Auftrag) |
+| Runde | 1 (Korrektur; der Abschnitt „Korrektur, Runde 1“ steht am Ende und gilt) |
 
 ## 1. Ziel
 
@@ -119,3 +119,43 @@ Keine.
 ## 10. Fertig
 
 Wie in deiner Agenten-Datei beschrieben. Deine Abschlussmeldung: höchstens 15 Zeilen.
+
+## Korrektur, Runde 1 (01.01.2027)
+
+Der Lauf bei GitHub auf `38551a4` (Lauf 53075046670) ist auf Linux grün, auf **Mac und Windows rot, beide am selben Test**. Die Eingangskontrolle der Leitung läuft noch; der Prüfbericht steht noch aus. Diese Runde beginnt trotzdem jetzt, weil die Ursache Zeit braucht. Was die Prüfung findet, kommt als Nachtrag zu dieser Runde (K3 und folgende); arbeite bis dahin an K1 und K2.
+
+Du arbeitest im selben Zweig `ap/v0.1b/03-linien` weiter, ab `38551a4`. Jede Behebung beginnt mit einem Test, der den Fehler zeigt und vorher scheitert.
+
+### K1 (muss): Ein sehr großes Projekt öffnet zu langsam
+
+`apps/desktop/e2e/table-speed.test.ts`, „5,000 rows move evenly, and only those in sight are drawn“: Der erste Schritt, der Klick auf „Elements“ direkt nach dem Öffnen des Projekts mit 10.400 Objekten (5.000 Elemente) und 15.000 Verknüpfungen, kommt auf Mac und Windows in 10 s nicht an (`locator.click: Timeout 10000ms exceeded`, „waiting for element to be visible, enabled and stable“). Das Projekt öffnet im Systemgraph.
+
+| System | vor dem Paket (`table-speed.test.ts` ganz; der eine Test) | mit dem Paket |
+| --- | --- | --- |
+| Mac bei GitHub | 25,0 und 30,5 s; 17,8 und 20,3 s | rot nach 10 s am ersten Klick |
+| Windows bei GitHub | 24,9 s; 16,4 s | rot nach 10 s am ersten Klick |
+| Linux bei GitHub | 22,6 s; 16,2 s | 25,0 s; 19,6 s (grün, aber 3,4 s länger) |
+
+Die Bildzeiten bei 500 Kästen sind auf Mac und Windows unverändert (Mac, 95 % der Bilder: 19,5; 34,8; 19,1; 19,0 ms). Die Protokolle liegen in `/tmp/claude-0/s/217207265439/scratchpad/ci/`: `ap03-mac.txt`, `ap03-win.txt`, `ap03-linux.txt`, zum Vergleich `ap05b-mac.txt`, `ap05b-win.txt`, `ap05b-linux.txt` (der Stand ohne dein Paket).
+
+Verlangt:
+
+- Miss zuerst: die Zeit vom Öffnen dieses Projekts bis das Fenster wieder reagiert, auf der Basis (`5b25737`) und auf deinem Stand, und wohin sie geht (Suche nach Wegen, Hindernisse sammeln, Lage der Knotenpunkte, Zeichnen). Rohdaten in `ap03-messwerte.md`.
+- Die Arbeit für die Wege der Linien bekommt eine Obergrenze, die nicht von der Größe des Projekts abhängt: Das Fenster darf beim Öffnen und beim Wechsel der Ansicht nicht länger stehen als vor dem Paket (auf diesem Rechner höchstens 10 % mehr für dieses Projekt). Wie du das erreichst, entscheidest du und begründest es: etwa nur für die Linien suchen, die zu sehen sind; über mehrere Bilder verteilen; ab einer Größe beim alten Weg bleiben. Was der Nutzer davon sieht (etwa Linien, die erst gerade laufen und dann ausweichen), nennst du im Bericht mit Bild.
+- Ein Test hält es fest: Er scheitert auf deinem jetzigen Stand und besteht danach, auch auf einem langsameren Rechner (nimm `limitHere` und `speedOf`, wenn er eine Zeit misst). Die Frist von 10 s in `table-speed.test.ts` und jede Grenze aus `05-teststrategie.md`, Abschnitt 6, bleiben, wie sie sind.
+- Sieh nach, ob dasselbe beim Ziehen, Zoomen und bei „Arrange“ in einem sehr großen Graph gilt (mehr als 500 Kästen), und nenne die Zahlen.
+
+### K2 (muss): Zwei Beschriftungen überdecken sich
+
+Im Bild `ap03-nachher.png` liegt „USB D+ / D-“ zum Teil auf „Stereo, amplifier gain 2“ (dein Bericht, Abschnitt 9, Punkt 3). Das Bild geht an den Nutzer; eine Beschriftung, die eine andere überdeckt, kann niemand lesen.
+
+Festlegung der Leitung (kommt in `docs/design.md`, 9.4): **Eine Beschriftung liegt nie auf einer anderen Beschriftung und nie auf dem Namen eines Knotenpunkts.** Haben zwei nicht beide Platz, bleibt die an der Linie stehen, die zuerst kommt (feste Reihenfolge, damit das Bild sich nicht bei jeder Kleinigkeit ändert); die andere entfällt an der Linie und steht im Tooltip, wie schon heute, wenn der Platz fehlt. Mit Test am Beispielprojekt (kein Paar überdeckt sich: aufgeklappt, zugeklappt, beide Ebenen, nach „Arrange“) und einem Eigenschaftstest. Das Paar, das sich schon vor dem Paket überdeckte, gehört dazu. Nenne im Bericht, welche Beschriftungen danach im Tooltip stehen, und mach die zwei Bilder für den Nutzer neu.
+
+### Am Ende
+
+- `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` einmal ganz (volle Läufe im Hintergrund; daneben laufen Prüfungen); Dauern und Wartezeiten in den Bericht.
+- Der Bericht bekommt einen Abschnitt „Runde 1“: je K-Nummer der Test, der vorher scheiterte, und was geändert ist. Die Zeile „Runde“ im Kopf wird 1, „Geprüfter Commit“ der neue.
+- Lade in einem Zug hoch, wenn du fertig bist (am Pull Request Nr. 24 startet jeder Upload einen vollen Lauf auf drei Systemen); nach 45 Minuten spätestens den Zwischenstand.
+- Eigene Ablage im Notizordner der Sitzung: nur unter `/tmp/claude-0/s/217207265439/scratchpad/ap03/`.
+- Abschlussmeldung: höchstens 12 Zeilen.
+
