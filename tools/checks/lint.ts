@@ -1,63 +1,57 @@
-import { readFileSync } from 'node:fs';
+import { fork } from 'node:child_process';
+import { totalmem } from 'node:os';
 import path from 'node:path';
-import { ESLint, Linter } from 'eslint';
-import tseslint from 'typescript-eslint';
+import { ESLint } from 'eslint';
+import { filesToLint, inParts } from './lint-parts.ts';
 
-interface Comment {
-  readonly value: string;
-  readonly loc: { readonly start: { readonly line: number; readonly column: number } };
-}
+// Runs ESLint on the working directory, with the two additional rules of
+// lint-part.ts. It runs in several processes, each for one part of the files: in
+// a single one the memory grows with the repository, and in January 2027 it went
+// beyond what Node allows itself on the Mac at GitHub.
 
-// Runs ESLint on the working directory, plus two rules that no comment in the
-// code can switch off:
-//   - "eslint-disable" needs a reason: // eslint-disable-next-line rule -- reason
-//   - no other settings for ESLint inside a file: every comment that ESLint reads
-//     as a setting must be of that one form
-const eslint = new ESLint();
-const results = await eslint.lintFiles(['.']);
+/** In MB: the same everywhere, so that a part too large for that Mac fails here too. */
+const memoryOfOnePart = 2048;
+/** The other steps of "pnpm check" run at the same time. The Mac at GitHub has 7 GB. */
+const partsAtOnce = totalmem() > 8 * 1024 ** 3 ? 2 : 1;
 
-for (const result of results) {
-  const complain = (line: number, column: number, message: string) => {
-    result.messages.push({ ruleId: 'checks/lint', severity: 2, line, column, message });
-    result.errorCount++;
-  };
-  for (const { line, column, ruleId, suppressions } of result.suppressedMessages) {
-    const isExplained = suppressions.some(({ justification }) => justification.trim() !== '');
-    if (!isExplained) complain(line, column, `${ruleId ?? 'a rule'} is disabled without a reason`);
-  }
-  const comments = settingsIn(result.filePath);
-  if (!comments) complain(1, 1, 'settings for ESLint could not be looked up');
-  for (const { value, loc } of comments ?? []) {
-    if (!isAllowed(value)) {
-      complain(loc.start.line, loc.start.column + 1, 'settings for ESLint in a file');
-    }
-  }
-}
+const files = await filesToLint(process.cwd());
+const waiting = inParts(files);
+const results = new Map<string, ESLint.LintResult>();
+await Promise.all(Array.from({ length: partsAtOnce }, checkWaitingParts));
 
-const formatter = await eslint.loadFormatter('stylish');
-process.stdout.write(await formatter.format(results));
-if (results.some(({ errorCount, warningCount }) => errorCount + warningCount > 0)) {
+const formatter = await new ESLint().loadFormatter('stylish');
+const inOrder = files.map((file) => {
+  const result = results.get(file);
+  if (!result) throw new Error(`${file} was not checked`);
+  return result;
+});
+process.stdout.write(await formatter.format(inOrder));
+if (inOrder.some(({ errorCount, warningCount }) => errorCount + warningCount > 0)) {
   process.exitCode = 1;
 }
 
-/** The comments that ESLint itself takes for settings, found with its own search. */
-function settingsIn(file: string): Comment[] | undefined {
-  const linter = new Linter();
-  linter.verify(
-    readFileSync(file, 'utf8'),
-    { files: ['**/*.*'], languageOptions: { parser: tseslint.parser } },
-    path.basename(file),
-  );
-  // The types of ESLint leave this method out. Without a result, for example
-  // because the file cannot be parsed, the check fails instead of saying nothing.
-  const code = linter.getSourceCode() as unknown as
-    { getInlineConfigNodes(): Comment[] } | undefined;
-  return code?.getInlineConfigNodes();
+async function checkWaitingParts(): Promise<void> {
+  for (let part = waiting.shift(); part; part = waiting.shift()) {
+    for (const result of await checkPart(part)) results.set(result.filePath, result);
+  }
 }
 
-/** Only "eslint-disable-line" and "-next-line", with a rule and with a reason. */
-function isAllowed(comment: string): boolean {
-  // ESLint, too, ends the setting at the first " -- ".
-  const [setting = '', ...reason] = comment.split(/\s-{2,}\s/);
-  return /^\s*eslint-disable-(next-)?line\s+[\w@]/.test(setting) && reason.join(' ').trim() !== '';
+function checkPart(part: readonly string[]): Promise<ESLint.LintResult[]> {
+  return new Promise((resolve, reject) => {
+    const child = fork(path.join(import.meta.dirname, 'lint-part.ts'), {
+      execArgv: [`--max-old-space-size=${memoryOfOnePart.toString()}`],
+      // The types are read once, as at GitHub, and not kept ready for changes.
+      env: { ...process.env, TSESTREE_SINGLE_RUN: 'true' },
+    });
+    let answer: ESLint.LintResult[] | undefined;
+    child.once('message', (message) => {
+      answer = message as unknown as ESLint.LintResult[];
+    });
+    child.once('error', reject);
+    child.once('close', (code, signal) => {
+      if (answer && code === 0) resolve(answer);
+      else reject(new Error(`a part of the style check ended early (${String(code ?? signal)})`));
+    });
+    child.send(part);
+  });
 }
