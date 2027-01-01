@@ -3,12 +3,14 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1b/05a-platte` |
-| Geprüfter Commit | `e538f6f` (Runde 1; danach nur Bericht und Messwerte). Runde 0: `5ef4efc` |
+| Geprüfter Commit | `ad29400` (Runde 2; danach nur der Bericht). Runde 1: `e538f6f`, Runde 0: `5ef4efc` |
 | Basis | `stufe-v0.1b` bei `5707000` |
-| Runde | 1 |
+| Runde | 2 |
 | Modell | Opus 5.6, Denkstufe hoch |
 
 ## 1. Ergebnis
+
+**Stand nach Runde 2 (`ad29400`):** K8 bis K10 sind erledigt, hier auf Linux geprüft; der Lauf auf Mac und Windows gehört zu diesem Upload. Beim Nachsehen zu K8 fand sich dasselbe Loch beim Index; es ist mit behoben (Abschnitt „Runde 2“).
 
 **Stand nach Runde 1 (`e538f6f`):** Alle Aufträge bei GitHub sind grün, auf Linux, Mac und Windows (Lauf 53205605133). K1 bis K6 sind erledigt, K7 unter Windows; am Mac ist K7 nicht gebaut, mit Möglichkeiten für AP6b (Abschnitt „Runde 1“).
 
@@ -269,6 +271,79 @@ Kein Lauf musste warten.
 - K7 am Mac über den genannten Versuch hinaus.
 - Die Überwachung auf einem echten Netzlaufwerk; die stumme ist nachgestellt.
 
+## Runde 2
+
+Korrektur nach der Nachprüfung auf `458c597`, 01.01.2027, ab 22:46 UTC. Code: `ad29400`.
+
+### Ergebnis je Auflage
+
+| Nr. | Stand | Was jetzt gilt | Test, der vorher scheiterte |
+| --- | --- | --- | --- |
+| K8 | erfüllt auf Linux; Mac und Windows mit dem Lauf zu diesem Upload | Die Hilfsdatei der Überwachung wird nie durch eine Verknüpfung geschrieben. Liegt unter ihrem Namen etwas Fremdes, bleibt es unberührt, und die Überwachung gilt sofort als nicht möglich | `folder-watch.test.ts`: „fails at once and touches nothing if … lies there“ (sieben Fälle: Verknüpfung auf eine Datei, ins Leere, auf einen Ordner, zweiter Name einer Datei, Ordner, fremde Datei, gleich lange fremde Datei). Fall des Prüf-Agenten: die fremde Datei bleibt, `isRunning` ist nach 11 ms falsch |
+| K8, Zusatz | erfüllt auf Linux; Mac und Windows mit dem Lauf zu diesem Upload | **Der Index hatte dasselbe Loch** und ist mit behoben | `files-index.test.ts`: „is not written through a link“ (vier Fälle, zwei scheiterten vorher) |
+| K9 | erfüllt | Die zweite Sicherung bleibt: Sie fängt Fehler im Paket selbst ab, die keine Antwort des Systems sind. Der Zuhörer ist für sich geschützt | `project-watch.test.ts`: „goes on after a mistake of its own, and tells everything then“. Ohne die Sicherung scheitert er |
+| K10 | erfüllt | drei Einträge unten | – |
+
+**Wie die Hilfsdatei erkannt wird:** Sie ist eine gewöhnliche Datei und enthält genau ein „x“. Geprüft wird an der geöffneten Datei selbst, samt ihrer Nummer, bevor etwas geschrieben wird; das hält auch unter Windows, wo das Öffnen einer Verknüpfung folgt. Eine leere liegengebliebene Datei dieses Namens wird entfernt und neu angelegt. Starten zwei Überwachungen im selben Ordner zugleich, stören sie sich nicht (eigener Test).
+
+### Dasselbe Loch an anderen Stellen?
+
+| Stelle | Ergebnis |
+| --- | --- |
+| Index, `.platform` oder `.platform/local` ist eine Verknüpfung | **Loch.** Der Index wurde im fremden Ordner gelesen und geschrieben, eine Datei gleichen Namens dort ersetzt. Behoben: Jeder Ordner auf dem Weg muss ein echter Ordner sein; sonst beginnt das Gedächtnis leer, und `remember` scheitert |
+| Index, `files-index.json` oder `.next` ist eine Verknüpfung | keines. Entfernt oder ersetzt wird die Verknüpfung, nie ihr Ziel (Test) |
+| Hilfsdateien der Kopien, anlegen | keines. Der Name ist zufällig, angelegt wird nur, wo nichts liegt |
+| Platzhalter und ihre Markierung, anlegen | keines. Die Markierung hat einen zufälligen Namen; am Platz wird vorher nachgesehen, und angelegt wird nur, wo nichts liegt |
+| Anlegen von Dateien und Ordnern, Kopieren, Verschieben | keines. Ein Weg durch eine Verknüpfung wird abgelehnt (`reading.test.ts`, „lead nowhere, whatever is asked“) |
+| Aufräumen beim ersten Lesen | keines. Nur gewöhnliche Dateien; eine Verknüpfung mit der Endung bleibt liegen |
+| Löschen überall | keines. Gelöscht wird der Name, nie das Ziel einer Verknüpfung |
+| `Zone.Identifier` schreiben (Windows) | keines. Geschrieben wird an die eben angelegte Hilfsdatei |
+
+Übrig bleibt überall dieselbe Lücke: Tauscht jemand einen **Ordner** auf dem Weg im selben Augenblick gegen eine Verknüpfung, zwischen Nachsehen und Schreiben, merkt der Adapter es nicht. Ein mitgebrachtes Projekt kann das nicht, nur ein laufendes Programm.
+
+Nicht angesehen habe ich, ob `packages/store` seine Dateien durch ein verknüpftes `.platform` schreibt. Das gehört nicht zu meinem Auftrag; ich schlage vor, es zu prüfen.
+
+### Bekannte Grenzen, ergänzt (K10)
+
+- Liegt im Projektordner etwas Fremdes unter dem Namen der Hilfsdatei (`.watch.platform-part`), auch ein Ordner, oder darf die Anwendung in den Projektordner nicht schreiben, läuft keine Überwachung.
+- Eine liegengebliebene Hilfsdatei nimmt erst der nächste Start der Überwachung weg, nicht das erste Lesen.
+- Lässt sich das Kennzeichen „aus dem Netz geladen“ unter Windows nicht übertragen, wird trotzdem kopiert, und niemand erfährt es.
+
+### Sätze für die Architektur
+
+Es gilt der Wortlaut aus der Nachprüfung, Abschnitt 3. Durch K8 kommt zum Satz über die Überwachung hinzu: „Liegt unter dem Namen der Hilfsdatei etwas anderes, rührt die Anwendung es nicht an, und die Überwachung gilt als nicht möglich.“ Und zu `files-index.json`: „Ist `.platform` oder `local` eine Verknüpfung, wird der Index weder gelesen noch geschrieben.“
+
+### Gegenproben
+
+| Weggenommen oder geändert | Ergebnis auf Linux (74 Tests der vier betroffenen Dateien) |
+| --- | --- |
+| Art der Hilfsdatei nicht geprüft | 4 scheitern |
+| Inhalt der Hilfsdatei nicht geprüft | 1 (zuerst keiner; Fall „gleich lang“ ergänzt) |
+| weder Nummer noch Inhalt geprüft | 2 |
+| zwei Überwachungen zugleich nicht bedacht | 1 |
+| leere liegengebliebene Hilfsdatei nicht entfernt | 1 |
+| Index durch verknüpfte Ordner | 2 |
+| `.next` nicht erst entfernt | 3 |
+| ohne die zweite Sicherung (N02) | 1 |
+| nach einem eigenen Fehler nicht neu begonnen | 1 (zuerst keiner; Test geschärft) |
+
+### Prüfbefehle
+
+Auf `ad29400`, Rechner der Sitzung, je einmal:
+
+| Befehl | Aufruf (UTC) | Wartezeit an der Sperre | Dauer | Ergebnis |
+| --- | --- | --- | --- | --- |
+| `pnpm check` | 22:55:07 | – | 79 s | sauber |
+| `pnpm test` | 22:56:26 | 348 s | 270 s | 6.468 Tests bestanden |
+| `pnpm app:build` | 23:06:44 | – | 7 s | gebaut |
+| `pnpm app:self-test` | 23:06:51 | – | 1 s | `SELF-TEST-OK` |
+| `pnpm test:app` | 23:06:52 | 0 s | 1.222 s | 424 Tests bestanden |
+
+### Nicht geprüft
+
+- Mac und Windows: Beim Schreiben dieses Berichts war der Code dort noch nicht gelaufen. Die Tests mit Verknüpfungen laufen auch unter Windows; dort braucht eine Verknüpfung auf eine Datei ein Recht, das der Rechner bei GitHub haben muss. Fehlt es, scheitern sie, statt still zu entfallen.
+- Ein Projekt mit Verknüpfungen, das wirklich über Git kam (v0.1c).
+
 ## Stand
 
 - 18:48 UTC, `22ff1e8`: Punkt 13 des Auftrags (zwei Grenzen).
@@ -280,3 +355,4 @@ Kein Lauf musste warten.
 - 21:03 UTC: Runde 1 begonnen. 21:07 UTC, `8e9bd83`: K1 behoben, Zählschleife als Zwischenstand.
 - 21:32 UTC, `274f47c`: K2 bis K7. 21:56 UTC, `e538f6f`: Zählschleife entfernt, Schlussläufe bestanden.
 - 22:35 UTC: Bericht und Messwerte der Runde 1.
+- 22:46 UTC: Runde 2 begonnen. 22:54 UTC, `ad29400`: K8 und K9. 23:27 UTC: Schlussläufe bestanden.
