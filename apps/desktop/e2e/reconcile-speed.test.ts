@@ -11,6 +11,12 @@ import { describeSpeed, limitHere } from './time-limits.ts';
 
 const FILES = 2000;
 const LIMIT = 50;
+// Where many files are asked about, the limit is twice the slowest median that
+// any system has shown on GitHub: 48.6 and 165.9 ms, both on macOS. The lines
+// that it comes from are in docs/plan/v0.1b/ap04b-grenzen.md; the rule is in
+// 05-teststrategie.md, section 6.
+const LIMIT_500_ASKED = 100;
+const LIMIT_ALL_ASKED = 400;
 const RUNS = 15;
 
 const unchanged = createManyFiles(FILES);
@@ -52,14 +58,14 @@ const cases: readonly Case[] = [
     files: withSavedAndNew(unchanged, 500),
     state: 'unclear',
     count: 500,
-    limit: LIMIT,
+    limit: LIMIT_500_ASKED,
   },
   {
     what: 'all were saved and as many are new',
     files: withSavedAndNew(unchanged, FILES),
     state: 'unclear',
     count: FILES,
-    limit: 200,
+    limit: LIMIT_ALL_ASKED,
   },
 ];
 
