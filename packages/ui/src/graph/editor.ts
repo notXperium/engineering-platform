@@ -25,6 +25,7 @@ import {
   contains,
   GRID,
   HEADER,
+  isSamePoint,
   minus,
   PADDING,
   plus,
@@ -763,6 +764,17 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
       if (isLocked() || held?.canceled) return;
       const corners = new Map([...moved].map(([id, corner]) => [id, onGrid(id, corner)]));
       const target = dropTarget(grabbed, corners, pointer);
+      const { isMoving } = store.getState();
+      // Between two steps of the grid, nothing moves but the pointer.
+      const isSame =
+        isMoving &&
+        held?.target?.parent === target?.parent &&
+        held?.moved.size === corners.size &&
+        [...corners].every(([id, corner]) => {
+          const before = held?.moved.get(id);
+          return before !== undefined && isSamePoint(before, corner);
+        });
+      if (isSame) return;
       held = { moved: corners, ...(target && { target }) };
       update({ target: target?.parent ?? undefined, isMoving: true });
     },

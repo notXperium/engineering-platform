@@ -3,329 +3,250 @@
 // Only numbers in here: no boxes, no model, no library. "routes.ts" says what
 // stands in the way of which line.
 //
-// How: all turns that matter lie on the edges of what is in the way, or at the
-// height of an end. These places make a small grid, and the best way through it
-// is looked for from the start (A*).
+// How: a piece of a way can be pushed aside until it meets the edge of something
+// or the height of an end. So only few places for a corner matter, and all ways
+// with up to four corners are looked at, from the fewest corners on. That is
+// nearly every line, and takes some microseconds; while a box is pulled, every
+// frame needs hundreds. For more corners there is "way-grid.ts".
 
-import type { Point, Rect } from './geometry.ts';
-import type { LineStart, Side } from './step-path.ts';
-
-/** An edge that may be crossed. Nothing runs along it. */
-export interface Bar {
-  /** From left to right; otherwise from top to bottom. */
-  readonly isAcross: boolean;
-  readonly at: number;
-  readonly from: number;
-  readonly to: number;
-}
-
-export interface Field {
-  /** Nothing leads through them. Right at their edge is allowed. */
-  readonly blocks: readonly Rect[];
-  /** Closer than `gap`, nothing runs along them. */
-  readonly bars: readonly Bar[];
-  readonly gap: number;
-}
+import type { Point } from './geometry.ts';
+import type { LineStart } from './step-path.ts';
+import { searchGrid } from './way-grid.ts';
+import {
+  ACROSS,
+  costOf,
+  numberAt,
+  DOWN,
+  otherAxis,
+  PIXEL,
+  pointOn,
+  rayFrom,
+  type Room,
+  type Ray,
+  type Stub,
+} from './way-room.ts';
 
 export interface Task {
   /** Where the line can leave its first box. Of equally good ones, the first counts. */
   readonly starts: readonly LineStart[];
   readonly goals: readonly LineStart[];
-  /** What a line leaves with its first piece and enters with its last, and never touches in between. */
-  readonly homes: readonly Rect[];
   /** How far it runs straight at both ends: at least this, and so far if nothing speaks against it. */
-  readonly stub: { readonly least: number; readonly wanted: number };
-}
-
-// What a way costs. Each of these outweighs all that come after it.
-const CORNER = 1e10;
-/** It turns right behind its end, closer than wanted. */
-const EARLY_TURN = 1e8;
-/** One pixel of its length: 1. */
-const LATER_SIDE = 1e-3;
-
-const ways: Readonly<Record<Side, Point>> = {
-  left: { x: -1, y: 0 },
-  right: { x: 1, y: 0 },
-  top: { x: 0, y: -1 },
-  bottom: { x: 0, y: 1 },
-};
-const isLevel = (side: Side): boolean => side === 'left' || side === 'right';
-
-interface Entry extends Point {
-  readonly end: LineStart;
-  readonly cost: number;
+  readonly stub: Stub;
 }
 
 /**
  * The corners of the best way, with both ends; undefined if there is none.
  * Equal questions get equal answers.
  */
-export function findWay(
-  { starts, goals, homes, stub }: Task,
-  field: Field,
-): readonly Point[] | undefined {
-  const entriesOf = (ends: readonly LineStart[]) =>
-    ends.flatMap((end, rank): readonly Entry[] => {
-      const entries: Entry[] = [];
-      for (const length of new Set([stub.least, stub.wanted])) {
-        const { x, y } = ways[end.side];
-        const at = { x: end.x + x * length, y: end.y + y * length };
-        // What stands closer to the end than this stands in the way farther out as well.
-        if (!isFree(end, at, field)) break;
-        const early = length < stub.wanted ? EARLY_TURN : 0;
-        entries.push({ ...at, end, cost: early + rank * LATER_SIDE });
-      }
-      return entries;
-    });
-  const [from, to] = [entriesOf(starts), entriesOf(goals)];
+export function findWay({ starts, goals, stub }: Task, room: Room): readonly Point[] | undefined {
+  const raysFrom = (ends: readonly LineStart[]) =>
+    ends.flatMap((end, rank) => rayFrom(end, rank, stub, room) ?? []);
+  const from = raysFrom(starts);
+  const to = raysFrom(goals);
   if (from.length === 0 || to.length === 0) return undefined;
-  const whole = { ...field, blocks: [...homes, ...field.blocks] };
-  const found = new Grid(from, to, whole).search();
-  if (!found) return undefined;
-  const { start, goal, corners } = found;
-  return centered(straightened([start.end, ...corners, goal.end]), whole, stub.least);
+  const way =
+    straight(from, to, room) ??
+    withOneCorner(from, to) ??
+    withTwoCorners(from, to, room) ??
+    withMoreCorners(from, to, room);
+  return way && centered(straightened(way), room, stub.wanted);
 }
 
-/** Whether a straight piece touches nothing of what is in the way. */
-export function isFree(from: Point, to: Point, { blocks, bars, gap }: Field): boolean {
-  const [left, right] = from.x < to.x ? [from.x, to.x] : [to.x, from.x];
-  const [top, bottom] = from.y < to.y ? [from.y, to.y] : [to.y, from.y];
-  for (const { x, y, w, h } of blocks) {
-    if (left < x + w && right > x && top < y + h && bottom > y) return false;
-  }
-  return !bars.some((bar) => runsAlong(left, top, right, bottom, bar, gap));
+function withMoreCorners(from: readonly Ray[], to: readonly Ray[], room: Room): Way {
+  const turns = new Map([...from, ...to].map((ray) => [ray, turnsOn(ray, room)]));
+  return (
+    withThreeCorners(from, to, turns) ??
+    withFourCorners(from, to, room, turns) ??
+    searchGrid(from, to, room)
+  );
 }
 
-export function runsAlong(
-  left: number,
-  top: number,
-  right: number,
-  bottom: number,
-  { isAcross, at, from, to }: Bar,
-  gap: number,
-): boolean {
-  return isAcross
-    ? left < right && Math.abs(top - at) < gap && left < to && right > from
-    : top < bottom && Math.abs(left - at) < gap && top < to && bottom > from;
-}
-
-class Grid {
-  readonly #xs: readonly number[];
-  readonly #ys: readonly number[];
-  /** Whether the piece from a crossing to the next one on its right, or below it, is taken. */
-  readonly #noAcross: Uint8Array;
-  readonly #noDown: Uint8Array;
-  readonly #from: readonly Entry[];
-  readonly #to: readonly Entry[];
-
-  constructor(from: readonly Entry[], to: readonly Entry[], { blocks, bars, gap }: Field) {
-    this.#from = from;
-    this.#to = to;
-    const [xs, ys] = [new Set<number>(), new Set<number>()];
-    for (const { x, y } of [...from, ...to]) {
-      xs.add(x);
-      ys.add(y);
-    }
-    for (const { x, y, w, h } of blocks) {
-      xs.add(x).add(x + w);
-      ys.add(y).add(y + h);
-    }
-    for (const { isAcross, at } of bars) (isAcross ? ys : xs).add(at - gap).add(at + gap);
-    this.#xs = [...xs].sort((a, b) => a - b);
-    this.#ys = [...ys].sort((a, b) => a - b);
-    this.#noAcross = new Uint8Array(xs.size * ys.size);
-    this.#noDown = new Uint8Array(xs.size * ys.size);
-    for (const { x, y, w, h } of blocks) {
-      this.#takeAcross(x, x + w, y, y + h);
-      this.#takeDown(x, x + w, y, y + h);
-    }
-    for (const { isAcross, at, from: start, to: end } of bars) {
-      if (isAcross) this.#takeAcross(start, end, at - gap, at + gap);
-      else this.#takeDown(at - gap, at + gap, start, end);
+function straight(from: readonly Ray[], to: readonly Ray[], room: Room): Way {
+  let way: Way;
+  let least = Infinity;
+  for (const a of from) {
+    for (const b of to) {
+      if (a.axis !== b.axis || a.row !== b.row || a.step === b.step) continue;
+      // Both lead towards each other.
+      const length = (b.start - a.start) * a.step;
+      const cost = length * PIXEL + a.rank + b.rank;
+      if (length <= 0 || cost >= least) continue;
+      const [near, far] = a.step === 1 ? [a.low, b.high] : [b.low, a.high];
+      if (near > far || !room.isFree(a.axis, a.row, near, far)) continue;
+      least = cost;
+      way = [a.end, b.end];
     }
   }
+  return way;
+}
+type Way = readonly Point[] | undefined;
 
-  #takeAcross(left: number, right: number, top: number, bottom: number): void {
-    const [xs, ys] = [this.#xs, this.#ys];
-    const first = Math.max(0, placeIn(xs, left));
-    for (let row = placeIn(ys, top) + 1; row < ys.length && num(ys, row) < bottom; row++) {
-      for (let column = first; column < xs.length && num(xs, column) < right; column++) {
-        this.#noAcross[row * xs.length + column] = 1;
+const reaches = ({ low, high }: Ray, place: number): boolean => place >= low && place <= high;
+
+/** From here on, a line has left its box as it should. */
+const wantedOn = ({ start, step, wanted }: Ray): number => start + step * wanted;
+
+function withOneCorner(from: readonly Ray[], to: readonly Ray[]): Way {
+  let way: Way;
+  let least = Infinity;
+  for (const a of from) {
+    for (const b of to) {
+      if (a.axis === b.axis || !reaches(a, b.row) || !reaches(b, a.row)) continue;
+      const cost = costOf(a, b.row) + costOf(b, a.row);
+      if (cost >= least) continue;
+      least = cost;
+      way = [a.end, pointOn(a.axis, b.row, a.row), b.end];
+    }
+  }
+  return way;
+}
+
+/** Along both rays and, in between, from the one row to the other. */
+function withTwoCorners(from: readonly Ray[], to: readonly Ray[], room: Room): Way {
+  let way: Way;
+  let least = Infinity;
+  for (const a of from) {
+    for (const b of to) {
+      if (a.axis !== b.axis || a.row === b.row) continue;
+      const [low, high] = [Math.max(a.low, b.low), Math.min(a.high, b.high)];
+      if (low > high) continue;
+      const between = otherAxis(a.axis);
+      const across = Math.abs(a.row - b.row) * PIXEL;
+      const turnAt = (place: number) => {
+        if (place < low || place > high) return;
+        const cost = costOf(a, place) + costOf(b, place) + across;
+        if (cost >= least || !room.isFree(between, place, a.row, b.row)) return;
+        least = cost;
+        way = [a.end, pointOn(a.axis, place, a.row), pointOn(a.axis, place, b.row), b.end];
+      };
+      turnAt(wantedOn(a));
+      turnAt(wantedOn(b));
+      turnAt(low);
+      turnAt(high);
+      for (const place of room.edges(a.axis)) turnAt(place);
+    }
+  }
+  return way;
+}
+
+/** A turn on a ray. How far the line gets from there to both sides is asked for only few of them. */
+class Turn {
+  readonly place: number;
+  readonly cost: number;
+  readonly #ray: Ray;
+  readonly #room: Room;
+  #low: number | undefined;
+  #high: number | undefined;
+
+  constructor(ray: Ray, place: number, room: Room) {
+    this.place = place;
+    this.cost = costOf(ray, place);
+    this.#ray = ray;
+    this.#room = room;
+  }
+
+  /** Whether the line gets from here to this row without meeting anything. */
+  reaches(row: number): boolean {
+    const { axis, row: own } = this.#ray;
+    if (row < own) {
+      this.#low ??= this.#room.lowest(otherAxis(axis), this.place, own);
+      return row >= this.#low;
+    }
+    this.#high ??= this.#room.highest(otherAxis(axis), this.place, own);
+    return row <= this.#high;
+  }
+}
+
+/** The cheapest first: on its way from the box, and what is too close to the box at the end. */
+function turnsOn(ray: Ray, room: Room): readonly Turn[] {
+  const turns: Turn[] = [];
+  const early: Turn[] = [];
+  const wanted = wantedOn(ray);
+  const add = (place: number) => {
+    if (!Number.isFinite(place) || !reaches(ray, place)) return;
+    const isEarly = (place - wanted) * ray.step < 0;
+    (isEarly ? early : turns).push(new Turn(ray, place, room));
+  };
+  const edges = room.edges(ray.axis);
+  add(wanted);
+  for (let index = 0; index < edges.length; index++) {
+    add(numberAt(edges, ray.step === 1 ? index : edges.length - 1 - index));
+  }
+  add(ray.step === 1 ? ray.high : ray.low);
+  add(ray.step === 1 ? ray.low : ray.high);
+  return [...turns, ...early.sort((a, b) => a.cost - b.cost)];
+}
+type Turns = ReadonlyMap<Ray, readonly Turn[]>;
+
+/** From a turn on the one ray and a turn on the other one, the two pieces in between meet. */
+function withThreeCorners(from: readonly Ray[], to: readonly Ray[], turns: Turns): Way {
+  let way: Way;
+  let least = Infinity;
+  for (const a of from) {
+    for (const b of to) {
+      if (a.axis === b.axis) continue;
+      for (const first of turns.get(a) ?? []) {
+        if (first.cost >= least) break;
+        for (const last of turns.get(b) ?? []) {
+          if (first.cost + last.cost >= least) break;
+          // Otherwise there would be a corner less, and the line would run back.
+          if (last.place === a.row || first.place === b.row) continue;
+          const between = Math.abs(last.place - a.row) + Math.abs(first.place - b.row);
+          const cost = first.cost + last.cost + between * PIXEL;
+          if (cost >= least) continue;
+          if (!first.reaches(last.place) || !last.reaches(first.place)) continue;
+          least = cost;
+          way = [
+            a.end,
+            pointOn(a.axis, first.place, a.row),
+            pointOn(a.axis, first.place, last.place),
+            pointOn(a.axis, b.row, last.place),
+            b.end,
+          ];
+        }
       }
     }
   }
-
-  #takeDown(left: number, right: number, top: number, bottom: number): void {
-    const [xs, ys] = [this.#xs, this.#ys];
-    const first = placeIn(xs, left) + 1;
-    for (let row = Math.max(0, placeIn(ys, top)); row < ys.length && num(ys, row) < bottom; row++) {
-      for (let column = first; column < xs.length && num(xs, column) < right; column++) {
-        this.#noDown[row * xs.length + column] = 1;
-      }
-    }
-  }
-
-  /** What is still ahead at least, from a crossing at which the line runs like this. */
-  #ahead(x: number, y: number, isAcross: boolean): number {
-    let least = Infinity;
-    for (const { x: goalX, y: goalY, end, cost } of this.#to) {
-      const isSame = isLevel(end.side) === isAcross;
-      const isInLine = isAcross ? y === goalY : x === goalX;
-      const corners = isSame ? (isInLine ? 0 : 2) : 1;
-      const length = Math.abs(goalX - x) + Math.abs(goalY - y);
-      const whole = corners * CORNER + length + cost;
-      if (whole < least) least = whole;
-    }
-    return least;
-  }
-
-  search():
-    | { readonly start: Entry; readonly goal: Entry; readonly corners: readonly Point[] }
-    | undefined {
-    const [xs, ys] = [this.#xs, this.#ys];
-    const width = xs.length;
-    // A place in here is a crossing and how the line runs there: across or down.
-    const best = new Float64Array(2 * width * ys.length).fill(Infinity);
-    const before = new Int32Array(best.length).fill(-1);
-    const isDone = new Uint8Array(best.length);
-    const queue = new Queue();
-    const placeOf = ({ x, y }: Point, isAcross: boolean) =>
-      2 * (placeIn(ys, y) * width + placeIn(xs, x)) + (isAcross ? 0 : 1);
-    const reach = (place: number, cost: number, comesFrom: number, x: number, y: number) => {
-      if (cost >= num(best, place)) return;
-      best[place] = cost;
-      before[place] = comesFrom;
-      queue.add(place, cost + this.#ahead(x, y, place % 2 === 0));
-    };
-
-    for (const { end, cost, x, y } of this.#from) {
-      reach(placeOf({ x, y }, isLevel(end.side)), cost, -1, x, y);
-    }
-    const goals = new Map<number, Entry>();
-    for (const goal of this.#to) goals.set(placeOf(goal, isLevel(goal.end.side)), goal);
-    let ending = Infinity;
-    let last = -1;
-
-    for (let place = queue.next(); place !== undefined; place = queue.next()) {
-      if (isDone[place] === 1) continue;
-      isDone[place] = 1;
-      const cost = num(best, place);
-      const isAcross = place % 2 === 0;
-      const crossing = place >> 1;
-      const column = crossing % width;
-      const row = (crossing - column) / width;
-      const [x, y] = [num(xs, column), num(ys, row)];
-      if (last !== -1 && cost + this.#ahead(x, y, isAcross) >= ending) break;
-      const goal = goals.get(place);
-      if (goal && cost + goal.cost < ending) {
-        ending = cost + goal.cost;
-        last = place;
-      }
-      reach(place ^ 1, cost + CORNER, place, x, y);
-      if (isAcross) {
-        if (column + 1 < width && this.#noAcross[crossing] === 0) {
-          const next = num(xs, column + 1);
-          reach(place + 2, cost + next - x, place, next, y);
-        }
-        if (column > 0 && this.#noAcross[crossing - 1] === 0) {
-          const next = num(xs, column - 1);
-          reach(place - 2, cost + x - next, place, next, y);
-        }
-      } else {
-        if (row + 1 < ys.length && this.#noDown[crossing] === 0) {
-          const next = num(ys, row + 1);
-          reach(place + 2 * width, cost + next - y, place, x, next);
-        }
-        if (row > 0 && this.#noDown[crossing - width] === 0) {
-          const next = num(ys, row - 1);
-          reach(place - 2 * width, cost + y - next, place, x, next);
-        }
-      }
-    }
-
-    const goal = goals.get(last);
-    if (!goal) return undefined;
-    const corners: Point[] = [];
-    let first = last;
-    for (let place = last; place !== -1; place = num(before, place)) {
-      const crossing = place >> 1;
-      const column = crossing % width;
-      corners.push({ x: num(xs, column), y: num(ys, (crossing - column) / width) });
-      first = place;
-    }
-    const start = this.#from.find(
-      (entry) => placeOf(entry, isLevel(entry.end.side)) === first && entry.cost === best[first],
-    );
-    return start && { start, goal, corners: corners.reverse() };
-  }
+  return way;
 }
 
-/** Where a number stands in a rising list, or the last smaller one: -1 before the first. */
-function placeIn(list: readonly number[], value: number): number {
-  let [low, high] = [0, list.length];
-  while (low < high) {
-    const middle = (low + high) >> 1;
-    if (num(list, middle) <= value) low = middle + 1;
-    else high = middle;
-  }
-  return low - 1;
-}
-const num = (list: ArrayLike<number>, at: number): number => list[at] ?? Number.NaN;
-
-/** The cheapest first; of equally cheap ones, the one that came first. */
-class Queue {
-  readonly #places: number[] = [];
-  readonly #costs: number[] = [];
-  readonly #turns: number[] = [];
-  #count = 0;
-
-  add(place: number, cost: number): void {
-    let at = this.#places.length;
-    const turn = this.#count++;
-    while (at > 0) {
-      const above = (at - 1) >> 1;
-      if (this.#isBefore(above, cost, turn)) break;
-      this.#copy(above, at);
-      at = above;
+/** From both turns to a row that lies anywhere, and along it. */
+function withFourCorners(from: readonly Ray[], to: readonly Ray[], room: Room, turns: Turns): Way {
+  let way: Way;
+  let least = Infinity;
+  for (const a of from) {
+    for (const b of to) {
+      if (a.axis !== b.axis) continue;
+      const [firsts, lasts] = [turns.get(a) ?? [], turns.get(b) ?? []];
+      const lowest = (firsts[0]?.cost ?? Infinity) + (lasts[0]?.cost ?? Infinity);
+      for (const row of room.edges(otherAxis(a.axis))) {
+        if (row === a.row || row === b.row) continue;
+        const aside = (Math.abs(row - a.row) + Math.abs(row - b.row)) * PIXEL;
+        if (lowest + aside >= least) continue;
+        for (const first of firsts) {
+          if (first.cost + aside >= least) break;
+          if (!first.reaches(row)) continue;
+          for (const last of lasts) {
+            const turning = first.cost + last.cost + aside;
+            if (turning >= least) break;
+            const cost = turning + Math.abs(first.place - last.place) * PIXEL;
+            if (cost >= least || first.place === last.place || !last.reaches(row)) continue;
+            if (!room.isFree(a.axis, row, first.place, last.place)) continue;
+            least = cost;
+            way = [
+              a.end,
+              pointOn(a.axis, first.place, a.row),
+              pointOn(a.axis, first.place, row),
+              pointOn(a.axis, last.place, row),
+              pointOn(a.axis, last.place, b.row),
+              b.end,
+            ];
+          }
+        }
+      }
     }
-    this.#put(at, place, cost, turn);
   }
-
-  next(): number | undefined {
-    const first = this.#places[0];
-    const [place, cost, turn] = [this.#places.pop(), this.#costs.pop(), this.#turns.pop()];
-    const length = this.#places.length;
-    if (place === undefined || cost === undefined || turn === undefined || length === 0) {
-      return first;
-    }
-    let at = 0;
-    for (;;) {
-      let below = 2 * at + 1;
-      if (below >= length) break;
-      const other = below + 1;
-      if (other < length && this.#isBefore(other, num(this.#costs, below), num(this.#turns, below)))
-        below = other;
-      if (!this.#isBefore(below, cost, turn)) break;
-      this.#copy(below, at);
-      at = below;
-    }
-    this.#put(at, place, cost, turn);
-    return first;
-  }
-
-  #isBefore(at: number, cost: number, turn: number): boolean {
-    const own = num(this.#costs, at);
-    return own < cost || (own === cost && num(this.#turns, at) < turn);
-  }
-  #copy(from: number, to: number): void {
-    this.#put(to, num(this.#places, from), num(this.#costs, from), num(this.#turns, from));
-  }
-  #put(at: number, place: number, cost: number, turn: number): void {
-    this.#places[at] = place;
-    this.#costs[at] = cost;
-    this.#turns[at] = turn;
-  }
+  return way;
 }
 
 /** Without places at which nothing turns. */
@@ -348,7 +269,7 @@ export function straightened(points: readonly Point[]): readonly Point[] {
  * A piece between two corners that turn into opposite directions can lie
  * anywhere between two boxes without a longer way. It lies in the middle.
  */
-function centered(points: readonly Point[], field: Field, least: number): readonly Point[] {
+function centered(points: readonly Point[], room: Room, stub: number): readonly Point[] {
   const now = [...points];
   for (let index = 1; index + 2 < now.length; index++) {
     const [before, from, to, after] = [now[index - 1], now[index], now[index + 1], now[index + 2]];
@@ -357,49 +278,29 @@ function centered(points: readonly Point[], field: Field, least: number): readon
     const along = isDown ? 'x' : 'y';
     const step = Math.sign(from[along] - before[along]);
     if (step !== Math.sign(after[along] - to[along])) continue;
-    // A line leaves its boxes straight.
-    const start = before[along] + (index === 1 ? step * least : 0);
-    const end = after[along] - (index + 3 === now.length ? step * least : 0);
-    const [low, high] = roomAround(
-      from,
-      to,
-      isDown,
-      start < end ? [start, end] : [end, start],
-      field,
+    // A line leaves its boxes straight, and no closer to them than it does already.
+    const keepOff = (other: Point) => step * Math.min(stub, Math.abs(from[along] - other[along]));
+    const start = before[along] + (index === 1 ? keepOff(before) : 0);
+    const end = after[along] - (index + 3 === now.length ? keepOff(after) : 0);
+    const axis = isDown ? ACROSS : DOWN;
+    const at = from[along];
+    const [first, second] = isDown ? [from.y, to.y] : [from.x, to.x];
+    // The two pieces beside it become longer or shorter.
+    const low = Math.max(
+      Math.min(start, end),
+      room.lowest(axis, first, at),
+      room.lowest(axis, second, at),
+      room.lowestBeside(axis, at, first, second),
+    );
+    const high = Math.min(
+      Math.max(start, end),
+      room.highest(axis, first, at),
+      room.highest(axis, second, at),
+      room.highestBeside(axis, at, first, second),
     );
     const middle = Math.round((low + high) / 2);
     now[index] = isDown ? { x: middle, y: from.y } : { x: from.x, y: middle };
     now[index + 1] = isDown ? { x: middle, y: to.y } : { x: to.x, y: middle };
   }
   return now;
-}
-
-/** How far a piece can be pushed to both sides before it, or what it hangs on, meets something. */
-function roomAround(
-  from: Point,
-  to: Point,
-  isDown: boolean,
-  [least, most]: readonly [number, number],
-  { blocks, bars, gap }: Field,
-): readonly [number, number] {
-  let [low, high] = [least, most];
-  const at = isDown ? from.x : from.y;
-  const [first, second] = isDown ? [from.y, to.y] : [from.x, to.x];
-  const [start, end] = first < second ? [first, second] : [second, first];
-  const keepOff = (near: number, far: number) => {
-    if (near >= at) high = Math.min(high, near);
-    else if (far <= at) low = Math.max(low, far);
-  };
-  for (const { x, y, w, h } of blocks) {
-    const [top, bottom] = isDown ? [y, y + h] : [x, x + w];
-    if (top < end && bottom > start) keepOff(isDown ? x : y, isDown ? x + w : y + h);
-  }
-  for (const bar of bars) {
-    if (bar.isAcross !== isDown) {
-      if (bar.from < end && bar.to > start) keepOff(bar.at - gap, bar.at + gap);
-    } else if (Math.abs(bar.at - first) < gap || Math.abs(bar.at - second) < gap) {
-      keepOff(bar.from, bar.to);
-    }
-  }
-  return [low, high];
 }

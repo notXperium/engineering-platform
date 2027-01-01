@@ -1,7 +1,8 @@
 // What stands in the way of lines (docs/design.md, 9.4, "Ausweichen"): every
 // box, and a junction with its name. Found by place, without looking at all.
 
-import { centerOf, contains, type Point, type Rect } from './geometry.ts';
+import { tokens } from '../tokens/values.ts';
+import { grown, isInside, isSameRect, type Point, type Rect } from './geometry.ts';
 import { withName } from './labels.ts';
 import type { Placement } from './placement.ts';
 import type { SceneBox, Structure } from './structure.ts';
@@ -12,9 +13,30 @@ export interface Blocker {
   readonly isFrame: boolean;
   /** Where it lies, with its name if that stands beside it. */
   readonly rect: Rect;
+  /** What no other line runs through: a little more than it, on whole pixels. */
+  readonly kept: Rect;
+  /** The frame around it, if it lies in there as a whole. */
+  readonly within: Blocker | undefined;
   /** What it was made from. */
   readonly box: SceneBox;
   readonly place: Rect;
+  readonly frame: Blocker | undefined;
+}
+
+/** A line keeps this away from every box that it does not connect. */
+export const CLEARANCE = tokens['graph.edge.clearance'];
+
+/** Lines run on whole pixels; a junction lies between two. */
+export function onPixels({ x, y, w, h }: Rect): Rect {
+  const [left, top] = [Math.floor(x), Math.floor(y)];
+  return { x: left, y: top, w: Math.ceil(x + w) - left, h: Math.ceil(y + h) - top };
+}
+
+function blockerOf(box: SceneBox, place: Rect, frame: Blocker | undefined): Blocker {
+  const rect = box.kind === 'junction' ? withName(place, box.object) : place;
+  const within = frame && isInside(rect, frame.rect) ? frame : undefined;
+  const kept = onPixels(grown(rect, CLEARANCE));
+  return { kept, id: box.id, isFrame: box.kind === 'frame', rect, within, box, place, frame };
 }
 
 const CELL = 256;
@@ -32,16 +54,11 @@ export class Blockers {
       // The ring at an open end belongs to its line.
       if (!place || box.kind === 'open-end') continue;
       const known = before?.get(box.id);
+      const frame = box.parent === undefined ? undefined : this.#all.get(box.parent);
       const blocker =
-        known?.box === box && known.place === place
+        known?.box === box && known.frame === frame && isSameRect(known.place, place)
           ? known
-          : {
-              id: box.id,
-              isFrame: box.kind === 'frame',
-              rect: box.kind === 'junction' ? withName(place, box.object) : place,
-              box,
-              place,
-            };
+          : blockerOf(box, place, frame);
       this.#all.set(box.id, blocker);
       const { x, y, w, h } = blocker.rect;
       for (let row = Math.floor(y / CELL); row <= Math.floor((y + h) / CELL); row++) {
@@ -58,18 +75,28 @@ export class Blockers {
     return this.#all.get(id);
   }
 
-  /** Those that a piece from one of these points to the other comes closer to than `gap`. */
-  along(from: Point, to: Point, gap: number, found: Set<Blocker>): void {
-    const [left, right] = from.x < to.x ? [from.x - gap, to.x + gap] : [to.x - gap, from.x + gap];
-    const [top, bottom] = from.y < to.y ? [from.y - gap, to.y + gap] : [to.y - gap, from.y + gap];
-    for (let row = Math.floor(top / CELL); row <= Math.floor(bottom / CELL); row++) {
-      for (let column = Math.floor(left / CELL); column <= Math.floor(right / CELL); column++) {
-        for (const blocker of this.#cells.get(row * COLUMNS + column) ?? []) {
-          const { x, y, w, h } = blocker.rect;
-          if (left < x + w && right > x && top < y + h && bottom > y) found.add(blocker);
+  /** Those to which a way comes closer than `gap`. */
+  along(way: readonly Point[], gap: number): ReadonlySet<Blocker> {
+    const found = new Set<Blocker>();
+    for (let index = 1; index < way.length; index++) {
+      const [from, to] = [way[index - 1], way[index]];
+      if (!from || !to) continue;
+      const left = Math.min(from.x, to.x) - gap;
+      const right = Math.max(from.x, to.x) + gap;
+      const top = Math.min(from.y, to.y) - gap;
+      const bottom = Math.max(from.y, to.y) + gap;
+      for (let row = Math.floor(top / CELL); row <= Math.floor(bottom / CELL); row++) {
+        for (let column = Math.floor(left / CELL); column <= Math.floor(right / CELL); column++) {
+          const there = this.#cells.get(row * COLUMNS + column);
+          if (!there) continue;
+          for (const blocker of there) {
+            const { x, y, w, h } = blocker.rect;
+            if (left < x + w && right > x && top < y + h && bottom > y) found.add(blocker);
+          }
         }
       }
     }
+    return found;
   }
 
   /** What is there now and was not there before, and what is no longer there. */
@@ -91,6 +118,3 @@ export class Blockers {
     return { come, gone };
   }
 }
-
-/** Whether a box lies in this frame, as far as anybody can see. */
-export const liesIn = (box: Rect, frame: Rect): boolean => contains(frame, centerOf(box));
