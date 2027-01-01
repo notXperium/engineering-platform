@@ -74,6 +74,12 @@ export const fieldTexts = {
     'props.group': 'Group',
   },
   variant: {},
+  artifact: {
+    'props.kind': 'Kind',
+    'props.path': 'Path',
+    'props.size': 'Size',
+    'props.url': 'Address',
+  },
   project: {
     title: 'Name',
     phase: 'Phase',
@@ -93,6 +99,10 @@ export const fieldTexts = {
     'props.port': 'Port',
     'props.role': 'Role',
   },
+  /** What a file is for the object */
+  'has-file': {
+    'props.role': 'Role',
+  },
 } as const;
 
 /** What the inputs of commands call by another name than the records. */
@@ -101,6 +111,7 @@ export const inputFieldTexts = {
   to: 'To',
   text: 'Text',
   parent: 'Parent element',
+  url: 'Address',
 } as const;
 
 const disciplines = {
@@ -142,7 +153,7 @@ export const choiceTexts = {
   },
   view: {
     'props.kind': { graph: 'Graph', table: 'Table' },
-    'props.layers': { functions: 'Functions', requirements: 'Requirements' },
+    'props.layers': { functions: 'Functions', requirements: 'Requirements', files: 'Files' },
     'props.disciplines': disciplines,
     'props.sort.dir': { asc: 'Ascending', desc: 'Descending' },
     'props.filter.op': {
@@ -152,6 +163,18 @@ export const choiceTexts = {
       empty: 'is empty',
       'not-empty': 'is not empty',
     },
+  },
+  artifact: {
+    'props.kind': {
+      file: 'File',
+      bundle: 'Bundle',
+      url: 'Web link',
+      cloud: 'Cloud document',
+      repo: 'Repository',
+    },
+  },
+  'has-file': {
+    'props.role': { original: 'Original', export: 'Export', document: 'Document' },
   },
 } as const;
 

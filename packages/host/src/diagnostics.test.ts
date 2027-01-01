@@ -31,7 +31,7 @@ describe('the diagnostics file', () => {
     expect(Object.keys(files)).toEqual(['versions.json', 'log/service.log']);
     expect(JSON.parse(files['versions.json'] ?? '')).toEqual({
       appVersion: '1.2.3',
-      formatVersion: 1,
+      formatVersion: 2,
       protocolVersion: 1,
       os: { platform: 'linux', version: '6.18', arch: 'x64' },
     });

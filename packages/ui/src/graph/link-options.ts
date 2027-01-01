@@ -12,6 +12,7 @@ import {
   type Id,
   type ModelObject,
 } from '@platform/core/model';
+import { canBeAdded } from '../inspector/link-choices.ts';
 import type { Interfaces } from './structure.ts';
 
 export type LinkOption =
@@ -22,7 +23,9 @@ export type LinkOption =
 
 /** What is meant for elements first, then what links anything with anything. */
 const relationsOf = ({ schema }: GraphReader) =>
-  schema.relations.toSorted((a, b) => Number(a.from === 'any') - Number(b.from === 'any'));
+  schema.relations
+    .filter(canBeAdded)
+    .toSorted((a, b) => Number(a.from === 'any') - Number(b.from === 'any'));
 
 /** From the first object to the second one. A new interface comes last. */
 export function optionsBetween(

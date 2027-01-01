@@ -472,7 +472,7 @@ describe('a backup (15.3)', () => {
     expect(question.textContent).toContain(
       `${momentText('2026-12-21T09:12:00Z')}Daily backup, 60 objects`,
     );
-    expect(question.textContent).toContain('Before the update to format version 1, 60 objects');
+    expect(question.textContent).toContain('Before the update to format version 2, 60 objects');
     await user.click(second as HTMLElement);
     await user.click(button('Restore backup', question));
     await noDialog();
@@ -632,7 +632,9 @@ describe('the settings (7.6)', () => {
     run(app, 'project.settings');
     const always = await screen.findByRole<HTMLButtonElement>('switch', { name: 'Architecture' });
     expect([always.disabled, always.getAttribute('aria-checked')]).toEqual([true, 'true']);
-    expect(screen.getByText('always on')).toBeTruthy();
+    expect(screen.getAllByText('always on')).toHaveLength(2);
+    const other = screen.getByRole<HTMLButtonElement>('switch', { name: 'Resources' });
+    expect([other.disabled, other.getAttribute('aria-checked')]).toEqual([true, 'true']);
     const areas = () => within(screen.getByRole('navigation')).queryByText('Engineering');
     expect(areas()).toBeTruthy();
     await user.click(screen.getByRole('switch', { name: 'Requirements' }));

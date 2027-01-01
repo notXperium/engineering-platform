@@ -144,6 +144,7 @@ describe('the schema answers', () => {
 
   it('which data files there are', () => {
     expect(dataFileNames(referenceSchema)).toEqual([
+      'artifacts',
       'elements',
       'functions',
       'interfaces',

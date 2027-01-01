@@ -45,8 +45,11 @@ function pathsOf(path: string, def: PropDef): readonly (readonly [string, PropDe
   return [[path, def], ...fields.flatMap(([name, inner]) => pathsOf(`${path}.${name}`, inner))];
 }
 
+/** Hidden properties need no name: the user interface shows them nowhere. */
 const propsOf = (props: Readonly<Record<string, PropDef>>) =>
-  Object.entries(props).flatMap(([name, def]) => pathsOf(`props.${name}`, def));
+  Object.entries(props)
+    .filter(([, { hidden }]) => hidden !== true)
+    .flatMap(([name, def]) => pathsOf(`props.${name}`, def));
 
 const sorted = (names: Iterable<string>): readonly string[] => [...new Set(names)].sort();
 
@@ -111,12 +114,17 @@ describe('names from the schema', () => {
         def.type === 'enum' ? def.values.map((value) => `${id} ${path} ${value}`) : [],
       ),
     ]);
+    const ofRelations = relations.flatMap(({ id, props }) =>
+      propsOf(props).flatMap(([path, def]) =>
+        def.type === 'enum' ? def.values.map((value) => `${id} ${path} ${value}`) : [],
+      ),
+    );
     const found = Object.entries(choiceTexts).flatMap(([id, fields]) =>
       Object.entries(fields).flatMap(([path, values]) =>
         Object.keys(values as object).map((value) => `${id} ${path} ${value}`),
       ),
     );
-    expect(sorted(found)).toEqual(sorted(expected));
+    expect(sorted(found)).toEqual(sorted([...expected, ...ofRelations]));
     expect(found.length).toBeGreaterThan(30);
   });
 
@@ -218,6 +226,12 @@ describe('approved texts', () => {
       'This interface has no ends yet. An interface needs at least two.',
     ],
     ['finding.unplaced-element', {}, 'Not placed in the structure yet.'],
+    // Section 10.9
+    [
+      'finding.path-too-long',
+      { name: 'case-front.step' },
+      'The path of “case-front.step” has more than 150 characters. Some programs on Windows can’t open it.',
+    ],
     [
       'finding.unknown-field',
       { field: 'legacyNote' },

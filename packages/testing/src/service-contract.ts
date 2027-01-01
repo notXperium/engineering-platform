@@ -4,6 +4,7 @@
 
 import {
   createGraph,
+  FORMAT_VERSION,
   isId,
   writeProject,
   type Graph,
@@ -77,7 +78,7 @@ export function describeServiceContract(
           {
             id: projectId,
             name: 'Tangara',
-            formatVersion: 1,
+            formatVersion: FORMAT_VERSION,
             lastOpened: '2026-01-01T00:00:00Z',
             objectCount: 60,
             // From the first opening, when there was hardly anything in it.
@@ -456,13 +457,13 @@ export function describeServiceContract(
         expect(entry).toEqual({
           id: projectId,
           name: 'Lamp',
-          formatVersion: 1,
+          formatVersion: FORMAT_VERSION,
           objectCount: 2,
           backups: [],
         });
         const { project, objects, links } = await client.open(projectId);
         expect(project).toEqual({
-          formatVersion: 1,
+          formatVersion: FORMAT_VERSION,
           id: projectId,
           title: 'Lamp',
           root: project.root,
@@ -532,7 +533,7 @@ export function describeServiceContract(
         expect(entries.find((entry) => entry.id === sampleId)).toEqual({
           id: sampleId,
           name: 'Tangara',
-          formatVersion: 1,
+          formatVersion: FORMAT_VERSION,
           lastOpened: time,
           objectCount: 60,
           backups: [{ id, time, reason, objectCount: 60 }],
@@ -745,7 +746,7 @@ export function describeServiceContract(
       it('that needs no project is answered', async () => {
         const { client } = await begin();
         expect(await client.get('app.info', null)).toMatchObject({
-          formatVersion: 1,
+          formatVersion: FORMAT_VERSION,
           protocolVersion: 1,
         });
         expect(await client.get('app.saveDiagnostics', {})).toEqual({ saved: true });

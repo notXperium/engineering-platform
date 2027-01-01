@@ -2,4 +2,5 @@
 export const moduleTexts = {
   architecture: 'Architecture',
   requirements: 'Requirements',
+  resources: 'Resources',
 } as const;

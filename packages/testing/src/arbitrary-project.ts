@@ -6,6 +6,7 @@
 import {
   allowsType,
   createGraph,
+  FORMAT_VERSION,
   formatKey,
   linkProblem,
   type Graph,
@@ -171,7 +172,7 @@ export function arbitraryGraph(schema: Schema = referenceSchema): fc.Arbitrary<G
     .map(({ objects, links, project }) => {
       const base = createGraph({
         schema,
-        project: { ...project, formatVersion: 1, id: fixedId(0), root: fixedId(1) },
+        project: { ...project, formatVersion: FORMAT_VERSION, id: fixedId(0), root: fixedId(1) },
         objects,
       });
       return links.reduce((graph, fields, index) => {

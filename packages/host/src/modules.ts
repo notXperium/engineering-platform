@@ -9,15 +9,19 @@ import { kernelEngine } from '@platform/module-kernel/engine';
 import { kernelModel } from '@platform/module-kernel/model';
 import { requirementsEngine } from '@platform/module-requirements/engine';
 import { requirementsModel } from '@platform/module-requirements/model';
+import { resourcesEngine } from '@platform/module-resources/engine';
+import { resourcesModel } from '@platform/module-resources/model';
 
 export const moduleModels: readonly ModuleModel[] = [
   kernelModel,
   architectureModel,
   requirementsModel,
+  resourcesModel,
 ];
 
 export const moduleEngines: readonly ModuleEngine[] = [
   kernelEngine,
   architectureEngine,
   requirementsEngine,
+  resourcesEngine,
 ];

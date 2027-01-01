@@ -138,9 +138,11 @@ const error = refusing(
 );
 
 const field = refusing(
-  form({ type: 'string' }, { required: true, max: 200 }),
+  form({ type: 'string' }, { required: true, max: 200, hidden: true }),
   ['an unknown type', { type: 'color' }],
   ['a field of another type', { min: 1 }],
+  ['a way to show a number, on a text', { format: 'bytes' }],
+  ['a word instead of yes or no', { hidden: 'yes' }],
 );
 const schema = inside(
   inside(
@@ -151,7 +153,7 @@ const schema = inside(
         inside(
           form(
             { id: 'element', module: 'architecture', file: 'elements', linkable: true, props: {} },
-            { keyPrefix: 'EL', statuses: ['draft'] },
+            { keyPrefix: 'EL', statuses: ['draft'], managed: ['title', 'props.path'] },
           ),
           'props',
           {
@@ -162,6 +164,7 @@ const schema = inside(
                     (type) => ({ type }),
                   ),
                   { type: 'integer', min: 1, default: 1 },
+                  { type: 'integer', format: 'bytes' },
                   { type: 'datetime', default: 'now' },
                   { type: 'enum', values: ['a'] },
                   { type: 'ref', to: ['variant'] },
@@ -177,6 +180,7 @@ const schema = inside(
             ],
             invalid: [
               ...field.invalid.map(([what, def]) => [what, { label: def }] as const),
+              ['an unknown way to show a number', { x: { type: 'integer', format: 'miles' } }],
               ['something wrong deep inside', { x: { type: 'list', of: { type: 'color' } } }],
             ],
           },

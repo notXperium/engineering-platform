@@ -12,7 +12,7 @@ describe('a new project', () => {
     const made = newProject({ ...init, description: 'Shines' }, referenceSchema);
     if (!made.ok) throw new Error(made.field);
     expect(made.graph.project).toEqual({
-      formatVersion: 1,
+      formatVersion: 2,
       id: ids.project,
       title: 'Lamp',
       description: 'Shines',

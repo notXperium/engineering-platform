@@ -128,6 +128,8 @@ export function objectSchema(type: TypeDef, ctx: Context): z.ZodType {
 }
 
 export function linkSchema(relation: RelationDef, ctx: Context): z.ZodType {
+  const hasRequiredProps = Object.values(relation.props).some((p) => p.required);
+  const props = z.looseObject(shapeOf(relation.props, ctx));
   return z.looseObject({
     id,
     type: z.literal(relation.id),
@@ -135,7 +137,7 @@ export function linkSchema(relation: RelationDef, ctx: Context): z.ZodType {
     target: id,
     variants: z.array(id).min(1).optional(),
     origin: origin.optional(),
-    props: z.looseObject(shapeOf(relation.props, ctx)).optional(),
+    props: hasRequiredProps ? props : props.optional(),
     review: z.looseObject({}).optional(),
   });
 }

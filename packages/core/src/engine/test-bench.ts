@@ -3,6 +3,7 @@
 
 import {
   createGraph,
+  FORMAT_VERSION,
   writeProject,
   type Graph,
   type Id,
@@ -78,7 +79,7 @@ export function benchProject(schema: Schema): Graph {
   return createGraph({
     schema,
     project: {
-      formatVersion: 1,
+      formatVersion: FORMAT_VERSION,
       id: at.project,
       title: 'Bench',
       root: at.device,
@@ -199,6 +200,14 @@ export class Bench {
 
   run(name: string, input: unknown, origin?: CommandOrigin): BenchRun {
     const done = this.engine.execute(this.state, { name, input }, origin);
+    if (!done.ok) throw new Error(`${name}: ${JSON.stringify(done.error)}`, { cause: done.cause });
+    this.state = done.state;
+    return { result: done.result, changeSet: done.changeSet };
+  }
+
+  /** Runs it like the service does for a call that it made up itself: internal commands as well. */
+  runInternal(name: string, input: unknown, origin?: CommandOrigin): BenchRun {
+    const done = this.engine.execute(this.state, { name, input }, origin, { internal: true });
     if (!done.ok) throw new Error(`${name}: ${JSON.stringify(done.error)}`, { cause: done.cause });
     this.state = done.state;
     return { result: done.result, changeSet: done.changeSet };

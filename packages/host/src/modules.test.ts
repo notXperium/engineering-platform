@@ -5,9 +5,11 @@ import {
   type SchemaContribution,
 } from '@platform/core/model';
 import type { ArchitectureConstraint } from '@platform/module-architecture/engine';
+import type { ResourcesConstraint, ResourcesInput } from '@platform/module-resources/engine';
 import {
   brokenProjectNames,
   CommandBench,
+  fixedId,
   loadBrokenProject,
   loadSampleProject,
   openProject,
@@ -54,7 +56,7 @@ describe('the schema of all modules together', () => {
 describe('the modules', () => {
   it('are the same for reading and for changing', () => {
     const ids = moduleModels.map(({ id }) => id);
-    expect(ids).toEqual(['kernel', 'architecture', 'requirements']);
+    expect(ids).toEqual(['kernel', 'architecture', 'requirements', 'resources']);
     expect(moduleEngines.map(({ id }) => id)).toEqual(ids);
     const required = moduleModels.flatMap((model) => model.requires ?? []);
     expect(required.filter((id) => !ids.includes(id))).toEqual([]);
@@ -79,7 +81,7 @@ describe('the modules', () => {
   it('can be hidden only where the concept allows it', () => {
     const bench = benchOfAll();
     bench.run('project.setModules', { hidden: ['requirements'] });
-    for (const id of ['kernel', 'architecture']) {
+    for (const id of ['kernel', 'architecture', 'resources']) {
       expect(bench.refusal('project.setModules', { hidden: [id] })).toMatchObject({
         issues: [{ code: 'module-not-hideable' }],
       });
@@ -91,6 +93,8 @@ describe('the modules', () => {
   it('have a text for every command', () => {
     const bench = benchOfAll();
     const id = (name: string): string => bench.find(name).id;
+    const [reference, file] = [fixedId(801), fixedId(802)];
+    const hashOf = (digit: string): string => `sha256:${digit.repeat(64)}`;
     const calls: readonly (readonly [string, object])[] = [
       ['project.update', { title: 'Other' }],
       ['project.setModules', { hidden: ['requirements'] }],
@@ -112,6 +116,13 @@ describe('the modules', () => {
       ['element.delete', { id: id('EL-012'), children: 'lift' }],
       ['interface.connect', { from: id('EL-003'), to: id('EL-004'), title: 'New' }],
       ['requirement.derive', { from: id('REQ-001'), title: 'New' }],
+      ['artifact.addReference', { id: reference, title: 'Shop', url: 'https://example.com' }],
+      ['artifact.updateReference', { id: reference, title: 'Maker' }],
+      ['artifact.updateReference', { id: reference, kind: 'cloud' }],
+      ['artifact.register', { id: file, path: 'files/a.step', size: 1, hash: hashOf('1') }],
+      ['artifact.relink', { id: file, path: 'files/b.step' }],
+      ['artifact.relink', { id: file, path: 'files/mechanical/b.step' }],
+      ['artifact.updateFromDisk', { id: file, size: 2, hash: hashOf('2') }],
     ];
     const names = new Set(calls.map(([name]) => name));
     expect([...names].sort()).toEqual(commands.map(({ name }) => name).sort());
@@ -125,6 +136,22 @@ describe('the modules', () => {
       'into-itself': true,
       'into-own-child': true,
     };
+    const ofResources: Record<ResourcesConstraint, true> = {
+      'not-a-file': true,
+      'not-a-web-link': true,
+    };
+    const ofPaths: Record<ResourcesInput, true> = {
+      'path-outside': true,
+      'path-not-normal': true,
+      'path-empty-name': true,
+      'path-relative': true,
+      'path-forbidden-character': true,
+      'path-space-at-edge': true,
+      'path-dot-at-end': true,
+      'path-reserved-name': true,
+      'path-name-too-long': true,
+      'wrong-address': true,
+    };
     const texts = new Set(textRefs.map(({ key }) => key));
     const damaged = brokenProjectNames().flatMap((name) => {
       const read = readProject(loadBrokenProject(name), referenceSchema);
@@ -137,7 +164,10 @@ describe('the modules', () => {
       .map(({ message }) => message.key);
     expect(found).toContain('finding.unplaced-element');
     expect(found).toContain('finding.interface-ends');
-    const named = Object.keys(reasons).map((code) => `error.constraint.${code}`);
+    const named = [
+      ...Object.keys({ ...reasons, ...ofResources }).map((code) => `error.constraint.${code}`),
+      ...Object.keys(ofPaths).map((code) => `error.invalid-input.${code}`),
+    ];
     expect([...named, ...found].filter((key) => !texts.has(key))).toEqual([]);
   });
 

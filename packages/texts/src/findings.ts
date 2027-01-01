@@ -53,4 +53,8 @@ export const findingTexts = {
   'finding.interface-ends': ({ count }) =>
     `This interface has ${count === 0 ? 'no ends yet' : 'only one end'}. An interface needs at least two.`,
   'finding.unplaced-element': 'Not placed in the structure yet.',
+  'finding.path-too-long': ({ name }) =>
+    `The path of ${quoted(name)} has more than 150 characters. Some programs on Windows can’t open it.`,
+  'finding.artifact-fields':
+    'This file has a field that is missing or does not fit. It is kept unchanged.',
 } as const satisfies Texts;

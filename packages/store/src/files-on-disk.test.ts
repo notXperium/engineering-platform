@@ -179,7 +179,7 @@ describe('files of other programs', ON_REAL_DISK, () => {
     const { store, id, root } = await lay(altered);
     const opened = valueOf(await store.open(id));
     expect(opened.files).toEqual(altered);
-    expect(opened.graph.objects()).toHaveLength(18);
+    expect(opened.graph.objects()).toHaveLength(23);
     await save(store, opened, 'notes');
     const read = async (name: string): Promise<string> =>
       Buffer.from((await nodeDisk.read(path.join(root, name))) ?? []).toString();
@@ -188,7 +188,7 @@ describe('files of other programs', ON_REAL_DISK, () => {
     );
     expect(await read(elements)).toBe(altered[elements]);
     const [entry] = await store.list();
-    expect(entry?.objectCount).toBe(18);
+    expect(entry?.objectCount).toBe(23);
   });
 
   it('counts neither empty lines nor what a system or an editor leaves behind', async () => {
@@ -198,12 +198,12 @@ describe('files of other programs', ON_REAL_DISK, () => {
       [notes]: `\uFEFF \t\r\n\r\n${files[notes]}\n  `,
     });
     const opened = valueOf(await store.open(id));
-    expect((await store.list())[0]?.objectCount).toBe(18);
+    expect((await store.list())[0]?.objectCount).toBe(23);
     for (const name of ['.DS_Store', '._notes.jsonl', 'Thumbs.db', 'desktop.ini', 'notes.jsonl~']) {
       await nodeDisk.write(path.join(root, 'data', name), Buffer.from('x\n'));
     }
     expect(valueOf(await store.checkForChanges(opened.handle))).toBe(false);
-    expect((await store.list())[0]?.objectCount).toBe(18);
+    expect((await store.list())[0]?.objectCount).toBe(23);
     expect(valueOf(await store.reload(opened.handle)).files).toEqual(opened.files);
   });
 });
@@ -259,7 +259,7 @@ describe('names and paths', ON_REAL_DISK, () => {
     const titles = ['../..', 'CON', '基板', '.hidden', 'a/b\\c:d*e?f"g<h>i|j', 'x'.repeat(200)];
     for (const [number, name] of titles.entries()) {
       const project = {
-        formatVersion: 1,
+        formatVersion: 2,
         id: fixedId(100 + number),
         title: name,
         root,

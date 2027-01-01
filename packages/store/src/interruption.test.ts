@@ -234,10 +234,10 @@ interface Case {
   readonly isMadeAgain?: true;
 }
 
-const version2 = sampleMigration.migrate(oldFiles);
+const version3 = sampleMigration.migrate(oldFiles);
 const migratedFiles = {
-  ...version2,
-  'project.json': oldFiles['project.json']?.replace('"formatVersion": 1', '"formatVersion": 2'),
+  ...version3,
+  'project.json': oldFiles['project.json']?.replace('"formatVersion": 2', '"formatVersion": 3'),
 };
 
 const oldOrNew: Judge = async (disk) => {
@@ -308,7 +308,7 @@ const cases: readonly Case[] = [
       expect(backup ?? oldFiles).toEqual(oldFiles);
       // Read without migrations: what is there is there.
       const [entry] = await startStore(disk, memoryFolder, 3, sampleFormat([])).list();
-      const isMigrated = entry?.formatVersion === 2;
+      const isMigrated = entry?.formatVersion === 3;
       if (isMigrated) {
         expect(backup).toBeDefined();
         expect(await filesAfter(disk, memoryFolder, sampleFormat([]))).toEqual(migratedFiles);

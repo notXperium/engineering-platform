@@ -1,5 +1,5 @@
 {
-  "formatVersion": 1,
+  "formatVersion": 2,
   "id": "01MB0000000000000000000000",
   "title": "Grenzfälle",
   "description": "Probeprojekt mit heiklen Fällen.\nZweite Zeile.",
@@ -24,6 +24,7 @@
   },
   "counters": {
     "EL": 1024,
+    "FILE": 1024,
     "FN": 1,
     "IF": 2,
     "REQ": 7

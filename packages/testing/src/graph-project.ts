@@ -1,5 +1,6 @@
 import {
   createGraph,
+  FORMAT_VERSION,
   formatKey,
   type Graph,
   type Id,
@@ -108,7 +109,7 @@ export function createGraphProject({ elements: count, visible }: GraphProjectSiz
     props: { kind: 'graph', nodes: collapsedUntil(visible ?? count, count, idAt) },
   });
   const project: Project = {
-    formatVersion: 1,
+    formatVersion: FORMAT_VERSION,
     id: fixedId(0),
     title: 'Graph to measure',
     root: idAt(0),

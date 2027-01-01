@@ -4,7 +4,13 @@
 // (05-teststrategie.md, T5).
 
 import path from 'node:path';
-import { createGraph, dataFilePath, writeProject, type ProjectFiles } from '@platform/core/model';
+import {
+  createGraph,
+  FORMAT_VERSION,
+  dataFilePath,
+  writeProject,
+  type ProjectFiles,
+} from '@platform/core/model';
 import type {
   MoveControl,
   MoveProgress,
@@ -157,7 +163,7 @@ export function describeStoreContract(
         const entry = {
           id,
           name: 'Tangara',
-          formatVersion: 1,
+          formatVersion: FORMAT_VERSION,
           objectCount: 60,
           backups: [],
         };
@@ -215,7 +221,7 @@ export function describeStoreContract(
         const { place, store, addAndOpen, onlyEntry } = await begin();
         const root = fixedId(2);
         const project = {
-          formatVersion: 1,
+          formatVersion: FORMAT_VERSION,
           id: fixedId(40),
           title: 'Prüf­stand: Größe No. 3',
           root,
@@ -561,7 +567,11 @@ export function describeStoreContract(
         ['is no JSON', '{"formatVersion":1,', 'unreadable-file'],
         ['is not one', '[]', 'unreadable-file'],
         ['has no version', '{}', 'invalid-project'],
-        ['is of a newer application', '{"formatVersion":2}', 'newer-format'],
+        [
+          'is of a newer application',
+          `{"formatVersion":${String(FORMAT_VERSION + 1)}}`,
+          'newer-format',
+        ],
       ])('lists a project whose project.json %s, and writes nothing', async (_, text, code) => {
         const { place, store, addAndOpen, onlyEntry, change } = await begin();
         const { handle } = await addAndOpen();

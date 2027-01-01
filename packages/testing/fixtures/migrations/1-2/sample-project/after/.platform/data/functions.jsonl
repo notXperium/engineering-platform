@@ -1,0 +1,7 @@
+{"id":"01MA83GT24F6G2MSX4D0MRZ9M4","type":"function","key":"FN-001","title":"Play music from microSD","description":"Reads audio files from the card, decodes them and sends them to the audio output."}
+{"id":"01MA83JFF0BJC10H8NGSA0FC6G","type":"function","key":"FN-002","title":"Navigate by touchwheel and buttons","description":"Scroll and select on the touchwheel, change volume with the side buttons, show menus on the display."}
+{"id":"01MA83M6FG0GV2WHK39ZF91PPG","type":"function","key":"FN-003","title":"Output audio to wired headphones","description":"Analog output through DAC, amplifier and 3.5 mm jack."}
+{"id":"01MA83NVCXBQTPHMJSAJ7M0ZME","type":"function","key":"FN-004","title":"Output audio over Bluetooth","description":"Streams audio to Bluetooth headphones or speakers."}
+{"id":"01MA83QES5Q800ND1SY21CGPE7","type":"function","key":"FN-005","title":"Charge and manage power","description":"Charges the battery over USB-C, switches system power and reports the charge state."}
+{"id":"01MA83RT0JB6T0DF1YKAPV4YDK","type":"function","key":"FN-006","title":"Expose the SD card as USB mass storage","description":"Lets a computer fill the card over USB without removing it."}
+{"id":"01MA83TARG5AF47763VPXR8N86","type":"function","key":"FN-007","title":"Update firmware over USB","description":"The SAMD21 bridges USB to UART so that the ESP32 can be flashed."}

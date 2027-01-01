@@ -2,7 +2,7 @@
 
 Werkzeug der Architektur-Sitzung (Stufe 0). Kein Produktcode.
 
-Es enthält das Datenschema der Formatversion 1 als Code und prüft damit ein Projektverzeichnis, vor allem das Beispielprojekt in `docs/handmodell/projekt/`.
+Es enthält das Datenschema der Formatversion 2 als Code und prüft damit ein Projektverzeichnis, vor allem das Beispielprojekt in `docs/handmodell/projekt/`.
 
 | Datei | Inhalt |
 | --- | --- |
@@ -36,6 +36,7 @@ Erwartet: jede Zeile mit `ok` und am Ende `0 fehlgeschlagen`. Sonst Rückgabewer
 
 Einige Regeln, die das Werkzeug prüft, im Einzelnen:
 
+- **Dateien (seit v0.1b):** Ein Artefakt trägt genau die Felder seiner Art; `path` beginnt mit `files/`, `hash` und `url` haben ihre Form, und der Titel einer Datei ist ihr Dateiname. `has-file` braucht eine Rolle. Die übrigen Regeln für `path` prüft nur das Modul `resources`.
 - **Doppelte Verknüpfung:** Zwei Verknüpfungen desselben Typs zwischen denselben zwei Objekten sind nur dann doppelt, wenn sich ihre Varianten überschneiden. Ohne Varianten-Vermerk gilt eine Verknüpfung für alle Varianten. Bei `relates-to` zählt die Richtung nicht.
 - **Währung:** `project.json` darf `currency` tragen (drei Großbuchstaben nach ISO 4217), zwischen `phases` und `modules`. Fehlt es, gilt `EUR`; `EUR` wird deshalb nicht geschrieben. Kosten (`cost`) haben genau die Währung des Projekts als Einheit.
 - **Knotenpunkt:** Eine Schnittstelle mit mehr als zwei Enden darf in einer Graph-Ansicht nicht auf einem Unterkasten des innersten Kastens liegen, der alle ihre Enden enthält. Kästen ohne gespeicherte Größe nimmt das Werkzeug so groß an wie im Versuch 1: 180 × 64 Bildpunkte, zugeklappt 200 × 72; ein Kasten mit gelagerten Unterkästen ist mindestens so groß, dass diese mit 16 Bildpunkten Rand hineinpassen. Diese Annahme gilt nur für das Werkzeug; die echten Werte legt AP10 fest.

@@ -31,6 +31,7 @@ export {
   type CommandResult,
   type Engine,
   type EngineOptions,
+  type Permission,
   type PreviewResult,
 } from './engine.ts';
 export {

@@ -1,7 +1,7 @@
 import type { LinkLook, ModuleUi } from '@platform/extension-api/ui';
 import { useMemo } from 'react';
 import { useApp, useGraph } from '../state/context.ts';
-import { sidesOf, type LinkSide } from './link-choices.ts';
+import { knownSidesOf, type LinkSide } from './link-choices.ts';
 
 const known = new WeakMap<readonly ModuleUi[], readonly LinkLook[]>();
 
@@ -13,9 +13,9 @@ export function useLinkLooks(): readonly LinkLook[] {
   return looks;
 }
 
-/** The ways to link an object of this type, in their order. */
+/** The links that an object of this type can have, in their order. */
 export function useLinkSides(type: string): readonly LinkSide[] {
   const looks = useLinkLooks();
   const { schema } = useGraph();
-  return useMemo(() => sidesOf(schema, type, looks), [schema, type, looks]);
+  return useMemo(() => knownSidesOf(schema, type, looks), [schema, type, looks]);
 }

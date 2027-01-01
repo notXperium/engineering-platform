@@ -54,6 +54,11 @@ export interface CommandDef<Input = unknown, Result = unknown> {
   readonly name: string;
   /** The module it belongs to: "kernel", "architecture", ... */
   readonly module: string;
+  /**
+   * Needs what only the service knows, such as the hash of a file. The engine
+   * runs it only for a caller that allows it for this one call.
+   */
+  readonly internal?: boolean;
   /** Form of the input. Use idInput wherever an identifier stands, then placeholders work. */
   readonly input: z.ZodType<Input>;
   /** Changes the model through `tx`. Refuses by throwing, see `refuse`. The result is JSON. */

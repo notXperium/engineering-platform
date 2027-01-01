@@ -1,6 +1,6 @@
 // The migrations here are samples. They exist only in this test.
 
-import { loadEdgeCases, loadSampleProject, referenceSchema } from '@platform/testing';
+import { loadMigration, loadSampleProject, referenceSchema } from '@platform/testing';
 import { describe, expect, it } from 'vitest';
 import { FORMAT_VERSION, readProject, type ProjectFiles } from '../model/index.ts';
 import { migrateFiles, type MigrationStep } from './index.ts';
@@ -33,7 +33,7 @@ function frozen(files: ProjectFiles): ProjectFiles {
 }
 
 describe('migrateFiles', () => {
-  const before = frozen(loadEdgeCases());
+  const before = frozen(loadMigration(1, 'edge-cases').before);
 
   it('turns files of version 1 into files of version 2', () => {
     const result = migrateFiles(before, { steps: [priorityToWeight], target: 2 });

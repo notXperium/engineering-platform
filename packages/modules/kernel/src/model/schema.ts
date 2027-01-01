@@ -47,7 +47,7 @@ export const types: readonly TypeDef[] = [
       // Of a graph
       scope: { type: 'ref', to: ['element'] },
       nodes: { type: 'map', keys: 'id', of: place },
-      layers: choices('functions', 'requirements'),
+      layers: choices('functions', 'requirements', 'files'),
       relations: { type: 'list', of: { type: 'string' }, set: true },
       disciplines: choices('electronics', 'mechanical', 'software'),
       // Of a table

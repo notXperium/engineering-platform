@@ -374,7 +374,12 @@ describe('for any project and any sequence of commands, undo and redo', () => {
     const share = count.refused / (count.accepted + count.refused);
     expect(share).toBeGreaterThan(0.2);
     expect(share).toBeLessThan(0.6);
-    expect([...codes.keys()].sort()).toEqual(['constraint', 'invalid-input', 'not-found']);
+    expect([...codes.keys()].sort()).toEqual([
+      'constraint',
+      'invalid-input',
+      'not-found',
+      'read-only',
+    ]);
   });
 
   it('the same if somebody else changes it in between', { timeout }, async () => {
