@@ -349,7 +349,7 @@ Genau gefasst von der leitenden Sitzung von v0.1b am 28.12.2026, vor dem ersten 
 | `size` | `integer`, mindestens 0, Darstellung `bytes` | bei `file` | Größe in Bytes |
 | `hash` | `string` | bei `file` | `sha256:` und 64 kleine Hex-Zeichen: SHA-256 über den Inhalt. Derselbe Wert, den Git LFS als Kennung nutzt. In der Oberfläche nicht gezeigt (`hidden`, Abschnitt 12) |
 | `url` | `string`, höchstens 2.000 Zeichen | bei `url`, `cloud`, `repo` | Adresse. Sie beginnt mit `https://` oder `http://`; etwas anderes lehnt der Befehl ab, und die Anwendung öffnet es nie |
-| `members` | `list` aus `object` mit `hash`, `path`, `size` | bei `bundle` | Die Dateien des Bündels, nach `path` geordnet. Bedienung ab v0.5; bis dahin nicht gezeigt (`hidden`) |
+| `members` | `list` aus `object` mit `hash`, `path`, `size` | bei `bundle` | Die Dateien des Bündels, nach `path` geordnet. Bedienung ab v0.5; bis dahin nicht gezeigt (`hidden`). Bis dahin prüft die Regel `resources.artifact-fields` nur, dass die Felder der Mitglieder da sind, nicht die Form von `hash` und `path` darin (01.01.2027) |
 
 Regeln:
 
@@ -358,7 +358,7 @@ Regeln:
 3. **Verwaltete Felder.** `title` und alle Eigenschaften eines Artefakts sind verwaltet (`managed`, Abschnitt 12): Die allgemeinen Befehle `object.create` und `object.update` setzen sie nicht. Nur die Befehle des Moduls `resources` tun es (`02-befehle.md`, Abschnitt 7). `description` und `variants` ändert weiter `object.update`. So kann niemand einen Pfad eintragen, zu dem es keine Datei gibt. Verwaltet heißt nicht in jedem Fall schreibgeschützt für den Nutzer: Den Namen einer Datei und Titel, Adresse und Art eines Verweises ändert er in der Oberfläche; die Oberflächen-Seite von `resources` gibt dafür den Schreibweg vor (`03-module.md`, Abschnitt 4a).
 4. **Regeln für `path`.**
    - Beginnt mit `files/`, Teile getrennt mit `/`, mindestens ein Teil dahinter. Unicode-Normalform NFC; trägt die Platte den Namen in einer anderen Normalform, ist der Pfad im Modell trotzdem die NFC-Form (`06-speicher.md`, Abschnitt 8, „Namen“).
-   - Kein Teil ist leer, `.` oder `..`. Kein Teil beginnt oder endet mit einem Leerzeichen, keiner endet mit einem Punkt.
+   - Kein Teil ist leer, `.` oder `..`. Kein Teil beginnt oder endet mit Leerraum (Leerzeichen, geschütztes Leerzeichen, Tabulator und dergleichen: dieselbe Regel wie für den Rand eines Titels, Abschnitt 12; genauer gefasst am 01.01.2027 aus dem Bau von AP4a, vorher stand hier „Leerzeichen“), keiner endet mit einem Punkt.
    - Keines der Zeichen `< > : " | ? * \` und kein Steuerzeichen (U+0000 bis U+001F, U+007F).
    - Kein Teil ist, mit oder ohne Endung und ohne Rücksicht auf Groß- und Kleinschreibung, ein unter Windows reservierter Name: `CON`, `PRN`, `AUX`, `NUL`, `COM1` bis `COM9`, `LPT1` bis `LPT9`.
    - Jeder Teil hat höchstens 255 Bytes in UTF-8.
