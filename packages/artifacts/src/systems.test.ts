@@ -13,7 +13,6 @@ import { ON_REAL_DISK, temporaryFolders } from '@platform/testing/temporary-fold
 import { expect, it } from 'vitest';
 import { watchFolder } from './folder-watch.ts';
 import { createWorkFiles } from './index.ts';
-import { nodeDisk } from './node-disk.ts';
 import { realTime } from './time.ts';
 
 const newFolder = temporaryFolders();
