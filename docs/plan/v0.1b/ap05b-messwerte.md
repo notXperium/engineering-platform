@@ -4,7 +4,7 @@ Belege zu den Zahlen in `ap05b-bericht.md`. Zeiten in Millisekunden. Alle Werte 
 
 ## 1. Die ganze Messung, vorher und nachher
 
-`node packages/testing/src/measure-store.ts`, je 15 Werte, abwechselnd auf der Basis `5b25737` („base“) und auf dem Stand `0b-Commit „force the new files of a write to the disk at the same time“` („new“), 31.12.2026. „With their text“ enthält das Erzeugen der Zeilen (der größte Teil); dort werden zwei Dateien geschrieben, darunter eine einzelne.
+`node packages/testing/src/measure-store.ts`, je 15 Werte, abwechselnd auf der Basis `5b25737` („base“) und auf `fa0c957` („new“), 31.12.2026. „With their text“ enthält das Erzeugen der Zeilen (der größte Teil); dort werden zwei Dateien geschrieben, danach einmal eine einzelne („only the disk“).
 
 ```text
 == base round 1 23:54:51 load 0.80
@@ -45,4 +45,34 @@ write elements, only the disk: median 10 ms; raw 9, 11, 9, 11, 11, 11, 10, 9, 10
 small project: create: median 16 ms; raw 16
 ```
 
-Mediane, drei Runden: zwei Dateien 39, 40, 43 vorher und 40, 41, 41 nachher; eine Datei 8, 8, 9 vorher und 9, 9, 10 nachher. Auf diesem Rechner ändert sich nichts Messbares. Das Zwingen dauert hier unter einer Millisekunde je Datei, es gibt also fast nichts zu gewinnen.
+Mediane, drei Runden: zwei Dateien 39, 40, 43 vorher und 40, 41, 41 nachher; eine Datei 8, 8, 9 vorher und 9, 9, 10 nachher. Die Unterschiede liegen in der Streuung der Runden. Bei einer einzelnen Datei ist der Ablauf vorher und nachher derselbe.
+
+## 2. Zugleich und nacheinander, abwechselnd im selben Lauf
+
+`packages/store/src/measure.test.ts`, „writes three files with their forcing at the same time and in turn“, auf `284dadc`, 01.01.2027, drei Läufe zu je zwölf Werten. „In turn“ ist der Ablauf von v0.1a, im Test nachgestellt. Die Zeilen „in one write“ teilen die Zeit auf die Schritte auf; was zugleich läuft, zählt dort mehrfach („force files“ ist bei „together“ also größer als die Zeit, die wirklich vergeht).
+
+```text
+== 00:34:52, Last 2.29
+write three files, forced together: median 16 ms; raw 12, 16, 15, 16, 16, 15, 15, 18, 16, 18, 14, 18
+write three files, forced in turn: median 17 ms; raw 15, 16, 17, 16, 19, 15, 32, 16, 18, 16, 18, 17
+in one write, forced together, in ms: list 0.2, stamp 1.2, write 1.7, force files 4.5, force folders 1.3, rename 1.5, remove 0.3, read 2.6
+in one write, forced in turn, in ms: list 1.5, stamp 1.7, write 1.4, force files 3.1, force folders 0.9, rename 1.5, remove 0.3, read 2.5
+== 00:34:55, Last 2.19
+write three files, forced together: median 16 ms; raw 13, 17, 17, 19, 15, 16, 15, 16, 15, 16, 15, 15
+write three files, forced in turn: median 17 ms; raw 22, 17, 19, 16, 33, 16, 16, 17, 17, 19, 18, 17
+in one write, forced together, in ms: list 0.2, stamp 1.2, write 1.6, force files 4.3, force folders 0.9, rename 1.5, remove 0.3, read 2.9
+in one write, forced in turn, in ms: list 0.6, stamp 1.6, write 1.6, force files 3.3, force folders 1.0, rename 1.5, remove 1.6, read 2.2
+== 00:34:57, Last 2.19
+write three files, forced together: median 15 ms; raw 13, 17, 15, 16, 14, 16, 14, 16, 15, 15, 14, 16
+write three files, forced in turn: median 17 ms; raw 17, 16, 18, 16, 20, 16, 33, 16, 17, 17, 22, 17
+in one write, forced together, in ms: list 0.3, stamp 1.2, write 1.4, force files 4.3, force folders 1.0, rename 1.5, remove 0.3, read 2.7
+in one write, forced in turn, in ms: list 1.4, stamp 1.2, write 1.5, force files 3.7, force folders 1.0, rename 1.5, remove 0.3, read 3.1
+```
+
+Mediane: 16, 16, 15 zugleich und 17, 17, 17 nacheinander. Das Zwingen ist auf diesem Rechner ein kleiner Teil des Schreibens, deshalb bringt es hier rund eine Millisekunde.
+
+## 3. Was von Windows gebraucht wird
+
+Derselbe Test läuft mit `pnpm test` auf jedem System und druckt dieselben vier Zeilen. Auf einem Windows-Rechner bei GitHub steht so im Protokoll, was die Änderung dort bringt, ohne dass zwei verschiedene Rechner verglichen werden (die Werte schwankten bisher je Rechner zwischen 76 und 145). Für die Grenze selbst zählt die Zeile „Schreiben“ aus `apps/desktop/e2e/service-speed.test.ts`.
+
+Bei drei Datendateien wird achtmal etwas auf die Platte gezwungen: drei neue Dateien, ihr Ordner, die Vormerkung, und dreimal ein Ordner. Nur die drei Dateien laufen jetzt zugleich; die übrigen fünf Schritte müssen aufeinander folgen. Im besten Fall bleiben also sechs Wartezeiten statt acht.
