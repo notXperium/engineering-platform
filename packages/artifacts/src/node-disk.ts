@@ -72,6 +72,7 @@ export const nodeDisk: FileDisk = {
     };
   },
 
+  change: (file) => fs.writeFile(file, 'x'),
   makeFolder: (folder) => fs.mkdir(folder),
   addName: (file, name) => patiently(() => fs.link(file, name)),
   rename: (from, to) => patiently(() => fs.rename(from, to)),

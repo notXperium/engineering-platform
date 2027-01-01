@@ -9,7 +9,13 @@ import { filesValueOf } from '@platform/testing/files-contract';
 import { handsOn } from '@platform/testing/files-on-disk';
 import { ON_REAL_DISK, temporaryFolders } from '@platform/testing/temporary-folder';
 import { describe, expect, it, vi } from 'vitest';
-import { watchFolder } from './folder-watch.ts';
+import {
+  onceItTells,
+  WATCH_MARK,
+  watchFolder,
+  watchWithLibrary,
+  type WatchFolder,
+} from './folder-watch.ts';
 import { createWorkFiles } from './index.ts';
 
 const newFolder = temporaryFolders();
@@ -64,6 +70,44 @@ describe(`watching a folder on ${process.platform} ${process.arch}`, ON_REAL_DIS
       expect(heard).toContain(`true ${file}`);
     }, PATIENTLY);
     await stop();
+  });
+
+  // As the library does it on Windows, only longer.
+  it('comes back when nothing is missed any more, although it begins late', async () => {
+    const folder = await newFolder();
+    const late: WatchFolder = (watched, ignored, listener) => {
+      const begin = performance.now() + 300;
+      return watchWithLibrary(watched, ignored, (changes) => {
+        if (performance.now() > begin) listener(changes);
+      });
+    };
+    const heard: string[] = [];
+    const stop = await onceItTells(late)(folder, [], (changes) => {
+      for (const { place } of changes ?? []) heard.push(place);
+    });
+    const file = path.join(folder, 'a.step');
+    await fs.writeFile(file, 'a');
+    await vi.waitFor(() => {
+      expect(heard).toContain(file);
+    }, PATIENTLY);
+    // What makes it sure is nobody's business.
+    expect(heard).not.toContain(path.join(folder, WATCH_MARK));
+    expect(await fs.readdir(folder)).toEqual(['a.step']);
+    await stop();
+  });
+
+  it('fails where nothing is told, and leaves nothing behind', async () => {
+    const folder = await newFolder();
+    let isStopped = false;
+    const silent: WatchFolder = () =>
+      Promise.resolve(() => {
+        isStopped = true;
+        return Promise.resolve();
+      });
+    const watch = onceItTells(silent, { pauseMs: 1, longestMs: 20 });
+    await expect(watch(folder, [], () => undefined)).rejects.toThrow('tells no changes');
+    expect(isStopped).toBe(true);
+    expect(await fs.readdir(folder)).toEqual([]);
   });
 
   it('fails where there is no such folder', async () => {

@@ -54,6 +54,8 @@ export interface FileDisk {
   openToRead(file: string): Promise<Reader>;
   /** Fails with EEXIST if anything has the name. */
   create(file: string): Promise<Writer>;
+  /** Makes a file, or writes into the one that is there, so the system has a change to tell. */
+  change(file: string): Promise<void>;
   /** The folder above has to be there. Fails with EEXIST if anything has the name. */
   makeFolder(folder: string): Promise<void>;
   /** A second name for a file. Fails with EEXIST if anything has the name, and never replaces it. */
