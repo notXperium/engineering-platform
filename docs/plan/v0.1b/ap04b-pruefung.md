@@ -91,3 +91,61 @@ Je einzeln eingebaut, Tests gefahren, zurückgesetzt. Protokolle: `/tmp/claude-0
 - `02-befehle.md`, Abschnitte 5 bis 7, `04-code-aufbau.md`, Abschnitte 2 und 4, `05-teststrategie.md`, Abschnitte 2, 4 und 6: nicht ganz gelesen; die Grenzen stützen sich auf `pnpm check` und die gelesenen Importe.
 - `files-contract.ts`, Zeilen 787 bis 834 und 905 bis 987, sowie `reconcile.test.ts` nur in Teilen gelesen (Namen der Tests, der Block zu (i) bis (iii)).
 - Arbeitskopien entfernt; am Zweig nichts geändert. Notizen und Skripte: `/tmp/claude-0/s/217207265439/scratchpad/ap04b-pruefung/notes/` und `…/mut/`.
+
+## Nachprüfung, Runde 1 (01.01.2027)
+
+| | |
+| --- | --- |
+| Geprüfter Commit | `e2a6f10` im Zweig `ap/v0.1b/04b-abgleich` (Code zuletzt in `67d15bf`) |
+| Verglichen mit | `ff472e6` (meine Prüfung der Runde 0), nur der eigene Anteil des Pakets |
+| Modell | Fable 5.2 |
+| Zeit | 01.01.2027, 16:58 bis 17:13 UTC (`date -u`) |
+
+### 1. Urteil
+
+**Bestanden. Nichts hindert das Zusammenführen.** K1 bis K7 sind erfüllt, beide „muss“ der Runde 0 sind behoben, und in 400.000 eigenen Folgen auf dem neuen Stand gab es keinen Verstoß gegen ein Gesetz und keine falsche Zuordnung außerhalb von (i) bis (iii). Drei Punkte „sollte“ bleiben für die Leitung (Abschnitt 4); der wichtigste: Lage (f) fragt im Alltag fast nur bei Dateien, die niemandem gehören.
+
+Selbst gefahren: `pnpm check` sauber (120 s). Betroffene Testdateien: 10 Dateien, 941 Tests bestanden (21 s), darunter der Zufallstest (20 s) und die Testreihe des Ports (371 Tests, vier Platten). Messtest allein: alle fünf Zeilen bestanden. Keine vollen Läufe, nie mehr als zwei Prozesse.
+
+### 2. Die zehn Fragen
+
+| Nr. | Urteil | Beleg |
+| --- | --- | --- |
+| 1, K1 | erfüllt | `packages/testing/src/computer-paths.ts` sieht jeden Text an, der aus dem Port kommt, auch Fehler, Hinweise und was ein Ergebnis später liefert. Meine Gegenprobe (Feld `source` in der Auswahl): 68 Tests scheitern, vorher keiner. Pfad des Rechners in einem Fehler: 8. In einem Hinweis der Überwachung: 12 |
+| 2, K2 | erfüllt | Mein Fall (`zz-holder.test.ts`, auf die neue Form von `rejected` gebracht): Lauf 1, 2 und 3 gleich („Unclear, ersetzt“ für das zweite Artefakt), auch mit vertauschter Reihenfolge. Eigene Suche: 400.000 Folgen in fünf Läufen, nach jedem Lauf ein zweiter (Befehle, Zustände, Rückfragen) und ein Lauf mit gemischter Reihenfolge von Artefakten und Dateien: 0 Abweichungen. Gegenprobe ohne `passOn`: 3 Tests scheitern, auch der Zufallstest |
+| 3, K3 | erfüllt | `zz-rejected.test.ts`, mit und ohne Kennungen: Eine abgelehnte Datei bleibt abgelehnt nach Umbenennen, Verschieben, Ändern und sicherem Speichern; weder „moved“ noch Kandidatin. Am Pfad des Artefakts mit dem eingetragenen Inhalt: vorhanden (Regel 1). **Über eine abgelehnte geschoben:** Kommt die andere Datei aus dem Projekt (`from`), ist sie nicht abgelehnt und wird angeboten. Entsteht an dem Pfad eine neue Datei oder kommt sie von außerhalb, gilt sie als die neu gespeicherte abgelehnte und bleibt abgelehnt; war der Pfad einen Lauf lang leer, ist die nächste Datei dort frei. **Form:** je Datei `path`, `fileId`, `hash`, jeder Lauf führt sie nach; sinnvoll. **Wachstum:** begrenzt. Mit Kennungen bleibt je abgelehnter Datei ein Eintrag, auch wenn sie weg ist; ohne Kennungen höchstens je Datei gleichen Inhalts einer; doppelte fallen zusammen. Alles entfällt, sobald das Artefakt seine Datei hat oder gelöscht ist. In der Suche 993-mal einer abgelehnten Datei an einen neuen Pfad gefolgt, nie angeboten, nie zugeordnet. Vier Gegenproben, alle bemerkt |
+| 4, K4 | erfüllt | Kopie daneben, Original umbenannt, mit und ohne Lauf dazwischen: „moved“, keine Rückfrage. Ohne Kennungen weiter Rückfrage, wie zu erwarten. Nie die falsche: In der Suche trug jede so gewählte Datei den eingetragenen Inhalt und war die eigene, außer die eigene war Zwilling geworden. „Nur verschoben, aber gefragt“ bei laufender Anwendung mit Kennungen: 982 in 60.000 Folgen, in Runde 0 waren es 4.691. Zwei Gegenproben bemerkt |
+| 5, K5 | erfüllt, mit Hinweis | Fragt, wenn eine Datei, die ein Lauf fertig im Projekt gesehen hat, über die Datei eines Artefakts geschoben wird (mit Kennungen und ohne); die Rückfrage bleibt. Bleibt „geändert“: gewöhnliches und sicheres Speichern, Datei von außerhalb kopiert oder hineingeschoben, Kopie einer Projektdatei, Hilfsdatei, die nur unfertig gesehen wurde (`zz-flows.test.ts`, F1 bis F8). Keine neue falsche Zuordnung. **Zahlen stimmen:** 31 → 10 (6 + 2 + 2 Rohzeilen), 4 → 0, 146 → 117 (96+14+31+5 gegen 95+14+7+1), Rückfragen 4.627 → 5.335 und 23.882 → 24.397. **Die 10:** 8 ohne Kennungen, 2 mit, bei denen das andere Artefakt seine Datei schon verloren hatte. In meiner Suche blieben mit Kennungen 4: Die Datei wurde geschoben, während sie noch geschrieben wurde; `from` zählt nur fertige. **Woher die +15 %:** Abschnitt 4, Punkt 1 |
+| 6, Wahrheit | berechtigte Klarstellung | (ii) lässt jetzt zu, dass die andere Datei im vorigen Lauf am Zielplatz lag statt schon beim letzten Lauf mit eigener Datei. Nach dem Code kommt „geändert“ dann nur heraus, wenn die Datei am Ziel einem anderen Artefakt gegeben wird; läge sie frei und neu da, fragte Lage (e). Gegenprobe: Lage (e) sieht nur die neueste Datei an; der Zufallstest scheitert weiter mit „its own is elsewhere, and is new there“. Für (iii) ist die Wahrheit strenger: ohne (f) scheitert er mit „it lay elsewhere in the last run, and that can be seen“ |
+| 7, K6 | erfüllt, mit Preis | Eigene Messung: 500 + 500: 29 ms (Runde 0: 150), Folgelauf 28 ms; 2.000 + 2.000: 122 ms (1.988); 1.000 gleiche Dateien: 35 ms (1.811). Messtest: 26,7 und 27,8 ms gegen 50; 107,1 und 104,6 ms gegen 200; die drei alten Zeilen unverändert bei 50. **Preis, nachgespielt** (`zz-crowd.test.ts`): Bei 150 neuen Dateien gleicher Endung steht ein Artefakt auf „Missing“, obwohl eine ähnliche neue Datei da ist (bei 99 wird gefragt). Bei 150 ähnlichen Namen zeigt die Rückfrage fünf, und „None of these“ lehnt 151 ab, auch die richtige, die nie gezeigt wurde (das galt der Art nach schon vorher). Eine falsche Zuordnung entsteht nicht: Die Auswahl wirkt nur auf Rückfragen. Drei Gegenproben bemerkt |
+| 8, K7 | erfüllt | Der Test ruft `stopTime()`, dann schreibt er; dieselben fünf Erwartungen wie vorher. Die Reihe läuft zusätzlich auf einem „langsamen Rechner“ (400 ms je Schritt). Gegenprobe ohne `stopTime()`: genau dieser Test scheitert dort |
+| 9, sonst | in Ordnung | Beide selbst gefundenen Lücken sind mit festem Test behoben und per Gegenprobe belegt (über eine abgelehnte geschoben: 2 Tests; hundert nächstliegende alle abgelehnt: 1 Test). Die sieben eigenen Commits fassen nur Dateien des Auftrags an. Nichts gelöscht, nichts übersprungen. Geändert an Erwartungen: eine sechste Kandidatin entfällt (höchstens fünf), die Form von `rejected`, und die Wahrheit zu (ii) aus Frage 6. Sätze für die Architektur: Abschnitt 4, Punkt 3 |
+| 10 | nichts hindert | Abschnitt 1 |
+
+Gegenproben zusammen: 20 Fehler einzeln eingebaut (6 am Ersatz, 14 am Abgleich), alle bemerkt. Sieben der 14 am Abgleich bemerkt nur ein fester Test, nicht der Zufallstest mit 3.000 Folgen: das nächste Artefakt gilt nicht als verloren; über eine abgelehnte geschoben; ohne Kennungen nicht nach Inhalt; Verschwundenes vergessen; die zwei zur Auswahl bei langen Listen; Regel 1 achtet auf „abgelehnt“. Protokolle: `/tmp/claude-0/s/217207265439/scratchpad/ap04b-nachpruefung/mut/`.
+
+Eigene Suche, Summen: 518.056-mal die eigene Datei, 9.429-mal gleicher Inhalt, 2.831-mal Datei am Platz ersetzt, (i) 97, (ii) 1, (iii) 274, außerhalb 0. Rohdaten: `/tmp/claude-0/s/217207265439/scratchpad/ap04b-nachpruefung/notes/`.
+
+### 3. Nachgerechnet aus den Rohdaten
+
+| Aussage | Stimmt? |
+| --- | --- |
+| 160.000 Folgen, Runde 1: 3.217 / 289 / 940 | ja: Summen je Startwert und 2.622+595, 235+54, 709+152+62+17 |
+| Allein wegen (f) gefragt: 1.741 und 935; obwohl nur gespeichert: 9 und nie | ja, Zeilen in Abschnitt 7 der Messwerte |
+| Jede neue Lage mindestens zwanzigmal im gewöhnlichen Lauf | ja, in meinem Lauf: K2 67, K3 142, K4 295, (f) 173 |
+
+### 4. Befunde, alle „sollte“, keiner hindert
+
+| Nr. | Ort | Befund | Beleg |
+| --- | --- | --- | --- |
+| 1 | `packages/modules/resources/src/model/reconcile.ts:513` | **Lage (f) fragt im Alltag fast nur bei Dateien, die niemandem gehören.** Liegt eine neue Fassung im Projekt (ein Lauf hat sie gesehen) und schiebt der Nutzer sie über die alte, kam vorher still „geändert“, jetzt die Rückfrage mit einer Kandidatin. Das folgt dem Wortlaut von L-87; die Leitung sollte es wissen, bevor sie den Satz einträgt. Dazu ein Wettlauf: Speichert ein Programm über eine Hilfsdatei im selben Ordner, deren Name nicht auf der Ausnahmeliste steht, und sieht ein Lauf sie fertig (0,5 s Ruhe vor dem Umbenennen, etwa bei großen Dateien oder einem Download), fragt die Anwendung nach einem gewöhnlichen Speichern | Laufende Anwendung, mit Kennungen, 60.000 Folgen: 244 Rückfragen allein wegen (f), davon 242 bei Dateien ohne Artefakt; in dieser Lage gab es in Runde 0 keinen einzigen Fall (iii). `zz-flows.test.ts`, S5 und F5. Möglichkeit: (f) nur, wenn die Datei im vorigen Lauf Kandidatin einer Rückfrage war; und für AP5a die Hilfsnamen gängiger Programme auf die Ausnahmeliste |
+| 2 | `packages/modules/resources/src/model/candidates.ts`, `nearTo` und `nearAmong` | Der Preis von K6 steht im Bericht, aber nicht in Satz 8: Über hundert neue Dateien gleicher Endung können ein Artefakt auf „Missing“ setzen, obwohl Regel 5 eine Rückfrage verlangt | Frage 7. Ergänzung für Satz 8: „Ist unter den verglichenen keine ähnliche, gilt Regel 6.“ |
+| 3 | Bericht, „Sätze für die Architektur“ | Die acht Sätze stimmen mit dem Code überein, bis auf zwei Stellen. Satz 2, „Eine andere Datei, die später an diesen Pfad kommt, ist nicht abgelehnt“, ist zu weit: Das gilt nur, wenn sie aus dem Projekt dorthin kam, die abgelehnte woanders liegt oder der Pfad einen Lauf lang leer war. Und es fehlt ein Satz zu `reconcile.ts:553-563`: Wird eine Projektdatei über die Datei eines Artefakts geschoben und ist dort noch nicht fertig, gilt das Artefakt schon als eines, das seine Datei verloren hat, und fragt, sobald sie fertig ist | `zz-rejected.test.ts`, Fall 3b; Test „the same while it is being written there“ |
+
+### 5. Nicht geprüft
+
+- `pnpm test`, `pnpm app:build`, `app:self-test`, `pnpm test:app`, Mac und Windows: nicht von mir (Prüfstand der Leitung und GitHub).
+- Die acht langen Läufe des Bau-Agenten nicht wiederholt; Summen aus seinen Rohdaten nachgerechnet, dazu die eigene Suche. Die einzelnen 10 verbliebenen Fälle habe ich nicht nachgespielt, nur ihre Zählzeilen gelesen.
+- Der Zweig der Stufe, der im Zweig steckt (`509257d`), gehört nicht dazu.
+- `from`, die Uhr von außen und die Testreihe auf echter Platte: erst AP5a.
+- Arbeitskopien entfernt; am Zweig und im Hauptverzeichnis nichts geändert.
