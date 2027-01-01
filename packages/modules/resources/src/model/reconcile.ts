@@ -4,9 +4,11 @@
 // artifact only if its content says so; everything else becomes a question.
 
 import { compareText, type Id } from '@platform/core/model';
-import type { FilesMemory, FoundFile, KnownFile, LastSeen } from './files.ts';
+import { bestOf, MOST_CANDIDATES, type Pool } from './candidates.ts';
+import type { FilesMemory, FoundFile, KnownFile, LastSeen, RejectedFile } from './files.ts';
+import { groupBy, hasContent } from './groups.ts';
 import { endingOfPath, nameOfPath, pathFault } from './paths.ts';
-import { compareTraits } from './similarity.ts';
+import { rejectedAmong, type FoundAgain } from './rejected.ts';
 
 /** How it stands with the file of an artifact. */
 export type FileState =
@@ -47,6 +49,8 @@ export type Doubt =
   | 'new-in-place'
   /** (d) It is, or has in it, what another artifact is looking for. */
   | 'fits-another'
+  /** (f) It lay somewhere else in the project before, so it was moved here over the other one. */
+  | 'came-from-elsewhere'
   /** (e) The file system has another name for it, and another file of this kind is new. */
   | 'another-is-new';
 
@@ -61,8 +65,10 @@ export interface Question {
   readonly kind: QuestionKind;
   /** Only if a file was replaced. For the log and for tests. */
   readonly doubts: readonly Doubt[];
-  /** The one in place first, then the most likely one. The window shows only the first ones. */
+  /** The one in place first, then the most likely one. At most five. */
   readonly candidates: readonly Candidate[];
+  /** Where they were taken from: everything that was in question, for "none of these". */
+  readonly pools: readonly Pool[];
 }
 
 export interface UnregisteredFile {
@@ -114,8 +120,8 @@ interface Subject {
   readonly known: KnownFile;
   readonly seen: number | undefined;
   readonly fileId: string | undefined;
-  readonly isLost: boolean;
-  readonly rejected: ReadonlySet<string>;
+  isLost: boolean;
+  readonly rejected: FoundAgain;
   /** What lies at its path, if this is the artifact at this path and the file is finished. */
   place?: FoundFile;
   /** Set as soon as a rule has decided. */
@@ -134,16 +140,17 @@ export function reconcile(
   found: readonly FoundFile[],
   memory: FilesMemory,
 ): Reconciled {
+  const files = found.toSorted(byPath);
+  const findRejected = rejectedAmong(files);
   const subjects = known
     .map((one): Subject => ({
       known: one,
       seen: memory.artifacts[one.id]?.seen,
       fileId: memory.artifacts[one.id]?.fileId,
       isLost: memory.artifacts[one.id]?.lost === true,
-      rejected: new Set(memory.rejected[one.id]),
+      rejected: findRejected(memory.rejected[one.id]),
     }))
     .sort((a, b) => compareText(a.known.id, b.known.id));
-  const files = found.toSorted(byPath);
   const free = new FreeFiles(files.filter((file) => !file.twin && file.hash !== undefined));
   // Nobody can be given one of the others, but the file of an artifact may be among them.
   const unclaimed = new FreeFiles(files);
@@ -156,7 +163,7 @@ export function reconcile(
   };
   const waiting = (): readonly Subject[] => subjects.filter(({ state }) => state === undefined);
 
-  findPlaces(subjects, files);
+  const passOn = findPlaces(subjects, files);
 
   // Rule 1
   for (const subject of waiting()) {
@@ -175,23 +182,38 @@ export function reconcile(
   for (let areSettled = false; !areSettled;) {
     const moved = movedFiles(subjects, free);
     for (const [subject, file] of moved) give(subject, 'moved', file);
+    passOn(free);
     if (moved.length > 0) continue;
     const doubtsAbout = doubts();
     const sure = inPlace().filter((one) => doubtsAbout(one).reasons.length === 0);
     for (const { subject, place } of sure) give(subject, 'changed', place);
     areSettled = sure.length === 0;
   }
+  // Nobody gets a file any more, so these lists can serve everybody.
+  const pools = poolsOf(free);
+  const isPossible = (subject: Subject) => (file: FoundFile) => !subject.rejected.files.has(file);
   // Rule 3: whoever is still in doubt
   const doubtsAbout = doubts();
   for (const { subject, place } of inPlace()) {
-    const { reasons, others } = doubtsAbout({ subject, place });
-    const possible = others.filter((file) => free.has(file) && canBeEntered(subject, file));
-    ask(subject, 'replaced', [place, ...bestFirst(subject, possible)], reasons);
+    const { reasons } = doubtsAbout({ subject, place });
+    const others = pools.besides(subject, reasons);
+    const best = bestOf(
+      subject,
+      others,
+      MOST_CANDIDATES - 1,
+      (file) => file !== place && isPossible(subject)(file),
+    );
+    ask(subject, 'replaced', {
+      files: [place, ...best],
+      pools: [{ files: [place], onlySimilar: false }, ...others],
+      doubts: reasons,
+    });
   }
   // Rules 5 and 6
   for (const subject of waiting()) {
-    const candidates = bestFirst(subject, possibleFiles(subject, free));
-    if (candidates.length > 0) ask(subject, 'missing', candidates);
+    const all = pools.instead(subject);
+    const best = bestOf(subject, all, MOST_CANDIDATES, isPossible(subject));
+    if (best.length > 0) ask(subject, 'missing', { files: best, pools: all });
     else subject.state = 'missing';
   }
 
@@ -231,9 +253,6 @@ const byPath = (a: FoundFile, b: FoundFile): number =>
   compareText(a.hash ?? '', b.hash ?? '') ||
   a.size - b.size;
 
-/** All empty files have the same hash, so it says nothing about them. */
-const hasContent = ({ size }: { readonly size: number }): boolean => size > 0;
-
 /** Also while it is being written, or if there are two: it may still turn out to be elsewhere. */
 const hasNoFile = ({ state }: Subject): boolean =>
   state === undefined || state === 'unfinished' || state === 'unclear';
@@ -242,12 +261,14 @@ const hasNoFile = ({ state }: Subject): boolean =>
 class FreeFiles {
   readonly #all: Set<FoundFile>;
   readonly #byHash: ReadonlyMap<string | undefined, readonly FoundFile[]>;
+  /** Those that came last first. */
   readonly #byEnding: ReadonlyMap<string, readonly FoundFile[]>;
 
   constructor(files: readonly FoundFile[]) {
     this.#all = new Set(files);
     this.#byHash = groupBy(files.filter(hasContent), ({ hash }) => hash);
-    this.#byEnding = groupBy(files, ({ path }) => endingOfPath(path));
+    const lastFirst = files.toSorted((a, b) => b.first - a.first);
+    this.#byEnding = groupBy(lastFirst, ({ path }) => endingOfPath(path));
   }
 
   has(file: FoundFile): boolean {
@@ -263,39 +284,113 @@ class FreeFiles {
   }
 
   withContentOf(known: KnownFile): readonly FoundFile[] {
-    return this.#stillFree(this.#byHash.get(known.hash));
+    return (this.#byHash.get(known.hash) ?? []).filter((file) => this.#all.has(file));
   }
 
-  withEndingOf(known: KnownFile): readonly FoundFile[] {
-    return this.#stillFree(this.#byEnding.get(endingOfPath(known.path)));
-  }
-
-  #stillFree(files: readonly FoundFile[] = []): readonly FoundFile[] {
-    return files.filter((file) => this.#all.has(file));
+  /** Whether one with the same ending may have come in the meantime, besides this one. */
+  hasNewOne(subject: Subject, besides: FoundFile): boolean {
+    for (const file of this.#byEnding.get(endingOfPath(subject.known.path)) ?? []) {
+      if (!mayBeNew(subject, file)) return false;
+      if (file !== besides && this.#all.has(file)) return true;
+    }
+    return false;
   }
 }
 
-/** Finds out which artifact is the one at each path, and settles what needs no rule. */
-function findPlaces(subjects: readonly Subject[], files: readonly FoundFile[]): void {
+/**
+ * The files that can be chosen, for each reason to ask. Many artifacts have the
+ * same reason, so each list is made once.
+ */
+function poolsOf(free: FreeFiles) {
+  const files = free
+    .all()
+    .filter(({ path }) => !pathFault(path))
+    .sort(byPath);
+  const byHash = groupBy(files.filter(hasContent), ({ hash }) => hash);
+  const byId = groupBy(files, ({ fileId }) => fileId);
+  const byEnding = groupBy(files, ({ path }) => endingOfPath(path));
+  const made = new Map<string, readonly FoundFile[]>();
+  const once = (key: string, make: () => readonly FoundFile[]): readonly FoundFile[] => {
+    const files = made.get(key) ?? make();
+    made.set(key, files);
+    return files;
+  };
+  const same = ({ known }: Subject) => byHash.get(known.hash) ?? [];
+  const sameAndNew = (subject: Subject) => {
+    const { known, seen, fileId } = subject;
+    return once(`${known.hash} ${String(seen)} ${String(fileId === undefined)}`, () =>
+      same(subject).filter((file) => mayHaveMoved(subject, file)),
+    );
+  };
+  const newWithEnding = (subject: Subject) => {
+    const ending = endingOfPath(subject.known.path);
+    return once(`${String(subject.seen)} ${ending}`, () =>
+      (byEnding.get(ending) ?? []).filter((file) => mayBeNew(subject, file)),
+    );
+  };
+  const withId = ({ fileId }: Subject) => (fileId === undefined ? [] : (byId.get(fileId) ?? []));
+  const pool = (list: readonly FoundFile[], onlySimilar = false): readonly Pool[] =>
+    list.length > 0 ? [{ files: list, onlySimilar }] : [];
+
+  return {
+    /** Rule 3: besides the one in place. */
+    besides: (subject: Subject, doubts: readonly Doubt[]): readonly Pool[] => [
+      ...(doubts.includes('content-elsewhere') ? pool(sameAndNew(subject)) : []),
+      ...(doubts.includes('id-elsewhere') ? pool(withId(subject)) : []),
+      ...(doubts.includes('another-is-new') ? pool(newWithEnding(subject)) : []),
+    ],
+    /** Rule 5 */
+    instead: (subject: Subject): readonly Pool[] => [
+      ...pool(same(subject)),
+      ...pool(withId(subject).filter((file) => mayBeNew(subject, file))),
+      ...pool(newWithEnding(subject), true),
+    ],
+  };
+}
+
+/**
+ * Finds out which artifact is the one at each path, and settles what needs no
+ * rule. Gives a function that finds the next one where the first has its file
+ * somewhere else by now.
+ */
+function findPlaces(
+  subjects: readonly Subject[],
+  files: readonly FoundFile[],
+): (free: FreeFiles) => void {
   const single = new Map(files.filter(({ twin }) => !twin).map((file) => [file.path, file]));
   const twins = groupBy(
     files.filter(({ twin }) => twin),
     ({ path }) => path.toLowerCase(),
   );
-  for (const [path, rivals] of groupBy(subjects, ({ known }) => known.path)) {
+  const shared: { readonly file: FoundFile; readonly rivals: readonly Subject[] }[] = [];
+  for (const [path, all] of groupBy(subjects, ({ known }) => known.path)) {
     const both = twins.get(path.toLowerCase());
     const file = single.get(path);
-    const holder = rivals.toSorted(byRight(both ?? (file ? [file] : [])))[0];
+    const rivals = all.toSorted(byRight(both ?? (file ? [file] : [])));
+    const [holder] = rivals;
     if (!holder) continue;
     // Rule 7 comes before all others: nobody else can have one of the two.
-    if (both) ask(holder, 'twin', []);
+    if (both) ask(holder, 'twin', { files: [], pools: [] });
     else if (file?.hash === undefined) {
       if (file) {
         holder.state = 'unfinished';
         holder.file = file;
       }
-    } else holder.place = file;
+    } else {
+      holder.place = file;
+      if (rivals.length > 1) shared.push({ file, rivals });
+    }
   }
+  return (free) => {
+    for (const { file, rivals } of shared) {
+      const waiting = rivals.filter(({ state }) => state === undefined);
+      const [next] = waiting;
+      if (!next || !free.has(file) || waiting.some(({ place }) => place)) continue;
+      next.place = file;
+      // It had nothing there until now.
+      next.isLost = true;
+    }
+  };
 }
 
 /** Among artifacts with the same path: the one to which what lies there belongs comes first. */
@@ -315,7 +410,7 @@ const byRight =
 
 /** What lies at the path of an artifact and can still be its own. */
 function placeOf({ place, rejected }: Subject, free: FreeFiles): FoundFile | undefined {
-  return place && free.has(place) && !rejected.has(place.path) ? place : undefined;
+  return place && free.has(place) && !rejected.files.has(place) ? place : undefined;
 }
 
 /** Was not there when the artifact still had its file. undefined if nobody knows. */
@@ -325,12 +420,19 @@ const isNew = ({ seen }: Subject, { first }: FoundFile): boolean | undefined =>
 /** So it could have come here in the meantime. */
 const mayBeNew = (subject: Subject, file: FoundFile): boolean => isNew(subject, file) ?? true;
 
+/**
+ * A file that lay there before cannot be the one that was moved. If it was moved over
+ * that one, its identifier tells; where there is none, nobody can tell.
+ */
+const mayHaveMoved = (subject: Subject, file: FoundFile): boolean =>
+  mayBeNew(subject, file) || subject.fileId === undefined || file.fileId === undefined;
+
 const carriesId = ({ fileId }: Subject, file: FoundFile): boolean =>
   fileId !== undefined && file.fileId === fileId;
 
 /** A path that the model does not take cannot be entered, so nobody is offered such a file. */
-const canBeEntered = ({ rejected }: Subject, { path }: FoundFile): boolean =>
-  !rejected.has(path) && !pathFault(path);
+const canBeEntered = ({ rejected }: Subject, file: FoundFile): boolean =>
+  !rejected.files.has(file) && !pathFault(file.path);
 
 /** Rules 2 and 2a: which file is certainly which artifact, as it stands now. */
 function movedFiles(
@@ -354,7 +456,10 @@ function onlyOne(
   subject: Subject,
   same: readonly FoundFile[],
 ): readonly (readonly [Subject, FoundFile])[] {
-  const [file, ...others] = same.filter(({ path }) => !subject.rejected.has(path));
+  const possible = same.filter((file) => !subject.rejected.files.has(file));
+  // A copy beside it does not matter if the identifier says which one it is.
+  const own = possible.filter((file) => carriesId(subject, file));
+  const [file, ...others] = own.length === 1 ? own : possible;
   if (!file || others.length > 0 || !canBeEntered(subject, file)) return [];
   return isNew(subject, file) || carriesId(subject, file) ? [[subject, file]] : [];
 }
@@ -379,10 +484,7 @@ function byName(
   return pairs.length === lost.length ? pairs : [];
 }
 
-/**
- * Rule 3: why the file at the place may be another one than before, and which
- * others could then be the one that is looked for.
- */
+/** Rule 3: why the file at the place may be another one than before. */
 function doubtsAmong({
   unclaimed,
   carriers,
@@ -401,16 +503,10 @@ function doubtsAmong({
     const isOther = (file: FoundFile): boolean => file !== place;
     // Or nobody knows one of the two.
     const hasOtherId = !carriesId(subject, place);
-    // A file that lay there before cannot be the one that was moved. If it was moved over
-    // that one, its identifier tells; where there is none, nobody can tell.
     const withContent = unclaimed
       .withContentOf(known)
-      .filter(isOther)
-      .filter((file) => mayBeNew(subject, file) || fileId === undefined || !file.fileId);
+      .filter((file) => isOther(file) && mayHaveMoved(subject, file));
     const withId = hasOtherId && fileId !== undefined ? (carriers.get(fileId) ?? []) : [];
-    const fresh = hasOtherId
-      ? unclaimed.withEndingOf(known).filter((file) => isOther(file) && mayBeNew(subject, file))
-      : [];
     const fitting = [
       ...(place.fileId === undefined ? [] : (lostById.get(place.fileId) ?? [])),
       ...(hasContent(place) ? (lostByHash.get(place.hash ?? '') ?? []) : []),
@@ -420,55 +516,29 @@ function doubtsAmong({
       ['id-elsewhere', withId.length > 0],
       ['new-in-place', subject.isLost || mayBeNew(subject, place)],
       ['fits-another', fitting.some((other) => other !== subject && hasNoFile(other))],
-      ['another-is-new', fresh.length > 0],
+      ['came-from-elsewhere', hasOtherId && place.from !== undefined],
+      ['another-is-new', hasOtherId && unclaimed.hasNewOne(subject, place)],
     ];
     return {
       reasons: cases.filter(([, applies]) => applies).map(([doubt]) => doubt),
-      others: [...new Set([...withContent, ...withId, ...fresh])],
     };
   };
-}
-
-/** Rule 5 */
-function possibleFiles(subject: Subject, free: FreeFiles): readonly FoundFile[] {
-  const { known, fileId } = subject;
-  const withId = fileId === undefined ? [] : free.all().filter((file) => file.fileId === fileId);
-  // Without the ending or the identifier no file is similar enough.
-  const similar = [...withId, ...free.withEndingOf(known)].filter(
-    (file) => mayBeNew(subject, file) && likeness(subject, file).isSimilar,
-  );
-  return [...new Set([...free.withContentOf(known), ...similar])].filter((file) =>
-    canBeEntered(subject, file),
-  );
-}
-
-const likeness = ({ known, fileId }: Subject, file: FoundFile) =>
-  compareTraits({ path: known.path, size: known.size, fileId }, file);
-
-/** More than everything else together. */
-const SAME_CONTENT = 10;
-
-function bestFirst(subject: Subject, files: readonly FoundFile[]): readonly FoundFile[] {
-  const isSame = (file: FoundFile) => hasContent(file) && file.hash === subject.known.hash;
-  return files
-    .map((file) => ({
-      file,
-      score: likeness(subject, file).score + (isSame(file) ? SAME_CONTENT : 0),
-    }))
-    .sort((a, b) => b.score - a.score || compareText(a.file.path, b.file.path))
-    .map(({ file }) => file);
 }
 
 function ask(
   subject: Subject,
   kind: QuestionKind,
-  files: readonly FoundFile[],
-  doubts: readonly Doubt[] = [],
+  found: {
+    readonly files: readonly FoundFile[];
+    readonly pools: readonly Pool[];
+    readonly doubts?: readonly Doubt[];
+  },
 ): void {
   const { known } = subject;
+  const { files, pools, doubts = [] } = found;
   const candidates = files.map((file) => ({ file, isInPlace: file.path === known.path }));
   subject.state = 'unclear';
-  subject.question = { artifact: known, kind, doubts, candidates };
+  subject.question = { artifact: known, kind, doubts, candidates, pools };
 }
 
 function entryOf({ known: { id, title, path }, state, file }: Subject): readonly InternalCall[] {
@@ -486,10 +556,17 @@ function entryOf({ known: { id, title, path }, state, file }: Subject): readonly
  * What is at its place, or will be, may not be its own: it has no file there, or
  * there is more than a suspicion. One that is being written nobody has looked at.
  */
-const hasLostIt = ({ state, question }: Subject): boolean =>
-  state === 'missing' ||
-  question?.kind === 'missing' ||
-  question?.doubts.some((doubt) => doubt !== 'another-is-new') === true;
+const hasLostIt = (subject: Subject): boolean => {
+  const { state, question, file } = subject;
+  // That it came from elsewhere is known only now, not any more when it is finished.
+  const isOther = state === 'unfinished' && file?.from !== undefined && !carriesId(subject, file);
+  return (
+    isOther ||
+    state === 'missing' ||
+    question?.kind === 'missing' ||
+    question?.doubts.some((doubt) => doubt !== 'another-is-new') === true
+  );
+};
 
 function nextMemory(subjects: readonly Subject[], before: FilesMemory): FilesMemory {
   const scan = before.scan + 1;
@@ -498,7 +575,7 @@ function nextMemory(subjects: readonly Subject[], before: FilesMemory): FilesMem
   const artifacts: Record<Id, LastSeen> = Object.fromEntries(
     Object.entries(before.artifacts).map(([id, last]) => [id, { ...last, lost: true }]),
   );
-  const rejected: Record<Id, readonly string[]> = {};
+  const rejected: Record<Id, readonly RejectedFile[]> = {};
   for (const subject of subjects) {
     const { known, state, file } = subject;
     const last = before.artifacts[known.id];
@@ -508,18 +585,7 @@ function nextMemory(subjects: readonly Subject[], before: FilesMemory): FilesMem
       continue;
     }
     if (last && !hasLostIt(subject)) artifacts[known.id] = last;
-    if (subject.rejected.size > 0) rejected[known.id] = [...subject.rejected].sort(compareText);
+    if (subject.rejected.memory.length > 0) rejected[known.id] = subject.rejected.memory;
   }
   return { scan, artifacts, rejected };
-}
-
-function groupBy<Key, T>(all: readonly T[], keyOf: (one: T) => Key): ReadonlyMap<Key, T[]> {
-  const groups = new Map<Key, T[]>();
-  for (const one of all) {
-    const key = keyOf(one);
-    const group = groups.get(key);
-    if (group) group.push(one);
-    else groups.set(key, [one]);
-  }
-  return groups;
 }

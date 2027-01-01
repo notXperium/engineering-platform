@@ -35,6 +35,12 @@ export interface FoundFile {
   readonly fileId?: string | undefined;
   /** The run in which a file was first seen under this path. */
   readonly first: number;
+  /**
+   * Where this very file lay in the last run, finished, if that was another path:
+   * the one with its identifier, or, where there are none, the one with its
+   * content, if that is gone from there.
+   */
+  readonly from?: string | undefined;
   /** Another file has the same path, but for small and capital letters or the normal form. */
   readonly twin?: boolean | undefined;
 }
@@ -53,13 +59,25 @@ export interface LastSeen {
   readonly lost?: true | undefined;
 }
 
+/**
+ * A file of which the user has said that it is not the one that is looked for.
+ * It is meant, not its path: it is known again when it gets another name.
+ */
+export interface RejectedFile {
+  /** Where it lay in the last run. Missing if it was not there. */
+  readonly path?: string | undefined;
+  readonly fileId?: string | undefined;
+  /** Missing for an empty file, whose hash says nothing. */
+  readonly hash?: string | undefined;
+}
+
 /** The memory of the comparison. It may be lost; then more is asked. */
 export interface FilesMemory {
   /** How many runs there have been. */
   readonly scan: number;
   readonly artifacts: Readonly<Record<Id, LastSeen>>;
-  /** For each artifact the paths of files that are not its own, as the user has said. */
-  readonly rejected: Readonly<Record<Id, readonly string[]>>;
+  /** For each artifact the files that are not its own, as the user has said. */
+  readonly rejected: Readonly<Record<Id, readonly RejectedFile[]>>;
 }
 
 export const emptyMemory: FilesMemory = { scan: 0, artifacts: {}, rejected: {} };

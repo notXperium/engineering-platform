@@ -44,6 +44,7 @@ interface Indexed {
   readonly size: number;
   readonly mtimeNs: string;
   readonly hash?: string;
+  readonly fileId?: string;
 }
 interface Index extends RememberedFiles {
   readonly files: Readonly<Record<string, Indexed>>;
@@ -123,8 +124,12 @@ class MemoryFolder implements WorkFolder {
   remember({ scan, artifacts, rejected }: RememberedFiles): Promise<FilesResult> {
     return this.#do(() => {
       const files: Record<string, Indexed> = {};
-      for (const { path, first, size, mtimeNs, hash } of this.#known?.files ?? []) {
-        files[path] = { first, size, mtimeNs, ...(hash !== undefined && { hash }) };
+      for (const { path, first, size, mtimeNs, hash, fileId } of this.#known?.files ?? []) {
+        const named = {
+          ...(hash !== undefined && { hash }),
+          ...(fileId !== undefined && { fileId }),
+        };
+        files[path] = { first, size, mtimeNs, ...named };
       }
       const text = { version: 1, scan, artifacts, rejected, files };
       // Written and read once: fields that are undefined are gone then.
@@ -152,7 +157,7 @@ class MemoryFolder implements WorkFolder {
       this.#known = { files, folders: all };
       const waiting = files.filter(({ hash }) => hash === undefined).map(({ path }) => path);
       for (const watch of this.#watches) watch.lookAgain(waiting.map(folderOf));
-      return withTwins(files, all);
+      return withTwins(files, all, this.#index.files);
     });
   }
 
@@ -543,22 +548,51 @@ function withNumber(path: string, number: number): string {
   return `${folderOf(path)}/${name.slice(0, end)}-${String(number)}${name.slice(end)}`;
 }
 
-function withTwins(files: readonly Known[], folders: readonly string[]): FoundFiles {
+function withTwins(
+  files: readonly Known[],
+  folders: readonly string[],
+  before: Index['files'],
+): FoundFiles {
   const count = new Map<string, number>();
   for (const { path } of files) count.set(folded(path), (count.get(folded(path)) ?? 0) + 1);
+  const from = comesFrom(files, before);
   return {
     files: files
-      .map(({ path, size, hash, modified, fileId, first }): FoundFile => {
+      .map((file): FoundFile => {
+        const { path, size, hash, modified, fileId, first } = file;
         const isTwin = (count.get(folded(path)) ?? 0) > 1;
+        const old = from(file);
         return {
           ...{ path, size, modified, first },
           ...(hash !== undefined && { hash }),
           ...(fileId !== undefined && { fileId }),
+          ...(old !== undefined && { from: old }),
           ...(isTwin && { twin: true }),
         };
       })
       .sort((a, b) => compareText(a.path, b.path)),
     folders: [...new Set(folders)].sort(compareText),
+  };
+}
+
+/** Where a file lay in the last run that was kept, if it has another path now. */
+function comesFrom(files: readonly Known[], before: Index['files']) {
+  const finished = Object.entries(before).filter(([, { hash }]) => hash !== undefined);
+  const byId = new Map(finished.map(([path, { fileId }]) => [fileId, path]));
+  const now = new Map(files.map(({ path, hash }) => [path, hash]));
+  const gone = new Map(
+    finished
+      .filter(([path, { size, hash }]) => size > 0 && now.get(path) !== hash)
+      .map(([path, { hash }]) => [hash, path]),
+  );
+  return ({ path, hash, fileId }: Known): string | undefined => {
+    const old =
+      fileId === undefined
+        ? before[path]?.hash === hash
+          ? undefined
+          : gone.get(hash)
+        : byId.get(fileId);
+    return old === path ? undefined : old;
   };
 }
 

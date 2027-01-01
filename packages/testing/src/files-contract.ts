@@ -371,7 +371,12 @@ export function describeFilesContract(
       const memory: RememberedFiles = {
         scan: 7,
         artifacts: { [artifact]: { seen: 7, fileId: '9007199254740993', lost: true } },
-        rejected: { [artifact]: ['files/old/holder.step'] },
+        rejected: {
+          [artifact]: [
+            { path: 'files/old/holder.step', fileId: '12', hash: hashOfContent('holder') },
+            { hash: hashOfContent('gone') },
+          ],
+        },
       };
 
       it('knows nothing at first, and after a restart what it was given', async () => {

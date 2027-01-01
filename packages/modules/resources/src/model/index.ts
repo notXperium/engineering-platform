@@ -6,6 +6,7 @@ import { rules } from './rules.ts';
 import { artifactType, hasFile } from './schema.ts';
 
 export { faultyFields, isAddress, isHash, kindOf, type ArtifactKind } from './artifact.ts';
+export type { Pool } from './candidates.ts';
 export { afterRegistering, chooseFile, rejectFiles, type Answered } from './answers.ts';
 export {
   fileFindings,
@@ -24,6 +25,7 @@ export {
   type FoundFile,
   type KnownFile,
   type LastSeen,
+  type RejectedFile,
 } from './files.ts';
 export {
   endingOfPath,

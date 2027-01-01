@@ -209,11 +209,11 @@ describe('the files that take part', () => {
 
 it('what is remembered about artifacts that are gone is forgotten when the project is closed', () => {
   const graph = graphWith({ 'files/a.step': 'a' });
-  const rejected = { [A]: ['files/x'], [B]: ['files/y'] };
+  const rejected = { [A]: [{ path: 'files/x' }], [B]: [{ path: 'files/y' }] };
   expect(forgetDeleted({ ...memory, rejected }, graph)).toEqual({
     scan: 5,
     artifacts: { [A]: { seen: 5, fileId: '0' } },
-    rejected: { [A]: ['files/x'] },
+    rejected: { [A]: [{ path: 'files/x' }] },
   });
   expect(forgetDeleted(emptyMemory, graph)).toEqual(emptyMemory);
 });

@@ -57,7 +57,16 @@ export interface RememberedFiles {
       }
     >
   >;
-  readonly rejected: Readonly<Record<Id, readonly string[]>>;
+  readonly rejected: Readonly<
+    Record<
+      Id,
+      readonly {
+        readonly path?: string | undefined;
+        readonly fileId?: string | undefined;
+        readonly hash?: string | undefined;
+      }[]
+    >
+  >;
 }
 
 export interface FoundFile {
@@ -82,6 +91,13 @@ export interface FoundFile {
    * there is one in every run, also if it is another one by now.
    */
   readonly first: number;
+  /**
+   * Where this very file lay in the last run that was kept, if that was another
+   * path, and it was finished then: the one with the same identifier. Where there
+   * are no identifiers, the one with the same content, if it has any and is gone
+   * from there, and was not what lay here.
+   */
+  readonly from?: string;
   /** Another file has the same path, but for capital letters or the normal form. */
   readonly twin?: true;
 }

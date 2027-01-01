@@ -6,7 +6,13 @@
 // More sequences, by hand: FILES_RUNS=20000 FILES_SEED=1 pnpm vitest run <this file>
 
 import type { Id } from '@platform/core/model';
-import { createMemoryFiles, fixedId, ImaginaryDisk, type FileLine } from '@platform/testing';
+import {
+  createMemoryFiles,
+  fixedId,
+  hashOfContent,
+  ImaginaryDisk,
+  type FileLine,
+} from '@platform/testing';
 import { filesValueOf } from '@platform/testing/files-contract';
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
@@ -24,6 +30,7 @@ import {
   type FilesMemory,
   type FoundFile,
   type KnownFile,
+  type Question,
   type Reconciled,
 } from './index.ts';
 
@@ -32,6 +39,7 @@ const RUNS = Number(process.env['FILES_RUNS'] ?? 3000);
 const SEED = process.env['FILES_SEED'];
 
 const PROJECT = '/computer/project';
+const EMPTY = hashOfContent('');
 const onDisk = (path: string): string => `${PROJECT}/${path}`;
 
 /** What the port gives, as far as it succeeds. */
@@ -65,6 +73,16 @@ type Step =
       readonly file: number;
       readonly path: string;
       readonly then: 'nothing' | 'edit' | 'save';
+    }
+  /**
+   * Two artifacts come to have the same path: the other file is put in the place of this
+   * one, goes, a new one comes there that is not its own, and what it had turns up elsewhere.
+   */
+  | {
+      readonly kind: 'crowd';
+      readonly file: number;
+      readonly other: number;
+      readonly path: string;
     }
   | { readonly kind: 'run' | 'restart' | 'forget' }
   | { readonly kind: 'add'; readonly file: number }
@@ -101,6 +119,7 @@ const step: fc.Arbitrary<Step> = fc.oneof(
     weight: 1,
     arbitrary: fc.record({ kind: only('swap'), file, path, then: only('nothing', 'edit', 'save') }),
   },
+  { weight: 1, arbitrary: fc.record({ kind: only('crowd'), file, other: file, path }) },
   { weight: 7, arbitrary: fc.record({ kind: only('run') }) },
   { weight: 1, arbitrary: fc.record({ kind: only('restart', 'run', 'run', 'forget') }) },
   { weight: 4, arbitrary: fc.record({ kind: only('add'), file }) },
@@ -117,11 +136,15 @@ const often = [
   'result: moved',
   'special: moved, by the name among equal files (rule 2a)',
   'special: moved to the place of another artifact',
+  'special: moved by its identifier, with an equal file beside it',
+  'special: has moved, and the next artifact with this path is asked',
+  'special: a rejected file has another name',
   'result: asked, replaced',
   'doubt: content-elsewhere',
   'doubt: id-elsewhere',
   'doubt: new-in-place',
   'doubt: fits-another',
+  'doubt: came-from-elsewhere',
   'doubt: another-is-new',
   'asked only because of: content-elsewhere',
   'asked only because of: another-is-new',
@@ -176,11 +199,21 @@ class World {
   readonly #account: Seen[] = [];
   #folder: WorkFolder;
   #last: Reconciled | undefined;
+  /** For each artifact the files that are not its own, as the user has said, and where they were. */
+  readonly #rejected = new Map<
+    Id,
+    Map<
+      FileLine,
+      { readonly path: string; readonly fileId: string; readonly hash?: string | undefined }
+    >
+  >();
   /** Those that had no file in the last run, or that were asked about with good reason. */
   #lost: ReadonlySet<Id> = new Set();
   #number = 0;
   #texts: string[] = [];
   #isOpen = false;
+  /** The memory was lost after the last run. */
+  #hasForgotten = false;
 
   /** In which folders something may have changed since the last run. */
   readonly #hints = new Set<string>();
@@ -290,6 +323,9 @@ class World {
         await this.#passes();
         return;
       }
+      case 'crowd':
+        await this.#crowd(step.file, step.other, step.path);
+        return;
       case 'run':
         for (const place of this.files) {
           // What was begun some time ago is done by now, but not always.
@@ -305,14 +341,21 @@ class World {
       case 'forget':
         if (disk.kindOf(`${PROJECT}/.platform`)) disk.remove(`${PROJECT}/.platform`);
         await this.#reopen();
+        this.#hasForgotten = true;
+        // What was answered is forgotten as well.
+        this.#rejected.clear();
         await this.run();
+        this.#hasForgotten = false;
         return;
       case 'add':
         await this.#add(step.file);
         return;
-      case 'answer':
-        await this.#answer(step.question, step.copyToo);
+      case 'answer': {
+        const open = this.#last?.questions.filter(({ candidates }) => candidates.length > 0) ?? [];
+        const question = open[step.question % Math.max(1, open.length)];
+        if (question) await this.#answer(question, step.copyToo);
         return;
+      }
       case 'take out': {
         const artifact = [...this.#artifacts.values()][step.artifact % this.#artifacts.size];
         if (!artifact) return;
@@ -362,6 +405,9 @@ class World {
     const id = fixedId(1000 - ((++this.#number * 7) % 900));
     if (this.#artifacts.has(id) || this.#gone.some(({ known }) => known.id === id)) return;
     const memory = afterRegistering(this.#last, [path]);
+    for (const { artifact, candidates } of this.#last.questions) {
+      if (candidates.some((one) => one.file.path === path)) this.#reject(artifact.id, [path]);
+    }
     filesValueOf(await this.#folder.remember(memory));
     const known = { id, title: nameOfPath(path), path, size, hash };
     this.#artifacts.set(id, { known, own: line, last: this.#account.length - 1 });
@@ -383,14 +429,61 @@ class World {
     await this.run();
   }
 
+  #reject(id: Id, paths: readonly string[]): void {
+    const rejected = new Map(this.#rejected.get(id));
+    for (const path of paths) {
+      const file = this.#account.at(-1)?.get(path);
+      if (file) rejected.set(file.line, { path, fileId: file.fileId, hash: file.hash });
+    }
+    this.#rejected.set(id, rejected);
+  }
+
+  /** Follows the rejected files to where they are now. */
+  #follow(): void {
+    const now = [...(this.#account.at(-1) ?? [])];
+    for (const [id, rejected] of this.#rejected) {
+      // It is forgotten when the artifact is out of the model.
+      if (!this.#artifacts.has(id)) this.#rejected.delete(id);
+      for (const [line, last] of [...rejected]) {
+        const place = now.find(([, file]) => file.line === line);
+        if (!place) continue;
+        const [path, { fileId, hash = last.hash }] = place;
+        const isSame = this.disk.namesFiles
+          ? fileId === last.fileId
+          : hash === last.hash && hash !== EMPTY;
+        if (path !== last.path && isSame) count('special: a rejected file has another name');
+        if (path === last.path || isSame) rejected.set(line, { path, fileId, hash });
+        // Saved as another file and renamed between two runs: nothing is left to know it by.
+        else rejected.delete(line);
+      }
+    }
+  }
+
   #ownersOf(line: FileLine | undefined): readonly Artifact[] {
     return [...this.#artifacts.values()].filter(({ own }) => own !== undefined && own === line);
   }
 
-  async #answer(number: number, copyToo: boolean): Promise<void> {
-    const questions = this.#last?.questions.filter(({ candidates }) => candidates.length > 0) ?? [];
-    const question = questions[number % Math.max(1, questions.length)];
-    if (!this.#last || !question) return;
+  async #crowd(file: number, other: number, path: string): Promise<void> {
+    const { disk } = this;
+    const [at, from] = [this.#pick(file), this.#pick(other)];
+    if (at === undefined || from === undefined || at === from) return;
+    const ownerAt = (place: string) => this.#ownersOf(disk.file(onDisk(place))?.line)[0];
+    const moves = ownerAt(from);
+    const text = disk.text(onDisk(from));
+    if (!ownerAt(at) || !moves || text === undefined || !this.#bring('rename', from, at)) return;
+    await this.run();
+    disk.remove(onDisk(at));
+    await this.run();
+    disk.write(onDisk(at), this.#newText());
+    await this.run();
+    const question = this.#last?.questions.find(({ artifact: { id } }) => id === moves.known.id);
+    if (question?.kind !== 'replaced') return;
+    await this.#answer(question, false);
+    if (disk.kindOf(onDisk(path)) === undefined) disk.write(onDisk(path), text);
+  }
+
+  async #answer(question: Question, copyToo: boolean): Promise<void> {
+    if (!this.#last) return;
     const artifact = this.#artifacts.get(question.artifact.id);
     if (!artifact) return;
     const lines = question.candidates.map(({ file: { path, hash } }) => ({
@@ -419,6 +512,10 @@ class World {
       const memory = rejectFiles(this.#last, id);
       if (!memory) throw new Error('The candidates cannot be rejected');
       filesValueOf(await this.#folder.remember(memory));
+      this.#reject(
+        id,
+        lines.map(({ path }) => path),
+      );
       count('answered: none of these');
     }
     await this.run();
@@ -470,7 +567,8 @@ class World {
     const result = reconcile(this.#known, found.files, memory);
     this.#checkOrder(found.files, memory, result);
     this.#checkOwners(result);
-    this.#checkRejected(result, memory);
+    this.#follow();
+    this.#checkRejected(result);
     this.#judge(result, memory, isFinished);
 
     const before = new Map(this.#artifacts);
@@ -517,16 +615,23 @@ class World {
    * What the user has rejected is neither given to the artifact nor offered
    * again, and nothing ever is that the model would refuse.
    */
-  #checkRejected({ files, questions }: Reconciled, memory: FilesMemory): void {
+  #checkRejected({ files, questions }: Reconciled): void {
+    const isRejected = (id: Id, path: string): boolean => {
+      const line = this.#account.at(-1)?.get(path)?.line;
+      return line !== undefined && this.#rejected.get(id)?.has(line) === true;
+    };
     for (const { artifact, candidates } of questions) {
       const paths = candidates.map(({ file: { path } }) => path);
-      for (const path of memory.rejected[artifact.id] ?? []) expect(paths).not.toContain(path);
+      expect(paths.length).toBeLessThanOrEqual(5);
+      expect(paths.filter((path) => isRejected(artifact.id, path))).toEqual([]);
       expect(paths.filter(pathFault)).toEqual([]);
     }
     for (const { id, state, path } of files) {
-      if (path === undefined || state === 'present' || state === 'unfinished') continue;
-      expect(memory.rejected[id] ?? []).not.toContain(path);
+      if (path === undefined || state === 'unfinished') continue;
+      // The content that it had, back at its place, is its own again (rule 1).
+      if (state !== 'present') expect([path, isRejected(id, path)]).toEqual([path, false]);
       expect(pathFault(path)).toBeUndefined();
+      this.#rejected.delete(id);
     }
   }
 
@@ -593,8 +698,18 @@ class World {
       if (state === 'moved') {
         const isPaired = moved.some((other) => other !== id && hashOf(other) === known.hash);
         if (isPaired) count('special: moved, by the name among equal files (rule 2a)');
-        if ([...this.#artifacts.values()].some((other) => other.known.path === path)) {
+        const all = [...this.#artifacts.values()];
+        if (all.some((other) => other.known.path === path)) {
           count('special: moved to the place of another artifact');
+        }
+        const next = all.find((one) => one.known.id !== id && one.known.path === known.path);
+        if (questions.some((one) => one.artifact === next?.known && one.kind === 'replaced')) {
+          count('special: has moved, and the next artifact with this path is asked');
+        }
+        const isEqual = ([at, { hash }]: [string, { readonly hash?: string | undefined }]) =>
+          at !== path && hash === known.hash && !files.some((one) => one.path === at);
+        if (!isPaired && known.size > 0 && [...now].some(isEqual)) {
+          count('special: moved by its identifier, with an equal file beside it');
         }
       }
       const line = now.get(path)?.line;
@@ -613,6 +728,21 @@ class World {
         throw new Error(`FALSE: ${known.path} ${state} to ${path}: ${verdict.why}`);
       }
     }
+  }
+
+  /** Whether the file there was known under another path, as far as anybody can see that. */
+  #cameFromElsewhere(path: string): boolean {
+    const [before, now] = [this.#account.at(-2), this.#account.at(-1)];
+    const file = now?.get(path);
+    if (!before || !file || this.#hasForgotten) return false;
+    return [...before].some(([at, old]) => {
+      if (at === path || old.hash === undefined) return false;
+      if (this.disk.namesFiles) return old.fileId === file.fileId;
+      if (old.hash === EMPTY) return false;
+      const isGone = now?.get(at)?.hash !== old.hash;
+      const isNew = before.get(path)?.hash !== file.hash;
+      return old.line === file.line && old.hash === file.hash && isGone && isNew;
+    });
   }
 
   #verdictOn(
@@ -643,6 +773,9 @@ class World {
       return { isRight: isNew, why };
     }
     if (this.#lost.has(known.id)) return { isRight: false, why: 'it had lost its file before' };
+    if (this.#cameFromElsewhere(path)) {
+      return { isRight: false, why: 'it lay elsewhere in the last run, and that can be seen' };
+    }
     const place = [...now].find(([, one]) => own !== undefined && one.line === own);
     const wasNeverEmpty = this.#account.slice(last, -1).every((seen) => seen.has(known.path));
     if (!wasNeverEmpty) return { isRight: false, why: 'the place was empty before' };

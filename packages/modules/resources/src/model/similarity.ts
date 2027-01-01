@@ -54,7 +54,7 @@ export function compareTraits(missing: Traits, found: Traits): Likeness {
   const hasEnding = endingOfPath(missing.path) === endingOfPath(found.path);
   const hasFileId = missing.fileId !== undefined && missing.fileId === found.fileId;
   const isInFolder = folderOfPath(missing.path) === folderOfPath(found.path);
-  const name = similarity(stemOf(missing.path), stemOf(found.path));
+  const name = similarity(stemOfPath(missing.path), stemOfPath(found.path));
   const size = Math.min(missing.size, found.size) / Math.max(missing.size, found.size, 1);
   return {
     isSimilar:
@@ -69,7 +69,7 @@ export function compareTraits(missing: Traits, found: Traits): Likeness {
 }
 
 /** The name without its ending. */
-function stemOf(path: string): string {
+export function stemOfPath(path: string): string {
   const name = nameOfPath(path);
   const ending = endingOfPath(path);
   return ending === '' ? name : name.slice(0, -ending.length - 1);

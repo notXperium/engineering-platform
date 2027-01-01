@@ -39,7 +39,7 @@ const known = (id: string, path: string, content: string, title = nameOfPath(pat
   hash: hashOfContent(content),
 });
 
-type Extra = Partial<Pick<FoundFile, 'fileId' | 'first' | 'twin'>>;
+type Extra = Partial<Pick<FoundFile, 'fileId' | 'first' | 'twin' | 'from'>>;
 /** Since the first run, unless said otherwise. */
 const found = (path: string, content: string, extra: Extra = {}): FoundFile => ({
   path,
@@ -58,8 +58,15 @@ const beingWritten = (path: string, extra: Extra = {}): FoundFile => ({
 
 const remember = (
   artifacts: Readonly<Record<string, LastSeen>>,
-  rejected: FilesMemory['rejected'] = {},
-): FilesMemory => ({ scan: SCAN, artifacts, rejected });
+  /** The paths of the files that were rejected. */
+  rejected: Readonly<Record<string, readonly string[]>> = {},
+): FilesMemory => ({
+  scan: SCAN,
+  artifacts,
+  rejected: Object.fromEntries(
+    Object.entries(rejected).map(([id, paths]) => [id, paths.map((path) => ({ path }))]),
+  ),
+});
 const justNow = (fileId?: string): LastSeen => ({ seen: SCAN, ...(fileId && { fileId }) });
 
 /** What came out, in short. */
@@ -156,6 +163,25 @@ describe('rule 2: nothing free at its path, and exactly one free file has its co
     });
   });
 
+  it('has moved if one of several equal files carries the remembered identifier', () => {
+    const files = [
+      found('files/a - Copy.step', 'a', { fileId: '8' }),
+      fresh('files/b.step', 'a', { fileId: '9' }),
+      fresh('files/c.step', 'a', { fileId: '7' }),
+    ];
+    const memory = remember({ [A]: justNow('7') });
+    expect(outcome(reconcile([a], files, memory))).toMatchObject({
+      files: ['moved files/c.step'],
+      asked: [],
+      free: ['files/a - Copy.step', 'files/b.step'],
+    });
+    // Nobody can tell whether the one with the name that is not possible was meant.
+    const wrong = files.map((file) =>
+      file.fileId === '7' ? { ...file, path: 'files/aux.step' } : file,
+    );
+    expect(outcome(reconcile([a], wrong, memory)).files).toEqual(['unclear']);
+  });
+
   it('never goes by the hash of an empty file', () => {
     const empty = known(A, 'files/a.step', '');
     const result = reconcile([empty], [fresh('files/b.pdf', '')], remember({ [A]: justNow() }));
@@ -238,7 +264,7 @@ describe('rule 2a: equal files in a folder that was renamed', () => {
   });
 
   it('are asked about if one of them was rejected for the artifact with its name', () => {
-    const rejected = { ...memory, rejected: { [A]: ['files/new/one.pdf'] } };
+    const rejected = { ...memory, rejected: { [A]: [{ path: 'files/new/one.pdf' }] } };
     expect(outcome(reconcile([one, two], moved, rejected)).files).toEqual(['unclear', 'unclear']);
   });
 });
@@ -314,6 +340,14 @@ describe('rule 3: at its path lies a file with another hash, and it may be anoth
       ['= files/a.step'],
     ],
     [
+      '(f) it lay somewhere else in the project before',
+      [a],
+      [place({ fileId: '2', from: 'files/b.step' })],
+      remember({ [A]: justNow('1') }),
+      'came-from-elsewhere',
+      ['= files/a.step'],
+    ],
+    [
       '(e) it has another identifier, and a file with the same ending is new',
       [a],
       [place({ fileId: '2' }), fresh('files/sub/far away.STEP', 'y', { fileId: '3' })],
@@ -355,6 +389,7 @@ describe('rule 3: at its path lies a file with another hash, and it may be anoth
       fresh('files/y/a2.step', 'y'),
       fresh('files/z/old.pdf', 'a'),
     ];
+    // Five at most, with the one in place.
     const result = reconcile([a], files, remember({ [A]: justNow('1') }));
     expect(outcome(result).asked[0]?.candidates).toEqual([
       '= files/a.step',
@@ -362,7 +397,6 @@ describe('rule 3: at its path lies a file with another hash, and it may be anoth
       'files/a2.step',
       'files/y/a2.step',
       'files/z/a2.step',
-      'files/z/quite different.step',
     ]);
   });
 
@@ -578,6 +612,22 @@ describe('several artifacts with the same path: the one to which the file belong
     }
   });
 
+  it('is the next one as soon as the first has its file somewhere else, in the same run', () => {
+    // What lies at the path is not that of B, as the user has said.
+    const rivals = [known(A, path, 'a'), known(B, path, 'b')];
+    const files = [found(path, 'x', { fileId: '7' }), fresh('files/b.pdf', 'b', { fileId: '8' })];
+    const memory = remember({ [A]: { seen: 1 }, [B]: { seen: 3 } }, { [B]: [path] });
+    const first = reconcile(rivals, files, memory);
+    expect(outcome(first)).toMatchObject({
+      files: ['unclear', 'moved files/b.pdf'],
+      asked: [{ kind: 'replaced', doubts: ['new-in-place'], candidates: [`= ${path}`] }],
+      free: [],
+    });
+    const after = [known(A, path, 'a'), known(B, 'files/b.pdf', 'b')];
+    const second = reconcile(after, files, first.memory);
+    expect(outcome(second)).toMatchObject({ asked: outcome(first).asked, free: [], entered: [] });
+  });
+
   it('is the one with the smaller identifier if nothing else tells them apart', () => {
     const rivals = [known(B, path, 'a'), known(A, path, 'a')];
     const { files } = reconcile(rivals, [found(path, 'a')], remember({}));
@@ -599,7 +649,8 @@ describe('several artifacts with the same path: the one to which the file belong
 });
 
 it('a file that is being written takes no part, and what was last seen still counts', () => {
-  const memory = remember({ [A]: justNow('1') }, { [A]: ['files/z.step'] });
+  const rejected = { [A]: [{ hash: hashOfContent('z') }] };
+  const memory = { ...remember({ [A]: justNow('1') }), rejected };
   const files = [beingWritten('files/a.step', { first: 1 }), fresh('files/b.step', 'a')];
   const result = reconcile([known(A, 'files/a.step', 'a')], files, memory);
   expect(outcome(result)).toEqual({
@@ -649,7 +700,10 @@ describe('the answer to a question', () => {
   const replaced = reconcile(
     [a],
     [found('files/a.step', 'x', { fileId: '2' }), fresh('files/b.step', 'yy', { fileId: '3' })],
-    remember({ [A]: justNow('1') }, { [A]: ['files/old.step'], [B]: ['files/x'] }),
+    {
+      ...remember({ [A]: justNow('1') }),
+      rejected: { [A]: [{ hash: 'old' }], [B]: [{ hash: 'x' }] },
+    },
   );
 
   it('"this file", somewhere else: path, size and hash are entered', () => {
@@ -672,10 +726,16 @@ describe('the answer to a question', () => {
 
   it('"none of these": all are rejected, and the artifact is missing', () => {
     const memory = rejectFiles(replaced, A);
-    expect(memory?.rejected).toEqual({ [A]: ['files/a.step', 'files/b.step', 'files/old.step'] });
+    expect(memory?.rejected).toEqual({
+      [A]: [
+        { hash: 'old' },
+        { path: 'files/a.step', fileId: '2', hash: hashOfContent('x') },
+        { path: 'files/b.step', fileId: '3', hash: hashOfContent('yy') },
+      ],
+    });
     const files = [
       found('files/a.step', 'x', { fileId: '2' }),
-      found('files/b.step', 'yy', { first: SCAN + 1 }),
+      found('files/b.step', 'yy', { first: SCAN + 1, fileId: '3' }),
     ];
     expect(outcome(reconcile([a], files, memory ?? emptyMemory))).toEqual({
       files: ['missing'],
@@ -699,8 +759,8 @@ describe('the answer to a question', () => {
     const asked = reconcile([a, b], files, remember({ [A]: justNow(), [B]: justNow() }));
     expect(asked.questions).toHaveLength(2);
     expect(afterRegistering(asked, ['files/a2.step', 'files/c.step']).rejected).toEqual({
-      [A]: ['files/a2.step'],
-      [B]: ['files/a2.step'],
+      [A]: [{ path: 'files/a2.step', hash: hashOfContent('x') }],
+      [B]: [{ path: 'files/a2.step', hash: hashOfContent('x') }],
     });
   });
 
@@ -757,6 +817,12 @@ async function start(
     /** Takes the artifact out of the model that was made for this file. */
     forget: (path: string) => {
       artifacts.delete(idOf(path));
+    },
+    /** "None of these", for the artifact that was made for this file. */
+    reject: async (path: string) => {
+      const memory = last && rejectFiles(last, idOf(path));
+      if (!memory) throw new Error('Nobody is asked about this file');
+      filesValueOf(await folder.remember(memory));
     },
     /** "This file is it", for the artifact that was made for the first file. */
     choose: async (path: string, file: string) => {
@@ -928,6 +994,132 @@ describe('step by step', () => {
       doubts: ['new-in-place'],
       candidates: ['= files/lid.step'],
     });
+  });
+
+  it.each([
+    ['with identifiers', true],
+    ['without identifiers', false],
+  ])('a file that was rejected stays so under another name (%s)', async (_, namesFiles) => {
+    const project = await start({ 'holder.step': 'one' }, { namesFiles });
+    const { remove, write, rename, reject, look } = project;
+    remove('holder.step');
+    write('old/holder.step', 'one');
+    write('holder-v2.step', 'two');
+    write('copy.step', 'one');
+    expect((await look()).files).toEqual(['unclear']);
+    await reject('holder.step');
+    expect(await look()).toMatchObject({ files: ['missing'], asked: [] });
+    remove('copy.step');
+    rename('old/holder.step', 'holder-old.step');
+    rename('holder-v2.step', 'holder-v3.step');
+    for (let run = 0; run < 2; run++) {
+      expect(await look()).toMatchObject({ files: ['missing'], asked: [], entered: [] });
+    }
+    // Also after it was changed, and then got another name once more.
+    write('holder-v3.step', 'three');
+    await look();
+    rename('holder-v3.step', 'holder-v4.step');
+    expect(await look()).toMatchObject({ files: ['missing'], asked: [] });
+    // Another file at a name that a rejected one had is another file.
+    write('holder-v2.step', 'four');
+    expect((await look()).asked).toMatchObject([{ candidates: ['files/holder-v2.step'] }]);
+    // And what the artifact had, back at its place, is its file (rule 1).
+    write('holder.step', 'one');
+    expect((await look()).files).toEqual(['present files/holder.step']);
+  });
+
+  it('a rejected file that is gone for a while is still known when it comes back', async () => {
+    const { remove, write, rename, reject, look } = await start({ 'holder.step': 'one' });
+    remove('holder.step');
+    write('holder-v2.step', 'two');
+    await look();
+    await reject('holder.step');
+    rename('holder-v2.step', '../outside.step');
+    expect((await look()).files).toEqual(['missing']);
+    rename('../outside.step', 'holder-v3.step');
+    expect(await look()).toMatchObject({ files: ['missing'], asked: [] });
+  });
+
+  it('a copy beside it, then renamed or moved: it has moved, without a question', async () => {
+    const { copy, rename, look } = await start({ 'case.step': 'one' });
+    copy('case.step', 'case - Copy.step');
+    await look();
+    rename('case.step', 'sub/housing.step');
+    expect(await look()).toMatchObject({
+      files: ['moved files/sub/housing.step'],
+      asked: [],
+      free: ['files/case - Copy.step'],
+    });
+  });
+
+  it.each([
+    ['with identifiers', true],
+    ['without identifiers', false],
+  ])(
+    'another file of the project moved over it: a question that stays (%s)',
+    async (_, namesFiles) => {
+      const { write, rename, save, look } = await start({ 'a.step': 'one' }, { namesFiles });
+      write('b-v2.step', 'two');
+      await look();
+      rename('b-v2.step', 'a.step');
+      const asked = [{ kind: 'replaced', candidates: ['= files/a.step'] }];
+      expect((await look()).asked).toMatchObject([
+        { ...asked[0], doubts: ['came-from-elsewhere'] },
+      ]);
+      save('a.step', 'three');
+      expect(await look()).toMatchObject({ files: ['unclear'], asked, entered: [] });
+    },
+  );
+
+  it('the same while it is being written there: a question once it is done', async () => {
+    const { write, rename, begin, finish, look } = await start({ 'a.step': 'one' });
+    write('b-v2.step', 'two');
+    await look();
+    rename('b-v2.step', 'a.step');
+    begin('a.step', 'three');
+    expect((await look()).files).toEqual(['unfinished files/a.step']);
+    finish('a.step');
+    expect((await look()).files).toEqual(['unclear']);
+  });
+
+  it.each<[string, (project: Started) => Promise<void> | void]>([
+    [
+      'a file from outside of the project',
+      ({ write, rename }) => {
+        write('../outside.step', 'two');
+        rename('../outside.step', 'a.step');
+      },
+    ],
+    [
+      'a file that was not there in the last run',
+      ({ write, rename }) => {
+        write('new.step', 'two');
+        rename('new.step', 'a.step');
+      },
+    ],
+    [
+      'a file that a program was still writing in the last run, to save it',
+      async ({ begin, finish, rename, look }) => {
+        begin('a.step.saving', 'two');
+        await look();
+        finish('a.step.saving');
+        rename('a.step.saving', 'a.step');
+      },
+    ],
+    [
+      'a copy of another file of the project',
+      async ({ write, copy, look }) => {
+        write('b.step', 'two');
+        await look();
+        copy('b.step', 'a.step');
+      },
+    ],
+  ])('%s put in its place: changed, as before', async (_, happens) => {
+    for (const namesFiles of [true, false]) {
+      const project = await start({ 'a.step': 'one' }, { namesFiles });
+      await happens(project);
+      expect(await project.look()).toMatchObject({ files: ['changed files/a.step'], asked: [] });
+    }
   });
 
   // The check of the architecture, finding 1
