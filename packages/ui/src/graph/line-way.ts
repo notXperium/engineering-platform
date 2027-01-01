@@ -2,7 +2,7 @@
 // the best one around everything that stands in it (docs/design.md, 9.4).
 
 import { tokens } from '../tokens/values.ts';
-import { CLEARANCE, onPixels, type Blocker, type Blockers } from './blockers.ts';
+import { BELOW_HEADER, CLEARANCE, onPixels, type Blocker, type Blockers } from './blockers.ts';
 import { centered, findWay, straightened } from './detour.ts';
 import {
   around,
@@ -11,11 +11,13 @@ import {
   GRID,
   grown,
   isInside,
+  isSameRect,
+  plus,
   type Point,
   type Rect,
 } from './geometry.ts';
 import { stepPath, type LineStart, type Side } from './step-path.ts';
-import { Room, type Bar } from './way-room.ts';
+import { Room, type Strip } from './way-room.ts';
 
 export interface Ends {
   readonly from: Rect;
@@ -43,6 +45,8 @@ export interface FoundWay extends Way {
   readonly whole: Rect;
   /** The direct way, whether it is this one or not. */
   readonly direct: DirectWay;
+  /** How much work it was to find it, see `Room`. */
+  readonly effort: number;
 }
 
 export interface DirectWay extends Way {
@@ -63,6 +67,12 @@ const STUB = tokens['space.6'];
 const LANE = 2 * GRID;
 /** A direct way never needs more. */
 const DIRECT_CORNERS = 2;
+/**
+ * After so much work (see `Room`), one line is given up and takes the direct
+ * way: some 5 milliseconds, more in the biggest graphs. With 2,000 boxes, no line
+ * needs as much; without a limit, one across 5,000 boxes can take 100 milliseconds.
+ */
+const MOST_WORK = 1_000_000;
 /** The legs of a junction keep this away from its name, which stands close to the point. */
 const NAME_GAP = tokens['space.2'];
 
@@ -109,6 +119,7 @@ export function wayOf(
     return false;
   };
   const inTheWay = new Set(known?.inTheWay.filter((one) => !own.includes(one)));
+  let effort = LEAST_WORK;
   const isOwn = (one: Blocker) => one === own[0] || one === own[1];
   const newOn = (way: readonly Point[]): readonly Blocker[] => {
     const near = blockers.near(piecesOf(way), CLEARANCE);
@@ -125,12 +136,12 @@ export function wayOf(
   const isBlocked =
     // Close to each other, it runs in a loop.
     direct.points.length - 2 > DIRECT_CORNERS ||
-    beside.some((other) => runsAlong(direct.points, barsAlong(other, 0))) ||
+    beside.some((other) => runsAlong(direct.points, stripsAlong(other, 0))) ||
     solid.some((rect) => comesNear(direct.points, rect, 0)) ||
     isMet(inTheWay, direct.points);
   const next = isBlocked ? [] : newOn(direct.points);
   if (!isBlocked && next.length === 0) {
-    return foundWay(direct, direct, new Set(), piecesOf(direct.points));
+    return foundWay(direct, direct, new Set(), piecesOf(direct.points), effort);
   }
   for (const one of next) inTheWay.add(one);
 
@@ -138,38 +149,87 @@ export function wayOf(
     starts: startsAt(ends.from, ends.isFromPoint, direct.sides[0], isInside(ends.to, ends.from)),
     goals: startsAt(ends.to, ends.isToPoint, direct.sides[1], isInside(ends.from, ends.to)),
     stub: { least: CLEARANCE, wanted: STUB },
+    most: MOST_WORK,
   };
   // If there is no way beside the other lines, it may begin like one of them, and then lie on them.
   for (const shared of beside.length > 0 ? [0, CLEARANCE, Infinity] : [0]) {
-    const room = new Room(blocks, CLEARANCE);
-    for (const other of beside) for (const bar of barsAlong(other, shared)) room.bar(bar);
+    const room = new Room(blocks);
+    for (const other of beside) {
+      for (const strip of stripsAlong(other, shared)) room.strip(strip);
+    }
     const bring = (more: Iterable<Blocker>) => {
       for (const one of more) {
         inTheWay.add(one);
         if (!mayCross(one)) room.block(one.kept);
-        else for (const edge of one.edges) room.bar(edge);
+        else for (const edge of one.edges) room.strip(edge);
       }
     };
     bring(inTheWay);
-    let way = findWay(task, room);
-    for (let more = way && newOn(way); way && more && more.length > 0; more = way && newOn(way)) {
+    for (;;) {
+      const way = findWay(task, room);
+      if (!way) break;
+      const more = newOn(way);
       bring(more);
-      way = findWay(task, room);
+      if (more.length > 0) continue;
+      const areas = [...piecesOf(way)];
+      const points = centered(way, task.stub, room, (area) => {
+        const around = blockers.near([area], CLEARANCE).filter((one) => {
+          if (isOwn(one) || inTheWay.has(one)) return false;
+          return !mayCross(one) || !isInFreePart(area, one.rect);
+        });
+        bring(around);
+        if (around.length === 0) areas.push(area);
+        return around.length > 0;
+      });
+      effort += room.work;
+      return foundWay({ points, middle: middleOf(points) }, direct, inTheWay, areas, effort);
     }
-    if (!way) continue;
-    const areas = [...piecesOf(way)];
-    const points = centered(way, task.stub, room, (area) => {
-      const isWhole = ({ rect }: Blocker) => isInside(grown(area, CLEARANCE), rect);
-      const more = blockers
-        .near([area], CLEARANCE)
-        .filter((one) => !isOwn(one) && !inTheWay.has(one) && !(mayCross(one) && isWhole(one)));
-      bring(more);
-      if (more.length === 0) areas.push(area);
-      return more.length > 0;
-    });
-    return foundWay({ points, middle: middleOf(points) }, direct, inTheWay, areas);
+    effort += room.work;
   }
-  return foundWay(direct, direct, inTheWay, []);
+  return foundWay(direct, direct, inTheWay, [], effort);
+}
+
+/** What a line costs at least, compared with looking at one box in a room. */
+const LEAST_WORK = 1500;
+
+/** Inside of a frame, away from its edges and below its header. */
+const isInFreePart = (area: Rect, frame: Rect): boolean =>
+  isInside(grown(area, CLEARANCE), frame) && area.y >= frame.y + BELOW_HEADER;
+
+/**
+ * The same way somewhere else: both ends have moved by this much, and everything
+ * that was in the way with them. undefined if something else is in the way there,
+ * or if something has not come along.
+ */
+export function movedWay(
+  way: FoundWay,
+  by: Point,
+  ends: Ends,
+  own: readonly [OwnBox, OwnBox],
+  blockers: Blockers,
+): FoundWay | undefined {
+  const inTheWay = new Set<Blocker>();
+  const isAlong = (now: Blocker | undefined, before: Rect): now is Blocker =>
+    now !== undefined && isSameRect(now.rect, { ...before, ...plus(before, by) });
+  for (const { id, rect } of way.inTheWay) {
+    const now = blockers.get(id);
+    if (!isAlong(now, rect)) return undefined;
+    inTheWay.add(now);
+  }
+  const areas = way.areas.map((area) => ({ ...area, ...plus(area, by) }));
+  const centers = [centerOf(ends.from), centerOf(ends.to)];
+  const isFree = blockers.near(areas, CLEARANCE).every((one) => {
+    if (own.includes(one) || inTheWay.has(one)) return true;
+    const mayCross = one.isFrame && centers.some((center) => contains(one.rect, center));
+    return mayCross && areas.every((area) => isInFreePart(area, one.rect));
+  });
+  if (!isFree) return undefined;
+  const moved = ({ points, middle }: Way) => ({
+    points: points.map((point) => plus(point, by)),
+    middle: plus(middle, by),
+  });
+  const direct = { ...moved(way.direct), sides: way.direct.sides };
+  return foundWay(moved(way), direct, inTheWay, areas, LEAST_WORK);
 }
 
 function foundWay(
@@ -177,9 +237,10 @@ function foundWay(
   direct: DirectWay,
   inTheWay: ReadonlySet<Blocker>,
   areas: readonly Rect[],
+  effort: number,
 ): FoundWay {
   const whole = around(areas) ?? { x: 0, y: 0, w: 0, h: 0 };
-  return { points, middle, direct, inTheWay, areas, whole };
+  return { points, middle, direct, inTheWay, areas, whole, effort };
 }
 
 /** The straight pieces of a way, each as an area without an inside. */
@@ -247,7 +308,9 @@ const nameBeside = ({ x, y, w, h }: Rect, whole: Rect): Rect => ({
 const FAR = 1e6;
 
 function outsideOf(frame: Rect): readonly Rect[] {
-  const { x, y, w, h } = grown(frame, -CLEARANCE);
+  const { x, w } = grown(frame, -CLEARANCE);
+  const y = frame.y + BELOW_HEADER;
+  const h = frame.y + frame.h - CLEARANCE - y;
   return [
     { x: x - FAR, y: y - FAR, w: FAR, h: h + 2 * FAR },
     { x: x + w, y: y - FAR, w: FAR, h: h + 2 * FAR },
@@ -256,9 +319,9 @@ function outsideOf(frame: Rect): readonly Rect[] {
   ];
 }
 
-/** Where another line runs, without this much at both of its ends. */
-function barsAlong(way: readonly Point[], trimmed: number): readonly Bar[] {
-  return way.slice(1).flatMap((to, index): readonly Bar[] => {
+/** Around another line, without this much at both of its ends. */
+function stripsAlong(way: readonly Point[], trimmed: number): readonly Strip[] {
+  return way.slice(1).flatMap((to, index): readonly Strip[] => {
     const from = way[index] ?? to;
     const isAcross = from.y === to.y;
     const [start, end] = isAcross ? [from.x, to.x] : [from.y, to.y];
@@ -267,11 +330,12 @@ function barsAlong(way: readonly Point[], trimmed: number): readonly Bar[] {
     const last = index === way.length - 2 ? end - step : end;
     if ((last - first) * (end - start) <= 0) return [];
     const at = isAcross ? from.y : from.x;
-    return [{ isAcross, at, from: Math.min(first, last), to: Math.max(first, last) }];
+    const [low, high] = [Math.min(first, last), Math.max(first, last)];
+    return [{ isAcross, from: low, to: high, above: at - CLEARANCE, below: at + CLEARANCE }];
   });
 }
 
-function runsAlong(way: readonly Point[], bars: readonly Bar[]): boolean {
+function runsAlong(way: readonly Point[], strips: readonly Strip[]): boolean {
   for (let index = 1; index < way.length; index++) {
     const [from, to] = [way[index - 1], way[index]];
     if (!from || !to) continue;
@@ -279,9 +343,9 @@ function runsAlong(way: readonly Point[], bars: readonly Bar[]): boolean {
     const at = isAcross ? from.y : from.x;
     const low = isAcross ? Math.min(from.x, to.x) : Math.min(from.y, to.y);
     const high = isAcross ? Math.max(from.x, to.x) : Math.max(from.y, to.y);
-    for (const bar of bars) {
-      if (bar.isAcross !== isAcross || Math.abs(at - bar.at) >= CLEARANCE) continue;
-      if (low < bar.to && high > bar.from) return true;
+    for (const strip of strips) {
+      if (strip.isAcross !== isAcross || at <= strip.above || at >= strip.below) continue;
+      if (low < strip.to && high > strip.from) return true;
     }
   }
   return false;

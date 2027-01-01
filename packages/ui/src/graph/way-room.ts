@@ -4,13 +4,18 @@
 import type { Point, Rect } from './geometry.ts';
 import type { LineStart } from './step-path.ts';
 
-/** An edge that may be crossed. Nothing runs along it. */
-export interface Bar {
+/**
+ * A strip that may be crossed, but nothing runs along it in there: around an
+ * edge, around another line, or the header of a subsystem.
+ */
+export interface Strip {
   /** From left to right; otherwise from top to bottom. */
   readonly isAcross: boolean;
-  readonly at: number;
   readonly from: number;
   readonly to: number;
+  /** On the other axis. Right at these two, a line may run. */
+  readonly above: number;
+  readonly below: number;
 }
 
 /** How a piece of a line runs: from left to right or back, or up and down. */
@@ -39,15 +44,14 @@ export class Room {
   readonly #taken: readonly [number[], number[]] = [[], []];
   /** For each axis every place at which something begins or ends, in order. */
   readonly #edges: readonly [number[], number[]] = [[], []];
-  readonly #gap: number;
   readonly #homes: number;
+  #work = 0;
 
   /**
    * `homes`: what a line leaves with its first piece and enters with its last,
-   * and never touches in between. Closer than `gap`, nothing runs along a bar.
+   * and never touches in between.
    */
-  constructor(homes: readonly Rect[], gap: number) {
-    this.#gap = gap;
+  constructor(homes: readonly Rect[]) {
     this.#homes = 4 * homes.length;
     for (const home of homes) this.block(home);
   }
@@ -62,13 +66,22 @@ export class Room {
     insert(this.#edges[DOWN], y + h);
   }
 
-  bar({ isAcross, at, from, to }: Bar): void {
+  strip({ isAcross, from, to, above, below }: Strip): void {
     const axis = isAcross ? ACROSS : DOWN;
-    this.#taken[axis].push(from, to, at - this.#gap, at + this.#gap);
+    this.#taken[axis].push(from, to, above, below);
     insert(this.#edges[axis], from);
     insert(this.#edges[axis], to);
-    insert(this.#edges[otherAxis(axis)], at - this.#gap);
-    insert(this.#edges[otherAxis(axis)], at + this.#gap);
+    insert(this.#edges[otherAxis(axis)], above);
+    insert(this.#edges[otherAxis(axis)], below);
+  }
+
+  /** How many things were looked at in here so far: what a search costs, whatever the computer. */
+  get work(): number {
+    return this.#work;
+  }
+
+  addWork(more: number): void {
+    this.#work += more;
   }
 
   taken(axis: Axis): readonly number[] {
@@ -87,6 +100,7 @@ export class Room {
   /** Whether a piece on this row (or column) meets nothing. */
   isFree(axis: Axis, row: number, from: number, to: number, first = 0): boolean {
     const taken = this.#taken[axis];
+    this.#work += taken.length / 4;
     const low = Math.min(from, to);
     const high = Math.max(from, to);
     for (let at = first; at < taken.length; at += 4) {
@@ -105,6 +119,7 @@ export class Room {
   /** How far back a piece can come from that ends at this place. */
   lowest(axis: Axis, row: number, place: number): number {
     const taken = this.#taken[axis];
+    this.#work += taken.length / 4;
     let lowest = -Infinity;
     for (let at = 0; at < taken.length; at += 4) {
       if (numberAt(taken, at + 2) >= row || numberAt(taken, at + 3) <= row) continue;
@@ -117,6 +132,7 @@ export class Room {
   /** How far on a piece can lead that starts at this place. */
   highest(axis: Axis, row: number, place: number): number {
     const taken = this.#taken[axis];
+    this.#work += taken.length / 4;
     let highest = Infinity;
     for (let at = 0; at < taken.length; at += 4) {
       if (numberAt(taken, at + 2) >= row || numberAt(taken, at + 3) <= row) continue;
@@ -132,6 +148,7 @@ export class Room {
    */
   lowestBeside(axis: Axis, place: number, [first, second]: readonly [number, number]): number {
     const taken = this.#taken[otherAxis(axis)];
+    this.#work += taken.length / 4;
     let lowest = Math.max(this.lowest(axis, first, place), this.lowest(axis, second, place));
     for (let at = 0; at < taken.length; at += 4) {
       if (numberAt(taken, at) >= Math.max(first, second)) continue;
@@ -143,6 +160,7 @@ export class Room {
 
   highestBeside(axis: Axis, place: number, [first, second]: readonly [number, number]): number {
     const taken = this.#taken[otherAxis(axis)];
+    this.#work += taken.length / 4;
     let highest = Math.min(this.highest(axis, first, place), this.highest(axis, second, place));
     for (let at = 0; at < taken.length; at += 4) {
       if (numberAt(taken, at) >= Math.max(first, second)) continue;

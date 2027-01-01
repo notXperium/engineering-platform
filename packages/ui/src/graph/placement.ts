@@ -22,6 +22,7 @@ import {
   type Size,
 } from './geometry.ts';
 import { withName } from './labels.ts';
+import { Nearby } from './nearby.ts';
 import { DRAFT, type SceneBox, type Structure } from './structure.ts';
 import type { Place } from './view-settings.ts';
 
@@ -121,10 +122,14 @@ export function placeBoxes(
     };
     const openAt = new Map<string, number>();
     // A junction with its name; those with a stored place have theirs already.
-    const taken = [...elements];
+    const taken = new Nearby<Rect>();
+    const take = (rect: Rect) => {
+      taken.add(rect, rect);
+    };
+    elements.forEach(take);
     for (const { id, kind, object } of content) {
       const at = kind === 'junction' ? places.get(id) : undefined;
-      if (at) taken.push(withName(junctionRect(at), object));
+      if (at) take(withName(junctionRect(at), object));
     }
     for (const box of content) {
       if (box.kind === 'open-end' && box.at !== undefined) {
@@ -142,7 +147,7 @@ export function placeBoxes(
         const corner = box.parent === undefined ? undefined : FIRST;
         const sizeAt = (point: Point) => withName(junctionRect(point), box.object);
         const point = at ?? freePoint(between, taken, sizeAt, corner);
-        if (!at) taken.push(sizeAt(point));
+        if (!at) take(sizeAt(point));
         put(box.id, junctionRect(point));
       }
     }
@@ -382,7 +387,7 @@ function rectIn(
 /** In the middle of the ends, or as near to it as there is nothing else. */
 function freePoint(
   ends: readonly Rect[],
-  taken: readonly Rect[],
+  taken: Nearby<Rect>,
   /** What lies there if the point does, with its name. */
   sizeAt: (point: Point) => Rect,
   corner: Point = { x: -Infinity, y: -Infinity },
@@ -393,8 +398,7 @@ function freePoint(
   const wanted = { x: mean(centers.map(({ x }) => x)), y: mean(centers.map(({ y }) => y)) };
   const isFree = (point: Point): boolean => {
     if (point.x < corner.x || point.y < corner.y) return false;
-    const whole = sizeAt(point);
-    return !taken.some((rect) => areClose(whole, rect, JUNCTION_GAP));
+    return taken.isFree(sizeAt(point), JUNCTION_GAP);
   };
   if (isFree(wanted)) return wanted;
   const column = Math.floor(wanted.x / JUNCTION_STEP.w);

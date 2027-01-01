@@ -5,6 +5,7 @@
 import { keyOf, titleOf, type ModelObject } from '@platform/core/model';
 import { tokens } from '../tokens/values.ts';
 import type { Point, Rect } from './geometry.ts';
+import { Nearby } from './nearby.ts';
 import type { Placement } from './placement.ts';
 import type { Route } from './routes.ts';
 import type { Structure } from './structure.ts';
@@ -31,7 +32,7 @@ export const needOf = (text: string): number =>
 
 /** The boxes that lie near a place, found without looking at all of them. */
 export class Obstacles {
-  readonly #cells = new Map<number, Rect[]>();
+  readonly #nearby = new Nearby<Rect>();
 
   constructor({ boxes }: Structure, { onCanvas }: Placement) {
     for (const { id, kind, object } of boxes.values()) {
@@ -39,27 +40,12 @@ export class Obstacles {
       // Lines and their labels lie above a frame.
       if (!place || kind === 'frame' || kind === 'open-end') continue;
       const rect = kind === 'junction' ? withName(place, object) : place;
-      for (const cell of cellsOf(rect)) {
-        const there = this.#cells.get(cell);
-        if (there) there.push(rect);
-        else this.#cells.set(cell, [rect]);
-      }
+      this.#nearby.add(rect, rect);
     }
   }
 
   near(area: Rect): readonly Rect[] {
-    const found = new Set<Rect>();
-    for (const cell of cellsOf(area)) {
-      for (const rect of this.#cells.get(cell) ?? []) {
-        const isApart =
-          rect.x >= area.x + area.w ||
-          rect.x + rect.w <= area.x ||
-          rect.y >= area.y + area.h ||
-          rect.y + rect.h <= area.y;
-        if (!isApart) found.add(rect);
-      }
-    }
-    return [...found];
+    return this.#nearby.near([area]);
   }
 }
 
@@ -68,18 +54,6 @@ export function withName({ x, y, w, h }: Rect, object: ModelObject | undefined):
   const [key, title] = object ? [keyOf(object), titleOf(object)] : [];
   const name = (key?.length ?? 0) * LETTER + Math.min(WIDEST, (title?.length ?? 0) * LETTER);
   return { x, y, w: w + name + 4 * GAP, h: h + HEIGHT };
-}
-
-const CELL = 256;
-/** More columns than any drawing has. */
-const COLUMNS = 1_000_003;
-
-function* cellsOf({ x, y, w, h }: Rect): Iterable<number> {
-  for (let column = Math.floor(x / CELL); column <= Math.floor((x + w) / CELL); column++) {
-    for (let row = Math.floor(y / CELL); row <= Math.floor((y + h) / CELL); row++) {
-      yield row * COLUMNS + column;
-    }
-  }
 }
 
 /** undefined: there is no room for it on this line. */

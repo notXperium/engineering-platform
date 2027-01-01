@@ -16,12 +16,18 @@ import {
   type Room,
 } from './way-room.ts';
 
-/** With both ends; undefined if there is none. */
+/** With both ends; undefined if there is none, or if it would be too much work. */
 export function searchGrid(
   from: readonly Ray[],
   to: readonly Ray[],
   room: Room,
+  /** With more work than this in the room, the search is given up. */
+  most: number,
 ): readonly Point[] | undefined {
+  const size = (axis: Axis) => room.edges(axis).length;
+  // Every crossing is looked at once for each axis.
+  room.addWork(2 * size(ACROSS) * size(DOWN));
+  if (room.work > most) return undefined;
   return new Grid(from, to, room).search();
 }
 

@@ -32,15 +32,21 @@ export interface Task {
   readonly goals: readonly LineStart[];
   /** How far it runs straight at both ends: at least this, and so far if nothing speaks against it. */
   readonly stub: Stub;
+  /** With more work than this in the room, the search is given up. */
+  readonly most: number;
 }
 
 /**
- * The corners of the best way, with both ends; undefined if there is none. Of
+ * The corners of the best way, with both ends; undefined if there is none, or if
+ * it is too much work to find it. Of
  * ways that are equally good, always the same one is taken, by rules that only
  * look at the ways themselves: the sides in their order, then the first turn as
  * early as possible, and so on. So what stands far from it makes no difference.
  */
-export function findWay({ starts, goals, stub }: Task, room: Room): readonly Point[] | undefined {
+export function findWay(
+  { starts, goals, stub, most }: Task,
+  room: Room,
+): readonly Point[] | undefined {
   const raysFrom = (ends: readonly LineStart[]) =>
     ends.flatMap((end, rank) => rayFrom(end, rank, stub, room) ?? []);
   const from = raysFrom(starts);
@@ -50,7 +56,7 @@ export function findWay({ starts, goals, stub }: Task, room: Room): readonly Poi
     straight(from, to, room) ??
     withOneCorner(from, to) ??
     withTwoCorners(from, to, room) ??
-    withMoreCorners(from, to, room);
+    withMoreCorners(from, to, room, most);
   return way && straightened(way);
 }
 
@@ -59,14 +65,11 @@ interface RayWithTurns {
   readonly turns: Turns;
 }
 
-function withMoreCorners(from: readonly Ray[], to: readonly Ray[], room: Room): Way {
+function withMoreCorners(from: readonly Ray[], to: readonly Ray[], room: Room, most: number): Way {
   const withTurns = (ray: Ray): RayWithTurns => ({ ray, turns: new Turns(ray, room) });
   const [starts, goals] = [from.map(withTurns), to.map(withTurns)];
-  return (
-    withThreeCorners(starts, goals) ??
-    withFourCorners(starts, goals, room) ??
-    searchGrid(from, to, room)
-  );
+  const way = withThreeCorners(starts, goals) ?? withFourCorners(starts, goals, room, most);
+  return way ?? (room.work > most ? undefined : searchGrid(from, to, room, most));
 }
 
 function straight(from: readonly Ray[], to: readonly Ray[], room: Room): Way {
@@ -248,6 +251,7 @@ function withFourCorners(
   from: readonly RayWithTurns[],
   to: readonly RayWithTurns[],
   room: Room,
+  most: number,
 ): Way {
   let way: Way;
   let least = Infinity;
@@ -256,6 +260,7 @@ function withFourCorners(
     const [b, lasts] = [other.ray, other.turns];
     const aside = (Math.abs(row - a.row) + Math.abs(row - b.row)) * PIXEL;
     if (row === a.row || row === b.row || lowest + aside >= least) return;
+    room.addWork(firsts.places.length);
     for (let start = 0; start < firsts.places.length; start++) {
       const first = numberAt(firsts.places, start);
       const begin = numberAt(firsts.costs, start) + aside;
@@ -290,6 +295,7 @@ function withFourCorners(
         if (a.axis !== b.axis || shortest(a, b) >= least) continue;
         const turning = (one.turns.costs[0] ?? Infinity) + (other.turns.costs[0] ?? Infinity);
         const lowest = Math.max(turning, Math.abs(a.start - b.start) * PIXEL + a.rank + b.rank);
+        if (room.work > most) return undefined;
         for (const row of room.edges(otherAxis(a.axis))) {
           if ((row - a.row) * (row - b.row) < 0 === isBetween) tryRow(one, other, row, lowest);
         }

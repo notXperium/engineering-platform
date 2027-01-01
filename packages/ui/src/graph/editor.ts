@@ -49,7 +49,7 @@ import {
   smallestFrame,
   type Placement,
 } from './placement.ts';
-import { routeLines, type Route } from './routes.ts';
+import { isComplete, routeLines, type Route } from './routes.ts';
 import {
   arrangeStep,
   collapseStep,
@@ -263,6 +263,17 @@ export interface GraphEditorOptions {
   readonly onView?: (id: Id) => void;
 }
 
+/**
+ * So much work for the ways of lines is done at once (see `effortOf`), some 60
+ * milliseconds. A graph of 500 boxes needs half of it as a whole, and every step
+ * of a gesture in it much less. In a much bigger graph, the lines that are left
+ * follow in pieces, and the window answers in between.
+ */
+export const AT_ONCE = 4_000_000;
+const PIECE = 1_500_000;
+/** Before the first piece: what was just changed is drawn first. */
+const PAUSE_MS = 50;
+
 const nowhere = { target: undefined, isMoving: false } as const;
 
 export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
@@ -315,6 +326,10 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
   >;
   let inputs: readonly unknown[] = [];
 
+  /** The ways so far, while some lines still wait for theirs. Nobody sees these yet. */
+  let moreRoutes: ReadonlyMap<string, Route> | undefined;
+  let nextPiece: ReturnType<typeof setTimeout> | undefined;
+
   const derive = (own: Own, before: EditorState | undefined): EditorState => {
     const { graph } = session.store.getState().visible;
     const found = graph.objects(VIEW_TYPE).filter(isGraphView);
@@ -346,7 +361,7 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     const routes =
       before?.placement === placement && before.structure === structure
         ? before.routes
-        : routeLines(structure, placement, before?.routes);
+        : routeLines(structure, placement, moreRoutes ?? before?.routes, AT_ONCE);
     const labels =
       before?.routes === routes && before.placement === placement
         ? before.labels
@@ -374,8 +389,35 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     ),
   );
   const update = (change: Partial<Own> = {}) => {
+    const { routes } = store.getState();
     store.setState((before) => derive({ ...before, ...change }, before));
+    const now = store.getState();
+    if (now.routes !== routes) moreRoutes = undefined;
+    // While a box is pulled, every frame has its own work.
+    const isWaiting = nextPiece !== undefined && now.routes === routes;
+    if (!now.isMoving && !isWaiting && !isComplete(now.routes)) finishLines(PAUSE_MS);
   };
+  /** Goes on with the lines that wait, piece by piece, and shows them together at the end. */
+  const finishLines = (pause: number) => {
+    clearTimeout(nextPiece);
+    nextPiece = setTimeout(() => {
+      nextPiece = undefined;
+      const { structure, placement, routes, isMoving } = store.getState();
+      if (isMoving) return;
+      moreRoutes = routeLines(structure, placement, moreRoutes ?? routes, PIECE);
+      if (!isComplete(moreRoutes)) {
+        finishLines(0);
+        return;
+      }
+      const done = moreRoutes;
+      moreRoutes = undefined;
+      store.setState(({ labels }) => ({
+        routes: done,
+        labels: createLabels(structure, placement, labels.known),
+      }));
+    }, pause);
+  };
+  if (!isComplete(store.getState().routes)) finishLines(PAUSE_MS);
   const graphNow = () => session.store.getState().visible.graph;
   /** Without what the gesture has moved already. */
   const scene = (): Scene => {
@@ -737,6 +779,7 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
       };
     },
     dispose: () => {
+      clearTimeout(nextPiece);
       stop();
       arranger.cancel();
     },
