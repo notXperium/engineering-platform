@@ -96,19 +96,6 @@ describe('the watch of a project', ON_REAL_DISK, () => {
     await folder.close();
   });
 
-  it('also tells of a file that was not finished in a reading before it began', async () => {
-    const world = await begin();
-    await world.stopTime();
-    await world.inside.write('files/sub/a.step', 'a');
-    expect(filesValueOf(await world.folder.read()).files[0]?.hash).toBeUndefined();
-    await world.watch();
-    await world.settle();
-    expect(world.told.size).toBeGreaterThan(0);
-    const [file] = filesValueOf(await world.folder.read([...world.told])).files;
-    expect(file?.hash).toBeDefined();
-    await world.folder.close();
-  });
-
   it('tells enough, whatever happens: reading what is told is as good as reading all', async () => {
     const world = await begin();
     const { inside, files, folder, told, watch } = world;
@@ -274,6 +261,16 @@ describe('gathering changes', ON_REAL_DISK, () => {
     expect(filesValueOf(await folder.read()).files).toHaveLength(1);
     await watch.stop();
     await folder.close();
+  });
+
+  it('tells when a file is finished that was not in a reading before the watch began', async () => {
+    const { folder, pass } = await begin();
+    expect(filesValueOf(await folder.read()).files[0]?.hash).toBeUndefined();
+    const told: (readonly string[])[] = [];
+    await folder.watch((folders) => told.push(folders));
+    await pass(1000);
+    expect(told).toEqual([['files']]);
+    expect(filesValueOf(await folder.read()).files[0]?.hash).toBeDefined();
   });
 
   it('looks at a closed file again, in longer and longer pauses', async () => {
