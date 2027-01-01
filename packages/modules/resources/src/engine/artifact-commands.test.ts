@@ -2,7 +2,7 @@ import type { ChangeSet } from '@platform/core/engine';
 import { propsOf, writeProject } from '@platform/core/model';
 import { CommandBench, fixedId, loadSampleProject, openProject } from '@platform/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { faultyFields } from '../model/index.ts';
+import { emptyMemory, faultyFields, knownFiles, reconcile } from '../model/index.ts';
 import { resourcesEngine } from './index.ts';
 
 let bench: CommandBench;
@@ -327,6 +327,32 @@ describe('artifact.updateReference', () => {
     expect(refused({ title: '' })).toMatchObject({ issues: [{ code: 'required' }] });
     expect(refused({ kind: 'file' })).toMatchObject({ issues: [{ code: 'wrong-value' }] });
   });
+});
+
+it('what the comparison of the files has found is one late entry of internal commands', () => {
+  register(fixedId(800));
+  register(fixedId(801), { path: 'files/b.pdf', size: 1, hash: hashOf('1') });
+  const artifacts = { [fixedId(800)]: { seen: 1 }, [fixedId(801)]: { seen: 1 } };
+  const modified = '2026-12-27T10:00:00Z';
+  const { lateEntry } = reconcile(
+    knownFiles(bench.graph),
+    [
+      { ...front, path: 'files/Gehäuse.step', modified, first: 2 },
+      { path: 'files/b.pdf', size: 2, hash: hashOf('2'), modified, first: 1 },
+    ],
+    { ...emptyMemory, scan: 1, artifacts },
+  );
+  const names = lateEntry.commands.map(({ name }) => name);
+  expect(names).toEqual(['artifact.relink', 'artifact.updateFromDisk']);
+  const internal = (resourcesEngine.commands ?? []).filter((command) => command.internal);
+  expect(internal.map(({ name }) => name)).toEqual(expect.arrayContaining(names));
+  const change = bench.enter('batch', { commands: lateEntry.commands });
+  expect(change).toMatchObject({ origin: lateEntry.origin, command: { name: 'batch' } });
+  for (const id of [fixedId(800), fixedId(801)]) expectFile(id);
+  expect(knownFiles(bench.graph)).toMatchObject([
+    { id: fixedId(800), path: 'files/Gehäuse.step', size: front.size },
+    { id: fixedId(801), path: 'files/b.pdf', size: 2, hash: hashOf('2') },
+  ]);
 });
 
 describe('each command', () => {

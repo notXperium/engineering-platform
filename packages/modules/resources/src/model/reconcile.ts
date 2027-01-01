@@ -41,7 +41,7 @@ export type QuestionKind =
 export type Doubt =
   /** (a) What the artifact had is in another file now. */
   | 'content-elsewhere'
-  /** (b) Another file is the one that the file system knew here. */
+  /** (b) Another file is the one that the file system knew here, whoever it belongs to. */
   | 'id-elsewhere'
   /** (c) In between nothing was there. */
   | 'new-in-place'
@@ -160,29 +160,31 @@ export function reconcile(
   for (const subject of waiting()) {
     if (subject.place?.hash === subject.known.hash) give(subject, 'present', subject.place);
   }
-  // Rules 2 and 2a: one that moves can make the place for the next one.
-  for (let pairs = movedFiles(subjects, free); pairs.length > 0;) {
-    for (const [subject, file] of pairs) give(subject, 'moved', file);
-    pairs = movedFiles(subjects, free);
-  }
-  // Rules 3 and 4: whoever is in no doubt gets what lies at the place. Then that is
-  // no reason any more to ask about another one, so those are looked at again.
-  let inPlace = waiting().flatMap((subject) => {
-    const place = placeOf(subject, free);
-    return place ? [{ subject, place }] : [];
-  });
-  const lost = subjects.filter(hasNoFile);
-  const doubtsOf = doubtsAmong(unclaimed, lost);
+  const inPlace = () =>
+    waiting().flatMap((subject) => {
+      const place = placeOf(subject, free);
+      return place ? [{ subject, place }] : [];
+    });
+  const carriers = groupBy(files, ({ fileId }) => fileId);
+  const doubts = () => doubtsAmong({ unclaimed, carriers, lost: subjects.filter(hasNoFile) });
+  // Rules 2, 2a and 4, until nothing changes any more: whoever gets a file makes
+  // room for another one, or is no longer a reason to ask about it. So the next
+  // run finds nothing that this one could have found.
   for (let areSettled = false; !areSettled;) {
-    const sure = inPlace.filter((one) => doubtsOf(one).doubts.length === 0);
+    const moved = movedFiles(subjects, free);
+    for (const [subject, file] of moved) give(subject, 'moved', file);
+    if (moved.length > 0) continue;
+    const doubtsAbout = doubts();
+    const sure = inPlace().filter((one) => doubtsAbout(one).reasons.length === 0);
     for (const { subject, place } of sure) give(subject, 'changed', place);
-    inPlace = inPlace.filter(({ subject }) => subject.state === undefined);
     areSettled = sure.length === 0;
   }
-  for (const { subject, place } of inPlace) {
-    const { doubts, others } = doubtsOf({ subject, place });
+  // Rule 3: whoever is still in doubt
+  const doubtsAbout = doubts();
+  for (const { subject, place } of inPlace()) {
+    const { reasons, others } = doubtsAbout({ subject, place });
     const possible = others.filter((file) => free.has(file) && canBeEntered(subject, file));
-    ask(subject, 'replaced', [place, ...bestFirst(subject, possible)], doubts);
+    ask(subject, 'replaced', [place, ...bestFirst(subject, possible)], reasons);
   }
   // Rules 5 and 6
   for (const subject of waiting()) {
@@ -238,13 +240,11 @@ const hasNoFile = ({ state }: Subject): boolean =>
 class FreeFiles {
   readonly #all: Set<FoundFile>;
   readonly #byHash: ReadonlyMap<string | undefined, readonly FoundFile[]>;
-  readonly #byId: ReadonlyMap<string | undefined, readonly FoundFile[]>;
   readonly #byEnding: ReadonlyMap<string, readonly FoundFile[]>;
 
   constructor(files: readonly FoundFile[]) {
     this.#all = new Set(files);
     this.#byHash = groupBy(files.filter(hasContent), ({ hash }) => hash);
-    this.#byId = groupBy(files, ({ fileId }) => fileId);
     this.#byEnding = groupBy(files, ({ path }) => endingOfPath(path));
   }
 
@@ -262,10 +262,6 @@ class FreeFiles {
 
   withContentOf(known: KnownFile): readonly FoundFile[] {
     return this.#stillFree(this.#byHash.get(known.hash));
-  }
-
-  withId(fileId: string | undefined): readonly FoundFile[] {
-    return fileId === undefined ? [] : this.#stillFree(this.#byId.get(fileId));
   }
 
   withEndingOf(known: KnownFile): readonly FoundFile[] {
@@ -385,7 +381,16 @@ function byName(
  * Rule 3: why the file at the place may be another one than before, and which
  * others could then be the one that is looked for.
  */
-function doubtsAmong(unclaimed: FreeFiles, lost: readonly Subject[]) {
+function doubtsAmong({
+  unclaimed,
+  carriers,
+  lost,
+}: {
+  readonly unclaimed: FreeFiles;
+  /** All files by their identifiers, also those that belong to somebody. */
+  readonly carriers: ReadonlyMap<string | undefined, readonly FoundFile[]>;
+  readonly lost: readonly Subject[];
+}) {
   const lostByHash = groupBy(lost, ({ known: { hash } }) => hash);
   const lostById = groupBy(lost, ({ fileId }) => fileId);
 
@@ -394,8 +399,13 @@ function doubtsAmong(unclaimed: FreeFiles, lost: readonly Subject[]) {
     const isOther = (file: FoundFile): boolean => file !== place;
     const hasOtherId =
       fileId === undefined || place.fileId === undefined || fileId !== place.fileId;
-    const withContent = unclaimed.withContentOf(known).filter(isOther);
-    const withId = place.fileId !== undefined && hasOtherId ? unclaimed.withId(fileId) : [];
+    // A file that lay there before cannot be the one that was moved. If it was moved over
+    // that one, its identifier tells; where there is none, nobody can tell.
+    const withContent = unclaimed
+      .withContentOf(known)
+      .filter(isOther)
+      .filter((file) => mayBeNew(subject, file) || fileId === undefined || !file.fileId);
+    const withId = hasOtherId && fileId !== undefined ? (carriers.get(fileId) ?? []) : [];
     const fresh = hasOtherId
       ? unclaimed.withEndingOf(known).filter((file) => isOther(file) && mayBeNew(subject, file))
       : [];
@@ -411,7 +421,7 @@ function doubtsAmong(unclaimed: FreeFiles, lost: readonly Subject[]) {
       ['another-is-new', fresh.length > 0],
     ];
     return {
-      doubts: cases.filter(([, applies]) => applies).map(([doubt]) => doubt),
+      reasons: cases.filter(([, applies]) => applies).map(([doubt]) => doubt),
       others: [...new Set([...withContent, ...withId, ...fresh])],
     };
   };

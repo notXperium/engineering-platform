@@ -55,6 +55,8 @@ const placeOn = (options: ImaginaryDiskOptions) => (): Promise<FilesPlace> =>
 describeFilesContract('in memory, as on Linux', placeOn({}));
 describeFilesContract('in memory, as on a Mac', placeOn({ seesCapitals: false }));
 
+describeFilesContract('in memory, without identifiers', placeOn({ namesFiles: false }));
+
 describe('the disk in memory, when something is wrong with it', () => {
   it.each([
     ['ENOSPC', { code: 'disk-full' }],

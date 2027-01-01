@@ -57,6 +57,8 @@ export interface FileOnDisk {
 export interface ImaginaryDiskOptions {
   /** Default: as on Linux. Otherwise as on a Mac: names differ only in more than that. */
   readonly seesCapitals?: boolean;
+  /** Default: yes. Some network drives have no numbers for their files. */
+  readonly namesFiles?: boolean;
   /** How long each change takes, in milliseconds. Default: no time at all. */
   readonly pace?: number;
 }
@@ -79,6 +81,11 @@ export class ImaginaryDisk {
 
   constructor(options: ImaginaryDiskOptions = {}) {
     this.#options = options;
+  }
+
+  /** Whether whoever reads the disk is told the identifiers. The account has them anyway. */
+  get namesFiles(): boolean {
+    return this.#options.namesFiles ?? true;
   }
 
   get now(): number {

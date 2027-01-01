@@ -190,7 +190,7 @@ class MemoryFolder implements WorkFolder {
       size,
       modified: new Date(file.modified).toISOString().replace(/\.\d+Z$/, 'Z'),
       mtimeNs,
-      fileId: file.fileId,
+      ...(this.#disk.namesFiles && { fileId: file.fileId }),
       first: old?.first ?? this.#index.scan + 1,
       ...(isFinished && { hash }),
     };

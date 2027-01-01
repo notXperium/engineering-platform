@@ -154,6 +154,7 @@ interface Beginning {
   /** After each single change the application looks, as it does while it is open. */
   readonly isOpen?: boolean;
   readonly seesCapitals: boolean;
+  readonly namesFiles: boolean;
   readonly paths: readonly string[];
 }
 
@@ -401,8 +402,7 @@ class World {
     for (const { input } of commands) {
       const artifact = this.#artifacts.get(input.id);
       if (!artifact) throw new Error('A command for nobody');
-      const { id: _, ...change } = input;
-      const known = { ...artifact.known, ...change };
+      const known = { ...artifact.known, ...input };
       this.#artifacts.set(input.id, {
         known: { ...known, title: nameOfPath(known.path) },
         own: ownOf(artifact),
@@ -558,7 +558,8 @@ class World {
         (other) => other.known.id !== id && !(state === 'moved' && hasFile(other)),
       );
       const fileId = memory.artifacts[id]?.fileId;
-      const verdict = this.#verdictOn(artifact, { path, line, state, others, fileId });
+      const taken = new Set(files.filter((one) => one.id !== id).map((one) => one.path));
+      const verdict = this.#verdictOn(artifact, { path, line, state, others, fileId, taken });
       count(`given: ${state}, ${verdict.why}`);
       if (!verdict.isRight) {
         throw new Error(`FALSE: ${known.path} ${state} to ${path}: ${verdict.why}`);
@@ -576,9 +577,11 @@ class World {
       readonly others: readonly Artifact[];
       /** What was remembered. */
       readonly fileId: string | undefined;
+      /** What belongs to other artifacts now. */
+      readonly taken: ReadonlySet<string | undefined>;
     },
   ): { readonly isRight: boolean; readonly why: string } {
-    const { path, line, state, others, fileId } = given;
+    const { path, line, state, others, fileId, taken } = given;
     if (line !== undefined && line === own) return { isRight: true, why: 'its own file' };
     const now = this.#account.at(-1) ?? new Map<string, never>();
     const before = this.#account[last] ?? new Map<string, never>();
@@ -601,7 +604,9 @@ class World {
     // saved as another file. On the disk that is the same as: saved, and something else
     // happened beside it (docs/architecture/05-teststrategie.md, section 3).
     const [elsewhere, file] = place;
-    if (file.hash === known.hash || file.fileId === fileId || fileId === undefined) {
+    // If it took the place of an equal file, the artifact there has what it is looking for.
+    const isSeen = file.hash === known.hash && !taken.has(elsewhere);
+    if (isSeen || file.fileId === fileId) {
       return { isRight: false, why: 'its own is elsewhere, and that can be seen' };
     }
     if (endingOfPath(elsewhere) !== endingOfPath(known.path)) {
@@ -655,7 +660,7 @@ async function likeTheExperiment(seed: number, files: number, actions: number): 
   const name = (end: string) => `file_${String(++number)}_${chance(1e6).toString(36)}.${end}`;
   const folder = () =>
     `files/d${String(chance(12))}${chance(4) > 0 ? `/s${String(chance(3))}` : ''}`;
-  const world = await World.begin({ seesCapitals: true, paths: [] });
+  const world = await World.begin({ seesCapitals: true, namesFiles: true, paths: [] });
   for (let count = 0; count < files; count++) {
     const text = count > 50 && chance(100) < 3 ? 'known' : 'new';
     await world.do({ kind: 'create', path: `${folder()}/${name(ending())}`, text });
@@ -718,6 +723,7 @@ async function play(runs: number, isOpen: boolean): Promise<void> {
   const beginning = fc.record({
     isOpen: fc.constant(isOpen),
     seesCapitals: fc.boolean(),
+    namesFiles: fc.integer({ min: 0, max: 9 }).map((number) => number > 0),
     paths: fc.array(path, { maxLength: 6 }),
   });
   const steps = fc.array(step, { minLength: 8, maxLength: 40 });
