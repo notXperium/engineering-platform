@@ -3,7 +3,15 @@
 
 import path from 'node:path';
 import { setTimeout as pause } from 'node:timers/promises';
-import { ifPossible, type FileDisk } from './disk.ts';
+import {
+  ifPossible,
+  readFrom,
+  systemCode,
+  unlessMissing,
+  type FileDisk,
+  type Status,
+  type Writer,
+} from './disk.ts';
 import { WATCH_MARK } from './names.ts';
 import { nodeDisk } from './node-disk.ts';
 
@@ -87,16 +95,85 @@ export const onceItTells =
         const told = new Promise<void>((resolve) => {
           onTelling = resolve;
         });
-        await disk.change(mark);
+        await changeMark(disk, mark);
         await Promise.race([told, pause(pauseMs)]);
       }
     } catch (error) {
       await stop();
       throw error;
     } finally {
-      await ifPossible(() => disk.removeFile(mark));
+      await ifPossible(() => removeMark(disk, mark));
     }
     return stop;
   };
+
+/** All that is ever in the mark. */
+const CONTENT = Buffer.from('x');
+
+/**
+ * Makes the mark, or writes into the one that is there. Anybody can have put something
+ * with this name into the folder, such as a link to a file elsewhere. So nothing is
+ * written before it is sure that it is the mark. Another watch can begin at the same
+ * time and make or remove it in between; then the next try does it.
+ */
+async function changeMark(disk: FileDisk, mark: string): Promise<void> {
+  const there = await unlessMissing(disk.status(mark));
+  if (there && !isEmptyFile(there)) {
+    await unlessMissing(withMark(disk, mark, there, (file) => file.write(CONTENT)));
+    return;
+  }
+  if (there) await unlessMissing(disk.removeFile(mark));
+  try {
+    const writer = await disk.create(mark);
+    try {
+      await writer.write(CONTENT);
+    } finally {
+      await writer.close();
+    }
+  } catch (error) {
+    if (systemCode(error) !== 'EEXIST') throw error;
+  }
+}
+
+/** So it is if an application has ended between making and writing it. */
+const isEmptyFile = ({ kind, size }: Status): boolean => kind === 'file' && size === 0;
+
+async function removeMark(disk: FileDisk, mark: string): Promise<void> {
+  try {
+    await withMark(disk, mark, await disk.status(mark), () => Promise.resolve());
+  } catch (error) {
+    if (error instanceof NotTheMark) return;
+    throw error;
+  }
+  await disk.removeFile(mark);
+}
+
+/** Fails if it is not the mark. Everything is asked of the one file that is open. */
+async function withMark(
+  disk: FileDisk,
+  mark: string,
+  there: Status,
+  action: (file: Writer) => Promise<void>,
+): Promise<void> {
+  if (there.kind !== 'file') throw new NotTheMark();
+  const file = await disk.openToChange(mark);
+  try {
+    const { number, size } = await file.status();
+    const isMark =
+      number === there.number &&
+      size === CONTENT.length &&
+      CONTENT.equals(await readFrom(file, 0, size));
+    if (!isMark) throw new NotTheMark();
+    await action(file);
+  } finally {
+    await file.close();
+  }
+}
+
+class NotTheMark extends Error {
+  constructor() {
+    super('Something of somebody else has the name of the mark');
+  }
+}
 
 export const watchFolder: WatchFolder = onceItTells(watchWithLibrary);

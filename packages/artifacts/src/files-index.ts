@@ -101,10 +101,34 @@ export function formatIndex({ scan, artifacts, rejected, files }: FilesIndex): s
 /** Without the fields that are undefined, also deep inside. */
 const plain = (value: unknown): JsonValue => JSON.parse(JSON.stringify(value)) as JsonValue;
 
+/**
+ * The folder of the index. A project can come from anybody: where a link lies on the way,
+ * the folder is somebody else's, and nothing is read or written there.
+ */
+async function localFolder(
+  disk: FileDisk,
+  root: string,
+  whenMissing: (folder: string) => Promise<void> = () => Promise.resolve(),
+): Promise<string> {
+  let folder = root;
+  for (const name of LOCAL_FOLDERS) {
+    folder = path.join(folder, name);
+    const there = await unlessMissing(disk.status(folder));
+    if (!there) await whenMissing(folder);
+    else if (there.kind !== 'folder') throw new NoFolder();
+  }
+  return folder;
+}
+
+/** Looks like the answer of the system. */
+class NoFolder extends Error {
+  readonly code = 'ENOTDIR';
+}
+
 export async function readIndex(disk: FileDisk, root: string): Promise<FilesIndex> {
   let text = '';
   await ifPossible(async () => {
-    const reader = await disk.openToRead(path.join(root, ...LOCAL_FOLDERS, INDEX_FILE));
+    const reader = await disk.openToRead(path.join(await localFolder(disk, root), INDEX_FILE));
     try {
       const { size } = await reader.status();
       text = Buffer.from(await readFrom(reader, 0, size)).toString('utf8');
@@ -117,11 +141,7 @@ export async function readIndex(disk: FileDisk, root: string): Promise<FilesInde
 
 /** It is either the old one or the new one, also after a power failure. */
 export async function writeIndex(disk: FileDisk, root: string, text: string): Promise<void> {
-  let folder = root;
-  for (const name of LOCAL_FOLDERS) {
-    folder = path.join(folder, name);
-    if (!(await unlessMissing(disk.status(folder)))) await disk.makeFolder(folder);
-  }
+  const folder = await localFolder(disk, root, (missing) => disk.makeFolder(missing));
   const file = path.join(folder, INDEX_FILE);
   // Left behind by an application that was stopped.
   await unlessMissing(disk.removeFile(file + NEXT));

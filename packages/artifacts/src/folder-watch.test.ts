@@ -108,6 +108,67 @@ describe(`watching a folder on ${process.platform} ${process.arch}`, ON_REAL_DIS
     await beside();
   });
 
+  /** What lies in the folder at the place of the file that the start of the watch changes. */
+  const lying: readonly (readonly [string, (place: string, elsewhere: string) => Promise<void>])[] =
+    [
+      ['a link to a file', (place, elsewhere) => fs.symlink(elsewhere, place, 'file')],
+      [
+        'a link that leads nowhere',
+        (place, elsewhere) => fs.symlink(`${elsewhere}-none`, place, 'file'),
+      ],
+      [
+        'a link to a folder',
+        (place, elsewhere) => fs.symlink(path.dirname(elsewhere), place, 'junction'),
+      ],
+      ['a second name of a file', (place, elsewhere) => fs.link(elsewhere, place)],
+      ['a file that is only as long', (place) => fs.writeFile(place, 'y')],
+      ['a file of somebody else', (place) => fs.writeFile(place, 'content of somebody else')],
+      [
+        'a folder',
+        async (place) => {
+          await fs.mkdir(place);
+        },
+      ],
+    ];
+  it.each(lying)('fails at once and touches nothing if %s lies there', async (_, put) => {
+    const folder = await newFolder();
+    const aside = await newFolder();
+    const elsewhere = path.join(aside, 'key.txt');
+    await fs.writeFile(elsewhere, 'content of the user');
+    const place = path.join(folder, WATCH_MARK);
+    await put(place, elsewhere);
+    const before = await fs.lstat(place, { bigint: true });
+    const contentOf = () => fs.readFile(place, 'utf8').catch((error: unknown) => String(error));
+    const content = await contentOf();
+    const start = performance.now();
+    await expect(watchFolder(folder, [], () => undefined)).rejects.toThrow('somebody else');
+    // Far less than it waits where nothing is told.
+    expect(performance.now() - start).toBeLessThan(5000);
+    expect(await fs.readFile(elsewhere, 'utf8')).toBe('content of the user');
+    expect(await fs.readdir(aside)).toEqual(['key.txt']);
+    const after = await fs.lstat(place, { bigint: true });
+    expect([after.ino, after.mtimeNs]).toEqual([before.ino, before.mtimeNs]);
+    expect(await contentOf()).toBe(content);
+  });
+
+  it.each([
+    ['after the first change', 'x'],
+    ['before it', ''],
+  ])('begins where an application has left its file that ended %s', async (_, content) => {
+    const folder = await newFolder();
+    await fs.writeFile(path.join(folder, WATCH_MARK), content);
+    const stop = await watchFolder(folder, [], () => undefined);
+    expect(await fs.readdir(folder)).toEqual([]);
+    await stop();
+  });
+
+  it('two can begin at the same time in one folder', async () => {
+    const folder = await newFolder();
+    const starts = Array.from({ length: 4 }, () => watchFolder(folder, [], () => undefined));
+    for (const stop of await Promise.all(starts)) await stop();
+    expect(await fs.readdir(folder)).toEqual([]);
+  });
+
   it('fails where nothing is told, and leaves nothing behind', async () => {
     const folder = await newFolder();
     let isStopped = false;

@@ -11,6 +11,7 @@ import { AdvancingTime, createFilesOnDisk, handsOn } from '@platform/testing/fil
 import { ON_REAL_DISK, temporaryFolders } from '@platform/testing/temporary-folder';
 import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
+import type { FileDisk } from './disk.ts';
 import { watchFolder, type FolderChange } from './folder-watch.ts';
 import { createWorkFiles } from './index.ts';
 import { nodeDisk } from './node-disk.ts';
@@ -182,7 +183,7 @@ describe('gathering changes', ON_REAL_DISK, () => {
   type Tell = (changes: readonly FolderChange[] | undefined) => void;
 
   /** A system that tells what the test wants, and a clock that only the test moves on. */
-  const begin = async (isPossible: () => boolean = () => true) => {
+  const begin = async (isPossible: () => boolean = () => true, disk: FileDisk = nodeDisk) => {
     const root = await newFolder();
     const hands = handsOn(root);
     await hands.write('files/a.step', 'a');
@@ -198,6 +199,7 @@ describe('gathering changes', ON_REAL_DISK, () => {
     };
     const running: Tell[] = [];
     const files = createWorkFiles({
+      disk,
       time: { now: () => now, after: (...timer) => time.after(...timer) },
       watchFolder: (_, __, listener) => {
         if (!isPossible()) return Promise.reject(new Error('not here'));
@@ -281,6 +283,33 @@ describe('gathering changes', ON_REAL_DISK, () => {
       }
     },
   );
+
+  // Not an answer of the system, which has a code: a mistake in this package.
+  it('goes on after a mistake of its own, and tells everything then', async () => {
+    let isWrong = false;
+    const { folder, hints, watch, running, change, pass } = await begin(() => true, {
+      ...nodeDisk,
+      status: (place) => {
+        if (isWrong) return Promise.reject(new TypeError('This is a mistake'));
+        return nodeDisk.status(place);
+      },
+    });
+    await folder.read();
+    const [before] = running;
+    isWrong = true;
+    change('files/a/x.step');
+    await pass(200);
+    expect(hints).toEqual([]);
+    isWrong = false;
+    change('files/b/x.step');
+    await pass(200);
+    expect(hints.map(({ folders }) => folders)).toEqual([['files']]);
+    // Nobody knows what was missed, so it has also begun anew.
+    expect(running).toHaveLength(1);
+    expect(running[0]).not.toBe(before);
+    expect(watch.isRunning).toBe(true);
+    await folder.close();
+  });
 
   it('begins anew and tells everything when the system has lost track', async () => {
     const { hints, watch, running, pass } = await begin();

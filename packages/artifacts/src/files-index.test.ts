@@ -63,6 +63,37 @@ describe('the index on the disk', ON_REAL_DISK, () => {
     expect(filesValueOf(await folder.remembered()).scan).toBe(2);
   });
 
+  // A project can come from anybody, with links in it.
+  it.each([
+    ['.platform', 'junction'],
+    ['.platform/local', 'junction'],
+    ['.platform/local/files-index.json', 'file'],
+    ['.platform/local/files-index.json.next', 'file'],
+  ] as const)('is not written through a link: %s', async (name, type) => {
+    const hands = handsOn(await newFolder());
+    const aside = handsOn(await newFolder());
+    const foreign = formatIndex({ ...emptyIndex, scan: 77 });
+    for (const inside of ['', 'local/']) {
+      await aside.write(`${inside}files-index.json`, foreign);
+      await aside.write(`${inside}files-index.json.next`, 'content of the user');
+    }
+    const before = await aside.list();
+    const leadsTo = type === 'file' ? path.basename(name) : '';
+    await hands.makeFolder(path.posix.dirname(name));
+    await fs.symlink(aside.locate(leadsTo), hands.locate(name), type);
+    const folder = filesValueOf(await createWorkFiles().open(hands.locate('')));
+    // What lies at the other end is not taken for the memory of this project.
+    expect(filesValueOf(await folder.remembered()).scan).toBe(0);
+    const kept = await folder.remember(memory);
+    expect(kept.ok).toBe(type === 'file');
+    expect(filesValueOf(await folder.remembered()).scan).toBe(type === 'file' ? 1 : 0);
+    expect(await aside.list()).toEqual(before);
+    for (const inside of ['', 'local/']) {
+      expect(await aside.read(`${inside}files-index.json`)).toBe(foreign);
+      expect(await aside.read(`${inside}files-index.json.next`)).toBe('content of the user');
+    }
+  });
+
   it('keeps how the disk writes a name, and what it knows while nothing was read', async () => {
     const { hands, folder, place } = await begin();
     await hands.write('files/Gera\u0308t.step', 'a');

@@ -59,8 +59,11 @@ export interface FileDisk {
    * warns of the copy as of the original. Nothing happens where there is no such note.
    */
   copyOrigin(from: string, to: string): Promise<void>;
-  /** Makes a file, or writes into the one that is there, so the system has a change to tell. */
-  change(file: string): Promise<void>;
+  /**
+   * A file that is there, without changing anything yet. Windows follows a link here, so
+   * its number has to be compared with that of the place before anything is written.
+   */
+  openToChange(file: string): Promise<Reader & Writer>;
   /** The folder above has to be there. Fails with EEXIST if anything has the name. */
   makeFolder(folder: string): Promise<void>;
   /** A second name for a file. Fails with EEXIST if anything has the name, and never replaces it. */

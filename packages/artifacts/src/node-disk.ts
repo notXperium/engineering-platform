@@ -4,7 +4,15 @@
 import { constants, type BigIntStats, type Dirent } from 'node:fs';
 import * as fs from 'node:fs/promises';
 import { setTimeout as pause } from 'node:timers/promises';
-import { systemCode, unlessMissing, type EntryKind, type FileDisk, type Status } from './disk.ts';
+import {
+  systemCode,
+  unlessMissing,
+  type EntryKind,
+  type FileDisk,
+  type Reader,
+  type Status,
+  type Writer,
+} from './disk.ts';
 
 const isWindows = process.platform === 'win32';
 /** A link that has just taken the place of a file leads nowhere. Windows has no such flag. */
@@ -23,6 +31,20 @@ const statusOf = (stat: BigIntStats): Status => ({
   number: stat.ino,
 });
 
+const readerOf = (handle: fs.FileHandle): Reader => ({
+  status: async () => statusOf(await handle.stat({ bigint: true })),
+  read: async (into, position) => (await handle.read(into, 0, into.byteLength, position)).bytesRead,
+  close: () => handle.close(),
+});
+
+const writerOf = (handle: fs.FileHandle): Writer => ({
+  write: (data) => handle.writeFile(data),
+  setTime: (mtimeNs) => handle.utimes(Number(mtimeNs) / 1e9, Number(mtimeNs) / 1e9),
+  // On a Mac, Node asks for F_FULLFSYNC here, which also empties the memory of the drive.
+  sync: () => handle.sync(),
+  close: () => handle.close(),
+});
+
 /** What browsers and mail programs write on Windows, and what Office and the system ask for. */
 const ORIGIN = ':Zone.Identifier';
 
@@ -31,7 +53,7 @@ const pauses = [20, 50, 100, 200, 400];
 const heldCodes: ReadonlySet<string | undefined> = new Set(['EPERM', 'EACCES', 'EBUSY']);
 
 /** Tries again, up to five times, while another program holds the file. Only Windows knows that. */
-async function patiently(action: () => Promise<void>): Promise<void> {
+async function patiently<T>(action: () => Promise<T>): Promise<T> {
   for (const milliseconds of isWindows ? pauses : []) {
     try {
       return await action();
@@ -54,25 +76,11 @@ export const nodeDisk: FileDisk = {
   status: async (place) => statusOf(await fs.lstat(place, { bigint: true })),
   fileSystemAt: async (place) => (await fs.statfs(place)).type,
 
-  async openToRead(file) {
-    const handle = await fs.open(file, constants.O_RDONLY | NO_LINKS);
-    return {
-      status: async () => statusOf(await handle.stat({ bigint: true })),
-      read: async (into, position) =>
-        (await handle.read(into, 0, into.byteLength, position)).bytesRead,
-      close: () => handle.close(),
-    };
-  },
-
-  async create(file) {
-    const handle = await fs.open(file, 'wx');
-    return {
-      write: (data) => handle.writeFile(data),
-      setTime: (mtimeNs) => handle.utimes(Number(mtimeNs) / 1e9, Number(mtimeNs) / 1e9),
-      // On a Mac, Node asks for F_FULLFSYNC here, which also empties the memory of the drive.
-      sync: () => handle.sync(),
-      close: () => handle.close(),
-    };
+  openToRead: async (file) => readerOf(await fs.open(file, constants.O_RDONLY | NO_LINKS)),
+  create: async (file) => writerOf(await patiently(() => fs.open(file, 'wx'))),
+  async openToChange(file) {
+    const handle = await patiently(() => fs.open(file, constants.O_RDWR | NO_LINKS));
+    return { ...readerOf(handle), ...writerOf(handle) };
   },
 
   async copyOrigin(from, to) {
@@ -82,7 +90,6 @@ export const nodeDisk: FileDisk = {
     if (note) await fs.writeFile(`${to}${ORIGIN}`, note);
   },
 
-  change: (file) => fs.writeFile(file, 'x'),
   makeFolder: (folder) => fs.mkdir(folder),
   addName: (file, name) => patiently(() => fs.link(file, name)),
   rename: (from, to) => patiently(() => fs.rename(from, to)),
