@@ -612,12 +612,33 @@ it('a file that is being written takes no part, and what was last seen still cou
   expect(result.memory).toEqual({ ...memory, scan: SCAN + 1 });
 });
 
-it('the memory keeps what it knows of an artifact that is gone, but not what was rejected', () => {
+describe('an artifact that is out of the model for a while', () => {
   const memory = remember({ [B]: { seen: 4, fileId: '4' } }, { [B]: ['files/x'] });
-  expect(reconcile([], [], memory).memory).toEqual({
-    scan: SCAN + 1,
-    artifacts: { [B]: { seen: 4, fileId: '4' } },
-    rejected: {},
+  const without = reconcile([], [], memory).memory;
+  const b = known(B, 'files/b.step', 'b');
+
+  it('is still known, but not what was rejected for it', () => {
+    expect(without).toEqual({
+      scan: SCAN + 1,
+      artifacts: { [B]: { seen: 4, fileId: '4', lost: true } },
+      rejected: {},
+    });
+  });
+
+  it('has its file again when it comes back, or is missing', () => {
+    expect(outcome(reconcile([b], [found('files/b.step', 'b')], without)).files).toEqual([
+      'present files/b.step',
+    ]);
+    const beside = [found('files/b2.step', 'x', { first: 3 })];
+    expect(outcome(reconcile([b], beside, without)).files).toEqual(['missing']);
+  });
+
+  it('is asked about if its file has changed in the meantime', () => {
+    const files = [found('files/b.step', 'changed', { fileId: '4' })];
+    expect(outcome(reconcile([b], files, without))).toMatchObject({
+      files: ['unclear'],
+      asked: [{ kind: 'replaced', doubts: ['new-in-place'] }],
+    });
   });
 });
 

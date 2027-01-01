@@ -4,7 +4,7 @@
 // artifact only if its content says so; everything else becomes a question.
 
 import { compareText, type Id } from '@platform/core/model';
-import type { FilesMemory, FoundFile, KnownFile } from './files.ts';
+import type { FilesMemory, FoundFile, KnownFile, LastSeen } from './files.ts';
 import { endingOfPath, nameOfPath, pathFault } from './paths.ts';
 import { compareTraits } from './similarity.ts';
 
@@ -480,32 +480,33 @@ function entryOf({ known: { id, title, path }, state, file }: Subject): readonly
   return isRight ? [] : [{ name: 'artifact.relink', input: { id, path: file.path } }];
 }
 
-/** More than a suspicion: what was at its place is elsewhere, or belongs to somebody else. */
-const isOther = (question: Question | undefined): boolean =>
+/**
+ * What is at its place, or will be, may not be its own: it has no file there, or
+ * there is more than a suspicion. One that is being written nobody has looked at.
+ */
+const hasLostIt = ({ state, question }: Subject): boolean =>
+  state === 'missing' ||
+  question?.kind === 'missing' ||
   question?.doubts.some((doubt) => doubt !== 'another-is-new') === true;
 
 function nextMemory(subjects: readonly Subject[], before: FilesMemory): FilesMemory {
   const scan = before.scan + 1;
-  // Also of artifacts that are gone: undo can bring them back.
-  const artifacts = { ...before.artifacts };
+  // Undo can bring back an artifact that is out of the model. In the meantime nobody
+  // knows what comes to its place.
+  const artifacts: Record<Id, LastSeen> = Object.fromEntries(
+    Object.entries(before.artifacts).map(([id, last]) => [id, { ...last, lost: true }]),
+  );
   const rejected: Record<Id, readonly string[]> = {};
-  for (const {
-    known: { id },
-    state,
-    file,
-    question,
-    rejected: paths,
-  } of subjects) {
-    // Nobody has looked at a file that is being written, so what was last seen still counts.
+  for (const subject of subjects) {
+    const { known, state, file } = subject;
+    const last = before.artifacts[known.id];
     if (file && state !== 'unfinished') {
-      artifacts[id] = { seen: scan, ...(file.fileId !== undefined && { fileId: file.fileId }) };
+      const { fileId } = file;
+      artifacts[known.id] = { seen: scan, ...(fileId !== undefined && { fileId }) };
       continue;
     }
-    const last = artifacts[id];
-    if (last && (state === 'missing' || question?.kind === 'missing' || isOther(question))) {
-      artifacts[id] = { ...last, lost: true };
-    }
-    if (paths.size > 0) rejected[id] = [...paths].sort(compareText);
+    if (last && !hasLostIt(subject)) artifacts[known.id] = last;
+    if (subject.rejected.size > 0) rejected[known.id] = [...subject.rejected].sort(compareText);
   }
   return { scan, artifacts, rejected };
 }

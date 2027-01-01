@@ -46,8 +46,9 @@ export interface LastSeen {
   readonly fileId?: string | undefined;
   /**
    * In a run since then what lay at its path was not its own: there was nothing,
-   * or the file of another artifact, or what it had was found elsewhere. So it
-   * takes nothing that lies there without asking, until it has its file again.
+   * or the file of another artifact, or what it had was found elsewhere, or the
+   * artifact was out of the model. So it takes nothing that lies there without
+   * asking, until it has its file again.
    */
   readonly lost?: true | undefined;
 }
