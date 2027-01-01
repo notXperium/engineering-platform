@@ -3,14 +3,14 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1b/05b-speicherort` |
-| Geprüfter Commit | – |
+| Geprüfter Commit | `0cca90b` (danach nur noch dieser Bericht und die Messwerte) |
 | Basis | `stufe-v0.1b` bei `5b25737` |
 | Runde | 0 |
 | Modell | Opus 5.6, Denkstufe hoch |
 
 ## 1. Ergebnis
 
-@ERGEBNIS@
+Gebaut und auf Linux geprüft: Der Ort der Projekte ist eine Einstellung, und der Speicher kann alle Projekte verlegen, ohne dass bei einem Fehler, einem Abbruch oder einem Stromausfall etwas verloren geht. Die neuen Dateien eines Schreibvorgangs werden zugleich auf die Platte gezwungen; auf Linux bringt das rund eine Millisekunde. Offen ist, ob Windows damit 100 ms hält: Dafür braucht es den Lauf bei GitHub, ebenso für alle Tests auf Mac und Windows.
 
 ## 2. Abnahmepunkte
 
@@ -28,7 +28,43 @@ Zu Punkt 4: Der Plan verlangt „hält 100 ms, oder 200 ms bleibt mit Begründun
 
 ## 3. Prüfbefehle
 
-@PRUEF@
+Ausgeführt auf Commit `0cca90b`, Rechner der Sitzung (Linux, 4 Kerne, Node 22.24.0; `.node-version` nennt 22.23.5), 01.01.2027:
+
+    $ pnpm check
+    ok     types (test) (24.0 s)
+    ok     lint (55.4 s)
+
+    $ pnpm test
+    Test Files  162 passed (162)
+         Tests  5334 passed (5334)
+      Duration  198.32s
+    passed: 52, failed: 0
+
+    $ pnpm app:self-test
+    SELF-TEST-OK electron=45.8.2 platform=linux arch=x64 picture=yes
+
+    $ pnpm test:app
+    Test Files  30 passed (30)
+         Tests  413 passed (413)
+      Duration  1141.42s
+
+Alle Läufe, Uhrzeiten in UTC:
+
+| Befehl | Commit | Beginn | Wartezeit an der Sperre | Dauer | Ergebnis |
+| --- | --- | --- | --- | --- | --- |
+| `pnpm check` | `2eec9e8` | 00:12:11 | – | 54 s | sauber |
+| `pnpm test` | `2eec9e8` | 00:13:05 | 0 s | 196 s | bestanden |
+| `pnpm app:build` | `2eec9e8` | 00:16:22 | – | 5 s | gebaut |
+| `pnpm app:self-test` | `2eec9e8` | 00:16:27 | – | 1 s | bestanden |
+| `pnpm test:app` | `2eec9e8` | 00:16:28 | 0 s | 1.083 s | bestanden |
+| `pnpm test:app` | `284dadc` | 00:34:31 | 0 s | 3 s | von mir abgebrochen, um erst den letzten Stand zu bauen |
+| `pnpm check` | `0cca90b` | 00:35:14 | – | 56 s | sauber |
+| `pnpm test` | `0cca90b` | 00:36:10 | 0 s | 201 s | bestanden |
+| `pnpm app:build` | `0cca90b` | 00:39:31 | – | 6 s | gebaut |
+| `pnpm app:self-test` | `0cca90b` | 00:39:37 | – | 1 s | bestanden |
+| `pnpm test:app` | `0cca90b` | 00:39:38 | 0 s | 1.142 s | bestanden |
+
+Kein Lauf scheiterte an einer Zeitgrenze, und keiner musste an der Sperre warten. Während der Läufe auf `2eec9e8` habe ich im selben Arbeitsverzeichnis an Tests und Kommentaren weitergearbeitet; maßgeblich sind die Läufe auf `0cca90b`.
 
 ## 4. Was gebaut wurde
 
@@ -110,4 +146,10 @@ Keine.
 
 ## 10. Stand
 
-- 23:52 Berichtsdatei angelegt, Tests je Abnahmepunkt vorgesehen; als Nächstes: Schreiben gleichzeitig, mit Messung vorher
+- 23:52 `0cb56b3` Berichtsdatei angelegt, Tests je Abnahmepunkt vorgesehen
+- 23:54 `fa0c957` Schreiben: `.next`-Dateien zugleich auf die Platte gezwungen; Test davor, Messung vorher und nachher
+- 00:06 `2eec9e8` Ort als Einstellung und Verlegen, mit Tests; danach Gegenprobe mit zwölf entfernten Stellen
+- 00:20 `9136bd1` Messung teilt die Zeit auf die Schritte auf
+- 00:20 `284dadc` Tests für `together.ts`, Kommentare
+- 00:35 `0cca90b` Bericht und Messwerte; darauf alle fünf Prüfbefehle
+- 00:59 Bericht abgeschlossen; offen: Lauf bei GitHub auf Mac und Windows

@@ -73,6 +73,6 @@ Mediane: 16, 16, 15 zugleich und 17, 17, 17 nacheinander. Das Zwingen ist auf di
 
 ## 3. Was von Windows gebraucht wird
 
-Derselbe Test läuft mit `pnpm test` auf jedem System und druckt dieselben vier Zeilen. Auf einem Windows-Rechner bei GitHub steht so im Protokoll, was die Änderung dort bringt, ohne dass zwei verschiedene Rechner verglichen werden (die Werte schwankten bisher je Rechner zwischen 76 und 145). Für die Grenze selbst zählt die Zeile „Schreiben“ aus `apps/desktop/e2e/service-speed.test.ts`.
+Derselbe Test läuft mit `pnpm test` auf jedem System und druckt dieselben vier Zeilen. Auf einem Windows-Rechner bei GitHub steht so im Protokoll, was die Änderung dort bringt, ohne dass zwei verschiedene Rechner verglichen werden (die Werte schwankten bisher je Rechner zwischen 76 und 145). Für die Grenze selbst zählen die Zeilen `[limit] … | large project: write` aus `apps/desktop/e2e/service-speed.test.ts`. Auf dem Rechner der Sitzung (`2eec9e8`, 01.01.2027, 00:16 bis 00:34 UTC): Median 43,2, größter Wert 45,0, Grenze 100.
 
 Bei drei Datendateien wird achtmal etwas auf die Platte gezwungen: drei neue Dateien, ihr Ordner, die Vormerkung, und dreimal ein Ordner. Nur die drei Dateien laufen jetzt zugleich; die übrigen fünf Schritte müssen aufeinander folgen. Im besten Fall bleiben also sechs Wartezeiten statt acht.
