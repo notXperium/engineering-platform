@@ -3,14 +3,14 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1b/03-linien` |
-| Geprüfter Commit | `da1cff8` |
+| Geprüfter Commit | `9743e1b` |
 | Basis | `stufe-v0.1b` bei `5b25737` |
-| Runde | 2 |
+| Runde | 3 |
 | Modell | Opus, Denkstufe hoch |
 
 ## 1. Ergebnis
 
-Im Beispielprojekt läuft keine Linie mehr durch einen Kasten, den sie nicht verbindet, auch nicht beim Ziehen, und keine Beschriftung liegt auf einer anderen. Das sehr große Projekt öffnet so schnell wie vor dem Paket. Dieselbe Lage ergibt immer dieselben Linien, was auch vorher gezogen wurde. Alle vier Punkte der Runde 2 sind erfüllt.
+Im Beispielprojekt läuft keine Linie mehr durch einen Kasten, den sie nicht verbindet, auch nicht beim Ziehen, und keine Beschriftung liegt auf einer anderen. Das sehr große Projekt öffnet so schnell wie vor dem Paket. Dieselbe Lage ergibt immer dieselben Linien, was auch vorher gezogen wurde. Alle Punkte der Runden 2 und 3 sind erfüllt; Runde 3 hat nur Tests geändert.
 
 Nicht so gut wie vor dem Paket:
 
@@ -35,7 +35,18 @@ Mac und Windows sind mit `4c27d70` (Runde 1) grün. Für den Endstand zeigt es d
 
 ## 3. Prüfbefehle
 
-Alle fünf auf Commit `da1cff8`; danach kamen nur dieser Bericht, die Messwerte und die Bilder dazu. Zeiten in UTC, 01.01.2027.
+**Runde 3** (nur Tests geändert). Zeiten in UTC, 01.01.2027.
+
+| Befehl | Commit | Beginn | Wartezeit an der Sperre | Dauer | Ergebnis |
+| --- | --- | --- | --- | --- | --- |
+| `pnpm check` | `9743e1b` | 10:14 | – | 60 s | sauber |
+| `pnpm app:build` | `9743e1b` | 10:15 | – | 6 s | gebaut |
+| `graph-lines.test.ts` und `window-errors.test.ts` | `9743e1b` | 10:15 | – | 15 s | 8 Tests bestanden |
+| `pnpm test` | `dc5be50` | 09:36 | 1.456 s | 179 s | 164 Dateien, 5.272 Tests bestanden |
+
+Nach `dc5be50` hat sich nur `window-errors.test.ts` geändert, und das gehört nicht zu `pnpm test`. `pnpm test:app` habe ich in dieser Runde nicht ganz gefahren; das tut der Lauf bei GitHub, der laut Auftrag zählt.
+
+**Runde 2:** alle fünf auf Commit `da1cff8`. Zeiten in UTC, 01.01.2027.
 
 | Befehl | Beginn | Wartezeit an der Sperre | Dauer | Ergebnis |
 | --- | --- | --- | --- | --- |
@@ -98,7 +109,7 @@ Keine.
 ## 8. Nicht geprüft
 
 - **Mac und Windows mit dem Endstand:** nicht gesehen. Grün war `4c27d70`; danach kam Runde 2.
-- **Die zusammengefasste Linie im Fenster auf Mac und Windows:** Der neue Test liest Bildpunkte. Ob Mac und Windows weich gezeichnete Ränder gleich dunkel malen, zeigt erst der Lauf bei GitHub.
+- **Die zusammengefasste Linie im Fenster auf Mac und Windows:** Der Test liest Bildpunkte. Er misst seit Runde 3 unempfindlich gegen die Art der Kantenglättung und besteht hier auch bei 1,5- und 2-facher Pixeldichte; gesehen habe ich Mac und Windows damit nicht.
 - **Ein Rechner mit echter Grafikkarte.**
 - **Ziehen und Zoomen im Fenster bei mehr als 1.000 Kästen:** Der Messtest findet bei 2.000 Kästen keine freie Stelle zum Schieben, auch auf der Basis nicht. In Node gerechnet (`ap03-messwerte.md`, Abschnitt 7).
 - **Das dunkle Thema** habe ich nicht angesehen; an Farben ist nichts geändert. Die weichen Ränder (K12) sind auch dort nur im hellen Thema geprüft.
@@ -283,7 +294,56 @@ Sie suchte schon auf der ganzen Linie, verlangte aber ringsum 4 px Luft. **Geän
 
 Vier Paare: 500 Kästen unverändert (Kasten ziehen 94 gegen 92 Bilder, Subsystem 93 gegen 94, „Arrange“ 888 gegen 882 ms, erste Darstellung 262 gegen 258 ms). Großes Projekt, Subsystem ziehen: 68 gegen 72 Bilder; nach einer kleinen Korrektur in fünf weiteren Paaren 66 gegen 68. Die Läufe schwanken um mehr als diesen Unterschied; einen kleinen Verlust schließe ich nicht aus.
 
-## 12. Stand
+## 12. Runde 3
+
+Nur Tests geändert; am Code der Anwendung ist gegenüber `da1cff8` nichts anders.
+
+### K14: Eine aufgegebene Linie wird wieder aufgenommen
+
+Neu in `routes-work.test.ts`: „takes up a line again whatever comes into a way that was only tried“. Die Grenze liegt bei 90 % dessen, was die Linie braucht; sie ist also zu Beginn aufgegeben. Ein kleiner Kasten kommt an 300 Stellen unter der ersten Reihe. An 37 davon findet die Linie, neu gerechnet, mit weniger Arbeit ihren Weg, und mit Verlauf muss es ebenso oft sein. Dauer 0,4 s.
+
+**Gegenprobe** an `line-way.ts:252` (eine aufgegebene Linie vergisst, wo sie es versucht hat: `areas` durch `[]` ersetzt): Genau dieser Test scheitert („expected +0 to be 37“), die übrigen 156 in `packages/ui/src/graph` bestehen. Ohne den neuen Test blieb das unbemerkt.
+
+### K15: Alle anderen Linien bleiben auf ganzen Bildpunkten
+
+`graph-lines.test.ts`, „shows every merged line from end to end …“, liest jetzt auch die Zeichenart aller übrigen Linien: bei 100 %, bei 51 % und in den sechs Stufen dazwischen und darunter.
+
+**Gegenprobe** an `graph.css:442` (alle Linien weich): scheitert („auto“ statt „crispedges“).
+
+### K16: Die Schwelle hängt nicht mehr an der Kantenglättung
+
+Statt „ein Bildpunkt dunkler als 235“ zählt der Test zusammen, um wie viel dunkler als die Zeichenfläche alle Bildpunkte eines Randes sind. Ein Rand gilt als da, wenn das mindestens ein Drittel dessen ist, was seine Breite und Farbe ergeben. Wie ein System einen dünnen Rand auf Bildpunkte verteilt, ist damit gleich.
+
+| Anteil am Erwarteten, hier gemessen | schwächster vorhandener Rand | fehlender Rand |
+| --- | --- | --- |
+| alle acht Zoomstufen | 0,73 | 0 |
+
+Gemessen mit derselben Rechnung und einem halben Bildpunkt Spielraum. Die neue Regel findet dieselben fehlenden Stellen wie die alte: 18 bei 51 %, 178 und 175 bei 69 und 58 %.
+
+**Gegenprobe:** Ohne die weichen Ränder, also gezeichnet wie am Stand `4c27d70`, scheitert der Test an denselben 18 Stellen bei 51 %. Vorübergehend auch mit 1,5- und 2-facher Pixeldichte gefahren, wie sie am Mac vorkommt: besteht.
+
+### K17: Ein Test, der vom Zeitpunkt abhing
+
+Der Test „a component that throws while it is drawn is noticed, although the window goes on“ in `window-errors.test.ts` war am Mac bei GitHub einmal rot. Die Ursache liegt nicht in diesem Paket: Die Schale zeichnet die offene Seite gleich nach dem Erscheinen noch einmal, auf der Basis genauso. Der Test ersetzte den Inhalt **jeder** Seite. Kam er vor diesem zweiten Zeichnen an, war der Dialog schon vor dem Klick offen und fing ihn ab.
+
+**Geändert:** Er ersetzt nur noch den Inhalt der Seite, die er gleich öffnet („Elements“).
+
+**Nachgestellt** mit dem Eingriff im frühesten Augenblick (sobald das Fenster die Anwendung herausgibt), je 10 Läufe bei 1-, 6- und 12-fach gedrosseltem Fenster:
+
+| | Eingriff wie im Test | Eingriff so früh wie möglich |
+| --- | --- | --- |
+| Test bisher | 30 von 30 bestanden | **0 von 30** |
+| Test jetzt | 30 von 30 bestanden | 30 von 30 |
+
+**Kein Vorschlag dazu:** Dass `openShowcase()` zwei Bilder abwartet, halte ich nicht für nötig. Für diesen Test reicht die Änderung, und anderswo würde es ähnliche Fehler eher verdecken.
+
+### Geänderte Tests
+
+- `window-errors.test.ts`: geändert, weil er nachweislich falsch war. Sein Ergebnis hing davon ab, wann sein Eingriff ankam, auf der Basis ebenso. Alle Erwartungen sind geblieben.
+- `graph-lines.test.ts`: andere Messung (K16) und eine zusätzliche Prüfung (K15).
+- `routes-work.test.ts`: nur ein neuer Fall (K14).
+
+## 13. Stand
 
 - 31.12.2026, 23:50 UTC, `5b25737`: Basis stimmt, Zweig angelegt, gelesen, Basis gemessen.
 - 31.12.2026, 23:53 UTC, `1e50197`: Test, der den Fehler zeigt (37 von 56 Linien); benannter Wert.
@@ -302,3 +362,5 @@ Vier Paare: 500 Kästen unverändert (Kasten ziehen 94 gegen 92 Bilder, Subsyste
 - 01.01.2027, 05:59 UTC: Runde 2 begonnen. 06:23 UTC, `2117604`: K10; 06:42 UTC hochgeladen. 07:06 UTC, `0461eaa`: K11. 07:08 UTC: K12. 07:10 UTC, `f4ee068`: K13.
 - 01.01.2027, 07:11 bis 07:24 UTC: Messungen; 07:24 UTC, `663a812` hochgeladen. 07:27 UTC, `d3083ac`: letzter Test; danach die fünf Prüfbefehle.
 - 01.01.2027, 07:36 UTC, `da1cff8`: `pnpm test` war an einem meiner Tests mit 5,1 s über die Grenze von 5 s gekommen; behoben, die fünf Prüfbefehle von vorn. 07:57 UTC: alle bestanden. Fertig gemeldet.
+- 01.01.2027, 09:27 UTC: Runde 3 begonnen. K14, dann 09:33 UTC, `dc5be50`: K15, K16.
+- 01.01.2027, 10:04 UTC: `pnpm test` bestanden. 10:14 UTC, `9743e1b`: K17; danach `pnpm check`, `pnpm app:build` und die zwei Fenstertests. Fertig gemeldet.

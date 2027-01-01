@@ -1,6 +1,6 @@
 # Messwerte AP3
 
-Die Abschnitte 1 bis 4 gehören zu Runde 0 (Stand `54cb317`), die Abschnitte 5 bis 12 zur Korrekturrunde 1, die Abschnitte 13 bis 18 zur Korrekturrunde 2. Wo beide dasselbe messen, gilt Runde 2.
+Die Abschnitte 1 bis 4 gehören zu Runde 0 (Stand `54cb317`), die Abschnitte 5 bis 12 zur Korrekturrunde 1, die Abschnitte 13 bis 18 zur Korrekturrunde 2, die Abschnitte 19 bis 21 zur Korrekturrunde 3. Wo beide dasselbe messen, gilt Runde 2.
 
 Rechner der Sitzung (Linux, 4 Kerne). „Vorher“ ist die Basis `5b25737`, „nachher“ der Stand `54cb317`, beide für sich gebaut. Gemessen am 01.01.2027 zwischen 01:31 und 01:36 UTC, abwechselnd, ohne einen vollen Lauf daneben.
 
@@ -1094,3 +1094,51 @@ Mit dem Werkzeug der Nachprüfung (`ap03-nachpruefung-labels.test.ts`):
    Tests  1 failed | 155 passed (156)
 ```
 
+# Korrekturrunde 3
+
+## 19. K16: wie deutlich ein Rand zu sehen ist
+
+„with“: gezeichnet wie am Stand, „without“: ohne die weichen Ränder, wie am Stand `4c27d70`. „samples“: Stellen entlang der zwei zusammengefassten Linien. „expected“: Breite des Randes mal Abstand seiner Farbe zur Zeichenfläche. „lowest“: die vier schwächsten Stellen, je die schwächere Seite. „below a third“: nach der neuen Regel fehlend; „old rule“: nach der alten.
+
+```text
+with 100 % samples 161 expected 184 lowest [184, 184, 184, 184] below a third: 0 old rule: 0
+with 51 % samples 85 expected 95 lowest [95, 95, 95, 95] below a third: 0 old rule: 0
+with 83 % samples 209 expected 153 lowest [138, 138, 138, 138] below a third: 0 old rule: 0
+with 69 % samples 201 expected 128 lowest [131, 131, 131, 138] below a third: 0 old rule: 0
+with 58 % samples 175 expected 107 lowest [92, 92, 92, 92] below a third: 0 old rule: 0
+with 48 % samples 78 expected 251 lowest [184, 184, 184, 184] below a third: 0 old rule: 0
+with 40 % samples 62 expected 209 lowest [184, 184, 184, 184] below a third: 0 old rule: 0
+with 33 % samples 47 expected 247 lowest [184, 184, 184, 184] below a third: 0 old rule: 0
+without 100 % samples 161 expected 184 lowest [184, 184, 184, 184] below a third: 0 old rule: 0
+without 51 % samples 85 expected 95 lowest [0, 0, 0, 0] below a third: 18 old rule: 18
+without 83 % samples 209 expected 153 lowest [184, 184, 184, 184] below a third: 0 old rule: 0
+without 69 % samples 201 expected 128 lowest [0, 0, 0, 0] below a third: 178 old rule: 178
+without 58 % samples 175 expected 107 lowest [0, 0, 0, 0] below a third: 175 old rule: 175
+without 48 % samples 78 expected 251 lowest [184, 184, 184, 184] below a third: 0 old rule: 0
+without 40 % samples 62 expected 209 lowest [184, 184, 184, 184] below a third: 0 old rule: 0
+without 33 % samples 47 expected 247 lowest [184, 184, 184, 184] below a third: 0 old rule: 0
+```
+
+## 20. K14: Gegenprobe
+
+`line-way.ts:252`, `areas` durch `[]` ersetzt, alle Tests in `packages/ui/src/graph`:
+
+```text
+× takes up a line again whatever comes into a way that was only tried 668ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  packages/ui/src/graph/routes-work.test.ts > takes up a line again whatever comes into a way that was only tried
+AssertionError: expected +0 to be 37 // Object.is equality
+      Tests  1 failed | 156 passed (157)
+```
+
+## 21. K17: der Test zum Fehler beim Zeichnen
+
+120 Läufe, 10:05 bis 10:14 UTC, mit einer vorübergehenden Kopie der Schauseite, die den Eingriff im frühesten Augenblick erlaubt und das Fenster drosselt. Frist für den Klick dort 4 s statt 10.
+
+```text
+                 1-fach   6-fach   12-fach
+old, as it is    10/10    10/10    10/10
+new, as it is    10/10    10/10    10/10
+old, earliest     0/10     0/10     0/10
+new, earliest    10/10    10/10    10/10
+```
