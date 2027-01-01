@@ -232,6 +232,17 @@ describe('approved texts', () => {
       { name: 'case-front.step' },
       'The path of “case-front.step” has more than 150 characters. Some programs on Windows can’t open it.',
     ],
+    // Section 17.6
+    [
+      'error.invalid-input.path-outside',
+      { field: 'path' },
+      'The file must be in the files folder of the project.',
+    ],
+    [
+      'error.invalid-input.path-not-normal',
+      { field: 'path' },
+      'The name uses characters in a form that does not work on every computer. Rename the file or its folder.',
+    ],
     [
       'finding.unknown-field',
       { field: 'legacyNote' },

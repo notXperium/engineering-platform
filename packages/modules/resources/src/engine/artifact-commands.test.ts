@@ -134,6 +134,21 @@ describe('artifact.relink', () => {
     });
   });
 
+  it.each([
+    ['only the content', front.path, 'command.artifact.update-from-disk'],
+    ['the name as well', 'files/mechanical/b.step', 'command.artifact.rename'],
+    ['the folder as well', 'files/case-front.step', 'command.artifact.move'],
+    ['everything', 'files/b.step', 'command.artifact.move'],
+  ])('says what has changed with another content: %s', (_, path, key) => {
+    const change = bench.enter('artifact.relink', {
+      id: register(),
+      path,
+      size: 7,
+      hash: hashOf('7'),
+    });
+    expect(change.label).toEqual({ key, params: { name: path.split('/').at(-1) } });
+  });
+
   it('enters another content with it', () => {
     const id = register();
     const content = { path: 'files/b.step', size: 7, hash: hashOf('7') };
@@ -190,6 +205,19 @@ describe('artifact.updateFromDisk', () => {
         params: { name: 'case-front.step' },
       },
     });
+  });
+
+  // Another name can only come from outside (01-datenschema.md, section 7.9, rule 2).
+  it('gives the file its name again, if the title was another one', () => {
+    const id = register();
+    bench.runWithoutEffect('artifact.relink', { id, path: front.path });
+    const graph = bench.graph.with({
+      putObjects: [{ ...bench.find('FILE-001'), title: 'Other.step' }],
+    });
+    bench = new CommandBench({ graph, commands: resourcesEngine.commands ?? [] });
+    const change = bench.enter('artifact.updateFromDisk', { id, size: 7, hash: hashOf('7') });
+    expectFile(id);
+    expect(change.label).toMatchObject({ params: { name: 'case-front.step' } });
   });
 
   it('changes nothing if the content is the same', () => {
@@ -259,6 +287,7 @@ function wrongAddresses(): readonly string[] {
     'ftp://example.com',
     'file:///etc/passwd',
     'javascript:alert(1)',
+    'HTTPS://example.com',
     ' https://example.com',
     'https:/example.com',
     'https://',

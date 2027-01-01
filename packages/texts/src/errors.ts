@@ -85,9 +85,9 @@ export const errorTexts = {
   'error.invalid-input.unknown-command': ({ command }) =>
     `The command ${quoted(command)} does not exist.`,
   // The path of a file (01-datenschema.md, section 7.9)
-  'error.invalid-input.path-outside': 'The file must be inside the folder “files” of the project.',
+  'error.invalid-input.path-outside': 'The file must be in the files folder of the project.',
   'error.invalid-input.path-not-normal':
-    'The path is not in the Unicode form NFC. Rename the file or its folder.',
+    'The name uses characters in a form that does not work on every computer. Rename the file or its folder.',
   'error.invalid-input.path-empty-name': 'The path has a folder or a file without a name.',
   'error.invalid-input.path-relative': ({ name }) =>
     `The name ${quoted(name)} is not possible. Choose another one.`,
