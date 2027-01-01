@@ -7,7 +7,7 @@
 | Basis | Zweig `stufe-v0.1b`; den Commit nennt dir die leitende Sitzung in der Startnachricht |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1b/ap03-bericht.md` in deinem Zweig |
-| Runde | 2 (Korrektur; die Abschnitte „Korrektur, Runde 1“, ihr Nachtrag und „Korrektur, Runde 2“ stehen am Ende; es gilt der letzte) |
+| Runde | 3 (Korrektur; die Abschnitte „Korrektur, Runde 1“, ihr Nachtrag, „Korrektur, Runde 2“ und „Korrektur, Runde 3“ stehen am Ende; es gilt der letzte) |
 
 ## 1. Ziel
 
@@ -195,4 +195,20 @@ Du arbeitest im selben Zweig `ap/v0.1b/03-linien` weiter, ab `4c27d70`. Jede Beh
 **Nicht in dieser Runde:** K6 weiter (einzelne Linien direkt versetzen wie die zusammengefassten). Der Stand reicht für die Grenze; es kommt als offener Punkt in die Liste der Leitung. Ebenso bleibt: Linien in derselben Gasse nebeneinander legen (die Leitung fragt den Nutzer mit den Bildern).
 
 **Am Ende:** wie in Runde 1: alle fünf Prüfbefehle einmal ganz, Dauern und Wartezeiten im Bericht; Abschnitt „Runde 2“ im Bericht; die Bilder für den Nutzer neu, wenn sie sich ändern (`ap03-nachher.png`; dazu ein Bild des zugeklappten Mainboards bei 51 %, vorher und nachher, für K12). Lade in einem Zug hoch, wenn du fertig bist; nach 45 Minuten spätestens den Zwischenstand. Eigene Ablage nur unter `/tmp/claude-0/s/217207265439/scratchpad/ap03/`. Abschlussmeldung höchstens 12 Zeilen.
+
+## Korrektur, Runde 3 (01.01.2027)
+
+Die Nachprüfung auf `44468ff` hat ergeben: **bestanden mit Auflagen** (`docs/plan/v0.1b/ap03-pruefung.md` im Zweig `stufe-v0.1b`, Abschnitt „Nachprüfung AP3, Runde 2“; Belege unter `/tmp/claude-0/s/217207265439/scratchpad/ap03-nachpruefung-2/`, zum Einstieg `gegenproben.txt` und `versucht.log`). K10 bis K13 sind im Produkt behoben. Es fehlt ein Test; am Code der Anwendung ist in dieser Runde nichts zu ändern. Die Eingangskontrolle der Leitung auf `44468ff` ist bestanden (5.271 und 418 Tests).
+
+Du arbeitest im selben Zweig `ap/v0.1b/03-linien` weiter, ab `44468ff`. Das ist die dritte und letzte Runde; sie ändert nur Tests.
+
+| Nr. | Befund der Nachprüfung | Was verlangt ist |
+| --- | --- | --- |
+| K14 | 1 (muss): `routes-work.test.ts:119-137`; geschützt werden soll `line-way.ts:252` | Der Test „… whatever comes into a way that was only tried“ prüft nur eine Richtung (eine gefundene Linie wird aufgegeben). **Es fehlt die andere: Eine aufgegebene Linie wird wieder aufgenommen, wenn etwas dorthin kommt, wo sie es versucht hat.** Derselbe Test noch einmal mit einer Grenze knapp unter der Arbeit der Linie; er zählt, wie oft die Linie neu gerechnet ihren Weg findet (in der Probe des Prüf-Agenten 249 von 22.032 Stellen), und verlangt, dass es mit Verlauf ebenso oft ist. Er muss scheitern, wenn die aufgegebene Linie ihre versuchten Stellen vergisst (Gegenprobe an `line-way.ts:252`); zeig das im Bericht. Er bleibt deutlich unter der allgemeinen Grenze von 5 s, auch im vollen Lauf |
+| K15 | 2 (sollte): `apps/desktop/e2e/graph-lines.test.ts:169` und `:275` | Eine Zeile mehr: Zwischen 50 und 100 % bleiben alle Linien außer den zusammengefassten auf ganzen Bildpunkten. Scheitert, wenn alle Linien weich gezeichnet werden |
+| K16 | 3 (sollte): `graph-lines.test.ts:195` | Die Schwelle, ab der ein Rand als da gilt (dunkler als 235; die hellsten Ränder liegen bei 225 bis 232), ist knapp. Mach die Prüfung unempfindlich gegen die Kantenglättung des Systems, ohne dass sie einen fehlenden Rand übersieht (etwa: gemessen gegen den Grund daneben statt gegen eine feste Zahl). Der Zwischenstand `663a812` war auf Mac und Windows grün; der Test darf dort nicht neu scheitern. Er muss weiter am Stand `4c27d70` scheitern |
+
+**Nicht in dieser Runde:** alles am Code der Anwendung. Das spätere Umspringen in sehr großen Graphen (Befund 4) kommt in die Liste offener Punkte der Leitung.
+
+**Am Ende:** `pnpm check` und `pnpm test` einmal ganz; `pnpm app:build` und von `pnpm test:app` mindestens `graph-lines.test.ts` (der ganze Lauf nur, wenn du mehr als diese Testdateien geändert hast). Abschnitt „Runde 3“ im Bericht, mit den Gegenproben. In einem Zug hochladen. Eigene Ablage nur unter `/tmp/claude-0/s/217207265439/scratchpad/ap03/`. Abschlussmeldung höchstens 8 Zeilen.
 

@@ -167,3 +167,77 @@ Belege: `/tmp/claude-0/s/217207265439/scratchpad/`, alle mit dem Vorsatz `ap03-p
 - **Befund 1 an einem echten Projekt:** nur an gebauten Lagen mit dichten Reihen gezeigt, nicht im Projekt aus `table-speed`.
 
 Belege: `/tmp/claude-0/s/217207265439/scratchpad/`, alle mit dem Vorsatz `ap03-nachpruefung-`.
+
+# Nachprüfung AP3, Runde 2
+
+| | |
+| --- | --- |
+| Geprüfter Commit | `44468ff` im Zweig `ap/v0.1b/03-linien` (Code zuletzt in `da1cff8`) |
+| Verglichen mit | Stand der Runde 1 `4c27d70`; Basis `5b25737` |
+| Modell | Fable 5.2, hoch |
+
+## 1. Urteil
+
+**Bestanden mit Auflagen.** K10 bis K13 sind im Produkt behoben: Dieselbe Lage ergibt in allen meinen Proben denselben Weg, mit und ohne Wissen von vorher. Eine Auflage hindert das Zusammenführen, bis sie erfüllt ist: Eine Hälfte des Pflichtpunkts K10 hat keinen Test (Befund 1); dafür ist nur ein Testfall nötig, kein Code des Produkts.
+
+`pnpm check`: 08:01:13 bis 08:02:51 UTC, sauber. `pnpm test`: gerufen 08:02:51 UTC, 87 s an der Sperre, 291 s Lauf, 164 Dateien und 5.271 Tests bestanden, Ausgang 0. Wie im Bericht.
+
+## 2. Die vier Punkte
+
+| Nr. | Urteil | Beleg |
+| --- | --- | --- |
+| K10 | behoben | Meine Probe an vielen Grenzen um die Arbeit der Linie: 0 von 2.688 kleinen Bewegungen ergeben mit Verlauf einen anderen Weg als neu gerechnet (dabei 563-mal aufgegeben, 781-mal außen herum). Lange Folgen von 40 Bewegungen: 0 von 1.200. An der echten Grenze (drei Reihen zu 70 und 80, sechs zu 40): 0. Sechs Kästen nacheinander bewegt, alle Linien verglichen: 0 von 23.238 im Projekt aus `table-speed`, 0 in fünf weiteren Projekten. Nach Ziehen, Abbrechen und Pfeiltasten bei 1.500 Kästen: 0 von 2.362 |
+| K11 | behoben | Eine Linie an der Grenze: 20 bis 32 ms (Rechner leicht belastet), auch bei 400 Kästen je Reihe (27,9 ms) und bei 1.000 (31,9 ms). Sechs Reihen zu 25: wieder außen herum, 7,6 ms. Aufgegeben: 0 bei 500, 1.000, 2.000 und 5.000 Kästen; 94 im Projekt aus `table-speed` (dort 141 durch einen Kasten, 47 davon ohne freien Weg). Genau wie im Bericht |
+| K12 | behoben | Weich (`shape-rendering: auto`) nur die zusammengefassten Linien und nur bei 51 %, 58 %, 69 % und 83 %; bei 100 %, 120 %, 48 % und 40 % wie bisher. Bilder der Runde 1 gegen jetzt: bei 100 %, 120 %, 48 % und 40 % unterscheidet sich kein Bildpunkt. Bei 51 % sind beide Ränder unter dem Mainboard an 25 von 25 Stellen zu sehen und unter „SAMD21 firmware“ an 8 von 8 (Runde 1: 0 und 0) |
+| K13 | behoben | Großes Projekt: 1 statt 7 Zahlen ohne freien Platz, 1 statt 4 Paare aufeinander. Von 278 Zahlen berührt keine etwas, die vorher frei stand; 6 stehen jetzt frei |
+
+## 3. Gegenproben
+
+| Punkt | Was ich im Code verändert habe | Ergebnis |
+| --- | --- | --- |
+| K10 | `line-way.ts`: Die schwere Suche beginnt mit dem Wissen von vorher | `routes-any` (zwei Tests) und `routes-work` scheitern |
+| K10 | `line-way.ts`: Gesparte Runden kosten nichts; getrennt: werden gespart, ohne zu sehen, was dazukam | `routes-work` und `routes-any` scheitern |
+| K10 | `line-way.ts:247`: Ein gefundener schwerer Weg vergisst, wo er es versucht hat | `routes-work` scheitert |
+| K10 | `line-way.ts:252`: Eine aufgegebene Linie vergisst, wo sie es versucht hat | **kein Test scheitert** |
+| K11 | `line-way.ts:95`: alte Grenze; getrennt: keine Grenze | `routes-work` scheitert beide Male |
+| K1 | `routes.ts`: keine Grenze für einen Augenblick | `routes-work` und `editor.test` scheitern (316 Mio. statt höchstens 51 Mio.) |
+| K12 | `stage.ts:20`: weich auch bei 100 % | `graph-lines` scheitert („auto“ statt „crispedges“) |
+| K12 | `graph.css:442`: alle Linien weich, nicht nur die zusammengefassten | **kein Test scheitert** (`graph-lines`, `graph-look`) |
+| K13 | `labels.ts:346`: nur Plätze mit Luft ringsum | `labels-any` scheitert |
+
+Am Stand `4c27d70` scheitert der neue Test zu K12 (18 Stellen ohne Rand). Die neuen Tests zu K10 habe ich dort nicht gefahren: Sie brauchen eine einstellbare Grenze, die es dort nicht gibt. Dass sie den alten Fehler bemerken, zeigen die ersten drei Gegenproben.
+
+## 4. Neue Befunde
+
+| Nr. | Stufe | Ort | Befund | Beleg |
+| --- | --- | --- | --- | --- |
+| 1 | muss, **hindert das Zusammenführen** (nur ein Test) | `packages/ui/src/graph/routes-work.test.ts:119-137`; geschützt werden soll `line-way.ts:252` | Der Test „… whatever comes into a way that was only tried“ prüft nur die eine Richtung: Eine gefundene Linie wird aufgegeben. Die andere fehlt: Eine aufgegebene Linie wird wieder aufgenommen, wenn etwas dorthin kommt, wo sie es versucht hat. Das Produkt macht es richtig; nimmt jemand die Stelle später heraus, merkt es kein Test, und der Fehler aus Runde 1 wäre wieder da. Nötig: derselbe Test noch einmal mit einer Grenze knapp unter der Arbeit der Linie, mit der Zählung, wie oft sie neu gerechnet ihren Weg findet | `versucht.log`: Linie zu Beginn aufgegeben, ein kleiner Kasten an 22.032 Stellen. Neu gerechnet findet sie in 249 Fällen ihren Weg. Mit Verlauf weicht sie am Stand in 0 Fällen ab, mit der Gegenprobe in 249 |
+| 2 | sollte, Liste offener Punkte (oder im selben Commit wie 1) | `apps/desktop/e2e/graph-lines.test.ts:169` und `:275` | Dass nur die zusammengefassten Linien weich gezeichnet werden, prüft kein Test: Gelesen wird die Zeichenart nur an diesen. Eine Zeile mehr genügt (die übrigen Linien bleiben zwischen 50 und 100 % auf ganzen Bildpunkten) | Gegenprobe oben, 08:48 UTC |
+| 3 | sollte, Liste offener Punkte | `apps/desktop/e2e/graph-lines.test.ts:195` | Der Test zu K12 gilt einen Rand als da, wenn der Bildpunkt dunkler als 235 ist. In meinen Bildern liegen die hellsten Ränder bei 225 bis 232, üblich sind 156 bis 209. Die Pixeldichte am Mac gleicht der Test aus; ob die Kantenglättung auf Mac und Windows dieselben Werte gibt, habe ich nicht gesehen. Das zeigt erst der Lauf bei GitHub. Wird er dort rot, liegt es an der Schwelle, nicht an der Zeichnung | `k12-probe-*.png`, ausgewertet mit derselben Rechnung wie der Test |
+| 4 | sollte, Liste offener Punkte | `packages/ui/src/graph/editor.ts:273-276` | In sehr großen Graphen springen die Linien später um als in Runde 1, weil der erste Augenblick weniger Linien schafft und die Stücke kleiner sind. Das Fenster steht dabei nicht länger; es antwortet zwischen den Stücken eher | Am Fenster, Runde 1 gegen jetzt (Rechner belastet): 2.000 Kästen 0,3 gegen 0,5 s; 5.000 Kästen 2,3 gegen 4,2 s; Projekt aus `table-speed` 8,3 gegen 11,8 s. Längste Pause dort 433 gegen 433 ms. Je ein einziger Augenblick, kein Flackern (`fenster.log`) |
+
+## 5. Antworten auf die acht Fragen
+
+**1. K10.** Ja. Die Begründung stimmt: Jeder Weg um einen Teil der Kästen ist höchstens so schlecht wie der um alle; endet eine Linie mit höchstens drei Ecken, war also nie eine schwere Suche nötig, und sie darf das Wissen von eben nutzen. Jede andere geht denselben Gang von vorn; gespart werden nur Runden, in die dieselben Kästen kamen, und ihre Arbeit zählt mit. Das Merken der versuchten Stellen wirkt in beiden Richtungen, getestet ist nur eine (Befund 1). Die neuen Tests erreichen Linien an der Grenze: Der Eigenschaftstest setzt sie auf 300 bis 10.000 und zählt über 80 Wechsel zwischen „aufgegeben“ und „gefunden“.
+
+**2. K11.** Gezählt wird nur Arbeit; im Unterschied steht keine Uhr. Eine Einheit dauert hier rund 1 ns (30 Mio. sind 20 bis 32 ms). K1 gilt weiter. In derselben Sitzung gemessen, Rechner belastet: erster Augenblick 39 bis 80 ms (Runde 1: 51 bis 115), ein Stück 16 bis 25 ms im Median (Runde 1: 43 bis 73), längstes 38 bis 63 ms (Runde 1: 50 bis 203). In echter Zeit sind die Grenzen also enger geworden, nicht weiter. `table-speed`, je zweimal (08:27 bis 08:30 UTC): Basis 25,9 und 23,9 s, Runde 1 23,9 und 22,0 s, jetzt 22,5 und 25,7 s. Ein Schritt beim Ziehen kann im schlimmsten Fall rund 40 ms dauern (12 Mio. und eine Linie an der Grenze); das trifft nur sehr dichte, sehr große Graphen.
+
+**3. Geänderte Tests.** „looks for the lines of 500 boxes at once …“: prüft dasselbe (500 in einem Zug; darüber nicht fertig, alle Linien da, Arbeit begrenzt), an einem kleineren Projekt und mit mehr Spielraum je Linie (33 Mio. statt 1,5 Mio., das folgt aus K11). Er scheitert weiter ohne die Grenze. In Ordnung; das sehr große Projekt deckt `table-speed.test.ts` ab. „gives up a single line …“: gleiche Aussagen mit der neuen Grenze; scheitert mit der alten und ohne. In Ordnung. „whether the way before was known or not“: nur umgebaut, gleiche Aussagen. Am Fenster ist „draws merged lines below the others“ durch „shows every merged line from end to end“ ersetzt; die Reihenfolge prüft weiter `flow.test.ts`. In Ordnung.
+
+**4. K12.** Ja zu allen vier Fragen, siehe K12 oben. Der Test scheitert am Stand `4c27d70`. Zur Tragfähigkeit auf Mac und Windows: Befund 3. Die zwei Bilder zeigen es richtig: vorher fehlen die Enden beider Linien, nachher sind sie von Kasten zu Kasten zu sehen.
+
+**5. K13.** Ja, beides, siehe K13 oben.
+
+**6. Bildzeiten.** Zwei Durchgänge zu je drei Läufen, abwechselnd Basis, Runde 1, Stand. Der ruhigere (08:38 bis 08:47 UTC): „150 of 5,000: subsystem“ Basis 78, 64, 60 Bilder; Runde 1 50, 56, 55; jetzt 58, 59, 58; Median überall 16,7 oder 16,8 ms. 500 Kästen, Kasten ziehen: Basis 89, 59, 77; Runde 1 65, 84, 88; jetzt 82, 90, 88. Subsystem ziehen: Basis 95, 87, 93; Runde 1 65, 79, 86; jetzt 73, 90, 73. Die Grenze hält am Stand in allen sechs Läufen, und gegen Runde 1 ist es nicht schlechter. Im belasteten Durchgang scheiterte um 08:21:44 UTC die Basis selbst (Median 33,3 ms): Überlast.
+
+**7. Sonst.** Nichts außerhalb von K10 bis K13. Keine Grenze, kein `usual`; kein Test übersprungen oder gelöscht; die geänderten stehen unter 3. Keine Uhr und kein Zufall in der Führung. Die Zahlen aus Abschnitt 11 des Berichts stimmen mit den Rohdaten und mit meinen.
+
+**8. Gegenproben.** Abschnitt 3.
+
+## 6. Nicht geprüft
+
+- **Mac und Windows**, `pnpm test:app` ganz, `pnpm app:self-test`: liest und fährt die Leitung.
+- **Das dunkle Thema** bei K12 (dort sind die Ränder hell auf dunkel; die Schwelle des Tests gilt für hell).
+- **Ein Beweis** zu K10: geprüft an über 130.000 verglichenen Wegen, nicht bewiesen.
+
+Belege: `/tmp/claude-0/s/217207265439/scratchpad/ap03-nachpruefung-2/` (`gegenproben.txt`, `verlauf.log`, `versucht.log`, `gross.log`, `eine.log`, `speed-ruhig.log`, `fenster.log`, `zahlen.log`).
