@@ -431,13 +431,15 @@ function doubtsAmong({
 
 /** Rule 5 */
 function possibleFiles(subject: Subject, free: FreeFiles): readonly FoundFile[] {
-  const same = new Set(free.withContentOf(subject.known));
-  return free
-    .all()
-    .filter((file) => canBeEntered(subject, file))
-    .filter(
-      (file) => same.has(file) || (mayBeNew(subject, file) && likeness(subject, file).isSimilar),
-    );
+  const { known, fileId } = subject;
+  const withId = fileId === undefined ? [] : free.all().filter((file) => file.fileId === fileId);
+  // Without the ending or the identifier no file is similar enough.
+  const similar = [...withId, ...free.withEndingOf(known)].filter(
+    (file) => mayBeNew(subject, file) && likeness(subject, file).isSimilar,
+  );
+  return [...new Set([...free.withContentOf(known), ...similar])].filter((file) =>
+    canBeEntered(subject, file),
+  );
 }
 
 const likeness = ({ known, fileId }: Subject, file: FoundFile) =>
