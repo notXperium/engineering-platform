@@ -162,7 +162,7 @@ describe('what a link may lead to', () => {
       .map(({ id }) => id)
       .filter((id) => allowsType(referenceSchema, end, id));
   };
-  const any = ['element', 'function', 'interface', 'requirement', 'note'].toSorted();
+  const any = ['artifact', 'element', 'function', 'interface', 'requirement', 'note'].toSorted();
 
   it.each([
     ['element', 'contains.in', ['element']],

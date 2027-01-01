@@ -1,0 +1,2 @@
+{"id":"01MA81PWHDSJW8H4Y0A82S1WR7","type":"variant","title":"3-pin battery","description":"Standard build with a 3-pin LiPo cell that carries a temperature sensor (NTC). Source: BOM.md."}
+{"id":"01MA81RFR1F0JXJHC02FJB4DV2","type":"variant","title":"2-pin battery","description":"Alternative build with a 2-pin LiPo cell without temperature sensor. Resistor R1 on the mainboard is fitted instead. Source: BOM.md and note in power.kicad_sch (\"R1 used for 2 pin batteries only\")."}

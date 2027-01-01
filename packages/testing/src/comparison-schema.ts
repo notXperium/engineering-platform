@@ -10,6 +10,7 @@ export const referenceContributions: readonly SchemaContribution[] = (
     ['kernel', 'kernel'],
     ['architecture', 'core'],
     ['requirements', 'core'],
+    ['resources', 'core'],
   ] as const
 ).map(([id, kind]) => ({
   id,

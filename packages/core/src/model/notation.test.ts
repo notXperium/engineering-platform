@@ -29,7 +29,7 @@ function rewriteRoot(fields: string): string | undefined {
 function filesWith(...elements: string[]): ProjectFiles {
   return {
     'project.json': JSON.stringify({
-      formatVersion: 1,
+      formatVersion: 2,
       id: fixedId(0),
       title: 'P',
       root,
@@ -66,7 +66,7 @@ describe('the order of keys', () => {
     const files = filesWith();
     const project = `${files['project.json']?.slice(0, -1)},"b":{"9":[{"9":1,"10":[]},[2,1]],"10":1}}`;
     expect(rewrite({ ...files, 'project.json': project })['project.json']).toBe(`{
-  "formatVersion": 1,
+  "formatVersion": 2,
   "id": "${fixedId(0)}",
   "title": "P",
   "root": "${root}",
@@ -193,7 +193,7 @@ describe('records that come from the program', () => {
       props: { quantity: 1, disciplines: ['software', 'mechanical'], label: '' },
       key: 'EL-001',
     };
-    const project = { formatVersion: 1, id: fixedId(0), title: 'P', root, phases: [] };
+    const project = { formatVersion: 2, id: fixedId(0), title: 'P', root, phases: [] };
     const graph = createGraph({ schema: referenceSchema, project, objects: [object] });
     expect(graph.object(root)).toEqual({
       id: root,

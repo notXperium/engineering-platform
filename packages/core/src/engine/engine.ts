@@ -35,12 +35,26 @@ interface Success {
 export type CommandResult = (Success & { readonly state: ModelState }) | Refusal;
 export type PreviewResult = Success | Refusal;
 
+/** What the caller allows for one call. */
+export interface Permission {
+  /** Internal commands, also those in a batch. Only for calls that the service makes up itself. */
+  readonly internal: boolean;
+}
+
 export interface Engine {
-  /** The state afterwards, or why there is none. The given state never changes. */
-  execute(state: ModelState, call: CommandCall, origin?: CommandOrigin): CommandResult;
+  /**
+   * The state afterwards, or why there is none. The given state never changes.
+   * Without the permission, an internal command is refused like an unknown one.
+   */
+  execute(
+    state: ModelState,
+    call: CommandCall,
+    origin?: CommandOrigin,
+    permission?: Permission,
+  ): CommandResult;
   /**
    * What execute would give, without a new state. Several commands count as
-   * one step, like the commands of a batch.
+   * one step, like the commands of a batch. Internal commands are never allowed.
    */
   preview(state: ModelState, calls: readonly CommandCall[]): PreviewResult;
 }
@@ -68,6 +82,8 @@ const batchInput = z.strictObject({
 interface Ran {
   readonly result: unknown;
   readonly label: () => TextRef;
+  /** Internal, or a batch of nothing but internal commands. */
+  readonly isInternal: boolean;
 }
 
 /** Two commands with one name are a mistake in putting the application together. */
@@ -79,54 +95,76 @@ export function createEngine({ commands, ...ports }: EngineOptions): Engine {
 
   const runCommand = (
     tx: GraphTransaction,
+    { internal }: Permission,
     name: string,
     input: JsonValue,
     path: FieldPath = [],
   ): Ran => {
     const command = byName.get(name);
-    if (!command) return refuse('invalid-input', [unknownCommand(name)]);
+    if (!command || (command.internal === true && !internal))
+      return refuse('invalid-input', [unknownCommand(name)]);
     const before = tx.graph;
     const parsed = parseInput(command.input, input, path, tx.placeholders);
     const result = command.run(tx, parsed);
-    return { result, label: () => command.label(parsed, result, before) };
+    const isInternal = command.internal === true;
+    return { result, label: () => command.label(parsed, result, before), isInternal };
   };
 
-  const runBatch = (tx: GraphTransaction, input: JsonValue): Ran => {
+  const runBatch = (tx: GraphTransaction, permission: Permission, input: JsonValue): Ran => {
     const { commands: calls, label } = parseInput(batchInput, input);
-    const results = calls.map((call, index) => {
+    const ran = calls.map((call, index) => {
       const path = ['commands', index];
       if (call.name === BATCH) refuse('invalid-input', [inputIssue('nested-batch', path)]);
-      return runCommand(tx, call.name, call.input, [...path, 'input']).result;
+      return runCommand(tx, permission, call.name, call.input, [...path, 'input']);
     });
+    const results = ran.map((one) => one.result);
     const result: BatchResult = { results, ids: tx.placeholders?.ids ?? {} };
     const several = { key: 'command.batch', params: { count: calls.length } };
-    return { result, label: () => label ?? several };
+    return {
+      result,
+      label: () => label ?? several,
+      isInternal: ran.every((one) => one.isInternal),
+    };
   };
 
-  const run = (state: ModelState, call: CommandCall, origin: CommandOrigin): CommandResult => {
+  const run = (
+    state: ModelState,
+    call: CommandCall,
+    origin: CommandOrigin,
+    permission: Permission,
+  ): CommandResult => {
     const input = copyJson(call.input);
     const isBatch = call.name === BATCH;
     const tx = new GraphTransaction(state.graph, ports, isBatch);
-    const { result, label } = isBatch ? runBatch(tx, input) : runCommand(tx, call.name, input);
+    const { result, label, isInternal } = isBatch
+      ? runBatch(tx, permission, input)
+      : runCommand(tx, permission, call.name, input);
     const { graph, writtenObjects, writtenLinks, issuedIds } = tx;
     const changes = changesBetween(state.graph, graph, writtenObjects, writtenLinks);
     const issues = resultIssues(state.graph, graph, changes, issuedIds);
     if (hasIssues(issues)) refuse('constraint', issues);
     if (changes.length === 0) return { ok: true, state, changeSet: undefined, result };
-    const isOwnEntry = origin === 'external' || origin === 'sync';
+    // What the service enters late names its command. That is how the steps to undo tell it from a
+    // foreign change, which a public command with this origin stands for.
+    const isNamed = origin === 'external' ? isInternal : origin !== 'sync';
     const changeSet: ChangeSet = Object.freeze({
       rev: state.rev + 1,
       origin,
-      ...(!isOwnEntry && { command: { name: call.name, input } }),
+      ...(isNamed && { command: { name: call.name, input } }),
       label: label(),
       changes,
     });
     return { ok: true, state: afterCommand(state, graph, changeSet), changeSet, result };
   };
 
-  const execute: Engine['execute'] = (state, call, origin = 'user') => {
+  const execute: Engine['execute'] = (
+    state,
+    call,
+    origin = 'user',
+    permission = { internal: false },
+  ) => {
     try {
-      return run(state, call, origin);
+      return run(state, call, origin, permission);
     } catch (cause) {
       if (cause instanceof CommandFailure) return { ok: false, error: cause.error };
       return { ok: false, error: { code: 'internal', message: { key: 'error.internal' } }, cause };

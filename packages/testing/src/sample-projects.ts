@@ -36,6 +36,24 @@ export function loadEdgeCases(): ProjectFiles {
   return loadProjectFiles(edgeCasesFolder);
 }
 
+/** The projects that there are in the folder of a migration, before and after it. */
+export type MigratedProject = 'sample-project' | 'edge-cases';
+
+/**
+ * Files as they were written in one version of the format, and as they have to
+ * be in the next one: fixtures/migrations/<from>-<to>/. They never change.
+ */
+export function loadMigration(
+  from: number,
+  name: MigratedProject,
+): { readonly before: ProjectFiles; readonly after: ProjectFiles } {
+  const folder = path.join(fixtures, 'migrations', `${String(from)}-${String(from + 1)}`, name);
+  return {
+    before: loadProjectFiles(path.join(folder, 'before')),
+    after: loadProjectFiles(path.join(folder, 'after')),
+  };
+}
+
 /** Names of the damaged projects in fixtures/broken. */
 export function brokenProjectNames(): readonly string[] {
   return readdirSync(brokenFolder).sort();

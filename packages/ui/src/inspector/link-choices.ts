@@ -33,8 +33,24 @@ export const sideName = (relation: string, direction: 'out' | 'in'): string =>
 export const nameOfSide = ({ relation, direction }: LinkSide): string =>
   sideName(relation.id, direction);
 
-/** All that the schema allows for objects of this type, in the order that the modules give. */
-export function sidesOf(
+/**
+ * Whether a link of this relation can be made by choosing an object and nothing
+ * else. `link.create` refuses one without a property that has to be there, and
+ * nobody here can ask for it yet.
+ */
+export const canBeAdded = ({ props }: RelationDef): boolean =>
+  Object.values(props).every(({ required }) => required !== true);
+
+/** The ways to link an object of this type, in the order that the modules give. */
+export const sidesOf = (
+  schema: Schema,
+  type: string,
+  looks?: readonly LinkLook[],
+): readonly LinkSide[] =>
+  knownSidesOf(schema, type, looks).filter(({ relation }) => canBeAdded(relation));
+
+/** The same with the links that an object can have but that cannot be added here. */
+export function knownSidesOf(
   schema: Schema,
   type: string,
   looks: readonly LinkLook[] = [],

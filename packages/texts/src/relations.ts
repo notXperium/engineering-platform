@@ -12,4 +12,5 @@ export const relationTexts = {
   'depends-on': { forward: 'Depends on', backward: 'Required by' },
   'relates-to': { forward: 'Relates to', backward: 'Relates to' },
   concerns: { forward: 'About', backward: 'Notes' },
+  'has-file': { forward: 'Files', backward: 'Used by' },
 } as const;

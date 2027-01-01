@@ -57,7 +57,7 @@ describe('the project with the edge cases', () => {
   const files = loadEdgeCases();
 
   it('is written with the same bytes, every file', () => {
-    expect(Object.keys(files)).toHaveLength(10);
+    expect(Object.keys(files)).toHaveLength(11);
     expect(bytes(writeProject(open(files)))).toEqual(bytes(files));
   });
 

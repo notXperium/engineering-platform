@@ -40,6 +40,9 @@ export function openProject(files: ProjectFiles): Graph {
   return read.graph;
 }
 
+/** The bench stands for the service, which may run internal commands as well. */
+const allowed = { internal: true };
+
 const knownTexts = new Set(textRefs.map(({ key }) => key));
 
 /** Every reference a command gives has to lead to a text. */
@@ -77,7 +80,7 @@ export class CommandBench {
    */
   run(name: string, input: unknown): { readonly result: unknown; readonly changeSet: ChangeSet } {
     const before = withoutCounters(this.graph);
-    const done = this.#engine.execute(this.#state, { name, input });
+    const done = this.#engine.execute(this.#state, { name, input }, 'user', allowed);
     if (!done.ok) throw new Error(`${name}: ${JSON.stringify(done.error)}`, { cause: done.cause });
     if (!done.changeSet) throw new Error(`${name} changed nothing.`);
     expectText(done.changeSet.label);
@@ -90,9 +93,35 @@ export class CommandBench {
     return { result: done.result, changeSet: done.changeSet };
   }
 
+  /**
+   * Enters late what has changed outside, as the service does it: no step to
+   * undo, but the steps that are there take it in.
+   */
+  enter(name: string, input: unknown): ChangeSet {
+    const { undoStack, redoStack } = this.#state;
+    const done = this.#engine.execute(this.#state, { name, input }, 'external', allowed);
+    if (!done.ok) throw new Error(`${name}: ${JSON.stringify(done.error)}`, { cause: done.cause });
+    if (!done.changeSet) throw new Error(`${name} changed nothing.`);
+    expectText(done.changeSet.label);
+    const isSame =
+      done.state.undoStack.length === undoStack.length &&
+      done.state.redoStack.length === redoStack.length;
+    if (!isSame) throw new Error(`${name} became a step.`);
+    this.#state = done.state;
+    return done.changeSet;
+  }
+
+  undo(): void {
+    this.#state = successOf(undo(this.#state));
+  }
+
+  redo(): void {
+    this.#state = successOf(redo(this.#state));
+  }
+
   /** Runs a command that must be refused, and says why it was. */
   refusal(name: string, input: unknown): CommandError {
-    const done = this.#engine.execute(this.#state, { name, input });
+    const done = this.#engine.execute(this.#state, { name, input }, 'user', allowed);
     if (done.ok) throw new Error(`${name} was not refused.`);
     if (done.cause) throw new Error(`${name} failed.`, { cause: done.cause });
     for (const { message } of [done.error, ...(done.error.issues ?? [])]) expectText(message);
@@ -101,7 +130,7 @@ export class CommandBench {
 
   /** Runs a command that has nothing to do. */
   runWithoutEffect(name: string, input: unknown): void {
-    const done = this.#engine.execute(this.#state, { name, input });
+    const done = this.#engine.execute(this.#state, { name, input }, 'user', allowed);
     if (!done.ok) throw new Error(`${name}: ${JSON.stringify(done.error)}`, { cause: done.cause });
     if (done.changeSet) throw new Error(`${name} changed something.`);
   }

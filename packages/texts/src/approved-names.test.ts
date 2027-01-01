@@ -29,6 +29,7 @@ describe('approved names', () => {
       'Note, Notes',
       'View, Views',
       'Variant, Variants',
+      'File, Files',
       'Object, Objects',
     ]);
   });
@@ -90,6 +91,14 @@ describe('approved names', () => {
         'props.group': 'Group',
       },
       variant: {},
+      // Section 10.9
+      artifact: {
+        'props.kind': 'Kind',
+        'props.path': 'Path',
+        'props.size': 'Size',
+        'props.url': 'Address',
+      },
+      'has-file': { 'props.role': 'Role' },
       connects: { 'props.port': 'Port', 'props.role': 'Role' },
       project: {
         title: 'Name',
@@ -143,7 +152,7 @@ describe('approved names', () => {
       },
       view: {
         'props.kind': { graph: 'Graph', table: 'Table' },
-        'props.layers': { functions: 'Functions', requirements: 'Requirements' },
+        'props.layers': { functions: 'Functions', requirements: 'Requirements', files: 'Files' },
         'props.disciplines': disciplines,
         'props.sort.dir': { asc: 'Ascending', desc: 'Descending' },
         'props.filter.op': {
@@ -154,11 +163,28 @@ describe('approved names', () => {
           'not-empty': 'is not empty',
         },
       },
+      // Section 10.9; "Bundle" and "Repository" are from the order for AP4a of v0.1b.
+      artifact: {
+        'props.kind': {
+          file: 'File',
+          bundle: 'Bundle',
+          url: 'Web link',
+          cloud: 'Cloud document',
+          repo: 'Repository',
+        },
+      },
+      'has-file': {
+        'props.role': { original: 'Original', export: 'Export', document: 'Document' },
+      },
     });
   });
 
   it('of the modules (17.4)', () => {
-    expect(moduleTexts).toEqual({ architecture: 'Architecture', requirements: 'Requirements' });
+    expect(moduleTexts).toEqual({
+      architecture: 'Architecture',
+      requirements: 'Requirements',
+      resources: 'Resources',
+    });
   });
 
   it('of the relations, read forward and backward (17.5)', () => {
@@ -177,6 +203,7 @@ describe('approved names', () => {
       ['depends-on', 'Depends on', 'Required by'],
       ['relates-to', 'Relates to', 'Relates to'],
       ['concerns', 'About', 'Notes'],
+      ['has-file', 'Files', 'Used by'],
     ]);
   });
 
@@ -232,6 +259,14 @@ describe('approved texts of the commands (17.6)', () => {
     ['command.element.delete', {}, 'Delete element'],
     ['command.interface.connect', {}, 'Connect elements'],
     ['command.requirement.derive', {}, 'Derive requirement'],
+    ['command.artifact.register', { name: 'case.step' }, 'Add file'],
+    ['command.artifact.register', { count: 14 }, 'Add 14 files'],
+    ['command.artifact.add-reference', {}, 'Add web link'],
+    ['command.artifact.update-reference', {}, 'Edit web link'],
+    ['command.artifact.rename-reference', {}, 'Rename web link'],
+    ['command.artifact.move', { name: 'case.step' }, 'Move file'],
+    ['command.artifact.rename', { name: 'case.step' }, 'Rename file'],
+    ['command.artifact.update-from-disk', { name: 'case.step' }, 'Update file'],
     ['command.batch', { count: 3 }, 'Several changes'],
   ])('%s %j', (key, params, text) => {
     expect(messageText({ key, params })).toBe(text);

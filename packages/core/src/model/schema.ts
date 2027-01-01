@@ -5,13 +5,21 @@ import { compareText } from './json.ts';
 
 interface PropBase {
   readonly required?: boolean;
+  /** The user interface shows it nowhere. It still stands in the model and in the file. */
+  readonly hidden?: boolean;
 }
 
 export type PropDef = PropBase &
   (
     | { readonly type: 'string'; readonly max?: number }
     | { readonly type: 'text' }
-    | { readonly type: 'integer'; readonly min?: number; readonly default?: number }
+    | {
+        readonly type: 'integer';
+        readonly min?: number;
+        readonly default?: number;
+        /** Only for showing it: a number of bytes reads as "640 kB". */
+        readonly format?: 'bytes';
+      }
     | { readonly type: 'number' }
     | { readonly type: 'boolean' }
     | { readonly type: 'date' }
@@ -40,6 +48,11 @@ export interface TypeDef {
   readonly statuses?: readonly string[];
   /** May be an end of relations that allow "any" type. */
   readonly linkable: boolean;
+  /**
+   * Fields that only the commands of its module set, not object.create and
+   * object.update: "title", "props.path".
+   */
+  readonly managed?: readonly string[];
   readonly props: PropDefs;
 }
 
@@ -107,7 +120,7 @@ const kindOrder = { kernel: 0, core: 1, optional: 2, integration: 2 } as const;
 /**
  * Puts the effective schema together: kernel, core modules, then the enabled
  * other modules, each group in the given order. schema.json of the project
- * adds nothing in format version 1.
+ * adds nothing yet.
  */
 export function composeSchema(contributions: readonly SchemaContribution[]): ComposedSchema {
   const problems: SchemaProblem[] = [];

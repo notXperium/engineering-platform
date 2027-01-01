@@ -8,6 +8,7 @@ export const typeTexts = {
   note: { one: 'Note', other: 'Notes' },
   view: { one: 'View', other: 'Views' },
   variant: { one: 'Variant', other: 'Variants' },
+  artifact: { one: 'File', other: 'Files' },
   /** For objects of different types. */
   object: { one: 'Object', other: 'Objects' },
 } as const;

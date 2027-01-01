@@ -5,6 +5,7 @@ import type { Graph } from '../model/index.ts';
 import { applyChanges } from './apply-changes.ts';
 import type { Change, ChangeSet, Origin } from './change-set.ts';
 import { constraint, errorOf, type CommandError } from './command-error.ts';
+import { withEntry } from './late-entries.ts';
 import { isSameJson } from './same-json.ts';
 
 export interface ModelState {
@@ -37,9 +38,17 @@ export function createModelState(graph: Graph, rev = 0): ModelState {
 /** Entries of the application itself, because something changed outside, are never undone. */
 const notForUndo: ReadonlySet<Origin> = new Set<Origin>(['external', 'sync', 'migration']);
 
-/** The state after a change set of a command. */
+/**
+ * The state after a change set of a command. What the service enters late is no
+ * step either, but the steps that are there take it in.
+ */
 export function afterCommand(state: ModelState, graph: Graph, changeSet: ChangeSet): ModelState {
   const { rev, origin, changes } = changeSet;
+  if (origin === 'external' && changeSet.command) {
+    const undoStack = withEntry(state.undoStack, changes, graph.schema);
+    const redoStack = withEntry(state.redoStack, changes, graph.schema);
+    return stateOf(graph, rev, undoStack, redoStack);
+  }
   if (notForUndo.has(origin) || !changes.some(canBeTakenBack))
     return Object.freeze({ ...state, graph, rev });
   return stateOf(graph, rev, [...state.undoStack, changeSet].slice(-UNDO_LIMIT), []);
@@ -49,8 +58,8 @@ export function afterCommand(state: ModelState, graph: Graph, changeSet: ChangeS
 function stateOf(
   graph: Graph,
   rev: number,
-  undoStack: ChangeSet[],
-  redoStack: ChangeSet[],
+  undoStack: readonly ChangeSet[],
+  redoStack: readonly ChangeSet[],
 ): ModelState {
   return Object.freeze({
     graph,

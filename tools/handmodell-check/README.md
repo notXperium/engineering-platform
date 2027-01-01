@@ -2,7 +2,7 @@
 
 Werkzeug der Architektur-Sitzung (Stufe 0). Kein Produktcode.
 
-Es enthält das Datenschema der Formatversion 1 als Code und prüft damit ein Projektverzeichnis, vor allem das Beispielprojekt in `docs/handmodell/projekt/`.
+Es enthält das Datenschema der Formatversion 2 als Code und prüft damit ein Projektverzeichnis, vor allem das Beispielprojekt in `docs/handmodell/projekt/`.
 
 | Datei | Inhalt |
 | --- | --- |

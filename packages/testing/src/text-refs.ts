@@ -138,9 +138,26 @@ export const textRefs: readonly TextRef[] = [
     // The module "architecture"
     'interface-ends': { count: 1 },
     'unplaced-element': {},
+    // The module "resources"
+    'path-too-long': { name: 'mainboard-schematic.pdf' },
+    'artifact-fields': {},
   }),
   ...group('error.open-project', openProject),
   ...group('error.invalid-input', input),
+  ...group('error.invalid-input', {
+    // The module "resources"
+    'path-outside': { field: 'path' },
+    'path-not-normal': { field: 'path' },
+    'path-empty-name': { field: 'path' },
+    'path-relative': { field: 'path', name: '..' },
+    'path-forbidden-character': { field: 'path', name: 'a:b.step', character: ':' },
+    'path-space-at-edge': { field: 'path', name: 'a.step ' },
+    'path-dot-at-end': { field: 'path', name: 'a.' },
+    'path-reserved-name': { field: 'path', name: 'aux.h' },
+    'path-name-too-long': { field: 'path', name: 'a.step' },
+    'wrong-address': { field: 'url' },
+  }),
+  ...group('error.read-only', { 'managed-field': { field: 'props.path' } }),
   ...group('error.not-found', {
     object: { field: 'id', id: link },
     link: { field: 'id', id: link },
@@ -151,6 +168,9 @@ export const textRefs: readonly TextRef[] = [
     'not-an-element': { field: 'parent' },
     'into-itself': { field: 'parent' },
     'into-own-child': { field: 'parent' },
+    // The module "resources"
+    'not-a-file': { field: 'id' },
+    'not-a-web-link': { field: 'id' },
   }),
   ...group('error.conflict', conflict),
   ...serviceTextRefs,
@@ -172,5 +192,14 @@ export const textRefs: readonly TextRef[] = [
   ...group('command.element', { create: {}, move: {}, delete: {} }),
   { key: 'command.interface.connect' },
   { key: 'command.requirement.derive' },
+  ...group('command.artifact', {
+    register: { name: 'case.step' },
+    'add-reference': {},
+    'update-reference': {},
+    'rename-reference': {},
+    move: { name: 'case.step' },
+    rename: { name: 'case.step' },
+    'update-from-disk': { name: 'case.step' },
+  }),
   { key: 'command.batch', params: { count: 2 } },
 ];

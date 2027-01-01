@@ -3,6 +3,7 @@
 
 import {
   createGraph,
+  FORMAT_VERSION,
   writeProject,
   type Graph,
   type Id,
@@ -78,7 +79,7 @@ export function benchProject(schema: Schema): Graph {
   return createGraph({
     schema,
     project: {
-      formatVersion: 1,
+      formatVersion: FORMAT_VERSION,
       id: at.project,
       title: 'Bench',
       root: at.device,

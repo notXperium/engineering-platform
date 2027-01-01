@@ -35,5 +35,14 @@ export const commandTexts = {
   'command.element.delete': 'Delete element',
   'command.interface.connect': 'Connect elements',
   'command.requirement.derive': 'Derive requirement',
+  /** `count`: several files at once, "Add 14 files". */
+  'command.artifact.register': ({ count = 1 }) =>
+    count === 1 ? 'Add file' : `Add ${String(count)} files`,
+  'command.artifact.add-reference': 'Add web link',
+  'command.artifact.update-reference': 'Edit web link',
+  'command.artifact.rename-reference': 'Rename web link',
+  'command.artifact.move': 'Move file',
+  'command.artifact.rename': 'Rename file',
+  'command.artifact.update-from-disk': 'Update file',
   'command.batch': 'Several changes',
 } as const satisfies Texts;

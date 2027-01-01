@@ -11,7 +11,7 @@ import {
   referenceSchema,
 } from '@platform/testing';
 import { describe, expect, it } from 'vitest';
-import { readProject, type Graph, type ProjectFiles } from '../model/index.ts';
+import { readProject, schemaIndex, type Graph, type ProjectFiles } from '../model/index.ts';
 import { kernelCommands } from './commands/index.ts';
 import { BATCH, type CommandCall } from './engine.ts';
 import { at, Bench, benchId, benchProject } from './test-bench.ts';
@@ -172,8 +172,11 @@ describe('undo and redo', () => {
   it('restore the bytes of the edge cases, unknown fields included', () => {
     const graph = open(loadEdgeCases());
     // One of the objects has unknown fields with these names.
-    const patch = { title: 'New', props: { '10': null, custom: null } };
-    for (const { id } of graph.objects()) {
+    const unknown = { props: { '10': null, custom: null } };
+    for (const { id, type } of graph.objects()) {
+      // Where the title belongs to a module, object.update does not set it.
+      const isManaged = schemaIndex(graph.schema).types.get(type)?.managed?.includes('title');
+      const patch = { [isManaged ? 'description' : 'title']: 'New', ...unknown };
       expectUndoAndRedo(createBench(graph), { name: 'object.update', input: { id, patch } });
     }
     for (const id of deletable(graph)) {

@@ -50,21 +50,21 @@ describe('a project of an older format', () => {
     const id = await add(files);
     const store = start(sampleFormat());
     const [before] = await store.list();
-    expect(before).toMatchObject({ formatVersion: 1, objectCount: 18 });
+    expect(before).toMatchObject({ formatVersion: 2, objectCount: 23 });
     expect(before).not.toHaveProperty('problem');
 
     const opened = valueOf(await store.open(id));
-    expect(opened.files['project.json']).toContain('"formatVersion": 2');
+    expect(opened.files['project.json']).toContain('"formatVersion": 3');
     expect(opened.files['data/memos.jsonl']).toBe(files[notes]);
     expect(opened.files).not.toHaveProperty([notes]);
     expect(opened.files[requirements]).toContain('"weight":');
-    expect(opened.graph.objects()).toHaveLength(18);
+    expect(opened.graph.objects()).toHaveLength(23);
 
     // On the disk stands what was given back, and the store knows it.
     expect(valueOf(await store.checkForChanges(opened.handle))).toBe(false);
     expect(valueOf(await store.reload(opened.handle)).files).toEqual(opened.files);
     const [after] = await store.list();
-    expect(after?.formatVersion).toBe(2);
+    expect(after?.formatVersion).toBe(3);
     expect(after?.backups.map(({ reason }) => reason)).toEqual(['daily', 'migration']);
 
     const copy = path.join(memoryFolder, 'backups', id, '2027-01-05T09-00-00Z-migration');
@@ -82,7 +82,7 @@ describe('a project of an older format', () => {
     const opened = valueOf(await store.open(id));
     await store.close(opened.handle);
     valueOf(await store.restoreBackup(id, '2027-01-05T09-00-00Z-migration'));
-    expect((await store.list())[0]?.formatVersion).toBe(1);
+    expect((await store.list())[0]?.formatVersion).toBe(2);
     expect(valueOf(await store.open(id)).files).toEqual(opened.files);
   });
 
@@ -98,19 +98,19 @@ describe('a project of an older format', () => {
   });
 
   const failingStep: MigrationStep = {
-    from: 1,
+    from: 2,
     migrate: () => {
       throw new Error('broken');
     },
   };
   const damagingStep: MigrationStep = {
-    from: 1,
+    from: 2,
     migrate: (files) => ({ ...sampleMigration.migrate(files), 'schema.json': 'no JSON' }),
   };
 
   it.each([
-    ['a step fails', [failingStep], { code: 'failed-step', version: 1 }],
-    ['a step is missing', [], { code: 'missing-step', version: 1 }],
+    ['a step fails', [failingStep], { code: 'failed-step', version: 2 }],
+    ['a step is missing', [], { code: 'missing-step', version: 2 }],
     ['the result cannot be read', [damagingStep], { code: 'unreadable-file', file: 'schema.json' }],
   ])('stays as it is if %s, and the backup is named', async (_, steps, cause) => {
     const { disk, start, add } = begin();
@@ -125,7 +125,7 @@ describe('a project of an older format', () => {
         code: 'migration-failed',
         message: {
           key: 'error.store.migration-failed',
-          params: { version: 2, backup: backupId },
+          params: { version: 3, backup: backupId },
         },
         cause,
         backupId,
@@ -163,7 +163,7 @@ describe('a project of an older format', () => {
     const id = await add(loadEdgeCases());
     const before = await allFiles(disk, path.join(memoryFolder, 'projects'));
     const step: MigrationStep = {
-      from: 1,
+      from: 2,
       migrate: (files) => ({ ...sampleMigration.migrate(files), '../../outside.jsonl': '{}' }),
     };
     expect((await start(sampleFormat([step])).open(id)).ok).toBe(false);
@@ -187,13 +187,13 @@ describe('a project of a newer format', () => {
     const { disk, start, add } = begin();
     const id = await add(loadEdgeCases());
     const opened = valueOf(await start(sampleFormat()).open(id));
-    expect(opened.files['project.json']).toContain('"formatVersion": 2');
+    expect(opened.files['project.json']).toContain('"formatVersion": 3');
     const before = await allFiles(disk, memoryFolder);
     // The lock above is still there; it is not even looked at.
     const store = start();
     expect(problemOf(await store.open(id))).toBe('newer-format');
     const [entry] = await store.list();
-    expect(entry).toMatchObject({ id, formatVersion: 2, problem: { code: 'newer-format' } });
+    expect(entry).toMatchObject({ id, formatVersion: 3, problem: { code: 'newer-format' } });
     expect(await allFiles(disk, memoryFolder)).toEqual(before);
 
     const root = path.join(memoryFolder, 'projects', 'grenzfalle-000000', '.platform');

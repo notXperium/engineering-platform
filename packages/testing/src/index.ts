@@ -13,9 +13,11 @@ export {
   edgeCasesFolder,
   loadBrokenProject,
   loadEdgeCases,
+  loadMigration,
   loadProjectFiles,
   loadSampleProject,
   sampleProjectFolder,
+  type MigratedProject,
 } from './sample-projects.ts';
 export {
   Interrupted,

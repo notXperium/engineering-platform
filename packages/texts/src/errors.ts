@@ -50,6 +50,13 @@ const whatFits = (params: TextParams): string => {
   return typeof hint === 'string' ? hint : hint(params);
 };
 
+/** A control character has no picture, so it goes by its number. */
+const characterIn = ({ character = '' }: TextParams): string => {
+  const code = String(character).codePointAt(0) ?? 0;
+  const isVisible = code > 0x20 && code !== 0x7f;
+  return isVisible ? String(character) : `U+${code.toString(16).toUpperCase().padStart(4, '0')}`;
+};
+
 const invalidId = 'The ID is not valid.';
 const rootStays = 'The root element can’t be deleted.';
 const noSuchObject = 'The object does not exist.';
@@ -77,6 +84,26 @@ export const errorTexts = {
   'error.invalid-input.nested-batch': 'A group of changes can’t contain another group.',
   'error.invalid-input.unknown-command': ({ command }) =>
     `The command ${quoted(command)} does not exist.`,
+  // The path of a file (01-datenschema.md, section 7.9)
+  'error.invalid-input.path-outside': 'The file must be inside the folder “files” of the project.',
+  'error.invalid-input.path-not-normal':
+    'The path is not in the Unicode form NFC. Rename the file or its folder.',
+  'error.invalid-input.path-empty-name': 'The path has a folder or a file without a name.',
+  'error.invalid-input.path-relative': ({ name }) =>
+    `The name ${quoted(name)} is not possible. Choose another one.`,
+  'error.invalid-input.path-forbidden-character': (params) =>
+    `The name ${quoted(params['name'])} has the character ${quoted(characterIn(params))}, which does not work on Windows. Choose another one.`,
+  'error.invalid-input.path-space-at-edge': ({ name }) =>
+    `The name ${quoted(name)} starts or ends with a space. Choose another one.`,
+  'error.invalid-input.path-dot-at-end': ({ name }) =>
+    `The name ${quoted(name)} ends with a period. Choose another one.`,
+  'error.invalid-input.path-reserved-name': ({ name }) =>
+    `The name ${quoted(name)} is reserved on Windows. Choose another one.`,
+  'error.invalid-input.path-name-too-long': 'The name is too long. Choose a shorter one.',
+  'error.invalid-input.wrong-address': 'Enter an address that starts with https:// or http://.',
+
+  'error.read-only.managed-field': (params) =>
+    `The field ${fieldIn(params)} can’t be changed here.`,
 
   'error.not-found.object': noSuchObject,
   'error.not-found.link': 'The link does not exist.',
@@ -138,6 +165,8 @@ export const errorTexts = {
   'error.constraint.into-itself': (params) => `Can’t move ${nameIn(params)} into itself.`,
   'error.constraint.into-own-child': (params) =>
     `Can’t move ${nameIn(params)} into one of its own child elements.`,
+  'error.constraint.not-a-file': 'This works only with files. Choose a file.',
+  'error.constraint.not-a-web-link': 'This works only with web links. Choose a web link.',
 
   'error.conflict.field-changed': (params) => {
     const name = nameOfField(params);

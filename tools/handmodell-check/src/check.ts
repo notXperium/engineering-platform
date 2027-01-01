@@ -1,4 +1,4 @@
-// Prueft ein Projektverzeichnis gegen das Referenzschema der Formatversion 1.
+// Prueft ein Projektverzeichnis gegen das Referenzschema der Formatversion 2.
 // Aufruf: node src/check.ts <projektordner>
 // Ergebnis: Fehler (Rueckgabewert 1), Hinweise (Rueckgabewert 0), Zaehlung je Typ.
 
@@ -100,7 +100,7 @@ export function checkProject(dir: string): Report {
   // 2. schema.json
   const schemaPath = join(platform, 'schema.json');
   if (!existsSync(schemaPath)) errors.push('schema.json fehlt');
-  else if (readFileSync(schemaPath, 'utf8') !== '{}\n') hints.push('schema.json ist nicht leer; Inhalt wird in Formatversion 1 nicht ausgewertet');
+  else if (readFileSync(schemaPath, 'utf8') !== '{}\n') hints.push('schema.json ist nicht leer; Inhalt wird nicht ausgewertet');
 
   // 3. Datendateien
   const dataDir = join(platform, 'data');

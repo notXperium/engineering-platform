@@ -32,7 +32,7 @@ const link = (type: string, source: string, target: string): Link => ({
   target,
 });
 
-const project = { formatVersion: 1, id: fixedId(0), root: a };
+const project = { formatVersion: 2, id: fixedId(0), root: a };
 
 /** a contains b and c, b contains d; e stands alone; d relates to e; e depends on d. */
 function sample(): Graph {
@@ -203,7 +203,7 @@ describe('changing', () => {
       unknownFiles: ['x'],
       schemaExtension: { a: [1] },
     };
-    const project = { formatVersion: 1, id: fixedId(0), root: a };
+    const project = { formatVersion: 2, id: fixedId(0), root: a };
     const objects = [element(b, { key: 'X' }), element(a, { key: 'X' })];
     const links = [link('depends-on', a, b), link('depends-on', b, a)];
     const first = createGraph({ schema: referenceSchema, project, objects, links, notes });

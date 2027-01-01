@@ -3,7 +3,7 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "description": "Stufe 0: Referenzschema (Formatversion 1) und Pruefung des Beispielprojekts. Kein Produktcode.",
+  "description": "Stufe 0: Referenzschema (Formatversion 2) und Pruefung des Beispielprojekts. Kein Produktcode.",
   "exports": {
     "./schema": "./src/schema.ts"
   },

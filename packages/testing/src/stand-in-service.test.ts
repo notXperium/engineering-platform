@@ -1,5 +1,12 @@
 import { defineCommand, kernelCommands } from '@platform/core/engine';
-import { createGraph, isId, writeProject, z, type Graph } from '@platform/core/model';
+import {
+  createGraph,
+  FORMAT_VERSION,
+  isId,
+  writeProject,
+  z,
+  type Graph,
+} from '@platform/core/model';
 import type { Method, MethodMap, Snapshot } from '@platform/protocol';
 import { describe, expect, it } from 'vitest';
 import { createChannelPair } from './channel-pair.ts';
@@ -48,7 +55,7 @@ describe('the sample project, built through the channel', () => {
       {
         id: projectId,
         name: 'Tangara',
-        formatVersion: 1,
+        formatVersion: FORMAT_VERSION,
         lastOpened: '2026-01-01T00:00:00Z',
         objectCount: sample.objects().length,
         // Opening makes a copy the first time on a day, like the store.

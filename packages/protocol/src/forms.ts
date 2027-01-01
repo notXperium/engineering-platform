@@ -147,12 +147,13 @@ export const newState = covering<NewState>()(
 );
 
 type PropDefOf<Type extends PropDef['type']> = Extract<PropDef, { type: Type }>;
-const required = z.boolean().exactOptional();
+/** What a property of any type may say. */
+const base = { required: z.boolean().exactOptional(), hidden: z.boolean().exactOptional() };
 
 /** The types of a property that have nothing to add. */
 type PlainType = 'text' | 'number' | 'boolean' | 'date' | 'phase' | 'quantity';
 const plainPropDef = <Type extends PlainType>(type: Type) =>
-  z.strictObject({ type: z.literal(type), required } satisfies FieldsOf<PropDefOf<PlainType>>);
+  z.strictObject({ type: z.literal(type), ...base } satisfies FieldsOf<PropDefOf<PlainType>>);
 
 const propDef: z.ZodType<PropDef> = z.lazy(() =>
   covering<PropDef>()(
@@ -165,45 +166,46 @@ const propDef: z.ZodType<PropDef> = z.lazy(() =>
       plainPropDef('quantity'),
       z.strictObject({
         type: z.literal('string'),
-        required,
+        ...base,
         max: z.int().exactOptional(),
       } satisfies FieldsOf<PropDefOf<'string'>>),
       z.strictObject({
         type: z.literal('integer'),
-        required,
+        ...base,
         min: z.int().exactOptional(),
         default: z.int().exactOptional(),
+        format: z.literal('bytes').exactOptional(),
       } satisfies FieldsOf<PropDefOf<'integer'>>),
       z.strictObject({
         type: z.literal('datetime'),
-        required,
+        ...base,
         default: z.literal('now').exactOptional(),
       } satisfies FieldsOf<PropDefOf<'datetime'>>),
       z.strictObject({
         type: z.literal('enum'),
-        required,
+        ...base,
         values: texts,
       } satisfies FieldsOf<PropDefOf<'enum'>>),
       z.strictObject({
         type: z.literal('ref'),
-        required,
+        ...base,
         to: texts,
       } satisfies FieldsOf<PropDefOf<'ref'>>),
       z.strictObject({
         type: z.literal('list'),
-        required,
+        ...base,
         of: propDef,
         set: z.boolean().exactOptional(),
       } satisfies FieldsOf<PropDefOf<'list'>>),
       z.strictObject({
         type: z.literal('map'),
-        required,
+        ...base,
         keys: z.enum(['id', 'metric', 'string']),
         of: propDef,
       } satisfies FieldsOf<PropDefOf<'map'>>),
       z.strictObject({
         type: z.literal('object'),
-        required,
+        ...base,
         fields: propDefs,
       } satisfies FieldsOf<PropDefOf<'object'>>),
     ]),
@@ -220,6 +222,7 @@ const typeDef = covering<TypeDef>()(
     keyPrefix: z.string().exactOptional(),
     statuses: texts.exactOptional(),
     linkable: z.boolean(),
+    managed: texts.exactOptional(),
     props: propDefs,
   } satisfies FieldsOf<TypeDef>),
 );

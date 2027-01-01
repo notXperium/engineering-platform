@@ -1,26 +1,32 @@
-// Referenzschema der Formatversion 1 (Stufe 0).
-// Feldgenau fuer alles, was v0.1a und das Beispielprojekt brauchen.
+// Referenzschema der Formatversion 2 (Stufe 0, ergaenzt mit v0.1b).
+// Feldgenau fuer alles, was v0.1b und das Beispielprojekt brauchen.
 // Das Schema ist ein reines Datenobjekt ("Schema als Daten"). Die Pruefregeln
 // in validate.ts werden daraus zur Laufzeit erzeugt.
 // Beschreibung in Worten: docs/architecture/01-datenschema.md
 
-export const FORMAT_VERSION = 1;
+export const FORMAT_VERSION = 2;
 
-export type PropDef =
-  | { type: 'string'; max?: number; required?: boolean }
-  | { type: 'text'; required?: boolean }
-  | { type: 'integer'; min?: number; default?: number; required?: boolean }
-  | { type: 'number'; required?: boolean }
-  | { type: 'boolean'; required?: boolean }
-  | { type: 'date'; required?: boolean }
-  | { type: 'datetime'; default?: 'now'; required?: boolean } // 'now': object.create setzt den aktuellen Zeitpunkt
-  | { type: 'enum'; values: readonly string[]; required?: boolean }
-  | { type: 'ref'; to: readonly string[]; required?: boolean }
-  | { type: 'phase'; required?: boolean }
-  | { type: 'quantity'; required?: boolean }
-  | { type: 'list'; of: PropDef; set?: boolean; required?: boolean }
-  | { type: 'map'; keys: 'id' | 'metric' | 'string'; of: PropDef; required?: boolean }
-  | { type: 'object'; fields: Record<string, PropDef>; required?: boolean };
+interface PropBase {
+  required?: boolean;
+  hidden?: boolean; // die Oberflaeche zeigt die Eigenschaft nirgends
+}
+
+export type PropDef = PropBase & (
+  | { type: 'string'; max?: number }
+  | { type: 'text' }
+  | { type: 'integer'; min?: number; default?: number; format?: 'bytes' } // 'bytes': die Oberflaeche zeigt die Zahl als Groesse
+  | { type: 'number' }
+  | { type: 'boolean' }
+  | { type: 'date' }
+  | { type: 'datetime'; default?: 'now' } // 'now': object.create setzt den aktuellen Zeitpunkt
+  | { type: 'enum'; values: readonly string[] }
+  | { type: 'ref'; to: readonly string[] }
+  | { type: 'phase' }
+  | { type: 'quantity' }
+  | { type: 'list'; of: PropDef; set?: boolean }
+  | { type: 'map'; keys: 'id' | 'metric' | 'string'; of: PropDef }
+  | { type: 'object'; fields: Record<string, PropDef> }
+);
 
 export interface TypeDef {
   id: string;
@@ -29,6 +35,7 @@ export interface TypeDef {
   keyPrefix?: string;
   statuses?: readonly string[]; // erster Wert = Status beim Anlegen
   linkable: boolean; // darf Ende von "beliebig"-Beziehungen sein
+  managed?: readonly string[]; // Felder, die nur die Befehle des Moduls setzen: 'title', 'props.path'
   props: Record<string, PropDef>;
 }
 
@@ -51,7 +58,7 @@ export interface MetricDef {
 }
 
 export const DISCIPLINES = ['electronics', 'mechanical', 'software'] as const;
-export const GRAPH_LAYERS = ['functions', 'requirements'] as const;
+export const GRAPH_LAYERS = ['functions', 'requirements', 'files'] as const;
 export const DEFAULT_PHASES = [
   { id: 'ideation', title: 'Ideation' },
   { id: 'concept', title: 'Concept' },
@@ -196,6 +203,33 @@ export const TYPES: readonly TypeDef[] = [
     linkable: false,
     props: {},
   },
+  {
+    id: 'artifact',
+    module: 'resources',
+    file: 'artifacts',
+    keyPrefix: 'FILE',
+    linkable: true,
+    managed: ['title', 'props.kind', 'props.path', 'props.size', 'props.hash', 'props.url', 'props.members'],
+    props: {
+      kind: { type: 'enum', values: ['file', 'bundle', 'url', 'cloud', 'repo'], required: true },
+      path: { type: 'string' },
+      size: { type: 'integer', min: 0, format: 'bytes' },
+      hash: { type: 'string', hidden: true },
+      url: { type: 'string', max: 2000 },
+      members: {
+        type: 'list',
+        hidden: true,
+        of: {
+          type: 'object',
+          fields: {
+            hash: { type: 'string', required: true },
+            path: { type: 'string', required: true },
+            size: { type: 'integer', min: 0, required: true },
+          },
+        },
+      },
+    },
+  },
 ];
 
 export const RELATIONS: readonly RelationDef[] = [
@@ -214,6 +248,13 @@ export const RELATIONS: readonly RelationDef[] = [
   { id: 'depends-on', module: 'kernel', from: 'any', to: 'any', props: {} },
   { id: 'relates-to', module: 'kernel', from: 'any', to: 'any', props: {}, symmetric: true },
   { id: 'concerns', module: 'kernel', from: ['note'], to: 'all', props: {} },
+  {
+    id: 'has-file',
+    module: 'resources',
+    from: 'any',
+    to: ['artifact'],
+    props: { role: { type: 'enum', values: ['original', 'export', 'document'], required: true } },
+  },
 ];
 
 // Feste Reihenfolge der Felder auf oberster Ebene.

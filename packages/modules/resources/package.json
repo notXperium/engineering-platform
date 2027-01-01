@@ -1,0 +1,17 @@
+{
+  "name": "@platform/module-resources",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    "./model": "./src/model/index.ts",
+    "./engine": "./src/engine/index.ts"
+  },
+  "dependencies": {
+    "@platform/core": "workspace:*",
+    "@platform/extension-api": "workspace:*"
+  },
+  "devDependencies": {
+    "@platform/testing": "workspace:*"
+  }
+}

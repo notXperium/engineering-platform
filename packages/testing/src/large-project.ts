@@ -1,5 +1,6 @@
 import {
   createGraph,
+  FORMAT_VERSION,
   formatKey,
   linkProblem,
   type Graph,
@@ -75,7 +76,7 @@ export function createLargeProject(size: LargeProjectSize): Graph {
   }
 
   const project: Project = {
-    formatVersion: 1,
+    formatVersion: FORMAT_VERSION,
     id: fixedId(0),
     title: 'Large project',
     root: fixedId(1),

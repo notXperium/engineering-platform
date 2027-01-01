@@ -55,7 +55,10 @@ export interface ChangeSet {
   /** The revision of the model after the change. */
   readonly rev: number;
   readonly origin: Origin;
-  /** The command and its input as it was given. Missing for "external" and "sync". */
+  /**
+   * The command and its input as it was given. Missing for "sync", and for "external" unless the
+   * service entered it late with an internal command, such as the new hash of a file.
+   */
   readonly command?: { readonly name: string; readonly input: unknown };
   readonly label: TextRef;
   /** Objects by id, then links by id, then the project. */

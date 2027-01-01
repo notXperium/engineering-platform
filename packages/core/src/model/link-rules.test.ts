@@ -53,7 +53,7 @@ function links(...texts: string[]): Link[] {
 
 function graphWith(found: readonly Link[]): Graph {
   const project = {
-    formatVersion: 1,
+    formatVersion: 2,
     id: fixedId(0),
     title: 'P',
     root: idOf('root'),

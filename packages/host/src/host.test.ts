@@ -21,7 +21,7 @@ describe('the service', () => {
       kind: 'response',
       id: 5,
       ok: true,
-      result: { appVersion: '1.2.3', formatVersion: 1, protocolVersion: 1, os },
+      result: { appVersion: '1.2.3', formatVersion: 2, protocolVersion: 1, os },
     });
   });
 

@@ -6,7 +6,14 @@ import { ObjectPicker } from '../fields/object-picker.tsx';
 import { useGraph, useSession } from '../state/context.ts';
 import { leave } from '../state/session.ts';
 import { giveFocusBack } from './give-focus-back.ts';
-import { loosenable, searchTextOf, stepFor, targetsFor, type LinkSide } from './link-choices.ts';
+import {
+  canBeAdded,
+  loosenable,
+  searchTextOf,
+  stepFor,
+  targetsFor,
+  type LinkSide,
+} from './link-choices.ts';
 
 export interface AddLinkProps {
   readonly object: Id;
@@ -37,6 +44,7 @@ export function AddLink({ object, type, side, onAdded }: AddLinkProps) {
     const outcome = await session.execute(name, input);
     if (outcome.ok) onAdded?.();
   };
+  if (!canBeAdded(side.relation)) return null;
   return (
     <ObjectPicker
       open={isOpen}

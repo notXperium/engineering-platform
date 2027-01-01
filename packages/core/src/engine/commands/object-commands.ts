@@ -1,7 +1,14 @@
-import { STRUCTURE_RELATION, z, type GraphReader, type Id } from '../../model/index.ts';
+import {
+  schemaIndex,
+  STRUCTURE_RELATION,
+  z,
+  type GraphReader,
+  type Id,
+  type JsonObject,
+} from '../../model/index.ts';
 import { idInput, propsInput } from '../command-input.ts';
-import { constraint, refuse } from '../command-error.ts';
-import { defineCommand } from '../command.ts';
+import { constraint, hasIssues, issue, refuse } from '../command-error.ts';
+import { defineCommand, type Transaction } from '../command.ts';
 import { createObject, deleteObjects, requireObject } from '../objects.ts';
 
 export const createObjectCommand = defineCommand({
@@ -16,7 +23,10 @@ export const createObjectCommand = defineCommand({
     description: z.string().optional(),
     id: idInput.optional(),
   }),
-  run: createObject,
+  run(tx, object) {
+    refuseManaged(tx, object.type, object);
+    return createObject(tx, object);
+  },
   label: ({ type }) => ({ key: 'command.object.create', params: { type } }),
 });
 
@@ -35,7 +45,7 @@ export const updateObject = defineCommand({
     }),
   }),
   run(tx, { id, patch }) {
-    requireObject(tx, id, 'id');
+    refuseManaged(tx, requireObject(tx, id, 'id').type, patch);
     tx.patchObject(id, patch);
   },
   label({ id, patch }, _, before) {
@@ -46,6 +56,28 @@ export const updateObject = defineCommand({
     return { key: `command.object.${key}`, params: { type } };
   },
 });
+
+const PROPS = 'props.';
+
+/** Only the module that owns a type may set its managed fields (01-datenschema.md, section 12). */
+function refuseManaged(
+  tx: Transaction,
+  typeId: string,
+  { title, props }: { readonly title?: unknown; readonly props?: JsonObject | null | undefined },
+): void {
+  const managed = schemaIndex(tx.graph.schema).types.get(typeId)?.managed ?? [];
+  const isSet = (field: string): boolean => {
+    if (field === 'title') return title !== undefined;
+    // null would clear all properties.
+    return (
+      props === null || (props !== undefined && Object.hasOwn(props, field.slice(PROPS.length)))
+    );
+  };
+  const issues = managed
+    .filter(isSet)
+    .map((field) => issue('read-only', 'managed-field', { path: field.split('.') }));
+  if (hasIssues(issues)) refuse('read-only', issues);
+}
 
 const renamed = { title: 'rename', status: 'change-status' } as const;
 

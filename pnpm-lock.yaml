@@ -329,6 +329,9 @@ importers:
       '@platform/module-requirements':
         specifier: workspace:*
         version: link:../modules/requirements
+      '@platform/module-resources':
+        specifier: workspace:*
+        version: link:../modules/resources
       '@platform/protocol':
         specifier: workspace:*
         version: link:../protocol
@@ -417,6 +420,19 @@ importers:
       '@types/react':
         specifier: 19.3.4
         version: 19.3.4
+
+  packages/modules/resources:
+    dependencies:
+      '@platform/core':
+        specifier: workspace:*
+        version: link:../../core
+      '@platform/extension-api':
+        specifier: workspace:*
+        version: link:../../extension-api
+    devDependencies:
+      '@platform/testing':
+        specifier: workspace:*
+        version: link:../../testing
 
   packages/protocol:
     dependencies:
