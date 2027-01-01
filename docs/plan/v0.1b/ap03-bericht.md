@@ -3,14 +3,14 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1b/03-linien` |
-| Geprüfter Commit | `@@GEPRUEFT@@` |
+| Geprüfter Commit | `54cb317` |
 | Basis | `stufe-v0.1b` bei `5b25737` |
 | Runde | 0 |
 | Modell | Opus, Denkstufe hoch |
 
 ## 1. Ergebnis
 
-@@ERGEBNIS@@
+Fertig, bis auf Mac und Windows, die nur der Lauf bei GitHub zeigt: Im Beispielprojekt läuft keine Linie mehr durch einen Kasten, den sie nicht verbindet, auch nicht beim Ziehen, und alle Zeitgrenzen halten auf dem Rechner der Sitzung. Eine Messung ist dabei schlechter geworden, innerhalb ihrer Grenze: Ein Subsystem im großen Projekt zu ziehen zeigt rund ein Fünftel weniger Bilder je Sekunde (Abschnitt 9, Punkt 1).
 
 ## 2. Abnahmepunkte
 
@@ -27,7 +27,31 @@
 
 ## 3. Prüfbefehle
 
-@@PRUEFBEFEHLE@@
+Alle auf Commit `54cb317` (danach kamen nur dieser Bericht und die Messwerte dazu). Zeiten in UTC, 01.01.2027.
+
+| Befehl | Beginn | Wartezeit an der Sperre | Dauer | Ergebnis |
+| --- | --- | --- | --- | --- |
+| `pnpm check` | 01:36 | – | 62 s | sauber |
+| `pnpm test` | 01:10 | 998 s | 202 s | 161 Dateien, 5.253 Tests bestanden |
+| `pnpm app:build` | 01:37 | – | 6 s | gebaut |
+| `pnpm app:self-test` | 01:37 | – | 1 s | bestanden |
+| `pnpm test:app`, erster Lauf | 01:37 | 0 s | 1.144 s | 31 Dateien, 416 Tests bestanden |
+| `pnpm test:app`, zweiter Lauf | 01:57 | 169 s | 1.126 s | 31 Dateien, 416 Tests bestanden |
+
+`pnpm test` wurde um 01:10 auf `858431c` gerufen und lief ab 01:27, als `54cb317` schon im Arbeitsverzeichnis lag; dazwischen liegt nur die Änderung an `graph.test.ts`, die zu `pnpm test:app` gehört.
+
+    $ pnpm check
+    ok     format (21.8 s)
+    ok     types (test) (25.9 s)
+    ok     lint (62.2 s)
+
+    $ pnpm test
+     Test Files  161 passed (161)
+          Tests  5253 passed (5253)
+       Duration  199.51s
+    24 bestanden, 0 fehlgeschlagen.
+    Ergebnis: gueltig, in deterministischer Schreibweise.
+    passed: 52, failed: 0
 
 ## 4. Was gebaut wurde
 
@@ -95,3 +119,4 @@ Keine.
 - 01.01.2027, 00:55 UTC, `fbb6e86`: noch einmal schneller.
 - 01.01.2027, 01:06 UTC, `f2a326e`: Test am echten Fenster beim Ziehen. 01:09 UTC, `2694435`: Bilder.
 - 01.01.2027, 01:22 UTC, `54cb317`: letzter Stand des Codes. 01:31 UTC: `pnpm test` besteht; danach ruhige Messungen, dann die fünf Prüfbefehle.
+- 01.01.2027, 02:18 UTC: alle fünf Prüfbefehle bestanden, `pnpm test:app` zweimal. Fertig gemeldet.
