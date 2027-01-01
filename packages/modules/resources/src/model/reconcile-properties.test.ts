@@ -130,6 +130,9 @@ const often = [
   'result: missing',
   'result: asked, twin',
   'result: unfinished',
+  'not added',
+  'not added: name',
+  'not added: twin',
   'added',
   'answered: this one',
   'answered: none of these',
@@ -558,13 +561,16 @@ class World {
 
   /** Holds every decision against the account of the disk. */
   #judge(
-    { files, questions }: Reconciled,
+    { files, questions, unregistered }: Reconciled,
     memory: FilesMemory,
     isFinished: (path: string) => boolean,
   ): void {
     const now: Seen = this.#account.at(-1) ?? new Map();
     const moved = files.filter(({ state }) => state === 'moved').map(({ id }) => id);
     const hashOf = (id: Id) => this.#artifacts.get(id)?.known.hash;
+    for (const { problem } of unregistered) {
+      count(`not added${problem ? `: ${problem}` : ''}`);
+    }
     count('without a memory', files.filter(({ id }) => !memory.artifacts[id]).length);
     for (const { id, state, path = '' } of files) {
       const artifact = this.#artifacts.get(id);
