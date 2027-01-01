@@ -9,8 +9,10 @@ import { filesValueOf } from '@platform/testing/files-contract';
 import { handsOn } from '@platform/testing/files-on-disk';
 import { ON_REAL_DISK, temporaryFolders } from '@platform/testing/temporary-folder';
 import { describe, expect, it, vi } from 'vitest';
+import type { FileDisk } from './disk.ts';
 import { onceItTells, watchFolder, watchWithLibrary, type WatchFolder } from './folder-watch.ts';
 import { WATCH_MARK } from './names.ts';
+import { nodeDisk } from './node-disk.ts';
 import { createWorkFiles } from './index.ts';
 
 const newFolder = temporaryFolders();
@@ -149,6 +151,28 @@ describe(`watching a folder on ${process.platform} ${process.arch}`, ON_REAL_DIS
     const after = await fs.lstat(place, { bigint: true });
     expect([after.ino, after.mtimeNs]).toEqual([before.ino, before.mtimeNs]);
     expect(await contentOf()).toBe(content);
+  });
+
+  it('writes into nothing that took the place of its file at the last moment', async () => {
+    const folder = await newFolder();
+    const elsewhere = path.join(await newFolder(), 'x.txt');
+    // Exactly what the mark has in it, so only the number tells them apart.
+    await fs.writeFile(elsewhere, 'x');
+    const long = new Date('2026-05-01T10:00:00Z');
+    await fs.utimes(elsewhere, long, long);
+    const silent: WatchFolder = () => Promise.resolve(() => Promise.resolve());
+    const disk: FileDisk = {
+      ...nodeDisk,
+      // Opens what lies there by then, and follows a link, as Windows does.
+      openToChange: async (file) => {
+        await fs.rm(file);
+        await fs.symlink(elsewhere, file, 'file');
+        return nodeDisk.openToChange(elsewhere);
+      },
+    };
+    const watch = onceItTells(silent, { disk, pauseMs: 1, longestMs: 2000 });
+    await expect(watch(folder, [], () => undefined)).rejects.toThrow('somebody else');
+    expect((await fs.stat(elsewhere)).mtime).toEqual(long);
   });
 
   it.each([

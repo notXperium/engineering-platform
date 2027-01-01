@@ -15,19 +15,24 @@ import {
 } from './disk.ts';
 
 const isWindows = process.platform === 'win32';
-/** A link leads nowhere, also if it has just taken the place of a file. */
+/** A link leads nowhere, also if it has just taken the place of a file. 0: no such flag there. */
 const NO_LINKS = isWindows ? 0 : constants.O_NOFOLLOW;
 
-/** Windows has no such flag. There it is asked afterwards whether this is the file itself. */
-async function openItself(file: string, flags: number): Promise<fs.FileHandle> {
-  const handle = await fs.open(file, flags | NO_LINKS);
-  if (!isWindows) return handle;
+/**
+ * Opens the file that lies there, and fails with ELOOP for a link. Without a flag for that
+ * the system opens what the link leads to, and that has another number than the link.
+ */
+export async function openItself(
+  file: string,
+  flags: number,
+  noLinks: number = NO_LINKS,
+): Promise<fs.FileHandle> {
+  const handle = await fs.open(file, flags | noLinks);
+  if (noLinks !== 0) return handle;
   try {
-    const [opened, there] = [
-      await handle.stat({ bigint: true }),
-      await fs.lstat(file, { bigint: true }),
-    ];
-    if (!there.isSymbolicLink() && there.ino === opened.ino) return handle;
+    const opened = await handle.stat({ bigint: true });
+    const there = await fs.lstat(file, { bigint: true });
+    if (opened.ino === there.ino) return handle;
     throw Object.assign(new Error('A link'), { code: 'ELOOP' });
   } catch (error) {
     await handle.close();

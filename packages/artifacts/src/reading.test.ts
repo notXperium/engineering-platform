@@ -1,5 +1,6 @@
 // When a file is hashed and when not. The clock is that of the test.
 
+import { constants } from 'node:fs';
 import * as fs from 'node:fs/promises';
 import path from 'node:path';
 import type { FoundFile, FoundFiles, WorkFolder } from '@platform/core/ports';
@@ -10,7 +11,7 @@ import { ON_REAL_DISK, temporaryFolders } from '@platform/testing/temporary-fold
 import { describe, expect, it } from 'vitest';
 import type { FileDisk } from './disk.ts';
 import { createWorkFiles } from './index.ts';
-import { nodeDisk } from './node-disk.ts';
+import { nodeDisk, openItself } from './node-disk.ts';
 import { realTime, type Time } from './time.ts';
 
 const newFolder = temporaryFolders();
@@ -388,6 +389,19 @@ describe('links', ON_REAL_DISK, () => {
 });
 
 describe('a link that takes the place of a file at the last moment', () => {
+  // As on Windows, where the system has no flag that refuses a link.
+  it('is not opened where only the numbers tell it', ON_REAL_DISK, async () => {
+    const hands = handsOn(await newFolder());
+    await hands.write('secret.txt', 'secret');
+    await fs.symlink(hands.locate('secret.txt'), hands.locate('link'), 'file');
+    for (const flags of [constants.O_RDONLY, constants.O_RDWR]) {
+      await expect(openItself(hands.locate('link'), flags, 0)).rejects.toMatchObject({
+        code: 'ELOOP',
+      });
+      await (await openItself(hands.locate('secret.txt'), flags, 0)).close();
+    }
+  });
+
   it('leads nowhere: nothing of what it means is read or copied', ON_REAL_DISK, async () => {
     const hands = handsOn(await newFolder());
     const secret = path.join(await newFolder(), 'secret.txt');
