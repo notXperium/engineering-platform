@@ -63,6 +63,8 @@ interface Memory {
   readonly blockers: Blockers;
   /** For every line whose way was looked for. */
   readonly made: ReadonlyMap<string, Made>;
+  /** The same as it was before something came into its way that it has not been looked for since. */
+  readonly stale: ReadonlyMap<string, Made>;
   readonly effort: number;
 }
 
@@ -72,6 +74,10 @@ const memory = new WeakMap<ReadonlyMap<string, Route>, Memory>();
 /** Whether the way of every line was looked for; otherwise it takes another call. */
 export const isComplete = (routes: ReadonlyMap<string, Route>): boolean =>
   (memory.get(routes)?.made.size ?? 0) === routes.size;
+
+/** Whether some lines still run as they did before the last step of a gesture. */
+export const isBehind = (routes: ReadonlyMap<string, Route>): boolean =>
+  (memory.get(routes)?.stale.size ?? 0) > 0;
 
 /** How much work the last call was: how many things were looked at, whatever the computer. */
 export const effortOf = (routes: ReadonlyMap<string, Route>): number =>
@@ -84,8 +90,11 @@ export const effortOf = (routes: ReadonlyMap<string, Route>): number =>
  *
  * `most`: with so much work, it ends. Short lines come first, and those that
  * hang on something that has moved before them. The others run as before, or on
- * the direct way, until another call goes on with them. In the middle of a
- * gesture, those that waited before it go on waiting.
+ * the direct way, until another call goes on with them.
+ *
+ * In the middle of a gesture, those that waited before it go on waiting. And a
+ * line that only passes by what is pulled can follow one step later, if all of
+ * them together would be too much for one frame.
  */
 export function routeLines(
   structure: Structure,
@@ -104,6 +113,7 @@ export function routeLines(
     : last.all;
   const found = new Map<number, Route>();
   const allMade = new Map<string, Made>();
+  const stale = new Map<string, Made>();
   const besideOf = ({ others }: LineNow): readonly Route[] =>
     others.length === 0 ? alone : others.flatMap((other) => found.get(other) ?? []);
 
@@ -149,10 +159,13 @@ export function routeLines(
   }
   for (const line of open) {
     const known = before?.get(line.id);
-    const made = last?.made.get(line.id);
+    const late = last?.stale.get(line.id);
+    const made = last?.made.get(line.id) ?? late;
     const beside = besideOf(line);
     const isThere = known !== undefined && !isPulled(line);
-    if (effort > most || (isGesture && isThere && !made)) {
+    const isNext = isGesture && isThere && !late && effort > PASSING_AT_ONCE;
+    if (effort > most || isNext || (isGesture && isThere && !made)) {
+      if (made) stale.set(line.id, made);
       found.set(line.index, isThere ? known : routeOf(directWay(line.ends)));
       continue;
     }
@@ -168,9 +181,12 @@ export function routeLines(
     const route = found.get(index);
     if (route) routes.set(id, route);
   }
-  memory.set(routes, { structure, placement, all, blockers, made: allMade, effort });
+  memory.set(routes, { structure, placement, all, blockers, made: allMade, stale, effort });
   return routes;
 }
+
+/** With less work than this, every line follows a gesture in the same frame: some 2 milliseconds. */
+const PASSING_AT_ONCE = 100_000;
 
 /** More than any line is long. */
 const FAR_AWAY = 1e9;

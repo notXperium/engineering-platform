@@ -50,7 +50,7 @@ import {
   smallestFrame,
   type Placement,
 } from './placement.ts';
-import { isComplete, routeLines, type Route } from './routes.ts';
+import { isBehind, isComplete, routeLines, type Route } from './routes.ts';
 import {
   arrangeStep,
   collapseStep,
@@ -276,6 +276,7 @@ const IN_A_FRAME = 1_500_000;
 const PIECE = 1_500_000;
 /** Before the first piece: what was just changed is drawn first. */
 const PAUSE_MS = 50;
+const NEXT_FRAME_MS = 16;
 
 const nowhere = { target: undefined, isMoving: false } as const;
 
@@ -408,9 +409,11 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     store.setState((before) => derive({ ...before, ...change }, before));
     const now = store.getState();
     if (now.routes !== routes) moreRoutes = undefined;
-    // While a box is pulled, every frame has its own work.
     const isWaiting = nextPiece !== undefined && now.routes === routes;
-    if (!now.isMoving && !isWaiting && !isComplete(now.routes)) finishLines(PAUSE_MS);
+    if (isWaiting) return;
+    if (now.isMoving) {
+      if (isBehind(now.routes)) finishLines(NEXT_FRAME_MS);
+    } else if (!isComplete(now.routes)) finishLines(PAUSE_MS);
   };
   /** Goes on with the lines that wait, piece by piece, and shows them together at the end. */
   const finishLines = (pause: number) => {
@@ -418,9 +421,9 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     nextPiece = setTimeout(() => {
       nextPiece = undefined;
       const { structure, placement, routes, isMoving } = store.getState();
-      if (isMoving) return;
-      moreRoutes = routeLines(structure, placement, moreRoutes ?? routes, PIECE);
-      if (!isComplete(moreRoutes)) {
+      moreRoutes = routeLines(structure, placement, moreRoutes ?? routes, PIECE, isMoving);
+      // While a box is pulled, only those follow that pass by it.
+      if (!isMoving && !isComplete(moreRoutes)) {
         finishLines(0);
         return;
       }

@@ -6,8 +6,8 @@ import type { Graph } from '@platform/core/model';
 import { expect, it } from 'vitest';
 import { AT_ONCE } from './editor.ts';
 import type { Rect } from './geometry.ts';
-import { placeBoxes } from './placement.ts';
-import { effortOf, isComplete, routeBetween, routeLines, type Route } from './routes.ts';
+import { moveBoxes, placeBoxes } from './placement.ts';
+import { effortOf, isBehind, isComplete, routeBetween, routeLines, type Route } from './routes.ts';
 import { readStructure, type SceneBox, type SceneLine, type Structure } from './structure.ts';
 import { isGraphView, settingsOf } from './view-settings.ts';
 
@@ -76,4 +76,33 @@ it('gives up a single line when it is too much work, and not before', () => {
   const big = across(400);
   expect(big.isDirect).toBe(true);
   expect(big.effort).toBeLessThan(ONE_LINE);
+});
+
+it('lets lines that only pass by follow one step later if there are many, and never two', () => {
+  const graph = createGraphProject({ elements: 5000, visible: 150 });
+  const { structure, placement } = sceneOf(graph);
+  const pulled = graph.objectsWithKey('EL-002')[0]?.id ?? '';
+  const at = placement.onCanvas.get(pulled) ?? { x: 0, y: 0 };
+  const inside = new Set([pulled]);
+  for (const { id, parent } of structure.boxes.values()) {
+    if (parent !== undefined && inside.has(parent)) inside.add(id);
+  }
+  let routes = routeLines(structure, placement);
+  let behind = 0;
+  for (let step = 1; step <= 6; step++) {
+    const moved = new Map([[pulled, { x: at.x + step * 16, y: at.y }]]);
+    const now = moveBoxes(structure, placement, moved);
+    routes = routeLines(structure, now, routes, AT_ONCE, true);
+    const right = routeLines(structure, now);
+    const wrong = structure.lines.filter(({ id }) => routes.get(id)?.path !== right.get(id)?.path);
+    // What hangs on the subsystem comes along in the same frame.
+    expect(wrong.filter(({ from, to }) => inside.has(from) || inside.has(to))).toEqual([]);
+    expect(wrong.length === 0 || isBehind(routes)).toBe(true);
+    if (isBehind(routes)) behind++;
+    // One call later, all of them are there.
+    const next = routeLines(structure, now, routes, AT_ONCE, true);
+    expect(isComplete(next)).toBe(true);
+    expect(pathsOf(next)).toEqual(pathsOf(right));
+  }
+  expect(behind).toBeGreaterThan(0);
 });
