@@ -52,3 +52,4 @@ Eine Zeile je Ereignis, neueste unten. Nur anhängen. Uhrzeiten in UTC, jede mit
 - 01.01., 05:23 UTC: AP3 Runde 1 gemeldet (`4c27d70`); Eingangskontrolle und Nachprüfung gestartet. AP1b (zwei Fristen der Prüfläufe) gestartet um 05:25 UTC, weil gerade kein anderer Bau-Agent baut.
 - 01.01., 06:19 UTC: **AP1b zusammengeführt** (`72385cf`; Pull Request Nr. 25): Frist des Tests der Prüfregeln 600 s, Zeitgrenze eines Auftrags bei GitHub 90 Minuten. AP3 ist in Korrekturrunde 2 (K10 bis K13); Frage zu den Linien in einer Gasse an den Nutzer gestellt (05:59 UTC).
 - 01.01., 07:58 UTC: AP3 Runde 2 gemeldet (`44468ff`); Eingangskontrolle und Nachprüfung gestartet. **AP4a gestartet**, weil kein anderer Bau-Agent mehr baut.
+- 01.01., 09:25 UTC: **AP4a fertig gemeldet** (`18109bd`). AP3: Nachprüfung der Runde 2 bestanden mit Auflagen (ein Test fehlt); der Mac-Lauf auf `44468ff` zweimal rot (langsamer Rechner; dann ein anderer Test); Runde 3 gestartet, sobald AP4a gemeldet hatte.
