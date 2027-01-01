@@ -290,6 +290,14 @@ describe('rule 3: at its path lies a file with another hash, and it may be anoth
       ['= files/a.step'],
     ],
     [
+      '(c) in between the file of another artifact was there',
+      [a],
+      [place({ fileId: '1' })],
+      remember({ [A]: { seen: 3, fileId: '1', lost: true } }),
+      'new-in-place',
+      ['= files/a.step'],
+    ],
+    [
       '(d) it carries the identifier of another artifact without its file',
       [a, b],
       [place({ fileId: '2' })],
@@ -483,7 +491,7 @@ describe('rules 5 and 6: it has no file', () => {
     const result = reconcile([a], files, remember({ [A]: justNow() }));
     expect(outcome(result)).toMatchObject({ files: ['missing'], asked: [], entered: [] });
     // So later it is still known what was there when it was seen.
-    expect(result.memory.artifacts[A]).toEqual(justNow());
+    expect(result.memory.artifacts[A]).toEqual({ ...justNow(), lost: true });
   });
 });
 
@@ -711,6 +719,10 @@ async function start(
   expect((await look()).files).toEqual(Object.keys(files).map((path) => `present files/${path}`));
   return {
     look,
+    /** Takes the artifact out of the model that was made for this file. */
+    forget: (path: string) => {
+      artifacts.delete(fixedId(Object.keys(files).indexOf(path) + 1));
+    },
     rename: (from: string, to: string) => {
       disk.rename(at(from), at(to));
     },
@@ -821,6 +833,20 @@ describe('step by step', () => {
       });
     },
   );
+
+  it('another known file in its place, which then is nobody’s: a question, no silent change', async () => {
+    const { rename, save, forget, look } = await start({ 'lid.step': '1', 'b.step': '2' });
+    rename('b.step', 'lid.step');
+    expect((await look()).files).toEqual(['missing', 'moved files/lid.step']);
+    expect((await look()).files).toEqual(['missing', 'present files/lid.step']);
+    // As when adding it is undone. Its file stays where it is.
+    forget('b.step');
+    save('lid.step', 'changed');
+    expect(await look()).toMatchObject({
+      files: ['unclear'],
+      asked: [{ kind: 'replaced', doubts: ['new-in-place'], candidates: ['= files/lid.step'] }],
+    });
+  });
 
   // The check of the architecture, finding 1
   it('two equal files, one deleted, one moved, a new file at its name: both are asked', async () => {

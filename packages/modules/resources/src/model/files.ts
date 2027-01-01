@@ -44,6 +44,11 @@ export interface LastSeen {
   /** The last run in which the file lay at its path, with its hash. */
   readonly seen: number;
   readonly fileId?: string | undefined;
+  /**
+   * In a run since then nothing of its own lay at its path: there was nothing,
+   * or the file of another artifact. What lies there later is another file.
+   */
+  readonly lost?: true | undefined;
 }
 
 /** The memory of the comparison. It may be lost; then more is asked. */

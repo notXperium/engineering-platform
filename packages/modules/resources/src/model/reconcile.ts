@@ -43,7 +43,7 @@ export type Doubt =
   | 'content-elsewhere'
   /** (b) Another file is the one that the file system knew here, whoever it belongs to. */
   | 'id-elsewhere'
-  /** (c) In between nothing was there. */
+  /** (c) In between nothing was there, or the file of another artifact. */
   | 'new-in-place'
   /** (d) It is, or has in it, what another artifact is looking for. */
   | 'fits-another'
@@ -114,6 +114,7 @@ interface Subject {
   readonly known: KnownFile;
   readonly seen: number | undefined;
   readonly fileId: string | undefined;
+  readonly isLost: boolean;
   readonly rejected: ReadonlySet<string>;
   /** What lies at its path, if this is the artifact at this path and the file is finished. */
   place?: FoundFile;
@@ -138,6 +139,7 @@ export function reconcile(
       known: one,
       seen: memory.artifacts[one.id]?.seen,
       fileId: memory.artifacts[one.id]?.fileId,
+      isLost: memory.artifacts[one.id]?.lost === true,
       rejected: new Set(memory.rejected[one.id]),
     }))
     .sort((a, b) => compareText(a.known.id, b.known.id));
@@ -416,7 +418,7 @@ function doubtsAmong({
     const cases: readonly (readonly [Doubt, boolean])[] = [
       ['content-elsewhere', withContent.length > 0],
       ['id-elsewhere', withId.length > 0],
-      ['new-in-place', mayBeNew(subject, place)],
+      ['new-in-place', subject.isLost || mayBeNew(subject, place)],
       ['fits-another', fitting.some((other) => other !== subject && hasNoFile(other))],
       ['another-is-new', fresh.length > 0],
     ];
@@ -487,12 +489,17 @@ function nextMemory(subjects: readonly Subject[], before: FilesMemory): FilesMem
     known: { id },
     state,
     file,
+    question,
     rejected: paths,
   } of subjects) {
     // Nobody has looked at a file that is being written, so what was last seen still counts.
     if (file && state !== 'unfinished') {
       artifacts[id] = { seen: scan, ...(file.fileId !== undefined && { fileId: file.fileId }) };
       continue;
+    }
+    const last = artifacts[id];
+    if (last && (state === 'missing' || question?.kind === 'missing')) {
+      artifacts[id] = { ...last, lost: true };
     }
     if (paths.size > 0) rejected[id] = [...paths].sort(compareText);
   }

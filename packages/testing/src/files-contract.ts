@@ -370,7 +370,7 @@ export function describeFilesContract(
     describe('remembering', () => {
       const memory: RememberedFiles = {
         scan: 7,
-        artifacts: { [artifact]: { seen: 7, fileId: '9007199254740993' } },
+        artifacts: { [artifact]: { seen: 7, fileId: '9007199254740993', lost: true } },
         rejected: { [artifact]: ['files/old/holder.step'] },
       };
 

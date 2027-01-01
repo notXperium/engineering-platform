@@ -6,7 +6,6 @@
 // More sequences, by hand: FILES_RUNS=20000 FILES_SEED=1 pnpm vitest run <this file>
 
 import type { Id } from '@platform/core/model';
-import type { FoundFiles, RememberedFiles, WorkFolder } from '@platform/core/ports';
 import { createMemoryFiles, fixedId, ImaginaryDisk, type FileLine } from '@platform/testing';
 import { filesValueOf } from '@platform/testing/files-contract';
 import * as fc from 'fast-check';
@@ -20,7 +19,9 @@ import {
   pathFault,
   reconcile,
   rejectFiles,
+  type FileState,
   type FilesMemory,
+  type FoundFile,
   type KnownFile,
   type Reconciled,
 } from './index.ts';
@@ -31,6 +32,10 @@ const SEED = process.env['FILES_SEED'];
 
 const PROJECT = '/computer/project';
 const onDisk = (path: string): string => `${PROJECT}/${path}`;
+
+/** What the port gives, as far as it succeeds. */
+type Opened = Awaited<ReturnType<ReturnType<typeof createMemoryFiles>['open']>>;
+type WorkFolder = Extract<Opened, { readonly ok: true }>['value'];
 
 // ------------------------------------------------------------------ what happens
 
@@ -167,6 +172,8 @@ class World {
   readonly #account: Seen[] = [];
   #folder: WorkFolder;
   #last: Reconciled | undefined;
+  /** Those without a file in the last run that nobody was asked about. */
+  #missing: ReadonlySet<Id> = new Set();
   #number = 0;
   #texts: string[] = [];
   #isOpen = false;
@@ -451,7 +458,7 @@ class World {
       ),
     );
     const result = reconcile(this.#known, found.files, memory);
-    this.#checkOrder(found, memory, result);
+    this.#checkOrder(found.files, memory, result);
     this.#checkOwners(result);
     this.#checkRejected(result, memory);
     this.#judge(result, memory, isFinished);
@@ -474,12 +481,15 @@ class World {
     }
     expect(before.size).toBe(this.#artifacts.size);
     filesValueOf(await this.#folder.remember(result.memory));
-    this.#last = await this.#checkPersistence(result, found);
+    this.#missing = new Set(
+      result.files.filter(({ state }) => state === 'missing').map(({ id }) => id),
+    );
+    this.#last = await this.#checkPersistence(result, found.folders);
   }
 
   /** No result depends on the order in which files and artifacts come. */
-  #checkOrder(found: FoundFiles, memory: RememberedFiles, result: Reconciled): void {
-    const turned = reconcile(this.#known.toReversed(), found.files.toReversed(), memory);
+  #checkOrder(found: readonly FoundFile[], memory: FilesMemory, result: Reconciled): void {
+    const turned = reconcile(this.#known.toReversed(), found.toReversed(), memory);
     expect(turned).toEqual(result);
   }
 
@@ -510,12 +520,12 @@ class World {
    * What is entered gives nothing new in the next run, and an open question
    * stays the same, also after a restart.
    */
-  async #checkPersistence(result: Reconciled, found: FoundFiles): Promise<Reconciled> {
+  async #checkPersistence(result: Reconciled, folders: readonly string[]): Promise<Reconciled> {
     const status = (one: Reconciled, previous?: Reconciled) =>
       fileStatus(one, {
-        folders: found.folders,
+        folders,
         watching: true,
-        previous: previous && fileStatus(previous, { folders: found.folders, watching: true }),
+        previous: previous && fileStatus(previous, { folders, watching: true }),
       });
     const expected = status(result);
     let latest = result;
@@ -571,16 +581,17 @@ class World {
         }
       }
       const line = now.get(path)?.line;
-      // Whoever has the same content at its place does not miss this file.
-      const hasFile = (other: Artifact) =>
-        files.some((one) => one.id === other.known.id && one.state === 'present');
-      const others = this.#ownersOf(line).filter(
-        (other) => other.known.id !== id && !(state === 'moved' && hasFile(other)),
-      );
+      const others = this.#ownersOf(line).filter((other) => {
+        if (other.known.id === id) return false;
+        if (state === 'changed') return true;
+        // By its content the file fits the other one as well, and that one is without.
+        const hasFile = files.some((one) => one.id === other.known.id && isFound(one.state));
+        return other.known.hash === known.hash && !hasFile;
+      });
       const fileId = memory.artifacts[id]?.fileId;
       const taken = new Set(files.filter((one) => one.id !== id).map((one) => one.path));
       const verdict = this.#verdictOn(artifact, { path, line, state, others, fileId, taken });
-      count(`given: ${state}, ${verdict.why}`);
+      count(`given: ${state}, ${verdict.why}${fileId === undefined ? NO_IDENTIFIERS : ''}`);
       if (!verdict.isRight) {
         throw new Error(`FALSE: ${known.path} ${state} to ${path}: ${verdict.why}`);
       }
@@ -614,14 +625,16 @@ class World {
       const why = `an equal file, ${wasThere ? 'which had another name before' : 'which is new'}`;
       return { isRight: isNew, why };
     }
+    if (this.#missing.has(known.id)) return { isRight: false, why: 'it was missing before' };
     const place = [...now].find(([, one]) => own !== undefined && one.line === own);
     const wasNeverEmpty = this.#account.slice(last, -1).every((seen) => seen.has(known.path));
     if (!wasNeverEmpty) return { isRight: false, why: 'the place was empty before' };
     if (!place) {
       // From outside that is the same as saving: a new file takes the place of the old one.
-      return others.length === 0
-        ? { isRight: true, why: 'put in the place of its own file' }
-        : { isRight: true, why: `${NOT_TO_TELL} (iii) another known file was put there and saved` };
+      if (others.length === 0) return { isRight: true, why: 'put in the place of its own file' };
+      const wasLost = others.every((one) => one.last < this.#account.length - 2);
+      const which = wasLost ? `known file, ${LOST_BEFORE},` : 'known file';
+      return { isRight: true, why: `${NOT_TO_TELL} (iii) another ${which} was put there` };
     }
     // Three things between two runs: renamed, a new file at the old name, and the renamed one
     // saved as another file. On the disk that is the same as: saved, and something else
@@ -640,6 +653,12 @@ class World {
       : { isRight: false, why: 'its own is elsewhere, and is new there' };
   }
 }
+
+const isFound = (state: FileState): boolean => state === 'present' || state === 'moved';
+
+/** The application had asked about it, or said that it is missing. Nothing connects the two. */
+const LOST_BEFORE = 'lost in a run before';
+const NO_IDENTIFIERS = ' [without identifiers]';
 
 /** The only wrong decisions that are let through. They are counted. */
 const NOT_TO_TELL = 'WRONG, but not to be told from outside:';
@@ -773,10 +792,15 @@ describe('for any order of what happens to files', TIME, () => {
     }
   });
 
-  it('while the application is open, not even those cases happen that nobody can tell', async () => {
+  it('while the application is open, hardly any of those cases happen that nobody can tell', async () => {
     await play(RUNS / 5, true);
     const all = report(`${String(RUNS / 5)} sequences, with a run after each change`);
-    expect([...all.keys()].filter((what) => what.includes(NOT_TO_TELL))).toEqual([]);
+    // One change is enough only if the artifact of that file had lost it already, or if
+    // the file system names no files: then a question can be gone with the next change.
+    const wrong = [...all.keys()]
+      .filter((what) => what.includes(NOT_TO_TELL))
+      .filter((what) => !what.includes(LOST_BEFORE) && !what.endsWith(NO_IDENTIFIERS));
+    expect(wrong).toEqual([]);
   });
 
   it('most files that were only moved are found without a question', async () => {

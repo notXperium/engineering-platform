@@ -48,7 +48,14 @@ export interface RememberedFiles {
   /** How many runs there have been. */
   readonly scan: number;
   readonly artifacts: Readonly<
-    Record<Id, { readonly seen: number; readonly fileId?: string | undefined }>
+    Record<
+      Id,
+      {
+        readonly seen: number;
+        readonly fileId?: string | undefined;
+        readonly lost?: true | undefined;
+      }
+    >
   >;
   readonly rejected: Readonly<Record<Id, readonly string[]>>;
 }
