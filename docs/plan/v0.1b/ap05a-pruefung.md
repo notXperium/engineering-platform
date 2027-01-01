@@ -156,3 +156,44 @@ In „Atomar je Datei“ steht, die Hilfsdatei sei die einzige Datei, die die An
 - `copyOrigin` selbst (nur Windows) und ein Ziel ohne Nebenströme: auf Linux nicht ausführbar.
 - Volle Läufe und die gebaute Anwendung.
 - Gearbeitet in einer eigenen Kopie unter `scratchpad/ap05a-pruefung/wt` (mein früheres Arbeitsverzeichnis gab es nicht mehr); sie ist wieder entfernt, das Hauptverzeichnis ist unberührt.
+
+## Nachprüfung, Runde 2 (01.01.2027)
+
+| | |
+| --- | --- |
+| Geprüfter Commit | `ab784bd` im Zweig `ap/v0.1b/05a-platte` (Code: `ad29400`, `9307b9d`, `ab784bd`), gegen `458c597`; neun Dateien in `packages/artifacts/src/` und der Bericht, nichts sonst |
+| Eigene Läufe (01.01.2027, UTC) | `17903a8`: `pnpm check` sauber (23:43:45), 229 Tests bestanden. `9307b9d`: `pnpm check` rot (23:49:21; `systems.test.ts(16,1)`, unbenutzter Import), 229 Tests bestanden. **`ab784bd`: `pnpm check` sauber (23:52:07), `vitest run packages/artifacts` 10 Dateien, 229 Tests bestanden (23:52:18 bis 23:52:27)**; 11 Gegenproben; drei eigene Fälle. Keine vollen Läufe. Skripte und Protokolle: `/tmp/claude-0/s/217207265439/scratchpad/ap05a-pruefung/notes/` (`watch-mark-r2.mjs`, `files-link.mjs`, `mutations-r2.txt`, `mutations-r2c.txt`, `check-r2*.log`, `tests-r2*.log`) |
+
+### 1. Urteil
+
+**Bestanden.** K8 bis K10 sind erledigt, das Loch am Index und das Lesen unter Windows ebenso; auf `ab784bd` hindert von meiner Seite nichts das Zusammenführen, wenn der Lauf bei GitHub dort auf allen drei Systemen grün ist. Es bleiben vier kleine „sollte“ und zwei Sätze für die Architektur (Abschnitt 3), alle ohne Änderung am Code vor dem Zusammenführen.
+
+### 2. Die Fragen
+
+| Nr. | Urteil | Beleg |
+| --- | --- | --- |
+| 1 K8 | erledigt | `notes/watch-mark-r2.mjs` auf `9307b9d`: Verknüpfung auf eine Datei, ins Leere, auf einen Ordner, zweiter Name einer fremden Datei, Ordner, fremde Datei, fremde Datei mit einem Byte „y“: alles unberührt (Nummer, Änderungszeit, Inhalt), `isRunning` falsch nach 1 bis 51 ms. Wettlauf (Datei zwischen Nachsehen und Öffnen gegen eine Verknüpfung getauscht), je mit und ohne Folgen beim Öffnen wie unter Windows, auch wenn das Ziel genau „x“ enthält: nichts geschrieben. Geschrieben wird nur in die geöffnete, geprüfte Datei (`folder-watch.ts:152`); unter Windows prüft zusätzlich jedes Öffnen (`node-disk.ts:22`). Gegenproben P01, P02, P04, P07 scheitern. **Leere Datei:** vertretbar. Eine leere Datei und eine Datei mit genau „x“ unter diesem Namen gelten als eigene und werden entfernt (nachgestellt). Ist sie der zweite Name einer fremden leeren Datei, verschwindet nur dieser Name. Der Name trägt die Endung, die die Ausnahmeliste der Anwendung gibt |
+| 2 Index | richtig und vollständig | `files-index.ts:108`: Jeder Ordner auf dem Weg muss ein echter Ordner sein. Sonst: Lesen liefert still ein leeres Gedächtnis; `remember` antwortet mit `disk-failed`, `ENOTDIR`. Ist `files-index.json` selbst eine Verknüpfung, wird sie auf keinem System gelesen und beim Schreiben ersetzt, ihr Ziel bleibt. Die Tabelle mit acht Zeilen stimmt; ich habe keine weitere Stelle gefunden. Zusätzlich nachgestellt: `files` selbst als Verknüpfung (`notes/files-link.mjs`): nichts gelesen, angelegt oder entfernt |
+| 2 Lesen unter Windows (`9307b9d`) | richtige Stelle | Jedes Lesen von Inhalt geht durch `openToRead` (fünf Stellen: `copying.ts:165`, `files-index.ts:131`, `reading.ts:230`, `selecting.ts:98`, `work-files.ts:313`) oder `openToChange` (`folder-watch.ts:159`), beide durch `openItself`. Der Vergleich hält im Wettlauf: Folgt das Öffnen einer Verknüpfung und wird der Name danach zurückgetauscht, unterscheidet sich die Nummer. Ausnahme, unbedenklich: `copyOrigin` liest und schreibt den Nebenstrom über den Namen (`node-disk.ts:106`, `:107`). Der rote Lauf zeigt das Loch wie beschrieben: `ap05ar2-win.txt:1912`, 77 statt 0 |
+| 2 Umzug des Tests | nichts verloren | Dieselben vier Erwartungen, jetzt ohne `describeOn`, also auf allen Systemen (`reading.test.ts:391`); Zahl der Tests bleibt 229. Gegenproben Q01 (ohne `O_NOFOLLOW`: 2 Tests) und Q02 (1 Test) scheitern |
+| 3 K9, 4 K10 | erledigt | N02 scheitert jetzt: „goes on after a mistake of its own, and tells everything then“ (`project-watch.test.ts:288`). Die drei Grenzen stehen im Bericht; es fehlt noch Befund 1 unten |
+| 5 Sonst | sauber | Nur die genannten Dateien. Kein `describeOn`, `skipIf` oder `try` um das Anlegen der Verknüpfungen: Fehlt das Recht, scheitern die Tests. Im Windows-Lauf auf `17903a8` liefen sie: `folder-watch.test.ts` 20 Tests bestanden (`ap05ar2-win.txt:1481`), `files-index.test.ts` 14 Tests, einer rot (`:1634`); dieselben Zahlen wie auf Linux |
+| 6 Sätze | einer genauer, einer ergänzen | Abschnitt 3 |
+
+### 3. Die zwei Sätze für die Architektur
+
+- Überwachung: „Liegt unter dem Namen der Hilfsdatei etwas anderes **als eine gewöhnliche Datei, die leer ist oder genau ein ‚x‘ enthält**, rührt die Anwendung es nicht an, und die Überwachung gilt als nicht möglich.“ (`folder-watch.ts:119` bis `:170`)
+- Index: Der Satz stimmt. Dazu: „Dasselbe gilt, wenn dort etwas anderes als ein Ordner liegt; `remember` antwortet dann mit einem Fehler. Ist `files-index.json` selbst eine Verknüpfung, wird sie nicht gelesen und beim nächsten Schreiben durch den Index ersetzt; ihr Ziel bleibt unberührt.“
+
+### 4. Befunde (alle „sollte“, klein; die Sätze aus Abschnitt 3 kommen dazu)
+
+| Nr. | Ort | Befund | Beleg |
+| --- | --- | --- | --- |
+| 1 | `folder-watch.ts:125`, `:148`; Bericht, „Übrig bleibt überall dieselbe Lücke“ | Genannt ist nur der getauschte Ordner. Es gibt eine zweite: Gelöscht wird die Hilfsdatei über ihren Namen, nach dem Nachsehen. Legt ein laufendes Programm in diesen Mikrosekunden eine eigene Datei unter den Namen, wird sie gelöscht | `watch-mark-r2.mjs`, letzte Zeile: „at the mark: none“ |
+| 2 | `node-disk.ts:26` bis `:30`; `folder-watch.ts:163` | Der Vergleich der Nummer hat keinen Test, der ohne ihn scheitert: Gegenprobe P03 bleibt grün, der Zweig in `openItself` läuft nur unter Windows. Der Fall „zurückgetauscht“ ist nirgends geprüft | `notes/mutations-r2.txt` |
+| 3 | `files-index.ts:128` (Auftrag AP6a) | Ein verknüpftes `.platform` oder `local` erfährt beim Lesen niemand; bei jedem Start wird alles neu gehasht, und beantwortete Rückfragen kommen wieder. Der Dienst sollte den Fehler von `remember` ins Protokoll schreiben | Code gelesen; `files-index.test.ts:72` |
+| 4 | `packages/store` (nicht Teil des Pakets) | Ob `store` durch ein verknüpftes `.platform` schreibt, hat niemand geprüft; der Bau-Agent schlägt es vor, ich auch, spätestens vor v0.1c | Bericht, „Runde 2“ |
+
+### 5. Nicht geprüft
+
+Mac und Windows nur über `ap05ar2-win.txt`; die Läufe bei GitHub auf `9307b9d` und `ab784bd` liest die Leitung. Der Windows-Zweig von `openItself` lässt sich auf Linux weder ausführen noch verändern. Die angekündigte Tabelle des Berichts zum Lesen lag noch nicht vor. Die eigene Kopie unter `scratchpad/ap05a-pruefung/wt` ist entfernt, das Hauptverzeichnis unberührt.
