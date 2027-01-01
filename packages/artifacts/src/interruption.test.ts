@@ -18,6 +18,8 @@ import { nodeDisk } from './node-disk.ts';
 
 const newFolder = temporaryFolders();
 
+const isHelper = (name: string): boolean => name.endsWith('.platform-part');
+
 type Before = (step: string, places: readonly string[]) => unknown;
 type Call = (...all: readonly unknown[]) => Promise<unknown>;
 
@@ -31,7 +33,8 @@ function withSteps(disk: FileDisk, before: Before): FileDisk {
           const places = all.filter((one) => typeof one === 'string');
           // Whatever happens to an application, the system closes its files.
           if (key === 'close') await (call as Call)();
-          await before(`${name}${key}`, [...above, ...places]);
+          const isHelpers = key === 'removeFile' && places.every(isHelper);
+          await before(`${name}${key}${isHelpers ? ' of a helper' : ''}`, [...above, ...places]);
           if (key === 'close') return undefined;
           const result = await (call as Call)(...all);
           const isOpened = key === 'openToRead' || key === 'create';
@@ -140,7 +143,6 @@ const contentOf: Readonly<Record<string, string>> = {
   'files/large.step': large,
   'files/there.step': 'there',
 };
-const isHelper = (name: string): boolean => name.endsWith('.platform-part');
 const pathsIn = async (world: World): Promise<readonly string[]> => {
   const folder = await world.open();
   return filesValueOf(await folder.read()).files.map((file) => file.path);
@@ -163,18 +165,19 @@ describe('copying into the project', ON_REAL_DISK, () => {
       'openToRead > close',
       'openToRead > read',
       'openToRead > status',
-      'removeFile',
+      'removeFile of a helper',
       'syncFolder',
     ]);
     // These cost nothing but the exactness of a time or the safety in a power failure, or are
     // answered with another way.
-    const harmless = ['addName', 'create > setTime', 'removeFile', 'syncFolder'];
+    const harmless = ['addName', 'create > setTime', 'removeFile of a helper', 'syncFolder'];
     for (const [at, step] of steps.entries()) {
       const { world, result } = await stoppedAt(at, 'once', begin, copyBoth);
       const files = await world.inside.list();
       expect([at, step, result.ok]).toEqual([at, step, harmless.includes(step)]);
       const expected = result.ok ? Object.keys(contentOf).sort() : ['files/there.step'];
-      const shown = step === 'removeFile' ? files.filter((name) => !isHelper(name)) : files;
+      const shown =
+        step === 'removeFile of a helper' ? files.filter((name) => !isHelper(name)) : files;
       expect([at, step, shown]).toEqual([at, step, expected]);
       expect(await pathsIn(world)).toEqual(expected);
       expect((await world.inside.list()).filter(isHelper)).toEqual([]);
@@ -330,12 +333,16 @@ describe('a file that comes to the place between the check and the new name', ON
 describe('moving', ON_REAL_DISK, () => {
   it('leaves everything where it was if any of its steps fails', async () => {
     const steps = await stepsOf(withFilesToMove, moveThree);
-    const harmless = ['addName', 'syncFolder'];
+    // A mark that stays shows nowhere, and the next start removes it.
+    const harmless = ['addName', 'removeFile of a helper', 'syncFolder'];
     for (const [at, step] of steps.entries()) {
       const { world, result } = await stoppedAt(at, 'once', withFilesToMove, moveThree);
       expect([at, step, result.ok]).toEqual([at, step, harmless.includes(step)]);
       const expected = result.ok ? movedAfter : movedBefore;
-      expect([at, step, await world.inside.list()]).toEqual([at, step, expected]);
+      const files = await world.inside.list();
+      const shown =
+        step === 'removeFile of a helper' ? files.filter((one) => !isHelper(one)) : files;
+      expect([at, step, shown]).toEqual([at, step, expected]);
     }
   });
 
