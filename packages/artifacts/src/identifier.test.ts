@@ -231,7 +231,7 @@ describe('where a file system cannot promise it', () => {
     fileSystemAt: () => Promise.reject(Object.assign(new Error(), { code: 'ENOSYS' })),
   };
 
-  it.each<[string, NodeJS.Platform, Readonly<Record<string, number>>]>([
+  it.each<[string, typeof process.platform, Readonly<Record<string, number>>]>([
     ['FAT on Linux', 'linux', { '/stick': 0x4d44 }],
     ['a network drive on Linux', 'linux', { '/stick': 0x6969 }],
     ['anything but the file system of the Mac itself', 'darwin', { '/stick': 28, '/': 26 }],

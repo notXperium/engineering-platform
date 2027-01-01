@@ -22,14 +22,14 @@ const LONGEST_NAME = 255;
 /** Windows would take these for something else: a stream of another file, a device, another name. */
 const notOnWindows = /[<>:"|?*\\]|[. ]$|^(?:con|prn|aux|nul|com[1-9]|lpt[1-9])(?:\.|$)/i;
 
-function isPossible(name: string, system: NodeJS.Platform): boolean {
+function isPossible(name: string, system: typeof process.platform): boolean {
   if (name === '' || name === '.' || name === '..' || name.includes('\0')) return false;
   if (Buffer.byteLength(name) > LONGEST_NAME) return false;
   return system !== 'win32' || !notOnWindows.test(name);
 }
 
 /** Refuses what does not lead to something below "files". */
-export function checkPath(path: string, system: NodeJS.Platform = process.platform): void {
+export function checkPath(path: string, system: typeof process.platform = process.platform): void {
   const [first, ...names] = path.split('/');
   if (first !== FILES || names.length === 0 || !names.every((name) => isPossible(name, system))) {
     refuse({ code: 'name-not-possible', path });

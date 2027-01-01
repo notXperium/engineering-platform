@@ -25,7 +25,7 @@ export interface ProjectWatchOptions {
   /** Called at once. */
   readonly onChange: (folders: readonly string[]) => void;
   /** Default: this system. */
-  readonly system?: NodeJS.Platform;
+  readonly system?: typeof process.platform;
 }
 
 export class ProjectWatch implements FilesWatch {

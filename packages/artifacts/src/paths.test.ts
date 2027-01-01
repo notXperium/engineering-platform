@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { checkPath, folded, withNumber } from './paths.ts';
 
-const isRefused = (path: string, system: NodeJS.Platform): boolean => {
+const isRefused = (path: string, system: typeof process.platform): boolean => {
   try {
     checkPath(path, system);
     return false;

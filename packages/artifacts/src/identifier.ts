@@ -46,7 +46,7 @@ const withNothing: Identify = () => undefined;
 export async function identifierAt(
   disk: FileDisk,
   root: string,
-  system: NodeJS.Platform = process.platform,
+  system: typeof process.platform = process.platform,
 ): Promise<Identify> {
   if (system === 'win32') return withCount;
   let isNaming = false;
