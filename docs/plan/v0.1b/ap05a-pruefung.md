@@ -98,3 +98,61 @@ Protokollzeilen: `scratchpad/ci/ap05a-i4-linux.txt` / `-win.txt` / `-mac.txt`.
 - Ob `pnpm install` ohne den Eintrag wirklich abbricht: nicht ausgeführt, um die geschützte Datei nicht anzufassen.
 - Echte Netzlaufwerke, ReFS, FAT, Stromausfall, Dateien über 20 MB: wie im Bericht.
 - Die eigene Kopie: Das Werkzeug ließ keinen Arbeitsordner unter `scratchpad/ap05a-pruefung/` zu; geprüft wurde im eigenen Arbeitsverzeichnis des Agenten, das wieder auf `2abfd9b` steht und sauber ist.
+
+## Nachprüfung, Runde 1 (01.01.2027)
+
+| | |
+| --- | --- |
+| Geprüfter Commit | `458c597` (Code `e538f6f`) im Zweig `ap/v0.1b/05a-platte`, gegen den geprüften Stand `0b2b4be` |
+| Umfang | 19 Dateien in `packages/artifacts/src/`, Bericht, Messwerte; nichts sonst |
+| Modell | Fable 5.2 |
+| Eigene Läufe (01.01.2027, UTC) | `pnpm check` sauber (22:37:55); `vitest run packages/artifacts`: 10 Dateien, 214 Tests bestanden (22:38:17 bis 22:38:28); 12 Gegenproben (bis 22:41:08); drei eigene Fälle (bis 22:41:51) |
+| Ablage | `/tmp/claude-0/s/217207265439/scratchpad/ap05a-pruefung/notes/`: `mutations-r1.txt`, `r1-mut-*.log`, `watch-chain*.mjs`, `watch-mark-link.mjs`, `check-r1.log`, `tests-r1.log`, `libuv-fs.c` |
+
+### 1. Urteil
+
+**Bestanden mit einer Auflage.** K1 bis K7 sind erledigt wie berichtet, meine vier Gegenproben scheitern jetzt, und die zwei Fälle zum Zuhörer enden ohne Ablehnung. Ein neuer Fehler aus K1 sollte vor dem Zusammenführen behoben werden: Die Hilfsdatei der Überwachung wird durch eine symbolische Verknüpfung hindurch geschrieben (Befund 1).
+
+### 2. Die acht Fragen
+
+| Nr. | Urteil | Beleg |
+| --- | --- | --- |
+| 1 K1, Ursache und Zahlen | stimmt | Quelltext der Bibliothek, `src/windows/WindowsBackend.cc:263`: `subscribe` stellt den ersten `ReadDirectoryChangesW` nur mit `QueueUserAPC` in einen anderen Faden und kehrt zurück. Zahlen: `ap05a-count-win.txt:1595` (3 von 200), `:1697` (196), `:1744` und `:1845` (0 mit Markierung); Mac `ap05a-count-mac.txt:1346` bis `:1355` und Linux `ap05a-count-linux.txt:1350` bis `:1362` je 0. Die Werte 1 und 180 stammen aus dem Lauf 53199868568; dessen Protokoll liegt mir nicht vor, sie stehen nur in `ap05a-messwerte.md`, Abschnitt 8. Verpasst 1 + 3 + 180 + 196 = 380, alle beim zweiten Schreiben gehört |
+| 1 K1, Lösung | richtig, bis auf Befund 1 | `folder-watch.ts:66`. Der Test aus K1 (`folder-watch.test.ts:51`) steht nicht im Diff. Gegenproben N01, N03, N04, N08 scheitern. Die Hilfsdatei liegt im Projektordner, nie unter `files/`, erscheint also in keinem Lesen; die Sicherungen von `store` nehmen nur `.platform`; die Endung steht in der Ausnahmeliste. Sie bleibt liegen, wenn die Anwendung zwischen Schreiben und Löschen endet oder das Löschen scheitert; der nächste Start der Überwachung nimmt sie weg, das erste Lesen nicht (es räumt nur unter `files/`) |
+| 1 K1, 10 s | stimmt, vertretbar mit Hinweis | Selbst gemessen: `isRunning` falsch nach 10.020 ms (`watch-mark-link.mjs`). `watch()` wartet so lange; `close()` wartet nur, wenn es in diese Zeit fällt (`project-watch.ts:79`, eine Reihe). Für AP6a: Der Dienst darf das erste Lesen nicht hinter `watch()` stellen (Befund 3) |
+| 2 K2 | erledigt | `watch-chain.mjs`: drei Änderungen, drei Meldungen, keine Ablehnung, „close: ok“. `watch-chain-real.mjs`: Prozess lebt nach 2 s, Ausgang 0. Gegenprobe N06 (Zuhörer ungeschützt): 2 Tests scheitern |
+| 3 K3, K4 | erledigt | M07: 1 Test scheitert (`reading.test.ts:144`). M13: 4 („keeping the memory“). M17: 1 („the names of everything … are forced“). M19: 1 (`systems.test.ts`, nur Linux und Mac, mit Grund) |
+| 4 K5 | zwei Sätze stimmen, drei brauchen einen Zusatz | Abschnitt 3 |
+| 5 K6 | erledigt | `'.platform'` und `'.platform-part'` stehen nur noch in `names.ts:7` und `:14`; `PLACE_MARK` und `WATCH_MARK` sind daraus gebildet. Die Ausnahmeliste nimmt die Endung von dort (`left-out.ts:44`) |
+| 6 K7, Windows | erledigt | Test „a file that came out of the network“ lief und bestand unter Windows: `ap05a-count-win.txt:1470` bis `:1473` (Lauf auf `274f47c`; das Protokoll des Laufs auf `e538f6f` liegt mir nicht vor). Ohne Nebenströme oder bei einem Fehler: `copying.ts:171` schluckt jeden Fehler des Systems, es wird ohne Kennzeichen weiterkopiert (Gegenprobe N05 scheitert, also geprüft). Das geschieht still |
+| 6 K7, Mac | richtig beschrieben, Beleg schwach | Zeilen `[mac copy]` in `ap05a-count-mac.txt:1358` bis `:1368`. Der Versuch zeigt nicht, dass das Kennzeichen am Original stand (der Bericht sagt es selbst). Unabhängig nachgelesen: libuv kopiert am Mac nur den Inhalt und kennt dort kein Klonen (`libuv-fs.c:1355` bis `:1376`, `ENOSYS`). Die Möglichkeiten A bis D sind richtig beschrieben |
+| 7 Sonst | sauber | Nichts außerhalb von `packages/artifacts/src/` und den zwei Berichtsdateien. Testreihe unberührt. Ein bestehender Test geändert (`interruption.test.ts:156`: neuer Schritt `copyOrigin`, 48 Schritte; im Bericht genannt). Nichts gelöscht oder übersprungen. Zählschleife und Versuch sind aus dem Zweig (keine Fundstelle für „late start“, „mac copy“). Bei den Grenzen fehlen die Befunde 1 und 2 |
+| 8 Gesamt | ein Punkt hindert | Befund 1. Alles andere ist „sollte“ |
+
+### 3. Sätze für die Architektur (K5)
+
+| Satz | Stimmt? | Richtiger Wortlaut, wo nötig |
+| --- | --- | --- |
+| Kennung (`ap05a-bericht.md:85`) | fast | Zwei Stellen genauer: „… Sie fehlt, wenn das System keine Anlegezeit oder die Art des Dateisystems nicht nennt, unter Linux außerhalb von ext2 bis ext4, xfs, btrfs, f2fs, zfs und tmpfs, am Mac auf einem Dateisystem anderer Art als der des Startlaufwerks (APFS), und in den ersten 20 ms …“ (`identifier.ts:46` bis `:60`: verglichen wird die Art, ein zweites APFS-Laufwerk hat Kennungen) |
+| Leere Datei (`:104`) | fast | „… entfernt das nächste Öffnen sie nur, wenn sie der zweite Name ihrer Markierung **und noch leer** ist (`*.place.platform-part`); die Markierung selbst entfernt es immer. …“ (`moving.ts:100` bis `:111`) |
+| „fertig“ bei Zeit in der Zukunft (`:112`) | ja | – |
+| Überwachung (`:218`) | erster Satz ja, zweiter ergänzen | Dazu: „Meldet sie 10 Sekunden lang nichts, oder kann die Anwendung die Datei dort nicht anlegen, gilt die Überwachung als nicht möglich.“ Statt „Der Dienst beginnt deshalb mit der Überwachung und liest danach zum ersten Mal“ besser: „Der Dienst liest sofort und, sobald die Überwachung begonnen hat, noch einmal.“ Sonst wartet der erste Abgleich auf einem stummen Laufwerk 10 s (Befund 3) |
+| `Zone.Identifier` (`:219`) | ergänzen | „Unter Windows behält die Kopie das Kennzeichen ‚aus dem Netz geladen‘ (`Zone.Identifier`), wo das Dateisystem am Ziel es tragen kann; lässt es sich nicht übertragen, wird trotzdem kopiert. Am Mac nicht.“ |
+
+In „Atomar je Datei“ steht, die Hilfsdatei sei die einzige Datei, die die Anwendung endgültig löscht. Es sind jetzt drei Arten: Hilfsdateien der Kopien, Platzhalter mit Markierung, die Hilfsdatei der Überwachung.
+
+### 4. Befunde
+
+| Nr. | Stufe | Ort | Befund | Beleg |
+| --- | --- | --- | --- | --- |
+| 1 | muss (klein) | `packages/artifacts/src/node-disk.ts:85` (`change`), `folder-watch.ts:90` | Liegt im Projektordner eine symbolische Verknüpfung mit dem Namen `.watch.platform-part`, schreibt der Start der Überwachung „x“ in die Datei, auf die sie zeigt, auch außerhalb des Projekts, bis zu 10 s lang alle 50 ms; danach läuft keine Überwachung. Das Paket folgt sonst nirgends einer Verknüpfung (K4 hat gerade das geprüft). Ein Projekt aus fremder Hand kann so eine Verknüpfung mitbringen, spätestens mit v0.1c über Git. Verlangt: die Hilfsdatei anlegen und ändern, ohne einer Verknüpfung zu folgen; liegt dort etwas anderes als eine eigene gewöhnliche Datei, gilt die Überwachung als nicht möglich. Mit Test | `notes/watch-mark-link.mjs`: „file elsewhere now: "x"“, `isRunning false after 10020 ms` |
+| 2 | sollte | `folder-watch.ts:90`, `:97`; `ap05a-bericht.md`, „Bekannte Grenzen“ | Nicht genannt: Ein Ordner mit dem Namen der Hilfsdatei oder ein Projektordner, in den die Anwendung nicht schreiben darf, schaltet die Überwachung ab (vorher lief sie dort). Eine liegengebliebene Hilfsdatei nimmt erst der nächste Start der Überwachung weg. Das Kennzeichen aus dem Netz geht bei einem Fehler still verloren | derselbe Lauf: Ordner, `isRunning false after 1 ms`, Ordner bleibt; Code gelesen |
+| 3 | sollte (Auftrag AP6a) | `ap05a-bericht.md`, „Folge für AP6a“ | „Zuerst überwachen, dann zum ersten Mal lesen“ stellt den ersten Abgleich hinter bis zu 10 s (stummes Laufwerk) und am Mac hinter rund 70 ms. Ebenso sicher und ohne Warten: sofort lesen, Überwachung starten, nach ihrem Start noch einmal lesen | Startzeiten `ap05a-count-mac.txt:1352` (Median 68,8 ms); eigener Lauf 10.020 ms |
+| 4 | sollte (klein) | `project-watch.ts:80` | Die zweite Sicherung (die Kette fängt jeden Fehler ab) hat keinen Test: Gegenprobe N02 bleibt grün, weil `#tellListener` (`:167`) den Zuhörer schon abfängt | `notes/mutations-r1.txt` |
+
+### 5. Nicht geprüft
+
+- Mac und Windows nur über die Protokolle; der Lauf auf `458c597` und das Protokoll des Laufs 53205605133 auf `e538f6f` lagen mir nicht vor.
+- `copyOrigin` selbst (nur Windows) und ein Ziel ohne Nebenströme: auf Linux nicht ausführbar.
+- Volle Läufe und die gebaute Anwendung.
+- Gearbeitet in einer eigenen Kopie unter `scratchpad/ap05a-pruefung/wt` (mein früheres Arbeitsverzeichnis gab es nicht mehr); sie ist wieder entfernt, das Hauptverzeichnis ist unberührt.

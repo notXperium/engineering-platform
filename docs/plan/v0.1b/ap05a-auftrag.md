@@ -169,3 +169,16 @@ Begonnen um 21:02 UTC, noch während die Prüfung läuft, weil der Punkt Läufe 
 
 Protokoll: `/tmp/claude-0/s/217207265439/scratchpad/ci/ap05a-f-win.txt`, Zeilen 1859 bis 1871. Ergebnisse der Läufe liest du selbst (`gh api`, nur lesen). Das ist die erste von höchstens drei Runden. Am Ende: die fünf Prüfbefehle je einmal, Abschnitt „Runde 1“ im Bericht, Rohdaten in die Messwerte.
 
+## Korrektur, Runde 2 (01.01.2027)
+
+Die Nachprüfung auf `458c597` hat ergeben: **bestanden mit einer Auflage**, 1 „muss“ (klein), 3 „sollte“ (`docs/plan/v0.1b/ap05a-pruefung.md` im Zweig `stufe-v0.1b`, Abschnitt „Nachprüfung, Runde 1“; lies ihn ganz). K1 bis K7 sind bestätigt, die vier Gegenproben scheitern jetzt, der Lauf auf `e538f6f` war auf allen drei Systemen grün. Diese Runde ist klein. Du arbeitest im selben Zweig weiter; jede Behebung beginnt mit einem Test, der den Fehler zeigt.
+
+| Nr. | Befund | Was verlangt ist |
+| --- | --- | --- |
+| K8 | 1 (muss): `packages/artifacts/src/node-disk.ts:85` (`change`), `folder-watch.ts:90` | **Die Hilfsdatei der Überwachung wird durch eine symbolische Verknüpfung hindurch geschrieben.** Liegt im Projektordner eine Verknüpfung mit dem Namen der Hilfsdatei, schreibt der Start „x“ in die Datei, auf die sie zeigt, auch außerhalb des Projekts, bis zu 10 s lang. Ein Projekt aus fremder Hand kann so eine Verknüpfung mitbringen. Verlangt: die Hilfsdatei anlegen und ändern, ohne je einer Verknüpfung zu folgen, auf allen drei Systemen; liegt dort etwas anderes als eine eigene gewöhnliche Datei (eine Verknüpfung, ein Ordner, eine Datei mit fremdem Inhalt), fasst die Anwendung es nicht an, und die Überwachung gilt als nicht möglich. Fall des Prüf-Agenten: `/tmp/claude-0/s/217207265439/scratchpad/ap05a-pruefung/notes/watch-mark-link.mjs`. Sieh bei der Gelegenheit nach, ob eine andere Stelle des Pakets, die eine eigene Datei anlegt, ändert oder löscht (Hilfsdateien der Kopien, Platzhalter und ihre Markierung, der Index), dasselbe Loch hat, und nenne das Ergebnis je Stelle im Bericht |
+| K9 | 4 (sollte, klein): `project-watch.ts:80` | Die zweite Sicherung der Kette hat keinen Test (Gegenprobe N02 bleibt grün). Ein Test, der ohne sie scheitert, oder sie entfällt, wenn sie nichts mehr abfängt; begründe die Wahl |
+| K10 | 2 (sollte): Bericht, „Bekannte Grenzen“ | Es fehlen: Ein Ordner mit dem Namen der Hilfsdatei oder ein Projektordner, in den die Anwendung nicht schreiben darf, schaltet die Überwachung ab; eine liegengebliebene Hilfsdatei nimmt erst der nächste Start der Überwachung weg; das Kennzeichen „aus dem Netz“ geht bei einem Fehler still verloren |
+
+Befund 3 der Nachprüfung (sofort lesen, die Überwachung starten, nach ihrem Start noch einmal lesen) steht im Auftrag von AP6a; du baust dazu nichts.
+
+Am Ende: die fünf Prüfbefehle je einmal, Abschnitt „Runde 2“ im Bericht, in einem Zug hochladen. Das ist die zweite von höchstens drei Runden. Abschlussmeldung höchstens 10 Zeilen.
