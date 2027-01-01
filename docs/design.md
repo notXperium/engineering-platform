@@ -1080,6 +1080,7 @@ Gebaut mit React Flow (`@xyflow/react`). Jeder Kasten und jede Linie ist eine ei
 | `graph.edge.style.connecting` | Linie, die beim Verbinden am Zeiger hängt: gestrichelt, in der Akzentfarbe | Strich und Lücke: 4 3 |
 | `graph.edge.width-selected` | Strichstärke einer ausgewählten Linie | 2 px |
 | `graph.edge.label-max-width` | Größte Breite der Beschriftung einer Linie; längerer Text wird gekürzt | 140 px |
+| `graph.edge.clearance` | Kleinster Abstand einer Linie zu einem Kasten, den sie nicht verbindet | 8 px |
 | `graph.handle.size` | Kantenlänge eines Anschlusspunkts | 7 px |
 | `graph.search.dim-opacity` | Deckkraft der Knoten und Linien, die bei der Suche im Graph kein Treffer sind | 0,35 |
 <!-- ERZEUGT:graph ENDE -->
@@ -2053,7 +2054,7 @@ Jeder Name mit Bedeutung und Wert. Quelle sind die Dateien in `docs/design/token
 | `color.change.removed.fg` | Zeichen und Text für „entfernt“ | `#c4221b` | `#ff7068` |
 | `color.change.removed.bg` | Fläche für „entfernt“ | `#fce5e3` | `#40201d` |
 
-**Werte, die in Hell und Dunkel gleich sind** (156 Namen)
+**Werte, die in Hell und Dunkel gleich sind** (157 Namen)
 
 | Name | Bedeutung | Wert |
 | --- | --- | --- |
@@ -2211,6 +2212,7 @@ Jeder Name mit Bedeutung und Wert. Quelle sind die Dateien in `docs/design/token
 | `graph.edge.style.connecting` | Linie, die beim Verbinden am Zeiger hängt: gestrichelt, in der Akzentfarbe | Strich und Lücke: 4 3 |
 | `graph.edge.width-selected` | Strichstärke einer ausgewählten Linie | 2 px |
 | `graph.edge.label-max-width` | Größte Breite der Beschriftung einer Linie; längerer Text wird gekürzt | 140 px |
+| `graph.edge.clearance` | Kleinster Abstand einer Linie zu einem Kasten, den sie nicht verbindet | 8 px |
 | `graph.handle.size` | Kantenlänge eines Anschlusspunkts | 7 px |
 | `graph.search.dim-opacity` | Deckkraft der Knoten und Linien, die bei der Suche im Graph kein Treffer sind | 0,35 |
 

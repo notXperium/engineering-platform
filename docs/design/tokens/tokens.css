@@ -235,6 +235,7 @@
   --graph-edge-style-connecting: 4 3;
   --graph-edge-width-selected: 2px;
   --graph-edge-label-max-width: 140px;
+  --graph-edge-clearance: 8px;
   --graph-handle-size: 7px;
   --graph-search-dim-opacity: 0.35;
   --color-surface-window: #f3f4f6;

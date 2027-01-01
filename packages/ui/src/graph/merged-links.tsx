@@ -1,5 +1,6 @@
 import { titleOf } from '@platform/core/model';
 import { graphTexts } from '@platform/texts';
+import { memo } from 'react';
 import { Button } from '../components/button.tsx';
 import { classes } from '../components/classes.ts';
 import { ObjectRef } from '../components/object-ref.tsx';
@@ -12,21 +13,20 @@ import { useEditor, useEditorState } from './editor-context.ts';
 import { readingOf, titleIn } from './flow.ts';
 import { standsFor, type HiddenLink, type MergedLine } from './structure.ts';
 
-/** The number on a merged line, and the list behind it (docs/design.md, 9.5). */
-export function MergedCount({ line }: { readonly line: MergedLine }) {
+/**
+ * The number on a merged line, and the list behind it (docs/design.md, 9.5). It
+ * moves with its line; nothing in here changes then.
+ */
+export const MergedCount = memo(function MergedCount({ line }: { readonly line: MergedLine }) {
   const editor = useEditor();
   const isOpen = useEditorState(({ openLine }) => openLine === line.id);
   const isSelected = useEditorState(({ selection }) =>
     line.links.some(({ stands }) => selection.has(stands)),
   );
   const isMatch = useEditorState(({ search }) => search?.matches[search.current] === line.id);
-  const title = useEditorState(({ structure }) =>
-    graphTexts.linksBetween(
-      line.links.length,
-      titleIn(structure, line.from),
-      titleIn(structure, line.to),
-    ),
-  );
+  const structure = useEditorState((state) => state.structure);
+  const ends = [titleIn(structure, line.from), titleIn(structure, line.to)] as const;
+  const title = graphTexts.linksBetween(line.links.length, ...ends);
   const isBoth = line.collapsed.length === 2;
 
   return (
@@ -70,7 +70,7 @@ export function MergedCount({ line }: { readonly line: MergedLine }) {
       </ul>
     </Popover>
   );
-}
+});
 
 function LinkRow({ link: { stands, relation, from, to } }: { readonly link: HiddenLink }) {
   const editor = useEditor();

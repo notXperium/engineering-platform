@@ -8,12 +8,11 @@ import type { Edge, Node } from '@xyflow/react';
 import { createStore, type StoreApi } from 'zustand/vanilla';
 import type { EditorState } from './editor.ts';
 import type { Rect } from './geometry.ts';
-import type { Route } from './routes.ts';
 import type { MergedLine, SceneBox, SceneLine, SingleLine, Structure } from './structure.ts';
 
 export type FlowNode = Node<{ readonly box: SceneBox }, SceneBox['kind']>;
-export type SingleEdge = Edge<{ readonly line: SingleLine; readonly route: Route }, 'single'>;
-export type MergedEdge = Edge<{ readonly line: MergedLine; readonly route: Route }, 'merged'>;
+export type SingleEdge = Edge<{ readonly line: SingleLine }, 'single'>;
+export type MergedEdge = Edge<{ readonly line: MergedLine }, 'merged'>;
 export type FlowEdge = SingleEdge | MergedEdge;
 
 export interface Flow {
@@ -102,22 +101,31 @@ export function nameOf({ object }: SceneBox): string {
   return object ? [keyOf(object), titleOf(object)].filter((part) => part).join(' ') : '';
 }
 
-type EdgeInputs = readonly [SceneLine, Route, boolean, SceneBox | undefined, SceneBox | undefined];
+/** Not where it runs: each line asks for that itself (line-views.tsx). */
+type EdgeInputs = readonly [SceneLine, boolean, SceneBox | undefined, SceneBox | undefined];
+
+/**
+ * Merged lines lie below all others: their light core would cover whatever runs
+ * on the same way, and that line would end in the middle of nowhere.
+ */
+function inOrder(lines: Structure['lines']): Structure['lines'] {
+  const isMerged = ({ kind }: SceneLine) => kind === 'merged';
+  return [...lines.filter(isMerged), ...lines.filter((line) => !isMerged(line))];
+}
 
 function createEdgeCache(): (state: EditorState) => FlowEdge[] {
   let known = new Map<string, { readonly inputs: EdgeInputs; readonly edge: FlowEdge }>();
   let list: FlowEdge[] = [];
   return ({ structure, routes, selection, openLine }) => {
     const next: typeof known = new Map();
-    for (const line of structure.lines) {
-      const route = routes.get(line.id);
-      if (!route) continue;
+    for (const line of inOrder(structure.lines)) {
+      if (!routes.has(line.id)) continue;
       const isSelected =
         line.kind === 'merged'
           ? openLine === line.id || line.links.some(({ stands }) => selection.has(stands))
           : selection.has(line.stands);
       const ends = [structure.boxes.get(line.from), structure.boxes.get(line.to)] as const;
-      const inputs: EdgeInputs = [line, route, isSelected, ...ends];
+      const inputs: EdgeInputs = [line, isSelected, ...ends];
       const before = known.get(line.id);
       const isSame = before?.inputs.every((one, index) => one === inputs[index]) === true;
       next.set(line.id, isSame ? before : { inputs, edge: edgeOf(inputs, structure) });
@@ -131,7 +139,7 @@ function createEdgeCache(): (state: EditorState) => FlowEdge[] {
   };
 }
 
-function edgeOf([line, route, isSelected]: EdgeInputs, structure: Structure): FlowEdge {
+function edgeOf([line, isSelected]: EdgeInputs, structure: Structure): FlowEdge {
   const shared = {
     id: line.id,
     source: line.from,
@@ -150,8 +158,8 @@ function edgeOf([line, route, isSelected]: EdgeInputs, structure: Structure): Fl
     },
   } as const;
   return line.kind === 'merged'
-    ? { ...shared, type: 'merged', data: { line, route } }
-    : { ...shared, type: 'single', data: { line, route } };
+    ? { ...shared, type: 'merged', data: { line } }
+    : { ...shared, type: 'single', data: { line } };
 }
 
 export function titleIn({ boxes }: Structure, id: string): string {
@@ -166,6 +174,10 @@ export function readingOf(relation: string): string {
     (Object.hasOwn(texts, relation) ? texts[relation]?.forward : undefined) ?? relation;
   return reading.charAt(0).toLowerCase() + reading.slice(1);
 }
+
+/** What stands on a line, or would if it was selected. A leg of a junction has nothing to say. */
+export const textOn = ({ relation, label }: SingleLine): string | undefined =>
+  relation === undefined ? label : readingOf(relation);
 
 export function lineName(line: SceneLine, structure: Structure): string {
   const [from, to] = [titleIn(structure, line.from), titleIn(structure, line.to)];

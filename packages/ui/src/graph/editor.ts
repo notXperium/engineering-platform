@@ -18,6 +18,7 @@ import { leave, type Outcome, type Session } from '../state/session.ts';
 import { graphForElk, placesFromElk } from './arrange.ts';
 import type { Arranger } from './arranger.ts';
 import type { EarlyKeys } from './early-keys.ts';
+import { textOn } from './flow.ts';
 import { createLabels, type Labels } from './labels.ts';
 import {
   around,
@@ -25,6 +26,7 @@ import {
   contains,
   GRID,
   HEADER,
+  isSamePoint,
   minus,
   PADDING,
   plus,
@@ -48,7 +50,7 @@ import {
   smallestFrame,
   type Placement,
 } from './placement.ts';
-import { routeLines, type Route } from './routes.ts';
+import { isBehind, isComplete, routeLines, type Route } from './routes.ts';
 import {
   arrangeStep,
   collapseStep,
@@ -262,6 +264,20 @@ export interface GraphEditorOptions {
   readonly onView?: (id: Id) => void;
 }
 
+/**
+ * So much work for the ways of lines is done at once (see `effortOf`), some 60
+ * milliseconds. A graph of 500 boxes needs less of it as a whole. In a much
+ * bigger graph, the lines that are left follow in pieces, and the window answers
+ * in between.
+ */
+export const AT_ONCE = 18_000_000;
+/** The same for one step of a gesture: with up to 500 boxes, every one is done as a whole. */
+const IN_A_FRAME = 12_000_000;
+const PIECE = 9_000_000;
+/** Before the first piece: what was just changed is drawn first. */
+const PAUSE_MS = 50;
+const NEXT_FRAME_MS = 16;
+
 const nowhere = { target: undefined, isMoving: false } as const;
 
 export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
@@ -314,6 +330,10 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
   >;
   let inputs: readonly unknown[] = [];
 
+  /** The ways so far, while some lines still wait for theirs. Nobody sees these yet. */
+  let moreRoutes: ReadonlyMap<string, Route> | undefined;
+  let nextPiece: ReturnType<typeof setTimeout> | undefined;
+
   const derive = (own: Own, before: EditorState | undefined): EditorState => {
     const { graph } = session.store.getState().visible;
     const found = graph.objects(VIEW_TYPE).filter(isGraphView);
@@ -345,11 +365,22 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     const routes =
       before?.placement === placement && before.structure === structure
         ? before.routes
-        : routeLines(structure, placement, before?.routes);
+        : routeLines(
+            structure,
+            placement,
+            moreRoutes ?? before?.routes,
+            held ? { most: IN_A_FRAME, isGesture: true } : { most: AT_ONCE },
+          );
+    const isStill = before?.routes === routes && before.placement === placement;
     const labels =
-      before?.routes === routes && before.placement === placement
+      isStill && before.selection === own.selection
         ? before.labels
-        : createLabels(structure, placement, before?.labels.known);
+        : createLabels(structure, placement, before?.labels.known, {
+            routes,
+            textOn,
+            selection: own.selection,
+            before: isStill ? before.labels : undefined,
+          });
     const search =
       own.search && (own.search !== before?.search || structure !== before.structure)
         ? findMatches(structure, graph, own.search)
@@ -373,8 +404,44 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     ),
   );
   const update = (change: Partial<Own> = {}) => {
+    const { routes } = store.getState();
     store.setState((before) => derive({ ...before, ...change }, before));
+    const now = store.getState();
+    if (now.routes !== routes) moreRoutes = undefined;
+    const isWaiting = nextPiece !== undefined && now.routes === routes;
+    if (isWaiting) return;
+    if (now.isMoving) {
+      if (isBehind(now.routes)) finishLines(NEXT_FRAME_MS);
+    } else if (!isComplete(now.routes)) finishLines(PAUSE_MS);
   };
+  /** Goes on with the lines that wait, piece by piece, and shows them together at the end. */
+  const finishLines = (pause: number) => {
+    clearTimeout(nextPiece);
+    nextPiece = setTimeout(() => {
+      nextPiece = undefined;
+      const { structure, placement, routes, isMoving } = store.getState();
+      moreRoutes = routeLines(structure, placement, moreRoutes ?? routes, {
+        most: PIECE,
+        isGesture: isMoving,
+      });
+      // While a box is pulled, only those follow that pass by it.
+      if (!isMoving && !isComplete(moreRoutes)) {
+        finishLines(0);
+        return;
+      }
+      const done = moreRoutes;
+      moreRoutes = undefined;
+      store.setState(({ labels, selection }) => ({
+        routes: done,
+        labels: createLabels(structure, placement, labels.known, {
+          routes: done,
+          textOn,
+          selection,
+        }),
+      }));
+    }, pause);
+  };
+  if (!isComplete(store.getState().routes)) finishLines(PAUSE_MS);
   const graphNow = () => session.store.getState().visible.graph;
   /** Without what the gesture has moved already. */
   const scene = (): Scene => {
@@ -736,6 +803,7 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
       };
     },
     dispose: () => {
+      clearTimeout(nextPiece);
       stop();
       arranger.cancel();
     },
@@ -763,6 +831,17 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
       if (isLocked() || held?.canceled) return;
       const corners = new Map([...moved].map(([id, corner]) => [id, onGrid(id, corner)]));
       const target = dropTarget(grabbed, corners, pointer);
+      const { isMoving } = store.getState();
+      // Between two steps of the grid, nothing moves but the pointer.
+      const isSame =
+        isMoving &&
+        held?.target?.parent === target?.parent &&
+        held?.moved.size === corners.size &&
+        [...corners].every(([id, corner]) => {
+          const before = held?.moved.get(id);
+          return before !== undefined && isSamePoint(before, corner);
+        });
+      if (isSame) return;
       held = { moved: corners, ...(target && { target }) };
       update({ target: target?.parent ?? undefined, isMoving: true });
     },
