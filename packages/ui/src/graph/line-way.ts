@@ -30,6 +30,8 @@ export interface FoundWay extends Way {
   readonly tried: readonly (readonly Point[])[];
   /** What stood in one of them. */
   readonly inTheWay: ReadonlySet<Blocker>;
+  /** Around all of `tried`. */
+  readonly area: Rect;
 }
 
 /** How far a line runs straight before it turns. */
@@ -69,7 +71,10 @@ export function wayOf(
   const direct = directWay(ends);
   const tried: (readonly Point[])[] = [direct.points];
   const inTheWay = new Set<Blocker>();
-  const found = ({ points, middle }: Way) => ({ points, middle, tried, inTheWay });
+  const found = ({ points, middle }: Way) => {
+    const area = grown(aroundPoints(tried.flat()), CLEARANCE);
+    return { points, middle, tried, inTheWay, area };
+  };
   const centers = [centerOf(ends.from), centerOf(ends.to)];
   const mayCross = ({ isFrame, rect }: Blocker) =>
     isFrame && centers.some((center) => contains(rect, center));
@@ -80,7 +85,7 @@ export function wayOf(
     return [...near].filter((one) => {
       // Whatever lies in a box that is in the way is out of the way with it.
       if (own.includes(one) || (one.within && isMet(one.within))) return false;
-      return !mayCross(one) || runsAlong(way, edgesOf(one.rect));
+      return !mayCross(one) || runsAlong(way, one.edges);
     });
   };
 
@@ -99,7 +104,7 @@ export function wayOf(
   };
   const block = (room: Room, one: Blocker) => {
     if (!mayCross(one)) room.block(one.kept);
-    else for (const edge of edgesOf(one.rect)) room.bar(edge);
+    else for (const edge of one.edges) room.bar(edge);
   };
   for (const one of next) inTheWay.add(one);
   // If there is no way beside the other lines, it may begin like one of them, and then lie on them.
@@ -120,6 +125,17 @@ export function wayOf(
     }
   }
   return found(direct);
+}
+
+function aroundPoints(points: readonly Point[]): Rect {
+  let [left, top, right, bottom] = [Infinity, Infinity, -Infinity, -Infinity];
+  for (const { x, y } of points) {
+    left = Math.min(left, x);
+    top = Math.min(top, y);
+    right = Math.max(right, x);
+    bottom = Math.max(bottom, y);
+  }
+  return { x: left, y: top, w: right - left, h: bottom - top };
 }
 
 /** Whether a way comes closer to it than `gap`. */
@@ -184,13 +200,6 @@ function outsideOf(frame: Rect): readonly Rect[] {
   ];
 }
 
-const edgesOf = ({ x, y, w, h }: Rect): readonly Bar[] => [
-  { isAcross: true, at: y, from: x, to: x + w },
-  { isAcross: true, at: y + h, from: x, to: x + w },
-  { isAcross: false, at: x, from: y, to: y + h },
-  { isAcross: false, at: x + w, from: y, to: y + h },
-];
-
 /** Where another line runs, without this much at both of its ends. */
 function barsAlong(way: readonly Point[], trimmed: number): readonly Bar[] {
   return way.slice(1).flatMap((to, index): readonly Bar[] => {
@@ -207,16 +216,19 @@ function barsAlong(way: readonly Point[], trimmed: number): readonly Bar[] {
 }
 
 function runsAlong(way: readonly Point[], bars: readonly Bar[]): boolean {
-  return way.slice(1).some((to, index) => {
-    const from = way[index] ?? to;
-    const [left, right] = [Math.min(from.x, to.x), Math.max(from.x, to.x)];
-    const [top, bottom] = [Math.min(from.y, to.y), Math.max(from.y, to.y)];
-    return bars.some((bar) => {
-      const [low, high, row] = bar.isAcross ? [left, right, top] : [top, bottom, left];
-      const runsLikeIt = bar.isAcross ? top === bottom : left === right;
-      return runsLikeIt && Math.abs(row - bar.at) < CLEARANCE && low < bar.to && high > bar.from;
-    });
-  });
+  for (let index = 1; index < way.length; index++) {
+    const [from, to] = [way[index - 1], way[index]];
+    if (!from || !to) continue;
+    const isAcross = from.y === to.y;
+    const at = isAcross ? from.y : from.x;
+    const low = isAcross ? Math.min(from.x, to.x) : Math.min(from.y, to.y);
+    const high = isAcross ? Math.max(from.x, to.x) : Math.max(from.y, to.y);
+    for (const bar of bars) {
+      if (bar.isAcross !== isAcross || Math.abs(at - bar.at) >= CLEARANCE) continue;
+      if (low < bar.to && high > bar.from) return true;
+    }
+  }
+  return false;
 }
 
 const sides: readonly Side[] = ['right', 'left', 'bottom', 'top'];

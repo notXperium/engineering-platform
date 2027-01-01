@@ -2,7 +2,7 @@
 // middle of another (docs/design.md, section 9.4).
 
 import { Blockers, CLEARANCE } from './blockers.ts';
-import { isSamePoint, isSameRect, type Point, type Rect } from './geometry.ts';
+import { areClose, isSamePoint, isSameRect, type Point, type Rect } from './geometry.ts';
 import {
   comesNear,
   directWay,
@@ -116,10 +116,12 @@ const isSameWay = (a: Way, b: Way): boolean =>
 /** Whether something came into one of the ways that were tried, or left one. */
 function concerns(
   { come, gone }: ReturnType<Blockers['changesSince']>,
-  { tried, inTheWay }: FoundWay,
+  { tried, inTheWay, area }: FoundWay,
 ): boolean {
   if (gone.size > 0) for (const blocker of inTheWay) if (gone.has(blocker)) return true;
-  return come.some(({ rect }) => tried.some((way) => comesNear(way, rect, CLEARANCE)));
+  return come.some(
+    ({ rect }) => areClose(rect, area, 0) && tried.some((way) => comesNear(way, rect, CLEARANCE)),
+  );
 }
 
 /** For the same lines only once: while a box is pulled, only places change. */

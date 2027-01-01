@@ -5,6 +5,7 @@ import { tokens } from '../tokens/values.ts';
 import { grown, isInside, isSameRect, type Point, type Rect } from './geometry.ts';
 import { withName } from './labels.ts';
 import type { Placement } from './placement.ts';
+import type { Bar } from './way-room.ts';
 import type { SceneBox, Structure } from './structure.ts';
 
 export interface Blocker {
@@ -15,6 +16,8 @@ export interface Blocker {
   readonly rect: Rect;
   /** What no other line runs through: a little more than it, on whole pixels. */
   readonly kept: Rect;
+  /** Of a frame that may be crossed: nothing runs along them. */
+  readonly edges: readonly Bar[];
   /** The frame around it, if it lies in there as a whole. */
   readonly within: Blocker | undefined;
   /** What it was made from. */
@@ -36,8 +39,26 @@ function blockerOf(box: SceneBox, place: Rect, frame: Blocker | undefined): Bloc
   const rect = box.kind === 'junction' ? withName(place, box.object) : place;
   const within = frame && isInside(rect, frame.rect) ? frame : undefined;
   const kept = onPixels(grown(rect, CLEARANCE));
-  return { kept, id: box.id, isFrame: box.kind === 'frame', rect, within, box, place, frame };
+  const isFrame = box.kind === 'frame';
+  return {
+    kept,
+    edges: isFrame ? edgesOf(rect) : [],
+    id: box.id,
+    isFrame,
+    rect,
+    within,
+    box,
+    place,
+    frame,
+  };
 }
+
+const edgesOf = ({ x, y, w, h }: Rect): readonly Bar[] => [
+  { isAcross: true, at: y, from: x, to: x + w },
+  { isAcross: true, at: y + h, from: x, to: x + w },
+  { isAcross: false, at: x, from: y, to: y + h },
+  { isAcross: false, at: x + w, from: y, to: y + h },
+];
 
 const CELL = 256;
 /** More columns than any drawing has. */
