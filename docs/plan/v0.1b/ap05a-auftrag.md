@@ -9,7 +9,7 @@
 | Dein Bericht | `docs/plan/v0.1b/ap05a-bericht.md` in deinem Zweig |
 | Runde | 0 (erster Auftrag) |
 
-Entwurf der leitenden Sitzung vom 01.01.2027, geschrieben, während AP4b baut. Die Namen in Abschnitt 5 stammen aus dem Zweig von AP4b vor seiner Prüfung; die Leitung gleicht sie ab, sobald AP4b zusammengeführt ist.
+Geschrieben von der leitenden Sitzung am 01.01.2027, während AP4b baute, und abgeglichen mit dem Stand von AP4b nach seiner Korrekturrunde (`e2a6f10`).
 
 ## 1. Ziel
 
@@ -37,14 +37,16 @@ Enthalten: der Inhalt von AP5a im Plan, mit diesen Festlegungen der leitenden Si
 
 1. **Das Paket** `packages/artifacts` (`@platform/artifacts`) setzt den Port aus AP4b um, ganz und ohne eigene Zusätze an seiner Schnittstelle. Passt der Port nicht zur Platte, hältst du an und meldest den Fall; du änderst den Port nicht still.
 2. **Auflisten.** Die Dateien unter `files/` mit Pfad (in NFC), Größe, Änderungszeit und Kennung im Dateisystem. Ein Name, den die Platte in zerlegter Form trägt, und Zwillinge (zwei Namen, die sich nur in Form oder Großschreibung unterscheiden) behandelst du, wie `06-speicher.md`, „Namen“, es sagt. Nichts aus der Ausnahmeliste erscheint je im Ergebnis, auf keinem Weg.
-3. **Hashen mit Gedächtnis.** `local/files-index.json` nach `01-datenschema.md`, Abschnitt 10: Eine Datei, deren Größe, Änderungszeit und Kennung gleich geblieben sind, wird nicht neu gehasht. Geschrieben wird der Index atomar wie jede Datei der Anwendung; ein fehlender oder beschädigter Index ist kein Fehler, dann wird neu gehasht.
+3. **Hashen mit Gedächtnis.** `local/files-index.json` nach `01-datenschema.md`, Abschnitt 10: Eine Datei, deren Größe, Änderungszeit und Kennung gleich geblieben sind, wird nicht neu gehasht. Die Kennung gehört dazu: Eine gleich große Datei, die an den Platz geschoben wurde, kann dieselbe Änderungszeit tragen. Der Index führt je Datei ihre Kennung (`fileId`). Geschrieben wird der Index atomar wie jede Datei der Anwendung; ein fehlender oder beschädigter Index ist kein Fehler, dann wird neu gehasht.
 4. **„Fertig“.** Eine Datei, die gerade geschrieben wird, wird erst gehasht, wenn sie nach der Regel aus `06-speicher.md` „fertig“ ist. Die Uhr dafür gibst du von außen hinein, damit die Tests nicht an der echten Zeit hängen.
 5. **Dateiüberwachung** hinter einer eigenen, kleinen Schnittstelle des Pakets: `@parcel/watcher` wird in genau einer Datei eingebunden. Sie meldet nur, dass sich etwas geändert hat (mit Sammelzeit und Obergrenze nach der Architektur); was sich geändert hat, ergibt das nächste Auflisten. Fehlt die fertige Binärdatei für ein System, scheitert dort der Test; aus dem Quelltext gebaut wird nie.
 6. **Hineinbringen und Bewegen.** Kopieren unter einem Hilfsnamen im Zielordner, dann umbenennen: Ein Abbruch hinterlässt nie eine halbe Datei unter dem endgültigen Namen, und nichts wird überschrieben (gleicher Name am Ziel: der Port sagt es, ersetzt auf Wunsch oder legt unter einem freien Namen ab; `06-speicher.md`, „Gleicher Name am Ziel“). Anlegen, Umbenennen und Verschieben mehrerer Dateien geschieht als Ganzes oder gar nicht. Kein fremdes Programm wird aufgerufen (L-76).
 7. **Lesen in Stücken** für die Vorschau (`06-speicher.md`, „Öffnen, zeigen, lesen“): nur der verlangte Bereich, nie die ganze Datei im Speicher.
 8. **Die Kennung im Dateisystem** (aus AP4b, L-85) ist eine Zusage des Ports: Eine neu angelegte Datei trägt nie die Kennung einer früheren Datei, auch wenn das System die Nummer wiederverwendet (Linux vergibt eine frei gewordene Inode sofort neu). Gebaut aus der Nummer der Datei und ihrer Anlegezeit zusammen. Kann ein System oder ein Dateisystem das nicht zusagen, liefert der Port „unbekannt“; der Abgleich fragt dann lieber. Du belegst auf Linux, macOS und Windows: umbenennen und verschieben lässt die Kennung gleich; „sicheres Speichern“ (neue Datei ersetzt die alte) ändert sie; eine neue Datei am alten Namen trägt nie die alte Kennung. Nenne im Bericht je System, was die Kennung ist und wo sie „unbekannt“ wird.
 9. **Lesen in Ausschnitten** (aus AP4b, L-85): Der Port liest auf Wunsch nur einzelne Ordner neu und gibt immer das Ganze zurück.
-10. **Übernommen aus AP5b (L-78):** In `packages/store/src/move.test.ts`, „are named all the same“, fehlt ein zweiter Name in zerlegter Form: Brächte der Code nur die Namen am Ziel in NFC, bliebe der Test grün. Ergänze den Fall; am Code von `store` ändert sich nichts.
+10. **Woher eine Datei kam** (aus AP4b, Runde 1, L-87): Je gefundener Datei liefert der Adapter die Angabe `from`: der Pfad, unter dem diese Datei (gleiche Kennung) im zuletzt gemerkten Lauf fertig lag, wenn es ein anderer war; ohne Kennungen die Datei mit demselben Inhalt, wenn sie dort weg ist und hier vorher etwas anderes lag (`01-datenschema.md`, Abschnitt 10; `06-speicher.md`, Abschnitt 8, Regel 3, Lage (f)). Der Abgleich fragt damit, wenn eine Datei des Projekts über eine andere geschoben wurde. Auf einer echten Platte ist das noch nie gelaufen: Belege es auf allen drei Systemen mit dem Umbenennen des Systems (eine Projektdatei über eine andere schieben: `from` nennt den alten Pfad; eine Datei von außerhalb hineinkopieren, eine neu anlegen, eine Projektdatei kopieren: kein `from`).
+11. **Das Gedächtnis des Abgleichs** gibt der Adapter unverändert zurück: `artifacts` mit `lost`, und `rejected` in der Form seit Runde 1 von AP4b (je Datei `path`, `fileId`, `hash`).
+12. **Übernommen aus AP5b (L-78):** In `packages/store/src/move.test.ts`, „are named all the same“, fehlt ein zweiter Name in zerlegter Form: Brächte der Code nur die Namen am Ziel in NFC, bliebe der Test grün. Ergänze den Fall; am Code von `store` ändert sich nichts.
 
 Nicht enthalten:
 
@@ -59,7 +61,7 @@ Nicht enthalten:
 | --- | --- | --- |
 | `packages/artifacts/**` (neu) | `packages/core/**` (auch der Port), `packages/modules/**` | `pnpm-workspace.yaml`: nur der Eintrag für das Installationsskript von `@parcel/watcher` (`07-pakete.md`, Hinweis 7). Die Datei ist geschützt; die Leitung setzt am Pull Request das Etikett `regeln` |
 | `apps/desktop/e2e/files-speed.test.ts` (neu; die Messung aus Abnahmepunkt 3) | `packages/host/**`, `packages/protocol/**`, `packages/ui/**`, `packages/texts/**`, `apps/desktop/src/**` | `pnpm-lock.yaml`: nur, was das neue Paket und `@parcel/watcher` verlangen |
-| `docs/plan/v0.1b/ap05a-bericht.md`, `ap05a-messwerte.md` | `packages/store/**` außer dem einen Test aus Punkt 10 | `packages/testing/**`: nur, was die Testreihe des Ports braucht, um gegen den echten Adapter zu laufen; nichts an ihren Erwartungen |
+| `docs/plan/v0.1b/ap05a-bericht.md`, `ap05a-messwerte.md` | `packages/store/**` außer dem einen Test aus Punkt 12 | `packages/testing/**`: nur, was die Testreihe des Ports braucht, um gegen den echten Adapter zu laufen; nichts an ihren Erwartungen |
 | `packages/store/src/move.test.ts`: nur der eine Fall | `docs/architecture/**`, `docs/design.md`, `tools/**`, `.github/**` | `apps/desktop/package.json`: nur, falls die Messung das neue Paket als Abhängigkeit für Tests braucht |
 
 Verlangt etwas eine Änderung an `.dependency-cruiser.mjs`, an `tools/checks/**` oder an einer anderen geschützten Datei (die Liste steht in `tools/dev/protected-files.ts`), hältst du an und meldest es, bevor du sie machst.
@@ -69,7 +71,7 @@ Verlangt etwas eine Änderung an `.dependency-cruiser.mjs`, an `tools/checks/**`
 | Wo | Was | Seit |
 | --- | --- | --- |
 | `packages/core/src/ports/work-files.ts` | Der Port für Arbeitsdateien | AP4b |
-| `packages/testing/src/files-contract.ts`, `memory-files.ts`, `imaginary-disk.ts`, `many-files.ts`, `left-out.ts` | Die Testreihe für den Port (T5), gegen die dein Adapter bestehen muss; der Ersatz im Arbeitsspeicher mit einer gedachten Platte; Probedaten für viele Dateien; die Ausnahmeliste für Tests (Namen nach dem Stand von AP4b am 01.01.2027, 12:14 UTC; maßgeblich ist der zusammengeführte Stand) | AP4b |
+| `packages/testing/src/files-contract.ts`, `memory-files.ts`, `imaginary-disk.ts`, `many-files.ts`, `left-out.ts`, `computer-paths.ts` | Die Testreihe für den Port (T5), gegen die dein Adapter bestehen muss; der Ersatz im Arbeitsspeicher mit einer gedachten Platte; Probedaten für viele Dateien; die Ausnahmeliste für Tests; die Beobachtung, die in jedem Ergebnis, Fehler und Hinweis nach Pfaden des Rechners sucht | AP4b |
 | `packages/modules/resources/src/model/` | `reconcile`, die Regeln für Pfade (`pathFault`), Standardordner je Dateiname. Du bindest das Modul nicht ein; der Dienst bringt beides zusammen | AP4a, AP4b |
 | `packages/store/src/node-disk.ts`, `move.ts` | Atomares Schreiben, Kopieren mit Zeiten, Namen in NFC, was auf Mac und Windows anders ist | v0.1a, AP5b |
 | `apps/desktop/e2e/time-limits.ts`, `computer-speed.ts` | `limitHere`, `speedOf`, `startComparison()` für Messtests | AP1 |
@@ -82,7 +84,10 @@ So ist der Port geschnitten (`docs/plan/v0.1b/ap04b-bericht.md`, Abschnitt 6; ma
 - `select` gibt Nummern und Namen, nie Pfade des Rechners; kopiert wird über die Nummer.
 - Kopieren in zwei Schritten: `prepareCopies` legt alle Kopien vollständig unter Hilfsnamen an, `place` gibt ihnen ihre Namen, alle oder keine, `discard` räumt auf. Je Datei sagt `ifTaken`, was bei einem belegten Namen gilt (ablehnen, freier Name mit Zahl, ersetzen); überschrieben wird nie.
 - `pathOnDisk` nennt den Pfad, wie ihn die Platte schreibt (für Namen, die dort nicht in NFC stehen).
-- Das Gedächtnis des Abgleichs (`local/files-index.json`, `01-datenschema.md`, Abschnitt 10) gibt der Adapter unverändert zurück, auch das Merkmal `lost`; nach einem Neustart weiß er, was ihm gegeben wurde.
+- Das Gedächtnis des Abgleichs (`local/files-index.json`, `01-datenschema.md`, Abschnitt 10) gibt der Adapter unverändert zurück (`remembered`, `remember`), auch `lost` und `rejected`; nach einem Neustart weiß er, was ihm gegeben wurde.
+- Je gefundener Datei: `fileId` (fehlt, wo das System keine zusagt), `first`, `from`, `twin`.
+- Die Testreihe bekommt von dir einen Ort (`FilesPlace`) mit `settle()` und `stopTime()`: Die Uhr des Adapters kommt von außen und steht im Test still, bis er sie weiterstellt. Kein Test der Reihe hängt an der echten Zeit; das muss auch für deinen Adapter gelten.
+- Die Testreihe beobachtet jeden Aufruf: Steht in einem Ergebnis, einem Fehler oder einem Hinweis ein Pfad des Rechners, scheitert sie.
 - Fehler sind benannte Werte ohne den Text einer Ausnahme.
 
 Tests mit Zeitgrenzen eichen sich seit AP1 außerhalb von GitHub an fester Vergleichsarbeit (`docs/architecture/05-teststrategie.md`, Abschnitt 6). Deine Messung nimmt `limitHere` und `speedOf` und vergleicht mit `startComparison()` (Schreiben), nie im selben Prozess wie die Arbeit. Meldet ein Messtest „This computer is too busy to measure anything“, sagt das nichts über deinen Code: später wiederholen und im Bericht nennen. Keine Grenze und kein üblicher Wert wird geändert.
@@ -95,6 +100,8 @@ Aus den Paketen davor (Stand 01.01.2027):
 - Neben dir arbeiten zeitweise ein Prüf-Agent und die Leitung am selben Rechner. `pnpm check` und ein Bau laufen ohne Sperre; ein einzelner Test kann dann in die allgemeine Grenze von 5 s laufen. Das ist Überlast: Lauf wiederholen, im Bericht nennen, keine Grenze ändern. Ein eigener Test, der im vollen Lauf nahe an 5 s kommt, ist zu groß gebaut.
 - An der Sperre der vollen Läufe haben Agenten zuletzt bis zu 24 Minuten gewartet. Starte volle Läufe im Hintergrund und mit genug Zeit.
 - Fahre `pnpm test:app` am Ende zweimal ganz. Scheitert ein Test nur manchmal, wiederhole ihn allein, auf deinem Stand und auf der Basis, bevor du etwas änderst, und nenne die Zahlen.
+- Lange eigene Läufe (Zufallstests mit vielen Folgen, Messreihen) fährst du mit höchstens zwei Prozessen zugleich: Sie laufen außerhalb der Sperre, und am 01.01. haben solche Läufe zweimal den vollen Lauf eines anderen scheitern lassen.
+- Du beendest nur Prozesse, die du selbst gestartet hast, und zwar über ihre Nummer, nie über einen Namen (`pkill -f` trifft auch die Läufe der anderen).
 - Eigene Ablage nur in `/tmp/claude-0/s/217207265439/scratchpad/ap05a/`. Alles, worauf sich eine Zahl des Berichts stützt, liegt am Ende als Datei im Zweig (`ap05a-messwerte.md`), auch die Gegenproben in Kurzform. Jede Uhrzeit aus `date -u`.
 - Der Bericht nennt jede geänderte bestehende Datei unter den Tests und ihren Hilfen, auch in `packages/testing`.
 - Rückfragen an die Leitung: kurz, mit Vorschlag; bau inzwischen weiter, was nicht davon abhängt.
