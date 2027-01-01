@@ -447,12 +447,14 @@ class World {
       for (const [line, last] of [...rejected]) {
         const place = now.find(([, file]) => file.line === line);
         if (!place) continue;
-        const [path, { fileId, hash = last.hash }] = place;
+        const [path, { fileId, hash }] = place;
         const isSame = this.disk.namesFiles
           ? fileId === last.fileId
-          : hash === last.hash && hash !== EMPTY;
+          : hash !== undefined && hash === last.hash && hash !== EMPTY;
         if (path !== last.path && isSame) count('special: a rejected file has another name');
-        if (path === last.path || isSame) rejected.set(line, { path, fileId, hash });
+        if (path === last.path || isSame) {
+          rejected.set(line, { path, fileId, hash: hash ?? last.hash });
+        }
         // Saved as another file and renamed between two runs: nothing is left to know it by.
         else rejected.delete(line);
       }
@@ -507,6 +509,7 @@ class World {
       this.#enter(answered.lateEntry.commands, () => right.line);
       filesValueOf(await this.#folder.remember(answered.memory));
       this.#lost = new Set([...this.#lost].filter((lost) => lost !== id));
+      this.#rejected.delete(id);
       count('answered: this one');
     } else {
       const memory = rejectFiles(this.#last, id);
@@ -799,8 +802,15 @@ class World {
     if (endingOfPath(elsewhere) !== endingOfPath(known.path)) {
       return { isRight: true, why: `${NOT_TO_TELL} (i) its own has another ending now` };
     }
-    // Without identifiers also if the artifact that is there now had an equal one.
-    return before.has(elsewhere) || (fileId === undefined && taken.has(elsewhere))
+    // In some run since then another file lay there. Without identifiers also if the
+    // artifact that is there now had an equal one.
+    const wasTaken = this.#account
+      .slice(last, -1)
+      .some((seen) => seen.has(elsewhere) && seen.get(elsewhere)?.line !== own);
+    if (this.#cameFromElsewhere(elsewhere)) {
+      return { isRight: false, why: 'its own was moved, and that can be seen' };
+    }
+    return wasTaken || (fileId === undefined && taken.has(elsewhere))
       ? { isRight: true, why: `${NOT_TO_TELL} (ii) its own was moved to the place of another file` }
       : { isRight: false, why: 'its own is elsewhere, and is new there' };
   }
