@@ -369,8 +369,7 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
             structure,
             placement,
             moreRoutes ?? before?.routes,
-            held ? IN_A_FRAME : AT_ONCE,
-            held !== undefined,
+            held ? { most: IN_A_FRAME, isGesture: true } : { most: AT_ONCE },
           );
     const isStill = before?.routes === routes && before.placement === placement;
     const labels =
@@ -421,7 +420,10 @@ export function createGraphEditor(options: GraphEditorOptions): GraphEditor {
     nextPiece = setTimeout(() => {
       nextPiece = undefined;
       const { structure, placement, routes, isMoving } = store.getState();
-      moreRoutes = routeLines(structure, placement, moreRoutes ?? routes, PIECE, isMoving);
+      moreRoutes = routeLines(structure, placement, moreRoutes ?? routes, {
+        most: PIECE,
+        isGesture: isMoving,
+      });
       // While a box is pulled, only those follow that pass by it.
       if (!isMoving && !isComplete(moreRoutes)) {
         finishLines(0);

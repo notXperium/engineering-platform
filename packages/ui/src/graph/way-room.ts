@@ -46,6 +46,7 @@ export class Room {
   readonly #edges: readonly [number[], number[]] = [[], []];
   readonly #homes: number;
   #work = 0;
+  #hard = 0;
 
   /**
    * `homes`: what a line leaves with its first piece and enters with its last,
@@ -80,8 +81,14 @@ export class Room {
     return this.#work;
   }
 
-  addWork(more: number): void {
+  /** The part of it that went into ways with many corners. */
+  get hardWork(): number {
+    return this.#hard;
+  }
+
+  addWork(more: number, hard = 0): void {
     this.#work += more;
+    this.#hard += hard;
   }
 
   taken(axis: Axis): readonly number[] {

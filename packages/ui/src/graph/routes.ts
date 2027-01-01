@@ -14,6 +14,8 @@ import {
 } from './geometry.ts';
 import {
   directWay,
+  isSameList,
+  MOST_WORK,
   movedWay,
   wayOf,
   type Ends,
@@ -83,6 +85,15 @@ export const isBehind = (routes: ReadonlyMap<string, Route>): boolean =>
 export const effortOf = (routes: ReadonlyMap<string, Route>): number =>
   memory.get(routes)?.effort ?? 0;
 
+export interface Limits {
+  /** With so much work, a call ends. */
+  readonly most?: number;
+  /** In the middle of a gesture, every frame counts. */
+  readonly isGesture?: boolean;
+  /** With so much work, one line is given up. The same from call to call. */
+  readonly mostForOne?: number;
+}
+
 /**
  * The ways of all lines. `before` is the last result: what has not changed since
  * then is not worked out again, and a line that runs as before keeps its object.
@@ -100,8 +111,7 @@ export function routeLines(
   structure: Structure,
   placement: Placement,
   before?: ReadonlyMap<string, Route>,
-  most = Infinity,
-  isGesture = false,
+  { most = Infinity, isGesture = false, mostForOne = MOST_WORK }: Limits = {},
 ): ReadonlyMap<string, Route> {
   const { lines } = structure;
   const last = before && memory.get(before);
@@ -170,7 +180,7 @@ export function routeLines(
       continue;
     }
     const own = [blockers.get(line.from), blockers.get(line.to)] as const;
-    const now = makeWay(line, own, beside, blockers, made);
+    const now = makeWay(line, own, beside, blockers, made, mostForOne);
     effort += now.way.effort;
     allMade.set(line.id, now);
     found.set(line.index, known && isSameWay(known, now.way) ? known : routeOf(now.way));
@@ -231,6 +241,7 @@ function makeWay(
   beside: readonly Route[],
   blockers: Blockers,
   made: Made | undefined,
+  most: number,
 ): Made {
   const by = made && beside.length + made.beside.length === 0 && movedBy(made.ends, ends);
   const along = by && movedWay(made.way, by, ends, own, blockers);
@@ -246,12 +257,16 @@ function makeWay(
     return now === one || made?.again.has(one.id) ? now : [];
   });
   const isPlaced =
-    made?.ends.lane === ends.lane &&
+    made !== undefined &&
+    made.own[0] === own[0] &&
+    made.own[1] === own[1] &&
     isSameRect(made.ends.from, ends.from) &&
-    isSameRect(made.ends.to, ends.to);
+    isSameRect(made.ends.to, ends.to) &&
+    made.ends.lane === ends.lane &&
+    isSameList(made.beside, beside);
   const points = beside.map((route) => route.points);
-  const direct = isPlaced ? made.way.direct : undefined;
-  const way = wayOf(ends, own, points, blockers, { inTheWay, direct });
+  const last = isPlaced ? made.way : undefined;
+  const way = wayOf(ends, own, points, blockers, most, { inTheWay, last });
   const back = before.flatMap(({ id }) => {
     const now = blockers.get(id);
     return now && !before.includes(now) && way.inTheWay.has(now) ? id : [];
@@ -304,9 +319,6 @@ function lanesOf(lines: Structure['lines']): readonly (readonly number[])[] {
   knownLanes.set(lines, lanes);
   return lanes;
 }
-
-const isSameList = (a: readonly unknown[], b: readonly unknown[]): boolean =>
-  a.length === b.length && a.every((entry, index) => entry === b[index]);
 
 /** The direct way, as if there was nothing else. */
 export function routeBetween(

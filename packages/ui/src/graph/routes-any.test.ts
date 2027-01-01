@@ -6,7 +6,7 @@ import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
 import { centerOf, contains, grown, HEADER, type Point, type Rect } from './geometry.ts';
 import { moveBoxes, type Placement } from './placement.ts';
-import { routeBetween, routeLines, type Route } from './routes.ts';
+import { routeBetween, routeLines, type Limits, type Route } from './routes.ts';
 import type { SceneBox, SceneLine, Structure } from './structure.ts';
 import { CLEARANCE, comesClose, cornersOf, piecesOf, trespasses } from './test-lines.ts';
 
@@ -370,47 +370,83 @@ describe('wherever the boxes lie', () => {
     expect(seen.get(4)).toBeGreaterThan(10);
   });
 
-  const anyMoves = fc.array(
+  /** Which box, and how far, in steps of the grid. */
+  type Move = readonly [number, number, number];
+  const anyMoves: fc.Arbitrary<Move[]> = fc.array(
     fc.tuple(fc.nat(), fc.integer({ min: -60, max: 60 }), fc.integer({ min: -60, max: 60 })),
     { minLength: 1, maxLength: 6 },
   );
 
+  /**
+   * After each move, with the ways before it and without them. Gives how many
+   * lines stayed as they were, how many changed, and how many were given up or
+   * taken up again.
+   */
+  const historyOf = (made: Made, moves: readonly Move[], limits: Limits) => {
+    const count = { kept: 0, changed: 0, turned: 0 };
+    const { structure, placement } = sceneOf(made);
+    const ids = [...structure.boxes.keys()];
+    let routes = routeLines(structure, placement, undefined, limits);
+    let last = placement;
+    const isDirect = (path: string, line: string): boolean => {
+      const ends = structure.lines.find(({ id }) => id === line);
+      const [from, to] = [ends?.from ?? '', ends?.to ?? ''].map((id) => last.onCanvas.get(id));
+      return from !== undefined && to !== undefined && routeBetween(from, to).path === path;
+    };
+    for (const [index, right, down] of moves) {
+      const id = ids[index % Math.max(1, ids.length)];
+      const rect = id === undefined ? undefined : last.onCanvas.get(id);
+      if (id === undefined || !rect) return count;
+      const inside = ids.filter((one) => one === id || one.startsWith(`${id}.`));
+      const moved = new Map(
+        inside.flatMap((one) => {
+          const at = last.onCanvas.get(one);
+          return at ? [[one, { x: at.x + right * 8, y: at.y + down * 8 }] as const] : [];
+        }),
+      );
+      const before = new Map([...routes].map(([line, { path }]) => [line, isDirect(path, line)]));
+      last = moveBoxes(structure, last, moved);
+      const now = routeLines(structure, last, routes, limits);
+      expect(pathsOf(now)).toEqual(pathsOf(routeLines(structure, last, undefined, limits)));
+      for (const [line, route] of now) {
+        if (route === routes.get(line)) count.kept++;
+        else count.changed++;
+        if (isDirect(route.path, line) !== before.get(line)) count.turned++;
+        expect(piecesOf(cornersOf(route.path)).every(({ w, h }) => w === 0 || h === 0)).toBe(true);
+      }
+      routes = now;
+    }
+    return count;
+  };
+
   it('a line runs the same whether the way before was known or not, also where boxes lie on each other', async () => {
-    let kept = 0;
-    let changed = 0;
+    let [kept, changed] = [0, 0];
     await fc.assert(
       fc.property(fc.oneof(anyScene, anyDenseScene), anyMoves, (made, moves) => {
-        const { structure, placement } = sceneOf(made);
-        const ids = [...structure.boxes.keys()];
-        let routes = routeLines(structure, placement);
-        let last = placement;
-        for (const [index, right, down] of moves) {
-          const id = ids[index % Math.max(1, ids.length)];
-          const rect = id === undefined ? undefined : last.onCanvas.get(id);
-          if (id === undefined || !rect) return;
-          const inside = ids.filter((one) => one === id || one.startsWith(`${id}.`));
-          const moved = new Map(
-            inside.flatMap((one) => {
-              const at = last.onCanvas.get(one);
-              return at ? [[one, { x: at.x + right * 8, y: at.y + down * 8 }] as const] : [];
-            }),
-          );
-          last = moveBoxes(structure, last, moved);
-          const now = routeLines(structure, last, routes);
-          expect(pathsOf(now)).toEqual(pathsOf(routeLines(structure, last)));
-          for (const [line, route] of now) {
-            if (route === routes.get(line)) kept++;
-            else changed++;
-            expect(piecesOf(cornersOf(route.path)).every(({ w, h }) => w === 0 || h === 0)).toBe(
-              true,
-            );
-          }
-          routes = now;
-        }
+        const count = historyOf(made, moves, {});
+        kept += count.kept;
+        changed += count.changed;
       }),
       { seed: SEED, numRuns: RUNS },
     );
     expect(Math.min(kept, changed)).toBeGreaterThan(80);
+  });
+
+  it('it does so too where the search for a line is given up, and close to it', async () => {
+    let turned = 0;
+    await fc.assert(
+      // So little work that many a line of these few boxes comes close to it.
+      fc.property(
+        anyDenseScene,
+        anyMoves,
+        fc.constantFrom(300, 1000, 3000, 10_000),
+        (made, moves, mostForOne) => {
+          turned += historyOf(made, moves, { mostForOne }).turned;
+        },
+      ),
+      { seed: SEED, numRuns: RUNS },
+    );
+    expect(turned).toBeGreaterThan(80);
   });
 
   /** Boxes at these places, and a line from the first one to the second one. */

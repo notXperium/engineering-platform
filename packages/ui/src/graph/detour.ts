@@ -32,7 +32,10 @@ export interface Task {
   readonly goals: readonly LineStart[];
   /** How far it runs straight at both ends: at least this, and so far if nothing speaks against it. */
   readonly stub: Stub;
-  /** With more work than this in the room, the search is given up. */
+  /**
+   * With more work than this in the room for ways with four corners and more, the
+   * search is given up. Up to three corners, it is never much.
+   */
   readonly most: number;
 }
 
@@ -68,8 +71,15 @@ interface RayWithTurns {
 function withMoreCorners(from: readonly Ray[], to: readonly Ray[], room: Room, most: number): Way {
   const withTurns = (ray: Ray): RayWithTurns => ({ ray, turns: new Turns(ray, room) });
   const [starts, goals] = [from.map(withTurns), to.map(withTurns)];
-  const way = withThreeCorners(starts, goals) ?? withFourCorners(starts, goals, room, most);
-  return way ?? (room.work > most ? undefined : searchGrid(from, to, room, most));
+  const near = withThreeCorners(starts, goals);
+  const left = most - room.hardWork;
+  if (near || left <= 0) return near;
+  const before = room.work;
+  const way =
+    withFourCorners(starts, goals, room, before + left) ??
+    (room.work > before + left ? undefined : searchGrid(from, to, room, before + left));
+  room.addWork(0, room.work - before);
+  return way;
 }
 
 function straight(from: readonly Ray[], to: readonly Ray[], room: Room): Way {

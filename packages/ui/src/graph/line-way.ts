@@ -3,7 +3,7 @@
 
 import { tokens } from '../tokens/values.ts';
 import { BELOW_HEADER, CLEARANCE, onPixels, type Blocker, type Blockers } from './blockers.ts';
-import { centered, findWay, straightened } from './detour.ts';
+import { centered, findWay, straightened, type Task } from './detour.ts';
 import {
   around,
   centerOf,
@@ -39,14 +39,39 @@ export interface Way {
 export interface FoundWay extends Way {
   /** What stood in the way: if none of this changes, no better way can come up. */
   readonly inTheWay: ReadonlySet<Blocker>;
-  /** Where the line runs or could run just as well. What comes in here is in the way. */
+  /**
+   * Where the line runs or could run just as well. What comes in here is in the way.
+   * If it was a hard search, also where the line was tried before: then it would
+   * be the same search again, with the same work.
+   */
   readonly areas: readonly Rect[];
   /** Around all of them. */
   readonly whole: Rect;
   /** The direct way, whether it is this one or not. */
   readonly direct: DirectWay;
-  /** How much work it was to find it, see `Room`. */
+  /** How much work it was to find it now, see `Room`. */
   readonly effort: number;
+  /** The course of a hard search, to skip what would be the same again. */
+  readonly rounds: readonly Round[] | undefined;
+}
+
+/** One look at a room: what was found in it, and what that way met. */
+interface Round {
+  /** undefined: there was none, or it was too much work. */
+  readonly way: readonly Point[] | undefined;
+  /** What came into the room before this round. */
+  readonly brought: readonly Blocker[];
+  /** All the work in this room up to now, and the part of it for many corners. */
+  readonly work: number;
+  readonly hardWork: number;
+}
+
+/** What is known from a moment ago. It makes the search faster, not different. */
+export interface Known {
+  /** Boxes that were in the way and can still be. */
+  readonly inTheWay: readonly Blocker[];
+  /** The last way between the same ends, beside the same lines. */
+  readonly last: FoundWay | undefined;
 }
 
 export interface DirectWay extends Way {
@@ -54,16 +79,9 @@ export interface DirectWay extends Way {
   readonly sides: readonly [Side, Side];
 }
 
-/** What is known from a moment ago. It makes the search faster, not different. */
-export interface Known {
-  /** Boxes that were in the way and can still be. */
-  readonly inTheWay: readonly Blocker[];
-  /** If both ends are where they were. */
-  readonly direct: DirectWay | undefined;
-}
-
 /** How far a line runs straight before it turns. */
 const STUB = tokens['space.6'];
+const STUBS = { least: CLEARANCE, wanted: STUB };
 const LANE = 2 * GRID;
 /** A direct way never needs more. */
 const DIRECT_CORNERS = 2;
@@ -72,7 +90,7 @@ const DIRECT_CORNERS = 2;
  * way: some 5 milliseconds, more in the biggest graphs. With 2,000 boxes, no line
  * needs as much; without a limit, one across 5,000 boxes can take 100 milliseconds.
  */
-const MOST_WORK = 1_000_000;
+export const MOST_WORK = 1_000_000;
 /** The legs of a junction keep this away from its name, which stands close to the point. */
 const NAME_GAP = tokens['space.2'];
 
@@ -95,8 +113,14 @@ export type OwnBox = Blocker | undefined;
  * first one that is free is the best one of all.
  *
  * So it makes no difference with which part this begins, and while a box is
- * pulled it begins with `known`, what was in the way a moment ago. Mostly
- * nothing has to be added to it.
+ * pulled it begins with what was in the way a moment ago. Mostly nothing has to
+ * be added to it.
+ *
+ * But a hard search, for four corners and more, can be given up, and how much
+ * work it is does depend on where it begins. So it always begins with nothing and
+ * goes the same course; only rounds that are the same again are spared, and their
+ * work counts as if it was done. None of the ways that are tried is worse than
+ * the last one. So, with up to three corners in the end, no search is hard.
  */
 export function wayOf(
   ends: Ends,
@@ -104,89 +128,205 @@ export function wayOf(
   /** The ways of the lines before it between the same two boxes. */
   beside: readonly (readonly Point[])[],
   blockers: Blockers,
+  /** With more work than this for many corners, it is given up. */
+  most: number,
   known?: Known,
 ): FoundWay {
-  const direct = known?.direct ?? directWay(ends);
-  const centers = [centerOf(ends.from), centerOf(ends.to)];
-  const mayCross = ({ isFrame, rect }: Blocker) =>
-    isFrame && centers.some((center) => contains(rect, center));
-  const isMet = (some: Iterable<Blocker>, way: readonly Point[]) => {
-    for (const one of some) {
-      if (mayCross(one) ? runsAlong(way, one.edges) : comesNear(way, one.rect, CLEARANCE)) {
+  const search = new Search(ends, own, beside, blockers, known?.last?.direct);
+  const isHard = known?.last?.rounds !== undefined;
+  return (
+    (isHard ? undefined : search.easyWay(known?.inTheWay ?? [])) ??
+    search.hardWay(most, known?.last?.rounds ?? [])
+  );
+}
+
+class Search {
+  readonly #ends: Ends;
+  readonly #own: readonly [OwnBox, OwnBox];
+  readonly #beside: readonly (readonly Point[])[];
+  readonly #blockers: Blockers;
+  readonly #direct: DirectWay;
+  readonly #field: OwnField;
+  readonly #centers: readonly Point[];
+  #inTheWay = new Set<Blocker>();
+  #effort = LEAST_WORK;
+
+  constructor(
+    ends: Ends,
+    own: readonly [OwnBox, OwnBox],
+    beside: readonly (readonly Point[])[],
+    blockers: Blockers,
+    direct = directWay(ends),
+  ) {
+    this.#ends = ends;
+    this.#own = own;
+    this.#beside = beside;
+    this.#blockers = blockers;
+    this.#direct = direct;
+    this.#field = ownField(ends, own);
+    this.#centers = [centerOf(ends.from), centerOf(ends.to)];
+  }
+
+  /** The best way if it has up to three corners, from whatever this begins with. */
+  easyWay(begin: readonly Blocker[]): FoundWay | undefined {
+    const direct = this.#direct;
+    for (const one of begin) if (!this.#isOwn(one)) this.#inTheWay.add(one);
+    if (!this.#isBlocked() && !this.#isMet(direct.points)) {
+      const next = this.#newOn(direct.points);
+      if (next.length === 0) {
+        return this.#free();
+      }
+      for (const one of next) this.#inTheWay.add(one);
+    }
+    const room = this.#roomBeside(0);
+    this.#bring(room, this.#inTheWay);
+    const task = this.#task(0);
+    for (;;) {
+      const way = findWay(task, room);
+      if (!way) {
+        this.#effort += room.work;
+        return undefined;
+      }
+      const more = this.#newOn(way);
+      this.#bring(room, more);
+      if (more.length === 0) return this.#finished(way, room, piecesOf(way), undefined);
+    }
+  }
+
+  /** The best way with any number of corners, always on the same course. */
+  hardWay(most: number, last: readonly Round[]): FoundWay {
+    const direct = this.#direct;
+    this.#inTheWay = new Set();
+    const areas: Rect[] = [];
+    const rounds: Round[] = [];
+    let brought: readonly Blocker[] = [];
+    if (!this.#isBlocked()) {
+      areas.push(...piecesOf(direct.points));
+      brought = this.#newOn(direct.points);
+      if (brought.length === 0) return this.#free();
+    }
+    const task = this.#task(most);
+    let isSame = true;
+    // If there is no way beside the other lines, it may begin like one of them, and then lie on them.
+    for (const shared of this.#beside.length > 0 ? [0, CLEARANCE, Infinity] : [0]) {
+      const room = this.#roomBeside(shared);
+      this.#bring(room, this.#inTheWay);
+      for (;;) {
+        this.#bring(room, brought);
+        const before = last[rounds.length];
+        isSame &&= before !== undefined && isSameList(before.brought, brought);
+        let way: readonly Point[] | undefined;
+        if (before && isSame) {
+          way = before.way;
+          this.#effort -= before.work - room.work;
+          room.addWork(before.work - room.work, before.hardWork - room.hardWork);
+        } else way = findWay(task, room);
+        rounds.push({ way, brought, work: room.work, hardWork: room.hardWork });
+        brought = [];
+        if (!way) break;
+        areas.push(...piecesOf(way));
+        brought = this.#newOn(way);
+        if (brought.length === 0) return this.#finished(way, room, areas, rounds);
+      }
+      this.#effort += room.work;
+    }
+    return foundWay(direct, direct, this.#inTheWay, areas, this.#effort, rounds);
+  }
+
+  /** The direct way, if nothing is in it. */
+  #free(): FoundWay {
+    const direct = this.#direct;
+    return foundWay(direct, direct, new Set(), piecesOf(direct.points), this.#effort);
+  }
+
+  #finished(
+    way: readonly Point[],
+    room: Room,
+    areas: Rect[] | readonly Rect[],
+    rounds: readonly Round[] | undefined,
+  ): FoundWay {
+    const all = [...areas];
+    const points = centered(way, STUBS, room, (area) => {
+      const around = this.#blockers.near([area], CLEARANCE).filter((one) => {
+        if (this.#isOwn(one) || this.#inTheWay.has(one)) return false;
+        return !this.#mayCross(one) || !isInFreePart(area, one.rect);
+      });
+      this.#bring(room, around);
+      if (around.length === 0) all.push(area);
+      return around.length > 0;
+    });
+    this.#effort += room.work;
+    const middle = middleOf(points);
+    return foundWay({ points, middle }, this.#direct, this.#inTheWay, all, this.#effort, rounds);
+  }
+
+  #task(most: number): Task {
+    const { from, to, isFromPoint, isToPoint } = this.#ends;
+    const { sides } = this.#direct;
+    return {
+      starts: startsAt(from, isFromPoint, sides[0], isInside(to, from)),
+      goals: startsAt(to, isToPoint, sides[1], isInside(from, to)),
+      stub: STUBS,
+      most,
+    };
+  }
+
+  #roomBeside(shared: number): Room {
+    const room = new Room(this.#field.blocks);
+    for (const other of this.#beside) {
+      for (const strip of stripsAlong(other, shared)) room.strip(strip);
+    }
+    return room;
+  }
+
+  #bring(room: Room, more: Iterable<Blocker>): void {
+    for (const one of more) {
+      this.#inTheWay.add(one);
+      if (!this.#mayCross(one)) room.block(one.kept);
+      else for (const edge of one.edges) room.strip(edge);
+    }
+  }
+
+  #isOwn(one: Blocker): boolean {
+    return one === this.#own[0] || one === this.#own[1];
+  }
+
+  #mayCross({ isFrame, rect }: Blocker): boolean {
+    return isFrame && this.#centers.some((center) => contains(rect, center));
+  }
+
+  /** Whether the direct way is none, whatever else there is. */
+  #isBlocked(): boolean {
+    const { points } = this.#direct;
+    return (
+      // Close to each other, it runs in a loop.
+      points.length - 2 > DIRECT_CORNERS ||
+      this.#beside.some((other) => runsAlong(points, stripsAlong(other, 0))) ||
+      this.#field.solid.some((rect) => comesNear(points, rect, 0))
+    );
+  }
+
+  /** Whether something that is known to be in the way is in this one. */
+  #isMet(way: readonly Point[]): boolean {
+    for (const one of this.#inTheWay) {
+      if (this.#mayCross(one) ? runsAlong(way, one.edges) : comesNear(way, one.rect, CLEARANCE)) {
         return true;
       }
     }
     return false;
-  };
-  const inTheWay = new Set(known?.inTheWay.filter((one) => !own.includes(one)));
-  let effort = LEAST_WORK;
-  const isOwn = (one: Blocker) => one === own[0] || one === own[1];
-  const newOn = (way: readonly Point[]): readonly Blocker[] => {
-    const near = blockers.near(piecesOf(way), CLEARANCE);
+  }
+
+  /** What else is in this way. */
+  #newOn(way: readonly Point[]): readonly Blocker[] {
+    const near = this.#blockers.near(piecesOf(way), CLEARANCE);
     return near.filter((one) => {
-      if (isOwn(one) || inTheWay.has(one)) return false;
-      if (mayCross(one)) return runsAlong(way, one.edges);
+      if (this.#isOwn(one) || this.#inTheWay.has(one)) return false;
+      if (this.#mayCross(one)) return runsAlong(way, one.edges);
       // Whatever lies in a box that is in the way is out of the way with it.
       const { within } = one;
-      return !within || isOwn(within) || mayCross(within) || !near.includes(within);
+      return !within || this.#isOwn(within) || this.#mayCross(within) || !near.includes(within);
     });
-  };
-
-  const { blocks, solid } = ownField(ends, own);
-  const isBlocked =
-    // Close to each other, it runs in a loop.
-    direct.points.length - 2 > DIRECT_CORNERS ||
-    beside.some((other) => runsAlong(direct.points, stripsAlong(other, 0))) ||
-    solid.some((rect) => comesNear(direct.points, rect, 0)) ||
-    isMet(inTheWay, direct.points);
-  const next = isBlocked ? [] : newOn(direct.points);
-  if (!isBlocked && next.length === 0) {
-    return foundWay(direct, direct, new Set(), piecesOf(direct.points), effort);
   }
-  for (const one of next) inTheWay.add(one);
-
-  const task = {
-    starts: startsAt(ends.from, ends.isFromPoint, direct.sides[0], isInside(ends.to, ends.from)),
-    goals: startsAt(ends.to, ends.isToPoint, direct.sides[1], isInside(ends.from, ends.to)),
-    stub: { least: CLEARANCE, wanted: STUB },
-    most: MOST_WORK,
-  };
-  // If there is no way beside the other lines, it may begin like one of them, and then lie on them.
-  for (const shared of beside.length > 0 ? [0, CLEARANCE, Infinity] : [0]) {
-    const room = new Room(blocks);
-    for (const other of beside) {
-      for (const strip of stripsAlong(other, shared)) room.strip(strip);
-    }
-    const bring = (more: Iterable<Blocker>) => {
-      for (const one of more) {
-        inTheWay.add(one);
-        if (!mayCross(one)) room.block(one.kept);
-        else for (const edge of one.edges) room.strip(edge);
-      }
-    };
-    bring(inTheWay);
-    for (;;) {
-      const way = findWay(task, room);
-      if (!way) break;
-      const more = newOn(way);
-      bring(more);
-      if (more.length > 0) continue;
-      const areas = [...piecesOf(way)];
-      const points = centered(way, task.stub, room, (area) => {
-        const around = blockers.near([area], CLEARANCE).filter((one) => {
-          if (isOwn(one) || inTheWay.has(one)) return false;
-          return !mayCross(one) || !isInFreePart(area, one.rect);
-        });
-        bring(around);
-        if (around.length === 0) areas.push(area);
-        return around.length > 0;
-      });
-      effort += room.work;
-      return foundWay({ points, middle: middleOf(points) }, direct, inTheWay, areas, effort);
-    }
-    effort += room.work;
-  }
-  return foundWay(direct, direct, inTheWay, [], effort);
 }
 
 /** What a line costs at least, compared with looking at one box in a room. */
@@ -238,9 +378,10 @@ function foundWay(
   inTheWay: ReadonlySet<Blocker>,
   areas: readonly Rect[],
   effort: number,
+  rounds?: readonly Round[],
 ): FoundWay {
   const whole = around(areas) ?? { x: 0, y: 0, w: 0, h: 0 };
-  return { points, middle, direct, inTheWay, areas, whole, effort };
+  return { points, middle, direct, inTheWay, areas, whole, effort, rounds };
 }
 
 /** The straight pieces of a way, each as an area without an inside. */
@@ -318,6 +459,9 @@ function outsideOf(frame: Rect): readonly Rect[] {
     { x: x - FAR, y: y + h, w: w + 2 * FAR, h: FAR },
   ];
 }
+
+export const isSameList = (a: readonly unknown[], b: readonly unknown[]): boolean =>
+  a.length === b.length && a.every((entry, index) => entry === b[index]);
 
 /** Around another line, without this much at both of its ends. */
 function stripsAlong(way: readonly Point[], trimmed: number): readonly Strip[] {

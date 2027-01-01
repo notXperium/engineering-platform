@@ -25,11 +25,13 @@ const ONE_LINE = 1_500_000;
 
 it('looks for the lines of 500 boxes at once, and for those of 5,000 only so far', () => {
   const some = sceneOf(createGraphProject({ elements: 500 }));
-  expect(isComplete(routeLines(some.structure, some.placement, undefined, AT_ONCE))).toBe(true);
+  expect(isComplete(routeLines(some.structure, some.placement, undefined, { most: AT_ONCE }))).toBe(
+    true,
+  );
   // The project of "table-speed.test.ts": nobody has collapsed anything in it.
   const { structure, placement } = sceneOf(createLargeProject({ objects: 10_400, links: 15_000 }));
   expect(structure.boxes.size).toBeGreaterThan(5000);
-  const first = routeLines(structure, placement, undefined, AT_ONCE);
+  const first = routeLines(structure, placement, undefined, { most: AT_ONCE });
   expect(effortOf(first)).toBeLessThan(AT_ONCE + ONE_LINE);
   expect(isComplete(first)).toBe(false);
   // Every line is there from the start; those that wait take the direct way.
@@ -39,43 +41,78 @@ it('looks for the lines of 500 boxes at once, and for those of 5,000 only so far
 it('comes to the same ways in pieces as at once', () => {
   const { structure, placement } = sceneOf(createGraphProject({ elements: 700 }));
   const whole = routeLines(structure, placement);
-  let routes = routeLines(structure, placement, undefined, AT_ONCE / 40);
+  let routes = routeLines(structure, placement, undefined, { most: AT_ONCE / 40 });
   let pieces = 1;
   while (!isComplete(routes)) {
-    routes = routeLines(structure, placement, routes, AT_ONCE / 40);
+    routes = routeLines(structure, placement, routes, { most: AT_ONCE / 40 });
     pieces++;
   }
   expect(pieces).toBeGreaterThan(5);
   expect(pathsOf(routes)).toEqual(pathsOf(whole));
 });
 
-it('gives up a single line when it is too much work, and not before', () => {
-  /** From the middle of the first of five rows to that of the last one. No row lets a line through. */
-  const across = (count: number) => {
-    const rects: Rect[] = [];
-    for (let row = 0; row < 5; row++) {
-      for (let column = 0; column < count; column++) {
-        // Not all of the same height, and open at alternating ends.
-        const lower = ((row * 7 + column * 3) % 3) * 8;
-        const x = (row % 2 === 0 ? -400 : 400) + column * 188 + (row % 3) * 8;
-        rects.push({ x, y: row * 96, w: 180, h: 56 - lower });
-      }
+/** A line from the middle of the first of five rows to that of the last one. No row lets it through. */
+function rowsOf(count: number) {
+  const rects: Rect[] = [];
+  for (let row = 0; row < 5; row++) {
+    for (let column = 0; column < count; column++) {
+      // Not all of the same height, and open at alternating ends.
+      const lower = ((row * 7 + column * 3) % 3) * 8;
+      const x = (row % 2 === 0 ? -400 : 400) + column * 188 + (row % 3) * 8;
+      rects.push({ x, y: row * 96, w: 180, h: 56 - lower });
     }
-    const ids = rects.map((_, index) => `box ${String(index)}`);
-    const boxes = new Map(ids.map((id) => [id, { id, kind: 'box' } as SceneBox]));
-    const onCanvas = new Map(rects.map((rect, index) => [ids[index] ?? '', rect]));
-    const [one, other] = [Math.floor(count / 2), 4 * count + Math.floor(count / 2)];
-    const lines = [{ id: 'line', from: ids[one], to: ids[other] } as SceneLine];
-    const structure = { boxes, lines } as unknown as Structure;
-    const routes = routeLines(structure, { inFrame: onCanvas, onCanvas });
-    const [from, to] = [rects[one], rects[other]];
-    const direct = from && to ? routeBetween(from, to).path : '';
+  }
+  const ids = rects.map((_, index) => `box ${String(index)}`);
+  const boxes = new Map(ids.map((id) => [id, { id, kind: 'box' } as SceneBox]));
+  const onCanvas = new Map(rects.map((rect, index) => [ids[index] ?? '', rect]));
+  const [one, other] = [Math.floor(count / 2), 4 * count + Math.floor(count / 2)];
+  const lines = [{ id: 'line', from: ids[one], to: ids[other] } as SceneLine];
+  const structure = { boxes, lines } as unknown as Structure;
+  const [from, to] = [rects[one], rects[other]];
+  const direct = from && to ? routeBetween(from, to).path : '';
+  return { structure, placement: { inFrame: onCanvas, onCanvas }, direct };
+}
+
+it('gives up a single line when it is too much work, and not before', () => {
+  const across = (count: number) => {
+    const { structure, placement, direct } = rowsOf(count);
+    const routes = routeLines(structure, placement);
     return { effort: effortOf(routes), isDirect: routes.get('line')?.path === direct };
   };
   expect(across(25).isDirect).toBe(false);
   const big = across(400);
   expect(big.isDirect).toBe(true);
   expect(big.effort).toBeLessThan(ONE_LINE);
+});
+
+it('gives up the same line whatever was moved before', () => {
+  const { structure, placement, direct } = rowsOf(12);
+  // Right at the limit: as it lies here, the line is just not given up.
+  const limits = { mostForOne: effortOf(routeLines(structure, placement)) };
+  const start = routeLines(structure, placement, undefined, limits);
+  const pathOf = (routes: ReadonlyMap<string, Route>) => routes.get('line')?.path;
+  expect(pathOf(start)).not.toBe(direct);
+  const count = { direct: 0, around: 0 };
+  for (let index = 12; index < 48; index++) {
+    for (const [x, y] of [
+      [0, -8],
+      [0, 8],
+      [0, -16],
+      [8, 0],
+    ] as const) {
+      const id = `box ${String(index)}`;
+      const at = placement.onCanvas.get(id) ?? { x: 0, y: 0 };
+      const now = moveBoxes(structure, placement, new Map([[id, { x: at.x + x, y: at.y + y }]]));
+      const anew = routeLines(structure, now, undefined, limits);
+      const moved = routeLines(structure, now, start, limits);
+      expect(pathOf(moved)).toBe(pathOf(anew));
+      // And back again.
+      expect(pathOf(routeLines(structure, placement, moved, limits))).toBe(pathOf(start));
+      count[pathOf(anew) === direct ? 'direct' : 'around']++;
+    }
+  }
+  expect(count.direct).toBeGreaterThan(10);
+  expect(count.around).toBeGreaterThan(10);
 });
 
 it('lets lines that only pass by follow one step later if there are many, and never two', () => {
@@ -92,7 +129,7 @@ it('lets lines that only pass by follow one step later if there are many, and ne
   for (let step = 1; step <= 6; step++) {
     const moved = new Map([[pulled, { x: at.x + step * 16, y: at.y }]]);
     const now = moveBoxes(structure, placement, moved);
-    routes = routeLines(structure, now, routes, AT_ONCE, true);
+    routes = routeLines(structure, now, routes, { most: AT_ONCE, isGesture: true });
     const right = routeLines(structure, now);
     const wrong = structure.lines.filter(({ id }) => routes.get(id)?.path !== right.get(id)?.path);
     // What hangs on the subsystem comes along in the same frame.
@@ -100,7 +137,7 @@ it('lets lines that only pass by follow one step later if there are many, and ne
     expect(wrong.length === 0 || isBehind(routes)).toBe(true);
     if (isBehind(routes)) behind++;
     // One call later, all of them are there.
-    const next = routeLines(structure, now, routes, AT_ONCE, true);
+    const next = routeLines(structure, now, routes, { most: AT_ONCE, isGesture: true });
     expect(isComplete(next)).toBe(true);
     expect(pathsOf(next)).toEqual(pathsOf(right));
   }
