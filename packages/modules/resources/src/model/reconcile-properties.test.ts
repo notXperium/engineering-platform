@@ -802,8 +802,11 @@ class World {
     if (endingOfPath(elsewhere) !== endingOfPath(known.path)) {
       return { isRight: true, why: `${NOT_TO_TELL} (i) its own has another ending now` };
     }
+    // The other file may have got there when this one was being written, so after `last`.
     // Without identifiers also if the artifact that is there now had an equal one.
-    return before.has(elsewhere) || (fileId === undefined && taken.has(elsewhere))
+    const inLastRun = this.#account.at(-2)?.get(elsewhere);
+    const wasTaken = before.has(elsewhere) || (inLastRun && inLastRun.line !== own) === true;
+    return wasTaken || (fileId === undefined && taken.has(elsewhere))
       ? { isRight: true, why: `${NOT_TO_TELL} (ii) its own was moved to the place of another file` }
       : { isRight: false, why: 'its own is elsewhere, and is new there' };
   }
