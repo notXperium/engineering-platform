@@ -50,17 +50,24 @@ export function findWay(
   { starts, goals, stub, most }: Task,
   room: Room,
 ): readonly Point[] | undefined {
+  const begin = room.work;
   const raysFrom = (ends: readonly LineStart[]) =>
     ends.flatMap((end, rank) => rayFrom(end, rank, stub, room) ?? []);
   const from = raysFrom(starts);
   const to = raysFrom(goals);
   if (from.length === 0 || to.length === 0) return undefined;
-  const way =
-    straight(from, to, room) ??
-    withOneCorner(from, to) ??
-    withTwoCorners(from, to, room) ??
-    withMoreCorners(from, to, room, most);
-  return way && straightened(way);
+  const searches = [
+    () => straight(from, to, room),
+    () => withOneCorner(from, to),
+    () => withTwoCorners(from, to, room),
+    () => withMoreCorners(from, to, room, most, begin),
+  ];
+  for (let corners = Math.min(room.fewest, 3); corners < searches.length; corners++) {
+    room.fewest = Math.max(room.fewest, corners);
+    const way = searches[corners]?.();
+    if (way) return straightened(way);
+  }
+  return undefined;
 }
 
 interface RayWithTurns {
@@ -68,17 +75,29 @@ interface RayWithTurns {
   readonly turns: Turns;
 }
 
-function withMoreCorners(from: readonly Ray[], to: readonly Ray[], room: Room, most: number): Way {
+function withMoreCorners(
+  from: readonly Ray[],
+  to: readonly Ray[],
+  room: Room,
+  most: number,
+  begin: number,
+): Way {
   const withTurns = (ray: Ray): RayWithTurns => ({ ray, turns: new Turns(ray, room) });
   const [starts, goals] = [from.map(withTurns), to.map(withTurns)];
-  const near = withThreeCorners(starts, goals);
+  const near = room.fewest > 3 ? undefined : withThreeCorners(starts, goals);
   const left = most - room.hardWork;
   if (near || left <= 0) return near;
-  const before = room.work;
-  const way =
-    withFourCorners(starts, goals, room, before + left) ??
-    (room.work > before + left ? undefined : searchGrid(from, to, room, before + left));
-  room.addWork(0, room.work - before);
+  const end = begin + left;
+  let way: Way;
+  if (room.fewest <= 4) {
+    room.fewest = 4;
+    way = withFourCorners(starts, goals, room, end);
+  }
+  if (!way && room.work <= end) {
+    room.fewest = 5;
+    way = searchGrid(from, to, room, end);
+  }
+  room.addWork(0, room.work - begin);
   return way;
 }
 
@@ -256,6 +275,9 @@ function withThreeCorners(from: readonly RayWithTurns[], to: readonly RayWithTur
   return way;
 }
 
+/** What it takes to look at one turn on each ray, compared with one thing in a room: measured. */
+const PAIR_WORK = 50;
+
 /** From both turns to a row that lies anywhere, and along it. */
 function withFourCorners(
   from: readonly RayWithTurns[],
@@ -265,12 +287,15 @@ function withFourCorners(
 ): Way {
   let way: Way;
   let least = Infinity;
+  /** Of turns that were looked at, since they were last counted. */
+  let pairs = 0;
   const tryRow = (one: RayWithTurns, other: RayWithTurns, row: number, lowest: number) => {
     const [a, firsts] = [one.ray, one.turns];
     const [b, lasts] = [other.ray, other.turns];
     const aside = (Math.abs(row - a.row) + Math.abs(row - b.row)) * PIXEL;
     if (row === a.row || row === b.row || lowest + aside >= least) return;
-    room.addWork(firsts.places.length);
+    room.addWork(firsts.places.length + pairs * PAIR_WORK);
+    pairs = 0;
     for (let start = 0; start < firsts.places.length; start++) {
       const first = numberAt(firsts.places, start);
       const begin = numberAt(firsts.costs, start) + aside;
@@ -279,6 +304,7 @@ function withFourCorners(
       if (begin + Math.abs(first - b.start) * PIXEL + b.rank >= least) continue;
       if (!firsts.reaches(start, row)) continue;
       for (let end = 0; end < lasts.places.length; end++) {
+        pairs++;
         const last = numberAt(lasts.places, end);
         const turning = begin + numberAt(lasts.costs, end);
         if (turning >= least) break;
@@ -305,8 +331,8 @@ function withFourCorners(
         if (a.axis !== b.axis || shortest(a, b) >= least) continue;
         const turning = (one.turns.costs[0] ?? Infinity) + (other.turns.costs[0] ?? Infinity);
         const lowest = Math.max(turning, Math.abs(a.start - b.start) * PIXEL + a.rank + b.rank);
-        if (room.work > most) return undefined;
         for (const row of room.edges(otherAxis(a.axis))) {
+          if (room.work > most) return undefined;
           if ((row - a.row) * (row - b.row) < 0 === isBetween) tryRow(one, other, row, lowest);
         }
       }

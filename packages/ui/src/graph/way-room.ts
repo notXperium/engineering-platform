@@ -47,6 +47,11 @@ export class Room {
   readonly #homes: number;
   #work = 0;
   #hard = 0;
+  /**
+   * No way with fewer corners leads through here. This stays true, as things only
+   * come in: the next search need not look for one again.
+   */
+  fewest = 0;
 
   /**
    * `homes`: what a line leaves with its first piece and enters with its last,

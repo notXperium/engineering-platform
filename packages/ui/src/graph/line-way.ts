@@ -64,6 +64,7 @@ interface Round {
   /** All the work in this room up to now, and the part of it for many corners. */
   readonly work: number;
   readonly hardWork: number;
+  readonly fewest: number;
 }
 
 /** What is known from a moment ago. It makes the search faster, not different. */
@@ -86,11 +87,12 @@ const LANE = 2 * GRID;
 /** A direct way never needs more. */
 const DIRECT_CORNERS = 2;
 /**
- * After so much work (see `Room`), one line is given up and takes the direct
- * way: some 5 milliseconds, more in the biggest graphs. With 2,000 boxes, no line
- * needs as much; without a limit, one across 5,000 boxes can take 100 milliseconds.
+ * After so much work for many corners (see `Room`), one line is given up and
+ * takes the direct way. The line alone has then taken one or two frames, 15 to 30
+ * milliseconds, however many boxes there are. Without a limit, one across rows
+ * of 400 boxes can take two seconds.
  */
-export const MOST_WORK = 1_000_000;
+export const MOST_WORK = 30_000_000;
 /** The legs of a junction keep this away from its name, which stands close to the point. */
 const NAME_GAP = tokens['space.2'];
 
@@ -133,10 +135,11 @@ export function wayOf(
   known?: Known,
 ): FoundWay {
   const search = new Search(ends, own, beside, blockers, known?.last?.direct);
-  const isHard = known?.last?.rounds !== undefined;
+  const rounds = known?.last?.rounds;
+  // With nothing to begin with, it is the same course anyway.
+  const begin = known && !rounds ? known.inTheWay : [];
   return (
-    (isHard ? undefined : search.easyWay(known?.inTheWay ?? [])) ??
-    search.hardWay(most, known?.last?.rounds ?? [])
+    (begin.length > 0 ? search.easyWay(begin) : undefined) ?? search.hardWay(most, rounds ?? [])
   );
 }
 
@@ -193,7 +196,10 @@ class Search {
     }
   }
 
-  /** The best way with any number of corners, always on the same course. */
+  /**
+   * The best way with any number of corners, always on the same course. If it
+   * turns out to have up to three, nothing depends on that course.
+   */
   hardWay(most: number, last: readonly Round[]): FoundWay {
     const direct = this.#direct;
     this.#inTheWay = new Set();
@@ -207,9 +213,11 @@ class Search {
     }
     const task = this.#task(most);
     let isSame = true;
+    let hardWork = 0;
     // If there is no way beside the other lines, it may begin like one of them, and then lie on them.
     for (const shared of this.#beside.length > 0 ? [0, CLEARANCE, Infinity] : [0]) {
       const room = this.#roomBeside(shared);
+      room.addWork(0, hardWork);
       this.#bring(room, this.#inTheWay);
       for (;;) {
         this.#bring(room, brought);
@@ -220,14 +228,25 @@ class Search {
           way = before.way;
           this.#effort -= before.work - room.work;
           room.addWork(before.work - room.work, before.hardWork - room.hardWork);
+          room.fewest = before.fewest;
         } else way = findWay(task, room);
-        rounds.push({ way, brought, work: room.work, hardWork: room.hardWork });
+        rounds.push({
+          way,
+          brought,
+          work: room.work,
+          hardWork: room.hardWork,
+          fewest: room.fewest,
+        });
         brought = [];
         if (!way) break;
         areas.push(...piecesOf(way));
         brought = this.#newOn(way);
-        if (brought.length === 0) return this.#finished(way, room, areas, rounds);
+        if (brought.length > 0) continue;
+        return room.hardWork === 0
+          ? this.#finished(way, room, piecesOf(way), undefined)
+          : this.#finished(way, room, areas, rounds);
       }
+      hardWork = room.hardWork;
       this.#effort += room.work;
     }
     return foundWay(direct, direct, this.#inTheWay, areas, this.#effort, rounds);
@@ -242,7 +261,7 @@ class Search {
   #finished(
     way: readonly Point[],
     room: Room,
-    areas: Rect[] | readonly Rect[],
+    areas: readonly Rect[],
     rounds: readonly Round[] | undefined,
   ): FoundWay {
     const all = [...areas];
@@ -329,8 +348,9 @@ class Search {
   }
 }
 
-/** What a line costs at least, compared with looking at one box in a room. */
-const LEAST_WORK = 1500;
+/** What a line costs at least, compared with looking at one box in a room. Just to move it costs less. */
+const LEAST_WORK = 10_000;
+const MOVING_WORK = 2000;
 
 /** Inside of a frame, away from its edges and below its header. */
 const isInFreePart = (area: Rect, frame: Rect): boolean =>
@@ -369,7 +389,7 @@ export function movedWay(
     middle: plus(middle, by),
   });
   const direct = { ...moved(way.direct), sides: way.direct.sides };
-  return foundWay(moved(way), direct, inTheWay, areas, LEAST_WORK);
+  return foundWay(moved(way), direct, inTheWay, areas, MOVING_WORK);
 }
 
 function foundWay(

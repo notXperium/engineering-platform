@@ -16,6 +16,9 @@ import {
   type Room,
 } from './way-room.ts';
 
+/** What it takes to look at one crossing, compared with one thing in a room: measured. */
+const CROSSING_WORK = 100;
+
 /** With both ends; undefined if there is none, or if it would be too much work. */
 export function searchGrid(
   from: readonly Ray[],
@@ -26,7 +29,7 @@ export function searchGrid(
 ): readonly Point[] | undefined {
   const size = (axis: Axis) => room.edges(axis).length;
   // Every crossing is looked at once for each axis.
-  room.addWork(2 * size(ACROSS) * size(DOWN));
+  room.addWork(2 * CROSSING_WORK * size(ACROSS) * size(DOWN));
   if (room.work > most) return undefined;
   return new Grid(from, to, room).search();
 }

@@ -266,14 +266,14 @@ export interface GraphEditorOptions {
 
 /**
  * So much work for the ways of lines is done at once (see `effortOf`), some 60
- * milliseconds. A graph of 500 boxes needs half of it as a whole. In a much
+ * milliseconds. A graph of 500 boxes needs less of it as a whole. In a much
  * bigger graph, the lines that are left follow in pieces, and the window answers
  * in between.
  */
-export const AT_ONCE = 4_000_000;
+export const AT_ONCE = 18_000_000;
 /** The same for one step of a gesture: with up to 500 boxes, every one is done as a whole. */
-const IN_A_FRAME = 1_500_000;
-const PIECE = 1_500_000;
+const IN_A_FRAME = 12_000_000;
+const PIECE = 9_000_000;
 /** Before the first piece: what was just changed is drawn first. */
 const PAUSE_MS = 50;
 const NEXT_FRAME_MS = 16;

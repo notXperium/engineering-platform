@@ -6,6 +6,7 @@ import type { Graph } from '@platform/core/model';
 import { expect, it } from 'vitest';
 import { AT_ONCE } from './editor.ts';
 import type { Rect } from './geometry.ts';
+import { MOST_WORK } from './line-way.ts';
 import { moveBoxes, placeBoxes } from './placement.ts';
 import { effortOf, isBehind, isComplete, routeBetween, routeLines, type Route } from './routes.ts';
 import { readStructure, type SceneBox, type SceneLine, type Structure } from './structure.ts';
@@ -20,8 +21,8 @@ function sceneOf(graph: Graph) {
 const pathsOf = (routes: ReadonlyMap<string, Route>) =>
   [...routes].map(([id, { path }]) => [id, path]);
 
-/** What one line is at most, after which it is given up; a search is not broken off in the middle. */
-const ONE_LINE = 1_500_000;
+/** What one line is at most, after which it is given up; the last look at the room is not broken off. */
+const ONE_LINE = 1.1 * MOST_WORK;
 
 it('looks for the lines of 500 boxes at once, and for those of 5,000 only so far', () => {
   const some = sceneOf(createGraphProject({ elements: 500 }));
