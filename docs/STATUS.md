@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1b
 
-Zuletzt geändert: 01.01.2027, 01:01 UTC. Zweig: `stufe-v0.1b`.
+Zuletzt geändert: 01.01.2027, 01:25 UTC. Zweig: `stufe-v0.1b`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand am Ende von v0.1a steht unverändert in `docs/plan/v0.1a/status-am-ende.md` (dort auch die Entscheidungen L-1 bis L-54). Der Ablauf dieser Stufe steht in `docs/plan/v0.1b/verlauf.md`, je Paket später in `docs/plan/v0.1b/apNN-leitung.md`.
 
@@ -44,7 +44,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 
 | Nr. | Schritt | Stand |
 | --- | --- | --- |
-| A | Eingangskontrolle auf `4f58e89` (Code zuletzt geändert in `0cca90b`) im Prüfstand | `pnpm check` sauber (01:01 UTC); `pnpm test`, `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app` laufen (über die Sperre, neben dem Bau-Agenten von AP3). 26 Dateien: `packages/store/**`, `packages/testing/src/**`, die zwei Dateien des Ports in `core`, zwei Zeilen in einem Test von `host` (der nachgestellte Speicher dort braucht die zwei neuen Funktionen), Bericht und Rohdaten. Nicht im Auftrag genannt, aber zur Sache gehörig: `packages/testing/src/disk-contract.ts` und `index.ts`. Bericht vollständig |
+| A | Eingangskontrolle auf `4f58e89` (Code zuletzt geändert in `0cca90b`) im Prüfstand | **bestanden am 01.01., 01:24 UTC:** `pnpm check` sauber (01:01 UTC), `pnpm test` sauber (162 Dateien, 5.334 Tests, 220 s, Schutzvorrichtungen 52 von 52), `pnpm app:build` und `pnpm app:self-test` sauber, `pnpm test:app` sauber (30 Dateien, 413 Tests, 1.146 s); alles neben dem Bau-Agenten von AP3 und dem Prüf-Agenten, ohne Warten an der Sperre. 26 Dateien: `packages/store/**`, `packages/testing/src/**`, die zwei Dateien des Ports in `core`, zwei Zeilen in einem Test von `host` (der nachgestellte Speicher dort braucht die zwei neuen Funktionen), Bericht und Rohdaten. Nicht im Auftrag genannt, aber zur Sache gehörig: `packages/testing/src/disk-contract.ts` und `index.ts`. Bericht vollständig |
 | B | Pull Request in `stufe-v0.1b`, Etikett `voll`, Benachrichtigung | **erledigt am 01.01., 01:01 UTC:** Pull Request Nr. 23, Etikett `voll`, Benachrichtigung eingeschaltet; keine geschützte Datei geändert |
 | C | Prüf-Agent (`reviewer`, neu); Prüfbericht als `docs/plan/v0.1b/ap05b-pruefung.md`. Besonders: das Verlegen bei Fehler, Abbruch und Stromausfall; das Programm `touch` für die Zeit auf die Nanosekunde (`node-disk.ts`); die Dateien außerhalb der Liste des Auftrags; ob ein Schritt des atomaren Schreibens entfällt | **gestartet am 01.01., 01:02 UTC** (Kennung unter „Laufende Agenten“) |
 | D | Eigene Stichprobe; die Werte von Windows aus dem Lauf bei GitHub lesen (Abnahmepunkt 4: hält 100 ms, oder 200 ms bleibt mit Begründung) | offen |
