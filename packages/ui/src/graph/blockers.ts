@@ -24,6 +24,8 @@ export interface Blocker {
   readonly box: SceneBox;
   readonly place: Rect;
   readonly frame: Blocker | undefined;
+  /** The number of the last search that has found it. */
+  found: number;
 }
 
 /** A line keeps this away from every box that it does not connect. */
@@ -50,6 +52,7 @@ function blockerOf(box: SceneBox, place: Rect, frame: Blocker | undefined): Bloc
     box,
     place,
     frame,
+    found: 0,
   };
 }
 
@@ -59,6 +62,9 @@ const edgesOf = ({ x, y, w, h }: Rect): readonly Bar[] => [
   { isAcross: false, at: x, from: y, to: y + h },
   { isAcross: false, at: x + w, from: y, to: y + h },
 ];
+
+/** Counts on, so that no search finds anything twice. */
+let searches = 0;
 
 const CELL = 256;
 const cellAt = (place: number): number => Math.floor(place / CELL);
@@ -97,26 +103,28 @@ export class Blockers {
     return this.#all.get(id);
   }
 
-  /** Everything that comes closer than `gap` to a piece of a line, or to an area. */
-  near({ x: left, y: top, w, h }: Rect, gap: number, found: Set<Blocker>): void {
-    const [right, bottom] = [left + w, top + h];
-    for (let row = cellAt(top - gap); row <= cellAt(bottom + gap); row++) {
-      for (let column = cellAt(left - gap); column <= cellAt(right + gap); column++) {
-        const there = this.#cells.get(row * COLUMNS + column);
-        if (!there) continue;
-        for (const blocker of there) {
-          const { rect } = blocker;
-          if (
-            left - gap < rect.x + rect.w &&
-            right + gap > rect.x &&
-            top - gap < rect.y + rect.h &&
-            bottom + gap > rect.y
-          ) {
-            found.add(blocker);
+  /** Everything that comes closer than `gap` to one of these pieces of a line, or areas. */
+  near(areas: readonly Rect[], gap: number): readonly Blocker[] {
+    const near: Blocker[] = [];
+    const search = ++searches;
+    for (const { x, y, w, h } of areas) {
+      const [left, right, top, bottom] = [x - gap, x + w + gap, y - gap, y + h + gap];
+      for (let row = cellAt(top); row <= cellAt(bottom); row++) {
+        for (let column = cellAt(left); column <= cellAt(right); column++) {
+          const there = this.#cells.get(row * COLUMNS + column);
+          if (!there) continue;
+          for (const blocker of there) {
+            if (blocker.found === search) continue;
+            const { rect } = blocker;
+            if (left >= rect.x + rect.w || right <= rect.x) continue;
+            if (top >= rect.y + rect.h || bottom <= rect.y) continue;
+            blocker.found = search;
+            near.push(blocker);
           }
         }
       }
     }
+    return near;
   }
 
   /** What is there now and was not there before, and what is no longer there. */

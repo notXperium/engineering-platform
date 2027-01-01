@@ -67,7 +67,10 @@ export function routeLines(
     const [start, goal] = [onCanvas.get(from), onCanvas.get(to)];
     if (!start || !goal) continue;
     const others = lanes[index] ?? none;
-    const beside = others.flatMap((other) => routes.get(lines[other]?.id ?? '') ?? []);
+    const beside =
+      others.length === 0
+        ? alone
+        : others.flatMap((other) => routes.get(lines[other]?.id ?? '') ?? []);
     const own = [blockers.get(from), blockers.get(to)] as const;
     const known = before?.get(id);
     const made = last?.made.get(id);
@@ -109,7 +112,13 @@ export function routeLines(
       const now = blockers.get(one.id);
       return now !== one && now !== undefined && way.inTheWay.has(now);
     });
-    allMade.set(id, { ends, own, beside, way, again: new Set(back.map((one) => one.id)) });
+    allMade.set(id, {
+      ends,
+      own,
+      beside,
+      way,
+      again: back.length > 0 ? new Set(back.map((one) => one.id)) : nothing,
+    });
     routes.set(id, known && isSameWay(known, way) ? known : routeOf(way));
   }
   memory.set(routes, { blockers, made: allMade });
@@ -136,6 +145,8 @@ function concerns(
 /** For the same lines only once: while a box is pulled, only places change. */
 const knownLanes = new WeakMap<Structure['lines'], readonly (readonly number[])[]>();
 const none: readonly number[] = [];
+const alone: readonly Route[] = [];
+const nothing: ReadonlySet<string> = new Set();
 
 /** For each line, the places of those before it between the same two boxes. */
 function lanesOf(lines: Structure['lines']): readonly (readonly number[])[] {

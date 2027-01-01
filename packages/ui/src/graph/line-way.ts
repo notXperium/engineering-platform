@@ -100,21 +100,25 @@ export function wayOf(
   const centers = [centerOf(ends.from), centerOf(ends.to)];
   const mayCross = ({ isFrame, rect }: Blocker) =>
     isFrame && centers.some((center) => contains(rect, center));
-  const isInWay = (one: Blocker, way: readonly Point[]) =>
-    mayCross(one) ? runsAlong(way, one.edges) : comesNear(way, one.rect, CLEARANCE);
-  const inTheWay = new Set(known?.inTheWay.filter((one) => !own.includes(one)));
-  /** What is not known yet, among all that is near. */
-  const newAmong = (near: ReadonlySet<Blocker>, counts: (one: Blocker) => boolean) => {
-    const isNew = (one: Blocker) => !own.includes(one) && counts(one);
-    // Whatever lies in a box that is in the way is out of the way with it.
-    const isHidden = ({ within }: Blocker) =>
-      within !== undefined && near.has(within) && isNew(within) && !mayCross(within);
-    return [...near].filter((one) => !inTheWay.has(one) && isNew(one) && !isHidden(one));
+  const isMet = (known: Iterable<Blocker>, way: readonly Point[]) => {
+    for (const one of known) {
+      if (mayCross(one) ? runsAlong(way, one.edges) : comesNear(way, one.rect, CLEARANCE)) {
+        return true;
+      }
+    }
+    return false;
   };
+  const inTheWay = new Set(known?.inTheWay.filter((one) => !own.includes(one)));
+  const isOwn = (one: Blocker) => one === own[0] || one === own[1];
   const newOn = (way: readonly Point[]): readonly Blocker[] => {
-    const near = new Set<Blocker>();
-    for (const piece of piecesOf(way)) blockers.near(piece, CLEARANCE, near);
-    return newAmong(near, (one) => isInWay(one, way));
+    const near = blockers.near(piecesOf(way), CLEARANCE);
+    return near.filter((one) => {
+      if (isOwn(one) || inTheWay.has(one)) return false;
+      if (mayCross(one)) return runsAlong(way, one.edges);
+      // Whatever lies in a box that is in the way is out of the way with it.
+      const { within } = one;
+      return !within || isOwn(within) || mayCross(within) || !near.includes(within);
+    });
   };
 
   const { blocks, solid } = ownField(ends, own);
@@ -123,7 +127,7 @@ export function wayOf(
     direct.points.length - 2 > DIRECT_CORNERS ||
     beside.some((other) => runsAlong(direct.points, barsAlong(other, 0))) ||
     solid.some((rect) => comesNear(direct.points, rect, 0)) ||
-    [...inTheWay].some((one) => isInWay(one, direct.points));
+    isMet(inTheWay, direct.points);
   const next = isBlocked ? [] : newOn(direct.points);
   if (!isBlocked && next.length === 0) {
     return foundWay(direct, direct, new Set(), piecesOf(direct.points));
@@ -155,10 +159,10 @@ export function wayOf(
     if (!way) continue;
     const areas = [...piecesOf(way)];
     const points = centered(way, task.stub, room, (area) => {
-      const near = new Set<Blocker>();
-      blockers.near(area, CLEARANCE, near);
-      const isWhole = (one: Blocker) => isInside(grown(area, CLEARANCE), one.rect);
-      const more = newAmong(near, (one) => !mayCross(one) || !isWhole(one));
+      const isWhole = ({ rect }: Blocker) => isInside(grown(area, CLEARANCE), rect);
+      const more = blockers
+        .near([area], CLEARANCE)
+        .filter((one) => !isOwn(one) && !inTheWay.has(one) && !(mayCross(one) && isWhole(one)));
       bring(more);
       if (more.length === 0) areas.push(area);
       return more.length > 0;
