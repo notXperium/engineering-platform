@@ -237,6 +237,9 @@ importers:
       '@platform/module-requirements':
         specifier: workspace:*
         version: link:../../packages/modules/requirements
+      '@platform/module-resources':
+        specifier: workspace:*
+        version: link:../../packages/modules/resources
       '@platform/protocol':
         specifier: workspace:*
         version: link:../../packages/protocol

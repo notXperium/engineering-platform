@@ -26,6 +26,7 @@ export {
   type Interruption,
 } from './interrupted-disk.ts';
 export { createFailingDisk, type FailingDisk, type FailingDiskOptions } from './failing-disk.ts';
+export { createManyFiles, withMoved, type KnownSampleFile, type ManyFiles } from './many-files.ts';
 export {
   hashOfContent,
   ImaginaryDisk,

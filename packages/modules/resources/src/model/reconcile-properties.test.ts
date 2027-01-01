@@ -25,7 +25,7 @@ import {
 } from './index.ts';
 
 const LONG = process.env['FILES_RUNS'] !== undefined;
-const RUNS = Number(process.env['FILES_RUNS'] ?? 2000);
+const RUNS = Number(process.env['FILES_RUNS'] ?? 3000);
 const SEED = process.env['FILES_SEED'];
 
 const PROJECT = '/computer/project';
@@ -170,6 +170,9 @@ class World {
   #texts: string[] = [];
   #isOpen = false;
 
+  /** In which folders something may have changed since the last run. */
+  readonly #hints = new Set<string>();
+
   private constructor(disk: ImaginaryDisk, folder: WorkFolder) {
     this.disk = disk;
     this.#folder = folder;
@@ -179,6 +182,7 @@ class World {
   static async begin({ paths, isOpen = false, ...options }: Beginning): Promise<World> {
     const disk = new ImaginaryDisk({ ...options, pace: 1000 });
     const world = new World(disk, filesValueOf(await createMemoryFiles(disk).open(PROJECT)));
+    await world.#watch();
     for (const [index, path] of paths.entries()) {
       // Some files are equal, as data sheets are that lie in two places.
       await world.do({ kind: 'create', path, text: index % 3 === 2 ? 'known' : 'new' });
@@ -283,12 +287,13 @@ class World {
         await this.run();
         return;
       case 'restart':
-        await this.#restart();
+        await this.#reopen();
+        await this.run();
         return;
       case 'forget':
-        await this.#folder.close();
         if (disk.kindOf(`${PROJECT}/.platform`)) disk.remove(`${PROJECT}/.platform`);
-        await this.#restart();
+        await this.#reopen();
+        await this.run();
         return;
       case 'add':
         await this.#add(step.file);
@@ -318,10 +323,16 @@ class World {
     return true;
   }
 
-  async #restart(): Promise<void> {
+  async #reopen(): Promise<void> {
     await this.#folder.close();
     this.#folder = filesValueOf(await createMemoryFiles(this.disk).open(PROJECT));
-    await this.run();
+    await this.#watch();
+  }
+
+  async #watch(): Promise<void> {
+    await this.#folder.watch((folders) => {
+      for (const folder of folders) this.#hints.add(folder);
+    });
   }
 
   // ------------------------------------------------------------ what the user says
@@ -419,7 +430,13 @@ class World {
 
   async run(): Promise<void> {
     const memory = filesValueOf(await this.#folder.remembered());
+    // Time enough for every hint. Whoever reads only what they name knows as much as whoever
+    // reads everything.
+    this.disk.wait(1500);
+    const some = filesValueOf(await this.#folder.read([...this.#hints]));
     const found = filesValueOf(await this.#folder.read());
+    expect(some).toEqual(found);
+    this.#hints.clear();
     const isFinished = (path: string) =>
       found.files.some((one) => one.path === path && one.hash !== undefined);
     this.#account.push(
@@ -485,8 +502,7 @@ class World {
 
   /**
    * What is entered gives nothing new in the next run, and an open question
-   * stays the same: in the next run, in one that reads only some folders, and
-   * after a restart.
+   * stays the same, also after a restart.
    */
   async #checkPersistence(result: Reconciled, found: FoundFiles): Promise<Reconciled> {
     const status = (one: Reconciled, previous?: Reconciled) =>
@@ -497,19 +513,17 @@ class World {
       });
     const expected = status(result);
     let latest = result;
-    const again = async (folder: WorkFolder, folders?: readonly string[]) => {
-      const memory = filesValueOf(await folder.remembered());
-      const { files } = filesValueOf(await folder.read(folders));
+    const again = async () => {
+      const memory = filesValueOf(await this.#folder.remembered());
+      const { files } = filesValueOf(await this.#folder.read());
       latest = reconcile(this.#known, files, memory);
       expect(latest.lateEntry.commands).toEqual([]);
       expect(status(latest, result)).toEqual(expected);
-      filesValueOf(await folder.remember(latest.memory));
+      filesValueOf(await this.#folder.remember(latest.memory));
     };
-    await again(this.#folder);
-    await again(this.#folder, ['files/a']);
-    await this.#folder.close();
-    this.#folder = filesValueOf(await createMemoryFiles(this.disk).open(PROJECT));
-    await again(this.#folder);
+    await again();
+    await this.#reopen();
+    await again();
     return latest;
   }
 
