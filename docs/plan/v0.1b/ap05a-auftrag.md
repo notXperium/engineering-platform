@@ -4,7 +4,7 @@
 | --- | --- |
 | Stufe | v0.1b |
 | Zweig, den du anlegst | `ap/v0.1b/05a-platte` |
-| Basis | Zweig `stufe-v0.1b`; den Commit nennt dir die leitende Sitzung in der Startnachricht (AP4b ist dort zusammengeführt) |
+| Basis | Zweig `stufe-v0.1b`; den Commit nennt dir die leitende Sitzung in der Startnachricht (AP4b ist dort zusammengeführt als `f15b880`) |
 | Rolle | Bau-Agent (`builder`), Opus, Denkstufe hoch (`high`) |
 | Dein Bericht | `docs/plan/v0.1b/ap05a-bericht.md` in deinem Zweig |
 | Runde | 0 (erster Auftrag) |
@@ -47,6 +47,7 @@ Enthalten: der Inhalt von AP5a im Plan, mit diesen Festlegungen der leitenden Si
 10. **Woher eine Datei kam** (aus AP4b, Runde 1, L-87): Je gefundener Datei liefert der Adapter die Angabe `from`: der Pfad, unter dem diese Datei (gleiche Kennung) im zuletzt gemerkten Lauf fertig lag, wenn es ein anderer war; ohne Kennungen die Datei mit demselben Inhalt, wenn sie dort weg ist und hier vorher etwas anderes lag (`01-datenschema.md`, Abschnitt 10; `06-speicher.md`, Abschnitt 8, Regel 3, Lage (f)). Der Abgleich fragt damit, wenn die Datei eines Artefakts über die eines anderen geschoben wurde; ob er fragt, entscheidet er, du lieferst nur die Angabe, für jede Datei. Auf einer echten Platte ist das noch nie gelaufen: Belege es auf allen drei Systemen mit dem Umbenennen des Systems (eine Projektdatei über eine andere schieben: `from` nennt den alten Pfad; eine Datei von außerhalb hineinkopieren, eine neu anlegen, eine Projektdatei kopieren: kein `from`).
 11. **Das Gedächtnis des Abgleichs** gibt der Adapter unverändert zurück: `artifacts` mit `lost`, und `rejected` in der Form seit Runde 1 von AP4b (je Datei `path`, `fileId`, `hash`).
 12. **Übernommen aus AP5b (L-78):** In `packages/store/src/move.test.ts`, „are named all the same“, fehlt ein zweiter Name in zerlegter Form: Brächte der Code nur die Namen am Ziel in NFC, bliebe der Test grün. Ergänze den Fall; am Code von `store` ändert sich nichts.
+13. **Übernommen aus AP4b (L-91), als Erstes, in einem eigenen Commit:** In `apps/desktop/e2e/reconcile-speed.test.ts` bekommen die zwei Messzeilen mit vielen Rückfragen ihre Grenzen aus den Messungen bei GitHub: „500 were saved and 500 are new“ **100 ms** statt 50 ms, „all were saved and as many are new“ **400 ms** statt 200 ms, je für den ersten Lauf und den Folgelauf. Die drei anderen Zeilen behalten 50 ms. Dazu ein Kommentar im Test, der die Regel nennt (das Doppelte des langsamsten Medians, den ein System bei GitHub gezeigt hat; Messzeilen und Gegenlesung in `docs/plan/v0.1b/ap04b-grenzen.md`; `docs/architecture/05-teststrategie.md`, Abschnitt 6). Sonst änderst du an dieser Datei nichts. Grund: Die alten Werte kamen ohne Messung am Mac aus einem Korrekturauftrag der Leitung; am Mac lag der Median in einem von zwei Läufen bei 48,6 ms und 165,9 ms. Ohne die Änderung würde dein Pull Request am Mac gelegentlich an diesen zwei Zeilen rot, ohne dass es an deinem Code läge.
 
 Nicht enthalten:
 
@@ -62,7 +63,7 @@ Nicht enthalten:
 | `packages/artifacts/**` (neu) | `packages/core/**` (auch der Port), `packages/modules/**` | `pnpm-workspace.yaml`: nur der Eintrag für das Installationsskript von `@parcel/watcher` (`07-pakete.md`, Hinweis 7). Die Datei ist geschützt; die Leitung setzt am Pull Request das Etikett `regeln` |
 | `apps/desktop/e2e/files-speed.test.ts` (neu; die Messung aus Abnahmepunkt 3) | `packages/host/**`, `packages/protocol/**`, `packages/ui/**`, `packages/texts/**`, `apps/desktop/src/**` | `pnpm-lock.yaml`: nur, was das neue Paket und `@parcel/watcher` verlangen |
 | `docs/plan/v0.1b/ap05a-bericht.md`, `ap05a-messwerte.md` | `packages/store/**` außer dem einen Test aus Punkt 12 | `packages/testing/**`: nur, was die Testreihe des Ports braucht, um gegen den echten Adapter zu laufen; nichts an ihren Erwartungen |
-| `packages/store/src/move.test.ts`: nur der eine Fall | `docs/architecture/**`, `docs/design.md`, `tools/**`, `.github/**` | `apps/desktop/package.json`: nur, falls die Messung das neue Paket als Abhängigkeit für Tests braucht |
+| `packages/store/src/move.test.ts`: nur der eine Fall; `apps/desktop/e2e/reconcile-speed.test.ts`: nur die zwei Grenzen und der Kommentar aus Punkt 13 | `docs/architecture/**`, `docs/design.md`, `tools/**`, `.github/**` | `apps/desktop/package.json`: nur, falls die Messung das neue Paket als Abhängigkeit für Tests braucht |
 
 Verlangt etwas eine Änderung an `.dependency-cruiser.mjs`, an `tools/checks/**` oder an einer anderen geschützten Datei (die Liste steht in `tools/dev/protected-files.ts`), hältst du an und meldest es, bevor du sie machst.
 
