@@ -160,7 +160,7 @@ async function copyFile(
     const writer = await disk.create(to);
     try {
       const hash = createHash('sha256');
-      const piece = new Uint8Array(PIECE);
+      const piece = Buffer.allocUnsafe(PIECE);
       let size = 0;
       for (;;) {
         onPiece(size);

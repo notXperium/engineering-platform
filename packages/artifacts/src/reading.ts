@@ -191,7 +191,7 @@ export async function hashOf(disk: FileDisk, place: string): Promise<string> {
   const hash = createHash('sha256');
   const reader = await disk.openToRead(place);
   try {
-    const piece = new Uint8Array(PIECE);
+    const piece = Buffer.allocUnsafe(PIECE);
     for (let position = 0; ;) {
       const length = await reader.read(piece, position);
       if (length === 0) return named(hash.digest('hex'));

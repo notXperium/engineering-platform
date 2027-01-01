@@ -219,6 +219,9 @@ importers:
         specifier: 0.8.4
         version: 0.8.4
     devDependencies:
+      '@platform/artifacts':
+        specifier: workspace:*
+        version: link:../../packages/artifacts
       '@platform/core':
         specifier: workspace:*
         version: link:../../packages/core

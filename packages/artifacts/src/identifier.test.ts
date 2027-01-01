@@ -111,6 +111,19 @@ describe(`the identifier of a file on ${process.platform}`, ON_REAL_DISK, () => 
     expect(seen.size).toBe(10);
   });
 
+  it('is another one for a new file at the name of one that was just moved away', async () => {
+    const { inside, look } = await begin();
+    await inside.write('files/a.step', 'a');
+    const before = (await look()).get('files/a.step')?.fileId;
+    await inside.rename('files/a.step', 'files/away.step');
+    await inside.write('files/a.step', 'a');
+    const after = await look();
+    expect(before).toBeDefined();
+    expect(after.get('files/away.step')?.fileId).toBe(before);
+    expect(after.get('files/a.step')?.fileId).toBeDefined();
+    expect(after.get('files/a.step')?.fileId).not.toBe(before);
+  });
+
   it('is never one that a file had before, among many that come and go', async () => {
     const { inside, look } = await begin();
     const names = Array.from({ length: 200 }, (_, index) => `files/${String(index)}.step`);

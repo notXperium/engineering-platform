@@ -40,6 +40,9 @@ export class Places {
   async top(): Promise<Place | undefined> {
     const place = path.join(this.#root, FILES);
     const kind = (await unlessMissing(this.#disk.status(place)))?.kind;
+    // Without the working copy, as when its drive is away, this fails: nobody must think that
+    // all files are gone.
+    if (kind === undefined) await this.#disk.status(this.#root);
     return kind === 'folder' ? { place, kind, path: FILES } : undefined;
   }
 

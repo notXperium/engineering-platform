@@ -1,0 +1,292 @@
+// When a file is hashed and when not. The clock is that of the test.
+
+import * as fs from 'node:fs/promises';
+import type { FoundFile, FoundFiles, WorkFolder } from '@platform/core/ports';
+import { hashOfContent } from '@platform/testing';
+import { filesProblemOf, filesValueOf } from '@platform/testing/files-contract';
+import { handsOn } from '@platform/testing/files-on-disk';
+import { ON_REAL_DISK, temporaryFolders } from '@platform/testing/temporary-folder';
+import { describe, expect, it } from 'vitest';
+import type { FileDisk } from './disk.ts';
+import { createWorkFiles } from './index.ts';
+import { nodeDisk } from './node-disk.ts';
+import type { Time } from './time.ts';
+
+const newFolder = temporaryFolders();
+const systemError = (code: string): Error => Object.assign(new Error(code), { code });
+
+interface World {
+  readonly root: string;
+  readonly hands: ReturnType<typeof handsOn>;
+  readonly folder: WorkFolder;
+  /** How often a file was opened. */
+  readonly opened: string[];
+  /** What the clock of the application shows, in milliseconds since 1970. */
+  now: number;
+  readonly again: () => Promise<WorkFolder>;
+}
+
+/** The clock stands a minute ahead, so everything that is written now is finished. */
+async function begin(change: (disk: FileDisk) => Partial<FileDisk> = () => ({})): Promise<World> {
+  const root = await newFolder();
+  const opened: string[] = [];
+  const disk: FileDisk = {
+    ...nodeDisk,
+    ...change(nodeDisk),
+  };
+  const counted: FileDisk = {
+    ...disk,
+    openToRead: (file) => {
+      if (!file.includes('.platform')) opened.push(file);
+      return disk.openToRead(file);
+    },
+  };
+  const world = { now: Date.now() + 60_000 };
+  const time: Time = { now: () => world.now, after: () => () => undefined };
+  const again = async () => filesValueOf(await createWorkFiles({ disk: counted, time }).open(root));
+  const folder = await again();
+  return Object.assign(world, { root, hands: handsOn(root), folder, opened, again });
+}
+
+const read = async (folder: WorkFolder): Promise<FoundFiles> => filesValueOf(await folder.read());
+const only = async (folder: WorkFolder): Promise<FoundFile> => {
+  const [file, ...others] = (await read(folder)).files;
+  if (!file || others.length > 0) throw new Error('There is not exactly one file.');
+  return file;
+};
+const keep = async (folder: WorkFolder): Promise<void> => {
+  const memory = filesValueOf(await folder.remembered());
+  filesValueOf(await folder.remember({ ...memory, scan: memory.scan + 1 }));
+};
+
+describe('a file that is being written', ON_REAL_DISK, () => {
+  it('is hashed once it has rested for half a second, not before, and then as a whole', async () => {
+    const world = await begin();
+    const { hands, folder, opened } = world;
+    const place = hands.locate('files/large.step');
+    await hands.write('files/large.step', '');
+    const writing = await fs.open(place, 'a');
+    let content = '';
+    for (let piece = 0; piece < 5; piece++) {
+      const text = String(piece).repeat(1000);
+      await writing.write(text);
+      content += text;
+      const { mtimeMs } = await fs.stat(place);
+      for (const rest of [0, 250, 499]) {
+        world.now = mtimeMs + rest;
+        expect(await only(folder)).toMatchObject({ size: content.length });
+        expect((await only(folder)).hash).toBeUndefined();
+      }
+    }
+    await writing.close();
+    expect(opened).toEqual([]);
+    world.now = (await fs.stat(place)).mtimeMs + 501;
+    expect((await only(folder)).hash).toBe(hashOfContent(content));
+    expect(opened).toHaveLength(1);
+  });
+
+  it('has no hash if it changes while it is read, and the right one the next time', async () => {
+    const place: { now?: string } = {};
+    const { hands, folder } = await begin((disk) => ({
+      openToRead: async (file) => {
+        const reader = await disk.openToRead(file);
+        const { now } = place;
+        if (now === undefined) return reader;
+        delete place.now;
+        return {
+          ...reader,
+          read: async (into, position) => {
+            const length = await reader.read(into, position);
+            // The program goes on after the first piece.
+            if (position === 0) await fs.appendFile(now, 'more');
+            return length;
+          },
+        };
+      },
+    }));
+    await hands.write('files/a.step', 'begun, ');
+    place.now = hands.locate('files/a.step');
+    expect((await only(folder)).hash).toBeUndefined();
+    expect((await only(folder)).hash).toBe(hashOfContent('begun, more'));
+  });
+
+  // As after unpacking an archive that was made where clocks are ahead.
+  it('with a time that is still to come is hashed after it was seen to rest', async () => {
+    const world = await begin();
+    const { hands, folder } = world;
+    await hands.write('files/a.step', 'a');
+    const later = new Date(world.now + 7_200_000);
+    await fs.utimes(hands.locate('files/a.step'), later, later);
+    expect((await only(folder)).hash).toBeUndefined();
+    world.now += 499;
+    expect((await only(folder)).hash).toBeUndefined();
+    world.now += 1;
+    expect((await only(folder)).hash).toBe(hashOfContent('a'));
+  });
+});
+
+describe('a file that was hashed before', ON_REAL_DISK, () => {
+  it('is not read again as long as it is the same, also after a restart', async () => {
+    const { hands, folder, opened, again } = await begin();
+    for (const name of ['a', 'b', 'c']) await hands.write(`files/${name}.step`, name);
+    const first = await read(folder);
+    expect(opened).toHaveLength(3);
+    expect(await read(folder)).toEqual(first);
+    await keep(folder);
+    await folder.close();
+    expect(await read(await again())).toEqual(first);
+    expect(opened).toHaveLength(3);
+  });
+
+  it('is read again if anything of it is different, and no other one', async () => {
+    const { hands, folder, opened } = await begin();
+    for (const name of ['longer', 'later', 'replaced', 'same']) {
+      await hands.write(`files/${name}.step`, 'content');
+    }
+    const time = new Date('2026-05-01T10:00:00Z');
+    for (const name of ['longer', 'later', 'replaced']) {
+      await fs.utimes(hands.locate(`files/${name}.step`), time, time);
+    }
+    await read(folder);
+    await keep(folder);
+    opened.length = 0;
+    await hands.write('files/longer.step', 'content and more');
+    await fs.utimes(hands.locate('files/longer.step'), time, time);
+    const after = new Date(time.getTime() + 1);
+    await fs.utimes(hands.locate('files/later.step'), after, after);
+    // Of the same size and with the same time. Only its identifier says that it is another one.
+    await hands.write('files/other', 'CONTENT');
+    await fs.utimes(hands.locate('files/other'), time, time);
+    await hands.rename('files/other', 'files/replaced.step');
+    const { files } = await read(folder);
+    expect(opened.toSorted()).toEqual(
+      ['later', 'longer', 'replaced'].map((name) => hands.locate(`files/${name}.step`)),
+    );
+    expect(files.find(({ path }) => path === 'files/replaced.step')?.hash).toBe(
+      hashOfContent('CONTENT'),
+    );
+  });
+});
+
+describe('what the system gives no answer for', ON_REAL_DISK, () => {
+  it('a file that nobody may read is there, without a hash, until somebody may', async () => {
+    const refused = new Set<string>();
+    const { hands, folder } = await begin((disk) => ({
+      openToRead: (file) =>
+        refused.has(file) ? Promise.reject(systemError('EBUSY')) : disk.openToRead(file),
+    }));
+    await hands.write('files/a.step', 'a');
+    refused.add(hands.locate('files/a.step'));
+    expect(await only(folder)).toMatchObject({ path: 'files/a.step', size: 1 });
+    expect((await only(folder)).hash).toBeUndefined();
+    refused.clear();
+    expect((await only(folder)).hash).toBe(hashOfContent('a'));
+  });
+
+  it.each(['now', 'after a restart'])(
+    'the files of a folder that nobody may look into are not gone (%s)',
+    async (when) => {
+      const refused = new Set<string>();
+      const { hands, folder, again } = await begin((disk) => ({
+        list: (place) =>
+          refused.has(place) ? Promise.reject(systemError('EACCES')) : disk.list(place),
+      }));
+      await hands.write('files/open/a.step', 'a');
+      await hands.write('files/shut/inside/b.step', 'b');
+      const before = await read(folder);
+      await keep(folder);
+      refused.add(hands.locate('files/shut'));
+      const next = when === 'now' ? folder : await again();
+      const { files, folders } = await read(next);
+      expect(files.map(({ path, hash }) => [path, hash])).toEqual([
+        ['files/open/a.step', hashOfContent('a')],
+        ['files/shut/inside/b.step', undefined],
+      ]);
+      expect(folders).toContain('files/shut');
+      refused.clear();
+      expect(await read(next)).toEqual(before);
+    },
+  );
+
+  it.each(['the working copy is gone', 'nobody may look into "files"'])(
+    'nothing is said at all if %s',
+    async (what) => {
+      let isRefused = false;
+      const { root, hands, folder } = await begin((disk) => ({
+        list: (place) =>
+          isRefused && place === hands.locate('files')
+            ? Promise.reject(systemError('EACCES'))
+            : disk.list(place),
+      }));
+      await hands.write('files/a.step', 'a');
+      await read(folder);
+      if (what.includes('gone')) await fs.rename(root, `${root}-away`);
+      else isRefused = true;
+      const problem = filesProblemOf(await folder.read());
+      expect(problem).toEqual(
+        isRefused ? { code: 'not-permitted' } : { code: 'disk-failed', system: 'ENOENT' },
+      );
+      if (!isRefused) await fs.rename(`${root}-away`, root);
+    },
+  );
+});
+
+describe('links', ON_REAL_DISK, () => {
+  // Windows lets everybody make this kind of link to a folder.
+  const linkTo = (target: string, place: string) => fs.symlink(target, place, 'junction');
+
+  it('lead nowhere, whatever is asked', async () => {
+    const { hands, folder } = await begin();
+    const secret = handsOn(await newFolder());
+    await secret.write('deep/secret.txt', 'secret');
+    await hands.write('files/a.step', 'a');
+    await linkTo(secret.locate(''), hands.locate('files/link'));
+    expect((await read(folder)).folders).toEqual([]);
+    expect(filesValueOf(await folder.read(['files/link', 'files/link/deep'])).files).toHaveLength(
+      1,
+    );
+    const inside = 'files/link/deep/secret.txt';
+    const notFound = { code: 'not-found', path: inside };
+    const part = { offset: 0, length: 9 };
+    expect(filesProblemOf(await folder.readPart(inside, part))).toEqual(notFound);
+    expect(filesProblemOf(await folder.pathOnDisk(inside))).toEqual(notFound);
+    const taken = { code: 'target-exists', paths: ['files/link'] };
+    for (const path of ['files/link/new.txt', 'files/link']) {
+      expect(filesProblemOf(await folder.createFile(path))).toEqual(taken);
+      expect(filesProblemOf(await folder.createFolder(path))).toEqual(taken);
+      expect(filesProblemOf(await folder.move([{ from: 'files/a.step', to: path }]))).toEqual(
+        taken,
+      );
+    }
+    expect(filesProblemOf(await folder.move([{ from: inside, to: 'files/b.txt' }]))).toEqual(
+      notFound,
+    );
+    expect(await secret.list()).toEqual(['deep/secret.txt']);
+  });
+
+  it('are left out of a selection, and counted', async () => {
+    const { folder } = await begin();
+    const desk = handsOn(await newFolder());
+    await desk.write('Bracket/a.step', 'a');
+    await desk.write('elsewhere/b.step', 'b');
+    await linkTo(desk.locate('elsewhere'), desk.locate('Bracket/link'));
+    const selection = filesValueOf(await folder.select([desk.locate('Bracket')]));
+    expect(selection).toMatchObject({ files: [{ name: 'Bracket/a.step' }], skipped: 1 });
+  });
+});
+
+describe('folders with other capital letters', ON_REAL_DISK, () => {
+  it('are the same for something new, and give their names to its path', async () => {
+    const { hands, folder } = await begin();
+    await hands.write('files/Parts/a.step', 'a');
+    const made = filesValueOf(await folder.createFile('files/parts/new.txt'));
+    expect(made.path).toBe('files/Parts/new.txt');
+    filesValueOf(await folder.move([{ from: 'files/Parts/a.step', to: 'files/PARTS/b.step' }]));
+    const found = await read(folder);
+    expect(found.folders).toEqual(['files/Parts']);
+    expect(found.files.map(({ path }) => path)).toEqual([
+      'files/Parts/b.step',
+      'files/Parts/new.txt',
+    ]);
+  });
+});

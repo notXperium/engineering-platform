@@ -38,6 +38,7 @@ export class Selections {
         ({ kind } = await this.#disk.status(place));
       } catch (error) {
         if (systemCode(error) === undefined) throw error;
+        closed.add(place);
         found.push({ place, name });
         return undefined;
       }
