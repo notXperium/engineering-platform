@@ -222,7 +222,10 @@ function makeWay(
   const before = [...(made?.way.inTheWay ?? [])];
   const inTheWay = before.flatMap((one) => {
     const now = blockers.get(one.id);
-    return now && (now === one || made?.again.has(one.id)) ? now : [];
+    if (!now) return [];
+    // For a line that is moved as a whole, it is what stands still that passes by.
+    if (by) return isSameRect(now.rect, { ...one.rect, ...plus(one.rect, by) }) ? now : [];
+    return now === one || made?.again.has(one.id) ? now : [];
   });
   const isPlaced =
     made?.ends.lane === ends.lane &&
@@ -242,7 +245,7 @@ function makeWay(
 function movedBy(before: Ends, now: Ends): Point | undefined {
   const by = minus(now.from, before.from);
   const isMoved = (rect: Rect, start: Rect) => isSameRect(rect, { ...start, ...plus(start, by) });
-  const isWhole = Number.isInteger(by.x) && Number.isInteger(by.y);
+  const isWhole = Number.isInteger(by.x) && Number.isInteger(by.y) && (by.x !== 0 || by.y !== 0);
   return isWhole && isMoved(now.from, before.from) && isMoved(now.to, before.to) ? by : undefined;
 }
 
