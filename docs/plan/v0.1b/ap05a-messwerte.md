@@ -160,3 +160,78 @@ Der langsamste Median bleibt der frühere des Mac (48,6 und 165,9). Nach der Reg
 | 53191669930 | `5ef4efc` | bestanden (29:58 min) | `pnpm test` bestanden (6.430); `pnpm test:app` einer rot | bestanden (35:34 min) |
 
 Der rote Test am Mac: `graph-speed.test.ts`, „500 boxes > follow the pointer at 30 frames a second or more“: 95 von 100 Bildern 51,2 ms, erlaubt 50,5. Die Anwendung lädt `artifacts` nicht; an Graph und Fenster ist nichts geändert.
+
+## 8. Runde 1
+
+### Zählschleife zu K1
+
+Je Zeile 200-mal: Überwachung starten, sofort `deep/a` schreiben, höchstens 1,5 s warten; bei einem Verlust 100 ms später `deep/b` schreiben. Läufe 53199868568 (`8e9bd83`) und 53202920688 (`274f47c`).
+
+```text
+[late start] win32 | library | {"heard":199,"missed":1,"missed, but a second one 100 ms later heard":1} | start: median 1.0, 95 of 100 1.6, longest 18.3 ms | until heard: median 0.0, 95 of 100 0.0, longest 0.0 ms
+[late start] win32 | library, eight busy threads beside | {"heard":20,"missed":180,"missed, but a second one 100 ms later heard":180} | start: median 215.6, 95 of 100 283.1, longest 324.9 ms | until heard: median 0.0, 95 of 100 0.0, longest 0.0 ms
+[late start] win32 | with the mark | {"heard":200,"missed":0,"missed, but a second one 100 ms later heard":0} | start: median 2.1, 95 of 100 6.5, longest 15.9 ms | until heard: median 61.0, 95 of 100 75.3, longest 80.4 ms
+[late start] win32 | with the mark, eight busy threads beside | {"heard":200,"missed":0,"missed, but a second one 100 ms later heard":0} | start: median 476.4, 95 of 100 503.3, longest 1278.1 ms | until heard: median 128.8, 95 of 100 158.6, longest 194.1 ms
+[late start] win32 | library | {"heard":197,"missed":3,"missed, but a second one 100 ms later heard":3} | start: median 1.1, 95 of 100 32.0, longest 63.8 ms | until heard: median 0.0, 95 of 100 0.0, longest 0.0 ms
+[late start] win32 | library, eight busy threads beside | {"heard":4,"missed":196,"missed, but a second one 100 ms later heard":196} | start: median 359.3, 95 of 100 560.2, longest 787.5 ms | until heard: median 0.0, 95 of 100 0.0, longest 0.0 ms
+[late start] win32 | with the mark | {"heard":200,"missed":0,"missed, but a second one 100 ms later heard":0} | start: median 2.3, 95 of 100 4.0, longest 67.1 ms | until heard: median 61.1, 95 of 100 74.8, longest 81.6 ms
+[late start] win32 | with the mark, eight busy threads beside | {"heard":200,"missed":0,"missed, but a second one 100 ms later heard":0} | start: median 511.4, 95 of 100 647.6, longest 731.6 ms | until heard: median 103.3, 95 of 100 176.8, longest 225.1 ms
+[late start] darwin | library | {"heard":200,"missed":0,"missed, but a second one 100 ms later heard":0} | start: median 0.7, 95 of 100 2.4, longest 10.5 ms | until heard: median 117.2, 95 of 100 209.7, longest 216.3 ms
+[late start] darwin | library, eight busy threads beside | {"heard":200,"missed":0,"missed, but a second one 100 ms later heard":0} | start: median 0.6, 95 of 100 1.4, longest 13.0 ms | until heard: median 120.0, 95 of 100 206.5, longest 211.2 ms
+[late start] darwin | with the mark | {"heard":200,"missed":0,"missed, but a second one 100 ms later heard":0} | start: median 68.2, 95 of 100 83.6, longest 121.3 ms | until heard: median 139.0, 95 of 100 212.7, longest 221.3 ms
+[late start] darwin | with the mark, eight busy threads beside | {"heard":200,"missed":0,"missed, but a second one 100 ms later heard":0} | start: median 64.8, 95 of 100 71.4, longest 118.2 ms | until heard: median 136.1, 95 of 100 205.8, longest 213.8 ms
+[late start] darwin | library | {"heard":200,"missed":0,"missed, but a second one 100 ms later heard":0} | start: median 0.9, 95 of 100 7.2, longest 28.2 ms | until heard: median 128.2, 95 of 100 210.6, longest 219.4 ms
+[late start] darwin | library, eight busy threads beside | {"heard":200,"missed":0,"missed, but a second one 100 ms later heard":0} | start: median 0.7, 95 of 100 1.8, longest 56.7 ms | until heard: median 120.0, 95 of 100 209.6, longest 214.4 ms
+[late start] darwin | with the mark | {"heard":200,"missed":0,"missed, but a second one 100 ms later heard":0} | start: median 68.8, 95 of 100 99.8, longest 174.4 ms | until heard: median 137.4, 95 of 100 208.4, longest 216.1 ms
+[late start] darwin | with the mark, eight busy threads beside | {"heard":200,"missed":0,"missed, but a second one 100 ms later heard":0} | start: median 65.4, 95 of 100 68.3, longest 154.3 ms | until heard: median 129.3, 95 of 100 210.7, longest 217.4 ms
+[late start] linux | library | {"heard":200,"missed":0,"missed, but a second one 100 ms later heard":0} | start: median 0.8, 95 of 100 5.1, longest 26.6 ms | until heard: median 2.0, 95 of 100 6.3, longest 12.3 ms
+[late start] linux | library, eight busy threads beside | {"heard":200,"missed":0,"missed, but a second one 100 ms later heard":0} | start: median 1.6, 95 of 100 6.4, longest 10.6 ms | until heard: median 2.8, 95 of 100 10.1, longest 20.8 ms
+[late start] linux | with the mark | {"heard":200,"missed":0,"missed, but a second one 100 ms later heard":0} | start: median 4.8, 95 of 100 13.3, longest 27.1 ms | until heard: median 51.1, 95 of 100 55.0, longest 58.3 ms
+[late start] linux | with the mark, eight busy threads beside | {"heard":200,"missed":0,"missed, but a second one 100 ms later heard":0} | start: median 6.0, 95 of 100 14.9, longest 18.7 ms | until heard: median 52.2, 95 of 100 56.3, longest 59.2 ms
+```
+
+Der Linux-Auftrag des zweiten Laufs ist nicht ausgelesen.
+
+### Versuch zu K7 am Mac
+
+Datei mit 200 MB, Kennzeichen `com.apple.quarantine` vorher mit `xattr -w` gesetzt (dass es am Original stand, ist nicht ausgegeben). Letzte Angabe: was `xattr -l` an der Kopie zeigt. Pfade gekürzt.
+
+```text
+[mac copy] plain | "copied" "337.3 ms" ""
+[mac copy] clone | "copied" "238.8 ms" ""
+[mac copy] clone or nothing | "Error: ENOSYS: function not implemented, copyfile 'source' -> 'clone or nothing'" "0.7 ms" "failed: Error: Command failed: xattr -l 'clone or nothing"
+[mac copy] clone or nothing, to another drive | "Error: ENOSYS: function not implemented, copyfile 'source' -> 'stick/other'"
+```
+
+### Gegenproben
+
+| Weggenommen oder geändert | Ergebnis auf Linux (204 bis 214 Tests) |
+| --- | --- |
+| neuer Index kommt nie an seinen Platz | 12 scheitern |
+| Index nicht auf die Platte gezwungen | 1 |
+| Index direkt an seinen Platz geschrieben (M13) | 5 |
+| Nummer nach dem Hashen nicht verglichen (M07) | 1 |
+| Ordner nach `move` nicht gezwungen (M17) | 1 |
+| ohne `O_NOFOLLOW` (M19) | 1 |
+| nach einem Fehler des Zuhörers vergessen, was gemeldet war | 1 |
+| abgelehntes Versprechen des Zuhörers nicht abgefangen | 1 |
+| Verknüpfung an der Stelle einer Datei gilt als Fehler der Platte | 1 |
+| Endung der Hilfsdateien nicht in der Ausnahmeliste | 3 |
+| Start ohne Markierung | 1 |
+| Start wartet nicht auf die Meldung | 2 |
+| stumme Überwachung wird nicht beendet | 1 |
+
+### Lesen und überwachen bei 2.000 Dateien auf `e538f6f`
+
+```text
+[limit] linux x64 | 2,000 files, open and read, nothing has changed | median 32.4 ms, longest 58.4 ms, limit 1000 ms | 58.4 38.0 36.0 34.6 32.2 31.6 34.7 41.2 32.2 33.0 32.3 32.4 31.4 31.7 31.5
+[limit] linux x64 | 2,000 files, read again, nothing has changed | median 24.8 ms, longest 29.2 ms, limit 1000 ms | 29.2 27.4 26.7 24.7 25.2 25.6 24.1 26.2 26.5 24.1 24.5 24.8 24.7 23.4 23.7
+[limit] linux x64 | 2,000 files, keep what was found | median 11.6 ms, longest 15.6 ms, no limit | 15.6 11.9 12.3 11.6 11.9 11.3 11.2 12.8 12.6 11.6 11.8 11.3 11.3 10.7 11.2
+[limit] linux x64 | 2,000 files, one renamed outside, until it is told | median 201.9 ms, longest 203.3 ms, limit 1000 ms | 202.0 203.3 201.9 202.2 201.4 202.1 201.7 202.3 201.9 201.7 201.7
+[limit] linux x64 | 2,000 files, read the folders that were told | median 7.3 ms, longest 7.8 ms, no limit | 6.9 7.8 7.8 7.4 7.2 7.5 7.3 7.0 7.4 7.3 7.2
+[limit] win32 x64 | 2,000 files, open and read, nothing has changed | median 79.6 ms, longest 107.7 ms, limit 1000 ms | 107.7 99.6 83.8 81.8 81.4 81.2 77.3 78.4 79.5 75.3 78.2 79.6 80.6 78.8 77.7
+[limit] win32 x64 | 2,000 files, read again, nothing has changed | median 64.9 ms, longest 76.6 ms, limit 1000 ms | 72.4 73.8 66.5 64.9 66.8 66.5 62.7 63.1 64.8 64.1 66.9 76.6 64.1 63.5 62.0
+[limit] win32 x64 | 2,000 files, keep what was found | median 25.7 ms, longest 186.3 ms, no limit | 29.8 25.1 186.3 24.5 24.1 25.7 23.7 24.2 31.7 25.5 23.4 26.5 26.3 25.9 25.7
+[limit] win32 x64 | 2,000 files, one renamed outside, until it is told | median 203.8 ms, longest 221.0 ms, limit 1000 ms | 22.5 203.1 203.8 203.2 215.2 221.0 212.6 202.6 205.1 204.1 203.5
+[limit] win32 x64 | 2,000 files, read the folders that were told | median 11.7 ms, longest 14.3 ms, no limit | 12.7 13.6 14.3 11.7 11.7 11.9 11.7 11.4 11.5 11.3 11.6
+```

@@ -3,9 +3,9 @@
 | | |
 | --- | --- |
 | Zweig | `ap/v0.1b/05a-platte` |
-| Geprüfter Commit | `5ef4efc` (danach nur Bericht und Messwerte) |
+| Geprüfter Commit | `e538f6f` (Runde 1; danach nur Bericht und Messwerte). Runde 0: `5ef4efc` |
 | Basis | `stufe-v0.1b` bei `5707000` |
-| Runde | 0 |
+| Runde | 1 |
 | Modell | Opus 5.6, Denkstufe hoch |
 
 ## 1. Ergebnis
@@ -25,7 +25,7 @@ Alle Tests liegen in `packages/artifacts/src/`, wo nichts anderes dabeisteht.
 | 3 | 2.000 unveränderte Dateien in höchstens 1 s | `apps/desktop/e2e/files-speed.test.ts` | erfüllt auf Linux, Mac und Windows: 62, 62 und 137 ms (Median, beim Öffnen) |
 | 4 | Gehasht wird erst, was fertig ist | `reading.test.ts`: „is hashed once it has rested for half a second, not before, and then as a whole“ (fünf Stücke, gelesen nach 0, 250 und 499 ms), „has no hash if it … while it is read“ (drei Fälle) | erfüllt auf Linux, Mac und Windows |
 | 5 | Nichts aus der Ausnahmeliste | Testreihe: ein Fall je Zeile der Liste; `left-out.test.ts`: 10.000 Namen gegen die Zeilen des Dokuments selbst, 60 Ordner auf der Platte, und „is no name for anything new, and nobody reads such a file“ | erfüllt auf Linux, Mac und Windows |
-| 6 | Kopieren: nie eine halbe Datei, nichts überschrieben | `interruption.test.ts`: jeder der 47 Schritte scheitert einmal; ab jedem Schritt scheitert alles; ein Prozess wird viermal wirklich beendet (`SIGKILL`); „a file that comes to the place between the check and the new name“ | erfüllt auf Linux, Mac und Windows |
+| 6 | Kopieren: nie eine halbe Datei, nichts überschrieben | `interruption.test.ts`: jeder der 46 Schritte scheitert einmal; ab jedem Schritt scheitert alles; ein Prozess wird viermal wirklich beendet (`SIGKILL`); „a file that comes to the place between the check and the new name“ | erfüllt auf Linux, Mac und Windows |
 | 7 | Die Überwachung startet mit der fertigen Binärdatei | `folder-watch.test.ts`: „uses the finished binary of the library, which was never built here“, „starts and tells what has changed, until it is stopped“ | erfüllt auf Linux, Mac und Windows |
 | – | Umfang 8: Kennung | `identifier.test.ts` (Abschnitt 4) | erfüllt auf Linux, Mac und Windows |
 | – | Umfang 10: `from` | `identifier.test.ts`: „where a file came from“ (drei Tests, mit dem Umbenennen und Kopieren des Systems) | erfüllt auf Linux, Mac und Windows |
@@ -80,7 +80,7 @@ Kein Lauf musste an der Sperre warten, keine Messung war „too busy“. Die Tes
 - **Windows:** nur die Nummer. NTFS zählt in ihren oberen 16 Bit mit, wie oft sie vergeben wurde. Die Anlegezeit taugt dort nicht: Bekommt eine Datei einen Namen, der gerade frei geworden ist, gibt Windows ihr die Anlegezeit der früheren Datei. Bei GitHub so gesehen, in beiden Fällen (gelöscht, wegbenannt); mit der Zeit hätte die Kennung beim Umbenennen gewechselt. „Unbekannt“, wenn die oberen 16 Bit null sind. Dass das bei FAT und exFAT so ist, weiß ich nur aus Beschreibungen; geprüft ist es nicht.
 - **Netzlaufwerk unter Windows:** Ein Windows-Server reicht die Nummern von NTFS durch. Ein anderer Server kann Nummern liefern, die zufällig wie gezählte aussehen; das erkennt der Adapter nicht. Nicht geprüft, ebenso ReFS.
 
-**Satz für `01-datenschema.md`, Abschnitt 10, `fileId`:** „Sie setzt sich unter Linux und macOS aus der Nummer im Dateisystem und der Anlegezeit zusammen. Unter Windows ist sie die Nummer allein: NTFS zählt darin mit, wie oft sie vergeben wurde, und gibt einer Datei, die einen gerade frei gewordenen Namen bekommt, die Anlegezeit der früheren. Sie fehlt auf Dateisystemen, die das nicht zusagen (exFAT, FAT, Netzlaufwerke; am Mac alles außer APFS), und unter Linux und macOS in den ersten 20 ms nach dem Anlegen.“
+**Satz für `01-datenschema.md`, Abschnitt 10, `fileId`** (neu gefasst in Runde 1): „Unter Linux und macOS setzt sie sich aus der Nummer im Dateisystem und der Anlegezeit zusammen. Sie fehlt, wenn das System keine Anlegezeit nennt, unter Linux außerhalb von ext2 bis ext4, xfs, btrfs, f2fs, zfs und tmpfs, am Mac außerhalb des Dateisystems, von dem er startet (APFS), und in den ersten 20 ms nach dem Anlegen, außer sie ist an diesem Pfad schon bekannt. Unter Windows ist sie die Nummer allein: NTFS zählt darin mit, wie oft sie vergeben wurde, und gibt einer Datei, die einen gerade frei gewordenen Namen bekommt, die Anlegezeit der früheren. Dort fehlt sie nur, wenn die oberen 16 Bit der Nummer null sind; auf einem Netzlaufwerk kann Windows also eine Nummer nennen, die nichts zusagt.“
 
 ## 5. Was gebaut wurde
 
@@ -99,7 +99,7 @@ Kein Lauf musste an der Sperre warten, keine Messung war „too busy“. Die Tes
 
 **Ein Umbenennen, das nie ersetzt.** Node hat keines. Eine Datei bekommt deshalb zuerst einen zweiten Namen (das scheitert, wenn dort etwas liegt), dann verliert sie den alten. Wo es keinen zweiten Namen gibt (exFAT) und für Ordner unter Windows hält eine eigene leere Datei den Platz. Grund für die Ordner: Windows setzt einen Ordner an die Stelle einer Datei; der Test mit der dazwischen auftauchenden Datei hat das bei GitHub gezeigt. Die leere Datei ist, wo es geht, ein zweiter Name einer eigenen Markierung (`….place.platform-part`). Bleibt sie nach einem Absturz liegen, erkennt das nächste Öffnen sie daran und entfernt beide. Eine andere leere Datei und eine, in die jemand geschrieben hat, bleiben.
 
-**Satz für `06-speicher.md`, „Atomar je Datei“** (dort steht, die Hilfsdatei sei die einzige, die die Anwendung endgültig löscht): „Ebenso löscht sie eine leere Datei, die beim Verschieben eines Ordners unter Windows kurz den neuen Namen freihält; nach einem Absturz erkennt sie das nächste Öffnen an ihrer Markierung (`*.place.platform-part`).“
+**Satz für `06-speicher.md`, „Atomar je Datei“** (neu gefasst in Runde 1; dort steht, die Hilfsdatei sei die einzige, die die Anwendung endgültig löscht): „Ebenso löscht sie eine leere Datei, die kurz einen neuen Namen freihält: für einen Ordner unter Windows und, auf jedem System, für eine Datei, wo das Dateisystem keinen zweiten Namen für eine Datei kennt (etwa exFAT). Nach einem Absturz entfernt das nächste Öffnen sie nur, wenn sie der zweite Name ihrer Markierung ist (`*.place.platform-part`). Wo es keine zweiten Namen gibt, bleibt sie liegen.“
 
 **Die Überwachung** bekommt ihre Technik ausdrücklich genannt. Sonst sucht die Bibliothek das Programm „watchman“ und startet es (L-76).
 
@@ -147,6 +147,111 @@ Kein Lauf musste an der Sperre warten, keine Messung war „too busy“. Die Tes
 - Die gebaute Anwendung mit dem Paket: Sie lädt es noch nicht.
 - `pnpm test:app` bei GitHub ein zweites Mal auf demselben Stand, also ob der Graph am Mac beim nächsten Mal wieder über der Grenze liegt.
 
+## Runde 1
+
+Korrektur nach der Prüfung (`ap05a-pruefung.md`) und nach dem roten Windows-Lauf 53197588604, 01.01.2027, ab 21:03 UTC. Code: `e538f6f`. Die Abschnitte oben beschreiben Runde 0; berichtigt sind dort nur die Zahl der Schritte und die zwei Sätze für die Architektur.
+
+### Ergebnis je Auflage
+
+| Nr. | Stand | Was jetzt gilt | Test |
+| --- | --- | --- | --- |
+| K1 | erfüllt | Der Start der Überwachung kehrt erst zurück, wenn sie wirklich meldet | `folder-watch.test.ts`: der Test aus K1, unverändert; neu „comes back when nothing is missed any more, although it begins late“, „makes sure of it with a file of its own, which somebody beside it can see“, „fails where nothing is told, and leaves nothing behind“ |
+| K2 | erfüllt | Ein Fehler des Zuhörers beendet nichts. Was ihm gemeldet wurde, kommt mit dem nächsten Hinweis noch einmal | `project-watch.test.ts`: „goes on when whoever is told …“ (wirft; gibt ein abgelehntes Versprechen). Beide scheiterten vorher. Die zwei Fälle des Prüf-Agenten enden jetzt ohne Ablehnung |
+| K3 | erfüllt | Code unverändert, er war schon atomar | `interruption.test.ts`: „keeping the memory“ (Reihenfolge der Schritte; Abbruch an jedem Schritt, einmal und für immer; halb geschrieben) |
+| K4 | erfüllt | Code unverändert; dazu antwortet der Port bei einer Verknüpfung, die im letzten Augenblick an die Stelle tritt, mit „nicht da“ statt mit einem Fehler der Platte | „a file has no hash if another one took its place before it was read“, „the names of everything that was made or moved are forced to the disk“, „leads nowhere: nothing of what it means is read or copied“ (Linux und Mac; Windows hat dieses Öffnen nicht) |
+| K5 | erfüllt | Zahl und Sätze berichtigt (Abschnitte 2, 4 und 5) | – |
+| K6 | erfüllt | `names.ts` nennt jeden eigenen Namen einmal: `files`, `.platform`, `local`, die Endung und die zwei Markierungen | – |
+| K7 | Windows erfüllt, Mac nicht gebaut | Unter Windows kommt `Zone.Identifier` mit, auch beim Umbenennen | `systems.test.ts`: „is still known as such when it was copied, and as old as it was“ (Windows) |
+
+### K1: Ursache, Häufigkeit, Behebung
+
+**Ursache.** Unter Windows stellt die Bibliothek den ersten Aufruf von `ReadDirectoryChangesW` nur in die Warteschlange eines anderen Fadens und kehrt zurück (`WindowsBackend::subscribe`). Erst dieser Aufruf lässt Windows Änderungen merken. Was davor geschieht, ist verloren.
+
+**Häufigkeit** bei GitHub, je 200-mal starten und sofort schreiben (Windows und Mac zwei Läufe, Linux einer):
+
+| | Windows | Mac | Linux |
+| --- | --- | --- | --- |
+| Bibliothek allein | 1 und 3 verpasst | 0 | 0 |
+| Bibliothek allein, acht rechnende Fäden daneben | **180 und 196 verpasst** | 0 | 0 |
+| mit der Markierung | 0 | 0 | 0 |
+| mit der Markierung, acht Fäden daneben | 0 | 0 | 0 |
+
+In allen 380 verpassten Fällen wurde eine zweite Änderung, mindestens 100 ms später, gemeldet. Die Überwachung war also nicht tot, nur zu spät.
+
+**Behebung.** Der Start ändert nach dem Anmelden eine eigene Datei, `.watch.platform-part` im Projektordner (nicht unter `files/`), bis genau sie gemeldet wird. Danach ist sie weg. Meldet 10 s lang niemand etwas, gilt die Überwachung als nicht möglich. Der Start dauert so im Median 2 ms (Windows), 68 ms (Mac) und 5 ms (Linux), unter Last auf Windows rund 0,5 s, einmal 1,3 s. Die Zählschleife ist wieder entfernt.
+
+**Folge für AP6a:** zuerst überwachen, dann zum ersten Mal lesen. Was zwischen einem Lesen und dem Start der Überwachung in eine Datei geschrieben wird, sieht sonst erst der nächste Abgleich.
+
+### K7: der Mac
+
+Ohne neues Paket und ohne fremdes Programm geht es nicht. Node hat keinen Zugang zu diesen Zusatzangaben. Am Mac bei GitHub versucht: `fs.copyFile` bringt keine mit, und das Klonen der Datei durch das System lehnt Node dort ab (`ENOSYS`). Beim ersten Versuch habe ich nicht eigens ausgegeben, dass das Original das Kennzeichen trug. `fs.copyFile` ließe sich außerdem nicht abbrechen.
+
+| Möglichkeit | Folge |
+| --- | --- |
+| A: in v0.1b so lassen | Eine aus dem Netz geladene Datei verliert in der Kopie die Warnung des Mac. Die Anwendung selbst startet nie ausführbare Dateien |
+| B: ein kleines Paket, das die Zusatzangaben liest und schreibt | behebt es; neue Abhängigkeit mit eigener Binärdatei. Welches, und mit welcher Lizenz und Pflege, habe ich nicht geprüft |
+| C: das Programm `xattr` des Systems aufrufen | behebt es; widerspricht L-76 |
+
+**Vorschlag:** A für v0.1b, B als eigenen Punkt vormerken. Das Verpacken von Binärdateien baut AP6b ohnehin.
+
+### Sätze für die Architektur
+
+Kennung und leere Datei: Abschnitte 4 und 5, neu gefasst. Dazu:
+
+- `06-speicher.md`, „Solange die Anwendung läuft“: „Der Start der Überwachung gilt erst, wenn sie eine eigene Änderung gemeldet hat (`.watch.platform-part` im Projektordner, danach gelöscht): Unter Windows kehrt die Bibliothek zurück, bevor sie überwacht. Der Dienst beginnt deshalb mit der Überwachung und liest danach zum ersten Mal.“
+- `06-speicher.md`, „Aufnehmen“, Regeln für das Kopieren: „Unter Windows behält die Kopie das Kennzeichen ‚aus dem Netz geladen‘ (`Zone.Identifier`); am Mac nicht.“
+
+### Gegenproben
+
+Zehn weitere Stellen einzeln weggenommen, darunter M07, M13, M17 und M19 der Prüfung: Jedes Mal scheitert mindestens ein Test. Bei der Markierung zusätzlich drei. Liste: Messwerte, Abschnitt 8.
+
+### Geänderte bestehende Tests
+
+`interruption.test.ts`: Die Schrittliste des Kopierens nennt zusätzlich `copyOrigin`; es sind jetzt 48 Schritte. Sonst kamen nur Tests dazu.
+
+### Bekannte Grenzen, zusätzlich zu Abschnitt 10
+
+- Je Projekt darf es nur einen geöffneten `WorkFolder` geben: Das erste Lesen eines zweiten entfernt die laufenden Hilfsdateien des ersten.
+- An die Stelle der leeren Datei, die einen Platz hält, könnte in denselben Mikrosekunden auch jemand eine eigene Datei setzen; auch sie ginge verloren.
+- Auf einem Laufwerk, das nichts meldet, dauert der Start der Überwachung 10 s; so lange wartet auch `close()`.
+- Im letzten Augenblick gegen eine Verknüpfung getauschte Dateien folgt der Adapter nur unter Windows.
+
+### Prüfbefehle
+
+Auf `e538f6f`, Rechner der Sitzung, je einmal:
+
+    $ pnpm check
+    ok     types (test)
+    ok     lint
+
+    $ pnpm test
+          Tests  6453 passed (6453)
+
+    $ pnpm app:self-test
+    SELF-TEST-OK
+
+    $ pnpm test:app
+          Tests  424 passed (424)
+
+| Befehl | Beginn (UTC) | Dauer | Ergebnis |
+| --- | --- | --- | --- |
+| `pnpm check` | 21:34:19 | 62 s | sauber |
+| `pnpm test` | 21:35:21 | 260 s | bestanden |
+| `pnpm app:build` | 21:39:41 | 8 s | gebaut |
+| `pnpm app:self-test` | 21:39:49 | 2 s | bestanden |
+| `pnpm test:app` | 21:39:51 | 1.198 s | bestanden |
+
+Kein Lauf musste warten.
+
+**GitHub, Lauf 53205605133 auf `e538f6f`:** Linux (6.453 und 424 Tests) und Windows (6.422 und 424) ganz bestanden. Der Mac lief um 22:32 UTC noch in `pnpm test:app`; `pnpm check` und `pnpm test` waren dort durch.
+
+### Nicht geprüft
+
+- Ob Office oder Windows vor der Kopie wirklich warnen. Geprüft ist, dass das Kennzeichen Zeichen für Zeichen mitkommt.
+- K7 am Mac über den genannten Versuch hinaus.
+- Die Überwachung auf einem echten Netzlaufwerk; die stumme ist nachgestellt.
+- Das Ergebnis von `pnpm test:app` am Mac auf `e538f6f`. Auch der Graph-Test, der dort in Runde 0 einmal rot war, ist seither am Mac nicht zu Ende gelaufen, soweit ich es gesehen habe.
+
 ## Stand
 
 - 18:48 UTC, `22ff1e8`: Punkt 13 des Auftrags (zwei Grenzen).
@@ -155,3 +260,6 @@ Kein Lauf musste an der Sperre warten, keine Messung war „too busy“. Die Tes
 - 19:38 UTC, `30b318e`: beides behoben, dazu die verschwiegenen Änderungen. Windows ein Test rot (Platzhalter blieb liegen, wenn das Schließen scheitert).
 - 20:00 UTC, `5ef4efc`: Platzhalter geht auf jedem Weg weg. Schlussläufe.
 - 20:36 UTC: Lauf bei GitHub gelesen; 20:48 UTC: Schlussläufe hier fertig. Bericht und Messwerte fertig.
+- 21:03 UTC: Runde 1 begonnen. 21:07 UTC, `8e9bd83`: K1 behoben, Zählschleife als Zwischenstand.
+- 21:32 UTC, `274f47c`: K2 bis K7. 21:56 UTC, `e538f6f`: Zählschleife entfernt, Schlussläufe bestanden.
+- 22:35 UTC: Bericht und Messwerte der Runde 1.
