@@ -85,30 +85,46 @@ describe('a file that is being written', ON_REAL_DISK, () => {
     expect(opened).toHaveLength(1);
   });
 
-  it('has no hash if it changes while it is read, and the right one the next time', async () => {
-    const place: { now?: string } = {};
-    const { hands, folder } = await begin((disk) => ({
-      openToRead: async (file) => {
-        const reader = await disk.openToRead(file);
-        const { now } = place;
-        if (now === undefined) return reader;
-        delete place.now;
-        return {
-          ...reader,
-          read: async (into, position) => {
-            const length = await reader.read(into, position);
-            // The program goes on after the first piece.
-            if (position === 0) await fs.appendFile(now, 'more');
-            return length;
-          },
-        };
+  it.each<[string, (place: string) => Promise<void>, string]>([
+    ['grows', (place) => fs.appendFile(place, 'more'), 'begun, more'],
+    ['is written anew, just as long', (place) => fs.writeFile(place, 'other! '), 'other! '],
+    [
+      'grows, and the program puts its time back',
+      async (place) => {
+        const { atime, mtime } = await fs.stat(place);
+        await fs.appendFile(place, 'more');
+        await fs.utimes(place, atime, mtime);
       },
-    }));
-    await hands.write('files/a.step', 'begun, ');
-    place.now = hands.locate('files/a.step');
-    expect((await only(folder)).hash).toBeUndefined();
-    expect((await only(folder)).hash).toBe(hashOfContent('begun, more'));
-  });
+      'begun, more',
+    ],
+  ])(
+    'has no hash if it %s while it is read, and the right one then',
+    async (_, change, content) => {
+      let isChanging = false;
+      const { hands, folder } = await begin((disk) => ({
+        openToRead: async (file) => {
+          const reader = await disk.openToRead(file);
+          return {
+            ...reader,
+            read: async (into, position) => {
+              const length = await reader.read(into, position);
+              // The program goes on after the first piece.
+              if (isChanging) await change(file);
+              isChanging = false;
+              return length;
+            },
+          };
+        },
+      }));
+      await hands.write('files/a.step', 'begun, ');
+      // A time that the program can put back to exactly.
+      const time = new Date('2026-05-01T10:00:00Z');
+      await fs.utimes(hands.locate('files/a.step'), time, time);
+      isChanging = true;
+      expect((await only(folder)).hash).toBeUndefined();
+      expect((await only(folder)).hash).toBe(hashOfContent(content));
+    },
+  );
 
   // As after unpacking an archive that was made where clocks are ahead.
   it('with a time that is still to come is hashed after it was seen to rest', async () => {
@@ -285,6 +301,10 @@ describe('links', ON_REAL_DISK, () => {
     const part = { offset: 0, length: 9 };
     expect(filesProblemOf(await folder.readPart(inside, part))).toEqual(notFound);
     expect(filesProblemOf(await folder.pathOnDisk(inside))).toEqual(notFound);
+    const link = { code: 'not-found', path: 'files/link' };
+    expect(filesProblemOf(await folder.pathOnDisk('files/link'))).toEqual(link);
+    const away = [{ from: 'files/link', to: 'files/away' }];
+    expect(filesProblemOf(await folder.move(away))).toEqual(link);
     const taken = { code: 'target-exists', paths: ['files/link'] };
     for (const path of ['files/link/new.txt', 'files/link']) {
       expect(filesProblemOf(await folder.createFile(path))).toEqual(taken);

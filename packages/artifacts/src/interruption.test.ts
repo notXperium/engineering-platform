@@ -380,6 +380,21 @@ describe('on a disk that knows no second name for a file', ON_REAL_DISK, () => {
     expect(await world.inside.list()).toEqual([...movedBefore, 'files/c.step'].sort());
   });
 
+  it('does not replace what somebody writes into the file that keeps the place', async () => {
+    const world = await withFilesToMove();
+    const to = 'files/moved.step';
+    let isKept = false;
+    const folder = await world.open(async (step, places) => {
+      if (isKept && step === 'status') await world.inside.write(to, 'somebody else');
+      isKept = step === 'create > close';
+      await refuseNames(step, places);
+    });
+    const problem = { code: 'target-exists', paths: [to] };
+    expect(filesProblemOf(await folder.move([{ from: 'files/a.step', to }]))).toEqual(problem);
+    expect(await world.inside.read(to)).toBe('somebody else');
+    expect(await world.inside.list()).toEqual([...movedBefore, to].sort());
+  });
+
   it('leaves no empty file if the rest fails', async () => {
     const world = await withFilesToMove();
     const to = 'files/moved.step';
