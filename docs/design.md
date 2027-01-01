@@ -50,6 +50,7 @@ Kein benannter Wert ist geändert. Mit v0.1b kommen benannte Werte dazu (Zeilen 
 | 31.12.2026 | 10.1, 11.4 | `size.table.column.number` ist 100 statt 84 px. Eine Zahl ist in der Tabelle nie links angeschnitten; ist die Zelle zu schmal, weicht zuerst das Etikett. Beim Bearbeiten in einer Zelle nimmt die Einheit nur ihre eigene Breite, höchstens `size.field.unit-width` | Beim Bau von AP2 (v0.1b) am Bildschirm gesehen: Bei 84 braucht „150 g“ mit dem Etikett „Total“ rund 95 px und war links angeschnitten („l50 g“); beim Bearbeiten blieben neben der festen Breite der Einheit 20 px für die Zahl. Mit 100 passt „Elements“ bei 1440 × 900 weiter ohne Querrollen (Summe der Spalten genau 912). Der Wert 84 war nie in einer Testversion |
 | 31.12.2026 | 10.8, 10.2, 16 | Genauer gefasst, aus dem Bau von AP2 (v0.1b): (1) Aus der Einordnung lösen durch Ziehen: „Not placed“ ist ein Ziel wie jede Zeile; gibt es die Gruppe noch nicht, erscheint sie mit 0, solange ein eingeordnetes Element gezogen wird. (2) Der Satz an einer abgelehnten Zelle endet in der rechten Hälfte der Tabelle an der rechten Kante der Zelle. (3) Eine Fläche, die geschlossen wird, während sie noch erscheint, blendet von ihrer augenblicklichen Deckkraft aus | (1) Entscheidung Nr. 91 (P2) verlangt das Lösen mit der Maus; ein Ziel im Baum ist immer eine Zeile, und so geht es auch, wenn der Baum das Fenster füllt. (2) In der Spalte „Mass“ lief der Satz zu „5.000“ rechts aus der Tabelle. (3) Sonst blitzt die Fläche kurz auf oder verschwindet ohne Ausblenden (Fehler aus v0.1a). Vom Prüf-Agenten gegen die Regeln gelesen: kein Widerspruch (L-74) |
 | 01.01.2027 | 17 (Texte, „Project settings, Modules“) | Das Modul für Dateien heißt in der Oberfläche „Resources“. Es steht in den Einstellungen des Projekts als Zeile, immer an, wie „Architecture“ | Der Name stammt aus dem Konzept-Dokument (Kernmodule; „Dashboard, Architecture, Resources und Configuration bleiben immer sichtbar“). Gebraucht ab AP4a von v0.1b, sichtbar ab AP7 (L-81) |
+| 01.01.2027 | 17.6 | Neue Tabelle „Ablehnungen und Befunde an Dateien“: vierzehn Sätze für Fälle, die das Design nicht wörtlich nannte | Im Bau von AP4a nach den Regeln aus 15.3 und 17.1 gebildet, vom Prüf-Agenten gegen 17.1 gelesen; zwei Sätze hat die Leitung geändert (kein Ordner in Anführungszeichen, kein „Unicode form NFC“; L-84). Der Nutzer kennt keinen dieser Sätze aus einer Testversion |
 
 ## 1. Leitlinie
 
@@ -1879,6 +1880,27 @@ Die Lesart ist die Überschrift der Gruppe im Inspector und der Eintrag im Menü
 | `batch` | der Text, den der Auslöser mitgibt (`label`), etwa „Edit 3 elements“ bei einer Änderung an mehreren Objekten | ohne Angabe: Several changes |
 
 **Meldung nach einer Aktion,** wo man das Ergebnis nicht ohnehin sieht: Vergangenheit, mit dem Namen, ganzer Satz: „Deleted “Faceplate” and 2 child elements.“, „Backup from 2026-12-18 restored.“, „Key copied.“
+
+**Ablehnungen und Befunde an Dateien** (seit v0.1b; gebildet nach 15.3 und 17.1 im Bau von AP4a, von der Leitung am 01.01.2027 durchgesehen). Ein Name steht in Anführungszeichen, ein Ordner des Projekts nicht.
+
+| Fall | Text |
+| --- | --- |
+| Die Datei liegt nicht unter dem Ordner der Dateien | The file must be in the files folder of the project. |
+| Der Name ist in einer Zeichenform geschrieben, die nicht überall gleich gelesen wird | The name uses characters in a form that does not work on every computer. Rename the file or its folder. |
+| Ein Ordner oder eine Datei ohne Namen | The path has a folder or a file without a name. |
+| Der Name ist `.` oder `..` | The name “..” is not possible. Choose another one. |
+| Ein Zeichen, das unter Windows nicht geht | The name “a:b.txt” has the character “:”, which does not work on Windows. Choose another one. |
+| Leerraum am Anfang oder Ende | The name “ plan.pdf” starts or ends with a space. Choose another one. |
+| Punkt am Ende | The name “plan.” ends with a period. Choose another one. |
+| Unter Windows vergebener Name | The name “aux.h” is reserved on Windows. Choose another one. |
+| Name zu lang | The name is too long. Choose a shorter one. |
+| Adresse eines Verweises ohne `https://` oder `http://` | Enter an address that starts with https:// or http://. |
+| Ein Feld, das nur die Anwendung setzt | The field “Path” can’t be changed here. |
+| Eine Aktion für Dateien an einem Verweis, und umgekehrt | This works only with files. Choose a file. / This works only with web links. Choose a web link. |
+| Befund: Pfad mit mehr als 150 Zeichen | The path of “‹Name›” has more than 150 characters. Some programs on Windows can’t open it. |
+| Befund: fehlerhaftes Artefakt | This file has a field that is missing or does not fit. It is kept unchanged. |
+
+Feld „Kind“ nennt außer den Werten aus 10.9 auch „Bundle“ und „Repository“; beide haben bis v0.5 und v0.4 keine Bedienung.
 
 ### 17.7 Begriffe
 
