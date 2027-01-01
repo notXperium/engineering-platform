@@ -74,6 +74,17 @@ Verlangt etwas eine Änderung an `.dependency-cruiser.mjs`, an `tools/checks/**`
 | `packages/store/src/node-disk.ts`, `move.ts` | Atomares Schreiben, Kopieren mit Zeiten, Namen in NFC, was auf Mac und Windows anders ist | v0.1a, AP5b |
 | `apps/desktop/e2e/time-limits.ts`, `computer-speed.ts` | `limitHere`, `speedOf`, `startComparison()` für Messtests | AP1 |
 
+So ist der Port geschnitten (`docs/plan/v0.1b/ap04b-bericht.md`, Abschnitt 6; maßgeblich ist `work-files.ts`):
+
+- `WorkFiles.open(Ordner)` gibt einen `WorkFolder` je Projekt; nur hier geht ein Pfad des Rechners hinein, danach gibt es nur Pfade im Projekt.
+- `read(folders?)` liest auf Wunsch nur einzelne Ordner neu und gibt immer das Ganze zurück. Eine Datei ohne `hash` ist nicht fertig oder gerade nicht lesbar.
+- `watch` meldet Ordner, nicht, was geschah; sie meldet sich auch, wenn eine nicht fertige Datei wieder anzusehen ist.
+- `select` gibt Nummern und Namen, nie Pfade des Rechners; kopiert wird über die Nummer.
+- Kopieren in zwei Schritten: `prepareCopies` legt alle Kopien vollständig unter Hilfsnamen an, `place` gibt ihnen ihre Namen, alle oder keine, `discard` räumt auf. Je Datei sagt `ifTaken`, was bei einem belegten Namen gilt (ablehnen, freier Name mit Zahl, ersetzen); überschrieben wird nie.
+- `pathOnDisk` nennt den Pfad, wie ihn die Platte schreibt (für Namen, die dort nicht in NFC stehen).
+- Das Gedächtnis des Abgleichs (`local/files-index.json`, `01-datenschema.md`, Abschnitt 10) gibt der Adapter unverändert zurück, auch das Merkmal `lost`; nach einem Neustart weiß er, was ihm gegeben wurde.
+- Fehler sind benannte Werte ohne den Text einer Ausnahme.
+
 Tests mit Zeitgrenzen eichen sich seit AP1 außerhalb von GitHub an fester Vergleichsarbeit (`docs/architecture/05-teststrategie.md`, Abschnitt 6). Deine Messung nimmt `limitHere` und `speedOf` und vergleicht mit `startComparison()` (Schreiben), nie im selben Prozess wie die Arbeit. Meldet ein Messtest „This computer is too busy to measure anything“, sagt das nichts über deinen Code: später wiederholen und im Bericht nennen. Keine Grenze und kein üblicher Wert wird geändert.
 
 Aus den Paketen davor (Stand 01.01.2027):
