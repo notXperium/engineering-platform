@@ -8,12 +8,12 @@ import { compareText } from '@platform/core/model';
 import type { FoundFile, KnownFile } from './files.ts';
 import { groupBy, hasContent } from './groups.ts';
 import { folderOfPath } from './paths.ts';
-import { compareTraits, stemOfPath } from './similarity.ts';
+import { likenessTo, stemOfPath } from './similarity.ts';
 
 /** More are never shown, the one in place included. */
 export const MOST_CANDIDATES = 5;
 /** From each list, for one artifact. Of longer ones only the nearest names are compared. */
-const MOST_COMPARED = 200;
+const MOST_COMPARED = 100;
 /** More than everything else together. */
 const SAME_CONTENT = 10;
 
@@ -67,8 +67,8 @@ export interface Wanted {
   readonly fileId: string | undefined;
 }
 
-const likeness = ({ known, fileId }: Wanted, file: FoundFile) =>
-  compareTraits({ path: known.path, size: known.size, fileId }, file);
+const likenessOf = ({ known: { path, size }, fileId }: Wanted) =>
+  likenessTo({ path, size, fileId });
 
 /** The most likely ones, if `isPossible` lets them through. */
 export function bestOf(
@@ -78,25 +78,30 @@ export function bestOf(
   isPossible: (file: FoundFile) => boolean,
 ): readonly FoundFile[] {
   const { known } = wanted;
-  const scores = new Map<FoundFile, number>();
-  for (const pool of pools) {
-    for (const file of nearTo(known.path, pool.files)) {
-      if (scores.has(file) || !isPossible(file)) continue;
-      const { isSimilar, score } = likeness(wanted, file);
-      if (pool.onlySimilar && !isSimilar) continue;
-      const isSame = hasContent(file) && file.hash === known.hash;
-      scores.set(file, score + (isSame ? SAME_CONTENT : 0));
+  const likeness = likenessOf(wanted);
+  // Kept in order all the time: hardly any file gets in among hundreds.
+  const best: { readonly file: FoundFile; readonly score: number }[] = [];
+  for (const { files, onlySimilar } of pools) {
+    for (const file of nearTo(known.path, files)) {
+      const { isSimilar, score: alike } = likeness(file);
+      if (onlySimilar && !isSimilar) continue;
+      const score = alike + (hasContent(file) && file.hash === known.hash ? SAME_CONTENT : 0);
+      const ranksAfter = (other: { readonly file: FoundFile; readonly score: number }) =>
+        other.score - score || compareText(file.path, other.file.path);
+      if (best.length === most && ranksAfter(best[most - 1] ?? { file, score }) >= 0) continue;
+      if (best.some((other) => other.file === file) || !isPossible(file)) continue;
+      const place = best.findIndex((other) => ranksAfter(other) < 0);
+      best.splice(place < 0 ? best.length : place, 0, { file, score });
+      best.length = Math.min(best.length, most);
     }
   }
-  return [...scores]
-    .sort(([a, x], [b, y]) => y - x || compareText(a.path, b.path))
-    .slice(0, most)
-    .map(([file]) => file);
+  return best.map(({ file }) => file);
 }
 
 /** All that were in question, also those that were not shown. */
 export function allOf(wanted: Wanted, pools: readonly Pool[]): readonly FoundFile[] {
+  const likeness = likenessOf(wanted);
   return pools.flatMap(({ files, onlySimilar }) =>
-    onlySimilar ? files.filter((file) => likeness(wanted, file).isSimilar) : files,
+    onlySimilar ? files.filter((file) => likeness(file).isSimilar) : files,
   );
 }

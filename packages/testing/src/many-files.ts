@@ -75,3 +75,31 @@ export function withMoved(
     }),
   };
 }
+
+/**
+ * So many files were saved as new files, and as many new ones with the same
+ * endings came to the same folders: every one of the saved ones is asked about.
+ */
+export function withSavedAndNew(files: ManyFiles, count: number): ManyFiles {
+  const first = files.memory.scan + 1;
+  return {
+    ...files,
+    found: files.found.flatMap((file, index) => {
+      if (index >= count) return [file];
+      const saved = {
+        ...file,
+        hash: hashOfContent(`saved ${String(index)}`),
+        fileId: `s${String(index)}`,
+      };
+      const path = file.path.replace(/\.[^.]+$/, '-new$&');
+      const added = {
+        ...file,
+        path,
+        hash: hashOfContent(path),
+        fileId: `n${String(index)}`,
+        first,
+      };
+      return [saved, added];
+    }),
+  };
+}

@@ -16,7 +16,8 @@ import type {
   WorkFiles,
   WorkFolder,
 } from '@platform/core/ports';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished } from 'vitest';
+import { watchForComputerPaths } from './computer-paths.ts';
 import { hashOfContent } from './imaginary-disk.ts';
 
 /**
@@ -55,6 +56,11 @@ export interface FilesPlace {
    * worth has been given.
    */
   settle(): Promise<void>;
+  /**
+   * From now on the clock of the application stands still, until "settle". So
+   * what a test writes next was written just now, however slow the computer is.
+   */
+  stopTime(): Promise<void>;
 }
 
 const nothing: RememberedFiles = { scan: 0, artifacts: {}, rejected: {} };
@@ -133,7 +139,17 @@ interface World {
 
 async function createWorld(makePlace: () => Promise<FilesPlace>): Promise<World> {
   const place = await makePlace();
-  const { files, inside, outside } = place;
+  const { inside, outside } = place;
+  const leaks: string[] = [];
+  const files = watchForComputerPaths(
+    place.files,
+    [inside.locate(''), outside.locate('')],
+    (where) => leaks.push(where),
+  );
+  // Whatever a test asks for, no answer and no hint names a path of the computer.
+  onTestFinished(() => {
+    expect(leaks).toEqual([]);
+  });
   const again = async () => filesValueOf(await files.open(inside.locate('')));
   const folder = await again();
   const look = async (folders?: readonly string[]) => {
@@ -241,6 +257,62 @@ export function describeFilesContract(
         expect(other === undefined || other !== fileId).toBe(true);
       });
 
+      it('finds another content also if a file of the same size was moved there', async () => {
+        const { place, run, look } = await begin();
+        await place.inside.write('files/a.step', 'aaa');
+        await place.inside.write('files/b.step', 'bbb');
+        const before = await run();
+        await place.inside.rename('files/b.step', 'files/a.step');
+        const file = fileAt(await look(), 'files/a.step');
+        // Without identifiers only the time could tell, if it is another one.
+        const isKnown = fileAt(before, 'files/a.step').fileId === undefined;
+        expect(isKnown || file.hash === hashOfContent('bbb')).toBe(true);
+      });
+
+      it('says where a file lay in the last run, if it had another path then', async () => {
+        const { place, run, look } = await begin();
+        for (const [index, name] of ['a.step', 'b.step', 'sub/c.step', 'd.step'].entries()) {
+          await place.inside.write(`files/${name}`, 'x'.repeat(index + 1));
+        }
+        const before = await run();
+        expect(before.files.every(({ from }) => from === undefined)).toBe(true);
+        await place.inside.rename('files/a.step', 'files/renamed.step');
+        // In the place of another file, in a folder that was renamed, and saved where it was.
+        await place.inside.remove('files/d.step');
+        await place.inside.rename('files/b.step', 'files/d.step');
+        await place.inside.rename('files/sub', 'files/other');
+        await place.inside.write('files/new.step', 'new');
+        for (const found of [await look(), await look(['files'])]) {
+          expect(found.files.map(({ path, from }) => [path, from])).toEqual([
+            ['files/d.step', 'files/b.step'],
+            ['files/new.step', undefined],
+            ['files/other/c.step', 'files/sub/c.step'],
+            ['files/renamed.step', 'files/a.step'],
+          ]);
+        }
+        await run();
+        // It is about the last run that was kept, and that one knows the new paths.
+        expect((await look()).files.every(({ from }) => from === undefined)).toBe(true);
+      });
+
+      it('does not take a copy, or what was not finished then, for a file that moved', async () => {
+        const { place, folder, look, run } = await begin();
+        await place.inside.write('files/a.step', 'a');
+        await run();
+        await place.stopTime();
+        await place.inside.write('files/part.saving', 'part');
+        filesValueOf(await folder.read());
+        filesValueOf(await folder.remember({ ...nothing, scan: 2 }));
+        await place.inside.rename('files/part.saving', 'files/whole.step');
+        await place.inside.write('files/copy.step', 'a');
+        const { files } = await look();
+        expect(files.map(({ path, from }) => [path, from])).toEqual([
+          ['files/a.step', undefined],
+          ['files/copy.step', undefined],
+          ['files/whole.step', undefined],
+        ]);
+      });
+
       it('finds another content, however it was saved', async () => {
         const { place, run, look } = await begin();
         await place.inside.write('files/a.txt', 'one');
@@ -319,6 +391,7 @@ export function describeFilesContract(
         await place.inside.write('files/old.txt', 'old');
         await place.inside.write('files/a.txt', 'one');
         await run();
+        await place.stopTime();
         await place.inside.write('files/a.txt', 'two');
         await place.inside.write('files/b.txt', 'new');
         const found = filesValueOf(await folder.read());
@@ -515,7 +588,7 @@ export function describeFilesContract(
     });
 
     describe('what the user has chosen', () => {
-      it('lists single files and whole folders, with names and sizes, and no path', async () => {
+      it('lists single files and whole folders, with names and sizes', async () => {
         const { place, choose } = await begin();
         await place.outside.write('a/plan.pdf', '12345');
         await place.outside.write('Bracket/arm.step', '1');
@@ -532,7 +605,6 @@ export function describeFilesContract(
         expect(selection.folder).toBeUndefined();
         expect((await choose('Bracket')).folder).toBe('Bracket');
         expect((await choose('a/plan.pdf')).folder).toBeUndefined();
-        expect(JSON.stringify(selection)).not.toContain(JSON.stringify(place.outside.locate('')));
       });
 
       it('names what is not there', async () => {

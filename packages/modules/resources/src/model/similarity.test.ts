@@ -1,5 +1,6 @@
+import * as fc from 'fast-check';
 import { describe, expect, it } from 'vitest';
-import { compareTraits, similarity } from './similarity.ts';
+import { likenessTo, similarityTo } from './similarity.ts';
 
 describe('how alike two names are', () => {
   it.each([
@@ -7,20 +8,52 @@ describe('how alike two names are', () => {
     ['Case', 'cASE', 1],
     ['', '', 1],
     ['case', '', 0],
+    ['ä', 'Ä', 1],
     ['abc', 'xyz', 0],
     ['holder', 'holder-v2', 6 / 9],
     ['abcd', 'abxd', 0.75],
     ['kitten', 'sitting', 1 - 3 / 7],
   ])('%j and %j: %d', (a, b, expected) => {
-    expect(similarity(a, b)).toBeCloseTo(expected);
-    expect(similarity(b, a)).toBeCloseTo(expected);
+    expect(similarityTo(a)(b)).toBeCloseTo(expected);
+    expect(similarityTo(b)(a)).toBeCloseTo(expected);
   });
+});
+
+/** How many letters have to change, cell by cell. */
+function changesBetween(from: string, to: string): number {
+  let above = Array.from({ length: to.length + 1 }, (_, index) => index);
+  for (const [row, letter] of [...from].entries()) {
+    const line = [row + 1];
+    for (const [column, other] of [...to].entries()) {
+      const changed = (above[column] ?? 0) + (letter === other ? 0 : 1);
+      line.push(Math.min((above[column + 1] ?? 0) + 1, (line[column] ?? 0) + 1, changed));
+    }
+    above = line;
+  }
+  return above[to.length] ?? 0;
+}
+
+it('the quick way gives the same as the table filled in cell by cell', async () => {
+  const name = fc.string({ unit: fc.constantFrom('a', 'b', 'c', '-', '1'), maxLength: 32 });
+  await fc.assert(
+    fc.property(name, name, (a, b) => {
+      const expected = a === b ? 1 : 1 - changesBetween(a, b) / Math.max(a.length, b.length);
+      expect(similarityTo(a)(b)).toBeCloseTo(expected, 12);
+    }),
+    { numRuns: 2000 },
+  );
+});
+
+it('compares the first 32 letters of a long name', () => {
+  const long = 'mainboard-of-the-front-panel-left-side';
+  expect(similarityTo(long)(`${long}-v2`)).toBe(1);
+  expect(similarityTo(long)(`x${long}`)).toBeCloseTo(30 / 32);
 });
 
 describe('how alike two files are', () => {
   const missing = { path: 'files/a/holder.step', size: 100, fileId: '1' };
   const like = (path: string, size = 1, fileId?: string) =>
-    compareTraits(missing, { path, size, fileId });
+    likenessTo(missing)({ path, size, fileId });
 
   it.each<[string, string, number, string | undefined, boolean]>([
     ['the same identifier', 'files/z.pdf', 1, '1', true],

@@ -3,8 +3,8 @@
 // changed, so it has to be quick. Only the comparison itself is measured, which
 // is a function of values; reading the disk is the matter of another package.
 
-import { reconcile, type FileState } from '@platform/module-resources/model';
-import { createManyFiles, withMoved, type ManyFiles } from '@platform/testing';
+import { reconcile, type FileState, type FilesMemory } from '@platform/module-resources/model';
+import { createManyFiles, withMoved, withSavedAndNew, type ManyFiles } from '@platform/testing';
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { medianOf, speedOf, startComparison, type Comparison } from './computer-speed.ts';
 import { describeSpeed, limitHere } from './time-limits.ts';
@@ -14,22 +14,53 @@ const LIMIT = 50;
 const RUNS = 15;
 
 const unchanged = createManyFiles(FILES);
-const cases: readonly (readonly [string, ManyFiles, FileState, number])[] = [
-  ['nothing has changed', unchanged, 'present', FILES],
-  [
-    'a tenth has moved',
-    withMoved(unchanged, (path, index) =>
+interface Case {
+  readonly what: string;
+  readonly files: ManyFiles;
+  /** What comes out, and for how many files. */
+  readonly state: FileState;
+  readonly count: number;
+  readonly limit: number;
+}
+const cases: readonly Case[] = [
+  {
+    what: 'nothing has changed',
+    files: unchanged,
+    state: 'present',
+    count: FILES,
+    limit: LIMIT,
+  },
+  {
+    what: 'a tenth has moved',
+    files: withMoved(unchanged, (path, index) =>
       index % 10 === 0 ? path.replace(/^files\/[^/]*/, 'files/moved') : path,
     ),
-    'moved',
-    FILES / 10,
-  ],
-  [
-    'a folder with 200 files was renamed',
-    withMoved(unchanged, (path) => path.replace('files/folder-3/', 'files/renamed/')),
-    'moved',
-    200,
-  ],
+    state: 'moved',
+    count: FILES / 10,
+    limit: LIMIT,
+  },
+  {
+    what: 'a folder with 200 files was renamed',
+    files: withMoved(unchanged, (path) => path.replace('files/folder-3/', 'files/renamed/')),
+    state: 'moved',
+    count: 200,
+    limit: LIMIT,
+  },
+  // Each of these is asked about, and every run until there is an answer asks again.
+  {
+    what: '500 were saved and 500 are new',
+    files: withSavedAndNew(unchanged, 500),
+    state: 'unclear',
+    count: 500,
+    limit: LIMIT,
+  },
+  {
+    what: 'all were saved and as many are new',
+    files: withSavedAndNew(unchanged, FILES),
+    state: 'unclear',
+    count: FILES,
+    limit: 200,
+  },
 ];
 
 let comparison: Comparison;
@@ -38,25 +69,37 @@ beforeAll(async () => {
 });
 afterAll(() => comparison.stop());
 
-it.each(cases)('2,000 files, %s: held against the limit', async (what, files, state, count) => {
-  const { known, found, memory } = files;
-  const times: number[] = [];
-  const calculating: number[] = [];
-  for (let run = 0; run < RUNS; run++) {
-    calculating.push(await comparison.calculate());
-    const start = performance.now();
-    const result = reconcile(known, found, memory);
-    times.push(performance.now() - start);
-    expect(result.questions).toEqual([]);
-    expect(result.files.filter((file) => file.state === state)).toHaveLength(count);
-  }
-  const speed = speedOf('calculating', calculating);
-  const median = medianOf(times);
-  console.log(describeSpeed(speed));
-  console.log(
-    `[speed] ${process.platform} ${process.arch} | 2,000 files, ${what} | ` +
-      `median ${median.toFixed(1)} ms, longest ${Math.max(...times).toFixed(1)} ms, ` +
-      `limit ${String(LIMIT)} ms | ${times.map((time) => time.toFixed(1)).join(' ')}`,
-  );
-  expect(median).toBeLessThanOrEqual(limitHere(LIMIT, speed));
-});
+it.each(cases)(
+  '2,000 files, $what: held against the limit',
+  async ({ what, files, state, count, limit }) => {
+    const { known, found } = files;
+    const times = { 'first run': [] as number[], 'next run': [] as number[] };
+    const calculating: number[] = [];
+    for (let run = 0; run < RUNS; run++) {
+      let { memory }: { memory: FilesMemory } = files;
+      for (const which of ['first run', 'next run'] as const) {
+        calculating.push(await comparison.calculate());
+        const start = performance.now();
+        const result = reconcile(known, found, memory);
+        times[which].push(performance.now() - start);
+        expect(result.files.filter((file) => file.state === state)).toHaveLength(count);
+        expect(result.questions).toHaveLength(state === 'unclear' ? count : 0);
+        ({ memory } = result);
+        // What has moved is in the model then, and there is nothing to measure any more.
+        if (state === 'moved') break;
+      }
+    }
+    const speed = speedOf('calculating', calculating);
+    console.log(describeSpeed(speed));
+    for (const [which, all] of Object.entries(times)) {
+      if (all.length === 0) continue;
+      const median = medianOf(all);
+      console.log(
+        `[speed] ${process.platform} ${process.arch} | 2,000 files, ${what}, ${which} | ` +
+          `median ${median.toFixed(1)} ms, longest ${Math.max(...all).toFixed(1)} ms, ` +
+          `limit ${String(limit)} ms | ${all.map((time) => time.toFixed(1)).join(' ')}`,
+      );
+      expect(median).toBeLessThanOrEqual(limitHere(limit, speed));
+    }
+  },
+);

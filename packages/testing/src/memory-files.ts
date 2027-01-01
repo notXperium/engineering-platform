@@ -189,14 +189,16 @@ class MemoryFolder implements WorkFolder {
     const mtimeNs = `${String(file.modified)}000000`;
     const isFinished =
       file.isReadable && !file.isBeingWritten && this.#disk.now - file.modified >= REST_MS;
-    const isOld = old?.size === size && old.mtimeNs === mtimeNs;
+    const fileId = this.#disk.namesFiles ? file.fileId : undefined;
+    // A file that was moved here keeps its time, so that alone does not say that it is the same.
+    const isOld = old?.size === size && old.mtimeNs === mtimeNs && old.fileId === fileId;
     const hash = (isOld ? old.hash : undefined) ?? hashOfContent(file.content);
     return {
       path,
       size,
       modified: new Date(file.modified).toISOString().replace(/\.\d+Z$/, 'Z'),
       mtimeNs,
-      ...(this.#disk.namesFiles && { fileId: file.fileId }),
+      ...(fileId !== undefined && { fileId }),
       first: old?.first ?? this.#index.scan + 1,
       ...(isFinished && { hash }),
     };

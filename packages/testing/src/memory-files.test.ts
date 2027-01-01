@@ -1,4 +1,6 @@
+import type { WorkFiles, WorkFolder } from '@platform/core/ports';
 import { describe, expect, it } from 'vitest';
+import { watchForComputerPaths } from './computer-paths.ts';
 import {
   describeFilesContract,
   filesProblemOf,
@@ -16,14 +18,20 @@ const DESK = '/computer/Ann/Desktop';
 /** What happens at once on the thought disk, as if it took its time. */
 const atOnce = <T>(work: () => T): Promise<T> => Promise.resolve().then(work);
 
-function handsAt(disk: ImaginaryDisk, folder: string): Hands {
+/** `takes` is how long each step takes on this computer. */
+function handsAt(disk: ImaginaryDisk, folder: string, takes: () => number): Hands {
   const locate = (path: string) => (path === '' ? folder : `${folder}/${path}`);
+  const change = (work: () => void) =>
+    atOnce(() => {
+      work();
+      disk.wait(takes());
+    });
   return {
-    write: (path, content) => atOnce(() => disk.write(locate(path), content)),
-    saveSafely: (path, content) => atOnce(() => disk.saveSafely(locate(path), content)),
-    rename: (from, to) => atOnce(() => disk.rename(locate(from), locate(to))),
-    remove: (path) => atOnce(() => disk.remove(locate(path))),
-    makeFolder: (path) => atOnce(() => disk.makeFolder(locate(path))),
+    write: (path, content) => change(() => disk.write(locate(path), content)),
+    saveSafely: (path, content) => change(() => disk.saveSafely(locate(path), content)),
+    rename: (from, to) => change(() => disk.rename(locate(from), locate(to))),
+    remove: (path) => change(() => disk.remove(locate(path))),
+    makeFolder: (path) => change(() => disk.makeFolder(locate(path))),
     makeLink: (path) =>
       atOnce(() => {
         disk.makeLink(locate(path));
@@ -41,27 +49,120 @@ function handsAt(disk: ImaginaryDisk, folder: string): Hands {
   };
 }
 
-const placeOn = (options: ImaginaryDiskOptions) => (): Promise<FilesPlace> =>
-  atOnce(() => {
-    const disk = new ImaginaryDisk(options);
-    return {
-      files: createMemoryFiles(disk),
-      inside: handsAt(disk, PROJECT),
-      outside: handsAt(disk, DESK),
-      // Whoever is told something has the time to do something, as on a real computer.
-      settle: async () => {
-        for (let count = 0; count < 20; count++) {
-          disk.wait(100);
-          await new Promise((resolve) => setImmediate(resolve));
-        }
-      },
-    };
-  });
+const placeOn =
+  (options: ImaginaryDiskOptions, takes = 0) =>
+  (): Promise<FilesPlace> =>
+    atOnce(() => {
+      const disk = new ImaginaryDisk(options);
+      let isStopped = false;
+      const time = () => (isStopped ? 0 : takes);
+      return {
+        files: createMemoryFiles(disk),
+        inside: handsAt(disk, PROJECT, time),
+        outside: handsAt(disk, DESK, time),
+        // Whoever is told something has the time to do something, as on a real computer.
+        settle: async () => {
+          isStopped = false;
+          for (let count = 0; count < 20; count++) {
+            disk.wait(100);
+            await new Promise((resolve) => setImmediate(resolve));
+          }
+        },
+        stopTime: () =>
+          atOnce(() => {
+            isStopped = true;
+          }),
+      };
+    });
 
 describeFilesContract('in memory, as on Linux', placeOn({}));
 describeFilesContract('in memory, as on a Mac', placeOn({ seesCapitals: false }));
-
 describeFilesContract('in memory, without identifiers', placeOn({ namesFiles: false }));
+describeFilesContract('in memory, on a slow computer', placeOn({}, 400));
+
+describe('the watch for paths of the computer', () => {
+  const folder = '/computer/Ann';
+  const leaksOf = async (leaky: Partial<WorkFolder>): Promise<readonly string[]> => {
+    const leaks: string[] = [];
+    const files: WorkFiles = {
+      open: () => Promise.resolve({ ok: true, value: leaky as WorkFolder }),
+    };
+    const watched = watchForComputerPaths(files, [folder], (where) => leaks.push(where));
+    const open = filesValueOf(await watched.open(`${folder}/robot`));
+    if (leaky.select) await open.select([`${folder}/a.step`]);
+    if (leaky.createFolder) await open.createFolder('files/a');
+    if (leaky.watch) await open.watch(() => undefined);
+    if (leaky.prepareCopies) {
+      const copies = await open.prepareCopies(
+        { files: [], skipped: 0, notReadable: [] },
+        [],
+        quietCopy,
+      );
+      await filesValueOf(copies).place();
+    }
+    return leaks;
+  };
+  const selection = { files: [], skipped: 0, notReadable: [] };
+
+  it('is quiet when there is none, although the folder goes in', async () => {
+    const select = () => Promise.resolve({ ok: true as const, value: selection });
+    expect(await leaksOf({ select })).toEqual([]);
+  });
+
+  it.each<[string, Partial<WorkFolder>, string]>([
+    [
+      'a result',
+      {
+        select: ([source = '']) =>
+          Promise.resolve({
+            ok: true,
+            value: { ...selection, files: [{ number: 0, name: 'a.step', size: 1, source }] },
+          }),
+      },
+      'files.open.value.select.value.files.0.source',
+    ],
+    [
+      'a problem',
+      {
+        createFolder: () =>
+          Promise.resolve({ ok: false, problem: { code: 'not-found', path: `${folder}/x` } }),
+      },
+      'files.open.value.createFolder.problem.path',
+    ],
+    [
+      'a hint',
+      {
+        watch: (listener) => {
+          listener([`${folder}/robot/files`]);
+          return Promise.resolve({ isRunning: true, stop: () => Promise.resolve() });
+        },
+      },
+      'files.open.value.watch.0.0',
+    ],
+    [
+      'what a result gives later',
+      {
+        prepareCopies: () =>
+          Promise.resolve({
+            ok: true,
+            value: {
+              files: [],
+              inTheWay: [],
+              place: () =>
+                Promise.resolve({
+                  ok: false,
+                  problem: { code: 'target-exists', paths: [`${folder}/x`] },
+                }),
+              discard: () => Promise.resolve(),
+            },
+          }),
+      },
+      'files.open.value.prepareCopies.value.place.problem.paths.0',
+    ],
+  ])('finds one in %s', async (_, leaky, where) => {
+    expect(await leaksOf(leaky)).toEqual([where]);
+  });
+});
 
 describe('the disk in memory, when something is wrong with it', () => {
   it.each([
