@@ -7,6 +7,10 @@
     ".": "./src/index.ts"
   },
   "dependencies": {
+    "@parcel/watcher": "2.6.0",
     "@platform/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@platform/testing": "workspace:*"
   }
 }

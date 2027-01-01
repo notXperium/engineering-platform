@@ -13,6 +13,9 @@ allowBuilds:
   '@carbon/icons': false
   '@ibm/plex-mono': false
   '@ibm/plex-sans': false
+  # Would build from source where there is no finished binary. Only the finished
+  # one is used; where it is missing, the tests fail (07-pakete.md, note 7).
+  '@parcel/watcher': false
   # Only needed for the Windows installer type "Squirrel", which is not used.
   electron-winstaller: false
 

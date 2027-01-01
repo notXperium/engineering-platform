@@ -1,0 +1,90 @@
+// The real file system. Nothing else in this package touches it, but for the
+// library that watches folders (folder-watch.ts).
+
+import { constants, type BigIntStats, type Dirent } from 'node:fs';
+import * as fs from 'node:fs/promises';
+import { setTimeout as pause } from 'node:timers/promises';
+import { systemCode, type EntryKind, type FileDisk, type Status } from './disk.ts';
+
+const isWindows = process.platform === 'win32';
+/** A link that has just taken the place of a file leads nowhere. Windows has no such flag. */
+const NO_LINKS = isWindows ? 0 : constants.O_NOFOLLOW;
+
+function kindOf(entry: Dirent | BigIntStats): EntryKind {
+  if (entry.isDirectory()) return 'folder';
+  return entry.isFile() ? 'file' : 'other';
+}
+
+const statusOf = (stat: BigIntStats): Status => ({
+  kind: kindOf(stat),
+  size: Number(stat.size),
+  mtimeNs: stat.mtimeNs,
+  birthtimeNs: stat.birthtimeNs,
+  number: stat.ino,
+});
+
+const pauses = [20, 50, 100, 200, 400];
+/** What Windows says while a virus scanner or the search index holds a file. */
+const heldCodes: ReadonlySet<string | undefined> = new Set(['EPERM', 'EACCES', 'EBUSY']);
+
+/** Tries again, up to five times, while another program holds the file. Only Windows knows that. */
+async function patiently(action: () => Promise<void>): Promise<void> {
+  for (const milliseconds of isWindows ? pauses : []) {
+    try {
+      return await action();
+    } catch (error) {
+      if (!heldCodes.has(systemCode(error))) throw error;
+      await pause(milliseconds);
+    }
+  }
+  return action();
+}
+
+export const nodeDisk: FileDisk = {
+  realPlace: (path) => fs.realpath(path),
+
+  async list(folder) {
+    const entries = await fs.readdir(folder, { withFileTypes: true });
+    return entries.map((entry) => ({ name: entry.name, kind: kindOf(entry) }));
+  },
+
+  status: async (place) => statusOf(await fs.lstat(place, { bigint: true })),
+  fileSystemAt: async (place) => (await fs.statfs(place)).type,
+
+  async openToRead(file) {
+    const handle = await fs.open(file, constants.O_RDONLY | NO_LINKS);
+    return {
+      status: async () => statusOf(await handle.stat({ bigint: true })),
+      read: async (into, position) =>
+        (await handle.read(into, 0, into.byteLength, position)).bytesRead,
+      close: () => handle.close(),
+    };
+  },
+
+  async create(file) {
+    const handle = await fs.open(file, 'wx');
+    return {
+      write: (data) => handle.writeFile(data),
+      setTime: (mtimeNs) => handle.utimes(Number(mtimeNs) / 1e9, Number(mtimeNs) / 1e9),
+      // On a Mac, Node asks for F_FULLFSYNC here, which also empties the memory of the drive.
+      sync: () => handle.sync(),
+      close: () => handle.close(),
+    };
+  },
+
+  makeFolder: (folder) => fs.mkdir(folder),
+  addName: (file, name) => patiently(() => fs.link(file, name)),
+  rename: (from, to) => patiently(() => fs.rename(from, to)),
+  removeFile: (file) => patiently(() => fs.unlink(file)),
+  removeFolder: (folder) => patiently(() => fs.rmdir(folder)),
+
+  async syncFolder(folder) {
+    // Windows forces a folder only for those who may write to it, others open it only for reading.
+    const handle = await fs.open(folder, isWindows ? 'r+' : 'r');
+    try {
+      await handle.sync();
+    } finally {
+      await handle.close();
+    }
+  },
+};
