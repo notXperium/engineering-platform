@@ -35,8 +35,10 @@ export function rejectedAmong(all: readonly FoundFile[]) {
   const byHash = groupBy(all.filter(hasContent), ({ hash }) => hash);
 
   const find = ({ path, fileId, hash }: RejectedFile): readonly FoundFile[] => {
-    const here = path === undefined ? [] : (byPath.get(path) ?? []);
-    // What lies at its path took its place when it was saved, if it is not elsewhere.
+    // What lies at its path took its place when it was saved, if the file itself is not
+    // elsewhere, and if what is there did not lie elsewhere before.
+    const atPath = path === undefined ? [] : (byPath.get(path) ?? []);
+    const here = atPath.filter(({ from }) => from === undefined);
     if (fileId !== undefined) return byId.get(fileId) ?? here;
     if (here.some((file) => file.hash === hash)) return here;
     // Without an identifier nobody can tell whether it was saved or renamed.

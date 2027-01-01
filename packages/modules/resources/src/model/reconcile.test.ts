@@ -1040,6 +1040,30 @@ describe('step by step', () => {
     expect(await look()).toMatchObject({ files: ['missing'], asked: [] });
   });
 
+  it.each([
+    ['with identifiers', true],
+    ['without identifiers', false],
+  ])(
+    'a file that moved over a rejected one is not the rejected one (%s)',
+    async (_, namesFiles) => {
+      const { remove, write, rename, reject, look } = await start(
+        { 'holder.step': 'one' },
+        { namesFiles },
+      );
+      write('other.step', 'two');
+      await look();
+      remove('holder.step');
+      write('holder-v2.step', 'three');
+      await look();
+      await reject('holder.step');
+      remove('holder-v2.step');
+      rename('other.step', 'holder-v2.step');
+      for (let run = 0; run < 2; run++) {
+        expect((await look()).asked).toMatchObject([{ candidates: ['files/holder-v2.step'] }]);
+      }
+    },
+  );
+
   it('a copy beside it, then renamed or moved: it has moved, without a question', async () => {
     const { copy, rename, look } = await start({ 'case.step': 'one' });
     copy('case.step', 'case - Copy.step');
