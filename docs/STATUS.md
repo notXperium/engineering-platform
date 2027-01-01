@@ -1,6 +1,6 @@
 # Stand der Stufe v0.1b
 
-Zuletzt geändert: 01.01.2027, 05:59 UTC. Zweig: `stufe-v0.1b`.
+Zuletzt geändert: 01.01.2027, 06:00 UTC. Zweig: `stufe-v0.1b`.
 
 Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „Nächster Schritt“ weiter. Wie gearbeitet wird, steht in `docs/arbeitsweise/README.md`. Der Stand am Ende von v0.1a steht unverändert in `docs/plan/v0.1a/status-am-ende.md` (dort auch die Entscheidungen L-1 bis L-54). Der Ablauf dieser Stufe steht in `docs/plan/v0.1b/verlauf.md`, je Paket später in `docs/plan/v0.1b/apNN-leitung.md`.
 
@@ -25,7 +25,7 @@ Wer nach einer Unterbrechung fortsetzt, liest diese Datei ganz und macht bei „
 | AP8 Vorschau | Bilder, PDF und Text ansehen; Dateien an Objekte hängen | wartet |
 | AP9 Abnahme | Test der ganzen Anwendung, Testversion, Prüfliste für dich | wartet |
 
-**Wartet auf dich:** nichts. Alle drei Skizzen sind bestätigt.
+**Wartet auf dich:** eine Frage zu AP3 (gestellt am 01.01., 06:00 UTC, mit den Bildern vorher und nachher): Die Linien laufen nicht mehr durch Kästen, liegen dafür in engen Gassen öfter aufeinander. Wie soll es weitergehen: (1) AP3 so abschließen und in dieser Stufe ein eigenes Paket „Linien in einer Gasse laufen nebeneinander“ einplanen, nach den Datei-Paketen (Empfehlung); (2) dasselbe Paket sofort als Nächstes; (3) so lassen und nach deiner Prüfung der Testversion entscheiden; (4) zurück zum alten Verhalten. Nichts wartet darauf; AP3 wird in jedem Fall fertig geprüft.
 
 **Vorbehalt aus v0.1a (deine Entscheidung Nr. 92):** Deine eigene Prüfung von „Test version 4“ steht noch aus (deine Antwort vom 31.12.: noch nicht geöffnet). Was du dabei findest, wird in dieser Stufe behoben. Lässt sich die Testversion an deinem Mac nicht öffnen, geht das allem anderen vor.
 
@@ -144,7 +144,9 @@ Entscheidung Nr. 87: Der Nutzer sieht eine Skizze nur, wenn ein Bildschirm etwas
 
 ## Offene Fragen an den Nutzer
 
-Gestellt am 28.12., je in einer eigenen Nachricht (Nr. 1 und 2 gegen 18:20 UTC); **alle beantwortet am 31.12.** (Wortlaut darunter); zurzeit ist keine Frage offen:
+**Offen seit dem 01.01., 06:00 UTC (Frage 5):** AP3, Linien in derselben Gasse. Dem Nutzer mit den Bildern `ap03-vorher.png` und `ap03-nachher.png` gezeigt: Keine Linie läuft mehr durch einen Kasten (vorher 37 von 56), keine Beschriftung überdeckt eine andere, der Titel des Geräts ist nicht mehr durchgestrichen; dafür teilen sich mehr Linien dieselbe Gasse und liegen dort aufeinander (gemeinsame Strecke in der gespeicherten Ansicht 5.332 → 9.676 px). Das Nebeneinanderlegen war nicht im Auftrag. Vier Möglichkeiten, Empfehlung der Leitung: (1) AP3 so abschließen, eigenes Paket „Linien in einer Gasse laufen nebeneinander“ in dieser Stufe nach den Datei-Paketen. Solange keine Antwort da ist, gilt nichts davon als entschieden; AP3 wird fertig geprüft und zusammengeführt (lässt sich zurücknehmen), die Datei-Pakete gehen weiter.
+
+Davor: Gestellt am 28.12., je in einer eigenen Nachricht (Nr. 1 und 2 gegen 18:20 UTC); **alle beantwortet am 31.12.** (Wortlaut darunter):
 
 1. **Der Plan:** eine Zeile je Arbeitspaket (Schritt 0, AP1 bis AP9 in der Reihenfolge des Plans), was er wann sieht, und die Frage „Passt der Plan so?“. Bis zum Ja wird nichts gebaut.
 2. **Die Testversion:** ob er „Test version 4“ inzwischen an Mac oder PC geöffnet hat, und wenn ja, an welchem Rechner und was anders war als erwartet. Ohne Knopf, der wie ein Prüfergebnis aussieht (`docs/arbeitsweise/README.md`, Abschnitt 16, Nr. 12). Hält nichts auf.
