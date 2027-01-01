@@ -119,6 +119,89 @@ const look = (clearance: number): Promise<Seen> =>
 
 const CLEARANCE = tokens['graph.edge.clearance'];
 
+/**
+ * Of every merged line, each place on the screen at which one of its two edges
+ * cannot be seen. Places below boxes and texts do not count, and neither do its
+ * corners.
+ */
+async function edgesOfMerged() {
+  const found = await bench.page.evaluate(() => {
+    const covers = [
+      ...document.querySelectorAll('.g-node, .g-layer-node, .g-junction, .g-edge-label, .g-count'),
+      ...document.querySelectorAll('.g-sub__head, .g-junction__label, .g-header'),
+    ].map((element) => element.getBoundingClientRect());
+    const canvas = document.querySelector('.g-canvas')?.getBoundingClientRect();
+    const isSeen = (x: number, y: number) =>
+      canvas !== undefined &&
+      x > canvas.left + 8 &&
+      x < canvas.right - 8 &&
+      y > canvas.top + 8 &&
+      y < canvas.bottom - 8 &&
+      !covers.some(
+        ({ left, top, right, bottom }) =>
+          x > left - 8 && x < right + 8 && y > top - 8 && y < bottom + 8,
+      );
+    const lines = [...document.querySelectorAll('.g-line--merged')];
+    const samples = lines.flatMap((line) => {
+      const edge = line.querySelector<SVGPathElement>('.g-edge--merged');
+      const core = line.querySelector('.g-edge--merged-core');
+      const matrix = edge?.getScreenCTM();
+      if (!edge || !core || !matrix) return [];
+      const widthOf = (one: Element) =>
+        Number.parseFloat(getComputedStyle(one).strokeWidth) * matrix.a;
+      // The middle of an edge, as far from the middle of the line.
+      const aside = (widthOf(edge) + widthOf(core)) / 4;
+      const numbers = [...(edge.getAttribute('d') ?? '').matchAll(/(-?[\d.]+)[ ,]+(-?[\d.]+)/g)];
+      const corners = numbers.map(([, x, y]) =>
+        new DOMPoint(Number(x), Number(y)).matrixTransform(matrix),
+      );
+      return corners.slice(1).flatMap((to, index) => {
+        const from = corners[index] ?? to;
+        const length = Math.hypot(to.x - from.x, to.y - from.y);
+        const [right, down] = [(to.x - from.x) / length, (to.y - from.y) / length];
+        return Array.from({ length: Math.max(0, Math.floor((length - 16) / 5)) }, (_, step) => {
+          const at = 8 + step * 5;
+          return { x: from.x + right * at, y: from.y + down * at, isDown: right === 0, aside };
+        }).filter(({ x, y }) => isSeen(x, y));
+      });
+    });
+    const rendering = new Set(
+      [...document.querySelectorAll('.g-line--merged > .g-edge')].map(
+        (edge) => getComputedStyle(edge).shapeRendering,
+      ),
+    );
+    return { samples, rendering: [...rendering] };
+  });
+  const png = (await bench.page.screenshot({ scale: 'css' })).toString('base64');
+  const missing = await bench.showcase.app.evaluate(
+    ({ nativeImage }, { image, samples }) => {
+      const drawn = nativeImage.createFromBuffer(Buffer.from(image, 'base64'));
+      const { width } = drawn.getSize();
+      const pixels = drawn.toBitmap();
+      const darkAt = (x: number, y: number) => {
+        const at = (Math.floor(y) * width + Math.floor(x)) * 4;
+        return Math.min(...[0, 1, 2].map((channel) => pixels[at + channel] ?? 255));
+      };
+      return samples.flatMap(({ x, y, isDown, aside }) => {
+        // An edge can lie between two pixels; then both are a little darker.
+        const sides = [-1, 1].map((side) =>
+          Math.min(
+            ...[-0.5, 0, 0.5].map((more) => {
+              const away = side * (aside + more);
+              return isDown ? darkAt(x + away, y) : darkAt(x, y + away);
+            }),
+          ),
+        );
+        return sides.some((dark) => dark > 235)
+          ? [`${x.toFixed(0)}, ${y.toFixed(0)}: ${sides.join(' and ')}`]
+          : [];
+      });
+    },
+    { image: png, samples: found.samples },
+  );
+  return { samples: found.samples.length, rendering: found.rendering, missing };
+}
+
 describe('the whole sample project', () => {
   it('has no line that runs through a box or close to it', async () => {
     const { lines, close } = await look(CLEARANCE);
@@ -179,21 +262,42 @@ describe('the whole sample project', () => {
     expect(covered).toEqual([]);
   });
 
-  it('draws merged lines below the others, which would be gone on the same way', async () => {
+  it('shows every merged line from end to end, also where others run on it', async () => {
     const button = (name: string) => bench.page.getByRole('button', { name, exact: true });
-    // Without the requirements, all of it fits at more than half the size.
+    /** The mainboard is collapsed here: two merged lines, and others on the same way. */
+    const merged = async () => ({ zoom: (await look(0)).zoom, ...(await edgesOfMerged()) });
+    await bench.press('Meta+0');
+    const whole = await merged();
+    expect(whole.zoom).toBe(1);
+    expect(whole.samples).toBeGreaterThan(50);
+    expect(whole.missing).toEqual([]);
+    // At full size, every pixel is either in an edge or not.
+    expect(whole.rendering).toEqual(['crispedges']);
+
+    // Without the requirements, all of it fits at just over half the size.
     await button('Requirements').click();
     await bench.canvas.focus();
     await bench.press('Shift+Digit1');
-    const isMerged = await bench.page.evaluate(() =>
-      [...document.querySelectorAll('.react-flow__edge')].map(
-        (edge) => edge.querySelector('.g-line--merged') !== null,
-      ),
-    );
-    expect(isMerged).toContain(true);
-    expect(isMerged.lastIndexOf(true)).toBeLessThan(isMerged.indexOf(false));
+    const half = await merged();
+    expect(half.zoom).toBeGreaterThan(0.5);
+    expect(half.zoom).toBeLessThan(0.55);
+    expect(half.samples).toBeGreaterThan(50);
+    expect(half.missing).toEqual([]);
     await bench.page.mouse.move(1, 1);
     await bench.showcase.picture('graph-lines-merged');
+
+    // From full size on, step by step, until boxes show only their title.
+    await bench.press('Meta+0');
+    const zooms: number[] = [];
+    for (let step = 0; step < 6; step++) {
+      await bench.press('Meta+-');
+      const { zoom, samples, missing } = await merged();
+      zooms.push(zoom);
+      expect(samples).toBeGreaterThan(20);
+      expect({ zoom, missing }).toEqual({ zoom, missing: [] });
+    }
+    expect(Math.min(...zooms)).toBeLessThan(0.4);
+
     for (let step = 0; step < 3; step++) await bench.step('undo');
     await bench.press('Shift+Digit1');
   });
