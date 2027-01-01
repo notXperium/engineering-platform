@@ -1,0 +1,683 @@
+# Messwerte AP4b
+
+Alle Uhrzeiten UTC, 01.01.2027, Rechner der Sitzung (Linux).
+
+## 1. Der lange Lauf
+
+`FILES_RUNS=20000 FILES_SEED=<n> npx vitest run packages/modules/resources/src/model/reconcile-properties.test.ts`, acht Startwerte, zusammen 160.000 Folgen mit Pausen und 32.000 mit einem Lauf nach jeder Änderung. Gelaufen 12:24 bis 12:40 auf `9c77189`. Der Produktcode änderte sich danach noch einmal (`ac913c0`, schneller bei vielen Namen): mit den Startwerten 5, 20261221 und 7 wiederholt, alle Zahlen gleich. Ebenso nach der letzten, strengeren Fassung des Tests (`1ea2d01`), mit 20261221 und 3. Kein Lauf ist gescheitert.
+
+Falsche Zuordnungen, die der Test zulässt, je Startwert:
+
+| Startwert | mit Pausen: (i) | (ii) | (iii) | nach jeder Änderung: (i) | (ii) | (iii) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 405 | 41 | 100 | 0 | 0 | 5 |
+| 2 | 433 | 38 | 107 | 0 | 0 | 2 |
+| 20261221 | 416 | 41 | 115 | 0 | 0 | 4 |
+| 3 | 381 | 35 | 106 | 0 | 0 | 3 |
+| 4 | 395 | 35 | 122 | 0 | 0 | 3 |
+| 5 | 423 | 29 | 98 | 0 | 0 | 7 |
+| 6 | 402 | 47 | 106 | 0 | 0 | 2 |
+| 7 | 430 | 41 | 110 | 0 | 0 | 5 |
+| **Summe** | 3285 | 307 | 864 | 0 | 0 | 31 |
+
+„WRONG“ sind genau diese Fälle; „[without identifiers]“: die gedachte Platte nannte keine Kennungen (in einer von zehn Folgen). „truth“ sagt, was mit der Datei wirklich geschah, „->“ was der Abgleich daraus machte. Gezählt ist je Artefakt und Lauf; eine offene Rückfrage zählt also in jedem Lauf wieder.
+
+### Mit Pausen (160.000 Folgen)
+
+```
+  463279  added
+   11491  answered: none of these
+   23844  answered: this one
+   49954  asked only because of: another-is-new
+    6573  asked only because of: content-elsewhere
+    5622  asked only because of: content-elsewhere, another-is-new
+     131  asked only because of: content-elsewhere, fits-another
+     276  asked only because of: content-elsewhere, fits-another, another-is-new
+    2064  asked only because of: content-elsewhere, id-elsewhere
+    5327  asked only because of: content-elsewhere, id-elsewhere, another-is-new
+      30  asked only because of: content-elsewhere, id-elsewhere, fits-another
+     204  asked only because of: content-elsewhere, id-elsewhere, fits-another, another-is-new
+    2195  asked only because of: content-elsewhere, id-elsewhere, new-in-place
+    7782  asked only because of: content-elsewhere, id-elsewhere, new-in-place, another-is-new
+      44  asked only because of: content-elsewhere, id-elsewhere, new-in-place, fits-another
+     369  asked only because of: content-elsewhere, id-elsewhere, new-in-place, fits-another, another-is-new
+    7865  asked only because of: content-elsewhere, new-in-place
+   12719  asked only because of: content-elsewhere, new-in-place, another-is-new
+     191  asked only because of: content-elsewhere, new-in-place, fits-another
+     625  asked only because of: content-elsewhere, new-in-place, fits-another, another-is-new
+    2368  asked only because of: fits-another
+    1888  asked only because of: fits-another, another-is-new
+    2949  asked only because of: id-elsewhere
+    4627  asked only because of: id-elsewhere, another-is-new
+      25  asked only because of: id-elsewhere, fits-another
+      43  asked only because of: id-elsewhere, fits-another, another-is-new
+    3048  asked only because of: id-elsewhere, new-in-place
+    7529  asked only because of: id-elsewhere, new-in-place, another-is-new
+      32  asked only because of: id-elsewhere, new-in-place, fits-another
+     145  asked only because of: id-elsewhere, new-in-place, fits-another, another-is-new
+   12102  asked only because of: new-in-place
+   19139  asked only because of: new-in-place, another-is-new
+    2772  asked only because of: new-in-place, fits-another
+    3828  asked only because of: new-in-place, fits-another, another-is-new
+  120077  doubt: another-is-new
+   52017  doubt: content-elsewhere
+   12971  doubt: fits-another
+   36413  doubt: id-elsewhere
+   80385  doubt: new-in-place
+    2660  given: changed, WRONG, but not to be told from outside: (i) its own has another ending now
+     625  given: changed, WRONG, but not to be told from outside: (i) its own has another ending now [without identifiers]
+     236  given: changed, WRONG, but not to be told from outside: (ii) its own was moved to the place of another file
+      71  given: changed, WRONG, but not to be told from outside: (ii) its own was moved to the place of another file [without identifiers]
+     514  given: changed, WRONG, but not to be told from outside: (iii) another known file was put there
+     136  given: changed, WRONG, but not to be told from outside: (iii) another known file was put there [without identifiers]
+     168  given: changed, WRONG, but not to be told from outside: (iii) another known file, lost in a run before, was put there
+      46  given: changed, WRONG, but not to be told from outside: (iii) another known file, lost in a run before, was put there [without identifiers]
+   62608  given: changed, its own file
+    5696  given: changed, its own file [without identifiers]
+    5864  given: changed, put in the place of its own file
+     613  given: changed, put in the place of its own file [without identifiers]
+     938  given: moved, an equal file, which had another name before
+     129  given: moved, an equal file, which had another name before [without identifiers]
+    5080  given: moved, an equal file, which is new
+     603  given: moved, an equal file, which is new [without identifiers]
+   69379  given: moved, its own file
+    8214  given: moved, its own file [without identifiers]
+   27916  only saved, but asked: another-is-new
+    5702  only saved, but asked: content-elsewhere
+    3252  only saved, but asked: content-elsewhere, another-is-new
+       5  only saved, but asked: content-elsewhere, fits-another
+       1  only saved, but asked: content-elsewhere, fits-another, another-is-new
+    6593  only saved, but asked: content-elsewhere, new-in-place
+    6794  only saved, but asked: content-elsewhere, new-in-place, another-is-new
+      16  only saved, but asked: content-elsewhere, new-in-place, fits-another
+       9  only saved, but asked: content-elsewhere, new-in-place, fits-another, another-is-new
+      54  only saved, but asked: fits-another
+      26  only saved, but asked: fits-another, another-is-new
+    8232  only saved, but asked: new-in-place
+   10200  only saved, but asked: new-in-place, another-is-new
+     101  only saved, but asked: new-in-place, fits-another
+      69  only saved, but asked: new-in-place, fits-another, another-is-new
+   21722  renamed, a new file at the old name, and the renamed one saved
+  238559  result: asked, missing
+  162466  result: asked, replaced
+   14830  result: asked, twin
+   79237  result: changed
+  206661  result: missing
+   84343  result: moved
+ 2382194  result: present
+   26583  result: unfinished
+    4144  special: moved to the place of another artifact
+    2387  special: moved, by the name among equal files (rule 2a)
+    2551  truth: being written -> asked, missing
+     923  truth: being written -> asked, replaced
+     214  truth: being written -> asked, twin
+      31  truth: being written -> changed
+    5356  truth: being written -> missing
+     204  truth: being written -> moved
+      20  truth: being written -> present
+   24751  truth: being written -> unfinished
+   63789  truth: elsewhere, changed -> asked, missing
+   38120  truth: elsewhere, changed -> asked, replaced
+     831  truth: elsewhere, changed -> asked, twin
+    3548  truth: elsewhere, changed -> changed
+   21810  truth: elsewhere, changed -> missing
+    1826  truth: elsewhere, changed -> moved
+     154  truth: elsewhere, changed -> present
+     545  truth: elsewhere, changed -> unfinished
+   84041  truth: elsewhere, same content -> asked, missing
+   21670  truth: elsewhere, same content -> asked, replaced
+     409  truth: elsewhere, same content -> asked, twin
+      13  truth: elsewhere, same content -> changed
+   18774  truth: elsewhere, same content -> missing
+   77873  truth: elsewhere, same content -> moved
+     496  truth: elsewhere, same content -> present
+     290  truth: elsewhere, same content -> unfinished
+   87987  truth: gone -> asked, missing
+   32783  truth: gone -> asked, replaced
+     699  truth: gone -> asked, twin
+    7341  truth: gone -> changed
+  160430  truth: gone -> missing
+    4421  truth: gone -> moved
+    2614  truth: gone -> present
+     997  truth: gone -> unfinished
+      92  truth: in place, changed -> asked, missing
+   68970  truth: in place, changed -> asked, replaced
+    2077  truth: in place, changed -> asked, twin
+   68304  truth: in place, changed -> changed
+      90  truth: in place, changed -> missing
+       1  truth: in place, changed -> moved
+      99  truth: in place, same content -> asked, missing
+   10600  truth: in place, same content -> asked, twin
+     201  truth: in place, same content -> missing
+      18  truth: in place, same content -> moved
+ 2378910  truth: in place, same content -> present
+  558947  without a memory
+```
+
+### Ein Lauf nach jeder Änderung (32.000 Folgen)
+
+```
+  104428  added
+    3061  answered: none of these
+    2532  answered: this one
+     622  asked only because of: another-is-new
+     523  asked only because of: content-elsewhere
+      25  asked only because of: content-elsewhere, another-is-new
+      30  asked only because of: content-elsewhere, fits-another
+    1681  asked only because of: content-elsewhere, id-elsewhere, new-in-place
+    2825  asked only because of: content-elsewhere, id-elsewhere, new-in-place, another-is-new
+      14  asked only because of: content-elsewhere, id-elsewhere, new-in-place, fits-another
+      34  asked only because of: content-elsewhere, id-elsewhere, new-in-place, fits-another, another-is-new
+    1774  asked only because of: content-elsewhere, new-in-place
+    2024  asked only because of: content-elsewhere, new-in-place, another-is-new
+     111  asked only because of: content-elsewhere, new-in-place, fits-another
+     125  asked only because of: content-elsewhere, new-in-place, fits-another, another-is-new
+     716  asked only because of: fits-another
+      11  asked only because of: fits-another, another-is-new
+    1945  asked only because of: id-elsewhere, new-in-place
+    2591  asked only because of: id-elsewhere, new-in-place, another-is-new
+       4  asked only because of: id-elsewhere, new-in-place, fits-another
+      37  asked only because of: id-elsewhere, new-in-place, fits-another, another-is-new
+    4892  asked only because of: new-in-place
+    5749  asked only because of: new-in-place, another-is-new
+    1393  asked only because of: new-in-place, fits-another
+    1015  asked only because of: new-in-place, fits-another, another-is-new
+   15058  doubt: another-is-new
+    9166  doubt: content-elsewhere
+    3490  doubt: fits-another
+    9131  doubt: id-elsewhere
+   26214  doubt: new-in-place
+       5  given: changed, WRONG, but not to be told from outside: (iii) another known file was put there [without identifiers]
+      16  given: changed, WRONG, but not to be told from outside: (iii) another known file, lost in a run before, was put there
+      10  given: changed, WRONG, but not to be told from outside: (iii) another known file, lost in a run before, was put there [without identifiers]
+   29488  given: changed, its own file
+    3242  given: changed, its own file [without identifiers]
+    2293  given: changed, put in the place of its own file
+     268  given: changed, put in the place of its own file [without identifiers]
+     298  given: moved, an equal file, which had another name before
+      33  given: moved, an equal file, which had another name before [without identifiers]
+     792  given: moved, an equal file, which is new
+      94  given: moved, an equal file, which is new [without identifiers]
+   32290  given: moved, its own file
+    3795  given: moved, its own file [without identifiers]
+     484  only saved, but asked: another-is-new
+     504  only saved, but asked: content-elsewhere
+      23  only saved, but asked: content-elsewhere, another-is-new
+    1043  only saved, but asked: content-elsewhere, new-in-place
+     618  only saved, but asked: content-elsewhere, new-in-place, another-is-new
+       4  only saved, but asked: content-elsewhere, new-in-place, fits-another
+      48  only saved, but asked: fits-another
+       2  only saved, but asked: fits-another, another-is-new
+     693  only saved, but asked: new-in-place
+     474  only saved, but asked: new-in-place, another-is-new
+     161  only saved, but asked: new-in-place, fits-another
+       9  only saved, but asked: new-in-place, fits-another, another-is-new
+    4367  renamed, a new file at the old name, and the renamed one saved
+   78779  result: asked, missing
+   28141  result: asked, replaced
+    8679  result: asked, twin
+   35322  result: changed
+  131413  result: missing
+   37302  result: moved
+ 1146994  result: present
+   26770  result: unfinished
+    1986  special: moved to the place of another artifact
+     822  special: moved, by the name among equal files (rule 2a)
+    1397  truth: being written -> asked, missing
+     667  truth: being written -> asked, replaced
+     206  truth: being written -> asked, twin
+    3947  truth: being written -> missing
+      42  truth: being written -> moved
+       3  truth: being written -> present
+   25980  truth: being written -> unfinished
+    8360  truth: elsewhere, changed -> asked, missing
+    8644  truth: elsewhere, changed -> asked, replaced
+     123  truth: elsewhere, changed -> asked, twin
+    6192  truth: elsewhere, changed -> missing
+     125  truth: elsewhere, changed -> moved
+      18  truth: elsewhere, changed -> present
+     172  truth: elsewhere, changed -> unfinished
+   31383  truth: elsewhere, same content -> asked, missing
+    6123  truth: elsewhere, same content -> asked, replaced
+     154  truth: elsewhere, same content -> asked, twin
+   14891  truth: elsewhere, same content -> missing
+   36148  truth: elsewhere, same content -> moved
+      59  truth: elsewhere, same content -> present
+      56  truth: elsewhere, same content -> unfinished
+   37521  truth: gone -> asked, missing
+    8644  truth: gone -> asked, replaced
+     284  truth: gone -> asked, twin
+    2592  truth: gone -> changed
+  106182  truth: gone -> missing
+     979  truth: gone -> moved
+     808  truth: gone -> present
+     562  truth: gone -> unfinished
+      20  truth: in place, changed -> asked, missing
+    4063  truth: in place, changed -> asked, replaced
+     854  truth: in place, changed -> asked, twin
+   32730  truth: in place, changed -> changed
+      49  truth: in place, changed -> missing
+      98  truth: in place, same content -> asked, missing
+    7058  truth: in place, same content -> asked, twin
+     152  truth: in place, same content -> missing
+       8  truth: in place, same content -> moved
+ 1146106  truth: in place, same content -> present
+  124765  without a memory
+```
+
+## 2. Wie im Versuch 3
+
+Derselbe Test, „most files that were only moved are found without a question“, im langen Lauf: 2.000 Dateien, 200 Aktionen aus den vierzehn Arten des Versuchs, ein Lauf am Ende, zehn Startwerte (1 bis 10), zusammen:
+
+```
+      94  asked only because of: another-is-new
+       5  asked only because of: content-elsewhere
+       5  asked only because of: content-elsewhere, another-is-new
+      74  asked only because of: content-elsewhere, id-elsewhere, another-is-new
+     173  doubt: another-is-new
+      84  doubt: content-elsewhere
+      74  doubt: id-elsewhere
+      96  given: changed, its own file
+     141  given: moved, an equal file, which is new
+    4835  given: moved, its own file
+      92  only saved, but asked: another-is-new
+       5  only saved, but asked: content-elsewhere
+       5  only saved, but asked: content-elsewhere, another-is-new
+     557  result: asked, missing
+     178  result: asked, replaced
+      96  result: changed
+       3  result: missing
+    4976  result: moved
+   14190  result: present
+     213  truth: elsewhere, changed -> asked, missing
+       1  truth: elsewhere, changed -> asked, replaced
+       1  truth: elsewhere, changed -> moved
+     191  truth: elsewhere, same content -> asked, missing
+      74  truth: elsewhere, same content -> asked, replaced
+    4835  truth: elsewhere, same content -> moved
+     153  truth: gone -> asked, missing
+       1  truth: gone -> asked, replaced
+       3  truth: gone -> missing
+     140  truth: gone -> moved
+     102  truth: in place, changed -> asked, replaced
+      96  truth: in place, changed -> changed
+   14190  truth: in place, same content -> present
+       0  without a memory
+```
+
+Von selbst: 4.835 von 5.100 nur verschobenen oder umbenannten Dateien (94,8 %), gefragt 265, keine als fehlend gemeldet. Im Versuch 94 bis 97 %.
+
+## 3. Vorher und nachher bei den Regeländerungen
+
+**Wortlaut der Architektur** (ohne die Änderungen; Stand der Messung 10:45, 10.000 Folgen, Startwert 20261221, Kennungen nie wiederverwendet; der Test war noch nicht in der heutigen Fassung). „own“ sagt, wo die richtige Datei lag: `ending` andere Endung, `badname` unerlaubter Name, `notnew` über eine vorhandene geschoben, `LAW` der zweite Lauf ergab Neues:
+
+```
+      1  FALSE changed | its own is elsewhere | being written | own: badname+unfinished+x
+      5  FALSE changed | its own is elsewhere | being written | own: unfinished+ending+x
+      6  FALSE changed | its own is elsewhere | being written | own: unfinished+x
+      1  FALSE changed | its own is elsewhere | elsewhere, changed | own: badname+ending+notnew+x
+     25  FALSE changed | its own is elsewhere | elsewhere, changed | own: badname+ending+x
+      3  FALSE changed | its own is elsewhere | elsewhere, changed | own: badname+notnew+x
+      4  FALSE changed | its own is elsewhere | elsewhere, changed | own: ending
+     12  FALSE changed | its own is elsewhere | elsewhere, changed | own: ending+notnew+x
+    175  FALSE changed | its own is elsewhere | elsewhere, changed | own: ending+x
+     16  FALSE changed | its own is elsewhere | elsewhere, changed | own: notnew+x
+      5  FALSE changed | its own is elsewhere | elsewhere, changed | own: twin+ending+x
+      6  FALSE changed | its own is elsewhere | elsewhere, changed | own: twin+x
+      4  FALSE changed | its own is elsewhere | elsewhere, same content | own: twin+ending+x
+      3  FALSE changed | its own is elsewhere | elsewhere, same content | own: twin+x
+      1  FALSE changed | the file of another artifact | being written | own: unfinished+x
+     36  FALSE changed | the file of another artifact | gone | own: none
+     43  LAW again
+```
+
+Mit wiederverwendeten Kennungen wie auf ext4 kamen acht Fälle dazu, in denen die neue Datei am alten Platz die Kennung der alten trug (Meldung an die Leitung, Punkt 5).
+
+**Punkt 11** (2.000 Folgen mit Pausen, dann 400 mit einem Lauf nach jeder Änderung; gleicher Startwert). Vorher:
+
+```
+2000 sequences
+     37  given: changed, WRONG, but not to be told from outside: (i) its own has another ending now
+      1  given: changed, WRONG, but not to be told from outside: (ii) its own was moved over another file
+     10  given: changed, WRONG, but not to be told from outside: (iii) another known file was put there and saved
+    328  only saved, but asked: another-is-new
+    317  only saved, but asked: content-elsewhere
+    111  only saved, but asked: content-elsewhere, another-is-new
+      1  only saved, but asked: content-elsewhere, fits-another
+      5  only saved, but asked: content-elsewhere, new-in-place
+     20  only saved, but asked: content-elsewhere, new-in-place, another-is-new
+      2  only saved, but asked: fits-another
+     76  only saved, but asked: new-in-place
+    108  only saved, but asked: new-in-place, another-is-new
+400 sequences, with a run after each change
+    106  only saved, but asked: content-elsewhere
+     25  only saved, but asked: content-elsewhere, another-is-new
+      3  only saved, but asked: content-elsewhere, new-in-place, another-is-new
+      4  only saved, but asked: another-is-new
+```
+
+Nachher:
+
+```
+2000 sequences
+     40  given: changed, WRONG, but not to be told from outside: (i) its own has another ending now
+      1  given: changed, WRONG, but not to be told from outside: (ii) its own was moved over another file
+     10  given: changed, WRONG, but not to be told from outside: (iii) another known file was put there and saved
+    353  only saved, but asked: another-is-new
+    147  only saved, but asked: content-elsewhere
+     70  only saved, but asked: content-elsewhere, another-is-new
+      1  only saved, but asked: content-elsewhere, fits-another
+      5  only saved, but asked: content-elsewhere, new-in-place
+     16  only saved, but asked: content-elsewhere, new-in-place, another-is-new
+      2  only saved, but asked: fits-another
+     76  only saved, but asked: new-in-place
+    100  only saved, but asked: new-in-place, another-is-new
+400 sequences, with a run after each change
+      1  only saved, but asked: content-elsewhere
+      4  only saved, but asked: another-is-new
+```
+
+**Punkt 12** (20.000 Folgen, Startwert 20261221): vorher `2  FALSE it was missing before`, nachher keine; alle übrigen Zahlen gleich. Vorher (gleicher Lauf):
+
+```
+      2  FALSE it was missing before
+    349  (i)    82  (i) [without identifiers]
+     35  (ii)    6  (ii) [without identifiers]
+    105  (iii)  17  (iii) [without identifiers]
+```
+
+**Punkt 13** (3.000 Folgen mit Pausen, dann 600 mit einem Lauf nach jeder Änderung). Vorher:
+
+```
+3000 sequences
+     60  given: changed, WRONG, but not to be told from outside: (i) its own has another ending now
+      7  given: changed, WRONG, but not to be told from outside: (ii) its own was moved over another file
+     26  given: changed, WRONG, but not to be told from outside: (iii) another known file was put there and saved
+    557  only saved, but asked: another-is-new
+    196  only saved, but asked: content-elsewhere
+    126  only saved, but asked: content-elsewhere, another-is-new
+     13  only saved, but asked: content-elsewhere, new-in-place
+     51  only saved, but asked: content-elsewhere, new-in-place, another-is-new
+      2  only saved, but asked: fits-another
+    120  only saved, but asked: new-in-place
+    145  only saved, but asked: new-in-place, another-is-new
+   4026  result: asked, missing
+   2951  result: asked, replaced
+    298  result: asked, twin
+600 sequences, with a run after each change
+      5  only saved, but asked: another-is-new
+     38  only saved, but asked: content-elsewhere
+      4  only saved, but asked: content-elsewhere, another-is-new
+     14  only saved, but asked: fits-another
+   1309  result: asked, missing
+    494  result: asked, replaced
+    172  result: asked, twin
+      4  only saved, but asked: another-is-new
+     17  result: asked, missing
+     10  result: asked, replaced
+```
+
+Nachher:
+
+```
+3000 sequences
+     46  given: changed, WRONG, but not to be told from outside: (i) its own has another ending now
+     12  given: changed, WRONG, but not to be told from outside: (i) its own has another ending now [without identifiers]
+      5  given: changed, WRONG, but not to be told from outside: (ii) its own was moved to the place of another file
+      2  given: changed, WRONG, but not to be told from outside: (ii) its own was moved to the place of another file [without identifiers]
+     13  given: changed, WRONG, but not to be told from outside: (iii) another known file was put there
+      2  given: changed, WRONG, but not to be told from outside: (iii) another known file was put there [without identifiers]
+     11  given: changed, WRONG, but not to be told from outside: (iii) another known file, lost in a run before, was put there
+    535  only saved, but asked: another-is-new
+    107  only saved, but asked: content-elsewhere
+     61  only saved, but asked: content-elsewhere, another-is-new
+    102  only saved, but asked: content-elsewhere, new-in-place
+    116  only saved, but asked: content-elsewhere, new-in-place, another-is-new
+      1  only saved, but asked: fits-another
+    157  only saved, but asked: new-in-place
+    166  only saved, but asked: new-in-place, another-is-new
+      1  only saved, but asked: new-in-place, fits-another
+   4030  result: asked, missing
+   3010  result: asked, replaced
+    298  result: asked, twin
+600 sequences, with a run after each change
+      5  only saved, but asked: another-is-new
+     11  only saved, but asked: content-elsewhere
+     27  only saved, but asked: content-elsewhere, new-in-place
+      4  only saved, but asked: content-elsewhere, new-in-place, another-is-new
+      3  only saved, but asked: fits-another
+     11  only saved, but asked: new-in-place, fits-another
+   1309  result: asked, missing
+    497  result: asked, replaced
+    172  result: asked, twin
+      4  only saved, but asked: another-is-new
+     17  result: asked, missing
+     10  result: asked, replaced
+```
+
+**Punkt 14** (gleicher Aufbau), nachher:
+
+```
+3000 sequences
+     46  given: changed, WRONG, but not to be told from outside: (i) its own has another ending now
+     12  given: changed, WRONG, but not to be told from outside: (i) its own has another ending now [without identifiers]
+      5  given: changed, WRONG, but not to be told from outside: (ii) its own was moved to the place of another file
+      2  given: changed, WRONG, but not to be told from outside: (ii) its own was moved to the place of another file [without identifiers]
+     13  given: changed, WRONG, but not to be told from outside: (iii) another known file was put there
+      2  given: changed, WRONG, but not to be told from outside: (iii) another known file was put there [without identifiers]
+     11  given: changed, WRONG, but not to be told from outside: (iii) another known file, lost in a run before, was put there
+    535  only saved, but asked: another-is-new
+    107  only saved, but asked: content-elsewhere
+     61  only saved, but asked: content-elsewhere, another-is-new
+    102  only saved, but asked: content-elsewhere, new-in-place
+    116  only saved, but asked: content-elsewhere, new-in-place, another-is-new
+      1  only saved, but asked: fits-another
+    161  only saved, but asked: new-in-place
+    166  only saved, but asked: new-in-place, another-is-new
+      1  only saved, but asked: new-in-place, fits-another
+   4030  result: asked, missing
+   3018  result: asked, replaced
+    298  result: asked, twin
+600 sequences, with a run after each change
+      5  only saved, but asked: another-is-new
+     11  only saved, but asked: content-elsewhere
+     27  only saved, but asked: content-elsewhere, new-in-place
+      4  only saved, but asked: content-elsewhere, new-in-place, another-is-new
+      3  only saved, but asked: fits-another
+      1  only saved, but asked: new-in-place
+     11  only saved, but asked: new-in-place, fits-another
+   1309  result: asked, missing
+    498  result: asked, replaced
+    172  result: asked, twin
+      4  only saved, but asked: another-is-new
+     17  result: asked, missing
+     10  result: asked, replaced
+```
+
+**Weg X gegen den heutigen Stand** (beide auf dem Code von `9c77189`, Weg X nur für die Messung eingebaut). `EXP n`: wie im Versuch, 400 Dateien, n Aktionen, 20 Startwerte zusammen. `SEQ`: 10.000 Folgen mit Pausen.
+
+```
+### heute
+EXP 5 | truth: elsewhere, changed -> asked, missing | 8
+EXP 5 | truth: elsewhere, same content -> asked, missing | 1
+EXP 5 | truth: elsewhere, same content -> asked, replaced | 5
+EXP 5 | truth: elsewhere, same content -> moved | 50
+EXP 5 | truth: in place, changed -> changed | 13
+EXP 20 | truth: elsewhere, changed -> asked, missing | 27
+EXP 20 | truth: elsewhere, changed -> asked, replaced | 1
+EXP 20 | truth: elsewhere, same content -> asked, missing | 8
+EXP 20 | truth: elsewhere, same content -> asked, replaced | 19
+EXP 20 | truth: elsewhere, same content -> moved | 281
+EXP 20 | truth: in place, changed -> asked, replaced | 8
+EXP 20 | truth: in place, changed -> changed | 34
+EXP 200 | truth: elsewhere, changed -> asked, missing | 364
+EXP 200 | truth: elsewhere, changed -> asked, replaced | 16
+EXP 200 | truth: elsewhere, changed -> missing | 1
+EXP 200 | truth: elsewhere, changed -> moved | 7
+EXP 200 | truth: elsewhere, same content -> asked, missing | 173
+EXP 200 | truth: elsewhere, same content -> asked, replaced | 159
+EXP 200 | truth: elsewhere, same content -> moved | 1807
+EXP 200 | truth: in place, changed -> asked, replaced | 151
+EXP 200 | truth: in place, changed -> changed | 175
+SEQ | given: changed, WRONG, but not to be told from outside: (i) its own has another ending now [without identifiers] | 31
+SEQ | given: changed, WRONG, but not to be told from outside: (i) its own has another ending now | 172
+SEQ | given: changed, WRONG, but not to be told from outside: (ii) its own was moved to the place of another file [without identifiers] | 4
+SEQ | given: changed, WRONG, but not to be told from outside: (ii) its own was moved to the place of another file | 17
+SEQ | given: changed, WRONG, but not to be told from outside: (iii) another known file was put there [without identifiers] | 3
+SEQ | given: changed, WRONG, but not to be told from outside: (iii) another known file was put there | 43
+SEQ | given: changed, WRONG, but not to be told from outside: (iii) another known file, lost in a run before, was put there [without identifiers] | 1
+SEQ | given: changed, WRONG, but not to be told from outside: (iii) another known file, lost in a run before, was put there | 14
+SEQ | only saved, but asked: another-is-new | 1586
+SEQ | only saved, but asked: content-elsewhere, another-is-new | 194
+SEQ | only saved, but asked: content-elsewhere, fits-another | 2
+SEQ | only saved, but asked: content-elsewhere, new-in-place, another-is-new | 421
+SEQ | only saved, but asked: content-elsewhere, new-in-place | 389
+SEQ | only saved, but asked: content-elsewhere | 340
+SEQ | only saved, but asked: fits-another, another-is-new | 1
+SEQ | only saved, but asked: fits-another | 4
+SEQ | only saved, but asked: new-in-place, another-is-new | 644
+SEQ | only saved, but asked: new-in-place, fits-another | 10
+SEQ | only saved, but asked: new-in-place | 526
+SEQ | result: asked, missing | 14136
+SEQ | result: asked, replaced | 9734
+SEQ | result: asked, twin | 936
+SEQ | result: changed | 4930
+SEQ | result: missing | 12149
+SEQ | result: moved | 5179
+SEQ | result: present | 147430
+SEQ | result: unfinished | 1613
+### Weg X
+EXP 5 | truth: elsewhere, changed -> asked, missing | 8
+EXP 5 | truth: elsewhere, same content -> asked, missing | 1
+EXP 5 | truth: elsewhere, same content -> asked, replaced | 5
+EXP 5 | truth: elsewhere, same content -> moved | 50
+EXP 5 | truth: in place, changed -> asked, replaced | 5
+EXP 5 | truth: in place, changed -> changed | 8
+EXP 20 | truth: elsewhere, changed -> asked, missing | 27
+EXP 20 | truth: elsewhere, changed -> asked, replaced | 1
+EXP 20 | truth: elsewhere, same content -> asked, missing | 8
+EXP 20 | truth: elsewhere, same content -> asked, replaced | 19
+EXP 20 | truth: elsewhere, same content -> moved | 281
+EXP 20 | truth: in place, changed -> asked, replaced | 18
+EXP 20 | truth: in place, changed -> changed | 24
+EXP 200 | truth: elsewhere, changed -> asked, missing | 364
+EXP 200 | truth: elsewhere, changed -> asked, replaced | 16
+EXP 200 | truth: elsewhere, changed -> missing | 1
+EXP 200 | truth: elsewhere, changed -> moved | 7
+EXP 200 | truth: elsewhere, same content -> asked, missing | 173
+EXP 200 | truth: elsewhere, same content -> asked, replaced | 159
+EXP 200 | truth: elsewhere, same content -> moved | 1807
+EXP 200 | truth: in place, changed -> asked, replaced | 151
+EXP 200 | truth: in place, changed -> changed | 175
+SEQ | given: changed, WRONG, but not to be told from outside: (iii) another known file was put there | 11
+SEQ | given: changed, WRONG, but not to be told from outside: (iii) another known file, lost in a run before, was put there | 10
+SEQ | only saved, but asked: another-is-new | 3095
+SEQ | only saved, but asked: content-elsewhere, another-is-new | 280
+SEQ | only saved, but asked: content-elsewhere, fits-another | 2
+SEQ | only saved, but asked: content-elsewhere, new-in-place, another-is-new | 556
+SEQ | only saved, but asked: content-elsewhere, new-in-place | 266
+SEQ | only saved, but asked: content-elsewhere | 262
+SEQ | only saved, but asked: fits-another, another-is-new | 2
+SEQ | only saved, but asked: fits-another | 4
+SEQ | only saved, but asked: new-in-place, another-is-new | 942
+SEQ | only saved, but asked: new-in-place, fits-another, another-is-new | 7
+SEQ | only saved, but asked: new-in-place, fits-another | 5
+SEQ | only saved, but asked: new-in-place | 276
+SEQ | result: asked, missing | 14350
+SEQ | result: asked, replaced | 12484
+SEQ | result: asked, twin | 938
+SEQ | result: changed | 3760
+SEQ | result: missing | 12325
+SEQ | result: moved | 5098
+SEQ | result: present | 146189
+SEQ | result: unfinished | 1627
+```
+
+## 4. Zeit
+
+`apps/desktop/e2e/reconcile-speed.test.ts`, Grenze 50 ms, je 15 Läufe, im vollen Lauf:
+
+@SPEED@
+
+Ohne Grenze, von Hand gemessen, neun Läufe je Zeile, in ms (2.000 Artefakte; `ac913c0`):
+
+| Lage | Zeiten |
+| --- | --- |
+| 20 Dateien zugleich umbenannt und geändert | 22 13 11 10 9 6 9 8 10 |
+| 100 | 16 18 15 13 21 21 17 19 19 |
+| 200 | 29 26 27 32 29 28 30 28 37 |
+| 500 | 115 111 95 78 75 98 82 75 98 |
+| 199 Dateien in einer Kette: jede trägt den Namen der nächsten | 23 22 18 17 16 17 17 16 17 |
+| alle 2.000 als neue Dateien gespeichert | 35 30 28 27 29 27 36 38 53 |
+| alle 2.000 verschoben, und der Index fehlt | 873 814 825 815 847 814 822 1239 1265 |
+
+Die letzte Zeile brauchte vor `ac913c0` 10.600 ms. Sie tritt nur ein, wenn der Index gelöscht ist und zugleich alle Dateien woanders liegen.
+
+## 5. Gegenproben
+
+Jeder Fehler einzeln eingebaut, Tests gefahren, wieder entfernt (12:41 bis 12:50). „fest“: wie viele der festen Tests in `reconcile.test.ts`, `file-status.test.ts` und `similarity.test.ts` scheitern; „Zufall“: ob `reconcile-properties.test.ts` (3.000 Folgen) scheitert.
+
+| Eingebauter Fehler im Abgleich | fest | Zufall |
+| --- | --- | --- |
+| Regel 2: auch eine Datei, die schon daneben lag | 4 | ja |
+| Regel 2: gemerkte Kennung zählt nicht | 4 | ja |
+| Regel 2: zwei gleiche Dateien sind kein Hindernis | 1 | nein |
+| Regel 2: anderes Artefakt gleichen Inhalts ohne Datei zählt nicht | 3 | ja |
+| Regel 2: Artefakt mit veränderter Datei am Platz blockiert nicht | 1 | ja |
+| Regel 2: leere Dateien über den Hash | 1 | nein |
+| Regeln 2 bis 4 nur einmal | 2 | ja |
+| Regel 2a: Namen werden nicht verglichen | 1 | nein |
+| Regel 3 (a) fehlt | 6 | ja |
+| Regel 3 (a) zählt alte Dateien | 4 | nein |
+| Regel 3 (a) ohne Kennung nicht strenger | 2 | nein |
+| Regel 3 (b) fehlt | 3 | ja |
+| Regel 3 (b) nur freie Dateien | 1 | ja |
+| Regel 3 (c) fehlt | 9 | ja |
+| Regel 3 (d) fehlt | 2 | ja |
+| Regel 3 (e) fehlt | 10 | ja |
+| Regel 3: Zwillinge, nicht Fertige, falsche Namen sind kein Grund | 4 | ja |
+| Regel 4 auch im Zweifel | 30 | ja |
+| Regel 5: nicht neue ähnliche Datei | 2 | nein |
+| Regel 7: nur der genaue Pfad | 4 | ja |
+| Abgelehnt: am Platz nicht geachtet | 1 | ja |
+| Abgelehnt: als Kandidatin nicht geachtet | 3 | ja |
+| Name nicht erlaubt: wird zugeordnet | 2 | ja |
+| Halter: Hash zählt nicht zuerst | 2 | nein |
+| Halter: jüngster Lauf zählt nicht | 2 | nein |
+| Halter: Kennung zählt nicht | 1 | nein |
+| Halter: Reihenfolge der Eingabe statt id | 4 | ja |
+| Ohne Gedächtnis gilt alles als neu, auch von selbst | 1 | ja |
+| Gedächtnis läuft bei nicht fertiger Datei mit | 2 | ja |
+| Gedächtnis vergisst Gelöschte | 17 | ja |
+| lost fehlt bei Artefakten außerhalb des Modells | 18 | nein |
+| lost fehlt bei fehlenden Artefakten | 7 | nein |
+| lost fehlt bei einer Rückfrage mit Beweis | 8 | nein |
+| lost auch bei Lage (e) allein | 4 | nein |
+| lost wird nicht beachtet | 5 | nein |
+| Ablehnung bleibt, obwohl die Datei wieder da ist | 1 | nein |
+| „None of these“ nur für die gezeigten | 1 | nein |
+| Heilen fehlt | 1 | nein |
+| Datei am Platz einer Rückfrage steht auch als nicht aufgenommen | 13 | ja |
+
+Im Ersatz für den Port, gegen die Testreihe („in memory, as on Linux“, 86 Tests):
+
+| Eingebauter Fehler im Ersatz | scheitern | zum Beispiel |
+| --- | --- | --- |
+| 1. Kopieren überschreibt, was am Ziel liegt (kein Blick auf die Platte) | 6 | copies nothing at all if the very name is taken, and names it; copies nothing at all if other capitals is taken, and names it |
+| 1b. erst beim Umbenennen überschrieben | 2 | replaces a file only after somebody else has taken it away; overwrites nothing that came there in the meantime, and places none then |
+| 2. eine halbe Datei unter dem endgültigen Namen | 4 | shows nothing until all copies are there, then all of them; replaces a file only after somebody else has taken it away |
+| 3. Dateien der Ausnahmeliste kommen vor | 29 | never shows .DS_Store; never shows .AppleDouble/a.step |
+| Hash einer nicht fertigen Datei | 1 | does not say what is in a file that was written just now |
+| Namen nicht in NFC | 2 | gives names in the normal form NFC and still reaches the file; names two files as twins that differ only in the normal form |
+| Zwillinge nicht genannt | 2 | names two files as twins that differ only in capitals; names two files as twins that differ only in the normal form |
+| first zählt bei jedem Lauf neu | 2 | finds another content, however it was saved; knows since which run there is a file at a path |
+| Ausschnitt vergisst den Rest | 1 | does not look at the others |
+| Umbenennen: bei einem Fehler bleibt die Hälfte | 1 | moves nothing at all if one target belongs to a file that goes along with its folder |
+| Hilfsdateien bleiben beim Start liegen | 1 | removes at the start what was left behind unfinished |
+| Abbruch räumt nicht auf | 2 | can be stopped within a large file, and never shows half of it; copies nothing if a file is gone by then, and names it without its folder |
+| Hinweis auf fertige Dateien fehlt | 1 | tells when a file that was being written can be read, and nobody has to ask |
+| Pfad aus dem Ordner hinaus | 1 | refuses a path that leads out of "files", whatever is asked |
+
+## 6. Läufe
+
+@LAEUFE@
