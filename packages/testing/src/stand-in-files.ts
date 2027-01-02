@@ -169,17 +169,17 @@ const hasTwins = (name: string) => refuse('constraint', 'error.constraint.twin-n
 const done = <T>(result: T): { readonly ok: true; readonly result: T } => ({ ok: true, result });
 
 /** The one rule that tests need; the others are those of the module "resources". */
-function refuseWrongName(name: string): Refusal | undefined {
+function refuseWrongName(name: string, field = 'name'): Refusal | undefined {
   const character = [...name].find((one) => '<>:"|?*\\/'.includes(one));
   if (character !== undefined) {
     const code = 'path-forbidden-character';
     const message = {
       key: `error.invalid-input.${code}`,
-      params: { field: 'name', name, character },
+      params: { field, name, character },
     };
     return {
       ok: false,
-      error: { code: 'invalid-input', message, issues: [{ path: 'name', code, message }] },
+      error: { code: 'invalid-input', message, issues: [{ path: field, code, message }] },
     };
   }
   return isLeftOut(name, false)
@@ -485,6 +485,11 @@ export class FilesOfProject implements StandInFiles {
     trash: (path: string) => void,
   ): Outcome<MethodMap['files.add']['result']> {
     const { selection: token, placement, sameName, linkTo, role } = params;
+    const names = typeof placement === 'object' ? placement.folder.split('/') : [];
+    for (const name of names) {
+      const wrong = refuseWrongName(name, 'folder');
+      if (wrong) return wrong;
+    }
     const held = this.#selections.get(token);
     if (!held) return refuse('not-found', 'error.not-found.selection');
     if (linkTo !== undefined && !this.#tools.graph().object(linkTo)) {

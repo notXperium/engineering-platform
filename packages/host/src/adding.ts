@@ -7,11 +7,13 @@ import type { SelectedFile } from '@platform/core/ports';
 import { nameOfPath, standardFolder, type FoundFile } from '@platform/module-resources/model';
 import { findFolder, folded, type Found, type PlacedArtifact } from './own-entries.ts';
 
+const normal = (path: string): string => path.normalize('NFC');
+
 export type Placement = 'by-type' | 'keep-folder' | { readonly folder: string };
 
 /** The path below "files" for a file of the selection. */
 export function targetOf({ name }: SelectedFile, placement: Placement): string {
-  if (typeof placement === 'object') return `${placement.folder}/${name}`;
+  if (typeof placement === 'object') return `${normal(placement.folder)}/${name}`;
   const isInFolder = name.includes('/');
   return placement === 'keep-folder' && isInFolder
     ? `files/${name}`

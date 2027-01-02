@@ -157,7 +157,7 @@ export class FileActions {
   }
 
   move(paths: readonly string[], folder: string): Promise<Outcome<null>> {
-    const wrong = folder === FILES_FOLDER ? undefined : refuseWrongPath(normal(folder), 'folder');
+    const wrong = refuseWrongFolder(folder);
     return wrong
       ? Promise.resolve(wrong)
       : this.#move(paths, (path) => `${normal(folder)}/${nameOfPath(path)}`);
@@ -334,6 +334,10 @@ const liesIn = (path: string, paths: readonly string[]): boolean =>
   paths.some((one) => path === one || isInside(path, one));
 
 /** One name, not a way to somewhere else. */
+/** Where files are to go. "files" itself is the only folder that is no path of the format. */
+export const refuseWrongFolder = (folder: string) =>
+  folder === FILES_FOLDER ? undefined : refuseWrongPath(normal(folder), 'folder');
+
 function refuseName(name: string) {
   if (!name.includes('/')) return undefined;
   const code = 'path-forbidden-character';

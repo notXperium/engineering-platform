@@ -372,6 +372,25 @@ export function describeFilesService(
         await client.compare();
       });
 
+      it('goes into no folder that cannot be one, and says which', async () => {
+        const { client, place, sessionId } = await begin();
+        const { token: selection } = await client.pick([{ name: 'case.step', content: 'case' }]);
+        const add = { sessionId, selection };
+        const placement = { folder: 'files/front: new' };
+        expect(await client.refusal('files.add', { ...add, placement })).toMatchObject({
+          code: 'invalid-input',
+          message: {
+            key: 'error.invalid-input.path-forbidden-character',
+            params: { field: 'folder', name: 'front: new', character: ':' },
+          },
+        });
+        expect(await place.inside.list()).toEqual([]);
+        // The selection is still there.
+        const other = { ...add, placement: { folder: 'files/front' } };
+        expect((await client.get('files.add', other)).added).toHaveLength(1);
+        expect(client.paths()).toEqual(['files/front/case.step']);
+      });
+
       it('asks before a file with the same name is touched', async () => {
         const { client, place, sessionId } = await begin();
         await client.add([{ name: 'case.step', content: 'old' }]);

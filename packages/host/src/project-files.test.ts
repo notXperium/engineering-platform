@@ -443,6 +443,48 @@ describe('while files are added', () => {
     expect((await client.get('files.add', { ...add, selection })).added).toHaveLength(2);
   });
 
+  it('looks at the folder before it copies anything', async () => {
+    let copied = 0;
+    const { client, inside, sessionId } = await beginReady({
+      change: (folder) => ({
+        prepareCopies: (...all) => {
+          copied++;
+          return folder.prepareCopies(...all);
+        },
+      }),
+    });
+    const { token: selection } = await client.pick(two);
+    const wrong = [
+      ['files/a/../../x', 'path-relative'],
+      ['files/a//b', 'path-empty-name'],
+      ['files/a/', 'path-empty-name'],
+      ['files/ a', 'path-space-at-edge'],
+      ['files/a.', 'path-dot-at-end'],
+      ['files/CON', 'path-reserved-name'],
+      [`files/${'x'.repeat(300)}`, 'path-name-too-long'],
+    ] as const;
+    for (const [folder, code] of wrong) {
+      const add = { sessionId, selection, placement: { folder } };
+      expect(await client.refusal('files.add', add)).toMatchObject({
+        code: 'invalid-input',
+        message: { key: `error.invalid-input.${code}`, params: { field: 'folder' } },
+      });
+      // Word for word what moving into it says.
+      await inside.write('files/a.txt', 'a');
+      await client.wait(() => client.unregistered().includes('files/a.txt'));
+      const move = { sessionId, paths: ['files/a.txt'], folder };
+      expect(await client.refusal('files.move', move)).toEqual(
+        await client.refusal('files.add', add),
+      );
+    }
+    expect(copied).toBe(0);
+    // Written in the other normal form it is the same folder.
+    const placement = { folder: 'files/Geh\u0061\u0308use' };
+    await client.get('files.add', { sessionId, selection, placement });
+    expect(copied).toBe(1);
+    expect(client.paths()).toEqual(['files/Geh\u00e4use/case.step', 'files/Geh\u00e4use/lid.step']);
+  });
+
   it('tells how far it is at most ten times a second', async () => {
     const { client } = await beginReady();
     const many = Array.from({ length: 30 }, (_, index) => ({

@@ -6,7 +6,7 @@ import type { Id } from '@platform/core/model';
 import { propsOf } from '@platform/core/model';
 import { isAddress, kindOf, nameOfPath } from '@platform/module-resources/model';
 import type { Method, MethodMap } from '@platform/protocol';
-import { FileActions } from './file-actions.ts';
+import { FileActions, refuseWrongFolder } from './file-actions.ts';
 import { addSelection } from './file-adding.ts';
 import { refuseFiles } from './file-problems.ts';
 import type { Journal } from './journal.ts';
@@ -157,6 +157,9 @@ export class FileCalls {
     role,
     sameName,
   }: Params<'files.add'>): Result<'files.add'> {
+    // Before anything is copied, and the selection stays as it is.
+    const wrong = typeof placement === 'object' && refuseWrongFolder(placement.folder);
+    if (wrong) return wrong;
     const held = this.#selections.take(token);
     if (!held) return unknownSelection();
     const { timer, send, newId } = this.#options;
