@@ -5,26 +5,15 @@
 import path from 'node:path';
 import { replaceFile, type Disk } from './disk.ts';
 import { jsonFile, parseRecord } from './json.ts';
-import { requireNoLink } from './own-files.ts';
 
 const SETTINGS_FILE = 'settings.json';
 const UNLISTED = 'unlistedProjects';
 /** The main process reads this one as well (06-speicher.md, section 1). */
 const PROJECTS_FOLDER = 'projectsFolder';
 
-/**
- * Fails if the file is a link: it is not followed, and without what the user has
- * set there his projects would seem to be gone, and the next setting would be the
- * only one in the file.
- */
-async function readSettings(
-  disk: Disk,
-  dataFolder: string,
-): Promise<Readonly<Record<string, unknown>>> {
-  const file = path.join(dataFolder, SETTINGS_FILE);
-  const content = await disk.read(file);
-  if (!content) await requireNoLink(disk, file);
-  return parseRecord(content);
+/** The user can keep the file elsewhere, with a link to it here. Saving puts a file there. */
+function readSettings(disk: Disk, dataFolder: string): Promise<Readonly<Record<string, unknown>>> {
+  return disk.readThroughLink(path.join(dataFolder, SETTINGS_FILE)).then(parseRecord);
 }
 
 /** undefined takes the setting out. */

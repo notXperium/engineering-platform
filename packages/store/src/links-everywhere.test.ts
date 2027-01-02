@@ -50,6 +50,7 @@ function noting(note: (action: string, place: string) => Promise<void>): Disk {
   };
   return {
     read: (file) => noted('read', [file], () => nodeDisk.read(file)),
+    readThroughLink: (file) => noted('read', [file], () => nodeDisk.readThroughLink(file)),
     stamp: (file) => noted('stamp', [file], () => nodeDisk.stamp(file)),
     list: (folder) => noted('list', [folder], () => nodeDisk.list(folder)),
     links: (folder) => noted('links', [folder], () => nodeDisk.links(folder)),
@@ -174,8 +175,8 @@ describe('wherever a link lies to which the store gives the path', () => {
       const { places, done } = await run();
       // Everything has worked, so nothing is missing among the paths.
       expect(done).toBe(13);
-      // The folder of all projects and the settings are the user's own: no project brings them.
-      const own = new Set(['projects', 'settings.json', 'settings.json.next']);
+      // Beside the projects, these may be links of the user himself. No project brings them along.
+      const own = new Set(['projects', 'backups', 'settings.json']);
       const chosen = [...places].filter((place) => !own.has(place)).sort();
       console.log(`${process.platform}: a link (${kind}) at each of ${chosen.length} places`);
       await forEachTogether(chosen, 4, async (place) => void (await run([place, kind])));

@@ -31,7 +31,8 @@ interface Backup extends Omit<BackupEntry, 'objectCount'> {
 
 /** The newest one first. "folder" holds the backups of one project. */
 export async function findBackups(disk: Disk, folder: string): Promise<Backup[]> {
-  await requireNoLink(disk, path.dirname(folder), folder);
+  // The folder above, with the backups of all projects, can be a link of the user himself.
+  await requireNoLink(disk, folder);
   const entries = await disk.list(folder);
   return entries
     .flatMap(({ name, isFolder }) => (isFolder ? (parseName(name) ?? []) : []))

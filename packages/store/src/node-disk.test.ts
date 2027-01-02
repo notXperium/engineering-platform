@@ -195,6 +195,9 @@ describe('a link', ON_REAL_DISK, () => {
     expect(await nodeDisk.stamp(at('link'))).toBeUndefined();
     expect(await nodeDisk.create(at('link'), Buffer.from('x'))).toBe(false);
     await expect(nodeDisk.syncFile(at('link'))).rejects.toThrow();
+    if (target === 'file') {
+      expect(await nodeDisk.readThroughLink(at('link'))).toEqual(Buffer.from('secret'));
+    }
     expect((await lstat(at('link'))).isSymbolicLink()).toBe(true);
     await isUntouched();
     await nodeDisk.write(at('link'), Buffer.from('own'));

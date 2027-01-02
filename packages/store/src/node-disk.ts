@@ -124,8 +124,35 @@ async function copyContent(from: string, to: string): Promise<void> {
   if (isProtected) await fs.chmod(to, mode);
 }
 
+/**
+ * On Windows a junction can name the volume and not the letter of the drive. Node takes that
+ * for a folder like any other. But the system tells where the way really ends.
+ */
+async function liesThere(folder: string): Promise<boolean> {
+  const above = path.dirname(folder);
+  const [real, realAbove] = await Promise.all(
+    [folder, above].map((place) => fs.realpath(place).catch(() => undefined)),
+  );
+  // Some drives do not tell it of any folder.
+  if (realAbove === undefined) return true;
+  const way = real && path.relative(realAbove, real);
+  return way?.toLowerCase() === path.basename(folder).toLowerCase();
+}
+
+/** Windows lets no file take the place of a link to a folder. The link goes first there. */
+async function renameTo(from: string, to: string): Promise<void> {
+  try {
+    await fs.rename(from, to);
+  } catch (error) {
+    if (!(await unlessMissing(fs.lstat(to)))?.isSymbolicLink()) throw error;
+    await fs.unlink(to);
+    await fs.rename(from, to);
+  }
+}
+
 export const nodeDisk: Disk = {
   read: (file) => limited(() => unlessMissing(readItself(file))),
+  readThroughLink: (file) => limited(() => unlessMissing(fs.readFile(file))),
 
   async stamp(file) {
     const stat = await unlessMissing(fs.lstat(file, { bigint: true }));
@@ -147,7 +174,11 @@ export const nodeDisk: Disk = {
     return entries.filter((entry) => entry.isSymbolicLink()).map(({ name }) => name);
   },
 
-  isLink: async (place) => (await unlessMissing(fs.lstat(place)))?.isSymbolicLink() ?? false,
+  async isLink(place) {
+    const stat = await unlessMissing(fs.lstat(place));
+    if (!stat) return false;
+    return stat.isSymbolicLink() || (isWindows && stat.isDirectory() && !(await liesThere(place)));
+  },
 
   async survey(folder) {
     const entries = await unlessMissing(fs.readdir(folder, { withFileTypes: true }));
@@ -185,7 +216,7 @@ export const nodeDisk: Disk = {
     await (isLink ? copyLink(from, to) : copyContent(from, to));
   },
 
-  rename: (from, to) => fs.rename(from, to),
+  rename: renameTo,
   remove: (path) => fs.rm(path, { recursive: true, force: true }),
 
   // On a Mac, Node asks for F_FULLFSYNC here, which also empties the memory of the drive.

@@ -64,8 +64,7 @@ export async function findProjects(
   format: ProjectFormat,
 ): Promise<FoundProject[]> {
   const names = await foldersIn(disk, folders.projects);
-  const areOwn = await ifPossible(async () => !(await disk.isLink(folders.backups)));
-  const idsWithBackups = areOwn ? await foldersIn(disk, folders.backups) : [];
+  const idsWithBackups = await foldersIn(disk, folders.backups);
   const found = await Promise.all(
     names.map(async (folderName) => {
       const folder = path.join(folders.projects, folderName);

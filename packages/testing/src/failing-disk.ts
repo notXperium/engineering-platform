@@ -35,6 +35,7 @@ export function createFailingDisk(disk: Disk, options: FailingDiskOptions = {}):
   return {
     disk: {
       read: (file) => look('read', file, () => disk.read(file)),
+      readThroughLink: (file) => look('read', file, () => disk.readThroughLink(file)),
       stamp: (file) => look('stamp', file, () => disk.stamp(file)),
       list: (folder) => look('list', folder, () => disk.list(folder)),
       links: (folder) => look('links', folder, () => disk.links(folder)),

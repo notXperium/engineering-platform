@@ -34,6 +34,11 @@ export interface Disk {
   /** undefined if there is no such file. */
   read(file: string): Promise<Uint8Array | undefined>;
   /**
+   * The only exception: reads what a link leads to. For a file that the user himself
+   * keeps, and that no project can bring along.
+   */
+  readThroughLink(file: string): Promise<Uint8Array | undefined>;
+  /**
    * Changes whenever the file is written or replaced; found without reading it.
    * undefined if there is no such file.
    */
@@ -152,6 +157,7 @@ export function patientDisk(disk: Disk, pause: Pause): Disk {
   };
   return {
     read: (file) => disk.read(file),
+    readThroughLink: (file) => disk.readThroughLink(file),
     stamp: (file) => disk.stamp(file),
     list: (folder) => disk.list(folder),
     links: (folder) => disk.links(folder),

@@ -4,6 +4,7 @@
 // folders are redirected with junctions, for which nobody needs special rights.
 // Links to files need them there; without them these tests fail, none is left out.
 
+import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs/promises';
 import path from 'node:path';
 import { dataFilePath, writeDataFile, type ProjectFiles } from '@platform/core/model';
@@ -15,6 +16,7 @@ import {
   referenceSchema,
 } from '@platform/testing';
 import { problemOf, quietly, valueOf } from '@platform/testing/store-contract';
+import { describeOn } from '@platform/testing/systems';
 import { ON_REAL_DISK, temporaryFolders } from '@platform/testing/temporary-folder';
 import { describe, expect, it } from 'vitest';
 import { contentOfText } from './content.ts';
@@ -83,6 +85,7 @@ function watched(outside: string, noted: string[]): Disk {
   return {
     ...nodeDisk,
     read: (file) => inside('read', above(file), () => nodeDisk.read(file)),
+    readThroughLink: (file) => inside('read', file, () => nodeDisk.readThroughLink(file)),
     list: (folder) => inside('list', folder, () => nodeDisk.list(folder)),
     links: (folder) => inside('links', folder, () => nodeDisk.links(folder)),
     survey: (folder) => inside('survey', folder, () => nodeDisk.survey(folder)),
@@ -363,6 +366,29 @@ describe('a folder of a project that is a link', ON_REAL_DISK, () => {
   });
 });
 
+// Elsewhere there is nothing like it. Node takes such a junction for a folder.
+describeOn(
+  ['win32'],
+  'a folder of a project that leads elsewhere by the name of the volume',
+  () => {
+    it.each(['.', 'data', 'local'])(
+      '%s: the project does not open',
+      ON_REAL_DISK,
+      async (folder) => {
+        const world = await begin(async ({ root, outside }) => {
+          const { root: drive } = path.parse(outside);
+          const volume = execFileSync('mountvol', [drive, '/L'], { encoding: 'utf8' }).trim();
+          const target = volume + outside.slice(drive.length);
+          await link(path.join(root, folder), target, 'junction');
+          // It is none that Node would name.
+          expect(await kindOf(path.join(root, folder))).toBe('folder');
+        });
+        await staysShut(world, 'linked-folder');
+      },
+    );
+  },
+);
+
 describe('a file of a project that is a link', ON_REAL_DISK, () => {
   const sample = loadSampleProject();
 
@@ -478,16 +504,16 @@ describe('the folder of a project that is a link', ON_REAL_DISK, () => {
 });
 
 describe('links among the backups', ON_REAL_DISK, () => {
-  it.each(['all', 'of the project', 'unfinished'])(
+  it.each(['of the project', 'unfinished', 'in the unfinished one'])(
     '%s: no backup is made there, and the project opens all the same',
     async (which) => {
       const world = await begin();
       const { store, id, data, outside } = world;
       const backups = path.join(data, 'backups');
       const places: Readonly<Record<string, string>> = {
-        all: backups,
         'of the project': path.join(backups, id),
         unfinished: path.join(backups, id, `.unfinished-${DAILY}`),
+        'in the unfinished one': path.join(backups, id, `.unfinished-${DAILY}`, 'data'),
       };
       await link(places[which] ?? '', outside, 'junction');
       const opened = valueOf(await store.open(id));
@@ -532,17 +558,43 @@ describe('links among the backups', ON_REAL_DISK, () => {
   );
 });
 
-// It belongs to the user himself, and no project brings it along.
-describe('the settings as a link', ON_REAL_DISK, () => {
-  it('are neither read nor replaced, and nothing in them is lost', async () => {
-    const world = await begin();
-    const { store, id, data, outside } = world;
-    const settings = path.join(data, 'settings.json');
-    await link(settings, path.join(outside, 'state.json'), 'file');
+// No project brings these along: the user himself has put them on another disk.
+describe('what lies beside the projects and is a link of the user', ON_REAL_DISK, () => {
+  const begun = async () => {
+    const [world, disk] = [await begin(), await newFolder()];
+    return { ...world, disk, at: (name: string) => path.join(world.data, name) };
+  };
+
+  it('is followed where it leads to the settings, until they are saved here', async () => {
+    const { store, id, disk, at } = await begun();
+    const elsewhere = path.join(disk, 'my settings.json');
+    const before = `{"theme":"dark","unlistedProjects":["${id}"]}`;
+    await fs.writeFile(elsewhere, before);
+    await link(at('settings.json'), elsewhere, 'file');
     expect(await store.list()).toEqual([]);
-    expect(problemOf(await store.projectsFolder())).toBe('disk-failed');
-    expect(problemOf(await store.setListed(id, false))).toBe('disk-failed');
-    expect(await kindOf(settings)).toBe('link');
-    await world.nothingHappenedOutside();
+    valueOf(await store.setListed(id, true));
+    expect(await store.list()).toHaveLength(1);
+    expect(await kindOf(at('settings.json'))).toBe('file');
+    const saved = JSON.parse(await fs.readFile(at('settings.json'), 'utf8')) as unknown;
+    expect(saved).toEqual({ theme: 'dark', unlistedProjects: [] });
+    expect(await fs.readFile(elsewhere, 'utf8')).toBe(before);
+  });
+
+  it('is followed where it leads to the backups, and to the projects', async () => {
+    const { store, id, root, disk, at } = await begun();
+    await fs.rename(at('projects'), path.join(disk, 'projects'));
+    await fs.mkdir(path.join(disk, 'backups'));
+    for (const name of ['projects', 'backups']) {
+      await link(at(name), path.join(disk, name), 'junction');
+    }
+    const opened = valueOf(await store.open(id));
+    expect(opened).not.toHaveProperty('backupProblem');
+    await edit(store, opened, 'Changed title');
+    await store.close(opened.handle);
+    expect((await store.list())[0]?.backups).toMatchObject([{ id: DAILY }]);
+    expect(await fs.readdir(path.join(disk, 'backups', id))).toEqual([DAILY]);
+    valueOf(await store.restoreBackup(id, DAILY));
+    expect(await fs.readFile(path.join(root, elements), 'utf8')).toBe(files[elements]);
+    for (const name of ['projects', 'backups']) expect(await kindOf(at(name))).toBe('link');
   });
 });
