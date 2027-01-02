@@ -1,6 +1,6 @@
 # Prüfung AP6a Dienst und Protokoll für Dateien
 
-Bericht des Prüf-Agenten (`ae33fa0f9c7ebba79`, Fable 5.2, `high`; erste Prüfung 40 min; Nachprüfung des Berichts 6 min; Nachprüfung der Runde 1 24 min; Zählerstand danach 629.987 Tokens) vom 02.01.2027, von der leitenden Sitzung unverändert abgelegt. Was die Leitung daraus gemacht hat, steht am Ende unter „Entscheidung der Leitung“.
+Bericht des Prüf-Agenten (`ae33fa0f9c7ebba79`, Fable 5.2, `high`; erste Prüfung 40 min; Nachprüfung des Berichts 6 min; Nachprüfung der Runde 1 24 min; Schlussblick 12 min) vom 02.01.2027, von der leitenden Sitzung unverändert abgelegt. Was die Leitung daraus gemacht hat, steht am Ende unter „Entscheidung der Leitung“.
 
 | | |
 | --- | --- |
@@ -194,6 +194,29 @@ Selbst ausgeführt: `pnpm check` sauber (76 s); 16 Testdateien mit 1.244 Tests b
 - Der Mac selbst: Messung und Ergebnis kenne ich nur aus den Protokollen; ob es auf dem Mac des Nutzers und auf anderen Dateisystemen genauso ist, ist nicht gemessen.
 - Die 35 Sätze habe ich gegen 15.3 und 17.1 gelesen, nicht gegen die übrigen Tabellen von Abschnitt 17.
 
+## Schlussblick
+
+Stand 02.01.2027, 07:26 UTC. Geprüft: `5922bc8` (Code bis `c0a5a5f`, danach nur Dokumente) gegen `81435bb`, in einem eigenen Arbeitsverzeichnis.
+
+**Urteil: kann zusammengeführt werden.** Nichts steht dagegen. Zwei Worte in den Sätzen für die Architektur sind ungenau (Nr. 6 unten); das betrifft den Nachtrag der Leitung, nicht den Code.
+
+Selbst ausgeführt auf `5922bc8`: `pnpm check` sauber; 13 Testdateien mit 542 Tests bestanden; zwei Gegenproben. Lauf 53260196180 auf `c0a5a5f` ist grün (8.012, 7.982 und 8.001 Tests; 426, 426 und 432 an der gebauten Anwendung).
+
+1. **R1: in Ordnung.** `files.register` nutzt den neuen Schlüssel (`host/src/file-actions.ts:93-96`), der Test erwartet ihn mit dem Namen. „Rename the file first“ stimmt: Derselbe Test benennt `what?.step` danach mit `files.rename` um und nimmt die Datei auf. Die Form passt (Aktion, Grund, was tun; zwei Sätze). Der alte Satz stimmt für seinen Hauptfall, die Ausnahmeliste. Für zwei seltene Fälle des Adapters passt sein Grund weiter nicht: wenn die Platte den Namen ablehnt (`artifacts/src/problems.ts:54`) und bei Namen, die kein System trägt (`artifacts/src/paths.ts:31`). Hinweis, kein Hindernis.
+2. **R5: in Ordnung.** Die drei Fälle (Ordner mit Inhalt, Verknüpfung auf eine andere Datei, Verknüpfung auf die Markierung) stehen beim Verschieben. Ohne die Prüfung vor dem Umbenennen scheitern alle drei; wird ohne Prüfung aufgeräumt, scheitern die zwei mit Verknüpfung.
+3. **R4 und der Kommentar am Port: in Ordnung, nur Kommentare geändert.** Die Worte stimmen mit Messung und Code überein. Am Port fehlt ein Fall: Dasselbe Fenster gibt es für Ordner unter Windows (`artifacts/src/moving.ts:173`).
+4. **K10: erfüllt.** Die 17 Dateien liegen im Zweig. Nachgerechnet:
+   - Alle Zeilen der zwei Messungen der Überwachung (36 und 30 je System) stehen wörtlich in den Protokollen ihrer sechs Läufe.
+   - Die 21 Zeilen des Dienstes stehen wörtlich im Lauf 53260196180.
+   - Fünf Zahlen der Tabellen stimmen mit den Dateien: viermal „nein“ am Mac und keines unter Linux und Windows; 15 Fälle ohne Hinweis in der ersten Messung; 26 zu 14 und 24 zu 16 bei den Versuchen; 591 s für den Zufallslauf; M34 mit einem und M36 mit drei gescheiterten Tests.
+   - „Nicht mehr belegbar“ ist ehrlich benannt (erster Zufallslauf, erste Fahrt der Gegenproben, erste viermal 40 Versuche). Nicht im Zweig, aber auf dem Rechner belegt: die Dauern der Läufe am Rechner der Sitzung.
+5. **K11 und „Korrektur, Runde 1“: vollständig.** Die Sätze 5 bis 9, die zwei Dateien in der Liste, „Für die Nachbarn“ mit S1, H3 und R2 und „Nicht geprüft“ mit den drei Stellen sind da. Abschnitt 12 nennt die gemessene Ursache, zieht die erste Erklärung ausdrücklich zurück und sagt, was offen ist (ob das System schweigt oder die Bibliothek aussortiert; „hat“ ist aus „hatte“ geschlossen; Git nur „vermutlich“). Zwei Dinge fehlen für AP7a: Der Ersatz-Dienst kennt `problem: 'name'` an einer nicht aufgenommenen Datei nicht und lehnt deren Aufnehmen nicht ab.
+6. **Abschnitt 6 gegen den Code:** Die Sätze 1, 2 und 4 bis 9 stimmen. Zwei Stellen sind ungenau:
+   - Satz 10, letzter Satz: „dort prüft die Anwendung nur, ob die Datei noch leer ist“ gilt nur für Dateisysteme ohne zweite Namen. Für Ordner unter Windows gilt die volle Prüfung (leer, Nummer, Laufwerk; `moving.ts:110-115`). Bitte trennen.
+   - Satz 3, zweiter Punkt: „Verschieben (auch in den Papierkorb)“ ist als Hinausbewegen aus dem Projekt gemessen, nicht mit dem Papierkorb des Systems.
+   - Nicht unter den Sätzen: Am Mac liegt kurz, und nach einem Absturz bis zum nächsten Öffnen, eine leere Datei unter dem endgültigen Namen („Atomar je Datei“).
+7. **Abschnitt 13, drei Stellen:** Die zwei Sätze nach eigenem Abbruch so lassen: einverstanden, es wurde nichts abgelehnt. Die zwei Sätze zu den alten Ordnern als „gelungen, aber“: einverstanden, sie folgen Regel 7. `folder-into-itself` ohne Doppelpunkt: einverstanden, so steht das Beispiel in 15.3.
+
 ## Entscheidung der Leitung (02.01.2027, L-101 bis L-105)
 
 **Zur ersten Prüfung (L-101):** Korrekturrunde 1, klein: S1 bis S4 und die Hinweise H1 bis H5 werden behoben (`ap06a-auftrag.md`, „Korrektur, Runde 1“, K1 bis K9). S1 wiegt am schwersten: AP7a baut die Rückfrage gegen den Ersatz-Dienst, und der muss sich dabei verhalten wie der echte. H6 trägt die Leitung beim Nachtragen der Architektur ein. H7 bleibt: Die Grenze von 10 ms gilt für einen Befehl der Maschine (`05-teststrategie.md`, Abschnitt 6), dort ist sie gemessen.
@@ -203,3 +226,5 @@ Selbst ausgeführt: `pnpm check` sauber (76 s); 16 Testdateien mit 1.244 Tests b
 **K4 am Mac (L-103, L-104):** K4 war am Mac rot. Zwei Messläufe haben die Ursache gezeigt (eine Datei, die einmal einen zweiten Namen hatte, meldet am Mac ihr endgültiges Löschen nie mehr); behoben im Adapter: Am Mac bekommt eine Datei ihren Namen über eine leere Datei mit Markierung. Der Satz „im selben Bündel angelegt und gelöscht“ (S4, N1, N2) ist damit als Erklärung der roten Mac-Läufe überholt.
 
 **Zur Nachprüfung der Runde 1 (L-105):** keine zweite Runde. R1, R4 und R5 kommen noch in den letzten Upload der Runde 1 (ein eigener Satz für `files.register` bei einem Namen gegen die Pfadregeln; zwei Tests für Ordner und Verknüpfung am gehaltenen Platz; der Kommentar und der Bericht nennen die gemessene Ursache). R2 geht an AP7a und AP7b (dort steht die wirkliche Aktion fest). R3 trägt die Leitung in `06-speicher.md`, Abschnitt 8, und am Kommentar des Ports nach (der Kommentar über AP5c oder AP6b, weil die Leitung keinen Code ändert). Den Bericht zur Runde, K10 und K11 sieht der Prüf-Agent an, wenn sie da sind.
+
+**Zum Schlussblick:** „Kann zusammengeführt werden.“ Die zwei ungenauen Stellen in den Sätzen des Berichts (Ordner unter Windows mit voller Prüfung; „Papierkorb“ ist als Hinausbewegen aus dem Projekt gemessen, nicht mit dem Papierkorb des Systems) und den fehlenden Satz (am Mac liegt kurz eine leere Datei unter dem endgültigen Namen) nimmt die Leitung in ihren Nachtrag der Architektur. Die zwei Hinweise ohne Gewicht (der alte Satz `name-not-possible` in zwei seltenen Fällen des Adapters; der Ersatz-Dienst kennt `problem: 'name'` nicht) stehen im Auftrag von AP7a. Den Papierkorb des Mac selbst prüft der Nutzer mit der Prüfliste.
