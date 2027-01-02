@@ -1,6 +1,6 @@
 # Prüfung AP6a Dienst und Protokoll für Dateien
 
-Bericht des Prüf-Agenten (`ae33fa0f9c7ebba79`, Fable 5.2, `high`; 40 min, 440.732 Tokens, 112 Aufrufe) vom 02.01.2027, von der leitenden Sitzung unverändert abgelegt. Was die Leitung daraus gemacht hat, steht am Ende unter „Entscheidung der Leitung“.
+Bericht des Prüf-Agenten (`ae33fa0f9c7ebba79`, Fable 5.2, `high`; erste Prüfung 40 min, 440.732 Tokens, 112 Aufrufe; Nachprüfung des Berichts 6 min, Zählerstand 506.271 Tokens) vom 02.01.2027, von der leitenden Sitzung unverändert abgelegt. Was die Leitung daraus gemacht hat, steht am Ende unter „Entscheidung der Leitung“.
 
 
 | | |
@@ -98,6 +98,49 @@ Keiner der Stufe **muss**.
 
 Eigene Skripte und Protokolle: `/tmp/claude-0/s/217207265439/scratchpad/ap06a-review/` (`probe.sh`, `zz-review*.test.ts`, `g*.log`, `e*.log`, die Protokolle der Läufe).
 
-## Entscheidung der Leitung (02.01.2027, L-101)
+## Nachprüfung des Berichts
 
-Korrekturrunde 1, klein: S1 bis S4 und die Hinweise H1 bis H5 werden behoben (`ap06a-auftrag.md`, „Korrektur, Runde 1“, K1 bis K9). S1 wiegt am schwersten: AP7a baut die Rückfrage gegen den Ersatz-Dienst, und der muss sich dabei verhalten wie der echte. H6 trägt die Leitung beim Nachtragen der Architektur ein. H7 bleibt: Die Grenze von 10 ms gilt für einen Befehl der Maschine (`05-teststrategie.md`, Abschnitt 6), dort ist sie gemessen.
+Stand 02.01.2027, 04:32 UTC. Geprüft: `ap06a-bericht.md` und `ap06a-messwerte.md` in `b21956c` (gegenüber `a24f92a` nur diese zwei Dateien).
+
+**Urteil: Der Bericht stimmt.** Jede Zahl, die ich nachrechnen konnte, ist richtig; kein Befund der Stufe „muss“. Vier Befunde „sollte“ betreffen den Satz zur Grenze der Überwachung, den Beleg zum Mac, die Sätze zum Nachtragen und die Form der neuen Texte.
+
+**Nachgerechnet und richtig:**
+- Alle 21 Rohzeilen der Messwerte stehen wörtlich in den Protokollen des Laufs 53243522847 (Linux, Windows, Mac); die Tabellen nennen deren Mediane.
+- Testzahlen: 7.799, 7.769 und 7.788 sowie 426, 426 und 432; am Rechner der Sitzung 203 Dateien mit 7.799 Tests und 34 mit 426.
+- Schlussläufe: 295 s, 1.269 s und 1.262 s ab 03:36:38, 03:41:41 und 04:02:50 (aus `/tmp/platform-full-runs.jsonl`). `a24f92a` ist von 03:35:24, die Läufe liefen also auf diesem Stand.
+- Frühere Läufe: Windows auf `328eaaa` mit 42 von 7.704 rot; Mac auf `3b5a586` mit einem von 7.784; auf `d11befd` alle drei nur an `graph-actions.test.ts` rot, der Mac-Test bestand dort. Die Windows-Werte von `3b5a586` (321,9, 403,0 und 3,4 ms) stehen so im Protokoll.
+- Am Code: 17 Aufrufe `files.*` und vier `app.*`; 17 und 5 Tests zum Verlegen; drei von vier Fällen mit Vergleich gegen einen frischen Abzug; „36 bis 114 ms“ für ein Lesen mehr. Die 13 und 22 aufgelisteten Sätze sind die aus `packages/texts`.
+- Seine Gegenproben M06, M11, M13 und M16 habe ich unabhängig mit derselben Zahl gescheiterter Tests gesehen; bei M02 sind es bei mir 12 statt 9, weil bei ihm die echte Platte nicht mitlief.
+
+**N1 (sollte): Satz 3 für `06-speicher.md` (Grenze der Überwachung) nennt die Breite zu eng.**
+- Der Hergang und die drei Wege, auf denen es auffällt, stimmen mit dem Code überein: nächster Hinweis (`artifacts/src/project-watch.ts`, `findChanged`), nächste Dateiaktion, Fenster nach vorn.
+- „(50 ms Ruhe)“ stimmt für die Bibliothek (`Debounce.hh:9`), erklärt den roten Lauf aber nicht: Nach der eigenen Tabelle des Berichts (Bündel von 200 ms, Löschen nach 200 ms: 0 von 40) wäre der alte Test so nie gescheitert; die Zeitspur braucht 1 s. Der Satz sollte sagen, dass die Breite davon abhängt, wie spät das System meldet.
+- Der Halbsatz zu Linux stimmt für einen neuen Ordner (`project-watch.ts:145-158`), ist aber nicht der einzige Grund: In einem vorhandenen Ordner wurde das Löschen bei mir ebenfalls 14 von 14 Mal bemerkt. Die Bibliothek meldet die erste Änderung eines Bündels sofort und allein (`Debounce.cc:75-83`).
+
+**N2 (sollte): Der Beleg zum Mac zeigt einen möglichen Hergang, keinen Beweis; seine Rohdaten liegen nicht im Zweig.**
+- Die Zeitspur zeigt dieselbe Meldung und denselben Zustand wie der rote Lauf und passt zu meinen Versuchen: mit der echten Bibliothek unter Linux 24 von 24 bemerkt, im Bericht 0 von 40 nicht gemeldet.
+- Die erste Annahme der Nachstellung (ein neuer Ordner wird allein und sofort gemeldet) deckt die Bibliothek (`Debounce.cc:75-83`); damit ist meine offene Frage aus S4 beantwortet. Die zweite (ein Bündel von 1 s oder 200 ms) ist gesetzt und am Mac nicht gemessen; der Bericht sagt das in Abschnitt 8 selbst.
+- Das Skript der Nachstellung und die Ausgaben der viermal 40 Versuche fehlen im Zweig, ebenso die Protokolle der 32 Gegenproben und der langen Zufallsläufe (595 s). Der Auftrag verlangt sie als Dateien im Zweig.
+
+**N3 (sollte): Die Sätze zum Nachtragen sind unvollständig (mein H6).**
+- Satz 1 (`problem.message` als Verweis auf einen Text) und Satz 2 (`files.cancel` neben der Reihe, `host/src/file-calls.ts:82-85`) stimmen mit dem Code überein.
+- `replaced` und `already-there` stehen nur unter „Entscheidungen“, nicht bei den Sätzen für `02-befehle.md`. Es fehlen außerdem: `app.moveProjects` antwortet nach dem Abbruch mit `conflict`, und `files.register` lehnt eine Datei, die noch geschrieben wird, mit `conflict` ab (`host/src/file-actions.ts:86-89`).
+
+**N4 (sollte): Die Sätze zum Verlegen folgen `docs/design.md` nur zum Teil.**
+- Eingehalten: Sprache, Anführungszeichen, Apostroph, Name der Anwendung, kein „please“; je Grund aus `MoveProblem` ein Satz (zehn von zehn).
+- Abschnitt 15.3 verlangt für eine Ablehnung ohne eigenen Text die Form „Can’t ‹Aktion›: ‹Grund›.“ Keiner der elf Ablehnungssätze zum Verlegen hat sie; es sind Gründe ohne die Aktion („A project is open. Close it first.“). Ob sie so unter der Zeile „Projects folder“ stehen sollen, entscheidet die Leitung mit AP7b.
+- Abschnitt 17.1, Regel 7, verlangt ein oder zwei Sätze; fünf haben drei (`projects-changed`, `copy-incomplete`, `disk-failed`, beide `old-folders-kept`). Regel 9: „drive“ und „disk“ stehen nebeneinander.
+
+**Hinweise:**
+- **Geänderte bestehende Dateien (Abschnitt 10):** Gegen meine Liste fehlen `packages/protocol/src/message-cases.ts` (Hilfe von `messages.test.ts`, 227 Zeilen dazu, keine geändert) und `packages/testing/package.json` (zwei Einstiege). Sonst vollständig.
+- **Freigaben:** L-95, L-96, L-97, L-99 und L-100 stehen richtig dabei. Fünf Zeilen berufen sich auf Nachrichten der Leitung („3a“, „3b“, „Antwort zu `3b5a586`“), die ich nicht einsehen kann; es sind die Dateien, die mein erster Auftrag als freigegeben nannte.
+- **Für die Nachbarn:** Es fehlt für AP7a, dass der Ersatz-Dienst eine Rückfrage nur über `filesOf(…).ask(…)` bekommt und dabei vom echten abweicht (S1), und für AP7b, dass der letzte Stand des Fortschritts entfallen kann (H3). Nachgesehen und richtig: `ServiceClient.on` (`packages/ui/src/service-client.ts:19`), der veraltete Kommentar in `module-models.ts`, `checkForChanges` am Fenster (`apps/desktop/src/service/index.ts:30`).
+- **„Bei allen 32 scheiterte mindestens einer“** gilt für diese 32. Meine drei unbemerkten Stellen (S2, S3, H1) stehen weder in seiner Liste noch unter „Nicht geprüft“.
+- **Sechste Stelle des Ersatzes** (Zeit einer Kopie): mit Test, aber nur am Ersatz, nicht als Fall gegen beide.
+- **Nicht nachprüfbar:** die Zeiten von `pnpm check`, die Uhrzeiten der Gegenproben, die „zwölf Befunde“ der Musterseite (sie passen zu den Daten: elf Verknüpfungen `has-file` und `artifacts.jsonl`).
+
+## Entscheidung der Leitung (02.01.2027, L-101 und L-102)
+
+**Zur ersten Prüfung (L-101):** Korrekturrunde 1, klein: S1 bis S4 und die Hinweise H1 bis H5 werden behoben (`ap06a-auftrag.md`, „Korrektur, Runde 1“, K1 bis K9). S1 wiegt am schwersten: AP7a baut die Rückfrage gegen den Ersatz-Dienst, und der muss sich dabei verhalten wie der echte. H6 trägt die Leitung beim Nachtragen der Architektur ein. H7 bleibt: Die Grenze von 10 ms gilt für einen Befehl der Maschine (`05-teststrategie.md`, Abschnitt 6), dort ist sie gemessen.
+
+**Zur Nachprüfung des Berichts (L-102):** dieselbe Runde, drei Punkte dazu (K10 bis K12). N1: Den Satz zur Grenze der Überwachung schreibt die Leitung selbst in die Architektur, ohne feste Breite („hängt davon ab, wie spät das System meldet“); K4 zeigt auf drei Systemen, dass eine Sekunde reicht. N2: Die Rohdaten kommen in den Zweig (K10); der Hergang am Mac bleibt als „gestützt, nicht bewiesen“ stehen. N3 und die Hinweise: Der Bericht wird ergänzt (K11). N4: Die neuen Sätze werden an `docs/design.md`, 15.3 und 17.1, angeglichen (K12); das ist Anwenden der Regel, kein neuer Wert.
