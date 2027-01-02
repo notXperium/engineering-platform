@@ -1,0 +1,70 @@
+AP5c win32 | open "wx" at a link to nothing | ["file","made"]
+AP5c win32 |   then outside | ["file","made"]
+AP5c win32 | open "wx" at a link to a file | fails: EEXIST
+AP5c win32 | a junction | {"lstatLink":true,"lstatFolder":false,"entryLink":true,"entryFolder":false,"sameNumber":false}
+AP5c win32 |   read through the gate | undefined
+AP5c win32 |   make a folder at it | false
+AP5c win32 |   open to read | undefined
+AP5c win32 | a junction by volume | {"lstatLink":false,"lstatFolder":true,"entryLink":true,"entryFolder":false,"sameNumber":true}
+AP5c win32 |   lists | ["file","made"]
+AP5c win32 |   isLink | false
+AP5c win32 |   ends where | "out"
+AP5c win32 |   readlink | fails: EINVAL
+AP5c win32 |   reads a file behind it | "secret"
+AP5c win32 |   unlink | fails: EPERM
+AP5c win32 |   still there | ["dangling","junction","link","out","volume"]
+AP5c win32 |   outside | ["file","made"]
+AP5c win32 | a junction by dos | {"lstatLink":true,"lstatFolder":false,"entryLink":true,"entryFolder":false,"sameNumber":false}
+AP5c win32 |   lists | ["file","made"]
+AP5c win32 |   isLink | true
+AP5c win32 |   ends where | "out"
+AP5c win32 |   readlink | 56
+AP5c win32 |   reads a file behind it | "secret"
+AP5c win32 |   unlink | undefined
+AP5c win32 |   still there | ["dangling","junction","link","out","volume"]
+AP5c win32 |   outside | ["file","made"]
+AP5c win32 | readFile | 600 microseconds
+AP5c win32 | read through the gate | 1976 microseconds
+AP5c win32 | open and close | 1038 microseconds
+AP5c win32 | open itself by number | 2825 microseconds
+AP5c win32 | lstat | 345 microseconds
+AP5c win32 | realpath | 1276 microseconds
+AP5c win32 | isLink of a folder | 1123 microseconds
+AP5c win32 | links | 631 microseconds
+AP5c win32 | readFile | 2752 microseconds
+AP5c win32 | read through the gate | 3889 microseconds
+AP5c win32 | open and close | 987 microseconds
+AP5c win32 | open itself by number | 922 microseconds
+AP5c win32 | lstat | 131 microseconds
+AP5c win32 | realpath | 301 microseconds
+AP5c win32 | isLink of a folder | 153 microseconds
+AP5c win32 | links | 283 microseconds
+AP5c darwin | open "wx" at a link to nothing | fails: EEXIST
+AP5c darwin |   then outside | ["file"]
+AP5c darwin | open "wx" at a link to a file | fails: EEXIST
+AP5c darwin | a junction | {"lstatLink":true,"lstatFolder":false,"entryLink":true,"entryFolder":false,"sameNumber":false}
+AP5c darwin |   read through the gate | undefined
+AP5c darwin |   make a folder at it | false
+AP5c darwin |   open to read | undefined
+AP5c darwin | readFile | 218 microseconds
+AP5c darwin | read through the gate | 99 microseconds
+AP5c darwin | open and close | 99 microseconds
+AP5c darwin | open itself by number | 151 microseconds
+AP5c darwin | lstat | 16 microseconds
+AP5c darwin | realpath | 42 microseconds
+AP5c darwin | isLink of a folder | 26 microseconds
+AP5c darwin | links | 45 microseconds
+AP5c darwin | readFile | 73 microseconds
+AP5c darwin | read through the gate | 102 microseconds
+AP5c darwin | open and close | 63 microseconds
+AP5c darwin | open itself by number | 81 microseconds
+AP5c darwin | lstat | 12 microseconds
+AP5c darwin | realpath | 37 microseconds
+AP5c darwin | isLink of a folder | 20 microseconds
+AP5c darwin | links | 57 microseconds
+     × local/state.json, to a folder: gives way, and what it leads to stays 2464ms
+     × local/ui.json, to a folder: gives way, and what it leads to stays 1275ms
+     × pending.json, to a folder: gives way, and what it leads to stays 1214ms
+     × to a folder gives way to a file, and goes alone 13ms
+   × names every text of the store, with the same parameters 184ms
+      Tests  5 failed | 8062 passed (8067)

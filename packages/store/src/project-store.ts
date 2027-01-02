@@ -35,7 +35,15 @@ import { moveProjects } from './move.ts';
 import { isProjectFile, isReservedName, LOCAL_FOLDER, MODEL_FOLDER } from './model-files.ts';
 import { nodeDisk } from './node-disk.ts';
 import { countObjects } from './object-count.ts';
-import { asResult, failureProblem, ifPossible, refuse, refuseMissing } from './problems.ts';
+import { isLocalReached, unlessLinked } from './own-files.ts';
+import {
+  asResult,
+  failureProblem,
+  ifPossible,
+  isLinkProblem,
+  refuse,
+  refuseMissing,
+} from './problems.ts';
 import { systemProcesses, type Processes } from './processes.ts';
 import { findProjects, folderNameFor, type FoundProject, type ProjectFolders } from './projects.ts';
 import { Queue } from './queue.ts';
@@ -149,7 +157,9 @@ class DiskStore implements ProjectStore {
   }
 
   async #lastOpened(root: string): Promise<string | undefined> {
-    const state = parseRecord(await this.#disk.read(path.join(root, LOCAL_FOLDER, STATE_FILE)));
+    const local = path.join(root, LOCAL_FOLDER);
+    if (!(await isLocalReached(this.#disk, local))) return undefined;
+    const state = parseRecord(await this.#disk.read(path.join(local, STATE_FILE)));
     const time = state['lastOpened'];
     // Anybody can change the file, and whoever gets the list relies on a time. For what is no
     // time at all, inSeconds throws, and the list leaves it out as well.
@@ -263,8 +273,9 @@ class DiskStore implements ProjectStore {
         const loaded = await session.load();
         const backupProblem = await session.makeDailyBackup();
         const state = jsonFile({ lastOpened: this.#options.clock.now() });
-        const stateFile = path.join(session.localFolder, STATE_FILE);
-        await ifPossible(() => replaceFile(this.#disk, stateFile, state));
+        await ifPossible(async () =>
+          replaceFile(this.#disk, path.join(await session.localFolder(), STATE_FILE), state),
+        );
         this.#sessions.set(session.handle, session);
         return { handle: session.handle, ...loaded, ...(backupProblem && { backupProblem }) };
       } catch (error) {
@@ -317,14 +328,17 @@ class DiskStore implements ProjectStore {
 
   restoreBackup(projectId: string, backupId: string): Promise<StoreResult> {
     return this.#inQueue(async () => {
-      const { root } = await this.#find(projectId);
+      const { root, problem } = await this.#find(projectId);
+      // Nothing is written into it, not even a lock. Any other damage is what a backup is for.
+      if (problem && isLinkProblem(problem)) refuse(problem);
       const backups = this.#backupsOf(projectId);
       const known = await findBackups(this.#disk, backups);
       if (!known.some(({ id }) => id === backupId)) refuse('unknown-backup');
       const lock = await this.#lock(root);
       try {
         await settle(this.#disk, root);
-        const backup = await readBackup(this.#disk, path.join(backups, backupId));
+        const copied = await unlessLinked(readBackup(this.#disk, path.join(backups, backupId)));
+        const backup = copied ?? refuse('unknown-backup');
         const now = this.#options.clock.now();
         await makeBackup(this.#disk, root, backups, { reason: 'restore', now });
         const changes = new Map<string, Content | undefined>();
@@ -409,21 +423,21 @@ class DiskStore implements ProjectStore {
 
   readLocal(handle: ProjectHandle, name: string): Promise<StoreResult<string | undefined>> {
     return this.#inSession(handle, async (session) => {
-      const bytes = await this.#disk.read(localFile(session, name));
+      const bytes = await this.#disk.read(await localFile(session, name));
       return bytes && decodeText(bytes);
     });
   }
 
   writeLocal(handle: ProjectHandle, name: string, text: string): Promise<StoreResult> {
-    return this.#inSession(handle, (session) =>
-      replaceFile(this.#disk, localFile(session, name), encodeText(text)),
+    return this.#inSession(handle, async (session) =>
+      replaceFile(this.#disk, await localFile(session, name), encodeText(text)),
     );
   }
 }
 
 /** The name comes from outside: it must never lead out of the folder "local". */
-function localFile(session: Session, name: string): string {
+async function localFile(session: Session, name: string): Promise<string> {
   const isSimple = /^[a-z0-9-]{1,64}$/i.test(name);
   if (!isSimple || ownNames.test(name) || isReservedName(name)) refuse('invalid-name');
-  return path.join(session.localFolder, `${name}.json`);
+  return path.join(await session.localFolder(), `${name}.json`);
 }

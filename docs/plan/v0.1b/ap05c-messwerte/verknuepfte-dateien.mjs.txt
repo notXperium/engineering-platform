@@ -1,0 +1,13 @@
+import fs from 'node:fs'; import path from 'node:path'; import os from 'node:os';
+const WT='/home/user/engineering-platform/.claude/worktrees/agent-a8608bcce6c7f4917';
+const {createProjectStore,currentFormat}=await import(`${WT}/packages/store/src/index.ts`);
+const t=await import(`${WT}/packages/testing/src/index.ts`);
+for (const linked of [undefined,...Object.keys(t.loadSampleProject())]) {
+  const base=fs.mkdtempSync(path.join(os.tmpdir(),'e1-')); const data=path.join(base,'d'); const root=path.join(data,'projects','project-000000','.platform');
+  for (const [n,x] of Object.entries(t.loadSampleProject())) { fs.mkdirSync(path.dirname(path.join(root,n)),{recursive:true}); fs.writeFileSync(path.join(root,n),x); }
+  if (linked) { const p=path.join(root,linked); fs.renameSync(p,path.join(base,'aside')); fs.symlinkSync(path.join(base,'aside'),p); }
+  const s=createProjectStore({folder:data,format:currentFormat(t.referenceSchema),clock:t.createFixedClock()});
+  const [e]=await s.list(); const o=await s.open(e.id);
+  console.log(linked, e.name, e.objectCount, e.problem?.code, o.ok?`open, ${o.value.graph.objects('element').length} elements, root replaced ${Boolean(o.value.rootReplacement)}, findings ${o.value.findings.length}`:o.problem.code);
+  fs.rmSync(base,{recursive:true});
+}

@@ -68,6 +68,16 @@ async function storeProblems(): Promise<readonly StoreProblem[]> {
   }
   for (const { problem } of await store.list()) if (problem) problems.push(problem);
 
+  // A link in the place of a folder, and then in that of a file.
+  const linked = disk.copy();
+  await linked.remove(`${folder} copy`);
+  const list = () => createMemoryStore({ disk: linked }).list();
+  linked.isLink = (place?: string) => Promise.resolve(place?.endsWith('.platform') ?? false);
+  for (const { problem } of await list()) if (problem) problems.push(problem);
+  linked.isLink = () => Promise.resolve(false);
+  linked.links = () => Promise.resolve(['project.json']);
+  for (const { problem } of await list()) if (problem) problems.push(problem);
+
   const broken = { from: 1, migrate: () => ({}) };
   note(await createMemoryStore({ disk, format: sampleFormat([broken]) }).open(id));
   return problems;

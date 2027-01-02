@@ -1,12 +1,16 @@
 import { constants, readdirSync, readFileSync } from 'node:fs';
 import {
   chmod,
+  link,
   lstat,
+  mkdir,
   open,
+  readdir,
   readFile,
   readlink,
   stat,
   symlink,
+  writeFile,
   type FileHandle,
 } from 'node:fs/promises';
 import { createServer } from 'node:net';
@@ -16,7 +20,7 @@ import { describeOn } from '@platform/testing/systems';
 import { ON_REAL_DISK, temporaryFolders } from '@platform/testing/temporary-folder';
 import { describe, expect, it, vi } from 'vitest';
 import { makeFolders, patientDisk } from './disk.ts';
-import { nodeDisk } from './node-disk.ts';
+import { nodeDisk, openItself } from './node-disk.ts';
 
 const newFolder = temporaryFolders();
 
@@ -156,6 +160,93 @@ describe('a copy', ON_REAL_DISK, () => {
     expect(entry).toMatchObject({ name: 'link', kind: 'link', size: 0 });
     // Everywhere else the store sees no links.
     expect(await nodeDisk.list(at('copies'))).toEqual([]);
+  });
+});
+
+describe('a link', ON_REAL_DISK, () => {
+  /** A file and a folder that are not to be touched, and the place for a link to one of them. */
+  const begin = async () => {
+    const folder = await newFolder();
+    const at = (...names: string[]): string => path.join(folder, ...names);
+    await mkdir(at('elsewhere', 'folder'), { recursive: true });
+    await writeFile(at('elsewhere', 'file'), 'secret');
+    const before = await stat(at('elsewhere', 'file'), { bigint: true });
+    const isUntouched = async (): Promise<void> => {
+      expect((await readdir(at('elsewhere'))).sort()).toEqual(['file', 'folder']);
+      expect(await readdir(at('elsewhere', 'folder'))).toEqual([]);
+      expect(await readFile(at('elsewhere', 'file'), 'utf8')).toBe('secret');
+      const { ino, mtimeNs, ctimeNs } = await stat(at('elsewhere', 'file'), { bigint: true });
+      expect([ino, mtimeNs, ctimeNs]).toEqual([before.ino, before.mtimeNs, before.ctimeNs]);
+    };
+    return { at, isUntouched };
+  };
+  const targets = [
+    ['file', 'file'],
+    ['missing', 'file'],
+    ['folder', 'junction'],
+  ] as const;
+
+  it.each(targets)('to a %s is no file, and is not followed', async (target, kind) => {
+    const { at, isUntouched } = await begin();
+    await symlink(at('elsewhere', target), at('link'), kind);
+    expect(await nodeDisk.isLink(at('link'))).toBe(true);
+    expect(await nodeDisk.links(at())).toEqual(['link']);
+    expect(await nodeDisk.read(at('link'))).toBeUndefined();
+    expect(await nodeDisk.stamp(at('link'))).toBeUndefined();
+    expect(await nodeDisk.create(at('link'), Buffer.from('x'))).toBe(false);
+    await expect(nodeDisk.syncFile(at('link'))).rejects.toThrow();
+    if (target === 'file') {
+      expect(await nodeDisk.readThroughLink(at('link'))).toEqual(Buffer.from('secret'));
+    }
+    expect((await lstat(at('link'))).isSymbolicLink()).toBe(true);
+    await isUntouched();
+    await nodeDisk.write(at('link'), Buffer.from('own'));
+    expect(await nodeDisk.isLink(at('link'))).toBe(false);
+    expect(Buffer.from((await nodeDisk.read(at('link'))) ?? []).toString()).toBe('own');
+    await isUntouched();
+  });
+
+  it.each(targets)('to a %s gives way to a file, and goes alone', async (target, kind) => {
+    const { at, isUntouched } = await begin();
+    for (const name of ['replaced', 'removed']) {
+      await symlink(at('elsewhere', target), at(name), kind);
+    }
+    await nodeDisk.write(at('new'), Buffer.from('own'));
+    await nodeDisk.remove(at('removed'));
+    expect(await nodeDisk.isLink(at('removed'))).toBe(false);
+    await nodeDisk.rename(at('new'), at('replaced'));
+    expect(await readFile(at('replaced'), 'utf8')).toBe('own');
+    await isUntouched();
+  });
+
+  it('is neither a file nor a folder nor what is not there', async () => {
+    const { at } = await begin();
+    for (const names of [['elsewhere', 'file'], ['elsewhere'], ['none'], ['none', 'none']]) {
+      expect(await nodeDisk.isLink(at(...names))).toBe(false);
+    }
+    expect(await nodeDisk.links(at())).toEqual([]);
+    expect(await nodeDisk.links(at('none'))).toEqual([]);
+  });
+
+  // Windows has no flag for that, and only the numbers tell it there.
+  it('is not opened where only the numbers tell it', async () => {
+    const { at, isUntouched } = await begin();
+    await symlink(at('elsewhere', 'file'), at('link'), 'file');
+    await symlink(at('elsewhere', 'folder'), at('folder'), 'junction');
+    for (const name of ['link', 'folder']) {
+      const opening = openItself(at(name), constants.O_RDONLY, 0);
+      await expect(opening).rejects.toMatchObject({ code: 'ELOOP' });
+    }
+    await (await openItself(at('elsewhere', 'file'), constants.O_RDONLY, 0)).close();
+    await isUntouched();
+  });
+
+  it('is not needed to reach a file elsewhere: that one can have a second name here', async () => {
+    const { at } = await begin();
+    await link(at('elsewhere', 'file'), at('name'));
+    await nodeDisk.write(at('name'), Buffer.from('own'));
+    expect(await readFile(at('elsewhere', 'file'), 'utf8')).toBe('secret');
+    expect(await readFile(at('name'), 'utf8')).toBe('own');
   });
 });
 

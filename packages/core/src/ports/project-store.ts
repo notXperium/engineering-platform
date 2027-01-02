@@ -104,8 +104,14 @@ export type ListProblem =
   | OpenProblem
   | DiskProblem
   | UnexpectedProblem
-  /** Another folder holds a project with the same id, and that one counts. */
-  | Problem<'duplicate-project'>;
+  | Problem<
+      /** Another folder holds a project with the same id, and that one counts. */
+      | 'duplicate-project'
+      /** One of its folders is a link. What lies there is somebody else's and is left alone. */
+      | 'linked-folder'
+      /** The same for project.json, schema.json or a data file. */
+      | 'linked-file'
+    >;
 
 export type StoreProblem =
   | ListProblem

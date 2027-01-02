@@ -1,0 +1,12 @@
+undefined Tangara 70 undefined open, 22 elements, root replaced false, findings 0
+project.json project-000000 undefined missing-file missing-file
+schema.json Tangara undefined missing-file missing-file
+data/artifacts.jsonl Tangara 60 undefined open, 22 elements, root replaced false, findings 11
+data/elements.jsonl Tangara 48 undefined open, 1 elements, root replaced true, findings 107
+data/functions.jsonl Tangara 63 undefined open, 22 elements, root replaced false, findings 28
+data/interfaces.jsonl Tangara 57 undefined open, 22 elements, root replaced false, findings 40
+data/links.jsonl Tangara 70 undefined open, 22 elements, root replaced false, findings 0
+data/notes.jsonl Tangara 67 undefined open, 22 elements, root replaced false, findings 2
+data/requirements.jsonl Tangara 59 undefined open, 22 elements, root replaced false, findings 20
+data/variants.jsonl Tangara 68 undefined open, 22 elements, root replaced false, findings 3
+data/views.jsonl Tangara 68 undefined open, 22 elements, root replaced false, findings 0

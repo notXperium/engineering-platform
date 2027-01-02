@@ -1,0 +1,59 @@
+# Takes each guard away, one at a time, and runs the tests that are to notice.
+import subprocess,sys,re
+W='/home/user/engineering-platform/.claude/worktrees/agent-a8608bcce6c7f4917/'
+S='packages/store/src/'
+M=[
+('G01 Lesen folgt (kein Schutz beim Oeffnen)',S+'node-disk.ts',"fs.open(file, flags | noLinks)","fs.open(file, flags)"),
+('G02 Vergleich von Nummer und Laufwerk fehlt',S+'node-disk.ts',"if (opened.ino === there.ino && opened.dev === there.dev) return handle;","return handle;"),
+('G03 write nimmt nicht weg, was da ist',S+'node-disk.ts',"    await unlessMissing(fs.unlink(file));\n    await writeNew(file, content);","    await fs.writeFile(file, content);"),
+('G04 stamp folgt',S+'node-disk.ts',"await unlessMissing(fs.lstat(file, { bigint: true }));\n    if (!stat?.isFile())","await unlessMissing(fs.stat(file, { bigint: true }));\n    if (!stat?.isFile())"),
+('G05 syncFile folgt',S+'node-disk.ts',"limitedForcing(() => sync(openItself(file, constants.O_RDWR)))","limitedForcing(() => sync(fs.open(file, 'r+')))"),
+('G06 isLink sagt immer nein',S+'node-disk.ts',"return stat.isSymbolicLink() || (isWindows","return (isWindows"),
+('G07 links nennt keine',S+'node-disk.ts',"entries.filter((entry) => entry.isSymbolicLink()).map","entries.filter(() => false).map"),
+('G08 Projektordner nicht geprueft',S+'own-files.ts',"[path.dirname(root), root];","[root];"),
+('G09 .platform nicht geprueft',S+'own-files.ts',"[path.dirname(root), root];","[path.dirname(root)];"),
+('G10 local nicht geprueft',S+'own-files.ts',"[LOCAL_FOLDER, DATA_FOLDER].map","[DATA_FOLDER].map"),
+('G11 data nicht geprueft',S+'own-files.ts',"[LOCAL_FOLDER, DATA_FOLDER].map","[LOCAL_FOLDER].map"),
+('G12 findOwnFiles ohne Ordner',S+'own-files.ts',"  await requireOwnFolders(disk, root);\n  await requireOwnFiles(disk, root);","  await requireOwnFiles(disk, root);"),
+('G13 findOwnFiles ohne Dateien',S+'own-files.ts',"  await requireOwnFolders(disk, root);\n  await requireOwnFiles(disk, root);","  await requireOwnFolders(disk, root);"),
+('G14 Dateien nur in .platform geprueft',S+'own-files.ts',"    ...(await disk.links(path.join(root, DATA_FOLDER))).map((name) => `${DATA_FOLDER}/${name}`),\n",""),
+('G15 Dateien nur in data geprueft',S+'own-files.ts',"    ...(await disk.links(root)),\n",""),
+('G16 jede Verknuepfung stoert',S+'own-files.ts',"names.some(isProjectFile)","names.length > 0"),
+('G17 localFolder ungeprueft',S+'session.ts',"    await requireOwnFolders(disk, root);\n    return path.join","    void disk; void requireOwnFolders;\n    return path.join"),
+('G18 Aenderungen suchen ohne Pruefung',S+'session.ts',"await findOwnFiles(disk, root)","await (await import('./model-files.ts')).findFiles(disk, root)"),
+('G19 Sperre nehmen ungeprueft',S+'lock.ts',"  await requireOwnFolders(disk, path.dirname(localFolder));\n",""),
+('G20 Sperre loslassen ungeprueft',S+'lock.ts',"      if (!(await isLocalReached(disk, folder))) return;\n",""),
+('G21 isLocked ungeprueft',S+'lock.ts',"  if (!(await isLocalReached(context.disk, localFolder))) return false;\n",""),
+('G22 Sperre als Verknuepfung bleibt',S+'lock.ts',"if (!found && !(await disk.isLink(file))) return true;","if (!found) return true;"),
+('G23 weggeraeumte Sperre nicht geprueft',S+'lock.ts',"(found ? moved && isSame(moved, found) : await disk.isLink(aside))","(!found || (moved && isSame(moved, found)))"),
+('G24 Ordner der Sicherungen eines Projekts ungeprueft',S+'backups.ts',"  await requireNoLink(disk, folder);\n",""),
+('G25 Sicherung mit Verknuepfung in der Liste',S+'backups.ts',"await unlessLinked(findState(disk, path.join(folder, id)))","await findState(disk, path.join(folder, id))"),
+('G26 neuer Ordner ungeprueft',S+'backups.ts',"  await requireNoLink(disk, target, ...folders.map((folder) => placeOf(target, folder)));\n",""),
+('G27 neuer Ordner: nur er selbst geprueft',S+'backups.ts',"requireNoLink(disk, target, ...folders.map((folder) => placeOf(target, folder)))","requireNoLink(disk, target)"),
+('G28 Vergleich mit Sicherung vor Migration',S+'backups.ts',"await unlessLinked(readBackup(disk, otherRoot))","await readBackup(disk, otherRoot)"),
+('G29 zuletzt geoeffnet ungeprueft',S+'project-store.ts',"    if (!(await isLocalReached(this.#disk, local))) return undefined;\n",""),
+('G30 Einspielen ohne fruehe Ablehnung',S+'project-store.ts',"      if (problem && isLinkProblem(problem)) refuse(problem);\n",""),
+('G31 Einspielen einer Sicherung mit Verknuepfung',S+'project-store.ts',"await unlessLinked(readBackup(this.#disk, path.join(backups, backupId)))","await readBackup(this.#disk, path.join(backups, backupId))"),
+('G32 Name aus verknuepftem .platform',S+'projects.ts',"(await isReached(disk, root)) ? [PROJECT_FILE, SCHEMA_FILE] : []","[PROJECT_FILE, SCHEMA_FILE]"),
+('G33 Diagnosedatei: .platform ungeprueft',S+'packed-files.ts',"  if (!(await isReached(disk, root))) return [];\n",""),
+('G34 Diagnosedatei: Lesen folgt',S+'packed-files.ts',"(await disk.read(path.join(root, name)))","(await disk.readThroughLink(path.join(root, name)))"),
+('G35 settings.json nicht durch die Verknuepfung',S+'settings.ts',"disk.readThroughLink(","disk.read("),
+('G36 backups als Verknuepfung abgelehnt',S+'backups.ts',"requireNoLink(disk, folder);","requireNoLink(disk, path.dirname(folder), folder);"),
+('G37 Knopf Restore backup bleibt',"packages/ui/src/projects/projects.ts","  'error.store.linked-folder',\n",""),
+('G38 create sieht nicht nach (nur Windows)',S+'node-disk.ts',"    if (await unlessMissing(fs.lstat(file))) return false;\n",""),
+('G39 Umbenennen auf Verbindungspunkt (nur Windows)',S+'node-disk.ts',"rename: renameTo,","rename: (from, to) => fs.rename(from, to),"),
+]
+T=[S+'links.test.ts',S+'links-everywhere.test.ts',S+'node-disk.test.ts',S+'migration.test.ts',S+'lock.test.ts','apps/desktop/src/service/shell.test.ts']
+only=sys.argv[1:]
+for name,f,a,b in M:
+    if only and name.split()[0] not in only: continue
+    s=open(W+f).read()
+    if s.count(a)!=1: print(name,'| STELLE NICHT GEFUNDEN',s.count(a),flush=True); continue
+    open(W+f,'w').write(s.replace(a,b))
+    try:
+        t=['packages/ui/src/projects/projects.test.tsx'] if 'packages/ui' in f else T
+        r=subprocess.run(['npx','vitest','run',*t],cwd=W,capture_output=True,text=True)
+        o=re.sub(r'\x1b\[[0-9;]*m','',r.stdout+r.stderr)
+        n=re.search(r'Tests +(.*)',o); first=re.search(r'FAIL +(.*)',o)
+        print(name,'|',n.group(1) if n else '?','|',first.group(1)[:170] if first else 'NIEMAND BEMERKT ES',flush=True)
+    finally: open(W+f,'w').write(s)

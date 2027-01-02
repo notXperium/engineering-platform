@@ -13,8 +13,9 @@ import type { ListProblem } from '@platform/core/ports';
 import { findState } from './atomic-write.ts';
 import type { Disk } from './disk.ts';
 import type { ProjectFormat } from './format.ts';
-import { MODEL_FOLDER } from './model-files.ts';
-import { failureProblem, ifPossible, plainProblem } from './problems.ts';
+import { MODEL_FOLDER, placeOf } from './model-files.ts';
+import { isReached } from './own-files.ts';
+import { failureProblem, ifPossible, linkProblem, plainProblem } from './problems.ts';
 import { decodeText } from './utf8.ts';
 
 export interface FoundProject {
@@ -109,10 +110,25 @@ type Look = Omit<FoundProject, 'id' | 'name' | 'folder'> & {
   readonly name?: string;
 };
 
+/** Where a link keeps the project shut, its own files still tell which one it is. */
+async function findPlaces(
+  disk: Disk,
+  root: string,
+): Promise<{ readonly places: ReadonlyMap<string, string>; readonly linked?: ListProblem }> {
+  try {
+    return { places: (await findState(disk, root)).places };
+  } catch (error) {
+    const linked = linkProblem(error);
+    if (!linked) throw error;
+    const names = (await isReached(disk, root)) ? [PROJECT_FILE, SCHEMA_FILE] : [];
+    return { places: new Map(names.map((name) => [name, placeOf(root, name)])), linked };
+  }
+}
+
 async function look(disk: Disk, folder: string, format: ProjectFormat): Promise<Look> {
   const root = path.join(folder, MODEL_FOLDER);
   try {
-    const { places } = await findState(disk, root);
+    const { places, linked } = await findPlaces(disk, root);
     const files: Record<string, string> = {};
     for (const name of [PROJECT_FILE, SCHEMA_FILE]) {
       const place = places.get(name);
@@ -122,10 +138,12 @@ async function look(disk: Disk, folder: string, format: ProjectFormat): Promise<
     const version = readFormatVersion(files);
     // Without the data files this only judges the two others.
     const read = format.read(files);
+    const unread = read.ok || read.problem.code === 'older-format' ? undefined : read.problem;
+    const problem = linked ?? unread;
     return {
       root,
       ...(version.ok && { formatVersion: version.version, ...idAndName(version.content) }),
-      ...(!read.ok && read.problem.code !== 'older-format' && { problem: read.problem }),
+      ...(problem && { problem }),
     };
   } catch (error) {
     return { root, problem: failureProblem(error) };

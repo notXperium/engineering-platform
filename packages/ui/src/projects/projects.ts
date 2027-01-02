@@ -237,5 +237,12 @@ function isMistake({ code, message: { key } }: CommandError): boolean {
   );
 }
 
-/** Whether going back to a backup can help. The project of another window is not damaged. */
-export const canRestore = ({ key }: Problem['message']): boolean => key !== IN_USE;
+/** These say nothing of damage: another window has the project, or a link keeps it shut. */
+const withoutDamage: ReadonlySet<string> = new Set([
+  IN_USE,
+  'error.store.linked-folder',
+  'error.store.linked-file',
+]);
+
+/** Whether going back to a backup can help. Otherwise it is refused for the same reason. */
+export const canRestore = ({ key }: Problem['message']): boolean => !withoutDamage.has(key);

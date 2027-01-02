@@ -25,10 +25,19 @@ export interface FolderIdentity {
   readonly number: string;
 }
 
-/** All paths are absolute. A failure throws an error with the "code" of the system. */
+/**
+ * All paths are absolute. A failure throws an error with the "code" of the system.
+ * A link that lies at the path itself is never followed: it is no file. Whether a
+ * folder on the way is one has to be asked with "isLink".
+ */
 export interface Disk {
   /** undefined if there is no such file. */
   read(file: string): Promise<Uint8Array | undefined>;
+  /**
+   * The only exception: reads what a link leads to. For a file that the user himself
+   * keeps, and that no project can bring along.
+   */
+  readThroughLink(file: string): Promise<Uint8Array | undefined>;
   /**
    * Changes whenever the file is written or replaced; found without reading it.
    * undefined if there is no such file.
@@ -36,6 +45,10 @@ export interface Disk {
   stamp(file: string): Promise<string | undefined>;
   /** Files and folders, nothing else. Empty if there is no such folder. */
   list(folder: string): Promise<readonly DiskEntry[]>;
+  /** The names of the links that "list" leaves out. */
+  links(folder: string): Promise<readonly string[]>;
+  /** true if the path itself is a link, also if it leads nowhere. false if nothing is there. */
+  isLink(place: string): Promise<boolean>;
   /**
    * Like "list", but with links and with what tells whether a copy is complete.
    * undefined if there is no such folder. Pipes and the like have no content and
@@ -47,9 +60,12 @@ export interface Disk {
 
   /** The folder above has to be there. false if the folder is there already. */
   makeFolder(folder: string): Promise<boolean>;
-  /** Creates the file or replaces its content. A power failure can still undo it. */
+  /**
+   * Makes a new file with this name; the file or the link that had it goes. A
+   * power failure can still undo it.
+   */
   write(file: string, content: Uint8Array): Promise<void>;
-  /** Like "write", but gives false and changes nothing if the file is there already. */
+  /** Like "write", but gives false and changes nothing if the name is taken already. */
   create(file: string, content: Uint8Array): Promise<boolean>;
   /**
    * Copies a file with the time of its last change, or a link as a link, and
@@ -74,6 +90,11 @@ export interface Disk {
 export function systemCode(error: unknown): string | undefined {
   const code = error instanceof Error && 'code' in error ? error.code : undefined;
   return typeof code === 'string' ? code : undefined;
+}
+
+/** As the system says it when it is to open a link and not to follow it. */
+export function linkError(): Error {
+  return Object.assign(new Error('A link'), { code: 'ELOOP' });
 }
 
 /** With all the folders above it. Their names survive a power failure. */
@@ -136,8 +157,11 @@ export function patientDisk(disk: Disk, pause: Pause): Disk {
   };
   return {
     read: (file) => disk.read(file),
+    readThroughLink: (file) => disk.readThroughLink(file),
     stamp: (file) => disk.stamp(file),
     list: (folder) => disk.list(folder),
+    links: (folder) => disk.links(folder),
+    isLink: (place) => disk.isLink(place),
     survey: (folder) => disk.survey(folder),
     identify: (folder) => disk.identify(folder),
     makeFolder: (folder) => disk.makeFolder(folder),

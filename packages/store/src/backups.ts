@@ -7,6 +7,7 @@ import { findState } from './atomic-write.ts';
 import { forceNames, makeFolders, type Disk } from './disk.ts';
 import { foldersOf, placeOf } from './model-files.ts';
 import { countObjects } from './object-count.ts';
+import { requireNoLink, unlessLinked } from './own-files.ts';
 import { ifPossible } from './problems.ts';
 
 /** So many daily backups stay. All others stay for good. */
@@ -30,6 +31,8 @@ interface Backup extends Omit<BackupEntry, 'objectCount'> {
 
 /** The newest one first. "folder" holds the backups of one project. */
 export async function findBackups(disk: Disk, folder: string): Promise<Backup[]> {
+  // The folder above, with the backups of all projects, can be a link of the user himself.
+  await requireNoLink(disk, folder);
   const entries = await disk.list(folder);
   return entries
     .flatMap(({ name, isFolder }) => (isFolder ? (parseName(name) ?? []) : []))
@@ -45,12 +48,13 @@ function parseName(id: string): Backup | undefined {
 
 export async function listBackups(disk: Disk, folder: string): Promise<BackupEntry[]> {
   const backups = await findBackups(disk, folder);
-  return Promise.all(
-    backups.map(async ({ id, time, reason }) => {
-      const { places } = await findState(disk, path.join(folder, id));
-      return { id, time, reason, objectCount: await countObjects(disk, places) };
-    }),
-  );
+  const listed = backups.map(async ({ id, time, reason }): Promise<BackupEntry[]> => {
+    // One with a link in it is not what the application has made.
+    const state = await unlessLinked(findState(disk, path.join(folder, id)));
+    if (!state) return [];
+    return [{ id, time, reason, objectCount: await countObjects(disk, state.places) }];
+  });
+  return (await Promise.all(listed)).flat();
 }
 
 export async function hasDailyBackup(disk: Disk, folder: string, now: string): Promise<boolean> {
@@ -71,8 +75,9 @@ export async function makeBackup(
   const id = `${now.replaceAll(':', '-')}-${reason}${number > 1 ? `-${number}` : ''}`;
 
   const contents = await readBackup(disk, root);
-  await writeNewFolder(disk, path.join(folder, UNFINISHED + id), contents);
-  await disk.rename(path.join(folder, UNFINISHED + id), path.join(folder, id));
+  const unfinished = path.join(folder, UNFINISHED + id);
+  await writeNewFolder(disk, unfinished, contents);
+  await disk.rename(unfinished, path.join(folder, id));
   await forceNames(disk, folder, FOLDERS_ABOVE);
   // The backup is made. What cannot be tidied up now goes with the next one.
   await ifPossible(() => tidy(disk, folder));
@@ -99,7 +104,8 @@ export async function makeMigrationBackup(
 
 async function areSame(disk: Disk, root: string, otherRoot: string): Promise<boolean> {
   const files = await readBackup(disk, root);
-  const others = await readBackup(disk, otherRoot);
+  const others = await unlessLinked(readBackup(disk, otherRoot));
+  if (!others) return false;
   const isSame = ([name, bytes]: [string, Uint8Array]): boolean => {
     const other = others.get(name);
     return other !== undefined && Buffer.compare(bytes, other) === 0;
@@ -127,8 +133,10 @@ export async function writeNewFolder(
   target: string,
   contents: ReadonlyMap<string, Uint8Array>,
 ): Promise<void> {
-  await makeFolders(disk, target);
   const folders = foldersOf(contents.keys());
+  // An interruption can have left some of them there, and somebody else anything.
+  await requireNoLink(disk, target, ...folders.map((folder) => placeOf(target, folder)));
+  await makeFolders(disk, target);
   for (const folder of folders) await makeFolders(disk, placeOf(target, folder));
   for (const [name, bytes] of contents) {
     await disk.write(placeOf(target, name), bytes);

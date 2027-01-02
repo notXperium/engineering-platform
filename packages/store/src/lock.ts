@@ -5,6 +5,7 @@
 import path from 'node:path';
 import { makeFolders, systemCode, type Disk, type Pause } from './disk.ts';
 import { jsonFile, parseRecord } from './json.ts';
+import { isLocalReached, requireOwnFolders } from './own-files.ts';
 import type { Processes } from './processes.ts';
 
 export interface Lock {
@@ -28,7 +29,7 @@ const ATTEMPTS = 5;
 const heldHere = new Set<number>();
 let lastNumber = 0;
 
-/** undefined if somebody else holds the lock. */
+/** undefined if somebody else holds the lock. Refused if a folder of the project is a link. */
 export async function takeLock(
   context: LockContext,
   localFolder: string,
@@ -38,6 +39,7 @@ export async function takeLock(
   const number = ++lastNumber;
   const { own, ownStart, boot } = processes;
   const content = jsonFile({ process: own, started: ownStart, boot, number });
+  await requireOwnFolders(disk, path.dirname(localFolder));
   await makeFolders(disk, localFolder);
   // Before the file is there: whoever finds it must not take it for an abandoned one.
   heldHere.add(number);
@@ -51,6 +53,7 @@ export async function takeLock(
   return {
     async release(folder) {
       heldHere.delete(number);
+      if (!(await isLocalReached(disk, folder))) return;
       const place = path.join(folder, LOCK_FILE);
       const found = await disk.read(place);
       if (found && isSame(found, content)) await disk.remove(place);
@@ -75,7 +78,9 @@ function isSame(a: Uint8Array, b: Uint8Array): boolean {
   return Buffer.compare(a, b) === 0;
 }
 
+/** A lock that is a link, or that lies behind one, is not the lock of this project. */
 export async function isLocked(context: LockContext, localFolder: string): Promise<boolean> {
+  if (!(await isLocalReached(context.disk, localFolder))) return false;
   return isHeld(context, await context.disk.read(path.join(localFolder, LOCK_FILE)));
 }
 
@@ -92,8 +97,9 @@ async function removeAbandoned(
     await pause(100);
     found = await disk.read(file);
   }
-  if (!found) return true;
-  if (await isHeld(context, found)) return false;
+  // No process holds a link. It goes, and what it leads to stays as it is.
+  if (!found && !(await disk.isLink(file))) return true;
+  if (found && (await isHeld(context, found))) return false;
   // Another process can find the same abandoned lock at the same moment and
   // have its own in place by now. Moving the file shows which one it was.
   try {
@@ -103,7 +109,7 @@ async function removeAbandoned(
     throw error;
   }
   const moved = await disk.read(aside);
-  if (moved && isSame(moved, found)) {
+  if (found ? moved && isSame(moved, found) : await disk.isLink(aside)) {
     await disk.remove(aside);
     return true;
   }

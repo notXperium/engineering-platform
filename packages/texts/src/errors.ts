@@ -250,6 +250,10 @@ export const errorTexts = {
     `The update to format version ${String(version)} failed. Nothing was changed. The files from before are in the backup ${quoted(backup)}.`,
   'error.store.duplicate-project':
     'Another folder holds the same project. Only the project in that folder can be opened.',
+  'error.store.linked-folder':
+    'A folder of the project is only a link to another folder. Put the real folder in its place to open the project.',
+  'error.store.linked-file':
+    'A file of the project is only a link to another file. Put the real file in its place to open the project.',
   'error.store.unknown-project': 'The project was not found on this computer.',
   'error.store.unknown-backup': 'The backup was not found. Choose another one.',
   'error.store.project-in-use': `This project is already open in another window of ${appName}.`,

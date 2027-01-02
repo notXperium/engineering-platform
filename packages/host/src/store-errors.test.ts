@@ -50,6 +50,8 @@ const problems: Record<StoreProblem['code'], StoreProblem> = {
     cause: { code: 'failed-step', from: 1, cause: cause() } as never,
   },
   'duplicate-project': plain('duplicate-project'),
+  'linked-folder': plain('linked-folder'),
+  'linked-file': plain('linked-file'),
   'unknown-project': plain('unknown-project'),
   'unknown-backup': plain('unknown-backup'),
   'project-in-use': plain('project-in-use'),
@@ -74,6 +76,8 @@ const codes: Record<StoreProblem['code'], CommandError['code']> = {
   unexpected: 'internal',
   'migration-failed': 'internal',
   'duplicate-project': 'internal',
+  'linked-folder': 'internal',
+  'linked-file': 'internal',
   'project-not-open': 'internal',
   'project-exists': 'internal',
 };

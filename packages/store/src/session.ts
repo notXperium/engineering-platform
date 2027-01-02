@@ -26,7 +26,8 @@ import { contentOf, contentOfText, type Content } from './content.ts';
 import type { Disk } from './disk.ts';
 import type { ProjectFormat } from './format.ts';
 import type { Lock } from './lock.ts';
-import { findFiles, isProjectFile, LOCAL_FOLDER, placeOf } from './model-files.ts';
+import { isProjectFile, LOCAL_FOLDER, placeOf } from './model-files.ts';
+import { findOwnFiles, requireOwnFolders } from './own-files.ts';
 import { diskProblem, refuse } from './problems.ts';
 import { Queue } from './queue.ts';
 import { decodeText } from './utf8.ts';
@@ -70,8 +71,11 @@ export class Session {
     this.handle = Object.freeze({ projectId: options.projectId });
   }
 
-  get localFolder(): string {
-    return path.join(this.#options.root, LOCAL_FOLDER);
+  /** The folder for what belongs to this computer only. Refused if it leads elsewhere. */
+  async localFolder(): Promise<string> {
+    const { disk, root } = this.#options;
+    await requireOwnFolders(disk, root);
+    return path.join(root, LOCAL_FOLDER);
   }
 
   /** Reads all files. An older format is brought up to date first. */
@@ -200,7 +204,7 @@ export class Session {
   /** Looks at all files, not only at those that are to be written. */
   async #findChanges(): Promise<boolean> {
     const { disk, root } = this.#options;
-    const { names } = await findFiles(disk, root);
+    const { names } = await findOwnFiles(disk, root);
     const areSame = await Promise.all(names.map((name) => this.#isAsKnown(name)));
     const isChanged = names.length !== this.#known.size || areSame.includes(false);
     if (isChanged && !this.#isChangeReported) {
@@ -260,7 +264,7 @@ export class Session {
     try {
       await this.#settle();
     } finally {
-      await this.#options.lock.release(this.localFolder);
+      await this.#options.lock.release(path.join(this.#options.root, LOCAL_FOLDER));
     }
   }
 }

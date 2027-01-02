@@ -10,7 +10,8 @@
 import { contentOf, type Content } from './content.ts';
 import { makeFolders, type Disk } from './disk.ts';
 import { jsonFile, parseRecord, recordOf } from './json.ts';
-import { findFiles, foldersOf, NEXT, PENDING_FILE, placeOf } from './model-files.ts';
+import { foldersOf, NEXT, PENDING_FILE, placeOf } from './model-files.ts';
+import { findOwnFiles } from './own-files.ts';
 
 /** New content by the name of the file. undefined removes the file. */
 export type FileChanges = ReadonlyMap<string, Content | undefined>;
@@ -35,7 +36,10 @@ interface RemainingWork {
   readonly hasPendingFile: boolean;
 }
 
-/** All four steps. Whatever goes wrong on the way, "settle" puts it in order. */
+/**
+ * All four steps. Whatever goes wrong on the way, "settle" puts it in order. Whoever
+ * calls it has just looked at the files, so the folders are those of the project itself.
+ */
 export async function writeFiles(disk: Disk, root: string, changes: FileChanges): Promise<void> {
   const files: Record<string, string> = {};
   const removed: Record<string, string> = {};
@@ -117,7 +121,7 @@ export interface FileState {
 
 /** Changes nothing. */
 export async function findState(disk: Disk, root: string): Promise<FileState> {
-  const { names, waiting, folders } = await findFiles(disk, root);
+  const { names, waiting, folders } = await findOwnFiles(disk, root);
   const pendingFile = await disk.read(placeOf(root, PENDING_FILE));
   const pending = parseRecord(pendingFile);
   const files = new Map(Object.entries(recordOf(pending['files'])));

@@ -24,6 +24,8 @@ function codeFor(code: StoreProblem['code']): CommandErrorCode {
     case 'older-format':
     case 'migration-failed':
     case 'duplicate-project':
+    case 'linked-folder':
+    case 'linked-file':
     case 'project-exists':
     case 'project-not-open':
     case 'disk-failed':

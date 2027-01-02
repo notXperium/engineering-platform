@@ -3,6 +3,7 @@
 
 import type {
   DiskProblem,
+  ListProblem,
   StoreProblem,
   StoreResult,
   UnexpectedProblem,
@@ -16,6 +17,18 @@ class Refusal extends Error {
     super(problem.code);
     this.problem = problem;
   }
+}
+
+/** The project is refused because a folder or a file of it is a link. */
+export function isLinkProblem({ code }: StoreProblem): boolean {
+  return code === 'linked-folder' || code === 'linked-file';
+}
+
+/** The same, if that is why something failed. */
+export function linkProblem(error: unknown): ListProblem | undefined {
+  const problem = error instanceof Refusal ? error.problem : undefined;
+  if (problem?.code !== 'linked-folder' && problem?.code !== 'linked-file') return undefined;
+  return problem;
 }
 
 /** The problems that need no more words than their code. */
