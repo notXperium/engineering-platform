@@ -315,6 +315,23 @@ describe('when the files cannot be read', () => {
   });
 });
 
+it('writes into the log as well that nothing could be remembered when the project is closed', async () => {
+  let isClosing = false;
+  const { client, log, sessionId } = await beginReady({
+    workFiles: { [caseStep]: 'case' },
+    change: (folder) => ({
+      remember: (memory) =>
+        isClosing ? failing({ code: 'disk-failed', system: 'ENOTDIR' }) : folder.remember(memory),
+    }),
+  });
+  await client.get('files.register', { sessionId, paths: [caseStep] });
+  const lines = () => log().filter(({ what }) => what === 'remember');
+  expect(lines()).toEqual([]);
+  isClosing = true;
+  await client.close();
+  expect(lines()).toMatchObject([{ event: 'files', outcome: 'disk-failed', system: 'ENOTDIR' }]);
+});
+
 describe('while files are added', () => {
   const two = [
     { name: 'case.step', content: 'x'.repeat(200_000) },

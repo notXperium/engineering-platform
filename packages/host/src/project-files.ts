@@ -162,10 +162,7 @@ export class ProjectFiles {
     const { outcome, memory } = await session.queue.run(() =>
       this.#enter(read.value, remembered.value, makeEntry),
     );
-    if (memory && !this.#isClosed) {
-      const kept = await this.#atWork(folder.remember(memory));
-      if (!kept.ok && kept.problem.code !== 'not-open') journal.files('remember', kept.problem);
-    }
+    if (memory && !this.#isClosed) await this.#remember(folder, memory);
     this.#watching ??= this.#beginWatch(folder);
     // In a large project the rules take longer than a command, so nobody waits for them.
     session.queue
@@ -176,6 +173,14 @@ export class ProjectFiles {
         journal.crash('findings', cause);
       });
     return outcome;
+  }
+
+  /** The application works without it, and only the log can tell that something is wrong. */
+  async #remember(folder: WorkFolder, memory: RememberedFiles): Promise<void> {
+    const kept = await this.#atWork(folder.remember(memory));
+    if (!kept.ok && kept.problem.code !== 'not-open') {
+      this.#options.journal.files('remember', kept.problem);
+    }
   }
 
   /** Runs among the calls of the session, so nobody changes the model meanwhile. */
@@ -332,7 +337,7 @@ export class ProjectFiles {
     if (isIdle && this.#last) {
       const { memory } = this.#last.compared;
       // What cannot be kept is asked once more the next time. Opening does the same again.
-      await folder.remember(forgetDeleted(memory, this.#options.session.graph));
+      await this.#remember(folder, forgetDeleted(memory, this.#options.session.graph));
     }
     // Copying and hashing end with "not-open" as soon as this has begun.
     const closed = folder.close();
