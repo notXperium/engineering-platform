@@ -75,7 +75,6 @@ export async function makeBackup(
 
   const contents = await readBackup(disk, root);
   const unfinished = path.join(folder, UNFINISHED + id);
-  await requireNoLink(disk, unfinished);
   await writeNewFolder(disk, unfinished, contents);
   await disk.rename(unfinished, path.join(folder, id));
   await forceNames(disk, folder, FOLDERS_ABOVE);
@@ -133,8 +132,10 @@ export async function writeNewFolder(
   target: string,
   contents: ReadonlyMap<string, Uint8Array>,
 ): Promise<void> {
-  await makeFolders(disk, target);
   const folders = foldersOf(contents.keys());
+  // An interruption can have left some of them there, and somebody else anything.
+  await requireNoLink(disk, target, ...folders.map((folder) => placeOf(target, folder)));
+  await makeFolders(disk, target);
   for (const folder of folders) await makeFolders(disk, placeOf(target, folder));
   for (const [name, bytes] of contents) {
     await disk.write(placeOf(target, name), bytes);

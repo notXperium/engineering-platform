@@ -531,3 +531,18 @@ describe('links among the backups', ON_REAL_DISK, () => {
     },
   );
 });
+
+// It belongs to the user himself, and no project brings it along.
+describe('the settings as a link', ON_REAL_DISK, () => {
+  it('are neither read nor replaced, and nothing in them is lost', async () => {
+    const world = await begin();
+    const { store, id, data, outside } = world;
+    const settings = path.join(data, 'settings.json');
+    await link(settings, path.join(outside, 'state.json'), 'file');
+    expect(await store.list()).toEqual([]);
+    expect(problemOf(await store.projectsFolder())).toBe('disk-failed');
+    expect(problemOf(await store.setListed(id, false))).toBe('disk-failed');
+    expect(await kindOf(settings)).toBe('link');
+    await world.nothingHappenedOutside();
+  });
+});
