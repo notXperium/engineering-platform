@@ -1,0 +1,18 @@
+[computer] win32 x64 | writing takes 116.0 ms, 2.42 times as long as usual
+[limit] win32 x64 | large project: open | median 354.2 ms, longest 400.6 ms, limit 1000 ms | 391.7 377.6 354.2 400.6 355.9 344.3 340.4 349.0 347.1
+[limit] win32 x64 | large project: write | median 110.7 ms, longest 168.6 ms, limit 200 ms | 132.1 110.7 168.6 119.4 108.7 108.8 129.0 110.7 108.2
+[computer] win32 x64 | writing takes 122.4 ms, 2.55 times as long as usual
+[limit] win32 x64 | with a view of all places: open | median 374.3 ms, longest 452.9 ms, limit 1000 ms | 378.8 452.9 374.3 366.8 382.3 370.2 372.7 366.2 380.2
+[limit] win32 x64 | with a view of all places: write | median 145.7 ms, longest 159.1 ms, limit 200 ms | 128.2 159.1 130.8 141.0 157.3 155.7 145.7 150.8 142.1
+[computer] win32 x64 | writing takes 118.9 ms, 2.48 times as long as usual
+[limit] win32 x64 | with a view of 500 places: open | median 354.3 ms, longest 362.1 ms, limit 1000 ms | 357.5 352.5 347.5 356.3 351.5 354.5 353.2 354.3 362.1
+[limit] win32 x64 | with a view of 500 places: write | median 132.1 ms, longest 146.9 ms, limit 200 ms | 146.9 123.4 129.0 128.4 136.5 138.8 137.1 122.6 132.1
+[computer] win32 x64 | writing takes 119.1 ms, 2.48 times as long as usual
+[limit] win32 x64 | with a damaged line: open | median 344.6 ms, longest 376.4 ms, limit 1000 ms | 370.9 344.1 341.6 365.5 340.0 344.2 344.9 376.4 344.6
+[limit] win32 x64 | with a damaged line: write | median 110.7 ms, longest 125.5 ms, limit 200 ms | 109.5 110.7 108.7 107.5 118.0 125.5 117.2 108.9 121.3
+[computer] win32 x64 | writing takes 119.5 ms, 2.49 times as long as usual
+[limit] win32 x64 | 2,000 files, opening the project | median 562.5 ms, longest 582.6 ms, limit 1000 ms | 582.6 575.5 573.3 559.3 566.8 562.5 553.5 559.3 555.8
+[limit] win32 x64 | 2,000 files, opening it without a service for files | median 574.6 ms, longest 607.9 ms, limit 1000 ms | 607.9 588.6 574.1 585.1 574.6 567.0 561.9 571.8 582.7
+[limit] win32 x64 | 2,000 files, from opening until the status is known, nothing has changed | median 737.7 ms, longest 775.3 ms, limit 1000 ms | 767.3 745.5 775.3 728.0 734.1 752.3 724.2 733.1 737.7
+[computer] win32 x64 | writing takes 117.6 ms, 2.45 times as long as usual
+[limit] win32 x64 | 2,000 files, open and read, nothing has changed | median 129.0 ms, longest 170.3 ms, limit 1000 ms | 170.3 142.3 138.7 138.3 122.8 129.6 129.0 128.3 132.1 137.3 127.8 127.5 127.6 126.4 124.9

@@ -1,0 +1,18 @@
+[computer] linux x64 | writing takes 61.3 ms, 1.28 times as long as usual
+[limit] linux x64 | large project: open | median 237.2 ms, longest 261.2 ms, limit 1000 ms | 261.2 259.4 229.3 260.0 219.4 218.5 237.2 219.2 253.6
+[limit] linux x64 | large project: write | median 54.9 ms, longest 113.4 ms, limit 100 ms | 66.1 67.3 54.9 54.1 113.4 54.3 49.6 51.2 56.6
+[computer] linux x64 | writing takes 59.1 ms, 1.23 times as long as usual
+[limit] linux x64 | with a view of all places: open | median 258.1 ms, longest 352.3 ms, limit 1000 ms | 237.7 244.7 244.7 248.5 291.9 258.1 352.3 327.0 319.5
+[limit] linux x64 | with a view of all places: write | median 63.3 ms, longest 274.7 ms, limit 100 ms | 58.7 55.9 132.5 56.0 274.7 69.5 83.8 61.4 63.3
+[computer] linux x64 | writing takes 91.9 ms, 1.91 times as long as usual
+[limit] linux x64 | with a view of 500 places: open | median 228.1 ms, longest 329.6 ms, limit 1000 ms | 222.6 329.6 222.1 226.2 310.9 228.1 219.4 229.4 237.0
+[limit] linux x64 | with a view of 500 places: write | median 63.8 ms, longest 196.8 ms, limit 100 ms | 63.8 70.9 160.9 196.8 110.8 52.3 56.2 63.3 52.3
+[computer] linux x64 | writing takes 111.8 ms, 2.33 times as long as usual
+[limit] linux x64 | with a damaged line: open | median 240.5 ms, longest 289.1 ms, limit 1000 ms | 250.7 220.8 216.3 250.6 225.5 214.5 289.1 246.9 240.5
+[limit] linux x64 | with a damaged line: write | median 147.3 ms, longest 277.4 ms, limit 100 ms | 171.1 53.3 156.2 180.4 147.3 95.8 54.9 277.4 57.3
+[computer] linux x64 | writing takes 55.1 ms, 1.15 times as long as usual
+[limit] linux x64 | 2,000 files, opening the project | median 388.3 ms, longest 539.4 ms, limit 1000 ms | 425.1 393.0 362.6 377.9 376.6 539.4 375.4 388.3 414.7
+[limit] linux x64 | 2,000 files, opening it without a service for files | median 386.1 ms, longest 432.8 ms, limit 1000 ms | 416.4 386.1 390.3 364.6 381.2 392.3 358.5 355.5 432.8
+[limit] linux x64 | 2,000 files, from opening until the status is known, nothing has changed | median 461.2 ms, longest 626.2 ms, limit 1000 ms | 506.5 517.1 435.6 452.1 454.7 626.2 447.7 461.2 495.9
+[computer] linux x64 | writing takes 87.2 ms, 1.82 times as long as usual
+[limit] linux x64 | 2,000 files, open and read, nothing has changed | median 44.9 ms, longest 79.0 ms, limit 1000 ms | 79.0 57.9 45.0 48.1 42.7 43.2 43.2 49.8 44.9 44.0 54.6 45.2 44.8 44.2 43.9

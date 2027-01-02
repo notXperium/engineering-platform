@@ -1,0 +1,36 @@
+[computer] linux x64 | writing takes 53.5 ms, 1.12 times as long as usual
+[limit] linux x64 | large project: open | median 261.5 ms, longest 288.6 ms, limit 1000 ms | 288.6 274.0 261.5 282.0 251.2 253.4 267.4 256.0 259.5
+[limit] linux x64 | large project: write | median 57.4 ms, longest 64.0 ms, limit 100 ms | 64.0 54.4 49.9 59.9 57.4 54.9 63.5 55.9 59.7
+[computer] linux x64 | writing takes 54.4 ms, 1.13 times as long as usual
+[limit] linux x64 | with a view of all places: open | median 283.4 ms, longest 296.1 ms, limit 1000 ms | 275.8 296.1 284.3 253.4 286.7 279.0 283.4 291.6 279.9
+[limit] linux x64 | with a view of all places: write | median 61.6 ms, longest 92.3 ms, limit 100 ms | 61.6 65.5 60.5 60.3 60.8 66.9 92.3 69.0 61.1
+[computer] linux x64 | writing takes 55.4 ms, 1.16 times as long as usual
+[limit] linux x64 | with a view of 500 places: open | median 250.5 ms, longest 272.7 ms, limit 1000 ms | 238.7 250.5 228.6 249.6 261.3 272.7 261.5 243.3 270.4
+[limit] linux x64 | with a view of 500 places: write | median 59.5 ms, longest 70.9 ms, limit 100 ms | 59.5 58.7 53.3 59.2 62.1 57.2 63.4 70.9 61.0
+[computer] linux x64 | writing takes 56.7 ms, 1.18 times as long as usual
+[limit] linux x64 | with a damaged line: open | median 259.2 ms, longest 287.4 ms, limit 1000 ms | 259.2 253.2 259.2 261.2 253.8 232.1 265.1 274.3 287.4
+[limit] linux x64 | with a damaged line: write | median 60.4 ms, longest 68.8 ms, limit 100 ms | 61.0 50.7 55.8 67.7 59.1 60.4 60.9 68.8 57.0
+[computer] linux x64 | writing takes 55.8 ms, 1.16 times as long as usual
+[limit] linux x64 | 2,000 files, opening the project | median 431.5 ms, longest 464.9 ms, limit 1000 ms | 418.1 464.9 431.5 445.7 463.1 398.5 413.4 430.3 464.2
+[limit] linux x64 | 2,000 files, opening it without a service for files | median 441.9 ms, longest 467.3 ms, limit 1000 ms | 430.8 456.7 445.9 433.4 444.2 467.3 409.9 418.6 441.9
+[limit] linux x64 | 2,000 files, from opening until the status is known, nothing has changed | median 517.0 ms, longest 596.1 ms, limit 1000 ms | 507.7 596.1 517.0 536.0 553.6 490.1 497.3 516.3 564.5
+[computer] linux x64 | writing takes 55.7 ms, 1.16 times as long as usual
+[limit] linux x64 | 2,000 files, open and read, nothing has changed | median 53.4 ms, longest 91.0 ms, limit 1000 ms | 91.0 65.0 55.4 56.9 51.8 52.1 52.9 53.3 54.8 53.4 53.4 51.7 54.6 50.1 49.8
+[computer] darwin arm64 | writing takes 55.8 ms, 1.16 times as long as usual
+[limit] darwin arm64 | large project: open | median 217.5 ms, longest 240.7 ms, limit 1000 ms | 214.8 238.8 205.8 240.7 239.0 226.1 213.0 217.5 213.6
+[limit] darwin arm64 | large project: write | median 46.9 ms, longest 51.2 ms, limit 100 ms | 44.9 46.9 47.9 46.8 42.5 51.2 48.8 45.0 50.2
+[computer] darwin arm64 | writing takes 56.8 ms, 1.18 times as long as usual
+[limit] darwin arm64 | with a view of all places: open | median 240.6 ms, longest 408.2 ms, limit 1000 ms | 242.8 206.9 233.3 408.2 322.4 230.0 240.6 279.4 234.6
+[limit] darwin arm64 | with a view of all places: write | median 49.0 ms, longest 110.4 ms, limit 100 ms | 81.2 46.8 57.1 110.4 49.0 45.9 45.9 54.0 47.7
+[computer] darwin arm64 | writing takes 81.2 ms, 1.69 times as long as usual
+[limit] darwin arm64 | with a view of 500 places: open | median 335.5 ms, longest 414.6 ms, limit 1000 ms | 219.7 295.2 284.0 335.5 346.2 318.4 356.6 414.6 361.9
+[limit] darwin arm64 | with a view of 500 places: write | median 81.4 ms, longest 93.9 ms, limit 100 ms | 93.9 49.0 82.3 59.6 62.5 66.4 87.9 83.0 81.4
+[computer] darwin arm64 | writing takes 104.2 ms, 2.17 times as long as usual
+[limit] darwin arm64 | with a damaged line: open | median 408.9 ms, longest 508.1 ms, limit 1000 ms | 427.5 495.1 399.7 508.1 431.2 362.6 271.6 408.9 307.3
+[limit] darwin arm64 | with a damaged line: write | median 84.2 ms, longest 104.2 ms, limit 100 ms | 104.2 97.4 84.8 84.2 65.8 98.7 70.2 58.8 61.3
+[computer] darwin arm64 | writing takes 67.9 ms, 1.41 times as long as usual
+[limit] darwin arm64 | 2,000 files, opening the project | median 397.1 ms, longest 566.1 ms, limit 1000 ms | 409.8 566.1 388.0 481.0 495.6 397.1 336.7 357.1 352.5
+[limit] darwin arm64 | 2,000 files, opening it without a service for files | median 424.0 ms, longest 475.2 ms, limit 1000 ms | 398.6 475.2 424.0 433.7 448.6 443.9 290.1 319.8 368.7
+[limit] darwin arm64 | 2,000 files, from opening until the status is known, nothing has changed | median 487.2 ms, longest 758.8 ms, limit 1000 ms | 487.2 758.8 501.1 556.5 595.2 462.9 397.5 425.0 423.0
+[computer] darwin arm64 | writing takes 58.3 ms, 1.21 times as long as usual
+[limit] darwin arm64 | 2,000 files, open and read, nothing has changed | median 51.1 ms, longest 81.4 ms, limit 1000 ms | 67.3 43.3 51.1 73.0 42.4 44.6 44.9 51.1 73.8 79.1 47.5 64.5 81.4 50.8 40.1
