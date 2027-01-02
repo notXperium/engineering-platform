@@ -16,7 +16,7 @@ export interface FailingDisk {
 }
 
 export interface FailingDiskOptions {
-  /** Steps that only look at the disk count as well: "read", "stamp", "list", "survey", "identify". */
+  /** Steps that only look at the disk count as well: "read", "list", "is link" and the like. */
   readonly withLooking?: boolean;
 }
 
@@ -37,6 +37,8 @@ export function createFailingDisk(disk: Disk, options: FailingDiskOptions = {}):
       read: (file) => look('read', file, () => disk.read(file)),
       stamp: (file) => look('stamp', file, () => disk.stamp(file)),
       list: (folder) => look('list', folder, () => disk.list(folder)),
+      links: (folder) => look('links', folder, () => disk.links(folder)),
+      isLink: (place) => look('is link', place, () => disk.isLink(place)),
       survey: (folder) => look('survey', folder, () => disk.survey(folder)),
       identify: (folder) => look('identify', folder, () => disk.identify(folder)),
       makeFolder: (folder) => step('make folder', folder, () => disk.makeFolder(folder)),

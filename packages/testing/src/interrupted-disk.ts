@@ -48,6 +48,8 @@ export function interruptDisk(disk: Disk, interruption?: Interruption): Interrup
     read: (file) => alive(() => disk.read(file)),
     stamp: (file) => alive(() => disk.stamp(file)),
     list: (folder) => alive(() => disk.list(folder)),
+    links: (folder) => alive(() => disk.links(folder)),
+    isLink: (place) => alive(() => disk.isLink(place)),
     survey: (folder) => alive(() => disk.survey(folder)),
     identify: (folder) => alive(() => disk.identify(folder)),
     makeFolder: (folder) => step('make folder', folder, () => disk.makeFolder(folder)),

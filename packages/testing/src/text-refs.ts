@@ -99,6 +99,8 @@ const store: Record<Exclude<StoreProblem['code'], OpenProblemCode>, Params> = {
   'disk-failed': {},
   'migration-failed': { version: 2, backup: '2026-12-22T08-00-00Z-migration' },
   'duplicate-project': {},
+  'linked-folder': {},
+  'linked-file': {},
   'unknown-project': {},
   'unknown-backup': {},
   'project-in-use': {},

@@ -1,0 +1,1221 @@
+
+ RUN  v5.1.2 /home/user/engineering-platform/.claude/worktrees/agent-a8608bcce6c7f4917
+
+ ❯ packages/store/src/links.test.ts (69 tests | 56 failed) 4302ms
+   ❯ a link with a name that the store keeps for its own work (33)
+     ✓ local/lock, to a file: gives way, and what it leads to stays 233ms
+     × local/lock, to nothing: gives way, and what it leads to stays 25ms
+     × local/lock, to a folder: gives way, and what it leads to stays 21ms
+     ✓ local/state.json, to a file: gives way, and what it leads to stays 103ms
+     ✓ local/state.json, to nothing: gives way, and what it leads to stays 96ms
+     ✓ local/state.json, to a folder: gives way, and what it leads to stays 105ms
+     × local/state.json.next, to a file: gives way, and what it leads to stays 69ms
+     × local/state.json.next, to nothing: gives way, and what it leads to stays 52ms
+     × local/state.json.next, to a folder: gives way, and what it leads to stays 73ms
+     ✓ local/ui.json, to a file: gives way, and what it leads to stays 91ms
+     ✓ local/ui.json, to nothing: gives way, and what it leads to stays 102ms
+     ✓ local/ui.json, to a folder: gives way, and what it leads to stays 88ms
+     × local/ui.json.next, to a file: gives way, and what it leads to stays 49ms
+     × local/ui.json.next, to nothing: gives way, and what it leads to stays 46ms
+     × local/ui.json.next, to a folder: gives way, and what it leads to stays 45ms
+     ✓ pending.json, to a file: gives way, and what it leads to stays 106ms
+     ✓ pending.json, to nothing: gives way, and what it leads to stays 95ms
+     × pending.json, to a folder: gives way, and what it leads to stays 11ms
+     × pending.json.next, to a file: gives way, and what it leads to stays 61ms
+     × pending.json.next, to nothing: gives way, and what it leads to stays 57ms
+     × pending.json.next, to a folder: gives way, and what it leads to stays 36ms
+     × data/elements.jsonl.next, to a file: gives way, and what it leads to stays 43ms
+     × data/elements.jsonl.next, to nothing: gives way, and what it leads to stays 44ms
+     × data/elements.jsonl.next, to a folder: gives way, and what it leads to stays 40ms
+     × data/notes.jsonl.next, to a file: gives way, and what it leads to stays 99ms
+     × data/notes.jsonl.next, to nothing: gives way, and what it leads to stays 104ms
+     × data/notes.jsonl.next, to a folder: gives way, and what it leads to stays 77ms
+     × project.json.next, to a file: gives way, and what it leads to stays 96ms
+     × project.json.next, to nothing: gives way, and what it leads to stays 114ms
+     × project.json.next, to a folder: gives way, and what it leads to stays 93ms
+     × schema.json.next, to a file: gives way, and what it leads to stays 123ms
+     × schema.json.next, to nothing: gives way, and what it leads to stays 99ms
+     × schema.json.next, to a folder: gives way, and what it leads to stays 93ms
+   ❯ a file that the store reads and that is a link (4)
+     × is no lock, also if it leads to one that counts 64ms
+     × tells nothing of an interrupted write 40ms
+     × does not tell when the project was opened 17ms
+     × is no setting, and its content goes nowhere 38ms
+   ❯ a folder of a project that is a link (8)
+     × .: the project does not open, and the list says why 17ms
+     × data: the project does not open, and the list says why 20ms
+     × local: the project does not open, and the list says why 25ms
+     × .: nothing more happens once it is one while it is open 67ms
+     × data: nothing more happens once it is one while it is open 48ms
+     × local: nothing more happens once it is one while it is open 59ms
+     × to the data of another project of the user: that one keeps its data 23ms
+     × is moved as the link it is, and nothing is written where it leads 147ms
+   ❯ a file of a project that is a link (15)
+     × project.json: the project does not open half 18ms
+     × schema.json: the project does not open half 18ms
+     × data/artifacts.jsonl: the project does not open half 24ms
+     × data/elements.jsonl: the project does not open half 29ms
+     × data/functions.jsonl: the project does not open half 22ms
+     × data/interfaces.jsonl: the project does not open half 25ms
+     × data/links.jsonl: the project does not open half 23ms
+     × data/notes.jsonl: the project does not open half 24ms
+     × data/requirements.jsonl: the project does not open half 24ms
+     × data/variants.jsonl: the project does not open half 24ms
+     × data/views.jsonl: the project does not open half 28ms
+     × is found also if it leads nowhere, and if no type of the schema knows it 32ms
+     × is not written or replaced once it is one while the project is open 54ms
+     × is moved as the link it is, and no lock is put beside it 37ms
+     ✓ is no matter if it is none that the project has 48ms
+   ❯ the folder of a project that is a link (3)
+     ✓ is no project, as before 24ms
+     ✓ is not gone through to clear away what was left behind, as before 47ms
+     × is not filled if a new project needs its name while it is made 61ms
+   ❯ links among the backups (6)
+     × all: no backup is made there, and the project opens all the same 35ms
+     × of the project: no backup is made there, and the project opens all the same 39ms
+     × unfinished: no backup is made there, and the project opens all the same 33ms
+     ✓ a link in the place of a backup is none, as before 57ms
+     × one in which data leads elsewhere is not offered and not put in place 40ms
+     × one in which data/elements.jsonl leads elsewhere is not offered and not put in place 48ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 56 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > local/lock, to nothing: gives way, and what it leads to stays
+Error: Unexpected problem: {"code":"project-in-use","message":{"key":"error.store.project-in-use"}}
+ ❯ valueOf packages/testing/src/store-contract.ts:51:9
+     49|   // A mistake in the program is best seen where it happened.
+     50|   if (problem.code === 'unexpected' && problem.cause instanceof Error)…
+     51|   throw new Error(`Unexpected problem: ${JSON.stringify(problem)}`);
+       |         ^
+     52| }
+     53|
+ ❯ packages/store/src/links.test.ts:194:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > local/lock, to a folder: gives way, and what it leads to stays
+ FAIL  packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > pending.json, to a folder: gives way, and what it leads to stays
+Error: Unexpected problem: {"code":"disk-failed","message":{"key":"error.store.disk-failed"},"system":"EISDIR"}
+ ❯ valueOf packages/testing/src/store-contract.ts:51:9
+     49|   // A mistake in the program is best seen where it happened.
+     50|   if (problem.code === 'unexpected' && problem.cause instanceof Error)…
+     51|   throw new Error(`Unexpected problem: ${JSON.stringify(problem)}`);
+       |         ^
+     52| }
+     53|
+ ❯ packages/store/src/links.test.ts:194:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > local/state.json.next, to a file: gives way, and what it leads to stays
+AssertionError: expected { …(19) } to deeply equal { …(19) }
+
+- Expected
++ Received
+
+@@ -98,11 +98,13 @@
+    }
+  }
+  ",
+    "schema.json": "1392739 3 1798877772927999990 1798877772927999990 {}
+  ",
+-   "secret.txt": "1392740 19 1798877772929838760 1798877772929838760 SECRET-OF-THE-USER
++   "secret.txt": "1392740 43 1798877772968318841 1798877772968318841 {
++   \"lastOpened\": \"2026-01-01T00:00:00Z\"
++ }
+  ",
+    "state.json": "1392741 37 1798877772930325005 1798877772930325005 {\"lastOpened\":\"1999-12-31T23:59:59Z\"}",
+    "ui.json": "1392742 19 1798877772930507080 1798877772930507080 SECRET-OF-THE-USER
+  ",
+  }
+
+ ❯ Object.nothingHappenedOutside packages/store/src/links.test.ts:154:36
+    152|   const nothingHappenedOutside = async (): Promise<void> => {
+    153|     expect(noted).toEqual([]);
+    154|     expect(await stateOf(outside)).toEqual(before);
+       |                                    ^
+    155|   };
+    156|   return { store, data, root, outside, id, start, nothingHappenedOutsi…
+ ❯ packages/store/src/links.test.ts:201:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > local/state.json.next, to nothing: gives way, and what it leads to stays
+AssertionError: expected { …(20) } to deeply equal { …(19) }
+
+- Expected
++ Received
+
+@@ -1,7 +1,7 @@
+  {
+-   ".": "1418037 4096 1798877772999547730 1798877772999547730 ",
++   ".": "1418037 4096 1798877773024318845 1798877773024318845 ",
+    "data": "1426101 4096 1798877772998707084 1798877772998707084 ",
+    "data/artifacts.jsonl": "1426102 1334 1798877772997218606 1798877772997218606 {\"id\":\"01MB0000000000000000000080\",\"type\":\"artifact\",\"key\":\"FILE-001\",\"title\":\"GehÃ¤use-RÃ¼ckwand Ã2.step\",\"props\":{\"hash\":\"sha256:6686fa2665ae3db192a77a08d0dbcd9dc010c1b918cacf08db029ec2bac58fac\",\"kind\":\"file\",\"path\":\"files/mechanical/GrÃ¶Ãe M/GehÃ¤use-RÃ¼ckwand Ã2.step\",\"size\":9}}
+  {\"id\":\"01MB0000000000000000000081\",\"type\":\"artifact\",\"key\":\"FILE-002\",\"title\":\"Herstellerseite der Zelle\",\"variants\":[\"01MB0000000000000000000001\"],\"props\":{\"kind\":\"url\",\"url\":\"https://example.com/zelle?grÃ¶Ãe=3&farbe=grÃ¼n#maÃe\"},\"description\":\"Nur fÃ¼r GrÃ¼n.\\nZweite Zeile.\"}
+  {\"id\":\"01MB0000000000000000000082\",\"type\":\"artifact\",\"key\":\"FILE-003\",\"title\":\"PrÃ¼fstand in der Cloud\",\"props\":{\"kind\":\"cloud\",\"url\":\"http://example.com/a\"}}
+  {\"id\":\"01MB0000000000000000000083\",\"type\":\"artifact\",\"key\":\"FILE-004\",\"title\":\"Leiterplatte\",\"props\":{\"kind\":\"bundle\",\"members\":[{\"hash\":\"sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"path\":\"files/electronics/platine.kicad_pcb\",\"size\":0},{\"hash\":\"sha256:6686fa2665ae3db192a77a08d0dbcd9dc010c1b918cacf08db029ec2bac58fac\",\"path\":\"files/electronics/platine.kicad_pro\",\"size\":9}],\"path\":\"files/electronics/platine.kicad_pro\"}}
+@@ -58,10 +58,14 @@
+  ",
+    "deep": "1426112 4096 1798877772998707084 1798877772998707084 ",
+    "deep/private.txt": "1426116 19 1798877772998707084 1798877772998707084 SECRET-OF-THE-USER
+  ",
+    "lock": "1418064 19 1798877772999547730 1798877772999547730 SECRET-OF-THE-USER
++ ",
++   "not-there.txt": "1418068 43 1798877773024318845 1798877773024318845 {
++   \"lastOpened\": \"2026-01-01T00:00:00Z\"
++ }
+  ",
+    "project.json": "1418043 628 1798877772996834014 1798877772996834014 {
+    \"formatVersion\": 2,
+    \"id\": \"01MB0000000000000000000000\",
+    \"title\": \"GrenzfÃ¤lle\",
+
+ ❯ Object.nothingHappenedOutside packages/store/src/links.test.ts:154:36
+    152|   const nothingHappenedOutside = async (): Promise<void> => {
+    153|     expect(noted).toEqual([]);
+    154|     expect(await stateOf(outside)).toEqual(before);
+       |                                    ^
+    155|   };
+    156|   return { store, data, root, outside, id, start, nothingHappenedOutsi…
+ ❯ packages/store/src/links.test.ts:201:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > local/state.json.next, to a folder: gives way, and what it leads to stays
+AssertionError: expected undefined to be '2026-01-01T00:00:00Z' // Object.is equality
+
+- Expected:
+"2026-01-01T00:00:00Z"
+
++ Received:
+undefined
+
+ ❯ packages/store/src/links.test.ts:207:49
+    205|     expect(again.graph.objects('element')[0]?.title).toBe('Changed tit…
+    206|     expect(again.files).not.toHaveProperty([notes]);
+    207|     expect((await store.list())[0]?.lastOpened).toBe('2026-01-01T00:00…
+       |                                                 ^
+    208|     await store.close(again.handle);
+    209|     valueOf(await store.restoreBackup(id, DAILY));
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > local/ui.json.next, to a file: gives way, and what it leads to stays
+AssertionError: expected { …(19) } to deeply equal { …(19) }
+
+- Expected
++ Received
+
+@@ -98,11 +98,11 @@
+    }
+  }
+  ",
+    "schema.json": "1622900 3 1798877773401172537 1798877773401172537 {}
+  ",
+-   "secret.txt": "1622901 19 1798877773402460047 1798877773402460047 SECRET-OF-THE-USER
++   "secret.txt": "1622901 13 1798877773438016669 1798877773438016669 {\"left\":240}
+  ",
+    "state.json": "1622902 37 1798877773403583653 1798877773403583653 {\"lastOpened\":\"1999-12-31T23:59:59Z\"}",
+    "ui.json": "1622903 19 1798877773403756910 1798877773403756910 SECRET-OF-THE-USER
+  ",
+  }
+
+ ❯ Object.nothingHappenedOutside packages/store/src/links.test.ts:154:36
+    152|   const nothingHappenedOutside = async (): Promise<void> => {
+    153|     expect(noted).toEqual([]);
+    154|     expect(await stateOf(outside)).toEqual(before);
+       |                                    ^
+    155|   };
+    156|   return { store, data, root, outside, id, start, nothingHappenedOutsi…
+ ❯ packages/store/src/links.test.ts:201:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > local/ui.json.next, to nothing: gives way, and what it leads to stays
+AssertionError: expected { …(20) } to deeply equal { …(19) }
+
+- Expected
++ Received
+
+@@ -1,7 +1,7 @@
+  {
+-   ".": "1647321 4096 1798877773452144851 1798877773452144851 ",
++   ".": "1647321 4096 1798877773484318872 1798877773484318872 ",
+    "data": "1655520 4096 1798877773451360977 1798877773451360977 ",
+    "data/artifacts.jsonl": "1655522 1334 1798877773450036490 1798877773450036490 {\"id\":\"01MB0000000000000000000080\",\"type\":\"artifact\",\"key\":\"FILE-001\",\"title\":\"GehÃ¤use-RÃ¼ckwand Ã2.step\",\"props\":{\"hash\":\"sha256:6686fa2665ae3db192a77a08d0dbcd9dc010c1b918cacf08db029ec2bac58fac\",\"kind\":\"file\",\"path\":\"files/mechanical/GrÃ¶Ãe M/GehÃ¤use-RÃ¼ckwand Ã2.step\",\"size\":9}}
+  {\"id\":\"01MB0000000000000000000081\",\"type\":\"artifact\",\"key\":\"FILE-002\",\"title\":\"Herstellerseite der Zelle\",\"variants\":[\"01MB0000000000000000000001\"],\"props\":{\"kind\":\"url\",\"url\":\"https://example.com/zelle?grÃ¶Ãe=3&farbe=grÃ¼n#maÃe\"},\"description\":\"Nur fÃ¼r GrÃ¼n.\\nZweite Zeile.\"}
+  {\"id\":\"01MB0000000000000000000082\",\"type\":\"artifact\",\"key\":\"FILE-003\",\"title\":\"PrÃ¼fstand in der Cloud\",\"props\":{\"kind\":\"cloud\",\"url\":\"http://example.com/a\"}}
+  {\"id\":\"01MB0000000000000000000083\",\"type\":\"artifact\",\"key\":\"FILE-004\",\"title\":\"Leiterplatte\",\"props\":{\"kind\":\"bundle\",\"members\":[{\"hash\":\"sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"path\":\"files/electronics/platine.kicad_pcb\",\"size\":0},{\"hash\":\"sha256:6686fa2665ae3db192a77a08d0dbcd9dc010c1b918cacf08db029ec2bac58fac\",\"path\":\"files/electronics/platine.kicad_pro\",\"size\":9}],\"path\":\"files/electronics/platine.kicad_pro\"}}
+@@ -58,10 +58,12 @@
+  ",
+    "deep": "1655547 4096 1798877773451360977 1798877773451360977 ",
+    "deep/private.txt": "1655548 19 1798877773451360977 1798877773451360977 SECRET-OF-THE-USER
+  ",
+    "lock": "1647331 19 1798877773452144851 1798877773452144851 SECRET-OF-THE-USER
++ ",
++   "not-there.txt": "1647332 13 1798877773484318872 1798877773484318872 {\"left\":240}
+  ",
+    "project.json": "1647324 628 1798877773449712756 1798877773449712756 {
+    \"formatVersion\": 2,
+    \"id\": \"01MB0000000000000000000000\",
+    \"title\": \"GrenzfÃ¤lle\",
+
+ ❯ Object.nothingHappenedOutside packages/store/src/links.test.ts:154:36
+    152|   const nothingHappenedOutside = async (): Promise<void> => {
+    153|     expect(noted).toEqual([]);
+    154|     expect(await stateOf(outside)).toEqual(before);
+       |                                    ^
+    155|   };
+    156|   return { store, data, root, outside, id, start, nothingHappenedOutsi…
+ ❯ packages/store/src/links.test.ts:201:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > local/ui.json.next, to a folder: gives way, and what it leads to stays
+Error: Unexpected problem: {"code":"disk-failed","message":{"key":"error.store.disk-failed"},"system":"EISDIR"}
+ ❯ valueOf packages/testing/src/store-contract.ts:51:9
+     49|   // A mistake in the program is best seen where it happened.
+     50|   if (problem.code === 'unexpected' && problem.cause instanceof Error)…
+     51|   throw new Error(`Unexpected problem: ${JSON.stringify(problem)}`);
+       |         ^
+     52| }
+     53|
+ ❯ packages/store/src/links.test.ts:197:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > pending.json.next, to a file: gives way, and what it leads to stays
+AssertionError: expected { …(19) } to deeply equal { …(19) }
+
+- Expected
++ Received
+
+@@ -98,11 +98,16 @@
+    }
+  }
+  ",
+    "schema.json": "1802982 3 1798877773753516543 1798877773753516543 {}
+  ",
+-   "secret.txt": "1802983 19 1798877773755043453 1798877773755043453 SECRET-OF-THE-USER
++   "secret.txt": "1802983 132 1798877773796318891 1798877773796318891 {
++   \"files\": {
++     \"data/elements.jsonl\": \"d445200b68e4035146add5195cabf542fa2f8f09c53a2e54e265e85912f05d8f\"
++   },
++   \"removed\": {}
++ }
+  ",
+    "state.json": "1802984 37 1798877773756420990 1798877773756420990 {\"lastOpened\":\"1999-12-31T23:59:59Z\"}",
+    "ui.json": "1802985 19 1798877773756660938 1798877773756660938 SECRET-OF-THE-USER
+  ",
+  }
+
+ ❯ Object.nothingHappenedOutside packages/store/src/links.test.ts:154:36
+    152|   const nothingHappenedOutside = async (): Promise<void> => {
+    153|     expect(noted).toEqual([]);
+    154|     expect(await stateOf(outside)).toEqual(before);
+       |                                    ^
+    155|   };
+    156|   return { store, data, root, outside, id, start, nothingHappenedOutsi…
+ ❯ packages/store/src/links.test.ts:201:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > pending.json.next, to nothing: gives way, and what it leads to stays
+AssertionError: expected { …(20) } to deeply equal { …(19) }
+
+- Expected
++ Received
+
+@@ -1,7 +1,7 @@
+  {
+-   ".": "1877047 4096 1798877773816808522 1798877773816808522 ",
++   ".": "1877047 4096 1798877773852318894 1798877773852318894 ",
+    "data": "1893136 4096 1798877773815847984 1798877773815847984 ",
+    "data/artifacts.jsonl": "1893137 1334 1798877773814427242 1798877773814427242 {\"id\":\"01MB0000000000000000000080\",\"type\":\"artifact\",\"key\":\"FILE-001\",\"title\":\"GehÃ¤use-RÃ¼ckwand Ã2.step\",\"props\":{\"hash\":\"sha256:6686fa2665ae3db192a77a08d0dbcd9dc010c1b918cacf08db029ec2bac58fac\",\"kind\":\"file\",\"path\":\"files/mechanical/GrÃ¶Ãe M/GehÃ¤use-RÃ¼ckwand Ã2.step\",\"size\":9}}
+  {\"id\":\"01MB0000000000000000000081\",\"type\":\"artifact\",\"key\":\"FILE-002\",\"title\":\"Herstellerseite der Zelle\",\"variants\":[\"01MB0000000000000000000001\"],\"props\":{\"kind\":\"url\",\"url\":\"https://example.com/zelle?grÃ¶Ãe=3&farbe=grÃ¼n#maÃe\"},\"description\":\"Nur fÃ¼r GrÃ¼n.\\nZweite Zeile.\"}
+  {\"id\":\"01MB0000000000000000000082\",\"type\":\"artifact\",\"key\":\"FILE-003\",\"title\":\"PrÃ¼fstand in der Cloud\",\"props\":{\"kind\":\"cloud\",\"url\":\"http://example.com/a\"}}
+  {\"id\":\"01MB0000000000000000000083\",\"type\":\"artifact\",\"key\":\"FILE-004\",\"title\":\"Leiterplatte\",\"props\":{\"kind\":\"bundle\",\"members\":[{\"hash\":\"sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"path\":\"files/electronics/platine.kicad_pcb\",\"size\":0},{\"hash\":\"sha256:6686fa2665ae3db192a77a08d0dbcd9dc010c1b918cacf08db029ec2bac58fac\",\"path\":\"files/electronics/platine.kicad_pro\",\"size\":9}],\"path\":\"files/electronics/platine.kicad_pro\"}}
+@@ -58,10 +58,17 @@
+  ",
+    "deep": "1893219 4096 1798877773815847984 1798877773815847984 ",
+    "deep/private.txt": "1893220 19 1798877773815847984 1798877773815847984 SECRET-OF-THE-USER
+  ",
+    "lock": "1877064 19 1798877773816808522 1798877773816808522 SECRET-OF-THE-USER
++ ",
++   "not-there.txt": "1877065 132 1798877773852318894 1798877773852318894 {
++   \"files\": {
++     \"data/elements.jsonl\": \"d445200b68e4035146add5195cabf542fa2f8f09c53a2e54e265e85912f05d8f\"
++   },
++   \"removed\": {}
++ }
+  ",
+    "project.json": "1877059 628 1798877773814114475 1798877773814114475 {
+    \"formatVersion\": 2,
+    \"id\": \"01MB0000000000000000000000\",
+    \"title\": \"GrenzfÃ¤lle\",
+
+ ❯ Object.nothingHappenedOutside packages/store/src/links.test.ts:154:36
+    152|   const nothingHappenedOutside = async (): Promise<void> => {
+    153|     expect(noted).toEqual([]);
+    154|     expect(await stateOf(outside)).toEqual(before);
+       |                                    ^
+    155|   };
+    156|   return { store, data, root, outside, id, start, nothingHappenedOutsi…
+ ❯ packages/store/src/links.test.ts:201:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > pending.json.next, to a folder: gives way, and what it leads to stays
+ FAIL  packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > data/elements.jsonl.next, to a folder: gives way, and what it leads to stays
+Error: Unexpected problem: {"code":"disk-failed","message":{"key":"error.store.disk-failed"},"system":"EISDIR"}
+ ❯ valueOf packages/testing/src/store-contract.ts:51:9
+     49|   // A mistake in the program is best seen where it happened.
+     50|   if (problem.code === 'unexpected' && problem.cause instanceof Error)…
+     51|   throw new Error(`Unexpected problem: ${JSON.stringify(problem)}`);
+       |         ^
+     52| }
+     53|
+ ❯ edit packages/store/src/links.test.ts:164:3
+ ❯ packages/store/src/links.test.ts:196:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > data/elements.jsonl.next, to a file: gives way, and what it leads to stays
+ FAIL  packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > data/elements.jsonl.next, to nothing: gives way, and what it leads to stays
+Error: Unexpected problem: {"code":"changed-outside","message":{"key":"error.store.changed-outside"}}
+ ❯ valueOf packages/testing/src/store-contract.ts:51:9
+     49|   // A mistake in the program is best seen where it happened.
+     50|   if (problem.code === 'unexpected' && problem.cause instanceof Error)…
+     51|   throw new Error(`Unexpected problem: ${JSON.stringify(problem)}`);
+       |         ^
+     52| }
+     53|
+ ❯ packages/store/src/links.test.ts:199:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > data/notes.jsonl.next, to a file: gives way, and what it leads to stays
+AssertionError: expected { …(19) } to deeply equal { …(19) }
+
+- Expected
++ Received
+
+@@ -98,11 +98,13 @@
+    }
+  }
+  ",
+    "schema.json": "2039977 3 1798877774034398585 1798877774034398585 {}
+  ",
+-   "secret.txt": "2039978 19 1798877774035777146 1798877774035777146 SECRET-OF-THE-USER
++   "secret.txt": "2039978 443 1798877774108318909 1798877774108318909 {\"id\":\"01MB0000000000000000000040\",\"type\":\"note\",\"title\":\"Notiz an Ansicht und Variante\",\"props\":{\"date\":\"2026-12-21T08:00:00Z\"}}
++ {\"id\":\"01MB0000000000000000000041\",\"type\":\"note\",\"title\":\"Notiz ohne Bezug\",\"props\":{\"date\":\"2024-02-29T23:59:59Z\"},\"description\":\"Eine Zeile\\nund noch eine\"}
++ {\"id\":\"01MB0000000000000000000042\",\"type\":\"note\",\"title\":\"null\",\"props\":{\"date\":\"2026-12-21T08:00:01Z\"},\"description\":\"{\\\"id\\\":\\\"kein JSON, nur Text\\\"}\"}
+  ",
+    "state.json": "2039979 37 1798877774036318905 1798877774036318905 {\"lastOpened\":\"1999-12-31T23:59:59Z\"}",
+    "ui.json": "2039980 19 1798877774036591007 1798877774036591007 SECRET-OF-THE-USER
+  ",
+  }
+
+ ❯ Object.nothingHappenedOutside packages/store/src/links.test.ts:154:36
+    152|   const nothingHappenedOutside = async (): Promise<void> => {
+    153|     expect(noted).toEqual([]);
+    154|     expect(await stateOf(outside)).toEqual(before);
+       |                                    ^
+    155|   };
+    156|   return { store, data, root, outside, id, start, nothingHappenedOutsi…
+ ❯ packages/store/src/links.test.ts:218:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > data/notes.jsonl.next, to nothing: gives way, and what it leads to stays
+AssertionError: expected { …(20) } to deeply equal { …(19) }
+
+- Expected
++ Received
+
+@@ -1,7 +1,7 @@
+  {
+-   ".": "2064540 4096 1798877774137484959 1798877774137484959 ",
++   ".": "2064540 4096 1798877774220318916 1798877774220318916 ",
+    "data": "2072749 4096 1798877774136555610 1798877774136555610 ",
+    "data/artifacts.jsonl": "2072750 1334 1798877774134688756 1798877774134688756 {\"id\":\"01MB0000000000000000000080\",\"type\":\"artifact\",\"key\":\"FILE-001\",\"title\":\"GehÃ¤use-RÃ¼ckwand Ã2.step\",\"props\":{\"hash\":\"sha256:6686fa2665ae3db192a77a08d0dbcd9dc010c1b918cacf08db029ec2bac58fac\",\"kind\":\"file\",\"path\":\"files/mechanical/GrÃ¶Ãe M/GehÃ¤use-RÃ¼ckwand Ã2.step\",\"size\":9}}
+  {\"id\":\"01MB0000000000000000000081\",\"type\":\"artifact\",\"key\":\"FILE-002\",\"title\":\"Herstellerseite der Zelle\",\"variants\":[\"01MB0000000000000000000001\"],\"props\":{\"kind\":\"url\",\"url\":\"https://example.com/zelle?grÃ¶Ãe=3&farbe=grÃ¼n#maÃe\"},\"description\":\"Nur fÃ¼r GrÃ¼n.\\nZweite Zeile.\"}
+  {\"id\":\"01MB0000000000000000000082\",\"type\":\"artifact\",\"key\":\"FILE-003\",\"title\":\"PrÃ¼fstand in der Cloud\",\"props\":{\"kind\":\"cloud\",\"url\":\"http://example.com/a\"}}
+  {\"id\":\"01MB0000000000000000000083\",\"type\":\"artifact\",\"key\":\"FILE-004\",\"title\":\"Leiterplatte\",\"props\":{\"kind\":\"bundle\",\"members\":[{\"hash\":\"sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"path\":\"files/electronics/platine.kicad_pcb\",\"size\":0},{\"hash\":\"sha256:6686fa2665ae3db192a77a08d0dbcd9dc010c1b918cacf08db029ec2bac58fac\",\"path\":\"files/electronics/platine.kicad_pro\",\"size\":9}],\"path\":\"files/electronics/platine.kicad_pro\"}}
+@@ -58,10 +58,14 @@
+  ",
+    "deep": "2072764 4096 1798877774136555610 1798877774136555610 ",
+    "deep/private.txt": "2072765 19 1798877774136555610 1798877774136555610 SECRET-OF-THE-USER
+  ",
+    "lock": "2064552 19 1798877774137484959 1798877774137484959 SECRET-OF-THE-USER
++ ",
++   "not-there.txt": "2064553 443 1798877774220318916 1798877774220318916 {\"id\":\"01MB0000000000000000000040\",\"type\":\"note\",\"title\":\"Notiz an Ansicht und Variante\",\"props\":{\"date\":\"2026-12-21T08:00:00Z\"}}
++ {\"id\":\"01MB0000000000000000000041\",\"type\":\"note\",\"title\":\"Notiz ohne Bezug\",\"props\":{\"date\":\"2024-02-29T23:59:59Z\"},\"description\":\"Eine Zeile\\nund noch eine\"}
++ {\"id\":\"01MB0000000000000000000042\",\"type\":\"note\",\"title\":\"null\",\"props\":{\"date\":\"2026-12-21T08:00:01Z\"},\"description\":\"{\\\"id\\\":\\\"kein JSON, nur Text\\\"}\"}
+  ",
+    "project.json": "2064542 628 1798877774134345266 1798877774134345266 {
+    \"formatVersion\": 2,
+    \"id\": \"01MB0000000000000000000000\",
+    \"title\": \"GrenzfÃ¤lle\",
+
+ ❯ Object.nothingHappenedOutside packages/store/src/links.test.ts:154:36
+    152|   const nothingHappenedOutside = async (): Promise<void> => {
+    153|     expect(noted).toEqual([]);
+    154|     expect(await stateOf(outside)).toEqual(before);
+       |                                    ^
+    155|   };
+    156|   return { store, data, root, outside, id, start, nothingHappenedOutsi…
+ ❯ packages/store/src/links.test.ts:218:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > data/notes.jsonl.next, to a folder: gives way, and what it leads to stays
+ FAIL  packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > project.json.next, to a folder: gives way, and what it leads to stays
+ FAIL  packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > schema.json.next, to a folder: gives way, and what it leads to stays
+Error: Unexpected problem: {"code":"disk-failed","message":{"key":"error.store.disk-failed"},"system":"EISDIR"}
+ ❯ valueOf packages/testing/src/store-contract.ts:51:9
+     49|   // A mistake in the program is best seen where it happened.
+     50|   if (problem.code === 'unexpected' && problem.cause instanceof Error)…
+     51|   throw new Error(`Unexpected problem: ${JSON.stringify(problem)}`);
+       |         ^
+     52| }
+     53|
+ ❯ packages/store/src/links.test.ts:209:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > project.json.next, to a file: gives way, and what it leads to stays
+AssertionError: expected { …(19) } to deeply equal { …(19) }
+
+- Expected
++ Received
+
+@@ -98,11 +98,46 @@
+    }
+  }
+  ",
+    "schema.json": "2130076 3 1798877774315111893 1798877774315111893 {}
+  ",
+-   "secret.txt": "2130077 19 1798877774317502007 1798877774317502007 SECRET-OF-THE-USER
++   "secret.txt": "2130077 628 1798877774392318926 1798877774392318926 {
++   \"formatVersion\": 2,
++   \"id\": \"01MB0000000000000000000000\",
++   \"title\": \"GrenzfÃ¤lle\",
++   \"description\": \"Probeprojekt mit heiklen FÃ¤llen.\\nZweite Zeile.\",
++   \"root\": \"01MB0000000000000000000010\",
++   \"phase\": \"concept\",
++   \"phases\": [
++     {
++       \"id\": \"concept\",
++       \"title\": \"Konzept\"
++     },
++     {
++       \"id\": \"alpha\",
++       \"title\": \"Alpha â spÃ¤ter, aber im Alphabet frÃ¼her\"
++     }
++   ],
++   \"currency\": \"USD\",
++   \"modules\": {
++     \"hidden\": [
++       \"planning\",
++       \"verification\"
++     ]
++   },
++   \"counters\": {
++     \"EL\": 1024,
++     \"FILE\": 1024,
++     \"FN\": 1,
++     \"IF\": 2,
++     \"REQ\": 7
++   },
++   \"x\": {
++     \"10\": 1,
++     \"9\": 2
++   }
++ }
+  ",
+    "state.json": "2130078 37 1798877774318016663 1798877774318016663 {\"lastOpened\":\"1999-12-31T23:59:59Z\"}",
+    "ui.json": "2130079 19 1798877774318191730 1798877774318191730 SECRET-OF-THE-USER
+  ",
+  }
+
+ ❯ Object.nothingHappenedOutside packages/store/src/links.test.ts:154:36
+    152|   const nothingHappenedOutside = async (): Promise<void> => {
+    153|     expect(noted).toEqual([]);
+    154|     expect(await stateOf(outside)).toEqual(before);
+       |                                    ^
+    155|   };
+    156|   return { store, data, root, outside, id, start, nothingHappenedOutsi…
+ ❯ packages/store/src/links.test.ts:218:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > project.json.next, to nothing: gives way, and what it leads to stays
+AssertionError: expected { …(20) } to deeply equal { …(19) }
+
+- Expected
++ Received
+
+@@ -1,7 +1,7 @@
+  {
+-   ".": "2155428 4096 1798877774416047027 1798877774416047027 ",
++   ".": "2155428 4096 1798877774500318932 1798877774500318932 ",
+    "data": "2163422 4096 1798877774415074108 1798877774415074108 ",
+    "data/artifacts.jsonl": "2163423 1334 1798877774413365028 1798877774413365028 {\"id\":\"01MB0000000000000000000080\",\"type\":\"artifact\",\"key\":\"FILE-001\",\"title\":\"GehÃ¤use-RÃ¼ckwand Ã2.step\",\"props\":{\"hash\":\"sha256:6686fa2665ae3db192a77a08d0dbcd9dc010c1b918cacf08db029ec2bac58fac\",\"kind\":\"file\",\"path\":\"files/mechanical/GrÃ¶Ãe M/GehÃ¤use-RÃ¼ckwand Ã2.step\",\"size\":9}}
+  {\"id\":\"01MB0000000000000000000081\",\"type\":\"artifact\",\"key\":\"FILE-002\",\"title\":\"Herstellerseite der Zelle\",\"variants\":[\"01MB0000000000000000000001\"],\"props\":{\"kind\":\"url\",\"url\":\"https://example.com/zelle?grÃ¶Ãe=3&farbe=grÃ¼n#maÃe\"},\"description\":\"Nur fÃ¼r GrÃ¼n.\\nZweite Zeile.\"}
+  {\"id\":\"01MB0000000000000000000082\",\"type\":\"artifact\",\"key\":\"FILE-003\",\"title\":\"PrÃ¼fstand in der Cloud\",\"props\":{\"kind\":\"cloud\",\"url\":\"http://example.com/a\"}}
+  {\"id\":\"01MB0000000000000000000083\",\"type\":\"artifact\",\"key\":\"FILE-004\",\"title\":\"Leiterplatte\",\"props\":{\"kind\":\"bundle\",\"members\":[{\"hash\":\"sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"path\":\"files/electronics/platine.kicad_pcb\",\"size\":0},{\"hash\":\"sha256:6686fa2665ae3db192a77a08d0dbcd9dc010c1b918cacf08db029ec2bac58fac\",\"path\":\"files/electronics/platine.kicad_pro\",\"size\":9}],\"path\":\"files/electronics/platine.kicad_pro\"}}
+@@ -58,10 +58,47 @@
+  ",
+    "deep": "2163434 4096 1798877774415074108 1798877774415074108 ",
+    "deep/private.txt": "2163435 19 1798877774415074108 1798877774415074108 SECRET-OF-THE-USER
+  ",
+    "lock": "2155439 19 1798877774416047027 1798877774416047027 SECRET-OF-THE-USER
++ ",
++   "not-there.txt": "2155442 628 1798877774500318932 1798877774500318932 {
++   \"formatVersion\": 2,
++   \"id\": \"01MB0000000000000000000000\",
++   \"title\": \"GrenzfÃ¤lle\",
++   \"description\": \"Probeprojekt mit heiklen FÃ¤llen.\\nZweite Zeile.\",
++   \"root\": \"01MB0000000000000000000010\",
++   \"phase\": \"concept\",
++   \"phases\": [
++     {
++       \"id\": \"concept\",
++       \"title\": \"Konzept\"
++     },
++     {
++       \"id\": \"alpha\",
++       \"title\": \"Alpha â spÃ¤ter, aber im Alphabet frÃ¼her\"
++     }
++   ],
++   \"currency\": \"USD\",
++   \"modules\": {
++     \"hidden\": [
++       \"planning\",
++       \"verification\"
++     ]
++   },
++   \"counters\": {
++     \"EL\": 1024,
++     \"FILE\": 1024,
++     \"FN\": 1,
++     \"IF\": 2,
++     \"REQ\": 7
++   },
++   \"x\": {
++     \"10\": 1,
++     \"9\": 2
++   }
++ }
+  ",
+    "project.json": "2155434 628 1798877774412955419 1798877774412955419 {
+    \"formatVersion\": 2,
+    \"id\": \"01MB0000000000000000000000\",
+    \"title\": \"GrenzfÃ¤lle\",
+
+ ❯ Object.nothingHappenedOutside packages/store/src/links.test.ts:154:36
+    152|   const nothingHappenedOutside = async (): Promise<void> => {
+    153|     expect(noted).toEqual([]);
+    154|     expect(await stateOf(outside)).toEqual(before);
+       |                                    ^
+    155|   };
+    156|   return { store, data, root, outside, id, start, nothingHappenedOutsi…
+ ❯ packages/store/src/links.test.ts:218:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > schema.json.next, to a file: gives way, and what it leads to stays
+AssertionError: expected { …(19) } to deeply equal { …(19) }
+
+- Expected
++ Received
+
+@@ -98,11 +98,11 @@
+    }
+  }
+  ",
+    "schema.json": "2237180 3 1798877774620176440 1798877774620176440 {}
+  ",
+-   "secret.txt": "2237181 19 1798877774621858147 1798877774621858147 SECRET-OF-THE-USER
++   "secret.txt": "2237181 3 1798877774720318946 1798877774720318946 {}
+  ",
+    "state.json": "2237182 37 1798877774622364729 1798877774622364729 {\"lastOpened\":\"1999-12-31T23:59:59Z\"}",
+    "ui.json": "2237183 19 1798877774622525340 1798877774622525340 SECRET-OF-THE-USER
+  ",
+  }
+
+ ❯ Object.nothingHappenedOutside packages/store/src/links.test.ts:154:36
+    152|   const nothingHappenedOutside = async (): Promise<void> => {
+    153|     expect(noted).toEqual([]);
+    154|     expect(await stateOf(outside)).toEqual(before);
+       |                                    ^
+    155|   };
+    156|   return { store, data, root, outside, id, start, nothingHappenedOutsi…
+ ❯ packages/store/src/links.test.ts:218:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > schema.json.next, to nothing: gives way, and what it leads to stays
+AssertionError: expected { …(20) } to deeply equal { …(19) }
+
+- Expected
++ Received
+
+@@ -1,7 +1,7 @@
+  {
+-   ".": "2261220 4096 1798877774744873929 1798877774744873929 ",
++   ".": "2261220 4096 1798877774820318951 1798877774820318951 ",
+    "data": "2269372 4096 1798877774743892740 1798877774743892740 ",
+    "data/artifacts.jsonl": "2269373 1334 1798877774742416914 1798877774742416914 {\"id\":\"01MB0000000000000000000080\",\"type\":\"artifact\",\"key\":\"FILE-001\",\"title\":\"GehÃ¤use-RÃ¼ckwand Ã2.step\",\"props\":{\"hash\":\"sha256:6686fa2665ae3db192a77a08d0dbcd9dc010c1b918cacf08db029ec2bac58fac\",\"kind\":\"file\",\"path\":\"files/mechanical/GrÃ¶Ãe M/GehÃ¤use-RÃ¼ckwand Ã2.step\",\"size\":9}}
+  {\"id\":\"01MB0000000000000000000081\",\"type\":\"artifact\",\"key\":\"FILE-002\",\"title\":\"Herstellerseite der Zelle\",\"variants\":[\"01MB0000000000000000000001\"],\"props\":{\"kind\":\"url\",\"url\":\"https://example.com/zelle?grÃ¶Ãe=3&farbe=grÃ¼n#maÃe\"},\"description\":\"Nur fÃ¼r GrÃ¼n.\\nZweite Zeile.\"}
+  {\"id\":\"01MB0000000000000000000082\",\"type\":\"artifact\",\"key\":\"FILE-003\",\"title\":\"PrÃ¼fstand in der Cloud\",\"props\":{\"kind\":\"cloud\",\"url\":\"http://example.com/a\"}}
+  {\"id\":\"01MB0000000000000000000083\",\"type\":\"artifact\",\"key\":\"FILE-004\",\"title\":\"Leiterplatte\",\"props\":{\"kind\":\"bundle\",\"members\":[{\"hash\":\"sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"path\":\"files/electronics/platine.kicad_pcb\",\"size\":0},{\"hash\":\"sha256:6686fa2665ae3db192a77a08d0dbcd9dc010c1b918cacf08db029ec2bac58fac\",\"path\":\"files/electronics/platine.kicad_pro\",\"size\":9}],\"path\":\"files/electronics/platine.kicad_pro\"}}
+@@ -58,10 +58,12 @@
+  ",
+    "deep": "2269383 4096 1798877774743892740 1798877774743892740 ",
+    "deep/private.txt": "2269384 19 1798877774743892740 1798877774743892740 SECRET-OF-THE-USER
+  ",
+    "lock": "2261231 19 1798877774744873929 1798877774744873929 SECRET-OF-THE-USER
++ ",
++   "not-there.txt": "2261235 3 1798877774820318951 1798877774820318951 {}
+  ",
+    "project.json": "2261226 628 1798877774742101710 1798877774742101710 {
+    \"formatVersion\": 2,
+    \"id\": \"01MB0000000000000000000000\",
+    \"title\": \"GrenzfÃ¤lle\",
+
+ ❯ Object.nothingHappenedOutside packages/store/src/links.test.ts:154:36
+    152|   const nothingHappenedOutside = async (): Promise<void> => {
+    153|     expect(noted).toEqual([]);
+    154|     expect(await stateOf(outside)).toEqual(before);
+       |                                    ^
+    155|   };
+    156|   return { store, data, root, outside, id, start, nothingHappenedOutsi…
+ ❯ packages/store/src/links.test.ts:218:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a file that the store reads and that is a link > is no lock, also if it leads to one that counts
+Error: Unexpected problem: {"code":"project-in-use","message":{"key":"error.store.project-in-use"}}
+ ❯ valueOf packages/testing/src/store-contract.ts:51:9
+     49|   // A mistake in the program is best seen where it happened.
+     50|   if (problem.code === 'unexpected' && problem.cause instanceof Error)…
+     51|   throw new Error(`Unexpected problem: ${JSON.stringify(problem)}`);
+       |         ^
+     52| }
+     53|
+ ❯ packages/store/src/links.test.ts:233:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a file that the store reads and that is a link > tells nothing of an interrupted write
+AssertionError: expected { …(10) } to deeply equal { …(11) }
+
+- Expected
++ Received
+
+@@ -38,14 +38,10 @@
+  {\"id\":\"01MB0000000000000000000091\",\"type\":\"has-file\",\"source\":\"01MB0000000000000000000010\",\"target\":\"01MB0000000000000000000080\",\"props\":{\"role\":\"export\"}}
+  {\"id\":\"01MB0000000000000000000092\",\"type\":\"has-file\",\"source\":\"01MB0000000000000000000041\",\"target\":\"01MB0000000000000000000081\",\"props\":{\"role\":\"document\"}}
+  {\"id\":\"01MB0000000000000000000093\",\"type\":\"has-file\",\"source\":\"01MB0000000000000000000020\",\"target\":\"01MB0000000000000000000083\",\"variants\":[\"01MB0000000000000000000002\"],\"props\":{\"role\":\"original\"}}
+  {\"id\":\"01MB0000000000000000000094\",\"type\":\"has-file\",\"source\":\"01MB0000000000000000000030\",\"target\":\"01MB0000000000000000000080\",\"props\":{\"role\":\"document\"}}
+  ",
+-   "data/notes.jsonl": "{\"id\":\"01MB0000000000000000000040\",\"type\":\"note\",\"title\":\"Notiz an Ansicht und Variante\",\"props\":{\"date\":\"2026-12-21T08:00:00Z\"}}
+- {\"id\":\"01MB0000000000000000000041\",\"type\":\"note\",\"title\":\"Notiz ohne Bezug\",\"props\":{\"date\":\"2024-02-29T23:59:59Z\"},\"description\":\"Eine Zeile\\nund noch eine\"}
+- {\"id\":\"01MB0000000000000000000042\",\"type\":\"note\",\"title\":\"null\",\"props\":{\"date\":\"2026-12-21T08:00:01Z\"},\"description\":\"{\\\"id\\\":\\\"kein JSON, nur Text\\\"}\"}
+- ",
+    "data/requirements.jsonl": "{\"id\":\"01MB0000000000000000000030\",\"type\":\"requirement\",\"key\":\"REQ-001\",\"title\":\"Höchstens 60 °C\",\"status\":\"approved\",\"props\":{\"kind\":\"constraint\",\"priority\":\"must\",\"rationale\":\"Darüber altern die Zellen.\\nQuelle: Datenblatt.\",\"verification\":\"test\"}}
+  {\"id\":\"01MB0000000000000000000031\",\"type\":\"requirement\",\"key\":\"REQ-002\",\"title\":\"Oberfläche höchstens 45 °C\",\"status\":\"draft\"}
+  ",
+    "data/variants.jsonl": "{\"id\":\"01MB0000000000000000000001\",\"type\":\"variant\",\"title\":\"Grün\"}
+  {\"id\":\"01MB0000000000000000000002\",\"type\":\"variant\",\"title\":\"Blau\",\"description\":\"Nur für den Versand nach Übersee.\"}
+
+ ❯ packages/store/src/links.test.ts:250:26
+    248|     });
+    249|     const opened = valueOf(await world.store.open(world.id));
+    250|     expect(opened.files).toEqual(files);
+       |                          ^
+    251|     await world.store.close(opened.handle);
+    252|     expect(await fs.readFile(path.join(world.root, notes), 'utf8')).to…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a file that the store reads and that is a link > does not tell when the project was opened
+AssertionError: expected { …(6) } to not have property "lastOpened"
+
+- Expected:
+undefined
+
++ Received:
+"1999-12-31T23:59:59Z"
+
+ ❯ packages/store/src/links.test.ts:260:47
+    258|       link(path.join(root, 'local', 'state.json'), path.join(outside, …
+    259|     );
+    260|     expect((await world.store.list())[0]).not.toHaveProperty('lastOpen…
+       |                                               ^
+    261|     await world.nothingHappenedOutside();
+    262|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a file that the store reads and that is a link > is no setting, and its content goes nowhere
+AssertionError: expected 'SECRET-OF-THE-USER\n' to be undefined
+
+- Expected:
+undefined
+
++ Received:
+"SECRET-OF-THE-USER
+"
+
+ ❯ packages/store/src/links.test.ts:269:64
+    267|     );
+    268|     const { handle } = valueOf(await world.store.open(world.id));
+    269|     expect(valueOf(await world.store.readLocal(handle, 'ui'))).toBeUnd…
+       |                                                                ^
+    270|     await world.store.close(handle);
+    271|     await world.nothingHappenedOutside();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a folder of a project that is a link > .: the project does not open, and the list says why
+AssertionError: expected 'Grenzfälle' to be 'project-000000' // Object.is equality
+
+Expected: "project-000000"
+Received: "Grenzfälle"
+
+ ❯ packages/store/src/links.test.ts:308:49
+    306|     );
+    307|     // What lies in a real folder still says which project it is.
+    308|     expect((await world.store.list())[0]?.name).toBe(
+       |                                                 ^
+    309|       folder === '.' ? 'project-000000' : titleIn(files),
+    310|     );
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a folder of a project that is a link > data: the project does not open, and the list says why
+ FAIL  packages/store/src/links.test.ts > a folder of a project that is a link > local: the project does not open, and the list says why
+AssertionError: expected undefined to deeply equal { code: 'linked-folder', …(1) }
+
+- Expected:
+{
+  "code": "linked-folder",
+  "message": {
+    "key": "error.store.linked-folder",
+  },
+}
+
++ Received:
+undefined
+
+ ❯ staysShut packages/store/src/links.test.ts:281:26
+    279|   const [entry] = await store.list();
+    280|   expect(entry?.id).toBe(id);
+    281|   expect(entry?.problem).toEqual({ code: reason, message: { key: `erro…
+       |                          ^
+    282|   expect(entry).not.toHaveProperty('objectCount');
+    283|   expect(entry).not.toHaveProperty('lastOpened');
+ ❯ packages/store/src/links.test.ts:311:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a folder of a project that is a link > .: nothing more happens once it is one while it is open
+ FAIL  packages/store/src/links.test.ts > a folder of a project that is a link > data: nothing more happens once it is one while it is open
+AssertionError: expected [ 'changed-outside', undefined, …(4) ] to deeply equal [ 'linked-folder', …(5) ]
+
+- Expected
++ Received
+
+  [
+-   "linked-folder",
+-   "linked-folder",
+-   "linked-folder",
+-   "linked-folder",
+-   "linked-folder",
+-   "linked-folder",
++   "changed-outside",
++   undefined,
++   undefined,
++   undefined,
++   undefined,
++   undefined,
+  ]
+
+ ❯ packages/store/src/links.test.ts:328:36
+    326|       await store.reload(handle),
+    327|     ];
+    328|     expect(results.map(problemOf)).toEqual(results.map(() => 'linked-f…
+       |                                    ^
+    329|     await store.close(handle);
+    330|     await world.nothingHappenedOutside();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[26/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a folder of a project that is a link > local: nothing more happens once it is one while it is open
+AssertionError: expected [ undefined, undefined, …(4) ] to deeply equal [ 'linked-folder', …(5) ]
+
+- Expected
++ Received
+
+  [
+-   "linked-folder",
+-   "linked-folder",
+-   "linked-folder",
+-   "linked-folder",
+-   "linked-folder",
+-   "linked-folder",
++   undefined,
++   undefined,
++   undefined,
++   undefined,
++   undefined,
++   undefined,
+  ]
+
+ ❯ packages/store/src/links.test.ts:328:36
+    326|       await store.reload(handle),
+    327|     ];
+    328|     expect(results.map(problemOf)).toEqual(results.map(() => 'linked-f…
+       |                                    ^
+    329|     await store.close(handle);
+    330|     await world.nothingHappenedOutside();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[27/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a folder of a project that is a link > to the data of another project of the user: that one keeps its data
+AssertionError: expected undefined to be 'linked-folder' // Object.is equality
+
+- Expected:
+"linked-folder"
+
++ Received:
+undefined
+
+ ❯ packages/store/src/links.test.ts:346:35
+    344|     const [linked, ...others] = entries.filter(({ problem }) => proble…
+    345|     expect(others).toEqual([]);
+    346|     expect(linked?.problem?.code).toBe('linked-folder');
+       |                                   ^
+    347|     expect(problemOf(await world.store.open(linked?.id ?? ''))).toBe('…
+    348|     expect(await stateOf(own)).toEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[28/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a folder of a project that is a link > is moved as the link it is, and nothing is written where it leads
+AssertionError: expected [ 'read ', 'read ', 'create ', …(8) ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "read ",
++   "read ",
++   "create ",
++   "read ",
++   "read ",
++   "rename ",
++   "read ",
++   "remove ",
++   "create ",
++   "read ",
++   "remove ",
++ ]
+
+ ❯ Object.nothingHappenedOutside packages/store/src/links.test.ts:153:19
+    151|   const id = (await store.list())[0]?.id ?? '';
+    152|   const nothingHappenedOutside = async (): Promise<void> => {
+    153|     expect(noted).toEqual([]);
+       |                   ^
+    154|     expect(await stateOf(outside)).toEqual(before);
+    155|   };
+ ❯ packages/store/src/links.test.ts:370:17
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[29/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a file of a project that is a link > project.json: the project does not open half
+AssertionError: expected { code: 'missing-file', …(2) } to deeply equal { code: 'linked-file', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "code": "linked-file",
++   "code": "missing-file",
++   "file": "project.json",
+    "message": {
+-     "key": "error.store.linked-file",
++     "key": "error.open-project.missing-file",
++     "params": {
++       "file": "project.json",
++     },
+    },
+  }
+
+ ❯ staysShut packages/store/src/links.test.ts:281:26
+    279|   const [entry] = await store.list();
+    280|   expect(entry?.id).toBe(id);
+    281|   expect(entry?.problem).toEqual({ code: reason, message: { key: `erro…
+       |                          ^
+    282|   expect(entry).not.toHaveProperty('objectCount');
+    283|   expect(entry).not.toHaveProperty('lastOpened');
+ ❯ packages/store/src/links.test.ts:386:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[30/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a file of a project that is a link > schema.json: the project does not open half
+AssertionError: expected { code: 'missing-file', …(2) } to deeply equal { code: 'linked-file', …(1) }
+
+- Expected
++ Received
+
+  {
+-   "code": "linked-file",
++   "code": "missing-file",
++   "file": "schema.json",
+    "message": {
+-     "key": "error.store.linked-file",
++     "key": "error.open-project.missing-file",
++     "params": {
++       "file": "schema.json",
++     },
+    },
+  }
+
+ ❯ staysShut packages/store/src/links.test.ts:281:26
+    279|   const [entry] = await store.list();
+    280|   expect(entry?.id).toBe(id);
+    281|   expect(entry?.problem).toEqual({ code: reason, message: { key: `erro…
+       |                          ^
+    282|   expect(entry).not.toHaveProperty('objectCount');
+    283|   expect(entry).not.toHaveProperty('lastOpened');
+ ❯ packages/store/src/links.test.ts:386:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[31/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a file of a project that is a link > data/artifacts.jsonl: the project does not open half
+ FAIL  packages/store/src/links.test.ts > a file of a project that is a link > data/elements.jsonl: the project does not open half
+ FAIL  packages/store/src/links.test.ts > a file of a project that is a link > data/functions.jsonl: the project does not open half
+ FAIL  packages/store/src/links.test.ts > a file of a project that is a link > data/interfaces.jsonl: the project does not open half
+ FAIL  packages/store/src/links.test.ts > a file of a project that is a link > data/links.jsonl: the project does not open half
+ FAIL  packages/store/src/links.test.ts > a file of a project that is a link > data/notes.jsonl: the project does not open half
+ FAIL  packages/store/src/links.test.ts > a file of a project that is a link > data/requirements.jsonl: the project does not open half
+ FAIL  packages/store/src/links.test.ts > a file of a project that is a link > data/variants.jsonl: the project does not open half
+ FAIL  packages/store/src/links.test.ts > a file of a project that is a link > data/views.jsonl: the project does not open half
+AssertionError: expected undefined to deeply equal { code: 'linked-file', …(1) }
+
+- Expected:
+{
+  "code": "linked-file",
+  "message": {
+    "key": "error.store.linked-file",
+  },
+}
+
++ Received:
+undefined
+
+ ❯ staysShut packages/store/src/links.test.ts:281:26
+    279|   const [entry] = await store.list();
+    280|   expect(entry?.id).toBe(id);
+    281|   expect(entry?.problem).toEqual({ code: reason, message: { key: `erro…
+       |                          ^
+    282|   expect(entry).not.toHaveProperty('objectCount');
+    283|   expect(entry).not.toHaveProperty('lastOpened');
+ ❯ packages/store/src/links.test.ts:386:5
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[32/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a file of a project that is a link > is found also if it leads nowhere, and if no type of the schema knows it
+AssertionError: expected undefined to deeply equal { code: 'linked-file', …(1) }
+
+- Expected:
+{
+  "code": "linked-file",
+  "message": {
+    "key": "error.store.linked-file",
+  },
+}
+
++ Received:
+undefined
+
+ ❯ staysShut packages/store/src/links.test.ts:281:26
+    279|   const [entry] = await store.list();
+    280|   expect(entry?.id).toBe(id);
+    281|   expect(entry?.problem).toEqual({ code: reason, message: { key: `erro…
+       |                          ^
+    282|   expect(entry).not.toHaveProperty('objectCount');
+    283|   expect(entry).not.toHaveProperty('lastOpened');
+ ❯ packages/store/src/links.test.ts:394:7
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[33/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a file of a project that is a link > is not written or replaced once it is one while the project is open
+AssertionError: expected [ 'changed-outside', undefined, …(2) ] to deeply equal [ 'linked-file', 'linked-file', …(2) ]
+
+- Expected
++ Received
+
+  [
+-   "linked-file",
+-   "linked-file",
+-   "linked-file",
+-   "linked-file",
++   "changed-outside",
++   undefined,
++   undefined,
++   undefined,
+  ]
+
+ ❯ packages/store/src/links.test.ts:409:36
+    407|       await store.reload(handle),
+    408|     ];
+    409|     expect(results.map(problemOf)).toEqual(results.map(() => 'linked-f…
+       |                                    ^
+    410|     await store.close(handle);
+    411|     expect(await kindOf(path.join(root, elements))).toBe('link');
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[34/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > a file of a project that is a link > is moved as the link it is, and no lock is put beside it
+AssertionError: expected { …(15) } to deeply equal { …(14) }
+
+- Expected
++ Received
+
+@@ -1,8 +1,8 @@
+  {
+    ".": "2983374 4096 1798877775840319012 1798877775840319012 ",
+-   ".platform": "2983375 4096 1798877775844319012 1798877775844319012 ",
++   ".platform": "2983375 4096 1798877775860319013 1798877775860319013 ",
+    ".platform/data": "2983378 4096 1798877775849086474 1798877775849086474 ",
+    ".platform/data/artifacts.jsonl": "2983379 1334 1798877775844319012 1798877775844319012 {\"id\":\"01MB0000000000000000000080\",\"type\":\"artifact\",\"key\":\"FILE-001\",\"title\":\"GehÃ¤use-RÃ¼ckwand Ã2.step\",\"props\":{\"hash\":\"sha256:6686fa2665ae3db192a77a08d0dbcd9dc010c1b918cacf08db029ec2bac58fac\",\"kind\":\"file\",\"path\":\"files/mechanical/GrÃ¶Ãe M/GehÃ¤use-RÃ¼ckwand Ã2.step\",\"size\":9}}
+  {\"id\":\"01MB0000000000000000000081\",\"type\":\"artifact\",\"key\":\"FILE-002\",\"title\":\"Herstellerseite der Zelle\",\"variants\":[\"01MB0000000000000000000001\"],\"props\":{\"kind\":\"url\",\"url\":\"https://example.com/zelle?grÃ¶Ãe=3&farbe=grÃ¼n#maÃe\"},\"description\":\"Nur fÃ¼r GrÃ¼n.\\nZweite Zeile.\"}
+  {\"id\":\"01MB0000000000000000000082\",\"type\":\"artifact\",\"key\":\"FILE-003\",\"title\":\"PrÃ¼fstand in der Cloud\",\"props\":{\"kind\":\"cloud\",\"url\":\"http://example.com/a\"}}
+  {\"id\":\"01MB0000000000000000000083\",\"type\":\"artifact\",\"key\":\"FILE-004\",\"title\":\"Leiterplatte\",\"props\":{\"kind\":\"bundle\",\"members\":[{\"hash\":\"sha256:e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855\",\"path\":\"files/electronics/platine.kicad_pcb\",\"size\":0},{\"hash\":\"sha256:6686fa2665ae3db192a77a08d0dbcd9dc010c1b918cacf08db029ec2bac58fac\",\"path\":\"files/electronics/platine.kicad_pro\",\"size\":9}],\"path\":\"files/electronics/platine.kicad_pro\"}}
+@@ -50,10 +50,11 @@
+  ",
+    ".platform/data/views.jsonl": "2983387 998 1798877775845946301 1798877775845946301 {\"id\":\"01MB0000000000000000000050\",\"type\":\"view\",\"title\":\"Systemgraph\",\"variants\":[\"01MB0000000000000000000001\",\"01MB0000000000000000000002\"],\"props\":{\"disciplines\":[\"mechanical\",\"software\"],\"kind\":\"graph\",\"layers\":[\"functions\",\"requirements\"],\"nodes\":{\"01MB0000000000000000000011\":{\"collapsed\":true,\"h\":64,\"w\":180,\"x\":-40,\"y\":0},\"01MB0000000000000000000012\":{\"x\":700,\"y\":-120},\"01MB0000000000000000000026\":{\"x\":0,\"y\":300}},\"relations\":[\"connects\",\"contains\"],\"scope\":\"01MB0000000000000000000010\"}}
+  {\"id\":\"01MB0000000000000000000051\",\"type\":\"view\",\"title\":\"Leerer Graph\",\"props\":{\"kind\":\"graph\"}}
+  {\"id\":\"01MB0000000000000000000052\",\"type\":\"view\",\"title\":\"Tabelle\",\"props\":{\"columns\":[{\"field\":\"title\",\"width\":300},{\"field\":\"key\"},{\"field\":\"props.metrics.mass\",\"width\":90}],\"filter\":[{\"field\":\"title\",\"op\":\"contains\",\"value\":\"Ã¤\"},{\"field\":\"props.phase\",\"op\":\"not-empty\"}],\"group\":\"props.phase\",\"kind\":\"table\",\"sort\":[{\"dir\":\"desc\",\"field\":\"title\"},{\"dir\":\"asc\",\"field\":\"key\"}],\"target\":\"element\"}}
+  ",
++   ".platform/local": "2983407 4096 1798877775872319014 1798877775872319014 ",
+    ".platform/project.json": "2983376 628 1798877775840319012 1798877775840319012 {
+    \"formatVersion\": 2,
+    \"id\": \"01MB0000000000000000000000\",
+    \"title\": \"GrenzfÃ¤lle\",
+    \"description\": \"Probeprojekt mit heiklen FÃ¤llen.\\nZweite Zeile.\",
+
+ ❯ packages/store/src/links.test.ts:424:53
+    422|     expect(await world.store.moveProjects(to, quietly)).toMatchObject(…
+    423|     expect(await kindOf(path.join(to, 'project-000000', '.platform', e…
+    424|     expect(await stateOf(path.dirname(world.root))).toEqual(before);
+       |                                                     ^
+    425|     await world.nothingHappenedOutside();
+    426|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[35/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > the folder of a project that is a link > is not filled if a new project needs its name while it is made
+AssertionError: expected undefined to be 'linked-folder' // Object.is equality
+
+- Expected:
+"linked-folder"
+
++ Received:
+undefined
+
+ ❯ packages/store/src/links.test.ts:483:60
+    481|     await fs.rm(path.join(projects, name), { recursive: true });
+    482|     await link(path.join(projects, `.unfinished-${name}`), world.outsi…
+    483|     expect(problemOf(await world.store.create({ files }))).toBe('linke…
+       |                                                            ^
+    484|     await world.nothingHappenedOutside();
+    485|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[36/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > links among the backups > all: no backup is made there, and the project opens all the same
+ FAIL  packages/store/src/links.test.ts > links among the backups > of the project: no backup is made there, and the project opens all the same
+ FAIL  packages/store/src/links.test.ts > links among the backups > unfinished: no backup is made there, and the project opens all the same
+AssertionError: expected undefined to be 'disk-failed' // Object.is equality
+
+- Expected:
+"disk-failed"
+
++ Received:
+undefined
+
+ ❯ packages/store/src/links.test.ts:502:42
+    500|       await link(places[which] ?? '', outside, 'junction');
+    501|       const opened = valueOf(await store.open(id));
+    502|       expect(opened.backupProblem?.code).toBe('disk-failed');
+       |                                          ^
+    503|       expect(problemOf(await store.checkpoint(opened.handle, 'daily'))…
+    504|       await store.close(opened.handle);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[37/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > links among the backups > one in which data leads elsewhere is not offered and not put in place
+AssertionError: expected [ { …(4) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "id": "2026-01-01T00-00-00Z-daily",
++     "objectCount": 0,
++     "reason": "daily",
++     "time": "2026-01-01T00:00:00Z",
++   },
++ ]
+
+ ❯ packages/store/src/links.test.ts:534:48
+    532|       const folder = path.join(data, 'backups', id);
+    533|       await link(path.join(folder, DAILY, name), path.join(outside, ta…
+    534|       expect((await store.list())[0]?.backups).toEqual([]);
+       |                                                ^
+    535|       expect(problemOf(await store.restoreBackup(id, DAILY))).toBe('un…
+    536|       expect(await fs.readdir(folder)).toEqual([DAILY]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[38/39]⎯
+
+ FAIL  packages/store/src/links.test.ts > links among the backups > one in which data/elements.jsonl leads elsewhere is not offered and not put in place
+AssertionError: expected [ { …(4) } ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   {
++     "id": "2026-01-01T00-00-00Z-daily",
++     "objectCount": 18,
++     "reason": "daily",
++     "time": "2026-01-01T00:00:00Z",
++   },
++ ]
+
+ ❯ packages/store/src/links.test.ts:534:48
+    532|       const folder = path.join(data, 'backups', id);
+    533|       await link(path.join(folder, DAILY, name), path.join(outside, ta…
+    534|       expect((await store.list())[0]?.backups).toEqual([]);
+       |                                                ^
+    535|       expect(problemOf(await store.restoreBackup(id, DAILY))).toBe('un…
+    536|       expect(await fs.readdir(folder)).toEqual([DAILY]);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[39/39]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  56 failed | 13 passed (69)
+   Start at  08:16:11
+   Duration  5.23s (tests 84%, transform 13%, import 3%)
+

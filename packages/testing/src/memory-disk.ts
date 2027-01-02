@@ -65,6 +65,15 @@ export class MemoryDisk implements Disk {
     );
   }
 
+  /** There are no links on this disk. */
+  links(): Promise<readonly string[]> {
+    return Promise.resolve([]);
+  }
+
+  isLink(): Promise<boolean> {
+    return Promise.resolve(false);
+  }
+
   survey(folder: string): Promise<readonly SurveyedEntry[] | undefined> {
     return atOnce(() => {
       if (this.#tree.get(folder) !== 'folder') return undefined;

@@ -7,6 +7,8 @@ import type { Disk } from './disk.ts';
 
 /** The folder of the application inside the folder of a project. */
 export const MODEL_FOLDER = '.platform';
+/** The folder of the data files in it (01-datenschema.md, section 2). */
+export const DATA_FOLDER = 'data';
 /** What belongs to this computer only. It is never backed up. */
 export const LOCAL_FOLDER = 'local';
 /** Names the files of a write that is under way (06-speicher.md, section 4). */
@@ -53,7 +55,7 @@ export interface FoundFiles {
   readonly folders: readonly string[];
 }
 
-/** Goes through ".platform" or through a backup of it. */
+/** Goes through ".platform" or through a backup of it. Only "findOwnFiles" calls it. */
 export async function findFiles(disk: Disk, root: string): Promise<FoundFiles> {
   const names: string[] = [];
   const waiting: string[] = [];
