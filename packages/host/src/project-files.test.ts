@@ -155,6 +155,30 @@ describe('opening a project', () => {
     );
   });
 
+  it('finds a file that came and went at once, which no watch tells, when the window comes to the front', async () => {
+    // The library leaves out what was made and removed in one bundle of changes, so the
+    // service believes for a while that the file that it has just put there is there.
+    let isLeftOut = false;
+    const { client, host, inside, place } = await beginReady({
+      change: (folder) => ({
+        watch: (listener) =>
+          folder.watch((folders) => {
+            if (!isLeftOut) listener(folders);
+          }),
+      }),
+    });
+    isLeftOut = true;
+    await client.add([{ name: 'case.step', content: 'case' }]);
+    const id = client.at(caseStep);
+    await inside.remove(caseStep);
+    for (let count = 0; count < 5; count++) await place.settle();
+    expect(client.status).toMatchObject({ watching: true, missing: [] });
+    await host.checkForChanges();
+    await client.wait(() => client.status.missing.includes(id));
+    expect(client.status).toMatchObject({ watching: true, missing: [id], unclear: [] });
+    expect(client.paths()).toEqual([caseStep]);
+  });
+
   it('opens the folder once, however many windows there are, and again only when it is free', async () => {
     let [open, most, opened] = [0, 0, 0];
     const closing = held();

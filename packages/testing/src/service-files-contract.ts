@@ -51,17 +51,24 @@ type Selection = NonNullable<MethodMap['files.pick']['result']['selection']>;
 /** The other end, with what the tests about files ask again and again. */
 export class FilesClient extends ProtocolClient {
   #place: FilesServicePlace;
+  #asked: FileStatus | undefined;
 
   constructor(place: FilesServicePlace) {
     super(place.connect());
     this.#place = place;
   }
 
-  /** What the events have told last; before the first one, what the service says. */
+  /** What the events have told last; before the first one, what the service has said. */
   get status(): FileStatus {
-    const status = this.eventsAbout('files.changed').at(-1)?.status;
+    const status = this.eventsAbout('files.changed').at(-1)?.status ?? this.#asked;
     if (!status) throw new Error('Nothing was told about the files yet.');
     return status;
+  }
+
+  /** Waits until the service knows the files, and watches them. */
+  async ready(): Promise<void> {
+    this.#asked = await this.get('files.status', { sessionId: this.sessionId });
+    await this.wait(() => this.status.watching);
   }
 
   /** Waits until this is so. Time passes meanwhile, as often as it is needed. */
@@ -167,7 +174,12 @@ export function describeFilesService(
   start: StartFilesService,
   options: { readonly timeout?: number } = {},
 ): void {
-  /** Opens the project, and waits until the service knows its files. */
+  /**
+   * Opens the project, and waits until the service knows its files. What is to be
+   * removed outside has to lie there from the start: the library that watches tells
+   * nothing of a file that came and went at once, which depends on how late the system
+   * tells it. Such a file is found when the window comes to the front.
+   */
   const begin = async (workFiles: Readonly<Record<string, string>> = {}) => {
     const place = await start({ ...project, workFiles });
     await place.settle();
@@ -175,13 +187,7 @@ export function describeFilesService(
     const [entry] = await client.get('projects.list', null);
     await client.open(entry?.id ?? '');
     const { sessionId } = client;
-    await place.inside.makeFolder('files/first');
-    await client.wait(
-      () =>
-        client.eventsAbout('files.changed').at(-1)?.status.folders.includes('files/first') ?? false,
-    );
-    await place.inside.remove('files/first');
-    await client.wait(() => !client.status.folders.includes('files/first'));
+    await client.ready();
     return { place, client, sessionId, enclosure: client.element('Enclosure') };
   };
 
@@ -411,10 +417,10 @@ export function describeFilesService(
       });
 
       it('copies nothing if the very same file is there, and gives one back to who misses it', async () => {
-        const { client, place, enclosure } = await begin();
-        const file = { name: 'case.step', content: 'case' };
-        await client.add([file]);
         const path = 'files/mechanical/case.step';
+        const { client, place, sessionId, enclosure } = await begin({ [path]: 'case' });
+        const file = { name: 'case.step', content: 'case' };
+        await client.get('files.register', { sessionId, paths: [path] });
         const id = client.at(path);
         expect(await client.add([file], { linkTo: enclosure })).toEqual({
           added: [],
@@ -461,11 +467,9 @@ export function describeFilesService(
     describe('what happens outside of the application', () => {
       const path = 'files/mechanical/case.step';
       const beginWithFile = async () => {
-        const begun = await begin();
-        const { client, enclosure } = begun;
-        await client.add([{ name: 'case.step', content: 'case' }], { linkTo: enclosure });
-        // As if nobody had done anything for a while.
-        await begun.place.settle();
+        const begun = await begin({ [path]: 'case' });
+        const { client, sessionId, enclosure } = begun;
+        await client.get('files.register', { sessionId, paths: [path], linkTo: enclosure });
         return { ...begun, id: client.at(path) };
       };
 
@@ -708,12 +712,10 @@ export function describeFilesService(
       });
 
       it('opens, shows and names a file without a path of the computer in a message', async () => {
-        const { client, place, sessionId } = await begin();
-        await client.add([
-          { name: 'case.step', content: 'case' },
-          { name: 'setup.exe', content: 'x' },
-        ]);
         const path = 'files/mechanical/case.step';
+        const workFiles = { [path]: 'case', 'files/assets/setup.exe': 'x' };
+        const { client, place, sessionId } = await begin(workFiles);
+        await client.get('files.register', { sessionId, paths: Object.keys(workFiles) });
         const id = client.at(path);
         expect(await client.get('files.open', { sessionId, id })).toEqual({ how: 'program' });
         const program = { sessionId, path: 'files/assets/setup.exe' };
