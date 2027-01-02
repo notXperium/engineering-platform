@@ -58,6 +58,8 @@ export interface KeptProject {
         state: ModelState;
         /** How the window knows it to stand with the files, as text. */
         fileStatus: string | undefined;
+        /** The same for the findings. */
+        findings: string | undefined;
       }
     | undefined;
 }

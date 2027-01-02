@@ -7,6 +7,7 @@
     ".": "./src/index.ts",
     "./store-contract": "./src/store-contract.ts",
     "./service-contract": "./src/service-contract.ts",
+    "./service-files-contract": "./src/service-files-contract.ts",
     "./systems": "./src/systems.ts",
     "./temporary-folder": "./src/temporary-folder.ts",
     "./measure-store": "./src/measure-store.ts",

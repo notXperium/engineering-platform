@@ -247,9 +247,13 @@ export class FilesOfProject implements StandInFiles {
   }
 
   remove(path: string): void {
+    this.#remove(path);
+    this.tools?.onChange();
+  }
+
+  #remove(path: string): void {
     for (const one of [...this.#files.keys()]) if (isIn(one, path)) this.#files.delete(one);
     for (const one of [...this.#folders]) if (isIn(one, path)) this.#folders.delete(one);
-    this.tools?.onChange();
   }
 
   makeFolder(path: string): void {
@@ -578,7 +582,7 @@ export class FilesOfProject implements StandInFiles {
     if (!meant.ok) return meant;
     for (const path of params.paths) {
       trash(path);
-      this.remove(path);
+      this.#remove(path);
     }
     const { artifacts: ids, links } = meant.result;
     const refusal =

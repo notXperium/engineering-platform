@@ -29,7 +29,6 @@ import {
   searchObjects,
   withFiles,
   writeProject,
-  type Finding,
   type Graph,
   type RuleDef,
   type Schema,
@@ -195,7 +194,6 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
     changeSet: ChangeSet | undefined,
   ): Refusal | undefined => {
     if (!changeSet) return undefined;
-    const before = findingsOf(session, project);
     const sessionId = session.id;
     const { files } = project;
     const filesOf = (graph: Graph) => withFiles(files, filesToWrite(graph, changeSet.changes));
@@ -214,7 +212,7 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
     project.files = filesOf(graph);
     afterAnswer.push(() => {
       tellFiles(session, project);
-      tellFindings(session, project, before);
+      tellFindings(session, project);
       send('session.saved', { sessionId, rev });
     });
     return undefined;
@@ -224,13 +222,11 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
     ...evaluateRules(state.graph, rules),
     ...(workFiles?.findings ?? []),
   ];
-  const tellFindings = (
-    session: OpenSession,
-    project: KeptProject,
-    before: readonly Finding[],
-  ): void => {
-    const isOther = JSON.stringify(before) !== JSON.stringify(findingsOf(session, project));
-    if (isOther) send('session.findingsChanged', { sessionId: session.id });
+  const tellFindings = (session: OpenSession, project: KeptProject): void => {
+    const text = JSON.stringify(findingsOf(session, project));
+    if (text === session.findings) return;
+    session.findings = text;
+    send('session.findingsChanged', { sessionId: session.id });
   };
   /** Only if it is another one than the window knows. */
   const tellFiles = (session: OpenSession, { workFiles }: KeptProject): void => {
@@ -243,8 +239,6 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
   };
   /** What the files of a project need of its session, as long as it is open. */
   const connectFiles = (session: OpenSession, project: KeptProject): void => {
-    /** The findings that the window knows. */
-    let told: readonly Finding[] = [];
     const { workFiles } = project;
     if (!workFiles) return;
     workFiles.tools = {
@@ -262,14 +256,12 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
       },
       onChange: () => {
         tellFiles(session, project);
-        tellFindings(session, project, told);
-        told = findingsOf(session, project);
+        tellFindings(session, project);
       },
       onProgress: (selection, files, bytes) => {
         send('files.progress', { sessionId: session.id, selection, files, bytes });
       },
     };
-    told = findingsOf(session, project);
     session.fileStatus = JSON.stringify(workFiles.status);
   };
   const moveToTrash =
@@ -359,8 +351,10 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
             id: ids.next(),
             state: createModelState(read.graph),
             fileStatus: undefined,
+            findings: undefined,
           };
           connectFiles(project.session, project);
+          project.session.findings = JSON.stringify(findingsOf(project.session, project));
           const now = clock.now();
           const day = now.slice(0, 'yyyy-mm-dd'.length);
           const isCopied = project.backups.some(

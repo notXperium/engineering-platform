@@ -144,6 +144,11 @@ export class ImaginaryDisk {
     });
   }
 
+  /** As whoever copies a file with the time of its last change. */
+  setModified(path: string, modified: number): void {
+    this.#put(path, { ...this.#need(path), modified });
+  }
+
   /** Nobody writes it any more. */
   finish(path: string): void {
     this.#put(path, { ...this.#need(path), modified: this.#now, isBeingWritten: false });

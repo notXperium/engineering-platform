@@ -315,7 +315,7 @@ class MemoryFolder implements WorkFolder {
       try {
         for (const [index, { file }] of requests.entries()) {
           const to = targets[index] ?? '';
-          const { content } = this.#source(selection, file);
+          const { content, modified } = this.#source(selection, file);
           made.push(...this.#makeFolders(folderOf(to)));
           const from = this.#placeFor(`${to}${UNFINISHED_COPY}`);
           this.#prepared.add(from);
@@ -326,6 +326,8 @@ class MemoryFolder implements WorkFolder {
             this.#disk.write(from, content.slice(0, end));
             await Promise.resolve();
           }
+          // A file is as old as its content, whoever copies it.
+          this.#disk.setModified(from, modified);
           bytes += content.length;
           control.onProgress({ files: index + 1, bytes });
         }
