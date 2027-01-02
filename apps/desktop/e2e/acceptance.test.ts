@@ -13,13 +13,14 @@ import {
   type ModelObject,
   type ProjectFiles,
 } from '@platform/core/model';
-import { differencesBetween, sampleWith } from '@platform/testing';
+import { differencesBetween, loadSampleWithoutFiles, sampleWith } from '@platform/testing';
 import { choiceTexts, phaseTexts } from '@platform/texts';
 import { afterAll, expect, it } from 'vitest';
 import { poll } from './poll.ts';
 import { RealWindow, type Place } from './real-window.ts';
 
-const sample = sampleWith();
+// Files and web links cannot be made in the window yet; they come with AP7 and AP8 of v0.1b.
+const sample = sampleWith(new Map(), loadSampleWithoutFiles());
 const window = new RealWindow();
 afterAll(async () => {
   console.log(`${process.platform}, the acceptance in the window\n${window.times.join('\n')}`);

@@ -156,8 +156,10 @@ describe('undo and redo', () => {
 
   it('restore the bytes of the sample project, every object and link changed and deleted', () => {
     const graph = open(loadSampleProject());
-    const patch = { title: 'New', description: 'New' };
-    for (const { id } of graph.objects()) {
+    for (const { id, type } of graph.objects()) {
+      // Where the title belongs to a module, object.update does not set it.
+      const isManaged = schemaIndex(graph.schema).types.get(type)?.managed?.includes('title');
+      const patch = { ...(!isManaged && { title: 'New' }), description: 'New' };
       expectUndoAndRedo(createBench(graph), { name: 'object.update', input: { id, patch } });
     }
     for (const id of deletable(graph)) {

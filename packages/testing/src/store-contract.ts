@@ -151,7 +151,7 @@ export function describeStoreContract(
         const files = loadSampleProject();
         const opened = await addAndOpen(files);
         expect(opened.files).toEqual(files);
-        expect(opened.graph.objects()).toHaveLength(60);
+        expect(opened.graph.objects()).toHaveLength(70);
         expect(opened.findings).toEqual([]);
         expect(opened).not.toHaveProperty('rootReplacement');
         expect(opened).not.toHaveProperty('backupProblem');
@@ -164,7 +164,7 @@ export function describeStoreContract(
           id,
           name: 'Tangara',
           formatVersion: FORMAT_VERSION,
-          objectCount: 60,
+          objectCount: 70,
           backups: [],
         };
         expect(await store.list()).toEqual([entry]);
@@ -174,7 +174,7 @@ export function describeStoreContract(
           id: '2026-03-02T09-30-00Z-daily',
           time: '2026-03-02T09:30:00Z',
           reason: 'daily',
-          objectCount: 60,
+          objectCount: 70,
         };
         expect(await store.list()).toEqual([
           { ...entry, lastOpened: '2026-03-02T09:30:00Z', backups: [backup] },

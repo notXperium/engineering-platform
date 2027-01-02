@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { canonLink, canonObject, canonProject, serializeLines, serializePretty, stringifyCompact } from './canonical.ts';
-import { checkJunctionLayout, checkProject, checkSchema, type NodeLayout } from './check.ts';
+import { checkFiles, checkJunctionLayout, checkProject, checkSchema, type NodeLayout } from './check.ts';
 import { TYPES, type TypeDef } from './schema.ts';
 
 type Rec = Record<string, unknown>;
@@ -217,6 +217,24 @@ const duplicates = (errors: string[]): string[] => errors.filter((e) => e.includ
   one('a path outside of files/ is reported', withFile({ ...file, path: 'case.step' }), 'files/');
   one('another scheme of an address is reported', withFile({ kind: 'url', url: 'ftp://example.com' }), 'https://');
   one('a title that is not the file name is reported', withFile(file, { title: 'Case' }), 'Dateiname');
+
+  one('an address with nothing behind it is reported', withFile({ kind: 'url', url: 'https://' }), 'keine Adresse');
+
+  // What lies below files/ is what the artifacts say.
+  const filesAfter = (change: (dir: string) => void): string[] => {
+    let errors: string[] = [];
+    withCopy((dir) => {
+      change(dir);
+      errors = checkFiles(dir);
+    });
+    return errors;
+  };
+  const front = (dir: string): string => join(dir, 'files/mechanical/case-front.step');
+  none('the files of the sample are those of its artifacts', filesAfter(() => {}));
+  one('a file of the same size with another content is reported', filesAfter((dir) => editText(front(dir), (text) => text.replace('BREP', 'brep'))), 'Hash');
+  expect('a file of another size is reported', filesAfter((dir) => editText(front(dir), (text) => `${text} `)).some((e) => e.includes('Bytes')), 'not reported');
+  one('a missing file is reported', filesAfter((dir) => rmSync(front(dir))), 'fehlt');
+  one('a file without an artifact is reported', filesAfter((dir) => writeFileSync(join(dir, 'files/other.txt'), 'x')), 'kein Artefakt');
 
   one('has-file without a role is reported', withFile(file, {}, {}), 'props');
   one('has-file with an unknown role is reported', withFile(file, {}, { props: { role: 'copy' } }), 'role');

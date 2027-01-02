@@ -34,7 +34,7 @@ Ein Agent hat zwölf Projekte gesichtet und drei in die engere Wahl genommen. Se
 
 ## 3. Was modelliert ist
 
-Ordner `projekt/`, aufgebaut wie ein echtes Projekt: `.platform/project.json`, `.platform/schema.json`, `.platform/data/*.jsonl`. Feldgenau nach `docs/architecture/01-datenschema.md`, nur mit Typen der Stufe v0.1a.
+Ordner `projekt/`, aufgebaut wie ein echtes Projekt: `.platform/project.json`, `.platform/schema.json`, `.platform/data/*.jsonl`, seit v0.1b dazu die Arbeitsdateien unter `files/`. Feldgenau nach `docs/architecture/01-datenschema.md`, mit Typen der Stufen v0.1a und v0.1b.
 
 | Typ | Anzahl | Inhalt |
 | --- | --- | --- |
@@ -45,8 +45,9 @@ Ordner `projekt/`, aufgebaut wie ein echtes Projekt: `.platform/project.json`, `
 | Notizen | 3 | zwei mit Bezug, eine ohne |
 | Varianten | 2 | Akku mit drei Polen (Standard), Akku mit zwei Polen |
 | Ansichten | 2 | ein Systemgraph mit Knotenlagen, eine Tabelle der Anforderungen |
-| **Objekte** | **60** | |
-| Verknüpfungen | 110 | jeder Beziehungstyp der Stufe v0.1a kommt vor |
+| Dateien und Verweise (seit v0.1b) | 10 | neun Dateien, ein Verweis; Abschnitt „Dateien seit v0.1b“ |
+| **Objekte** | **70** | bis v0.1a 60 |
+| Verknüpfungen | 121 | bis v0.1a 110; jeder Beziehungstyp der Stufen v0.1a und v0.1b kommt vor |
 
 Das Konzept nannte 30 bis 40 Objekte. Es sind 60 geworden, weil die Vorlage sonst gerade das nicht zeigt, was geprüft werden soll: Verbindungen mit vielen Enden, Varianten und das Zusammenspiel von Hardware und Software. Ein kleinerer Ausschnitt ist jederzeit möglich; das steht in `docs/freigabe.md`.
 
@@ -58,7 +59,7 @@ Inhalte des Modells sind englisch, wie die Vorlage und die Oberfläche.
 
 ### Dateien seit v0.1b
 
-Festgelegt von der leitenden Sitzung von v0.1b am 28.12.2026; angelegt werden sie mit AP6, weil erst dann der Test, der das Beispielprojekt über das Protokoll nachbaut, Dateien anlegen kann (`docs/architecture/05-teststrategie.md`, Abschnitt 5). Bis dahin gilt die Tabelle oben (60 Objekte, 110 Verknüpfungen); ab AP4a steht in `project.json` die Formatversion 2.
+Festgelegt von der leitenden Sitzung von v0.1b am 28.12.2026; angelegt mit AP6a am 02.01.2027, weil erst dann der Test, der das Beispielprojekt über das Protokoll nachbaut, Dateien anlegen kann (`docs/architecture/05-teststrategie.md`, Abschnitt 5). Die Zeilen von vorher sind unverändert; in `project.json` steht seit AP4a die Formatversion 2 und jetzt der Zähler `FILE`.
 
 **Es liegen keine Dateien der Vorlage im Repository, auch jetzt nicht.** Die Arbeitsdateien des Beispielprojekts sind selbst erzeugt, klein und ohne fremden Inhalt: Sie tragen die Namen und Arten, die das Projekt hätte, aber nicht die Schaltpläne und Gehäuseteile von Tangara. Gründe: Das Repository ist öffentlich; echte Dateien der Vorlage brächten die Pflichten der CERN-OHL-S mit (Lizenzdatei, Herkunftsangabe, Weitergabe unter derselben Lizenz) und rund 15 MB, und die Tests brauchen nur Dateien bestimmter Art, nicht bestimmten Inhalts. Die Tabelle der echten Dateien in Abschnitt 5 bleibt als Vorrat stehen, etwa für die Integration von KiCad in v0.5.
 
@@ -75,7 +76,7 @@ Festgelegt von der leitenden Sitzung von v0.1b am 28.12.2026; angelegt werden si
 | FILE-009 | Verweis „Tangara hardware repository“ auf `https://git.sr.ht/~jacqueline/tangara-hw` | Art `url` | Tangara (Dokument) | Verweis statt Datei |
 | FILE-010 | `documentation/bom.md` | eigener Text mit einer Tabelle | Tangara (Dokument) | Textvorschau; Tabelle im gelesenen Markdown |
 
-Damit hat das Beispielprojekt ab v0.1b 70 Objekte und 121 Verknüpfungen, Formatversion 2. Größe und Hash in den Artefakten sind die der Dateien, wie sie im Repository liegen; das Prüfwerkzeug rechnet sie nach. Die Dateien entstehen aus einem kleinen Programm mit festem Ergebnis, damit jeder Lauf dieselben Bytes liefert. Damit Git sie beim Einchecken nicht verändert (Zeilenenden), liegt neben dem Projekt eine Datei `docs/handmodell/.gitattributes` mit der Zeile `projekt/files/** -text`.
+Damit hat das Beispielprojekt ab v0.1b 70 Objekte und 121 Verknüpfungen, Formatversion 2. Größe und Hash in den Artefakten sind die der Dateien, wie sie im Repository liegen; das Prüfwerkzeug rechnet sie nach. Die Dateien entstehen aus einem kleinen Programm mit festem Ergebnis (`tools/handmodell-check/src/files.ts`), damit jeder Lauf dieselben Bytes liefert; zusammen sind sie rund 53 KB groß, und jede sagt in sich, dass sie für Tests gezeichnet ist (das Bild zeigt keinen Text). Damit Git sie beim Einchecken nicht verändert (Zeilenenden), liegt neben dem Projekt eine Datei `docs/handmodell/.gitattributes` mit der Zeile `projekt/files/** -text`.
 
 ### Prüfen
 
@@ -87,6 +88,8 @@ node src/check.ts ../../docs/handmodell/projekt
 
 Erwartet: `Ergebnis: gueltig, in deterministischer Schreibweise.`
 
+Das Werkzeug rechnet dabei auch Größe und Hash der Dateien unter `files/` nach und meldet eine Datei, die fehlt oder zu der es kein Artefakt gibt.
+
 Der Selbsttest des Werkzeugs (`node src/selftest.ts`, auch `pnpm test`) prüft, dass das Werkzeug absichtlich falsche Fälle wirklich meldet: Schlüssel, die wie Zahlen aussehen, doppelte Verknüpfungen je nach Varianten, die Währung in `project.json` und die Lage der Knotenpunkte.
 
 Die Dateien wurden aus der lesbaren Quelle `tools/handmodell-check/src/tangara.ts` erzeugt (`node src/build.ts`). Maßgeblich sind ab jetzt die Dateien in `projekt/`.
@@ -95,7 +98,7 @@ Die Dateien wurden aus der lesbaren Quelle `tools/handmodell-check/src/tangara.t
 
 Frage des Nutzers bei der Freigabe. Die Namen der Module sind die aus dem Konzept-Dokument, Abschnitt „Module und ihre Beiträge“.
 
-**Schon jetzt, mit den 60 Objekten der Stufe v0.1a:**
+**Mit den 60 Objekten der Stufe v0.1a:**
 
 | Modul | Was vom Beispielprojekt darin liegt |
 | --- | --- |

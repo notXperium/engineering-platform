@@ -254,7 +254,7 @@ describe('the list of projects (docs/design.md, 7.7)', () => {
     expect(cells.slice(0, 3).map(({ textContent }) => textContent)).toEqual([
       'Tangara',
       momentText('2026-12-21T14:05:00Z'),
-      '60',
+      '70',
     ]);
     const heads = within(await list()).getAllByRole('columnheader');
     expect(heads.map(({ textContent }) => textContent)).toEqual([
@@ -470,9 +470,9 @@ describe('a backup (15.3)', () => {
     const [first, second] = within(question).getAllByRole('radio');
     expect(first?.getAttribute('aria-checked')).toBe('true');
     expect(question.textContent).toContain(
-      `${momentText('2026-12-21T09:12:00Z')}Daily backup, 60 objects`,
+      `${momentText('2026-12-21T09:12:00Z')}Daily backup, 70 objects`,
     );
-    expect(question.textContent).toContain('Before the update to format version 2, 60 objects');
+    expect(question.textContent).toContain('Before the update to format version 2, 70 objects');
     await user.click(second as HTMLElement);
     await user.click(button('Restore backup', question));
     await noDialog();

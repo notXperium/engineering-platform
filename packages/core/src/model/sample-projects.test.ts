@@ -42,13 +42,13 @@ describe('the sample project', () => {
       note: 3,
       variant: 2,
       view: 2,
-      objects: 60,
-      links: 110,
+      objects: 70,
+      links: 121,
     });
   });
 
   it('is written with the same bytes, every file', () => {
-    expect(Object.keys(files)).toHaveLength(10);
+    expect(Object.keys(files)).toHaveLength(11);
     expect(bytes(writeProject(open(files)))).toEqual(bytes(files));
   });
 });
