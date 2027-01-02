@@ -45,6 +45,9 @@ export function handsOn(folder: string): Hands {
       await makeAbove(to);
       await fs.rename(locate(from), locate(to));
     },
+    setModified: async (inside, time) => {
+      await fs.utimes(locate(inside), new Date(time), new Date(time));
+    },
     remove: (inside) => fs.rm(locate(inside), { recursive: true, maxRetries: 5 }),
     makeFolder: async (inside) => {
       await fs.mkdir(locate(inside), { recursive: true });

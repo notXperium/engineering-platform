@@ -22,6 +22,7 @@ export function handsInMemory(
     write: (path, content) => change(() => disk.write(locate(path), content)),
     saveSafely: (path, content) => change(() => disk.saveSafely(locate(path), content)),
     rename: (from, to) => change(() => disk.rename(locate(from), locate(to))),
+    setModified: (path, time) => change(() => disk.setModified(locate(path), Date.parse(time))),
     remove: (path) => change(() => disk.remove(locate(path))),
     makeFolder: (path) => change(() => disk.makeFolder(locate(path))),
     makeLink: (path) =>

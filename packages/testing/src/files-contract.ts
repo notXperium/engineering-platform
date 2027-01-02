@@ -32,6 +32,8 @@ export interface Hands {
   saveSafely(path: string, content: string): Promise<void>;
   /** A file or a folder. */
   rename(from: string, to: string): Promise<void>;
+  /** As if it had been saved then: "2026-05-01T10:00:00Z". */
+  setModified(path: string, time: string): Promise<void>;
   /** A file or a folder with everything in it. */
   remove(path: string): Promise<void>;
   makeFolder(path: string): Promise<void>;
@@ -948,6 +950,17 @@ export function describeFilesContract(
           expect(await place.inside.list()).toEqual(['files/a.step']);
         },
       );
+
+      it('is as old as its original', async () => {
+        const { place, look, choose, prepare } = await begin();
+        const modified = '2026-05-01T10:00:00Z';
+        await place.outside.write('a.step', 'a');
+        await place.outside.setModified('a.step', modified);
+        const request = { file: 0, to: 'files/a.step' };
+        const copies = filesValueOf(await prepare(await choose('a.step'), request));
+        filesValueOf(await copies.place());
+        expect((await look()).files).toMatchObject([{ path: 'files/a.step', size: 1, modified }]);
+      });
 
       it('goes into a folder that is there with other capitals, and has its name then', async () => {
         const { place, folder, look, choose, prepare } = await begin();
