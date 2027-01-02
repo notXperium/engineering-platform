@@ -404,6 +404,65 @@ describe('a file that comes to the place while an empty one keeps it', ON_REAL_D
     expect(await world.inside.read(to)).toBe(content);
   });
 
+  /** What somebody puts there that is no file, and how to see that nobody has touched it. */
+  const others: readonly (readonly [
+    string,
+    (world: World, place: string) => Promise<() => Promise<void>>,
+  ])[] = [
+    [
+      'a folder',
+      async ({ inside }, place) => {
+        await fs.mkdir(place);
+        await inside.write('files/c.step/somebody.step', 'somebody else');
+        return async () => {
+          expect(await fs.readdir(place)).toEqual(['somebody.step']);
+          expect(await inside.read('files/c.step/somebody.step')).toBe('somebody else');
+        };
+      },
+    ],
+    [
+      'a link to another file',
+      async ({ outside }, place) => {
+        const elsewhere = outside.locate('small.step');
+        await fs.symlink(elsewhere, place, 'file');
+        return async () => {
+          expect(await fs.readlink(place)).toBe(elsewhere);
+          expect(await outside.read('small.step')).toBe('small');
+        };
+      },
+    ],
+    [
+      // It leads to the very file whose number is compared.
+      'a link to the mark',
+      async ({ inside }, place) => {
+        const mark = (await inside.list()).find((name) => name.endsWith('.place.platform-part'));
+        const target = inside.locate(mark ?? 'there is no mark');
+        await fs.symlink(target, place, 'file');
+        expect((await fs.stat(place)).size).toBe(0);
+        return async () => {
+          expect(await fs.readlink(place)).toBe(target);
+        };
+      },
+    ],
+  ];
+
+  it.each(others)('is not replaced by a move: somebody puts %s there', async (_, put) => {
+    const world = await withFilesToMove();
+    const to = 'files/c.step';
+    const place = world.inside.locate(to);
+    let isUntouched: () => Promise<void> = () => Promise.reject(new Error('Nobody was there'));
+    const intrude = async () => {
+      await fs.unlink(place);
+      isUntouched = await put(world, place);
+    };
+    const folder = await world.open(intruderAt(world, to, intrude));
+    const problem = { code: 'target-exists', paths: [to] };
+    expect(filesProblemOf(await moveThree(world, folder))).toEqual(problem);
+    await isUntouched();
+    const files = (await world.inside.list()).filter((name) => !name.startsWith(to));
+    expect(files).toEqual(movedBefore);
+  });
+
   it.each(intruders)('is not replaced by a move: somebody %s', async (_, content, intrude) => {
     const world = await withFilesToMove();
     const to = 'files/c.step';
