@@ -281,10 +281,10 @@ describe('element.delete', () => {
       children: 'delete',
     });
     // Ten child elements and the mainboard itself.
-    expect(result).toEqual({ objects: 11, links: 64, interfaces: 11 });
+    expect(result).toEqual({ objects: 11, links: 67, interfaces: 11 });
     expect(bench.graph.objects()).toHaveLength(objects - 11 - 11);
     // Seven more hung on the interfaces only.
-    expect(bench.graph.links()).toHaveLength(links - 64 - 7);
+    expect(bench.graph.links()).toHaveLength(links - 67 - 7);
     expect(changeSet.label).toEqual({ key: 'command.element.delete' });
   });
 
@@ -314,8 +314,8 @@ describe('element.delete', () => {
     bench.run('element.move', { id: id('EL-013'), parent: null });
     const { result } = bench.run('element.delete', { id: id('EL-013'), children: 'lift' });
     expect(parentOf('EL-014')).toBeUndefined();
-    // Two to the elements inside, one to the flat cable, one to the screws.
-    expect(result).toEqual({ objects: 1, links: 4, interfaces: 1 });
+    // Two to the elements inside, one to the flat cable, one to the screws, one to its file.
+    expect(result).toEqual({ objects: 1, links: 5, interfaces: 1 });
   });
 
   it('keeps an interface with two or more ends left, and takes only the end', () => {

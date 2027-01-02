@@ -12,6 +12,7 @@ import {
   type Schema,
 } from '@platform/core/model';
 import type { BackupEntry, MethodMap, ProjectEntry } from '@platform/protocol';
+import { FilesOfProject } from './stand-in-files.ts';
 
 export interface StandInBackup extends Pick<BackupEntry, 'id' | 'time' | 'reason'> {
   readonly files: ProjectFiles;
@@ -27,6 +28,11 @@ export interface StandInProject {
   readonly backups?: readonly StandInBackup[];
   /** Opening it says that the daily backup could not be made, and why. */
   readonly backupProblem?: BackupProblem;
+  /**
+   * The files of the user, by their paths: "files/mechanical/case.step". Without
+   * them nobody looks after files, and the calls about them are refused.
+   */
+  readonly workFiles?: Readonly<Record<string, string>>;
 }
 
 type BackupProblem = NonNullable<MethodMap['projects.open']['result']['backupProblem']>;
@@ -44,8 +50,18 @@ export interface KeptProject {
   readonly backupProblem: BackupProblem | undefined;
   /** Settings of this computer. */
   readonly settings: Map<string, MethodMap['local.get']['result']>;
+  readonly workFiles: FilesOfProject | undefined;
   /** While it is open. */
-  session: { readonly id: string; state: ModelState } | undefined;
+  session:
+    | {
+        readonly id: string;
+        state: ModelState;
+        /** How the window knows it to stand with the files, as text. */
+        fileStatus: string | undefined;
+        /** The same for the findings. */
+        findings: string | undefined;
+      }
+    | undefined;
 }
 
 export function keepProject(project: StandInProject, number: number): KeptProject {
@@ -55,6 +71,7 @@ export function keepProject(project: StandInProject, number: number): KeptProjec
     lastOpened,
     backups = [],
     backupProblem,
+    workFiles,
   } = project;
   return {
     id: idIn(files) ?? idFromBackups(folder, backups) ?? folder,
@@ -65,6 +82,7 @@ export function keepProject(project: StandInProject, number: number): KeptProjec
     backupProblem,
     isListed: true,
     settings: new Map(),
+    workFiles: workFiles && new FilesOfProject(workFiles),
     session: undefined,
   };
 }

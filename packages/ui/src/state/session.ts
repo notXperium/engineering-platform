@@ -102,6 +102,11 @@ export type OpenedSession =
 
 const FRAME = 'frame';
 
+/** The events about an open project. Others, such as "app.moveProgress", are about all of them. */
+type SessionTopic = {
+  [T in keyof TopicMap]: TopicMap[T] extends { readonly sessionId: string } ? T : never;
+}[keyof TopicMap];
+
 export async function openSession(options: SessionOptions): Promise<OpenedSession> {
   const { client, projectId, modules, messages, onStep } = options;
   const stops: (() => void)[] = [];
@@ -109,7 +114,7 @@ export async function openSession(options: SessionOptions): Promise<OpenedSessio
   const early: (() => void)[] = [];
   const known: { sessionId?: string } = {};
 
-  const listen = <T extends keyof TopicMap>(topic: T, take: (payload: TopicMap[T]) => void) => {
+  const listen = <T extends SessionTopic>(topic: T, take: (payload: TopicMap[T]) => void) => {
     const mine = (payload: TopicMap[T]) => {
       if (payload.sessionId === known.sessionId) take(payload);
     };
@@ -125,7 +130,7 @@ export async function openSession(options: SessionOptions): Promise<OpenedSessio
   };
 
   // Everything below is set before the first of these is called.
-  const on: { -readonly [T in keyof TopicMap]?: (payload: TopicMap[T]) => void } = {};
+  const on: { -readonly [T in SessionTopic]?: (payload: TopicMap[T]) => void } = {};
   listen('session.changed', (payload) => on['session.changed']?.(payload));
   listen('session.saved', (payload) => on['session.saved']?.(payload));
   listen('session.saveFailed', (payload) => on['session.saveFailed']?.(payload));

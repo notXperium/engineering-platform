@@ -14,7 +14,7 @@ import { referenceSchema } from './comparison-schema.ts';
 import { createLargeProject } from './large-project.ts';
 import { ProtocolClient } from './protocol-client.ts';
 import { buildSampleProject, sampleWith } from './sample-over-protocol.ts';
-import { loadBrokenProject, loadSampleProject } from './sample-projects.ts';
+import { loadBrokenProject, loadSampleProject, loadSampleWithoutFiles } from './sample-projects.ts';
 import {
   createStandInService,
   type StandInService,
@@ -37,7 +37,7 @@ class Client extends ProtocolClient {
 const graphOf = (snapshot: Snapshot): Graph => createGraph(snapshot);
 const filesOf = (graph: Graph | undefined) => graph && writeProject(graph);
 
-const sample = sampleWith();
+const sample = sampleWith(new Map(), loadSampleWithoutFiles());
 
 describe('the sample project, built through the channel', () => {
   it('is the sample project afterwards, also when it is opened again', async () => {
@@ -383,7 +383,7 @@ describe('the projects', () => {
         { files: loadBrokenProject('project-not-json'), folder: 'lamp' },
       ],
     });
-    const objectCount = sample.objects().length;
+    const objectCount = sampleWith().objects().length;
     const time = '2026-12-01T08:00:00Z';
     expect(await client.get('projects.list', null)).toMatchObject([
       {
@@ -430,7 +430,7 @@ describe('the projects', () => {
     });
     await client.get('projects.restoreBackup', restore('b1'));
     const [entry] = await client.get('projects.list', null);
-    expect(entry).toMatchObject({ name: 'Tangara', objectCount: sample.objects().length });
+    expect(entry).toMatchObject({ name: 'Tangara', objectCount: sampleWith().objects().length });
     expect(entry?.backups.map(({ reason }) => reason)).toEqual(['restore', 'daily']);
     await client.open(projectId);
     expect(await client.refusal('projects.restoreBackup', restore('b1'))).toMatchObject({

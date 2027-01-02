@@ -6,6 +6,7 @@
 import * as fs from 'node:fs/promises';
 import path from 'node:path';
 import type { WorkFiles } from '@platform/core/ports';
+import type { FilesOnComputer } from './files-computer.ts';
 import type { FilesPlace, Hands } from './files-contract.ts';
 
 /** The same shapes as in "artifacts", which this package may not import. */
@@ -43,6 +44,9 @@ export function handsOn(folder: string): Hands {
     rename: async (from, to) => {
       await makeAbove(to);
       await fs.rename(locate(from), locate(to));
+    },
+    setModified: async (inside, time) => {
+      await fs.utimes(locate(inside), new Date(time), new Date(time));
     },
     remove: (inside) => fs.rm(locate(inside), { recursive: true, maxRetries: 5 }),
     makeFolder: async (inside) => {
@@ -172,6 +176,27 @@ async function nextStep(folder: string): Promise<void> {
   while ((await write()) === first) await pause(1);
 }
 
+/**
+ * For whoever does not see what the system tells, such as a test of the service:
+ * then nobody knows whether everything was told, and the test waits until it finds
+ * what it expects. Each time some of it comes in, and the clock goes on.
+ */
+export async function createFilesForService(
+  newFolder: () => Promise<string>,
+  createFiles: (given: { time: AdvancingTime }) => WorkFiles,
+): Promise<FilesOnComputer> {
+  const time = new AdvancingTime();
+  return {
+    files: createFiles({ time }),
+    outside: handsOn(await newFolder()),
+    handsIn: handsOn,
+    settle: async () => {
+      await pause(30);
+      await time.pass(2000);
+    },
+  };
+}
+
 export interface FilesOnDisk extends FilesPlace {
   readonly time: AdvancingTime;
 }
@@ -192,6 +217,10 @@ export async function createFilesOnDisk(
     settle: async () => {
       await watch.catchUp();
       await nextStep(aside);
+      await time.pass(2000);
+    },
+    pass: async () => {
+      await pause(30);
       await time.pass(2000);
     },
     stopTime: () => {

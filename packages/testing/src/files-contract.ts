@@ -27,11 +27,13 @@ import { hashOfContent } from './imaginary-disk.ts';
  */
 export interface Hands {
   /** Into the file that is there, or a new one. Folders above are made. */
-  write(path: string, content: string): Promise<void>;
+  write(path: string, content: string | Uint8Array): Promise<void>;
   /** As most programs save: a new file takes the place of the old one. */
   saveSafely(path: string, content: string): Promise<void>;
   /** A file or a folder. */
   rename(from: string, to: string): Promise<void>;
+  /** As if it had been saved then: "2026-05-01T10:00:00Z". */
+  setModified(path: string, time: string): Promise<void>;
   /** A file or a folder with everything in it. */
   remove(path: string): Promise<void>;
   makeFolder(path: string): Promise<void>;
@@ -56,6 +58,11 @@ export interface FilesPlace {
    * worth has been given.
    */
   settle(): Promise<void>;
+  /**
+   * Some time passes, and nothing else: unlike "settle" it gives the system no reason to
+   * tell something, so what it does not tell by itself stays unknown.
+   */
+  pass(): Promise<void>;
   /**
    * From now on the clock of the application stands still, until "settle". So
    * what a test writes next was written just now, however slow the computer is.
@@ -432,6 +439,22 @@ export function describeFilesContract(
         ]);
       });
 
+      // Most disks keep both; on a Mac it is one folder.
+      it('gives everything in two folders with one name in two normal forms', async () => {
+        const { place, run, look } = await begin();
+        await place.inside.write('files/a\u0308/one.txt', '1');
+        await place.inside.write('files/\u00e4/two.txt', '2');
+        await run();
+        await place.inside.write('files/\u00e4/three.txt', '3');
+        const found = await look(['files/\u00e4']);
+        expect(pathsOf(found)).toEqual([
+          'files/\u00e4/one.txt',
+          'files/\u00e4/three.txt',
+          'files/\u00e4/two.txt',
+        ]);
+        expect(found.folders).toEqual(['files/\u00e4']);
+      });
+
       it('reads everything if nothing was read before', async () => {
         const { place, look } = await begin();
         await place.inside.write('files/a/one.txt', '1');
@@ -568,6 +591,70 @@ export function describeFilesContract(
         const count = hashes.length;
         await place.settle();
         expect(hashes).toHaveLength(count);
+        await watch.stop();
+      });
+
+      it('tells it also of a file that was being written when it began', async () => {
+        const { place, folder, look } = await begin();
+        await place.stopTime();
+        await place.inside.write('files/a/one.txt', '1');
+        const [file] = filesValueOf(await folder.read()).files;
+        expect(file?.hash).toBeUndefined();
+        const told = new Set<string>();
+        const watch = await folder.watch((folders) => {
+          for (const one of folders) told.add(one);
+        });
+        await place.settle();
+        expect([...told].some((one) => one === 'files' || one === 'files/a')).toBe(true);
+        expect(fileAt(await look([...told]), 'files/a/one.txt').hash).toBe(hashOfContent('1'));
+        await watch.stop();
+      });
+
+      // Not every system tells everything of a file, and it depends on how the file has
+      // got its name. So each way in which the application gives one is asked.
+      const to = 'files/a/case.step';
+      const ownActions: Readonly<Record<string, (world: World) => Promise<unknown>>> = {
+        copied: async ({ place, choose, prepare }) => {
+          await place.outside.write('case.step', 'case');
+          const copies = await prepare(await choose('case.step'), { file: 0, to });
+          filesValueOf(await filesValueOf(copies).place());
+        },
+        made: async ({ folder }) => filesValueOf(await folder.createFile(to)),
+        renamed: async ({ place, folder }) => {
+          await place.inside.write('files/a/old.step', 'case');
+          await place.settle();
+          filesValueOf(await folder.move([{ from: 'files/a/old.step', to }]));
+        },
+        'moved into another folder': async ({ place, folder }) => {
+          await place.inside.write('files/b/case.step', 'case');
+          await place.settle();
+          filesValueOf(await folder.move([{ from: 'files/b/case.step', to }]));
+        },
+      };
+      it.each(
+        Object.keys(ownActions).flatMap((own) =>
+          ['removed', 'changed'].map((later) => ({ own, later })),
+        ),
+      )('tells of a file that was $own here that it is $later outside', async ({ own, later }) => {
+        const world = await begin();
+        const { place, folder, look } = world;
+        await place.inside.write('files/a/other.txt', 'other');
+        await look();
+        const told = new Set<string>();
+        const watch = await folder.watch((folders) => {
+          for (const one of folders) told.add(one);
+        });
+        await ownActions[own]?.(world);
+        expect(pathsOf(await look())).toContain(to);
+        // Everything about the own action has been told by now.
+        told.clear();
+        if (later === 'removed') await place.inside.remove(to);
+        else await place.inside.write(to, 'another content');
+        for (let count = 0; count < 300 && told.size === 0; count++) await place.pass();
+        expect([...told]).not.toEqual([]);
+        const found = await look([...told]);
+        if (later === 'removed') expect(pathsOf(found)).not.toContain(to);
+        else expect(fileAt(found, to).hash).toBe(hashOfContent('another content'));
         await watch.stop();
       });
 
@@ -745,6 +832,19 @@ export function describeFilesContract(
         expect(await place.inside.read('files/free.step')).toBe('new');
       });
 
+      it('names what is in the way as it is written there, for whoever takes it away', async () => {
+        const { place, choose, prepare } = await begin();
+        await place.inside.write('files/Case.step', 'old');
+        await place.outside.write('a.step', 'new');
+        const request = { file: 0, to: 'files/case.step', ifTaken: 'replace' as const };
+        const copies = filesValueOf(await prepare(await choose('a.step'), request));
+        expect(copies.inTheWay).toEqual(['files/Case.step']);
+        expect(copies.files[0]?.path).toBe('files/case.step');
+        await place.inside.remove('files/Case.step');
+        filesValueOf(await copies.place());
+        expect(await place.inside.list()).toEqual(['files/case.step']);
+      });
+
       it('overwrites nothing that came there in the meantime, and places none then', async () => {
         const { place, choose, prepare } = await begin();
         await place.outside.write('a.step', 'a');
@@ -883,6 +983,58 @@ export function describeFilesContract(
           expect(filesProblemOf(await folder.createFolder(path))).toEqual(problem);
         }
         expect(await place.inside.read('files/A.txt')).toBe('there');
+      });
+    });
+
+    describe('something new', () => {
+      it.each(['files/notes.tmp', 'files/board-backups/a.step', 'files/sub/~$costs.xlsx'])(
+        'never gets a name that is not shown: %s',
+        async (path) => {
+          const { place, folder, choose, prepare } = await begin();
+          await place.inside.write('files/a.step', 'a');
+          await place.outside.write('b.step', 'b');
+          const problem = { code: 'name-not-possible', path };
+          expect(filesProblemOf(await folder.createFile(path))).toEqual(problem);
+          expect(filesProblemOf(await folder.createFolder(path))).toEqual(problem);
+          const moves = [{ from: 'files/a.step', to: path }];
+          expect(filesProblemOf(await folder.move(moves))).toEqual(problem);
+          const copies = await prepare(await choose('b.step'), { file: 0, to: path });
+          expect(filesProblemOf(copies)).toEqual(problem);
+          expect(await place.inside.list()).toEqual(['files/a.step']);
+        },
+      );
+
+      it('is as old as its original', async () => {
+        const { place, look, choose, prepare } = await begin();
+        const modified = '2026-05-01T10:00:00Z';
+        await place.outside.write('a.step', 'a');
+        await place.outside.setModified('a.step', modified);
+        const request = { file: 0, to: 'files/a.step' };
+        const copies = filesValueOf(await prepare(await choose('a.step'), request));
+        filesValueOf(await copies.place());
+        expect((await look()).files).toMatchObject([{ path: 'files/a.step', size: 1, modified }]);
+      });
+
+      it('goes into a folder that is there with other capitals, and has its name then', async () => {
+        const { place, folder, look, choose, prepare } = await begin();
+        await place.inside.write('files/Parts/a.step', 'a');
+        await place.outside.write('b.step', 'b');
+        const made = filesValueOf(await folder.createFile('files/parts/new.txt'));
+        expect(made.path).toBe('files/Parts/new.txt');
+        const request = { file: 0, to: 'files/PARTS/b.step' };
+        const copies = filesValueOf(await prepare(await choose('b.step'), request));
+        expect(copies.files[0]?.path).toBe('files/Parts/b.step');
+        filesValueOf(await copies.place());
+        filesValueOf(await folder.createFolder('files/parts/Deep'));
+        const moves = [{ from: 'files/Parts/a.step', to: 'files/parts/deep/c.step' }];
+        filesValueOf(await folder.move(moves));
+        const found = await look();
+        expect(pathsOf(found)).toEqual([
+          'files/Parts/Deep/c.step',
+          'files/Parts/b.step',
+          'files/Parts/new.txt',
+        ]);
+        expect(found.folders).toEqual(['files/Parts', 'files/Parts/Deep']);
       });
     });
 

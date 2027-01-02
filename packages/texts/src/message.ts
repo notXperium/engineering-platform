@@ -1,10 +1,16 @@
 import { commandTexts } from './commands.ts';
 import { errorTexts } from './errors.ts';
 import { findingTexts } from './findings.ts';
+import { projectsPlaceTexts } from './projects-place.ts';
 import type { TextParams, Texts } from './text.ts';
 
 /** All texts that the service refers to. It never sends sentences, only their keys. */
-export const messageTexts: Texts = { ...commandTexts, ...findingTexts, ...errorTexts };
+export const messageTexts: Texts = {
+  ...commandTexts,
+  ...findingTexts,
+  ...errorTexts,
+  ...projectsPlaceTexts,
+};
 
 /**
  * The text behind a reference from the service. `context` adds what only the

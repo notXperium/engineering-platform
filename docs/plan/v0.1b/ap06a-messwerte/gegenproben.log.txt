@@ -1,0 +1,347 @@
+# 7dfdc2d, 02.01.2027 04:45 UTC, Linux, Node v22.24.0
+M01 eigene Datei nicht gemerkt | 1 failed | 146 passed | 30 skipped (177)
+    project-files.test.ts > who may do what > a file that is being saved while it is renamed here, or right after it was made, is no riddle
+M02 Nachtragung mit Herkunft user | 13 failed | 134 passed | 30 skipped (177)
+    files-random.test.ts > nothing ever comes apart: as on Linux
+    files-random.test.ts > nothing ever comes apart: as on a Mac, without identifiers
+    project-files.test.ts > the question which file it is > is a finding, and the chosen file is entered from outside: no step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > replaces a file: the old one goes to the trash, its artifact and links stay
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > a renamed or moved file keeps its artifact and its links
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > asks which file it is, and enters the chosen one: no step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > the file in its place can be the one: only its content is another
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what the user does in the project > renames a file, and it is no step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files from outside > replaces a file: the old one goes to the trash, its artifact and links stay
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > a renamed or moved file keeps its artifact and its links
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > asks which file it is, and enters the chosen one: no step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > the file in its place can be the one: only its content is another
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what the user does in the project > renames a file, and it is no step for undo
+M03 Aufnehmen mit Herkunft external | 16 failed | 131 passed | 30 skipped (177)
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > copies and adds them by their type, linked, as one step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > keeps a folder as it is, sorts it, or puts it where the user says
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > replaces a file: the old one goes to the trash, its artifact and links stay
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files that lie in the project > are not added by themselves, and are when the user wants it: one step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > a renamed or moved file keeps its artifact and its links
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what the user does in the project > deletes into the trash, says before what goes along, and undo brings back the entry
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what the user does in the project > makes a file and a folder
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what the user does in the project > renames a file, and it is no step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files from outside > copies and adds them by their type, linked, as one step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files from outside > keeps a folder as it is, sorts it, or puts it where the user says
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files from outside > replaces a file: the old one goes to the trash, its artifact and links stay
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files that lie in the project > are not added by themselves, and are when the user wants it: one step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > a renamed or moved file keeps its artifact and its links
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what the user does in the project > deletes into the trash, says before what goes along, and undo brings back the entry
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what the user does in the project > makes a file and a folder
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what the user does in the project > renames a file, and it is no step for undo
+M04 Gedaechtnis nicht gespeichert | 13 failed | 134 passed | 30 skipped (177)
+    files-restart.test.ts > a renamed and moved file keeps its links, in use and over a new start: in memory
+    project-files.test.ts > a run whose changes the model does not take > counts for nothing: nothing is remembered, and the next run finds the same
+    project-files.test.ts > the question which file it is > a file that is added for itself is out of the question
+    project-files.test.ts > what the service remembers > forgets artifacts that are gone when the project is closed, not before
+    project-files.test.ts > when the files cannot be read > writes into the log that nothing could be remembered, without a path, and goes on
+    project-files.test.ts > who may do what > a file that is being saved while it is renamed here, or right after it was made, is no riddle
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > "none of these": it is missing, and what lies in its place is a file of its own
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > a renamed or moved file keeps its artifact and its links
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > another content is entered
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > "none of these": it is missing, and what lies in its place is a file of its own
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > a renamed or moved file keeps its artifact and its links
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > another content is entered
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > two files with one name are a question without an answer
+M05 Geloeschte nicht vergessen | 1 failed | 146 passed | 30 skipped (177)
+    project-files.test.ts > what the service remembers > forgets artifacts that are gone when the project is closed, not before
+M06 Antwort ohne Vergleich des Hash | 1 failed | 146 passed | 30 skipped (177)
+    project-files.test.ts > the question which file it is > is asked again if the chosen file has changed since it was shown
+M07 None ohne Vergleich des Gezeigten | 3 failed | 144 passed | 30 skipped (177)
+    project-files.test.ts > the question which file it is > is asked again if the chosen file has changed since it was shown
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > an answer counts for what was shown: a file that has changed since is asked about again
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > an answer counts for what was shown: a file that has changed since is asked about again
+M08 kein Abgleich nach Undo | 5 failed | 142 passed | 30 skipped (177)
+    files-random.test.ts > nothing ever comes apart: as on Linux
+    files-random.test.ts > nothing ever comes apart: as on a Mac, without identifiers
+    project-files.test.ts > the question which file it is > a file that is added for itself is out of the question
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files that lie in the project > are not added by themselves, and are when the user wants it: one step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files that lie in the project > are not added by themselves, and are when the user wants it: one step for undo
+M09 kein zweites Lesen nach Beginn der Ueberwachung | 93 failed | 54 passed | 30 skipped (177)
+    files-restart.test.ts > a renamed and moved file keeps its links, in use and over a new start: in memory
+    project-files.test.ts > a run whose changes the model does not take > counts for nothing: nothing is remembered, and the next run finds the same
+    project-files.test.ts > after a hint only the folders are read in which something has changed
+    project-files.test.ts > before anything of the user is touched > it is sure that the model takes the files: nothing is copied for a link that cannot be
+    project-files.test.ts > before anything of the user is touched > the system gets the name as the disk writes it, also in another normal form
+    project-files.test.ts > before anything of the user is touched > what lies there is still what was read, or nothing is replaced
+    project-files.test.ts > if the system refuses the trash > for the second one, the first is replaced completely and the rest is as it was
+    project-files.test.ts > if the system refuses the trash > nothing is replaced
+    project-files.test.ts > if the system refuses the trash > only what is in the trash is deleted from the model
+    project-files.test.ts > opening a project > does not wait with the first comparison until changes are noticed, and compares once more then
+    project-files.test.ts > opening a project > finds a file that came and went at once, which no watch tells, when the window comes to the front
+    project-files.test.ts > opening a project > is done before anything is known about its files
+    project-files.test.ts > opening a project > opens the folder once, however many windows there are, and again only when it is free
+    project-files.test.ts > the pieces of a preview are no lines of the log, but a piece that fails is
+    project-files.test.ts > the question which file it is > "none of these": it is missing, also after the next start, and they are still to be added
+    project-files.test.ts > the question which file it is > a file that is added for itself is out of the question
+    project-files.test.ts > the question which file it is > has no answer for two files with one name
+    project-files.test.ts > the question which file it is > has to be about one of the files that were shown
+    project-files.test.ts > the question which file it is > is a finding, and the chosen file is entered from outside: no step for undo
+    project-files.test.ts > the question which file it is > is asked again if the chosen file has changed since it was shown
+    project-files.test.ts > what the service remembers > compares again when the files of the model were changed outside
+    project-files.test.ts > what the service remembers > forgets artifacts that are gone when the project is closed, not before
+    project-files.test.ts > when the files cannot be read > says so, enters nothing, keeps what was known, and goes on when they are back
+    project-files.test.ts > when the files cannot be read > tries to open the folder again with every run
+    project-files.test.ts > when the files cannot be read > writes into the log that nothing could be remembered, without a path, and goes on
+    project-files.test.ts > while files are added > can be stopped: nothing is left of them, and nothing was in the trash
+    project-files.test.ts > while files are added > forgets a selection after ten minutes, but not while it is used
+    project-files.test.ts > while files are added > leaves everything as it was if the disk has no room
+    project-files.test.ts > while files are added > looks at the folder before it copies anything
+    project-files.test.ts > while files are added > no comparison sees a part of them, although a hint comes in the middle
+    project-files.test.ts > while files are added > stops if the project is closed, and leaves nothing behind
+    project-files.test.ts > while files are added > tells how far it is at most ten times a second
+    project-files.test.ts > who may do what > a file that is being saved while it is renamed here, or right after it was made, is no riddle
+    project-files.test.ts > who may do what > a file that is just being written cannot be added yet
+    project-files.test.ts > who may do what > a folder that is there with other capitals gives its name to the path
+    project-files.test.ts > who may do what > a name that the format does not take is said with its reason, and the file can be renamed
+    project-files.test.ts > writes into the log as well that nothing could be remembered when the project is closed
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > adds a file that lies there already without an artifact
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > asks before a file with the same name is touched
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > copies and adds them by their type, linked, as one step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > copies nothing if the very same file is there, and gives one back to who misses it
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > forgets a selection that is not wanted, and adds nothing for an object that is gone
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > goes into no folder that cannot be one, and says which
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > keeps a folder as it is, sorts it, or puts it where the user says
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > replaces a file: the old one goes to the trash, its artifact and links stay
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > tells about a selection what the user has to know
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files that lie in the project > are not added by themselves, and are when the user wants it: one step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files that lie in the project > are refused if one of them is not there, or belongs to somebody already
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > refuses everything for a session that does not exist
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > "none of these": it is missing, and what lies in its place is a file of its own
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > a file that is gone is missing, with a finding, until it is back
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > a file that was added here and is removed a second later is missing by itself
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > a renamed or moved file keeps its artifact and its links
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > an answer counts for what was shown: a file that has changed since is asked about again
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > another content is entered
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > asks which file it is, and enters the chosen one: no step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > new files and folders are shown
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > the file in its place can be the one: only its content is another
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > two files with one name are a question without an answer
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what the user does in the project > deletes into the trash, says before what goes along, and undo brings back the entry
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what the user does in the project > gives the content of a file piece by piece
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what the user does in the project > makes a file and a folder
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what the user does in the project > moves files and folders, all or none, with what is missing in them
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what the user does in the project > opens, shows and names a file without a path of the computer in a message
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what the user does in the project > renames a file, and it is no step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files from outside > adds a file that lies there already without an artifact
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files from outside > asks before a file with the same name is touched
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files from outside > copies and adds them by their type, linked, as one step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files from outside > copies nothing if the very same file is there, and gives one back to who misses it
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files from outside > forgets a selection that is not wanted, and adds nothing for an object that is gone
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files from outside > goes into no folder that cannot be one, and says which
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files from outside > keeps a folder as it is, sorts it, or puts it where the user says
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files from outside > replaces a file: the old one goes to the trash, its artifact and links stay
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files from outside > tells about a selection what the user has to know
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files that lie in the project > are not added by themselves, and are when the user wants it: one step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files that lie in the project > are refused if one of them is not there, or belongs to somebody already
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > refuses everything for a session that does not exist
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > "none of these": it is missing, and what lies in its place is a file of its own
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > a file that is gone is missing, with a finding, until it is back
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > a file that was added here and is removed a second later is missing by itself
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > a renamed or moved file keeps its artifact and its links
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > an answer counts for what was shown: a file that has changed since is asked about again
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > another content is entered
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > asks which file it is, and enters the chosen one: no step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > new files and folders are shown
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > the file in its place can be the one: only its content is another
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > two files with one name are a question without an answer
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what the user does in the project > deletes into the trash, says before what goes along, and undo brings back the entry
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what the user does in the project > gives the content of a file piece by piece
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what the user does in the project > makes a file and a folder
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what the user does in the project > moves files and folders, all or none, with what is missing in them
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what the user does in the project > opens, shows and names a file without a path of the computer in a message
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what the user does in the project > renames a file, and it is no step for undo
+M10 Lesefehler nicht gesagt | 2 failed | 145 passed | 30 skipped (177)
+    project-files.test.ts > when the files cannot be read > says so, enters nothing, keeps what was known, and goes on when they are back
+    project-files.test.ts > when the files cannot be read > tries to open the folder again with every run
+M11 remember-Fehler nicht im Protokoll | 2 failed | 145 passed | 30 skipped (177)
+    project-files.test.ts > when the files cannot be read > writes into the log that nothing could be remembered, without a path, and goes on
+    project-files.test.ts > writes into the log as well that nothing could be remembered when the project is closed
+M12 nicht gewartet, bis der Ordner frei ist | 1 failed | 146 passed | 30 skipped (177)
+    project-files.test.ts > opening a project > does not wait for a watch that has not begun when the project is closed
+M13 beim Verlegen nichts abgelehnt | 1 failed | 146 passed | 30 skipped (177)
+    projects-place.test.ts > moving all projects > meanwhile nobody changes the projects or opens one, until it is done or stopped
+M14 verlangter statt gelesener Pfad | 1 failed | 146 passed | 30 skipped (177)
+    project-files.test.ts > who may do what > a folder that is there with other capitals gives its name to the path
+M15 Befunde zu Dateien fehlen | 5 failed | 142 passed | 30 skipped (177)
+    project-files.test.ts > the question which file it is > is a finding, and the chosen file is entered from outside: no step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > a file that is gone is missing, with a finding, until it is back
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > asks which file it is, and enters the chosen one: no step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > a file that is gone is missing, with a finding, until it is back
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > asks which file it is, and enters the chosen one: no step for undo
+M16 Fortschritt ungebremst | 3 failed | 144 passed | 30 skipped (177)
+    project-files.test.ts > while files are added > tells how far it is at most ten times a second
+    projects-place.test.ts > moving all projects > goes where the user says, tells how far it is, and the old folders go to the trash
+    throttle.test.ts > tells the first, then at most one in a tenth of a second, and always the last
+M17 doppelt verknuepft | 2 failed | 145 passed | 30 skipped (177)
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > copies nothing if the very same file is there, and gives one back to who misses it
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files from outside > copies nothing if the very same file is there, and gives one back to who misses it
+M18 vor der Aktion nicht gelesen | 5 failed | 142 passed | 30 skipped (177)
+    project-files.test.ts > the question which file it is > is asked again if the chosen file has changed since it was shown
+    project-files.test.ts > when the files cannot be read > says so, enters nothing, keeps what was known, and goes on when they are back
+    project-files.test.ts > who may do what > a file that is just being written cannot be added yet
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > an answer counts for what was shown: a file that has changed since is asked about again
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > an answer counts for what was shown: a file that has changed since is asked about again
+M19 Auswahl verfaellt waehrend des Kopierens | 1 failed | 146 passed | 30 skipped (177)
+    project-files.test.ts > while files are added > forgets a selection after ten minutes, but not while it is used
+M20 ohne Probe am Modell | 1 failed | 146 passed | 30 skipped (177)
+    project-files.test.ts > before anything of the user is touched > it is sure that the model takes the files: nothing is copied for a link that cannot be
+M21 nicht nacheinander | 1 failed | 146 passed | 30 skipped (177)
+    project-files.test.ts > while files are added > no comparison sees a part of them, although a hint comes in the middle
+M22 Papierkorb mit dem Pfad des Modells | 1 failed | 146 passed | 30 skipped (177)
+    project-files.test.ts > before anything of the user is touched > the system gets the name as the disk writes it, also in another normal form
+M23 im Weg liegt etwas anderes, trotzdem weiter | 1 failed | 146 passed | 30 skipped (177)
+    project-files.test.ts > before anything of the user is touched > what lies there is still what was read, or nothing is replaced
+M24 fehlende Artefakte im Ordner bleiben zurueck | 4 failed | 143 passed | 30 skipped (177)
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what the user does in the project > deletes into the trash, says before what goes along, and undo brings back the entry
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what the user does in the project > moves files and folders, all or none, with what is missing in them
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what the user does in the project > deletes into the trash, says before what goes along, and undo brings back the entry
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what the user does in the project > moves files and folders, all or none, with what is missing in them
+M25 Kopien nicht verworfen | 2 failed | 145 passed | 30 skipped (177)
+    project-files.test.ts > if the system refuses the trash > for the second one, the first is replaced completely and the rest is as it was
+    project-files.test.ts > if the system refuses the trash > nothing is replaced
+M26 Papierkorb scheitert, trotzdem ersetzt | 2 failed | 145 passed | 30 skipped (177)
+    project-files.test.ts > if the system refuses the trash > for the second one, the first is replaced completely and the rest is as it was
+    project-files.test.ts > if the system refuses the trash > nothing is replaced
+M27 fuer sich aufgenommen gilt nicht als abgelehnt | 1 failed | 146 passed | 30 skipped (177)
+    project-files.test.ts > the question which file it is > a file that is added for itself is out of the question
+M28 Dateizustand immer neu gemeldet | 9 failed | 138 passed | 30 skipped (177)
+    project-files.test.ts > opening a project > works without a watch: it looks when the window comes to the front, and the log says so
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > copies and adds them by their type, linked, as one step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files that lie in the project > are not added by themselves, and are when the user wants it: one step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what the user does in the project > deletes into the trash, says before what goes along, and undo brings back the entry
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what the user does in the project > renames a file, and it is no step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files from outside > copies and adds them by their type, linked, as one step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files that lie in the project > are not added by themselves, and are when the user wants it: one step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what the user does in the project > deletes into the trash, says before what goes along, and undo brings back the entry
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what the user does in the project > renames a file, and it is no step for undo
+M29 alte Ordner geblieben, nicht gesagt | 1 failed | 146 passed | 30 skipped (177)
+    projects-place.test.ts > moving all projects > says that the old folders are still there, and why
+M30 Abbruch gilt fuer den naechsten Versuch | 1 failed | 146 passed | 30 skipped (177)
+    projects-place.test.ts > moving all projects > meanwhile nobody changes the projects or opens one, until it is done or stopped
+M31 Schliessen wartet auf die Ueberwachung | 1 failed | 146 passed | 30 skipped (177)
+    project-files.test.ts > opening a project > does not wait for a watch that has not begun when the project is closed
+M32 Oeffnen wartet auf den ersten Abgleich | 102 failed | 45 passed | 30 skipped (177)
+    files-random.test.ts > nothing ever comes apart: as on Linux
+    files-random.test.ts > nothing ever comes apart: as on a Mac, without identifiers
+    files-restart.test.ts > a renamed and moved file keeps its links, in use and over a new start: in memory
+    project-files.test.ts > a run whose changes the model does not take > counts for nothing: nothing is remembered, and the next run finds the same
+    project-files.test.ts > after a hint only the folders are read in which something has changed
+    project-files.test.ts > before anything of the user is touched > it is sure that the model takes the files: nothing is copied for a link that cannot be
+    project-files.test.ts > before anything of the user is touched > the system gets the name as the disk writes it, also in another normal form
+    project-files.test.ts > before anything of the user is touched > what lies there is still what was read, or nothing is replaced
+    project-files.test.ts > if the system refuses the trash > for the second one, the first is replaced completely and the rest is as it was
+    project-files.test.ts > if the system refuses the trash > nothing is replaced
+    project-files.test.ts > if the system refuses the trash > only what is in the trash is deleted from the model
+    project-files.test.ts > opening a project > does not wait for a watch that has not begun when the project is closed
+    project-files.test.ts > opening a project > does not wait with the first comparison until changes are noticed, and compares once more then
+    project-files.test.ts > opening a project > finds a file that came and went at once, which no watch tells, when the window comes to the front
+    project-files.test.ts > opening a project > is done before anything is known about its files
+    project-files.test.ts > opening a project > opens the folder once, however many windows there are, and again only when it is free
+    project-files.test.ts > opening a project > works without a watch: it looks when the window comes to the front, and the log says so
+    project-files.test.ts > the pieces of a preview are no lines of the log, but a piece that fails is
+    project-files.test.ts > the question which file it is > "none of these": it is missing, also after the next start, and they are still to be added
+    project-files.test.ts > the question which file it is > a file that is added for itself is out of the question
+    project-files.test.ts > the question which file it is > has no answer for two files with one name
+    project-files.test.ts > the question which file it is > has to be about one of the files that were shown
+    project-files.test.ts > the question which file it is > is a finding, and the chosen file is entered from outside: no step for undo
+    project-files.test.ts > the question which file it is > is asked again if the chosen file has changed since it was shown
+    project-files.test.ts > what the service remembers > compares again when the files of the model were changed outside
+    project-files.test.ts > what the service remembers > forgets artifacts that are gone when the project is closed, not before
+    project-files.test.ts > when the files cannot be read > says so, enters nothing, keeps what was known, and goes on when they are back
+    project-files.test.ts > when the files cannot be read > tries to open the folder again with every run
+    project-files.test.ts > when the files cannot be read > writes into the log that nothing could be remembered, without a path, and goes on
+    project-files.test.ts > while files are added > can be stopped: nothing is left of them, and nothing was in the trash
+    project-files.test.ts > while files are added > forgets a selection after ten minutes, but not while it is used
+    project-files.test.ts > while files are added > leaves everything as it was if the disk has no room
+    project-files.test.ts > while files are added > looks at the folder before it copies anything
+    project-files.test.ts > while files are added > no comparison sees a part of them, although a hint comes in the middle
+    project-files.test.ts > while files are added > stops if the project is closed, and leaves nothing behind
+    project-files.test.ts > while files are added > tells how far it is at most ten times a second
+    project-files.test.ts > who may do what > a file that is being saved while it is renamed here, or right after it was made, is no riddle
+    project-files.test.ts > who may do what > a file that is just being written cannot be added yet
+    project-files.test.ts > who may do what > a folder that is there with other capitals gives its name to the path
+    project-files.test.ts > who may do what > a name that the format does not take is said with its reason, and the file can be renamed
+    project-files.test.ts > writes into the log as well that nothing could be remembered when the project is closed
+    projects-place.test.ts > moving all projects > goes where the user says, tells how far it is, and the old folders go to the trash
+    projects-place.test.ts > moving all projects > is refused while a project is open, before the user is asked
+    projects-place.test.ts > moving all projects > meanwhile nobody changes the projects or opens one, until it is done or stopped
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > builds the sample project with its files and web links, down to the byte
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > adds a file that lies there already without an artifact
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > asks before a file with the same name is touched
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > copies and adds them by their type, linked, as one step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > copies nothing if the very same file is there, and gives one back to who misses it
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > forgets a selection that is not wanted, and adds nothing for an object that is gone
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > goes into no folder that cannot be one, and says which
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > keeps a folder as it is, sorts it, or puts it where the user says
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > replaces a file: the old one goes to the trash, its artifact and links stay
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > tells about a selection what the user has to know
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files that lie in the project > are not added by themselves, and are when the user wants it: one step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files that lie in the project > are refused if one of them is not there, or belongs to somebody already
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > refuses everything for a session that does not exist
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > "none of these": it is missing, and what lies in its place is a file of its own
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > a file that is gone is missing, with a finding, until it is back
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > a file that was added here and is removed a second later is missing by itself
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > a renamed or moved file keeps its artifact and its links
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > an answer counts for what was shown: a file that has changed since is asked about again
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > another content is entered
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > asks which file it is, and enters the chosen one: no step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > new files and folders are shown
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > the file in its place can be the one: only its content is another
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what happens outside of the application > two files with one name are a question without an answer
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what the user does in the project > deletes into the trash, says before what goes along, and undo brings back the entry
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what the user does in the project > gives the content of a file piece by piece
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what the user does in the project > makes a file and a folder
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what the user does in the project > moves files and folders, all or none, with what is missing in them
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what the user does in the project > opens, shows and names a file without a path of the computer in a message
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > what the user does in the project > renames a file, and it is no step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > builds the sample project with its files and web links, down to the byte
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files from outside > adds a file that lies there already without an artifact
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files from outside > asks before a file with the same name is touched
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files from outside > copies and adds them by their type, linked, as one step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files from outside > copies nothing if the very same file is there, and gives one back to who misses it
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files from outside > forgets a selection that is not wanted, and adds nothing for an object that is gone
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files from outside > goes into no folder that cannot be one, and says which
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files from outside > keeps a folder as it is, sorts it, or puts it where the user says
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files from outside > replaces a file: the old one goes to the trash, its artifact and links stay
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files from outside > tells about a selection what the user has to know
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files that lie in the project > are not added by themselves, and are when the user wants it: one step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files that lie in the project > are refused if one of them is not there, or belongs to somebody already
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > refuses everything for a session that does not exist
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > "none of these": it is missing, and what lies in its place is a file of its own
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > a file that is gone is missing, with a finding, until it is back
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > a file that was added here and is removed a second later is missing by itself
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > a renamed or moved file keeps its artifact and its links
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > an answer counts for what was shown: a file that has changed since is asked about again
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > another content is entered
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > asks which file it is, and enters the chosen one: no step for undo
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > new files and folders are shown
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > the file in its place can be the one: only its content is another
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what happens outside of the application > two files with one name are a question without an answer
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what the user does in the project > deletes into the trash, says before what goes along, and undo brings back the entry
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what the user does in the project > gives the content of a file piece by piece
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what the user does in the project > makes a file and a folder
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what the user does in the project > moves files and folders, all or none, with what is missing in them
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what the user does in the project > opens, shows and names a file without a path of the computer in a message
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > what the user does in the project > renames a file, and it is no step for undo
+M33 Gedaechtnis eines abgelehnten Laufs gespeichert | 1 failed | 146 passed | 30 skipped (177)
+    project-files.test.ts > a run whose changes the model does not take > counts for nothing: nothing is remembered, and the next run finds the same
+M34 bei jedem Hinweis alles gelesen | 1 failed | 146 passed | 30 skipped (177)
+    project-files.test.ts > after a hint only the folders are read in which something has changed
+M35 eine Zeile im Protokoll je Stueck der Vorschau | 1 failed | 146 passed | 30 skipped (177)
+    project-files.test.ts > the pieces of a preview are no lines of the log, but a piece that fails is
+M36 kommt das Fenster nach vorn, wird nicht alles gelesen | 3 failed | 144 passed | 30 skipped (177)
+    project-files.test.ts > after a hint only the folders are read in which something has changed
+    project-files.test.ts > opening a project > finds a file that came and went at once, which no watch tells, when the window comes to the front
+    project-files.test.ts > opening a project > works without a watch: it looks when the window comes to the front, and the log says so
+M37 letzter Stand des Fortschritts fehlt | 3 failed | 144 passed | 30 skipped (177)
+    project-files.test.ts > while files are added > tells how far it is at most ten times a second
+    projects-place.test.ts > moving all projects > goes where the user says, tells how far it is, and the old folders go to the trash
+    throttle.test.ts > tells the first, then at most one in a tenth of a second, and always the last
+M38 Ordner nicht vor dem Kopieren geprueft | 3 failed | 144 passed | 30 skipped (177)
+    project-files.test.ts > while files are added > looks at the folder before it copies anything
+    service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > goes into no folder that cannot be one, and says which
+    service-files.test.ts > the files of a project through the service in memory, as on a Mac, without identifiers > files from outside > goes into no folder that cannot be one, and says which

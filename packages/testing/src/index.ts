@@ -4,6 +4,12 @@ export { arbitraryGraph, arbitraryJson } from './arbitrary-project.ts';
 export { createChannelPair } from './channel-pair.ts';
 export { differencesBetween, type ComparisonOptions } from './compare-projects.ts';
 export { CommandBench, openProject, type CommandBenchOptions } from './command-bench.ts';
+export {
+  FilesComputer,
+  filesInMemory,
+  type FilesComputerOptions,
+  type FilesOnComputer,
+} from './files-computer.ts';
 export { createFixedClock, createFixedIds, fixedId, type FixedClock } from './fixed-ports.ts';
 export { createGraphProject, type GraphProjectSize } from './graph-project.ts';
 export { createLargeProject, hasOnlyValidLinks, type LargeProjectSize } from './large-project.ts';
@@ -15,7 +21,9 @@ export {
   loadEdgeCases,
   loadMigration,
   loadProjectFiles,
+  loadSampleFiles,
   loadSampleProject,
+  loadSampleWithoutFiles,
   sampleProjectFolder,
   type MigratedProject,
 } from './sample-projects.ts';
@@ -48,7 +56,9 @@ export {
   memoryFolder,
   type MemoryStoreOptions,
 } from './memory-store.ts';
+export { placeNames } from './place-names.ts';
 export { sampleFormat, sampleMigration } from './sample-migration.ts';
+export type { SourceFile, StandInFiles } from './stand-in-files.ts';
 export { createStandInService } from './stand-in-service.ts';
 export type { StandInService, StandInServiceOptions } from './stand-in-service.ts';
 export type { StandInBackup, StandInProject } from './stand-in-projects.ts';

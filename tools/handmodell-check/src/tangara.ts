@@ -486,3 +486,35 @@ export const links: Lnk[] = [
   { type: 'concerns', source: 'nNetlist', target: 'mainboard' },
   { type: 'concerns', source: 'nFreecad', target: 'enclosure' },
 ];
+
+// Dateien und Verweise (seit v0.1b): die Inhalte stehen in files.ts, Groesse und Hash rechnet build.ts aus.
+
+/** Nach ihrem Pfad im Projekt, in der Reihenfolge ihrer Kuerzel; `url` statt `path` bei einem Verweis. */
+export const artifacts: ReadonlyArray<{ name: string } & ({ path: string } | { title: string; url: string })> = [
+  { name: 'aSchematic', path: 'files/electronics/mainboard.kicad_sch' },
+  { name: 'aMainboard', path: 'files/electronics/mainboard.kicad_pcb' },
+  { name: 'aFaceplate', path: 'files/electronics/faceplate.kicad_pcb' },
+  { name: 'aFront', path: 'files/mechanical/case-front.step' },
+  { name: 'aBack', path: 'files/mechanical/case-back.step' },
+  { name: 'aHolder', path: 'files/mechanical/battery-holder.step' },
+  { name: 'aDrawing', path: 'files/documentation/mainboard-schematic.pdf' },
+  { name: 'aPicture', path: 'files/assets/tangara-front.png' },
+  { name: 'aRepository', title: 'Tangara hardware repository', url: 'https://git.sr.ht/~jacqueline/tangara-hw' },
+  { name: 'aParts', path: 'files/documentation/bom.md' },
+];
+
+const hasFile = (source: string, target: string, role: string): Lnk => ({ type: 'has-file', source, target, props: { role } });
+
+export const artifactLinks: Lnk[] = [
+  hasFile('mainboard', 'aSchematic', 'original'),
+  hasFile('mainboard', 'aMainboard', 'original'),
+  hasFile('faceplate', 'aFaceplate', 'original'),
+  hasFile('enclosure', 'aFront', 'original'),
+  hasFile('enclosure', 'aBack', 'original'),
+  hasFile('battery3', 'aHolder', 'original'),
+  hasFile('mainboard', 'aDrawing', 'export'),
+  hasFile('rOpen', 'aDrawing', 'document'),
+  hasFile('tangara', 'aPicture', 'document'),
+  hasFile('tangara', 'aRepository', 'document'),
+  hasFile('tangara', 'aParts', 'document'),
+];

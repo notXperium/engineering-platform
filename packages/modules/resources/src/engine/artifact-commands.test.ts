@@ -1,6 +1,6 @@
 import type { ChangeSet } from '@platform/core/engine';
 import { propsOf, writeProject } from '@platform/core/model';
-import { CommandBench, fixedId, loadSampleProject, openProject } from '@platform/testing';
+import { CommandBench, fixedId, loadSampleWithoutFiles, openProject } from '@platform/testing';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { emptyMemory, faultyFields, knownFiles, reconcile } from '../model/index.ts';
 import { resourcesEngine } from './index.ts';
@@ -8,7 +8,7 @@ import { resourcesEngine } from './index.ts';
 let bench: CommandBench;
 beforeEach(() => {
   bench = new CommandBench({
-    graph: openProject(loadSampleProject()),
+    graph: openProject(loadSampleWithoutFiles()),
     commands: resourcesEngine.commands ?? [],
   });
 });

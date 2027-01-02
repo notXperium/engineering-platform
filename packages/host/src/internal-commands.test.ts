@@ -63,6 +63,25 @@ describe('a window', () => {
     expect(client.events).toEqual([]);
   });
 
+  it('cannot say where a command comes from', async () => {
+    const client = await open();
+    const { sessionId } = client;
+    const command = { name: 'project.update', input: { title: 'Other' } };
+    const wrong = [
+      { sessionId, command, origin: 'external' },
+      { sessionId, command: { ...command, origin: 'external' } },
+      { sessionId, command, permission: { internal: true } },
+    ];
+    for (const params of wrong) {
+      const answer = await client.askAnything('session.execute', params);
+      expect(answer).toMatchObject({
+        ok: false,
+        error: { code: 'invalid-input', issues: [{ code: 'unknown-field' }] },
+      });
+    }
+    expect(client.events).toEqual([]);
+  });
+
   it('can add a web link and link it, and gets the schema with what belongs to the module', async () => {
     const client = await open();
     const id = fixedId(77);

@@ -174,6 +174,17 @@ function build(): Builder {
     builder.created(note.id, id);
   }
 
+  // What is on the disk, the service has found out before; here it is only believed.
+  for (const artifact of byKey('artifact')) {
+    const { title, props } = builder.fields(artifact);
+    const { kind, ...others } = props;
+    const isFile = kind === 'file';
+    const id = isFile
+      ? run('artifact.register', others)
+      : run('artifact.addReference', { title, kind, ...others });
+    builder.created(artifact.id, id);
+  }
+
   for (const link of sample.links()) if (!ownWays.has(link.type)) builder.link(link);
 
   // Positions come last: a new end or parent would drop them again.
@@ -218,8 +229,8 @@ describe('the sample project, built with commands', () => {
 
   it('is the same as the files, by short name, title, properties and links', () => {
     const { graph } = built.bench;
-    expect(graph.objects()).toHaveLength(60);
-    expect(graph.links()).toHaveLength(110);
+    expect(graph.objects()).toHaveLength(70);
+    expect(graph.links()).toHaveLength(121);
     expect(contentOf(graph)).toEqual(contentOf(sample));
   });
 

@@ -2,7 +2,7 @@
 // files, no clock, no chance and no windows of its own. apps/desktop gives all
 // of it at the start; tests put something fixed in its place.
 
-import type { Clock, IdSource, ProjectStore } from '@platform/core/ports';
+import type { Clock, IdSource, ProjectStore, WorkFiles } from '@platform/core/ports';
 import type { OsInfo } from '@platform/protocol';
 import type { ProjectFormat } from '@platform/store';
 
@@ -16,6 +16,11 @@ export interface HostOptions {
   readonly timer: Timer;
   readonly shell: Shell;
   readonly log: LogFile;
+  /**
+   * The files of the user. Without them, or without `shell.files`, no service for
+   * files runs, and its calls are refused.
+   */
+  readonly workFiles?: WorkFiles;
 }
 
 export interface Timer {
@@ -43,6 +48,28 @@ export interface Shell {
    * collected or written.
    */
   saveDiagnostics(collect: () => Promise<readonly PackedFile[]>): Promise<boolean>;
+  /** What the files of the user need besides. */
+  readonly files?: FilesShell;
+}
+
+/**
+ * For the files of the user. `folder` is the working copy of a project, `path`
+ * something in it: "files/mechanical/case.step", written as the disk writes it.
+ * Whoever carries it out checks for himself that it lies where projects do.
+ */
+export interface FilesShell {
+  /** A file or a folder into the trash of the system, never removed for good. */
+  trash(folder: string, path: string): Promise<void>;
+  /** In the program that the system has for it. One that is a program itself is only shown. */
+  open(folder: string, path: string): Promise<'program' | 'shown'>;
+  /** In the browser of the user, and only "https://" and "http://". */
+  openAddress(address: string): Promise<void>;
+  /** The full path on this computer, as text into the clipboard. */
+  copyPath(folder: string, path: string): Promise<void>;
+  /** Asks the user. Paths of this computer, or undefined if he cancels. */
+  choose(what: 'files' | 'folder' | 'projects-folder'): Promise<readonly string[] | undefined>;
+  /** What was dropped into the window, once for each token. undefined if it is not known. */
+  takeDropped(token: string): Promise<readonly string[] | undefined>;
 }
 
 export interface ModelFile {

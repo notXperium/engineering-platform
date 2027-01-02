@@ -16,6 +16,8 @@ import { composeSchema } from '@platform/core/model';
 import { architectureEngine } from '@platform/module-architecture/engine';
 import { kernelEngine } from '@platform/module-kernel/engine';
 import { requirementsEngine } from '@platform/module-requirements/engine';
+import { resourcesEngine } from '@platform/module-resources/engine';
+import { resourcesModel } from '@platform/module-resources/model';
 import type { Channel } from '@platform/protocol';
 import {
   createStandInService,
@@ -27,7 +29,7 @@ import react from '@vitejs/plugin-react';
 import type { ElectronApplication, Page } from 'playwright';
 import { build } from 'vite';
 import { contentPolicy } from '../../src/main/page-address.ts';
-import { moduleModels } from '../../src/renderer/module-models.ts';
+import { moduleModels as modelsOfWindow } from '../../src/renderer/module-models.ts';
 import { launchApp } from '../launch.ts';
 
 const dist = path.resolve(import.meta.dirname, '../../dist');
@@ -93,14 +95,19 @@ function buildPages(): Promise<unknown> {
   return building;
 }
 
+/**
+ * The modules of the service, as in "host". The window does not know "resources" yet
+ * (AP7a): once it does, this is the list of the window again.
+ */
+const moduleModels = [...modelsOfWindow, resourcesModel];
+const moduleEngines = [kernelEngine, architectureEngine, requirementsEngine, resourcesEngine];
+
 export function sampleService(projects?: readonly StandInProject[]): StandInService {
   const composed = composeSchema(moduleModels);
   if (!composed.ok) throw new Error('The modules do not fit together');
   return createStandInService({
     schema: composed.schema,
-    commands: [kernelEngine, architectureEngine, requirementsEngine].flatMap(
-      ({ commands = [] }) => commands,
-    ),
+    commands: moduleEngines.flatMap(({ commands = [] }) => commands),
     modules: moduleModels,
     rules: moduleModels.flatMap(({ rules = [] }) => rules),
     projects: projects ?? [{ files: loadSampleProject() }],

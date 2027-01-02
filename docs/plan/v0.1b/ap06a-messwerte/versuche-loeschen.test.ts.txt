@@ -1,0 +1,87 @@
+// How long after it was added here may a file be removed outside before the service does
+// not hear of it any more? 40 times for each pause, on the real disk. To run it, copy it to
+// packages/host/src/zz-gap.test.ts and start "npx vitest run" with it; LATE=200 puts a watch
+// in between that tells in bundles of 200 ms and leaves out what was made and removed in one,
+// as EventList in Event.hh of "@parcel/watcher" does. Without LATE it is the library as it is.
+
+import { createWorkFiles } from '@platform/artifacts';
+import { FilesComputer, loadSampleWithoutFiles, TestComputer } from '@platform/testing';
+import { createFilesForService } from '@platform/testing/files-on-disk';
+import { openFilesPlace } from '@platform/testing/files-place';
+import { FilesClient } from '@platform/testing/service-files-contract';
+import { temporaryFolders } from '@platform/testing/temporary-folder';
+import { it } from 'vitest';
+import {
+  onceItTells,
+  watchWithLibrary,
+  type FolderChange,
+  type WatchFolder,
+} from '../../artifacts/src/folder-watch.ts';
+import { createHost } from './host.ts';
+
+const newFolder = temporaryFolders();
+const LATE = Number(process.env['LATE'] ?? 0);
+
+const inBundles: WatchFolder = async (folder, ignored, listener) => {
+  let bundle: FolderChange[] = [];
+  const timer = setInterval(() => {
+    const all = bundle;
+    bundle = [];
+    const made = new Set(all.filter((one) => !one.isGone).map((one) => one.place));
+    const gone = new Set(all.filter((one) => one.isGone).map((one) => one.place));
+    const left = all.filter(({ place }) => !(made.has(place) && gone.has(place)));
+    if (left.length > 0) listener(left);
+  }, LATE);
+  const stop = await watchWithLibrary(folder, ignored, (changes) => {
+    bundle.push(...(changes ?? []));
+  });
+  return async () => {
+    clearInterval(timer);
+    await stop();
+  };
+};
+const watchFolder = LATE > 0 ? { watchFolder: onceItTells(inBundles) } : {};
+
+it('how often it is missed', { timeout: 900_000 }, async () => {
+  const computer = new FilesComputer({
+    place: await createFilesForService(newFolder, (given) =>
+      createWorkFiles({ ...given, ...watchFolder }),
+    ),
+    computer: new TestComputer({ folder: await newFolder(), disk: 'real' }),
+  });
+  const project = { files: loadSampleWithoutFiles(), folder: 'tangara' };
+  await computer.addProject(project);
+  const host = createHost(computer.application());
+  const place = await openFilesPlace(computer, project, host);
+  const client = new FilesClient(place);
+  const [entry] = await client.get('projects.list', null);
+  await client.open(entry?.id ?? '');
+  await client.ready();
+  const isFound = async (id: string) => {
+    for (let count = 0; count < 40; count++) {
+      if (client.status.missing.includes(id)) return true;
+      await place.settle();
+    }
+    return false;
+  };
+  for (const pause of [0, 20, 200, 700]) {
+    const tries: string[] = [];
+    for (let count = 0; count < 40; count++) {
+      const name = `after-${String(pause)}-${String(count)}.step`;
+      await client.add([{ name, content: name }]);
+      const id = client.at(`files/mechanical/${name}`);
+      await new Promise((resolve) => setTimeout(resolve, pause));
+      await place.inside.remove(`files/mechanical/${name}`);
+      if (await isFound(id)) tries.push('told');
+      else {
+        await host.checkForChanges();
+        tries.push((await isFound(id)) ? 'found-at-the-front' : 'never');
+      }
+    }
+    const count = (what: string) => String(tries.filter((one) => one === what).length);
+    console.log(
+      `[gap] bundles of ${String(LATE)} ms, removed after ${String(pause)} ms | told ${count('told')}, ` +
+        `found when the window comes to the front ${count('found-at-the-front')}, never ${count('never')} | ${tries.join(' ')}`,
+    );
+  }
+});

@@ -233,6 +233,7 @@ describe('where a file system cannot promise it', () => {
     mtimeNs: 1n,
     birthtimeNs: 1_766_945_000_123_456_789n,
     number: 4_301_873n,
+    drive: 1n,
   };
   const later = 1_766_945_001_000;
   const diskWith = (numbers: Readonly<Record<string, number>>) => ({

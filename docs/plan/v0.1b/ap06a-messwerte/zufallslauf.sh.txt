@@ -1,0 +1,6 @@
+# The test with random steps, with many more of them and with other seeds.
+# Run in the root of a clean working copy.
+sed -e 's/numRuns: 60/numRuns: 2500/; s/20270102/777011/; s/20270103/777012/; s/timeout: 120_000/timeout: 3_000_000/' \
+  packages/host/src/files-random.test.ts > packages/host/src/zz-random.test.ts
+npx vitest run packages/host/src/zz-random.test.ts
+rm packages/host/src/zz-random.test.ts

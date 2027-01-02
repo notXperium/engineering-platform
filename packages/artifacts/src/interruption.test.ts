@@ -11,7 +11,7 @@ import { hashOfContent } from '@platform/testing';
 import { filesProblemOf, filesValueOf, quietCopy } from '@platform/testing/files-contract';
 import { handsOn } from '@platform/testing/files-on-disk';
 import { ON_REAL_DISK, temporaryFolders } from '@platform/testing/temporary-folder';
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { FileDisk } from './disk.ts';
 import { createWorkFiles } from './index.ts';
 import { nodeDisk } from './node-disk.ts';
@@ -29,17 +29,22 @@ function withSteps(disk: FileDisk, before: Before): FileDisk {
     Object.fromEntries(
       Object.entries(target).map(([key, call]) => [
         key,
-        async (...all: readonly unknown[]) => {
-          const places = all.filter((one) => typeof one === 'string');
-          // Whatever happens to an application, the system closes its files.
-          if (key === 'close') await (call as Call)();
-          const isHelpers = key === 'removeFile' && places.every(isHelper);
-          await before(`${name}${key}${isHelpers ? ' of a helper' : ''}`, [...above, ...places]);
-          if (key === 'close') return undefined;
-          const result = await (call as Call)(...all);
-          const isOpened = key === 'openToRead' || key === 'create';
-          return isOpened ? wrap(result as object, `${key} > `, places) : result;
-        },
+        typeof call !== 'function'
+          ? (call as unknown)
+          : async (...all: readonly unknown[]) => {
+              const places = all.filter((one) => typeof one === 'string');
+              // Whatever happens to an application, the system closes its files.
+              if (key === 'close') await (call as Call)();
+              const isHelpers = key === 'removeFile' && places.every(isHelper);
+              await before(`${name}${key}${isHelpers ? ' of a helper' : ''}`, [
+                ...above,
+                ...places,
+              ]);
+              if (key === 'close') return undefined;
+              const result = await (call as Call)(...all);
+              const isOpened = key === 'openToRead' || key === 'create';
+              return isOpened ? wrap(result as object, `${key} > `, places) : result;
+            },
       ]),
     ) as T;
   return wrap(disk, '', []);
@@ -50,6 +55,24 @@ const systemError = (code: string): Error => Object.assign(new Error(code), { co
 const isLooking = (step: string): boolean => /^(list|status|realPlace|fileSystemAt)$/.test(step);
 
 const large = 'x'.repeat(2_500_000);
+
+/**
+ * The two ways in which a file gets a name without taking the place of another one. Each
+ * system uses one of them, and here both are tried on every system.
+ */
+const ways: readonly (readonly [string, boolean])[] = [
+  ['by a second name, as on Linux and Windows', true],
+  ['in the place of an empty file, as on a Mac', false],
+];
+let usedDisk = nodeDisk;
+const useWay = (tellsAfterSecondName: boolean): void => {
+  beforeEach(() => {
+    usedDisk = { ...nodeDisk, tellsAfterSecondName };
+  });
+  afterEach(() => {
+    usedDisk = nodeDisk;
+  });
+};
 
 interface World {
   readonly inside: ReturnType<typeof handsOn>;
@@ -69,7 +92,7 @@ async function begin(): Promise<World> {
     inside,
     outside,
     open: async (before = () => undefined) => {
-      const disk = withSteps(nodeDisk, before);
+      const disk = withSteps(usedDisk, before);
       return filesValueOf(await createWorkFiles({ disk }).open(project));
     },
   };
@@ -148,7 +171,9 @@ const pathsIn = async (world: World): Promise<readonly string[]> => {
   return filesValueOf(await folder.read()).files.map((file) => file.path);
 };
 
-describe('copying into the project', ON_REAL_DISK, () => {
+describe.each(ways)('copying into the project, %s', ON_REAL_DISK, (_, hasSecondNames) => {
+  useWay(hasSecondNames);
+
   it('leaves nothing behind if any of its steps fails', async () => {
     const steps = await stepsOf(begin, copyBoth);
     const changing = [...new Set(steps.filter((step) => !isLooking(step)))].sort();
@@ -167,6 +192,7 @@ describe('copying into the project', ON_REAL_DISK, () => {
       'openToRead > read',
       'openToRead > status',
       'removeFile of a helper',
+      ...(hasSecondNames ? [] : ['rename']),
       'syncFolder',
     ]);
     // These cost the exactness of a time, the note of the system or the safety in a power
@@ -294,46 +320,163 @@ describe('copying into the project', ON_REAL_DISK, () => {
 });
 
 // Not among the tests of the port: only here something can happen in between.
-describe('a file that comes to the place between the check and the new name', ON_REAL_DISK, () => {
-  /**
-   * Somebody else is quicker, at the last moment before the name is taken. For folders on
-   * Windows that is before the file is made that keeps the place.
-   */
-  const intruderAt = (to: string, world: World, isFolder = false): Before => {
-    let isDone = false;
+describe.each(ways)(
+  'a file that comes to the place before the new name, %s',
+  ON_REAL_DISK,
+  (_, hasSecondNames) => {
+    useWay(hasSecondNames);
+
+    /**
+     * Somebody else is quicker, at the last moment before the name is taken. For folders on
+     * Windows that is before the file is made that keeps the place.
+     */
+    const intruderAt = (to: string, world: World, isFolder = false): Before => {
+      let isDone = false;
+      return async (step, places) => {
+        const isNaming = ['addName', 'rename', 'create'].includes(step);
+        if (isDone || !isNaming || places.at(-1) !== world.inside.locate(to)) return;
+        isDone = true;
+        await world.inside.write(isFolder ? `${to}/somebody.step` : to, 'somebody else');
+      };
+    };
+
+    it('is not replaced by a copy, and no copy is placed', async () => {
+      const world = await begin();
+      const folder = await world.open(intruderAt('files/large.step', world));
+      const problem = { code: 'target-exists', paths: ['files/large.step'] };
+      expect(filesProblemOf(await copyBoth(world, folder))).toEqual(problem);
+      expect(await world.inside.list()).toEqual(['files/large.step', 'files/there.step']);
+      expect(await world.inside.read('files/large.step')).toBe('somebody else');
+    });
+
+    it.each([
+      ['a file', 'files/c.step', false],
+      ['a folder, by a file', 'files/other', false],
+      ['a folder, by a folder with something in it', 'files/other', true],
+    ])('is not replaced by a move (%s), and nothing is moved', async (_, to, isFolder) => {
+      const world = await withFilesToMove();
+      const folder = await world.open(intruderAt(to, world, isFolder));
+      const result = await moveThree(world, folder);
+      const intruder = isFolder ? `${to}/somebody.step` : to;
+      expect(await world.inside.read(intruder)).toBe('somebody else');
+      expect(await world.inside.list()).toEqual([...movedBefore, intruder].sort());
+      expect(filesProblemOf(result)).toEqual({ code: 'target-exists', paths: [to] });
+    });
+  },
+);
+
+describe('a file that comes to the place while an empty one keeps it', ON_REAL_DISK, () => {
+  useWay(false);
+
+  /** In the last moment in which it can still be seen: before the place is looked at again. */
+  const intruderAt = (world: World, to: string, intrude: () => Promise<void>): Before => {
+    let isKept = false;
     return async (step, places) => {
-      const isNaming = ['addName', 'rename', 'create'].includes(step);
-      if (isDone || !isNaming || places.at(-1) !== world.inside.locate(to)) return;
-      isDone = true;
-      await world.inside.write(isFolder ? `${to}/somebody.step` : to, 'somebody else');
+      if (isKept && step === 'status' && places[0] === world.inside.locate(to)) {
+        isKept = false;
+        await intrude();
+      }
+      if (step === 'addName' && places[1] === world.inside.locate(to)) isKept = true;
     };
   };
+  const intruders: readonly (readonly [
+    string,
+    string,
+    (world: World, to: string) => Promise<void>,
+  ])[] = [
+    ['writes into it', 'somebody else', ({ inside }, to) => inside.write(to, 'somebody else')],
+    [
+      'puts a file there',
+      'somebody else',
+      ({ inside }, to) => inside.saveSafely(to, 'somebody else'),
+    ],
+    // As empty as the one that keeps the place: only its number tells them apart.
+    ['puts an empty file there', '', ({ inside }, to) => inside.saveSafely(to, '')],
+  ];
 
-  it('is not replaced by a copy, and no copy is placed', async () => {
+  it.each(intruders)('is not replaced by a copy: somebody %s', async (_, content, intrude) => {
     const world = await begin();
-    const folder = await world.open(intruderAt('files/large.step', world));
-    const problem = { code: 'target-exists', paths: ['files/large.step'] };
+    const to = 'files/large.step';
+    const folder = await world.open(intruderAt(world, to, () => intrude(world, to)));
+    const problem = { code: 'target-exists', paths: [to] };
     expect(filesProblemOf(await copyBoth(world, folder))).toEqual(problem);
-    expect(await world.inside.list()).toEqual(['files/large.step', 'files/there.step']);
-    expect(await world.inside.read('files/large.step')).toBe('somebody else');
+    expect(await world.inside.list()).toEqual([to, 'files/there.step']);
+    expect(await world.inside.read(to)).toBe(content);
   });
 
-  it.each([
-    ['a file', 'files/c.step', false],
-    ['a folder, by a file', 'files/other', false],
-    ['a folder, by a folder with something in it', 'files/other', true],
-  ])('is not replaced by a move (%s), and nothing is moved', async (_, to, isFolder) => {
+  /** What somebody puts there that is no file, and how to see that nobody has touched it. */
+  const others: readonly (readonly [
+    string,
+    (world: World, place: string) => Promise<() => Promise<void>>,
+  ])[] = [
+    [
+      'a folder',
+      async ({ inside }, place) => {
+        await fs.mkdir(place);
+        await inside.write('files/c.step/somebody.step', 'somebody else');
+        return async () => {
+          expect(await fs.readdir(place)).toEqual(['somebody.step']);
+          expect(await inside.read('files/c.step/somebody.step')).toBe('somebody else');
+        };
+      },
+    ],
+    [
+      'a link to another file',
+      async ({ outside }, place) => {
+        const elsewhere = outside.locate('small.step');
+        await fs.symlink(elsewhere, place, 'file');
+        return async () => {
+          expect(await fs.readlink(place)).toBe(elsewhere);
+          expect(await outside.read('small.step')).toBe('small');
+        };
+      },
+    ],
+    [
+      // It leads to the very file whose number is compared.
+      'a link to the mark',
+      async ({ inside }, place) => {
+        const mark = (await inside.list()).find((name) => name.endsWith('.place.platform-part'));
+        const target = inside.locate(mark ?? 'there is no mark');
+        await fs.symlink(target, place, 'file');
+        expect((await fs.stat(place)).size).toBe(0);
+        return async () => {
+          expect(await fs.readlink(place)).toBe(target);
+        };
+      },
+    ],
+  ];
+
+  it.each(others)('is not replaced by a move: somebody puts %s there', async (_, put) => {
     const world = await withFilesToMove();
-    const folder = await world.open(intruderAt(to, world, isFolder));
-    const result = await moveThree(world, folder);
-    const intruder = isFolder ? `${to}/somebody.step` : to;
-    expect(await world.inside.read(intruder)).toBe('somebody else');
-    expect(await world.inside.list()).toEqual([...movedBefore, intruder].sort());
-    expect(filesProblemOf(result)).toEqual({ code: 'target-exists', paths: [to] });
+    const to = 'files/c.step';
+    const place = world.inside.locate(to);
+    let isUntouched: () => Promise<void> = () => Promise.reject(new Error('Nobody was there'));
+    const intrude = async () => {
+      await fs.unlink(place);
+      isUntouched = await put(world, place);
+    };
+    const folder = await world.open(intruderAt(world, to, intrude));
+    const problem = { code: 'target-exists', paths: [to] };
+    expect(filesProblemOf(await moveThree(world, folder))).toEqual(problem);
+    await isUntouched();
+    const files = (await world.inside.list()).filter((name) => !name.startsWith(to));
+    expect(files).toEqual(movedBefore);
+  });
+
+  it.each(intruders)('is not replaced by a move: somebody %s', async (_, content, intrude) => {
+    const world = await withFilesToMove();
+    const to = 'files/c.step';
+    const folder = await world.open(intruderAt(world, to, () => intrude(world, to)));
+    const problem = { code: 'target-exists', paths: [to] };
+    expect(filesProblemOf(await moveThree(world, folder))).toEqual(problem);
+    expect(await world.inside.list()).toEqual([...movedBefore, to].sort());
+    expect(await world.inside.read(to)).toBe(content);
   });
 });
 
-describe('moving', ON_REAL_DISK, () => {
+describe.each(ways)('moving, %s', ON_REAL_DISK, (_, hasSecondNames) => {
+  useWay(hasSecondNames);
+
   it('leaves everything where it was if any of its steps fails', async () => {
     const steps = await stepsOf(withFilesToMove, moveThree);
     // A mark that stays shows nowhere, and the next start removes it.

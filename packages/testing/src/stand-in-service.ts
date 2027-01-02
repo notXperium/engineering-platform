@@ -3,6 +3,7 @@
 // no clock except the fixed one. It is no second service (AP6b builds that one).
 
 import {
+  BATCH,
   createEngine,
   createModelState,
   kernelCommands,
@@ -22,6 +23,7 @@ import {
   filesToWrite,
   FORMAT_VERSION,
   newProject,
+  propsOf,
   readBack,
   readProject,
   searchObjects,
@@ -52,6 +54,12 @@ import {
 import { referenceContributions, referenceSchema } from './comparison-schema.ts';
 import { createFixedClock, createFixedIds } from './fixed-ports.ts';
 import {
+  fileCommands,
+  type FilesOfProject,
+  type SourceFile,
+  type StandInFiles,
+} from './stand-in-files.ts';
+import {
   backUp,
   describeProject,
   keepProject,
@@ -69,6 +77,8 @@ export interface StandInServiceOptions {
   readonly ids?: IdSource;
   /** What is on this computer already. */
   readonly projects?: readonly StandInProject[];
+  /** Whether somebody looks after the files of projects that are created here. Default: no. */
+  readonly newProjectsHaveFiles?: boolean;
   /**
    * Told what a command or a rule has thrown: a mistake in the code under test.
    * The user interface only gets "internal". Default: it is printed.
@@ -90,6 +100,20 @@ export interface StandInService {
   failNext(method: Method, error: CommandError): void;
   /** What was to be shown outside of the application. */
   readonly revealed: readonly MethodMap['projects.reveal']['params'][];
+  /** The files of the user in this project, as if somebody else worked with them. */
+  filesOf(projectId: string): StandInFiles;
+  /** What the user does in the next dialogs for files. Until then he cancels. */
+  choose(files: readonly SourceFile[]): void;
+  /** The user drops files into the window. Gives the token that the bridge would give. */
+  drop(files: readonly SourceFile[]): string;
+  /** What only the system can do with files, as it was asked for. Nothing is ever lost. */
+  readonly system: {
+    /** The files that went to the trash, with the folders above them in the project. */
+    readonly trash: readonly { readonly path: string; readonly content: string }[];
+    readonly opened: readonly string[];
+    readonly shown: readonly string[];
+    readonly copied: readonly string[];
+  };
 }
 
 type Outcome<M extends Method> =
@@ -116,7 +140,9 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
       console.error(cause);
     },
   } = options;
-  const engine = createEngine({ commands, modules, clock, ids });
+  // Whoever brings the commands of the modules has these already.
+  const own = fileCommands.filter(({ name }) => !commands.some((one) => one.name === name));
+  const engine = createEngine({ commands: [...commands, ...own], modules, clock, ids });
   const projects = new Map(
     (options.projects ?? []).map((project, index) => {
       const kept = keepProject(project, index + 1);
@@ -125,6 +151,10 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
   );
   const channels = new Set<Channel>();
   const revealed: MethodMap['projects.reveal']['params'][] = [];
+  const trash: { path: string; content: string }[] = [];
+  const [opened, shown, copied]: [string[], string[], string[]] = [[], [], []];
+  const dropped = new Map<string, readonly SourceFile[]>();
+  let chosen: readonly SourceFile[] | undefined;
   const holds = new Set<{ readonly method: Method }>();
   const failures: { readonly method: Method; readonly error: CommandError }[] = [];
   /** What comes after the answer, as with the real service, which writes and checks later. */
@@ -166,7 +196,6 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
     changeSet: ChangeSet | undefined,
   ): Refusal | undefined => {
     if (!changeSet) return undefined;
-    const before = session.state.graph;
     const sessionId = session.id;
     const { files } = project;
     const filesOf = (graph: Graph) => withFiles(files, filesToWrite(graph, changeSet.changes));
@@ -184,12 +213,76 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
     const { graph, rev } = session.state;
     project.files = filesOf(graph);
     afterAnswer.push(() => {
-      const [old, now] = [before, graph].map((each) => JSON.stringify(evaluateRules(each, rules)));
-      if (old !== now) send('session.findingsChanged', { sessionId });
+      tellFiles(session, project);
+      tellFindings(session, project);
       send('session.saved', { sessionId, rev });
     });
     return undefined;
   };
+
+  const findingsOf = ({ state }: OpenSession, { workFiles }: KeptProject) => [
+    ...evaluateRules(state.graph, rules),
+    ...(workFiles?.findings ?? []),
+  ];
+  const tellFindings = (session: OpenSession, project: KeptProject): void => {
+    const text = JSON.stringify(findingsOf(session, project));
+    if (text === session.findings) return;
+    session.findings = text;
+    send('session.findingsChanged', { sessionId: session.id });
+  };
+  /** Only if it is another one than the window knows. */
+  const tellFiles = (session: OpenSession, { workFiles }: KeptProject): void => {
+    if (!workFiles) return;
+    const { status } = workFiles;
+    const text = JSON.stringify(status);
+    if (text === session.fileStatus) return;
+    session.fileStatus = text;
+    send('files.changed', { sessionId: session.id, status });
+  };
+  /** What the files of a project need of its session, as long as it is open. */
+  const connectFiles = (session: OpenSession, project: KeptProject): void => {
+    const { workFiles } = project;
+    if (!workFiles) return;
+    workFiles.tools = {
+      graph: () => session.state.graph,
+      newId: () => ids.next(),
+      now: () => clock.now(),
+      run: (calls, origin, label) => {
+        const [first] = calls;
+        const isOne = calls.length === 1 && first;
+        const call = isOne
+          ? first
+          : { name: BATCH, input: { commands: calls, ...(label && { label }) } };
+        const done = engine.execute(session.state, call, origin, { internal: true });
+        return done.ok ? advance(session, project, done.state, done.changeSet) : done;
+      },
+      onChange: () => {
+        tellFiles(session, project);
+        tellFindings(session, project);
+      },
+      onProgress: (selection, files, bytes) => {
+        send('files.progress', { sessionId: session.id, selection, files, bytes });
+      },
+    };
+    session.fileStatus = JSON.stringify(workFiles.status);
+  };
+  const moveToTrash =
+    (workFiles: FilesOfProject) =>
+    (path: string): void => {
+      for (const one of workFiles.list()) {
+        if (one !== path && !one.startsWith(`${path}/`)) continue;
+        trash.push({ path: one, content: workFiles.read(one) ?? '' });
+      }
+    };
+  const withWorkFiles = <T>(
+    sessionId: string,
+    use: (files: FilesOfProject, session: OpenSession) => T,
+  ): T | Refusal =>
+    withSession(sessionId, (session, { workFiles }) =>
+      workFiles
+        ? use(workFiles, session)
+        : refuse('internal', { key: 'error.internal.files-unavailable' }),
+    );
   const step = (sessionId: string, take: (state: ModelState) => StepResult) =>
     withSession(sessionId, (session, project) => {
       const done = take(session.state);
@@ -230,7 +323,9 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
         if (!done.ok) return done;
         ({ graph } = done.state);
       }
-      const project = keepProject({ files: writeProject(graph) }, projects.size + 1);
+      const workFiles = options.newProjectsHaveFiles ? {} : undefined;
+      const init = { files: writeProject(graph), ...(workFiles && { workFiles }) };
+      const project = keepProject(init, projects.size + 1);
       projects.set(project.id, project);
       return ok({ projectId: project.id });
     },
@@ -256,7 +351,14 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
         if (!project.session) {
           const read = readProject(project.files, schema);
           if (!read.ok) return refuse('internal', read.problem.message);
-          project.session = { id: ids.next(), state: createModelState(read.graph) };
+          project.session = {
+            id: ids.next(),
+            state: createModelState(read.graph),
+            fileStatus: undefined,
+            findings: undefined,
+          };
+          connectFiles(project.session, project);
+          project.session.findings = JSON.stringify(findingsOf(project.session, project));
           const now = clock.now();
           const day = now.slice(0, 'yyyy-mm-dd'.length);
           const isCopied = project.backups.some(
@@ -283,6 +385,7 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
     'projects.close': ({ sessionId }) =>
       withSession(sessionId, (_, project) => {
         project.session = undefined;
+        if (project.workFiles) project.workFiles.tools = undefined;
         return ok(null);
       }),
 
@@ -315,7 +418,7 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
     'session.search': ({ sessionId, text, ...limits }) =>
       withSession(sessionId, ({ state }) => ok(searchObjects(state.graph, text, limits))),
     'session.findings': ({ sessionId }) =>
-      withSession(sessionId, ({ state }) => ok(evaluateRules(state.graph, rules))),
+      withSession(sessionId, (session, project) => ok(findingsOf(session, project))),
 
     'local.get': ({ sessionId, key }) =>
       withSession(sessionId, (_, { settings }) =>
@@ -328,6 +431,78 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
         else settings.set(key, value);
         return ok(null);
       }),
+
+    'files.status': ({ sessionId }) =>
+      withWorkFiles(sessionId, (workFiles) => ok(workFiles.status)),
+    'files.dropped': ({ sessionId, token }) =>
+      withWorkFiles(sessionId, (workFiles) => {
+        const files = dropped.get(token);
+        dropped.delete(token);
+        return files
+          ? ok({ selection: workFiles.select(files) })
+          : refuse('not-found', { key: 'error.not-found.selection' });
+      }),
+    'files.pick': ({ sessionId }) =>
+      withWorkFiles(sessionId, (workFiles) => {
+        const files = chosen;
+        chosen = undefined;
+        return ok({ selection: files ? workFiles.select(files) : null });
+      }),
+    'files.add': ({ sessionId, ...params }) =>
+      withWorkFiles(sessionId, (workFiles) => workFiles.add(params, moveToTrash(workFiles))),
+    'files.cancel': ({ sessionId, ...params }) =>
+      withWorkFiles(sessionId, (workFiles) => workFiles.cancel(params)),
+    'files.register': ({ sessionId, ...params }) =>
+      withWorkFiles(sessionId, (workFiles) => workFiles.register(params)),
+    'files.create': ({ sessionId, ...params }) =>
+      withWorkFiles(sessionId, (workFiles) => workFiles.create(params)),
+    'files.createFolder': ({ sessionId, ...params }) =>
+      withWorkFiles(sessionId, (workFiles) => workFiles.createFolder(params)),
+    'files.rename': ({ sessionId, path, name }) =>
+      withWorkFiles(sessionId, (workFiles) =>
+        workFiles.move([{ from: path, to: path.replace(/[^/]*$/, () => name) }]),
+      ),
+    'files.move': ({ sessionId, paths, folder }) =>
+      withWorkFiles(sessionId, (workFiles) =>
+        workFiles.move(
+          paths.map((from) => ({ from, to: `${folder}/${from.split('/').at(-1) ?? ''}` })),
+        ),
+      ),
+    'files.previewDelete': ({ sessionId, ...params }) =>
+      withWorkFiles(sessionId, (workFiles) => workFiles.previewDelete(params)),
+    'files.delete': ({ sessionId, ...params }) =>
+      withWorkFiles(sessionId, (workFiles) => workFiles.delete(params, moveToTrash(workFiles))),
+    'files.resolve': ({ sessionId, ...params }) =>
+      withWorkFiles(sessionId, (workFiles) => workFiles.resolve(params)),
+    'files.open': ({ sessionId, ...wanted }) =>
+      withWorkFiles(sessionId, (workFiles, { state }) => {
+        const artifact = 'id' in wanted ? state.graph.object(wanted.id) : undefined;
+        const url = artifact && propsOf(artifact)['url'];
+        if (typeof url === 'string') {
+          opened.push(url);
+          return ok({ how: 'browser' as const });
+        }
+        const path = workFiles.pathOf(wanted);
+        if (!path.ok) return path;
+        const isProgram = /\.(exe|sh|app)$/i.test(path.result);
+        (isProgram ? shown : opened).push(path.result);
+        return ok({ how: isProgram ? ('shown' as const) : ('program' as const) });
+      }),
+    'files.reveal': ({ sessionId, ...wanted }) =>
+      withWorkFiles(sessionId, (workFiles) => noting(shown, workFiles.pathOf(wanted))),
+    'files.copyPath': ({ sessionId, ...wanted }) =>
+      withWorkFiles(sessionId, (workFiles) => noting(copied, workFiles.pathOf(wanted))),
+    'files.read': ({ sessionId, ...params }) =>
+      withWorkFiles(sessionId, (workFiles) => workFiles.part(params)),
+
+    // Nothing is moved here. A test that needs a refusal uses failNext.
+    'app.projectsFolder': () => ok({ folder: '/home/somebody/projects' }),
+    'app.moveProjects': () =>
+      [...projects.values()].some(({ session }) => session)
+        ? refuse('conflict', { key: 'error.move-projects.project-open' })
+        : ok({ moved: true }),
+    'app.cancelMove': () => ok(null),
+    'app.useUsualFolder': () => ok(null),
   };
 
   const answer = <M extends Method>({ id, method, params }: Request<M>): Response => {
@@ -382,8 +557,30 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
       failures.push({ method, error });
     },
     revealed,
+    filesOf(projectId) {
+      const project = projects.get(projectId);
+      if (!project?.workFiles) throw new Error(`There are no files for ${projectId}.`);
+      return project.workFiles;
+    },
+    choose(files) {
+      chosen = files;
+    },
+    drop(files) {
+      const token = `dropped-${String(dropped.size + 1)}-${ids.next()}`;
+      dropped.set(token, files);
+      return token;
+    },
+    system: { trash, opened, shown, copied },
   };
 }
+
+/** Keeps what was asked for, if it is there at all. */
+function noting(list: string[], path: Outcomes): Outcomes<null> {
+  if (!path.ok) return path;
+  list.push(path.result);
+  return ok(null);
+}
+type Outcomes<T = string> = { readonly ok: true; readonly result: T } | Refusal;
 
 type OpenSession = NonNullable<KeptProject['session']>;
 

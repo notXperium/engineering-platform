@@ -7,47 +7,15 @@ import {
   filesValueOf,
   quietCopy,
   type FilesPlace,
-  type Hands,
 } from './files-contract.ts';
 import { ImaginaryDisk, type ImaginaryDiskOptions } from './imaginary-disk.ts';
 import { createMemoryFiles } from './memory-files.ts';
+import { handsInMemory, letPass } from './memory-hands.ts';
 
 const PROJECT = '/computer/Ann/projects/robot';
 const DESK = '/computer/Ann/Desktop';
 
-/** What happens at once on the thought disk, as if it took its time. */
 const atOnce = <T>(work: () => T): Promise<T> => Promise.resolve().then(work);
-
-/** `takes` is how long each step takes on this computer. */
-function handsAt(disk: ImaginaryDisk, folder: string, takes: () => number): Hands {
-  const locate = (path: string) => (path === '' ? folder : `${folder}/${path}`);
-  const change = (work: () => void) =>
-    atOnce(() => {
-      work();
-      disk.wait(takes());
-    });
-  return {
-    write: (path, content) => change(() => disk.write(locate(path), content)),
-    saveSafely: (path, content) => change(() => disk.saveSafely(locate(path), content)),
-    rename: (from, to) => change(() => disk.rename(locate(from), locate(to))),
-    remove: (path) => change(() => disk.remove(locate(path))),
-    makeFolder: (path) => change(() => disk.makeFolder(locate(path))),
-    makeLink: (path) =>
-      atOnce(() => {
-        disk.makeLink(locate(path));
-        return true;
-      }),
-    read: (path) => atOnce(() => disk.text(locate(path))),
-    list: () =>
-      atOnce(() =>
-        disk
-          .filesBelow(folder)
-          .filter((path) => !path.startsWith(`${folder}/.platform/`))
-          .map((path) => path.slice(folder.length + 1)),
-      ),
-    locate,
-  };
-}
 
 const placeOn =
   (options: ImaginaryDiskOptions, takes = 0) =>
@@ -58,16 +26,14 @@ const placeOn =
       const time = () => (isStopped ? 0 : takes);
       return {
         files: createMemoryFiles(disk),
-        inside: handsAt(disk, PROJECT, time),
-        outside: handsAt(disk, DESK, time),
+        inside: handsInMemory(disk, PROJECT, time),
+        outside: handsInMemory(disk, DESK, time),
         // Whoever is told something has the time to do something, as on a real computer.
         settle: async () => {
           isStopped = false;
-          for (let count = 0; count < 20; count++) {
-            disk.wait(100);
-            await new Promise((resolve) => setImmediate(resolve));
-          }
+          await letPass(disk);
         },
+        pass: () => letPass(disk),
         stopTime: () =>
           atOnce(() => {
             isStopped = true;
@@ -191,6 +157,47 @@ describe('the disk in memory, when something is wrong with it', () => {
     expect(disk.filesBelow(PROJECT)).toEqual([`${PROJECT}/files/a.step`]);
     expect(disk.list(`${PROJECT}/files`)).toEqual(['a.step']);
   });
+});
+
+it('the folder of a project can be written as Windows writes it', async () => {
+  const disk = new ImaginaryDisk();
+  const hands = handsInMemory(disk, 'C:\\Users\\Ann\\projects\\robot');
+  await hands.write('files/parts/a.step', 'a');
+  await hands.makeFolder('files/empty');
+  expect(await hands.list()).toEqual(['files/parts/a.step']);
+  const folder = filesValueOf(await createMemoryFiles(disk).open(hands.locate('')));
+  filesValueOf(await folder.createFile('files/new/b.txt'));
+  const found = filesValueOf(await folder.read());
+  expect(found.files.map(({ path }) => path)).toEqual(['files/new/b.txt', 'files/parts/a.step']);
+  expect(found.folders).toEqual(['files/empty', 'files/new', 'files/parts']);
+});
+
+it('a disk that does not see capitals tells changes by the names that it has', () => {
+  const disk = new ImaginaryDisk({ seesCapitals: false });
+  disk.write('/robot/files/Parts/a.step', 'a');
+  const told: string[] = [];
+  disk.onChange((path) => told.push(path));
+  disk.write('/robot/files/PARTS/A.step', 'b');
+  disk.write('/robot/files/parts/New.step', 'n');
+  disk.remove('/robot/files/parts/a.STEP');
+  expect(told.slice(0, 2)).toEqual(['/robot/files/Parts/a.step', '/robot/files/Parts/New.step']);
+  // Its own name is gone by then.
+  expect(told[2]).toBe('/robot/files/Parts/a.STEP');
+});
+
+it('a copy is as old as its original, as with the package for the real disk', async () => {
+  const disk = new ImaginaryDisk();
+  disk.write(`${DESK}/b.step`, 'b');
+  const { modified } = disk.file(`${DESK}/b.step`) ?? {};
+  disk.wait(5000);
+  const folder = filesValueOf(await createMemoryFiles(disk).open(PROJECT));
+  const selection = filesValueOf(await folder.select([`${DESK}/b.step`]));
+  const requests = [{ file: 0, to: 'files/b.step' }];
+  const copies = filesValueOf(await folder.prepareCopies(selection, requests, quietCopy));
+  filesValueOf(await copies.place());
+  expect(disk.file(`${PROJECT}/files/b.step`)?.modified).toBe(modified);
+  // So it is finished at once.
+  expect(filesValueOf(await folder.read()).files[0]?.hash).toMatch(/^sha256:/);
 });
 
 it('a file that another program holds is there, but nobody can say what is in it', async () => {

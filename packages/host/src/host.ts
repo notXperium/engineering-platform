@@ -31,6 +31,7 @@ import {
 } from '@platform/protocol';
 import { currentFormat } from '@platform/store';
 import { appInfo, collectDiagnostics } from './diagnostics.ts';
+import { FileCalls, type FilesMethod } from './file-calls.ts';
 import { Journal } from './journal.ts';
 import { moduleEngines, moduleModels } from './modules.ts';
 import {
@@ -41,7 +42,9 @@ import {
   refuse,
   wrongInput,
 } from './problems.ts';
+import { ProjectFiles } from './project-files.ts';
 import { ProjectSession, type SendEvent } from './project-session.ts';
+import { ProjectsPlace } from './projects-place.ts';
 import { Queue } from './queue.ts';
 import type { HostOptions } from './surroundings.ts';
 
@@ -64,6 +67,8 @@ type Outcome<M extends Method> =
 type Handlers = {
   readonly [M in Method]: (params: MethodMap[M]['params']) => Outcome<M> | Promise<Outcome<M>>;
 };
+
+type OtherHandlers = Omit<Handlers, FilesMethod>;
 
 type SessionMethod = {
   [M in Method]: MethodMap[M]['params'] extends { readonly sessionId: string } ? M : never;
@@ -94,6 +99,10 @@ export function createHost(options: HostOptions): Host {
   const channels = new Set<Channel>();
   /** Open projects by the id of their session. */
   const sessions = new Map<string, ProjectSession>();
+  /** The files of the open projects, by the id of their session. */
+  const fileCalls = new Map<string, FileCalls>();
+  /** By the id of the project: when nobody uses its files any more. */
+  const freeFolders = new Map<string, Promise<void>>();
   /** One for each project: what concerns it happens strictly one after the other. */
   const queues = new Map<string, Queue>();
 
@@ -108,6 +117,44 @@ export function createHost(options: HostOptions): Host {
       }
     }
   };
+
+  const place = new ProjectsPlace({
+    store,
+    shell,
+    timer,
+    journal,
+    send,
+    hasOpenProjects: () => sessions.size > 0,
+    untilFree: () => Promise.allSettled(freeFolders.values()),
+  });
+  /** While all projects are being moved nothing else may happen to them. */
+  const refuseWhileMoving = (): Refusal | undefined =>
+    place.isMoving ? refuse('conflict', { key: hostTexts.projectsMoving }) : undefined;
+
+  /** What looks after the files of a project, from the moment when it is open. */
+  const startFiles = (session: ProjectSession): void => {
+    const { workFiles: port } = options;
+    const { files: filesShell } = shell;
+    if (!port || !filesShell) return;
+    const isFree = freeFolders.get(session.projectId) ?? Promise.resolve();
+    const files = new ProjectFiles({ port, session, journal, send, isFree });
+    const newId = () => ids.next();
+    const calls = new FileCalls({ files, shell, filesShell, timer, journal, newId, send });
+    fileCalls.set(session.id, calls);
+    files.start();
+  };
+
+  /** They have a queue of their own beside that of the session (02-befehle.md, section 8). */
+  const fileHandler =
+    <M extends FilesMethod>(method: M) =>
+    async (params: MethodMap[M]['params']): Promise<Outcome<M>> => {
+      const { sessionId } = params;
+      if (!sessions.has(sessionId)) return unknownSession();
+      const calls = fileCalls.get(sessionId);
+      return calls
+        ? calls.handlers[method](params)
+        : refuse('internal', { key: hostTexts.filesUnavailable });
+    };
 
   const queueOf = (projectId: string): Queue => {
     const queue = queues.get(projectId) ?? new Queue();
@@ -154,7 +201,7 @@ export function createHost(options: HostOptions): Host {
     return session ? { ok: true, value: { folder: session.folder } } : store.locate(projectId);
   };
 
-  const handlers: Handlers = {
+  const otherHandlers: OtherHandlers = {
     'app.info': () => ok(appInfo(options)),
     'app.saveDiagnostics': async ({ sessionId, includeProject }) => {
       if (includeProject && sessionId === undefined) return wrongInput('sessionId', 'missing');
@@ -200,6 +247,8 @@ export function createHost(options: HostOptions): Host {
       );
     },
     'projects.create': async (init) => {
+      const moving = refuseWhileMoving();
+      if (moving) return moving;
       const { modules, ...content } = init;
       const newIds = { root: ids.next(), project: ids.next(), view: ids.next() };
       const made = newProject({ ...content, ids: newIds }, schema);
@@ -217,10 +266,14 @@ export function createHost(options: HostOptions): Host {
       return ok({ projectId: created.value.projectId });
     },
     'projects.restoreBackup': async ({ projectId, backupId }) => {
+      const moving = refuseWhileMoving();
+      if (moving) return moving;
       const restored = await store.restoreBackup(projectId, backupId);
       return restored.ok ? ok(null) : refuseFor('projects.restoreBackup', restored);
     },
     'projects.remove': async ({ projectId, deleteFiles }) => {
+      const moving = refuseWhileMoving();
+      if (moving) return moving;
       if (!deleteFiles) {
         const taken = await store.setListed(projectId, false);
         return taken.ok ? ok(null) : refuseFor('projects.remove', taken);
@@ -229,6 +282,8 @@ export function createHost(options: HostOptions): Host {
       if (!located.ok) return refuseFor('projects.remove', located);
       const { folder } = located.value;
       return attempt('projects.remove', hostTexts.trashFailed, async () => {
+        // A watch that has not ended yet would hold the folder on Windows.
+        await freeFolders.get(projectId);
         await shell.moveToTrash(folder);
         return ok(null);
       });
@@ -237,6 +292,8 @@ export function createHost(options: HostOptions): Host {
     'projects.open': async ({ projectId }) => {
       const open = sessionOf(projectId);
       if (open) return ok({ sessionId: open.id, snapshot: open.snapshot() });
+      const moving = refuseWhileMoving();
+      if (moving) return moving;
       // Only a closed project can be located, and its folder never gets another name.
       const located = await store.locate(projectId);
       if (!located.ok) return refuseFor('projects.open', located);
@@ -249,6 +306,7 @@ export function createHost(options: HostOptions): Host {
       const queue = queueOf(projectId);
       const session = new ProjectSession(ids.next(), opened.value, folder, queue, tools);
       sessions.set(session.id, session);
+      startFiles(session);
       return ok({
         sessionId: session.id,
         snapshot: session.snapshot(),
@@ -256,6 +314,8 @@ export function createHost(options: HostOptions): Host {
       });
     },
     'projects.reveal': async ({ projectId, file }) => {
+      const moving = refuseWhileMoving();
+      if (moving) return moving;
       const located = await folderOf(projectId);
       if (!located.ok) return refuseFor('projects.reveal', located);
       const { folder } = located.value;
@@ -342,6 +402,31 @@ export function createHost(options: HostOptions): Host {
         const written = await session.writeLocal(key, `${JSON.stringify(value)}\n`);
         return written.ok ? ok(null) : refuseFor('local.set', written);
       }),
+
+    'app.projectsFolder': () => place.show(),
+    'app.moveProjects': () => place.move(),
+    'app.cancelMove': () => place.cancel(),
+    'app.useUsualFolder': () => place.useUsual(),
+  };
+  const handlers: Handlers = {
+    ...otherHandlers,
+    'files.status': fileHandler('files.status'),
+    'files.dropped': fileHandler('files.dropped'),
+    'files.pick': fileHandler('files.pick'),
+    'files.add': fileHandler('files.add'),
+    'files.cancel': fileHandler('files.cancel'),
+    'files.register': fileHandler('files.register'),
+    'files.create': fileHandler('files.create'),
+    'files.createFolder': fileHandler('files.createFolder'),
+    'files.rename': fileHandler('files.rename'),
+    'files.move': fileHandler('files.move'),
+    'files.previewDelete': fileHandler('files.previewDelete'),
+    'files.delete': fileHandler('files.delete'),
+    'files.resolve': fileHandler('files.resolve'),
+    'files.open': fileHandler('files.open'),
+    'files.reveal': fileHandler('files.reveal'),
+    'files.copyPath': fileHandler('files.copyPath'),
+    'files.read': fileHandler('files.read'),
   };
 
   /** One after the other within a project, all projects at once. true if it is for all of them. */
@@ -355,6 +440,20 @@ export function createHost(options: HostOptions): Host {
   };
 
   const close = async (session: ProjectSession): Promise<void> => {
+    const closed = await fileCalls.get(session.id)?.close();
+    fileCalls.delete(session.id);
+    if (closed) {
+      const { isFree } = closed;
+      freeFolders.set(session.projectId, isFree);
+      isFree
+        .catch((cause: unknown) => {
+          journal.crash('files', cause);
+        })
+        .finally(() => {
+          if (freeFolders.get(session.projectId) === isFree) freeFolders.delete(session.projectId);
+        })
+        .catch(() => undefined);
+    }
     await session.close();
     sessions.delete(session.id);
   };
@@ -364,7 +463,9 @@ export function createHost(options: HostOptions): Host {
     method,
     params,
   }: Request<M>): Promise<Response> => {
-    const note = journal.call(method, commandsIn(method, params));
+    // The preview of a file asks for it piece by piece.
+    const onlyFailures = method === 'files.read';
+    const note = journal.call(method, commandsIn(method, params), { onlyFailures });
     try {
       const outcome = await handlers[method](params);
       note(outcome.ok ? 'ok' : outcome.error.code);
@@ -383,6 +484,8 @@ export function createHost(options: HostOptions): Host {
   const projectOf = ({ method, params }: Request) => {
     // The user takes as long as he likes to say where the diagnostics file goes.
     if (method === 'app.saveDiagnostics' || !params) return undefined;
+    // What concerns files has a queue of its own, so nobody waits for a large copy.
+    if (method.startsWith('files.')) return undefined;
     if ('sessionId' in params) {
       const session = sessions.get(params.sessionId ?? '');
       return session && { queue: session.queue, session: () => session };
@@ -438,6 +541,7 @@ export function createHost(options: HostOptions): Host {
         session.reviewFindings();
         return true;
       });
+      for (const { files } of fileCalls.values()) files.lookAgain();
     },
     async closeProjects() {
       const save = async (session: ProjectSession) => session.isSaved || !(await session.save());

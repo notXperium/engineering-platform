@@ -4,7 +4,7 @@
 // known ones, and of an error only its name and the places in the code are kept,
 // because its message can quote anything.
 
-import type { StoreProblem, Clock } from '@platform/core/ports';
+import type { FilesProblem, MoveProblem, StoreProblem, Clock } from '@platform/core/ports';
 import type { LogFile, Timer } from './surroundings.ts';
 
 export interface JournalOptions {
@@ -33,11 +33,19 @@ export class Journal {
     this.#add('start', versions);
   }
 
-  /** Begins to measure a call. The function that this gives writes down how it ended. */
-  call(method: string, commands: readonly string[]): (outcome: string) => void {
+  /**
+   * Begins to measure a call. The function that this gives writes down how it
+   * ended. Of a call that comes very often only a failure is worth a line.
+   */
+  call(
+    method: string,
+    commands: readonly string[],
+    { onlyFailures = false }: { readonly onlyFailures?: boolean } = {},
+  ): (outcome: string) => void {
     const { timer } = this.#options;
     const start = timer.elapsed();
     return (outcome) => {
+      if (onlyFailures && outcome === 'ok') return;
       this.#add('call', {
         method,
         ...(commands.length > 0 && { commands: this.#known(commands) }),
@@ -66,6 +74,31 @@ export class Journal {
     this.#add('problem', { where, ...describeProblem(problem) });
   }
 
+  /**
+   * The disk below the files of the user. Neither a path nor a name: of what the
+   * port tells, only which problem it was.
+   */
+  files(what: 'read' | 'remember' | 'disk', problem: FilesProblem): void {
+    this.#add('files', { what, ...describeCodes(problem) });
+  }
+
+  /** Without it changes outside are found when the window comes to the front. */
+  watch(isRunning: boolean): void {
+    this.#add('files', { what: 'watch', outcome: isRunning ? 'ok' : 'not-possible' });
+  }
+
+  /** How moving all projects has ended. It names no folder. */
+  moved(problem?: MoveProblem | { readonly code: 'old-folders-kept' }): void {
+    if (!problem) this.#add('move', { outcome: 'ok' });
+    else if (problem.code === 'unexpected') this.#add('move', describeProblem(problem));
+    else this.#add('move', describeCodes(problem));
+  }
+
+  /** Something the service wanted to enter by itself. */
+  refused(where: string, code: string): void {
+    this.#add('problem', { where, outcome: code });
+  }
+
   /** A mistake in the program, or something the system did not do. */
   crash(where: string, cause: unknown): void {
     this.#add('crash', { where, cause: describeCause(cause) });
@@ -77,6 +110,13 @@ function describeProblem(problem: StoreProblem): Entry {
     outcome: problem.code,
     ...('system' in problem && { system: codeIn(problem.system) }),
     ...('cause' in problem && { cause: describeCause(problem.cause) }),
+  };
+}
+
+function describeCodes(problem: { readonly code: string }): Entry {
+  return {
+    outcome: problem.code,
+    ...('system' in problem && { system: codeIn(problem.system) }),
   };
 }
 

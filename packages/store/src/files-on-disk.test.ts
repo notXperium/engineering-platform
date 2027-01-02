@@ -160,7 +160,7 @@ describe('a file that is too large to be read', ON_REAL_DISK, () => {
     const entries = await startStore(data).list();
     expect(entries.find((entry) => entry.id === id)).toMatchObject({ problem });
     expect(entries.find((entry) => entry.id === other.projectId)).toMatchObject({
-      objectCount: 60,
+      objectCount: 70,
     });
     expect(await store.open(id)).toMatchObject({ ok: false, problem });
   });

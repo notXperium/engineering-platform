@@ -31,6 +31,37 @@ export function loadSampleProject(): ProjectFiles {
   return loadProjectFiles(sampleProjectFolder);
 }
 
+/** Its files of the user, by their paths: "files/mechanical/case-front.step". */
+export function loadSampleFiles(): ReadonlyMap<string, Buffer> {
+  const entries = readdirSync(path.join(sampleProjectFolder, 'files'), {
+    recursive: true,
+    withFileTypes: true,
+  });
+  return new Map(
+    entries
+      .filter((entry) => entry.isFile())
+      .map((entry) => path.join(entry.parentPath, entry.name))
+      .map((place): [string, Buffer] => [
+        path.relative(sampleProjectFolder, place).split(path.sep).join('/'),
+        readFileSync(place),
+      ])
+      .sort(([a], [b]) => (a < b ? -1 : 1)),
+  );
+}
+
+/** The same as it was before it had files and web links: without them and what links to them. */
+export function loadSampleWithoutFiles(): ProjectFiles {
+  const all = Object.entries(loadSampleProject());
+  const files = Object.fromEntries(all.filter(([name]) => name !== 'data/artifacts.jsonl'));
+  const links = (files['data/links.jsonl'] ?? '').split('\n');
+  const withoutCounter = (files['project.json'] ?? '').replace(/^ *"FILE": \d+,\n/m, '');
+  return {
+    ...files,
+    'project.json': withoutCounter,
+    'data/links.jsonl': links.filter((line) => !line.includes('"type":"has-file"')).join('\n'),
+  };
+}
+
 /** The project with the tricky cases of notation and model. */
 export function loadEdgeCases(): ProjectFiles {
   return loadProjectFiles(edgeCasesFolder);

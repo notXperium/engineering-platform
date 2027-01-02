@@ -368,6 +368,99 @@ function circle(): unknown {
 }
 const revision = refusing(form({ rev: 1 }), ['a revision below zero', { rev: -1 }]);
 
+// The files of the user
+
+const file = 'files/mechanical/case.step';
+/** None of them may pass in either direction: they lead out of "files", or are of a computer. */
+const wrongPaths = ['', 'files/', 'case.step', '/home/ann/files/a', 'C:\\files\\a', '../files/a'];
+const wrongFolders = ['', 'files/', 'filesystem', '/files', 'C:\\files'];
+const withPath = (cases: Cases, field: string, wrong = wrongPaths): Cases =>
+  refusing(cases, ...wrong.map((path) => [`the path "${path}"`, { [field]: path }] as const));
+/** A list of paths that may not be empty, in the field "paths". */
+const withPaths = (required: Fields, optional: Fields = {}): Cases =>
+  refusing(
+    allowing(form({ ...session, paths: [file], ...required }, optional), {
+      paths: [file, 'files/Grüße.txt'],
+    }),
+    ['no paths', { paths: [] }],
+    ...wrongPaths.map((path) => [`the path "${path}"`, { paths: [path] }] as const),
+  );
+/** Each field with the cases of what is in it. */
+const insideAll = (around: Cases, fields: Readonly<Record<string, Cases>>): Cases =>
+  Object.entries(fields).reduce((cases, [field, inner]) => inside(cases, field, inner), around);
+
+const shownFile = { path: file, size: 3, modified: time };
+const candidate = withPath(form(shownFile, { inPlace: true }), 'path');
+const unregistered = refusing(
+  withPath(form(shownFile, { problem: 'name' }), 'path'),
+  ['an unknown problem', { problem: 'color' }],
+  ['a size below zero', { size: -1 }],
+  ...wrongTimes.map((wrong) => [`the time "${wrong}"`, { modified: wrong }] as const),
+);
+const unclear = refusing(
+  inside(form({ artifact: a, kind: 'replaced', candidates: [] }), 'candidates', listOf(candidate)),
+  ['a wrong id', { artifact: 'a' }],
+  ['an unknown kind', { kind: 'new' }],
+  ['more candidates than are shown', { candidates: Array.from({ length: 6 }).fill(shownFile) }],
+);
+const status = insideAll(
+  refusing(
+    form(
+      {
+        scanning: false,
+        watching: true,
+        folders: ['files/mechanical'],
+        missing: [a],
+        unclear: [],
+        unregistered: [],
+      },
+      { problem: problem.valid[0] },
+    ),
+    ['a wrong id', { missing: ['a'] }],
+    ...wrongPaths.map((path) => [`the folder "${path}"`, { folders: [path] }] as const),
+  ),
+  { unclear: listOf(unclear), unregistered: listOf(unregistered), problem },
+);
+const leftOut = refusing(form({ name: 'Bracket/a:b.step', reason: 'name' }), [
+  'an unknown reason',
+  { reason: 'color' },
+]);
+const selection = insideAll(
+  refusing(
+    form(
+      { token: 't', files: 2, bytes: 9, skipped: 0, rejected: [], byType: [] },
+      { folder: 'Bracket' },
+    ),
+    ['no token', { token: '' }],
+    ['fewer files than none', { files: -1 }],
+  ),
+  { rejected: listOf(leftOut), byType: listOf(form({ folder: 'mechanical', files: 2 })) },
+);
+const linking = { linkTo: a, role: 'original' };
+const wrongLinking = [
+  ['an object that cannot be one', { linkTo: 'a' }],
+  ['an unknown role', { role: 'copy' }],
+] as const;
+/** Either an artifact or something at a path, never both. */
+const fileOrArtifact = oneOf(
+  form({ ...session, id: a }),
+  form({ ...session, path: file }),
+  { valid: [{ ...session, path: 'files' }], invalid: [] },
+  {
+    valid: [],
+    invalid: [
+      ['both', { ...session, id: a, path: file }],
+      ['a wrong id', { ...session, id: 'a' }],
+      ...wrongFolders.map((path) => [`the path "${path}"`, { ...session, path }] as const),
+    ],
+  },
+);
+const progress = (fields: Fields, others: Fields = {}) =>
+  refusing(
+    form({ ...others, ...fields }),
+    ...Object.keys(fields).map((field) => [`"${field}" below zero`, { [field]: -1 }] as const),
+  );
+
 export const methodCases: Readonly<Record<Method, { params: Cases; result: Cases }>> = {
   'app.info': {
     params: nothing,
@@ -503,6 +596,137 @@ export const methodCases: Readonly<Record<Method, { params: Cases; result: Cases
   'session.findings': { params: form(session), result: listOf(finding) },
   'local.get': { params: setting(), result: anyJson },
   'local.set': { params: inside(setting({ value: {} }), 'value', anyJson), result: nothing },
+
+  'files.status': { params: form(session), result: status },
+  'files.dropped': {
+    params: refusing(form({ ...session, token: 't' }), ['no token', { token: '' }]),
+    result: inside(form({ selection: selection.valid[0] }), 'selection', selection),
+  },
+  'files.pick': {
+    params: refusing(form({ ...session, what: 'files' }), ['an unknown thing', { what: 'disk' }]),
+    result: inside(form({ selection: selection.valid[0] }), 'selection', {
+      valid: [null],
+      invalid: selection.invalid.filter(([what]) => what !== 'null'),
+    }),
+  },
+  'files.add': {
+    params: allowing(
+      refusing(
+        form(
+          { ...session, selection: 't', placement: 'by-type' },
+          { ...linking, sameName: 'replace' },
+        ),
+        ...wrongLinking,
+        ['an unknown placement', { placement: 'anywhere' }],
+        ...wrongFolders.map(
+          (folder) => [`the folder "${folder}"`, { placement: { folder } }] as const,
+        ),
+        ['a folder with more', { placement: { folder: 'files', name: 'x' } }],
+        ['an unknown answer', { sameName: 'ask' }],
+      ),
+      { placement: 'keep-folder', sameName: 'keep-both' },
+      { placement: { folder: 'files' } },
+      { placement: { folder: 'files/mechanical' } },
+    ),
+    result: inside(
+      refusing(
+        form({ added: [a], replaced: [b], skipped: [], conflicts: [file] }),
+        ...wrongPaths.map((path) => [`the path "${path}"`, { conflicts: [path] }] as const),
+      ),
+      'skipped',
+      listOf(leftOut),
+    ),
+  },
+  'files.cancel': {
+    params: refusing(form({ ...session, selection: 't' }), ['no token', { selection: '' }]),
+    result: nothing,
+  },
+  'files.register': {
+    params: refusing(withPaths({}, linking), ...wrongLinking),
+    result: form({ added: [a] }),
+  },
+  'files.create': {
+    params: refusing(
+      withPath(form({ ...session, folder: 'files', name: 'a.md' }), 'folder', wrongFolders),
+      ['no name', { name: '' }],
+    ),
+    result: refusing(form({ id: a }), ['a wrong id', { id: 'a' }]),
+  },
+  'files.createFolder': {
+    params: withPath(form({ ...session, path: file }), 'path'),
+    result: nothing,
+  },
+  'files.rename': {
+    params: refusing(withPath(form({ ...session, path: file, name: 'a.step' }), 'path'), [
+      'no name',
+      { name: '' },
+    ]),
+    result: nothing,
+  },
+  'files.move': {
+    params: withPath(withPaths({ folder: 'files' }), 'folder', wrongFolders),
+    result: nothing,
+  },
+  'files.previewDelete': {
+    params: withPaths({}),
+    result: refusing(form({ files: 2, artifacts: [a], links: 3 }), [
+      'a wrong id',
+      { artifacts: ['a'] },
+    ]),
+  },
+  'files.delete': { params: withPaths({}), result: progress({ links: 3 }) },
+  'files.resolve': {
+    params: inside(
+      refusing(form({ ...session, artifact: a, choice: 'none' }), [
+        'a wrong id',
+        { artifact: 'a' },
+      ]),
+      'choice',
+      {
+        valid: [{ path: file }],
+        invalid: withPath(form({ path: file }), 'path').invalid,
+      },
+    ),
+    result: nothing,
+  },
+  'files.open': {
+    params: fileOrArtifact,
+    result: refusing(form({ how: 'program' }), ['an unknown way', { how: 'magic' }]),
+  },
+  'files.reveal': { params: fileOrArtifact, result: nothing },
+  'files.copyPath': { params: fileOrArtifact, result: nothing },
+  'files.read': {
+    params: refusing(
+      form({ ...session, id: a }, { offset: 0, length: 9 }),
+      ['a wrong id', { id: 'a' }],
+      ['a place before the start', { offset: -1 }],
+      ['nothing wanted', { length: 0 }],
+    ),
+    result: refusing(
+      form({ data: 'AAEC', size: 3, stamp: '3-1', end: true }),
+      ['something that is no Base64', { data: 'a b' }],
+      ['no stamp', { stamp: '' }],
+    ),
+  },
+
+  'app.projectsFolder': {
+    params: nothing,
+    result: inside(
+      form({ folder: '/home/ann/projects' }, { problem: problem.valid[0] }),
+      'problem',
+      problem,
+    ),
+  },
+  'app.moveProjects': {
+    params: nothing,
+    result: inside(
+      form({ moved: true }, { oldFoldersKept: problem.valid[0] }),
+      'oldFoldersKept',
+      problem,
+    ),
+  },
+  'app.cancelMove': { params: nothing, result: nothing },
+  'app.useUsualFolder': { params: nothing, result: nothing },
 };
 
 export const topicCases: Readonly<Record<Topic, Cases>> = {
@@ -545,6 +769,9 @@ export const topicCases: Readonly<Record<Topic, Cases>> = {
     'skipped',
     listOf(inside(form({ label }), 'label', text)),
   ),
+  'files.changed': inside(form({ ...session, status: status.valid[0] }), 'status', status),
+  'files.progress': progress({ files: 1, bytes: 9 }, { ...session, selection: 't' }),
+  'app.moveProgress': progress({ files: 1, bytes: 9, totalFiles: 2, totalBytes: 20 }),
 };
 
 export const errorCases = error;

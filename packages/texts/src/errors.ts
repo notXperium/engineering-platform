@@ -198,6 +198,51 @@ export const errorTexts = {
     'Can’t save the diagnostics file: it could not be written there. Choose another place.',
   'error.internal.connection-closed': `The background service has stopped. Start ${appName} again.`,
 
+  // The files of the user
+  'error.internal.files-unavailable': `Can’t use the files of the project: they are not available. Start ${appName} again.`,
+  'error.internal.files-not-readable':
+    'Can’t read the files of the project: their folder does not answer. Check that its disk is connected.',
+  'error.internal.files-failed':
+    'Can’t use the file: it could not be read or written. Check that its disk is connected.',
+  'error.internal.disk-full':
+    'Can’t save the files: the disk is full. Free some space and try again.',
+  'error.internal.not-permitted':
+    'Can’t change the files: the system does not allow it. Check who may write to the file and its folder.',
+  'error.internal.file-trash-failed': ({ name }) =>
+    `Can’t move ${quoted(name)} to the trash: the system did not take it. Check that no other program uses it.`,
+  'error.internal.open-failed':
+    'Can’t open the file: the system found no way to open it. Show it in its folder instead.',
+  'error.internal.file-reveal-failed':
+    'Can’t show the file: the system did not open the folder. Try again.',
+  'error.internal.copy-path-failed': 'Can’t copy the path: the system did not take it. Try again.',
+  'error.internal.choose-failed':
+    'Can’t use what was chosen: the system did not hand it over. Try again.',
+  'error.not-found.project-file': ({ name }) =>
+    `Can’t use ${quoted(name)}: it is no longer in the files of the project. Choose another one.`,
+  'error.not-found.source-file': ({ name }) =>
+    `Can’t add ${quoted(name)}: it is no longer there. Choose the files again.`,
+  'error.not-found.selection':
+    'Can’t add the files: they are no longer selected. Choose them again.',
+  'error.constraint.name-taken': ({ name }) =>
+    `Can’t use the name ${quoted(name)}: it is already taken there. Choose another name or folder.`,
+  'error.constraint.twin-names': ({ name }) =>
+    `Can’t use ${quoted(name)}: two files have this name. Rename one of them outside ${appName}.`,
+  'error.constraint.folder-into-itself': ({ name }) =>
+    `Can’t move ${quoted(name)} into itself. Choose another folder.`,
+  'error.constraint.name-not-possible': ({ name }) =>
+    `Can’t use the name ${quoted(name)}: ${appName} leaves out files and folders with such names. Choose another one.`,
+  'error.constraint.file-name-not-allowed': ({ name }) =>
+    `Can’t add ${quoted(name)}: some systems don’t allow this name. Rename the file first.`,
+  'error.constraint.source-not-readable': ({ name }) =>
+    `Can’t add ${quoted(name)}: it can’t be read. Check that no other program uses it.`,
+  'error.conflict.file-in-use':
+    'Can’t change the file: another program is using it. Close it there and try again.',
+  'error.conflict.file-unfinished': ({ name }) =>
+    `Can’t add ${quoted(name)}: it is still being written. Try again in a moment.`,
+  'error.conflict.adding-cancelled': 'Adding the files was stopped. Nothing was added.',
+  'error.conflict.file-changed':
+    'Can’t continue: the files were changed in the meantime. Check them and choose again.',
+
   // The files of the project
   'error.store.disk-failed':
     'The project files could not be read or written. Check that the disk is not full and that no other program uses them.',

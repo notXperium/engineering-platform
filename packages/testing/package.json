@@ -7,12 +7,14 @@
     ".": "./src/index.ts",
     "./store-contract": "./src/store-contract.ts",
     "./service-contract": "./src/service-contract.ts",
+    "./service-files-contract": "./src/service-files-contract.ts",
     "./systems": "./src/systems.ts",
     "./temporary-folder": "./src/temporary-folder.ts",
     "./measure-store": "./src/measure-store.ts",
     "./disk-contract": "./src/disk-contract.ts",
     "./files-contract": "./src/files-contract.ts",
-    "./files-on-disk": "./src/files-on-disk.ts"
+    "./files-on-disk": "./src/files-on-disk.ts",
+    "./files-place": "./src/files-place.ts"
   },
   "dependencies": {
     "@platform/core": "workspace:*",

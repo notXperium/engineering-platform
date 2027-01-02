@@ -2,8 +2,9 @@
 // Aufruf: node src/check.ts <projektordner>
 // Ergebnis: Fehler (Rueckgabewert 1), Hinweise (Rueckgabewert 0), Zaehlung je Typ.
 
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { createHash } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative, sep } from 'node:path';
 import { canonLink, canonObject, canonProject, serializeLines, serializePretty, type CanonObject } from './canonical.ts';
 import {
   DEFAULT_CURRENCY,
@@ -117,7 +118,7 @@ function checkArtifact(artifact: Rec): string[] {
   }
   if (typeof props.path === 'string' && !props.path.startsWith('files/')) errors.push('props.path beginnt nicht mit files/');
   if (props.hash !== undefined && !/^sha256:[0-9a-f]{64}$/.test(String(props.hash))) errors.push('props.hash hat nicht die Form sha256:…');
-  if (props.url !== undefined && !/^https?:\/\//.test(String(props.url))) errors.push('props.url beginnt nicht mit https:// oder http://');
+  if (props.url !== undefined && !/^https?:\/\/./.test(String(props.url))) errors.push('props.url ist keine Adresse mit https:// oder http://');
   if (props.kind === 'file' && artifact.title !== String(props.path).split('/').at(-1)) errors.push('title ist nicht der Dateiname');
   return errors;
 }
@@ -324,6 +325,36 @@ export function checkProject(dir: string): Report {
   return { errors, hints, counts };
 }
 
+// Rechnet Groesse und Hash der Arbeitsdateien nach und meldet jede Datei unter files/, zu der
+// es kein Artefakt gibt. Getrennt von checkProject, weil ein Projekt auch ohne Dateien gueltig ist.
+export function checkFiles(dir: string): string[] {
+  const errors: string[] = [];
+  const data = join(dir, '.platform/data/artifacts.jsonl');
+  const artifacts = existsSync(data) ? readLines(data, errors, 'data/artifacts.jsonl') : [];
+  const known = new Set<string>();
+  for (const { key, props } of artifacts) {
+    const { kind, path, size, hash } = (props as Rec) ?? {};
+    if (kind !== 'file' || typeof path !== 'string') continue;
+    known.add(path);
+    const place = join(dir, path);
+    if (!existsSync(place) || !statSync(place).isFile()) {
+      errors.push(`${String(key)}: die Datei ${path} fehlt`);
+      continue;
+    }
+    const content = readFileSync(place);
+    if (content.length !== size) errors.push(`${String(key)}: ${path} hat ${content.length} Bytes, eingetragen sind ${String(size)}`);
+    const actual = `sha256:${createHash('sha256').update(content).digest('hex')}`;
+    if (actual !== hash) errors.push(`${String(key)}: der Hash von ${path} ist ${actual}`);
+  }
+  const root = join(dir, 'files');
+  const entries = existsSync(root) ? readdirSync(root, { recursive: true, withFileTypes: true }) : [];
+  for (const entry of entries) {
+    const path = relative(dir, join(entry.parentPath, entry.name)).split(sep).join('/');
+    if (!entry.isDirectory() && !known.has(path)) errors.push(`${path}: zu dieser Datei gibt es kein Artefakt`);
+  }
+  return errors;
+}
+
 export interface NodeLayout {
   x: number;
   y: number;
@@ -397,6 +428,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     process.exit(2);
   }
   const report = checkProject(dir);
+  report.errors.push(...checkFiles(dir));
   console.log('Zaehlung:');
   for (const [name, count] of Object.entries(report.counts).sort()) console.log(`  ${name}: ${count}`);
   if (report.hints.length > 0) {

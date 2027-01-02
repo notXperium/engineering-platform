@@ -15,6 +15,7 @@ export {
   type Response,
   type Success,
 } from './messages.ts';
+export type { FileSelection, FileStatus } from './files.ts';
 export {
   isMethod,
   methods,

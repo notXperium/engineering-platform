@@ -20,7 +20,8 @@ const NO_LINKS = isWindows ? 0 : constants.O_NOFOLLOW;
 
 /**
  * Opens the file that lies there, and fails with ELOOP for a link. Without a flag for that
- * the system opens what the link leads to, and that has another number than the link.
+ * the system opens what the link leads to, and that has another number than the link, or
+ * lies on another drive, which counts for itself.
  */
 export async function openItself(
   file: string,
@@ -32,7 +33,7 @@ export async function openItself(
   try {
     const opened = await handle.stat({ bigint: true });
     const there = await fs.lstat(file, { bigint: true });
-    if (opened.ino === there.ino) return handle;
+    if (opened.ino === there.ino && opened.dev === there.dev) return handle;
     throw Object.assign(new Error('A link'), { code: 'ELOOP' });
   } catch (error) {
     await handle.close();
@@ -51,6 +52,7 @@ const statusOf = (stat: BigIntStats): Status => ({
   mtimeNs: stat.mtimeNs,
   birthtimeNs: stat.birthtimeNs,
   number: stat.ino,
+  drive: stat.dev,
 });
 
 const readerOf = (handle: fs.FileHandle): Reader => ({
@@ -88,6 +90,8 @@ async function patiently<T>(action: () => Promise<T>): Promise<T> {
 }
 
 export const nodeDisk: FileDisk = {
+  tellsAfterSecondName: process.platform !== 'darwin',
+
   realPlace: (path) => fs.realpath(path),
 
   async list(folder) {

@@ -53,6 +53,21 @@ const nothing: Index = { scan: 0, artifacts: {}, rejected: {}, files: {} };
 
 type Known = Omit<FoundFile, 'twin'> & { readonly mtimeNs: string };
 
+/** Where something new goes. */
+interface Goal {
+  /** As the caller has given it, or with a number. */
+  readonly wanted: string;
+  /** With the folders as they are called there. */
+  readonly target: string;
+}
+
+interface Step extends Goal {
+  readonly from: string;
+  readonly to: string;
+  /** What is missing if it is not there. */
+  readonly path: string;
+}
+
 /** Carries a problem out of the steps in between. Never leaves this file. */
 class Refusal extends Error {
   readonly problem: FilesProblem;
@@ -88,8 +103,9 @@ async function answer<T>(work: () => T | Promise<T>): Promise<FilesResult<T>> {
   }
 }
 
+const normal = (path: string): string => path.normalize('NFC');
 /** Names that a disk which does not see capitals takes for the same. */
-const folded = (path: string): string => path.normalize('NFC').toLowerCase();
+const folded = (path: string): string => normal(normal(path).toLowerCase());
 const isInside = (path: string, folder: string): boolean =>
   path === folder || path.startsWith(`${folder}/`);
 /** "" for a path that has nothing above it. */
@@ -149,16 +165,23 @@ class MemoryFolder implements WorkFolder {
       for (const folder of again.filter(
         (one) => !again.some((o) => o !== one && isInside(one, o)),
       )) {
-        const place = this.#find(folder);
-        if (place === undefined || this.#disk.kindOf(place) !== 'folder') continue;
-        if (folder !== FILES) all.push(folder);
-        this.#walk(place, folder, isFirst, { files, folders: all });
+        // More than one if the disk keeps names apart that are the same in the normal form.
+        for (const place of this.#placesOf(folder, normal)) {
+          if (this.#disk.kindOf(place) !== 'folder') continue;
+          if (folder !== FILES) all.push(folder);
+          this.#walk(place, folder, isFirst, { files, folders: all });
+        }
       }
       this.#known = { files, folders: all };
-      const waiting = files.filter(({ hash }) => hash === undefined).map(({ path }) => path);
-      for (const watch of this.#watches) watch.lookAgain(waiting.map(folderOf));
+      for (const watch of this.#watches) this.#askToLookAgain(watch);
       return withTwins(files, all, this.#index.files);
     });
+  }
+
+  /** If the last reading has found files that nothing can be said about yet. */
+  #askToLookAgain(watch: Watch): void {
+    const waiting = (this.#known?.files ?? []).filter(({ hash }) => hash === undefined);
+    watch.lookAgain(waiting.map(({ path }) => folderOf(path)));
   }
 
   #walk(
@@ -206,8 +229,10 @@ class MemoryFolder implements WorkFolder {
 
   watch(listener: (folders: readonly string[]) => void): Promise<FilesWatch> {
     const watch = new Watch(this.#disk, `${this.#root}/`, listener);
-    if (this.#isOpen) this.#watches.add(watch);
-    else watch.end();
+    if (this.#isOpen) {
+      this.#watches.add(watch);
+      this.#askToLookAgain(watch);
+    } else watch.end();
     return Promise.resolve({
       get isRunning() {
         return watch.isRunning;
@@ -274,7 +299,9 @@ class MemoryFolder implements WorkFolder {
     control: CopyControl,
   ): Promise<FilesResult<PreparedCopies>> {
     return this.#do(async () => {
-      const targets = this.#targetsOf(requests);
+      const goals = this.#targetsOf(requests);
+      const targets = goals.map(({ target }) => target);
+      const wanted = goals.map((goal) => goal.wanted);
       const made: string[] = [];
       const copies: (NewFile & { readonly from: string })[] = [];
       const discard = (): void => {
@@ -288,7 +315,7 @@ class MemoryFolder implements WorkFolder {
       try {
         for (const [index, { file }] of requests.entries()) {
           const to = targets[index] ?? '';
-          const { content } = this.#source(selection, file);
+          const { content, modified } = this.#source(selection, file);
           made.push(...this.#makeFolders(folderOf(to)));
           const from = this.#placeFor(`${to}${UNFINISHED_COPY}`);
           this.#prepared.add(from);
@@ -299,6 +326,8 @@ class MemoryFolder implements WorkFolder {
             this.#disk.write(from, content.slice(0, end));
             await Promise.resolve();
           }
+          // A file is as old as its content, whoever copies it.
+          this.#disk.setModified(from, modified);
           bytes += content.length;
           control.onProgress({ files: index + 1, bytes });
         }
@@ -307,20 +336,22 @@ class MemoryFolder implements WorkFolder {
         discard();
         throw cause;
       }
-      const waiting = requests.map(({ ifTaken }, index) =>
-        ifTaken === 'replace' ? (targets[index] ?? '') : '',
-      );
+      const waiting = targets.filter((_, index) => requests[index]?.ifTaken === 'replace');
       return {
         files: copies.map(({ path, size, hash }) => ({ path, size, hash })),
-        inTheWay: waiting.filter((path) => path !== '' && this.#isTaken(path)),
+        // As it is written there, or nobody would find it.
+        inTheWay: waiting.flatMap((path) =>
+          this.#placesOf(path, folded).map((place) => this.#pathAt(place)),
+        ),
         place: () =>
           this.#do(() => {
             this.#renameAll(
-              copies.map(({ from, path }) => ({
+              copies.map(({ from, path }, index) => ({
                 from,
                 to: this.#placeFor(path),
                 target: path,
                 path,
+                wanted: wanted[index] ?? path,
               })),
             );
             for (const { from } of copies.splice(0)) this.#prepared.delete(from);
@@ -335,47 +366,55 @@ class MemoryFolder implements WorkFolder {
   }
 
   /** Where each copy goes. Refuses if something lies there and nobody has said what then. */
-  #targetsOf(requests: readonly CopyRequest[]): readonly string[] {
+  #targetsOf(requests: readonly CopyRequest[]): readonly Goal[] {
     const given = new Set<string>();
     const taken: string[] = [];
-    const targets = requests.map(({ to, ifTaken = 'refuse' }) => {
-      checkPath(to);
+    const goals = requests.map(({ to, ifTaken = 'refuse' }): Goal => {
+      checkNewPath(to, false);
       const isFree = (path: string) => !given.has(folded(path)) && !this.#isTaken(path);
-      let target = to;
+      let goal = { wanted: to, target: this.#targetFor(to) };
       if (ifTaken === 'number') {
-        for (let number = 2; !isFree(target); number++) target = withNumber(to, number);
-      } else if (given.has(folded(to)) || (ifTaken === 'refuse' && this.#isTaken(to))) {
+        for (let number = 2; !isFree(goal.target); number++) {
+          const wanted = withNumber(to, number);
+          goal = { wanted, target: this.#targetFor(wanted) };
+        }
+      } else if (
+        given.has(folded(goal.target)) ||
+        (ifTaken === 'refuse' && this.#isTaken(goal.target))
+      ) {
         taken.push(to);
       }
-      given.add(folded(target));
-      return target;
+      given.add(folded(goal.target));
+      return goal;
     });
     if (taken.length > 0) refuse({ code: 'target-exists', paths: taken });
-    return targets;
+    return goals;
   }
 
   // ---------------------------------------------------------- inside the project
 
   createFile(path: string): Promise<FilesResult<NewFile>> {
     return this.#do(() => {
-      this.#makeNew(path, (place) => {
+      const made = this.#makeNew(path, false, (place) => {
         this.#disk.write(place, '');
       });
-      return { path, size: 0, hash: hashOfContent('') };
+      return { path: made, size: 0, hash: hashOfContent('') };
     });
   }
 
   createFolder(path: string): Promise<FilesResult> {
     return this.#do(() => {
-      this.#makeNew(path, (place) => {
+      this.#makeNew(path, true, (place) => {
         this.#disk.makeFolder(place);
       });
     });
   }
 
-  #makeNew(path: string, make: (place: string) => void): void {
-    checkPath(path);
-    if (this.#isTaken(path)) refuse({ code: 'target-exists', paths: [path] });
+  /** Gives the path that it has now. */
+  #makeNew(wanted: string, isFolder: boolean, make: (place: string) => void): string {
+    checkNewPath(wanted, isFolder);
+    const path = this.#targetFor(wanted);
+    if (this.#isTaken(path)) refuse({ code: 'target-exists', paths: [wanted] });
     const made = this.#makeFolders(folderOf(path));
     try {
       make(this.#placeFor(path));
@@ -383,17 +422,18 @@ class MemoryFolder implements WorkFolder {
       this.#removeEmpty(made);
       throw cause;
     }
+    return path;
   }
 
   move(moves: readonly Move[]): Promise<FilesResult> {
     return this.#do(() => {
       const steps = moves.map(({ from, to }) => {
         const place = this.#need(from);
-        checkPath(to);
+        checkNewPath(to, this.#disk.kindOf(place) === 'folder');
         if (isInside(folderOf(folded(to)), folded(from))) {
           refuse({ code: 'into-itself', path: from });
         }
-        return { from: place, target: to, path: from };
+        return { from: place, target: this.#targetFor(to), path: from, wanted: to };
       });
       const made: string[] = [];
       try {
@@ -408,7 +448,7 @@ class MemoryFolder implements WorkFolder {
   }
 
   /** Nothing may lie at a target, but for the very file that gets other capitals. */
-  #checkFree(steps: readonly { readonly from: string; readonly target: string }[]): void {
+  #checkFree(steps: readonly Omit<Step, 'to' | 'path'>[]): void {
     const given = new Set<string>();
     const paths = steps
       .filter(({ from, target }) => {
@@ -416,21 +456,13 @@ class MemoryFolder implements WorkFolder {
         given.add(folded(target));
         return isTwice || this.#placesOf(target, folded).some((place) => place !== from);
       })
-      .map(({ target }) => target);
+      .map(({ wanted }) => wanted);
     if (paths.length > 0) refuse({ code: 'target-exists', paths });
   }
 
-  #renameAll(
-    steps: readonly {
-      readonly from: string;
-      readonly to: string;
-      readonly target: string;
-      /** What is missing if it is not there. */
-      readonly path: string;
-    }[],
-  ): void {
+  #renameAll(steps: readonly Step[]): void {
     this.#checkFree(steps);
-    const done: (typeof steps)[number][] = [];
+    const done: Step[] = [];
     try {
       for (const step of steps) {
         if (this.#disk.kindOf(step.from) === undefined) {
@@ -493,8 +525,34 @@ class MemoryFolder implements WorkFolder {
 
   /** undefined if there is none. */
   #find(path: string): string | undefined {
-    const [place, ...others] = this.#placesOf(path, (name) => name.normalize('NFC'));
+    const [place, ...others] = this.#placesOf(path, normal);
     return others.length > 0 ? refuse({ code: 'twin', path }) : place;
+  }
+
+  /**
+   * The path that something new gets. A folder on the way that is there counts
+   * also if its name has other capital letters, and gives its name to the path.
+   */
+  #targetFor(wanted: string): string {
+    const names = wanted.split('/');
+    let above = names[0] ?? '';
+    for (const [index, name] of names.slice(1, -1).entries()) {
+      const asked = names.slice(0, index + 2).join('/');
+      const exact = this.#placesOf(`${above}/${name}`, normal);
+      const places = exact.length > 0 ? exact : this.#placesOf(`${above}/${name}`, folded);
+      const [place, ...others] = places;
+      if (others.length > 0) refuse({ code: 'twin', path: asked });
+      if (place !== undefined && this.#disk.kindOf(place) !== 'folder') {
+        refuse({ code: 'target-exists', paths: [asked] });
+      }
+      above = place === undefined ? `${above}/${name}` : this.#pathAt(place);
+    }
+    return `${above}/${names.at(-1) ?? ''}`;
+  }
+
+  /** The path of the project for something that lies there. */
+  #pathAt(place: string): string {
+    return normal(place.slice(this.#root.length + 1));
   }
 
   #need(path: string): string {
@@ -531,6 +589,16 @@ class MemoryFolder implements WorkFolder {
   #removeIfThere(place: string): void {
     if (this.#disk.kindOf(place) !== undefined) this.#disk.remove(place);
   }
+}
+
+/** Something new never gets a name that no reading would show. */
+function checkNewPath(path: string, isFolder: boolean): void {
+  checkPath(path);
+  const names = path.split('/');
+  const isHidden = names.some((name, index) =>
+    isLeftOut(name, isFolder || index < names.length - 1),
+  );
+  if (isHidden) refuse({ code: 'name-not-possible', path });
 }
 
 function checkPath(path: string): void {

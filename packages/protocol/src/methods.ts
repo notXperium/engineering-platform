@@ -3,7 +3,20 @@
 
 import { projectViolations, z } from '@platform/core/model';
 import { ABOUT_VALUE } from './check.ts';
-import { change, commandIssues, finding, id, json, rev, snapshot, textRef } from './forms.ts';
+import {
+  added,
+  fileOrArtifact,
+  filePart,
+  filePath,
+  fileStatus,
+  folderPath,
+  linking,
+  placement,
+  problem,
+  selection,
+  selectionToken,
+} from './files.ts';
+import { change, commandIssues, finding, id, json, rev, snapshot } from './forms.ts';
 
 /** A call without input or without result carries null. */
 const nothing = z.null();
@@ -33,9 +46,6 @@ const appInfo = z.strictObject({
     arch: z.string(),
   }),
 });
-
-/** Which problem it is, as whoever reads the files names it, and the text for it. */
-const problem = z.strictObject({ code: z.string().min(1), message: textRef });
 
 const backupEntry = z.strictObject({
   id: z.string().min(1),
@@ -107,6 +117,9 @@ const phases = z
  * "elements.jsonl", "project.json". Never a path.
  */
 const fileName = z.string().regex(/^(?!\.{1,2}$)[^/\\:\u0000-\u001f\u007f-\u009f]+$/);
+
+const paths = z.array(filePath).min(1).readonly();
+const ofFile = fileOrArtifact(sessionId);
 
 /** The rules for input and result of every call. Both ends use them. */
 export const methods = {
@@ -195,6 +208,112 @@ export const methods = {
     params: z.strictObject({ sessionId, key: settingKey, value: json }),
     result: nothing,
   },
+
+  'files.status': { params: ofSession, result: fileStatus },
+  /** What the user has dropped into the window. The bridge has given the token for it. */
+  'files.dropped': {
+    params: z.strictObject({ sessionId, token: z.string().min(1) }),
+    result: z.strictObject({ selection }),
+  },
+  /** Opens the dialog of the system. null if the user cancels. */
+  'files.pick': {
+    params: z.strictObject({ sessionId, what: z.enum(['files', 'folder']) }),
+    result: z.strictObject({ selection: selection.nullable() }),
+  },
+  /** Copies a selection into the project. One step for undo. */
+  'files.add': {
+    params: z.strictObject({
+      sessionId,
+      selection: selectionToken,
+      placement,
+      ...linking,
+      /** What happens where another file lies. Without it nothing does, and `conflicts` names it. */
+      sameName: z.enum(['replace', 'keep-both']).exactOptional(),
+    }),
+    result: added,
+  },
+  /** Forgets a selection, or stops copying it. */
+  'files.cancel': {
+    params: z.strictObject({ sessionId, selection: selectionToken }),
+    result: nothing,
+  },
+  /** Adds files that lie in the project already. */
+  'files.register': {
+    params: z.strictObject({ sessionId, paths, ...linking }),
+    result: z.strictObject({ added: z.array(id).readonly() }),
+  },
+  'files.create': {
+    params: z.strictObject({ sessionId, folder: folderPath, name: z.string().min(1) }),
+    result: z.strictObject({ id }),
+  },
+  'files.createFolder': {
+    params: z.strictObject({ sessionId, path: filePath }),
+    result: nothing,
+  },
+  'files.rename': {
+    params: z.strictObject({ sessionId, path: filePath, name: z.string().min(1) }),
+    result: nothing,
+  },
+  'files.move': {
+    params: z.strictObject({ sessionId, paths, folder: folderPath }),
+    result: nothing,
+  },
+  /** What "files.delete" would do: so many files and links, and these artifacts. */
+  'files.previewDelete': {
+    params: z.strictObject({ sessionId, paths }),
+    result: z.strictObject({ files: count, artifacts: z.array(id).readonly(), links: count }),
+  },
+  /** Into the trash of the system. */
+  'files.delete': {
+    params: z.strictObject({ sessionId, paths }),
+    result: z.strictObject({ links: count }),
+  },
+  /** The answer to the question which file an artifact has. */
+  'files.resolve': {
+    params: z.strictObject({
+      sessionId,
+      artifact: id,
+      choice: z.union([z.literal('none'), z.strictObject({ path: filePath })]),
+    }),
+    result: nothing,
+  },
+  'files.open': {
+    params: ofFile,
+    /** "shown": a program is never started, only shown in the file manager. */
+    result: z.strictObject({ how: z.enum(['program', 'browser', 'shown']) }),
+  },
+  'files.reveal': { params: ofFile, result: nothing },
+  /** The path on this computer goes into the clipboard, never into the window. */
+  'files.copyPath': { params: ofFile, result: nothing },
+  /** A piece for the preview, of 512 KiB at most. */
+  'files.read': {
+    params: z.strictObject({
+      sessionId,
+      id,
+      offset: count.exactOptional(),
+      length: z.int().min(1).exactOptional(),
+    }),
+    result: filePart,
+  },
+
+  /** A path of this computer, only for the settings to show. It is in no log. */
+  'app.projectsFolder': {
+    params: nothing,
+    /** With a problem the chosen folder is not there. */
+    result: z.strictObject({ folder: z.string().min(1), problem: problem.exactOptional() }),
+  },
+  /** Where to, the user says in a dialog of the system. false if the user cancels there. */
+  'app.moveProjects': {
+    params: nothing,
+    result: z.strictObject({
+      moved: z.boolean(),
+      /** The projects have moved, but the folders at the old place are still there, and why. */
+      oldFoldersKept: problem.exactOptional(),
+    }),
+  },
+  'app.cancelMove': { params: nothing, result: nothing },
+  /** For when the chosen folder will never come back. Nothing is copied or removed. */
+  'app.useUsualFolder': { params: nothing, result: nothing },
 } as const satisfies Readonly<Record<string, { params: z.ZodType; result: z.ZodType }>>;
 
 export type Method = keyof typeof methods;

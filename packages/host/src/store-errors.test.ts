@@ -98,6 +98,7 @@ function storeWith(changes: Partial<ProjectStore>): ProjectStore {
     checkpoint: () => good(undefined),
     onExternalChange: () => () => undefined,
     checkForChanges: () => good(false),
+    useUsualFolder: () => good(undefined),
     reload: () => good(openedProject()),
     close: () => Promise.resolve(),
     restoreBackup: () => good(undefined),

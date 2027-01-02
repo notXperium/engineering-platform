@@ -17,7 +17,7 @@ import type { ModuleUi } from '@platform/extension-api/ui';
 import {
   createChannelPair,
   createStandInService,
-  loadSampleProject,
+  loadSampleWithoutFiles,
   referenceContributions,
 } from '@platform/testing';
 import type { CommandError } from '@platform/protocol';
@@ -191,7 +191,7 @@ let ends: (() => void)[] = [];
 
 /** `change` edits the lines of the data files before the project is opened. */
 async function start(select: string, change?: Changes) {
-  const files = change ? changed(loadSampleProject(), change) : loadSampleProject();
+  const files = change ? changed(loadSampleWithoutFiles(), change) : loadSampleWithoutFiles();
   const service = createStandInService({
     schema,
     projects: [{ files }],
@@ -783,7 +783,7 @@ describe('a value that does not fit in the file (point 5)', () => {
   });
 
   it('of the end of an interface as well', async () => {
-    const files = loadSampleProject();
+    const files = loadSampleWithoutFiles();
     const line = (files['data/links.jsonl'] ?? '')
       .split('\n')
       .filter((text) => text !== '')
@@ -1321,7 +1321,7 @@ describe('the links (11.5)', () => {
   });
 
   it('with something in the file that nobody could write again are not brought back halfway', async () => {
-    const line = (loadSampleProject()['data/links.jsonl'] ?? '')
+    const line = (loadSampleWithoutFiles()['data/links.jsonl'] ?? '')
       .split('\n')
       .filter((text) => text !== '')
       .map((text) => JSON.parse(text) as Line)

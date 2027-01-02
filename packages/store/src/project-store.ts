@@ -40,7 +40,12 @@ import { systemProcesses, type Processes } from './processes.ts';
 import { findProjects, folderNameFor, type FoundProject, type ProjectFolders } from './projects.ts';
 import { Queue } from './queue.ts';
 import { Session } from './session.ts';
-import { readProjectsFolder, readUnlisted, writeUnlisted } from './settings.ts';
+import {
+  readProjectsFolder,
+  readUnlisted,
+  writeProjectsFolder,
+  writeUnlisted,
+} from './settings.ts';
 import { decodeText, encodeText } from './utf8.ts';
 
 export interface StoreOptions {
@@ -86,6 +91,8 @@ class DiskStore implements ProjectStore {
   readonly #sessions = new Map<ProjectHandle, Session>();
   /** For what concerns more than one project, or one that is not open: folders and the settings. */
   readonly #queue = new Queue();
+  /** How many calls that move the projects are not done yet. */
+  #moves = 0;
 
   constructor(options: StoreOptions) {
     const { disk = nodeDisk, processes = systemProcesses, pause = realPause } = options;
@@ -377,7 +384,27 @@ class DiskStore implements ProjectStore {
       usualFolder: this.#usualFolder,
       findFolders: () => this.#folders(),
     };
-    return this.#queue.run(() => moveProjects(context, folder, control));
+    this.#moves++;
+    return this.#queue
+      .run(() => moveProjects(context, folder, control))
+      .finally(() => {
+        this.#moves--;
+      });
+  }
+
+  async useUsualFolder(): Promise<StoreResult> {
+    return asResult(async () => {
+      if (this.#moves > 0) refuse('project-in-use');
+      await this.#queue.run(async () => {
+        // Also one whose folder is gone: it is still open here.
+        if (this.#sessions.size > 0) refuse('project-in-use');
+        for (const { root } of await this.#findProjects(await this.#folders())) {
+          const local = path.join(root, LOCAL_FOLDER);
+          if (await isLocked(this.#lockContext, local)) refuse('project-in-use');
+        }
+        await writeProjectsFolder(this.#disk, this.#folder, undefined);
+      });
+    });
   }
 
   readLocal(handle: ProjectHandle, name: string): Promise<StoreResult<string | undefined>> {

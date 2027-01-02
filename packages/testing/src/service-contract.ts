@@ -535,8 +535,8 @@ export function describeServiceContract(
           name: 'Tangara',
           formatVersion: FORMAT_VERSION,
           lastOpened: time,
-          objectCount: 60,
-          backups: [{ id, time, reason, objectCount: 60 }],
+          objectCount: 70,
+          backups: [{ id, time, reason, objectCount: 70 }],
         });
         expect(entries.find((entry) => entry.id !== sampleId)).toEqual({
           id: 'lamp',
@@ -597,7 +597,7 @@ export function describeServiceContract(
         ]);
         await client.get('projects.restoreBackup', restore(backup.id));
         const [entry] = await client.get('projects.list', null);
-        expect(entry).toMatchObject({ name: 'Tangara', objectCount: 60 });
+        expect(entry).toMatchObject({ name: 'Tangara', objectCount: 70 });
         expect(entry?.backups).toMatchObject([
           { id: '2026-01-01T00-00-00Z-restore', reason: 'restore' },
           { id: backup.id },

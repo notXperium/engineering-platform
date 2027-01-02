@@ -37,7 +37,7 @@ import {
 /** With an element that nobody has placed: only that one can still be put into another. */
 const files = { ...loadSampleProject() };
 files['data/elements.jsonl'] += `${JSON.stringify({
-  id: fixedId(950),
+  id: fixedId(950_000),
   type: 'element',
   key: 'EL-023',
   title: 'Loose part',

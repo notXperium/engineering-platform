@@ -24,6 +24,8 @@ export interface Status {
   readonly birthtimeNs: bigint;
   /** What the file system calls it. */
   readonly number: bigint;
+  /** Each file system counts for itself. */
+  readonly drive: bigint;
 }
 
 export interface Reader {
@@ -43,6 +45,12 @@ export interface Writer {
 }
 
 export interface FileDisk {
+  /**
+   * Whether the system still tells that a file was removed if it has once had a second
+   * name. A Mac does not, not even after a new start of the watch (measured on
+   * 02.01.2027: docs/plan/v0.1b/ap06a-messwerte.md, section 4).
+   */
+  readonly tellsAfterSecondName: boolean;
   /** Without links on the way, in the one way in which the system writes it. */
   realPlace(path: string): Promise<string>;
   list(folder: string): Promise<readonly Entry[]>;

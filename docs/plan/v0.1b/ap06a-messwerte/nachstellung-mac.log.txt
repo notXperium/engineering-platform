@@ -1,0 +1,21 @@
+# 7dfdc2d, 02.01.2027 04:43 UTC, Linux, Node v22.24.0, LATE=1000
+
+## The tests as they were on f164e2e: the one that was red on the Mac, traced (ms)
+[told] 827 at once: tangara/.watch.platform-part
+[told] 880 at once: tangara/.watch.platform-part
+[told] 1134 at once: files/mechanical
+[told] 1134 into the bundle: made mechanical/<copy>.platform-part
+[told] 1261 into the bundle: gone mechanical/<copy>.platform-part
+[told] 1261 into the bundle: made mechanical/case.step
+[told] 1810 into the bundle: gone mechanical/case.step
+[told] 2811 bundle ends: nothing is told
+[told] 32055 at once: files/mechanical
+ FAIL  packages/host/src/zz-mac.test.ts > the files of a project through the service on the disk of this computer, told late > files from outside > copies nothing if the very same file is there, and gives one back to who misses it
+Error: It never came so: {"sessionId":"ID","status":{"scanning":false,"watching":true,"folders":["files/mechanical"],"missing":[],"unclear":[],"unregistered":[]}}
+
+## The tests as they were on f164e2e: all
+ FAIL  packages/host/src/zz-mac.test.ts > the files of a project through the service on the disk of this computer, told late > files from outside > copies nothing if the very same file is there, and gives one back to who misses it
+Error: It never came so: {"sessionId":"ID","status":{"scanning":false,"watching":true,"folders":["files/mechanical"],"missing":[],"unclear":[],"unregistered":[]}}
+
+## The tests as they are now: all
+      Tests  29 passed (29)

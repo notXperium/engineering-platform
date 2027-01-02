@@ -2,12 +2,14 @@
 // Kennungen sind echte ULIDs, aber aus festen Startwerten erzeugt, damit ein
 // erneuter Lauf dieselben Dateien ergibt. Aufruf: node src/build.ts
 
+import { createHash } from 'node:crypto';
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { canonLink, canonObject, canonProject, serializeLines, serializePretty, type CanonObject } from './canonical.ts';
 import { DEFAULT_PHASES, FORMAT_VERSION, typeById } from './schema.ts';
-import { links, objects, project } from './tangara.ts';
+import { files } from './files.ts';
+import { artifactLinks, artifacts, links, objects, project, type Lnk, type Obj } from './tangara.ts';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const outDir = join(here, '../../../docs/handmodell/projekt');
@@ -46,9 +48,7 @@ const resolve = (name: string): string => {
   return id;
 };
 
-for (const o of objects) ids.set(o.name, ulid(41_000 + Math.floor(random() * 20_000)));
-
-for (const o of objects) {
+function addObject(o: Obj): void {
   const type = typeById.get(o.type);
   if (!type) throw new Error(`unbekannter Typ: ${o.type}`);
   let key: string | undefined;
@@ -73,7 +73,10 @@ for (const o of objects) {
   byFile.set(type.file, [...(byFile.get(type.file) ?? []), record]);
 }
 
-const linkRecords = links.map((l) =>
+for (const o of objects) ids.set(o.name, ulid(41_000 + Math.floor(random() * 20_000)));
+for (const o of objects) addObject(o);
+
+const linkRecord = (l: Lnk): CanonObject =>
   canonLink({
     id: ulid(900 + Math.floor(random() * 4_000)),
     type: l.type,
@@ -81,8 +84,23 @@ const linkRecords = links.map((l) =>
     target: resolve(l.target),
     variants: l.variants?.map(resolve),
     props: l.props,
-  }),
-);
+  });
+const linkRecords = links.map(linkRecord);
+
+// Die Dateien kamen mit v0.1b dazu, hinter allem anderen: So behaelt jede Zeile davor ihre Kennung.
+for (const artifact of artifacts) ids.set(artifact.name, ulid(41_000 + Math.floor(random() * 20_000)));
+for (const artifact of artifacts) {
+  if ('url' in artifact) {
+    addObject({ name: artifact.name, type: 'artifact', title: artifact.title, props: { kind: 'url', url: artifact.url } });
+    continue;
+  }
+  const { name, path } = artifact;
+  const content = files.get(path);
+  if (!content) throw new Error(`Datei ohne Inhalt: ${path}`);
+  const hash = `sha256:${createHash('sha256').update(content).digest('hex')}`;
+  addObject({ name, type: 'artifact', title: path.split('/').at(-1)!, props: { hash, kind: 'file', path, size: content.length } });
+}
+linkRecords.push(...artifactLinks.map(linkRecord));
 byFile.set('links', linkRecords);
 
 rmSync(outDir, { recursive: true, force: true });
@@ -105,5 +123,9 @@ writeFileSync(join(outDir, '.platform/schema.json'), '{}\n');
 for (const [file, records] of byFile) {
   writeFileSync(join(outDir, `.platform/data/${file}.jsonl`), serializeLines(records));
 }
+for (const [path, content] of files) {
+  mkdirSync(dirname(join(outDir, path)), { recursive: true });
+  writeFileSync(join(outDir, path), content);
+}
 const total = [...byFile.entries()].filter(([f]) => f !== 'links').reduce((n, [, r]) => n + r.length, 0);
-console.log(`Geschrieben: ${total} Objekte, ${linkRecords.length} Verknuepfungen nach ${outDir}`);
+console.log(`Geschrieben: ${total} Objekte, ${linkRecords.length} Verknuepfungen, ${files.size} Dateien nach ${outDir}`);

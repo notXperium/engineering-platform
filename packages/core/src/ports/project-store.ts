@@ -242,6 +242,12 @@ export interface ProjectStore {
    * in place waits for the end; one that opens a project is refused.
    */
   moveProjects(folder: string, control: MoveControl): Promise<MoveResult>;
+  /**
+   * The usual folder counts again, for when the chosen one is gone for ever. Only
+   * the setting changes: nothing is copied, made or removed. Refused with
+   * "project-in-use" while a project is open or the projects are being moved.
+   */
+  useUsualFolder(): Promise<StoreResult>;
 
   /**
    * Settings of this computer for the project, such as "ui". They stand in the
