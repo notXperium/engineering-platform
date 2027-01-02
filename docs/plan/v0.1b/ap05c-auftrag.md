@@ -9,7 +9,7 @@
 | Dein Bericht | `docs/plan/v0.1b/ap05c-bericht.md` in deinem Zweig |
 | Runde | 0 (erster Auftrag) |
 
-Neu am 02.01.2027 (Entscheidung L-98 der leitenden Sitzung), aus der Prüfung `docs/plan/v0.1b/store-verknuepfungen.md`.
+Neu am 02.01.2027 (Entscheidung L-98 der leitenden Sitzung), aus der Prüfung `docs/plan/v0.1b/store-verknuepfungen.md`. Abgeglichen mit AP6a am 02.01.2027 (zusammengeführt als `e5d473d`).
 
 ## 1. Ziel
 
@@ -58,14 +58,17 @@ Verlangt etwas eine geschützte Datei (die Liste steht in `tools/dev/protected-f
 
 | Wo | Was | Seit |
 | --- | --- | --- |
-| `packages/store/src/node-disk.ts`, `disk.ts`, `atomic-write.ts`, `lock.ts`, `project-store.ts`, `projects.ts`, `session.ts`, `backups.ts`, `move.ts` | Der Speicher: atomares Schreiben über `.next` und `pending.json`, die Sperre, die Liste der Projekte, Sicherungen, das Verlegen | v0.1a, AP5b, AP6a |
-| `packages/artifacts/src/node-disk.ts`, `files-index.ts`, `folder-watch.ts` und ihre Tests | Wie das Paket für Arbeitsdateien Verknüpfungen ablehnt: an der geöffneten Datei selbst geprüft, unter Windows mit Nummer und Laufwerk; Tests, die ohne den Schutz scheitern | AP5a, AP6a |
+| `packages/store/src/node-disk.ts`, `disk.ts`, `atomic-write.ts`, `lock.ts`, `project-store.ts`, `projects.ts`, `session.ts`, `backups.ts`, `move.ts` | Der Speicher: atomares Schreiben über `.next` und `pending.json`, die Sperre, die Liste der Projekte, Sicherungen, das Verlegen; seit AP6a `useUsualFolder` (der übliche Ordner gilt wieder). Der Speicher vergibt nirgends einen zweiten Namen für eine Datei | v0.1a, AP5b, AP6a |
+| `packages/artifacts/src/node-disk.ts`, `files-index.ts`, `folder-watch.ts`, `moving.ts` und ihre Tests | Wie das Paket für Arbeitsdateien Verknüpfungen ablehnt: an der geöffneten Datei selbst geprüft, unter Windows mit Nummer und Laufwerk; Tests, die ohne den Schutz scheitern. Seit AP6a prüft es am Mac unmittelbar vor einem Umbenennen, dass am Platz noch die eigene Datei liegt (gewöhnliche Datei, Dateinummer und Laufwerk), und lehnt sonst ab, auch bei einem Ordner oder einer Verknüpfung | AP5a, AP6a |
+| `packages/texts/src/errors.ts`, `projects-place.ts`, `refusals.test.ts`; `docs/design.md`, 15.3, 17.1 und 17.6 | Die Form der Sätze: eine Ablehnung heißt „Can’t ‹Aktion›: ‹Grund›.“, dann, was der Nutzer tun kann; höchstens zwei Sätze; „disk“, nie „drive“. In der Liste der Projekte steht „Can’t open“ und der Grund als eigener Satz (15.3, Zeile „Projekt nicht zu öffnen“). Der Test hält die Form fest | v0.1a, AP6a |
 | `packages/testing/src/temporary-folder.ts`, `files-on-disk.ts`, `systems.ts` | Echte Ordner im Test, je System | v0.1a, AP5a |
 | `apps/desktop/e2e/store-speed.test.ts` und die Messtests des Speichers | Die Zeitgrenzen für das Schreiben (`05-teststrategie.md`, Abschnitt 6) | v0.1a, AP1 |
 
 Aus den Paketen davor (Stand 02.01.2027):
 
 - **Drei Systeme.** Du hast nur Linux. Melde der Leitung deinen ersten hochgeladenen Zwischenstand, sobald die Tests auf Linux stehen; sie legt den Pull Request an, und jeder weitere Upload läuft auf Linux, Mac und Windows (rund 35 Minuten). Windows verhält sich hier anders als Linux: Das Öffnen verweigert dort keine Verknüpfung, Ordner lassen sich über Verbindungspunkte ohne Sonderrecht umleiten, eine offene Datei lässt sich nicht umbenennen. Was AP5a dazu gelernt hat, steht in `docs/plan/v0.1b/ap05a-leitung.md` und `ap05a-pruefung.md`.
+- **Erst messen, dann beheben.** Verhält sich ein System bei GitHub anders als Linux, schreibst du zuerst einen kleinen Messtest, der nichts behauptet und nur ins Protokoll schreibt, was dort geschieht (eine Zeile je Fall), und liest die Zeilen, bevor du etwas änderst. So hat AP6a in zwei Läufen einen Fehler am Mac gefunden, dessen erste Erklärung falsch war. Eine Ursache nennst du erst, wenn du sie nachgestellt hast; sonst schreibst du „vermutet“. Ein Messtest kommt am Ende aus dem Zweig, sein Skript und seine Zeilen in einen Ordner `docs/plan/v0.1b/ap05c-messwerte/` (Dateien auf `.txt`, weil `.gitignore` `*.log` auslässt).
+- **Spätestens alle 45 Minuten hochladen,** auch wenn der Bericht noch nicht fertig ist: dann den Code zuerst, den Bericht als eigenen Upload danach.
 - **Vor jedem Upload `pnpm check`.** Läuft bei GitHub gerade ein Lauf, dessen Ergebnis du brauchst, wartest du sein Ende ab: Ein neuer Upload bricht ihn ab. Ergebnisse liest du selbst mit `gh api` (nur lesen).
 - **Nichts wird langsamer als erlaubt:** Der zusätzliche Blick auf jede Datei kostet Zeit. Die Messtests des Speichers halten ihre Grenzen; nenne die Werte vorher und nachher je System aus den Läufen bei GitHub. Keine Grenze wird geändert.
 - **Bestehende Tests des Speichers bestehen unverändert.** Musst du einen ändern, hältst du an und meldest es.

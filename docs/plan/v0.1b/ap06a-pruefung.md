@@ -1,6 +1,6 @@
 # Prüfung AP6a Dienst und Protokoll für Dateien
 
-Bericht des Prüf-Agenten (`ae33fa0f9c7ebba79`, Fable 5.2, `high`; erste Prüfung 40 min; Nachprüfung des Berichts 6 min; Nachprüfung der Runde 1 24 min; Schlussblick 12 min) vom 02.01.2027, von der leitenden Sitzung unverändert abgelegt. Was die Leitung daraus gemacht hat, steht am Ende unter „Entscheidung der Leitung“.
+Bericht des Prüf-Agenten (`ae33fa0f9c7ebba79`, Fable 5.2, `high`; erste Prüfung 40 min; Nachprüfung des Berichts 6 min; Nachprüfung der Runde 1 24 min; Schlussblick 8 min; Zählerstand am Ende 679.206 Tokens) vom 02.01.2027, von der leitenden Sitzung unverändert abgelegt. Was die Leitung daraus gemacht hat, steht am Ende unter „Entscheidung der Leitung“.
 
 | | |
 | --- | --- |
