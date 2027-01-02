@@ -1,0 +1,22 @@
+# c0a5a5f, run 53260196180, files-service-speed.test.ts
+[files] linux x64 | 2,000 files compared for the first time, all of them hashed: 1177 ms
+[limit] linux x64 | 2,000 files, opening the project | median 448.6 ms, longest 485.5 ms, limit 1000 ms | 483.7 485.5 446.8 459.1 453.5 441.4 448.6 447.2 448.5
+[limit] linux x64 | 2,000 files, opening it without a service for files | median 467.6 ms, longest 521.1 ms, limit 1000 ms | 502.4 475.1 481.4 447.4 467.6 466.4 439.6 449.2 521.1
+[limit] linux x64 | 2,000 files, from opening until the status is known, nothing has changed | median 554.8 ms, longest 644.0 ms, limit 1000 ms | 594.5 644.0 542.8 557.0 553.3 554.8 545.7 542.9 563.4
+[limit] linux x64 | 2,000 files, one renamed outside, until the model has the new path | median 241.2 ms, longest 246.9 ms, limit 1000 ms | 246.9 246.0 245.8 241.2 240.4 240.2 241.8 240.2 239.8
+[limit] linux x64 | a file was moved outside, 200 steps for undo hold it | median 5.5 ms, longest 10.2 ms, limit 10 ms | 9.6 10.2 9.6 10.1 6.8 8.9 6.5 5.5 5.5 5.4 5.5 5.6 5.4 6.9 5.9 6.4 5.4 5.4 5.4 5.3 5.3 5.2 5.3 5.3 5.3
+[limit] linux x64 | a file was changed outside, 200 steps for undo hold it | median 5.3 ms, longest 9.2 ms, limit 10 ms | 9.2 5.7 5.4 5.4 9.0 5.3 5.1 5.2 5.5 5.2 5.3 5.4 5.2 5.3 5.4 6.6 5.2 5.2 5.6 5.3 5.3 5.4 5.3 5.2 5.4
+[files] win32 x64 | 2,000 files compared for the first time, all of them hashed: 1281 ms
+[limit] win32 x64 | 2,000 files, opening the project | median 382.7 ms, longest 929.6 ms, limit 1000 ms | 414.3 387.3 374.3 382.7 929.6 385.4 366.2 382.4 376.4
+[limit] win32 x64 | 2,000 files, opening it without a service for files | median 393.2 ms, longest 425.6 ms, limit 1000 ms | 417.4 375.4 394.8 393.2 390.7 421.9 369.2 369.5 425.6
+[limit] win32 x64 | 2,000 files, from opening until the status is known, nothing has changed | median 478.8 ms, longest 1022.4 ms, limit 1000 ms | 518.9 482.8 478.8 475.9 1022.4 486.5 454.7 474.3 469.6
+[limit] win32 x64 | 2,000 files, one renamed outside, until the model has the new path | median 241.8 ms, longest 256.1 ms, limit 1000 ms | 241.8 256.1 238.9 246.0 247.8 236.6 234.7 243.7 240.5
+[limit] win32 x64 | a file was moved outside, 200 steps for undo hold it | median 4.2 ms, longest 8.0 ms, limit 10 ms | 8.0 7.8 5.2 6.0 5.4 4.9 4.1 4.2 3.8 4.1 4.2 3.8 4.0 4.0 5.5 5.1 4.4 4.8 4.5 4.0 3.8 3.9 4.1 3.7 3.9
+[limit] win32 x64 | a file was changed outside, 200 steps for undo hold it | median 4.0 ms, longest 6.8 ms, limit 10 ms | 5.6 4.3 4.0 5.8 4.0 4.0 4.0 3.8 4.0 4.0 3.8 3.9 6.8 3.9 4.0 4.0 3.9 3.9 3.9 3.7 4.1 4.0 3.9 4.0 4.0
+[files] darwin arm64 | 2,000 files compared for the first time, all of them hashed: 1033 ms
+[limit] darwin arm64 | 2,000 files, opening the project | median 356.2 ms, longest 480.3 ms, limit 1000 ms | 356.2 391.8 345.4 480.3 416.9 384.1 355.4 343.5 335.1
+[limit] darwin arm64 | 2,000 files, opening it without a service for files | median 364.1 ms, longest 507.6 ms, limit 1000 ms | 370.8 371.0 358.4 364.1 507.6 395.8 358.8 339.9 352.2
+[limit] darwin arm64 | 2,000 files, from opening until the status is known, nothing has changed | median 429.9 ms, longest 580.6 ms, limit 1000 ms | 429.9 527.7 418.2 580.6 555.4 461.7 420.6 420.5 414.9
+[limit] darwin arm64 | 2,000 files, one renamed outside, until the model has the new path | median 345.2 ms, longest 421.1 ms, limit 1000 ms | 197.6 319.1 402.2 277.3 421.1 345.2 386.1 301.8 377.2
+[limit] darwin arm64 | a file was moved outside, 200 steps for undo hold it | median 4.1 ms, longest 9.4 ms, limit 10 ms | 7.0 5.8 5.2 5.6 5.2 7.5 5.1 6.1 3.9 4.0 3.9 3.5 3.9 3.6 3.7 3.8 3.6 6.3 4.1 9.4 3.6 3.9 3.7 7.0 4.1
+[limit] darwin arm64 | a file was changed outside, 200 steps for undo hold it | median 3.7 ms, longest 7.6 ms, limit 10 ms | 7.6 4.1 3.5 3.9 3.7 3.3 3.6 3.5 3.7 3.7 3.5 3.7 4.8 3.5 3.5 3.6 3.5 3.6 3.6 3.7 3.8 3.8 4.1 3.8 3.7

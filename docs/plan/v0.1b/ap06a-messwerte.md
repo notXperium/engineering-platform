@@ -4,13 +4,13 @@ Messwerte zum Bericht `ap06a-bericht.md`. Uhrzeiten in UTC. Die Rohdaten liegen 
 
 | Datei | Was darin steht |
 | --- | --- |
-| `gegenproben.py.txt`, `gegenproben.log` | die 38 Gegenproben, je mit allen gescheiterten Tests |
-| `zufallslauf.sh.txt`, `zufallslauf-2500.log` | der lange Zufallslauf, neu gefahren auf `f60c559` |
-| `dienst-runde-1.log` | die Messzeilen des Dienstes bei 2.000 Dateien nach Runde 1, auf drei Systemen (Tabelle im Bericht, Abschnitt 3) |
-| `ueberwachung-1.test.ts.txt`, `ueberwachung-1-mac.log`, `-linux.log`, `-windows.log` | erste Messung am Adapter: wer hat die Datei angelegt, wann wird sie gelöscht (36 Fälle) |
-| `ueberwachung-2.test.ts.txt`, `ueberwachung-2-mac.log`, `-linux.log`, `-windows.log` | zweite Messung: woher die Datei ihren Namen hat, was danach mit ihr geschieht (30 Fälle) |
-| `versuche-loeschen.test.ts.txt`, `versuche-loeschen.log` | viermal 40 Versuche: gleich nach dem Aufnehmen gelöscht, mit und ohne verspätete Überwachung |
-| `nachstellung-mac.test.ts.txt`, `nachstellung-mac.log` | die Nachstellung des roten Mac-Laufs. Sie zeigt eine mögliche Erklärung, nicht die Ursache (Abschnitt 4) |
+| `gegenproben.py.txt`, `gegenproben.log.txt` | die 38 Gegenproben, je mit allen gescheiterten Tests |
+| `zufallslauf.sh.txt`, `zufallslauf-2500.log.txt` | der lange Zufallslauf, neu gefahren auf `f60c559` |
+| `dienst-runde-1.log.txt` | die Messzeilen des Dienstes bei 2.000 Dateien nach Runde 1, auf drei Systemen (Tabelle im Bericht, Abschnitt 3) |
+| `ueberwachung-1.test.ts.txt`, `ueberwachung-1-mac.log.txt`, `-linux.log.txt`, `-windows.log.txt` | erste Messung am Adapter: wer hat die Datei angelegt, wann wird sie gelöscht (36 Fälle) |
+| `ueberwachung-2.test.ts.txt`, `ueberwachung-2-mac.log.txt`, `-linux.log.txt`, `-windows.log.txt` | zweite Messung: woher die Datei ihren Namen hat, was danach mit ihr geschieht (30 Fälle) |
+| `versuche-loeschen.test.ts.txt`, `versuche-loeschen.log.txt` | viermal 40 Versuche: gleich nach dem Aufnehmen gelöscht, mit und ohne verspätete Überwachung |
+| `nachstellung-mac.test.ts.txt`, `nachstellung-mac.log.txt` | die Nachstellung des roten Mac-Laufs. Sie zeigt eine mögliche Erklärung, nicht die Ursache (Abschnitt 4) |
 
 **Nicht mehr belegbar:** Der erste lange Zufallslauf mit 1.500 Folgen je Fassung und die erste Fahrt der Gegenproben (vor dem Schärfen) liegen nur als Zusammenfassung unten vor; ihre vollen Ausgaben sind nicht aufgehoben. Der erste Lauf der viermal 40 Versuche ebenso; er wurde neu gefahren, mit etwas anderen Zahlen.
 
@@ -69,7 +69,7 @@ Mac:
 
 ## 2. Gegenproben
 
-Je Zeile ist eine Stelle des Dienstes herausgenommen oder verändert. Gelaufen sind `project-files`, `service-files` (ohne echte Platte), `projects-place`, `files-random`, `files-restart` und `throttle`, auf `7dfdc2d`. Alle gescheiterten Tests stehen in `gegenproben.log`.
+Je Zeile ist eine Stelle des Dienstes herausgenommen oder verändert. Gelaufen sind `project-files`, `service-files` (ohne echte Platte), `projects-place`, `files-random`, `files-restart` und `throttle`, auf `7dfdc2d`. Alle gescheiterten Tests stehen in `gegenproben.log.txt`.
 
 Bei der ersten Fahrt (02:16 bis 02:27) blieben M01, M12, M14, M19 und M27 unbemerkt, bei der Prüfung M33, M34 und M35. Zu jeder gibt es jetzt einen Test.
 
@@ -151,7 +151,7 @@ Unter Linux und Windows (dieselben zwei Läufe) kam in allen 66 Fällen eine Mel
 
 **Was das sagt.** Eine Datei, die einmal einen zweiten Namen hatte (`link`, dann `unlink`), meldet am Mac ihr endgültiges Löschen nie mehr. So gab der Adapter jeder Datei ihren Namen. Ob das System schweigt oder die Bibliothek aussortiert, ist nicht geklärt.
 
-**Die erste Erklärung ist nicht belegt.** Nach dem roten Lauf auf `3b5a586` hielt ich das Bündeln der Bibliothek für die Ursache: Was sie zusammen als angelegt und gelöscht sieht, lässt sie weg (`Event.hh`, `getEvents`). Damit ließ sich unter Linux dieselbe Meldung erzeugen (`nachstellung-mac.log`), aber nur mit einem angenommenen Bündel von 1 s. Der zweite Name allein erklärt auch diesen Lauf.
+**Die erste Erklärung ist nicht belegt.** Nach dem roten Lauf auf `3b5a586` hielt ich das Bündeln der Bibliothek für die Ursache: Was sie zusammen als angelegt und gelöscht sieht, lässt sie weg (`Event.hh`, `getEvents`). Damit ließ sich unter Linux dieselbe Meldung erzeugen (`nachstellung-mac.log.txt`), aber nur mit einem angenommenen Bündel von 1 s. Der zweite Name allein erklärt auch diesen Lauf.
 
 Ob das Bündeln überhaupt je etwas verschluckt, zeigen viermal 40 Versuche unter Linux: mit der Bibliothek, wie sie ist, nie; mit künstlichen Bündeln von 200 ms bei einem Teil.
 

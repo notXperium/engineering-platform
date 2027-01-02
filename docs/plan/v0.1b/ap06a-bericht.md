@@ -86,7 +86,7 @@ Dieselben fünf Läufe auf `81435bb` ab 05:44 bestanden ebenfalls (8.008 und 426
 | Verschoben, 200 volle Schritte | 5,5 | 4,2 | 4,1 | 10 |
 | Geändert, 200 volle Schritte | 5,3 | 4,0 | 3,7 | 10 |
 
-Die Zeilen dazu stehen in `ap06a-messwerte/dienst-runde-1.log`.
+Die Zeilen dazu stehen in `ap06a-messwerte/dienst-runde-1.log.txt`.
 
 ### Runde 0
 

@@ -1,5 +1,5 @@
 # Takes one place at a time out of the code of the service and looks which tests see it.
-# Run in the root of a clean working copy: python3 gegenproben.py.txt > gegenproben.log
+# Run in the root of a clean working copy: python3 gegenproben.py.txt > gegenproben.log.txt
 # Everything is put back after each one. The real disk is left out (-t), it takes too long.
 
 import re

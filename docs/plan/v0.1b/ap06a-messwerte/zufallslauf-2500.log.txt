@@ -1,0 +1,8 @@
+# f60c559, 02.01.2027 05:06 UTC, Linux, Node v22.24.0: 2,500 for each of the two, seeds 777011 and 777012
+ ✓ packages/host/src/zz-random.test.ts (2 tests) 590947ms
+   ✓ nothing ever comes apart: as on Linux 296009ms
+   ✓ nothing ever comes apart: as on a Mac, without identifiers 294936ms
+ Test Files  1 passed (1)
+      Tests  2 passed (2)
+   Start at  05:06:13
+   Duration  591.60s (tests 100%)

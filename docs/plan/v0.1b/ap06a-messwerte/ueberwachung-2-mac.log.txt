@@ -1,0 +1,31 @@
+# cd7e680, run 53253646607, job 164916498599, macos-15
+[watch] darwin arm64 | a file that put there by the application | removed | library: NOTHING | hints: NOTHING
+[watch] darwin arm64 | a file that put there by the application | moved out of the project | library: 14 gone files/a/case.step | hints: 165 files/a
+[watch] darwin arm64 | a file that put there by the application | renamed | library: 15 gone files/a/case.step + made files/a/other.step | hints: 167 files/a
+[watch] darwin arm64 | a file that put there by the application | written into | library: 14 made files/a/case.step | hints: 168 files/a
+[watch] darwin arm64 | a file that put there by the application | saved with a new file | library: 15 made files/a/case.step + gone files/a/new | hints: 167 files/a
+[watch] darwin arm64 | a file that put there by the application | removed after a new start | library: NOTHING | hints: NOTHING
+[watch] darwin arm64 | a file that renamed by the system | removed | library: 14 gone files/a/case.step | hints: 166 files/a
+[watch] darwin arm64 | a file that renamed by the system | moved out of the project | library: 12 gone files/a/case.step | hints: 164 files/a
+[watch] darwin arm64 | a file that renamed by the system | renamed | library: 13 gone files/a/case.step + made files/a/other.step | hints: 167 files/a
+[watch] darwin arm64 | a file that renamed by the system | written into | library: 13 made files/a/case.step | hints: 167 files/a
+[watch] darwin arm64 | a file that renamed by the system | saved with a new file | library: 14 made files/a/case.step + gone files/a/new | hints: 167 files/a
+[watch] darwin arm64 | a file that renamed by the system | removed after a new start | library: 14 gone files/a/case.step | hints: 166 files/a
+[watch] darwin arm64 | a file that had a second name for a moment | removed | library: NOTHING | hints: NOTHING
+[watch] darwin arm64 | a file that had a second name for a moment | moved out of the project | library: 15 gone files/a/case.step | hints: 166 files/a
+[watch] darwin arm64 | a file that had a second name for a moment | renamed | library: 14 gone files/a/case.step + made files/a/other.step | hints: 171 files/a
+[watch] darwin arm64 | a file that had a second name for a moment | written into | library: 22 made files/a/case.step | hints: 174 files/a
+[watch] darwin arm64 | a file that had a second name for a moment | saved with a new file | library: 14 made files/a/case.step + gone files/a/new | hints: 167 files/a
+[watch] darwin arm64 | a file that had a second name for a moment | removed after a new start | library: NOTHING | hints: NOTHING
+[watch] darwin arm64 | a file that took the place of an empty file | removed | library: 14 gone files/a/case.step | hints: 167 files/a
+[watch] darwin arm64 | a file that took the place of an empty file | moved out of the project | library: 18 gone files/a/case.step | hints: 171 files/a
+[watch] darwin arm64 | a file that took the place of an empty file | renamed | library: 16 gone files/a/case.step + made files/a/other.step | hints: 169 files/a
+[watch] darwin arm64 | a file that took the place of an empty file | written into | library: 20 made files/a/case.step | hints: 178 files/a
+[watch] darwin arm64 | a file that took the place of an empty file | saved with a new file | library: 16 made files/a/case.step + gone files/a/new | hints: 168 files/a
+[watch] darwin arm64 | a file that took the place of an empty file | removed after a new start | library: 16 gone files/a/case.step | hints: 170 files/a
+[watch] darwin arm64 | a file that took the place of an empty file with a mark | removed | library: 16 gone files/a/case.step | hints: 168 files/a
+[watch] darwin arm64 | a file that took the place of an empty file with a mark | moved out of the project | library: 14 gone files/a/case.step | hints: 167 files/a
+[watch] darwin arm64 | a file that took the place of an empty file with a mark | renamed | library: 15 gone files/a/case.step + made files/a/other.step | hints: 172 files/a
+[watch] darwin arm64 | a file that took the place of an empty file with a mark | written into | library: 14 made files/a/case.step | hints: 167 files/a
+[watch] darwin arm64 | a file that took the place of an empty file with a mark | saved with a new file | library: 15 made files/a/case.step + gone files/a/new | hints: 168 files/a
+[watch] darwin arm64 | a file that took the place of an empty file with a mark | removed after a new start | library: 14 gone files/a/case.step | hints: 167 files/a
