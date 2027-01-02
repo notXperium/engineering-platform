@@ -53,6 +53,7 @@ export class FilesComputer {
   /** If set, the system refuses this from now on. Called with the path. */
   refuses: ((what: 'trash' | 'open' | 'copy' | 'choose', path: string) => boolean) | undefined;
   #chosen: readonly string[] | undefined;
+  #choices = 0;
   readonly #dropped = new Map<string, readonly string[]>();
 
   constructor({
@@ -133,6 +134,11 @@ export class FilesComputer {
       this.#check(what, inside);
       return action();
     });
+  }
+
+  /** A number for the next folder from which the user takes something. */
+  nextChoice(): number {
+    return ++this.#choices;
   }
 
   /** The user chooses this in the next dialog: paths of the computer. Without it he cancels. */

@@ -77,6 +77,8 @@ export interface StandInServiceOptions {
   readonly ids?: IdSource;
   /** What is on this computer already. */
   readonly projects?: readonly StandInProject[];
+  /** Whether somebody looks after the files of projects that are created here. Default: no. */
+  readonly newProjectsHaveFiles?: boolean;
   /**
    * Told what a command or a rule has thrown: a mistake in the code under test.
    * The user interface only gets "internal". Default: it is printed.
@@ -321,7 +323,9 @@ export function createStandInService(options: StandInServiceOptions = {}): Stand
         if (!done.ok) return done;
         ({ graph } = done.state);
       }
-      const project = keepProject({ files: writeProject(graph) }, projects.size + 1);
+      const workFiles = options.newProjectsHaveFiles ? {} : undefined;
+      const init = { files: writeProject(graph), ...(workFiles && { workFiles }) };
+      const project = keepProject(init, projects.size + 1);
       projects.set(project.id, project);
       return ok({ projectId: project.id });
     },

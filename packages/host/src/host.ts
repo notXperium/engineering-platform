@@ -125,6 +125,7 @@ export function createHost(options: HostOptions): Host {
     journal,
     send,
     hasOpenProjects: () => sessions.size > 0,
+    untilFree: () => Promise.allSettled(freeFolders.values()),
   });
   /** While all projects are being moved nothing else may happen to them. */
   const refuseWhileMoving = (): Refusal | undefined =>

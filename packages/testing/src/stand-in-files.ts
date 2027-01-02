@@ -65,18 +65,18 @@ export const fileCommands: readonly CommandDef[] = [
 export interface SourceFile {
   /** From the chosen folder on: "Bracket/arm.step". */
   readonly name: string;
-  readonly content: string;
+  readonly content: string | Uint8Array;
 }
 
 interface StoredFile {
-  readonly content: string;
+  readonly content: Uint8Array;
   readonly modified: string;
 }
 
 /** The files of one project, changed as programs and people do it outside of the application. */
 export interface StandInFiles {
   /** Makes a file or changes one. */
-  write(path: string, content: string): void;
+  write(path: string, content: string | Uint8Array): void;
   /** A file or a folder. The artifacts go along. */
   rename(from: string, to: string): void;
   /** A file, or a folder with everything in it. */
@@ -113,7 +113,11 @@ const folderOf = (path: string): string => path.slice(0, path.lastIndexOf('/'));
 const isIn = (path: string, folder: string): boolean =>
   path === folder || path.startsWith(`${folder}/`);
 const folded = (path: string): string => path.normalize('NFC').toLowerCase();
-const sizeOf = (content: string): number => Buffer.byteLength(content);
+const bytesOf = (content: string | Uint8Array): Uint8Array =>
+  typeof content === 'string' ? Buffer.from(content) : content;
+const isSameContent = (one: Uint8Array, other: Uint8Array): boolean =>
+  Buffer.compare(one, other) === 0;
+const nothing = new Uint8Array();
 
 const standardFolders: Readonly<Record<string, string>> = {
   ...Object.fromEntries(
@@ -178,7 +182,7 @@ export class FilesOfProject implements StandInFiles {
 
   constructor(files: Readonly<Record<string, string>>) {
     for (const [path, content] of Object.entries(files)) {
-      this.#put(path, { content, modified: '2026-12-01T08:00:00Z' });
+      this.#put(path, { content: bytesOf(content), modified: '2026-12-01T08:00:00Z' });
     }
   }
 
@@ -200,11 +204,12 @@ export class FilesOfProject implements StandInFiles {
 
   // ------------------------------------------------------------- from outside
 
-  write(path: string, content: string): void {
+  write(path: string, given: string | Uint8Array): void {
+    const content = bytesOf(given);
     this.#put(path, { content, modified: this.tools?.now() ?? '2026-12-01T08:00:00Z' });
     const artifact = this.tools && this.#artifacts().find((one) => one.path === path);
     if (artifact) {
-      const input = { id: artifact.id, path, size: sizeOf(content), hash: hashOfContent(content) };
+      const input = { id: artifact.id, path, size: content.length, hash: hashOfContent(content) };
       this.#tools.run([{ name: 'artifact.relink', input }], 'external');
     }
     this.tools?.onChange();
@@ -267,7 +272,8 @@ export class FilesOfProject implements StandInFiles {
   }
 
   read(path: string): string | undefined {
-    return this.#files.get(path)?.content;
+    const content = this.#files.get(path)?.content;
+    return content && Buffer.from(content).toString();
   }
 
   list(): readonly string[] {
@@ -295,8 +301,8 @@ export class FilesOfProject implements StandInFiles {
   }
 
   #shown(path: string) {
-    const { content = '', modified = '' } = this.#files.get(path) ?? {};
-    return { path, size: sizeOf(content), modified };
+    const { content = nothing, modified = '' } = this.#files.get(path) ?? {};
+    return { path, size: content.length, modified };
   }
 
   get status(): FileStatus {
@@ -359,7 +365,7 @@ export class FilesOfProject implements StandInFiles {
     const shown: FileSelection = {
       token: this.#tools.newId(),
       files: good.length,
-      bytes: good.reduce((sum, { content }) => sum + sizeOf(content), 0),
+      bytes: good.reduce((sum, { content }) => sum + bytesOf(content).length, 0),
       skipped: files.length - possible.length,
       rejected: possible.filter(isWrong).map(({ name }) => ({ name, reason: 'name' as const })),
       ...(isFolder && { folder: top }),
@@ -410,7 +416,7 @@ export class FilesOfProject implements StandInFiles {
     };
     const conflicts = held.files.flatMap((one) => {
       const there = this.#files.get(goal(one));
-      return there && there.content !== one.content ? [goal(one)] : [];
+      return there && !isSameContent(there.content, bytesOf(one.content)) ? [goal(one)] : [];
     });
     if (conflicts.length > 0 && !sameName) {
       return done({ added: [], replaced: [], skipped: [], conflicts });
@@ -425,15 +431,16 @@ export class FilesOfProject implements StandInFiles {
     const linked: (readonly [Id, string])[] = [];
     let [files, bytes] = [0, 0];
     for (const one of held.files) {
-      const { name, content } = one;
-      const size = sizeOf(content);
+      const { name } = one;
+      const content = bytesOf(one.content);
+      const size = content.length;
       const hash = hashOfContent(content);
       const owner = this.#ownerOf(goal(one));
       const back = this.#artifacts().find(
         (artifact) => artifact.path === goal(one) && artifact.hash === hash,
       );
       const there = this.#files.get(goal(one));
-      const isSame = there?.content === content;
+      const isSame = there !== undefined && isSameContent(there.content, content);
       const path =
         there && !isSame && sameName === 'keep-both' ? this.#freePath(goal(one)) : goal(one);
       if (there && !isSame && sameName === 'replace') trash(path);
@@ -493,10 +500,10 @@ export class FilesOfProject implements StandInFiles {
     if (missing !== undefined) return gone(missing);
     const made = paths.map((path) => [this.#tools.newId(), path] as const);
     const calls = made.map(([id, path]) => {
-      const content = this.read(path) ?? '';
+      const content = this.#files.get(path)?.content ?? nothing;
       return {
         name: 'artifact.register',
-        input: { id, path, size: sizeOf(content), hash: hashOfContent(content) },
+        input: { id, path, size: content.length, hash: hashOfContent(content) },
       };
     });
     const refusal = this.#tools.run(
@@ -524,7 +531,7 @@ export class FilesOfProject implements StandInFiles {
     if (wrong) return wrong;
     const path = `${folder}/${name}`;
     if (this.#isTaken(path)) return taken(path);
-    this.#put(path, { content: '', modified: this.#tools.now() });
+    this.#put(path, { content: nothing, modified: this.#tools.now() });
     const id = this.#tools.newId();
     const input = { id, path, size: 0, hash: hashOfContent('') };
     const refusal = this.#tools.run([{ name: 'artifact.register', input }], 'user');
@@ -601,9 +608,9 @@ export class FilesOfProject implements StandInFiles {
     }
     if (choice !== 'none') {
       const { path } = choice;
-      const content = this.read(path);
+      const content = this.#files.get(path)?.content;
       if (!question.paths.includes(path) || content === undefined) return changed;
-      const input = { id: artifact, path, size: sizeOf(content), hash: hashOfContent(content) };
+      const input = { id: artifact, path, size: content.length, hash: hashOfContent(content) };
       this.#questions.delete(artifact);
       this.#tools.run([{ name: 'artifact.relink', input }], 'external');
     }
@@ -636,7 +643,7 @@ export class FilesOfProject implements StandInFiles {
   }: Params<'files.read'>): Outcome<MethodMap['files.read']['result']> {
     const path = this.pathOf({ id });
     if (!path.ok) return path;
-    const { content = '', modified = '' } = this.#files.get(path.result) ?? {};
+    const { content = nothing, modified = '' } = this.#files.get(path.result) ?? {};
     const all = Buffer.from(content);
     const end = offset + Math.min(length, MOST_IN_A_PART);
     return done({

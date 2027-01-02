@@ -15,7 +15,8 @@ import { describe, expect, it } from 'vitest';
 import type { Hands } from './files-contract.ts';
 import { hashOfContent } from './imaginary-disk.ts';
 import { ProtocolClient } from './protocol-client.ts';
-import { loadSampleWithoutFiles } from './sample-projects.ts';
+import { buildSampleProject } from './sample-over-protocol.ts';
+import { loadSampleFiles, loadSampleWithoutFiles } from './sample-projects.ts';
 import type { SourceFile } from './stand-in-files.ts';
 import type { StandInProject } from './stand-in-projects.ts';
 
@@ -38,8 +39,9 @@ export interface FilesServicePlace {
   };
 }
 
+/** On a computer with this project, or with none. */
 export type StartFilesService = (
-  project: StandInProject & { readonly folder: string },
+  project?: StandInProject & { readonly folder: string },
 ) => Promise<FilesServicePlace>;
 
 const project = { files: loadSampleWithoutFiles(), folder: 'tangara' };
@@ -127,13 +129,24 @@ export class FilesClient extends ProtocolClient {
     return this.get('files.add', { sessionId, selection: token, placement: 'by-type', ...how });
   }
 
-  /** The copy that follows the events is the model of the service. */
+  /**
+   * The copy that follows the events is the model of the service. A comparison of
+   * the files can end just now, so that an event comes right behind the answer;
+   * then both are looked at once more.
+   */
   async compare(): Promise<void> {
-    const snapshot = await this.snapshot();
-    expect(this.rev).toBe(snapshot.rev);
-    expect(filesOf(this.copy)).toEqual(filesOf(createGraph(snapshot)));
     const { sessionId } = this;
-    expect(await this.get('files.status', { sessionId })).toEqual(this.status);
+    for (let count = 0; ; count++) {
+      const before = this.events.length;
+      const snapshot = await this.snapshot();
+      const status = await this.get('files.status', { sessionId });
+      const isStill = this.events.length === before;
+      if (!isStill && count < 100) continue;
+      expect(this.rev).toBe(snapshot.rev);
+      expect(filesOf(this.copy)).toEqual(filesOf(createGraph(snapshot)));
+      expect(status).toEqual(this.status);
+      return;
+    }
   }
 
   /** What arrives while this is done, but for what may come at any time. */
@@ -755,6 +768,44 @@ export function describeFilesService(
         expect(other.stamp).not.toBe(first.stamp);
         expect([Buffer.from(other.data, 'base64').toString(), other.end]).toEqual(['short', true]);
       });
+    });
+
+    it('builds the sample project with its files and web links, down to the byte', async () => {
+      const place = await start();
+      const client = new FilesClient(place);
+      let asked = 0;
+      const expected = await buildSampleProject(client, async (path, content) => {
+        const name = path.slice(path.lastIndexOf('/') + 1);
+        const folder = path.slice(0, path.lastIndexOf('/'));
+        // Half of them by their type, the others where the user says; it is the same place.
+        const placement = asked++ % 2 === 0 ? ('by-type' as const) : { folder };
+        const { added } = await client.add([{ name, content }], { placement });
+        return added[0] ?? '';
+      });
+      expect(filesOf(client.copy)).toEqual(filesOf(expected));
+      expect(client.copy?.objects()).toHaveLength(70);
+      expect(client.copy?.links()).toHaveLength(121);
+      await client.compare();
+      expect(client.status).toMatchObject({ missing: [], unclear: [], unregistered: [] });
+      const { sessionId } = client;
+      expect(await client.get('session.findings', { sessionId })).toEqual([]);
+      for (const [path, content] of loadSampleFiles()) {
+        const artifact = client.copy?.object(client.at(path));
+        expect(artifact?.props).toMatchObject({
+          size: content.length,
+          hash: hashOfContent(content),
+        });
+        const part = await client.get('files.read', { sessionId, id: client.at(path) });
+        expect(Buffer.from(part.data, 'base64').equals(content)).toBe(true);
+      }
+      // Closed and opened again, it is the same.
+      await client.close();
+      await client.open(client.copy?.project.id ?? '');
+      expect(filesOf(client.copy)).toEqual(filesOf(expected));
+      await client.wait(
+        () => client.eventsAbout('files.changed').at(-1)?.status.scanning === false,
+      );
+      expect(client.status.missing).toEqual([]);
     });
 
     it('refuses everything for a session that does not exist', async () => {

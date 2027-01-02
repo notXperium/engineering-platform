@@ -158,6 +158,32 @@ describe('the disk in memory, when something is wrong with it', () => {
   });
 });
 
+it('the folder of a project can be written as Windows writes it', async () => {
+  const disk = new ImaginaryDisk();
+  const hands = handsInMemory(disk, 'C:\\Users\\Ann\\projects\\robot');
+  await hands.write('files/parts/a.step', 'a');
+  await hands.makeFolder('files/empty');
+  expect(await hands.list()).toEqual(['files/parts/a.step']);
+  const folder = filesValueOf(await createMemoryFiles(disk).open(hands.locate('')));
+  filesValueOf(await folder.createFile('files/new/b.txt'));
+  const found = filesValueOf(await folder.read());
+  expect(found.files.map(({ path }) => path)).toEqual(['files/new/b.txt', 'files/parts/a.step']);
+  expect(found.folders).toEqual(['files/empty', 'files/new', 'files/parts']);
+});
+
+it('a disk that does not see capitals tells changes by the names that it has', () => {
+  const disk = new ImaginaryDisk({ seesCapitals: false });
+  disk.write('/robot/files/Parts/a.step', 'a');
+  const told: string[] = [];
+  disk.onChange((path) => told.push(path));
+  disk.write('/robot/files/PARTS/A.step', 'b');
+  disk.write('/robot/files/parts/New.step', 'n');
+  disk.remove('/robot/files/parts/a.STEP');
+  expect(told.slice(0, 2)).toEqual(['/robot/files/Parts/a.step', '/robot/files/Parts/New.step']);
+  // Its own name is gone by then.
+  expect(told[2]).toBe('/robot/files/Parts/a.STEP');
+});
+
 it('a copy is as old as its original, as with the package for the real disk', async () => {
   const disk = new ImaginaryDisk();
   disk.write(`${DESK}/b.step`, 'b');

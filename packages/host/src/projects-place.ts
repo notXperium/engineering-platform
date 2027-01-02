@@ -20,6 +20,8 @@ export interface ProjectsPlaceOptions {
   readonly journal: Journal;
   readonly send: SendEvent;
   readonly hasOpenProjects: () => boolean;
+  /** Comes back when nobody holds a folder of a project that was closed. */
+  readonly untilFree: () => Promise<unknown>;
 }
 
 type Result<M extends Method> = Promise<Outcome<MethodMap[M]['result']>>;
@@ -106,7 +108,9 @@ export class ProjectsPlace {
   }
 
   async #moveTo(folder: string): Result<'app.moveProjects'> {
-    const { store, timer, send, journal } = this.#options;
+    const { store, timer, send, journal, untilFree } = this.#options;
+    // Windows gives nothing to the trash that somebody still watches.
+    await untilFree();
     const tell = throttled(timer, (progress: MoveProgress) => {
       const { files, bytes, totalFiles, totalBytes } = progress;
       send('app.moveProgress', { files, bytes, totalFiles, totalBytes });

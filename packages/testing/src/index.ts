@@ -21,6 +21,7 @@ export {
   loadEdgeCases,
   loadMigration,
   loadProjectFiles,
+  loadSampleFiles,
   loadSampleProject,
   loadSampleWithoutFiles,
   sampleProjectFolder,
@@ -55,6 +56,7 @@ export {
   memoryFolder,
   type MemoryStoreOptions,
 } from './memory-store.ts';
+export { placeNames } from './place-names.ts';
 export { sampleFormat, sampleMigration } from './sample-migration.ts';
 export type { SourceFile, StandInFiles } from './stand-in-files.ts';
 export { createStandInService } from './stand-in-service.ts';

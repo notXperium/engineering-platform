@@ -5,14 +5,21 @@
 // in the user interface.
 
 import { readProject, writeProject, type Id } from '@platform/core/model';
+import { createWorkFiles } from '@platform/artifacts';
 import {
   buildSampleProject,
   differencesBetween,
+  FilesComputer,
+  hashOfContent,
+  loadSampleFiles,
   ProtocolClient,
   referenceSchema,
   sampleWith,
   TestComputer,
 } from '@platform/testing';
+import { createFilesForService } from '@platform/testing/files-on-disk';
+import { openFilesPlace } from '@platform/testing/files-place';
+import { FilesClient } from '@platform/testing/service-files-contract';
 import { ON_REAL_DISK, temporaryFolders } from '@platform/testing/temporary-folder';
 import { expect, it } from 'vitest';
 import { createHost } from './host.ts';
@@ -21,11 +28,19 @@ const newFolder = temporaryFolders();
 
 it('the sample project is made, linked, and the same after a new start', ON_REAL_DISK, async () => {
   const computer = new TestComputer({ folder: await newFolder(), disk: 'real' });
-  const client = ProtocolClient.of(createHost(computer.application()));
+  const place = await createFilesForService(newFolder, createWorkFiles);
+  const withFiles = new FilesComputer({ computer, place });
+  const host = createHost(withFiles.application());
+  const client = new FilesClient(await openFilesPlace(withFiles, undefined, host));
   expect(await client.get('projects.list', null)).toEqual([]);
 
-  // Everything, with variants, where they are noted, and the places of all boxes.
-  await buildSampleProject(client);
+  // Everything, with variants, where they are noted, the places of all boxes, and the files.
+  await buildSampleProject(client, async (file, content) => {
+    const cut = file.lastIndexOf('/');
+    const [folder, name] = [file.slice(0, cut), file.slice(cut + 1)];
+    const { added } = await client.add([{ name, content }], { placement: { folder } });
+    return added[0] ?? '';
+  });
   const { sessionId } = client;
   const findings = () => client.get('session.findings', { sessionId });
   expect(await findings()).toEqual([]);
@@ -47,9 +62,9 @@ it('the sample project is made, linked, and the same after a new start', ON_REAL
 
   // The application ends and starts again.
   await client.close();
-  const next = ProtocolClient.of(createHost(computer.application(2)));
+  const next = ProtocolClient.of(createHost(withFiles.application(2)));
   const [entry] = await next.get('projects.list', null);
-  expect(entry).toMatchObject({ name: 'Tangara', objectCount: 60 });
+  expect(entry).toMatchObject({ name: 'Tangara', objectCount: 70 });
   await next.open(entry?.id ?? '');
   const { copy } = next;
   if (!copy) throw new Error('No project is open.');
@@ -68,4 +83,13 @@ it('the sample project is made, linked, and the same after a new start', ON_REAL
   if (!read.ok) throw new Error(read.problem.code);
   expect(read.findings).toEqual([]);
   expect(writeProject(read.graph)).toEqual(files);
+  // And the files of the user are those of the sample project.
+  const opened = await place.files.open(withFiles.handsInProject(folder).locate(''));
+  if (!opened.ok) throw new Error(opened.problem.code);
+  const found = await opened.value.read();
+  await opened.value.close();
+  if (!found.ok) throw new Error(found.problem.code);
+  expect(found.value.files.map(({ path, size, hash }) => [path, size, hash])).toEqual(
+    [...loadSampleFiles()].map(([path, content]) => [path, content.length, hashOfContent(content)]),
+  );
 });

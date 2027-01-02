@@ -27,7 +27,7 @@ import { hashOfContent } from './imaginary-disk.ts';
  */
 export interface Hands {
   /** Into the file that is there, or a new one. Folders above are made. */
-  write(path: string, content: string): Promise<void>;
+  write(path: string, content: string | Uint8Array): Promise<void>;
   /** As most programs save: a new file takes the place of the old one. */
   saveSafely(path: string, content: string): Promise<void>;
   /** A file or a folder. */

@@ -10,9 +10,9 @@ import {
   filesInMemory,
   TestComputer,
   type FilesComputerOptions,
-  type SourceFile,
 } from '@platform/testing';
 import { createFilesForService } from '@platform/testing/files-on-disk';
+import { openFilesPlace } from '@platform/testing/files-place';
 import {
   describeFilesService,
   type StartFilesService,
@@ -23,41 +23,12 @@ import { moduleEngines, moduleModels } from './modules.ts';
 
 const newFolder = temporaryFolders();
 
-/** A folder is chosen as a whole, and a single file by itself. */
-const topsOf = (files: readonly SourceFile[]): readonly string[] => [
-  ...new Set(files.map(({ name }) => name.split('/')[0] ?? '')),
-];
-
 const startOn =
   (options: () => Promise<FilesComputerOptions>): StartFilesService =>
   async (project) => {
     const computer = new FilesComputer(await options());
-    const inside = await computer.addProject(project);
-    const host = createHost(computer.application());
-    const { outside } = computer.place;
-    let choices = 0;
-    const prepare = async (files: readonly SourceFile[]): Promise<readonly string[]> => {
-      // Each time from another folder, as if nothing else lay there.
-      const folder = `choice-${String(++choices)}`;
-      for (const { name, content } of files) await outside.write(`${folder}/${name}`, content);
-      // They have lain there for a while.
-      await computer.place.settle();
-      return topsOf(files).map((top) => outside.locate(`${folder}/${top}`));
-    };
-    return {
-      connect: () => {
-        const { client, service } = createChannelPair();
-        host.serve(service);
-        return client;
-      },
-      inside,
-      choose: async (files) => {
-        computer.choose(await prepare(files));
-      },
-      drop: async (files) => computer.drop(await prepare(files)),
-      settle: () => computer.place.settle(),
-      system: computer,
-    };
+    if (project) await computer.addProject(project);
+    return openFilesPlace(computer, project, createHost(computer.application()));
   };
 
 const standIn: StartFilesService = async (project) => {
@@ -68,10 +39,11 @@ const standIn: StartFilesService = async (project) => {
     commands: moduleEngines.flatMap((module) => module.commands ?? []),
     modules: moduleModels,
     rules: moduleModels.flatMap((module) => module.rules ?? []),
-    projects: [project],
+    projects: project ? [project] : [],
+    newProjectsHaveFiles: true,
   });
-  const { id } = JSON.parse(project.files['project.json'] ?? '') as { readonly id: string };
-  const files = service.filesOf(id);
+  const text = project?.files['project.json'];
+  const { id } = JSON.parse(text ?? '{"id":""}') as { readonly id: string };
   const now = (work: () => void) => Promise.resolve().then(work);
   return Promise.resolve({
     connect: () => {
@@ -82,22 +54,22 @@ const standIn: StartFilesService = async (project) => {
     inside: {
       write: (path, content) =>
         now(() => {
-          files.write(path, content);
+          service.filesOf(id).write(path, content);
         }),
       rename: (from, to) =>
         now(() => {
-          files.rename(from, to);
+          service.filesOf(id).rename(from, to);
         }),
       remove: (path) =>
         now(() => {
-          files.remove(path);
+          service.filesOf(id).remove(path);
         }),
       makeFolder: (path) =>
         now(() => {
-          files.makeFolder(path);
+          service.filesOf(id).makeFolder(path);
         }),
-      read: (path) => Promise.resolve(files.read(path)),
-      list: () => Promise.resolve(files.list()),
+      read: (path) => Promise.resolve(service.filesOf(id).read(path)),
+      list: () => Promise.resolve(service.filesOf(id).list()),
     },
     choose: (chosen) =>
       now(() => {

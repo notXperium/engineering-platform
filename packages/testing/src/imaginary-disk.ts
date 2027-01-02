@@ -293,8 +293,17 @@ export class ImaginaryDisk {
     this.#now += this.#options.pace ?? 0;
   }
 
+  /** Systems tell the names as they are written, whoever has called them otherwise. */
   #tell(path: string): void {
-    for (const listener of this.#listeners) listener(path);
+    let node: DiskNode | undefined = this.#root;
+    const names = partsOf(path).map((name) => {
+      const entry: Entry | undefined =
+        node?.kind === 'folder' ? node.entries.get(this.#key(name)) : undefined;
+      node = entry?.node;
+      return entry?.name ?? name;
+    });
+    const written = `${path.startsWith('/') ? '/' : ''}${names.join('/')}`;
+    for (const listener of this.#listeners) listener(written);
   }
 
   #fail(): void {
@@ -308,7 +317,8 @@ export class ImaginaryDisk {
 
 const partsOf = (path: string): readonly string[] => path.split('/').filter((name) => name !== '');
 const nameOf = (path: string): string => path.slice(path.lastIndexOf('/') + 1);
-const folderOf = (path: string): string => path.slice(0, path.lastIndexOf('/'));
+/** "" for what has nothing above it, such as "C:\\projects\\robot": one name for this disk. */
+const folderOf = (path: string): string => path.slice(0, Math.max(0, path.lastIndexOf('/')));
 
 /** As the model names the content of a file. */
 export const hashOfContent = (content: string | Uint8Array): string =>
