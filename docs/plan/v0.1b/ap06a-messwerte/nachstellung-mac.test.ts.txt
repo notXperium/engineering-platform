@@ -1,0 +1,102 @@
+// The red run of the Mac on 3b5a586, as it can have come about, on Linux: the tests of the
+// service on the real disk with a watch that tells late. To run it, copy it to
+// packages/host/src/zz-mac.test.ts. For the tests as they were then, put the file
+// packages/testing/src/service-files-contract.ts of commit f164e2e in its place meanwhile.
+//
+// What is as on a Mac:
+// - A new folder is told alone and at once, and the adapter does not begin anew because of
+//   it (it does on Linux only, which hides what was missed).
+// - Everything about files waits in a bundle until nothing has come for LATE ms. What was
+//   made and then removed in one bundle is left out (EventList in Event.hh of the library).
+// - Forcing a file to the disk takes long, so the folder is told before the file is there.
+// That a bundle lasts for a second is assumed; nobody has measured it on the Mac.
+
+import { createWorkFiles } from '@platform/artifacts';
+import { FilesComputer, TestComputer } from '@platform/testing';
+import { createFilesForService } from '@platform/testing/files-on-disk';
+import { openFilesPlace } from '@platform/testing/files-place';
+import { describeFilesService } from '@platform/testing/service-files-contract';
+import { temporaryFolders } from '@platform/testing/temporary-folder';
+import {
+  onceItTells,
+  watchWithLibrary,
+  type FolderChange,
+  type WatchFolder,
+} from '../../artifacts/src/folder-watch.ts';
+import { nodeDisk } from '../../artifacts/src/node-disk.ts';
+import { createHost } from './host.ts';
+
+const newFolder = temporaryFolders();
+const LATE = Number(process.env['LATE'] ?? 1000);
+const nameOf = (place: string) => place.split('/').slice(-2).join('/');
+const trace = (...what: readonly string[]) => {
+  if (process.env['TELL']) console.log('[told]', performance.now().toFixed(0), ...what);
+};
+
+const late: WatchFolder = async (folder, ignored, listener) => {
+  let bundle: FolderChange[] = [];
+  let timer: NodeJS.Timeout | undefined;
+  const flush = () => {
+    const events = new Map<string, { isMade: boolean; isGone: boolean }>();
+    for (const { place, isGone } of bundle) {
+      const event = events.get(place) ?? { isMade: false, isGone: false };
+      events.set(place, event);
+      if (isGone) event.isGone = true;
+      else if (event.isGone) event.isGone = false;
+      else event.isMade = true;
+    }
+    bundle = [];
+    const left = [...events]
+      .filter(([, event]) => !(event.isMade && event.isGone))
+      .map(([place, { isGone }]) => ({ place, isGone }));
+    trace('bundle ends:', left.map(({ place }) => nameOf(place)).join(' ') || 'nothing is told');
+    if (left.length > 0) listener(left);
+  };
+  const stop = await watchWithLibrary(folder, ignored, (changes) => {
+    for (const change of changes ?? []) {
+      const isFolder = !/\.[a-z-]+$/.test(change.place);
+      if (isFolder || change.place.endsWith('.watch.platform-part')) {
+        trace('at once:', nameOf(change.place));
+        // "isGone", so the adapter does not look whether it is a new folder.
+        listener([isFolder ? { ...change, isGone: true } : change]);
+        continue;
+      }
+      trace('into the bundle:', change.isGone ? 'gone' : 'made', nameOf(change.place));
+      bundle.push(change);
+      clearTimeout(timer);
+      timer = setTimeout(flush, LATE);
+    }
+  });
+  return async () => {
+    clearTimeout(timer);
+    await stop();
+  };
+};
+
+const slowDisk = {
+  ...nodeDisk,
+  create: async (file: string) => {
+    const writer = await nodeDisk.create(file);
+    const sync = async () => {
+      await new Promise((resolve) => setTimeout(resolve, 120));
+      await writer.sync();
+    };
+    return { ...writer, sync };
+  },
+};
+
+describeFilesService(
+  'on the disk of this computer, told late',
+  async (project) => {
+    const place = await createFilesForService(newFolder, ({ time }) =>
+      createWorkFiles({ time, watchFolder: onceItTells(late), disk: slowDisk }),
+    );
+    const computer = new FilesComputer({
+      place,
+      computer: new TestComputer({ folder: await newFolder(), disk: 'real' }),
+    });
+    if (project) await computer.addProject(project);
+    return openFilesPlace(computer, project, createHost(computer.application()));
+  },
+  { timeout: 120_000, isReal: true },
+);

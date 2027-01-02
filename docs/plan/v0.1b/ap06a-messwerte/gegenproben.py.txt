@@ -1,0 +1,74 @@
+# Takes one place at a time out of the code of the service and looks which tests see it.
+# Run in the root of a clean working copy: python3 gegenproben.py.txt > gegenproben.log
+# Everything is put back after each one. The real disk is left out (-t), it takes too long.
+
+import re
+import subprocess
+import sys
+
+H = 'packages/host/src/'
+M=[
+('M01 eigene Datei nicht gemerkt',H+'own-entries.ts',"  return { ...memory, artifacts };\n","  return memory;\n"),
+('M02 Nachtragung mit Herkunft user',H+'project-session.ts',"this.#enter(lateCall, 'external')","this.#enter(lateCall, 'user')"),
+('M03 Aufnehmen mit Herkunft external',H+'project-session.ts',"this.#enter(wanted, 'user')","this.#enter(wanted, 'external')"),
+('M04 Gedaechtnis nicht gespeichert',H+'project-files.ts',"if (memory && !this.#isClosed) await","if (!memory) await"),
+('M05 Geloeschte nicht vergessen',H+'project-files.ts',"this.#remember(folder, forgetDeleted(memory, this.#options.session.graph))","this.#remember(folder, memory)"),
+('M06 Antwort ohne Vergleich des Hash',H+'file-actions.ts',"if (!answered || hash === undefined || hash !== hashOfCandidate(before, path)) {","if (!answered) {"),
+('M07 None ohne Vergleich des Gezeigten',H+'file-actions.ts',"return memory && contentsOf(question) === contentsOf(before)","return memory"),
+('M08 kein Abgleich nach Undo',H+'project-session.ts',"if (!this.#isEntering) this.onArtifactsChanged?.();",""),
+('M09 kein zweites Lesen nach Beginn der Ueberwachung',H+'project-files.ts',"      journal.watch(watch.isRunning);\n      this.#askToRun('everything');","      journal.watch(watch.isRunning);"),
+('M10 Lesefehler nicht gesagt',H+'project-files.ts',"        problem: unreadable,\n",""),
+('M11 remember-Fehler nicht im Protokoll',H+'project-files.ts',"this.#options.journal.files('remember', kept.problem);",""),
+('M12 nicht gewartet, bis der Ordner frei ist',H+'project-files.ts',"    await isFree;\n",""),
+('M13 beim Verlegen nichts abgelehnt',H+'host.ts',"place.isMoving ? refuse","Math.PI < 0 ? refuse"),
+('M14 verlangter statt gelesener Pfad',H+'own-entries.ts',"exact.length > 0 ? exact : files.filter((file) => folded(file.path) === folded(path));","exact;"),
+('M15 Befunde zu Dateien fehlen',H+'project-session.ts',"return fileStatus ? [...list, ...fileFindings(fileStatus, graph)] : list;","return fileStatus ? list : list;"),
+('M16 Fortschritt ungebremst',H+'throttle.ts',"last !== undefined && now - last < AT_MOST_EVERY_MS","now < 0"),
+('M17 doppelt verknuepft',H+'file-adding.ts',"[...known].filter(([id]) => !isLinked(graph, linkTo, id))","[...known]"),
+('M18 vor der Aktion nicht gelesen',H+'file-actions.ts',"      const compared = await this.#files.compareAll();\n      if (!compared.ok) return compared;\n",""),
+('M19 Auswahl verfaellt waehrend des Kopierens',H+'selections.ts',"    held.callOff();\n    held.isInUse = true;","    held.isInUse = true;"),
+('M20 ohne Probe am Modell',H+'file-adding.ts',"  if (refusal) {\n    await discardFrom(0);\n    return refusal;\n  }\n",""),
+('M21 nicht nacheinander',H+'project-files.ts',"return this.#queue.run(() => (this.#isClosed ? unknownSession() : action()));","return Promise.resolve().then(() => (this.#isClosed ? unknownSession() : action()));"),
+('M22 Papierkorb mit dem Pfad des Modells',H+'file-actions.ts',"await shell.trash(files.session.folder, onDisk.result);","await shell.trash(files.session.folder, path);"),
+('M23 im Weg liegt etwas anderes, trotzdem weiter',H+'file-adding.ts',"if (!isExpected) refusal =","if (!isExpected && Math.PI < 0) refusal ="),
+('M24 fehlende Artefakte im Ordner bleiben zurueck',H+'file-actions.ts',"file === undefined ? paths.some((one) => isInside(path, one)) : liesIn(file, paths),","file !== undefined && liesIn(file, paths),"),
+('M25 Kopien nicht verworfen',H+'file-adding.ts',"  if (failure) await discardFrom(placed);\n",""),
+('M26 Papierkorb scheitert, trotzdem ersetzt',H+'file-adding.ts',"const given = taken.ok ? await files.onDisk(() => copies.place()) : taken;","const given = await files.onDisk(() => copies.place());"),
+('M27 fuer sich aufgenommen gilt nicht als abgelehnt',H+'file-actions.ts',"withOwnFiles(afterRegistering(compared, paths), pairs)","withOwnFiles(compared.memory, pairs)"),
+('M28 Dateizustand immer neu gemeldet',H+'project-files.ts',"if (JSON.stringify(status) !== JSON.stringify(this.#status)) {","{"),
+('M29 alte Ordner geblieben, nicht gesagt',H+'projects-place.ts',"if (isNamed && isAllInTrash) {","if (isNamed || isAllInTrash) {"),
+('M30 Abbruch gilt fuer den naechsten Versuch',H+'projects-place.ts',"    this.#isCancelled = false;\n",""),
+('M31 Schliessen wartet auf die Ueberwachung',H+'project-files.ts',"if (!isBeginning) await closed;","await closed;"),
+('M32 Oeffnen wartet auf den ersten Abgleich',H+'host.ts',"      startFiles(session);\n","      startFiles(session);\n      await fileCalls.get(session.id)?.handlers['files.register']({ sessionId: session.id, paths: [] });\n"),
+('M33 Gedaechtnis eines abgelehnten Laufs gespeichert',H+'project-files.ts',"      return { outcome };\n    }\n    this.#last","      return { outcome, memory: compared.memory };\n    }\n    this.#last"),
+('M34 bei jedem Hinweis alles gelesen',H+'project-files.ts',"toRead === 'everything' ? undefined : toRead","undefined"),
+('M35 eine Zeile im Protokoll je Stueck der Vorschau',H+'host.ts',"const onlyFailures = method === 'files.read';","const onlyFailures = false;"),
+('M36 kommt das Fenster nach vorn, wird nicht alles gelesen',H+'project-files.ts',"  lookAgain(): void {\n    this.#askToRun('everything');","  lookAgain(): void {\n    this.#askToRun([]);"),
+('M37 letzter Stand des Fortschritts fehlt',H+'throttle.ts',"      if (leftOut) send(leftOut.value);\n",""),
+('M38 Ordner nicht vor dem Kopieren geprueft',H+'file-calls.ts',"    if (wrong) return wrong;\n",""),
+]
+
+TESTS = [H + name + '.test.ts' for name in (
+    'project-files', 'service-files', 'projects-place', 'files-random', 'files-restart', 'throttle')]
+only = sys.argv[1:]
+for name, file, old, new in M:
+    if only and name.split()[0] not in only:
+        continue
+    source = open(file).read()
+    if old not in source:
+        print(name, '| PLACE NOT FOUND', flush=True)
+        continue
+    open(file, 'w').write(source.replace(old, new))
+    try:
+        run = subprocess.run(['npx', 'vitest', 'run', *TESTS, '-t', '^(?!.*on the disk)'],
+                             capture_output=True, text=True, timeout=400)
+        out = re.sub(r'\x1b\[[0-9;]*m', '', run.stdout + run.stderr)
+        result = re.search(r'Tests +(.*)', out)
+        failed = sorted(set(re.findall(r'^ FAIL +(.*)$', out, re.M)))
+        print(f"{name} | {result.group(1) if result else 'no result'}", flush=True)
+        for one in failed or ['NO TEST FAILS']:
+            print('    ' + one.removeprefix(H), flush=True)
+    except subprocess.TimeoutExpired:
+        print(name, '| hangs', flush=True)
+    finally:
+        open(file, 'w').write(source)

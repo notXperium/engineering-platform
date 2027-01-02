@@ -1,6 +1,18 @@
 # Messwerte AP6a
 
-Rohdaten zum Bericht `ap06a-bericht.md`. Uhrzeiten in UTC.
+Messwerte zum Bericht `ap06a-bericht.md`. Uhrzeiten in UTC. Die Rohdaten liegen im Ordner `ap06a-messwerte/`; Skripte tragen dort die Endung `.txt`, damit keine Prüfung sie für Code der Anwendung hält.
+
+| Datei | Was darin steht |
+| --- | --- |
+| `gegenproben.py.txt`, `gegenproben.log` | die 38 Gegenproben, je mit allen gescheiterten Tests |
+| `zufallslauf.sh.txt`, `zufallslauf-2500.log` | der lange Zufallslauf, neu gefahren auf `f60c559` |
+| `dienst-runde-1.log` | die Messzeilen des Dienstes bei 2.000 Dateien nach Runde 1, auf drei Systemen (Tabelle im Bericht, Abschnitt 3) |
+| `ueberwachung-1.test.ts.txt`, `ueberwachung-1-mac.log`, `-linux.log`, `-windows.log` | erste Messung am Adapter: wer hat die Datei angelegt, wann wird sie gelöscht (36 Fälle) |
+| `ueberwachung-2.test.ts.txt`, `ueberwachung-2-mac.log`, `-linux.log`, `-windows.log` | zweite Messung: woher die Datei ihren Namen hat, was danach mit ihr geschieht (30 Fälle) |
+| `versuche-loeschen.test.ts.txt`, `versuche-loeschen.log` | viermal 40 Versuche: gleich nach dem Aufnehmen gelöscht, mit und ohne verspätete Überwachung |
+| `nachstellung-mac.test.ts.txt`, `nachstellung-mac.log` | die Nachstellung des roten Mac-Laufs. Sie zeigt eine mögliche Erklärung, nicht die Ursache (Abschnitt 4) |
+
+**Nicht mehr belegbar:** Der erste lange Zufallslauf mit 1.500 Folgen je Fassung und die erste Fahrt der Gegenproben (vor dem Schärfen) liegen nur als Zusammenfassung unten vor; ihre vollen Ausgaben sind nicht aufgehoben. Der erste Lauf der viermal 40 Versuche ebenso; er wurde neu gefahren, mit etwas anderen Zahlen.
 
 ## 1. Der Dienst bei 2.000 Dateien, und Nachtragungen bei vollen Stapeln
 
@@ -57,44 +69,50 @@ Mac:
 
 ## 2. Gegenproben
 
-Je Zeile ist eine Stelle des Dienstes herausgenommen oder verändert. Gelaufen sind `project-files`, `service-files` (ohne echte Platte), `projects-place`, `files-random` und `files-restart`. Linux, 02.01.2027, 02:16 bis 02:27; M32 um 03:30, weil die erste Fassung etwas anderes prüfte als ihr Name sagte.
+Je Zeile ist eine Stelle des Dienstes herausgenommen oder verändert. Gelaufen sind `project-files`, `service-files` (ohne echte Platte), `projects-place`, `files-random`, `files-restart` und `throttle`, auf `7dfdc2d`. Alle gescheiterten Tests stehen in `gegenproben.log`.
+
+Bei der ersten Fahrt (02:16 bis 02:27) blieben M01, M12, M14, M19 und M27 unbemerkt, bei der Prüfung M33, M34 und M35. Zu jeder gibt es jetzt einen Test.
 
 | Nr. | Was geändert war | Gescheiterte Tests | Der erste davon |
 | --- | --- | --- | --- |
-| M01 | eigene Datei nicht gemerkt | zuerst 0; nach dem Schärfen 1 | who may do what > a file that is being saved while it is renamed here, or right after it was made, is no riddle |
-| M02 | Nachtragung mit Herkunft user | 9 | nothing ever comes apart: as on Linux |
-| M03 | Aufnehmen mit Herkunft external | 16 | the files of a project through the service in memory, as on Linux > files from outside > copies and adds them by their type, linke |
-| M04 | Gedaechtnis nicht gespeichert | 8 | a renamed and moved file keeps its links, in use and over a new start: in memory |
-| M05 | Geloeschte nicht vergessen | 1 | what the service remembers > forgets artifacts that are gone when the project is closed, not before |
-| M06 | Antwort ohne Vergleich des Hash | 1 | the question which file it is > is asked again if the chosen file has changed since it was shown |
-| M07 | None ohne Vergleich des Gezeigten | 1 | the question which file it is > is asked again if the chosen file has changed since it was shown |
-| M08 | kein Abgleich nach Undo | 4 | nothing ever comes apart: as on Linux |
-| M09 | kein zweites Lesen nach Beginn der Ueberwachung | 31 | a renamed and moved file keeps its links, in use and over a new start: in memory |
-| M10 | Lesefehler nicht gesagt | 2 | when the files cannot be read > says so, enters nothing, keeps what was known, and goes on when they are back |
-| M11 | remember-Fehler nicht im Protokoll | 1 | when the files cannot be read > writes into the log that nothing could be remembered, without a path, and goes on |
-| M12 | nicht gewartet, bis der Ordner frei ist | zuerst 0; nach dem Schärfen 1 | opening a project > does not wait for a watch that has not begun when the project is closed |
-| M13 | beim Verlegen nichts abgelehnt | 1 | moving all projects > meanwhile nobody changes the projects or opens one, until it is done or stopped |
-| M14 | verlangter statt gelesener Pfad | zuerst 0; nach dem Schärfen 1 | who may do what > a folder that is there with other capitals gives its name to the path |
-| M15 | Befunde zu Dateien fehlen | 3 | the question which file it is > is a finding, and the chosen file is entered from outside: no step for undo |
-| M16 | Fortschritt ungebremst | 2 | while files are added > tells how far it is at most ten times a second |
-| M17 | doppelt verknuepft | 2 | the files of a project through the service in memory, as on Linux > files from outside > copies nothing if the very same file is t |
-| M18 | vor der Aktion nicht gelesen | 3 | the question which file it is > is asked again if the chosen file has changed since it was shown |
-| M19 | Auswahl verfaellt waehrend des Kopierens | zuerst 0; nach dem Schärfen 1 | while files are added > forgets a selection after ten minutes, but not while it is used |
-| M20 | ohne Probe am Modell | 1 | before anything of the user is touched > it is sure that the model takes the files: nothing is copied for a link that cannot be |
-| M21 | nicht nacheinander | 1 | while files are added > no comparison sees a part of them, although a hint comes in the middle |
-| M22 | Papierkorb mit dem Pfad des Modells | 1 | before anything of the user is touched > the system gets the name as the disk writes it, also in another normal form |
-| M23 | im Weg liegt etwas anderes, trotzdem weiter | 1 | before anything of the user is touched > what lies there is still what was read, or nothing is replaced |
-| M24 | fehlende Artefakte im Ordner bleiben zurueck | 4 | the files of a project through the service in memory, as on Linux > what the user does in the project > deletes into the trash, sa |
-| M25 | Kopien nicht verworfen | 2 | if the system refuses the trash > for the second one, the first is replaced completely and the rest is as it was |
-| M26 | Papierkorb scheitert, trotzdem ersetzt | 2 | if the system refuses the trash > for the second one, the first is replaced completely and the rest is as it was |
-| M27 | fuer sich aufgenommen gilt nicht als abgelehnt | zuerst 0; nach dem Schärfen 1 | the question which file it is > a file that is added for itself is out of the question |
-| M28 | Dateizustand immer neu gemeldet | 9 | opening a project > works without a watch: it looks when the window comes to the front, and the log says so |
-| M29 | alte Ordner geblieben, nicht gesagt | 1 | moving all projects > says that the old folders are still there, and why |
-| M30 | Abbruch gilt fuer den naechsten Versuch | 1 | moving all projects > meanwhile nobody changes the projects or opens one, until it is done or stopped |
-| M31 | Schliessen wartet auf die Ueberwachung | 1 | opening a project > does not wait for a watch that has not begun when the project is closed |
-| M32 | Öffnen wartet auf einen Aufruf in der Reihe der Dateien | 83 | nothing ever comes apart: as on Linux |
-
-Dazu, nach 02:57: Kommt das Fenster nach vorn und der Dienst liest dann nicht alles, scheitern zwei Tests („works without a watch…“, „finds a file that came and went at once…“).
+| M01 | eigene Datei nicht gemerkt | 1 | project-files.test.ts > who may do what > a file that is being saved while it is renamed here, or right after it was made, is no riddle |
+| M02 | Nachtragung mit Herkunft user | 13 | files-random.test.ts > nothing ever comes apart: as on Linux |
+| M03 | Aufnehmen mit Herkunft external | 16 | service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > copies and adds them by their type, linked, as one step f |
+| M04 | Gedaechtnis nicht gespeichert | 13 | files-restart.test.ts > a renamed and moved file keeps its links, in use and over a new start: in memory |
+| M05 | Geloeschte nicht vergessen | 1 | project-files.test.ts > what the service remembers > forgets artifacts that are gone when the project is closed, not before |
+| M06 | Antwort ohne Vergleich des Hash | 1 | project-files.test.ts > the question which file it is > is asked again if the chosen file has changed since it was shown |
+| M07 | None ohne Vergleich des Gezeigten | 3 | project-files.test.ts > the question which file it is > is asked again if the chosen file has changed since it was shown |
+| M08 | kein Abgleich nach Undo | 5 | files-random.test.ts > nothing ever comes apart: as on Linux |
+| M09 | kein zweites Lesen nach Beginn der Ueberwachung | 93 | files-restart.test.ts > a renamed and moved file keeps its links, in use and over a new start: in memory |
+| M10 | Lesefehler nicht gesagt | 2 | project-files.test.ts > when the files cannot be read > says so, enters nothing, keeps what was known, and goes on when they are back |
+| M11 | remember-Fehler nicht im Protokoll | 2 | project-files.test.ts > when the files cannot be read > writes into the log that nothing could be remembered, without a path, and goes on |
+| M12 | nicht gewartet, bis der Ordner frei ist | 1 | project-files.test.ts > opening a project > does not wait for a watch that has not begun when the project is closed |
+| M13 | beim Verlegen nichts abgelehnt | 1 | projects-place.test.ts > moving all projects > meanwhile nobody changes the projects or opens one, until it is done or stopped |
+| M14 | verlangter statt gelesener Pfad | 1 | project-files.test.ts > who may do what > a folder that is there with other capitals gives its name to the path |
+| M15 | Befunde zu Dateien fehlen | 5 | project-files.test.ts > the question which file it is > is a finding, and the chosen file is entered from outside: no step for undo |
+| M16 | Fortschritt ungebremst | 3 | project-files.test.ts > while files are added > tells how far it is at most ten times a second |
+| M17 | doppelt verknuepft | 2 | service-files.test.ts > the files of a project through the service in memory, as on Linux > files from outside > copies nothing if the very same file is there, and gives  |
+| M18 | vor der Aktion nicht gelesen | 5 | project-files.test.ts > the question which file it is > is asked again if the chosen file has changed since it was shown |
+| M19 | Auswahl verfaellt waehrend des Kopierens | 1 | project-files.test.ts > while files are added > forgets a selection after ten minutes, but not while it is used |
+| M20 | ohne Probe am Modell | 1 | project-files.test.ts > before anything of the user is touched > it is sure that the model takes the files: nothing is copied for a link that cannot be |
+| M21 | nicht nacheinander | 1 | project-files.test.ts > while files are added > no comparison sees a part of them, although a hint comes in the middle |
+| M22 | Papierkorb mit dem Pfad des Modells | 1 | project-files.test.ts > before anything of the user is touched > the system gets the name as the disk writes it, also in another normal form |
+| M23 | im Weg liegt etwas anderes, trotzdem weiter | 1 | project-files.test.ts > before anything of the user is touched > what lies there is still what was read, or nothing is replaced |
+| M24 | fehlende Artefakte im Ordner bleiben zurueck | 4 | service-files.test.ts > the files of a project through the service in memory, as on Linux > what the user does in the project > deletes into the trash, says before what g |
+| M25 | Kopien nicht verworfen | 2 | project-files.test.ts > if the system refuses the trash > for the second one, the first is replaced completely and the rest is as it was |
+| M26 | Papierkorb scheitert, trotzdem ersetzt | 2 | project-files.test.ts > if the system refuses the trash > for the second one, the first is replaced completely and the rest is as it was |
+| M27 | fuer sich aufgenommen gilt nicht als abgelehnt | 1 | project-files.test.ts > the question which file it is > a file that is added for itself is out of the question |
+| M28 | Dateizustand immer neu gemeldet | 9 | project-files.test.ts > opening a project > works without a watch: it looks when the window comes to the front, and the log says so |
+| M29 | alte Ordner geblieben, nicht gesagt | 1 | projects-place.test.ts > moving all projects > says that the old folders are still there, and why |
+| M30 | Abbruch gilt fuer den naechsten Versuch | 1 | projects-place.test.ts > moving all projects > meanwhile nobody changes the projects or opens one, until it is done or stopped |
+| M31 | Schliessen wartet auf die Ueberwachung | 1 | project-files.test.ts > opening a project > does not wait for a watch that has not begun when the project is closed |
+| M32 | Oeffnen wartet auf den ersten Abgleich | 102 | files-random.test.ts > nothing ever comes apart: as on Linux |
+| M33 | Gedaechtnis eines abgelehnten Laufs gespeichert | 1 | project-files.test.ts > a run whose changes the model does not take > counts for nothing: nothing is remembered, and the next run finds the same |
+| M34 | bei jedem Hinweis alles gelesen | 1 | project-files.test.ts > after a hint only the folders are read in which something has changed |
+| M35 | eine Zeile im Protokoll je Stueck der Vorschau | 1 | project-files.test.ts > the pieces of a preview are no lines of the log, but a piece that fails is |
+| M36 | kommt das Fenster nach vorn, wird nicht alles gelesen | 3 | project-files.test.ts > after a hint only the folders are read in which something has changed |
+| M37 | letzter Stand des Fortschritts fehlt | 3 | project-files.test.ts > while files are added > tells how far it is at most ten times a second |
+| M38 | Ordner nicht vor dem Kopieren geprueft | 3 | project-files.test.ts > while files are added > looks at the folder before it copies anything |
 
 ## 3. Lange Zufallsläufe
 
@@ -103,39 +121,47 @@ Dazu, nach 02:57: Kommt das Fenster nach vorn und der Dienst liest dann nicht al
 | Folgen | Ergebnis |
 | --- | --- |
 | 1.500 je Fassung (Startwerte 777001, 777002) | „wie am Mac“ scheitert nach 319 Folgen. Ursache im Ersatz: Die gedachte Platte meldete eine Datei mit der Großschreibung des Aufrufers statt der eigenen. Behoben, mit Test |
-| 2.500 je Fassung (777011, 777012) | bestanden, 595 s |
+| 2.500 je Fassung (777011, 777012) | bestanden, 595 s; auf `f60c559` noch einmal, 591 s |
 
 Fest im Repository sind 60 Folgen je Fassung.
 
-## 4. Mac rot auf `3b5a586`: die Nachstellung
+## 4. Mac: das Löschen wird nicht gemeldet
 
-Der alte Test „copies nothing if the very same file is there…“ unter Linux auf echter Platte. Die Überwachung ist nachgestellt: Ein neuer Ordner wird allein und sofort gemeldet; Ereignisse an Dateien warten auf 1 s Ruhe; im selben Bündel Angelegtes und dann Gelöschtes fällt weg, wie in `Event.hh`; das Erzwingen auf die Platte dauert 120 ms. Zeit in ms:
+**Erste Messung** (Mac, `f60c559`, Lauf 53251920732): In wie vielen Fällen kam nach dem Löschen ein Hinweis? Je Feld ein neuer und ein vorhandener Ordner.
 
-```text
- 766 STEP add1
-1057 told: files/mechanical (folder)
-1058 into the bundle: made …platform-part
-1186 into the bundle: gone …platform-part
-1186 into the bundle: made case.step
-1267 STEP add1 done
-1680 STEP remove
-1731 into the bundle: gone case.step
-2732 told: nothing, 4 left out
-Error: It never came so: {"status":{"scanning":false,"watching":true,"folders":["files/mechanical"],"missing":[],"unclear":[],"unregistered":[]}}
-```
+| Wie die Datei an ihren Platz kam | nach 0 ms | 200 ms | 1.000 ms | 3.000 ms |
+| --- | --- | --- | --- | --- |
+| written directly | 2 von 2 | 2 von 2 | 2 von 2 | 2 von 2 |
+| written aside and renamed | 2 von 2 | 2 von 2 | 2 von 2 | 2 von 2 |
+| added by the application | 2 von 2 | 0 von 2 | 0 von 2 | 0 von 2 |
+| there before, and renamed here | 2 von 2 | 0 von 2 | 0 von 2 | 0 von 2 |
+| added by the application (Uhr der Tests) | 1 von 2 | – | 0 von 2 | – |
 
-| Testreihe auf echter Platte, mit dieser Überwachung | Ergebnis |
-| --- | --- |
-| alte Vorbereitung, drei Tests, die außerhalb löschen | 1 von 3 scheitert, der vom Mac |
-| neue Vorbereitung, alle 22 Tests, 50 ms und 1.000 ms Ruhe | bestanden |
+**Zweite Messung** (Mac, `cd7e680`, Lauf 53253646607): Meldet die Bibliothek, was 1 s später mit der Datei geschieht?
 
-Wie oft der Dienst ein Löschen gleich nach dem Aufnehmen nicht bemerkt, und ob er es beim Zurückkehren ins Fenster findet (je 40 Versuche, Bündel von 200 ms):
+| Woher die Datei ihren Namen hat | removed | moved out of the project | renamed | written into | saved with a new file | removed after a new start |
+| --- | --- | --- | --- | --- | --- | --- |
+| put there by the application | **nein** | ja | ja | ja | ja | **nein** |
+| renamed by the system | ja | ja | ja | ja | ja | ja |
+| had a second name for a moment | **nein** | ja | ja | ja | ja | **nein** |
+| took the place of an empty file | ja | ja | ja | ja | ja | ja |
+| took the place of an empty file with a mark | ja | ja | ja | ja | ja | ja |
 
-| Gelöscht nach | nie gemeldet | dann gefunden |
-| --- | --- | --- |
-| 0 ms | 13 | 13 |
-| 20 ms | 18 | 18 |
-| 200 ms | 0 | – |
-| 700 ms | 0 | – |
+Unter Linux und Windows (dieselben zwei Läufe) kam in allen 66 Fällen eine Meldung.
 
-Mit der Bibliothek, wie sie unter Linux läuft: in allen vier Zeilen 0 von 40 nicht gemeldet.
+**Was das sagt.** Eine Datei, die einmal einen zweiten Namen hatte (`link`, dann `unlink`), meldet am Mac ihr endgültiges Löschen nie mehr. So gab der Adapter jeder Datei ihren Namen. Ob das System schweigt oder die Bibliothek aussortiert, ist nicht geklärt.
+
+**Die erste Erklärung ist nicht belegt.** Nach dem roten Lauf auf `3b5a586` hielt ich das Bündeln der Bibliothek für die Ursache: Was sie zusammen als angelegt und gelöscht sieht, lässt sie weg (`Event.hh`, `getEvents`). Damit ließ sich unter Linux dieselbe Meldung erzeugen (`nachstellung-mac.log`), aber nur mit einem angenommenen Bündel von 1 s. Der zweite Name allein erklärt auch diesen Lauf.
+
+Ob das Bündeln überhaupt je etwas verschluckt, zeigen viermal 40 Versuche unter Linux: mit der Bibliothek, wie sie ist, nie; mit künstlichen Bündeln von 200 ms bei einem Teil.
+
+| Überwachung | Gelöscht nach | gemeldet | erst gefunden, als das Fenster nach vorn kam | nie |
+| --- | --- | --- | --- | --- |
+| die Bibliothek unter Linux | 0 ms | 40 | 0 | 0 |
+| die Bibliothek unter Linux | 20 ms | 40 | 0 | 0 |
+| die Bibliothek unter Linux | 200 ms | 40 | 0 | 0 |
+| die Bibliothek unter Linux | 700 ms | 40 | 0 | 0 |
+| in Bündeln von 200 ms | 0 ms | 26 | 14 | 0 |
+| in Bündeln von 200 ms | 20 ms | 24 | 16 | 0 |
+| in Bündeln von 200 ms | 200 ms | 40 | 0 | 0 |
+| in Bündeln von 200 ms | 700 ms | 40 | 0 | 0 |
