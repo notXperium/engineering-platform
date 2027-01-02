@@ -432,6 +432,22 @@ export function describeFilesContract(
         ]);
       });
 
+      // Most disks keep both; on a Mac it is one folder.
+      it('gives everything in two folders with one name in two normal forms', async () => {
+        const { place, run, look } = await begin();
+        await place.inside.write('files/a\u0308/one.txt', '1');
+        await place.inside.write('files/\u00e4/two.txt', '2');
+        await run();
+        await place.inside.write('files/\u00e4/three.txt', '3');
+        const found = await look(['files/\u00e4']);
+        expect(pathsOf(found)).toEqual([
+          'files/\u00e4/one.txt',
+          'files/\u00e4/three.txt',
+          'files/\u00e4/two.txt',
+        ]);
+        expect(found.folders).toEqual(['files/\u00e4']);
+      });
+
       it('reads everything if nothing was read before', async () => {
         const { place, look } = await begin();
         await place.inside.write('files/a/one.txt', '1');
@@ -568,6 +584,22 @@ export function describeFilesContract(
         const count = hashes.length;
         await place.settle();
         expect(hashes).toHaveLength(count);
+        await watch.stop();
+      });
+
+      it('tells it also of a file that was being written when it began', async () => {
+        const { place, folder, look } = await begin();
+        await place.stopTime();
+        await place.inside.write('files/a/one.txt', '1');
+        const [file] = filesValueOf(await folder.read()).files;
+        expect(file?.hash).toBeUndefined();
+        const told = new Set<string>();
+        const watch = await folder.watch((folders) => {
+          for (const one of folders) told.add(one);
+        });
+        await place.settle();
+        expect([...told].some((one) => one === 'files' || one === 'files/a')).toBe(true);
+        expect(fileAt(await look([...told]), 'files/a/one.txt').hash).toBe(hashOfContent('1'));
         await watch.stop();
       });
 
@@ -745,6 +777,19 @@ export function describeFilesContract(
         expect(await place.inside.read('files/free.step')).toBe('new');
       });
 
+      it('names what is in the way as it is written there, for whoever takes it away', async () => {
+        const { place, choose, prepare } = await begin();
+        await place.inside.write('files/Case.step', 'old');
+        await place.outside.write('a.step', 'new');
+        const request = { file: 0, to: 'files/case.step', ifTaken: 'replace' as const };
+        const copies = filesValueOf(await prepare(await choose('a.step'), request));
+        expect(copies.inTheWay).toEqual(['files/Case.step']);
+        expect(copies.files[0]?.path).toBe('files/case.step');
+        await place.inside.remove('files/Case.step');
+        filesValueOf(await copies.place());
+        expect(await place.inside.list()).toEqual(['files/case.step']);
+      });
+
       it('overwrites nothing that came there in the meantime, and places none then', async () => {
         const { place, choose, prepare } = await begin();
         await place.outside.write('a.step', 'a');
@@ -883,6 +928,47 @@ export function describeFilesContract(
           expect(filesProblemOf(await folder.createFolder(path))).toEqual(problem);
         }
         expect(await place.inside.read('files/A.txt')).toBe('there');
+      });
+    });
+
+    describe('something new', () => {
+      it.each(['files/notes.tmp', 'files/board-backups/a.step', 'files/sub/~$costs.xlsx'])(
+        'never gets a name that is not shown: %s',
+        async (path) => {
+          const { place, folder, choose, prepare } = await begin();
+          await place.inside.write('files/a.step', 'a');
+          await place.outside.write('b.step', 'b');
+          const problem = { code: 'name-not-possible', path };
+          expect(filesProblemOf(await folder.createFile(path))).toEqual(problem);
+          expect(filesProblemOf(await folder.createFolder(path))).toEqual(problem);
+          const moves = [{ from: 'files/a.step', to: path }];
+          expect(filesProblemOf(await folder.move(moves))).toEqual(problem);
+          const copies = await prepare(await choose('b.step'), { file: 0, to: path });
+          expect(filesProblemOf(copies)).toEqual(problem);
+          expect(await place.inside.list()).toEqual(['files/a.step']);
+        },
+      );
+
+      it('goes into a folder that is there with other capitals, and has its name then', async () => {
+        const { place, folder, look, choose, prepare } = await begin();
+        await place.inside.write('files/Parts/a.step', 'a');
+        await place.outside.write('b.step', 'b');
+        const made = filesValueOf(await folder.createFile('files/parts/new.txt'));
+        expect(made.path).toBe('files/Parts/new.txt');
+        const request = { file: 0, to: 'files/PARTS/b.step' };
+        const copies = filesValueOf(await prepare(await choose('b.step'), request));
+        expect(copies.files[0]?.path).toBe('files/Parts/b.step');
+        filesValueOf(await copies.place());
+        filesValueOf(await folder.createFolder('files/parts/Deep'));
+        const moves = [{ from: 'files/Parts/a.step', to: 'files/parts/deep/c.step' }];
+        filesValueOf(await folder.move(moves));
+        const found = await look();
+        expect(pathsOf(found)).toEqual([
+          'files/Parts/Deep/c.step',
+          'files/Parts/b.step',
+          'files/Parts/new.txt',
+        ]);
+        expect(found.folders).toEqual(['files/Parts', 'files/Parts/Deep']);
       });
     });
 
