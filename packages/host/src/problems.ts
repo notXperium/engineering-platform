@@ -5,7 +5,7 @@
 
 import type { CommandError, CommandErrorCode, Refusal } from '@platform/core/engine';
 import type { TextRef } from '@platform/core/model';
-import type { StoreProblem } from '@platform/core/ports';
+import type { MoveProblem, StoreProblem } from '@platform/core/ports';
 
 function codeFor(code: StoreProblem['code']): CommandErrorCode {
   switch (code) {
@@ -80,4 +80,57 @@ export const hostTexts = {
   trashFailed: 'error.internal.trash-failed',
   revealFailed: 'error.internal.reveal-failed',
   diagnosticsFailed: 'error.internal.diagnostics-failed',
+
+  // The files of the user
+  filesUnavailable: 'error.internal.files-unavailable',
+  filesUnreadable: 'error.internal.files-not-readable',
+  filesFailed: 'error.internal.files-failed',
+  diskFull: 'error.internal.disk-full',
+  notPermitted: 'error.internal.not-permitted',
+  fileTrashFailed: 'error.internal.file-trash-failed',
+  openFailed: 'error.internal.open-failed',
+  fileRevealFailed: 'error.internal.file-reveal-failed',
+  copyPathFailed: 'error.internal.copy-path-failed',
+  chooseFailed: 'error.internal.choose-failed',
+  fileGone: 'error.not-found.project-file',
+  sourceGone: 'error.not-found.source-file',
+  unknownSelection: 'error.not-found.selection',
+  nameTaken: 'error.constraint.name-taken',
+  twins: 'error.constraint.twin-names',
+  folderIntoItself: 'error.constraint.folder-into-itself',
+  nameNotPossible: 'error.constraint.name-not-possible',
+  sourceNotReadable: 'error.constraint.source-not-readable',
+  fileInUse: 'error.conflict.file-in-use',
+  fileUnfinished: 'error.conflict.file-unfinished',
+  addingCancelled: 'error.conflict.adding-cancelled',
+  fileChanged: 'error.conflict.file-changed',
+
+  // The place of all projects
+  projectsMoving: 'error.conflict.projects-moving',
+} as const;
+
+/** Said in the same words as the commands say it. */
+export const commandTexts = {
+  unknownObject: 'error.not-found.object',
+  notAFile: 'error.constraint.not-a-file',
+} as const;
+
+/** Why the projects stay where they are. */
+export const moveTexts: Readonly<Record<MoveProblem['code'], string>> = {
+  'project-open': 'error.move-projects.project-open',
+  'projects-folder-missing': 'error.move-projects.projects-folder-missing',
+  'folder-not-empty': 'error.move-projects.folder-not-empty',
+  'folder-overlaps': 'error.move-projects.folder-overlaps',
+  'folder-not-usable': 'error.move-projects.folder-not-usable',
+  'projects-changed': 'error.move-projects.projects-changed',
+  'copy-incomplete': 'error.move-projects.copy-incomplete',
+  cancelled: 'error.move-projects.cancelled',
+  'disk-failed': 'error.move-projects.disk-failed',
+  unexpected: 'error.move-projects.unexpected',
+};
+
+/** The projects have moved, but the folders at the old place are still there. */
+export const oldFoldersTexts = {
+  'not-safe-yet': 'move-projects.old-folders-kept.not-safe-yet',
+  'trash-failed': 'move-projects.old-folders-kept.trash-failed',
 } as const;

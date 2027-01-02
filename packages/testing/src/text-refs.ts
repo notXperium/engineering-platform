@@ -5,7 +5,7 @@
 
 import type { ConflictCode, ConstraintCode, InputCode } from '@platform/core/engine';
 import type { OpenProblemCode, SetAsideReason, TextRef } from '@platform/core/model';
-import type { StoreProblem } from '@platform/core/ports';
+import type { MoveProblem, StoreProblem } from '@platform/core/ports';
 import { unknownMethod } from '@platform/protocol';
 
 type Params = NonNullable<TextRef['params']>;
@@ -109,6 +109,23 @@ const store: Record<Exclude<StoreProblem['code'], OpenProblemCode>, Params> = {
   unexpected: {},
 };
 
+const moveProblem: Record<MoveProblem['code'], Params> = {
+  'project-open': {},
+  'projects-folder-missing': {},
+  'folder-not-empty': {},
+  'folder-overlaps': {},
+  'folder-not-usable': {},
+  'projects-changed': {},
+  'copy-incomplete': {},
+  cancelled: {},
+  'disk-failed': {},
+  unexpected: {},
+};
+
+const group = (prefix: string, texts: Readonly<Record<string, Params>>): readonly TextRef[] =>
+  Object.entries(texts).map(([name, params]) => ({ key: `${prefix}.${name}`, params }));
+const aFile: Params = { name: 'case.step' };
+
 /**
  * What the service says itself, in packages/host/src/problems.ts. This package
  * cannot look there; a test in "host" compares the two.
@@ -122,10 +139,36 @@ export const serviceTextRefs: readonly TextRef[] = [
   { key: 'error.internal.trash-failed' },
   { key: 'error.internal.reveal-failed' },
   { key: 'error.internal.diagnostics-failed' },
+  ...group('error.internal', {
+    'files-unavailable': {},
+    'files-not-readable': {},
+    'files-failed': {},
+    'disk-full': {},
+    'not-permitted': {},
+    'file-trash-failed': aFile,
+    'open-failed': {},
+    'file-reveal-failed': {},
+    'copy-path-failed': {},
+    'choose-failed': {},
+  }),
+  ...group('error.not-found', { 'project-file': aFile, 'source-file': aFile, selection: {} }),
+  ...group('error.constraint', {
+    'name-taken': aFile,
+    'twin-names': aFile,
+    'folder-into-itself': { name: 'mechanical' },
+    'name-not-possible': { name: 'desktop.ini' },
+    'source-not-readable': aFile,
+  }),
+  ...group('error.conflict', {
+    'file-in-use': {},
+    'file-unfinished': aFile,
+    'adding-cancelled': {},
+    'file-changed': {},
+    'projects-moving': {},
+  }),
+  ...group('error.move-projects', moveProblem),
+  ...group('move-projects.old-folders-kept', { 'not-safe-yet': {}, 'trash-failed': {} }),
 ];
-
-const group = (prefix: string, texts: Readonly<Record<string, Params>>): readonly TextRef[] =>
-  Object.entries(texts).map(([name, params]) => ({ key: `${prefix}.${name}`, params }));
 
 export const textRefs: readonly TextRef[] = [
   ...group('finding.damaged-line', damagedLine),

@@ -2,9 +2,11 @@
 // change to the disk (06-speicher.md, sections 3 and 5).
 
 import {
+  BATCH,
   createModelState,
   redo,
   undo,
+  type Change,
   type ChangeSet,
   type CommandCall,
   type Engine,
@@ -24,9 +26,11 @@ import {
   type RuleDef,
 } from '@platform/core/model';
 import type { OpenedProject, ProjectStore, StoreProblem, StoreResult } from '@platform/core/ports';
+import { ARTIFACT, fileFindings, type InternalCall } from '@platform/module-resources/model';
 import {
   changedEvent,
   snapshotOf,
+  type FileStatus,
   type Snapshot,
   type Topic,
   type TopicMap,
@@ -77,10 +81,18 @@ export class ProjectSession {
   #timer: { readonly at: number; readonly cancel: () => void } | undefined;
   #failures = 0;
   #isClosed = false;
-  /** The findings that were looked for last. */
+  /** What the rules have found last. */
   #findings: { readonly graph: Graph; readonly list: readonly Finding[] } | undefined;
-  /** The model whose findings all windows know. Whoever only asks does not change it. */
-  #told: Graph;
+  /** How it stands with the files. undefined if nobody looks after them. */
+  #fileStatus: FileStatus | undefined;
+  /** The model and the files whose findings all windows know. Whoever only asks changes nothing. */
+  #told: Grounds;
+  /**
+   * Called when artifacts are others than before, but not for what the service
+   * enters about the files itself.
+   */
+  onArtifactsChanged: (() => void) | undefined;
+  #isEntering = false;
 
   constructor(
     id: string,
@@ -95,7 +107,7 @@ export class ProjectSession {
     this.#tools = tools;
     this.#handle = project.handle;
     this.#state = createModelState(project.graph);
-    this.#told = project.graph;
+    this.#told = { graph: project.graph, fileStatus: undefined };
     this.#files = project.files;
   }
 
@@ -126,6 +138,35 @@ export class ProjectSession {
     if (!done.ok) return done;
     const refusal = done.changeSet && this.#advance(done.state, done.changeSet);
     return refusal ?? { ok: true, result: done.result };
+  }
+
+  /**
+   * What the service itself enters about files, also with internal commands.
+   * `late` only says what the disk shows, so it is never a step to undo; `wanted`
+   * is one. Gives the refusal if something of it was not entered.
+   */
+  enterOwn({ late = [], wanted }: OwnCalls): Refusal | undefined {
+    const [first] = late;
+    const lateCall = late.length > 1 ? { name: BATCH, input: { commands: late } } : first;
+    this.#isEntering = true;
+    try {
+      const refusal = lateCall && this.#enter(lateCall, 'external');
+      return refusal ?? (wanted && this.#enter(wanted, 'user'));
+    } finally {
+      this.#isEntering = false;
+    }
+  }
+
+  #enter(call: CommandCall, origin: 'external' | 'user'): Refusal | undefined {
+    const done = this.#tools.engine.execute(this.#state, call, origin, { internal: true });
+    if (!done.ok) return done;
+    return done.changeSet && this.#advance(done.state, done.changeSet);
+  }
+
+  /** Why this could not be entered right now, if so. Nothing changes. */
+  refusalOf(wanted: CommandCall): Refusal | undefined {
+    const done = this.#tools.engine.execute(this.#state, wanted, 'user', { internal: true });
+    return done.ok ? undefined : done;
   }
 
   preview(calls: readonly CommandCall[]): ReturnType<Engine['preview']> {
@@ -162,7 +203,10 @@ export class ProjectSession {
     this.#tools.send('session.changed', changedEvent(this.id, state, changeSet));
     // Damaged lines have other numbers at most, or one of them counts again (read-back.ts).
     if (back.isOther) this.#replace('damaged-lines', back.graph);
-    else this.#state = { ...state, graph: back.graph };
+    else {
+      this.#state = { ...state, graph: back.graph };
+      if (changeSet.changes.some(isAboutArtifact)) this.#artifactsChanged();
+    }
     this.#saveSoon(SAVE_AFTER_MS);
     return undefined;
   }
@@ -180,17 +224,32 @@ export class ProjectSession {
       snapshot: this.snapshot(),
       ...(skipped.length > 0 && { skipped }),
     });
+    this.#artifactsChanged();
+  }
+
+  #artifactsChanged(): void {
+    if (!this.#isEntering) this.onArtifactsChanged?.();
+  }
+
+  setFileStatus(status: FileStatus): void {
+    this.#fileStatus = status;
+  }
+
+  get #grounds(): Grounds {
+    return { graph: this.#state.graph, fileStatus: this.#fileStatus };
   }
 
   findings(): readonly Finding[] {
-    return this.#findingsOf(this.#state.graph);
+    return this.#findingsOf(this.#grounds);
   }
 
-  #findingsOf(graph: Graph): readonly Finding[] {
+  /** What the rules say about the model, and what is to be said about the files. */
+  #findingsOf({ graph, fileStatus }: Grounds): readonly Finding[] {
     if (this.#findings?.graph !== graph) {
       this.#findings = { graph, list: evaluateRules(graph, this.#tools.rules) };
     }
-    return this.#findings.list;
+    const { list } = this.#findings;
+    return fileStatus ? [...list, ...fileFindings(fileStatus, graph)] : list;
   }
 
   /**
@@ -198,13 +257,14 @@ export class ProjectSession {
    * the rules take longer than a command, so this comes after the answer.
    */
   reviewFindings(): void {
-    const { graph } = this.#state;
-    if (this.#isClosed || this.#told === graph) return;
+    const grounds = this.#grounds;
+    const { graph, fileStatus } = this.#told;
+    if (this.#isClosed || (graph === grounds.graph && fileStatus === grounds.fileStatus)) return;
     try {
-      const [before, now] = [this.#told, graph].map((each) =>
+      const [before, now] = [this.#told, grounds].map((each) =>
         JSON.stringify(this.#findingsOf(each)),
       );
-      this.#told = graph;
+      this.#told = grounds;
       if (before !== now) this.#tools.send('session.findingsChanged', { sessionId: this.id });
     } catch (cause) {
       this.#tools.journal.crash('findings', cause);
@@ -381,6 +441,20 @@ export class ProjectSession {
     await this.#tools.store.close(this.#handle);
   }
 }
+
+/** What findings are about. */
+interface Grounds {
+  readonly graph: Graph;
+  readonly fileStatus: FileStatus | undefined;
+}
+
+export interface OwnCalls {
+  readonly late?: readonly InternalCall[] | undefined;
+  readonly wanted?: CommandCall | undefined;
+}
+
+const isAboutArtifact = (change: Change): boolean =>
+  change.kind === 'object' && (change.before ?? change.after)?.type === ARTIFACT;
 
 /** The files in which these steps have changed something, as they are to be now. */
 function filesOf(graph: Graph, steps: readonly ChangeSet[]): FilesToWrite {

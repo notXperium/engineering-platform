@@ -15,7 +15,7 @@ import {
   textRefs,
 } from '@platform/testing';
 import { expect, it } from 'vitest';
-import { hostTexts } from './problems.ts';
+import { hostTexts, moveTexts, oldFoldersTexts } from './problems.ts';
 
 const files = loadSampleProject();
 const { id } = JSON.parse(files['project.json'] ?? '') as { readonly id: string };
@@ -82,7 +82,8 @@ it('names every text of the store, with the same parameters', async () => {
 });
 
 it('names every text of the service', () => {
-  expect(serviceTextRefs.map(({ key }) => key).sort()).toEqual(Object.values(hostTexts).sort());
+  const own = [hostTexts, moveTexts, oldFoldersTexts].flatMap((texts) => Object.values(texts));
+  expect(serviceTextRefs.map(({ key }) => key).sort()).toEqual(own.sort());
 });
 
 it('names every text of the protocol', () => {

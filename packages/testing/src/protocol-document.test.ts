@@ -26,13 +26,17 @@ function namesUnder(heading: string): string[] {
 }
 
 it('has every call of the document, and no other', () => {
-  const documented = namesUnder('Aufrufe der Stufe v0.1a');
+  const forFiles = namesUnder('Aufrufe für Dateien (v0.1b)');
+  expect(forFiles).toContain('files.add');
+  const documented = [...namesUnder('Aufrufe der Stufe v0.1a'), ...forFiles].sort();
   expect(documented).toContain('session.redo');
   expect(Object.keys(methods).sort()).toEqual(documented);
 });
 
 it('has every event of the document, and no other', () => {
-  const documented = namesUnder('Ereignisse');
+  const forFiles = namesUnder('Ereignisse für Dateien (v0.1b)');
+  expect(forFiles).toContain('files.changed');
+  const documented = [...namesUnder('Ereignisse'), ...forFiles].sort();
   expect(documented).toContain('session.changed');
   expect(Object.keys(topics).sort()).toEqual(documented);
 });
