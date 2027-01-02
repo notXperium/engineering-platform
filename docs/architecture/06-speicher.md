@@ -333,10 +333,11 @@ interface FileStatus {
     candidates: Array<{ path: string; size: number; modified: string; inPlace?: boolean }>;
   }>;
   unregistered: Array<{ path: string; size: number; modified: string; problem?: 'name' | 'twin' }>;
+  problem?: { code: string; message: string }; // das letzte Lesen scheiterte; es gilt der Stand davor
 }
 ```
 
-`modified` ist die Änderungszeit als Zeitpunkt in UTC, auf Sekunden genau, nur zum Anzeigen. `inPlace` kennzeichnet die Kandidatin, die am Pfad des Artefakts liegt. Eine Kandidatin, die nicht am Platz ihres Artefakts liegt, steht auch unter `unregistered` und lässt sich aufnehmen; das gilt für die fragenden Artefakte als Ablehnung dieser Datei. Der Dateizustand enthält nur Pfade innerhalb des Projekts, nie einen Pfad des Rechners.
+`modified` ist die Änderungszeit als Zeitpunkt in UTC, auf Sekunden genau, nur zum Anzeigen. `problem` am Dateizustand selbst (ergänzt am 02.01.2027 mit AP6a) steht dabei, wenn das letzte Lesen scheiterte, etwa weil das Laufwerk weg ist: Der Dienst trägt dann nichts ein, und alles andere im Dateizustand ist der Stand davor. `inPlace` kennzeichnet die Kandidatin, die am Pfad des Artefakts liegt. Eine Kandidatin, die nicht am Platz ihres Artefakts liegt, steht auch unter `unregistered` und lässt sich aufnehmen; das gilt für die fragenden Artefakte als Ablehnung dieser Datei. Der Dateizustand enthält nur Pfade innerhalb des Projekts, nie einen Pfad des Rechners.
 
 ### Was von selbst geschieht und was nicht
 

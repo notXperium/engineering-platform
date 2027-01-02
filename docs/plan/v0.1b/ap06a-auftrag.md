@@ -62,7 +62,7 @@ Nicht enthalten:
 
 | Du darfst anlegen und ändern | Du darfst nur lesen | Gemeinsame Dateien |
 | --- | --- | --- |
-| `packages/host/**`, `packages/protocol/**` | `packages/core/**`, `packages/modules/**`, `packages/artifacts/**` (außer der einen bestellten Änderung aus Punkt 12), `packages/store/**` | `packages/texts/**`: nur die Sätze aus Punkt 9 und Texte zu Ablehnungen der neuen Aufrufe |
+| `packages/host/**`, `packages/protocol/**` | `packages/core/**`, `packages/modules/**`, `packages/artifacts/**` (außer der einen bestellten Änderung aus Punkt 12), `packages/store/**` und `packages/core/src/ports/project-store.ts` (außer `useUsualFolder` für Punkt 9, in einem eigenen Commit; L-96) | `packages/texts/**`: nur die Sätze aus Punkt 9 und Texte zu Ablehnungen der neuen Aufrufe |
 | `packages/testing/**` (der Ersatz-Dienst, der Ersatz für die Schale, Hilfen für T6) | `packages/ui/**`, `apps/desktop/src/**` | `tools/handmodell-check/**`: die Daten des Beispielprojekts und Punkt 7. Der Ordner ist geschützt; die Leitung setzt am Pull Request das Etikett `regeln` |
 | `docs/handmodell/**` (die zehn Dateien unter `projekt/files/`, die Datendateien, die Beschreibung) | `docs/architecture/**`, `docs/design.md`, `tools/checks/**`, `tools/dev/**`, `.github/**` | `apps/desktop/e2e/`: der Vergleich mit dem Beispielprojekt, der Test aus Punkt 10, neue Messtests; sonst nichts |
 | `docs/plan/v0.1b/ap06a-bericht.md`, `ap06a-messwerte.md` | | `pnpm-lock.yaml`, `package.json` der berührten Pakete: nur Verweise im Arbeitsbereich |
