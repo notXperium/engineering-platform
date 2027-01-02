@@ -9,7 +9,7 @@
 | Dein Bericht | `docs/plan/v0.1b/ap06a-bericht.md` in deinem Zweig |
 | Runde | 0 (erster Auftrag) |
 
-Entwurf der leitenden Sitzung vom 01.01.2027, abgeglichen mit dem zusammengeführten Stand von AP4b (`f15b880`). Die Leitung gleicht ihn noch mit dem ab, was AP5a tatsächlich gebaut hat, bevor sie dich startet; bei Widerspruch gilt die Startnachricht.
+Geschrieben von der leitenden Sitzung am 01.01.2027 und abgeglichen mit dem, was AP4b und AP5a gebaut haben (Stand 02.01.2027). Bei Widerspruch gilt die Startnachricht.
 
 ## 1. Ziel
 
@@ -76,7 +76,7 @@ Verlangt etwas eine Änderung an einer anderen geschützten Datei (die Liste ste
 | `packages/modules/resources/src/model/` | `reconcile`, der Dateizustand und die Befunde daraus, die Antworten auf Rückfragen, Pfadregeln, Standardordner je Dateiname | AP4a, AP4b |
 | `packages/modules/resources/src/engine/` | Die fünf Befehle, drei davon intern | AP4a |
 | `packages/core/src/ports/work-files.ts`, `packages/testing/src/memory-files.ts`, `imaginary-disk.ts`, `files-contract.ts`, `computer-paths.ts` | Der Port für Arbeitsdateien, sein Ersatz im Arbeitsspeicher mit einer gedachten Platte, die Testreihe, die Suche nach Pfaden des Rechners in allem, was zurückkommt (für deinen Abnahmepunkt 5 brauchbar) | AP4b |
-| `packages/artifacts/` | Der echte Adapter auf der Platte, mit Index und Dateiüberwachung | AP5a |
+| `packages/artifacts/` | Der echte Adapter auf der Platte, mit Index und Dateiüberwachung: `createWorkFiles()` gibt den Port; für Tests nimmt es eine andere Platte, eine andere Uhr und eine andere Überwachung. Die gebaute Anwendung lädt das Paket erst mit AP6b; du bindest es in Tests des Dienstes und in Messtests ein | AP5a |
 | `packages/store/` | Der Ort der Projekte und das Verlegen (`projectsFolder()`, `moveProjects`, `MoveProblem`) | AP5b |
 | `packages/host/src/project-session.ts`, `modules.ts` | Die Sitzung eines Projekts mit ihrer Reihe; das Modul `resources` ist angemeldet; `session.execute` gibt weder Herkunft noch Erlaubnis | v0.1a, AP4a |
 | `apps/desktop/e2e/time-limits.ts`, `computer-speed.ts`, `service-speed.test.ts` | Messtests des Dienstes mit Eichung | v0.1a, AP1 |
@@ -85,6 +85,8 @@ Tests mit Zeitgrenzen eichen sich seit AP1 außerhalb von GitHub an fester Vergl
 
 Aus den Paketen davor (Stand 01.01.2027):
 
+- **Der Adapter, wie er ist** (`ap05a-bericht.md`, Abschnitte 6, 8 und 10): `remember` immer nach `read`, sonst wird jedes Mal neu gehasht. Nach `move` und `createFile` kann der Pfad die Großschreibung eines vorhandenen Ordners tragen. `isRunning` nach jedem Hinweis neu fragen; meldet ein Laufwerk nichts, dauert der Start der Überwachung bis zu 10 s, und dann läuft keine. Beim Schließen `close()`; ein laufendes Kopieren und ein laufendes Hashen enden dann mit `not-open`. Fehlt der ganze Projektordner (Laufwerk weg), scheitert das Lesen, statt „alles fehlt“ zu melden: Der Dienst trägt dann nichts ein und sagt es dem Fenster. Unter Windows verhält sich manches anders als unter Linux (ein Ordner ersetzt beim Umbenennen eine Datei; Lesen folgt einer Verknüpfung; die Überwachung ist beim Start noch nicht scharf): Der Adapter fängt das ab, aber deine Tests auf echter Platte müssen auf allen drei Systemen laufen, nicht nur auf Linux.
+- **Vor jedem Upload `pnpm check`.** Läuft bei GitHub gerade ein Lauf, dessen Ergebnis du brauchst, wartest du sein Ende ab: Ein neuer Upload bricht ihn ab.
 - **Drei Systeme.** Abnahmepunkt 3 verlangt die echte Platte auf Linux, macOS und Windows. Melde der Leitung deinen ersten hochgeladenen Zwischenstand, sobald der Ablauf über das Protokoll mit dem Ersatz besteht; sie legt den Pull Request dann an, und jeder weitere Upload läuft auf allen drei Systemen (rund 35 Minuten). Plane zwei bis drei Uploads ein.
 - **Tests, die auf ein Ereignis warten,** warten nie eine feste Zeit, sondern mit großzügiger Obergrenze, bis das Erwartete da ist. Ein Test, der davon abhängt, wer zuerst kommt (der Dienst oder der Test), ist falsch gebaut; AP2 und AP3 haben je einen solchen gefunden.
 - Neben dir arbeiten zeitweise ein Prüf-Agent und die Leitung am selben Rechner; ein einzelner Test kann dann in die allgemeine Grenze von 5 s laufen. Das ist Überlast: Lauf wiederholen, im Bericht nennen, keine Grenze ändern. Ein eigener Test, der im vollen Lauf nahe an 5 s kommt, ist zu groß gebaut.
