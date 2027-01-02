@@ -183,7 +183,11 @@ export class FilesClient extends ProtocolClient {
 export function describeFilesService(
   name: string,
   start: StartFilesService,
-  options: { readonly timeout?: number } = {},
+  options: {
+    readonly timeout?: number;
+    /** Time really passes there, and nothing in the test can hurry it. */
+    readonly isReal?: boolean;
+  } = {},
 ): void {
   /**
    * Opens the project, and waits until the service knows its files. What is to be
@@ -506,6 +510,22 @@ export function describeFilesService(
         expect(client.paths()).toEqual([]);
         await client.get('session.redo', { sessionId });
         expect(client.paths()).toEqual(['files/parts/front.step']);
+      });
+
+      it('a file that was added here and is removed a second later is missing by itself', async () => {
+        const { client, place } = await begin();
+        await client.add([{ name: 'case.step', content: 'case' }]);
+        const id = client.at(path);
+        // The library that watches tells nothing of what came and went at once. A second is
+        // long enough for it to have told that the file came, on every system.
+        if (options.isReal) await new Promise((resolve) => setTimeout(resolve, 1000));
+        // Whatever was told by now is over. A hint that still waits would find the removal, too.
+        for (let count = 0; count < 3; count++) await place.settle();
+        await place.inside.remove(path);
+        // Nobody looks by himself: the window does not come to the front.
+        await client.wait(() => client.status.missing.includes(id));
+        expect(client.status).toMatchObject({ watching: true, missing: [id], unclear: [] });
+        await client.compare();
       });
 
       it('another content is entered', async () => {

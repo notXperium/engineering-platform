@@ -105,6 +105,6 @@ describeFilesService(
     place: await createFilesForService(newFolder, createWorkFiles),
     computer: new TestComputer({ folder: await newFolder(), disk: 'real' }),
   })),
-  { timeout: 120_000 },
+  { timeout: 120_000, isReal: true },
 );
 describeFilesService('for tests of the user interface', standIn);
