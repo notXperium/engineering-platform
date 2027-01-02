@@ -1,7 +1,6 @@
 # Prüfung AP6a Dienst und Protokoll für Dateien
 
-Bericht des Prüf-Agenten (`ae33fa0f9c7ebba79`, Fable 5.2, `high`; erste Prüfung 40 min, 440.732 Tokens, 112 Aufrufe; Nachprüfung des Berichts 6 min, Zählerstand 506.271 Tokens) vom 02.01.2027, von der leitenden Sitzung unverändert abgelegt. Was die Leitung daraus gemacht hat, steht am Ende unter „Entscheidung der Leitung“.
-
+Bericht des Prüf-Agenten (`ae33fa0f9c7ebba79`, Fable 5.2, `high`; erste Prüfung 40 min; Nachprüfung des Berichts 6 min; Nachprüfung der Runde 1 24 min; Zählerstand danach 629.987 Tokens) vom 02.01.2027, von der leitenden Sitzung unverändert abgelegt. Was die Leitung daraus gemacht hat, steht am Ende unter „Entscheidung der Leitung“.
 
 | | |
 | --- | --- |
@@ -139,8 +138,68 @@ Stand 02.01.2027, 04:32 UTC. Geprüft: `ap06a-bericht.md` und `ap06a-messwerte.m
 - **Sechste Stelle des Ersatzes** (Zeit einer Kopie): mit Test, aber nur am Ersatz, nicht als Fall gegen beide.
 - **Nicht nachprüfbar:** die Zeiten von `pnpm check`, die Uhrzeiten der Gegenproben, die „zwölf Befunde“ der Musterseite (sie passen zu den Daten: elf Verknüpfungen `has-file` und `artifacts.jsonl`).
 
-## Entscheidung der Leitung (02.01.2027, L-101 und L-102)
+## Nachprüfung, Runde 1
+
+Stand 02.01.2027, 06:22 UTC. Geprüft: `81435bb` gegen `a24f92a` (14 Commits). **Der Bericht zur Runde lag noch nicht vor** (Kopf des Zweigs um 06:20 UTC weiter `81435bb`); K10 und der Berichtsteil von K11 sind deshalb offen.
+
+**Urteil: bestanden mit Auflagen.** Kein Befund „muss“. Zehn der zwölf Punkte sind im Code erfüllt und belegt, die Änderung am Adapter (L-104) hält, was sie soll, und ihr Preis ist genau das beschriebene Fenster. Auflagen: ein Satz aus K12 nennt in einem Fall einen falschen Grund, der Bericht fehlt noch, und die Architektur ist an sechs Stellen nachzutragen.
+
+Selbst ausgeführt: `pnpm check` sauber (76 s); 16 Testdateien mit 1.244 Tests bestanden; elf Gegenproben, alle bemerkt; drei eigene Versuche. Lauf 53255656027 auf `81435bb` ganz grün: 205 Testdateien mit 8.008 (Linux), 7.978 (Windows) und 7.997 (Mac) Tests, dazu 34 Dateien an der gebauten Anwendung.
+
+### Teil A
+
+| Nr. | Urteil | Beleg |
+| --- | --- | --- |
+| K1 | erfüllt | Fünf Fälle in `service-files-contract.ts:638-780` (Datei wählen, „None of these“ mit Datei am Platz, Datei am Platz ist es, veraltete Antwort, Zwilling); alle vier Dienste bestehen sie (120 Tests, je 30). Mein Versuch zu S1 noch einmal: Der Ersatz meldet jetzt das Artefakt als fehlend und die Datei als nicht aufgenommen. Der Ersatz erfährt die Rückfrage vorab vom Test (`inDoubt`); die Erwartungen danach sind dieselben |
+| K2 | erfüllt | `project-files.test.ts:885`; Gegenprobe 11 scheitert jetzt |
+| K3 | erfüllt | `project-files.test.ts:843`; Gegenprobe 10 scheitert jetzt |
+| K4 | erfüllt | `service-files-contract.ts:547` und `:556`: auf echter Platte eine volle Sekunde, dann löschen oder ändern, ohne Rückkehr ins Fenster. Nicht abgeschwächt; grün auf Linux, Windows und Mac (Mac 1.424 ms) |
+| K5 | erfüllt | `project-files.test.ts:870`; Gegenprobe 16 scheitert jetzt |
+| K6 | erfüllt | `project-files.ts` (`#remember` auch beim Schließen); Test `:318`; Gegenprobe scheitert |
+| K7 | erfüllt | `throttle.ts` (`finish`), `throttle.test.ts` mit der Uhr des Tests; Gegenprobe lässt drei Tests scheitern |
+| K8 | erfüllt | `file-calls.ts:161`, vor dem Kopieren, Feld `folder`; Tests `project-files.test.ts:446` und `service-files-contract.ts:375`; Gegenprobe lässt vier Tests scheitern |
+| K9 | erfüllt | Die Bedingung ist weg; der Test lief unter Windows ganz und bestand (2.329 ms im Protokoll) |
+| K10 | nicht prüfbar | Im Zweig liegt noch kein Ordner `ap06a-messwerte/`. Der Messtest zu L-103 steht nur im Verlauf (`cd7e680`), in `41cb672` ist er gelöscht |
+| K11 | Code erfüllt, Bericht offen | `files-contract.ts:1007` („is as old as its original“), gegen Ersatz und Adapter |
+| K12 | erfüllt, eine Stelle falsch | 30 Sätze in der Form „Can’t ‹Aktion›: ‹Grund›. ‹Was tun›.“, einer ohne Doppelpunkt nach dem Beispiel des Designs („Can’t move … into itself.“), vier begründet ausgenommen (zweimal selbst abgebrochen, zweimal „verlegt, aber“); keiner über zwei Sätze; kein „drive“. Der Test prüft Echtes: Ein Satz ohne die Form lässt ihn scheitern. Siehe R1 und R2 |
+
+### Teil B (L-104)
+
+1. **Die Messung trägt Ursache und Umfang.** `ap06a-m2-mac.txt`: fünf Arten, wie eine Datei zu ihrem Namen kommt, mal sechs Handlungen. Nur bei den zwei Arten mit einem zweiten Namen und nur beim Löschen steht „NOTHING“, auch nach neuem Start der Überwachung; Hinausbewegen, Umbenennen, Hineinschreiben und Ersetzen werden gemeldet. Der neue Weg (leere Datei mit Markierung) meldet alle sechs. Es ist je Zelle eine Messung, am Mac von GitHub; sie passt zu den acht Zeilen aus `m1` und zum roten K4.
+2. **Kein Weg lässt am Mac einen zweiten Namen an einer Datei, die bleibt.** Es gibt zwei Aufrufe: `moving.ts:42` wird am Mac nicht erreicht, `:103` gilt der leeren Datei, die ersetzt oder entfernt wird. Anlegen öffnet ausschließend, Ordner werden umbenannt, `packages/store` kennt keinen zweiten Namen. Ausnahmen: Dateien des Nutzers mit eigenem zweiten Namen (in L-104 genannt), und nach einem Absturz die leere Datei, wenn der Nutzer vor dem nächsten Start hineinschreibt.
+3. **Das Fenster** liegt genau zwischen dem Nachsehen (`moving.ts:75`, `:111`) und `rename` (`:76`). Davor wird alles abgelehnt, was nicht die eigene leere Datei ist. Eigener Versuch: Eine Datei, die danach an den Platz kommt, wird ersetzt und die Antwort ist „gelungen“; das ist der beschriebene Preis.
+4. **Die sechs Tests** (`interruption.test.ts:368-416`) decken Hineinschreiben, eine fremde Datei mit Inhalt und eine fremde leere Datei, je beim Kopieren und Verschieben. Ordner und Verknüpfung fehlen. Eigene Versuche: Ordner, Verknüpfung auf eine andere Datei und Verknüpfung auf die Markierung werden abgelehnt und bleiben unangetastet. Vier Gegenproben (ohne Nummer, ohne „leer“, ohne die Prüfung, Aufräumen ohne Prüfung) lassen zwei bis sechs dieser Tests scheitern.
+5. **Abbrüche:** Die Abbruch-Tests und die Testreihe des Ports laufen unter Linux und Windows auch mit dem Weg des Mac (`describe.each(ways)`; `work-files.test.ts` zweimal, 212 Tests); meine Gegenproben am neuen Weg scheiterten unter Linux. Nach jedem Schritt, der scheitert oder an dem die Anwendung endet, bleibt nach dem nächsten Öffnen nichts zurück. Nur der Test mit dem getöteten Prozess nimmt den Weg des Rechners, den des Mac also nur am Mac.
+6. **Linux und Windows:** Für Dateien unverändert. Die leere Datei für Ordner unter Windows wird jetzt strenger geprüft (Nummer und Laufwerk statt nur „leer“), und aufgeräumt wird nur die eigene. Die Ausnahme ohne zweite Namen („noch leer?“) ist im Code begründet, nicht gemessen; sie ist kein Rückschritt, und verloren gehen kann dort nur eine fremde leere Datei.
+7. **Die acht Vertragsfälle** (`files-contract.ts:638`) laufen gegen Ersatz und Adapter und warten vor der Änderung, bis alles Eigene gemeldet ist. Am Mac bestanden (`work-files.test.ts`, 212 Tests). Rot gesehen hat sie dort niemand, weil es keinen Lauf ohne die Behebung gab; rot war K4.
+
+### Befunde
+
+- **R1 (sollte):** `error.constraint.name-not-possible` sagt jetzt „Platform leaves out files and folders with such names“. Derselbe Schlüssel dient `files.register` für eine Datei, deren Name die Pfadregeln verletzt (`host/src/file-actions.ts:93`, etwa `what?.step`). Die lässt die Anwendung nicht aus, sie zeigt sie als „Not added“. Vorschlag: ein eigener Satz für diesen Fall.
+- **R2 (Hinweis):** Drei Sätze nennen eine Aktion, die nicht die wirkliche ist, weil ein Schlüssel mehreren Aufrufen dient: „Can’t use … Choose another one.“ (auch beim Löschen einer Datei, die weg ist), „Can’t continue“, „Can’t change the projects“ (auch beim Öffnen). Zu beurteilen mit AP7a und AP7b.
+- **R3 (sollte, an die Leitung): `06-speicher.md`, Abschnitt 8, stimmt an sechs Stellen nicht mehr.**
+  - „Umbenennen, ohne je zu ersetzen“: Der zweite Name gilt nur noch für Linux und Windows.
+  - „Die leere Datei hält den Platz dort, wo das nicht geht“: dazu jede Datei am Mac, mit der Prüfung vor dem Umbenennen.
+  - „sie überschreibt nie“ (unter „Umbenennen, Verschieben und Löschen“): am Mac bleibt das Fenster, ohne zweite Namen zählt nur „noch leer“.
+  - „Atomar je Datei“: Am Mac liegt kurz, und nach einem Absturz bis zum nächsten Öffnen, eine leere Datei unter dem endgültigen Namen.
+  - „Solange die Anwendung läuft“: die gemessene Grenze (zweiter Name, nur das Löschen) statt des Bündels als Ursache der roten Mac-Läufe.
+  - Der Kommentar am Port (`core/src/ports/work-files.ts:243`, „Nothing that lies there is ever overwritten“) gilt am Mac nicht mehr lückenlos.
+- **R4 (Hinweis):** `service-files-contract.ts:193-197` erklärt die geänderte Vorbereitung noch mit „came and went at once“. Gemessen ist der zweite Name. Dasselbe gilt für Abschnitt 12 des Berichts.
+- **R5 (Hinweis):** Zwei Fälle für Ordner und Verknüpfung am gehaltenen Platz fehlen in `interruption.test.ts`; der Code besteht sie.
+
+### Nicht geprüft
+
+- Der Bericht zur Runde, die Rohdaten (K10) und die Ergänzungen (K11).
+- Volle Läufe und die Tests an der gebauten Anwendung: nur aus dem Lauf bei GitHub.
+- Der Mac selbst: Messung und Ergebnis kenne ich nur aus den Protokollen; ob es auf dem Mac des Nutzers und auf anderen Dateisystemen genauso ist, ist nicht gemessen.
+- Die 35 Sätze habe ich gegen 15.3 und 17.1 gelesen, nicht gegen die übrigen Tabellen von Abschnitt 17.
+
+## Entscheidung der Leitung (02.01.2027, L-101 bis L-105)
 
 **Zur ersten Prüfung (L-101):** Korrekturrunde 1, klein: S1 bis S4 und die Hinweise H1 bis H5 werden behoben (`ap06a-auftrag.md`, „Korrektur, Runde 1“, K1 bis K9). S1 wiegt am schwersten: AP7a baut die Rückfrage gegen den Ersatz-Dienst, und der muss sich dabei verhalten wie der echte. H6 trägt die Leitung beim Nachtragen der Architektur ein. H7 bleibt: Die Grenze von 10 ms gilt für einen Befehl der Maschine (`05-teststrategie.md`, Abschnitt 6), dort ist sie gemessen.
 
-**Zur Nachprüfung des Berichts (L-102):** dieselbe Runde, drei Punkte dazu (K10 bis K12). N1: Den Satz zur Grenze der Überwachung schreibt die Leitung selbst in die Architektur, ohne feste Breite („hängt davon ab, wie spät das System meldet“); K4 zeigt auf drei Systemen, dass eine Sekunde reicht. N2: Die Rohdaten kommen in den Zweig (K10); der Hergang am Mac bleibt als „gestützt, nicht bewiesen“ stehen. N3 und die Hinweise: Der Bericht wird ergänzt (K11). N4: Die neuen Sätze werden an `docs/design.md`, 15.3 und 17.1, angeglichen (K12); das ist Anwenden der Regel, kein neuer Wert.
+**Zur Nachprüfung des Berichts (L-102):** dieselbe Runde, drei Punkte dazu (K10 bis K12). N1: Den Satz zur Grenze der Überwachung schreibt die Leitung selbst in die Architektur. N2: Die Rohdaten kommen in den Zweig (K10). N3 und die Hinweise: Der Bericht wird ergänzt (K11). N4: Die neuen Sätze werden an `docs/design.md`, 15.3 und 17.1, angeglichen (K12); das ist Anwenden der Regel, kein neuer Wert.
+
+**K4 am Mac (L-103, L-104):** K4 war am Mac rot. Zwei Messläufe haben die Ursache gezeigt (eine Datei, die einmal einen zweiten Namen hatte, meldet am Mac ihr endgültiges Löschen nie mehr); behoben im Adapter: Am Mac bekommt eine Datei ihren Namen über eine leere Datei mit Markierung. Der Satz „im selben Bündel angelegt und gelöscht“ (S4, N1, N2) ist damit als Erklärung der roten Mac-Läufe überholt.
+
+**Zur Nachprüfung der Runde 1 (L-105):** keine zweite Runde. R1, R4 und R5 kommen noch in den letzten Upload der Runde 1 (ein eigener Satz für `files.register` bei einem Namen gegen die Pfadregeln; zwei Tests für Ordner und Verknüpfung am gehaltenen Platz; der Kommentar und der Bericht nennen die gemessene Ursache). R2 geht an AP7a und AP7b (dort steht die wirkliche Aktion fest). R3 trägt die Leitung in `06-speicher.md`, Abschnitt 8, und am Kommentar des Ports nach (der Kommentar über AP5c oder AP6b, weil die Leitung keinen Code ändert). Den Bericht zur Runde, K10 und K11 sieht der Prüf-Agent an, wenn sie da sind.
