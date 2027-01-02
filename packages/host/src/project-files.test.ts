@@ -778,6 +778,33 @@ describe('what the service remembers', () => {
   });
 });
 
+it('after a hint only the folders are read in which something has changed', async () => {
+  const read: (readonly string[] | undefined)[] = [];
+  const { client, host, inside } = await beginReady({
+    workFiles: { [caseStep]: 'case', 'files/electronics/board.kicad_pcb': 'board' },
+    change: (folder) => ({
+      read: (folders) => {
+        read.push(folders);
+        return folder.read(folders);
+      },
+    }),
+  });
+  // When the project was opened, and once more when the watch had begun.
+  expect(read).toEqual([undefined, undefined]);
+  await inside.write('files/mechanical/lid.step', 'lid');
+  await client.wait(() => client.unregistered().includes('files/mechanical/lid.step'));
+  // Once more as soon as it is finished.
+  const after = read.slice(2);
+  expect(after.length).toBeGreaterThan(0);
+  for (const folders of after) expect(folders).toEqual(['files/mechanical']);
+  // What lies elsewhere is still known.
+  expect(client.unregistered()).toHaveLength(3);
+  // Without a hint nobody knows where to look.
+  await host.checkForChanges();
+  await client.wait(() => read.length > after.length + 2);
+  expect(read.at(-1)).toBeUndefined();
+});
+
 describe('a run whose changes the model does not take', () => {
   it('counts for nothing: nothing is remembered, and the next run finds the same', async () => {
     let isWrong = false;
