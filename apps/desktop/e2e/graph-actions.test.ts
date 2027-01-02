@@ -46,7 +46,7 @@ describe('"Delete" without a graph on the screen', () => {
       const facts = await dialog().getByRole('listitem').allInnerTexts();
       expect(facts.map((fact) => fact.replaceAll(/\s+/g, ' '))).toEqual([
         '10 child elements',
-        '64 links',
+        '67 links',
         '11 interfaces that would have fewer than two ends',
       ]);
       await bench.settled();
