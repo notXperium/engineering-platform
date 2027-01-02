@@ -160,7 +160,7 @@ export class FileCalls {
     const held = this.#selections.take(token);
     if (!held) return unknownSelection();
     const { timer, send, newId } = this.#options;
-    const onProgress = throttled(timer, ({ files, bytes }: { files: number; bytes: number }) => {
+    const progress = throttled(timer, ({ files, bytes }: { files: number; bytes: number }) => {
       send('files.progress', { sessionId, selection: token, files, bytes });
     });
     let isAdded = false;
@@ -169,7 +169,7 @@ export class FileCalls {
         addSelection(
           held,
           { placement, linkTo, role, sameName },
-          { files: this.files, actions: this.#actions, newId, onProgress },
+          { files: this.files, actions: this.#actions, newId, progress },
         ),
       );
       isAdded = outcome.ok && outcome.result.conflicts.length === 0;

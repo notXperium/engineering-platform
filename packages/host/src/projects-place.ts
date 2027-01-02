@@ -111,7 +111,7 @@ export class ProjectsPlace {
     const { store, timer, send, journal, untilFree } = this.#options;
     // Windows gives nothing to the trash that somebody still watches.
     await untilFree();
-    const tell = throttled(timer, (progress: MoveProgress) => {
+    const progressOf = throttled(timer, (progress: MoveProgress) => {
       const { files, bytes, totalFiles, totalBytes } = progress;
       send('app.moveProgress', { files, bytes, totalFiles, totalBytes });
     });
@@ -119,10 +119,11 @@ export class ProjectsPlace {
     const result = await store.moveProjects(folder, {
       onProgress: (progress) => {
         hasAny ||= progress.totalFiles > 0;
-        tell(progress);
+        progressOf.tell(progress);
       },
       isCancelled: () => this.#isCancelled,
     });
+    if (result.ok) progressOf.finish();
     const isAllInTrash = await this.#toTrash(result.forTrash);
     if (!result.ok) {
       journal.moved(result.problem);

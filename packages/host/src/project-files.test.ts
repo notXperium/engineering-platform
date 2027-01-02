@@ -450,8 +450,11 @@ describe('while files are added', () => {
       content: 'x',
     }));
     await client.add(many);
-    // The clock of the test stands still, so only the first one is told.
-    expect(client.eventsAbout('files.progress')).toHaveLength(1);
+    // The clock of the test stands still, so only the first one is told, and the end.
+    expect(client.eventsAbout('files.progress')).toMatchObject([
+      { files: 1, bytes: 1 },
+      { files: 30, bytes: 30 },
+    ]);
   });
 
   it('leaves everything as it was if the disk has no room', async () => {

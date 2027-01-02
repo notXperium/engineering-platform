@@ -24,6 +24,7 @@ import {
 import { commandTexts, hostTexts, refuse } from './problems.ts';
 import { done, type LastRun, type Outcome, type ProjectFiles } from './project-files.ts';
 import { sortByName, type HeldSelection } from './selections.ts';
+import type { Throttled } from './throttle.ts';
 
 export type Added = MethodMap['files.add']['result'];
 
@@ -36,7 +37,7 @@ export interface AddingOptions {
   readonly files: ProjectFiles;
   readonly actions: FileActions;
   readonly newId: () => Id;
-  readonly onProgress: (progress: CopyProgress) => void;
+  readonly progress: Throttled<CopyProgress>;
 }
 
 /** Copies that get their names together, or none of them. */
@@ -169,7 +170,7 @@ async function prepare(
   steps: readonly Step[],
   held: HeldSelection,
   { sameName }: AddRequest,
-  { files, onProgress }: AddingOptions,
+  { files, progress }: AddingOptions,
 ): Promise<Outcome<readonly Group[]>> {
   const isReplacing = (step: Step) => step.kind === 'conflict' && sameName === 'replace';
   const others = steps.filter((step) => step.kind !== 'known' && !isReplacing(step));
@@ -198,7 +199,7 @@ async function prepare(
       folder.prepareCopies(held.chosen, requests, {
         onProgress: ({ files: count, bytes }) => {
           before = { files: start.files + count, bytes: start.bytes + bytes };
-          onProgress(before);
+          progress.tell(before);
         },
         isCancelled: () => held.isCancelled || files.isClosed,
       }),
@@ -216,6 +217,7 @@ async function prepare(
       return refusal;
     }
   }
+  progress.finish();
   return done(groups);
 }
 

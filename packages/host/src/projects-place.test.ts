@@ -58,14 +58,20 @@ describe('moving all projects', () => {
     expect(await client.get('projects.list', nothing)).toEqual(list);
     const [progress] = client.eventsAbout('app.moveProgress');
     expect(progress?.totalFiles).toBeGreaterThan(20);
-    // The clock stands still, and it is told ten times a second at most.
-    expect(client.eventsAbout('app.moveProgress')).toHaveLength(1);
+    // The clock stands still, and it is told ten times a second at most; but always the end.
+    const [, last, ...others] = client.eventsAbout('app.moveProgress');
+    expect(others).toEqual([]);
+    expect(last).toEqual({
+      ...last,
+      files: progress?.totalFiles,
+      bytes: progress?.totalBytes,
+    });
     await client.open(list[0]?.id ?? '');
     // Only the answer that is there for it names the folder.
-    const others = client.received.filter(
+    const withoutIt = client.received.filter(
       (message) => !JSON.stringify(message).includes('"folder"'),
     );
-    expect(JSON.stringify([others, computer.log])).not.toContain('visible');
+    expect(JSON.stringify([withoutIt, computer.log])).not.toContain('visible');
     expect(computer.log.map((line) => JSON.parse(line) as unknown)).toContainEqual(
       expect.objectContaining({ event: 'move', outcome: 'ok' }),
     );
