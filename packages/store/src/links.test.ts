@@ -11,9 +11,11 @@ import { dataFilePath, writeDataFile, type ProjectFiles } from '@platform/core/m
 import type { OpenedProject, ProjectStore } from '@platform/core/ports';
 import {
   createFixedClock,
+  fixedProcesses,
   loadEdgeCases,
   loadSampleProject,
   referenceSchema,
+  sampleFormat,
 } from '@platform/testing';
 import { problemOf, quietly, valueOf } from '@platform/testing/store-contract';
 import { describeOn } from '@platform/testing/systems';
@@ -21,7 +23,7 @@ import { ON_REAL_DISK, temporaryFolders } from '@platform/testing/temporary-fold
 import { describe, expect, it } from 'vitest';
 import { contentOfText } from './content.ts';
 import type { Disk } from './disk.ts';
-import { createProjectStore, currentFormat } from './index.ts';
+import { createProjectStore, currentFormat, type StoreOptions } from './index.ts';
 import { jsonFile } from './json.ts';
 import { nodeDisk } from './node-disk.ts';
 
@@ -111,7 +113,7 @@ interface World extends Place {
   /** As the list names the first project. */
   readonly id: string;
   /** Starts another application with the same data folder. */
-  readonly start: () => ProjectStore;
+  readonly start: (options?: Partial<StoreOptions>) => ProjectStore;
   /** Fails if anything outside was touched. */
   readonly nothingHappenedOutside: () => Promise<void>;
 }
@@ -135,12 +137,13 @@ async function begin(
   await prepare({ data, root, outside });
   const before = await stateOf(outside);
   const noted: string[] = [];
-  const start = (): ProjectStore =>
+  const start = (options?: Partial<StoreOptions>): ProjectStore =>
     createProjectStore({
       folder: data,
       format: currentFormat(referenceSchema),
       clock: createFixedClock(),
       disk: watched(outside, noted),
+      ...options,
     });
   const store = start();
   const id = (await store.list())[0]?.id ?? '';
@@ -233,6 +236,29 @@ describe('a file that the store reads and that is a link', ON_REAL_DISK, () => {
     expect(await kindOf(own)).toBe('nothing');
     expect(await fs.readFile(lock, 'utf8')).toBe(content);
     await other.store.close(held.handle);
+  });
+
+  it('goes only if it is still the link: another application can have just put its lock there', async () => {
+    const world = await begin(({ root, outside }) =>
+      link(path.join(root, 'local', 'lock'), path.join(outside, 'lock'), 'file'),
+    );
+    const lock = path.join(world.root, 'local', 'lock');
+    const ofAnother = jsonFile({ process: 2, started: 0, number: 1 });
+    const disk: Disk = {
+      ...nodeDisk,
+      rename: async (from, to) => {
+        // At the last moment.
+        if (from === lock && (await kindOf(lock)) === 'link') {
+          await fs.rm(lock);
+          await fs.writeFile(lock, ofAnother);
+        }
+        await nodeDisk.rename(from, to);
+      },
+    };
+    const store = world.start({ disk, processes: fixedProcesses(1, { 2: 0 }) });
+    expect(problemOf(await store.open(world.id))).toBe('project-in-use');
+    expect(await fs.readFile(lock)).toEqual(Buffer.from(ofAnother));
+    await world.nothingHappenedOutside();
   });
 
   it('tells nothing of an interrupted write', async () => {
@@ -535,6 +561,33 @@ describe('links among the backups', ON_REAL_DISK, () => {
     const restored = await store.restoreBackup(id, '2025-12-31T00-00-00Z-daily');
     expect(problemOf(restored)).toBe('unknown-backup');
     await store.close(valueOf(await store.open(id)).handle);
+    await world.nothingHappenedOutside();
+  });
+
+  it('one with a link in it does not hide the others', async () => {
+    const world = await begin();
+    const { store, id, data, outside } = world;
+    await store.close(valueOf(await store.open(id)).handle);
+    const folder = path.join(data, 'backups', id);
+    await writeAll(path.join(folder, '2025-12-31T00-00-00Z-daily'), files);
+    await link(path.join(folder, DAILY, 'data'), outside, 'junction');
+    expect((await store.list())[0]?.backups).toMatchObject([{ id: '2025-12-31T00-00-00Z-daily' }]);
+    await world.nothingHappenedOutside();
+  });
+
+  it('one with a link in it is not the copy from before a migration', async () => {
+    const world = await begin();
+    const { id, data, outside } = world;
+    const broken = { from: 2, migrate: () => ({}) };
+    const format = sampleFormat([broken]);
+    expect(problemOf(await world.start({ format }).open(id))).toBe('migration-failed');
+    const folder = path.join(data, 'backups', id);
+    const [first = '', ...others] = await fs.readdir(folder);
+    expect(others).toEqual([]);
+    await link(path.join(folder, first, 'data'), outside, 'junction');
+    const later = world.start({ format, clock: createFixedClock('2026-01-02T00:00:00Z') });
+    expect(problemOf(await later.open(id))).toBe('migration-failed');
+    expect((await fs.readdir(folder)).sort()).toEqual([first, '2026-01-02T00-00-00Z-migration']);
     await world.nothingHappenedOutside();
   });
 

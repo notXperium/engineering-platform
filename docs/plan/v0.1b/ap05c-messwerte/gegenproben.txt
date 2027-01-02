@@ -1,0 +1,43 @@
+G01 Lesen folgt (kein Schutz beim Oeffnen) | 10 failed | 143 passed (153) | packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > local/lock, to a folder: gives way, and what it leads to stays
+G02 Vergleich von Nummer und Laufwerk fehlt | 1 failed | 152 passed (153) | packages/store/src/node-disk.test.ts > a link > is not opened where only the numbers tell it
+G03 write nimmt nicht weg, was da ist | 26 failed | 127 passed (153) | packages/store/src/links-everywhere.test.ts > wherever a link lies to which the store gives the path > nothing outside is touched: file
+G04 stamp folgt | 1 failed | 152 passed (153) | packages/store/src/node-disk.test.ts > a link > to a file is no file, and is not followed
+G05 syncFile folgt | 1 failed | 152 passed (153) | packages/store/src/node-disk.test.ts > a link > to a file is no file, and is not followed
+G06 isLink sagt immer nein | 23 failed | 130 passed (153) | packages/store/src/links-everywhere.test.ts > wherever a link lies to which the store gives the path > nothing outside is touched: file
+G07 links nennt keine | 18 failed | 135 passed (153) | packages/store/src/links.test.ts > a file of a project that is a link > project.json: the project does not open half
+G08 Projektordner nicht geprueft | 2 failed | 151 passed (153) | packages/store/src/links-everywhere.test.ts > wherever a link lies to which the store gives the path > nothing outside is touched: junction
+G09 .platform nicht geprueft | 5 failed | 148 passed (153) | packages/store/src/links-everywhere.test.ts > wherever a link lies to which the store gives the path > nothing outside is touched: file
+G10 local nicht geprueft | 5 failed | 148 passed (153) | packages/store/src/links-everywhere.test.ts > wherever a link lies to which the store gives the path > nothing outside is touched: file
+G11 data nicht geprueft | 6 failed | 147 passed (153) | packages/store/src/links-everywhere.test.ts > wherever a link lies to which the store gives the path > nothing outside is touched: file
+G12 findOwnFiles ohne Ordner | 11 failed | 142 passed (153) | packages/store/src/links-everywhere.test.ts > wherever a link lies to which the store gives the path > nothing outside is touched: file
+G13 findOwnFiles ohne Dateien | 15 failed | 138 passed (153) | packages/store/src/links.test.ts > a file of a project that is a link > project.json: the project does not open half
+G14 Dateien nur in .platform geprueft | 13 failed | 140 passed (153) | packages/store/src/links.test.ts > a file of a project that is a link > data/artifacts.jsonl: the project does not open half
+G15 Dateien nur in data geprueft | 2 failed | 151 passed (153) | packages/store/src/links.test.ts > a file of a project that is a link > project.json: the project does not open half
+G16 jede Verknuepfung stoert | 20 failed | 133 passed (153) | packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > pending.json, to a file: gives way, and what it leads to stays
+G17 localFolder ungeprueft | 3 failed | 150 passed (153) | packages/store/src/links.test.ts > a folder of a project that is a link > .: nothing more happens once it is one while it is open
+G18 Aenderungen suchen ohne Pruefung | 4 failed | 149 passed (153) | packages/store/src/links.test.ts > a folder of a project that is a link > .: nothing more happens once it is one while it is open
+G19 Sperre nehmen ungeprueft | 2 failed | 151 passed (153) | packages/store/src/links-everywhere.test.ts > wherever a link lies to which the store gives the path > nothing outside is touched: junction
+G20 Sperre loslassen ungeprueft | 1 failed | 152 passed (153) | packages/store/src/links.test.ts > a folder of a project that is a link > local: nothing more happens once it is one while it is open
+G21 isLocked ungeprueft | 4 failed | 149 passed (153) | packages/store/src/links-everywhere.test.ts > wherever a link lies to which the store gives the path > nothing outside is touched: file
+G22 Sperre als Verknuepfung bleibt | 4 failed | 149 passed (153) | packages/store/src/links.test.ts > a link with a name that the store keeps for its own work > local/lock, to a file: gives way, and what it leads to stays
+G23 weggeraeumte Sperre nicht geprueft | 153 passed (153) | NIEMAND BEMERKT ES
+G24 Ordner der Sicherungen eines Projekts ungeprueft | 3 failed | 150 passed (153) | packages/store/src/links-everywhere.test.ts > wherever a link lies to which the store gives the path > nothing outside is touched: file
+G25 Sicherung mit Verknuepfung in der Liste | 153 passed (153) | NIEMAND BEMERKT ES
+G26 neuer Ordner ungeprueft | 4 failed | 149 passed (153) | packages/store/src/links-everywhere.test.ts > wherever a link lies to which the store gives the path > nothing outside is touched: file
+G27 neuer Ordner: nur er selbst geprueft | 3 failed | 150 passed (153) | packages/store/src/links-everywhere.test.ts > wherever a link lies to which the store gives the path > nothing outside is touched: file
+G28 Vergleich mit Sicherung vor Migration | 153 passed (153) | NIEMAND BEMERKT ES
+G29 zuletzt geoeffnet ungeprueft | 4 failed | 149 passed (153) | packages/store/src/links-everywhere.test.ts > wherever a link lies to which the store gives the path > nothing outside is touched: file
+G30 Einspielen ohne fruehe Ablehnung | 12 failed | 141 passed (153) | packages/store/src/links.test.ts > a file of a project that is a link > project.json: the project does not open half
+G31 Einspielen einer Sicherung mit Verknuepfung | 2 failed | 151 passed (153) | packages/store/src/links.test.ts > links among the backups > one in which data leads elsewhere is not offered and not put in place
+G32 Name aus verknuepftem .platform | 3 failed | 150 passed (153) | packages/store/src/links-everywhere.test.ts > wherever a link lies to which the store gives the path > nothing outside is touched: file
+G33 Diagnosedatei: .platform ungeprueft | 1 failed | 152 passed (153) | apps/desktop/src/service/shell.test.ts > the other tasks > find nothing that a link in the project leads to
+G34 Diagnosedatei: Lesen folgt | 1 failed | 152 passed (153) | apps/desktop/src/service/shell.test.ts > the other tasks > find nothing that a link in the project leads to
+G35 settings.json nicht durch die Verknuepfung | 1 failed | 152 passed (153) | packages/store/src/links.test.ts > what lies beside the projects and is a link of the user > is followed where it leads to the settings, until they are saved here
+G36 backups als Verknuepfung abgelehnt | 1 failed | 152 passed (153) | packages/store/src/links.test.ts > what lies beside the projects and is a link of the user > is followed where it leads to the backups, and to the projects
+G37 Knopf Restore backup bleibt | 1 failed | 60 passed (61) | packages/ui/src/projects/projects.test.tsx > the list of projects (docs/design.md, 7.7) > offers no backup where a link keeps the project shut: error.store.linked-folder
+G38 create sieht nicht nach (nur Windows) | 153 passed (153) | NIEMAND BEMERKT ES
+G39 Umbenennen auf Verbindungspunkt (nur Windows) | 153 passed (153) | NIEMAND BEMERKT ES
+G23 weggeraeumte Sperre nicht geprueft | 1 failed | 155 passed (156) | packages/store/src/links.test.ts > a file that the store reads and that is a link > goes only if it is still the link: another application can have just put its lock ther
+G25 Sicherung mit Verknuepfung in der Liste | 1 failed | 155 passed (156) | packages/store/src/links.test.ts > links among the backups > one with a link in it does not hide the others
+G28 Vergleich mit Sicherung vor Migration | 1 failed | 155 passed (156) | packages/store/src/links.test.ts > links among the backups > one with a link in it is not the copy from before a migration
+G33 Diagnosedatei: .platform ungeprueft | 2 failed | 154 passed (156) | packages/store/src/links-everywhere.test.ts > wherever a link lies to which the store gives the path > nothing outside is touched: junction

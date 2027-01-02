@@ -6,7 +6,6 @@
 
 import * as fs from 'node:fs/promises';
 import path from 'node:path';
-import type { ProjectStore } from '@platform/core/ports';
 import { createFixedClock, loadEdgeCases, referenceSchema } from '@platform/testing';
 import { quietly } from '@platform/testing/store-contract';
 import { temporaryFolders } from '@platform/testing/temporary-folder';
@@ -69,7 +68,13 @@ function noting(note: (action: string, place: string) => Promise<void>): Disk {
 }
 
 /** Everything a user can have the store do. Whether it succeeds is no matter here. */
-async function doEverything(store: ProjectStore, data: string, to: string): Promise<number> {
+async function doEverything(disk: Disk, data: string, to: string): Promise<number> {
+  const store = createProjectStore({
+    folder: data,
+    format: currentFormat(referenceSchema),
+    clock: createFixedClock(),
+    disk,
+  });
   let done = 0;
   const count = <T extends { readonly ok: boolean }>(result: T): T => {
     if (result.ok) done++;
@@ -94,10 +99,7 @@ async function doEverything(store: ProjectStore, data: string, to: string): Prom
   const created = count(await store.create({ files }));
   if (created.ok) await store.close(created.value);
   count(await store.useUsualFolder());
-  await ownFiles(
-    path.join(data, 'projects', FOLDER),
-    noting(() => Promise.resolve()),
-  ).catch(() => undefined);
+  await ownFiles(path.join(data, 'projects', FOLDER), disk).catch(() => undefined);
   count(await store.moveProjects(to, quietly));
   return done;
 }
@@ -155,13 +157,7 @@ async function run(planted?: readonly [place: string, kind: 'file' | 'junction']
     if (real === outside || real.startsWith(outside + path.sep))
       wentOutside.push(`${action} ${place}`);
   });
-  const store = createProjectStore({
-    folder: data,
-    format: currentFormat(referenceSchema),
-    clock: createFixedClock(),
-    disk,
-  });
-  const done = await doEverything(store, data, path.join(elsewhere, 'new place'));
+  const done = await doEverything(disk, data, path.join(elsewhere, 'new place'));
   expect(wentOutside, planted?.join(' ')).toEqual([]);
   expect(await stateOutside(), planted?.join(' ')).toEqual(before);
   return { places, done };
