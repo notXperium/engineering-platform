@@ -77,6 +77,14 @@ const standIn: StartFilesService = async (project) => {
       }),
     drop: (dropped) => Promise.resolve(service.drop(dropped)),
     settle: () => new Promise((resolve) => setImmediate(resolve)),
+    inDoubt: (artifact, kind, paths) =>
+      now(() => {
+        service.filesOf(id).ask(artifact, kind, paths);
+      }),
+    saveUnnoticed: (path, content) =>
+      now(() => {
+        service.filesOf(id).saveUnnoticed(path, content);
+      }),
     system: service.system,
   });
 };

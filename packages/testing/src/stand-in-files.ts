@@ -1,8 +1,9 @@
 // The files of the user in the service for tests of the user interface. They live
 // in memory, and everything happens at once. It knows less than the real service:
 // a file that somebody renames outside is always recognised, and the user is only
-// asked which file it is where a test says so ("ask"). What it does do, it does as
-// the real one: both go through the same tests (service-files-contract.ts).
+// asked which file it is where a test says so ("ask"), or where two have one name.
+// What it does do, it does as the real one: both go through the same tests
+// (service-files-contract.ts).
 
 import {
   createObject,
@@ -59,6 +60,19 @@ export const fileCommands: readonly CommandDef[] = [
     },
     label: ({ path }) => ({ key: 'command.artifact.move', params: { name: nameOf(path) } }),
   }),
+  defineCommand({
+    name: 'artifact.updateFromDisk',
+    module: 'resources',
+    internal: true,
+    input: z.strictObject({ id: z.string(), size: z.int(), hash: z.string() }),
+    run: (tx, { id, ...props }) => {
+      tx.patchObject(id, { props });
+    },
+    label: ({ id }, _, before) => ({
+      key: 'command.artifact.update-from-disk',
+      params: { name: titleOf(before.object(id) ?? { id, type: ARTIFACT }) ?? '' },
+    }),
+  }),
 ];
 
 /** What somebody has on his computer, to be chosen or dropped. */
@@ -82,8 +96,17 @@ export interface StandInFiles {
   /** A file, or a folder with everything in it. */
   remove(path: string): void;
   makeFolder(path: string): void;
-  /** From now on nobody knows which of these files the artifact has. None: two have its name. */
-  ask(artifact: Id, kind: 'missing' | 'replaced' | 'twin', paths: readonly string[]): void;
+  /**
+   * From now on nobody knows which of these files the artifact has. To be said before the
+   * files are changed: what is written to the place of an artifact is its new content
+   * otherwise. Those that are not there yet are shown as soon as they are.
+   */
+  ask(artifact: Id, kind: 'missing' | 'replaced', paths: readonly string[]): void;
+  /**
+   * Somebody has saved this file, and the service has not found out yet: what the window
+   * has been shown is out of date, and an answer to it is refused.
+   */
+  saveUnnoticed(path: string, content: string | Uint8Array): void;
   read(path: string): string | undefined;
   list(): readonly string[];
 }
@@ -142,6 +165,7 @@ function refuse(code: CommandError['code'], key: string, name?: string): Refusal
 }
 const gone = (path: string) => refuse('not-found', 'error.not-found.project-file', nameOf(path));
 const taken = (path: string) => refuse('constraint', 'error.constraint.name-taken', nameOf(path));
+const hasTwins = (name: string) => refuse('constraint', 'error.constraint.twin-names', name);
 const done = <T>(result: T): { readonly ok: true; readonly result: T } => ({ ok: true, result });
 
 /** The one rule that tests need; the others are those of the module "resources". */
@@ -163,6 +187,14 @@ function refuseWrongName(name: string): Refusal | undefined {
     : undefined;
 }
 
+/** Which file is it? */
+interface Question {
+  readonly kind: 'missing' | 'replaced';
+  paths: readonly string[];
+  /** What the window has been shown: the hash of each candidate. */
+  shown: ReadonlyMap<string, string>;
+}
+
 interface Artifact {
   readonly id: Id;
   readonly path: string;
@@ -172,7 +204,9 @@ interface Artifact {
 export class FilesOfProject implements StandInFiles {
   readonly #files = new Map<string, StoredFile>();
   readonly #folders = new Set<string>();
-  readonly #questions = new Map<Id, { kind: 'missing' | 'replaced' | 'twin'; paths: string[] }>();
+  readonly #questions = new Map<Id, Question>();
+  /** Files that are not those of the artifact: the user has said so. */
+  readonly #rejected = new Map<Id, ReadonlySet<string>>();
   readonly #selections = new Map<
     string,
     { readonly files: readonly SourceFile[]; readonly shown: FileSelection }
@@ -207,19 +241,38 @@ export class FilesOfProject implements StandInFiles {
   write(path: string, given: string | Uint8Array): void {
     const content = bytesOf(given);
     this.#put(path, { content, modified: this.tools?.now() ?? '2026-12-01T08:00:00Z' });
-    const artifact = this.tools && this.#artifacts().find((one) => one.path === path);
-    if (artifact) {
-      const input = { id: artifact.id, path, size: content.length, hash: hashOfContent(content) };
-      this.#tools.run([{ name: 'artifact.relink', input }], 'external');
+    const artifact = this.tools && this.#artifacts().find((one) => this.#canHave(one, path));
+    if (artifact && !this.#hasTwin(path)) {
+      const input = { id: artifact.id, size: content.length, hash: hashOfContent(content) };
+      this.#tools.run([{ name: 'artifact.updateFromDisk', input }], 'external');
     }
+    this.#tell();
+  }
+
+  saveUnnoticed(path: string, given: string | Uint8Array): void {
+    this.#put(path, { content: bytesOf(given), modified: this.#tools.now() });
+  }
+
+  /** What is so now is what the window is shown. */
+  #tell(): void {
+    for (const question of this.#questions.values()) question.shown = this.#hashesOf(question);
     this.tools?.onChange();
+  }
+
+  #hashesOf({ paths }: Question): ReadonlyMap<string, string> {
+    return new Map(
+      paths.flatMap((path) => {
+        const content = this.#files.get(path)?.content;
+        return content ? [[path, hashOfContent(content)] as const] : [];
+      }),
+    );
   }
 
   rename(from: string, to: string): void {
     const artifacts = this.tools ? this.#artifacts() : [];
     this.#rename(from, to);
     this.#follow(artifacts, [{ from, to }], false);
-    this.tools?.onChange();
+    this.#tell();
   }
 
   #rename(from: string, to: string): void {
@@ -233,6 +286,10 @@ export class FilesOfProject implements StandInFiles {
       this.#folders.delete(folder);
       this.#makeFolders(`${to}${folder.slice(from.length)}`);
     }
+    // It is about the files, whatever they are called.
+    const now = (path: string) => (isIn(path, from) ? `${to}${path.slice(from.length)}` : path);
+    for (const question of this.#questions.values()) question.paths = question.paths.map(now);
+    for (const [id, paths] of this.#rejected) this.#rejected.set(id, new Set([...paths].map(now)));
   }
 
   /** Also artifacts without a file go along with their folder, but only if the user moves it. */
@@ -253,22 +310,26 @@ export class FilesOfProject implements StandInFiles {
 
   remove(path: string): void {
     this.#remove(path);
-    this.tools?.onChange();
+    this.#tell();
   }
 
   #remove(path: string): void {
     for (const one of [...this.#files.keys()]) if (isIn(one, path)) this.#files.delete(one);
     for (const one of [...this.#folders]) if (isIn(one, path)) this.#folders.delete(one);
+    // What comes to this place later is another file.
+    for (const [id, paths] of this.#rejected) {
+      this.#rejected.set(id, new Set([...paths].filter((one) => !isIn(one, path))));
+    }
   }
 
   makeFolder(path: string): void {
     this.#makeFolders(path);
-    this.tools?.onChange();
+    this.#tell();
   }
 
-  ask(artifact: Id, kind: 'missing' | 'replaced' | 'twin', paths: readonly string[]): void {
-    this.#questions.set(artifact, { kind, paths: [...paths] });
-    this.tools?.onChange();
+  ask(artifact: Id, kind: 'missing' | 'replaced', paths: readonly string[]): void {
+    this.#questions.set(artifact, { kind, paths, shown: new Map() });
+    this.#tell();
   }
 
   read(path: string): string | undefined {
@@ -296,8 +357,25 @@ export class FilesOfProject implements StandInFiles {
 
   /** The first one with this path has the file, if it is there. */
   #ownerOf(path: string): Artifact | undefined {
-    if (!this.#files.has(path)) return undefined;
-    return this.#artifacts().find((one) => one.path === path && !this.#questions.has(one.id));
+    if (!this.#files.has(path) || this.#hasTwin(path)) return undefined;
+    return this.#artifacts().find((one) => this.#canHave(one, path));
+  }
+
+  /** Whoever was asked about the file at his place has it only if he has said so. */
+  #canHave({ id, path: own, hash }: Artifact, path: string): boolean {
+    if (own !== path || this.#questionOf(id)) return false;
+    const content = this.#files.get(path)?.content ?? nothing;
+    return !this.#rejected.get(id)?.has(path) || hashOfContent(content) === hash;
+  }
+
+  /** There is only one as long as there is a file to choose. */
+  #questionOf(id: Id): Question | undefined {
+    const question = this.#questions.get(id);
+    return question?.paths.some((path) => this.#files.has(path)) ? question : undefined;
+  }
+
+  #hasTwin(path: string): boolean {
+    return this.list().some((one) => one !== path && folded(one) === folded(path));
   }
 
   #shown(path: string) {
@@ -307,29 +385,33 @@ export class FilesOfProject implements StandInFiles {
 
   get status(): FileStatus {
     const artifacts = this.#artifacts();
-    const unclear = artifacts.flatMap(({ id, path }) => {
-      const question = this.#questions.get(id);
+    const unclear = artifacts.flatMap(({ id, path }): FileStatus['unclear'] => {
+      if (this.#hasTwin(path)) return [{ artifact: id, kind: 'twin', candidates: [] }];
+      const question = this.#questionOf(id);
       if (!question) return [];
       const { kind, paths } = question;
-      const candidates = paths.map((one) => ({
-        ...this.#shown(one),
-        ...(one === path && { inPlace: true }),
-      }));
+      const candidates = paths
+        .filter((one) => this.#files.has(one))
+        .map((one) => ({ ...this.#shown(one), ...(one === path && { inPlace: true }) }));
       return [{ artifact: id, kind, candidates }];
     });
-    const inQuestion = artifacts.filter(({ id }) => this.#questions.has(id));
+    const areUnclear = new Set(unclear.map(({ artifact }) => artifact));
+    const inQuestion = artifacts.filter(({ id }) => this.#questionOf(id));
     return {
       scanning: false,
       watching: true,
       folders: [...this.#folders].sort(compareText),
       missing: artifacts
-        .filter(({ id, path }) => !this.#questions.has(id) && this.#ownerOf(path)?.id !== id)
+        .filter(({ id, path }) => !areUnclear.has(id) && this.#ownerOf(path)?.id !== id)
         .map(({ id }) => id)
         .sort(compareText),
       unclear: unclear.sort((a, b) => compareText(a.artifact, b.artifact)),
       unregistered: this.list()
         .filter((path) => !this.#ownerOf(path) && !inQuestion.some((one) => one.path === path))
-        .map((path) => this.#shown(path)),
+        .map((path) => ({
+          ...this.#shown(path),
+          ...(this.#hasTwin(path) && { problem: 'twin' as const }),
+        })),
     };
   }
 
@@ -470,7 +552,7 @@ export class FilesOfProject implements StandInFiles {
     const refusal =
       wanted.length > 0 && this.#tools.run(wanted, 'user', addLabel(added.length, held));
     this.#selections.delete(token);
-    this.#tools.onChange();
+    this.#tell();
     return refusal || done({ added, replaced, skipped, conflicts: [] });
   }
 
@@ -498,6 +580,8 @@ export class FilesOfProject implements StandInFiles {
     const free = this.status.unregistered.map(({ path }) => path);
     const missing = paths.find((path) => !free.includes(path));
     if (missing !== undefined) return gone(missing);
+    const twin = paths.find((path) => this.#hasTwin(path));
+    if (twin !== undefined) return hasTwins(nameOf(twin));
     const made = paths.map((path) => [this.#tools.newId(), path] as const);
     const calls = made.map(([id, path]) => {
       const content = this.#files.get(path)?.content ?? nothing;
@@ -512,18 +596,20 @@ export class FilesOfProject implements StandInFiles {
       addLabel(made.length, { files: made.map(([, path]) => ({ name: path, content: '' })) }),
     );
     // For the artifacts that were asked about these files, they are out of the question.
-    for (const question of this.#questions.values()) {
+    for (const [id, question] of [...this.#questions]) {
+      this.#reject(
+        id,
+        question.paths.filter((path) => paths.includes(path)),
+      );
       question.paths = question.paths.filter((path) => !paths.includes(path));
+      if (question.paths.length === 0) this.#questions.delete(id);
     }
-    this.#dropEmptyQuestions();
-    this.#tools.onChange();
+    this.#tell();
     return refusal ?? done({ added: made.map(([id]) => id) });
   }
 
-  #dropEmptyQuestions(): void {
-    for (const [id, { kind, paths }] of [...this.#questions]) {
-      if (kind !== 'twin' && paths.length === 0) this.#questions.delete(id);
-    }
+  #reject(id: Id, paths: readonly string[]): void {
+    this.#rejected.set(id, new Set([...(this.#rejected.get(id) ?? []), ...paths]));
   }
 
   create({ folder, name }: Params<'files.create'>): Outcome<{ readonly id: Id }> {
@@ -535,7 +621,7 @@ export class FilesOfProject implements StandInFiles {
     const id = this.#tools.newId();
     const input = { id, path, size: 0, hash: hashOfContent('') };
     const refusal = this.#tools.run([{ name: 'artifact.register', input }], 'user');
-    this.#tools.onChange();
+    this.#tell();
     return refusal ?? done({ id });
   }
 
@@ -559,7 +645,7 @@ export class FilesOfProject implements StandInFiles {
     const artifacts = this.#artifacts();
     for (const { from, to } of real) this.#rename(from, to);
     this.#follow(artifacts, real, true);
-    this.#tools.onChange();
+    this.#tell();
     return done(null);
   }
 
@@ -594,28 +680,44 @@ export class FilesOfProject implements StandInFiles {
     const { artifacts: ids, links } = meant.result;
     const refusal =
       ids.length > 0 && this.#tools.run([{ name: 'object.delete', input: { ids } }], 'user');
-    this.#tools.onChange();
+    this.#tell();
     return refusal || done({ links });
   }
 
   resolve({ artifact, choice }: Params<'files.resolve'>): Outcome<null> {
-    const question = this.#questions.get(artifact);
+    const own = this.#artifacts().find(({ id }) => id === artifact);
+    if (own && this.#hasTwin(own.path)) return hasTwins(nameOf(own.path));
+    const question = this.#questionOf(artifact);
     const changed = refuse('conflict', 'error.conflict.file-changed');
-    if (!question) return changed;
-    if (question.paths.length === 0) {
-      const title = titleOf(this.#tools.graph().object(artifact) ?? { id: '', type: '' });
-      return refuse('constraint', 'error.constraint.twin-names', title);
-    }
-    if (choice !== 'none') {
-      const { path } = choice;
-      const content = this.#files.get(path)?.content;
-      if (!question.paths.includes(path) || content === undefined) return changed;
-      const input = { id: artifact, path, size: content.length, hash: hashOfContent(content) };
-      this.#questions.delete(artifact);
-      this.#tools.run([{ name: 'artifact.relink', input }], 'external');
+    if (!own || !question) return changed;
+    // The answer is about what the window was shown.
+    const { shown } = question;
+    const now = this.#hashesOf(question);
+    const isStill = (path: string) => now.has(path) && now.get(path) === shown.get(path);
+    const isAsShown =
+      choice === 'none'
+        ? now.size === shown.size && [...now.keys()].every(isStill)
+        : isStill(choice.path);
+    if (!isAsShown) {
+      this.#tell();
+      return changed;
     }
     this.#questions.delete(artifact);
-    this.#tools.onChange();
+    if (choice === 'none') this.#reject(artifact, [...now.keys()]);
+    else {
+      const { path } = choice;
+      const content = this.#files.get(path)?.content ?? nothing;
+      const input = { id: artifact, size: content.length, hash: hashOfContent(content) };
+      this.#tools.run(
+        [
+          path === own.path
+            ? { name: 'artifact.updateFromDisk', input }
+            : { name: 'artifact.relink', input: { ...input, path } },
+        ],
+        'external',
+      );
+    }
+    this.#tell();
     return done(null);
   }
 

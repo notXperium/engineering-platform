@@ -31,6 +31,17 @@ export interface FilesServicePlace {
   drop(files: readonly SourceFile[]): Promise<string>;
   /** So much time passes that every change of a file is noticed. */
   settle(): Promise<void>;
+  /**
+   * Only for a service that does not find out by itself that nobody can tell which file
+   * an artifact has: says so before the files are changed.
+   */
+  readonly inDoubt?: (
+    artifact: Id,
+    kind: 'missing' | 'replaced',
+    paths: readonly string[],
+  ) => Promise<void>;
+  /** Somebody has saved a file, and the service has not been told yet. */
+  saveUnnoticed(path: string, content: string): Promise<void>;
   readonly system: {
     readonly trash: readonly { readonly path: string; readonly content: string }[];
     readonly opened: readonly string[];
@@ -529,6 +540,184 @@ export function describeFilesService(
         await client.wait(() => client.status.missing.length === 0);
         await client.event('session.findingsChanged', count + 2);
         expect(await client.get('session.findings', { sessionId })).toEqual([]);
+        await client.compare();
+      });
+
+      const second = 'files/mechanical/case-v2.step';
+      const third = 'files/mechanical/case-v3.step';
+      const changedMeanwhile = {
+        code: 'conflict',
+        message: { key: 'error.conflict.file-changed' },
+      };
+      const candidatesOf = (client: FilesClient) =>
+        [...(client.status.unclear[0]?.candidates ?? [])]
+          .sort((a, b) => (a.path < b.path ? -1 : 1))
+          .map(({ path: one, size, inPlace = false }) => [one, size, inPlace]);
+
+      /** The file is gone, and two that could be it are new. */
+      const beginWithMissing = async () => {
+        const begun = await beginWithFile();
+        const { client, place, id } = begun;
+        await place.inDoubt?.(id, 'missing', [second, third]);
+        await place.inside.remove(path);
+        await place.inside.write(second, 'case, changed');
+        await place.inside.write(third, 'another');
+        await client.wait(() => candidatesOf(client).length === 2);
+        return begun;
+      };
+
+      /** Another file lies in its place, and its content lies elsewhere. */
+      const beginWithReplaced = async () => {
+        const begun = await beginWithFile();
+        const { client, place, id } = begun;
+        await place.inDoubt?.(id, 'replaced', [path, second]);
+        await place.inside.remove(path);
+        await place.inside.write(second, 'case');
+        await place.inside.write(path, 'another');
+        await client.wait(() => candidatesOf(client).length === 2);
+        return begun;
+      };
+
+      it('asks which file it is, and enters the chosen one: no step for undo', async () => {
+        const { client, sessionId, enclosure, id } = await beginWithMissing();
+        expect(client.status).toMatchObject({
+          missing: [],
+          unclear: [{ artifact: id, kind: 'missing' }],
+        });
+        expect(candidatesOf(client)).toEqual([
+          [second, 13, false],
+          [third, 7, false],
+        ]);
+        expect(client.unregistered()).toEqual([second, third]);
+        // Nothing was entered by itself.
+        expect(client.paths()).toEqual([path]);
+        const findings = () => client.get('session.findings', { sessionId });
+        await client.until(() => client.countOf('session.findingsChanged') > 0);
+        expect(await findings()).toMatchObject([
+          { rule: 'resources.file-unclear', objects: [id], message: { params: { path } } },
+        ]);
+        const { undo } = client.eventsAbout('session.changed').at(-1) ?? {};
+        await client.get('files.resolve', { sessionId, artifact: id, choice: { path: second } });
+        expect(client.copy?.object(id)).toMatchObject({
+          title: 'case-v2.step',
+          props: { path: second, size: 13, hash: hashOfContent('case, changed') },
+        });
+        expect(client.eventsAbout('session.changed').at(-1)).toMatchObject({
+          origin: 'external',
+          undo,
+        });
+        expect(client.status).toMatchObject({ missing: [], unclear: [] });
+        expect(client.unregistered()).toEqual([third]);
+        expect(client.filesAt(enclosure)).toEqual(['case-v2.step (original)']);
+        await client.compare();
+      });
+
+      it('"none of these": it is missing, and what lies in its place is a file of its own', async () => {
+        const { client, place, sessionId, id } = await beginWithReplaced();
+        expect(client.status).toMatchObject({
+          missing: [],
+          unclear: [{ artifact: id, kind: 'replaced' }],
+        });
+        expect(candidatesOf(client)).toEqual([
+          [second, 4, false],
+          [path, 7, true],
+        ]);
+        // What lies in the place of a question is not to be added.
+        expect(client.unregistered()).toEqual([second]);
+        const before = client.rev;
+        await client.get('files.resolve', { sessionId, artifact: id, choice: 'none' });
+        expect(client.rev).toBe(before);
+        expect(client.status).toMatchObject({ missing: [id], unclear: [] });
+        expect(client.unregistered()).toEqual([second, path]);
+        // It stays so, also when that file is saved once more.
+        await place.inside.write(path, 'another one');
+        const sizeThere = () =>
+          client.status.unregistered.find((one) => one.path === path)?.size ?? 0;
+        await client.wait(() => sizeThere() === 11);
+        expect(client.status).toMatchObject({ missing: [id], unclear: [] });
+        expect(client.rev).toBe(before);
+        const { added } = await client.get('files.register', { sessionId, paths: [path] });
+        expect(added).toHaveLength(1);
+        expect(added).not.toContain(id);
+        expect(client.status).toMatchObject({ missing: [id], unclear: [] });
+        expect(client.unregistered()).toEqual([second]);
+        await client.compare();
+      });
+
+      it('the file in its place can be the one: only its content is another', async () => {
+        const { client, sessionId, id } = await beginWithReplaced();
+        await client.get('files.resolve', { sessionId, artifact: id, choice: { path } });
+        expect(client.copy?.object(id)).toMatchObject({
+          title: 'case.step',
+          props: { path, size: 7, hash: hashOfContent('another') },
+        });
+        expect(client.eventsAbout('session.changed').at(-1)).toMatchObject({
+          origin: 'external',
+          label: { key: 'command.artifact.update-from-disk', params: { name: 'case.step' } },
+        });
+        expect(client.status).toMatchObject({ missing: [], unclear: [] });
+        expect(client.unregistered()).toEqual([second]);
+        await client.compare();
+      });
+
+      it('an answer counts for what was shown: a file that has changed since is asked about again', async () => {
+        const { client, place, sessionId, id } = await beginWithMissing();
+        const before = client.rev;
+        for (const choice of [{ path: second }, 'none'] as const) {
+          const content = `changed before ${JSON.stringify(choice)}`;
+          await place.saveUnnoticed(second, content);
+          expect(
+            await client.refusal('files.resolve', { sessionId, artifact: id, choice }),
+          ).toEqual(changedMeanwhile);
+          // The window gets the new state, and can answer that.
+          await client.wait(() => candidatesOf(client)[0]?.[1] === content.length);
+          expect(candidatesOf(client)).toHaveLength(2);
+          expect(client.rev).toBe(before);
+        }
+        const wrong = { path: 'files/mechanical/gone.step' };
+        expect(
+          await client.refusal('files.resolve', { sessionId, artifact: id, choice: wrong }),
+        ).toEqual(changedMeanwhile);
+        await client.get('files.resolve', { sessionId, artifact: id, choice: { path: second } });
+        expect(client.paths()).toEqual([second]);
+        expect(
+          await client.refusal('files.resolve', { sessionId, artifact: id, choice: 'none' }),
+        ).toEqual(changedMeanwhile);
+        await client.compare();
+      });
+
+      it('two files with one name are a question without an answer', async () => {
+        const { client, place, sessionId, id } = await beginWithFile();
+        await place.inside.write('files/mechanical/CASE.step', 'the twin');
+        if ((await place.inside.list()).length === 1) {
+          // This disk does not tell capitals apart, so the file was only saved.
+          const size = () => propsOf(client.copy?.object(id) ?? { id, type: '' })['size'];
+          await client.wait(() => size() === 8);
+          expect(client.status).toMatchObject({ missing: [], unclear: [], unregistered: [] });
+          return;
+        }
+        await client.wait(() => client.status.unclear.length === 1);
+        expect(client.status.missing).toEqual([]);
+        expect(client.status.unclear).toEqual([{ artifact: id, kind: 'twin', candidates: [] }]);
+        expect(client.status.unregistered).toMatchObject([
+          { path: 'files/mechanical/CASE.step', size: 8, problem: 'twin' },
+          { path, size: 4, problem: 'twin' },
+        ]);
+        const twins = {
+          code: 'constraint',
+          message: { key: 'error.constraint.twin-names', params: { name: 'case.step' } },
+        };
+        const choice = 'none' as const;
+        expect(await client.refusal('files.resolve', { sessionId, artifact: id, choice })).toEqual(
+          twins,
+        );
+        expect(await client.refusal('files.register', { sessionId, paths: [path] })).toEqual(twins);
+        // Until the user has given one of them another name.
+        await place.inside.rename('files/mechanical/CASE.step', 'files/mechanical/cover.step');
+        await client.wait(() => client.status.unclear.length === 0);
+        expect(client.status.missing).toEqual([]);
+        expect(client.unregistered()).toEqual(['files/mechanical/cover.step']);
+        expect(client.paths()).toEqual([path]);
         await client.compare();
       });
 

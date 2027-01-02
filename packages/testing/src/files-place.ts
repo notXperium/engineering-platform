@@ -40,6 +40,9 @@ export async function openFilesPlace(
     },
     drop: async (files) => computer.drop(await prepare(files)),
     settle: () => computer.place.settle(),
+    // Nobody is told before some time has passed.
+    saveUnnoticed: (path, content) =>
+      computer.handsInProject(project?.folder ?? 'nowhere').write(path, content),
     system: computer,
   });
 }
