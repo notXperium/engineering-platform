@@ -511,6 +511,76 @@ describe('if the system refuses the trash', () => {
   });
 });
 
+describe('before anything of the user is touched', () => {
+  it('it is sure that the model takes the files: nothing is copied for a link that cannot be', async () => {
+    const { client, computer, inside, sessionId, disk } = await beginReady();
+    await client.add([{ name: 'case.step', content: 'old' }]);
+    const before = [client.rev, await inside.list()];
+    // A view has no files.
+    const linkTo = client.copy?.objects('view')[0]?.id ?? '';
+    const { token: selection } = await client.pick([
+      { name: 'case.step', content: 'new' },
+      { name: 'lid.step', content: 'lid' },
+    ]);
+    const add = { sessionId, selection, placement: 'by-type' as const, linkTo };
+    expect(await client.refusal('files.add', { ...add, sameName: 'replace' })).toMatchObject({
+      code: 'constraint',
+      message: { key: 'error.constraint.forbidden-ends' },
+    });
+    expect([client.rev, await inside.list()]).toEqual(before);
+    expect(disk.filesBelow(inside.locate('files'))).toHaveLength(1);
+    expect(computer.trash).toEqual([]);
+  });
+
+  it('what lies there is still what was read, or nothing is replaced', async () => {
+    let isQuick = false;
+    const { client, computer, disk, inside, sessionId } = await beginReady({
+      change: (folder) => ({
+        prepareCopies: async (...all) => {
+          // Somebody else gives the file other capital letters in the last moment.
+          if (isQuick)
+            disk.rename(inside.locate(caseStep), inside.locate('files/mechanical/Case.step'));
+          return folder.prepareCopies(...all);
+        },
+      }),
+    });
+    await client.add([{ name: 'case.step', content: 'old' }]);
+    const { token: selection } = await client.pick([{ name: 'case.step', content: 'new' }]);
+    isQuick = true;
+    const add = {
+      sessionId,
+      selection,
+      placement: 'by-type' as const,
+      sameName: 'replace' as const,
+    };
+    expect(await client.refusal('files.add', add)).toEqual({
+      code: 'conflict',
+      message: { key: 'error.conflict.file-changed' },
+    });
+    expect(computer.trash).toEqual([]);
+    expect(await inside.read('files/mechanical/Case.step')).toBe('old');
+    expect(disk.filesBelow(inside.locate('files'))).toHaveLength(1);
+  });
+
+  it('the system gets the name as the disk writes it, also in another normal form', async () => {
+    const onDisk = 'files/Gera\u0308te/Geha\u0308use.step';
+    const path = 'files/Ger\u00e4te/Geh\u00e4use.step';
+    const { client, computer, sessionId } = await beginReady({ workFiles: { [onDisk]: 'case' } });
+    await client.get('files.register', { sessionId, paths: [path] });
+    const id = client.at(path);
+    await client.get('files.open', { sessionId, id });
+    await client.get('files.reveal', { sessionId, path });
+    await client.get('files.copyPath', { sessionId, id });
+    await client.get('files.delete', { sessionId, paths: [path] });
+    expect([computer.opened, computer.shown, computer.copied]).toEqual([
+      [onDisk],
+      [onDisk],
+      [onDisk],
+    ]);
+    expect(computer.trash).toEqual([{ path: onDisk, content: 'case' }]);
+  });
+});
+
 describe('the question which file it is', () => {
   /** Renamed and then saved, and another one of this kind is there too: nobody can tell. */
   const ask = async () => {
