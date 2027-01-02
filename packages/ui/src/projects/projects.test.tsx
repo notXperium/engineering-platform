@@ -303,6 +303,23 @@ describe('the list of projects (docs/design.md, 7.7)', () => {
     await isOpen(app, 'Tangara');
   });
 
+  it.each([
+    ['error.store.linked-folder', /^A folder of the project is only a link to another folder\./],
+    ['error.store.linked-file', /^A file of the project is only a link to another file\./],
+  ])('offers no backup where a link keeps the project shut: %s', async (key, reason) => {
+    const { user, service } = await start();
+    expect(tangara.backups).not.toEqual([]);
+    service.failNext('projects.open', refusal(key));
+    await user.click(button('Open', await rowOf('Tangara')));
+    await screen.findByText(reason);
+    const row = await rowOf('Tangara');
+    expect(row.textContent).toContain('Can’t open');
+    expect(within(row).queryByRole('button', { name: 'Restore backup' })).toBeNull();
+    await user.click(button('More actions', row));
+    const entry = await screen.findByRole('menuitem', { name: 'Restore backup' });
+    expect(entry.getAttribute('aria-disabled')).toBe('true');
+  });
+
   it('tells in a dialog that a project needs a newer version', async () => {
     const { user, app } = await start({ projects: [newer] });
     await user.dblClick(await rowOf('Broken sample'));
