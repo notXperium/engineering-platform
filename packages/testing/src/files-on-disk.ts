@@ -219,6 +219,10 @@ export async function createFilesOnDisk(
       await nextStep(aside);
       await time.pass(2000);
     },
+    pass: async () => {
+      await pause(30);
+      await time.pass(2000);
+    },
     stopTime: () => {
       time.stop();
       return Promise.resolve();

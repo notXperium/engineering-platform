@@ -531,19 +531,37 @@ export function describeFilesService(
         expect(client.paths()).toEqual(['files/parts/front.step']);
       });
 
-      it('a file that was added here and is removed a second later is missing by itself', async () => {
-        const { client, place } = await begin();
+      /** A file that the application has put there, and everything that was told of it is over. */
+      const beginWithAdded = async () => {
+        const begun = await begin();
+        const { client, place } = begun;
         await client.add([{ name: 'case.step', content: 'case' }]);
-        const id = client.at(path);
         // The library that watches tells nothing of what came and went at once. A second is
         // long enough for it to have told that the file came, on every system.
         if (options.isReal) await new Promise((resolve) => setTimeout(resolve, 1000));
-        // Whatever was told by now is over. A hint that still waits would find the removal, too.
+        // A hint that still waits would find what happens next, too.
         for (let count = 0; count < 3; count++) await place.settle();
+        return { ...begun, id: client.at(path) };
+      };
+
+      it('a file that was added here and is removed a second later is missing by itself', async () => {
+        const { client, place, id } = await beginWithAdded();
         await place.inside.remove(path);
         // Nobody looks by himself: the window does not come to the front.
         await client.wait(() => client.status.missing.includes(id));
         expect(client.status).toMatchObject({ watching: true, missing: [id], unclear: [] });
+        await client.compare();
+      });
+
+      it('a file that was added here and is saved a second later has its new content by itself', async () => {
+        const { client, place, id } = await beginWithAdded();
+        await place.inside.write(path, 'another case');
+        const size = () => propsOf(client.copy?.object(id) ?? { id, type: '' })['size'];
+        await client.wait(() => size() === 12);
+        expect(client.copy?.object(id)).toMatchObject({
+          props: { path, hash: hashOfContent('another case') },
+        });
+        expect(client.status).toMatchObject({ missing: [], unclear: [], unregistered: [] });
         await client.compare();
       });
 

@@ -33,6 +33,7 @@ const placeOn =
           isStopped = false;
           await letPass(disk);
         },
+        pass: () => letPass(disk),
         stopTime: () =>
           atOnce(() => {
             isStopped = true;

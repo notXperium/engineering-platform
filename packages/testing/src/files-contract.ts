@@ -59,6 +59,11 @@ export interface FilesPlace {
    */
   settle(): Promise<void>;
   /**
+   * Some time passes, and nothing else: unlike "settle" it gives the system no reason to
+   * tell something, so what it does not tell by itself stays unknown.
+   */
+  pass(): Promise<void>;
+  /**
    * From now on the clock of the application stands still, until "settle". So
    * what a test writes next was written just now, however slow the computer is.
    */
@@ -602,6 +607,54 @@ export function describeFilesContract(
         await place.settle();
         expect([...told].some((one) => one === 'files' || one === 'files/a')).toBe(true);
         expect(fileAt(await look([...told]), 'files/a/one.txt').hash).toBe(hashOfContent('1'));
+        await watch.stop();
+      });
+
+      // Not every system tells everything of a file, and it depends on how the file has
+      // got its name. So each way in which the application gives one is asked.
+      const to = 'files/a/case.step';
+      const ownActions: Readonly<Record<string, (world: World) => Promise<unknown>>> = {
+        copied: async ({ place, choose, prepare }) => {
+          await place.outside.write('case.step', 'case');
+          const copies = await prepare(await choose('case.step'), { file: 0, to });
+          filesValueOf(await filesValueOf(copies).place());
+        },
+        made: async ({ folder }) => filesValueOf(await folder.createFile(to)),
+        renamed: async ({ place, folder }) => {
+          await place.inside.write('files/a/old.step', 'case');
+          await place.settle();
+          filesValueOf(await folder.move([{ from: 'files/a/old.step', to }]));
+        },
+        'moved into another folder': async ({ place, folder }) => {
+          await place.inside.write('files/b/case.step', 'case');
+          await place.settle();
+          filesValueOf(await folder.move([{ from: 'files/b/case.step', to }]));
+        },
+      };
+      it.each(
+        Object.keys(ownActions).flatMap((own) =>
+          ['removed', 'changed'].map((later) => ({ own, later })),
+        ),
+      )('tells of a file that was $own here that it is $later outside', async ({ own, later }) => {
+        const world = await begin();
+        const { place, folder, look } = world;
+        await place.inside.write('files/a/other.txt', 'other');
+        await look();
+        const told = new Set<string>();
+        const watch = await folder.watch((folders) => {
+          for (const one of folders) told.add(one);
+        });
+        await ownActions[own]?.(world);
+        expect(pathsOf(await look())).toContain(to);
+        // Everything about the own action has been told by now.
+        told.clear();
+        if (later === 'removed') await place.inside.remove(to);
+        else await place.inside.write(to, 'another content');
+        for (let count = 0; count < 300 && told.size === 0; count++) await place.pass();
+        expect([...told]).not.toEqual([]);
+        const found = await look([...told]);
+        if (later === 'removed') expect(pathsOf(found)).not.toContain(to);
+        else expect(fileAt(found, to).hash).toBe(hashOfContent('another content'));
         await watch.stop();
       });
 
