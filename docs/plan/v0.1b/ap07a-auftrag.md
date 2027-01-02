@@ -51,6 +51,7 @@ Enthalten:
     - Aus AP2 (Bericht, Abschnitt 9): Eine Ansicht, die nur einen Teil der Auswahl zeigt, nimmt `DeleteShown` und `isPartial`; jede neue Fläche blendet aus und legt `LetsEscapeThrough` hinein.
     - Aus `docs/STATUS.md`, „Was offen bleibt“: Eine Taste in den ersten 0,1 bis 0,2 s nach `↵` in der Liste einer Zelle geht verloren; der Dialog „Delete …?“ und das Menü nach dem Verbinden zweier Kästen verschwinden beim Beantworten ohne Ausblenden. Beides behebst du, je mit einem Test, der den Fehler zeigt.
     - `packages/ui/src/table/object-table.test.tsx`: Die Tests dieser Datei sind so geschnitten, dass einzelne unter Last in die allgemeine Grenze von 5 s laufen (dreimal gesehen). Du schneidest sie kleiner, ohne eine Erwartung zu ändern und ohne eine Grenze anzufassen; der Bericht nennt die längste Dauer eines Tests vorher und nachher.
+    - Aus AP6a (Entscheidung L-99): Die Liste der Module des Fensters (`apps/desktop/src/renderer/module-models.ts`) bekommt `resources`; ihr Kommentar „host has the same list“ stimmt seit AP4a nicht. Danach entfernst du die Sonderzeilen, mit denen AP6a den Ersatz-Dienst der Musterseite (`apps/desktop/e2e/showcase/open-showcase.ts`) um `resources` ergänzt hat, so dass es wieder eine Liste gibt. Ein Test hält fest, dass das Fenster und der Dienst dieselben Module kennen.
 
 Nicht enthalten:
 
