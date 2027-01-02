@@ -33,7 +33,8 @@ export function loadSampleProject(): ProjectFiles {
 
 /** The same as it was before it had files and web links: without them and what links to them. */
 export function loadSampleWithoutFiles(): ProjectFiles {
-  const { 'data/artifacts.jsonl': _, ...files } = loadSampleProject();
+  const all = Object.entries(loadSampleProject());
+  const files = Object.fromEntries(all.filter(([name]) => name !== 'data/artifacts.jsonl'));
   const links = (files['data/links.jsonl'] ?? '').split('\n');
   return {
     ...files,

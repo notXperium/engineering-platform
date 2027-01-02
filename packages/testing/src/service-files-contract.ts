@@ -9,7 +9,6 @@ import {
   writeProject,
   type Graph,
   type Id,
-  type JsonValue,
 } from '@platform/core/model';
 import type { Channel, FileStatus, MethodMap } from '@platform/protocol';
 import { describe, expect, it } from 'vitest';
@@ -88,7 +87,10 @@ export class FilesClient extends ProtocolClient {
 
   paths(): readonly string[] {
     const artifacts = this.copy?.objects('artifact') ?? [];
-    return artifacts.map((one) => String(propsOf(one)['path'])).sort();
+    return artifacts
+      .map((one) => propsOf(one)['path'])
+      .filter((path) => typeof path === 'string')
+      .sort();
   }
 
   element(title: string): Id {
@@ -102,8 +104,8 @@ export class FilesClient extends ProtocolClient {
     return (this.copy?.linksOf(object, { type: 'has-file', direction: 'out' }) ?? [])
       .map(({ target, props }) => {
         const artifact = this.copy?.object(target);
-        const role = (props as { readonly role?: JsonValue }).role;
-        return `${(artifact && titleOf(artifact)) ?? ''} (${String(role)})`;
+        const { role = '' } = props as { readonly role?: string };
+        return `${(artifact && titleOf(artifact)) ?? ''} (${role})`;
       })
       .sort();
   }

@@ -38,7 +38,7 @@ export interface Ground {
   readonly found: Found;
   readonly artifacts: readonly PlacedArtifact[];
   /** Asked only where the content decides. */
-  hashOf(file: SelectedFile): Promise<string>;
+  readonly hashOf: (file: SelectedFile) => Promise<string>;
 }
 
 export async function planSteps(
