@@ -52,6 +52,8 @@ Kein benannter Wert ist geändert. Mit v0.1b kommen benannte Werte dazu (Zeilen 
 | 01.01.2027 | 17 (Texte: „Project settings, Modules“, „Create project“, Feld `modules`) | Das Modul für Dateien heißt in der Oberfläche „Resources“. Es steht in den Einstellungen des Projekts und im Dialog „Create project“ als Zeile, immer an, wie „Architecture“ | Der Name stammt aus dem Konzept-Dokument (Kernmodule; „Dashboard, Architecture, Resources und Configuration bleiben immer sichtbar“). Gebraucht ab AP4a von v0.1b, sichtbar ab AP7 (L-81) |
 | 01.01.2027 | 17.6 | Neue Tabelle „Ablehnungen und Befunde an Dateien“: vierzehn Sätze für Fälle, die das Design nicht wörtlich nannte | Im Bau von AP4a nach den Regeln aus 15.3 und 17.1 gebildet, vom Prüf-Agenten gegen 17.1 gelesen; zwei Sätze hat die Leitung geändert (kein Ordner in Anführungszeichen, kein „Unicode form NFC“; L-84). Der Nutzer kennt keinen dieser Sätze aus einer Testversion |
 | 01.01.2027 | 9.4, 9.5, 9.6 | Genauer gefasst, aus dem Bau von AP3 (v0.1b): (1) „Ausweichen“: der eigene Kasten ist ein Hindernis; der direkte Weg bleibt, wenn er frei ist; ein Subsystem wird nur gekreuzt, auch seine Kopfzeile; ein Stück zwischen zwei Kästen liegt in der Mitte; dieselbe Lage ergibt dieselben Wege; in sehr großen Graphen ist die Suche begrenzt. (2) Eine Beschriftung berührt nichts und rückt auf ihrer Linie an eine freie Stelle, sonst steht sie im Tooltip. (3) Zusammengefasste Linien liegen unter den anderen und werden zwischen 50 % und 100 % weich gezeichnet; ihre Zahl sucht eine freie Stelle. (4) Ein Knotenpunkt ohne gespeicherte Lage bekommt einen Platz, an dem sein Name frei steht | Entscheidung Nr. 91 verlangt das Ausweichen; das Übrige folgt daraus und aus der Prüfung (L-79). Die eine Abweichung von „auf ganze Bildpunkte“ gilt nur für die zusammengefasste Linie unter 100 %: Sonst fehlen ihre dünnen Ränder an manchen Stücken. Bei 100 % ändert sich nichts. Dem Nutzer mit den Bildern vorher und nachher gezeigt |
+| 02.01.2027 | 17.6 | Neue Tabelle „Ablehnungen des Dateidienstes und beim Verlegen der Projekte“: 36 Sätze für Fälle, die das Design nicht wörtlich nannte | Im Bau von AP6a nach den Regeln aus 15.3 und 17.1 gebildet; die erste Fassung hielt die Form nur zum Teil ein und wurde in der Korrekturrunde angeglichen (L-102), ein Satz nach der Nachprüfung getrennt (L-105); ein Test hält die Form fest. Der Nutzer kennt keinen dieser Sätze aus einer Testversion |
+| 02.01.2027 | 15.3, Zeile „Löschen eines Elements“ | Im Beispiel steht „67 links“ statt „64 links“ | Das Beispielprojekt hat seit AP6a seine Dateien; am Mainboard und seinen zehn Teilen hängen damit drei Verknüpfungen mehr (an den Daten nachgezählt, L-100). Kein Wert des Designs, nur die Zahl im Beispiel |
 
 ## 1. Leitlinie
 
@@ -1607,7 +1609,7 @@ Die Namen in Anführungszeichen sind Beispiele; an ihrer Stelle steht der echte 
 | Befehl abgelehnt, ohne Feld | Meldung, Art Ablehnung | „Can’t move “Mainboard” into one of its own child elements.“, „The root element can’t be deleted.“ | – |
 | Undo oder Redo abgelehnt | Meldung, Art Ablehnung | „Can’t undo: the title was changed in the meantime.“ Ebenso „Can’t redo: …“. Nach dem Doppelpunkt steht der Grund | – |
 | Projekt anlegen | Dialog, Formular | Titel „Create project“; Felder „Name“ (Pflicht) und „Description“ (mehrzeilig, Platzhalter „What is this project about? You can leave this empty.“); darunter „Modules“ mit je einem Kästchen: „Architecture“ mit dem Zusatz „(always on)“, angekreuzt und deaktiviert, und „Requirements“, angekreuzt; seit v0.1b dazu „Resources“, wie „Architecture“ | Cancel; Create project |
-| Löschen eines Elements | Dialog, Rückfrage | Titel „Delete “Mainboard”?“; „This also affects:“ und die Liste „10 child elements“, „64 links“, „11 interfaces that would have fewer than two ends“; die Wahl „Delete the child elements too“ (darunter „All 10 child elements are deleted.“) oder „Keep the child elements“ (darunter „They move up one level, into “Tangara”.“); „You can undo this with one step.“ | Cancel; Delete element (rot) |
+| Löschen eines Elements | Dialog, Rückfrage | Titel „Delete “Mainboard”?“; „This also affects:“ und die Liste „10 child elements“, „67 links“, „11 interfaces that would have fewer than two ends“; die Wahl „Delete the child elements too“ (darunter „All 10 child elements are deleted.“) oder „Keep the child elements“ (darunter „They move up one level, into “Tangara”.“); „You can undo this with one step.“ | Cancel; Delete element (rot) |
 | Löschen ohne Folgen (ein Objekt ohne Unterelemente und ohne Verknüpfungen, eine Verknüpfung, eine Notiz) | kein Dialog; danach eine Meldung | „Deleted “Faceplate”.“ | Undo |
 | Projekt nicht zu öffnen | in der Zeile der Projektliste | Statusanzeige „Can’t open“ und der Grund, etwa „The project file is not valid JSON.“, „This project is already open in another window of Platform.“ (dann ohne „Restore backup“), „The update to format version 2 failed. Nothing was changed.“ | Restore backup (öffnet den Dialog „Restore a backup“) |
 | Sicherungskopie einspielen | Dialog | Titel „Restore a backup“; „The current state is saved as a new backup first.“; Liste der Sicherungskopien als Einfachauswahl: Zeitpunkt, darunter der Anlass und die Zahl der Objekte. Anlässe: `daily` → „Daily backup“, `migration` → „Before the update to format version 2“, `restore` → „Before restoring a backup“ | Cancel; Restore backup |
@@ -1901,6 +1903,47 @@ Die Lesart ist die Überschrift der Gruppe im Inspector und der Eintrag im Menü
 | Eine Aktion für Dateien an einem Verweis, und umgekehrt | This works only with files. Choose a file. / This works only with web links. Choose a web link. |
 | Befund: Pfad mit mehr als 150 Zeichen | The path of “‹Name›” has more than 150 characters. Some programs on Windows can’t open it. |
 | Befund: fehlerhaftes Artefakt | This file has a field that is missing or does not fit. It is kept unchanged. |
+
+**Ablehnungen des Dateidienstes und beim Verlegen der Projekte** (seit v0.1b; gebildet nach 15.3 und 17.1 im Bau von AP6a, vom Prüf-Agenten gegen 15.3 und 17.1 gelesen, von der Leitung am 02.01.2027 durchgesehen). Die Form ist „Can’t ‹Aktion›: ‹Grund›.“, dann, was der Nutzer tun kann; höchstens zwei Sätze; für Platte und Laufwerk steht immer „disk“. Ausgenommen sind die zwei Hinweise nach einem Abbruch durch den Nutzer und die zwei Sätze nach einem gelungenen Verlegen. Drei Sätze gelten für mehrere Aktionen und nennen deshalb eine allgemeine („Can’t use “‹Name›”: it is no longer in the files …“, „Can’t continue: …“, „Can’t change the projects: …“); wo ein Bildschirm die wirkliche Aktion kennt, bekommt sie mit AP7a oder AP7b einen eigenen Satz.
+
+| Fall | Text |
+| --- | --- |
+| Anlegen, Öffnen oder Ändern der Liste, während die Projekte verlegt werden | Can’t change the projects: they are being moved. Try again when this is done. |
+| Verlegen oder zurück zum üblichen Ordner, während ein Projekt geöffnet ist | Can’t change the projects folder: a project is open. Close it first. |
+| Der Ordner der Projekte ist nicht da | Can’t find the projects folder: its disk may not be connected. Connect it, or use the usual folder again. |
+| Verlegen: der gewählte Ordner ist nicht leer | Can’t move the projects: the folder is not empty. Choose an empty folder or a new one. |
+| Verlegen: der gewählte Ordner liegt im bisherigen, umfasst ihn oder gehört der Anwendung | Can’t move the projects: the folder overlaps with the present one or belongs to Platform. Choose another one. |
+| Verlegen: in den gewählten Ordner lässt sich nicht schreiben | Can’t move the projects: nothing can be written to this folder. Choose another one. |
+| Verlegen: ein anderes Programm hat währenddessen Projektdateien geändert | Can’t move the projects: another program changed their files in the meantime. Close that program and try again. |
+| Verlegen: die Kopie war nicht vollständig | Can’t move the projects: the copy was not complete. Try again. |
+| Verlegen: die Dateien ließen sich nicht kopieren | Can’t move the projects: their files could not be copied. Check that both disks are connected and not full. |
+| Verlegen: unerwarteter Fehler | Can’t move the projects: Platform ran into an unexpected error. Try again. |
+| Verlegen vom Nutzer abgebrochen (ein Hinweis, keine Ablehnung) | Moving the projects was stopped. They stay where they were. |
+| Verlegt, aber die alten Ordner liegen noch da, weil das System die Kopien nicht bestätigen konnte | The projects were moved, but the old folders are still there: the system could not confirm that the copies are safe. Check the new folder, then delete the old ones yourself. |
+| Verlegt, aber alte Ordner kamen nicht in den Papierkorb | The projects were moved, but some of the old folders could not go to the trash. Delete them yourself. |
+| Der Dateidienst steht nicht bereit | Can’t use the files of the project: they are not available. Start Platform again. |
+| Der Ordner der Dateien lässt sich nicht lesen | Can’t read the files of the project: their folder does not answer. Check that its disk is connected. |
+| Eine Datei ließ sich nicht lesen oder schreiben | Can’t use the file: it could not be read or written. Check that its disk is connected. |
+| Die Platte ist voll | Can’t save the files: the disk is full. Free some space and try again. |
+| Das System erlaubt die Änderung nicht | Can’t change the files: the system does not allow it. Check who may write to the file and its folder. |
+| Der Papierkorb nimmt die Datei nicht | Can’t move “‹Name›” to the trash: the system did not take it. Check that no other program uses it. |
+| Das System findet keinen Weg, die Datei zu öffnen | Can’t open the file: the system found no way to open it. Show it in its folder instead. |
+| Der Ordner der Datei lässt sich nicht zeigen | Can’t show the file: the system did not open the folder. Try again. |
+| Der Pfad lässt sich nicht kopieren | Can’t copy the path: the system did not take it. Try again. |
+| Der Dialog oder das Ziehen gibt die Auswahl nicht her | Can’t use what was chosen: the system did not hand it over. Try again. |
+| Die Datei ist nicht mehr unter den Dateien des Projekts | Can’t use “‹Name›”: it is no longer in the files of the project. Choose another one. |
+| Eine gewählte Datei von außen ist nicht mehr da | Can’t add “‹Name›”: it is no longer there. Choose the files again. |
+| Die Auswahl ist verfallen oder verworfen | Can’t add the files: they are no longer selected. Choose them again. |
+| Der Name ist am Ziel schon vergeben | Can’t use the name “‹Name›”: it is already taken there. Choose another name or folder. |
+| Zwei Dateien tragen denselben Namen (nur Groß- und Kleinschreibung oder Zeichenform verschieden) | Can’t use “‹Name›”: two files have this name. Rename one of them outside Platform. |
+| Ein Ordner soll in sich selbst (der Grund steckt in der Aktion, wie im Beispiel aus 15.3) | Can’t move “‹Name›” into itself. Choose another folder. |
+| Ein neuer Name, den die Anwendung auslässt (Ausnahmeliste) | Can’t use the name “‹Name›”: Platform leaves out files and folders with such names. Choose another one. |
+| Aufnehmen einer Datei, deren Name die Regeln für Pfade verletzt | Can’t add “‹Name›”: some systems don’t allow this name. Rename the file first. |
+| Eine gewählte Datei von außen lässt sich nicht lesen | Can’t add “‹Name›”: it can’t be read. Check that no other program uses it. |
+| Ein anderes Programm benutzt die Datei | Can’t change the file: another program is using it. Close it there and try again. |
+| Die Datei wird noch geschrieben | Can’t add “‹Name›”: it is still being written. Try again in a moment. |
+| Aufnehmen vom Nutzer abgebrochen (ein Hinweis, keine Ablehnung) | Adding the files was stopped. Nothing was added. |
+| Die Dateien haben sich seit der Anzeige geändert (Rückfrage, Ersetzen) | Can’t continue: the files were changed in the meantime. Check them and choose again. |
 
 Feld „Kind“ nennt außer den Werten aus 10.9 auch „Bundle“ und „Repository“; beide haben bis v0.5 und v0.4 keine Bedienung.
 
