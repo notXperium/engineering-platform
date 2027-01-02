@@ -190,10 +190,12 @@ export function describeFilesService(
   } = {},
 ): void {
   /**
-   * Opens the project, and waits until the service knows its files. What is to be
-   * removed outside has to lie there from the start: the library that watches tells
-   * nothing of a file that came and went at once, which depends on how late the system
-   * tells it. Such a file is found when the window comes to the front.
+   * Opens the project, and waits until the service knows its files. What most tests
+   * remove outside lies there from the start, so they do not depend on how the
+   * application has put it there. That has made a difference: a Mac does not tell that a
+   * file was removed which once had a second name, and files that were added here had
+   * one. Since then they get their names in another way there, and the two tests with
+   * "a second later" ask for exactly that.
    */
   const begin = async (workFiles: Readonly<Record<string, string>> = {}) => {
     const place = await start({ ...project, workFiles });
@@ -536,8 +538,8 @@ export function describeFilesService(
         const begun = await begin();
         const { client, place } = begun;
         await client.add([{ name: 'case.step', content: 'case' }]);
-        // The library that watches tells nothing of what came and went at once. A second is
-        // long enough for it to have told that the file came, on every system.
+        // The library that watches leaves out what it sees come and go in one bundle. In a
+        // second it has told long ago that the file came.
         if (options.isReal) await new Promise((resolve) => setTimeout(resolve, 1000));
         // A hint that still waits would find what happens next, too.
         for (let count = 0; count < 3; count++) await place.settle();

@@ -240,7 +240,12 @@ export interface WorkFolder {
   select(sources: readonly string[]): Promise<FilesResult<Selection>>;
   /** The hash of a file before it is copied, to find out whether it is here already. */
   hashSelected(selection: Selection, file: number): Promise<FilesResult<string>>;
-  /** Copies without showing anything yet. Nothing that lies there is ever overwritten. */
+  /**
+   * Copies without showing anything yet. Nothing that is found lying there is overwritten,
+   * neither by a copy nor by "move". On the real disk of a Mac, and on file systems that
+   * know no second name for a file, a moment is left between the last look and the new
+   * name (06-speicher.md, section 8, "Umbenennen, ohne je zu ersetzen").
+   */
   prepareCopies(
     selection: Selection,
     requests: readonly CopyRequest[],
