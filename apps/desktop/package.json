@@ -19,6 +19,7 @@
     "fflate": "0.8.4"
   },
   "devDependencies": {
+    "@platform/artifacts": "workspace:*",
     "@platform/core": "workspace:*",
     "@platform/extension-api": "workspace:*",
     "@platform/host": "workspace:*",

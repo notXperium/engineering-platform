@@ -698,9 +698,12 @@ describe('another call while the projects are moved', () => {
 });
 
 describe('the begun copies on a drive that writes letters with accents in two parts', () => {
-  it('are named all the same', async () => {
+  // The projects can come from such a drive as well.
+  it.each([
+    ['one', 'Ger\u00e4t'],
+    ['two', 'Gera\u0308t'],
+  ])('are named all the same, if the old folder writes the letter in %s', async (_, name) => {
     const disk = await preparedDisk();
-    const name = 'Ger\u00e4t';
     await disk.makeFolder(path.join(from, name));
     const survey = disk.survey.bind(disk);
     disk.survey = async (folder) =>
