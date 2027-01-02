@@ -120,14 +120,12 @@ it('no message, no log and no diagnostics file names one', { timeout: 120_000 },
   const root = inside.locate('');
   const away = place.handsIn(placeNames.folderOf(root));
   const name = placeNames.nameOf(root);
-  if (process.platform !== 'win32') {
-    await away.rename(name, `${name}-away`);
-    await host.checkForChanges();
-    await client.wait(() => client.status.problem !== undefined);
-    await away.rename(`${name}-away`, name);
-    await host.checkForChanges();
-    await client.wait(() => client.status.problem === undefined);
-  }
+  await away.rename(name, `${name}-away`);
+  await host.checkForChanges();
+  await client.wait(() => client.status.problem !== undefined);
+  await away.rename(`${name}-away`, name);
+  await host.checkForChanges();
+  await client.wait(() => client.status.problem === undefined);
 
   await client.get('app.saveDiagnostics', { sessionId, includeProject: true });
   await client.get('projects.close', { sessionId });
