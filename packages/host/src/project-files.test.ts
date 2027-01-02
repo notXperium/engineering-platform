@@ -193,7 +193,12 @@ describe('opening a project', () => {
 
   it('does not wait for a watch that has not begun when the project is closed', async () => {
     const beginning = held();
+    let opened = 0;
     const { client, window } = await begin({
+      open: (now) => {
+        opened++;
+        return now();
+      },
       change: (folder) => ({
         watch: async (listener) => {
           await beginning.promise;
@@ -209,7 +214,10 @@ describe('opening a project', () => {
     await client.close();
     const next = window();
     await next.open(projectId);
+    for (let count = 0; count < 20; count++) await breathe();
+    // The project can be used, but its files only when the last one is done with them.
     expect((await next.get('files.status', { sessionId: next.sessionId })).scanning).toBe(true);
+    expect(opened).toBe(1);
     beginning.release();
     await next.wait(() =>
       next.eventsAbout('files.changed').some((event) => event.sessionId === next.sessionId),
@@ -364,7 +372,7 @@ describe('while files are added', () => {
   it('forgets a selection after ten minutes, but not while it is used', async () => {
     const goOn = held();
     const copying = held();
-    const { client, computer, sessionId } = await beginReady({
+    const { client, computer, disk, sessionId } = await beginReady({
       change: (folder) => ({
         prepareCopies: async (...all) => {
           copying.release();
@@ -380,13 +388,18 @@ describe('while files are added', () => {
     const gone = { code: 'not-found', message: { key: 'error.not-found.selection' } };
     expect(await client.refusal('files.add', { ...add, selection: old.token })).toEqual(gone);
     const { token: selection } = await client.pick(two);
-    const adding = client.get('files.add', { ...add, selection });
+    const adding = client.refusal('files.add', { ...add, selection });
     await copying.promise;
     timer.pass(2 * SELECTION_LASTS_MS);
     // Nobody can add it twice at the same time.
     expect(await client.refusal('files.add', { ...add, selection })).toEqual(gone);
+    disk.trouble = 'ENOSPC';
     goOn.release();
-    expect((await adding).added).toHaveLength(2);
+    expect(await adding).toMatchObject({ message: { key: 'error.internal.disk-full' } });
+    disk.trouble = undefined;
+    // It was not added, so it is still there for another ten minutes.
+    timer.pass(SELECTION_LASTS_MS - 1);
+    expect((await client.get('files.add', { ...add, selection })).added).toHaveLength(2);
   });
 
   it('tells how far it is at most ten times a second', async () => {
@@ -652,6 +665,11 @@ describe('the question which file it is', () => {
       await client.get('files.register', { sessionId, paths: [`files/mechanical/${name}`] });
     }
     expect(client.status).toMatchObject({ missing: [id], unclear: [], unregistered: [] });
+    // It stays out of it, also when it belongs to nobody any more.
+    const ids = [client.at('files/mechanical/case-v2.step')];
+    await client.run('object.delete', { ids });
+    await client.wait(() => client.unregistered().length === 1);
+    expect(client.status).toMatchObject({ missing: [id], unclear: [] });
   });
 
   it('is asked again if the chosen file has changed since it was shown', async () => {
@@ -769,6 +787,8 @@ describe('who may do what', () => {
     await client.get('files.register', { sessionId, paths: ['files/a.step'] });
     await client.get('files.move', { sessionId, paths: ['files/a.step'], folder: 'files/parts' });
     expect(client.paths()).toEqual(['files/Parts/a.step']);
+    // The path that was asked for was never in the model, not even for a moment.
+    expect(JSON.stringify(client.events)).not.toContain('files/parts/');
     await client.get('files.create', { sessionId, folder: 'files/PARTS', name: 'b.md' });
     await client.add([{ name: 'c.step', content: 'c' }], { placement: { folder: 'files/pARTS' } });
     expect(client.paths()).toEqual([
@@ -776,17 +796,29 @@ describe('who may do what', () => {
       'files/Parts/b.md',
       'files/Parts/c.step',
     ]);
+    expect(JSON.stringify(client.events)).not.toMatch(/files\/(?:PARTS|pARTS)\//);
     expect(client.status).toMatchObject({ missing: [], unclear: [] });
   });
 
-  it('a file that is saved right after it was renamed here is still the same one', async () => {
-    const { client, inside, sessionId } = await beginReady();
+  it('a file that is being saved while it is renamed here, or right after it was made, is no riddle', async () => {
+    const { client, disk, inside, sessionId } = await beginReady();
     await client.add([{ name: 'case.step', content: 'case' }]);
+    const sizeAt = (path: string) =>
+      (client.copy?.object(client.at(path))?.props as { readonly size: number }).size;
+    // Another program has begun to write it.
+    disk.write(inside.locate(caseStep), 'half', true);
     await client.get('files.rename', { sessionId, path: caseStep, name: 'front.step' });
-    await inside.write('files/mechanical/front.step', 'saved at once');
-    const size = () => client.copy?.object(client.at('files/mechanical/front.step'))?.props;
-    await client.wait(() => (size() as { size: number }).size === 13);
-    expect(client.status).toMatchObject({ missing: [], unclear: [], unregistered: [] });
+    const front = 'files/mechanical/front.step';
+    expect(client.paths()).toEqual([front]);
+    disk.write(inside.locate(front), 'the whole of it');
+    await client.wait(() => sizeAt(front) === 15);
+    // A new file is empty, and the user begins to write at once.
+    await client.get('files.create', { sessionId, folder: 'files', name: 'notes.md' });
+    await inside.write('files/notes.md', 'first words');
+    await client.wait(() => sizeAt('files/notes.md') === 11);
+    for (const { status } of client.eventsAbout('files.changed')) {
+      expect(status).toMatchObject({ missing: [], unclear: [], unregistered: [] });
+    }
   });
 
   it('without files of the user every call about them is refused, and the rest works', async () => {
