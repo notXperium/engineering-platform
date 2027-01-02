@@ -30,7 +30,7 @@ const noRefusals = [
 ];
 
 it('names what cannot be done and why, and then what the user can do', () => {
-  expect(all.size).toBe(35);
+  expect(all.size).toBe(36);
   for (const [key, text] of all) {
     if (noRefusals.includes(key)) expect(text, key).not.toMatch(/^Can’t/);
     // As "Can’t move “Mainboard” into one of its own child elements." in the design.

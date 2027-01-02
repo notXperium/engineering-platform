@@ -90,7 +90,10 @@ export class FileActions {
         const one = compared.unregistered.find(({ file }) => file.path === path);
         if (!one) return fileGone(path);
         if (one.problem === 'twin') return refuseFiles({ code: 'twin', path });
-        if (one.problem === 'name') return refuseFiles({ code: 'name-not-possible', path });
+        if (one.problem === 'name') {
+          const params = { name: nameOfPath(path) };
+          return refuse('constraint', { key: hostTexts.fileNameNotAllowed, params });
+        }
         files.push(one.file);
       }
       const added = files.map((file) => this.#newArtifact(file, file.hash ?? ''));

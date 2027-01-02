@@ -231,6 +231,8 @@ export const errorTexts = {
     `Can’t move ${quoted(name)} into itself. Choose another folder.`,
   'error.constraint.name-not-possible': ({ name }) =>
     `Can’t use the name ${quoted(name)}: ${appName} leaves out files and folders with such names. Choose another one.`,
+  'error.constraint.file-name-not-allowed': ({ name }) =>
+    `Can’t add ${quoted(name)}: some systems don’t allow this name. Rename the file first.`,
   'error.constraint.source-not-readable': ({ name }) =>
     `Can’t add ${quoted(name)}: it can’t be read. Check that no other program uses it.`,
   'error.conflict.file-in-use':

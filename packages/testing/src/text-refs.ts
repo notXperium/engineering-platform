@@ -157,6 +157,7 @@ export const serviceTextRefs: readonly TextRef[] = [
     'twin-names': aFile,
     'folder-into-itself': { name: 'mechanical' },
     'name-not-possible': { name: 'desktop.ini' },
+    'file-name-not-allowed': { name: 'what?.step' },
     'source-not-readable': aFile,
   }),
   ...group('error.conflict', {

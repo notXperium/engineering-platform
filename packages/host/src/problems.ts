@@ -99,6 +99,8 @@ export const hostTexts = {
   twins: 'error.constraint.twin-names',
   folderIntoItself: 'error.constraint.folder-into-itself',
   nameNotPossible: 'error.constraint.name-not-possible',
+  /** A file that is shown, but cannot be added: its name would not do on every system. */
+  fileNameNotAllowed: 'error.constraint.file-name-not-allowed',
   sourceNotReadable: 'error.constraint.source-not-readable',
   fileInUse: 'error.conflict.file-in-use',
   fileUnfinished: 'error.conflict.file-unfinished',

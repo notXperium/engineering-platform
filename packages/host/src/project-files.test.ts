@@ -941,7 +941,7 @@ describe('who may do what', () => {
     const paths = ['files/what?.step'];
     expect(await client.refusal('files.register', { sessionId, paths })).toMatchObject({
       code: 'constraint',
-      message: { key: 'error.constraint.name-not-possible' },
+      message: { key: 'error.constraint.file-name-not-allowed', params: { name: 'what?.step' } },
     });
     await client.get('files.rename', { sessionId, path: 'files/what?.step', name: 'what.step' });
     await client.get('files.register', { sessionId, paths: ['files/what.step'] });
