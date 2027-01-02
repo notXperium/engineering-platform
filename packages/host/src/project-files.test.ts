@@ -805,6 +805,20 @@ it('after a hint only the folders are read in which something has changed', asyn
   expect(read.at(-1)).toBeUndefined();
 });
 
+it('the pieces of a preview are no lines of the log, but a piece that fails is', async () => {
+  const { client, log, sessionId } = await beginReady({ workFiles: { [caseStep]: 'case' } });
+  await client.get('files.register', { sessionId, paths: [caseStep] });
+  const id = client.at(caseStep);
+  const lines = log().length;
+  for (const offset of [0, 1, 2]) await client.get('files.read', { sessionId, id, offset });
+  expect(log()).toHaveLength(lines);
+  const other = client.element('Enclosure');
+  expect(await client.ask('files.read', { sessionId, id: other })).toMatchObject({ ok: false });
+  expect(log().slice(lines)).toMatchObject([
+    { event: 'call', method: 'files.read', outcome: 'constraint' },
+  ]);
+});
+
 describe('a run whose changes the model does not take', () => {
   it('counts for nothing: nothing is remembered, and the next run finds the same', async () => {
     let isWrong = false;
