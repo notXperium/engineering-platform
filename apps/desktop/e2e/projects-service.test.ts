@@ -14,6 +14,7 @@ import {
 } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
+import { RETRY_AFTER_MS } from '@platform/host';
 import { defaultPhaseIds } from '@platform/module-kernel/model';
 import { describeOn } from '@platform/testing/systems';
 import { phaseTexts } from '@platform/texts';
@@ -22,9 +23,11 @@ import type { ElectronApplication, Page } from 'playwright';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { launchApp } from './launch.ts';
 
+/** So long a step may take at most. */
+const LONGEST_STEP_MS = 20_000;
 /** Waits like the other steps do. By itself, `expect.poll` gives up after one second. */
 const poll = <T>(read: () => T, options?: { readonly timeout: number }) =>
-  expect.poll(read, { timeout: 20_000, ...options });
+  expect.poll(read, { timeout: LONGEST_STEP_MS, ...options });
 
 let userData: string;
 let app: ElectronApplication | undefined;
@@ -107,7 +110,8 @@ const readProject = () =>
   };
 
 /** So many tries in a row have to fail until the service waits longest before its next own one. */
-const FAILURES_TO_LONGEST_PAUSE = 5;
+const FAILURES_TO_LONGEST_PAUSE = RETRY_AFTER_MS.length;
+const LONGEST_PAUSE_MS = Math.max(...RETRY_AFTER_MS);
 /**
  * What the log of the service says about the way to the disk: how often the
  * damaged file could not be read, whoever wanted it, and how each request of the
@@ -493,11 +497,14 @@ describe('the end of the application', () => {
       await poll(() => attempts().asked.length).toBe(before.length + count);
       expect(attempts().asked.at(-1)).not.toBe('ok');
     }
-    // The service tries by itself as well, after so many failures only every 30 s
-    // (RETRY_AFTER_MS). Right after such a try, there is no other one for longer
-    // than anything waits in here.
+    // The service tries by itself as well, after so many failures only after the longest
+    // pause. Right after such a try, there is no other one for longer than anything waits
+    // in here; otherwise this test would say nothing about the button.
+    expect(LONGEST_PAUSE_MS).toBeGreaterThan(LONGEST_STEP_MS);
     const { failed } = attempts();
-    await poll(() => attempts().failed, { timeout: 40_000 }).toBeGreaterThan(failed);
+    await poll(() => attempts().failed, {
+      timeout: LONGEST_PAUSE_MS + LONGEST_STEP_MS / 2,
+    }).toBeGreaterThan(failed);
     // Once the file is whole, the button writes at once.
     writeFileSync(projectFile(), whole);
     await again.click();
