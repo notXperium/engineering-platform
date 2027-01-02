@@ -132,3 +132,23 @@ Keine.
 ## 10. Fertig
 
 Wie in deiner Agenten-Datei beschrieben. Deine Abschlussmeldung: höchstens 15 Zeilen.
+
+## Korrektur, Runde 1 (02.01.2027, Entscheidung L-101)
+
+Aus der Prüfung (`docs/plan/v0.1b/ap06a-pruefung.md` auf dem Zweig der Stufe; lies sie ganz): bestanden mit Auflagen, kein Befund „muss“. Die Leitung lässt diese neun Punkte beheben. Jeder beginnt mit einem Test, der heute scheitert (bei K2, K3, K5: der die Gegenprobe des Prüf-Agenten bemerkt). Sonst ändert sich nichts am Code.
+
+| Nr. | Aus | Was |
+| --- | --- | --- |
+| K1 | S1 | **Rückfragen in der gemeinsamen Testreihe.** `service-files-contract.ts` bekommt Fälle mit `files.resolve`, die alle vier Dienste mit denselben Erwartungen bestehen: eine Datei wählen; „None of these“, während eine Datei am Platz liegt (danach fehlt das Artefakt, und die Datei steht als nicht aufgenommen da; `06-speicher.md`, „Die Rückfrage“); ein Zwilling; eine veraltete Antwort (die gewählte Datei hat sich geändert: abgelehnt, neuer Dateizustand). Der Ersatz-Dienst (`packages/testing/src/stand-in-files.ts`, `ask` und `resolve`) wird angeglichen; der echte Dienst hat recht. |
+| K2 | S2 | Ein Test für „scheitert der Befehl, wird das neue Gedächtnis nicht gespeichert“ (`project-files.ts:202-207`): Der Index bleibt, der nächste Lauf findet dasselbe. |
+| K3 | S3 | Ein Test für „ein Hinweis führt zu einem Lesen nur der betroffenen Ordner“ (`project-files.ts:287-289`, `:313`): Der Test zählt mit, mit welchen Ordnern gelesen wird. |
+| K4 | S4 | **Die Breite der Grenze der Überwachung, auf echter Platte:** ein Fall in der Testreihe „on the disk of this computer“: eine Datei über `files.add` aufnehmen, eine Sekunde warten, sie außerhalb löschen; der Dienst meldet sie als fehlend, ohne dass das Fenster nach vorn kommt. Er läuft auf Linux, Mac und Windows bei GitHub. Scheitert er auf einem System, hältst du an und meldest es mit dem Protokoll; die Pause wird nicht ohne Rückfrage verlängert. |
+| K5 | H1 | Ein Test hält fest, dass `files.read` keine Zeile je Aufruf ins Protokoll schreibt. |
+| K6 | H2 | Scheitert `remember` beim Schließen, steht es im Protokoll wie in jedem Lauf davor (`project-files.ts:335`); mit Test. |
+| K7 | H3 | Die Drossel liefert immer auch den letzten Stand (`throttle.ts`; `file-adding.ts:201`, `projects-place.ts:122`): Ein Fortschritt endet nie unter seinem Endwert; mit Test ohne Uhr. |
+| K8 | H4 | `files.add` prüft `placement.folder` gegen die Pfadregeln, bevor etwas kopiert wird (wie `files.move`); die Ablehnung nennt den Ordner, nicht eine Datei; ein Test zeigt, dass nichts kopiert wurde. |
+| K9 | H5 | `no-computer-paths.test.ts:123` lässt unter Windows den Teil „Projektordner weg“ aus: Er läuft dort auch, oder der Grund steht als Kommentar am Test und im Bericht (was Windows daran hindert), und ein anderer Test deckt den Teil unter Windows. |
+
+Nicht zu tun: H6 (trägt die Leitung in die Architektur ein), H7 (bleibt).
+
+Ablauf: Den Bericht und die Messwerte lädst du zuerst so hoch, wie sie sind (der Prüf-Agent prüft sie nach). Dann die Runde, je Punkt ein Commit; vor jedem Upload `pnpm check`; am Ende `pnpm check`, `pnpm test`, `pnpm app:build`, `pnpm app:self-test`, `pnpm test:app`. Der Bericht bekommt einen Abschnitt „Korrektur, Runde 1“ mit einer Zeile je Punkt (Test, Commit, was sich am Code geändert hat). Rückfragen kurz, mit Vorschlag.
