@@ -42,6 +42,13 @@ Enthalten:
 7. **Die Zeile „Projects folder“ in „Settings“** mit dem Ort (`app.projectsFolder`), der Schaltfläche „Move projects“, dem Hinweis zu Ordnern eines Cloud-Dienstes, dem Fortschritt (`app.moveProgress`) mit Abbruch und den Sätzen je Grund, aus dem das Verlegen abgelehnt wird oder die alten Ordner liegen bleiben (`packages/texts`, angelegt mit AP6a).
 8. **Der Abnahme-Test** legt die zehn Dateien des Beispielprojekts jetzt über die Oberfläche an; der Vergleich mit dem Beispielprojekt nimmt Dateien und Verweise wieder auf (`05-teststrategie.md`, Abschnitt 5). `has-file` bleibt ausgelassen, bis AP8 das Verknüpfen baut.
 
+**Übernommen aus AP6a** (Bericht, Abschnitt 9, und Prüfung, R2 und H3; 02.01.2027):
+
+- Der Fortschritt (`files.progress`, `app.moveProgress`) kommt höchstens zehnmal je Sekunde, und der letzte Stand kommt immer, vor der Antwort. Bricht das Kopieren oder Verlegen ab, kommt keiner mehr.
+- `app.moveProgress` trägt keine `sessionId`; die Oberfläche abonniert es über `ServiceClient.on('app.moveProgress', listener)` (`packages/ui/src/service-client.ts`).
+- Die zwei Sätze nach einem Abbruch durch den Nutzer („Adding the files was stopped. Nothing was added.“, „Moving the projects was stopped. They stay where they were.“) sind Hinweise, keine Ablehnungen; du zeigst sie als Hinweis oder gar nicht. Der Satz „Can’t change the projects: they are being moved. …“ kommt auch beim Öffnen eines Projekts; wo dein Bildschirm die wirkliche Aktion kennt, schlägst du der Leitung einen eigenen Satz nach `docs/design.md`, 15.3 und 17.1, vor, bevor du ihn baust. Alle 36 Sätze des Dienstes stehen in `docs/design.md`, 17.6.
+- Der Ersatz-Dienst hat nur dann Dateien, wenn das Projekt `workFiles` mitbekommt, oder für neue Projekte mit `newProjectsHaveFiles`.
+
 Nicht enthalten:
 
 - **Vorschau, Verknüpfen mit Rolle, Ziehen auf ein Objekt, die Ebene im Graph:** AP8.
