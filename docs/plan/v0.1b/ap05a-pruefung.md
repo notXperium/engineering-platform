@@ -197,3 +197,19 @@ In „Atomar je Datei“ steht, die Hilfsdatei sei die einzige Datei, die die An
 ### 5. Nicht geprüft
 
 Mac und Windows nur über `ap05ar2-win.txt`; die Läufe bei GitHub auf `9307b9d` und `ab784bd` liest die Leitung. Der Windows-Zweig von `openItself` lässt sich auf Linux weder ausführen noch verändern. Die angekündigte Tabelle des Berichts zum Lesen lag noch nicht vor. Die eigene Kopie unter `scratchpad/ap05a-pruefung/wt` ist entfernt, das Hauptverzeichnis unberührt.
+
+## Nachprüfung, letzter Stand (02.01.2027)
+
+Geprüft: `a24b592` (Code `5bf991e`) im Zweig `ap/v0.1b/05a-platte`, gegen `ab784bd`: `node-disk.ts`, zwei Testdateien, der Bericht; nichts sonst.
+Eigene Läufe (02.01.2027, UTC): `pnpm check` sauber (00:12:00); `pnpm exec vitest run packages/artifacts`: 10 Dateien, 231 Tests bestanden (00:12:15 bis 00:12:26); zwei Gegenproben (bis 00:12:43). Ablage: `/tmp/claude-0/s/217207265439/scratchpad/ap05a-pruefung/notes/` (`mutations-r3.txt`, `r3-mut-*.log`, `check-r3.log`, `tests-r3.log`).
+
+**Urteil: bestanden.** Nichts hindert das Zusammenführen, wenn der Lauf bei GitHub auf diesem Stand grün ist; den habe ich nicht gesehen. Ein kleines „sollte“ bleibt (Punkt 2).
+
+| Nr. | Frage | Urteil | Beleg |
+| --- | --- | --- | --- |
+| 1 | Scheitern die neuen Tests ohne den Vergleich? | ja, beide | R01 (`openItself` ohne Vergleich): „is not opened where only the numbers tell it“ scheitert (`reading.test.ts:393`). R02 (Hilfsdatei ohne Vergleich): „writes into nothing that took the place of its file at the last moment“ scheitert (`folder-watch.test.ts:156`). Beide Tests haben keine Bedingung für ein System; der erste ruft den Zweig ohne Schutz des Systems ausdrücklich auf (`noLinks` 0), läuft also überall durch denselben Code wie Windows. Unter Windows brauchen sie das Recht, eine Verknüpfung anzulegen; im Lauf auf `17903a8` hatte der Rechner es |
+| 2 | Hat sich am Verhalten etwas geändert? | auf Linux und Mac nichts; unter Windows eine Kleinigkeit | Der Zweig hängt jetzt an `noLinks === 0` statt an `isWindows`: gleichwertig. Aber die ausdrückliche Prüfung „am Platz liegt keine Verknüpfung“ (`!there.isSymbolicLink()`) ist entfallen; geblieben ist nur der Vergleich der Nummern (`node-disk.ts:35`). Auf demselben Laufwerk ist das gleich dicht. Zeigt eine Verknüpfung auf ein **anderes Laufwerk**, zählen die Nummern dort für sich: Trägt das Ziel zufällig dieselbe Nummer wie die Verknüpfung, wird es gelesen. Das ist sehr unwahrscheinlich und betrifft nur die fest benannte Datei `files-index.json` und den Tausch im letzten Augenblick; die Hilfsdatei der Überwachung prüft die Art vorher selbst. **Sollte (klein):** zusätzlich das Laufwerk vergleichen (`dev`) oder die entfallene Prüfung wieder dazunehmen; beides bleibt mit dem neuen Test prüfbar |
+| 3 | Stimmt die Tabelle für das Lesen? | ja | Alle neun Zeilen am Code nachgelesen: Inhalt wird nur über `openToRead` (Index, Hashen, Stücke, Original und Hash beim Kopieren, Größe beim Auswählen) und `openToChange` (Hilfsdatei) geöffnet, beide über `openItself`; `.next` und die Markierung des Platzhalters werden nie geöffnet; `Zone.Identifier` wird über den Namen gelesen, nachdem das Original geöffnet ist. Die zweite Restlücke steht jetzt im Bericht. Nicht eigens genannt, aber dieselbe Stelle: die Größe beim Auswählen (`selecting.ts:98`) |
+| 4 | Gesamturteil auf `a24b592` | bestanden | K1 bis K12 erledigt; alle Gegenproben der Runden scheitern jetzt. Offen für später, ohne Änderung vor dem Zusammenführen: Punkt 2; der Dienst schreibt den Fehler von `remember` ins Protokoll (AP6a); `packages/store` und ein verknüpftes `.platform` (vor v0.1c) |
+
+Nicht geprüft: Mac und Windows (nur Code gelesen), der Lauf bei GitHub auf `5bf991e` und `a24b592`, volle Läufe. Die eigene Kopie unter `scratchpad/ap05a-pruefung/wt` ist entfernt, das Hauptverzeichnis unberührt.
