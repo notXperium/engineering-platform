@@ -778,6 +778,48 @@ describe('what the service remembers', () => {
   });
 });
 
+describe('a run whose changes the model does not take', () => {
+  it('counts for nothing: nothing is remembered, and the next run finds the same', async () => {
+    let isWrong = false;
+    let remembered = 0;
+    const { client, disk, host, inside, log } = await beginReady({
+      workFiles: { [caseStep]: 'case' },
+      change: (folder) => ({
+        // What no disk tells: a hash that the command does not take.
+        read: async (folders) => {
+          const found = await folder.read(folders);
+          if (!found.ok || !isWrong) return found;
+          const files = found.value.files.map((file) => ({ ...file, hash: 'no hash' }));
+          return { ok: true, value: { ...found.value, files } };
+        },
+        remember: (memory) => {
+          remembered++;
+          return folder.remember(memory);
+        },
+      }),
+    });
+    await client.get('files.register', { sessionId: client.sessionId, paths: [caseStep] });
+    const index = () => disk.text(inside.locate(INDEX_FILE));
+    const before = [client.rev, client.status, index(), remembered] as const;
+    isWrong = true;
+    await host.checkForChanges();
+    await client.wait(() => log().some(({ where }) => where === 'files'));
+    expect(log()).toContainEqual(
+      expect.objectContaining({ event: 'problem', where: 'files', outcome: 'invalid-input' }),
+    );
+    expect([client.rev, client.status, index(), remembered]).toEqual(before);
+    // The file really is another one by now, and nothing of that was lost.
+    await inside.write(caseStep, 'case, changed');
+    isWrong = false;
+    await client.wait(() => client.rev > before[0]);
+    expect(client.copy?.object(client.at(caseStep))).toMatchObject({
+      props: { size: 13, hash: hashOfContent('case, changed') },
+    });
+    expect(client.status).toMatchObject({ missing: [], unclear: [], unregistered: [] });
+    expect(remembered).toBeGreaterThan(before[3]);
+  });
+});
+
 describe('who may do what', () => {
   it('a file that is just being written cannot be added yet', async () => {
     const { client, disk, inside, sessionId } = await beginReady();
