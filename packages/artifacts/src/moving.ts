@@ -3,10 +3,21 @@
 // a file does not: if the name is taken, it fails, also when somebody was quicker
 // than the check before. Then the old name goes. Whatever stops the work in between,
 // the whole file is there, under one of the two names or under both.
+//
+// On a Mac nobody would hear any more that such a file was removed. There an empty file
+// keeps the place, and the whole one takes it. What somebody puts there between the last
+// look and the new name would be lost; these are two calls, one right after the other.
 
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
-import { ifPossible, isMissing, systemCode, unlessMissing, type FileDisk } from './disk.ts';
+import {
+  ifPossible,
+  isMissing,
+  systemCode,
+  unlessMissing,
+  type FileDisk,
+  type Status,
+} from './disk.ts';
 import { PLACE_MARK } from './names.ts';
 import { folded } from './paths.ts';
 import { Places, type Target } from './places.ts';
@@ -22,6 +33,11 @@ class NameTaken extends Error {
  * that is the case if the result is true.
  */
 export async function claimName(disk: FileDisk, from: string, to: string): Promise<boolean> {
+  if (!disk.tellsAfterSecondName) {
+    if (await isSameEntry(disk, from, to)) await disk.rename(from, to);
+    else await takeReserved(disk, from, to);
+    return false;
+  }
   try {
     await disk.addName(from, to);
     return true;
@@ -45,22 +61,23 @@ async function isSameEntry(disk: FileDisk, from: string, to: string): Promise<bo
 }
 
 /**
- * For folders on Windows, and for file systems that know no second name, such as that
- * of most memory sticks. An empty file keeps the place until the other one comes.
+ * For files on a Mac, for folders on Windows, and for file systems that know no second
+ * name, such as that of most memory sticks. An empty file keeps the place until the other
+ * one comes.
  */
 async function takeReserved(disk: FileDisk, from: string, to: string): Promise<void> {
   const mark = path.join(path.dirname(to), `${randomUUID()}${PLACE_MARK}`);
-  const removeIfEmpty = async (file: string) => {
-    if (await isEmpty(disk, file)) await disk.removeFile(file);
-  };
   try {
     await createEmpty(disk, mark);
-    await keepPlace(disk, mark, to);
+    const isOwn = await keepPlace(disk, mark, to);
     try {
-      if (!(await isEmpty(disk, to))) throw new NameTaken();
+      // Nothing may come between these two.
+      if (!(await isOwn())) throw new NameTaken();
       await disk.rename(from, to);
     } catch (error) {
-      await ifPossible(() => removeIfEmpty(to));
+      await ifPossible(async () => {
+        if (await isOwn()) await disk.removeFile(to);
+      });
       throw error;
     }
   } finally {
@@ -72,18 +89,31 @@ async function takeReserved(disk: FileDisk, from: string, to: string): Promise<v
  * The empty file is a second name of the mark. If the application ends in between, the
  * next one finds the mark and knows by it that the empty file is nobody else's. Without
  * second names nothing tells that, and then the empty file stays.
+ *
+ * Gives the question whether that file still lies there, and nobody has written into it.
  */
-async function keepPlace(disk: FileDisk, mark: string, to: string): Promise<void> {
+async function keepPlace(
+  disk: FileDisk,
+  mark: string,
+  to: string,
+): Promise<() => Promise<boolean>> {
+  const isEmpty = ({ kind, size }: Status) => kind === 'file' && size === 0;
+  const { number, drive } = await disk.status(mark);
   try {
     await disk.addName(mark, to);
   } catch (error) {
     if (systemCode(error) === 'EEXIST') throw error;
     await createEmpty(disk, to);
+    // Without second names the numbers can be made up, and change.
+    return async () => isEmpty(await disk.status(to));
   }
+  return async () => {
+    const there = await unlessMissing(disk.status(to));
+    return (
+      there !== undefined && isEmpty(there) && there.number === number && there.drive === drive
+    );
+  };
 }
-
-const isEmpty = async (disk: FileDisk, file: string): Promise<boolean> =>
-  (await disk.status(file)).size === 0;
 
 /** Leaves nothing behind if it fails. */
 async function createEmpty(disk: FileDisk, file: string): Promise<void> {

@@ -52,6 +52,7 @@ const statusOf = (stat: BigIntStats): Status => ({
   mtimeNs: stat.mtimeNs,
   birthtimeNs: stat.birthtimeNs,
   number: stat.ino,
+  drive: stat.dev,
 });
 
 const readerOf = (handle: fs.FileHandle): Reader => ({
@@ -89,6 +90,8 @@ async function patiently<T>(action: () => Promise<T>): Promise<T> {
 }
 
 export const nodeDisk: FileDisk = {
+  tellsAfterSecondName: process.platform !== 'darwin',
+
   realPlace: (path) => fs.realpath(path),
 
   async list(folder) {
